@@ -14,6 +14,7 @@ import type { MascotName } from "@site/src/components/mascot";
 export type TopicId =
   | "data-access-governance"
   | "automated-data-governance"
+  | "microsoft-purview-alternative"
   | "immuta-alternative"
   | "unity-catalog-alternative"
   | "datahub-openmetadata-comparison"

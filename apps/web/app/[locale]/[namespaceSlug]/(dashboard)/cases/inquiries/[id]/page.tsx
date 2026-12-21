@@ -61,7 +61,6 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs";
 import { formatRelative } from "@/lib/date";
-import { useRegisterAssistantBridge } from "@/components/assistant-workflow-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { useGoBack } from "@/hooks/use-go-back";
 import { InquiryCasesPanel } from "@/components/inquiry-cases";
@@ -117,42 +116,6 @@ function InquiryDetailInner() {
       return q.cases.length === 1 ? q.cases[0]!.id : null;
     });
   }, [inquiryId, preferredCaseId]);
-
-  const assistantBridge = React.useMemo(
-    () => ({
-      contextKey: "inquiry.manage" as const,
-      canOpen: true,
-      getContext: () => ({
-        key: "inquiry.manage" as const,
-        route: `/cases/inquiries/${inquiryId}`,
-        title: "Inquiry Assistant",
-        entityId: inquiryId,
-        values: inquiry
-          ? {
-              title: inquiry.title,
-              matchers: {
-                matchAllSources: inquiry.matchAllSources,
-                sourceIds: inquiry.sourceIds,
-                detectorTypes: inquiry.detectorTypes,
-                customDetectorKeys: inquiry.customDetectorKeys,
-                findingTypes: inquiry.findingTypes,
-                findingTypeRegex: inquiry.findingTypeRegex,
-                findingValueRegex: inquiry.findingValueRegex,
-              },
-            }
-          : {},
-        schema: null,
-        validation: { isValid: true, missingFields: [], errors: [] },
-        metadata: {},
-      }),
-      // Matcher edits go through the dedicated edit page; this view doesn't
-      // apply field patches directly.
-      applyAction: () => undefined,
-    }),
-    [inquiry, inquiryId],
-  );
-
-  useRegisterAssistantBridge(assistantBridge);
 
   /**
    * Opening the watch acknowledges it — it does NOT clear the new count.

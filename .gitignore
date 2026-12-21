@@ -35,6 +35,8 @@ coverage
 .vite/
 out/
 build
+# /data-products/:id/build is a page, not build output
+!apps/web/app/**/build/
 dist
 classifyre/apps/web/playwright/.cache/
 apps/web/public/docs/

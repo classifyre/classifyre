@@ -64,10 +64,6 @@ import {
 } from './embedding/embedding-text';
 import { chooseMatch, type AssetMatch } from './embedding/chunk-lexical';
 import { fuseHybridRanks } from './embedding/hybrid-rank';
-import {
-  datasetAssetSql,
-  datasetAssetWhere,
-} from './utils/shared-dataset-filter';
 import { EmbeddingService } from './embedding/embedding.service';
 import { QueryEmbeddingService } from './embedding/query-embedding.service';
 import { EmbeddingQueueService } from './embedding/embedding-queue.service';
@@ -1279,7 +1275,7 @@ export class AssetService {
     const rows = await this.prisma.asset.groupBy({
       by: ['sourceId', 'schemaName'],
       where: {
-        sourceType: { not: AssetType.SHARED_DATASET },
+        sourceType: { not: AssetType.DATA_PRODUCT },
         ...(sourceId ? { sourceId } : {}),
       },
       _count: { _all: true },
@@ -1431,28 +1427,15 @@ export class AssetService {
       };
     }
 
-    // Raw scanned assets or shared datasets (DQ §5.12).
+    // Raw scanned assets or Data Product Output Ports (RFC-DP-001).
     const kind = (assetFilters as { kind?: unknown }).kind;
     if (kind === 'raw') {
       where.sourceType = {
         ...(where.sourceType as object | undefined),
-        not: AssetType.SHARED_DATASET,
+        not: AssetType.DATA_PRODUCT,
       };
-    } else if (kind === 'shared') {
-      where.sourceType = AssetType.SHARED_DATASET;
-    }
-
-    // A shared dataset's availability and whether it is promoted (DQ §5.12).
-    const datasetWhere = datasetAssetWhere(assetFilters);
-    if (datasetWhere) {
-      where.AND = [
-        ...(Array.isArray(where.AND)
-          ? where.AND
-          : where.AND
-            ? [where.AND]
-            : []),
-        datasetWhere,
-      ];
+    } else if (kind === 'data_product') {
+      where.sourceType = AssetType.DATA_PRODUCT;
     }
 
     // Governance (GOV §5.6): owned or not, lifecycle, owner, steward.
@@ -1556,8 +1539,7 @@ export class AssetService {
     // Semantic and hybrid hits: where in each asset the query matched best.
     const matchById = new Map<string, AssetMatch>();
     let ranking:
-      | { mode: string; query: string; explained: boolean }
-      | undefined;
+      { mode: string; query: string; explained: boolean } | undefined;
     if (semanticEnabled) {
       const query = semantic?.query.trim() as string;
       const scopeSourceId =
@@ -1817,16 +1799,13 @@ export class AssetService {
 
     if (assetFilters.kind === 'raw') {
       assetConditions.push(
-        Prisma.sql`a.source_type::text <> ${AssetType.SHARED_DATASET}`,
+        Prisma.sql`a.source_type::text <> ${AssetType.DATA_PRODUCT}`,
       );
-    } else if (assetFilters.kind === 'shared') {
+    } else if (assetFilters.kind === 'data_product') {
       assetConditions.push(
-        Prisma.sql`a.source_type::text = ${AssetType.SHARED_DATASET}`,
+        Prisma.sql`a.source_type::text = ${AssetType.DATA_PRODUCT}`,
       );
     }
-
-    const datasetSql = datasetAssetSql(assetFilters);
-    if (datasetSql) assetConditions.push(datasetSql);
 
     // Governance (GOV §5.6), as the asset list applies it.
     const governanceSql = await governanceAssetSql(

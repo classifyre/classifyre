@@ -47,6 +47,7 @@ class PostgreSQLSource(BaseTabularSource):
     ) -> None:
         super().__init__(recipe, source_id, runner_id)
         self.config = PostgreSQLInput.model_validate(recipe)
+        self._materialized_views: set[Any] = set()
         self.runner_id = runner_id or "local-run"
         self._psycopg2 = require_module(
             module_name="psycopg2",
@@ -396,6 +397,75 @@ class PostgreSQLSource(BaseTabularSource):
                 for view_key, sources in upstreams.items()
             )
         return results
+
+    # ── Materialized views ───────────────────────────────────────────────
+    # information_schema lists neither materialized views nor their columns, yet
+    # they are what dbt's ``materialized_view`` models and many marts are: read
+    # them from pg_matviews and pg_attribute, as views (their SQL is lineage).
+
+    def _list_tables_for_database(self, database: str) -> list[TableRef]:
+        tables = super()._list_tables_for_database(database)
+        limit = self._table_limit()
+        if not self._include_views_enabled() or (limit is not None and len(tables) >= limit):
+            return tables
+        schema_allowlist = self._schema_allowlist()
+        schema_denylist = self._schema_denylist()
+        table_allowlist = self._table_allowlist()
+        conn = self._get_cached_connection(database)
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT schemaname, matviewname FROM pg_matviews ORDER BY schemaname, matviewname"
+            )
+            rows = cursor.fetchall()
+        for schema_name, view_name in rows:
+            if not isinstance(schema_name, str) or not isinstance(view_name, str):
+                continue
+            if schema_name in schema_denylist or schema_name in _DEFAULT_EXCLUDED_SCHEMAS:
+                continue
+            if schema_allowlist and schema_name not in schema_allowlist:
+                continue
+            if not self._accept_table(table_allowlist, database, schema_name, view_name):
+                continue
+            ref = TableRef(
+                database=database, schema=schema_name, table=view_name, object_type="VIEW"
+            )
+            self._materialized_views.add(ref.table_key)
+            tables.append(ref)
+            if limit is not None and len(tables) >= limit:
+                break
+        return tables
+
+    def _matview_columns(self, table_ref: TableRef) -> list[tuple[str, str, bool]]:
+        conn = self._get_cached_connection(table_ref.database)
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT a.attname, format_type(a.atttypid, NULL), NOT a.attnotnull
+                FROM pg_attribute a
+                JOIN pg_class c ON c.oid = a.attrelid
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname = %s AND c.relname = %s AND a.attnum > 0 AND NOT a.attisdropped
+                ORDER BY a.attnum
+                """,
+                (table_ref.schema, table_ref.table),
+            )
+            return [
+                (str(name), str(kind or ""), bool(nullable))
+                for name, kind, nullable in cursor.fetchall()
+                if isinstance(name, str)
+            ]
+
+    def _available_column_types(self, table_ref: TableRef) -> dict[str, str]:
+        if table_ref.table_key not in self._materialized_views:
+            return super()._available_column_types(table_ref)
+        columns = self._matview_columns(table_ref)
+        self._column_nullability_cache[table_ref.table_key] = {n: null for n, _, null in columns}
+        return {name: kind for name, kind, _ in columns}
+
+    def _available_columns(self, table_ref: TableRef) -> list[str]:
+        if table_ref.table_key not in self._materialized_views:
+            return super()._available_columns(table_ref)
+        return [name for name, _, _ in self._matview_columns(table_ref)]
 
     # ── External URL ─────────────────────────────────────────────────────
 

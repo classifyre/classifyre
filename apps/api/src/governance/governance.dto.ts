@@ -310,7 +310,7 @@ export class InheritedColumnSourceDto {
   column: string;
 }
 
-/** What a shared dataset's column inherits from its inputs (DQ §5.12). */
+/** What a Data Product Output Port's column inherits from its Input Ports (RFC-DP-001). */
 export class InheritedColumnDto {
   @ApiPropertyOptional({
     nullable: true,
@@ -395,7 +395,8 @@ export class AssetColumnDto {
 
   @ApiPropertyOptional({
     type: () => InheritedColumnDto,
-    description: 'Set on a shared dataset’s columns: what its inputs give it.',
+    description:
+      'Set on a Data Product Output Port column: what its Input Ports give it.',
   })
   inherited?: InheritedColumnDto;
 }
@@ -523,9 +524,9 @@ export class UsageFormatDto {
 
 export class UsageChannelDto {
   @ApiProperty({
-    enum: ['rest', 'mcp', 'sql', 'dataset'],
+    enum: ['rest', 'mcp', 'sql', 'data_product'],
     description:
-      '`dataset`: reads that reached this table through a shared dataset (DQ §5.12).',
+      '`data_product`: reads that reached this table through a Data Product Output Port (RFC-DP-001).',
   })
   channel: string;
 
@@ -806,7 +807,7 @@ export class AssetsOverviewGovernanceDto {
   requestsForMe: number;
 }
 
-export class AssetsOverviewSharedDto {
+export class AssetsOverviewDataProductsDto {
   @ApiProperty()
   total: number;
 
@@ -821,8 +822,8 @@ export class AssetsOverviewDto {
   @ApiProperty({ type: AssetsOverviewGovernanceDto })
   governance: AssetsOverviewGovernanceDto;
 
-  @ApiProperty({ type: AssetsOverviewSharedDto })
-  shared: AssetsOverviewSharedDto;
+  @ApiProperty({ type: AssetsOverviewDataProductsDto })
+  dataProducts: AssetsOverviewDataProductsDto;
 }
 
 // ── Meaning ─────────────────────────────────────────────────────────────────

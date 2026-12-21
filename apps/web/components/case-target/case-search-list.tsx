@@ -45,7 +45,6 @@ export function CaseSearchList({
       api.cases
         .casesControllerList({
           search: search.trim() || undefined,
-          kind: ["INVESTIGATION"],
           status: [...OPEN_STATUSES],
           limit: 50,
         })

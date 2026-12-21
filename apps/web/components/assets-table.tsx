@@ -12,15 +12,11 @@ import {
 import { useRouter } from "next/navigation";
 import { formatDate, formatRelative, formatShortUTC } from "@/lib/date";
 import {
-  ArrowDown,
-  ArrowUp,
-  ChevronsUpDown,
   ChevronDown,
   ChevronRight,
   Compass,
   Filter,
   Loader2,
-  Lock,
   Plus,
   X,
 } from "lucide-react";
@@ -40,8 +36,6 @@ import {
   type SearchAssetsResponseDto,
   type SearchAssetsSortBy,
   type SearchAssetsSortOrder,
-  type SearchAssetsFiltersDtoDatasetStateEnum,
-  type SharedDatasetSummaryDto,
   type SourceListItem,
 } from "@workspace/api-client";
 import {
@@ -81,6 +75,14 @@ import {
   type StatusTone,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
+import {
+  DataTableHeader,
+  DataTableScroll,
+  DataTableUpdating,
+  HintHead,
+  SortHeadButton,
+  dataTableHeadClass,
+} from "@/components/data-table-parts";
 import { getSourceIcon } from "../lib/source-type-icon";
 import { AssetKindBadge } from "./asset-kind-badge";
 import { CsvExportButton, filtersToSearchParams } from "./csv-export-button";
@@ -96,7 +98,7 @@ import { AssetFilterBar } from "@/components/asset-filter-bar";
 import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
-import { DatasetBadges } from "@/components/shared-datasets/dataset-cards";
+import { DataProductTypeBadge } from "@/components/data-products/data-product-badges";
 import type { ExploreViewName } from "@/lib/explore";
 import { EXPLORE_MAX_SEEDS } from "@/lib/explore";
 import type { AssetKind } from "@/lib/dashboard-links";
@@ -126,7 +128,7 @@ type AssetStatusFilterValue =
 type AssetsTableProps = {
   scope?: AssetsTableScope;
   initialPageSize?: number;
-  /** `raw`: scanned assets only; `shared`: shared datasets only. */
+  /** `raw`: scanned assets only; `data_product`: Data Product Output Port backing assets. */
   kind?: AssetKind;
   /**
    * The governance filter when the URL names none, kept out of the URL. Set,
@@ -140,14 +142,6 @@ type AssetsTableProps = {
   onExplore?: (assetIds: string[], view: ExploreViewName | null) => void;
   /** Add the picked rows to what the map already shows. */
   onAddToMap?: (assetIds: string[]) => void;
-  /**
-   * The Shared tab's own filters, sent with the others: whether a dataset can
-   * be read now, and whether it is promoted.
-   */
-  datasetFilters?: {
-    datasetState?: SearchAssetsFiltersDtoDatasetStateEnum;
-    promoted?: boolean;
-  };
   /** Assets drawn on the map right now: their rows are marked. */
   onMap?: ReadonlySet<string>;
   /** First in the filter bar. */
@@ -313,7 +307,6 @@ function buildRequest({
   kind,
   responsibleMe = false,
   qualityFailing = false,
-  datasetFilters,
 }: {
   draft: FilterDraft;
   sort: SortDraft;
@@ -327,7 +320,6 @@ function buildRequest({
   responsibleMe?: boolean;
   /** Only assets with a failing quality rule (`?quality=failing`). */
   qualityFailing?: boolean;
-  datasetFilters?: AssetsTableProps["datasetFilters"];
 }): SearchAssetsRequestInputDto {
   const assetsFilters: NonNullable<SearchAssetsRequestInputDto["assets"]> = {
     search: searchMode === "off" ? draft.search.trim() || undefined : undefined,
@@ -339,8 +331,6 @@ function buildRequest({
     kind,
     responsibleRef: responsibleMe ? "me" : undefined,
     quality: qualityFailing ? "failing" : undefined,
-    datasetState: datasetFilters?.datasetState,
-    promoted: datasetFilters?.promoted,
     ...(draft.governance === "mine"
       ? { ownerRef: "me" }
       : draft.governance === "stewarding"
@@ -387,24 +377,6 @@ function buildRequest({
         ? { query: draft.search.trim(), mode: "hybrid" }
         : undefined,
   };
-}
-
-function getSortIcon({
-  active,
-  order,
-}: {
-  active: boolean;
-  order: SearchAssetsSortOrder;
-}) {
-  if (!active) {
-    return <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />;
-  }
-
-  if (order === SearchAssetsSortOrderEnum.Asc) {
-    return <ArrowUp className="h-3.5 w-3.5" />;
-  }
-
-  return <ArrowDown className="h-3.5 w-3.5" />;
 }
 
 function nextSort(current: SortDraft, field: SearchAssetsSortBy): SortDraft {
@@ -508,11 +480,7 @@ function FindingsSubTable({
               <SeverityBadge
                 severity={
                   finding.severity.toLowerCase() as
-                    | "critical"
-                    | "high"
-                    | "medium"
-                    | "low"
-                    | "info"
+                    "critical" | "high" | "medium" | "low" | "info"
                 }
               >
                 {t(
@@ -559,7 +527,6 @@ export function AssetsTable({
   preset = "all",
   onExplore,
   onAddToMap,
-  datasetFilters,
   onMap,
   toolbar,
   onRequestChange,
@@ -577,8 +544,6 @@ export function AssetsTable({
     (columns as readonly string[]).includes(column);
   const has = (control: AssetsTableControl) =>
     (controls as readonly string[]).includes(control);
-  // A stable key for the dataset filters, so a new object refetches nothing.
-  const datasetKey = JSON.stringify(datasetFilters ?? {});
   // Rows picked to explore together.
   const [picked, setPicked] = useState<string[]>([]);
   const togglePicked = (id: string) =>
@@ -771,7 +736,11 @@ export function AssetsTable({
         const options = [...counts.entries()]
           .map(([value, count]) => ({ value, count }))
           .sort((a, b) =>
-            a.value === "" ? 1 : b.value === "" ? -1 : a.value.localeCompare(b.value),
+            a.value === ""
+              ? 1
+              : b.value === ""
+                ? -1
+                : a.value.localeCompare(b.value),
           );
         setSchemaOptions(options);
         // A schema the new source does not have is no longer a choice.
@@ -797,8 +766,7 @@ export function AssetsTable({
     setDraft((previous) => ({
       ...previous,
       sourceId: narrowTo.sourceId,
-      schemas:
-        narrowTo.schema === undefined ? [] : [narrowTo.schema ?? ""],
+      schemas: narrowTo.schema === undefined ? [] : [narrowTo.schema ?? ""],
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [narrowAt]);
@@ -817,7 +785,6 @@ export function AssetsTable({
       kind,
       responsibleMe,
       qualityFailing,
-      datasetFilters: JSON.parse(datasetKey) as AssetsTableProps["datasetFilters"],
     }),
   );
   const onRequestChangeRef = useRef(onRequestChange);
@@ -839,7 +806,6 @@ export function AssetsTable({
     assetStatuses,
     responsibleMe,
     qualityFailing,
-    datasetKey,
   ]);
 
   useEffect(() => {
@@ -868,9 +834,6 @@ export function AssetsTable({
           kind,
           responsibleMe,
           qualityFailing,
-          datasetFilters: JSON.parse(
-            datasetKey,
-          ) as AssetsTableProps["datasetFilters"],
         });
 
         const response = await api.searchAssets(request);
@@ -916,36 +879,10 @@ export function AssetsTable({
     kind,
     responsibleMe,
     qualityFailing,
-    datasetKey,
   ]);
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
-
-  // A shared dataset's own labels (promoted, blocked, locked for you) come
-  // from the datasets list, read once the page shows one.
-  const showsShared = items.some(
-    (item) => item.asset.sourceType === "SHARED_DATASET",
-  );
-  const [datasets, setDatasets] = useState<Map<
-    string,
-    SharedDatasetSummaryDto
-  > | null>(null);
-  useEffect(() => {
-    if (!showsShared || datasets) return;
-    let active = true;
-    api.sharedDatasets
-      .sharedDatasetsControllerList()
-      .then((list) => {
-        if (active) setDatasets(new Map(list.map((row) => [row.assetId, row])));
-      })
-      .catch(() => {
-        if (active) setDatasets(new Map());
-      });
-    return () => {
-      active = false;
-    };
-  }, [showsShared, datasets]);
   const hasRows = items.length > 0;
   // The header box picks the rows shown, as many as a map holds.
   const pickable = items
@@ -985,24 +922,19 @@ export function AssetsTable({
     [],
   );
   const canExpandFindings = true;
-  const renderSortableHead = (label: string, field: SearchAssetsSortBy) => {
-    const active = sort.by === field;
-
-    return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-8 px-1.5 font-medium"
-        onClick={() => setSort((current) => nextSort(current, field))}
-      >
-        <span>{label}</span>
-        {getSortIcon({
-          active,
-          order: sort.order,
-        })}
-      </Button>
-    );
-  };
+  const renderSortableHead = (label: string, field: SearchAssetsSortBy) => (
+    <SortHeadButton
+      label={label}
+      direction={
+        sort.by !== field
+          ? null
+          : sort.order === SearchAssetsSortOrderEnum.Asc
+            ? "asc"
+            : "desc"
+      }
+      onClick={() => setSort((current) => nextSort(current, field))}
+    />
+  );
 
   return (
     <div className="space-y-5">
@@ -1291,13 +1223,13 @@ export function AssetsTable({
             description={t("assets.noAssetsHint")}
           />
         ) : (
-          <div className="max-h-[70vh] overflow-auto rounded-[4px] bg-white dark:bg-card">
+          <DataTableScroll>
             <Table>
-              <TableHeader className="sticky top-0 z-20 bg-white/95 dark:bg-white/95 dark:bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:supports-[backdrop-filter]:bg-card/80">
+              <DataTableHeader>
                 <TableRow>
                   <TableHead
                     className={cn(
-                      "bg-white/95 dark:bg-card/95",
+                      dataTableHeadClass,
                       onExplore ? "w-[104px]" : "w-8",
                     )}
                   >
@@ -1328,14 +1260,14 @@ export function AssetsTable({
                       />
                     )}
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
+                  <TableHead className={dataTableHeadClass}>
                     {renderSortableHead(
                       t("assets.columns.asset"),
                       SearchAssetsSortByEnum.Name,
                     )}
                   </TableHead>
                   {show("source") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {renderSortableHead(
                         t("common.source"),
                         SearchAssetsSortByEnum.SourceId,
@@ -1343,31 +1275,25 @@ export function AssetsTable({
                     </TableHead>
                   )}
                   {show("governance") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {t("governance.column")}
                     </TableHead>
                   )}
                   {show("quality") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {t("governance.qualityColumn")}
                     </TableHead>
                   )}
                   {show("sourceType") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                            {t("assets.columns.sourceType")}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("assets.columns.sourceTypeDesc")}
-                        </TooltipContent>
-                      </Tooltip>
+                    <TableHead className={dataTableHeadClass}>
+                      <HintHead
+                        label={t("assets.columns.sourceType")}
+                        hint={t("assets.columns.sourceTypeDesc")}
+                      />
                     </TableHead>
                   )}
                   {show("assetType") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {renderSortableHead(
                         t("assets.columns.assetType"),
                         SearchAssetsSortByEnum.AssetType,
@@ -1375,7 +1301,7 @@ export function AssetsTable({
                     </TableHead>
                   )}
                   {show("status") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {renderSortableHead(
                         t("common.status"),
                         SearchAssetsSortByEnum.Status,
@@ -1383,63 +1309,39 @@ export function AssetsTable({
                     </TableHead>
                   )}
                   {show("detectors") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                            {t("assets.columns.detectors")}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("assets.columns.detectorsDesc")}
-                        </TooltipContent>
-                      </Tooltip>
+                    <TableHead className={dataTableHeadClass}>
+                      <HintHead
+                        label={t("assets.columns.detectors")}
+                        hint={t("assets.columns.detectorsDesc")}
+                      />
                     </TableHead>
                   )}
                   {show("topFindings") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                            {t("assets.columns.topFindings")}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("assets.columns.topFindingsDesc")}
-                        </TooltipContent>
-                      </Tooltip>
+                    <TableHead className={dataTableHeadClass}>
+                      <HintHead
+                        label={t("assets.columns.topFindings")}
+                        hint={t("assets.columns.topFindingsDesc")}
+                      />
                     </TableHead>
                   )}
                   {show("severity") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                            {t("common.severity")}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("assets.columns.severityDesc")}
-                        </TooltipContent>
-                      </Tooltip>
+                    <TableHead className={dataTableHeadClass}>
+                      <HintHead
+                        label={t("common.severity")}
+                        hint={t("assets.columns.severityDesc")}
+                      />
                     </TableHead>
                   )}
                   {show("statusMix") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                            {t("assets.columns.statusMix")}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("assets.columns.statusMixDesc")}
-                        </TooltipContent>
-                      </Tooltip>
+                    <TableHead className={dataTableHeadClass}>
+                      <HintHead
+                        label={t("assets.columns.statusMix")}
+                        hint={t("assets.columns.statusMixDesc")}
+                      />
                     </TableHead>
                   )}
                   {show("lastScanned") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {renderSortableHead(
                         t("assets.columns.lastScanned"),
                         SearchAssetsSortByEnum.LastScannedAt,
@@ -1447,7 +1349,7 @@ export function AssetsTable({
                     </TableHead>
                   )}
                   {show("updated") && (
-                    <TableHead className="bg-white/95 dark:bg-card/95">
+                    <TableHead className={dataTableHeadClass}>
                       {renderSortableHead(
                         t("common.updated"),
                         SearchAssetsSortByEnum.UpdatedAt,
@@ -1455,7 +1357,7 @@ export function AssetsTable({
                     </TableHead>
                   )}
                 </TableRow>
-              </TableHeader>
+              </DataTableHeader>
               <TableBody>
                 {items.map((item) => {
                   const asset = item.asset;
@@ -1464,7 +1366,7 @@ export function AssetsTable({
                   const sourceName =
                     sourceIndex.get(asset.sourceId) || "Unknown source";
                   const SourceTypeIcon = getSourceIcon(asset.sourceType);
-                  const dataset = datasets?.get(asset.id);
+                  const isOutputPort = asset.sourceType === "DATA_PRODUCT";
                   const mapped = onMap?.has(asset.id) ?? false;
                   const isExpanded = expandedAssetId === asset.id;
                   const canExpand = canExpandFindings;
@@ -1520,12 +1422,7 @@ export function AssetsTable({
                                     variant="outline"
                                     size="sm"
                                     className="h-7 w-7 rounded-[4px] border-2 p-0"
-                                    onClick={() =>
-                                      onExplore(
-                                        [asset.id],
-                                        null,
-                                      )
-                                    }
+                                    onClick={() => onExplore([asset.id], null)}
                                     aria-label={t("assets.explore.one", {
                                       name: assetName,
                                     })}
@@ -1560,14 +1457,6 @@ export function AssetsTable({
                                   }
                                   data-testid="asset-name"
                                 >
-                                  {dataset && !dataset.canQuery && (
-                                    <Lock
-                                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                                      aria-label={t(
-                                        "sharedDatasets.page.locked",
-                                      )}
-                                    />
-                                  )}
                                   <span className="truncate text-sm font-medium inline-block max-w-[280px]">
                                     {assetName}
                                   </span>
@@ -1593,15 +1482,12 @@ export function AssetsTable({
                                 </span>
                               </div>
                             )}
-                            {dataset && (
+                            {isOutputPort && (
                               <div
                                 className="mt-1 flex flex-wrap items-center gap-1"
-                                data-testid="asset-dataset-badges"
+                                data-testid="asset-output-port-badge"
                               >
-                                <DatasetBadges dataset={dataset} />
-                                <span className="truncate text-[11px] text-muted-foreground">
-                                  {dataset.owningGroup.name}
-                                </span>
+                                <DataProductTypeBadge />
                               </div>
                             )}
                             {item.match?.text ? (
@@ -1832,16 +1718,11 @@ export function AssetsTable({
                 })}
               </TableBody>
             </Table>
-          </div>
+          </DataTableScroll>
         )}
 
         {isLoading && hasRows ? (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[4px] bg-background/45 backdrop-blur-[1px]">
-            <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t("assets.columns.updating")}
-            </div>
-          </div>
+          <DataTableUpdating label={t("assets.columns.updating")} />
         ) : null}
       </div>
 

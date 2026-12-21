@@ -975,7 +975,7 @@ def _dataset_request(
     reader_rows: Any = None,
     reader_tables: bool = False,
 ) -> dict[str, Any]:
-    """A reader's request naming ``shared.sales.by_customer``: its inputs come
+    """A reader's request naming ``products.sales.by_customer``: its inputs come
     with the owning group's masks and rows; the reader's own tables only when
     ``reader_tables``."""
     base = _request(folder, sql, maskSalt="salt-1")
@@ -985,7 +985,7 @@ def _dataset_request(
     if group_rows is not None:
         inputs[0]["rows"] = group_rows
     dataset: dict[str, Any] = {
-        "source": "shared",
+        "source": "products",
         "schema": "sales",
         "table": "by_customer",
         "location": {"kind": "dataset"},
@@ -1004,13 +1004,13 @@ def test_dataset_reads_its_inputs_without_the_reader_naming_them(folder: Path) -
     payload, result = run_query(
         _dataset_request(
             folder,
-            "SELECT country, sum(total) AS t FROM shared.sales.by_customer GROUP BY 1 ORDER BY 1",
+            "SELECT country, sum(total) AS t FROM products.sales.by_customer GROUP BY 1 ORDER BY 1",
         )
     )
     rows = _rows(payload, result)
     assert [r["country"] for r in rows] == ["AT", "DE", "FR"]
     assert sum(r["t"] for r in rows) == sum(i * 2 for i in range(300))
-    assert payload["tables"] == ["shared.sales.by_customer"]
+    assert payload["tables"] == ["products.sales.by_customer"]
 
 
 def test_reader_cannot_name_the_datasets_inputs(folder: Path) -> None:
@@ -1027,7 +1027,7 @@ def test_inputs_are_masked_for_the_owning_group(folder: Path) -> None:
     payload, result = run_query(
         _dataset_request(
             folder,
-            "SELECT DISTINCT country FROM shared.sales.by_customer",
+            "SELECT DISTINCT country FROM products.sales.by_customer",
             group_masks=[{"column": "country", "action": "mask", "mask": "redact"}],
         )
     )
@@ -1038,7 +1038,7 @@ def test_inputs_are_filtered_for_the_owning_group(folder: Path) -> None:
     rows = {"anyOf": [[{"column": "country", "op": "in", "values": ["AT"]}]]}
     payload, result = run_query(
         _dataset_request(
-            folder, "SELECT DISTINCT country FROM shared.sales.by_customer", group_rows=rows
+            folder, "SELECT DISTINCT country FROM products.sales.by_customer", group_rows=rows
         )
     )
     assert _rows(payload, result) == [{"country": "AT"}]
@@ -1048,7 +1048,7 @@ def test_reader_masks_and_rows_apply_on_the_output(folder: Path) -> None:
     payload, result = run_query(
         _dataset_request(
             folder,
-            "SELECT DISTINCT country FROM shared.sales.by_customer ORDER BY 1",
+            "SELECT DISTINCT country FROM products.sales.by_customer ORDER BY 1",
             reader_masks=[{"column": "country", "action": "mask", "mask": "hash"}],
             reader_rows={"anyOf": [[{"column": "country", "op": "in", "values": ["DE"]}]]},
         )
@@ -1061,7 +1061,7 @@ def test_reader_masks_and_rows_apply_on_the_output(folder: Path) -> None:
 def test_output_column_not_recorded_is_hidden(folder: Path) -> None:
     request = _dataset_request(
         folder,
-        "SELECT * FROM shared.sales.by_customer LIMIT 1",
+        "SELECT * FROM products.sales.by_customer LIMIT 1",
         reader_masks=[{"column": "total", "action": "mask", "mask": "null"}],
     )
     request["tables"][0]["knownColumns"] = ["id", "total"]
@@ -1073,7 +1073,7 @@ def test_dataset_joins_with_the_readers_own_tables(folder: Path) -> None:
     payload, result = run_query(
         _dataset_request(
             folder,
-            "SELECT count(*) AS n FROM shared.sales.by_customer d "
+            "SELECT count(*) AS n FROM products.sales.by_customer d "
             "JOIN files.local.customers c ON c.id = d.id",
             group_masks=[{"column": "country", "action": "mask", "mask": "redact"}],
             reader_tables=True,
@@ -1083,7 +1083,7 @@ def test_dataset_joins_with_the_readers_own_tables(folder: Path) -> None:
 
 
 def test_dataset_sql_is_gated_against_its_inputs(folder: Path) -> None:
-    request = _dataset_request(folder, "SELECT * FROM shared.sales.by_customer")
+    request = _dataset_request(folder, "SELECT * FROM products.sales.by_customer")
     request["tables"][0]["dataset"]["sql"] = "SELECT * FROM read_csv('/etc/passwd')"
     payload, _ = run_query(request)
     assert payload["status"] == "error"
@@ -1121,10 +1121,47 @@ def test_describe_expands_star_and_unqualified_join_columns(folder: Path) -> Non
 
 
 def test_dataset_without_masks_still_hides_unrecorded_columns(folder: Path) -> None:
-    request = _dataset_request(folder, "SELECT * FROM shared.sales.by_customer LIMIT 1")
+    request = _dataset_request(folder, "SELECT * FROM products.sales.by_customer LIMIT 1")
     request["tables"][0]["knownColumns"] = ["id", "country"]
     payload, result = run_query(request)
     assert list(_rows(payload, result)[0]) == ["id", "country"]
+
+
+def test_chained_data_product_reads_upstream_output_port(folder: Path) -> None:
+    base = _request(
+        folder,
+        "SELECT country, grand_total FROM products.exec_rollup.by_country ORDER BY country",
+        maskSalt="salt-chain",
+    )
+    raw_inputs = [dict(t) for t in base["tables"]]
+    upstream_port: dict[str, Any] = {
+        "source": "products",
+        "schema": "sales",
+        "table": "by_customer",
+        "location": {"kind": "dataset"},
+        "dataset": {"sql": DATASET_SQL, "inputs": raw_inputs},
+        "knownColumns": ["id", "country", "total"],
+    }
+    downstream_port: dict[str, Any] = {
+        "source": "products",
+        "schema": "exec_rollup",
+        "table": "by_country",
+        "location": {"kind": "dataset"},
+        "dataset": {
+            "sql": (
+                "SELECT country, sum(total) AS grand_total "
+                "FROM products.sales.by_customer GROUP BY 1"
+            ),
+            "inputs": [upstream_port],
+        },
+        "knownColumns": ["country", "grand_total"],
+    }
+    base["tables"] = [downstream_port]
+    payload, result = run_query(base)
+    assert payload["status"] == "success", payload
+    rows = _rows(payload, result)
+    assert [r["country"] for r in rows] == ["AT", "DE", "FR"]
+    assert sum(r["grand_total"] for r in rows) == sum(i * 2 for i in range(300))
 
 
 def test_describe_marks_columns_no_table_feeds(folder: Path) -> None:

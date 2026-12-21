@@ -3,13 +3,13 @@
 
 # Classifyre API
 
-**Backend service of Classifyre, the sovereign data governance platform — REST API, scan orchestration, masking, access control, the read audit and the SQL gateway.**
+**Backend service of Classifyre — REST API, Data Products (Bitol ODPS v1.1 + ODCS v3.2), masking, access control, MCP server, read audit and PostgreSQL SQL gateway.**
 
 </div>
 
-Classifyre is a sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; people use the result in SQL, Excel, Power BI and AI agents. Every read is logged; nothing leaves your servers.
+Classifyre is a 100% Apache-2.0 sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; teams publish versioned, contract-enforced **Data Products** (`products.<slug>.<port>`) with self-policing Certification; and people consume them in SQL, Excel, Power BI and AI agents over MCP. Every read is logged; nothing leaves your servers.
 
-This `classifyre/api` image is the Classifyre backend (NestJS): it serves the REST API and WebSockets, orchestrates scans, runs the background job queues (pg-boss) and semantic embeddings, and spawns scan workers. It is one of three service images — together with [`classifyre/web`](https://hub.docker.com/r/classifyre/web) (frontend) and [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) (scan jobs) — composed into the [`classifyre/all-in-one`](https://hub.docker.com/r/classifyre/all-in-one) image and deployed separately by the [`classifyre/classifyre-core`](https://hub.docker.com/r/classifyre/classifyre-core) Helm chart.
+This `classifyre/api` image is the Classifyre backend (NestJS): it serves the REST API, WebSockets, MCP server, and PostgreSQL-compatible SQL gateway; enforces Data Product contracts, owner consent, and health/certification checks; orchestrates scans and DuckDB query execution; and runs background job queues (pg-boss) and semantic embeddings. It is one of three service images — together with [`classifyre/web`](https://hub.docker.com/r/classifyre/web) (frontend) and [`classifyre/cli`](https://hub.docker.com/r/classifyre/cli) (scan & query workers) — composed into the [`classifyre/all-in-one`](https://hub.docker.com/r/classifyre/all-in-one) image and deployed separately by the [`classifyre/classifyre-core`](https://hub.docker.com/r/classifyre/classifyre-core) Helm chart.
 
 You normally don't run this image by hand: use the [all-in-one image](https://hub.docker.com/r/classifyre/all-in-one) for local use or the [Helm chart](https://github.com/classifyre/classifyre/tree/develop/helm) for Kubernetes.
 

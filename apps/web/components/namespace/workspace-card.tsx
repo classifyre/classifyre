@@ -16,12 +16,12 @@ import { useLocalePath } from "@/lib/app-path";
 export function WorkspaceCardSkeleton() {
   return (
     <Card aria-hidden="true" className="gap-0 overflow-hidden py-0 shadow-none">
-      <Skeleton className="aspect-[16/8.5] w-full rounded-none bg-muted" />
+      <Skeleton className="aspect-[16/8.5] w-full rounded-none" />
       <CardContent className="space-y-4 p-5">
-        <Skeleton className="h-5 w-2/3 bg-muted" />
-        <Skeleton className="h-3 w-1/2 bg-muted" />
-        <Skeleton className="h-10 w-full bg-muted" />
-        <Skeleton className="ml-auto h-4 w-16 bg-muted" />
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="ml-auto h-4 w-16" />
       </CardContent>
     </Card>
   );

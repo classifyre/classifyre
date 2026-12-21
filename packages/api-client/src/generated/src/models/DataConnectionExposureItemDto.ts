@@ -63,7 +63,8 @@ export interface DataConnectionExposureItemDto {
  */
 export const DataConnectionExposureItemDtoTypeEnum = {
     Source: 'source',
-    Asset: 'asset'
+    Asset: 'asset',
+    DataProduct: 'data_product'
 } as const;
 export type DataConnectionExposureItemDtoTypeEnum = typeof DataConnectionExposureItemDtoTypeEnum[keyof typeof DataConnectionExposureItemDtoTypeEnum];
 

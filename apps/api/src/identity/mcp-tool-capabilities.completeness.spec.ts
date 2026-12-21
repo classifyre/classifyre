@@ -60,7 +60,7 @@ describe('MCP tool capabilities', () => {
     expect(Object.values(tools).every((tool) => tool.enabled)).toBe(true);
   });
 
-  it('leaves a viewer only read-only tools, data-request submission and owner naming', () => {
+  it('leaves a viewer only read-only tools, proposing Data Products and owner naming', () => {
     const viewer = BUILT_IN_ROLES.find((role) => role.key === 'viewer');
     const restricted = buildServer(new Set(viewer?.capabilities));
     const enabledWrites = Object.entries(restricted)
@@ -71,15 +71,17 @@ describe('MCP tool capabilities', () => {
       .sort();
     // set_asset_owner, update_asset_governance, and access-request decisions
     // are listed like their REST routes; GovernanceService and
-    // AccessRequestsService enforce owner/steward/access.manage live per resource.
+    // AccessRequestsService enforce owner/steward/access.manage live per resource;
+    // a table's owner decides Data Product consent, checked per table.
     expect(enabledWrites).toEqual([
-      'add_data_request_comment',
       'approve_access_request',
-      'create_data_request',
+      'create_data_product',
+      'decide_data_product_consent',
       'deny_access_request',
+      'request_data_product_access',
       'set_asset_owner',
-      'submit_data_request',
       'update_asset_governance',
+      'update_data_product',
     ]);
     expect(restricted.search_findings?.enabled).toBe(true);
     expect(restricted.update_source?.enabled).toBe(false);

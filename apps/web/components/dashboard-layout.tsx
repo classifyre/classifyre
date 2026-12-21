@@ -8,7 +8,6 @@ import {
   SidebarTrigger,
 } from "@workspace/ui/components/sidebar";
 import { Separator } from "@workspace/ui/components/separator";
-import { AssistantFab } from "./assistant-workflow-provider";
 import { PublicViewBanner } from "./public-view-badge";
 import { useTenant } from "@/hooks/use-tenant";
 import { PausedWorkspaceBanner } from "./namespace/paused-workspace-banner";
@@ -61,7 +60,6 @@ export function DashboardLayout({
               {children}
             </div>
           </SidebarInset>
-          <AssistantFab />
         </DocumentTitleUpdater>
       </SidebarProvider>
     </ServerConfigContext.Provider>

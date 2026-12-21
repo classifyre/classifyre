@@ -2,7 +2,7 @@
 
 import { useNsPath } from "@/lib/ns-path";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRouteId } from "@/lib/use-route-id";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
@@ -26,6 +26,7 @@ import {
 } from "@workspace/ui/components";
 import { FindingsTable } from "@/components/findings-table";
 import dynamic from "next/dynamic";
+import { AssetActivity } from "@/components/asset-activity";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { AssetKindBadge } from "@/components/asset-kind-badge";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
@@ -51,14 +52,8 @@ import { UsageCard } from "@/components/governance/usage-card";
 import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
-import { AuditEventList } from "@/components/audit-history";
-import { useSharedDataset } from "@/lib/shared-datasets";
-import {
-  DatasetBadges,
-  DatasetDefinitionCard,
-  DatasetInputsCard,
-  DatasetOverviewCard,
-} from "@/components/shared-datasets/dataset-cards";
+import { useDataProductByPortAsset } from "@/lib/data-products";
+import { pathForPortAsset, versionPath } from "@/lib/data-product-paths";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -83,6 +78,7 @@ export default function AssetDetailPage() {
   const router = useRouter();
   const { t } = useTranslation();
   const assetId = useRouteId();
+  const assetTabParam = useSearchParams().get("tab");
 
   const [assetDetails, setAssetDetails] = useState<AssetListItemDto | null>(
     null,
@@ -115,7 +111,8 @@ export default function AssetDetailPage() {
   const columns = useAssetColumns(assetId);
   const quality = useAssetQuality(assetId);
   const [tab, setTab] = useState("overview");
-  const usage = useAssetUsage(assetId, useCan("activity.view"));
+  const canViewActivity = useCan("activity.view");
+  const usage = useAssetUsage(assetId, canViewActivity);
   const owner = governance.data?.roles.find(
     (role: { role: string }) => role.role === "OWNER",
   );
@@ -181,11 +178,30 @@ export default function AssetDetailPage() {
     };
   }, [assetId]);
 
-  // DQ §5.12: a shared dataset is an asset of the built-in source, with a
-  // definition of its own (its SQL, versions, inputs) and no findings.
-  const isDataset = assetDetails?.sourceType === "SHARED_DATASET";
-  const dataset = useSharedDataset(isDataset ? assetId : null);
-  const canViewActivity = useCan("activity.view");
+  // Backing asset of a Data Product Output Port (`sourceType === "DATA_PRODUCT"`).
+  const isOutputPort = assetDetails?.sourceType === "DATA_PRODUCT";
+  const outputPort = useDataProductByPortAsset(isOutputPort ? assetId : null);
+  // A port is managed inside its Data Product: open it there. Someone who may
+  // not see the product stays here, on the plain asset.
+  const portHref =
+    outputPort.product && outputPort.port
+      ? pathForPortAsset(outputPort.product, outputPort.port, assetTabParam)
+      : outputPort.product && outputPort.version
+        ? versionPath(outputPort.product, outputPort.version.version)
+        : null;
+  useEffect(() => {
+    if (portHref) router.replace(nsPath(portHref));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [portHref]);
+
+  // The tab that opens by itself is in the URL too, like one that is picked.
+  const shown = Boolean(assetDetails) && !outputPort.loading && !portHref;
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!shown || url.searchParams.has("tab")) return;
+    url.searchParams.set("tab", "overview");
+    window.history.replaceState(null, "", url);
+  }, [shown]);
 
   const sourceId = sourceMeta?.id || assetDetails?.sourceId;
   const sourceLabel = sourceMeta?.name || t("assets.detail.unknownSource");
@@ -210,7 +226,7 @@ export default function AssetDetailPage() {
 
   useEntityDocumentTitle(assetLabel !== assetId ? assetLabel : null);
 
-  if (loading) {
+  if (loading || (isOutputPort && (outputPort.loading || portHref))) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Spinner size="lg" label={t("assets.detail.loading")} />
@@ -259,14 +275,8 @@ export default function AssetDetailPage() {
               <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
                 {t("assets.detail.title")}
               </h1>
-              {isDataset ? (
-                dataset.data && <DatasetBadges dataset={dataset.data} />
-              ) : (
-                <>
-                  <AssetKindBadge kind={assetDetails.assetType} />
-                  <Badge variant="outline">{assetDetails.sourceType}</Badge>
-                </>
-              )}
+              <AssetKindBadge kind={assetDetails.assetType} />
+              <Badge variant="outline">{assetDetails.sourceType}</Badge>
               {governance.data && (
                 <GovernanceBadge status={governance.data.status} />
               )}
@@ -302,26 +312,17 @@ export default function AssetDetailPage() {
             </p>
           </div>
         </div>
-        {isDataset ? (
+        {sourceId && (
           <Button size="sm" asChild>
-            <Link href={nsPath("/assets?tab=shared")}>
-              {t("sharedDatasets.allDatasets")}
+            <Link href={nsPath(`/sources/${sourceId}`)}>
+              {t("assets.detail.openSource")}
             </Link>
           </Button>
-        ) : (
-          sourceId && (
-            <Button size="sm" asChild>
-              <Link href={nsPath(`/sources/${sourceId}`)}>
-                {t("assets.detail.openSource")}
-              </Link>
-            </Button>
-          )
         )}
       </div>
 
       {lockedFilters && (
         <Tabs
-          key={isDataset ? "dataset" : "asset"}
           value={tab}
           onValueChange={setTab}
           urlParam="tab"
@@ -331,33 +332,26 @@ export default function AssetDetailPage() {
             <TabsTrigger value="overview" data-testid="asset-overview-tab">
               {t("governance.overviewTab")}
             </TabsTrigger>
-            {isDataset && (
-              <TabsTrigger value="definition" data-testid="dataset-definition-tab">
-                {t("sharedDatasets.definitionTab")}
-              </TabsTrigger>
-            )}
             <TabsTrigger value="governance" data-testid="asset-governance-tab">
               {t("governance.tab")}
             </TabsTrigger>
-            {!isDataset && (
-              <TabsTrigger value="findings">
-                {t("correlation.findingsTab")}
-              </TabsTrigger>
-            )}
+            <TabsTrigger value="findings">
+              {t("correlation.findingsTab")}
+            </TabsTrigger>
             <TabsTrigger
               value="connections"
               data-testid="asset-connections-tab"
             >
               {t("explore.assetTab")}
             </TabsTrigger>
+            {canViewActivity && (
+              <TabsTrigger value="activity" data-testid="asset-activity-tab">
+                {t("dataQuery.objectView.subtabs.activity")}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="data" data-testid="asset-data-tab-trigger">
               {t("dataQuery.assetTab")}
             </TabsTrigger>
-            {isDataset && canViewActivity && (
-              <TabsTrigger value="activity" data-testid="dataset-activity-tab">
-                {t("sharedDatasets.activityTab")}
-              </TabsTrigger>
-            )}
           </TabsList>
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-3">
@@ -369,13 +363,6 @@ export default function AssetDetailPage() {
                     onOpen={() => setTab("governance")}
                   />
                 )}
-                {isDataset && dataset.data && (
-                  <DatasetOverviewCard
-                    dataset={dataset.data}
-                    onChange={dataset.setData}
-                  />
-                )}
-                {!isDataset && (
                 <Card className="lg:col-span-2">
                   <CardHeader>
                     <CardTitle>{t("assets.detail.metadata")}</CardTitle>
@@ -451,7 +438,6 @@ export default function AssetDetailPage() {
                     </div>
                   </CardContent>
                 </Card>
-                )}
               </div>
               <div className="space-y-4">
                 {(usage.data || usage.loading) && (
@@ -459,36 +445,13 @@ export default function AssetDetailPage() {
                 )}
               </div>
             </div>
-            {!isDataset &&
-              assetDetails.metadata &&
+            {assetDetails.metadata &&
               Object.keys(assetDetails.metadata).length > 0 && (
                 <AssetMetadataCard metadata={assetDetails.metadata} />
               )}
           </TabsContent>
-          {isDataset && (
-            <TabsContent value="definition" className="space-y-4">
-              {dataset.data ? (
-                <DatasetDefinitionCard dataset={dataset.data} />
-              ) : (
-                <Spinner />
-              )}
-            </TabsContent>
-          )}
           <TabsContent value="governance" className="space-y-4">
             <AssetGovernanceView
-              extraSteps={
-                isDataset && dataset.data
-                  ? [
-                      {
-                        id: "inputs",
-                        title: t("sharedDatasets.inputs.step"),
-                        description: t("sharedDatasets.inputs.stepDesc"),
-                        complete: !dataset.data.inputs.some((i) => i.blocked),
-                        content: <DatasetInputsCard dataset={dataset.data} />,
-                      },
-                    ]
-                  : []
-              }
               governance={governance.data}
               loading={governance.loading}
               onChange={governance.setData}
@@ -506,11 +469,6 @@ export default function AssetDetailPage() {
               sourceHref={sourceId ? nsPath(`/sources/${sourceId}`) : undefined}
             />
           </TabsContent>
-          {isDataset && canViewActivity && (
-            <TabsContent value="activity" className="space-y-4">
-              <AuditEventList filter={{ resource: `asset:${assetDetails.id}` }} />
-            </TabsContent>
-          )}
           <TabsContent value="findings" className="space-y-4">
             <Suspense>
               <FindingsTable lockedFilters={lockedFilters} />
@@ -534,6 +492,11 @@ export default function AssetDetailPage() {
           <TabsContent value="connections" className="space-y-4">
             <ExploreWorkspace mode="asset" assetId={assetDetails.id} />
           </TabsContent>
+          {canViewActivity && (
+            <TabsContent value="activity">
+              <AssetActivity assetIds={[assetDetails.id]} />
+            </TabsContent>
+          )}
           <TabsContent value="data" className="space-y-4">
             <AssetDataTab
               catalog={queryCatalog}

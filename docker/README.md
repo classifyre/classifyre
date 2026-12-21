@@ -1,10 +1,12 @@
-# Classifyre – Sovereign Data Governance Platform (All-in-One Docker Image)
+# Classifyre – Sovereign Data Governance & Data Products (All-in-One Docker Image)
 
-Sovereign data governance in one container. Classifyre finds personal data
-and secrets across the systems you already run, masks them automatically inside
-the query, and lets people read everything with SQL, Excel and Power BI, with
-every read logged. Everything is Apache-2.0, including sign-in, roles and
-masking.
+Sovereign data governance and enforced Data Products in one container. Classifyre
+finds personal data and secrets across the systems you already run, masks them
+automatically inside the query, packages live cross-source SQL and externally
+built tables (dbt, Databricks, Spark) into versioned **Bitol ODPS v1.1 / ODCS
+v3.2 Data Products**, and lets people and AI agents (MCP) read everything with
+SQL, Excel and Power BI — with every read logged. Everything is Apache-2.0,
+including sign-in, roles, masking, and Data Products.
 
 The container holds the whole product: the web UI, the API, the background
 worker, the Python scan workers, and a PostgreSQL database. One `docker run`, no
@@ -59,15 +61,19 @@ the container, and there is no telemetry you have not opted into.
 ### What to do next
 
 1. **Add a source** — a folder you mounted, an S3 bucket, Confluence, Jira, a
-   Git repository, a database. Sources live under *Sources → New*.
+   Git repository, a database, or a lakehouse. Sources live under *Sources → New*.
 2. **Turn on detectors** — these decide what counts as personal data or a
-   secret, and so which columns get masked.
+   secret, and so which columns get masked or hard-blocked as Restricted.
 3. **Run a scan**, then open the **SQL** page: classified columns come back
    masked until someone is granted the unmasked role.
-4. **Connect Power BI, Excel or DBeaver** through a SQL connection
-   ([below](#connecting-power-bi-excel-and-other-sql-clients)), and check the
-   activity log to see who read what.
-5. If something does leak, work the findings into **cases**.
+4. **Publish a Data Product** — package live cross-source SQL or an externally
+   built table (dbt, Databricks, Spark) into a versioned, contract-enforced
+   Data Product (`products.<slug>.<port>`) with owner sign-off and Bitol ODPS
+   v1.1 / ODCS v3.2 export.
+5. **Connect Power BI, Excel, DBeaver or an MCP AI agent** through a SQL
+   connection ([below](#connecting-power-bi-excel-and-other-sql-clients)) or
+   **Settings → MCP Server**, and check the activity log to see who read what.
+6. If something does leak, work the findings into **cases**.
 
 ---
 
@@ -118,8 +124,9 @@ Kubernetes Jobs.
 ## Connecting Power BI, Excel and other SQL clients
 
 The API also runs a SQL gateway: BI tools, `psql`, JDBC and ODBC clients connect
-with a **SQL connection** made in the app, and read through the same masks and
-grants as the SQL page. Every read lands in the activity log.
+with a **SQL connection** made in the app, and read governed tables and
+versioned **Data Products** (`products.<slug>.<port>`) through the same masks
+and grants as the SQL page. Every read lands in the activity log.
 
 The gateway is on by default and listens on **5433** — not 5432, which the
 bundled PostgreSQL holds inside the container (and a laptop often has its own).

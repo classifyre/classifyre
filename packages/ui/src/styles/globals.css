@@ -43,6 +43,12 @@
   --destructive: #ff2b2b;
   --destructive-foreground: #ffffff;
 
+  /* Loading placeholders: a quiet grey a shade off the surface they sit on,
+     with a softer band sweeping across. Never the accent: a page full of
+     acid-green blocks read as an alarm rather than as "on its way". */
+  --skeleton: #e4e4e4;
+  --skeleton-highlight: #f2f2f2;
+
   /* Borders */
   --border: #0a0a0a;
   --input: #ffffff;
@@ -97,6 +103,9 @@
   --destructive: #ff2b2b;
   --destructive-foreground: #ffffff;
 
+  --skeleton: #1e1e1e;
+  --skeleton-highlight: #2a2a2a;
+
   --border: #f5f5f5;
   --input: #0a0a0a;
   --ring: #f5f5f5;
@@ -146,6 +155,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-highlight: var(--skeleton-highlight);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -345,5 +356,95 @@
 
   to {
     transform: translateX(-50%);
+  }
+}
+
+/* The loading placeholder (<Skeleton>): a band of light drifting across a
+   grey block, slow enough to read as waiting rather than as blinking. A block
+   on a dark or inverted surface sets --skeleton / --skeleton-highlight. */
+@keyframes classifyre-skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/*
+ * Flow pictures: a short dash that travels a wire, and a list that drifts
+ * down. Both run at one linear speed (set the duration from the length, see
+ * `components/flow-diagram.tsx` in this package), so every part of a picture keeps the same
+ * tempo. On a path, set pathLength="1" and a stroke-dasharray of
+ * "<dash> <1 - dash>". With reduced motion the dash hides and the list stops.
+ */
+@keyframes classifyre-flow-dash {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes classifyre-flow-reel {
+  from {
+    transform: translateY(-50%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@utility flow-pulse {
+  stroke-dashoffset: 1;
+  animation: classifyre-flow-dash var(--flow-dur, 4s) linear infinite;
+  animation-delay: var(--flow-delay, 0s);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@utility flow-reel {
+  animation: classifyre-flow-reel var(--flow-dur, 12s) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility skeleton-shimmer {
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    var(--skeleton-highlight) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation:
+    classifyre-skeleton-in 240ms ease-out both,
+    classifyre-skeleton-sweep 1.8s cubic-bezier(0.4, 0, 0.6, 1) 240ms infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    background-image: none;
+    animation: none;
+  }
+}
+
+/* Fades in rather than popping: a load that ends quickly never flashes. */
+@keyframes classifyre-skeleton-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }

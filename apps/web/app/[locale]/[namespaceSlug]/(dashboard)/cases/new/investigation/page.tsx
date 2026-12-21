@@ -7,7 +7,6 @@ import { ArrowLeft, ExternalLink, FolderPlus, Loader2, Sparkles } from "lucide-r
 import { toast } from "sonner";
 import {
   api,
-  type AssistantUiAction,
   type CreateCaseDto,
   type InquiryResponseDto,
 } from "@workspace/api-client";
@@ -37,14 +36,11 @@ import {
   EMPTY_CASE_DETAILS,
   type CaseDetailsValues,
 } from "@/components/case-details-form";
-import { useRegisterAssistantBridge } from "@/components/assistant-workflow-provider";
 import { useScrollSpy } from "@/hooks/use-scroll-spy";
 import { useTranslation } from "@/hooks/use-translation";
 import { CaseCleanupSettings } from "@/components/case-cleanup/case-cleanup-settings";
 import {
-  CLEANUP_KEYS,
   NO_CLEANUP,
-  type CleanupKey,
   type CleanupValues,
 } from "@/components/case-cleanup/cleanup-rules";
 
@@ -200,52 +196,6 @@ function NewCasePageInner() {
 
   const setSelection = (id: string, next: InquirySelection) =>
     setSelectionByInquiry((prev) => new Map(prev).set(id, next));
-
-  // ── Assistant bridge ──────────────────────────────────────────────────────
-
-  const assistantBridge = React.useMemo(
-    () => ({
-      contextKey: "case.create" as const,
-      canOpen: true,
-      getContext: () => ({
-        key: "case.create" as const,
-        route: "/cases/new/investigation",
-        title: "Case Builder Assistant",
-        entityId: null,
-        values: { ...details, inquiryIds: selectedInquiryIds, ...cleanup },
-        schema: null,
-        validation: { isValid: true, missingFields: [], errors: [] },
-        metadata: {},
-      }),
-      applyAction: (action: AssistantUiAction) => {
-        if (action.type !== "patch_fields") return;
-        for (const patch of action.patches) {
-          if (patch.path === "inquiryIds") {
-            setSelectedInquiryIds(
-              Array.isArray(patch.value) ? patch.value.map(String) : [],
-            );
-          } else if ((CLEANUP_KEYS as readonly string[]).includes(patch.path)) {
-            const key = patch.path as CleanupKey;
-            setCleanup((prev) => ({
-              ...prev,
-              [key]: patch.value === true || patch.value === "true",
-            }));
-          } else if (
-            patch.path === "title" ||
-            patch.path === "description" ||
-            patch.path === "severity" ||
-            patch.path === "assignee"
-          ) {
-            const key = patch.path;
-            setDetails((prev) => ({ ...prev, [key]: String(patch.value ?? "") }));
-          }
-        }
-      },
-    }),
-    [details, selectedInquiryIds, cleanup],
-  );
-
-  useRegisterAssistantBridge(assistantBridge);
 
   // ── Create ────────────────────────────────────────────────────────────────
 

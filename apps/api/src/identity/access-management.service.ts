@@ -78,6 +78,20 @@ function resourceIdOf(scopeId: string): string {
   return scopeId.split('/').slice(1).join('/');
 }
 
+export interface GrantChangedEvent {
+  action: 'added' | 'removed';
+  tenantId: string;
+  subjectType: string;
+  subjectId: string;
+  roleKey: string;
+  scopeType: GrantScopeType;
+  scopeId: string;
+}
+
+export type GrantChangedListener = (
+  event: GrantChangedEvent,
+) => Promise<void> | void;
+
 /**
  * Giving and removing access (docs/prd §10 item 11, §12.4). A grant can never
  * give more than its author holds where they give it, so access only ever
@@ -85,6 +99,8 @@ function resourceIdOf(scopeId: string): string {
  */
 @Injectable()
 export class AccessManagementService {
+  private readonly grantListeners: GrantChangedListener[] = [];
+
   constructor(
     private readonly tenancy: TenancyService,
     @Inject(IDENTITY) readonly identity: IdentityService,
@@ -92,6 +108,48 @@ export class AccessManagementService {
     private readonly cls: ClsService,
     private readonly registry: NamespaceRegistryService,
   ) {}
+
+  onGrantChanged(listener: GrantChangedListener): void {
+    this.grantListeners.push(listener);
+  }
+
+  private async notifyGrantChanged(event: GrantChangedEvent): Promise<void> {
+    if (!this.grantListeners.length) return;
+    const workspaceIds: string[] = [];
+    if (isResourceScope(event.scopeType)) {
+      const ws = resourceWorkspace(event.scopeId);
+      if (ws) workspaceIds.push(ws);
+    } else if (event.scopeType === 'workspace') {
+      workspaceIds.push(event.scopeId);
+    } else if (this.cls?.isActive() && this.cls.get<string>(CLS_NAMESPACE_ID)) {
+      workspaceIds.push(this.cls.get<string>(CLS_NAMESPACE_ID));
+    } else if (typeof this.registry?.list === 'function') {
+      try {
+        const namespaces = await this.registry.list();
+        for (const ns of namespaces) {
+          if (ns.id) workspaceIds.push(ns.id);
+        }
+      } catch {
+        // Registry unavailable: skip workspace fan-out.
+      }
+    }
+
+    for (const workspaceId of [...new Set(workspaceIds)]) {
+      try {
+        await this.inWorkspace(workspaceId, async () => {
+          for (const listener of this.grantListeners) {
+            try {
+              await listener(event);
+            } catch {
+              // Never fail a grant mutation because a downstream listener erred.
+            }
+          }
+        });
+      } catch {
+        // Workspace missing or unreadable: ignore.
+      }
+    }
+  }
 
   roles() {
     return BUILT_IN_ROLES.filter(
@@ -293,6 +351,15 @@ export class AccessManagementService {
         ...input,
       },
     );
+    await this.notifyGrantChanged({
+      action: 'added',
+      tenantId: principal.tenant.id,
+      subjectType: input.subjectType,
+      subjectId: input.subjectId,
+      roleKey: input.roleKey,
+      scopeType: input.scopeType,
+      scopeId: input.scopeId,
+    });
     const [view] = await this.label(principal, [
       {
         id,
@@ -344,6 +411,15 @@ export class AccessManagementService {
         scopeId: grant.scopeId,
       },
     );
+    await this.notifyGrantChanged({
+      action: 'removed',
+      tenantId: principal.tenant.id,
+      subjectType: grant.subjectType,
+      subjectId: grant.subjectId,
+      roleKey: grant.roleKey,
+      scopeType: grant.scopeType,
+      scopeId: grant.scopeId,
+    });
     // What was removed, labelled like the list: the trail names it and the
     // caller can say what went.
     const [view] = await this.label(principal, [grant]);

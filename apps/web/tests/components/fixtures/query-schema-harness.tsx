@@ -83,6 +83,7 @@ const CATALOG: QueryCatalog = {
 export function QuerySchemaHarness() {
   const [openedSql, setOpenedSql] = React.useState("");
   const [openedTable, setOpenedTable] = React.useState("");
+  const [started, setStarted] = React.useState("");
 
   return (
     <NamespaceProvider slug="demo">
@@ -94,12 +95,18 @@ export function QuerySchemaHarness() {
           catalog={CATALOG}
           scopeKey="ct-workspace"
           onOpenInSql={(sql) => setOpenedSql(sql)}
+          onStartProduct={(spec) =>
+            setStarted(spec.tables.map((table) => table.sqlName).join(","))
+          }
           onOpenTable={(tbl: QueryCatalogTable, _src: QueryCatalogSource) =>
             setOpenedTable(tbl.sqlName)
           }
         />
         <output data-testid="harness-opened-sql" className="sr-only">
           {openedSql}
+        </output>
+        <output data-testid="harness-started-product" className="sr-only">
+          {started}
         </output>
         <output data-testid="harness-opened-table" className="sr-only">
           {openedTable}

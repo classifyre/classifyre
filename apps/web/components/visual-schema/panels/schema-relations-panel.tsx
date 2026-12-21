@@ -10,11 +10,11 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  DATA_REQUEST_CARDINALITIES,
-  DATA_REQUEST_JOIN_TYPES,
-  type DataRequestCardinality,
-  type DataRequestJoinType,
-} from "@workspace/schemas/data-request";
+  VISUAL_QUERY_CARDINALITIES,
+  VISUAL_QUERY_JOIN_TYPES,
+  type VisualQueryCardinality,
+  type VisualQueryJoinType,
+} from "@workspace/schemas/visual-query";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -66,9 +66,9 @@ export function SchemaRelationsPanel({
   const [leftColumn, setLeftColumn] = React.useState("");
   const [rightTableId, setRightTableId] = React.useState("");
   const [rightColumn, setRightColumn] = React.useState("");
-  const [joinType, setJoinType] = React.useState<DataRequestJoinType>("INNER");
+  const [joinType, setJoinType] = React.useState<VisualQueryJoinType>("INNER");
   const [cardinality, setCardinality] =
-    React.useState<DataRequestCardinality>("N-1");
+    React.useState<VisualQueryCardinality>("N-1");
 
   const tablesById = React.useMemo(
     () => new Map(spec.tables.map((tbl) => [tbl.id, tbl])),
@@ -439,13 +439,13 @@ export function SchemaRelationsPanel({
                 </label>
                 <Select
                   value={joinType}
-                  onValueChange={(v) => setJoinType(v as DataRequestJoinType)}
+                  onValueChange={(v) => setJoinType(v as VisualQueryJoinType)}
                 >
                   <SelectTrigger className="h-8 font-mono text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {DATA_REQUEST_JOIN_TYPES.map((jt) => (
+                    {VISUAL_QUERY_JOIN_TYPES.map((jt) => (
                       <SelectItem key={jt} value={jt} className="font-mono text-xs">
                         {jt === "FULL" ? "FULL OUTER JOIN" : `${jt} JOIN`}
                       </SelectItem>
@@ -460,14 +460,14 @@ export function SchemaRelationsPanel({
                 <Select
                   value={cardinality}
                   onValueChange={(v) =>
-                    setCardinality(v as DataRequestCardinality)
+                    setCardinality(v as VisualQueryCardinality)
                   }
                 >
                   <SelectTrigger className="h-8 font-mono text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {DATA_REQUEST_CARDINALITIES.map((c) => (
+                    {VISUAL_QUERY_CARDINALITIES.map((c) => (
                       <SelectItem key={c} value={c} className="font-mono text-xs">
                         {c}
                       </SelectItem>

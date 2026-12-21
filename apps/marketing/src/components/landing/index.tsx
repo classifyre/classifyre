@@ -1,6 +1,7 @@
 import type { Locale } from "@site/src/lib/locale";
 
 import { Convert } from "@site/src/components/landing/convert";
+import { DataProductsSpotlight } from "@site/src/components/landing/data-products-spotlight";
 import { Faq } from "@site/src/components/landing/faq";
 import { Hero } from "@site/src/components/landing/hero";
 import { Journey } from "@site/src/components/landing/journey";
@@ -37,6 +38,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         <Tension locale={locale} />
         <SourcesTape locale={locale} />
         <Journey locale={locale} />
+        <DataProductsSpotlight locale={locale} />
         <Sectors locale={locale} />
         <Convert locale={locale} />
         <Faq locale={locale} />

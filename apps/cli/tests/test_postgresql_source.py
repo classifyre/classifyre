@@ -601,3 +601,75 @@ async def test_postgresql_fetch_content_pages_batches_for_all_strategy(
     assert len(pages) == 12
     assert "user1" in pages[0]
     assert "user12" in pages[11]
+
+
+class _CatalogCursor:
+    """Answers the catalog queries of table and column discovery like PostgreSQL
+    does: information_schema knows nothing of materialized views."""
+
+    def __init__(self) -> None:
+        self._rows: list[tuple[Any, ...]] = []
+
+    def execute(self, query: str, params: Any = None) -> None:
+        if "information_schema.tables" in query:
+            self._rows = [("shop", "orders", "BASE TABLE")]
+            if "'VIEW'" in query:
+                self._rows.append(("staging", "stg_orders", "VIEW"))
+        elif "pg_matviews" in query:
+            self._rows = [("marts", "daily_revenue"), ("pg_catalog", "hidden")]
+        elif "information_schema.columns" in query:
+            row = ("order_id", "text", "NO") if "is_nullable" in query else ("order_id",)
+            self._rows = [row] if params and params[1] == "orders" else []
+        elif "pg_attribute" in query:
+            self._rows = [("order_date", "date", True), ("net_revenue", "numeric", True)]
+        else:
+            self._rows = []
+
+    def fetchall(self) -> list[tuple[Any, ...]]:
+        return list(self._rows)
+
+    def __enter__(self) -> _CatalogCursor:
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        return None
+
+
+class _CatalogConnection(_DummyConnection):
+    def cursor(self) -> _CatalogCursor:  # type: ignore[override]
+        return _CatalogCursor()
+
+
+def test_postgresql_discovers_materialized_views_with_their_columns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # dbt's ``materialized_view`` models are what a data team shares as a table:
+    # information_schema lists neither them nor their columns.
+    source = PostgreSQLSource(_recipe())
+    monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _CatalogConnection())
+
+    tables = source._list_tables_for_database("app")
+
+    assert [(t.schema, t.table, t.object_type) for t in tables] == [
+        ("shop", "orders", "TABLE"),
+        ("staging", "stg_orders", "VIEW"),
+        ("marts", "daily_revenue", "VIEW"),
+    ]
+    matview = tables[2]
+    assert source._available_columns(matview) == ["order_date", "net_revenue"]
+    assert source._available_column_types(matview) == {
+        "order_date": "date",
+        "net_revenue": "numeric",
+    }
+    assert source._available_columns(tables[0]) == ["order_id"]
+
+
+def test_postgresql_leaves_materialized_views_out_without_views(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = PostgreSQLSource(
+        _recipe(optional={"scope": {"database": "app", "include_views": False}})
+    )
+    monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _CatalogConnection())
+
+    assert all(t.object_type == "TABLE" for t in source._list_tables_for_database("app"))

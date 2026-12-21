@@ -3,11 +3,11 @@
 
 # Classifyre CLI
 
-**Scan worker of Classifyre, the sovereign data governance platform — source extraction, text/OCR/transcription and detector execution.**
+**Scan & DuckDB query worker of Classifyre — source extraction, text/OCR/transcription, detector execution, and governed SQL / Data Products queries.**
 
 </div>
 
-Classifyre is a sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; people use the result in SQL, Excel, Power BI and AI agents. Every read is logged; nothing leaves your servers. This `classifyre/cli` image (Python) does the heavy lifting of every scan: it extracts content from sources (including image OCR, audio/video transcription and legacy Office conversion via LibreOffice), runs detector packs (secrets, PII, security, plus custom detectors) and streams findings back to the API in batches.
+Classifyre is a 100% Apache-2.0 sovereign data governance platform you run yourself: one governed way into the systems you already run (databases, lakehouses, dbt/Databricks/Spark outputs, file shares, Confluence, Jira, SharePoint, S3, Git). Departments, roles and groups from your directory decide who sees which tables, rows and columns; personal data is **masked inside the query** until someone is cleared to see it; teams publish versioned, contract-enforced **Data Products** (Bitol ODPS v1.1 + ODCS v3.2); and people use the result in SQL, Excel, Power BI and AI agents over MCP. Every read is logged; nothing leaves your servers. This `classifyre/cli` image (Python) does the heavy lifting of every scan and governed query: it extracts content from 40+ sources (including image OCR, audio/video transcription and legacy Office conversion via LibreOffice), runs detector packs (secrets, PII, security, plus custom detectors), executes masked cross-source DuckDB queries for governed tables and Live SQL Data Products, and streams findings back to the API in batches.
 
 It is one of three service images — with [`classifyre/api`](https://hub.docker.com/r/classifyre/api) (backend) and [`classifyre/web`](https://hub.docker.com/r/classifyre/web) (frontend) — composed into the [`classifyre/all-in-one`](https://hub.docker.com/r/classifyre/all-in-one) image and run as ephemeral Kubernetes Jobs by the [`classifyre/classifyre-core`](https://hub.docker.com/r/classifyre/classifyre-core) Helm chart.
 

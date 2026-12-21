@@ -73,3 +73,15 @@
 .visual-schema .react-flow__node.selected .react-flow__resize-control.line.bottom {
   border-color: var(--cb-select);
 }
+
+/* Lines from a column to the result row it feeds: quieter than joins. */
+.visual-schema .react-flow__edge.vs-result-edge .react-flow__edge-path {
+  stroke: color-mix(in oklab, var(--foreground) 35%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.visual-schema .react-flow__edge.vs-result-edge-active .react-flow__edge-path {
+  stroke: var(--cb-select);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}

@@ -109,8 +109,8 @@ name tables as SQL connections do, `"<source>.<schema>".<table>`.
   "shares": {
     "pellbrook": {
       "deliveries": {
-        "recent_orders": "SELECT order_id, order_date, customer_email, country FROM \"shared.partners\".eu_deliveries ORDER BY order_date DESC LIMIT 1000",
-        "monthly_eu_revenue": "SELECT CAST(date_trunc('month', order_date) AS DATE) AS month, round(sum(amount_eur)) AS revenue_eur FROM \"shared.partners\".eu_deliveries GROUP BY 1 ORDER BY 1"
+        "recent_orders": "SELECT order_id, order_date, customer_email, country FROM \"products.partners\".eu_deliveries ORDER BY order_date DESC LIMIT 1000",
+        "monthly_eu_revenue": "SELECT CAST(date_trunc('month', order_date) AS DATE) AS month, round(sum(amount_eur)) AS revenue_eur FROM \"products.partners\".eu_deliveries GROUP BY 1 ORDER BY 1"
       }
     }
   }

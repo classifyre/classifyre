@@ -80,12 +80,6 @@ export const ASSETS_TABLE_PRESETS = {
     ],
     controls: ["searchMode", "source", "schema", "governance", "export"],
   },
-  shared: {
-    columns: ["governance", "quality", "status", "updated"],
-    controls: ["searchMode", "governance"],
-    // A shared dataset is always owned: what is left to pick is its lifecycle.
-    governance: ["draft", "active", "deprecated", "retired"],
-  },
   // Under the map: the scanned list whole, every filter of it drawn there too.
   explore: { columns: EVERY_COLUMN, controls: EVERY_CONTROL },
 } satisfies Record<

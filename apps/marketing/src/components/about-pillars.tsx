@@ -10,7 +10,7 @@ import { Reveal } from "@site/src/components/reveal";
 /**
  * End-to-end platform pillars on the About page — aligned with the homepage
  * governance flow (Integrate & Detect → Group Access → Multi-Level Masking →
- * SQL & BI → Data Requests & Products → Audit & Quality).
+ * SQL & BI → Data Products → Audit & Quality).
  */
 
 type Pillar = {
@@ -47,28 +47,28 @@ const COPY: Record<
       {
         marker: "03 · Multi-level masking",
         title: "Column and row protection per group",
-        body: "Mask sensitive columns as redacted, last-four, deterministic hashed pseudonymisation, empty, or hidden — enforced inside the query engine on both source tables and shared datasets. Admins do not get unmasked values by default.",
+        body: "Mask sensitive columns as redacted, last-four, deterministic hashed pseudonymisation, empty, or hidden, and hard-block Restricted fields — enforced inside the query engine on both source tables and Data Products. Admins do not get unmasked values by default.",
         href: docs.masking,
         hrefLabel: "How masking works",
       },
       {
-        marker: "04 · SQL & BI access",
-        title: "Power BI, Excel, Tableau, and ODBC",
-        body: "Expose governed data over a standard PostgreSQL-compatible endpoint with personal, expiring TLS connections. Analysts query live in SQL, Power BI, Excel, or via MCP AI agents without shared database passwords.",
+        marker: "04 · SQL, BI & MCP access",
+        title: "Power BI, Excel, Tableau, ODBC & AI agents",
+        body: "Expose governed tables and Data Products over a PostgreSQL-compatible TLS endpoint with personal, expiring connections — plus MCP context contracts for Claude, ChatGPT, and Copilot without shared passwords.",
         href: docs.sqlConnections,
         hrefLabel: "SQL & BI connections",
       },
       {
-        marker: "05 · Requests & data products",
-        title: "Dataset requests and Shared Datasets",
-        body: "Business users request combined datasets on a visual join canvas or via structured workflows. Data teams review and publish governed live Shared Datasets that automatically inherit source masking as a strict floor.",
-        href: docs.sharedDatasets,
-        hrefLabel: "Shared datasets",
+        marker: "05 · Governed Data Products",
+        title: "Live SQL & external pipeline Data Products",
+        body: "Propose, claim, and publish Data Products from live cross-source SQL or dbt, Databricks, and Spark tables — with time-bound owner sign-off, unbreakable mask floors, zero-downtime v2 versioning, and Bitol ODPS v1.1 + ODCS v3.2.",
+        href: "/data-products/",
+        hrefLabel: "Explore Data Products",
       },
       {
-        marker: "06 · Audit & quality",
-        title: "SQL read log and data contracts",
-        body: "Every table read with SQL, export, permission change, and approval is logged with user and tool. Named owners, scheduled data quality checks, and open data contracts make compliance reviews straightforward.",
+        marker: "06 · Trust, audit & contracts",
+        title: "Self-policing Certification & open contracts",
+        body: "Every table read with SQL, export, permission change, and owner approval is logged with user and tool. Named owners, scheduled quality checks, self-suspending Certified badges, and Bitol ODCS v3.2 + ODPS v1.1 contracts keep audits straightforward.",
         href: docs.governance,
         hrefLabel: "Governance & audit",
       },
@@ -108,16 +108,16 @@ const COPY: Record<
         hrefLabel: "SQL- & BI-Verbindungen",
       },
       {
-        marker: "05 · Anfragen & Datenprodukte",
-        title: "Datenanfragen und Shared Datasets",
-        body: "Fachbereiche fordern kombinierte Datensätze auf einem visuellen Join-Canvas oder strukturiert an. Datenteams prüfen und veröffentlichen gesteuerte Live-Shared-Datasets, die alle Quellmasken automatisch als Untergrenze erben.",
-        href: docs.sharedDatasets,
-        hrefLabel: "Geteilte Datasets",
+        marker: "05 · Gesteuerte Data Products",
+        title: "Live-SQL- & externe Pipeline-Data-Products",
+        body: "Schlagen Sie Data Products vor, bauen Sie sie per Live-SQL oder binden Sie dbt-, Databricks- und Spark-Tabellen an – mit befristeter Owner-Freigabe, unabschwächbaren Masken, sicherem v2-Versioning und Bitol ODPS v1.1 + ODCS v3.2.",
+        href: "/de/data-products/",
+        hrefLabel: "Data Products entdecken",
       },
       {
-        marker: "06 · Audit & Qualität",
-        title: "SQL-Leseprotokoll und Datenverträge",
-        body: "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und Änderung wird mit Person und Werkzeug protokolliert. Klare Verantwortlichkeiten, geplante Qualitätsprüfungen und offene Datenverträge erleichtern jedes Audit.",
+        marker: "06 · Vertrauen, Audit & Verträge",
+        title: "Live-Zertifizierung & offene Verträge",
+        body: "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und Änderung wird mit Person und Werkzeug protokolliert. Klare Verantwortlichkeiten, geplante Qualitätsprüfungen, sich selbst prüfende Siegel und Bitol ODCS v3.2 + ODPS v1.1 erleichtern jedes Audit.",
         href: docs.governance,
         hrefLabel: "Governance & Audit",
       },
@@ -156,8 +156,9 @@ export function AboutPillars({ locale }: { locale: Locale }) {
                   <div className="mt-auto pt-2">
                     <a
                       href={pillar.href}
-                      target="_blank"
-                      rel="noreferrer"
+                      {...(pillar.href.startsWith("http")
+                        ? { target: "_blank", rel: "noreferrer" }
+                        : {})}
                       className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground underline-offset-4 hover:text-accent-foreground hover:underline dark:hover:text-accent"
                     >
                       {pillar.hrefLabel} →

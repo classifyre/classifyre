@@ -6,7 +6,8 @@ export type ShowcaseCategoryId =
   | "Reporting & Sharing"
   | "Risk & Compliance"
   | "DACH & EU Compliance"
-  | "Lakehouses & Sources";
+  | "Lakehouses & Sources"
+  | "Data Products";
 
 export type ShowcaseCategoryMeta = {
   id: ShowcaseCategoryId;
@@ -79,6 +80,17 @@ export const SHOWCASE_CATEGORIES: readonly ShowcaseCategoryMeta[] = [
     description: {
       en: "One catalog and one set of masking rules across Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure, Databricks, and file shares.",
       de: "Ein Katalog und ein Regelwerk über Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure, Databricks und Dateifreigaben.",
+    },
+  },
+  {
+    id: "Data Products",
+    label: {
+      en: "Data Products",
+      de: "Datenprodukte",
+    },
+    description: {
+      en: "Products with an owner, versions and consent: one SQL address for BI tools and AI agents, from live SQL to dbt marts.",
+      de: "Produkte mit Eigentümer, Versionen und Zustimmung: eine SQL-Adresse für BI-Tools und KI-Agenten, von Live-SQL bis zu dbt-Marts.",
     },
   },
 ];

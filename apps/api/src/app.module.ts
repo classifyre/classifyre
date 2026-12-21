@@ -29,8 +29,7 @@ import { FindingContentModule } from './finding-content/finding-content.module';
 import { GovernanceModule } from './governance/governance.module';
 import { SqlConnectionsModule } from './sql-connections/sql-connections.module';
 import { AccessRequestsModule } from './access-requests/access-requests.module';
-import { SharedDatasetsModule } from './shared-datasets/shared-datasets.module';
-import { DataRequestsModule } from './data-requests/data-requests.module';
+import { DataProductsModule } from './data-products/data-products.module';
 import { SqlGatewayModule } from './sql-gateway/sql-gateway.module';
 import { WebSocketModule } from './websocket/websocket.module';
 import { SchedulerModule } from './scheduler/scheduler.module';
@@ -50,7 +49,8 @@ import { AiClientService } from './ai';
 import { McpServerFactoryService } from './mcp-server.factory';
 import { McpToolsCatalogService } from './mcp-tools-catalog.service';
 import { McpToolExecutorService } from './mcp-tool-executor.service';
-import { AssistantService } from './assistant.service';
+import { AssistantService } from './assistant/assistant.service';
+import { AssistantChatsService } from './assistant/assistant-chats.service';
 import { AssistantMcpService } from './assistant/assistant-mcp.service';
 import { CasesService } from './cases.service';
 import { CaseworkSummaryService } from './casework-summary.service';
@@ -111,6 +111,7 @@ import {
   AiProviderConfigController,
   AiController,
   AssistantController,
+  AssistantChatsController,
   CustomDetectorExtractionsController,
   CustomDetectorTestsController,
   CasesController,
@@ -148,8 +149,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     GovernanceModule,
     SqlConnectionsModule,
     AccessRequestsModule,
-    SharedDatasetsModule,
-    DataRequestsModule,
+    DataProductsModule,
     SqlGatewayModule,
     DeploymentSettingsModule,
     WebSocketModule,
@@ -182,6 +182,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AiProviderConfigController,
     AiController,
     AssistantController,
+    AssistantChatsController,
     AgentsController,
     CasesController,
     CaseBoardController,
@@ -231,6 +232,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     McpToolsCatalogService,
     TenantMcpGatewayService,
     AssistantService,
+    AssistantChatsService,
     AssistantMcpService,
     AgentTriggerConsumer,
     AgentExecutorService,

@@ -15,19 +15,12 @@
 
 import * as runtime from '../runtime';
 import type {
-  AssistantControllerRespond200Response,
   AssistantControllerRespondRequest,
 } from '../models/index';
 import {
-    AssistantControllerRespond200ResponseFromJSON,
-    AssistantControllerRespond200ResponseToJSON,
     AssistantControllerRespondRequestFromJSON,
     AssistantControllerRespondRequestToJSON,
 } from '../models/index';
-
-export interface AssistantControllerParseUploadRequest {
-    file: Blob;
-}
 
 export interface AssistantControllerRespondOperationRequest {
     assistantControllerRespondRequest: AssistantControllerRespondRequest;
@@ -39,69 +32,10 @@ export interface AssistantControllerRespondOperationRequest {
 export class AssistantApi extends runtime.BaseAPI {
 
     /**
-     * Accepts csv/tsv/txt/md/log/json file and returns structured payload suitable for assistant context.
-     * Parse assistant chat upload
+     * Takes what the page shows and the conversation. Streams one JSON object per line: each step while it is worked out (step, step_done), then the reply with the changes it proposes (reply), or an error. Closing the connection stops it.
+     * Answer one message to the chat embedded in a page
      */
-    async assistantControllerParseUploadRaw(requestParameters: AssistantControllerParseUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>> {
-        if (requestParameters['file'] == null) {
-            throw new runtime.RequiredError(
-                'file',
-                'Required parameter "file" was null or undefined when calling assistantControllerParseUpload().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        const consumes: runtime.Consume[] = [
-            { contentType: 'multipart/form-data' },
-        ];
-        // @ts-ignore: canConsumeForm may be unused
-        const canConsumeForm = runtime.canConsumeForm(consumes);
-
-        let formParams: { append(param: string, value: any): any };
-        let useForm = false;
-        // use FormData to transmit files using content-type "multipart/form-data"
-        useForm = canConsumeForm;
-        if (useForm) {
-            formParams = new FormData();
-        } else {
-            formParams = new URLSearchParams();
-        }
-
-        if (requestParameters['file'] != null) {
-            formParams.append('file', requestParameters['file'] as any);
-        }
-
-
-        let urlPath = `/assistant/parse-upload`;
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-            body: formParams,
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse<any>(response);
-    }
-
-    /**
-     * Accepts csv/tsv/txt/md/log/json file and returns structured payload suitable for assistant context.
-     * Parse assistant chat upload
-     */
-    async assistantControllerParseUpload(requestParameters: AssistantControllerParseUploadRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
-        const response = await this.assistantControllerParseUploadRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Accepts the current page context and transcript, returns assistant text plus typed UI actions.
-     * Respond to a contextual assistant turn
-     */
-    async assistantControllerRespondRaw(requestParameters: AssistantControllerRespondOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AssistantControllerRespond200Response>> {
+    async assistantControllerRespondRaw(requestParameters: AssistantControllerRespondOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['assistantControllerRespondRequest'] == null) {
             throw new runtime.RequiredError(
                 'assistantControllerRespondRequest',
@@ -126,16 +60,15 @@ export class AssistantApi extends runtime.BaseAPI {
             body: AssistantControllerRespondRequestToJSON(requestParameters['assistantControllerRespondRequest']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => AssistantControllerRespond200ResponseFromJSON(jsonValue));
+        return new runtime.VoidApiResponse(response);
     }
 
     /**
-     * Accepts the current page context and transcript, returns assistant text plus typed UI actions.
-     * Respond to a contextual assistant turn
+     * Takes what the page shows and the conversation. Streams one JSON object per line: each step while it is worked out (step, step_done), then the reply with the changes it proposes (reply), or an error. Closing the connection stops it.
+     * Answer one message to the chat embedded in a page
      */
-    async assistantControllerRespond(requestParameters: AssistantControllerRespondOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AssistantControllerRespond200Response> {
-        const response = await this.assistantControllerRespondRaw(requestParameters, initOverrides);
-        return await response.value();
+    async assistantControllerRespond(requestParameters: AssistantControllerRespondOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.assistantControllerRespondRaw(requestParameters, initOverrides);
     }
 
 }

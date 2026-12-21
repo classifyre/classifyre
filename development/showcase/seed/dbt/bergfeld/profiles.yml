@@ -1,0 +1,12 @@
+bergfeld:
+  target: showcase
+  outputs:
+    showcase:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      port: 5432
+      user: postgres
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DATABASE', 'dp_commerce') }}"
+      schema: public
+      threads: 2

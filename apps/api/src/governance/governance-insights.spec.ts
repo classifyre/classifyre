@@ -5,12 +5,17 @@ import { GovernanceInsightsService } from './governance-insights.service';
  * The dashboard (GOV §5.7) and the usage behind it: the raw SQL runs on the
  * dev stack; here, what the service makes of its rows.
  */
-function service(rows: unknown[][], roles: unknown[] = []) {
+function service(
+  rows: unknown[][],
+  roles: unknown[] = [],
+  dataProducts: { badge: string }[] = [],
+) {
   const queryRaw = jest.fn();
   for (const result of rows) queryRaw.mockResolvedValueOnce(result);
   const prisma = {
     $queryRaw: queryRaw,
     governanceRole: { findMany: jest.fn().mockResolvedValue(roles) },
+    dataProduct: { findMany: jest.fn().mockResolvedValue(dataProducts) },
   };
   return {
     insights: new GovernanceInsightsService(prisma as never),
@@ -239,23 +244,23 @@ describe('GovernanceInsightsService.workspaceUsage', () => {
     return Prisma.sql(strings, ...values).sql;
   };
 
-  it('narrows to shared datasets or scanned assets (the assets page tabs)', async () => {
-    const shared = service([[], []]);
-    await shared.insights.workspaceUsage(null, { kind: 'shared' });
-    expect(sqlOf(shared.prisma.$queryRaw.mock.calls[0])).toContain(
-      "a.source_type::text = 'SHARED_DATASET'",
+  it('narrows to Data Product Output Ports or scanned assets', async () => {
+    const products = service([[], []]);
+    await products.insights.workspaceUsage(null, { kind: 'data_product' });
+    expect(sqlOf(products.prisma.$queryRaw.mock.calls[0])).toContain(
+      "a.source_type::text = 'DATA_PRODUCT'",
     );
 
     const raw = service([[], []]);
     await raw.insights.workspaceUsage(null, { kind: 'raw' });
     expect(sqlOf(raw.prisma.$queryRaw.mock.calls[0])).toContain(
-      "a.source_type::text <> 'SHARED_DATASET'",
+      "a.source_type::text <> 'DATA_PRODUCT'",
     );
 
     const any = service([[], []]);
     await any.insights.workspaceUsage(null, {});
     expect(sqlOf(any.prisma.$queryRaw.mock.calls[0])).not.toContain(
-      'SHARED_DATASET',
+      'DATA_PRODUCT',
     );
   });
 
@@ -277,11 +282,11 @@ describe('GovernanceInsightsService.workspaceUsage', () => {
     );
   });
 
-  it('refuses a kind other than raw or shared', async () => {
+  it('refuses a kind other than raw or data_product', async () => {
     const { insights } = service([[], []]);
     await expect(
       insights.workspaceUsage(null, { kind: 'other' }),
-    ).rejects.toThrow(/kind is raw or shared/);
+    ).rejects.toThrow(/kind is raw or data_product/);
   });
 
   it('refuses a governance filter the asset search does not know', async () => {
@@ -293,26 +298,33 @@ describe('GovernanceInsightsService.workspaceUsage', () => {
 });
 
 describe('GovernanceInsightsService.overview', () => {
-  it('maps the one row into the three cards', async () => {
-    const { insights } = service([
+  it('maps the one row into raw, governance, and dataProducts counts', async () => {
+    const { insights } = service(
       [
-        {
-          raw_total: 100n,
-          raw_new: 5n,
-          raw_updated: 7n,
-          governed: 40n,
-          ungoverned: 55n,
-          certified: 12n,
-          failing: 3n,
-          shared_total: 4n,
-          shared_certified: 1n,
-        },
+        [
+          {
+            raw_total: 100n,
+            raw_new: 5n,
+            raw_updated: 7n,
+            governed: 40n,
+            ungoverned: 55n,
+            certified: 12n,
+            failing: 3n,
+          },
+        ],
       ],
-    ]);
+      [],
+      [
+        { badge: 'certified' },
+        { badge: 'promoted' },
+        { badge: 'none' },
+        { badge: 'none' },
+      ],
+    );
     expect(await insights.overview()).toEqual({
       raw: { total: 100, new: 5, updated: 7 },
       governance: { governed: 40, ungoverned: 55, certified: 12, failing: 3 },
-      shared: { total: 4, certified: 1 },
+      dataProducts: { total: 4, certified: 1 },
     });
   });
 });

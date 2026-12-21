@@ -103,13 +103,13 @@ export class SearchAssetsFiltersDto extends OmitType(QueryAssetsDto, [
   responsibleRef?: string;
 
   @ApiPropertyOptional({
-    enum: ['raw', 'shared'],
+    enum: ['raw', 'data_product'],
     description:
-      '`raw`: assets scanned from sources; `shared`: shared datasets (DQ §5.12). Both when omitted.',
+      '`raw`: assets scanned from sources; `data_product`: Data Product Output Ports (RFC-DP-001). Both when omitted.',
   })
   @IsOptional()
-  @IsIn(['raw', 'shared'])
-  kind?: 'raw' | 'shared';
+  @IsIn(['raw', 'data_product'])
+  kind?: 'raw' | 'data_product';
 
   @ApiPropertyOptional({
     type: [String],
@@ -142,23 +142,6 @@ export class SearchAssetsFiltersDto extends OmitType(QueryAssetsDto, [
   @IsOptional()
   @IsIn(['failing'])
   quality?: 'failing';
-
-  @ApiPropertyOptional({
-    enum: ['live', 'blocked', 'unavailable', 'retired'],
-    description:
-      'Shared datasets that can be read now (`live`), are blocked, cannot be read (an input is missing), or are retired.',
-  })
-  @IsOptional()
-  @IsIn(['live', 'blocked', 'unavailable', 'retired'])
-  datasetState?: 'live' | 'blocked' | 'unavailable' | 'retired';
-
-  @ApiPropertyOptional({
-    description: 'Shared datasets promoted (true) or not (false).',
-  })
-  @IsOptional()
-  @Type(() => Boolean)
-  @IsBoolean()
-  promoted?: boolean;
 }
 
 const normalizeToStringArray = (value: unknown, uppercase = false) => {

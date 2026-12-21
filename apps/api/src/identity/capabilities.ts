@@ -242,7 +242,7 @@ export const CAPABILITIES = [
   {
     id: 'agent.use',
     scope: 'workspace',
-    description: 'Ask the assistant and use AI completion.',
+    description: 'Use AI inside the app: the canvas chat and AI suggestions.',
   },
   // Data out
   {
@@ -277,13 +277,32 @@ export const CAPABILITIES = [
       'Create your own SQL connections for BI tools and drivers (PostgreSQL protocol).',
   },
   {
-    // A saved query shared with groups as a governed dataset of its own
-    // (docs/prd/DQ-data-query.md §5.12). Owners and stewards of every table
-    // a dataset reads may share it without this.
-    id: 'dataset.publish',
+    // Governed Data Products (RFC-DP-001): discoverable packages exposing
+    // 1..N Output Ports under products.<slug>.<port_name>.
+    id: 'data_product.view',
     scope: 'workspace',
     description:
-      'Share a query over tables you can read as a dataset other groups read without access to those tables.',
+      'Discover and inspect Data Products in the storefront (metadata, Output Port schemas, quality health and sample queries — never rows).',
+  },
+  {
+    // Owners and stewards of every Input Port table may also publish a Data
+    // Product reading only their own tables without this capability.
+    id: 'data_product.publish',
+    scope: 'workspace',
+    description:
+      'Create Data Products, add or edit Output Ports, and publish versions over tables you can read.',
+  },
+  {
+    id: 'data_product.manage',
+    scope: 'workspace',
+    description:
+      'Approve or decline Data Product access requests, manage audience grants, toggle SQL connection exposure, and deprecate or retire Data Products.',
+  },
+  {
+    id: 'data_product.certify',
+    scope: 'workspace',
+    description:
+      'Certify a Data Product once it passes the automated Certification Gate.',
   },
   {
     id: 'data.connection.manage',

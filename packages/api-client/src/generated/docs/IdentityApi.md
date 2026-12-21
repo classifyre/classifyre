@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost*
 
 ## auditControllerList
 
-> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, channel, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder)
+> AuditEventsResponseDto auditControllerList(entityType, entityId, actor, channel, capability, operation, resource, search, before, limit, skip, sortBy, sortOrder, since, until)
 
 Changes made in this workspace, newest first
 
@@ -44,7 +44,7 @@ async function example() {
     capability: capability_example,
     // string (optional)
     operation: operation_example,
-    // string | Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>` or `asset:<id>`. (optional)
+    // string | Only events that touched this: `data` (SQL reads and data-reader grants), `source:<id>`, `asset:<id>` or `data_product:<id>`. Several, separated by commas, return the events of any of them. (optional)
     resource: resource_example,
     // string (optional)
     search: search_example,
@@ -58,6 +58,10 @@ async function example() {
     sortBy: sortBy_example,
     // 'ASC' | 'DESC' (optional)
     sortOrder: sortOrder_example,
+    // string | Only events from this time on (ISO 8601). (optional)
+    since: since_example,
+    // string | Only events before this time (ISO 8601). (optional)
+    until: until_example,
   } satisfies AuditControllerListRequest;
 
   try {
@@ -83,13 +87,15 @@ example().catch(console.error);
 | **channel** | `rest`, `mcp`, `sql`, `agent` |  | [Optional] [Defaults to `undefined`] [Enum: rest, mcp, sql, agent] |
 | **capability** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **operation** | `string` |  | [Optional] [Defaults to `undefined`] |
-| **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60; or &#x60;asset:&lt;id&gt;&#x60;. | [Optional] [Defaults to `undefined`] |
+| **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60;, &#x60;asset:&lt;id&gt;&#x60; or &#x60;data_product:&lt;id&gt;&#x60;. Several, separated by commas, return the events of any of them. | [Optional] [Defaults to `undefined`] |
 | **search** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **before** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **limit** | `number` |  | [Optional] [Defaults to `undefined`] |
 | **skip** | `number` |  | [Optional] [Defaults to `undefined`] |
 | **sortBy** | `OCCURRED_AT`, `ACTOR`, `OPERATION`, `ENTITY_TYPE`, `CAPABILITY` |  | [Optional] [Defaults to `undefined`] [Enum: OCCURRED_AT, ACTOR, OPERATION, ENTITY_TYPE, CAPABILITY] |
 | **sortOrder** | `ASC`, `DESC` |  | [Optional] [Defaults to `undefined`] [Enum: ASC, DESC] |
+| **since** | `string` | Only events from this time on (ISO 8601). | [Optional] [Defaults to `undefined`] |
+| **until** | `string` | Only events before this time (ISO 8601). | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

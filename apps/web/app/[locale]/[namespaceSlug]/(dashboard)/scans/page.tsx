@@ -25,6 +25,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
 } from "@workspace/ui/components";
 import { ScanWizard } from "@/components/scan-wizard";
 import { EChartBox } from "@/components/echart-box";
@@ -33,6 +34,7 @@ import { RunnersTable } from "@/components/runners-table";
 import { useTranslation } from "@/hooks/use-translation";
 import { cn } from "@workspace/ui/lib/utils";
 import {
+  invertedSkeletonClass,
   tileActiveClass,
   tileIdleClass,
   tileMutedText,
@@ -444,7 +446,12 @@ function ScansContent() {
                         style={{ fontFamily: "var(--font-hero)" }}
                       >
                         {isBaseLoading ? (
-                          <span className="inline-block h-8 w-16 animate-pulse rounded bg-current opacity-20" />
+                          <Skeleton
+                                className={cn(
+                                  "inline-block h-8 w-16 align-middle",
+                                  isActive && invertedSkeletonClass,
+                                )}
+                              />
                         ) : (
                           panel.value.toLocaleString()
                         )}

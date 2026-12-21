@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { QueryTermDto } from './QueryTermDto';
+import {
+    QueryTermDtoFromJSON,
+    QueryTermDtoFromJSONTyped,
+    QueryTermDtoToJSON,
+    QueryTermDtoToJSONTyped,
+} from './QueryTermDto';
+
 /**
  * 
  * @export
@@ -61,6 +69,12 @@ export interface QueryColumnDto {
      * @memberof QueryColumnDto
      */
     inClear?: boolean;
+    /**
+     * The glossary term this column carries.
+     * @type {QueryTermDto}
+     * @memberof QueryColumnDto
+     */
+    term?: QueryTermDto;
 }
 
 
@@ -113,6 +127,7 @@ export function QueryColumnDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'access': json['access'] == null ? undefined : json['access'],
         'mask': json['mask'] == null ? undefined : json['mask'],
         'inClear': json['inClear'] == null ? undefined : json['inClear'],
+        'term': json['term'] == null ? undefined : QueryTermDtoFromJSON(json['term']),
     };
 }
 
@@ -134,6 +149,7 @@ export function QueryColumnDtoToJSONTyped(value?: QueryColumnDto | null, ignoreD
         'access': value['access'],
         'mask': value['mask'],
         'inClear': value['inClear'],
+        'term': QueryTermDtoToJSON(value['term']),
     };
 }
 

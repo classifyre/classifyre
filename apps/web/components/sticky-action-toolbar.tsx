@@ -1,45 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Button } from "@workspace/ui/components/button";
 import { Card } from "@workspace/ui/components/card";
 import { cn } from "@workspace/ui/lib/utils";
-
-/**
- * While a sticky bottom toolbar is mounted, publish its height so floating
- * elements (the assistant FAB) can raise themselves above it instead of
- * covering Save/Test/Run.
- */
-function useAssistantFabOffset(ref: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof window === "undefined") {
-      return;
-    }
-    const root = document.documentElement;
-    const update = () => {
-      root.style.setProperty(
-        "--assistant-fab-offset",
-        `${element.offsetHeight + 8}px`,
-      );
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--assistant-fab-offset");
-    };
-  }, [ref]);
-}
 
 type StickyActionToolbarProps = {
   /** Secondary "save without running" action — omitted when a flow has none. */
   onSave?: () => void;
   /** Secondary "dry run" action — omitted when a flow has none. */
   onTest?: () => void;
-  onSaveAndRun: () => void;
+  /** The primary action; omitted while a flow only saves. */
+  onSaveAndRun?: () => void;
   saveLabel?: string;
   testLabel?: string;
   saveAndRunLabel: string;
@@ -52,6 +25,8 @@ type StickyActionToolbarProps = {
   disabled?: boolean;
   /** Disables only the primary action (e.g. a required field is still empty). */
   saveAndRunDisabled?: boolean;
+  /** Disables only the secondary action (e.g. nothing changed). */
+  testDisabled?: boolean;
   className?: string;
   saveTestId?: string;
   testTestId?: string;
@@ -85,6 +60,7 @@ export function StickyActionToolbar({
   isBusy = false,
   disabled = false,
   saveAndRunDisabled = false,
+  testDisabled = false,
   className,
   saveTestId = "btn-save-source",
   testTestId = "btn-test-source",
@@ -94,12 +70,9 @@ export function StickyActionToolbar({
   extraActions,
   notice,
 }: StickyActionToolbarProps) {
-  const toolbarRef = useRef<HTMLDivElement | null>(null);
-  useAssistantFabOffset(toolbarRef);
 
   return (
     <Card
-      ref={toolbarRef}
       className={cn("sticky bottom-0 z-30 p-4", className)}
     >
       {notice ? <div className="mb-1">{notice}</div> : null}
@@ -141,22 +114,24 @@ export function StickyActionToolbar({
               type="button"
               variant="outline"
               onClick={onTest}
-              disabled={isBusy || disabled}
+              disabled={isBusy || disabled || testDisabled}
               data-testid={testTestId}
             >
               {testIcon}
               {testLabel}
             </Button>
           )}
-          <Button
-            type="submit"
-            onClick={onSaveAndRun}
-            disabled={isBusy || disabled || saveAndRunDisabled}
-            data-testid={saveAndRunTestId}
-          >
-            {runIcon}
-            {saveAndRunLabel}
-          </Button>
+          {onSaveAndRun && (
+            <Button
+              type="submit"
+              onClick={onSaveAndRun}
+              disabled={isBusy || disabled || saveAndRunDisabled}
+              data-testid={saveAndRunTestId}
+            >
+              {runIcon}
+              {saveAndRunLabel}
+            </Button>
+          )}
         </div>
       </div>
     </Card>

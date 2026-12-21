@@ -275,7 +275,7 @@ export interface SqlEditorProps {
   height?: number | string;
   /** Distinct per editor, so each keeps its own undo history. */
   path: string;
-  /** Disable edits (e.g. requester view on a data request). */
+  /** Disable edits (e.g. a Data Product draft of another team). */
   readOnly?: boolean;
   /** React 19: `ref` arrives as a prop. */
   ref?: React.Ref<SqlEditorHandle>;
@@ -494,10 +494,12 @@ function EditorShell({
 }) {
   return (
     <div
+      // nokey: a canvas beside the editor takes Space as its pan key, and
+      // Monaco types through an element it doesn't count as an input.
       className={
         height === "100%"
-          ? "relative h-full overflow-hidden rounded-md border bg-background"
-          : "relative overflow-hidden rounded-md border bg-background"
+          ? "nokey relative h-full overflow-hidden rounded-md border bg-background"
+          : "nokey relative overflow-hidden rounded-md border bg-background"
       }
       data-testid="sql-editor"
       data-readonly={readOnly ? "true" : "false"}

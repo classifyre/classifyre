@@ -73,7 +73,7 @@ export * from "./brand-logos";
 export * from "./docker-run";
 export * from "./docker-run-data";
 export * from "./ai-prompt-popover";
-export * from "./assistant-workflow-panel";
+export * from "./assistant-chat";
 
 // Re-export mock types for convenience
 export type {

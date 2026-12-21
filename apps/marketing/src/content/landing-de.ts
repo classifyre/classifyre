@@ -124,22 +124,22 @@ const deDemo = {
 
 const de: LandingCopy = {
   hero: {
-    chips: ["Souveräne Data-Governance-Plattform"],
+    chips: ["Souveräne Data-Governance-Plattform · Entwickelt in Österreich"],
     titleA: "Erkennen. Steuern.",
     titleBLead: "Sicher",
     titleBHighlight: "nutzen.",
-    lede: "Classifyre verbindet sich direkt mit Ihren bestehenden Datenbanken, Lakehouses, Dateispeichern und Ihrem Verzeichnisdienst – für durchgängige Data Governance ohne Migration. Erkennen und klassifizieren Sie sensible Daten direkt an der Quelle, setzen Sie Live-Maskierung und Zugriffsregeln für SQL, Power BI, Excel und KI-Agenten durch, veröffentlichen Sie geprüfte Datenprodukte mit Qualitäts- und Nutzungsüberwachung und klären Sie Datenabflüsse in prüfsicheren Fällen – auf Ihrer eigenen Infrastruktur.",
+    lede: "Datenqualität und revisionssichere, selbstprüfende Datenprodukte auf Ihren eigenen Servern: Classifyre verbindet sich direkt mit Ihren Datenbanken, CRMs, Lakehouses und dbt-/Databricks-Gold-Tabellen und setzt Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2 live für Power BI, Excel, SQL und KI-Agenten via MCP durch – DSGVO-, EU-AI-Act- und EU-Data-Act-konform, ohne Microsoft-Fabric-Zwang.",
     ctaPrimary: "Open Source einsetzen",
-    ctaSecondary: "Anpassung besprechen",
+    ctaSecondary: "Frage stellen",
     ctaShowcase: "Live-Demo ansehen",
     proofBar: [
       { label: "Lizenz", value: "100 % Open Source (Apache-2.0)" },
       { label: "Infrastruktur", value: "Docker, Kubernetes & OpenShift" },
       {
         label: "Datenlandschaft",
-        value: "Iceberg, Delta, Parquet & 40+ Quellen",
+        value: "41 Konnektoren + Python-SDK · Kopiefrei",
       },
-      { label: "Aus Österreich", value: "EU-Standards · weltweit im Einsatz" },
+      { label: "Aus Österreich", value: "Digitale Souveränität · LF / Bitol" },
     ],
   },
 
@@ -179,19 +179,19 @@ const de: LandingCopy = {
     label: "Durchgängige Data Governance mit Classifyre",
     steps: [
       {
-        verb: "Integrieren",
+        verb: "Verbinden",
         examples: [
-          "PostgreSQL · CRM",
-          "Iceberg & Parquet",
-          "Databricks Delta",
-          "Eigene Quellen",
+          "40+ Quellen · Ohne Migration",
+          "PostgreSQL · CRM · Lakehouse",
+          "dbt · Databricks · Spark",
+          "Eigene Konnektoren",
         ],
       },
       {
         verb: "Erkennen",
         examples: [
-          "PII & Kennungen",
-          "Secrets & Schlüssel",
+          "PII, Secrets & Lineage",
+          "Spalten-Lineage",
           "Regex & Python-Regeln",
           "Lokale KI & LLMs",
         ],
@@ -199,37 +199,37 @@ const de: LandingCopy = {
       {
         verb: "Steuern",
         examples: [
+          "Verträge, Owner & Zeilenregeln",
           "Entra ID & AD-Gruppen",
-          "Owner & Stewards",
-          "Zeilenfilter",
-          "Befristete Freigaben",
+          "Befristete Owner-Freigabe",
+          "ODCS v3.2 Qualitätsregeln",
         ],
       },
       {
-        verb: "Maskieren",
+        verb: "Schützen",
         examples: [
-          "Geschwärzt & verborgen",
-          "Letzte vier (IBAN)",
-          "Gehashte Joins",
-          "Vererbt auf Shares",
+          "Unabschwächbare Masken",
+          "Hart gesperrte Felder",
+          "Gehashte Joins · IBAN-Maske",
+          "Datenschutz ohne Lücken",
         ],
       },
       {
-        verb: "SQL & BI",
+        verb: "Bündeln",
         examples: [
-          "Power BI via ODBC",
-          "Excel-Livezugriff",
-          "Kontrolliertes SQL",
-          "KI-Agenten via MCP",
+          "Versionierte Data Products",
+          "Live-SQL oder dbt / Databricks",
+          "Sich selbst prüfendes Zertifikat",
+          "Bitol ODPS v1.1 + ODCS v3.2",
         ],
       },
       {
-        verb: "Teilen & Prüfen",
+        verb: "Nutzen",
         examples: [
-          "Visueller Join-Canvas",
-          "An Datenteams geroutet",
-          "Versionierte Datasets",
-          "SQL-Lesezugriffe protokolliert",
+          "Power BI · SQL · MCP-KI",
+          "Excel- & ODBC-Livezugriff",
+          "Claude, ChatGPT & Copilot",
+          "Jeder SQL-Zugriff protokolliert",
         ],
       },
     ],
@@ -273,34 +273,34 @@ const de: LandingCopy = {
     diagram: {
       leftLabel: "Ihre bestehenden Systeme",
       leftSources: [
-        "PostgreSQL · MySQL · Oracle",
+        "PostgreSQL · MySQL · CRM",
         "Iceberg · Delta · Parquet",
-        "S3 · Azure · GCS · Dateien",
-        "Eigene & SaaS-Quellen",
+        "dbt · Databricks · Spark",
+        "S3 · Azure · GCS · Eigene",
       ],
       iamLabel: "Ihr bestehendes IAM",
       iamSystems: "Entra ID · Active Directory · Okta · OIDC / SAML",
       centerTitle: "Classifyre Governance-Schicht",
       centerSub: "Open Source · Selbst betrieben · Direkt an der Quelle",
       centerPillars: [
-        "Standard- & eigene Detektoren",
-        "Gruppenrechte & Zeilenfilter",
-        "Mehrstufige Spaltenmaskierung",
-        "Datenanfragen & Audit-Log",
+        "PII, Secrets & Spalten-Lineage",
+        "Gruppenrechte, Owner & Zeilenregeln",
+        "Strikte Masken & gesperrte Felder",
+        "Zertifizierte Data Products (ODPS / ODCS)",
       ],
       rightLabel: "Kontrollierte Nutzung",
       rightTools: [
         "Power BI & Tableau",
-        "Excel & ODBC-Clients",
-        "SQL-Arbeitsbereich",
-        "Gesteuerte Shared Datasets",
+        "Excel, psql & ODBC / JDBC",
+        "KI-Agenten via MCP",
+        "Gesteuertes SQL & Katalog",
       ],
     },
     notes: [
       {
         label: "01 · Keine Migration",
         title: "ETL, IAM und Speicher bleiben bestehen",
-        body: "Classifyre liest Datenbanken, Iceberg- und Delta-Tabellen sowie Dateispeicher direkt an der Quelle. Gruppen bleiben in Entra ID, Active Directory oder Okta, und Ihre bestehenden Pipelines laufen unverändert weiter.",
+        body: "Classifyre liest Datenbanken, Iceberg- und Delta-Tabellen, dbt-/Databricks-Ergebnisse sowie Dateispeicher direkt an der Quelle. Gruppen bleiben in Entra ID, Active Directory oder Okta, und Ihre bestehenden Pipelines laufen unverändert weiter.",
       },
       {
         label: "02 · Mehrstufige Kontrolle",
@@ -310,12 +310,12 @@ const de: LandingCopy = {
       {
         label: "03 · Kontrollierter Self-Service",
         title: "Schluss mit unkontrollierten Exporten",
-        body: "Ersetzen Sie CSV-Dateien und geteilte Service-Passwörter durch persönliche, widerrufbare SQL-, Power-BI- und Excel-Verbindungen sowie einen klaren Anfrageprozess für neue Datenprodukte.",
+        body: "Ersetzen Sie CSV-Dateien und geteilte Service-Passwörter durch persönliche, widerrufbare SQL-, Power-BI- und Excel-Verbindungen sowie einen kuratierten Data-Products-Katalog, aus dem Teams und KI-Agenten zertifizierte, versionierte Daten nach einheitlichen Regeln beziehen.",
       },
       {
         label: "04 · Revisionssicher",
         title: "Belastbare Nachweise für Audit & Datenschutz",
-        body: "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und Datenprodukt-Genehmigung wird mit Person und Werkzeug protokolliert – jederzeit abrufbar für Revision und Datenschutzbeauftragte.",
+        body: "Jeder Tabellenlesezugriff per SQL, Export, jede Freigabe und jede Data-Product-Genehmigung wird mit Person und Werkzeug protokolliert – jederzeit abrufbar für Revision und Datenschutzbeauftragte.",
       },
     ],
     kicker:
@@ -329,8 +329,8 @@ const de: LandingCopy = {
     marker: "Durchgängige Plattform",
     tape: "Integriert 40+ Systeme direkt an der Quelle · keine Datenkopien",
     tapeLink: "Unterstützte Quellen ansehen",
-    title: "Von der Rohquelle bis zum verwalteten Datenprodukt.",
-    lede: "Sechs nahtlos verbundene Bausteine für den gesamten Governance-Lebenszyklus – von der Erkennung bis zur täglichen BI-Auswertung und geteilten Datenprodukten.",
+    title: "Von der Rohquelle bis zu durchgesetzten Data Products.",
+    lede: "Sechs nahtlos verbundene Bausteine für den gesamten Governance-Lebenszyklus – von der Erkennung und strikten Maskierung bis zu zertifizierten Data Products für Power BI, SQL und MCP-KI-Agenten.",
     stages: [
       {
         id: "discover",
@@ -338,12 +338,12 @@ const de: LandingCopy = {
         title:
           "Bekannte oder eigene Quellen verbinden und gezielt klassifizieren",
         body: [
-          "Verbinden Sie über 40 Quellsysteme – relationale Datenbanken, Iceberg, Delta, Parquet, Object Storage, Wikis und Kollaborationstools – oder binden Sie eigene Konnektoren für Fachsysteme an. Alle Daten werden direkt an der Quelle gelesen.",
-          "Starten Sie mit fertigen Paketen für personenbezogene Daten (AT/DE/CH, EU und weltweit) sowie Secrets und ergänzen Sie fachspezifische Detektoren: von einfachen Regex- und Python-Regeln über schlanke lokale CPU-KI-Modelle (Zero-Shot-Extraktion, Text- und Bildklassifikation) bis zu Entscheidungsmodellen und privaten LLMs.",
+          "Verbinden Sie 41 eingebaute Quellsysteme – relationale Datenbanken, Iceberg, Delta, Parquet, dbt-/Databricks-Gold-Tabellen, CRMs, Object Storage, Wikis und Kollaborationstools – oder eigene Python-Konnektoren für lokale ERPs und Fachsysteme (42 Quelltypen gesamt). Alle Daten werden direkt an der Quelle gelesen.",
+          "Starten Sie mit fertigen Paketen für 42 Arten personenbezogener Daten aus 10 Rechtsräumen (inkl. AT/DE/CH und EU) sowie Secrets und ergänzen Sie fachspezifische Detektoren: von Regex- und Python-Regeln über schlanke lokale CPU-KI-Modelle (Zero-Shot-Extraktion, Text- und Bildklassifikation) bis zu Entscheidungsmodellen und privaten LLMs.",
         ],
         facts: [
-          "40+ Standard- & eigene Quellen",
-          "PII, Secrets & eigene Geschäftsregeln",
+          "41 Standardquellen + Custom Python SDK",
+          "42 PII-Typen (10 Länder), Secrets & Lineage",
           "Regex, Python, lokale CPU-KI & LLMs",
           "Score und Begründung bei jedem Fund",
         ],
@@ -358,14 +358,14 @@ const de: LandingCopy = {
         step: "Berechtigen & organisieren",
         title: "Zugriffssteuerung entlang Ihrer Organisationsstruktur",
         body: [
-          "Binden Sie Ihren bestehenden Verzeichnisdienst an (Entra ID, Active Directory, Okta oder OIDC/SAML). Freigaben gelten immer für Gruppen – auf Workspaces, Quellen, Tabellen oder Datenprodukte. Wechselt jemand die Abteilung, passt sich der Zugriff bei der nächsten Anmeldung automatisch an.",
-          "Benennen Sie Data Owner und Stewards, befristen Sie temporäre Freigaben und lassen Sie Zugriffsanfragen direkt durch die fachlich Verantwortlichen entscheiden. Sichere oder maskierte Anfragen können regelbasiert automatisch freigegeben werden, während Klartext- und Restricted-Ausnahmen beim Data Owner bleiben. Admins lesen standardmäßig keinen Klartext.",
+          "Binden Sie Ihren bestehenden Verzeichnisdienst an (Entra ID, Active Directory, Okta oder OIDC/SAML). Freigaben gelten immer für Gruppen – auf Workspaces, Quellen, Tabellen oder Data Products. Wechselt jemand die Abteilung, passt sich der Zugriff bei der nächsten Anmeldung automatisch an.",
+          "Benennen Sie Data Owner und Stewards, befristen Sie temporäre Freigaben und lassen Sie Zugriffs- sowie Data-Product-Freigaben direkt durch die fachlich Verantwortlichen entscheiden. Sichere maskierte Nutzungen können regelbasiert automatisch freigegeben werden, während Klartext- und Restricted-Ausnahmen beim Data Owner bleiben. Admins lesen standardmäßig keinen Klartext.",
         ],
         facts: [
           "Synchronisation mit Entra ID, AD & Okta",
           "Gruppenfreigaben mit Ablaufdatum",
           "Zeilenfilter pro Gruppe",
-          "Auto-Freigabe für sichere maskierte Zugriffe",
+          "Auto-Freigabe für sichere maskierte Nutzung",
         ],
         href: docs.whoMayQuery,
         linkLabel: "So funktioniert die Zugriffssteuerung",
@@ -375,17 +375,17 @@ const de: LandingCopy = {
       },
       {
         id: "mask",
-        step: "Mehrstufige Maskierung",
+        step: "Schützen & maskieren",
         title:
-          "Zeilenregeln pro Gruppe und Spaltenmasken für alle ohne Klartext-Zugriff",
+          "Unabschwächbare Masken, Zeilenregeln und hart gesperrte Restricted-Felder",
         body: [
-          "Schützen Sie Daten von einzelnen Spalten bis auf Zeilenebene mit flexiblen Maskierungsarten: vollständig geschwärzt, letzte vier Stellen (etwa bei IBANs), deterministisch gehasht zur DSGVO-Pseudonymisierung (damit Joins und Auswertungen weiter funktionieren), geleert oder komplett ausgeblendet.",
-          "Masken greifen direkt in der Abfrage-Engine, sodass Filter und Joins geschützte Werte nicht offenlegen können. Dieselben Regeln gelten auf Originaltabellen und reisen automatisch auf geteilte Datenprodukte mit – jede Gruppe arbeitet auf der passenden Schutzstufe.",
+          "Schützen Sie Daten von einzelnen Spalten bis auf Zeilenebene: vollständig geschwärzt, letzte vier Stellen (etwa bei IBANs), deterministisch gehasht zur DSGVO-Pseudonymisierung (damit Joins und Auswertungen weiter funktionieren), geleert, ausgeblendet oder als Restricted hart gesperrt.",
+          "Masken greifen direkt in der Abfrage-Engine, und Restricted-Spalten werden in SELECT, WHERE, JOIN, GROUP BY und der Lineage vollständig blockiert. Alle Regeln reisen automatisch als unabschwächbare Untergrenze auf nachgelagerte Data Products mit.",
         ],
         facts: [
           "Geschwärzt · letzte vier · gehasht · leer · verborgen",
-          "Zeilenfilter + Spaltenmasken kombiniert",
-          "Auf Originaltabellen & Datenprodukten",
+          "Hart gesperrte Restricted-Felder inkl. Lineage",
+          "Unabschwächbare Untergrenze in Data Products",
           "DSGVO-Pseudonymisierung, join-fähig",
         ],
         href: docs.masking,
@@ -394,60 +394,62 @@ const de: LandingCopy = {
         caption: "",
       },
       {
-        id: "bi",
-        step: "SQL, Power BI, Excel & ODBC",
-        title: "Kontrollierter Live-Zugriff in den gewohnten Werkzeugen",
+        id: "share",
+        step: "Gesteuerte Data Products",
+        title:
+          "Live-SQL oder externe Pipeline-Tabellen als zertifizierte Data Products bereitstellen",
         body: [
-          "Fachabteilungen und Analysten bleiben bei ihren vertrauten Tools. Classifyre stellt einen standardisierten PostgreSQL-kompatiblen Endpunkt bereit, sodass Power BI, Excel, Tableau, DBeaver und jeder ODBC- oder JDBC-Client über persönliche, verschlüsselte und befristete Verbindungen zugreifen.",
-          "Jede Abfrage unterliegt exakt den Gruppenrechten, Zeilenfiltern und Spaltenmasken der jeweiligen Person – egal ob im SQL-Editor, in Excel, in Power BI oder über KI-Assistenten via MCP. Wird eine Verbindung widerrufen, endet der Zugriff sofort.",
+          "Erstellen Sie revisionssichere, selbstprüfende Datenprodukte an einem Ort – ohne Ticket-Stau und ohne bestehende Pipelines neu zu schreiben. Verbinden Sie bis zu 8 Systeme live auf dem visuellen ER-/Vertrags-Canvas (inkl. In-App-KI-Assistent) oder binden Sie fertige Gold-Tabellen aus dbt, Databricks, Spark oder Airflow mit expliziter Spaltenwahl und automatischer 5-Hop-Spalten-Lineage an.",
+          "Quelltabellen-Owner sehen exakt Spalten, Masken-Untergrenze und Zielgruppe, bevor sie befristet freigeben (oder sichere maskierte Fälle per Approve-by-Exception delegieren). Breaking Changes laufen als v2 parallel bis zur Umschaltung, und jedes Datenprodukt exportiert als Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 mit KI-Kontext.",
         ],
         facts: [
-          "Power BI, Excel, Tableau & ODBC",
-          "Persönliche, befristete Verbindungen",
-          "Quellenübergreifendes SQL (bis 8 Systeme)",
-          "MCP-Agenten übernehmen Nutzerrechte",
+          "Revisionssichere, selbstprüfende Datenprodukte",
+          "Live-SQL & Tabellen aus dbt / Databricks / Spark",
+          "Befristete Owner-Freigabe & sicheres v2-Versioning",
+          "Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2",
+        ],
+        href: `/de${routes.dataProducts}/`,
+        linkLabel: "Data Products entdecken",
+        secondaryHref: docs.dataProducts,
+        secondaryLinkLabel: "Zur Data-Products-Doku",
+        media: "share",
+        caption:
+          "Live-SQL am visuellen Canvas erstellen oder externe dbt-/Databricks-Gold-Tabellen anbinden – beides erbt Masken, Owner-Freigaben und eine einheitliche Adresse products.<slug>.<port>.",
+      },
+      {
+        id: "bi",
+        step: "Überall nutzen",
+        title: "Power BI, Excel, SQL & KI-Agenten – gesteuert an einer Stelle",
+        body: [
+          "Fachabteilungen und Analysten bleiben bei ihren vertrauten Tools. Classifyre stellt jede verwaltete Tabelle und jedes Data Product (products.<slug>.<port>) über einen PostgreSQL-kompatiblen TLS-Endpunkt bereit – mit persönlichen, befristeten und widerrufbaren Zugängen für Power BI, Excel, Tableau, DBeaver sowie ODBC/JDBC.",
+          "KI-Assistenten (Claude, ChatGPT, Copilot) greifen über MCP auf exakt denselben Katalog zu und erhalten Geschäftskontext, Grenzen, Live-Zustand und Zertifizierungsstatus unter den echten Gruppenrechten und Masken der angemeldeten Person.",
+        ],
+        facts: [
+          "Power BI, Excel, Tableau & psql über TLS",
+          "Persönliche, befristete SQL-Verbindungen",
+          "KI-Agenten via MCP mit Kontext & Health",
+          "Jeder SQL- & MCP-Zugriff protokolliert",
         ],
         href: docs.sqlConnections,
         linkLabel: "SQL- & BI-Verbindungen",
         media: "bi",
         caption:
-          "Eine persönliche Power-BI-Verbindung liest live aus verwalteten Tabellen – maskiert und per SQL-Leseprotokoll erfasst.",
-      },
-      {
-        id: "share",
-        step: "Datenanfragen & geteilte Datasets",
-        title:
-          "Gewünschten Datensatz visuell skizzieren. Verwaltetes Dataset erhalten.",
-        body: [
-          "Fachabteilungen stellen Datenanfragen auf einem visuellen Join-Canvas zusammen – sie platzieren Katalogtabellen (auch gesperrte, mit Spalten ohne Zeilenansicht), verbinden Joins, wählen Felder und setzen Filter, während gültiges SQL live entsteht. Anfragen werden an eine Datenteam-Gruppe geroutet, dort geprüft, bei Bedarf im SQL verfeinert und veröffentlicht – oder per Alltagssprache über einen MCP-KI-Assistenten angelegt.",
-          "Jede Auslieferung veröffentlicht oder verknüpft ein verwaltetes geteiltes Dataset für die anfragende Gruppe und vererbt automatisch alle Masken, Klassifizierungen und Zeilenfilter der Quelltabellen als verbindliche Untergrenze. Vor dem Anlegen prüft die Triage zuerst auf ein bestehendes ähnliches Shared Dataset und stoppt so Daten-Wildwuchs – bei Änderungen erzeugt jede neue Auslieferung eine neue Dataset-Version im selben Fall.",
-        ],
-        facts: [
-          "Visueller Join-Canvas mit Live-SQL",
-          "Prüfen vor Erstellen stoppt Daten-Wildwuchs",
-          "Versionierte Datasets & Änderungsanfragen",
-          "Quellmasken automatisch als Untergrenze",
-        ],
-        href: docs.dataRequests,
-        linkLabel: "So funktionieren Datenanfragen",
-        media: "share",
-        caption:
-          "Tabellen auf dem Anfrage-Canvas verknüpft, SQL live erzeugt, an das Finance-Datenteam geroutet und als v1 eines verwalteten Datasets ausgeliefert.",
+          "Power BI und MCP-KI-Agenten nutzen dasselbe zertifizierte Data Product – mit identischer Maskierung und lückenlosem SQL-Leseprotokoll.",
       },
       {
         id: "govern",
-        step: "Qualität, Nutzung & Audit",
+        step: "Sich selbst prüfendes Vertrauen & Audit",
         title:
-          "Klare Verantwortlichkeiten, Datenqualität und Live-Nutzungsanalyse",
+          "Live-Zertifizierung, Datenqualität und offene ODPS- / ODCS-Verträge",
         body: [
-          "Jede verwaltete Tabelle und jedes Datenprodukt hat benannte Owner, Stewards und Custodians, einen Zertifizierungsstatus (Entwurf bis Zertifiziert) sowie geplante Qualitätsprüfungen für fehlende Werte, ungültige Kennungen, Duplikate, Aktualität oder eigenes SQL – Fehler eröffnen automatisch einen Befund für die Verantwortlichen, und alles lässt sich als offener Datenvertrag (ODCS) exportieren.",
-          "Jeder Tabellenlesezugriff per SQL, Export, jede Rechteänderung und Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL, MCP oder Agent) erfasst, während kontrollierte Agenten-Triage fehlerhafte Quellen und ODCS-Qualitätsprüfungen untersucht (mit Nur-Lesen-Trockenlauf und ohne Zurückschreiben in Quelldatenbanken) – für klare Nachweise bei DSGVO, EU AI Act, NIS2 und DORA.",
+          "Jedes verwaltete Asset und jedes Data Product führt benannte Owner, Stewards und Custodians, geplante Datenqualitäts- und Aktualitätsprüfungen sowie sich selbst prüfende Zertifizierung: Veraltet eine Quelle oder driftet ein externes Schema, sinkt der Zustand automatisch und das Certified-Siegel pausiert sich selbst.",
+          "Jeder Tabellenlesezugriff per SQL, Export, jede Rechteänderung und jede Owner-Freigabe wird mit Person, Zeitpunkt und Werkzeug (Workbench, Power BI, Excel, SQL, MCP oder Agent) erfasst und als Linux Foundation / Bitol ODCS v3.2.0 & ODPS v1.1.0 exportiert – belastbar für DSGVO, EU AI Act Art. 10 (2. Dez. 2027), EU Data Act (B2B-Datenteilung mit Geschäftsgeheimnisschutz), NIS2 und DORA.",
         ],
         facts: [
-          "Owner, Stewards & Zertifizierung",
+          "Sich selbst pausierende Certified-Siegel",
           "Geplante Qualitätsregeln & kontrollierte Triage",
-          "Live-Nutzung, Exporte & Änderungshistorie",
-          "Offene Datenverträge (ODCS) & SQL-Leseprotokoll",
+          "Live-Nutzung, Blast-Radius & Änderungshistorie",
+          "Offene Datenverträge & Produkte (ODCS v3.2 + ODPS v1.1)",
         ],
         href: docs.governance,
         linkLabel: "Governance- & Audit-Doku",
@@ -455,9 +457,28 @@ const de: LandingCopy = {
         secondaryLinkLabel: "Automatisierte Data Governance",
         media: "govern",
         caption:
-          "Verantwortung zugewiesen, Masken geprüft, Qualitätsregeln bestanden, Nutzung erfasst und offenen Datenvertrag exportiert.",
+          "Verantwortung zugewiesen, Masken durchgesetzt, Qualitätsregeln bestanden, Nutzung erfasst und Bitol ODPS v1.1 + ODCS v3.2 exportiert.",
       },
     ],
+  },
+
+  spotlight: {
+    marker: "Data Products Katalog",
+    title: "Einblick in den echten Data-Products-Katalog.",
+    lede: "Ein durchsuchbarer Katalog, in dem Fachbereiche, Data Engineers und KI-Assistenten zertifizierte Datenprodukte finden – egal ob live in SQL gebaut oder in dbt, Databricks bzw. Spark materialisiert.",
+    points: [
+      "Eine gesteuerte SQL-Adresse (products.<slug>.<port>) für Live-SQL- und externe Pipeline-Tabellen.",
+      "Live-Zustand, 30-Tage-Nutzungskurven, Abkündigungshinweise und sich selbst prüfende Certified-Siegel.",
+      "Native Bitol ODPS v1.1 + ODCS v3.2 Dateien und maschinenlesbarer KI-Kontext für MCP eingebaut.",
+    ],
+    ctaPrimary: "Data Products entdecken",
+    ctaDocs: "Dokumentation lesen",
+    frameLabel: "Classifyre · Data Products Katalog",
+    badges: ["Certified", "Built elsewhere", "Healthy", "ODPS v1.1"],
+    imageAlt:
+      "Classifyre Data-Products-Katalog mit Regional Revenue (Certified, Healthy, v2.0.0), Daily Revenue Mart (Built elsewhere, Promoted), EU Retention Cohort (Proposed) und Legacy Regional Pipeline mit Abkündigungshinweis",
+    caption:
+      "Live-SQL- und extern erstellte Data Products Seite an Seite in Classifyre – mit Vertrauensstatus, Live-Zustand, Nutzungskurven und Auslaufhinweisen.",
   },
 
   readers: {
@@ -509,28 +530,28 @@ const de: LandingCopy = {
     },
     rows: [
       {
-        sector: "Öffentliche Hand & kritische Infrastruktur",
-        data: "Stadtwerke, Register, Fachverfahren (Oracle/PostgreSQL), SAP & Open-Data-Exporte",
+        sector: "Unternehmensgruppen & mittelständische Beteiligungen",
+        data: "SQL Server, PostgreSQL/MySQL, Salesforce/HubSpot/Dynamics 365, lokale ERPs, Power BI & auslaufendes Purview Data Map",
         finds:
-          "Jeder Bezirk bzw. jede Dienststelle sieht per Zeilenfilter nur eigene Fälle; Personendaten und IBANs bleiben maskiert; DSB und CISO prüfen jeden SQL-Tabellenlesezugriff nach NIS2 und DSGVO.",
+          "Konzern-Controlling und Power BI nutzen binnen Wochen zertifizierte, gesellschaftsübergreifende Datenprodukte – Fabric-freie Alternative zu Microsoft Purview – während jede Tochter nur eigene Zeilen und maskierte PII sieht.",
       },
       {
-        sector: "Gesundheitswesen, Spitäler & Universitäten",
-        data: "Aufnahmen, Laborwerte, klinische & Forschungs-Kohorten, Abrechnung, Archive",
+        sector: "Datenintensive B2B-SaaS-, FinTech- & dbt-/Databricks-Teams",
+        data: "PostgreSQL/SQL Server, dbt-, Databricks- & Snowflake-Gold-Tabellen, Delta/Iceberg, CRMs & MCP-KI-Agenten",
         finds:
-          "Auswertungsteams zählen Kohorten und verknüpfen Datensätze über gehashte IDs, ohne jemals Patientennamen oder österreichische SVNR im Klartext zu lesen.",
+          "Bindet bestehende Gold-Marts ohne Pipeline-Neubau als externe Data Products ein, verhindert defekte Dashboards durch paralleles v2-Versioning und ersetzt statische API-Keys durch persönliche MCP-Tokens.",
       },
       {
-        sector: "Regulierter Mittelstand & hybride BI / KI",
-        data: "On-Premises PostgreSQL/Oracle/ODBC, Iceberg/Delta/Parquet, EDI, Power BI & MCP-Agenten",
+        sector: "Regulierter Mittelstand, Industrie & Logistik",
+        data: "On-Premises SQL Server/PostgreSQL/ODBC, Parquet-Telemetrie, Dynamics 365, Dateiserver, Power BI & Excel",
         finds:
-          "Ersetzt unkontrollierte CSV-Exporte und geteilte DB-Passwörter durch persönliche, befristete BI-, Excel- und KI-Verbindungen entlang Ihrer Verzeichnisgruppen.",
+          "Ersetzt CSV-Leaks und geteilte Passwörter durch revisionssichere Datenprodukte – belastbar für DSGVO, EU Data Act (B2B-Datenteilung ohne Preisgabe von Geschäftsgeheimnissen), EU AI Act Art. 10 und NIS2/BSIG.",
       },
       {
-        sector: "Banken, Versicherungen & Aktuariat",
-        data: "Kundenstamm, Schadensdaten, KYC-Register, Delta- & Iceberg-Lakes",
+        sector: "Finanzdienstleister, Versicherungen & öffentliche Hand",
+        data: "Kundenstamm, Schadens- & KYC-Register, Fachverfahren, Delta- & Iceberg-Lakes, Oracle/ODBC",
         finds:
-          "Aktuare und Analysten arbeiten live mit geschwärzten Namen und letzten vier IBAN-Stellen; Compliance erhält befristeten Klartext mit DORA-tauglichem Protokoll.",
+          "Fachbereiche und Aktuare arbeiten live mit geschwärzten Namen, letzten vier IBAN-Stellen und Zeilenfiltern; Compliance hält befristeten Klartext mit DORA-, NIS2- und DSGVO-tauglichem Leseprotokoll.",
       },
     ],
     footnote:
@@ -540,6 +561,14 @@ const de: LandingCopy = {
       title: "Wie Classifyre im Architekturvergleich abschneidet",
       lede: "Ehrliche, quellenbasierte Vergleiche zu Lizenzierung, Profiling-Kosten, dynamischer Maskierung und Betriebsaufwand.",
       cards: [
+        {
+          badge: "Purview-Abkündigung · Nov. 2027",
+          title: "Classifyre vs. Microsoft Purview",
+          body: "Purview Data Governance endet am 12. Nov. 2027 (neue Konten bereits gesperrt). Der Fabric-freie 100-%-Apache-2.0-Ausstieg für SQL Server, Entra ID & Power BI.",
+          href: "/microsoft-purview-alternative",
+          cta: "Mit Purview vergleichen",
+          featured: true,
+        },
         {
           badge: "3-Wege-Vergleich · Dez 2026",
           title: "DataHub vs. OpenMetadata vs. Classifyre",
@@ -560,7 +589,7 @@ const de: LandingCopy = {
           secondaryHref:
             "/blog/articles/delta-sharing-opensharing-source-code-audit",
           secondaryLabel: "Zum Code-Audit",
-          featured: true,
+          featured: false,
         },
         {
           badge: "Enterprise-Governance",
@@ -581,6 +610,8 @@ const de: LandingCopy = {
       ],
     },
     links: [
+      { label: "Data Products", href: routes.dataProducts },
+      { label: "vs. Microsoft Purview", href: "/microsoft-purview-alternative" },
       {
         label: "Berechtigungskonzept umsetzen",
         href: "/berechtigungskonzept-umsetzen",
@@ -634,8 +665,10 @@ const de: LandingCopy = {
     lede: "",
     items: [
       {
-        q: "Was unterscheidet Classifyre von proprietären Systemen wie Immuta, Purview oder Unity Catalog?",
-        a: "Proprietäre Lösungen binden Governance oft an eine einzelne Cloud-Plattform (wie Unity Catalog an Databricks) oder verlangen hohe kommerzielle Lizenzen und SaaS-Abhängigkeiten. Classifyre ist 100 % Open Source unter Apache-2.0, läuft auf Ihrer eigenen Infrastruktur über 40+ Datenbanken, Lakehouses (Iceberg, Delta, Parquet) und Dateispeicher und vereint Klassifizierung, mehrstufige Maskierung, SQL/BI-Zugriff, Datenprodukte und Audit-Protokollierung in einer transparenten Plattform.",
+        q: "Was unterscheidet Classifyre von proprietären Systemen wie Microsoft Purview, Immuta oder Unity Catalog?",
+        a: "Proprietäre Lösungen binden Governance oft an eine einzelne Cloud-Plattform (wie Unity Catalog an Databricks oder Microsoft Fabric OneLake) oder verlangen hohe kommerzielle Lizenzen und SaaS-Abhängigkeiten. Wichtig für 2027: Microsoft Purview Data Governance (Unified Catalog & Data Map) wird zum 12. November 2027 eingestellt – neue Konten sind bereits gesperrt (Microsoft 365 Security/Compliance ist davon nicht betroffen). Für hybride SQL-Server- und Power-BI-Landschaften bietet Classifyre den Fabric-freien 100-%-Apache-2.0-Ausstieg auf eigener Infrastruktur über 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen), mit Live-Maskierung, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, persönlichem MCP und Audit-Log.",
+        href: "/de/microsoft-purview-alternative/",
+        linkLabel: "Mit Microsoft Purview vergleichen",
       },
       {
         q: "Ersetzt Classifyre unsere bestehenden ETL-Pipelines, unser IAM oder unsere BI-Tools?",
@@ -643,11 +676,13 @@ const de: LandingCopy = {
       },
       {
         q: "Wie funktionieren Spaltenmaskierung und Zeilenfilter für verschiedene Gruppen?",
-        a: "Berechtigungen folgen immer Ihren Verzeichnisgruppen. Auf jeder Quelltabelle und jedem Datenprodukt können Sie Zeilen pro Gruppe filtern (z. B. nach Region oder Abteilung) und sensible Spalten geschwärzt, mit den letzten vier Stellen, als gehashte Pseudonymisierung, geleert oder verborgen ausliefern. Verschiedene Gruppen erhalten auf derselben Tabelle automatisch unterschiedliche Sichten – und Workspace-Admins lesen standardmäßig keinen Klartext.",
+        a: "Berechtigungen folgen immer Ihren Verzeichnisgruppen. Auf jeder Quelltabelle und jedem Data Product können Sie Zeilen pro Gruppe filtern (z. B. nach Region oder Abteilung), sensible Spalten geschwärzt, mit den letzten vier Stellen, als gehashte Pseudonymisierung, geleert oder verborgen ausliefern und Restricted-Felder über SQL und Lineage hinweg hart sperren. Verschiedene Gruppen erhalten auf derselben Tabelle automatisch unterschiedliche Sichten – und Workspace-Admins lesen standardmäßig keinen Klartext.",
       },
       {
-        q: "Können Fachabteilungen verwaltete Datasets anfragen und teilen?",
-        a: "Ja. Fachanwender stellen ihre Anfrage auf einem visuellen Join-Canvas zusammen – sie platzieren Katalogtabellen (Spalten sichtbar, ohne Rohzeilen), verbinden Joins, wählen Felder und setzen Filter, während SQL live entsteht – oder starten einen Entwurf in Alltagssprache über einen MCP-KI-Assistenten. Die Anfrage geht an eine Datenteam-Gruppe, die Rechte und SQL prüft, bei Bedarf anpasst und ein versioniertes geteiltes Dataset für die anfragende Gruppe veröffentlicht. Masken, Klassifizierungen und Zeilenfilter der Quelltabellen werden automatisch als Untergrenze vererbt, und Änderungsanfragen erzeugen neue Versionen im selben Fall.",
+        q: "Wie schlagen Teams gesteuerte Data Products vor, bauen und veröffentlichen sie?",
+        a: "Jede Person kann ein Data Product auf dem visuellen Canvas (Spalten sichtbar, ohne Rohzeilen) oder per MCP vorschlagen. Ein Datenteam übernimmt den Vorschlag und verbindet entweder bis zu 8 Systeme live per SQL – unterstützt vom In-App-KI-Canvas-Chat – oder bindet fertige Gold-Tabellen aus dbt, Databricks, Spark oder Airflow mit expliziter Spaltenwahl und automatischer 5-Hop-Lineage an. Quelltabellen-Owner erteilen befristete Freigaben (oder delegieren sichere maskierte Fälle per Approve-by-Exception), Quellmasken gelten als unabschwächbare Untergrenze, v2-Schemaänderungen laufen parallel bis zur Umschaltung, und jedes Datenprodukt exportiert als Bitol ODPS v1.1 + ODCS v3.2.",
+        href: "/de/data-products/",
+        linkLabel: "Data Products entdecken",
       },
       {
         q: "Welche Detektoren sind enthalten – und können wir eigene Geschäftsregeln erkennen?",
@@ -659,7 +694,7 @@ const de: LandingCopy = {
       },
       {
         q: "Gibt es eine kostenpflichtige Enterprise-Edition oder ist wirklich alles Open Source?",
-        a: "Alle Funktionen stehen unter Apache-2.0 im offenen Quellcode: SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenprodukte, Audit-Log und Helm-Chart. Wir sperren keine Sicherheitsfunktionen hinter einer Enterprise-Lizenz und betreiben kein Multi-Tenant-SaaS. Sie betreiben es selbst – mit Ihrem eigenen Team oder dem Integrator, mit dem Sie bereits arbeiten.",
+        a: "Alle Funktionen stehen unter Apache-2.0 im offenen Quellcode: SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-SQL- und externe Data Products, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, Audit-Log und Helm-Chart. Wir sperren keine Sicherheitsfunktionen hinter einer Enterprise-Lizenz und betreiben kein Multi-Tenant-SaaS. Sie betreiben es selbst – mit Ihrem eigenen Team oder dem Integrator, mit dem Sie bereits arbeiten.",
       },
       {
         q: "Wo läuft Classifyre – verlassen Daten jemals unsere Infrastruktur?",
@@ -667,11 +702,11 @@ const de: LandingCopy = {
       },
       {
         q: "Wie unterscheidet sich Classifyre von Delta Sharing oder OpenSharing?",
-        a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem geteilten Datensatz, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet. Beide arbeiten auch zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle, sodass der Empfänger eines Shares ihn auf personenbezogene Daten prüfen, maskieren und unter eigenen Regeln abfragen kann.",
+        a: "Delta Sharing und OpenSharing geben zeitlich begrenzte URLs oder Storage-Zugangsdaten aus, damit Spark- oder Python-Clients Parquet-Dateien direkt aus dem Object Storage laden – die Rechenleistung trägt der Empfänger. Das eignet sich für sehr große Rohdatentransfers, bietet im Protokoll jedoch weder Zeilenfilter noch Spaltenmaskierung (Databricks lehnt das direkte Teilen maskierter oder zeilengefilterter Tabellen ab), und der selbst gehostete OpenSharing-Referenzserver ist noch früh im Aufbau und auf Delta beschränkt. Classifyre arbeitet im Abfragepfad: Es liest Delta, Iceberg, Parquet, Databricks-Delta-Tabellen, PostgreSQL, MySQL, SQL Server und CRMs ohne Kopieren direkt an der Quelle, erzwingt automatische PII-Maskierung und Zeilenfilter in jeder Abfrage und jedem Data Product, bedient Power BI, Excel, Tableau, ODBC und MCP-KI-Agenten über TLS und protokolliert jeden Tabellenlesezugriff per SQL – 100 % Apache-2.0 und selbst gehostet. Beide arbeiten auch zusammen: Ab v0.9.23 liest Classifyre Delta Shares als Quelle, sodass der Empfänger eines Shares ihn auf personenbezogene Daten prüfen, maskieren und unter eigenen Regeln abfragen kann.",
       },
       {
-        q: "Wie skaliert Data Governance bei hunderten Datasets und KI-Anfragen?",
-        a: "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche Automatisierte Agenten mit den Live-Rechten ihres Owners können routinemäßige maskierte Zugriffsanfragen auf Basis harter DuckDB-Masken und Zeilenfilter automatisch freigeben und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Bei neuen Datenanfragen prüfen Agenten zuerst bestehende zertifizierte Shared Datasets, damit Teams Live-Ansichten wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Shared Datasets und legt eine Empfehlung im Dashboard ab – startend im Nur-Lesen-Trockenlauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
+        q: "Wie skaliert Data Governance bei hunderten Data Products und KI-Anfragen?",
+        a: "Classifyre ersetzt manuelle Ticket-Staus durch Data Governance nach dem Ausnahmeprinzip: Persönliche Automatisierte Agenten mit den Live-Rechten ihres Owners können routinemäßige maskierte Zugriffsanfragen sowie sichere maskierte Owner-Freigaben für Data Products auf Basis harter DuckDB-Masken und Zeilenfilter automatisch freigeben und Klartext- oder Restricted-Anfragen an einen Menschen eskalieren. Wird ein neues Datenprodukt vorgeschlagen, prüfen Agenten zuerst bestehende zertifizierte Produkte, damit Teams Live-Ports wiederverwenden statt Kopien anzuhäufen. Bei defekten Quellen oder ODCS-Qualitätsverstößen verfolgt die nicht-destruktive Triage betroffene Data Products und legt eine Empfehlung im Dashboard ab – startend im Nur-Lesen-Trockenlauf, getrennt im Agent-Kanal protokolliert und ohne jemals in Quelldatenbanken zu schreiben.",
         href: "/de/automatisierte-data-governance/",
         linkLabel: "Automatisierte Data Governance ansehen",
       },

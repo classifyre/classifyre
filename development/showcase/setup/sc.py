@@ -214,6 +214,7 @@ CATEGORIES = {
     "Risk & Compliance": "Find personal data and secrets in files and databases, and follow up on them.",
     "DACH & EU Compliance": "Works council, DSGVO, NIS2 and Mittelstand reporting.",
     "Lakehouses & Sources": "The table formats, catalogs and databases that work side by side.",
+    "Data Products": "Products with an owner, versions and a contract: one SQL address for BI tools and AI agents.",
 }
 
 

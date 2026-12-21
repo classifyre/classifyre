@@ -88,7 +88,7 @@ const openSourceFacts: readonly {
     label: "Complete core",
     value: "Every capability included",
     detail:
-      "SSO, roles, row filters, dynamic masking, SQL/BI gateway, shared datasets, audit logging, Docker image, and Kubernetes/OpenShift Helm chart.",
+      "SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL & External Data Products, Bitol ODPS v1.1 & ODCS v3.2, MCP server, audit logging, Docker image, and Kubernetes/OpenShift Helm chart.",
   },
   {
     label: "Engineering transparency",

@@ -8,6 +8,10 @@ import {
 } from "./generated/src/models";
 import type { TrainingExampleDto, TrainingExampleItem } from "./types";
 export type { TrainingExampleDto, TrainingExampleItem } from "./types";
+export type {
+  AssistantChatDto,
+  SaveAssistantChatDto,
+} from "./generated/src/models";
 import type {
   AiMessageDto,
   AiCompleteRequestDto,
@@ -51,41 +55,9 @@ export { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 export { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 export { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 export { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-export { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
-export { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
-export type {
-  AddDataRequestCommentDto,
-  AddDataRequestCommentReplyDto,
-  AddDataRequestCommentResponseDto,
-  CaseDataRequestSummaryDto,
-  CaseworkCaseKindBreakdownDto,
-  ClaimDataRequestDto,
-  CreateDataRequestDto,
-  DataRequestActorRefDto,
-  DataRequestCheckResultDto,
-  DataRequestCheckTableDto,
-  DataRequestCommentThreadDto,
-  DataRequestDeliveryDto,
-  DataRequestDescribeResultDto,
-  DataRequestDetailDto,
-  DataRequestGroupRefDto,
-  DataRequestListItemDto,
-  DataRequestListResponseDto,
-  DataRequestLiveDatasetDto,
-  DataRequestOptionsDto,
-  DataRequestPermissionsDto,
-  DataRequestPinAnchorDto,
-  DataRequestPinDto,
-  DeclineDataRequestDto,
-  DeliverDataRequestDto,
-  RequestChangesDto,
-  RerouteDataRequestDto,
-  ResolveDataRequestCommentDto,
-  ResolveDataRequestCommentResponseDto,
-  UpdateDataRequestSpecDto,
-  UpdateDataRequestSqlDto,
-} from "./generated/src/models";
+export { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 export { AIApi } from "./generated/src/apis/AIApi";
+export { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 export { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
 export { IdentityApi } from "./generated/src/apis/IdentityApi";
 export { AccessApi } from "./generated/src/apis/AccessApi";
@@ -654,24 +626,89 @@ export type {
   CreateAccessRequestDto,
   ApproveAccessRequestDto,
   DenyAccessRequestDto,
-  SharedDatasetActorDto,
-  SharedDatasetGroupDto,
-  SharedDatasetUpstreamDto,
-  SharedDatasetColumnDto,
-  SharedDatasetInputDto,
-  SharedDatasetSummaryDto,
-  SharedDatasetDto,
-  DescribeSharedDatasetDto,
-  SharedDatasetDescriptionDto,
-  SharedDatasetAudienceDto,
-  CreateSharedDatasetDto,
-  UpdateSharedDatasetDto,
-  PromoteSharedDatasetDto,
-  SharedDatasetVersionDto,
-  SharedDatasetBlockDto,
-  SharedDatasetUseDto,
-  BlockSharedDatasetDto,
-  SharedDatasetOptionsDto,
+  AddOutputPortDto,
+  AssetsOverviewDataProductsDto,
+  BlockDataProductInputDto,
+  ClaimDataProductDto,
+  DataProductConsentRequestDto,
+  DataProductConsentChangeDto,
+  DataProductConsentColumnDto,
+  DataProductConsentReaderGroupDto,
+  DataProductConsentUsageDto,
+  DataProductConsumersDto,
+  DataProductDownstreamDto,
+  DataProductConnectionUseDto,
+  DataProductAgentReadDto,
+  DataProductSunsetDto,
+  DataProductReplacementDto,
+  DataProductCertificationDto,
+  DataProductHealthCauseDto,
+  DataProductContextDto,
+  DataProductInputConsentDto,
+  DataProductInputOptionDto,
+  DataProductInputSuggestionDto,
+  DataProductInputSuggestionReasonDto,
+  DataProductInputSuggestionsDto,
+  DataProductPendingDecisionsDto,
+  DataProductProposalDto,
+  DecideInputConsentDto,
+  OutputPortDraftDto,
+  PublishOutputPortResultDto,
+  RequestInputConsentDto,
+  SavedOutputPortDraftDto,
+  SaveOutputPortDraftDto,
+  BreakingSchemaChangeDto,
+  CertificationGateCheckDto,
+  CertificationGateDto,
+  ConsumingDataProductUseDto,
+  CreateDataProductAccessRequestDto,
+  CreateDataProductDomainDto,
+  CreateDataProductDto,
+  CreateDataProductGrantDto,
+  DataProductAccessRequestDto,
+  DataProductActorDto,
+  DataProductAudienceInputDto,
+  DataProductColumnDto,
+  DataProductDto,
+  DataProductExistingOptionDto,
+  DataProductGlossaryTermDto,
+  DataProductGrantDto,
+  DataProductGroupDto,
+  DataProductHealthSummaryDto,
+  DataProductInputPortDto,
+  DataProductOptionsDto,
+  DataProductOutputPortDto,
+  ExternalPortSpecDto,
+  ExternalPortUpstreamDto,
+  ExternalPortViewDto,
+  ExternalTargetColumnDto,
+  ExternalTargetDto,
+  DataProductSlaMetadataDto,
+  DataProductSummaryDto,
+  DataProductUpstreamColumnDto,
+  DataProductUsageDto,
+  DataProductVersionColumnDto,
+  DataProductVersionDto,
+  DataProductVersionInputDto,
+  DataProductVersionPortDto,
+  MakeMainVersionDto,
+  NextVersionDto,
+  NextVersionPortDto,
+  RetypedColumnDto,
+  DecideDataProductAccessRequestDto,
+  ImportOdpsDto,
+  ImportOdpsResultDto,
+  InitialOutputPortInputDto,
+  OdpsExportDto,
+  OutputPortPreviewDto,
+  OutputPortSampleQueryDto,
+  PreviewOutputPortDto,
+  ResultContractColumnDto,
+  PublishDataProductVersionDto,
+  SuggestDataProductInputsDto,
+  TransitionDataProductLifecycleDto,
+  UpdateDataProductDto,
+  UpdateOutputPortDto,
   InheritedColumnDto,
   InheritedColumnSourceDto,
   AssetRowsDto,
@@ -755,21 +792,6 @@ export {
   CreateAiProviderConfigDtoProviderEnum,
   UpdateAiProviderConfigDtoProviderEnum,
   RunnerLogEntryDtoLevelEnum,
-  // Harness agent scheduling: the trigger mode is a runtime value, so it has
-  // to be re-exported here (not in the `export type` blocks) for the agents
-  // tab to render a Select over it.
-  AgentConfigDtoTriggerModeEnum,
-  // Chain placement: runtime values, so the agents page can group and order by
-  // them rather than duplicating the chain definition it is meant to reflect.
-  AgentConfigDtoChainEnum,
-  UpdateAgentConfigDtoTriggerModeEnum,
-  // Runtime enums (values, not types) — these must be exported as values or a
-  // consumer can name the type but never construct one.
-  SupervisorGoalDtoKindEnum,
-  SupervisorGoalDtoStatusEnum,
-  SupervisorGoalDtoOriginEnum,
-  CreateSupervisorGoalDtoKindEnum,
-  UpdateSupervisorGoalDtoStatusEnum,
   // Finding enums used by web components
   FindingResponseDtoDetectorTypeEnum,
   FindingResponseDtoSeverityEnum,
@@ -780,7 +802,6 @@ export {
   SearchAssetsFiltersDtoGovernanceEnum,
   SearchAssetsFiltersDtoKindEnum,
   SearchAssetsFiltersDtoQualityEnum,
-  SearchAssetsFiltersDtoDatasetStateEnum,
   UpdateAssetColumnDtoClassificationEnum,
   UpdateAssetColumnDtoAccessEnum,
   UpdateAssetColumnDtoMaskKindEnum,
@@ -1038,158 +1059,6 @@ export type SearchRunnerAssetsResponseDto = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-
-export type AssistantContextKey =
-  | "source.create"
-  | "source.edit"
-  | "detector.create"
-  | "detector.edit"
-  | "fingerprints.tune"
-  | "inquiry.create"
-  | "inquiry.manage"
-  | "case.create"
-  | "case.manage"
-  | "app.global";
-
-export type AssistantChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
-
-export type AssistantValidationState = {
-  isValid: boolean;
-  missingFields: string[];
-  errors: string[];
-};
-
-export type AssistantPageContext = {
-  key: AssistantContextKey;
-  route: string;
-  title: string;
-  entityId?: string | null;
-  values: Record<string, unknown>;
-  schema?: Record<string, unknown> | null;
-  validation: AssistantValidationState;
-  metadata?: Record<string, unknown>;
-};
-
-export type AssistantPendingConfirmation = {
-  tool: string;
-  input: Record<string, unknown>;
-  title: string;
-  detail: string;
-  /** "client" means the browser executes it on confirm (a notebook run). */
-  runtime?: "mcp" | "client";
-};
-
-/** The one operation the assistant proposes that the browser executes. */
-export const RUN_NOTEBOOK_TOOL = "run_notebook";
-
-export type AssistantFieldPatch = {
-  path: string;
-  value: unknown;
-};
-
-export type AssistantUiAction =
-  | {
-      type: "show_toast";
-      tone?: "info" | "success" | "error";
-      title: string;
-      description?: string;
-    }
-  | {
-      type: "patch_fields";
-      patches: AssistantFieldPatch[];
-    }
-  | {
-      type: "navigate";
-      route: string;
-    }
-  | {
-      type: "sync_source";
-      sourceId: string;
-      values: Record<string, unknown>;
-      schedule?: {
-        enabled: boolean;
-        cron?: string;
-        timezone?: string;
-      };
-    }
-  | {
-      type: "sync_detector";
-      detectorId: string;
-      values: Record<string, unknown>;
-    }
-  | {
-      type: "sync_metric";
-      metricId: string;
-      values: Record<string, unknown>;
-    }
-  | {
-      type: "notebook_edit";
-      operations: AssistantNotebookOperation[];
-      summary?: string;
-    }
-  | {
-      type: "set_detectors";
-      detectors: Array<{
-        type: string;
-        enabled?: boolean;
-        config?: Record<string, unknown>;
-      }>;
-    }
-  | {
-      type: "attach_result";
-      kind: "source_test" | "detector_train" | "operation";
-      title: string;
-      payload: Record<string, unknown>;
-    };
-
-/** One edit the assistant makes to a CUSTOM source's notebook. */
-export type AssistantNotebookOperation =
-  | { op: "set_cell"; cellId: string; source: string }
-  | {
-      op: "insert_cell";
-      cellType?: "code" | "markdown";
-      source?: string;
-      afterCellId?: string | null;
-    }
-  | { op: "delete_cell"; cellId: string };
-
-export type AssistantToolCallSummary = {
-  name: string;
-  status: "success" | "error";
-  detail: string;
-};
-
-export type AssistantChatRequest = {
-  messages: AssistantChatMessage[];
-  context: AssistantPageContext;
-  pendingConfirmation?: AssistantPendingConfirmation | null;
-  confirmationDecision?: "confirm" | "cancel" | null;
-};
-
-export type AssistantChatResponse = {
-  reply: string;
-  actions: AssistantUiAction[];
-  pendingConfirmation: AssistantPendingConfirmation | null;
-  toolCalls: AssistantToolCallSummary[];
-};
-
-export type AssistantParsedUpload = {
-  fileName: string;
-  fileType: string;
-  bytes: number;
-  summary: string;
-  truncated: boolean;
-  rowCount?: number;
-  lineCount?: number;
-  columns?: string[];
-  sampleRows?: Record<string, string>[];
-  topLevelKeys?: string[];
-  jsonPreview?: string;
-  textPreview?: string;
-};
 
 export type RunnersChartsTotalsDto = {
   totalRuns: number;
@@ -1495,9 +1364,9 @@ import { DataQueryApi } from "./generated/src/apis/DataQueryApi";
 import { GovernanceApi } from "./generated/src/apis/GovernanceApi";
 import { SQLConnectionsApi } from "./generated/src/apis/SQLConnectionsApi";
 import { AccessRequestsApi } from "./generated/src/apis/AccessRequestsApi";
-import { SharedDatasetsApi } from "./generated/src/apis/SharedDatasetsApi";
-import { DataRequestsApi } from "./generated/src/apis/DataRequestsApi";
+import { DataProductsApi } from "./generated/src/apis/DataProductsApi";
 import { AIApi } from "./generated/src/apis/AIApi";
+import { AssistantChatsApi } from "./generated/src/apis/AssistantChatsApi";
 import { AssetsApi } from "./generated/src/apis/AssetsApi";
 import { HealthApi } from "./generated/src/apis/HealthApi";
 import { RunnersApi } from "./generated/src/apis/RunnersApi";
@@ -2150,9 +2019,10 @@ class ApiClient {
   public governance: GovernanceApi;
   public sqlConnections: SQLConnectionsApi;
   public accessRequests: AccessRequestsApi;
-  public sharedDatasets: SharedDatasetsApi;
-  public dataRequests: DataRequestsApi;
+  public dataProducts: DataProductsApi;
   public ai: AIApi;
+  /** The signed-in person's kept conversations with the assistant. */
+  public assistantChats: AssistantChatsApi;
   public assets: AssetsApi;
   public health: HealthApi;
   public runners: RunnersApi;
@@ -2193,9 +2063,9 @@ class ApiClient {
     this.governance = new GovernanceApi(this.config);
     this.sqlConnections = new SQLConnectionsApi(this.config);
     this.accessRequests = new AccessRequestsApi(this.config);
-    this.sharedDatasets = new SharedDatasetsApi(this.config);
-    this.dataRequests = new DataRequestsApi(this.config);
+    this.dataProducts = new DataProductsApi(this.config);
     this.ai = new AIApi(this.config);
+    this.assistantChats = new AssistantChatsApi(this.config);
     this.assets = new AssetsApi(this.config);
     this.health = new HealthApi(this.config);
     this.runners = new RunnersApi(this.config);
@@ -2650,24 +2520,56 @@ class ApiClient {
     return (await response.json()) as AiCompleteResponseDto;
   }
 
-  async assistantRespond(
-    payload: AssistantChatRequest,
-  ): Promise<AssistantChatResponse> {
+  /**
+   * One message to the chat embedded in a page. The answer streams as one
+   * JSON object per line (steps while it works, then the reply); each is
+   * handed to `onEvent` as it arrives. Parsing them into their shape is the
+   * caller's: the shapes live in @workspace/schemas/assistant.
+   */
+  async assistantRespondStream(
+    payload: unknown,
+    {
+      signal,
+      onEvent,
+    }: { signal?: AbortSignal; onEvent: (event: unknown) => void },
+  ): Promise<void> {
     const basePath = this.searchBase();
     const response = await resilientFetch(`${basePath}/assistant/respond`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/x-ndjson",
+      },
       body: JSON.stringify(payload),
+      signal,
     });
 
-    if (!response.ok) {
+    if (!response.ok || !response.body) {
       const message = await response.text();
       throw new Error(
         `assistant/respond failed (${response.status}): ${message || "Unknown error"}`,
       );
     }
 
-    return (await response.json()) as AssistantChatResponse;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffered = "";
+    const flush = (line: string) => {
+      const text = line.trim();
+      if (text) onEvent(JSON.parse(text));
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffered += decoder.decode(value, { stream: true });
+      let newline = buffered.indexOf("\n");
+      while (newline !== -1) {
+        flush(buffered.slice(0, newline));
+        buffered = buffered.slice(newline + 1);
+        newline = buffered.indexOf("\n");
+      }
+    }
+    flush(buffered + decoder.decode());
   }
 
   /**
@@ -2698,37 +2600,6 @@ class ApiClient {
       );
     }
     return (await response.json()) as import("./generated/src/models").CustomDetectorFileDto;
-  }
-
-  async assistantParseUpload(
-    file: File | Blob,
-    fileName?: string,
-  ): Promise<AssistantParsedUpload> {
-    const basePath = this.searchBase();
-    const formData = new FormData();
-    const fallbackName =
-      fileName ??
-      ("name" in file && typeof file.name === "string" && file.name.length > 0
-        ? file.name
-        : "upload.txt");
-    formData.set("file", file, fallbackName);
-
-    const response = await resilientFetch(
-      `${basePath}/assistant/parse-upload`,
-      {
-        method: "POST",
-        body: formData,
-      },
-    );
-
-    if (!response.ok) {
-      const message = await response.text();
-      throw new Error(
-        `assistant/parse-upload failed (${response.status}): ${message || "Unknown error"}`,
-      );
-    }
-
-    return (await response.json()) as AssistantParsedUpload;
   }
 
   async listTestScenarios(detectorId: string): Promise<TestScenarioDto[]> {

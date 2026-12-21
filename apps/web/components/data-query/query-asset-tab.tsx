@@ -11,6 +11,7 @@ import {
   Copy,
   FileCode2,
   GitFork,
+  History,
   Info,
   KeyRound,
   Loader2,
@@ -52,6 +53,7 @@ import {
   useDataConnections,
   useSqlEndpoint,
 } from "@/lib/sql-connections";
+import { AssetActivity } from "@/components/asset-activity";
 import { AssetMetadataCard } from "@/components/asset-metadata-card";
 import { FindingsTable } from "@/components/findings-table";
 import { ReferencingFindingsPanel } from "@/components/referencing-findings-panel";
@@ -60,11 +62,20 @@ import { AssetGovernanceSummary } from "@/components/governance/governance-summa
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { ClassificationChip } from "@/components/governance/columns-card";
 import { UsageCard } from "@/components/governance/usage-card";
+import { portPath, versionPath } from "@/lib/data-product-paths";
+import type {
+  DataProductDto,
+  DataProductOutputPortDto,
+} from "@/lib/data-products";
+import { VersionPortContents } from "@/components/data-products/version-parts";
+import { RequestProductAccessDialog } from "@/components/data-products/request-product-access-dialog";
+import { AccessOnProductNote } from "@/components/data-products/access-on-product-note";
+import { PortBadges } from "@/components/data-products/port-badges";
 import {
-  DatasetDefinitionCard,
-  DatasetInputsCard,
-  DatasetOverviewCard,
-} from "@/components/shared-datasets/dataset-cards";
+  OutputPortDefinitionCard,
+  OutputPortInputsCard,
+  OutputPortOverviewCard,
+} from "@/components/data-products/output-port-cards";
 import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCan } from "@/hooks/use-me";
@@ -75,7 +86,7 @@ import {
   useAssetQuality,
   useAssetUsage,
 } from "@/lib/governance";
-import { useSharedDataset } from "@/lib/shared-datasets";
+import { useDataProductByPortAsset } from "@/lib/data-products";
 import {
   apiErrorMessage,
   cancelQuery,
@@ -116,11 +127,12 @@ const ExploreWorkspace = dynamic(
 
 /**
  * A table/asset tab inside the SQL workbench (DBeaver-style):
- * - Automatically preloads the first 200 rows in its Data subtab.
+ * - Opens on Overview; the first 200 rows load when Data is opened, since
+ *   reading them runs a query.
  * - Shows the preview SQL with one-click Copy and "Edit in SQL" (which
  *   switches to the fixed main SQL Query tab with that query loaded).
  * - Exposes Overview (columns, metadata, usage, governance summary),
- *   Governance, Findings, Connections, and Access in compact subtabs by
+ *   Governance, Findings, Connections, Activity and Access in subtabs by
  *   reusing the existing asset-detail components.
  */
 export function QueryAssetTab({
@@ -130,6 +142,9 @@ export function QueryAssetTab({
   onOpenSource,
   onRunFinished,
   onReloadCatalog,
+  view,
+  onViewChange,
+  inProduct,
 }: {
   table: QueryCatalogTable;
   source: QueryCatalogSource;
@@ -137,6 +152,18 @@ export function QueryAssetTab({
   onOpenSource: (source: QueryCatalogSource) => void;
   onRunFinished?: (run: QueryRun) => void;
   onReloadCatalog?: () => void;
+  /** The open sub-tab, when the page keeps it (a product keeps it in the URL). */
+  view?: string;
+  onViewChange?: (view: string) => void;
+  /** Shown on the Data Product's own page, which already loaded it. */
+  inProduct?: {
+    product: DataProductDto;
+    port: DataProductOutputPortDto;
+    /** Buttons that manage the port. */
+    actions?: React.ReactNode;
+    onChanged: () => void;
+    onOpenAccess: () => void;
+  };
 }) {
   const { t } = useTranslation();
   const { nsHref } = useNamespace();
@@ -145,7 +172,10 @@ export function QueryAssetTab({
   const canManageAccess = useCan("access.manage");
   const canManageSql = useCan("data.connection.manage");
 
-  const [subtab, setSubtab] = React.useState("data");
+  const [ownSubtab, setOwnSubtab] = React.useState("overview");
+  const subtab = view ?? ownSubtab;
+  const setSubtab = onViewChange ?? setOwnSubtab;
+  const [requestOpen, setRequestOpen] = React.useState(false);
   const [showSql, setShowSql] = React.useState(false);
 
   const querySql = React.useMemo(
@@ -153,7 +183,7 @@ export function QueryAssetTab({
     [table.sqlName],
   );
 
-  // Preloaded 200-row query state — owned here so switching subtabs never
+  // 200-row query state — owned here so switching subtabs never
   // discards the fetched rows or triggers redundant queries.
   const [run, setRun] = React.useState<QueryRun | null>(null);
   const [rows, setRows] = React.useState<QueryRows | null>(null);
@@ -208,12 +238,18 @@ export function QueryAssetTab({
     }
   }, [querySql, table.canQuery]);
 
+  // Once per table, the first time Data is opened.
+  const [wantsRows, setWantsRows] = React.useState(false);
   React.useEffect(() => {
+    if (subtab === "data") setWantsRows(true);
+  }, [subtab]);
+  React.useEffect(() => {
+    if (!wantsRows) return;
     void loadPreview();
     return () => {
       abortRef.current?.abort();
     };
-  }, [loadPreview]);
+  }, [wantsRows, loadPreview]);
 
   const stopPreview = React.useCallback(async () => {
     if (!run) return;
@@ -281,10 +317,24 @@ export function QueryAssetTab({
   const quality = useAssetQuality(table.assetId);
   const usage = useAssetUsage(table.assetId, canViewActivity);
 
-  const isDataset =
-    assetDetails?.sourceType === "SHARED_DATASET" ||
-    source.type === "SHARED_DATASET";
-  const dataset = useSharedDataset(isDataset ? table.assetId : null);
+  const isOutputPort =
+    assetDetails?.sourceType === "DATA_PRODUCT" ||
+    source.type === "DATA_PRODUCT";
+  const loadedPort = useDataProductByPortAsset(
+    isOutputPort && !inProduct ? table.assetId : null,
+  );
+  const outputPort = inProduct ?? loadedPort;
+  const product = outputPort.product;
+  /** The table serves an older version of a port, at its own address. */
+  const version = inProduct ? null : loadedPort.version;
+  const ofVersion =
+    version?.ports.find((port) => port.assetId === table.assetId) ?? null;
+  // People get a port through its Data Product, so nothing here gives, asks
+  // for or opens access to the port alone. Someone who may not see the
+  // product keeps the plain table controls.
+  const accessOnProduct =
+    isOutputPort &&
+    (Boolean(product) || (!inProduct && loadedPort.loading));
 
   const scope = React.useMemo<DataScope>(
     () => ({
@@ -336,7 +386,18 @@ export function QueryAssetTab({
         title={t("dataQuery.assetLockedTitle")}
         locked
         actions={
-          canManageAccess ? (
+          accessOnProduct ? (
+            product && (
+              <Button
+                size="sm"
+                onClick={() => setRequestOpen(true)}
+                data-testid="port-request-product-access"
+              >
+                <KeyRound className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                {t("dataProducts.actions.requestAccess")}
+              </Button>
+            )
+          ) : canManageAccess ? (
             <GiveDataAccessButton
               scope={scope}
               access={access}
@@ -345,9 +406,15 @@ export function QueryAssetTab({
           ) : undefined
         }
       >
-        {table.reason ?? t("dataQuery.assetLocked")}
+        {accessOnProduct
+          ? t("dataProducts.access.lockedPort")
+          : (table.reason ?? t("dataQuery.assetLocked"))}
       </DataNotice>
-      <RequestAccess target={{ scopeType: "asset", scopeId: table.assetId }} />
+      {!accessOnProduct && (
+        <RequestAccess
+          target={{ scopeType: "asset", scopeId: table.assetId }}
+        />
+      )}
     </div>
   ) : (
     <div
@@ -519,10 +586,10 @@ export function QueryAssetTab({
             />
           )}
 
-          {isDataset && dataset.data && (
-            <DatasetOverviewCard
-              dataset={dataset.data}
-              onChange={dataset.setData}
+          {!inProduct && outputPort.product && outputPort.port && (
+            <OutputPortOverviewCard
+              product={outputPort.product}
+              port={outputPort.port}
             />
           )}
 
@@ -600,7 +667,7 @@ export function QueryAssetTab({
             </CardContent>
           </Card>
 
-          {!isDataset && (
+          {!isOutputPort && (
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">
@@ -675,7 +742,7 @@ export function QueryAssetTab({
         </div>
       </div>
 
-      {!isDataset &&
+      {!isOutputPort &&
         !assetLoading &&
         assetDetails?.metadata &&
         Object.keys(assetDetails.metadata).length > 0 && (
@@ -686,39 +753,36 @@ export function QueryAssetTab({
 
   const tabs: WorkbenchSubtabItem[] = [
     {
-      value: "data",
-      label: t("dataQuery.objectView.subtabs.data"),
-      icon: <Table2 className="h-3.5 w-3.5" />,
-      badge:
-        rows && !busy ? (
-          <span className="rounded bg-muted px-1 py-0.2 text-[10px] tabular-nums text-muted-foreground">
-            {rows.rows.length}
-          </span>
-        ) : undefined,
-      testId: `asset-subtab-data-${table.assetId}`,
-      content: dataContent,
-    },
-    {
       value: "overview",
       label: t("dataQuery.objectView.subtabs.overview"),
       icon: <Info className="h-3.5 w-3.5" />,
       testId: `asset-subtab-overview-${table.assetId}`,
       content: overviewContent,
     },
-    ...(isDataset
+    ...(isOutputPort
       ? [
           {
             value: "definition",
             label: t("dataQuery.objectView.subtabs.definition"),
             icon: <FileCode2 className="h-3.5 w-3.5" />,
             testId: `asset-subtab-definition-${table.assetId}`,
-            content: dataset.data ? (
-              <DatasetDefinitionCard dataset={dataset.data} />
-            ) : (
-              <div className="flex justify-center py-10">
-                <Spinner />
-              </div>
-            ),
+            content:
+              outputPort.product && outputPort.port ? (
+                <OutputPortDefinitionCard
+                  product={outputPort.product}
+                  port={outputPort.port}
+                />
+              ) : ofVersion ? (
+                <VersionPortContents port={ofVersion} />
+              ) : loadedPort.loading ? (
+                <div className="flex justify-center py-10">
+                  <Spinner />
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {t("dataProducts.definition.noSql")}
+                </p>
+              ),
           } satisfies WorkbenchSubtabItem,
         ]
       : []),
@@ -729,15 +793,25 @@ export function QueryAssetTab({
       testId: `asset-subtab-governance-${table.assetId}`,
       content: (
         <AssetGovernanceView
+          accessElsewhere={
+            accessOnProduct && product ? (
+              <AccessOnProductNote
+                product={product}
+                onOpenAccess={inProduct?.onOpenAccess}
+              />
+            ) : undefined
+          }
           extraSteps={
-            isDataset && dataset.data
+            isOutputPort && outputPort.port
               ? [
                   {
                     id: "inputs",
-                    title: t("sharedDatasets.inputs.step"),
-                    description: t("sharedDatasets.inputs.stepDesc"),
-                    complete: !dataset.data.inputs.some((i) => i.blocked),
-                    content: <DatasetInputsCard dataset={dataset.data} />,
+                    title: t("dataProducts.inputs.step"),
+                    description: t("dataProducts.inputs.stepDesc"),
+                    complete: !outputPort.port.inputs.some((i) => i.blocked),
+                    content: (
+                      <OutputPortInputsCard inputs={outputPort.port.inputs} />
+                    ),
                   },
                 ]
               : []
@@ -760,7 +834,7 @@ export function QueryAssetTab({
         />
       ),
     },
-    ...(!isDataset
+    ...(!isOutputPort
       ? [
           {
             value: "findings",
@@ -800,7 +874,18 @@ export function QueryAssetTab({
         <ExploreWorkspace mode="asset" assetId={table.assetId} />
       ),
     },
-    ...(canViewAccess
+    ...(canViewActivity
+      ? [
+          {
+            value: "activity",
+            label: t("dataQuery.objectView.subtabs.activity"),
+            icon: <History className="h-3.5 w-3.5" />,
+            testId: `asset-subtab-activity-${table.assetId}`,
+            content: <AssetActivity assetIds={[table.assetId]} />,
+          } satisfies WorkbenchSubtabItem,
+        ]
+      : []),
+    ...(canViewAccess && !accessOnProduct
       ? [
           {
             value: "access",
@@ -824,6 +909,20 @@ export function QueryAssetTab({
           } satisfies WorkbenchSubtabItem,
         ]
       : []),
+    // Last: opening it runs a query.
+    {
+      value: "data",
+      label: t("dataQuery.objectView.subtabs.data"),
+      icon: <Table2 className="h-3.5 w-3.5" />,
+      badge:
+        rows && !busy ? (
+          <span className="rounded bg-muted px-1 py-0.2 text-[10px] tabular-nums text-muted-foreground">
+            {rows.rows.length}
+          </span>
+        ) : undefined,
+      testId: `asset-subtab-data-${table.assetId}`,
+      content: dataContent,
+    },
   ];
 
   const headerIcon = !table.queryable ? (
@@ -834,15 +933,32 @@ export function QueryAssetTab({
     <Table2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
   );
 
-  return (
+  const shell = (
     <WorkbenchObjectShell
       testId={`query-asset-tab-${table.assetId}`}
       icon={headerIcon}
-      title={table.table}
-      titleHref={nsHref(`/assets/${table.assetId}`)}
-      titleHint={t("dataQuery.objectView.openFullAsset")}
+      title={inProduct ? inProduct.port.displayName : table.table}
+      titleHref={
+        inProduct
+          ? undefined
+          : nsHref(
+              product && outputPort.port
+                ? portPath(product, outputPort.port)
+                : product && version
+                  ? versionPath(product, version.version)
+                  : `/assets/${table.assetId}`,
+            )
+      }
+      titleHint={
+        product
+          ? t("dataProducts.portCard.openProduct")
+          : t("dataQuery.objectView.openFullAsset")
+      }
       sqlName={table.sqlName}
       badges={
+        inProduct ? (
+          <PortBadges port={inProduct.port} />
+        ) : (
         <button
           type="button"
           onClick={() => onOpenSource(source)}
@@ -855,17 +971,20 @@ export function QueryAssetTab({
           <SourceIcon source={source.type} size="sm" />
           <span className="max-w-[10rem] truncate">{source.name}</span>
         </button>
+        )
       }
       actions={
         <div className="flex flex-wrap items-center gap-1.5">
-          {table.canQuery && masked && (
+          {inProduct?.actions}
+          {!accessOnProduct && table.canQuery && masked && (
             <RequestAccess
               target={{ scopeType: "asset", scopeId: table.assetId }}
               unmasked
               compact
             />
           )}
-          {table.queryable &&
+          {!accessOnProduct &&
+            table.queryable &&
             gatewayAvailable &&
             canChangeExposure &&
             exposure &&
@@ -879,7 +998,16 @@ export function QueryAssetTab({
             )}
           {table.canQuery && (
             <ConnectToolButton
-              scope={scope}
+              scope={
+                product
+                  ? {
+                      kind: "product",
+                      productId: product.id,
+                      name: product.name,
+                      open: product.sqlGatewayOpen,
+                    }
+                  : scope
+              }
               canGovernExposure={canGovernExposure}
               onExposureChanged={() => void connections.reload()}
             />
@@ -887,8 +1015,25 @@ export function QueryAssetTab({
         </div>
       }
       tabs={tabs}
-      activeTab={subtab}
+      activeTab={tabs.some((tab) => tab.value === subtab) ? subtab : "overview"}
       onTabChange={setSubtab}
     />
+  );
+
+  return (
+    <>
+      {shell}
+      {accessOnProduct && product && (
+        <RequestProductAccessDialog
+          product={product}
+          open={requestOpen}
+          onOpenChange={setRequestOpen}
+          onRequested={() => {
+            if (inProduct) inProduct.onChanged();
+            else loadedPort.reload();
+          }}
+        />
+      )}
+    </>
   );
 }

@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `id` | number
 `mcpEnabled` | boolean
+`certifiedNeedsGovernedInputs` | boolean
 `language` | string
 `timezone` | string
 `timeFormat` | string
@@ -27,6 +28,7 @@ import type { InstanceSettingsResponseDto } from '@workspace/api-client'
 const example = {
   "id": 1,
   "mcpEnabled": true,
+  "certifiedNeedsGovernedInputs": false,
   "language": ENGLISH,
   "timezone": AUTOMATIC,
   "timeFormat": TWELVE_HOUR,

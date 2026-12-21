@@ -35,7 +35,7 @@ ICEBERG, PG = f"http://iceberg.{NS}.svc:8181", f"postgres.{NS}.svc"
 S3, REGION, BUCKET = ENV["b2Endpoint"], ENV["b2Region"], ENV["b2Bucket"]
 ADMIN = {"aws_access_key_id": ENV["b2MaintainKeyId"], "aws_secret_access_key": ENV["b2MaintainKey"]}
 WORKSPACES = ("crm", "exception", "entities", "sharing", "assistants", "leaks", "workscouncil", "suppliers", "lakehouse",
-              "teams", "formats")
+              "teams", "formats", "dataproducts")
 # Each site's catalogs keep their files under their own prefix (chart: objectStorage.catalogPrefix).
 PREFIX = ENV.get("b2CatalogPrefix", "")
 WAREHOUSE, LAKE_FOLDER, DUCKLAKE_FOLDER = "lakehouse", f"{PREFIX}iceberg-warehouse", f"{PREFIX}ducklake-files"
@@ -239,6 +239,9 @@ def load(workspace: str) -> None:
     for kind, write in (("postgres", postgres), ("iceberg", iceberg), ("ducklake", ducklake), ("azure", azure)):
         for name, content in data.get(kind, {}).items():
             write(name, content)
+    if "dbt" in data:  # models built on the tables just written, as the data team's pipeline would
+        import dbt_run
+        dbt_run.run(data["dbt"]["project"], data["dbt"]["database"], ["build"])
 
 
 if __name__ == "__main__":

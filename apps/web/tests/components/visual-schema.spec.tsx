@@ -25,8 +25,8 @@ test("VisualSchema engine: generate, Find Links, Pan/Select dock, MiniMap, conte
   await component.getByTestId("add-table-shop.public.orders").click();
   await component.getByTestId("add-table-shop.public.customers").click();
 
-  const ordersNode = component.getByTestId("request-table-node-o");
-  const customersNode = component.getByTestId("request-table-node-c");
+  const ordersNode = component.getByTestId("schema-table-node-o");
+  const customersNode = component.getByTestId("schema-table-node-c");
   await expect(ordersNode).toBeVisible();
   await expect(customersNode).toBeVisible();
 
@@ -41,7 +41,7 @@ test("VisualSchema engine: generate, Find Links, Pan/Select dock, MiniMap, conte
   );
 
   // Pan vs Select mode toggle via dock
-  const canvas = component.getByTestId("request-canvas");
+  const canvas = component.getByTestId("schema-canvas");
   await expect(canvas).toHaveAttribute("data-interaction-mode", "pan");
   await component.getByTestId("vs-mode-select").click();
   await expect(canvas).toHaveAttribute("data-interaction-mode", "select");
@@ -138,7 +138,7 @@ test("dragging a table never blinks its card or its join line", async ({
     });
   });
 
-  const card = component.getByTestId("request-table-node-o");
+  const card = component.getByTestId("schema-table-node-o");
   const before = (await card.boundingBox())!;
   const x = before.x + before.width / 2;
   await page.mouse.move(x, before.y + 14);
@@ -173,7 +173,7 @@ test("VisualSchema light and dark themes render distinct readable token contrast
 
     return root.evaluate((el) => {
       const flow = el.querySelector(".react-flow") ?? el;
-      const card = el.querySelector('[data-testid="request-table-node-o"]');
+      const card = el.querySelector('[data-testid="schema-table-node-o"]');
       const flowStyle = getComputedStyle(flow);
       const cardStyle = card ? getComputedStyle(card) : null;
       return {
@@ -192,7 +192,7 @@ test("VisualSchema light and dark themes render distinct readable token contrast
   await light.getByTestId("add-table-shop.public.orders").click();
   const lightTokens = await readThemeTokens(
     light,
-    light.getByTestId("request-table-node-o"),
+    light.getByTestId("schema-table-node-o"),
   );
   expect(lightTokens.cbSelect).toBe("#4d7c0f");
   expect(lightTokens.cbEdge).toBe("#78716c");
@@ -204,7 +204,7 @@ test("VisualSchema light and dark themes render distinct readable token contrast
   await dark.getByTestId("add-table-shop.public.orders").click();
   const darkTokens = await readThemeTokens(
     dark,
-    dark.getByTestId("request-table-node-o"),
+    dark.getByTestId("schema-table-node-o"),
   );
   expect(darkTokens.cbSelect).toBe("#b7ff00");
   expect(darkTokens.cbEdge).toBe("#8a8a8a");
@@ -214,4 +214,37 @@ test("VisualSchema light and dark themes render distinct readable token contrast
   expect(darkTokens.amberBorder).not.toBe("rgb(2, 132, 199)");
 
   expect(pageErrors).toEqual([]);
+});
+
+test("possible links are drawn and asked about; a no leaves a badge", async ({
+  mount,
+}) => {
+  const component = await mount(<VisualSchemaHarness />);
+  for (const table of ["orders", "customers"]) {
+    await component.getByTestId(`add-table-shop.public.${table}`).click();
+  }
+  const prompt = component.getByTestId("schema-links-prompt");
+  await expect(prompt).toContainText("These tables look connected");
+  await expect(prompt).toContainText("customer_id");
+  await expect(component.getByTestId("schema-suggested-link")).toHaveCount(1);
+
+  await component.getByTestId("schema-links-dismiss").click();
+  await expect(prompt).toHaveCount(0);
+  await expect(component.getByTestId("schema-suggested-link")).toHaveCount(0);
+
+  // The badge leads to the list, where it can still be added.
+  await component.getByTestId("schema-links-badge").click();
+  await component.getByTestId("vs-add-all-suggestions").click();
+  await expect(component.getByTestId("schema-links-badge")).toHaveCount(0);
+  await expect(component.locator('[data-testid^="join-edge-"]')).toHaveCount(1);
+});
+
+test("a possible link can be accepted from the prompt", async ({ mount }) => {
+  const component = await mount(<VisualSchemaHarness />);
+  for (const table of ["orders", "customers"]) {
+    await component.getByTestId(`add-table-shop.public.${table}`).click();
+  }
+  await component.getByTestId("schema-links-accept").click();
+  await expect(component.locator('[data-testid^="join-edge-"]')).toHaveCount(1);
+  await expect(component.getByTestId("schema-links-prompt")).toHaveCount(0);
 });

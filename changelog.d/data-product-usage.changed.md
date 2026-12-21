@@ -1,0 +1,1 @@
+Data Product cards now show how often and by how many readers a product was read in the last 30 days, and you can sort products by most used, rising, newest or name. This replaces the portfolio health and usage charts above the list.

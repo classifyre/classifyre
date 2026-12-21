@@ -22,6 +22,7 @@ export class InstanceSettingsService {
     return {
       id: settings.id,
       mcpEnabled: settings.mcpEnabled,
+      certifiedNeedsGovernedInputs: settings.certifiedNeedsGovernedInputs,
       language: settings.language,
       timezone: settings.timezone,
       timeFormat: settings.timeFormat,
@@ -115,6 +116,12 @@ export class InstanceSettingsService {
     const data: Prisma.InstanceSettingsUpdateInput = {
       ...(updateDto.mcpEnabled !== undefined
         ? { mcpEnabled: updateDto.mcpEnabled }
+        : {}),
+      ...(updateDto.certifiedNeedsGovernedInputs !== undefined
+        ? {
+            certifiedNeedsGovernedInputs:
+              updateDto.certifiedNeedsGovernedInputs,
+          }
         : {}),
       ...(updateDto.language !== undefined
         ? { language: updateDto.language }

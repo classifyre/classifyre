@@ -16,7 +16,7 @@ import type { SourceGovernanceDto } from "@/lib/governance";
 import { AuditEventTable } from "@/components/audit-history";
 import { OwnershipCard } from "./ownership-card";
 import { AccessCard } from "./access-card";
-import { DatasetUsesCard } from "@/components/shared-datasets/dataset-cards";
+import { ConsumingDataProductsCard } from "@/components/data-products/consuming-data-products-card";
 import { AccessRequestsCard } from "./access-requests-card";
 import { GovernanceAgentsCard } from "@/components/agents/governance-agents-card";
 
@@ -130,7 +130,7 @@ export function SourceGovernanceView({
       )}
 
       {governance.canGovern && (
-        <DatasetUsesCard scopeType="source" scopeId={sourceId} />
+        <ConsumingDataProductsCard scopeType="source" scopeId={sourceId} />
       )}
 
       <GovernanceAgentsCard sourceId={sourceId} />

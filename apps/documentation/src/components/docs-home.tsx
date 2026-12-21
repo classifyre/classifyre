@@ -12,14 +12,14 @@ const PIPELINE: Array<{
     step: "01",
     name: "Connect",
     blurb:
-      "Integrate 40+ databases, lakehouses (Iceberg, Delta, Parquet), and file stores in place.",
+      "Integrate 41 built-in connectors + Custom Python SDK (42 source types) across databases, lakehouses, CRMs, and files in place.",
     href: "/sources/",
   },
   {
     step: "02",
     name: "Detect",
     blurb:
-      "Classify PII, secrets, and custom business rules with regex, Python, local AI, or LLMs.",
+      "Classify 42 PII types (10 jurisdictions), secrets, and custom business rules with regex, Python, local AI, or LLMs.",
     href: "/detectors/",
   },
   {
@@ -38,10 +38,10 @@ const PIPELINE: Array<{
   },
   {
     step: "05",
-    name: "Share & audit",
+    name: "Publish & audit",
     blurb:
-      "Publish governed shared datasets with inherited masks and log every read automatically.",
-    href: "/data-query/#shared-datasets",
+      "Package governed Data Products with strict-floor masks, Linux Foundation / Bitol ODPS v1.1.0 & ODCS v3.2.0 contracts, and full audit trails.",
+    href: "/data-products/",
   },
 ];
 
@@ -80,9 +80,10 @@ const START_HERE: Array<{
     label: "Governing data",
     title: "Use it",
     blurb:
-      "Apply group-based row filters and column masks, connect Power BI and Excel, publish shared datasets, and review the audit log.",
+      "Apply group-based row filters and column masks, connect Power BI and Excel, publish governed Data Products, and review the audit log.",
     links: [
-      { text: "SQL, masking & shared datasets", href: "/data-query/" },
+      { text: "Governed Data Products", href: "/data-products/" },
+      { text: "SQL & column masking", href: "/data-query/" },
       { text: "Power BI, Excel & ODBC connections", href: "/sql-connections/" },
       { text: "Organizing groups & roles", href: "/access/organizing/" },
       { text: "Incident response (Add-on)", href: "/investigations/" },
@@ -125,9 +126,15 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
     href: "/access/",
   },
   {
+    name: "Data Products",
+    blurb:
+      "Design-first storefront for Live SQL and External Data Products with owner approval, strict-floor masking, versioning, and ODPS/ODCS contracts.",
+    href: "/data-products/",
+  },
+  {
     name: "SQL & Masking",
     blurb:
-      "Cross-source SQL, multi-level column masks, row filters, and governed shared datasets.",
+      "Cross-source SQL, multi-level column masks, row filters, and governed Data Products.",
     href: "/data-query/",
   },
   {

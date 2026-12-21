@@ -23,8 +23,8 @@ export function generateBlogSiteSchema(
     name: "Classifyre",
     description:
       locale === "de"
-        ? "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme. Sensible Daten klassifizieren, Zeilen- und Spaltenmaskierung nach Gruppen durchsetzen, Datenprodukte teilen und SQL, Power BI sowie Excel protokollieren."
-        : "Sovereign data governance platform for the systems you already run. Classify sensitive data, enforce row and column masking by group, publish governed data products, and serve SQL, Power BI, and Excel with full audit logging.",
+        ? "Souveräne Data-Governance- & Data-Products-Plattform (Apache-2.0): Live-SQL und Tabellen aus dbt, Databricks oder Spark als versionierte Data Products mit Bitol ODPS v1.1 & ODCS v3.2 durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP."
+        : "Sovereign data governance & Data Products platform (Apache-2.0): enforce Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across Live SQL and dbt/Databricks/Spark tables for Power BI, Excel, SQL, and MCP AI agents.",
     url: siteUrl,
     inLanguage: locale === "de" ? "de-DE" : "en-US",
   };

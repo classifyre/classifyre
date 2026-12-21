@@ -81,12 +81,23 @@ export const docs = {
   mcpServer: "https://docs.classifyre.com/settings/mcp-server/",
   dataExport: "https://docs.classifyre.com/data-export/",
   visualSchema: "https://docs.classifyre.com/visual-schema/",
-  dataRequests: "https://docs.classifyre.com/data-requests/",
+  dataProducts: "https://docs.classifyre.com/data-products/",
+  dataProductsCreating:
+    "https://docs.classifyre.com/data-products/creating-and-proposing/",
+  dataProductsBuilder:
+    "https://docs.classifyre.com/data-products/visual-builder-and-ai/",
+  dataProductsExternal:
+    "https://docs.classifyre.com/data-products/external-data-products/",
+  dataProductsGovernance:
+    "https://docs.classifyre.com/data-products/governance-and-trust/",
+  dataProductsVersioning:
+    "https://docs.classifyre.com/data-products/consuming-and-versioning/",
+  dataProductsStandards:
+    "https://docs.classifyre.com/data-products/odps-and-contracts/",
   dataQuery: "https://docs.classifyre.com/data-query/",
   masking: "https://docs.classifyre.com/data-query/#masked-and-hidden-columns",
   rowFilters: "https://docs.classifyre.com/data-query/#filtered-rows",
   whoMayQuery: "https://docs.classifyre.com/data-query/#who-may-query-what",
-  sharedDatasets: "https://docs.classifyre.com/data-query/#shared-datasets",
   sqlConnections: "https://docs.classifyre.com/sql-connections/",
   deltaSharingSource: "https://docs.classifyre.com/sources/delta-sharing/",
   deltaSharingBridge:
@@ -104,6 +115,7 @@ export const docs = {
 /** Marketing routes that live on this site rather than the docs site. */
 export const routes = {
   home: "/",
+  dataProducts: "/data-products",
   get: "/get",
   sources: "/sources",
   support: "/support",

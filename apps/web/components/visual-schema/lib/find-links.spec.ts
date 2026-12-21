@@ -1,7 +1,7 @@
 import type {
-  DataRequestJoin,
-  DataRequestTable,
-} from "@workspace/schemas/data-request";
+  VisualQueryJoin,
+  VisualQueryTable,
+} from "@workspace/schemas/visual-query";
 import type { QueryCatalog } from "@/lib/data-query";
 import { findLinks } from "./find-links";
 
@@ -10,7 +10,7 @@ function makeTable(
   assetId: string,
   sqlName: string,
   alias: string,
-): DataRequestTable {
+): VisualQueryTable {
   return {
     id,
     assetId,
@@ -167,7 +167,7 @@ describe("findLinks", () => {
   });
 
   it("avoids duplicating existing joins in either direction and skips self-joins", () => {
-    const existing: DataRequestJoin[] = [
+    const existing: VisualQueryJoin[] = [
       {
         id: "j1",
         left: { tableId: "t1", column: "id" },

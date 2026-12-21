@@ -24,7 +24,12 @@ test("QuerySchemaTab: cross-source tables, Find Links, locked table warning, Ope
   await component.getByTestId("vs-tab-properties").click();
   await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
   await expect(component.getByTestId("vs-copy-sql-btn")).toBeVisible();
-  await expect(component.getByTestId("vs-request-dataset-btn")).toBeVisible();
+  await expect(component.getByTestId("vs-start-product-btn")).toBeVisible();
+  // Even with a table this person cannot query: its owner decides later.
+  await component.getByTestId("vs-start-product-btn").click();
+  await expect(component.getByTestId("harness-started-product")).toHaveText(
+    "shop.public.orders,crm.public.customers",
+  );
   await component.getByTestId("vs-tab-relations").click();
   await expect(component.getByTestId("vs-open-in-sql-btn")).toBeVisible();
 
@@ -45,4 +50,16 @@ test("QuerySchemaTab: cross-source tables, Find Links, locked table warning, Ope
   );
 
   expect(pageErrors).toEqual([]);
+});
+
+test("QuerySchemaTab shows the result table as a sketch", async ({ mount }) => {
+  const component = await mount(<QuerySchemaHarness />);
+  await expect(component.getByTestId("vs-result")).toHaveAttribute("data-mode", "sketch");
+  await component.getByTestId("add-table-shop.public.orders").click();
+  await expect(component.locator("[data-testid^='vs-result-row-']").first()).toBeVisible();
+  await component.locator("[data-testid^='vs-result-row-']").first().click();
+  await expect(component.getByTestId("vs-result-column-panel")).toBeVisible();
+  await expect(component.getByTestId("vs-result-column-panel")).not.toContainText(
+    "contract",
+  );
 });

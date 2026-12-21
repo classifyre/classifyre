@@ -212,7 +212,9 @@ Added after the positioning review of 2026-11-14: regional splits (a Land sees i
 - **Only for a person**: a call without a signed-in person in context (Autopilot's in-process bridge, a system actor) is refused — an agent acting for nobody has no grants to read under.
 - Tokens scoped to groups get it only with `data` ticked; *all tools* tokens get it at once (documented in the MCP page's scopes callout).
 
-### 5.12 Shared datasets (phase 6, decided 2026-11-16)
+### 5.12 Shared datasets (superseded by [DP · Governed Data Products](DP-data-products.md))
+
+> **Superseded (2026-12-16):** Legacy single-query *Shared datasets* (`shared_datasets`, `shared.*`, `dataset.publish`) were replaced by multi-port **Governed Data Products** (`products.<slug>.<port>`, `data_product.*`). See [DP-data-products.md](DP-data-products.md) (RFC-DP-001) for the current specification. The historical notes below are kept only for design-decision context.
 
 **What sells.** Not a file format. Buyers (public sector, enterprise) ask to *share a governed, masked extract with another department or a partner without giving them the raw tables*: sharing between agencies, reporting extracts for auditors, later open-data publication. Lineage and a kept history answer audit and GDPR questions. What they pay for is the request, the approval and the audit trail around the query, not writing the query. Consumers open the result in Power BI, Excel, Jupyter or Databricks; Classifyre never runs their code (no notebooks here) and builds no charts (a preview grid with row counts is enough).
 

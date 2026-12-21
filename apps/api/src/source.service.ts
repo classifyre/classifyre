@@ -148,10 +148,10 @@ export class SourceService {
   }): Promise<Source> {
     const { config, type, name: providedName, description } = createSourceDto;
     const assetType = this.asAssetType(type);
-    if (assetType === AssetType.SHARED_DATASET) {
-      // Built in, one per workspace (docs/prd/DQ-data-query.md §5.12).
+    if (assetType === AssetType.DATA_PRODUCT) {
+      // Built in, one per workspace (docs/prd/DP-data-products.md).
       throw new ConflictException(
-        'Shared datasets is a built-in source of every workspace: it cannot be created.',
+        'Data products is a built-in source of every workspace: it cannot be created.',
       );
     }
     const fallbackSuffix = crypto.randomUUID().split('-')[0];
@@ -303,7 +303,7 @@ export class SourceService {
   }
 
   /**
-   * The built-in source of shared datasets (docs/prd/DQ-data-query.md §5.12)
+   * The built-in source of Data Products (docs/prd/DP-data-products.md)
    * exists in every workspace, always: nobody deletes, renames or edits it.
    */
   async assertNotBuiltIn(where: Prisma.SourceWhereUniqueInput): Promise<void> {
@@ -311,9 +311,9 @@ export class SourceService {
       where,
       select: { type: true },
     });
-    if (source?.type === AssetType.SHARED_DATASET) {
+    if (source?.type === AssetType.DATA_PRODUCT) {
       throw new ConflictException(
-        'Shared datasets is a built-in source of every workspace: it cannot be changed or deleted.',
+        'Data products is a built-in source of every workspace: it cannot be changed or deleted.',
       );
     }
   }
@@ -719,13 +719,13 @@ export class SourceService {
       page?.sortOrder ?? SearchSourcesSortOrder.DESC
     ).toLowerCase() as Prisma.SortOrder;
 
-    // The built-in source of shared datasets is listed on its own page
-    // (DQ §5.12), not among the sources people connect and scan.
+    // The built-in source of Data Products is listed on the Data Products page
+    // (RFC-DP-001), not among the sources people connect and scan.
     const where: Prisma.SourceWhereInput = filters?.type?.includes(
-      AssetType.SHARED_DATASET,
+      AssetType.DATA_PRODUCT,
     )
       ? {}
-      : { type: { not: AssetType.SHARED_DATASET } };
+      : { type: { not: AssetType.DATA_PRODUCT } };
 
     if (filters?.search) {
       where.name = { contains: filters.search, mode: 'insensitive' };

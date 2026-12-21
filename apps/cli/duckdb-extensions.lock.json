@@ -24,10 +24,10 @@
       }
     },
     "oracle_scanner": {
-      "version": "0.9.0",
+      "version": "0.9.1",
       "sha256": {
-        "linux_amd64": "6317b0d40718f5789fc470c370ba58aa44201579be55329c4d25eea6d32a8247",
-        "linux_arm64": "56bc07d7015944ee8b6d55c4b893fd17b54c0f63ae8ab06dcf666f44c87f4916"
+        "linux_amd64": "4ac112ed09942c48623325042f94abb86079c6bc1f1457ecd305353a009cf704",
+        "linux_arm64": "fb49781c8c7e66bd872cf158667fb2fe2a7aff4700906c747870f609391e7d9b"
       }
     }
   }

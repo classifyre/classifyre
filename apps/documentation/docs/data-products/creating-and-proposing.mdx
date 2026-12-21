@@ -1,0 +1,167 @@
+---
+title: Creating & Proposing a Data Product
+sidebar_label: Creating & Proposing
+description: Propose a design-first Data Product without raw table access, claim proposals, publish Live SQL products from the SQL Workbench in one click, and manage lifecycle states.
+keywords:
+  - create data product
+  - propose data product
+  - publish as data product
+  - data product lifecycle
+  - design-first data product
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Creating & Proposing a Data Product
+
+Anyone with `data_product.view` can propose a design-first **Data Product** without reading restricted rows, and any publisher (`data_product.publish`) can claim proposals or launch Live SQL and External Data Products in four guided steps. Classifyre manages every product through five clear lifecycle states—from **Proposed** and **Draft** through **Active**, **Deprecated**, and **Retired**—without ever deleting its audit history.
+
+---
+
+## Three ways to start
+
+| Starting point | Button to click | What it opens |
+| --- | --- | --- |
+| **Data Products** storefront | **New Data Product** (publishers) or **Propose a Data Product** (viewers) | Blank 4-step wizard (`Basics → Design → Access → Review`) |
+| **Query data** SQL Workbench | **Publish as Data Product** | 4-step wizard pre-filled with your current SQL query |
+| **Visual Schema** canvas | **Start a Data Product** | 4-step wizard pre-filled with your tables, joins, selected columns, and Result table |
+
+To add another Output Port to an existing product, open the product and click **Add Output Port** in its header (or on its **Edit** page). **New Data Product** is only for new products.
+
+---
+
+## Propose a Data Product without raw table access
+
+Business analysts often know which metrics and columns they need even when they do not hold **Data reader** access on the underlying tables or belong to a publishing team. Classifyre's design-first proposal flow lets you draft the exact product specification while locked tables stay completely protected.
+
+<Steps>
+
+### Open the proposal wizard
+
+On **Data Products**, click **Propose a Data Product** (or click **New Data Product** if you are a publisher proposing work for another team).
+
+### Leave the owning team unassigned
+
+In **Basics**, fill in **Name**, **Domains**, and a clear **Description** explaining the business purpose, then choose **No team yet, propose it** under **Owning group**.
+
+### Draft the shape on the canvas
+
+In **Design**, either type the columns you want into the **Result** table or drag tables from the catalog rail onto the canvas—including **locked** tables you cannot query. You see column names, types, and masking chips, never restricted column names or table rows.
+
+### Submit the proposal
+
+Open **Review** to check the proposed columns and inputs, then click **Propose**. The product enters the **Proposed** lifecycle state and is not readable yet.
+
+### How a publishing team claims it
+
+Members of publishing groups see the request in **Dashboard → Waiting on you → Proposed Data Products without a team** (and in the storefront under **Lifecycle → Proposed**). A publisher opens the proposal, clicks **Claim**, chooses their owning team, refines the query if needed, and publishes it.
+
+</Steps>
+
+<Callout type="info">
+Want automated search-before-create checks on every new proposal? Enable the **Data Product Proposal Triage** template in [Automated Agents](/agents/creating/). When a proposal arrives, it checks whether an existing **Certified** Data Product already covers the need, flags sensitive inputs, and leaves a short checklist for the claiming team.
+</Callout>
+
+---
+
+## Publish a Live SQL Data Product from the SQL Workbench in 1 minute
+
+When you already have a working SQL query in **Query data**, you can turn it into a governed Data Product without rewriting it:
+
+<Steps>
+
+### Write and verify your query
+
+Open **Query data**, run your `SELECT` query across one or more scanned sources, and confirm the result columns look right.
+
+### Launch the Data Product wizard
+
+Click **Publish as Data Product** in the SQL toolbar. Classifyre carries your SQL straight into the **Design** step and derives its **Input Ports** automatically.
+
+### Fill in Basics and Access
+
+On **How is it built?**, choose **In Classifyre** (when you start from **Query data** or the **Visual Schema** canvas, this is already chosen). In **Basics**, enter a **Name**, pick one or more **Domains**, set the **SQL slug** and **Port name** (default `main`), and select your **Owning group**. In **Access**, optionally pick **Initial consumer groups** (your **Reader groups**).
+
+### Review masks, approvals, and publish
+
+In **Review**, check every output column's inherited mask floor and every Input Port's approval status:
+
+- If no governed table needs external approval, click **Publish Data Product**—your port goes live immediately at `products.<slug>.<port>` as `v1.0.0`.
+- If a governed table needs its owner's consent, click **Save and ask for approval**. Classifyre notifies the table's Owner and Stewards and keeps the product in **Draft** until they approve.
+
+</Steps>
+
+---
+
+## Create and edit a Data Product step by step
+
+Creating a new Data Product uses a 4-step wizard (**Basics → Design → Access → Review**). Editing an existing product (`Edit`) opens a matching 4-step workspace (**Basics → How to use it → Design → Review**), keeping reader access management on the product's **Access** tab.
+
+![How is it built chooser showing In Classifyre Live SQL and Elsewhere pipeline cards with live data-flow diagrams](./images/create-how-built.webp)
+
+*Clicking New Data Product opens the How is it built? chooser first, pairing In Classifyre (Live SQL) and Elsewhere (dbt, Databricks, Snowflake, Spark, or Airflow) with how data reaches readers.*
+
+![New Data Product Basics step showing How it is built with Change link, Domains picker, SQL slug address preview, and Owning group selector](./images/create-basics-step.webp)
+
+*The Basics step shows your chosen build kind (with a Change link), assigns glossary domains, previews the products.&lt;slug&gt;.&lt;port&gt; address, and sets the Owning group.*
+
+### Creating (`New Data Product`)
+
+| Step | What you configure |
+| --- | --- |
+| **How is it built?** | Asked first, before the steps: **In Classifyre** (Live SQL) or **Elsewhere** (a table your pipeline builds). Skipped when you start from **Query data** or the canvas. |
+| **Basics** | The chosen build kind (with **Change**), **Name**, **Domains**, **Description**, **Glossary terms**, **SQL slug**, **Port name**, and **Owning group** (or **No team yet, propose it**) |
+| **Design** | Visual canvas + SQL editor for Live SQL ([Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)), or table & explicit column picker for external tables ([External Data Products](/data-products/external-data-products/)) |
+| **Access** | **Initial consumer groups (optional)** granted read-only SQL and MCP access |
+| **Review** | Output columns with inherited masks, contract validation problems, and Input Ports with consent status |
+
+Click **Save draft** at any time to keep working later without notifying owners or exposing a port.
+
+### Editing (`Edit`)
+
+Opening **Edit** on a product adds the **How to use it** step and protects active readers while you iterate:
+
+- **Basics:** Update **Name**, **Domains**, **Description**, and **Glossary terms**. The **SQL slug** stays immutable after creation so downstream queries never break.
+- **How to use it:** Set **Intended audience**, **Tags**, **Freshness target**, **Support channel**, **Instructions for AI agents and consumers**, and **Limits, one per line** (for example, `Not for individual credit scoring`).
+- **Design:** Switch between ports in the port tabs or click **Add Output Port**. Drafts autosave continuously (**Draft saved**). If a teammate edits the same draft concurrently, Classifyre prevents silent overwrites and displays a **Reload** banner.
+- **Review:** Inspect output masks, check the **Inputs** approval table, and click **Try it** to execute the draft with your own permissions before publishing.
+
+![Data Product Review step listing output columns with inherited mask floors, Input Ports with approval statuses, and the Try it query preview](./images/product-review-step.webp)
+
+*The Review step confirms every column's inherited mask floor and every upstream table's approval status before a draft becomes a live version.*
+
+<Callout type="info">
+**Save details vs. Publish:** Clicking **Save details** updates metadata (name, domains, description, support channel, and AI instructions/limits) immediately without creating a new version or requiring re-approval. Clicking **Publish `<port>`** publishes SQL or column changes as a new semantic version—leaving the current **Main** version untouched for readers until approvals clear and you choose to promote it.
+</Callout>
+
+---
+
+## Organize products with Domains and glossary terms
+
+Domains live in the **Domains** vocabulary of your workspace glossary:
+
+- Assign one or multiple domains in the **Domains** picker; the **first domain** is the product's main domain and maps to `domain` in ODPS exports.
+- Type a domain name that does not exist yet and select **Create “`<name>`”** directly in the picker. If your role cannot approve glossary terms, the new domain starts as a draft in the glossary.
+- Any domain currently referenced by a Data Product is protected from deletion in the glossary.
+
+---
+
+## Manage lifecycle states
+
+Every Data Product moves through five explicit lifecycle states. Change a product's lifecycle or trust badge at any time via **Lifecycle & Certify** on the product page.
+
+![Lifecycle flow diagram from Proposed through Claim to Draft, Publish to Active, Sunset to Deprecated, and automatic retirement to Retired](./images/data-product-lifecycle-flow.webp)
+
+*Data Products move cleanly from design-first Proposals to Active versions and timed Deprecation without ever losing audit history.*
+
+| Lifecycle | Readable? | What it means |
+| --- | --- | --- |
+| **Proposed** | No | Design-first idea with no owning team yet. Visible to publishing teams in **Dashboard → Waiting on you** and under **Lifecycle → Proposed**. |
+| **Draft** | No | Claimed or created by an owning team; Output Ports are still being built or waiting for owner approval. |
+| **Active** | Yes | At least one Output Port is published and served at `products.<slug>.<port>`. |
+| **Deprecated** | Yes (until end date) | Still readable during a migration window (up to **2 years**). Displays end-date and optional replacement banners across the storefront, product page, SQL connections, MCP, and ODPS. Auto-retires on the end date. |
+| **Retired** | No | Permanently out of use and hidden from the default storefront list unless you filter for **Retired**. |
+
+<Callout type="warning">
+**Data Products are never deleted.** Setting a product to **Retired** stops all reads immediately while preserving its audit trail, glossary bindings, version snapshots, and reserved SQL slug.
+</Callout>

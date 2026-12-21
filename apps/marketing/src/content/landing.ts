@@ -11,10 +11,12 @@ import { docs, routes } from "@site/src/lib/site";
  *
  * Narrative: Classifyre is an end-to-end open-source data governance platform
  * that integrates with the tools an organisation already runs (existing ETL,
- * IAM, databases, lakehouses, and BI tools). Connect known or custom sources,
- * detect PII and business-specific signals, enforce group access plus row and
- * column masking, serve governed SQL/Power BI/Excel/ODBC, and let business
- * users request and share governed Shared Datasets with every table read with SQL logged.
+ * dbt, Databricks, IAM, databases, lakehouses, and BI tools). Connect known or
+ * custom sources, detect PII and business-specific signals, enforce group
+ * access plus row and column masking, package Live SQL and externally built
+ * tables into versioned, open-standard Data Products (Bitol ODPS v1.1 + ODCS
+ * v3.2), and serve Power BI, Excel, SQL, and MCP AI agents with every table
+ * read logged.
  */
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
@@ -24,15 +26,15 @@ const enHero = {
   titleA: "Find it. Govern it.",
   titleBLead: "Use it",
   titleBHighlight: "safely.",
-  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — governing data from source to consumption without migration. Discover and classify sensitive data in place, enforce live masking and access controls across SQL, Power BI, Excel, and AI agents, publish trusted data products with built-in quality checks and usage tracking, and resolve data leaks as auditable cases — on your own infrastructure.",
+  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — turning live cross-source SQL and existing dbt, Databricks, or Spark Gold tables into versioned, contract-enforced Data Products (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2) for Power BI, Excel, SQL, and personal-token AI agents over MCP with zero pipeline rewrites and no data copying.",
   ctaPrimary: "Deploy open source",
-  ctaSecondary: "Plan a tailored rollout",
+  ctaSecondary: "Ask a question",
   ctaShowcase: "Explore live demo",
   proofBar: [
     { label: "Licence", value: "100% Apache-2.0 open source" },
     { label: "Infrastructure", value: "Docker, Kubernetes & OpenShift" },
-    { label: "Data estate", value: "Iceberg, Delta, Parquet & 40+ sources" },
-    { label: "Built in Austria", value: "EU standards · deployed worldwide" },
+    { label: "Data estate", value: "41 connectors + Python SDK · Zero copy" },
+    { label: "Open standards", value: "LF / Bitol ODPS v1.1 · ODCS v3.2" },
   ],
 } as const;
 
@@ -84,57 +86,57 @@ const enPath = {
   label: "End-to-end data governance flow in Classifyre",
   steps: [
     {
-      verb: "Integrate",
+      verb: "Connect",
       examples: [
-        "PostgreSQL · CRM",
-        "Iceberg & Parquet",
-        "Databricks Delta",
-        "Custom sources",
+        "40+ sources · Zero migration",
+        "PostgreSQL · CRM · Lakehouse",
+        "dbt · Databricks · Spark",
+        "Custom connectors",
       ],
     },
     {
       verb: "Detect",
       examples: [
-        "PII & national IDs",
-        "Secrets & keys",
-        "Custom regex & code",
-        "Local AI & LLM models",
+        "PII, secrets & lineage",
+        "Column-level lineage",
+        "Custom regex & Python",
+        "Local CPU AI & LLMs",
       ],
     },
     {
       verb: "Govern",
       examples: [
+        "Contracts, owners & row rules",
         "Entra ID & AD groups",
-        "Owners & stewards",
-        "Row-level policies",
-        "Expiring grants",
+        "Time-bound owner consent",
+        "ODCS v3.2 quality rules",
       ],
     },
     {
-      verb: "Mask",
+      verb: "Protect",
       examples: [
-        "Redacted & hidden",
-        "Last-four IBAN",
-        "Hashed joins",
-        "Same floor on shares",
+        "Unbreakable mask floor",
+        "Hard-blocked Restricted fields",
+        "Hashed joins · Last-four IBAN",
+        "Zero-downgrade privacy",
       ],
     },
     {
-      verb: "Query & BI",
+      verb: "Package",
       examples: [
-        "Power BI via ODBC",
-        "Excel live feed",
-        "Governed SQL",
-        "AI agents via MCP",
+        "Versioned Data Products",
+        "Live SQL or dbt / Databricks",
+        "Self-policing Certified badge",
+        "Bitol ODPS v1.1 + ODCS v3.2",
       ],
     },
     {
-      verb: "Request & Share",
+      verb: "Consume",
       examples: [
-        "Visual join canvas",
-        "Routed to data teams",
-        "Versioned shared datasets",
-        "SQL reads logged",
+        "Power BI · SQL · MCP AI",
+        "Excel & ODBC live feed",
+        "Claude, ChatGPT & Copilot",
+        "Every SQL read audited",
       ],
     },
   ],
@@ -175,34 +177,34 @@ const enTension = {
   diagram: {
     leftLabel: "Your existing stack",
     leftSources: [
-      "PostgreSQL · MySQL · Oracle",
+      "PostgreSQL · MySQL · CRM",
       "Iceberg · Delta · Parquet",
-      "S3 · Azure · GCS · Files",
-      "Custom & SaaS sources",
+      "dbt · Databricks · Spark",
+      "S3 · Azure · GCS · Custom",
     ],
     iamLabel: "Your existing IAM",
     iamSystems: "Entra ID · Active Directory · Okta · OIDC / SAML",
     centerTitle: "Classifyre Governance Layer",
     centerSub: "Open Source · Self-Hosted · In-Place",
     centerPillars: [
-      "Built-in & Custom Detectors",
-      "Group Access & Row Filters",
-      "Multi-Level Column Masking",
-      "Data Requests & Audit Trail",
+      "PII, Secrets & Column Lineage",
+      "Group Access, Owners & Row Rules",
+      "Strict Masks & Hard-Blocked Fields",
+      "Certified Data Products (ODPS / ODCS)",
     ],
     rightLabel: "Governed consumption",
     rightTools: [
       "Power BI & Tableau",
-      "Excel & ODBC Clients",
-      "Governed SQL Workbench",
-      "Governed Shared Datasets",
+      "Excel, psql & ODBC / JDBC",
+      "AI Agents via MCP",
+      "Governed SQL & Storefront",
     ],
   },
   notes: [
     {
       label: "01 · Zero migration",
       title: "Keep your ETL, IAM, and storage",
-      body: "Classifyre reads your databases, Iceberg and Delta tables, and file stores in place. Directory groups stay in Entra ID, Active Directory, or Okta, and your pipelines keep running untouched.",
+      body: "Classifyre reads your databases, Iceberg and Delta tables, dbt/Databricks outputs, and file stores in place. Directory groups stay in Entra ID, Active Directory, or Okta, and your pipelines keep running untouched.",
     },
     {
       label: "02 · Multi-level control",
@@ -212,12 +214,12 @@ const enTension = {
     {
       label: "03 · Governed self-service",
       title: "End uncontrolled exports and shared logins",
-      body: "Replace ad-hoc CSV dumps and shared service passwords with personal, revocable SQL, Power BI, and Excel connections — plus a structured workflow for business users to request new shared datasets.",
+      body: "Replace ad-hoc CSV dumps and shared service passwords with personal, revocable SQL, Power BI, and Excel connections — plus a curated Data Products storefront where teams and AI agents consume certified, versioned datasets under one set of rules.",
     },
     {
       label: "04 · Audit-ready",
       title: "Clear answers for compliance and security",
-      body: "Every table read with SQL, export, permission grant, and dataset approval is recorded with user and tool, giving auditors and data protection officers verifiable proof on demand.",
+      body: "Every table read with SQL, export, permission grant, and Data Product owner approval is recorded with user and tool, giving auditors and data protection officers verifiable proof on demand.",
     },
   ],
   kicker:
@@ -233,20 +235,20 @@ const enJourney = {
   marker: "End-to-end platform",
   tape: "Integrates with 40+ systems in place · no data copying",
   tapeLink: "Explore supported sources",
-  title: "From raw sources to governed data products.",
-  lede: "Six connected capabilities that cover the full governance lifecycle, from initial discovery to daily BI queries and shared data products.",
+  title: "From raw sources to enforced Data Products.",
+  lede: "Six connected capabilities covering the full governance lifecycle — from in-place discovery and unbreakable masking to certified Data Products consumed across Power BI, SQL, and MCP AI agents.",
   stages: [
     {
       id: "discover",
       step: "Connect & detect",
       title: "Connect any source and detect what matters to your business",
       body: [
-        "Connect 40+ known sources — relational databases, Iceberg, Delta, Parquet, cloud object storage, wikis, and collaboration tools — or add custom connectors for proprietary systems. Data is read in place without copying it into another warehouse.",
-        "Start immediately with built-in packs for personal data (EU, US, and global identifiers) and secrets, then add business-specific detectors: simple regex patterns, custom Python checks, lightweight local AI extraction and classification models running on CPU, decision models, or your preferred private LLM.",
+        "Connect 41 built-in sources — relational databases, Iceberg, Delta, Parquet, dbt/Databricks Gold tables, CRMs, cloud object storage, wikis, and collaboration tools — or add custom Python connectors for proprietary systems (42 source types total). Data is read in place without copying it into another warehouse.",
+        "Start immediately with built-in packs for 42 personal data types across 10 jurisdictions and secrets, then add business-specific detectors: simple regex patterns, custom Python checks, lightweight local AI extraction and classification models running on CPU, decision models, or your preferred private LLM.",
       ],
       facts: [
-        "40+ built-in & custom sources",
-        "PII, secrets & custom business rules",
+        "41 built-in sources + Custom Python SDK",
+        "42 PII types (10 jurisdictions), secrets & lineage",
         "Regex, Python, local CPU AI & LLMs",
         "Score and explanation on every finding",
       ],
@@ -261,14 +263,14 @@ const enJourney = {
       step: "Govern & organise",
       title: "Access rules that follow your organisation",
       body: [
-        "Connect your existing identity provider (Entra ID, Active Directory, Okta, or any OIDC/SAML directory). Permissions are always assigned to groups — per workspace, source, table, or shared dataset — so when someone changes department or leaves, their access updates automatically at next sign-in.",
-        "Assign data owners and stewards, set expiration dates on temporary access, and route access requests to the responsible owner. Safe or masked requests can follow policy-based auto-approval, reserving human review for unmasked or Restricted exceptions. Administrators never receive unmasked data by default.",
+        "Connect your existing identity provider (Entra ID, Active Directory, Okta, or any OIDC/SAML directory). Permissions are always assigned to groups — per workspace, source, table, or Data Product — so when someone changes department or leaves, their access updates automatically at next sign-in.",
+        "Assign data owners and stewards, set expiration dates on temporary access, and route access or Data Product consent requests to the responsible owner. Safe masked requests can follow policy-based auto-approval, reserving human review for unmasked or Restricted exceptions. Administrators never receive unmasked data by default.",
       ],
       facts: [
         "Syncs with Entra ID, AD & Okta",
         "Group grants with expiration dates",
         "Row-level security per group",
-        "Policy-based auto-approval for safe masked access",
+        "Policy-based auto-approval for safe masked use",
       ],
       href: docs.whoMayQuery,
       linkLabel: "How access control works",
@@ -278,17 +280,17 @@ const enJourney = {
     },
     {
       id: "mask",
-      step: "Multi-level masking",
+      step: "Protect & mask",
       title:
-        "Row rules for each group, and column masks for everyone without clear access",
+        "Unbreakable mask floors, row rules, and hard-blocked Restricted fields",
       body: [
-        "Apply granular protection from individual columns down to specific rows: fully redacted, partial last-four (such as IBAN or account numbers), deterministic hashed pseudonymisation (so analysts can still join and count records without seeing identities), empty, or completely hidden columns.",
-        "Masks are enforced inside the query engine so filters and joins cannot leak hidden values. The same policies work on original source tables and travel automatically onto shared datasets, letting different groups work on the same data at different clearance levels.",
+        "Apply granular protection from individual columns down to specific rows: fully redacted, partial last-four (such as IBAN or account numbers), deterministic hashed pseudonymisation (so analysts can still join and count records without seeing identities), empty, hidden, or hard-blocked Restricted fields.",
+        "Masks execute inside the query engine so filters and joins cannot leak hidden values — and Restricted columns are refused everywhere, including WHERE, JOIN, GROUP BY, and upstream lineage. Every rule travels automatically onto downstream Data Products as a strict floor nobody can weaken.",
       ],
       facts: [
         "Redacted · last four · hashed · empty · hidden",
-        "Row filters + column masks combined",
-        "Applied on source tables & shared datasets",
+        "Hard-blocked Restricted fields across SQL & lineage",
+        "Unbreakable floor inherited by Data Products",
         "GDPR pseudonymisation, safe for joins",
       ],
       href: docs.masking,
@@ -297,58 +299,61 @@ const enJourney = {
       caption: "",
     },
     {
-      id: "bi",
-      step: "SQL, Power BI, Excel & ODBC",
-      title: "Live governed access in the tools teams already use",
+      id: "share",
+      step: "Governed Data Products",
+      title:
+        "Package live SQL or external pipeline tables into certified Data Products",
       body: [
-        "Analysts and business teams do not need a new BI tool. Classifyre exposes a standard PostgreSQL-compatible endpoint so Power BI, Excel, Tableau, DBeaver, and any ODBC or JDBC client connect directly with personal, encrypted, expiring credentials.",
-        "Every query runs through the user's exact group permissions, row filters, and column masks — whether executed from the built-in SQL workbench, Excel, Power BI, or an AI assistant connected over MCP. Revoke a connection and downstream access stops immediately.",
+        "Propose, claim, and publish Data Products in one place — no separate request ticket queue and zero pipeline rewrites. Combine up to 8 systems live on a visual ER/Result-table canvas (with an in-app AI canvas assistant), or bind pre-built Gold tables from dbt, Databricks, Spark, Snowflake, or Airflow with explicit columns and automatic 5-hop column lineage.",
+        "Upstream table owners see the exact columns, mask floor, and audience before granting time-bound sign-off (or delegating safe masked use to an Approve-by-Exception agent). Breaking schema changes run side-by-side at _v2_0_0 so Power BI dashboards never break on Monday morning, and every product exports as Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 with AI context.",
       ],
       facts: [
-        "Power BI, Excel, Tableau & ODBC",
-        "Personal, expiring, revocable connections",
-        "Cross-source SQL joins up to 8 systems",
-        "AI agents via MCP inherit user rules",
+        "Zero pipeline rewrites for dbt, Databricks & Snowflake",
+        "Live SQL & Built-elsewhere Gold tables",
+        "Side-by-side v2 versioning — zero broken dashboards",
+        "Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2",
+      ],
+      href: `${routes.dataProducts}/`,
+      linkLabel: "Explore Data Products",
+      secondaryHref: docs.dataProducts,
+      secondaryLinkLabel: "Read Data Products docs",
+      media: "share",
+      caption:
+        "Build with Live SQL on the visual canvas or bind an external dbt/Databricks Gold table — both inherit masks, owner consent, and a single products.<slug>.<port> address.",
+    },
+    {
+      id: "bi",
+      step: "Consume anywhere",
+      title: "Power BI, Excel, SQL & AI agents — governed at one storefront",
+      body: [
+        "Analysts and business teams keep the tools they already know. Classifyre exposes every governed table and Data Product (products.<slug>.<port>) over a standard PostgreSQL-compatible TLS endpoint so Power BI, Excel, Tableau, DBeaver, and any ODBC or JDBC client connect with personal, expiring, revocable credentials.",
+        "AI assistants (Claude, ChatGPT, Copilot, Cursor) connect to the exact same storefront over MCP using personal bearer tokens rather than shared static API keys — receiving ODPS v1.1 business context, caveats, live health, and certification status while inheriting the signed-in person's real group permissions, row filters, and masks.",
+      ],
+      facts: [
+        "Power BI, Excel, Tableau & psql via TLS",
+        "Personal, expiring, revocable SQL keys",
+        "13 personal-token MCP tools (no static keys)",
+        "Every SQL & MCP read audited per person",
       ],
       href: docs.sqlConnections,
       linkLabel: "SQL & BI connections",
       media: "bi",
       caption:
-        "A personal Power BI connection queries live governed tables with masking enforced and every SQL table read recorded.",
-    },
-    {
-      id: "share",
-      step: "Data requests & shared datasets",
-      title: "Sketch the dataset you need. Receive a governed shared dataset.",
-      body: [
-        "Business users build dataset requests on a visual join canvas — placing catalog tables (including locked tables, seeing columns without exposing rows), connecting joins, ticking fields, and adding filters while valid SQL writes itself live. Requests route to a data-team group to check, refine in SQL if needed, and publish — or open via plain-language prompts through an MCP AI assistant.",
-        "Each delivery publishes or links a governed shared dataset for the requesting group, automatically inheriting every underlying table's masks, classifications, and row filters as a strict floor. Automated triage checks for an existing similar Shared Dataset before creating a new one, stopping dataset sprawl — and when needs change, requesters ask for updates on the same case so each delivery creates a new dataset version.",
-      ],
-      facts: [
-        "Visual join canvas with live SQL",
-        "Search-before-create stops dataset sprawl",
-        "Versioned shared datasets & change requests",
-        "Source masks inherited as a strict floor",
-      ],
-      href: docs.dataRequests,
-      linkLabel: "How data requests work",
-      media: "share",
-      caption:
-        "Tables joined on the request canvas, SQL generated live, routed to the Finance data team, and delivered as v1 of a governed shared dataset.",
+        "Power BI and MCP AI agents query the same certified Data Product with identical column masks and a full SQL table read log.",
     },
     {
       id: "govern",
-      step: "Quality, usage & audit",
-      title: "Verifiable ownership, data quality, and live usage tracking",
+      step: "Self-policing trust & audit",
+      title: "Live certification, data quality, and open ODPS / ODCS contracts",
       body: [
-        "Every governed table and shared dataset carries named owners, stewards, and custodians, certification status (Draft to Certified), and scheduled data quality checks for missing values, invalid identifiers, duplicates, freshness, or custom SQL — where failures automatically open findings for the asset owner and export cleanly as open data contracts (ODCS).",
-        "Every table read with SQL, export, permission change, and dataset approval is recorded with the person, timestamp, and tool used (Workbench, Power BI, Excel, SQL, MCP, or Agent), while guarded agent triage investigates failing sources and ODCS quality checks (starting in read-only dry-run mode, with zero writes back to source databases) so GDPR, EU AI Act, NIS2, and DORA reviews become a filtered view.",
+        "Every governed asset and Data Product carries named owners, stewards, and custodians, scheduled quality and freshness checks, and self-policing Certification: when upstream data goes stale or an external table drifts, health degrades automatically and the Certified badge suspends itself so stale tables never wear green checkmarks.",
+        "Every table read with SQL, export, permission change, and owner consent decision is logged with person, timestamp, and tool (Workbench, Power BI, Excel, SQL, MCP, or Agent), exporting cleanly as Linux Foundation / Bitol ODCS v3.2.0 and ODPS v1.1.0 open contracts for GDPR, EU AI Act Art. 10, EU Data Act, NIS2, and DORA audits.",
       ],
       facts: [
-        "Owners, stewards & certification lifecycle",
-        "Scheduled quality checks & guarded triage",
-        "Live usage, exports & policy change diffs",
-        "Open data contracts (ODCS) & SQL read log",
+        "Self-suspending Certified badges & health rollup",
+        "Scheduled quality checks & guarded agent triage",
+        "Live usage, blast-radius & policy diffs",
+        "Open Data Contracts & Products (ODCS v3.2 + ODPS v1.1)",
       ],
       href: docs.governance,
       linkLabel: "Governance & audit docs",
@@ -356,9 +361,30 @@ const enJourney = {
       secondaryLinkLabel: "Approve-by-exception governance",
       media: "govern",
       caption:
-        "Ownership assigned, column masks reviewed, quality checks passing, live usage tracked, and open data contract exported.",
+        "Ownership assigned, masks enforced, quality rules verified, live usage tracked, and Bitol ODPS v1.1 + ODCS v3.2 contracts exported.",
     },
   ],
+} as const;
+
+/* ── Homepage Data Products Storefront Spotlight ────────────────────────── */
+
+const enSpotlight = {
+  marker: "Data Products Storefront",
+  title: "Inside the real Data Products storefront.",
+  lede: "One searchable catalog where analysts, data engineers, and AI assistants find certified metrics — whether built live in SQL or materialized in dbt, Databricks, or Spark.",
+  points: [
+    "One governed SQL address (products.<slug>.<port>) across Live SQL and Built-elsewhere tables.",
+    "Live health indicators, 30-day usage sparklines, deprecation banners, and self-policing Certified badges.",
+    "Native Bitol ODPS v1.1 + ODCS v3.2 manifests and machine-readable AI context ready for MCP.",
+  ],
+  ctaPrimary: "Explore Data Products",
+  ctaDocs: "Read the docs",
+  frameLabel: "Classifyre · Data Products Storefront",
+  badges: ["Certified", "Built elsewhere", "Healthy", "ODPS v1.1"],
+  imageAlt:
+    "Classifyre Data Products storefront showing Regional Revenue (Certified, Healthy, v2.0.0), Daily Revenue Mart (Built elsewhere, Promoted), EU Retention Cohort (Proposed), and Legacy Regional Pipeline with deprecation sunset banner",
+  caption:
+    "Live SQL and externally built Data Products governed side by side in Classifyre — showing trust badges, live health, usage trends, and sunset notices.",
 } as const;
 
 /* ── The differentiator (side-by-side readers) ──────────────────────────── */
@@ -514,28 +540,28 @@ const enSectors = {
   },
   rows: [
     {
-      sector: "Public sector & critical infrastructure",
-      data: "Municipal utilities, case registers, billing DBs (Oracle/PostgreSQL), SAP & open-data exports",
+      sector: "Multi-entity & acquisitive commercial groups",
+      data: "SQL Server, PostgreSQL/MySQL, Salesforce/HubSpot/Dynamics 365, local ERPs, Power BI & exiting Purview Data Map",
       finds:
-        "Each district or agency queries only its own jurisdiction via row filters; citizen identifiers and IBANs stay masked; DPOs and CISOs audit every SQL table read under NIS2 and GDPR.",
+        "Group reporting queries Certified cross-subsidiary Data Products in weeks — with a Fabric-free exit ramp from retiring Purview Data Governance — while each subsidiary sees only its own rows and masked PII.",
     },
     {
-      sector: "Healthcare, hospitals & universities",
-      data: "Admissions, lab feeds, clinical & research cohorts, billing tables, document archives",
+      sector: "Data-heavy B2B SaaS, FinTech & dbt / Databricks teams",
+      data: "PostgreSQL/SQL Server, dbt, Databricks & Snowflake Gold tables, Delta/Iceberg, CRMs & MCP AI agents",
       finds:
-        "Analysts and researchers count cohorts and join records on deterministic hashed IDs without ever viewing patient names or national social security numbers.",
+        "Binds existing Gold marts as External Data Products with zero pipeline rewrites, prevents broken dashboards with side-by-side v2 versioning, and replaces static-key MCP servers with personal-token AI access.",
     },
     {
-      sector: "Regulated mid-market & hybrid BI / AI",
-      data: "On-premises PostgreSQL/Oracle/ODBC, Iceberg/Delta/Parquet lakes, EDI feeds, Power BI & MCP agents",
+      sector: "Regulated mid-market, manufacturing & logistics",
+      data: "On-premises SQL Server/PostgreSQL/ODBC, Parquet telemetry, Dynamics 365, file shares, Power BI & Excel",
       finds:
-        "Replaces untracked CSV exports and shared database passwords with personal, expiring BI, Excel, and AI-agent connections governed by directory groups.",
+        "Replaces untracked CSV exports and shared database passwords with directory-governed Data Products — supporting GDPR data minimisation, EU Data Act trade-secret B2B sharing, and NIS2 audits.",
     },
     {
-      sector: "Banking, insurance & actuarial",
-      data: "Core customer tables, claims databases, KYC records, Delta & Iceberg lakes",
+      sector: "Financial services, insurance & public sector",
+      data: "Core customer & claims tables, KYC & case registers, Delta & Iceberg lakes, Oracle/ODBC & archives",
       finds:
-        "Actuaries and analysts query live tables with redacted names and last-four IBANs while compliance holds time-limited clear grants with regulator-ready DORA audit logs.",
+        "Regional teams and actuaries query live tables with redacted names, last-four IBANs, and row filters while compliance holds time-limited clear grants with DORA- and GDPR-ready SQL read logs.",
     },
   ],
   footnote:
@@ -545,6 +571,14 @@ const enSectors = {
     title: "See how Classifyre compares before running a POC",
     lede: "Honest, source-cited architectural comparisons covering licensing, profiling cost, dynamic masking, and operational footprint.",
     cards: [
+      {
+        badge: "Purview Retirement · Nov 2027",
+        title: "Classifyre vs Microsoft Purview",
+        body: "Purview Data Governance retires 12 Nov 2027 (new accounts blocked now). A Fabric-free, 100% Apache-2.0 exit ramp for SQL Server, Entra ID & Power BI.",
+        href: "/microsoft-purview-alternative",
+        cta: "Compare with Purview",
+        featured: true,
+      },
       {
         badge: "3-Way Architecture Comparison · Dec 2026",
         title: "DataHub vs OpenMetadata vs Classifyre",
@@ -564,7 +598,7 @@ const enSectors = {
         secondaryHref:
           "/blog/articles/delta-sharing-opensharing-source-code-audit",
         secondaryLabel: "Read code audit",
-        featured: true,
+        featured: false,
       },
       {
         badge: "Commercial Governance",
@@ -585,6 +619,8 @@ const enSectors = {
     ],
   },
   links: [
+    { label: "Data Products", href: routes.dataProducts },
+    { label: "vs Microsoft Purview", href: "/microsoft-purview-alternative" },
     { label: "Data access governance", href: "/data-access-governance" },
     { label: "Supported sources", href: routes.sources },
     {
@@ -639,8 +675,10 @@ const enFaq = {
   lede: "",
   items: [
     {
-      q: "What makes Classifyre different from closed-source tools like Immuta, Purview, or Unity Catalog?",
-      a: "Closed-source platforms either lock governance to a single cloud warehouse (such as Unity Catalog to Databricks) or require costly commercial licences and SaaS dependencies. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 40+ databases, lakehouses (Iceberg, Delta, Parquet), and file systems, and combines discovery, multi-level masking, SQL/BI access, data products, and audit logging in one transparent platform.",
+      q: "What makes Classifyre different from closed-source tools like Microsoft Purview, Immuta, or Unity Catalog?",
+      a: "Closed-source platforms either lock governance to a single cloud (such as Unity Catalog to Databricks or Microsoft Fabric OneLake) or require costly commercial licences and SaaS dependencies. Notably, Microsoft Purview Data Governance (Unified Catalog and Data Map) retires on 12 November 2027 with new accounts blocked now (Microsoft 365 Security/Compliance is unaffected), leaving hybrid SQL Server and Power BI shops looking for a Fabric-free exit ramp. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 41 built-in connectors plus a Custom Python SDK (42 source types), and unifies discovery, runtime masking, SQL/BI access, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, personal-token MCP, and audit logging in one transparent platform.",
+      href: "/microsoft-purview-alternative/",
+      linkLabel: "Compare with Microsoft Purview",
     },
     {
       q: "Does Classifyre replace our existing ETL pipelines, IAM, or BI tools?",
@@ -648,11 +686,13 @@ const enFaq = {
     },
     {
       q: "How do column masking and row-level security work for different groups?",
-      a: "Permissions always follow your directory groups. On any source table or shared dataset, you can restrict which rows a group sees (such as a single region or department) and mask sensitive columns as redacted, last-four, hashed pseudonymisation, empty, or hidden. Different groups querying the exact same table receive different rows and masking levels automatically, and workspace admins do not see clear personal data by default.",
+      a: "Permissions always follow your directory groups. On any source table or Data Product, you can restrict which rows a group sees (such as a single region or department), mask sensitive columns as redacted, last-four, hashed pseudonymisation, empty, or hidden, and hard-block Restricted fields across SQL and lineage. Different groups querying the exact same table or Data Product receive different rows and masking levels automatically, and workspace admins do not see clear personal data by default.",
     },
     {
-      q: "Can business users request and share governed datasets?",
-      a: "Yes. Business users build a request on a visual join canvas — placing catalog tables (seeing columns without raw rows), connecting joins, ticking fields, and adding filters while SQL generates live — or open a draft in plain language through an MCP AI assistant. The request routes to a data-team group, which checks permissions against its own access, refines the SQL if needed, and publishes a versioned shared dataset for the requesting group. Source masking, classifications, and row filters travel automatically as a floor, and change requests create new versions on the same case.",
+      q: "How do teams propose, build, and publish governed Data Products?",
+      a: "Anyone can propose a Data Product on a visual canvas (seeing column names without raw rows) or via MCP. A publishing team claims it and either joins up to 8 sources live in SQL — assisted by an in-app AI canvas chat — or binds an existing Gold table built in dbt, Databricks, Spark, or Airflow with explicit columns and automatic 5-hop lineage. Upstream table owners grant time-bound approval (or delegate safe masked use to an Approve-by-Exception agent), source masks carry over as an unbreakable floor, breaking v2 changes run side-by-side until promoted, and every Data Product exports as Bitol ODPS v1.1 + ODCS v3.2.",
+      href: "/data-products/",
+      linkLabel: "Explore Data Products",
     },
     {
       q: "What detectors are included, and can we detect business-specific data?",
@@ -664,7 +704,7 @@ const enFaq = {
     },
     {
       q: "Is there a separate Enterprise edition, or is everything truly open source?",
-      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, shared datasets, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
+      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL and External Data Products, Bitol ODPS v1.1 & ODCS v3.2 export/import, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
     },
     {
       q: "Where does Classifyre run? Does data ever leave our environment?",
@@ -672,11 +712,11 @@ const enFaq = {
     },
     {
       q: "How does Classifyre compare to Delta Sharing or OpenSharing?",
-      a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and shared dataset, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted. The two also work together: from v0.9.23 Classifyre reads Delta Shares as a source, so the recipient of a share can scan it for personal data, mask it, and query it under their own rules.",
+      a: "Delta Sharing and OpenSharing vend pre-signed URLs or temporary storage credentials so external Spark or Python jobs can download Parquet files straight from object storage, with the recipient paying compute. That scales well for bulk multi-terabyte transfers, but the protocol has no row filters or column masking (Databricks refuses to share masked or row-filtered tables directly) and the self-hosted OpenSharing reference server is still early-stage and Delta-only. Classifyre sits in the query path: it reads Delta, Iceberg, Parquet, Databricks Delta tables, PostgreSQL, MySQL, SQL Server, and CRMs in place without copying them, enforces automatic PII masking and fail-closed row filters on every query and Data Product, serves Power BI, Excel, Tableau, ODBC, and MCP AI agents over TLS, and records every table read with SQL — 100% Apache-2.0 and self-hosted. The two also work together: from v0.9.23 Classifyre reads Delta Shares as a source, so the recipient of a share can scan it for personal data, mask it, and query it under their own rules.",
     },
     {
-      q: "How does governance scale when we have hundreds of datasets and AI requests?",
-      a: "Classifyre replaces manual ticket queues with approve-by-exception governance: personal Automated Agents acting strictly on their owner's live permissions can auto-approve routine masked access requests backed by engine-enforced DuckDB masks and row filters, escalating unmasked or Restricted requests to a human owner. On incoming Data Requests, agents check existing Certified Shared Datasets first before creating new ones so teams reuse live views instead of multiplying copies. When sources break or ODCS quality rules fail, agents run non-destructive triage that traces downstream Shared Datasets and posts a review brief on your Dashboard — starting in read-only dry-run mode, logging every action under the Agent channel, and never writing back to source databases.",
+      q: "How does governance scale when we have hundreds of Data Products and AI requests?",
+      a: "Classifyre replaces manual ticket queues with approve-by-exception governance: personal Automated Agents acting strictly on their owner's live permissions can auto-approve routine masked access requests and safe masked Data Product owner-consent requests backed by engine-enforced DuckDB masks and row filters, escalating unmasked or Restricted requests to a human owner. When someone proposes a Data Product, agents check existing certified products first so teams reuse live ports instead of multiplying copies. When sources break or ODCS quality rules fail, agents run non-destructive triage that traces downstream Data Products and posts a review brief on your Dashboard — starting in read-only dry-run mode, logging every action under the Agent channel, and never writing back to source databases.",
       href: "/automated-data-governance/",
       linkLabel: "See approve-by-exception governance",
     },
@@ -749,6 +789,7 @@ export const en = {
   install: enInstall,
   tension: enTension,
   journey: enJourney,
+  spotlight: enSpotlight,
   readers: enReaders,
   demo: enDemo,
   sectors: enSectors,

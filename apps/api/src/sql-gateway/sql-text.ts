@@ -111,6 +111,32 @@ function scan(sql: string): Token[] {
   return tokens;
 }
 
+/**
+ * A Data Product's address is `products.<slug>.<port>`, in every client. To
+ * PostgreSQL three names are database.schema.table, and the gateway serves the
+ * products as schemas called `products.<slug>`: the address becomes
+ * `"products.<slug>".<port>` (in code only, not in strings, comments or quoted
+ * names). The database is always the workspace, so it means nothing else.
+ */
+const PRODUCT_ADDRESS =
+  /(^|[^\w$."])products\.([a-z_][a-z0-9_$]*)\.(?=[a-z_])/gi;
+
+export function productAddresses(sql: string): string {
+  if (!/products\./i.test(sql)) return sql;
+  return scan(sql)
+    .map((t) => {
+      const text = sql.slice(t.start, t.end);
+      return t.kind === 'code'
+        ? text.replace(
+            PRODUCT_ADDRESS,
+            (_m, before: string, slug: string) =>
+              `${before}"products.${slug.toLowerCase()}".`,
+          )
+        : text;
+    })
+    .join('');
+}
+
 /** Statements of a simple query, trimmed, empty ones dropped. */
 export function splitStatements(sql: string): string[] {
   const out: string[] = [];
@@ -257,10 +283,7 @@ export function withoutLeadingComments(sql: string): string {
 export function parseCursorStatement(raw: string): CursorStatement | null {
   const sql = withoutLeadingComments(raw);
   const verb = CURSOR_VERB.exec(sql)?.[1]?.toUpperCase() as
-    | 'DECLARE'
-    | 'FETCH'
-    | 'MOVE'
-    | undefined;
+    'DECLARE' | 'FETCH' | 'MOVE' | undefined;
   const declare = DECLARE_CURSOR.exec(sql);
   if (declare) {
     const options = declare[2].toLowerCase();

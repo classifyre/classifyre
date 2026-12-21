@@ -190,16 +190,15 @@ export function runMasksOf(
   tables: readonly { sqlName: string; masks?: readonly ColumnMask[] }[],
 ): RunMask[] {
   return tables.flatMap((table) =>
-    (table.masks ?? []).map(
-      (mask): RunMask =>
-        mask.action === 'hide' || mask.action === 'restrict'
-          ? { table: table.sqlName, action: 'hide' }
-          : {
-              table: table.sqlName,
-              action: 'mask',
-              column: mask.column,
-              mask: mask.mask ?? DEFAULT_MASK,
-            },
+    (table.masks ?? []).map((mask): RunMask =>
+      mask.action === 'hide' || mask.action === 'restrict'
+        ? { table: table.sqlName, action: 'hide' }
+        : {
+            table: table.sqlName,
+            action: 'mask',
+            column: mask.column,
+            mask: mask.mask ?? DEFAULT_MASK,
+          },
     ),
   );
 }

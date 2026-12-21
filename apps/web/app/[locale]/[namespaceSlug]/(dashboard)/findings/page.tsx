@@ -27,6 +27,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
 } from "@workspace/ui/components";
 import { FindingsTrendChart } from "@/components/findings-trend-chart";
 import { FindingsTable } from "@/components/findings-table";
@@ -36,6 +37,7 @@ import { FindingsBulkOperationsBanner } from "@/components/findings-bulk-operati
 import { useTranslation } from "@/hooks/use-translation";
 import { cn } from "@workspace/ui/lib/utils";
 import {
+  invertedSkeletonClass,
   tileActiveClass,
   tileIdleClass,
   tileMutedText,
@@ -315,7 +317,12 @@ function FindingsPageContent() {
                             style={{ fontFamily: "var(--font-hero)" }}
                           >
                             {isBaseLoading ? (
-                              <span className="inline-block h-8 w-16 animate-pulse rounded bg-current opacity-20" />
+                              <Skeleton
+                                className={cn(
+                                  "inline-block h-8 w-16 align-middle",
+                                  isActive && invertedSkeletonClass,
+                                )}
+                              />
                             ) : (
                               panel.value.toLocaleString()
                             )}

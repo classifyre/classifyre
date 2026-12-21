@@ -199,7 +199,7 @@ export function getAvailableSourceTypes(): SourceType[] {
 }
 
 const QUERYABLE_SOURCE_TYPES = new Set<string>([
-  "SHARED_DATASET",
+  "DATA_PRODUCT",
   ...Object.keys(
     (
       allInputSources as unknown as {

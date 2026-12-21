@@ -13,6 +13,7 @@ Name | Type
 `table` | string
 `sqlName` | string
 `columns` | [Array&lt;QueryColumnDto&gt;](QueryColumnDto.md)
+`terms` | [Array&lt;QueryTermDto&gt;](QueryTermDto.md)
 `queryable` | boolean
 `canQuery` | boolean
 `reason` | string
@@ -34,6 +35,7 @@ const example = {
   "table": null,
   "sqlName": shop_lake.shop.orders,
   "columns": null,
+  "terms": null,
   "queryable": null,
   "canQuery": null,
   "reason": null,

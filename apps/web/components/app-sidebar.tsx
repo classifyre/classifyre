@@ -37,6 +37,7 @@ import {
   BookOpen,
   ScanSearch,
   ArrowLeft,
+  Package,
   TerminalSquare,
   type LucideIcon,
 } from "lucide-react";
@@ -65,6 +66,12 @@ const NAV_GROUPS: NavGroup[] = [
         capability: "asset.view",
       },
       {
+        titleKey: "nav.dataProducts",
+        href: "/data-products",
+        icon: Package,
+        capability: "data_product.view",
+      },
+      {
         titleKey: "nav.assets",
         href: "/assets",
         icon: FileText,
@@ -80,7 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
         titleKey: "nav.cases",
         href: "/cases",
         icon: Briefcase,
-        capability: "workspace.view",
+        capability: "case.view",
       },
       {
         titleKey: "nav.findings",

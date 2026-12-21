@@ -4,8 +4,7 @@ import type {
 } from './dto/mcp-settings.dto';
 import { SEMANTIC_MCP_TOOL_NAMES } from './semantic/semantic-mcp-tools';
 import { ENTITY_MCP_TOOL_NAMES } from './entities/entities-mcp-tools';
-import { DATA_REQUEST_MCP_TOOL_NAMES } from './data-requests/data-requests-mcp-tools';
-import { SHARED_DATASET_MCP_TOOL_NAMES } from './shared-datasets/shared-datasets-mcp-tools';
+import { DATA_PRODUCT_MCP_TOOL_NAMES } from './data-products/data-products-mcp-tools';
 
 export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   {
@@ -105,19 +104,25 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   {
     id: 'data',
     title: 'Data',
-    description:
-      'Query the tables you may read with SQL, inspect or publish governed shared datasets, and triage or deliver data requests.',
-    toolNames: [
-      'list_queryable_tables',
-      'query_data',
-      ...DATA_REQUEST_MCP_TOOL_NAMES,
-      ...SHARED_DATASET_MCP_TOOL_NAMES,
-    ],
+    description: 'Query the tables you may read with SQL.',
+    toolNames: ['list_queryable_tables', 'query_data'],
     operations: [
       'List the tables you can query, with what is masked or filtered for you',
       'Run one SELECT and read up to 500 rows',
-      'List, inspect, check, comment on, and deliver data requests for a data team',
-      'List, inspect, trace downstream usage of, describe, and create governed shared datasets',
+    ],
+  },
+  {
+    id: 'data_products',
+    title: 'Data Products',
+    description:
+      'Discover, inspect, preview, create, extend, request access to, and export Bitol ODPS v1.1.0 documents for governed Data Products.',
+    toolNames: [...DATA_PRODUCT_MCP_TOOL_NAMES],
+    operations: [
+      'Browse and search Certified Data Products in the storefront (Search-Before-Create)',
+      'Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup',
+      'Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>',
+      'Export Bitol ODPS v1.1.0 YAML manifests linked to Output Port ODCS contracts',
+      'Decide, as a table owner or steward, whether a Data Product may use your table',
     ],
   },
   {

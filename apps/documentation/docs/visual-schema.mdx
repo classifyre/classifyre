@@ -1,7 +1,7 @@
 ---
 title: Visual Schema
 sidebar_label: Visual Schema
-description: Explore table relationships, discover primary and foreign keys, and build cross-source SQL joins or Data Requests on an interactive ER canvas.
+description: Explore table relationships, discover primary and foreign keys, and build cross-source SQL joins or Data Products on an interactive ER canvas.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components"
@@ -34,10 +34,10 @@ Classifyre uses the same shared Visual Schema engine in three places, each tuned
 | --- | --- | --- | --- | --- |
 | **Query data** (`/query`) | Switch to **Visual Schema** in the top switcher beside **SQL** | Up to **40** tables (up to 8 sources) | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query |
 | **Source → Data tab** | Open a source, click **Data**, and switch to **Visual Schema** | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source |
-| **Data Requests** (`/cases/:id`) | Create or open a [Data Request](/data-requests/) case | Up to **12** tables (up to 8 sources) | Saved on the server with the case | Specifying a governed shared dataset with filters, comment pins, and team review |
+| **Data Product builder** (`/data-products/:id/edit`) | Open a [Data Product](/data-products/) and click **Edit** (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)) | Up to **12** tables (up to 8 sources) | On the server, with the Output Port | Drafting a Data Product from tables, governed assets and other Data Products |
 
 <Callout type="info">
-You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and hand the diagram to a data team with **Request as dataset**.
+You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and start a Data Product from them with **Start a Data Product**.
 </Callout>
 
 ---
@@ -65,13 +65,57 @@ There are two ways to connect columns:
 
 Tick the columns you want in the output on each card (or right-click cards to **Select All Columns** / **Deselect All Columns**). As you tick columns and adjust joins, the right-hand **SQL** panel updates live.
 
-### Move from diagram to SQL or a Data Request
+### Move from diagram to SQL or a Data Product
 
 - **Open in SQL** — copies the generated query into the [SQL editor](/data-query/) so you can add aggregations, window functions, or `LIMIT` and run it.
 - **Copy SQL** — copies the query straight to your clipboard.
-- **Request as dataset** — opens a new [Data Request](/data-requests/) pre-filled with your current canvas tables, joins, and selected columns. This is the fastest path whenever your diagram includes **locked** tables you cannot query directly.
+- **Start a Data Product** — starts a draft [Data Product](/data-products/) from your current tables, joins, and selected columns. Use it when your diagram includes **locked** tables too: their owners decide whether the product may use them.
 
 </Steps>
+
+---
+
+## The result table
+
+In **Query data** and the **Data Product builder**, the canvas always has one more card: **Result**, what the query returns. It can't be deleted. You can start from either end:
+
+- **Start from the result.** Type the columns you need into **Add a column** (or paste a list, one per line or separated by commas). They wait as **needs a source**. When you drop a table on the canvas, Classifyre links each column to the table column with the same or a near name (`revenue` finds `revenue_eur`). Where more than one fits, the row asks **Which one?**. Columns of that table that you didn't ask for stay unticked.
+- **Start from the data.** Drop tables in without asking for anything. The result fills with the columns you tick, and you trim it by unticking or removing rows.
+
+Each row shows where its values come from, for example `d.region`. To link a row by hand, drag a table column onto it, or right-click it and choose **Link to**. Drag the grip to reorder rows: the `SELECT` follows that order.
+
+### Describe what you expect
+
+Click a row to open it in **Properties**. You can give it a **description**, an **expected type** (Text, Whole number, Decimal number, Date, Date & time, Yes/no), up to five **examples** and a **glossary term**. A row whose linked column has another type is marked. [The canvas chat](#ask-about-the-canvas) reads all of this, so it knows what you are after. It can also declare columns for you, as a change you apply or undo.
+
+### Counts, sums and formulas
+
+Right-click a row and choose **Calculate**: **Count rows**, **Count distinct**, **Sum**, **Average**, **Minimum**, **Maximum**, or **Formula…** for any one SQL expression (for example `d.amount_eur * 0.2`). As soon as a count or sum is in the result, it is **grouped** by the other columns, and a chip under the result says by which.
+
+The chips under the result also hold **Filter** (rows of each table), **Sort**, **Limit** and **Distinct**. SQL the canvas can't show, such as a `WITH` query, keeps the result read-only: its columns are what the SQL returns (**from SQL**), and you can still describe them.
+
+### Preview 20 rows
+
+**Preview** on the result runs the query and shows its first 20 rows under the canvas, with your own rights: masked columns stay masked. It runs when you open it and when you click **Run again**. After you change something, it says **Changed since this ran** instead of running on every edit. Right-click a table and choose **Peek rows** to see that table's first rows.
+
+---
+
+## Ask about the canvas
+
+In the **Data Product builder**, **Ask AI** at the top right of the canvas opens a chat about the product that is open (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/#design-faster-with-the-in-app-ai-chat) for full Data Product authoring workflows). The chat opens over the canvas, below its toolbar, so the inspector and the catalog stay usable while it answers; when the canvas is narrow it also covers the inspector. **Esc** or the close button puts it away, and the conversation is still there when you open it again. It needs a provider for **In-app AI** in [Settings → AI & Models](/settings/ai-providers/) and a role that may use it.
+
+- **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source.
+- **It suggests what to do next.** Under its latest answer it offers a few next steps, under **Ask next** (questions) and **Ask for a change** (changes it would propose, with a dashed outline). They come from the answer and the canvas, so there is always one to pick.
+- **It shows its steps.** While it works, the step it is on appears under the typing bubble (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. Under each answer, a small line such as *3 steps* opens the list of what it did, with the name of each call.
+- **It only reads.** It looks up tables and products with your own rights, exactly as [MCP](/settings/mcp-server/) would. It never changes the canvas or saves by itself: it proposes. A proposal shows the query line by line against the one on the canvas, the fields it would fill, and **Apply** or **Not this**. Answering *yes* or *no* in the chat does the same. An applied change has **Undo**, and an undone one **Redo**. Saving or publishing is a proposal of its own.
+- **It notices your edits.** When you change the canvas between two questions, the chat marks the place, so it is clear which answers were about an older state.
+- **One chat per product.** Opening a product starts a fresh chat about it. Earlier chats about the same product are under **Earlier**, and are never shown for another product. A new draft starts empty; when you save it, its chat moves along to the product.
+
+The same chat can be asked from elsewhere on the canvas, and it opens to answer:
+
+- **Fill with AI** on the result table asks it to find sources for the columns that have none.
+- **Properties**, with nothing selected, lists every result column with its type and description. **Describe with AI** asks for one column's description, and the button above the list for all those without one or for the missing sources.
+- A table's properties have **Ask AI about this table**, and a result column's description has **Describe with AI**.
 
 ---
 
@@ -86,6 +130,12 @@ Each table card displays the source and table name, an editable SQL alias (used 
 - **Resizable cards** — drag the edge of a table card to widen or narrow long column names and types.
 
 ---
+
+## Suggested links
+
+When two tables on the canvas look connected, Classifyre draws a dashed line between them and asks whether to link them. Choose to link them, or decline. Declined links are not asked about again, but a badge on the canvas keeps count of them and opens the **Relations** tab. Declining is saved with the diagram. If you remove a table and add it again, its links are suggested again.
+
+The suggestions come from the same checks as [Find links](#how-find-links-works).
 
 ## Joins, cardinality, and Find Links
 
@@ -116,6 +166,7 @@ Edges connect exact column rows (`from.column` → `to.column`) and stay legible
 - **Arrange** — run hierarchical **ELK Auto-Arrange** to untangle overlapping cards into a clean left-to-right flow.
 - **Find links** — discover and wire missing relationships across all tables on the canvas.
 - **Column lineage** — draw which column of one table is computed from which column of another, for the tables on the canvas; the button counts the links. On by default wherever there is any. The lines are read-only: they are never joins and never reach the SQL. Click a column with lineage to light its path both ways and read its trace (with **Show path only** and **Open in Explore**). See [Column-Level Lineage](/sources/lineage/column-level/#in-visual-schema).
+- **Data Product lineage** — shown when a [Data Product](/data-products/) is on the canvas: draws what it was built from, step by step back to the first tables. On by default. The dashed cards are read-only and never reach the SQL.
 - **Clear** — empty the canvas (with undo support).
 - **Export / Import** — export the diagram or load a previously saved JSON spec.
 - **Pan / Select dock** — switch between dragging the viewport (**Pan**) and marquee-selecting multiple cards (**Select**), plus zoom controls, fit view, and a collapsible **Minimap**.
@@ -143,7 +194,7 @@ Right-click a single card — or marquee-select several cards and right-click an
 | `⇧⌘Z` / `Ctrl+Y` | Redo |
 | `⇧1` | Fit all tables in view |
 | `⇧2` | Zoom to the current selection |
-| `Esc` | Clear selection (and exit the Comment Pin tool in Data Requests) |
+| `Esc` | Clear selection |
 | `Delete` / `Backspace` | Remove selected tables or join |
 
 ---
@@ -156,7 +207,7 @@ Open the **Export / Import** menu in the top-right toolbar to take diagrams out 
 | --- | --- |
 | **PNG** (1x, 2x, B&W) | Raster image of the current canvas — crisp 2x for slides and docs, or monochrome B&W for print. |
 | **SVG** | Scalable vector graphic that stays sharp at any zoom level. |
-| **JSON (Export & Import)** | Portable diagram spec (tables, positions, colors, joins, selected columns, filters). Importing validates the schema strictly, strips any table or column you do not have catalog access to, and respects the surface limit (up to 40 tables in Data Query, capped to 12 tables with a warning when imported into a Data Request). |
+| **JSON (Export & Import)** | Portable diagram spec (tables, positions, colors, joins, selected columns, filters). Importing validates the schema strictly, strips any table or column you do not have catalog access to, and respects the surface limit (up to 40 tables in Data Query, capped to 12 tables with a warning when imported into a Data Product). |
 | **DBML (`.dbml`)** | Standard Database Markup Language file with `Table` blocks, column types, `[pk]` markers, and `Ref:` lines for tools like dbdiagram.io or Docs-as-Code pipelines. |
 
 ---
@@ -168,5 +219,5 @@ Visual Schema enforces the exact same fail-closed governance rules as [SQL & Mas
 - **Hidden and restricted columns never leak.** Cards only display a count (for example, `2 hidden`). Hidden columns are never listed by name, never included in foreign-key relations or **Find links**, and never emitted in SQL or DBML exports.
 - **Masked columns stay visibly marked.** Columns classified as personal or sensitive show their masking chip (`Redacted`, `Hashed`, `Last 4`, `Empty`, `Identifiers removed`) right on the card and in the catalog preview.
 - **Row-filtered tables protect row counts.** Tables with active [row filters](/data-query/#filtered-rows) show a shield badge and omit estimated row counts so counts cannot reveal filtered-out rows.
-- **Locked tables never expose rows.** You can design joins involving locked tables and hand them off via **Request as dataset**, but running a query still requires a grant or a published [shared dataset](/data-query/#shared-datasets).
+- **Locked tables never expose rows.** You can design joins involving locked tables and use them in a Data Product once their owner agrees, but running a query still requires a grant or a published [Data Product](/data-products/).
 - **PK/FK metadata comes from scans.** PostgreSQL, MySQL, MSSQL, Oracle, ODBC, and Snowflake scans extract primary keys and column-level foreign keys automatically; sources without declared constraints still work via manual joins and **Find links** heuristics.

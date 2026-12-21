@@ -1,23 +1,26 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  BookOpen,
   EyeOff,
   KeyRound,
   LayoutGrid,
   Link2,
   Lock,
+  MessageSquare,
   Shield,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import {
-  DATA_REQUEST_CARDINALITIES,
-  DATA_REQUEST_JOIN_TYPES,
-  type DataRequestCardinality,
-  type DataRequestJoinType,
-} from "@workspace/schemas/data-request";
+  VISUAL_QUERY_CARDINALITIES,
+  VISUAL_QUERY_JOIN_TYPES,
+  type VisualQueryCardinality,
+  type VisualQueryJoinType,
+} from "@workspace/schemas/visual-query";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
@@ -31,13 +34,20 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { useTranslation } from "@/hooks/use-translation";
+import { useTermHref } from "@/components/glossary/glossary-ui";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import type { ColumnAction, MaskKind } from "@/lib/column-access";
 import {
   indexCatalogByAsset,
   indexFkColumnsByAsset,
 } from "../lib/catalog-helpers";
-import { formatRowCount, type VisualSchemaAdapter } from "../types";
+import {
+  formatRowCount,
+  type VisualSchemaAdapter,
+  type VisualSchemaAi,
+  type VisualSchemaResultApi,
+} from "../types";
+import { ResultColumnsOverview } from "./result-columns-overview";
 import { TableColorSwatches } from "../nodes/table-color-swatches";
 import { SchemaFilterPopover } from "../nodes/schema-filter-popover";
 
@@ -47,6 +57,10 @@ export interface SchemaPropertiesPanelProps {
   selectedJoinId: string | null;
   onFindLinks: () => void;
   onArrangeConnected: () => void;
+  /** The result table, listed when nothing is selected. */
+  result?: VisualSchemaResultApi;
+  ai?: VisualSchemaAi;
+  onSelectResultColumn?: (name: string) => void;
 }
 
 export function SchemaPropertiesPanel({
@@ -55,8 +69,12 @@ export function SchemaPropertiesPanel({
   selectedJoinId,
   onFindLinks,
   onArrangeConnected,
+  result,
+  ai,
+  onSelectResultColumn,
 }: SchemaPropertiesPanelProps) {
   const { t } = useTranslation();
+  const termHref = useTermHref();
   const { spec, catalog, capabilities } = adapter;
 
   const catalogByAsset = React.useMemo(
@@ -127,6 +145,23 @@ export function SchemaPropertiesPanel({
             <p className="truncate font-mono text-[10px] text-muted-foreground">
               {selectedTable.sqlName}
             </p>
+            {catalogTable?.terms && catalogTable.terms.length > 0 && (
+              <div
+                className="flex flex-wrap items-center gap-1 pt-1"
+                data-testid="vs-prop-terms"
+              >
+                <BookOpen className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+                {catalogTable.terms.map((term) => (
+                  <Link
+                    key={term.id}
+                    href={termHref(term.key)}
+                    className="rounded-[3px] border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium hover:bg-muted"
+                  >
+                    {term.term}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Governance notices */}
@@ -135,13 +170,13 @@ export function SchemaPropertiesPanel({
               {!catalogTable && (
                 <div className="flex items-center gap-1.5 text-destructive">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t("dataRequest.canvas.tableMissing")}</span>
+                  <span>{t("visualSchema.canvas.tableMissing")}</span>
                 </div>
               )}
               {isLocked && (
                 <div className="flex items-center gap-1.5 text-foreground">
                   <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--cb-amber)]" />
-                  <span>{t("dataRequest.rail.lockedHint")}</span>
+                  <span>{t("visualSchema.rail.lockedHint")}</span>
                 </div>
               )}
               {hasRowFilter && (
@@ -189,6 +224,23 @@ export function SchemaPropertiesPanel({
             )}
           </div>
 
+          {ai && capabilities.canEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 w-full justify-start rounded-[4px] px-2 text-xs"
+              disabled={ai.busy}
+              onClick={() =>
+                ai.ask({ kind: "about-table", sqlName: selectedTable.sqlName })
+              }
+              data-testid="vs-prop-ask-table"
+            >
+              <MessageSquare aria-hidden className="mr-1.5 size-3.5" />
+              {t("visualSchema.properties.askAboutTable")}
+            </Button>
+          )}
+
           {/* Card Color */}
           {capabilities.canEdit && (
             <div className="space-y-1.5">
@@ -209,7 +261,7 @@ export function SchemaPropertiesPanel({
             <div className="space-y-1.5 border-t border-border/50 pt-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t("dataRequest.filters.title")} ({selectedTable.filters.length})
+                  {t("visualSchema.filters.title")} ({selectedTable.filters.length})
                 </span>
                 <SchemaFilterPopover
                   tableId={selectedTable.id}
@@ -285,6 +337,15 @@ export function SchemaPropertiesPanel({
                   <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
                     {col.name}
                   </span>
+                  {col.term && (
+                    <Link
+                      href={termHref(col.term.key)}
+                      className="max-w-[90px] shrink-0 truncate rounded-[3px] border border-border/70 bg-muted/50 px-1 py-px text-[9px] font-medium hover:bg-muted"
+                      title={col.term.term}
+                    >
+                      {col.term.term}
+                    </Link>
+                  )}
                   {col.access && (
                     <ColumnAccessChip
                       action={col.access as ColumnAction}
@@ -350,7 +411,7 @@ export function SchemaPropertiesPanel({
               value={selectedJoin.type}
               onValueChange={(v) =>
                 adapter.updateJoin(selectedJoin.id, {
-                  type: v as DataRequestJoinType,
+                  type: v as VisualQueryJoinType,
                 })
               }
             >
@@ -358,7 +419,7 @@ export function SchemaPropertiesPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {DATA_REQUEST_JOIN_TYPES.map((jt) => (
+                {VISUAL_QUERY_JOIN_TYPES.map((jt) => (
                   <SelectItem key={jt} value={jt} className="font-mono text-xs">
                     {jt === "FULL" ? "FULL OUTER JOIN" : `${jt} JOIN`}
                   </SelectItem>
@@ -377,7 +438,7 @@ export function SchemaPropertiesPanel({
               onValueChange={(v) =>
                 adapter.updateJoin(selectedJoin.id, {
                   cardinality:
-                    v === "none" ? undefined : (v as DataRequestCardinality),
+                    v === "none" ? undefined : (v as VisualQueryCardinality),
                 })
               }
             >
@@ -388,7 +449,7 @@ export function SchemaPropertiesPanel({
                 <SelectItem value="none" className="font-mono text-xs">
                   {t("visualSchema.properties.cardinalityNone")}
                 </SelectItem>
-                {DATA_REQUEST_CARDINALITIES.map((c) => (
+                {VISUAL_QUERY_CARDINALITIES.map((c) => (
                   <SelectItem key={c} value={c} className="font-mono text-xs">
                     {c}
                   </SelectItem>
@@ -421,6 +482,7 @@ export function SchemaPropertiesPanel({
   ).size;
 
   return (
+    <ScrollArea className="h-full">
     <div className="space-y-4 p-3" data-testid="vs-properties-empty">
       <div className="space-y-1">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -454,6 +516,15 @@ export function SchemaPropertiesPanel({
         </div>
       </div>
 
+      {result && onSelectResultColumn ? (
+        <ResultColumnsOverview
+          result={result}
+          canEdit={capabilities.canEdit}
+          ai={ai}
+          onSelect={onSelectResultColumn}
+        />
+      ) : null}
+
       <p className="text-xs text-muted-foreground">
         {t("visualSchema.properties.selectHint")}
       </p>
@@ -483,5 +554,6 @@ export function SchemaPropertiesPanel({
         </div>
       )}
     </div>
+    </ScrollArea>
   );
 }

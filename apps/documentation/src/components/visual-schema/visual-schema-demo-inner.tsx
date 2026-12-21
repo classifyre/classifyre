@@ -40,7 +40,6 @@ import {
   Lock,
   Map as MapIcon,
   Maximize2,
-  MessageSquare,
   Minus,
   MousePointer2,
   Palette,
@@ -51,21 +50,21 @@ import {
   X,
 } from "lucide-react";
 import {
-  generateRequestSql,
+  generateVisualQuerySql,
   SCHEMA_TABLE_COLOR_HEX,
-  type DataRequestCardinality,
-  type DataRequestJoin,
-  type DataRequestSpec,
-  type DataRequestTable,
+  type VisualQueryCardinality,
+  type VisualQueryJoin,
+  type VisualQuerySpec,
+  type VisualQueryTable,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import { EdgeLabel } from "@workspace/case-board/components/edge-label";
 import { useNodeSizes } from "@workspace/case-board/hooks/use-node-sizes";
 import { cn } from "@workspace/ui/lib/utils";
 
 const FIT_PADDING = "7.6%";
 
-export type VisualSchemaSceneName = "overview" | "data-request";
+export type VisualSchemaSceneName = "overview" | "data-product";
 
 interface DemoColumn {
   name: string;
@@ -144,7 +143,7 @@ const CATALOG_FK_SUGGESTIONS: Array<{
   fromCol: string;
   toAsset: string;
   toCol: string;
-  cardinality: DataRequestCardinality;
+  cardinality: VisualQueryCardinality;
   constraintName: string;
 }> = [
   {
@@ -196,8 +195,8 @@ function parseColHandleId(id: string | null | undefined): string | null {
   return parts.length >= 3 ? parts.slice(2).join(":") : null;
 }
 
-function initialSpecFor(scene: VisualSchemaSceneName): DataRequestSpec {
-  if (scene === "data-request") {
+function initialSpecFor(scene: VisualSchemaSceneName): VisualQuerySpec {
+  if (scene === "data-product") {
     return {
       tables: [
         {
@@ -234,7 +233,6 @@ function initialSpecFor(scene: VisualSchemaSceneName): DataRequestSpec {
           constraintName: "fk_orders_customer",
         },
       ],
-      pins: [],
       groups: [],
     };
   }
@@ -285,12 +283,11 @@ function initialSpecFor(scene: VisualSchemaSceneName): DataRequestSpec {
         constraintName: "fk_orders_customer",
       },
     ],
-    pins: [],
     groups: [],
   };
 }
 
-function buildDemoDbml(spec: DataRequestSpec): string {
+function buildDemoDbml(spec: VisualQuerySpec): string {
   const tableById = new Map(spec.tables.map((t) => [t.id, t]));
   const blocks: string[] = [];
   for (const t of spec.tables) {
@@ -325,7 +322,7 @@ function buildDemoDbml(spec: DataRequestSpec): string {
 }
 
 interface DemoNodeData extends Record<string, unknown> {
-  table: DataRequestTable;
+  table: VisualQueryTable;
   catalog: DemoCatalogTable;
   joinedColumns: string[];
   hasError: boolean;
@@ -335,13 +332,6 @@ interface DemoNodeData extends Record<string, unknown> {
 }
 
 type DemoTableNodeType = Node<DemoNodeData, "demo-table">;
-
-interface DemoPinData extends Record<string, unknown> {
-  text: string;
-  anchorLabel: string;
-}
-
-type DemoPinNodeType = Node<DemoPinData, "demo-pin">;
 
 const DemoTableNode = React.memo(function DemoTableNode({
   data,
@@ -451,7 +441,7 @@ const DemoTableNode = React.memo(function DemoTableNode({
               {table.alias}
             </span>
             {!catalog.canQuery && (
-              <span title="Locked table: visible in schema, requires Data Request to query">
+              <span title="Locked table: visible in schema, needs access to query">
                 <Lock className="size-3 shrink-0 text-[var(--cb-amber)]" />
               </span>
             )}
@@ -596,22 +586,8 @@ const DemoTableNode = React.memo(function DemoTableNode({
   );
 });
 
-const DemoCommentPin = React.memo(function DemoCommentPin({
-  data,
-}: NodeProps<DemoPinNodeType>) {
-  return (
-    <div className="max-w-[210px] rounded-xs border-2 border-border bg-card px-2.5 py-1.5 text-[11px] text-card-foreground">
-      <div className="mb-0.5 flex items-center gap-1 font-mono text-[9.5px] font-semibold uppercase text-[var(--accent-ink)]">
-        <MessageSquare className="size-3" />
-        <span>{data.anchorLabel}</span>
-      </div>
-      <p className="m-0 leading-snug text-muted-foreground">{data.text}</p>
-    </div>
-  );
-});
-
 interface DemoEdgeData extends Record<string, unknown> {
-  join: DataRequestJoin;
+  join: VisualQueryJoin;
   onToggleType: (joinId: string) => void;
   onRemove: (joinId: string) => void;
 }
@@ -731,14 +707,13 @@ const DemoRelationEdge = React.memo(function DemoRelationEdge({
 
 const NODE_TYPES = {
   "demo-table": DemoTableNode,
-  "demo-pin": DemoCommentPin,
 };
 
 const EDGE_TYPES = {
   "demo-relation": DemoRelationEdge,
 };
 
-const JOIN_CYCLE: Array<DataRequestJoin["type"]> = [
+const JOIN_CYCLE: Array<VisualQueryJoin["type"]> = [
   "INNER",
   "LEFT",
   "RIGHT",
@@ -754,7 +729,7 @@ function VisualSchemaCanvasInner({
 }) {
   const rf = useReactFlow();
   const zoom = useViewportStore((s) => s.transform[2]);
-  const [spec, setSpec] = React.useState<DataRequestSpec>(() =>
+  const [spec, setSpec] = React.useState<VisualQuerySpec>(() =>
     initialSpecFor(scene),
   );
   const [mode, setMode] = React.useState<"pan" | "select">("pan");
@@ -774,7 +749,7 @@ function VisualSchemaCanvasInner({
         },
       ]),
     );
-    return generateRequestSql(spec, lookup);
+    return generateVisualQuerySql(spec, lookup);
   }, [spec]);
 
   const dbmlText = React.useMemo(() => buildDemoDbml(spec), [spec]);
@@ -946,19 +921,6 @@ function VisualSchemaCanvasInner({
       },
     }));
 
-    if (scene === "data-request") {
-      const pin: DemoPinNodeType = {
-        id: "demo-comment-pin",
-        type: "demo-pin",
-        position: { x: 240, y: 245 },
-        draggable: true,
-        data: {
-          anchorLabel: "c.email · Comment pin",
-          text: "Keep email masked; we only need paid orders grouped by region.",
-        },
-      };
-      return measure([...tableNodes, pin]);
-    }
     return measure(tableNodes);
   }, [
     sizes,
@@ -968,7 +930,6 @@ function VisualSchemaCanvasInner({
     handleToggleColumn,
     handleToggleCollapse,
     handleCycleColor,
-    scene,
   ]);
 
   const edges: DemoEdgeType[] = React.useMemo(() => {
@@ -1210,7 +1171,7 @@ function VisualSchemaCanvasInner({
               className="!rounded-[6px] !border-2 !border-border !bg-card"
               nodeColor={(n) => {
                 const color = (
-                  n.data as { table?: DataRequestTable } | undefined
+                  n.data as { table?: VisualQueryTable } | undefined
                 )?.table?.color;
                 return color
                   ? SCHEMA_TABLE_COLOR_HEX[color]
@@ -1289,8 +1250,8 @@ function VisualSchemaCanvasInner({
                   <Lock className="mt-0.5 size-3.5 shrink-0 text-[var(--cb-amber)]" />
                   <span>
                     <strong>crm_db.public.customers</strong> is locked: you can
-                    sketch joins visually and hand off to a{" "}
-                    <strong>Data Request</strong> without raw table access.
+                    join it here, and a <strong>Data Product</strong> can use it
+                    once its owner agrees.
                   </span>
                 </div>
               </div>

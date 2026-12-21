@@ -33,8 +33,8 @@ export default function BlogOverviewPage() {
     ? "Blog & Live-Showcase | Classifyre"
     : "Blog & Live Showcase | Classifyre";
   const description = de
-    ? "Praxisnahe Artikel zu selbst betriebener Data Governance, Zugriffssteuerung, Datenmaskierung und Datenprodukten sowie elf live prüfbare Showcase-Workspaces."
-    : "Practical guides on self-hosted data governance, access control, masking, and data products, plus eleven live showcase workspaces.";
+    ? "Praxisnahe Artikel zu selbst betriebener Data Governance, Zugriffssteuerung, Datenmaskierung und Datenprodukten sowie zwölf live prüfbare Showcase-Workspaces."
+    : "Practical guides on self-hosted data governance, access control, masking, and data products, plus twelve live showcase workspaces.";
 
   return (
     <Layout>
@@ -118,7 +118,7 @@ export default function BlogOverviewPage() {
                   to="/blog/cases/"
                   className="inline-flex items-center gap-1.5 border-2 border-[#b7ff00] bg-[#b7ff00] px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-black no-underline hover:bg-[#ccff4d]"
                 >
-                  {de ? "Alle 11 Workspaces" : "Explore all 11"}
+                  {de ? "Alle 12 Workspaces" : "Explore all 12"}
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
                 <a

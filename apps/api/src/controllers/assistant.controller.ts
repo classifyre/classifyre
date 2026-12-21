@@ -1,22 +1,18 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-} from '@nestjs/common';
+import { Body, Controller, Logger, Post, Res } from '@nestjs/common';
 import {
   ApiBody,
-  ApiConsumes,
   ApiOperation,
+  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import '@fastify/multipart';
-import type { FastifyRequest } from 'fastify';
-import { AssistantService } from '../assistant.service';
+import type { FastifyReply } from 'fastify';
+import type { AssistantStreamEvent } from '@workspace/schemas/assistant';
+import { ZodError } from 'zod';
+import {
+  AssistantService,
+  AssistantStoppedError,
+} from '../assistant/assistant.service';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { Requires } from '../identity/access.decorators';
 
@@ -24,15 +20,16 @@ import { Requires } from '../identity/access.decorators';
 @Requires('agent.use')
 @Controller('assistant')
 export class AssistantController {
+  private readonly logger = new Logger(AssistantController.name);
+
   constructor(private readonly assistantService: AssistantService) {}
 
   @BlockWhenPaused()
   @Post('respond')
-  @HttpCode(200)
   @ApiOperation({
-    summary: 'Respond to a contextual assistant turn',
+    summary: 'Answer one message to the chat embedded in a page',
     description:
-      'Accepts the current page context and transcript, returns assistant text plus typed UI actions.',
+      'Takes what the page shows and the conversation. Streams one JSON object per line: each step while it is worked out (step, step_done), then the reply with the changes it proposes (reply), or an error. Closing the connection stops it.',
   })
   @ApiBody({
     schema: {
@@ -45,84 +42,60 @@ export class AssistantController {
             type: 'object',
             required: ['role', 'content'],
             properties: {
-              role: {
-                type: 'string',
-                enum: ['user', 'assistant'],
-              },
-              content: {
-                type: 'string',
-              },
+              role: { type: 'string', enum: ['user', 'assistant'] },
+              content: { type: 'string' },
             },
           },
         },
-        context: {
-          type: 'object',
-        },
-        pendingConfirmation: {
-          type: 'object',
-          nullable: true,
-        },
+        context: { type: 'object' },
       },
     },
   })
-  @ApiResponse({
-    status: 200,
-    schema: {
-      type: 'object',
-      required: ['reply', 'actions', 'pendingConfirmation', 'toolCalls'],
-      properties: {
-        reply: { type: 'string' },
-        actions: { type: 'array', items: { type: 'object' } },
-        pendingConfirmation: { type: 'object', nullable: true },
-        toolCalls: { type: 'array', items: { type: 'object' } },
-      },
-    },
-  })
-  async respond(@Body() body: unknown) {
-    return this.assistantService.respond(body);
-  }
+  @ApiProduces('application/x-ndjson')
+  @ApiResponse({ status: 200, description: 'Newline-delimited JSON events.' })
+  async respond(
+    @Body() body: unknown,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    // Written straight to the socket: compression would hold the steps back
+    // until the answer is done, which is what the stream is there to avoid.
+    reply.raw.writeHead(200, {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+    });
+    reply.hijack();
 
-  @Post('parse-upload')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Parse assistant chat upload',
-    description:
-      'Accepts csv/tsv/txt/md/log/json file and returns structured payload suitable for assistant context.',
-  })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['file'],
-      properties: {
-        file: {
-          type: 'string',
-          format: 'binary',
-        },
-      },
-    },
-  })
-  @ApiResponse({ status: 200, schema: { type: 'object' } })
-  async parseUpload(
-    @Req() req: FastifyRequest,
-  ): Promise<Record<string, unknown>> {
-    let fileBuffer: Buffer | undefined;
-    let fileName = 'upload.txt';
+    const stop = new AbortController();
+    reply.raw.on('close', () => {
+      if (!reply.raw.writableEnded) stop.abort();
+    });
+    const send = (event: AssistantStreamEvent) => {
+      if (!reply.raw.writableEnded)
+        reply.raw.write(`${JSON.stringify(event)}\n`);
+    };
 
-    const parts = req.parts();
-    for await (const part of parts) {
-      if (part.type !== 'file') {
-        continue;
+    try {
+      const response = await this.assistantService.respond(body, {
+        emit: send,
+        signal: stop.signal,
+      });
+      send({ type: 'reply', response });
+    } catch (error) {
+      if (!(error instanceof AssistantStoppedError)) {
+        this.logger.warn(`Answer failed: ${String(error)}`);
+        send({
+          type: 'error',
+          message:
+            error instanceof ZodError
+              ? 'The page sent something the chat cannot read.'
+              : error instanceof Error && error.message
+                ? error.message
+                : 'The answer failed.',
+        });
       }
-      fileBuffer = await part.toBuffer();
-      fileName = part.filename ?? fileName;
-      break;
+    } finally {
+      if (!reply.raw.writableEnded) reply.raw.end();
     }
-
-    if (!fileBuffer || fileBuffer.length === 0) {
-      throw new BadRequestException('No file uploaded.');
-    }
-
-    return this.assistantService.parseUploadedFile(fileBuffer, fileName);
   }
 }

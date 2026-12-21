@@ -3,7 +3,7 @@ import {
   BarChart3,
   Database,
   EyeOff,
-  GitMerge,
+  Package,
   type LucideIcon,
   ShieldCheck,
   Users,
@@ -38,7 +38,7 @@ const ICONS: Record<string, LucideIcon> = {
   discover: Database,
   access: Users,
   mask: EyeOff,
-  share: GitMerge,
+  share: Package,
   bi: BarChart3,
   govern: ShieldCheck,
 };

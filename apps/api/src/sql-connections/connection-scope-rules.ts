@@ -15,24 +15,35 @@ export interface ExposureRow extends ScopedRow {
   open?: boolean;
 }
 
-/** `source:<id>` / `asset:<id>` items as source and table ids, deduplicated. */
+/** `source:<id>` / `asset:<id>` / `data_product:<id>` items, deduplicated. */
 export function parseScope(items: readonly string[] | undefined): ScopeIds {
   const sourceIds: string[] = [];
   const assetIds: string[] = [];
+  const dataProductIds: string[] = [];
   for (const item of items ?? []) {
+    if (typeof item !== 'string') continue;
     const [type, id] = item.split(':');
+    if (!id) continue;
     if (type === 'source') sourceIds.push(id.toLowerCase());
     if (type === 'asset') assetIds.push(id.toLowerCase());
+    if (type === 'data_product') dataProductIds.push(id.toLowerCase());
   }
   return {
     sourceIds: [...new Set(sourceIds)],
     assetIds: [...new Set(assetIds)],
+    ...(dataProductIds.length
+      ? { dataProductIds: [...new Set(dataProductIds)] }
+      : {}),
   };
 }
 
 /** A scope that names nothing: everything its person may query (that is open). */
 export function isEverything(scope: ScopeIds): boolean {
-  return scope.sourceIds.length === 0 && scope.assetIds.length === 0;
+  return (
+    scope.sourceIds.length === 0 &&
+    scope.assetIds.length === 0 &&
+    (scope.dataProductIds?.length ?? 0) === 0
+  );
 }
 
 /** Rows of one kind, split into source ids and table ids. */

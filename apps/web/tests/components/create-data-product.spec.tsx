@@ -1,0 +1,392 @@
+import * as React from "react";
+import { expect, test } from "@playwright/experimental-ct-react";
+import { CreateDataProductHarness } from "./fixtures/data-product-pages-harness";
+import {
+  CATALOG,
+  consent,
+  DOMAINS,
+  input,
+  json,
+  livePort,
+  product,
+  TEAM,
+} from "./fixtures/data-products";
+
+type CtPage = Parameters<Parameters<typeof test>[2]>[0]["page"];
+type Body = Record<string, unknown>;
+type Call = { method: string; path: string; body: Body | null };
+
+const PREVIEW = {
+  columns: [
+    {
+      name: "email",
+      type: "text",
+      floor: "personal",
+      from: [{ assetId: "a1", table: "shop.public.orders", column: "email" }],
+      upstreams: [
+        { assetId: "a1", table: "shop.public.orders", column: "email" },
+      ],
+      traced: true,
+      transform: null,
+    },
+  ],
+  inputs: [
+    input(
+      "a-orders",
+      "shop.public.orders",
+      consent("auto_approved", "group_role"),
+    ),
+  ],
+  needsConsent: false,
+  untraced: [],
+  canPublish: true,
+  problems: [],
+  breakingChanges: null,
+};
+
+const suggestion = (assetId: string, sqlName: string, reason: object) => ({
+  assetId,
+  sqlName,
+  name: sqlName,
+  sourceName: "Shop",
+  sourceType: "POSTGRESQL",
+  columnCount: 2,
+  reasons: [reason],
+  note: null,
+});
+
+async function mockApi(
+  page: CtPage,
+  options: {
+    team?: boolean;
+    existing?: boolean;
+    /** What a route answers instead of working. */
+    fail?: Record<string, { status: number; body: object }>;
+  } = {},
+) {
+  const { team = true, existing = false, fail = {} } = options;
+  const calls: Call[] = [];
+  const draft = product({
+    spec: { v: 2, tables: [], joins: [] },
+    sql: "",
+    sqlEdited: false,
+    version: 1,
+    inputs: [],
+  });
+  const live = product({}, { outputPorts: [livePort()] });
+  await page.route("**/data-query/catalog", (route) =>
+    route.fulfill(json(CATALOG)),
+  );
+  await page.route("**/governance/principals*", (route) =>
+    route.fulfill(
+      json([
+        { ref: "group:grp-finance", kind: "group", displayName: "Finance Data" },
+        { ref: "group:grp-exec", kind: "group", displayName: "Executives" },
+      ]),
+    ),
+  );
+  await page.route(/\/data-products(\/|$|\?)/, (route) => {
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const path = pathname.slice(pathname.indexOf("/data-products"));
+    const body = request.postData() ? (request.postDataJSON() as Body) : null;
+    calls.push({ method: request.method(), path, body });
+    const failing = fail[path];
+    if (failing) return route.fulfill(json(failing.body, failing.status));
+    if (path === "/data-products/options") {
+      return route.fulfill(
+        json({
+          canPublish: team,
+          canPropose: true,
+          viaRole: team,
+          groups: team ? [TEAM] : [],
+          domains: DOMAINS,
+          canCreateDomain: true,
+          editableProducts: existing
+            ? [
+                {
+                  id: "dp-1",
+                  slug: "revenue",
+                  name: "Revenue",
+                  domains: [DOMAINS[0]],
+                  owningGroupId: TEAM.id,
+                },
+              ]
+            : [],
+        }),
+      );
+    }
+    if (path === "/data-products/input-options") return route.fulfill(json([]));
+    if (path === "/data-products/domains") {
+      const term = String(body?.name);
+      return route.fulfill(
+        json({ id: "dom-new", key: term.toLowerCase(), term }),
+      );
+    }
+    if (path === "/data-products/preview-port") {
+      return route.fulfill(json(PREVIEW));
+    }
+    if (path === "/data-products/suggest-inputs") {
+      const picked = (body?.pickedAssetIds as string[]) ?? [];
+      return route.fulfill(
+        json({
+          byAi: false,
+          suggestions: picked.includes("a-orders")
+            ? [
+                suggestion("a-payroll", "shop.public.payroll", {
+                  kind: "foreign_key",
+                  via: "shop.public.orders",
+                }),
+              ]
+            : [
+                suggestion("a-orders", "shop.public.orders", {
+                  kind: "words",
+                  terms: ["orders"],
+                }),
+              ],
+        }),
+      );
+    }
+    if (path.endsWith("/draft")) {
+      return route.fulfill(json({ version: 2, inputs: [] }));
+    }
+    if (path.endsWith("/publish")) {
+      return route.fulfill(
+        json({ published: true, waitingFor: [], product: live }),
+      );
+    }
+    if (path.endsWith("/grants")) return route.fulfill(json([]));
+    // SQL from the editor is live at once; a canvas starts as a draft.
+    const port = (body?.initialPort ?? body) as Body | null;
+    return route.fulfill(json(port?.sqlDefinition ? live : draft, 201));
+  });
+  const to = (path: string) => calls.filter((call) => call.path === path);
+  return { calls, to };
+}
+
+async function pickDomain(page: CtPage, ...names: string[]) {
+  await page.getByTestId("dp-domain").click();
+  for (const name of names) {
+    await page.getByRole("option", { name }).click();
+  }
+  await page.keyboard.press("Escape");
+}
+
+const pushed = (page: CtPage) =>
+  page.evaluate(() => (window as { __ctPushed?: string }).__ctPushed);
+
+test("opens SQL from Query data on the canvas and publishes it as written", async ({
+  mount,
+  page,
+}) => {
+  const { calls, to } = await mockApi(page);
+  const sql = "SELECT id, amount FROM shop.public.orders";
+  await mount(<CreateDataProductHarness sql={sql} />);
+
+  // Read back onto the canvas: the table is there, the SQL is as it was.
+  await expect(page.getByTestId("dp-builder-sql-mapped")).toBeVisible();
+  await expect(page.locator("[data-testid^=schema-table-node-]").first()).toBeVisible();
+
+  await page.getByTestId("dp-name").fill("Revenue Summary");
+  await pickDomain(page, "Finance", "Sales");
+  await expect(page.getByTestId("dp-sql-preview")).toHaveText(
+    "products.revenue_summary.main",
+  );
+  await expect(page.getByTestId("inherited-floor")).toBeVisible();
+  // Why the table may be used, right where it is published.
+  await expect(page.getByTestId("dp-consent-badge")).toHaveAttribute(
+    "data-status",
+    "auto_approved",
+  );
+
+  await page.getByTestId("dp-submit").click();
+  await expect.poll(() => pushed(page)).toMatch(/\/data-products\/dp-1$/);
+  expect(to("/data-products")[0]!.body).toMatchObject({
+    slug: "revenue_summary",
+    domainIds: ["dom-finance", "dom-sales"],
+    owningGroupId: TEAM.id,
+    initialPort: { portName: "main" },
+  });
+  const saved = calls.find((call) => call.path.endsWith("/draft"))!.body!;
+  expect(saved).toMatchObject({ sql, sqlEdited: true });
+  expect((saved.spec as { tables: unknown[] }).tables).toHaveLength(1);
+  expect(calls.at(-1)!.path).toMatch(/\/publish$/);
+});
+
+test("a domain that does not exist yet is created in the picker", async ({
+  mount,
+  page,
+}) => {
+  const { to } = await mockApi(page);
+  await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
+  await page.getByTestId("dp-domain").click();
+  await page.getByTestId("dp-domain-search").fill("Finance");
+  await expect(page.getByTestId("dp-domain-create")).toHaveCount(0);
+  await page.getByTestId("dp-domain-search").fill("Customer  Care");
+  await page.getByTestId("dp-domain-create").click();
+  await expect(page.getByTestId("dp-domain")).toContainText("Customer Care");
+  expect(to("/data-products/domains")[0]!.body).toEqual({
+    name: "Customer Care",
+  });
+});
+
+test("suggests data by name, then by what is connected to it, and publishes the canvas", async ({
+  mount,
+  page,
+}) => {
+  const { calls, to } = await mockApi(page);
+  await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
+  await expect(page.getByTestId("dp-suggestions-empty")).toBeVisible();
+  await expect(page.getByTestId("dp-submit")).toBeDisabled();
+
+  await page.getByTestId("dp-name").fill("Orders");
+  await pickDomain(page, "Finance");
+  await expect(page.getByTestId("dp-suggestion-a-orders")).toContainText(
+    "Matches orders",
+  );
+  // AI is an extra: without a provider there is no button for it.
+  await expect(page.getByTestId("dp-suggest-ai")).toHaveCount(0);
+
+  // It is dragged onto the canvas like a table from the catalog.
+  await page
+    .getByTestId("dp-suggestion-a-orders")
+    .dragTo(page.getByTestId("schema-canvas"));
+  await expect(page.locator("[data-testid^=schema-table-node-]").first()).toBeVisible();
+  await expect(page.getByTestId("dp-suggestion-a-payroll")).toContainText(
+    "Foreign key with shop.public.orders",
+  );
+
+  // Two tables without a link: the toolbar says what is missing.
+  await page.getByTestId("dp-add-suggestion-a-payroll").click();
+  await expect(page.getByTestId("dp-submit")).toBeDisabled();
+  await expect(page.getByText("Link the tables to publish.")).toHaveCount(1);
+  await page
+    .locator("[data-testid^=remove-table-]")
+    .last()
+    .dispatchEvent("click");
+
+  await expect(page.getByTestId("dp-submit")).toBeEnabled();
+  await page.getByTestId("dp-submit").click();
+  await expect.poll(() => pushed(page)).toMatch(/\/data-products\/dp-1$/);
+
+  const created = to("/data-products")[0]!.body as { initialPort: Body };
+  expect(created.initialPort).not.toHaveProperty("sqlDefinition");
+  const saved = calls.find((call) => call.path.endsWith("/draft"))!.body!;
+  expect(saved).toMatchObject({ baseVersion: 1, sqlEdited: false });
+  expect(saved.sql).toContain("shop.public.orders");
+  // Published after the draft was saved (suggestions may still refresh after).
+  const savedAt = calls.findIndex((call) => call.path.endsWith("/draft"));
+  const publishedAt = calls.findIndex((call) => /\/publish$/.test(call.path));
+  expect(publishedAt).toBeGreaterThan(savedAt);
+});
+
+test("without a team it is a proposal, and an error keeps the form", async ({
+  mount,
+  page,
+}) => {
+  const { to } = await mockApi(page, {
+    team: false,
+    fail: {
+      "/data-products": {
+        status: 403,
+        body: { message: "stopped here by the test" },
+      },
+    },
+  });
+  await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
+  await page.getByTestId("dp-name").fill("Churn");
+  await pickDomain(page, "Sales");
+  // A team decides who reads it once it claims the product.
+  await expect(page.getByTestId("governance-step-access")).toHaveCount(0);
+  await expect(page.getByTestId("dp-output-preview")).toHaveCount(0);
+  await expect(page.getByTestId("dp-submit")).toHaveText("Propose");
+  await page.getByTestId("dp-submit").click();
+
+  await expect(page.getByTestId("create-data-product")).toContainText(
+    "stopped here by the test",
+  );
+  await expect(page.getByTestId("dp-name")).toHaveValue("Churn");
+  expect(await pushed(page)).toBeUndefined();
+  const body = to("/data-products")[0]!.body as { initialPort: Body };
+  expect(body).toMatchObject({
+    name: "Churn",
+    initialPort: { portName: "main" },
+  });
+  expect(body).not.toHaveProperty("owningGroupId");
+  expect(body.initialPort).not.toHaveProperty("sqlDefinition");
+});
+
+test("a failed access grant opens the product instead of asking to try again", async ({
+  mount,
+  page,
+}) => {
+  const { to } = await mockApi(page, {
+    fail: {
+      "/data-products/dp-1/grants": {
+        status: 403,
+        body: { message: "not allowed to give access" },
+      },
+    },
+  });
+  await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-live").click();
+  await page.getByTestId("dp-name").fill("Revenue");
+  await pickDomain(page, "Finance");
+  await page.getByTestId("governance-step-access").getByRole("combobox").click();
+  await page.getByRole("option", { name: "Executives" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByTestId("dp-save-draft").click();
+
+  await expect
+    .poll(() => pushed(page))
+    .toMatch(/\/data-products\/dp-1\/edit\?port=port-1$/);
+  expect(to("/data-products/dp-1/grants")[0]!.body).toEqual({
+    groupId: "grp-exec",
+    role: "data-reader",
+  });
+  expect(
+    to("/data-products").filter((call) => call.method === "POST"),
+  ).toHaveLength(1);
+});
+
+test("adds an output port to the product it was opened from", async ({
+  mount,
+  page,
+}) => {
+  const { to } = await mockApi(page, { existing: true });
+  await mount(<CreateDataProductHarness productId="dp-1" />);
+  await expect(page.getByTestId("dp-name")).toHaveCount(0);
+  await page.getByTestId("dp-port-name").fill("By Month");
+  await expect(page.getByTestId("dp-sql-preview")).toHaveText(
+    "products.revenue.by_month",
+  );
+  await page.getByTestId("dp-save-draft").click();
+  await expect
+    .poll(() => to("/data-products/dp-1/output-ports").length)
+    .toBe(1);
+  expect(to("/data-products/dp-1/output-ports")[0]!.body).toMatchObject({
+    portName: "by_month",
+  });
+});
+
+test("asks how a new product is built before the form, and can be asked again", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(<CreateDataProductHarness />);
+  await expect(page.getByTestId("dp-kind-chooser")).toBeVisible();
+  await expect(page.getByTestId("dp-name")).toHaveCount(0);
+
+  await page.getByTestId("dp-kind-external").click();
+  await expect(page.getByTestId("dp-kind-chosen")).toContainText("Elsewhere");
+  await page.getByTestId("dp-kind-change").click();
+  await expect(page.getByTestId("dp-kind-chooser")).toBeVisible();
+  await page.getByTestId("dp-kind-live").click();
+  await expect(page.getByTestId("dp-kind-chosen")).toContainText("In Classifyre");
+  // Adding to an existing product lives on that product's page now.
+  await expect(page.getByTestId("dp-mode-add-port")).toHaveCount(0);
+});

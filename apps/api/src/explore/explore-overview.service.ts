@@ -5,7 +5,6 @@ import { AssetService, assetSchemaWhere } from '../asset.service';
 import { SemanticSearchMode } from '../dto/search-findings-request.dto';
 import { assertKnownAssetSearchKeys } from '../utils/asset-search-keys';
 import { governanceAssetSql } from '../governance/governance-filter';
-import { datasetAssetSql } from '../utils/shared-dataset-filter';
 import { clsPerson } from '../governance/cls-person';
 import {
   BUCKET_SQL,
@@ -35,8 +34,6 @@ const SQL_ASSET_FILTERS = new Set([
   'stewardRef',
   'responsibleRef',
   'quality',
-  'datasetState',
-  'promoted',
 ]);
 
 /** Finding filters that narrow the set; `includeResolved` alone does not. */
@@ -279,15 +276,13 @@ export class ExploreOverviewService {
     if (ids.length) conditions.push(Prisma.sql`a.id = ANY(${ids}::text[])`);
     if (assetFilters.kind === 'raw') {
       conditions.push(
-        Prisma.sql`a.source_type::text <> ${AssetType.SHARED_DATASET}`,
+        Prisma.sql`a.source_type::text <> ${AssetType.DATA_PRODUCT}`,
       );
-    } else if (assetFilters.kind === 'shared') {
+    } else if (assetFilters.kind === 'data_product') {
       conditions.push(
-        Prisma.sql`a.source_type::text = ${AssetType.SHARED_DATASET}`,
+        Prisma.sql`a.source_type::text = ${AssetType.DATA_PRODUCT}`,
       );
     }
-    const dataset = datasetAssetSql(assetFilters);
-    if (dataset) conditions.push(dataset);
     const governance = await governanceAssetSql(
       this.prisma,
       assetFilters,

@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `mcpEnabled` | boolean
+`certifiedNeedsGovernedInputs` | boolean
 `language` | string
 `timezone` | string
 `timeFormat` | string
@@ -22,6 +23,7 @@ import type { UpdateInstanceSettingsDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "mcpEnabled": true,
+  "certifiedNeedsGovernedInputs": false,
   "language": ENGLISH,
   "timezone": America/New_York,
   "timeFormat": TWELVE_HOUR,

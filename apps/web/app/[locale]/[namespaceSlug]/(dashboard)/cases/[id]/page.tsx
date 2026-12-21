@@ -12,28 +12,20 @@ import { useNsPath } from "@/lib/ns-path";
 import { recentCasesList, recordOpened } from "@/lib/recently-opened";
 import { useRouteId } from "@/lib/use-route-id";
 
-// Both workspaces are client-only since React Flow measures the DOM.
+// Client-only: React Flow measures the DOM.
 const CaseBoard = dynamic(
   () => import("@/components/case-board/case-board").then((m) => m.CaseBoard),
   { ssr: false },
 );
-
-const DataRequestWorkspace = dynamic(
-  () =>
-    import("@/components/data-request/data-request-workspace").then(
-      (m) => m.DataRequestWorkspace,
-    ),
-  { ssr: false },
-);
-
-type ResolvedKind = "INVESTIGATION" | "DATA_REQUEST" | "error";
 
 export default function CaseWorkspacePage() {
   const caseId = useRouteId();
   const { slug } = useNamespace();
   const nsPath = useNsPath();
   const { t } = useTranslation();
-  const [kind, setKind] = React.useState<ResolvedKind | null>(null);
+  const [state, setState] = React.useState<"loading" | "found" | "error">(
+    "loading",
+  );
 
   // The cases page opens with the cases opened last.
   React.useEffect(() => {
@@ -43,31 +35,18 @@ export default function CaseWorkspacePage() {
   React.useEffect(() => {
     if (!caseId) return;
     let active = true;
-    setKind(null);
-
+    setState("loading");
     api.cases
       .casesControllerFindOne({ id: caseId })
-      .then((c) => {
-        if (!active) return;
-        setKind(c.kind === "DATA_REQUEST" ? "DATA_REQUEST" : "INVESTIGATION");
-      })
-      .catch(async () => {
-        // Callers without `case.view` (business users) cannot read `/cases/:id`
-        // but can still open their own or their team's data requests.
-        try {
-          await api.dataRequests.dataRequestsControllerGet({ id: caseId });
-          if (active) setKind("DATA_REQUEST");
-        } catch {
-          if (active) setKind("error");
-        }
-      });
+      .then(() => active && setState("found"))
+      .catch(() => active && setState("error"));
 
     return () => {
       active = false;
     };
   }, [caseId]);
 
-  if (kind === null) {
+  if (state === "loading") {
     return (
       <div className="flex h-96 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -75,7 +54,7 @@ export default function CaseWorkspacePage() {
     );
   }
 
-  if (kind === "error") {
+  if (state === "error") {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-20 text-center">
         <p className="text-sm text-muted-foreground">
@@ -89,10 +68,6 @@ export default function CaseWorkspacePage() {
         </Button>
       </div>
     );
-  }
-
-  if (kind === "DATA_REQUEST") {
-    return <DataRequestWorkspace caseId={caseId} />;
   }
 
   return <CaseBoard caseId={caseId} />;

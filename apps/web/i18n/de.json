@@ -3,9 +3,105 @@
     "name": "Classifyre",
     "tagline": "Souveräne Data-Governance-Plattform"
   },
-  "assistant": {
-    "open": "Assistent fragen",
-    "close": "Assistent schließen"
+  "embeddedAssistant": {
+    "earlier": "Frühere ({{count}})",
+    "earlierHeading": "Frühere Chats hierzu",
+    "newChat": "Neuer Chat",
+    "send": "Senden",
+    "stop": "Anhalten",
+    "thinking": "Liest die Seite",
+    "stepsOne": "1 Schritt",
+    "stepsMany": "{{count}} Schritte",
+    "pageChanged": "Sie haben die Seite seit dieser Antwort geändert",
+    "noAccess": "Ihre Rolle umfasst in diesem Workspace keine KI in der App.",
+    "readOnly": "Sie können dies ansehen, aber nicht ändern, deshalb ist der Chat hier aus.",
+    "noProvider": {
+      "title": "KI in der App ist nicht eingerichtet",
+      "body": "Wählen Sie in den Einstellungen einen Anbieter für KI in der App. Der Chat liest dann diese Seite, sucht Tabellen, die Sie abfragen dürfen, und schlägt Änderungen vor, die Sie selbst übernehmen.",
+      "openSettings": "Einstellungen öffnen",
+      "askAdmin": "Bitten Sie eine Workspace- oder Instanz-Administration, einen Anbieter für KI in der App zu wählen."
+    },
+    "proposal": {
+      "title": "Vorgeschlagene Änderung",
+      "pending": "Noch nicht übernommen",
+      "applied": "Übernommen",
+      "declined": "Nicht übernommen",
+      "undone": "Rückgängig gemacht",
+      "saveDraft": "Als Entwurf speichern",
+      "publish": "Veröffentlichen",
+      "apply": "Übernehmen",
+      "notThis": "Nicht so",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "reply": {
+      "declined": "Nichts geändert. Sagen Sie, was daran falsch ist oder was stattdessen passieren soll.",
+      "stopped": "Angehalten. Nichts wurde geändert.",
+      "error": "Keine Antwort: {{message}}",
+      "failed": "die Anfrage ist fehlgeschlagen"
+    },
+    "toast": {
+      "applyFailed": "Die Änderung konnte nicht übernommen werden",
+      "undoFailed": "Die Änderung konnte nicht rückgängig gemacht werden",
+      "changedSince": "Seitdem geändert",
+      "changedSinceDetail": "Was der Chat geändert hat, wurde danach bearbeitet. Rückgängig stellt den Stand vor dem Chat wieder her, über diese Bearbeitungen hinweg.",
+      "undoAnyway": "Trotzdem rückgängig"
+    },
+    "steps": {
+      "suggest_data_product_inputs": "Sucht Tabellen",
+      "list_queryable_tables": "Listet abfragbare Tabellen",
+      "query_data": "Liest Daten",
+      "list_data_products": "Listet Data Products",
+      "get_data_product": "Liest ein Data Product",
+      "get_data_product_options": "Liest Domänen und Teams",
+      "preview_data_product_port": "Probiert die Abfrage aus",
+      "lookup_glossary": "Sucht im Glossar",
+      "check_sql": "Prüft das SQL",
+      "other": "Arbeitet"
+    },
+    "dataProduct": {
+      "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
+      "untitled": "Neues Data Product",
+      "draft": "Entwurf",
+      "emptyDraft": "Auf der Arbeitsfläche ist noch nichts. Sagen Sie, was dieses Produkt beantworten soll, dann suche ich Tabellen, die Sie verwenden dürfen, und schreibe die Abfrage.",
+      "emptyPort": "Dieser Output-Port hat noch nichts auf seiner Arbeitsfläche. Sagen Sie, was er liefern soll, dann suche ich Tabellen und schreibe die Abfrage.",
+      "reads": "Diese Arbeitsfläche liest {{tables}} und liefert {{columns}}.",
+      "tableOne": "1 Tabelle",
+      "tableMany": "{{count}} Tabellen",
+      "columnOne": "1 Spalte",
+      "columnMany": "{{count}} Spalten",
+      "unsourced": "{{count}} davon haben noch keine Quelle.",
+      "unsourcedOne": "Eine davon hat noch keine Quelle.",
+      "problems": "Die Vorschau meldet {{count}} Probleme.",
+      "problemsOne": "Die Vorschau meldet ein Problem.",
+      "ask": {
+        "whyFailing": "Warum schlägt die Vorschau fehl?",
+        "fill": "Quellen für die {{count}} Spalten ohne Quelle finden",
+        "findTables": "Welche Tabellen könnten das beantworten?",
+        "columns": "Mit den Spalten beginnen, die Leser brauchen",
+        "columnsPrefill": "Ich brauche diese Spalten: ",
+        "explain": "Was liefert diese Abfrage?",
+        "filter": "Einen Filter oder eine Gruppierung hinzufügen",
+        "combine": "Wie verbinde ich diese Tabellen?",
+        "describe": "Name, Beschreibung und Domäne vorschlagen",
+        "fillOne": "Eine Quelle für die Spalte ohne Quelle finden",
+        "describeColumns": "Beschreibungen für die {{count}} Spalten ohne eine schreiben",
+        "describeColumnsOne": "Eine Beschreibung für die Spalte ohne eine schreiben"
+      },
+      "prompt": {
+        "describeColumn": "Schreibe eine kurze Beschreibung für die Ergebnisspalte {{column}}, nach dem, was ihre Quelle enthält.",
+        "describeColumns": "Schreibe für jede dieser Ergebnisspalten eine kurze Beschreibung, nach dem, was ihre Quellen enthalten: {{columns}}.",
+        "aboutTable": "Was steht in der Tabelle {{table}}, und wie könnte sie diesem Data Product helfen?"
+      }
+    },
+    "title": "KI-Chat",
+    "open": "KI fragen",
+    "close": "Chat schließen",
+    "askNext": "Als Nächstes fragen",
+    "suggestChange": "Änderung erbitten",
+    "popOut": "Herauslösen: Chat über der Seite schweben lassen",
+    "dock": "Chat wieder in die Seite andocken",
+    "move": "Chat verschieben. Pfeiltasten verschieben, Umschalt und Pfeiltasten ändern die Größe."
   },
   "workspaces": {
     "directory": "Arbeitsbereichsübersicht",
@@ -198,7 +294,8 @@
       "casework": "Fallarbeit",
       "pipeline": "Pipeline"
     },
-    "agents": "Agenten"
+    "agents": "Agenten",
+    "dataProducts": "Datenprodukte"
   },
   "glossary": {
     "title": "Entitäten & Glossar",
@@ -1336,9 +1433,6 @@
       "connectionFailed": "Verbindung fehlgeschlagen.",
       "incompleteSettings": "Quelleinstellungen sind unvollständig. Bitte Validierungsfehler beheben.",
       "detectorsSaved": "Detector-Einstellungen gespeichert",
-      "setupAssistant": "Quellen-Einrichtungsassistent",
-      "editAssistant": "Quellen-Bearbeitungsassistent",
-      "notebookUpdated": "Der Assistent hat das Notebook aktualisiert",
       "customDraftName": "Neue benutzerdefinierte Quelle",
       "createFailed": "Die Quelle konnte nicht erstellt werden"
     },
@@ -1889,21 +1983,7 @@
       "raw": "Rohdaten-Assets",
       "rawSub": "{{new}} neu · {{updated}} aktualisiert",
       "governed": "Verwaltete Assets",
-      "governedSub": "{{certified}} zertifiziert · {{failing}} mit Qualitätsfehlern",
-      "shared": "Geteilte Assets",
-      "sharedSub": "{{certified}} zertifiziert"
-    },
-    "sharedStatus": {
-      "title": "Status",
-      "lead": "{{count}} geteilte Datensätze",
-      "lifecycle": "Lebenszyklus",
-      "availability": "Jetzt lesbar",
-      "promoted": "{{count}} hervorgehoben",
-      "locked": "{{count}} für Sie gesperrt"
-    },
-    "sharedFilter": {
-      "anyAvailability": "Jede Verfügbarkeit",
-      "promoted": "Hervorgehoben"
+      "governedSub": "{{certified}} zertifiziert · {{failing}} mit Qualitätsfehlern"
     },
     "explore": {
       "tab": "Erkunden",
@@ -2074,7 +2154,6 @@
     "addNew": "Neuen Detektor hinzufügen",
     "addNewDesc": "Wiederverwendbare Erkennungslogik mit Regelwerken, Klassifikatoren oder Entitätsextraktion erstellen.",
     "create": "Detektor erstellen",
-    "studioAssistant": "Detektor-Studio-Assistent",
     "backToCustom": "Zurück zu benutzerdefinierten Detektoren",
     "trainNow": "Jetzt trainieren",
     "sourcesUsing": "Quellen mit diesem Detektor",
@@ -3003,41 +3082,10 @@
     "search": "Fälle suchen…",
     "noInvestigations": "Keine Fälle gefunden",
     "noInvestigationsHint": "Filter anpassen, um die Suche zu erweitern.",
-    "noDataRequests": "Keine Datenanfragen gefunden",
-    "noDataRequestsHint": "Starten Sie eine neue Datenanfrage, um ein Datenteam um einen geteilten Datensatz zu bitten.",
     "loading": "Fälle werden geladen…",
-    "kind": {
-      "INVESTIGATION": "Ermittlung",
-      "DATA_REQUEST": "Datenanfrage"
-    },
-    "requestStates": {
-      "DRAFT": "Entwurf",
-      "SUBMITTED": "Eingereicht",
-      "IN_PROGRESS": "In Bearbeitung",
-      "CHANGES_REQUESTED": "Änderungen angefordert",
-      "DELIVERED": "Geliefert",
-      "DECLINED": "Abgelehnt",
-      "WITHDRAWN": "Zurückgezogen"
-    },
     "page": {
       "newCase": "Neuer Fall",
-      "newDataRequest": "Neue Datenanfrage",
-      "tabAll": "Alle",
-      "tabInvestigations": "Ermittlungen",
-      "tabDataRequests": "Datenanfragen",
       "tabInquiries": "Anfragen"
-    },
-    "newPicker": {
-      "back": "Zurück zu Fällen",
-      "title": "Neuer Fall",
-      "description": "Wählen Sie, welche Art von Fall Sie eröffnen möchten.",
-      "investigationTitle": "Ermittlung",
-      "investigationDescription": "Sammeln Sie Belege, verknüpfen Sie Anfrage-Beobachtungen, ordnen Sie Hypothesen und dokumentieren Sie ein Ergebnis auf dem Fall-Board.",
-      "investigationAction": "Ermittlung eröffnen",
-      "investigationNoPermission": "Erfordert Berechtigung zum Bearbeiten von Fällen.",
-      "dataRequestTitle": "Datenanfrage",
-      "dataRequestDescription": "Skizzieren Sie die benötigten Tabellen, Joins und Spalten und leiten Sie die Anfrage für einen geteilten Datensatz an ein Datenteam weiter.",
-      "dataRequestAction": "Datenanfrage starten"
     },
     "detail": {
       "notFound": "Fall nicht gefunden oder keine Berechtigung zur Ansicht.",
@@ -3124,10 +3172,6 @@
       "updatedAt": "Aktualisiert {{when}}",
       "newMatches": "Neue Treffer: {{count}}",
       "newMatchesHint": "Neue Treffer in den verknüpften Beobachtungen, bereit für den Fall",
-      "routedTo": "Weitergeleitet an {{group}}",
-      "deliveredVersion": "{{dataset}} · v{{version}}",
-      "emptyRequestCanvas": "Noch keine Tabellen auf der Zeichenfläche",
-      "requester": "Angefragt von {{who}}",
       "stats": {
         "assets": "Assets",
         "findings": "Befunde",
@@ -3168,14 +3212,13 @@
   "ai": {
     "ask": "Eine Frage zu diesem Abschnitt stellen...",
     "thinking": "Wird verarbeitet",
-    "assistantFailed": "Assistentenanfrage fehlgeschlagen",
-    "assistantQuickStart": "Assistent Schnellstart",
-    "assistantQuickStartDesc": "Eine Vorlage auswählen oder leer beginnen. Alles kann später angepasst werden.",
     "start": "Start",
     "startBlank": "Leer beginnen",
     "startBlankDescription": "Beginne mit einem leeren Formular und konfiguriere die Quelle von Grund auf.",
     "template": "Vorlage",
-    "noTemplatesAvailable": "Für diese Quelle sind noch keine Vorlagen verfügbar."
+    "noTemplatesAvailable": "Für diese Quelle sind noch keine Vorlagen verfügbar.",
+    "quickStart": "Schnellstart",
+    "quickStartDesc": "Eine Vorlage auswählen oder leer beginnen. Alles kann später angepasst werden."
   },
   "mcp": {
     "tokenCreated": "MCP-Token erstellt. Kopieren Sie ihn jetzt, da er nicht erneut angezeigt wird.",
@@ -3596,7 +3639,7 @@
     "saved": "KI-Anbietereinstellungen gespeichert",
     "title": "KI-Anbieter",
     "configuration": "KI-Anbieterkonfiguration",
-    "configurationDesc": "Konfigurieren Sie, welchen KI-Anbieter und welches Modell die API für Assistant-Funktionen verwendet. Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
+    "configurationDesc": "Konfigurieren Sie, welchen KI-Anbieter und welches Modell die API für KI in der App verwendet. Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "loading": "KI-Anbietereinstellungen werden geladen…",
     "failedToLoad": "KI-Anbietereinstellungen konnten nicht geladen werden",
     "provider": "Anbieter",
@@ -3620,7 +3663,7 @@
     "needApiKey": "Geben Sie einen API-Schlüssel ein oder behalten Sie ihn, um den Anbieter zu testen",
     "testDescription": "Senden Sie eine Test-Code-Aufgabe an den konfigurierten KI-Anbieter",
     "sectionTitle": "KI-Anbieter",
-    "sectionDesc": "Verwalten Sie wiederverwendbare KI-Anbieter-Zugangsdaten und weisen Sie einen Anbieter dem Assistenten, der KI-Harness oder beiden zu. Schlüssel werden verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
+    "sectionDesc": "Verwalten Sie wiederverwendbare KI-Anbieter-Zugangsdaten und weisen Sie einen Anbieter der KI in der App, der KI-Harness oder beiden zu. Schlüssel werden verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "name": "Name",
     "namePlaceholder": "z.B. Produktion Claude",
     "nameRequired": "Name ist erforderlich",
@@ -3653,7 +3696,7 @@
     "newProvider": "Neuer Anbieter",
     "noProviders": "Noch keine KI-Anbieter. Fügen Sie einen hinzu, um zu beginnen.",
     "defaultLabel": "Standardanbieter",
-    "defaultDesc": "Wird vom KI-Assistenten und anderen KI-Funktionen verwendet.",
+    "defaultDesc": "Wird vom Chat der Arbeitsfläche und anderen KI-Funktionen der App verwendet.",
     "defaultBadge": "Standard",
     "noDefault": "Kein Standard ausgewählt",
     "setDefault": "Als Standard festlegen",
@@ -3669,22 +3712,22 @@
     "edit": "Bearbeiten",
     "test": "Testen",
     "manageTitle": "Anbieter verwalten",
-    "manageDesc": "Weisen Sie einen Anbieter zu, um den Assistenten, die KI-Harness oder beide zu aktivieren. Heben Sie die Zuweisung auf, um die Funktion zu deaktivieren. Zugangsdaten werden verschlüsselt gespeichert und nie zurückgegeben.",
+    "manageDesc": "Weisen Sie einen Anbieter zu, um KI in der App, die KI-Harness oder beide zu aktivieren. Heben Sie die Zuweisung auf, um die Funktion zu deaktivieren. Zugangsdaten werden verschlüsselt gespeichert und nie zurückgegeben.",
     "assignmentSaved": "KI-Anbieterzuweisung gespeichert",
-    "useForAssistant": "Für KI-Assistent verwenden",
-    "useForAssistantDesc": "Diesen Anbieter für interaktive Assistentenanfragen zuweisen und aktivieren.",
+    "useForAssistant": "Für KI in der App verwenden",
+    "useForAssistantDesc": "Diesen Anbieter dem Chat der Arbeitsfläche und den KI-Vorschlägen der App zuweisen.",
     "useForHarness": "Standard für automatisierte Agenten",
     "useForHarnessDesc": "Wird von automatisierten Agenten verwendet, sofern kein eigenes Modell gewählt ist.",
-    "assistantRole": "Assistent",
+    "assistantRole": "KI in der App",
     "harnessRole": "Agenten",
-    "assistantBadge": "Assistent",
+    "assistantBadge": "KI in der App",
     "harnessBadge": "Agenten-Standard",
     "detectorBadgeOne": "1 Detektor",
     "detectorsBadge": "{{count}} Detektoren",
     "usedByDetectors": "Von Detektoren verwendet",
     "deleteInUseHint": "Weisen Sie die Detektoren, die diesen Anbieter verwenden, neu zu, bevor Sie ihn löschen.",
-    "deleteAssistantHint": "Dies ist das Assistenzmodell – wählen Sie zuerst ein anderes.",
-    "deleteRoleHint": "Entfernen Sie die Assistenten- und Harness-Zuweisungen dieses Anbieters, bevor Sie ihn löschen.",
+    "deleteAssistantHint": "Dies ist das Modell für KI in der App – wählen Sie zuerst ein anderes.",
+    "deleteRoleHint": "Entfernen Sie die Zuweisungen dieses Anbieters für KI in der App und die Harness, bevor Sie ihn löschen.",
     "testType": "Testtyp",
     "testConnectionOption": "Verbindung",
     "testHarnessOption": "Harness-Fähigkeit",
@@ -3696,7 +3739,7 @@
     "runtimeAndPricing": "Laufzeit und Preise",
     "runtimeAndPricingDesc": "Beschreiben Sie Modellgrenzen und optionale Preise für Harness-Schätzungen.",
     "featureAssignments": "Funktionszuweisungen",
-    "featureAssignmentsDesc": "Ein Anbieter kann dem Assistenten, der Harness, beiden oder keinem dienen.",
+    "featureAssignmentsDesc": "Ein Anbieter kann KI in der App, der Harness, beiden oder keinem dienen.",
     "credential": "Zugangsdaten",
     "credentialDesc": "Der API-Schlüssel wird verschlüsselt gespeichert und niemals im Klartext zurückgegeben.",
     "verification": "Anbieterprüfung",
@@ -3758,14 +3801,6 @@
       "allPassing": "Alle Regeln bestehen",
       "howTo": "Regeln im Governance-Tab eines Assets hinzufügen"
     },
-    "incoming": {
-      "label": "Eingehend",
-      "requests": "Zugriffsanfragen, die jetzt auf Sie warten",
-      "readsToday": "Lesezugriffe heute",
-      "readsPeriod": "Lesezugriffe in {{days}} Tagen",
-      "exports": "{{count}} Exporte",
-      "change": "{{change}} gegenüber den {{days}} Tagen davor"
-    },
     "scope": {
       "label": "Wessen Assets",
       "mine": "Meine",
@@ -3805,18 +3840,16 @@
       "allClear": "Gerade wartet nichts auf Sie.",
       "requests": "Zu entscheidende Zugriffsanfragen",
       "noRequests": "Niemand wartet auf Ihre Entscheidung.",
-      "dataRequests": "Datenanfragen",
-      "dataRequestsTeam": "Wartet auf meine Gruppen",
-      "dataRequestsMine": "Neuigkeiten zu meinen Anfragen",
-      "dataRequestsRequestedBy": "von {{who}}",
-      "noDataRequests": "Keine Datenanfragen erfordern Ihre Aufmerksamkeit.",
       "failing": "Qualitätsfehler",
       "rulesFailing": "{{count}} fehlgeschlagen",
       "unfinished": "Unvollständige Governance",
       "governFirst": "Zuerst verwalten",
       "reads": "{{reads}} Lesezugriffe · {{readers}} Leser",
       "seeAll": "Alle anzeigen",
-      "agentReviews": "Von Ihren Agenten markiert"
+      "agentReviews": "Von Ihren Agenten markiert",
+      "consents": "Datenprodukte, die Ihre Tabellen nutzen möchten",
+      "proposals": "Vorgeschlagene Datenprodukte ohne Team",
+      "proposedBy": "vorgeschlagen von {{name}}, {{when}}"
     },
     "missing": {
       "owner": "Kein Owner",
@@ -3835,6 +3868,19 @@
       "updatedHint": "Aus einem vorab aggregierten Index gelesen, der sich automatisch aktualisiert, sobald neue Befunde eintreffen – deshalb lädt diese Seite sofort, statt Millionen Zeilen zu zählen.",
       "never": "Noch nicht erstellt",
       "refresh": "Statistiken jetzt neu berechnen"
+    },
+    "dataProducts": {
+      "label": "Datenprodukte",
+      "served": "Bereit zur Nutzung",
+      "healthy": "In Ordnung",
+      "attention": "Brauchen Aufmerksamkeit",
+      "certified": "{{count}} zertifiziert",
+      "drafts": "Entwürfe: {{count}}",
+      "proposed": "Vorgeschlagen: {{count}}"
+    },
+    "myDataProducts": {
+      "title": "Ihre Data Products",
+      "all": "Alle {{count}}"
     }
   },
   "explore": {
@@ -4200,8 +4246,9 @@
     "new": "Neu",
     "cases": "Fälle",
     "investigation": "Ermittlung",
-    "dataRequest": "Datenanfrage",
-    "showPath": "Ganzen Pfad zeigen"
+    "showPath": "Ganzen Pfad zeigen",
+    "dataProducts": "Datenprodukte",
+    "build": "Entwerfen"
   },
   "investigations": {
     "page": {
@@ -4626,7 +4673,6 @@
       "updated": "Anfrage-Beobachtung aktualisiert",
       "createFailed": "Anfrage-Beobachtung konnte nicht erstellt werden",
       "updateFailed": "Anfrage-Beobachtung konnte nicht aktualisiert werden",
-      "assistantTitle": "Assistent für Anfrage-Beobachtungen",
       "loading": "Anfrage-Beobachtung wird geladen…",
       "optionsLoading": "Optionen werden geladen…",
       "sourcesMultiselectPlaceholder": "Quellen wählen…",
@@ -7085,16 +7131,10 @@
       "ogDescription": "Titel, Schweregrad, Anfrage-Beobachtungen und Belege — starten Sie einen neuen Ermittlungsfall."
     },
     "cases": {
-      "title": "Fälle — Ermittlungen, Datenanfragen & Anfrage-Beobachtungen",
-      "description": "Verwalten Sie Ermittlungen und Datenanfragen an einem Ort: sammeln Sie Belege auf dem Fall-Board, gestalten Sie Datenanfragen visuell für Datenteams oder starten Sie Anfrage-Beobachtungen.",
-      "ogTitle": "Fälle — Ermittlungen & Datenanfragen | Classifyre",
-      "ogDescription": "Ermittlungen, visuelle Datenanfragen für verwaltete geteilte Datensätze und Anfrage-Beobachtungen."
-    },
-    "dataRequestNew": {
-      "title": "Neue Datenanfrage — geteilten Datensatz beim Datenteam anfordern",
-      "description": "Erstellen Sie einen neuen Datenanfrage-Fall. Wählen Sie das zuständige Datenteam und Ihre Zielgruppe und skizzieren Sie die benötigten Tabellen, Joins und Spalten.",
-      "ogTitle": "Neue Datenanfrage — Anfrage für geteilten Datensatz | Classifyre",
-      "ogDescription": "Leiten Sie eine verwaltete Datenanfrage an ein Datenteam weiter und entwerfen Sie das SQL visuell."
+      "title": "Fälle — Ermittlungen & Anfrage-Beobachtungen",
+      "description": "Verwalten Sie Ermittlungen an einem Ort: sammeln Sie Belege auf dem Fall-Board und lassen Sie sich neue Funde durch Anfrage-Beobachtungen bringen.",
+      "ogTitle": "Fälle — Ermittlungen | Classifyre",
+      "ogDescription": "Ermittlungen mit Belegen auf dem Fall-Board und Anfrage-Beobachtungen."
     },
     "duplicates": {
       "title": "Duplikatprüfung — Kopien über alle Quellen hinweg finden",
@@ -7247,6 +7287,10 @@
       "description": "Sehen Sie die Paare der Duplikatprüfung auf einer Fläche: welche Dokumente die meisten Kopien sammeln, welche Quellen sie verbinden und was sie sonst zusammenhält. Filtern Sie nach Muster, Art der Übereinstimmung, Wert, Prüfstand und Quelle, und tauchen Sie in jedes Dokument ein.",
       "ogTitle": "Duplikate erkunden | Classifyre",
       "ogDescription": "Alle Duplikate oder die, die ein Filter wählt, auf einer Fläche — und ein Weg in jedes Dokument."
+    },
+    "dataProducts": {
+      "title": "Datenprodukte",
+      "description": "Verwaltete Datenprodukte finden, abfragen und bauen."
     }
   },
   "cohorts": {
@@ -7680,13 +7724,33 @@
         "deny": "Zugriffsanfrage abgelehnt",
         "withdraw": "Zugriffsanfrage zurückgezogen"
       },
-      "shared-datasets": {
-        "create": "Datensatz geteilt",
-        "update": "Datensatz geändert (neue Version)",
-        "promote": "Datensatz empfohlen",
-        "unpromote": "Empfehlung zurückgenommen",
-        "block": "Datensatz von einer gelesenen Tabelle gesperrt",
-        "unblock": "Sperre des Datensatzes aufgehoben"
+      "data-products": {
+        "create": "Datenprodukt erstellt",
+        "update": "Datenprodukt aktualisiert",
+        "remove": "Datenprodukt gelöscht",
+        "add-output-port": "Output-Port hinzugefügt",
+        "update-output-port": "Output-Port aktualisiert",
+        "remove-output-port": "Output-Port entfernt",
+        "publish-version": "Datenprodukt-Version veröffentlicht",
+        "lifecycle": "Lebenszyklus oder Auszeichnung geändert",
+        "block-input": "Datenprodukt-Eingang gesperrt",
+        "unblock-input": "Datenprodukt-Sperre aufgehoben",
+        "propose": "Datenprodukt vorgeschlagen",
+        "claim": "Datenprodukt übernommen",
+        "certify": "Datenprodukt zertifiziert",
+        "retire": "Datenprodukt eingestellt",
+        "version": {
+          "publish": "Version veröffentlicht",
+          "main": "Hauptversion gewechselt",
+          "serve": "Version wieder lesbar gemacht",
+          "retire": "Version eingestellt"
+        },
+        "output-port": {
+          "create": "Output-Port veröffentlicht",
+          "update": "Output-Port geändert",
+          "delete": "Output-Port entfernt",
+          "draft": "Output-Port entworfen"
+        }
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -8017,10 +8081,11 @@
       "viewSql": "SQL",
       "openSourceSchemaHint": "Visuelles Schema für {{name}} öffnen",
       "openInSql": "In SQL öffnen",
-      "requestDataset": "Als Dataset anfragen",
       "emptySqlHint": "Tabellen auf dem Canvas platzieren und verbinden, um SQL zu erzeugen.",
-      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas sind für direkte Abfragen gesperrt. Fragen Sie diese Auswahl stattdessen als verwaltetes geteiltes Dataset an.",
-      "placeFirstN": "Erste {{count}} von {{total}} platzieren"
+      "lockedTablesWarning": "{{count}} Tabelle(n) auf dem Canvas können Sie nicht abfragen. Ein Datenprodukt kann sie trotzdem nutzen, wenn die Verantwortlichen zustimmen.",
+      "placeFirstN": "Erste {{count}} von {{total}} platzieren",
+      "startProduct": "Datenprodukt beginnen",
+      "tooManyForProduct": "Ein Datenprodukt-Canvas fasst bis zu {{max}} Tabellen. Entfernen Sie zuerst einige."
     },
     "objectView": {
       "subtabs": {
@@ -8032,7 +8097,8 @@
         "findings": "Befunde",
         "connections": "Verbindungen",
         "access": "Zugriff",
-        "definition": "Definition"
+        "definition": "Definition",
+        "activity": "Aktivität"
       },
       "showSql": "SQL anzeigen",
       "hideSql": "SQL ausblenden",
@@ -8307,8 +8373,8 @@
         "rest": "die App",
         "mcp": "MCP",
         "sql": "SQL-Verbindungen",
-        "dataset": "geteilte Datensätze",
-        "agent": "Agent"
+        "agent": "Agent",
+        "data_product": "Datenprodukte"
       }
     },
     "totals": {
@@ -8489,7 +8555,7 @@
     },
     "contract": {
       "title": "Datenvertrag",
-      "description": "Dieses Asset als Open-Data-Contract-Standard-Vertrag (ODCS v3.2): Beschreibung, Team, Spalten mit ihrem Zugriff (lesbar, maskiert, ausgeblendet) und Qualitätsregeln. Einen anwenden, um sie auszufüllen.",
+      "description": "Dieses Asset als Linux-Foundation-/Bitol-Open-Data-Contract-Standard-Vertrag (ODCS v3.2): Beschreibung, Team, Spalten mit ihrem Zugriff (lesbar, maskiert, ausgeblendet) und Qualitätsregeln. Einen anwenden, um sie auszufüllen.",
       "yaml": "YAML herunterladen",
       "json": "JSON herunterladen",
       "import": "Vertrag anwenden",
@@ -8935,269 +9001,6 @@
     "denied": "Anfrage abgelehnt",
     "decideFailed": "Anfrage konnte nicht entschieden werden"
   },
-  "sharedDatasets": {
-    "badge": "Geteilter Datensatz",
-    "promoted": "Empfohlen",
-    "allDatasets": "Alle geteilten Datensätze",
-    "definitionTab": "Definition",
-    "activityTab": "Aktivität",
-    "state": {
-      "live": "Aktiv",
-      "blocked": "Gesperrt",
-      "unavailable": "Nicht lesbar",
-      "retired": "Stillgelegt"
-    },
-    "page": {
-      "emptyLead": "Schreiben Sie auf der Seite Daten abfragen eine Abfrage und wählen Sie Als Datensatz teilen.",
-      "locked": "Sie können ihn noch nicht lesen: öffnen Sie ihn, um Zugriff anzufragen"
-    },
-    "share": {
-      "button": "Als Datensatz teilen",
-      "editButton": "Als neue Version von {{name}} speichern",
-      "title": "Als Datensatz teilen",
-      "editTitle": "Neue Version von {{name}}",
-      "lead": "Andere Gruppen lesen das Ergebnis ohne Zugriff auf die gelesenen Tabellen. Deren Masken und Klassifizierung gelten weiter und lassen sich nicht lockern; ihre Verantwortlichen werden informiert und können ihn sperren.",
-      "whatTitle": "Was er ist",
-      "domain": "Bereich",
-      "name": "Name",
-      "sqlNameHint": "Lesende fragen ihn ab als",
-      "description": "Beschreibung",
-      "descriptionHint": "Was er zeigt und wofür er da ist. Lesende sehen das zuerst.",
-      "ownTitle": "Wem er gehört und was er erbt",
-      "owningGroup": "Besitzende Gruppe",
-      "pickGroup": "Eine Ihrer Gruppen wählen",
-      "owningGroupHint": "Die Tabellen werden mit dem Zugriff dieser Gruppe gelesen, bei jedem Lesen geprüft. Sie werden Verantwortliche:r.",
-      "checking": "Abfrage wird geprüft…",
-      "inputs": "Liest {{count}} Tabelle(n)",
-      "youGovern": "Sie sind verantwortlich oder Steward",
-      "told": "{{list}} wird informiert",
-      "ungoverned": "Ohne Verantwortliche: niemand wird informiert",
-      "groupReads": "Gruppe darf lesen",
-      "groupCannot": "Gruppe darf nicht lesen",
-      "columns": "Spalten und was sie erben",
-      "untraced": "Herkunft von {{list}} ließ sich nicht verfolgen: sie erhalten die strengste Klassifizierung aller gelesenen Tabellen. Nennen Sie diese Spalten ausdrücklich, um das einzugrenzen.",
-      "floorRule": "Ein geteilter Datensatz kann eine Spalte strenger machen als geerbt, aber nie mehr zeigen.",
-      "audienceTitle": "Wer ihn liest",
-      "audiencePlaceholder": "Gruppen, die ihn lesen dürfen",
-      "audienceSearch": "Gruppe suchen",
-      "audienceEmpty": "Keine Gruppe gefunden",
-      "audienceHint": "Alle mit Zugriff auf Assets finden ihn; nur diese Gruppen lesen ihn. Zugriff geben und entziehen Sie später auf seinem Daten-Tab, andere können ihn anfragen.",
-      "submit": "Teilen",
-      "saveVersion": "Version {{version}} speichern",
-      "shared": "{{name}} ist geteilt",
-      "savedVersion": "Version {{version}} gespeichert"
-    },
-    "inherited": {
-      "tag": "Aus Eingabe",
-      "from": "Geerbt von {{list}}",
-      "untraced": "Die Herkunft dieser Spalte ließ sich nicht verfolgen: sie erhält die strengste Klassifizierung aller gelesenen Tabellen",
-      "floorHint": "Mindestens so geschützt: der Datensatz kann strenger sein, nie lockerer."
-    },
-    "overview": {
-      "noDescription": "Noch keine Beschreibung.",
-      "owner": "Verantwortlich",
-      "noOwner": "Niemand verantwortlich",
-      "owningGroup": "Besitzende Gruppe",
-      "owningGroupHint": "Seine Tabellen werden mit dem Zugriff dieser Gruppe gelesen.",
-      "version": "Version",
-      "versionValue": "{{version}}, geändert {{date}}",
-      "promoted": "Empfohlen",
-      "promotedBy": "Empfohlen von {{name}}",
-      "notPromoted": "Nicht empfohlen",
-      "promote": "Empfehlen",
-      "unpromote": "Zurücknehmen",
-      "reads": "Liest {{count}} Tabelle(n)"
-    },
-    "definition": {
-      "title": "Definition",
-      "lead": "Das SQL, das jedes Lesen live über seine Tabellen ausführt, so wie die besitzende Gruppe sie liest.",
-      "query": "Abfragen",
-      "edit": "Auf der Seite Daten abfragen bearbeiten",
-      "versions": "Versionen",
-      "versionsLead": "Jede Änderung von SQL, Beschreibung oder besitzender Gruppe ist eine Version.",
-      "version": "Version {{version}}"
-    },
-    "columns": {
-      "title": "Spalten",
-      "lead": "Jede Spalte mit den Tabellenspalten, aus denen sie stammt (Spalten-Lineage), und der geerbten Klassifizierung.",
-      "name": "Spalte",
-      "comesFrom": "Stammt aus",
-      "inherits": "Erbt",
-      "atLeast": "Lesende erhalten mindestens",
-      "readers": "Lesende erhalten",
-      "untraced": "nicht verfolgt"
-    },
-    "inputs": {
-      "step": "Eingaben",
-      "stepDesc": "Die gelesenen Tabellen, wer für sie verantwortlich ist und ob eine ihn sperrt.",
-      "title": "Gelesene Tabellen",
-      "lead": "Ihre Verantwortlichen wurden beim Teilen informiert und können ihn sperren. Ihre Masken und Klassifizierung gehen in seine Spalten über.",
-      "answeredBy": "Verantwortlich: {{list}}",
-      "blocks": "Sperrt ihn"
-    },
-    "uses": {
-      "title": "Geteilte Datensätze, die dies lesen",
-      "leadTable": "Gespeicherte Abfragen, die Spalten dieser Tabelle mit anderen Gruppen teilen. Eine Sperre stoppt jedes Lesen, bis Sie sie aufheben.",
-      "leadSource": "Gespeicherte Abfragen, die Spalten der Tabellen dieser Quelle mit anderen Gruppen teilen. Eine Sperre stoppt jedes Lesen, bis Sie sie aufheben.",
-      "by": "{{owner}} · {{group}}",
-      "reads": "{{count}} Lesezugriff(e) in 30 Tagen",
-      "blocked": "Gesperrt von {{name}}",
-      "block": "Sperren",
-      "lift": "Sperre aufheben",
-      "reasonHint": "Warum (die Verantwortlichen lesen das)",
-      "blockConfirm": "Sperren"
-    }
-  },
-  "dataRequest": {
-    "kindLabel": "Datenanfrage",
-    "form": {
-      "title": "Neue Datenanfrage",
-      "subtitle": "Beschreiben Sie das benötigte Dataset und leiten Sie die Anfrage an ein Datenteam weiter. Tabellen und Joins gestalten Sie im nächsten Schritt auf dem Canvas.",
-      "nameLabel": "Titel",
-      "namePlaceholder": "Q3-Umsatz nach Region",
-      "purposeLabel": "Zweck",
-      "purposePlaceholder": "Beschreiben Sie, welche Entscheidung oder Auswertung dieses Dataset unterstützt.",
-      "priorityLabel": "Priorität",
-      "routeGroupLabel": "An Datenteam weiterleiten",
-      "routeGroupPlaceholder": "Datenteam wählen",
-      "noRouteGroups": "Keine Gruppe besitzt dataset.publish in diesem Workspace.",
-      "audienceGroupLabel": "Teilen mit Gruppe",
-      "audienceGroupPlaceholder": "Eigene Gruppe wählen",
-      "noAudienceGroups": "Sie sind Mitglied keiner Gruppe in diesem Mandanten.",
-      "submit": "Entwurf erstellen",
-      "created": "Entwurf der Datenanfrage erstellt.",
-      "preloadedFromSchema": "Aus dem Visuellen Schema: {{tables}} Tabelle(n), {{joins}} Join(s)"
-    },
-    "rail": {
-      "title": "Katalog",
-      "searchPlaceholder": "Tabellen oder Spalten suchen…",
-      "empty": "Keine passenden Tabellen.",
-      "lockedHint": "Sie können diese Tabelle nicht direkt abfragen, sie aber trotzdem platzieren, damit das Datenteam das Dataset erstellt.",
-      "addToCanvas": "Zum Canvas hinzufügen",
-      "noColumns": "Keine Spalten verfügbar."
-    },
-    "canvas": {
-      "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "pinComment": "Kommentar anheften",
-      "saving": "Speichert…",
-      "unsaved": "Ungespeichert",
-      "saved": "Gespeichert",
-      "emptyTitle": "Dataset entwerfen",
-      "emptyHint": "Ziehen Sie Tabellen aus dem Katalog oder klicken Sie auf + und verbinden Sie Spalten für Joins.",
-      "columnsKept": "ausgewählt",
-      "selectAll": "Alle",
-      "selectNone": "Keine",
-      "tableMissing": "Tabelle existiert nicht mehr im Katalog.",
-      "commentTitle": "Kommentar",
-      "commentPlaceholder": "Notiz für das Datenteam oder die anfragende Person…",
-      "postComment": "Anheften",
-      "replyPlaceholder": "Antwort schreiben…",
-      "reply": "Antworten",
-      "resolveComment": "Erledigen",
-      "reopenComment": "Wieder öffnen"
-    },
-    "filters": {
-      "title": "Filter",
-      "empty": "Noch keine Filter für diese Tabelle.",
-      "valuePlaceholder": "Wert",
-      "listPlaceholder": "Kommagetrennte Werte",
-      "add": "Filter hinzufügen"
-    },
-    "topBar": {
-      "forAudience": "für {{group}}",
-      "declinedReason": "Abgelehnt"
-    },
-    "actions": {
-      "submit": "Einreichen",
-      "withdraw": "Zurückziehen",
-      "claim": "Übernehmen",
-      "reroute": "Weiterleiten",
-      "publishDataset": "Dataset veröffentlichen",
-      "publishNewVersion": "Neue Version veröffentlichen",
-      "publishNow": "Jetzt veröffentlichen",
-      "linkExisting": "Vorhandenes verknüpfen",
-      "deliver": "Ausliefern",
-      "decline": "Ablehnen",
-      "requestChanges": "Änderungen anfragen"
-    },
-    "panel": {
-      "tabSql": "SQL",
-      "tabChecks": "Prüfungen",
-      "tabPreview": "Vorschau",
-      "tabHistory": "Verlauf",
-      "sqlEditedBanner": "SQL manuell bearbeitet — Joins dienen nun als Notiz",
-      "regenerate": "Aus Canvas neu erzeugen",
-      "regenConfirmTitle": "SQL aus dem Canvas neu erzeugen?",
-      "regenConfirmBody": "Das manuell bearbeitete SQL wird durch SQL aus den aktuellen Tabellen, Joins und Filtern ersetzt.",
-      "regenerated": "SQL aus dem Canvas neu erzeugt.",
-      "saveSql": "SQL speichern",
-      "sqlUnsavedHint": "Ungespeicherte SQL-Änderungen",
-      "sqlTeamHint": "Strg/Cmd+Enter speichert manuell bearbeitetes SQL",
-      "groupCanRun": "{{group}} kann diese Abfrage ausführen",
-      "checkHasProblems": "Prüfung meldet Probleme"
-    },
-    "checks": {
-      "heading": "Geprüft als {{group}}",
-      "subheading": "Rechte, Masken und vererbte Untergrenzen werden aus Sicht des Datenteams geprüft.",
-      "runDescribe": "Vollständig prüfen",
-      "inputsTitle": "Quelltabellen",
-      "noTables": "Platzieren Sie Tabellen auf dem Canvas, um den Zugriff zu prüfen.",
-      "missing": "Fehlt",
-      "readable": "Lesbar",
-      "blocked": "Kein Zugriff",
-      "requestAccessForGroup": "Zugriff für {{group}} anfragen",
-      "maskedList": "Maskiert: {{cols}}",
-      "hiddenCount": "{{count}} verborgen",
-      "describeFailed": "Abfrage konnte nicht als Datenteam beschrieben werden.",
-      "outputColumnsTitle": "Ausgabespalten ({{count}})",
-      "untraced": "Nicht zurückverfolgt"
-    },
-    "preview": {
-      "hint": "Die Vorschau läuft mit Ihren Rechten (nur Datenteam). Anfragende sehen niemals Rohzeilen.",
-      "run": "Vorschau ausführen",
-      "empty": "Führen Sie eine Vorschau aus, um Ergebniszeilen zu prüfen."
-    },
-    "history": {
-      "deliveriesTitle": "Auslieferungen",
-      "noDeliveries": "Noch kein Dataset ausgeliefert.",
-      "versionsTitle": "Dataset-Versionen",
-      "openDataset": "Dataset öffnen",
-      "removedDataset": "Entferntes Dataset"
-    },
-    "datasetStatus": {
-      "ok": "Verfügbar",
-      "retired": "Eingestellt",
-      "blocked": "Gesperrt",
-      "unavailable": "Nicht verfügbar",
-      "removed": "Entfernt"
-    },
-    "dialogs": {
-      "rerouteTitle": "Datenanfrage weiterleiten",
-      "rerouteBody": "Leiten Sie diese Anfrage an ein anderes Datenteam mit dataset.publish weiter.",
-      "linkTitle": "Vorhandenes Dataset verknüpfen",
-      "linkBody": "Wählen Sie ein geteiltes Dataset, das {{group}} bereits lesen darf.",
-      "datasetLabel": "Geteiltes Dataset",
-      "datasetPlaceholder": "Dataset auswählen",
-      "noteLabel": "Lieferhinweis (optional)",
-      "declineTitle": "Datenanfrage ablehnen",
-      "declineBody": "Teilen Sie der anfragenden Person mit, warum dieses Dataset nicht bereitgestellt werden kann.",
-      "reasonPlaceholder": "Grund für die Ablehnung…",
-      "changesTitle": "Änderungen anfragen",
-      "changesBody": "Beschreiben Sie, was sich in der nächsten Version ändern soll. Der Text wird auch als Kommentar gespeichert.",
-      "changesPlaceholder": "Spalten, Filter oder Joins beschreiben, die angepasst werden sollen…"
-    },
-    "toast": {
-      "submitted": "Datenanfrage eingereicht.",
-      "withdrawn": "Datenanfrage zurückgezogen.",
-      "claimed": "Datenanfrage übernommen.",
-      "rerouted": "Datenanfrage weitergeleitet.",
-      "delivered": "Geteiltes Dataset ausgeliefert.",
-      "declined": "Datenanfrage abgelehnt.",
-      "changesRequested": "Änderungen angefragt.",
-      "conflictReloaded": "Anderweitig geändert — neueste Version geladen."
-    }
-  },
   "visualSchema": {
     "color": {
       "label": "Kartenfarbe",
@@ -9209,7 +9012,8 @@
       "openData": "Tabellendaten öffnen",
       "estimatedRows": "Geschätzte Zeilenanzahl vom letzten Scan",
       "rowFilterActive": "Für Ihre Ansicht gilt ein Zeilenfilter",
-      "hiddenColumns": "+{{count}} durch Governance ausgeblendet"
+      "hiddenColumns": "+{{count}} durch Governance ausgeblendet",
+      "peekRows": "Zeilen ansehen"
     },
     "context": {
       "color": "Farbe",
@@ -9268,7 +9072,14 @@
       "onCanvas": "Auf Canvas platziert",
       "tableCount": "{{count}} Tabellen",
       "addSelected": "{{count}} hinzufügen",
-      "multiSelectHint": "Cmd/Strg+Klick für Mehrfachauswahl"
+      "multiSelectHint": "Cmd/Strg+Klick für Mehrfachauswahl",
+      "title": "Katalog",
+      "searchPlaceholder": "Tabellen oder Spalten suchen…",
+      "empty": "Keine passenden Tabellen.",
+      "addToCanvas": "Zum Canvas hinzufügen",
+      "noColumns": "Keine Spalten verfügbar.",
+      "lockedHint": "Sie können diese Tabelle selbst noch nicht abfragen.",
+      "addTable": "{{table}} hinzufügen"
     },
     "inspector": {
       "properties": "Eigenschaften",
@@ -9289,7 +9100,18 @@
       "tablesCount": "Tabellen",
       "joinsCount": "Joins",
       "sourcesCount": "Quellen",
-      "selectHint": "Wählen Sie eine Tabelle oder einen Join auf dem Canvas aus, um Eigenschaften zu prüfen und zu bearbeiten."
+      "selectHint": "Wählen Sie eine Tabelle oder einen Join auf dem Canvas aus, um Eigenschaften zu prüfen und zu bearbeiten.",
+      "askAboutTable": "KI zu dieser Tabelle fragen",
+      "resultColumns": {
+        "title": "Ergebnisspalten",
+        "empty": "Das Ergebnis hat noch keine Spalten.",
+        "noDescription": "Noch keine Beschreibung",
+        "noSource": "Noch keine Quelle",
+        "describeOne": "Mit KI beschreiben",
+        "describeAll": "Alle mit KI beschreiben",
+        "describeMissing": "{{count}} ohne Beschreibung beschreiben",
+        "findSources": "Quellen für {{count}} finden"
+      }
     },
     "relations": {
       "filterPlaceholder": "Beziehungen filtern…",
@@ -9320,6 +9142,178 @@
     "lineage": {
       "openInExplore": "In Erkunden öffnen",
       "close": "Schließen"
+    },
+    "canvas": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "emptyHint": "Ziehen Sie Tabellen aus dem Katalog oder klicken Sie auf + und verbinden Sie Spalten für Joins.",
+      "columnsKept": "ausgewählt",
+      "selectAll": "Alle",
+      "selectNone": "Keine",
+      "tableMissing": "Tabelle existiert nicht mehr im Katalog.",
+      "emptyTitle": "Beginnen Sie mit einer Tabelle"
+    },
+    "filters": {
+      "title": "Filter",
+      "empty": "Noch keine Filter für diese Tabelle.",
+      "valuePlaceholder": "Wert",
+      "listPlaceholder": "Kommagetrennte Werte",
+      "add": "Filter hinzufügen"
+    },
+    "suggested": {
+      "title": "Diese Tabellen scheinen zusammenzuhängen. Verknüpfen?",
+      "more": "und {{count}} weitere",
+      "accept": "Verknüpfen",
+      "acceptAll": "Alle {{count}} verknüpfen",
+      "review": "Einzeln auswählen",
+      "dismiss": "Jetzt nicht",
+      "badge": "Mögliche Verknüpfungen: {{count}}",
+      "linkOne": "{{columns}} verknüpfen",
+      "dismissOne": "{{columns}} nicht verknüpfen"
+    },
+    "upstream": {
+      "toggle": "Herkunft der Datenprodukte",
+      "show": "Zeigen, woraus die Datenprodukte entstanden sind",
+      "hide": "Ausblenden, woraus die Datenprodukte entstanden sind",
+      "product": "Datenprodukt",
+      "notScanned": "Noch nicht gescannt",
+      "open": "{{name}} in neuem Tab öffnen"
+    },
+    "result": {
+      "title": "Ergebnis",
+      "columns": "{{count}} Spalten",
+      "preview": "Vorschau",
+      "linkColumns": "Spalten verknüpfen",
+      "fillWithAi": "Mit KI füllen",
+      "linkedToast": "{{linked}} von {{total}} Spalten verknüpft",
+      "nothingToLink": "Keine Spalte wartet auf eine Quelle.",
+      "emptyTitle": "Was soll das liefern?",
+      "emptyAdd": "Lege die Spalten an, die du brauchst",
+      "emptyOr": "oder zieh Tabellen aus dem Katalog herein und kürze, was kommt",
+      "emptyAi": "oder im Chat beschreiben",
+      "addPlaceholder": "Spalte hinzufügen oder Liste einfügen",
+      "addHint": "Enter fügt sie hinzu. Füge Namen ein, je Zeile oder mit Komma getrennt, um mehrere anzulegen.",
+      "add": "Hinzufügen",
+      "dropHere": "Spalte hier ablegen, um sie hinzuzufügen",
+      "errors": {
+        "duplicate_name": "Es gibt schon eine Spalte „{{name}}“.",
+        "invalid_name": "Gib der Spalte einen Namen.",
+        "too_many": "Ein Ergebnis hat höchstens 200 Spalten."
+      },
+      "source": {
+        "needsSource": "braucht eine Quelle",
+        "fromSql": "aus SQL",
+        "formula": "Formel",
+        "count": "Zeilen zählen",
+        "count_distinct": "verschiedene {{column}}",
+        "sum": "Summe von {{column}}",
+        "avg": "Mittel von {{column}}",
+        "min": "Minimum von {{column}}",
+        "max": "Maximum von {{column}}"
+      },
+      "mismatch": "Erwartet {{expected}}, ist {{actual}}",
+      "types": {
+        "any": "Beliebig",
+        "text": "Text",
+        "integer": "Ganzzahl",
+        "decimal": "Dezimalzahl",
+        "date": "Datum",
+        "timestamp": "Datum & Uhrzeit",
+        "boolean": "Ja/Nein"
+      },
+      "expect": {
+        "any": "beliebig",
+        "text": "Text",
+        "integer": "eine Ganzzahl",
+        "decimal": "eine Zahl",
+        "date": "ein Datum",
+        "timestamp": "Datum und Uhrzeit",
+        "boolean": "Ja/Nein"
+      },
+      "whichOne": "Welche?",
+      "whichOneHint": "Mehrere Spalten könnten „{{name}}“ füllen.",
+      "menu": {
+        "describe": "Beschreiben…",
+        "rename": "Umbenennen",
+        "calculate": "Berechnen",
+        "countRows": "Zeilen zählen",
+        "countDistinct": "Verschiedene zählen",
+        "sum": "Summe",
+        "avg": "Mittelwert",
+        "min": "Minimum",
+        "max": "Maximum",
+        "formula": "Formel…",
+        "linkTo": "Verknüpfen mit",
+        "unlink": "Verknüpfung lösen",
+        "remove": "Aus dem Ergebnis entfernen",
+        "noColumns": "Keine Tabellen auf der Fläche"
+      },
+      "chips": {
+        "filter": "Filter",
+        "filterCount": "Filter · {{count}}",
+        "filterHint": "Die Zeilen jeder Tabelle lassen sich filtern.",
+        "sort": "Sortierung",
+        "sortBy": "Sortiert · {{names}}",
+        "limit": "Limit",
+        "limitN": "Limit {{count}}",
+        "distinct": "Ohne Duplikate",
+        "grouped": "Gruppiert nach {{names}}",
+        "groupedNone": "Gruppiert: eine Zeile",
+        "groupedHint": "Eine Zählung oder Summe ist im Ergebnis: eine Zeile je Wert der übrigen Spalten.",
+        "keptAsWritten": "Wie geschrieben",
+        "addSort": "Sortierung hinzufügen",
+        "noTables": "Füge eine Tabelle hinzu, um ihre Zeilen zu filtern.",
+        "asc": "Aufsteigend",
+        "desc": "Absteigend",
+        "noLimit": "Kein Limit",
+        "limitPlaceholder": "Zeilen, z. B. 100",
+        "apply": "Übernehmen",
+        "clear": "Leeren",
+        "removeSort": "Sortierung nach {{name}} entfernen"
+      },
+      "writtenInSql": "In SQL geschrieben: die Spalten sind, was die Abfrage liefert. Namen änderst du im SQL, beschreiben kannst du sie hier.",
+      "rowActions": "Aktionen für {{name}}",
+      "reorder": "{{name}} verschieben",
+      "panel": {
+        "title": "Ergebnisspalte",
+        "back": "Zurück",
+        "name": "Name",
+        "description": "Beschreibung",
+        "descriptionPlaceholder": "Was bedeutet diese Spalte? Leser und der Chat der Arbeitsfläche sehen das.",
+        "type": "Erwarteter Typ",
+        "actualType": "Die Abfrage liefert {{type}}.",
+        "examples": "Beispiele",
+        "examplePlaceholder": "Beispielwert hinzufügen, Enter übernimmt",
+        "examplesHint": "Bis zu 5. Sie helfen, die richtige Spalte zu verknüpfen, und zeigen Lesern, was sie erwartet.",
+        "removeExample": "Beispiel {{example}} entfernen",
+        "term": "Glossarbegriff",
+        "source": "Werte kommen aus",
+        "fromSql": "Dem SQL, das du geschrieben hast.",
+        "needsSource": "Noch nichts. Verknüpfe eine Spalte oder schreib eine Formel.",
+        "noTables": "Füge eine Tabelle hinzu, um eine Spalte zu verknüpfen.",
+        "linkPlaceholder": "Spalte verknüpfen…",
+        "writeFormula": "Formel schreiben…",
+        "editFormula": "Als Formel bearbeiten…"
+      },
+      "formula": {
+        "title": "Formel für {{name}}",
+        "hint": "Ein SQL-Ausdruck, z. B. d.amount_eur * 0.2 oder upper(d.region). Verwende die Aliase der Tabellen.",
+        "aliases": "Tabellen:"
+      }
+    },
+    "preview": {
+      "title": "Vorschau",
+      "result": "Ergebnis",
+      "table": "Tabelle {{alias}}",
+      "firstRows": "erste {{count}} Zeilen",
+      "stale": "Seit dem Lauf geändert",
+      "running": "Läuft…",
+      "run": "Ausführen",
+      "runAgain": "Erneut ausführen",
+      "close": "Vorschau schließen",
+      "nothing": "Füge dem Ergebnis eine Spalte hinzu, um es anzusehen.",
+      "failed": "Die Vorschau lief nicht",
+      "noRows": "Die Abfrage lieferte keine Zeilen."
     }
   },
   "agents": {
@@ -9477,5 +9471,836 @@
       "markHandled": "Als erledigt markieren",
       "dismiss": "Verwerfen"
     }
+  },
+  "dataProducts": {
+    "storefront": {
+      "title": "Datenprodukte",
+      "subtitle": "Daten, die sofort nutzbar sind: eine Adresse, ein Vertrag und Masken, die bestehen bleiben. Gebaut aus Ihren Tabellen oder anderen Datenprodukten.",
+      "searchPlaceholder": "Datenprodukte nach Name, Slug, Domäne oder Tag suchen…",
+      "gridView": "Kartenansicht",
+      "tableView": "Tabellenansicht",
+      "emptyTitle": "Noch keine Datenprodukte",
+      "emptyDescription": "Beginnen Sie hier und entwerfen Sie es auf dem Canvas, oder starten Sie mit einer Abfrage in der SQL-Workbench.",
+      "noMatchTitle": "Kein Datenprodukt passt",
+      "noMatchDescription": "Entferne einen Filter oder suche nach etwas anderem.",
+      "updating": "Wird aktualisiert…",
+      "count": "{{count}} Datenprodukte"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "SQL-Slug",
+      "portName": "Port-Name",
+      "description": "Beschreibung",
+      "intendedAudience": "Zielgruppe",
+      "owningGroup": "Verantwortliche Gruppe",
+      "owner": "Verantwortlich",
+      "stewards": "Stewards",
+      "version": "Version",
+      "ports": "Ports",
+      "tags": "Tags (kommagetrennt)",
+      "glossaryTerms": "Glossarbegriffe",
+      "updatedAt": "Zuletzt aktualisiert",
+      "domains": "Domänen"
+    },
+    "sla": {
+      "freshnessTarget": "Aktualitätsziel",
+      "supportChannel": "Support-Kanal"
+    },
+    "filters": {
+      "allDomains": "Alle Domänen",
+      "badge": "Auszeichnung",
+      "allBadges": "Alle Auszeichnungen",
+      "health": "Zustand",
+      "allHealth": "Alle Zustände",
+      "lifecycle": "Lebenszyklus",
+      "allLifecycles": "Alle Lebenszyklen",
+      "needsAttention": "Braucht Aufmerksamkeit",
+      "everyone": "Alle",
+      "mine": "Meine",
+      "allBuilt": "Überall gebaut"
+    },
+    "health": {
+      "healthy": "Gesund",
+      "ok": "Gesund",
+      "degraded": "Eingeschränkt",
+      "blocked": "Gesperrt",
+      "unavailable": "Nicht verfügbar",
+      "retired": "Eingestellt",
+      "draft": "Entwurf"
+    },
+    "badge": {
+      "none": "Standard",
+      "promoted": "Empfohlen",
+      "certified": "Zertifiziert",
+      "product": "Datenprodukt"
+    },
+    "lifecycle": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "deprecated": "Veraltet",
+      "retired": "Eingestellt",
+      "proposed": "Vorgeschlagen"
+    },
+    "portType": {
+      "live_sql": "Live-SQL",
+      "external_table": "Anderswo gebaut"
+    },
+    "actions": {
+      "newProduct": "Neues Datenprodukt",
+      "publishFromQuery": "Aus SQL veröffentlichen",
+      "importOdps": "ODPS-Datei importieren",
+      "requestAccess": "Zugriff anfragen",
+      "lifecycleCertify": "Lebenszyklus & Zertifizierung",
+      "edit": "Bearbeiten",
+      "queryInBrowser": "Im Browser abfragen",
+      "retire": "Außer Betrieb nehmen"
+    },
+    "card": {
+      "portsCount": "Ausgaben: {{count}}",
+      "inputsCount": "Eingaben: {{count}}",
+      "gatewayOpen": "SQL offen"
+    },
+    "tabs": {
+      "overview": "Übersicht",
+      "ports": "Output-Ports",
+      "access": "Zugriff",
+      "versions": "Versionen",
+      "activity": "Aktivität"
+    },
+    "detail": {
+      "notFound": "Datenprodukt nicht gefunden.",
+      "retireDesc": "Es kann nicht mehr gelesen werden und verschwindet aus der Liste. Verlauf, Angaben und SQL-Adresse bleiben. Über den Lebenszyklus-Filter bleibt es auffindbar.",
+      "retiredToast": "{{name}} ist außer Betrieb."
+    },
+    "overview": {
+      "purposeKicker": "Vertrag & Umfang",
+      "purposeTitle": "Geschäftszweck",
+      "noDescription": "Noch keine Beschreibung hinterlegt.",
+      "ownershipKicker": "Verantwortlichkeit",
+      "ownershipTitle": "Verantwortung & SLA"
+    },
+    "ports": {
+      "addButton": "Output-Port hinzufügen",
+      "addTitle": "Output-Port hinzufügen",
+      "empty": "Noch keine Output-Ports. Fügen Sie einen hinzu, um zu entwerfen, was Nutzende erhalten.",
+      "confirmRemove": "Output-Port {{name}} entfernen?",
+      "removedToast": "Output-Port {{name}} entfernt.",
+      "columnCounts": "{{count}} Spalten · {{masked}} maskiert",
+      "unpublishedChanges": "unveröffentlichte Änderungen",
+      "remove": "Output-Port {{name}} entfernen",
+      "confirmRemoveDesc": "Abfragen und Berichte, die ihn lesen, funktionieren danach nicht mehr. Das lässt sich nicht rückgängig machen.",
+      "removeAction": "Port entfernen",
+      "draftTab": "{{name}} (Entwurf)"
+    },
+    "portCard": {
+      "parentLabel": "Datenprodukt-Output-Port",
+      "openProduct": "Datenprodukt öffnen"
+    },
+    "definition": {
+      "title": "Port-Definition",
+      "noSql": "Noch kein Entwurf. Öffnen Sie den Builder, um Tabellen hinzuzufügen."
+    },
+    "columns": {
+      "kicker": "Strict-Floor-Schema",
+      "title": "Ausgabespalten",
+      "name": "Spalte",
+      "type": "Typ",
+      "upstream": "Quell-Lineage",
+      "strictFloor": "Geerbter Schutzgrad",
+      "effectiveMask": "Wirksamer Schutz"
+    },
+    "inherited": {
+      "tag": "Geerbt",
+      "floorHint": "Der Strict-Floor-Schutz kann nicht unter die Quellklassifizierung gesenkt werden.",
+      "from": "Geerbt von {{list}}",
+      "untraced": "Spaltenausdruck konnte keiner einzelnen Quellspalte zugeordnet werden (Fail-Closed)."
+    },
+    "inputs": {
+      "title": "Input-Ports",
+      "empty": "Noch keine vorgelagerten Input-Ports erkannt.",
+      "step": "Input-Ports",
+      "stepDesc": "Vorgelagerte Tabellen und Datenprodukte, die dieser Output-Port liest.",
+      "accessLost": "Gruppenzugriff verloren",
+      "description": "Die Tabellen und Datenprodukte, die es liest, und ob deren Eigentümer zugestimmt haben.",
+      "table": "Tabelle",
+      "kind": "Art",
+      "readBy": "Gelesen von Port",
+      "approval": "Zustimmung",
+      "why": "Warum"
+    },
+    "uses": {
+      "kicker": "Nachgelagerte Nutzung",
+      "title": "Nutzende Datenprodukte",
+      "subtitle": "Output-Ports von Datenprodukten, die dieses Asset als Input-Port nutzen. Eine Sperre wirkt sofort.",
+      "empty": "Noch keine Datenprodukte nutzen dieses Asset.",
+      "active": "Aktiv",
+      "meta": "Verantwortlich: {{owner}} · Gruppe: {{group}} · {{reads}} Abfragen (30T)",
+      "reasonPrefix": "Sperrgrund:",
+      "block": "Sperren",
+      "unblock": "Freigeben",
+      "blockDialogTitle": "Datenprodukt-Eingang sperren",
+      "blockDialogDesc": "{{name}} sofort vom Lesen dieser Quelle ausschließen. Nutzer sehen einen Fail-Closed-Sperrstatus.",
+      "blockReasonLabel": "Grund (für Produktverantwortliche sichtbar)",
+      "blockReasonPlaceholder": "Erklären Sie, warum die nachgelagerte Nutzung pausiert wird…",
+      "blockConfirm": "Eingang sperren",
+      "blockedToast": "{{name}} gesperrt.",
+      "unblockedToast": "{{name}} freigegeben."
+    },
+    "access": {
+      "gatewayTitle": "Für SQL-Verbindungen öffnen",
+      "gatewayDesc": "Wenn aktiviert, können berechtigte Nutzer Power BI, Tableau, DBeaver oder psql über eine produktbezogene SQL-Verbindung nutzen.",
+      "gatewayOpened": "Datenprodukt für SQL-Verbindungen geöffnet.",
+      "gatewayClosed": "Datenprodukt für SQL-Verbindungen geschlossen.",
+      "grantsKicker": "Zielgruppe",
+      "grantsTitle": "Berechtigte Gruppen",
+      "grantGroup": "Gruppe berechtigen",
+      "grantGroupDesc": "Data-Reader-Zugriff für alle Output-Ports dieses Datenprodukts gewähren.",
+      "grantConfirm": "Zugriff gewähren",
+      "grantedToast": "Gruppenzugriff gewährt.",
+      "grantRevoked": "Gruppenberechtigung widerrufen.",
+      "noGrants": "Noch keine Zielgruppen berechtigt. Nur die verantwortliche Gruppe kann dieses Produkt abfragen.",
+      "group": "Gruppe",
+      "role": "Rolle",
+      "expires": "Läuft ab",
+      "noExpiry": "Nie",
+      "grantedBy": "Gewährt von",
+      "revoke": "Widerrufen",
+      "requestsKicker": "Self-Service-Warteschlange",
+      "requestsTitle": "Zugriffsanfragen",
+      "noRequests": "Noch keine Zugriffsanfragen.",
+      "approve": "Genehmigen",
+      "deny": "Ablehnen",
+      "requestApproved": "Zugriffsanfrage genehmigt und Gruppe berechtigt.",
+      "requestDenied": "Zugriffsanfrage abgelehnt.",
+      "requestDialogTitle": "Zugriff auf {{name}} anfragen",
+      "requestDialogDesc": "Gruppen-Zugriffsanfrage an die Produktverantwortlichen senden.",
+      "reasonLabel": "Geschäftliche Begründung",
+      "durationDays": "Dauer (Tage)",
+      "requestedToast": "Zugriffsanfrage gesendet.",
+      "lockedPort": "Sie haben noch keinen Zugriff auf dieses Datenprodukt. Eine Anfrage gilt für alle Output-Ports.",
+      "onProduct": "Zugriff wird auf dem Datenprodukt {{name}} vergeben und gilt für alle Output-Ports.",
+      "openTab": "Zugriff verwalten",
+      "portsTitle": "Einzelne Ports",
+      "portsDesc": "Zugriff, der nur zu einem Port gehört: Gruppen, die ihn direkt am Port erhalten haben, Anfragen nach maskierten Spalten im Klartext und SQL-Verbindungen, die ihn lesen.",
+      "portOnly": "Nur dieser Port",
+      "portDetails": "Anfragen und Verbindungen"
+    },
+    "versions": {
+      "title": "Versionen",
+      "intro": "Lesende erhalten v{{version}}. Eine ältere Version wird eingestellt, sobald eine neue sie ersetzt, außer Sie behalten sie unter ihrer eigenen Adresse.",
+      "introNone": "Veröffentlichen Sie einen Output-Port, dann entsteht die erste Version.",
+      "empty": "Noch keine Version. Die erste entsteht, wenn Sie einen Output-Port veröffentlichen.",
+      "version": "Version",
+      "whatChanged": "Was sich geändert hat",
+      "published": "Veröffentlicht",
+      "readsDays": "Lesezugriffe, {{days}} Tage",
+      "people": "Personen: {{count}}",
+      "lastRead": "Zuletzt gelesen",
+      "never": "Nie",
+      "actions": "Aktionen",
+      "actionsFor": "Aktionen für v{{version}}",
+      "next": "Nächste Version",
+      "theNext": "der neuen Version",
+      "unpublishedIn": "Unveröffentlichte Änderungen in {{ports}}",
+      "unpublishedNote": "Unveröffentlichte Änderungen in {{ports}}. Lesende erhalten weiter v{{version}}.",
+      "seeChanges": "Änderungen ansehen",
+      "notYet": "Nicht veröffentlicht. Lesende erhalten weiter v{{version}}.",
+      "notYetFirst": "Noch nicht veröffentlicht. Niemand kann sie lesen.",
+      "editDraft": "Entwurf bearbeiten",
+      "noSummary": "Keine Beschreibung",
+      "see": "Inhalt ansehen",
+      "makeMain": "Zur Hauptversion machen",
+      "makeMainConfirm": "Zur Hauptversion machen",
+      "makeMainTitle": "v{{version}} zur Hauptversion machen?",
+      "makeMainDesc": "Alle, die das Datenprodukt lesen, erhalten sofort v{{version}}. Ihre unveröffentlichten Änderungen bleiben. Output-Ports, die v{{version}} nicht hat, bleiben wie sie sind.",
+      "mainToast": "v{{version}} ist jetzt die Hauptversion.",
+      "serve": "Wieder lesbar machen",
+      "keptToast": "v{{version}} ist unter ihrer eigenen Adresse lesbar.",
+      "retire": "Version einstellen",
+      "retireTitle": "v{{version}} einstellen?",
+      "retireDesc": "Abfragen an ihre eigene Adresse funktionieren dann nicht mehr. Sie können sie später wieder lesbar machen.",
+      "retiredToast": "v{{version}} ist eingestellt.",
+      "neverRead": "Niemand hat v{{version}} im letzten Jahr gelesen.",
+      "readsNote": "Lesezugriffe auf v{{version}} in den letzten {{days}} Tagen: {{reads}}. Personen: {{readers}}. Zuletzt gelesen: {{when}}.",
+      "publishButton": "Nächste Version veröffentlichen",
+      "publishNumber": "v{{version}} veröffentlichen",
+      "publishTitle": "v{{version}} veröffentlichen",
+      "publishTitleOpen": "Nächste Version veröffentlichen",
+      "publishDesc": "Ihre Entwürfe werden zu dem, was Lesende erhalten. Entfernte Spalten oder geänderte Typen erhöhen die erste Stelle der Versionsnummer.",
+      "publishedToast": "v{{version}} veröffentlicht.",
+      "nothingChanged": "Seit der letzten Version hat sich nichts geändert.",
+      "port": "Output-Port",
+      "forReaders": "Was sich für Lesende ändert",
+      "newPort": "Neuer Output-Port",
+      "sameColumns": "Gleiche Spalten, anderes SQL",
+      "addedColumns": "Neue Spalten: {{columns}}.",
+      "removedColumns": "Entfernte Spalten: {{columns}}.",
+      "retypedColumns": "Geänderte Typen: {{columns}}.",
+      "removedPorts": "Entfernte Output-Ports: {{ports}}.",
+      "breaking": "Abfragen brechen",
+      "waitingFor": "Braucht die Zustimmung der Eigentümer von {{tables}}",
+      "askOwners": "Eigentümer fragen",
+      "summaryLabel": "Was sich geändert hat",
+      "summaryPlaceholder": "Stornierte Bestellungen fehlen jetzt",
+      "contents": "Inhalt",
+      "reads": "Liest",
+      "sqlNotKept": "Veröffentlicht, bevor Versionen ihr SQL behielten. Sie kann nicht wieder bereitgestellt werden.",
+      "noPorts": "Mit ihr wurden keine Output-Ports veröffentlicht.",
+      "publishedOn": "Veröffentlicht am {{when}} von {{name}}.",
+      "draftDesc": "Der aktuelle Stand der Entwürfe. Beim Veröffentlichen wird daraus die nächste Version.",
+      "ownReads": "Unter ihrer eigenen Adresse",
+      "mainReads": "Als sie Hauptversion war, {{from}} bis {{to}}",
+      "mainReadsNow": "Als Hauptversion, seit {{from}}",
+      "neverServed": "Diese Version konnte noch niemand lesen.",
+      "state": {
+        "draft": "Entwurf",
+        "main": "Haupt",
+        "available": "Verfügbar",
+        "retired": "Eingestellt"
+      },
+      "change": {
+        "added": "Neu",
+        "changed": "Geändert"
+      },
+      "choice": {
+        "label": "Die Version, die Lesende jetzt erhalten",
+        "title": "Was passiert mit v{{current}}?",
+        "retire": "v{{current}} einstellen",
+        "retireHint": "Alle erhalten v{{next}} unter derselben Adresse. Sie können v{{current}} später zurückholen.",
+        "keep": "v{{current}} lesbar lassen",
+        "keepHint": "Alle erhalten v{{next}}. Wer v{{current}} noch braucht, hängt {{address}} an den Tabellennamen an.",
+        "beside": "v{{current}} als Hauptversion lassen",
+        "besideHint": "Nur wer {{address}} an den Tabellennamen anhängt, erhält v{{next}}. Machen Sie sie zur Hauptversion, wenn sie so weit ist."
+      },
+      "breakingBeside": "Diese Version bricht, was Lesende nutzen. Sie wird neben der Hauptversion bereitgestellt, bis Sie sie zur Hauptversion machen, damit heute kein Dashboard bricht."
+    },
+    "lifecycleDialog": {
+      "title": "Lebenszyklus & Zertifizierung",
+      "subtitle": "Wo dieses Datenprodukt steht und wer dafür einsteht.",
+      "lifecycleLabel": "Lebenszyklusstatus",
+      "badgeLabel": "Vertrauensabzeichen",
+      "gateTitle": "Zertifizierungs-Gate",
+      "updatedToast": "Lebenszyklus und Auszeichnung aktualisiert.",
+      "stage": {
+        "draft": "In Arbeit. Noch nichts, worauf man sich verlässt.",
+        "active": "In Benutzung und gepflegt.",
+        "deprecated": "Noch lesbar. Lesende sollten umsteigen.",
+        "retired": "Niemand kann es mehr lesen."
+      },
+      "trust": {
+        "none": "Noch steht niemand dafür ein.",
+        "promoted": "Das Team empfiehlt es.",
+        "certified": "Geprüft. Darauf kann man aufbauen."
+      },
+      "claimFirst": "Erst muss ein Team es übernehmen.",
+      "publishFirst": "Veröffentlichen Sie erst einen Output-Port.",
+      "checksOpen": "Offene Prüfungen: {{count}}. Die Übersicht zeigt sie.",
+      "needsCertifier": "Dieses Abzeichen vergeben nur Personen mit dem Recht zu zertifizieren.",
+      "gateCount": "{{passed}} von {{total}} Prüfungen bestanden",
+      "checkPassed": "Bestanden",
+      "checkOpen": "Offen",
+      "needsOwner": "Das können nur die Eigentümer ändern.",
+      "sunsetDate": "Lesbar bis",
+      "sunsetHint": "An diesem Tag wird es von selbst stillgelegt. Lesegruppen und die Teams darauf aufbauender Produkte erfahren es jetzt und eine Woche vorher noch einmal.",
+      "replacement": "Stattdessen nutzen",
+      "noReplacement": "Kein Ersatz",
+      "deprecationNote": "Hinweis für Lesende (optional)",
+      "recertify": "Erneut zertifizieren: {{reason}}"
+    },
+    "edit": {
+      "stepBasics": "Name, Domänen, Beschreibung",
+      "basicsDesc": "Die SQL-Adresse bleibt gleich, damit bestehende Abfragen weiter funktionieren.",
+      "usage": "Verwendung",
+      "stepUsage": "Zielgruppe, Support, Agenten",
+      "saveDetails": "Angaben speichern",
+      "detailsSaved": "Angaben gespeichert",
+      "savedToast": "Angaben gespeichert.",
+      "publishPort": "{{name}} veröffentlichen",
+      "versionNote": "Gelesen wird derzeit Version {{version}}. Der Entwurf ersetzt sie beim Veröffentlichen als neue Version."
+    },
+    "odps": {
+      "exportDesc": "Linux Foundation / Bitol Open Data Product Standard (ODPS v1.1.0). Jeder Output-Port hat einen eigenen Datenvertrag (ODCS v3.2.0), im ZIP zusammen mit dem Produkt.",
+      "importTitle": "ODPS-Datei importieren",
+      "importDesc": "Prüft die Datei gegen ODPS v1.1.0 und legt das Datenprodukt an. Ports, denen SQL oder eine Freigabe fehlt, beginnen als Entwurf.",
+      "validateDryRun": "Prüfen (Testlauf)",
+      "importApply": "Datenprodukt importieren",
+      "importedToast": "Datenprodukt „{{name}}“ importiert.",
+      "button": "Standarddateien",
+      "exportTitle": "{{name}} als ODPS v1.1.0",
+      "bundle": "Produkt und Verträge (ZIP)",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
+    },
+    "publish": {
+      "button": "Als Datenprodukt veröffentlichen",
+      "modeNew": "Neues Datenprodukt",
+      "modeAddPort": "Port zu bestehendem hinzufügen",
+      "sqlAddressLabel": "SQL-Adresse",
+      "selectProduct": "Ziel-Datenprodukt",
+      "namePlaceholder": "Umsatzanalysen",
+      "selectGroup": "Gruppe auswählen",
+      "owningGroupHint": "Diese Gruppe ist für das Produkt verantwortlich. Abfragen laufen mit ihrem Zugriff, Masken bleiben erhalten.",
+      "descriptionPlaceholder": "Welche Geschäftsfrage beantwortet dieses Datenprodukt?",
+      "audienceLabel": "Erste Zielgruppen (optional)",
+      "audiencePlaceholder": "Gruppen mit Lesezugriff auswählen",
+      "previewHeading": "Eingaben und Masken",
+      "breakingWarning": "Inkompatible Schemaänderung erkannt (empfohlener {{bump}}-Sprung). Entfernte Spalten: {{removed}}",
+      "columnsPreview": "Ausgabespalten",
+      "readyToPublish": "Alle Quellen geprüft und bereit zur Veröffentlichung.",
+      "publishButton": "Datenprodukt veröffentlichen",
+      "addPort": "Output-Port hinzufügen",
+      "createdToast": "Datenprodukt {{name}} veröffentlicht.",
+      "askApproval": "Speichern und Freigabe anfragen",
+      "startedToast": "Entwurf {{name}} erstellt.",
+      "waitingToast": "{{name}} ist als Entwurf gespeichert, bis die Verantwortlichen der Tabellen zustimmen.",
+      "proposedToast": "{{name}} vorgeschlagen.",
+      "needsConsent": "Für einige Tabellen fehlt noch die Freigabe. Sie wird beim Veröffentlichen angefragt.",
+      "inClear": "im Klartext"
+    },
+    "builder": {
+      "open": "Builder öffnen",
+      "publish": "Veröffentlichen",
+      "ask": "Freigabe anfragen ({{count}})",
+      "askedToast": "Die Verantwortlichen wurden gefragt.",
+      "publishedToast": "{{name}} ist live.",
+      "waitingToast": "Noch nicht veröffentlicht. Freigabe steht aus für: {{tables}}",
+      "conflict": "Jemand anderes hat diesen Entwurf gespeichert. Laden Sie neu, um damit weiterzuarbeiten; Ihre letzten Änderungen sind nicht gespeichert.",
+      "reload": "Neu laden",
+      "notSaved": "Der Entwurf konnte nicht gespeichert werden, deshalb wurde nichts veröffentlicht.",
+      "readOnly": "Nur lesen",
+      "save": {
+        "saved": "Entwurf gespeichert",
+        "unsaved": "Nicht gespeichert",
+        "saving": "Speichert…",
+        "conflict": "Von jemand anderem geändert",
+        "error": "Nicht gespeichert. Die nächste Änderung versucht es erneut."
+      },
+      "noPort": "Dieses Datenprodukt hat noch keinen Output-Port. Fügen Sie einen hinzu, um mit dem Entwurf zu beginnen.",
+      "emptySql": "Ziehen Sie eine Tabelle hinein und verbinden Sie sie, oder schreiben Sie das SQL hier.",
+      "rebuild": "Aus Canvas neu erzeugen",
+      "rebuildTitle": "Eigenes SQL ersetzen?",
+      "rebuildDesc": "Das SQL wird aus den Tabellen und Joins auf dem Canvas neu erzeugt. Ihre eigenen Änderungen daran gehen verloren.",
+      "inputsTab": "Inputs",
+      "try": "Ausprobieren",
+      "tryHint": "Läuft mit Ihren eigenen Rechten. Nutzende sehen die Masken oben.",
+      "rail": {
+        "catalog_asset": "Katalog",
+        "catalog_asset_hint": "Tabellen ohne Verantwortliche. Frei nutzbar; erkannte personenbezogene Daten bleiben maskiert.",
+        "governed_asset": "Verwaltete Assets",
+        "governed_asset_hint": "Tabellen mit Verantwortlichen. Diese müssen zustimmen, außer Sie gehören dazu.",
+        "upstream_output_port": "Datenprodukte",
+        "upstream_output_port_hint": "Output-Ports anderer Datenprodukte."
+      }
+    },
+    "consent": {
+      "title": "Nutzung in Datenprodukten",
+      "status": {
+        "not_required": "Keine Freigabe nötig",
+        "auto_approved": "Automatisch freigegeben",
+        "pending": "Wartet auf Freigabe",
+        "approved": "Freigegeben",
+        "rejected": "Abgelehnt"
+      },
+      "role": {
+        "OWNER": "verantwortlich",
+        "STEWARD": "Steward",
+        "CUSTODIAN": "Custodian",
+        "OWNING_GROUP": "verantwortliches Team"
+      },
+      "why": {
+        "ungoverned": "Für diese Tabelle ist niemand verantwortlich, also muss niemand zustimmen. Es gelten die Grundmasken.",
+        "person_role": "{{name}} hat bereits eine Rolle für diese Tabelle ({{role}}).",
+        "group_role": "Das Team {{name}} hat bereits eine Rolle für diese Tabelle ({{role}}).",
+        "existing_use": "War schon in Nutzung, bevor es Freigaben gab.",
+        "approved": "{{name}} hat das {{when}} freigegeben.",
+        "rejected": "{{name}} hat das {{when}} abgelehnt.",
+        "waiting": "Angefragt {{when}}. Entscheiden können: {{names}}",
+        "notAsked": "Noch niemand wurde gefragt. Entscheiden können: {{names}}",
+        "new_columns": "Nutzt Spalten dieser Tabelle, die noch nicht freigegeben sind. Lesende behalten so lange die freigegebene Version. Entscheiden können: {{names}}",
+        "owning_group_changed": "Ein anderes Team betreibt dieses Data Product jetzt, darum wird der Owner erneut gefragt. Entscheiden können: {{names}}",
+        "expired": "Die Freigabe ist abgelaufen. Bis der Owner erneut zustimmt, bekommen Lesende nichts aus dieser Tabelle. Entscheiden können: {{names}}"
+      },
+      "blocked": "Die verantwortliche Person hat diese Tabelle für Datenprodukte gesperrt.",
+      "problem": {
+        "you_cannot_query": "Sie können diese Tabelle selbst nicht abfragen.",
+        "group_cannot_query": "Das Team {{team}} kann diese Tabelle nicht abfragen."
+      },
+      "askedBy": "{{name}} hat {{when}} für {{team}} angefragt.",
+      "approve": "Freigeben",
+      "reject": "Ablehnen",
+      "withdraw": "Zurückziehen",
+      "approvedToast": "{{product}} darf {{table}} nutzen.",
+      "rejectedToast": "{{product}} darf {{table}} nicht nutzen.",
+      "rejectTitle": "Nutzung nicht erlauben?",
+      "rejectDesc": "{{product}} darf {{table}} nicht lesen. Falls es das schon tut, liefert es seinen Nutzenden nichts mehr, bis Sie es wieder freigeben.",
+      "noteLabel": "Grund (für das Team des Datenprodukts sichtbar)",
+      "until": "Bis {{date}}.",
+      "change": {
+        "awaiting_owner": "Bittet darum, diese Tabelle zu nutzen.",
+        "new_columns": "Fragt erneut: Die nächste Version nutzt auch {{columns}}. Lesende behalten das Freigegebene, bis Sie entscheiden.",
+        "owning_group_changed": "Fragt erneut: Ein anderes Team betreibt dieses Data Product jetzt.",
+        "expired": "Fragt erneut: Ihre Freigabe ist abgelaufen."
+      },
+      "usage": {
+        "purpose": "Zweck",
+        "noPurpose": "Noch kein Zweck beschrieben.",
+        "team": "Betrieben von",
+        "teamValue": "{{owner}}, für das Team {{team}}",
+        "readers": "Gelesen von",
+        "readerUntil": "{{name}} (bis {{date}})",
+        "noReaders": "Noch keine Lesegruppen.",
+        "columns": "Genutzte Spalten",
+        "untraced": "Nicht auf einzelne Spalten rückführbar: Die Abfrage kann ganze Zeilen lesen.",
+        "access": {
+          "clear": "Im Klartext",
+          "mask": "Maskiert",
+          "hide": "Ausgeblendet",
+          "restrict": "Eingeschränkt"
+        },
+        "rows": "Zeilen",
+        "rowsValue": {
+          "all": "Alle Zeilen: {{team}} sieht jede Zeile dieser Tabelle.",
+          "filtered": "Einige Zeilen: Es gelten die Zeilenregeln von {{team}}.",
+          "none": "Keine Zeilen: {{team}} sieht nichts aus dieser Tabelle."
+        },
+        "readersNote": "Die Lesenden von heute. Das Team kann später Lesegruppen hinzufügen, ohne Sie erneut zu fragen; sie erhalten Ihre Spalten maskiert wie jetzt, nie mehr."
+      },
+      "rejectChange": "Änderung ablehnen",
+      "approveTitle": "Diese Nutzung erlauben?",
+      "approveDesc": "{{product}} darf {{table}} lesen, mit den gezeigten Masken. Seine Lesenden sehen nie mehr als sein Team.",
+      "approveFor": "Freigeben für",
+      "approveForOption": {
+        "90": "90 Tage",
+        "180": "180 Tage",
+        "365": "Ein Jahr",
+        "730": "Zwei Jahre",
+        "none": "Bis ich sie zurückziehe"
+      },
+      "approveForHint": "Das Team wird eine Woche vor Ablauf erinnert. Eine neue Spalte oder ein anderes Team fragt Sie erneut."
+    },
+    "inputKind": {
+      "catalog_asset": "Katalog",
+      "governed_asset": "Verwaltetes Asset",
+      "upstream_output_port": "Datenprodukt",
+      "declared_external": "Extern"
+    },
+    "context": {
+      "kicker": "Für KI-Agenten und Menschen",
+      "title": "So werden diese Daten genutzt",
+      "instructions": "Hinweise für KI-Agenten und Nutzende",
+      "instructionsPlaceholder": "Beträge sind netto in Euro. Bestellungen über customer_id mit Kunden verbinden.",
+      "constraints": "Einschränkungen, eine pro Zeile",
+      "constraintsPlaceholder": "Nicht für Entscheidungen über einzelne Personen",
+      "hint": "Agenten erhalten das über MCP zusammen mit den Spalten. Es steht auch in der exportierten Standarddatei."
+    },
+    "move": {
+      "button": "Verschieben",
+      "title": "{{name}} an ein anderes Team geben",
+      "desc": "Das Produkt und alle seine Output-Ports laufen dann als das neue Team. Jede Tabelle, die es liest, pausiert, bis ihr Eigentümer dem neuen Team zustimmt, auch wenn das Team die Tabelle selbst lesen darf.",
+      "noOtherGroup": "Sie gehören keiner anderen Gruppe an, an die Sie es geben könnten.",
+      "confirm": "Verschieben",
+      "movedToast": "{{name}} gehört jetzt {{team}}. Seine Tabellen warten auf die Zustimmung ihrer Eigentümer."
+    },
+    "proposal": {
+      "proposeProduct": "Datenprodukt vorschlagen",
+      "propose": "Vorschlagen",
+      "noTeam": "Noch kein Team, nur vorschlagen",
+      "noTeamYet": "Noch kein Team",
+      "hint": "Ein veröffentlichendes Team kann es übernehmen. Bis dahin können Sie die Abfrage entwerfen.",
+      "note": "{{name}} hat das {{when}} vorgeschlagen. Es geht live, sobald ein Team es übernimmt und veröffentlicht.",
+      "waiting": "Wartet auf ein Team, das es übernimmt",
+      "claim": "Übernehmen",
+      "claimTitle": "{{name}} übernehmen",
+      "claimDesc": "Sie werden verantwortlich und das Team veröffentlicht es. Die vorschlagende Person wird benachrichtigt.",
+      "claimedToast": "Sie sind jetzt für {{name}} verantwortlich."
+    },
+    "canvas": {
+      "label": "Eingaben und Output-Ports von {{name}}",
+      "openInput": "{{name}} öffnen",
+      "openPort": "Output-Port {{name}} öffnen",
+      "notPublished": "Entwurf, noch nicht veröffentlicht",
+      "moreColumns": "+{{count}} weitere Spalten"
+    },
+    "activity": {
+      "description": "Lesezugriffe und Änderungen an diesem Produkt und allen Output-Ports.",
+      "filter": "Output-Port",
+      "all": "Produkt und alle Ports"
+    },
+    "create": {
+      "stepsLabel": "Schritte eines Datenprodukts",
+      "subtitle": "Zweck beschreiben, dann Daten auf der Arbeitsfläche auswählen und verbinden.",
+      "basics": "Grundlagen",
+      "stepBasics": "Name, Adresse und Verantwortliche",
+      "basicsDesc": "Das Produkt wird über seinen Namen gefunden und unter seiner SQL-Adresse gelesen.",
+      "basicsPortDesc": "Ein Produkt kann mehrere Ausgaben haben, jede mit eigener Adresse und eigener Abfrage.",
+      "portNameHint": "Der letzte Teil der SQL-Adresse.",
+      "descriptionHint": "Hilft auch, im nächsten Schritt passende Daten zu finden.",
+      "suggested": "Vorschläge",
+      "design": "Entwurf",
+      "stepDesign": "Daten auswählen und verbinden",
+      "designDesc": "Vorgeschlagene Tabellen oder solche aus dem Katalog hineinziehen, verknüpfen und Spalten wählen. Arbeitsfläche und SQL folgen einander.",
+      "access": "Zugriff",
+      "stepAccess": "Wer es lesen darf",
+      "accessDesc": "Zugriff gilt für das ganze Produkt mit allen Ausgaben. Das lässt sich später ändern.",
+      "review": "Prüfung",
+      "stepReview": "Spalten, Masken, Freigaben",
+      "reviewDesc": "Was beim Lesen ankommt und wessen Freigabe noch fehlt.",
+      "nothingYet": "Noch nichts zu prüfen. Füge im Entwurf eine Tabelle hinzu oder speichere den Entwurf und mach später weiter.",
+      "saveDraft": "Entwurf speichern",
+      "needsName": "Zuerst Name und Domäne eingeben.",
+      "needsPortName": "Zuerst einen Port-Namen eingeben.",
+      "needsTables": "Zum Veröffentlichen eine Tabelle hinzufügen.",
+      "savedWithProblems": "{{name}} ist gespeichert, aber nicht alles hat geklappt: {{problems}}",
+      "needsLinks": "Zum Veröffentlichen die Tabellen verknüpfen."
+    },
+    "suggest": {
+      "description": "Gefunden über Name und Beschreibung und über Verbindungen zu den Tabellen auf der Arbeitsfläche. Hineinziehen oder hinzufügen.",
+      "askAi": "KI fragen",
+      "aiUnavailable": "Die KI hat nicht geantwortet. Die Liste bleibt unverändert.",
+      "byAi": "Von KI sortiert und erklärt.",
+      "columns": "{{source}}, Spalten: {{count}}",
+      "add": "{{name}} hinzufügen",
+      "loading": "Passende Daten werden gesucht…",
+      "failed": "Vorschläge konnten nicht geladen werden. Der Katalog rechts funktioniert weiterhin.",
+      "none": "Noch nichts Passendes. Eine Tabelle aus dem Katalog hinzufügen oder das Produkt ausführlicher beschreiben.",
+      "needsText": "Unter Grundlagen einen Namen oder eine Beschreibung eingeben, um passende Daten zu sehen.",
+      "reason": {
+        "words": "Passt zu {{terms}}",
+        "search": "Ähnliche Bedeutung",
+        "foreign_key": "Fremdschlüssel mit {{via}}",
+        "lineage": "Gleicher Datenfluss wie {{via}}",
+        "key_column": "{{terms}} auch in {{via}}"
+      },
+      "more": "{{count}} weitere anzeigen"
+    },
+    "sort": {
+      "label": "Sortieren nach",
+      "used": "Meistgenutzt",
+      "rising": "Im Aufwind",
+      "newest": "Neueste",
+      "name": "Name"
+    },
+    "usage": {
+      "column": "Zugriffe",
+      "none": "Keine Zugriffe in den letzten 30 Tagen",
+      "notServed": "Noch nicht veröffentlicht",
+      "summary": "Zugriffe in {{days}} Tagen, Lesende: {{readers}}",
+      "trend": "{{reads}} Zugriffe in {{days}} Tagen, {{previous}} in den Tagen davor"
+    },
+    "domains": {
+      "placeholder": "Domänen auswählen",
+      "hint": "Begriffe aus dem Glossar. Die erste ist die Hauptdomäne.",
+      "search": "Domänen suchen",
+      "searchOrCreate": "Suchen oder neue Domäne eingeben",
+      "empty": "Keine Domäne gefunden.",
+      "emptyCreate": "Noch keine Domänen. Namen eingeben, um eine anzulegen.",
+      "create": "„{{name}}“ anlegen",
+      "created": "Domäne {{name}} steht jetzt im Glossar.",
+      "openTerm": "{{name}} im Glossar öffnen"
+    },
+    "glossaryTerms": {
+      "placeholder": "Glossarbegriffe oder Entitäten auswählen",
+      "hint": "Konzepte und Entitäten aus dem Glossar, um die es in diesem Datenprodukt geht.",
+      "search": "Glossarbegriffe suchen",
+      "searchOrCreate": "Suchen oder neuen Begriff eingeben",
+      "empty": "Kein Glossarbegriff gefunden.",
+      "emptyCreate": "Keine Begriffe gefunden. Namen eingeben, um einen anzulegen.",
+      "create": "„{{name}}“ anlegen",
+      "created": "Begriff {{name}} steht jetzt im Glossar."
+    },
+    "sqlMap": {
+      "empty": "Noch kein SQL vorhanden.",
+      "syntax": "Dieses SQL ist noch unvollständig: {{detail}}.",
+      "not_select": "Die Arbeitsfläche zeigt nur SELECT-Abfragen.",
+      "with": "Die Arbeitsfläche kann WITH nicht darstellen.",
+      "set": "Die Arbeitsfläche kann {{detail}} nicht darstellen.",
+      "subquery": "Die Arbeitsfläche kann keine Abfrage in einer Abfrage darstellen.",
+      "from": "Die Arbeitsfläche kann diesen Teil von FROM nicht darstellen: {{detail}}.",
+      "table": "Keine Tabelle {{detail}} im Katalog.",
+      "column": "Keine Spalte {{detail}} in diesen Tabellen.",
+      "ambiguous": "{{detail}} gibt es in mehreren Tabellen. Bitte die Tabelle davor schreiben.",
+      "join": "Die Arbeitsfläche kann diesen Join nicht darstellen: {{detail}}.",
+      "unlinked": "{{detail}} ist nicht mit den anderen Tabellen verbunden.",
+      "condition": "Die Arbeitsfläche kann diese Bedingung nicht darstellen: {{detail}}.",
+      "too_many": "Das sind mehr Tabellen, als auf die Arbeitsfläche passen.",
+      "staysTyped": "Der Port liefert das SQL so, wie es geschrieben ist.",
+      "mapped": "Die Arbeitsfläche zeigt dieses SQL. Beide lassen sich ändern.",
+      "mappedComments": "Die Arbeitsfläche zeigt dieses SQL. Kommentare gehen verloren, sobald sich die Arbeitsfläche ändert.",
+      "kept": "Steht auch in diesem SQL und bleibt bei Änderungen auf der Arbeitsfläche erhalten:",
+      "groupByKept": "GROUP BY die übrigen Spalten",
+      "remove": "{{name}} entfernen"
+    },
+    "consumers": {
+      "loading": "Suche, wer es nutzt …",
+      "nobody": "In den letzten {{days}} Tagen hat es niemand gelesen, und kein Data Product baut darauf auf.",
+      "title": "Wer das nutzt",
+      "subtitle": "{{reads}} Lesezugriffe in den letzten {{days}} Tagen.",
+      "summary": "{{products}} Data Products bauen darauf auf, {{connections}} SQL-Verbindungen, {{agents}} MCP-Lesende; {{reads}} Lesezugriffe in {{days}} Tagen.",
+      "downstream": "Darauf aufbauende Data Products",
+      "downstreamLine": "von {{owner}}, liest {{ports}}",
+      "connections": "SQL-Verbindungen",
+      "connectionLine": "{{person}} · {{queries}} Abfragen · zuletzt genutzt {{when}}",
+      "never": "nie",
+      "scoped": "für dieses Produkt angelegt",
+      "agents": "Über MCP gelesen",
+      "agentLine": "{{reads}} Lesezugriffe · zuletzt {{when}}"
+    },
+    "certification": {
+      "state": {
+        "active": "Zertifiziert",
+        "suspended": "Zertifiziert · ausgesetzt",
+        "recertify": "Zertifiziert · Prüfung nötig"
+      },
+      "hint": {
+        "active": "Die Zertifizierung gilt.",
+        "suspended": "Sein Zustand ist gerade nicht gut. Das Abzeichen kehrt von selbst zurück, sobald es wieder gesund ist.",
+        "recertify": "Es hat sich so geändert, dass es jemand mit Zertifizierungsrecht erneut prüfen muss."
+      }
+    },
+    "sunset": {
+      "pill": "Endet {{date}}",
+      "pillWithReplacement": "Endet {{date}} · nutzen Sie {{name}}",
+      "banner": "Veraltet: lesbar bis {{date}}, danach wird es stillgelegt.",
+      "useInstead": "Stattdessen nutzen:"
+    },
+    "healthCauses": {
+      "title": "Warum es nicht gesund ist",
+      "upstream": "Vorgelagert {{table}}: {{rule}} schlägt fehl"
+    },
+    "settings": {
+      "title": "Data Products",
+      "description": "Was das Abzeichen „Zertifiziert“ in diesem Workspace verspricht.",
+      "governedInputs": "Zertifizierte Produkte nutzen nur verwaltete Eingaben",
+      "governedInputsDesc": "Ein Data Product kann nur zertifiziert werden, wenn jede gelesene Tabelle einen Owner oder Steward hat.",
+      "saved": "Gespeichert.",
+      "failed": "Die Einstellung konnte nicht gespeichert werden."
+    },
+    "external": {
+      "howBuilt": "Wie entsteht es?",
+      "kindLive": "In Classifyre",
+      "kindLiveHint": "SQL über Ihre Quellen, bei jedem Lesen live ausgeführt.",
+      "kindExternal": "Anderswo",
+      "kindExternalHint": "Eine Tabelle, die dbt, Databricks, Spark oder eine andere Pipeline baut. Classifyre teilt sie und schützt jedes Lesen.",
+      "designDesc": "Wählen Sie die Tabelle, die Ihre Pipeline baut, und dann die Spalten, die Lesende erhalten. Masken und Sperren kommen von der Tabelle und von der Herkunft ihrer Daten.",
+      "searchTables": "Tabellen suchen",
+      "refresh": "Katalog neu laden",
+      "catalogFailed": "Der Katalog konnte nicht geladen werden.",
+      "loadingTables": "Tabellen werden geladen…",
+      "loadingTable": "Tabelle wird gelesen…",
+      "noTables": "Keine gescannte Tabelle passt.",
+      "pickTable": "Wählen Sie die Tabelle, die Ihre Pipeline baut. Aufgeführt sind nur gescannte Tabellen, die Classifyre lesen kann.",
+      "lineage": {
+        "column": "Spalten-Lineage",
+        "table": "Tabellen-Lineage",
+        "none": "Lineage unbekannt"
+      },
+      "lineageHint": {
+        "column": "Jede Spalte ist bis zu ihrer Herkunft verfolgt.",
+        "table": "Bekannt ist, aus welchen Tabellen sie entsteht, nicht welche Spalte woher kommt.",
+        "none": "Über die Herkunft dieser Tabelle ist nichts bekannt. Sie kann veröffentlicht, aber nicht zertifiziert werden."
+      },
+      "builtFrom": "Gebaut aus {{list}}.",
+      "builtFromLabel": "Gebaut aus",
+      "columns": "Spalten {{count}} / {{total}}",
+      "all": "Alle",
+      "none": "Keine",
+      "restricted": "Gesperrt",
+      "restrictedVia": "Gesperrt in {{table}}",
+      "transformationUrl": "Wo sie gebaut wird",
+      "transformationUrlHint": "Optional: das dbt-Modell, Repository oder der Job, für Lesende sichtbar.",
+      "builder": "Notebook oder Pipeline",
+      "noBuilder": "Keine",
+      "needsTable": "Wählen Sie die Tabelle, die Ihre Pipeline baut.",
+      "needsColumns": "Wählen Sie mindestens eine Spalte.",
+      "table": "Tabelle",
+      "gone": "Nicht mehr im Katalog",
+      "howBuiltLabel": "Wie sie entsteht",
+      "noLink": "Kein Link angegeben."
+    },
+    "result": {
+      "fillPrompt": "Finde Quellen für diese Ergebnisspalten:",
+      "startPrompt": "Hilf mir, die Ergebnisspalten dieses Datenprodukts aufzusetzen: Frag, was die Lesenden brauchen, und lege diese Spalten dann an.",
+      "contractNote": "Das steht im Vertrag, den Leser und Agenten sehen.",
+      "proposalColumn": "Ergebnisspalte",
+      "proposalRemove": "Aus dem Ergebnis entfernt"
+    },
+    "summary": {
+      "products": "Datenprodukte",
+      "productsSub": "{{live}} in Classifyre, {{external}} anderswo",
+      "reads": "Lesezugriffe, {{days}} Tage",
+      "readsNone": "Noch nichts gelesen",
+      "readsNew": "Keine in den Tagen davor",
+      "readsChange": "{{change}} gegenüber den Tagen davor ({{previous}})",
+      "attention": "Braucht Aufmerksamkeit",
+      "attentionNone": "Alle veröffentlichten sind gesund",
+      "attentionSub": "{{degraded}} eingeschränkt, {{blocked}} gesperrt, {{unavailable}} nicht verfügbar",
+      "certified": "Zertifiziert",
+      "certifiedSub": "{{promoted}} empfohlen, {{unpublished}} noch nicht veröffentlicht"
+    },
+    "list": {
+      "product": "Datenprodukt",
+      "reads": "Lesezugriffe",
+      "status": "Status",
+      "domains": "Domänen",
+      "built": "Gebaut",
+      "ports": "Ports",
+      "portsValue": "{{out}} aus, {{in}} ein",
+      "owner": "Verantwortlich",
+      "version": "Version",
+      "updated": "Aktualisiert"
+    },
+    "chooser": {
+      "intro": "Das entscheidet, wo die Daten entstehen. Alles danach – der Name, die Masken und wer lesen darf – funktioniert für beide gleich.",
+      "fresh": "Wie aktuell",
+      "youDo": "Was Sie tun",
+      "bestFor": "Gut für",
+      "liveFresh": "So aktuell wie die Quellen: das SQL läuft bei jedem Lesen.",
+      "liveYouDo": "Gescannte Tabellen auf dem Canvas wählen und verknüpfen, oder SQL schreiben.",
+      "liveBestFor": "Sichten und Joins über Daten, die Classifyre bereits scannt.",
+      "liveCta": "In Classifyre bauen",
+      "externalFresh": "So aktuell wie der letzte Lauf Ihrer Pipeline.",
+      "externalYouDo": "Die Tabelle wählen, die Ihre Pipeline baut, und die Spalten, die Lesende bekommen.",
+      "externalBestFor": "Aufwendige Transformationen, die bereits in dbt, Databricks, Snowflake oder Spark modelliert sind.",
+      "externalCta": "Anderswo gebaute Tabelle nutzen",
+      "liveFlowLabel": "Das SQL verknüpft Ihre gescannten Quellen bei jedem Lesen. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
+      "externalFlowLabel": "Ihre Pipeline – etwa dbt, Databricks, Snowflake, Spark oder Airflow – baut eine Tabelle nach eigenem Zeitplan. Classifyre schützt jedes Lesen dieser Tabelle mit Masken, Zeilenregeln und dem Lese-Protokoll, für dieselben Lesenden.",
+      "change": "Ändern",
+      "sourcesYours": "Ihre Quellen",
+      "sourcesExamples": "Quellen, die Sie scannen",
+      "liveCore": "Live-SQL",
+      "liveCoreSub": "Verknüpft Ihre Tabellen bei jedem Lesen",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Schützt jedes Lesen der Tabelle",
+      "guardMasks": "Masken bleiben an",
+      "guardRows": "Zeilenregeln",
+      "guardLog": "Jedes Lesen protokolliert",
+      "readers": "Wer liest",
+      "readerWorkbench": "SQL-Workbench",
+      "readerAgents": "KI-Agenten (MCP)",
+      "pipeline": "Ihre Pipeline",
+      "pipelineTable": "Die Tabelle, die sie baut"
+    }
+  },
+  "connect": {
+    "intro": "Nutzen Sie diese Daten in einem anderen Werkzeug. Jeder Lesezugriff behält Ihre Rechte, die Masken und das Protokoll.",
+    "sqlTab": "SQL",
+    "mcpTab": "KI-Agent (MCP)",
+    "productClosed": "Dieses Datenprodukt ist nicht für SQL-Verbindungen geöffnet.",
+    "mcp": {
+      "intro": "Geben Sie Claude, Cursor oder Ihrem eigenen Agenten diese Adresse und ein persönliches Token. Er kann lesen, was Sie lesen dürfen, mit denselben Masken.",
+      "endpoint": "Adresse des MCP-Servers",
+      "askLabel": "Dann fragen Sie Ihren Agenten",
+      "ask": {
+        "workspace": "Liste im Classifyre-Workspace „{{workspace}}“ die Tabellen auf, die ich abfragen darf (list_queryable_tables), und beschreibe, was sie enthalten.",
+        "asset": "Zeige mir im Classifyre-Workspace „{{workspace}}“ mit query_data die ersten Zeilen von {{name}} und erkläre die Spalten.",
+        "source": "Liste im Classifyre-Workspace „{{workspace}}“ die Tabellen von {{name}} auf, die ich abfragen darf (list_queryable_tables), und beschreibe, was sie enthalten.",
+        "product": "Lies im Classifyre-Workspace „{{workspace}}“ das Datenprodukt „{{name}}“ mit get_data_product, beachte seine Hinweise und zeige mir eine Vorschau jedes Output-Ports."
+      },
+      "token": "Persönliches Token holen",
+      "docs": "So verbinden Sie einen Agenten",
+      "copy": "Kopieren: {{label}}",
+      "copied": "Kopiert"
+    },
+    "productAccess": "Auf dem Tab „Zugriff“ öffnen"
   }
 }

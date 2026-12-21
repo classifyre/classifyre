@@ -1,36 +1,19 @@
 import { z } from "zod";
+import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
 
-export const assistantContextKeySchema = z.enum([
-  "source.create",
-  "source.edit",
-  "detector.create",
-  "detector.edit",
-  "fingerprints.tune",
-  "inquiry.create",
-  "inquiry.manage",
-  "case.create",
-  "case.manage",
-  "app.global",
-]);
+/**
+ * The chat embedded in a page of the app. It is never app-wide: each surface is
+ * one kind of page that embeds it, and each conversation is about one thing on
+ * that page (a subject, such as one Data Product).
+ *
+ * Adding a surface means: its name here, its prompt and read tools in the API
+ * (`apps/api/src/assistant/surfaces.ts`), and an `EmbeddedSurface` on the page.
+ */
+export const ASSISTANT_SURFACES = ["data-product"] as const;
 
-export type AssistantContextKey = z.infer<typeof assistantContextKeySchema>;
+export const assistantSurfaceSchema = z.enum(ASSISTANT_SURFACES);
 
-export const assistantValidationStateSchema = z.object({
-  isValid: z.boolean(),
-  missingFields: z.array(z.string()),
-  errors: z.array(z.string()),
-});
-
-export type AssistantValidationState = z.infer<
-  typeof assistantValidationStateSchema
->;
-
-export const assistantFieldPatchSchema = z.object({
-  path: z.string().min(1),
-  value: z.unknown(),
-});
-
-export type AssistantFieldPatch = z.infer<typeof assistantFieldPatchSchema>;
+export type AssistantSurface = z.infer<typeof assistantSurfaceSchema>;
 
 export const assistantChatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -39,167 +22,207 @@ export const assistantChatMessageSchema = z.object({
 
 export type AssistantChatMessage = z.infer<typeof assistantChatMessageSchema>;
 
+/** What the page shows right now, read when a message is sent. */
 export const assistantPageContextSchema = z.object({
-  key: assistantContextKeySchema,
-  route: z.string().min(1),
+  surface: assistantSurfaceSchema,
+  /** The thing the page is about; null while it is a draft not saved yet. */
+  entityId: z.string().nullable(),
   title: z.string().min(1),
-  entityId: z.string().nullable().optional(),
   values: z.record(z.string(), z.unknown()),
-  schema: z.record(z.string(), z.unknown()).nullable().optional(),
-  validation: assistantValidationStateSchema,
+  validation: z
+    .object({
+      missingFields: z.array(z.string()),
+      errors: z.array(z.string()),
+    })
+    .default({ missingFields: [], errors: [] }),
   metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export type AssistantPageContext = z.infer<typeof assistantPageContextSchema>;
+/** The context as a page supplies it, before defaults are filled in. */
+export type AssistantPageContextInput = z.input<typeof assistantPageContextSchema>;
 
 /**
- * A tool call the assistant proposed and the user must confirm before it runs.
- * `tool` is the MCP tool name and `input` the exact arguments that will be
- * passed to it on confirmation — the client echoes this object back verbatim.
+ * Whether a message is nothing but a yes or a no to the pending proposal.
+ * "Yes, but call it Revenue" is an instruction, and must not apply anything.
  */
-/**
- * The one client-side operation the assistant may propose.
- *
- * Everything else it proposes is an MCP tool the server executes on confirm.
- * Running a notebook cannot work that way: the notebook being edited lives in
- * the browser, unsaved, and running it means saving the page's form first. So
- * the browser executes this one and feeds the result back as the next message
- * — which is what lets the assistant write code, watch it fail, and fix it.
- */
-export const RUN_NOTEBOOK_TOOL = "run_notebook";
+export function confirmationIntent(
+  message: string,
+): "confirm" | "cancel" | null {
+  const text = message
+    .trim()
+    .toLowerCase()
+    .replace(/[.!\s]+$/, "")
+    .replace(/,?\s+(please|bitte)$/, "");
+  if (
+    /^(confirm(ed)?|yes|y|yep|ok|okay|do it|yes,? do it|go ahead|yes,? go ahead|continue|apply|apply it|ship it|ja|ja,? mach das|bestätigen|bestätigt|los)$/.test(
+      text,
+    )
+  ) {
+    return "confirm";
+  }
+  if (
+    /^(cancel|stop|never ?mind|no|nope|not now|nein|abbrechen|abbruch|jetzt nicht)$/.test(
+      text,
+    )
+  ) {
+    return "cancel";
+  }
+  return null;
+}
 
-export const assistantPendingConfirmationSchema = z.object({
-  tool: z.string().min(1),
-  input: z.record(z.string(), z.unknown()),
-  title: z.string().min(1),
-  detail: z.string().min(1),
-  /**
-   * Who runs it on confirm. "client" is only ever RUN_NOTEBOOK_TOOL; the
-   * browser intercepts Confirm, executes it, and replies with the outcome.
-   */
-  runtime: z.enum(["mcp", "client"]).default("mcp"),
+// ── Changes the chat proposes to the page ───────────────────────────────────
+
+export const assistantFieldPatchSchema = z.object({
+  path: z.string().min(1),
+  value: z.unknown(),
 });
 
-export type AssistantPendingConfirmation = z.infer<
-  typeof assistantPendingConfirmationSchema
->;
-
-const assistantToastActionSchema = z.object({
-  type: z.literal("show_toast"),
-  tone: z.enum(["info", "success", "error"]).default("info"),
-  title: z.string().min(1),
-  description: z.string().optional(),
-});
+export type AssistantFieldPatch = z.infer<typeof assistantFieldPatchSchema>;
 
 const assistantPatchFieldsActionSchema = z.object({
   type: z.literal("patch_fields"),
   patches: z.array(assistantFieldPatchSchema).min(1),
 });
 
-const assistantNavigateActionSchema = z.object({
-  type: z.literal("navigate"),
-  /** App-internal route, e.g. "/detectors/new". Absolute URLs are rejected. */
-  route: z
-    .string()
-    .min(1)
-    .regex(/^\/(?!\/)/, "route must be an app-internal path"),
-});
-
-const assistantSyncSourceActionSchema = z.object({
-  type: z.literal("sync_source"),
-  sourceId: z.string().uuid(),
-  values: z.record(z.string(), z.unknown()),
-  schedule: z
-    .object({
-      enabled: z.boolean(),
-      cron: z.string().optional(),
-      timezone: z.string().optional(),
-    })
-    .optional(),
-});
-
-const assistantSyncDetectorActionSchema = z.object({
-  type: z.literal("sync_detector"),
-  detectorId: z.string().uuid(),
-  values: z.record(z.string(), z.unknown()),
-});
-
 /**
- * One edit to the notebook of a CUSTOM source.
- *
- * Cell-granular rather than "here is the whole notebook": the author is usually
- * looking at the notebook while the assistant works, and replacing every cell to
- * change one of them throws away their cursor, their scroll position and any
- * cell the model did not think to repeat.
+ * Put SQL into the Data Product designer. The canvas follows it: tables,
+ * joins, columns and filters are drawn from what the SQL says.
  */
-const assistantNotebookOperationSchema = z.discriminatedUnion("op", [
-  z.object({
-    op: z.literal("set_cell"),
-    /** Existing cell id. The source replaces the cell entirely. */
-    cellId: z.string().min(1),
-    source: z.string(),
-  }),
-  z.object({
-    op: z.literal("insert_cell"),
-    cellType: z.enum(["code", "markdown"]).default("code"),
-    source: z.string().default(""),
-    /** Insert after this cell; omitted/null appends to the end. */
-    afterCellId: z.string().nullable().optional(),
-  }),
-  z.object({
-    op: z.literal("delete_cell"),
-    cellId: z.string().min(1),
-  }),
-]);
-
-export type AssistantNotebookOperation = z.infer<
-  typeof assistantNotebookOperationSchema
->;
-
-const assistantNotebookEditActionSchema = z.object({
-  type: z.literal("notebook_edit"),
-  operations: z.array(assistantNotebookOperationSchema).min(1),
-  /** One line for the transcript, e.g. "rewrote extract() to page the API". */
+const assistantSetSqlActionSchema = z.object({
+  type: z.literal("set_sql"),
+  sql: z.string().min(1).max(100_000),
+  /** One line for the transcript: what the query now answers. */
   summary: z.string().optional(),
 });
 
 /**
- * Replace the detector selection on the source form.
- *
- * Detectors are not part of the source JSON schema, so `patch_fields` cannot
- * reach them; without this the assistant can describe a detector change but
- * never make one.
+ * The result types of visual-query.ts, listed here because a package-internal
+ * runtime import does not resolve in every consumer; the compiler fails when
+ * the two lists drift apart.
  */
-const assistantSetDetectorsActionSchema = z.object({
-  type: z.literal("set_detectors"),
-  detectors: z.array(
-    z.object({
-      type: z.string().min(1),
-      enabled: z.boolean().default(true),
-      config: z.record(z.string(), z.unknown()).optional(),
-    }),
-  ),
+const RESULT_TYPES = [
+  "any",
+  "text",
+  "integer",
+  "decimal",
+  "date",
+  "timestamp",
+  "boolean",
+] as const satisfies readonly VisualQueryResultType[];
+type AllResultTypesListed = Exclude<
+  VisualQueryResultType,
+  (typeof RESULT_TYPES)[number]
+>;
+const allResultTypesListed: [AllResultTypesListed] extends [never]
+  ? true
+  : never = true;
+void allResultTypesListed;
+
+/**
+ * Declare columns of the result table on the Data Product canvas: what the
+ * query must return. Rows link to the query's outputs by name; columns not
+ * listed in `remove` are never taken away.
+ */
+const assistantSetResultActionSchema = z.object({
+  type: z.literal("set_result"),
+  columns: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(255),
+        description: z.string().max(2000).optional(),
+        type: z.enum(RESULT_TYPES).optional(),
+        examples: z.array(z.string().min(1).max(200)).max(5).optional(),
+        /** A glossary term, by its name or key. */
+        term: z.string().min(1).max(255).optional(),
+      }),
+    )
+    .max(200),
+  remove: z.array(z.string().min(1).max(255)).max(200).optional(),
+  summary: z.string().optional(),
 });
 
-const assistantAttachResultActionSchema = z.object({
-  type: z.literal("attach_result"),
-  kind: z.enum(["source_test", "detector_train", "operation"]),
-  title: z.string().min(1),
-  payload: z.record(z.string(), z.unknown()),
+export type AssistantResultColumn = z.infer<
+  typeof assistantSetResultActionSchema
+>["columns"][number];
+
+/**
+ * Save the Data Product that is open, as a draft or published. The page saves
+ * what it shows; it cannot be undone from the chat.
+ */
+const assistantSaveDataProductActionSchema = z.object({
+  type: z.literal("save_data_product"),
+  intent: z.enum(["draft", "publish"]),
 });
 
 export const assistantUiActionSchema = z.discriminatedUnion("type", [
-  assistantToastActionSchema,
   assistantPatchFieldsActionSchema,
-  assistantNavigateActionSchema,
-  assistantSyncSourceActionSchema,
-  assistantSyncDetectorActionSchema,
-  assistantNotebookEditActionSchema,
-  assistantSetDetectorsActionSchema,
-  assistantAttachResultActionSchema,
+  assistantSetSqlActionSchema,
+  assistantSetResultActionSchema,
+  assistantSaveDataProductActionSchema,
 ]);
 
 export type AssistantUiAction = z.infer<typeof assistantUiActionSchema>;
+
+/** What a set of proposed actions would do to the page, read out once. */
+export type AssistantPageChanges = {
+  /** The query `set_sql` would put on the canvas. */
+  sql: string | null;
+  /** The chat's own words on what that query answers. */
+  sqlSummary: string | null;
+  /** The form fields `patch_fields` would fill in, in order. */
+  patches: { path: string; value: unknown }[];
+  /** The result columns `set_result` would declare, and those it removes. */
+  result: { columns: AssistantResultColumn[]; remove: string[] } | null;
+  /** Whether it saves the page, and how. */
+  save: "draft" | "publish" | null;
+};
+
+export function pageChangesOf(
+  actions: readonly z.input<typeof assistantUiActionSchema>[],
+): AssistantPageChanges {
+  const changes: AssistantPageChanges = {
+    sql: null,
+    sqlSummary: null,
+    patches: [],
+    result: null,
+    save: null,
+  };
+  for (const action of actions) {
+    if (action.type === "set_sql") {
+      changes.sql = action.sql;
+      changes.sqlSummary = action.summary?.trim() || null;
+    } else if (action.type === "patch_fields") {
+      changes.patches.push(...action.patches);
+    } else if (action.type === "set_result") {
+      changes.result ??= { columns: [], remove: [] };
+      changes.result.columns.push(...action.columns);
+      changes.result.remove.push(...(action.remove ?? []));
+    } else if (action.type === "save_data_product") {
+      changes.save = action.intent;
+    }
+  }
+  return changes;
+}
+
+/** A form value as one line of text: a list joined, a term by its name. */
+export function pageFieldText(value: unknown): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(pageFieldText).join(", ");
+  }
+  if (value && typeof value === "object") {
+    const named = value as { term?: unknown; name?: unknown };
+    if (typeof named.term === "string") return named.term;
+    if (typeof named.name === "string") return named.name;
+    return JSON.stringify(value);
+  }
+  return String(value ?? "");
+}
+
+// ── One turn ────────────────────────────────────────────────────────────────
 
 export const assistantToolCallSummarySchema = z.object({
   name: z.string().min(1),
@@ -214,85 +237,206 @@ export type AssistantToolCallSummary = z.infer<
 export const assistantChatRequestSchema = z.object({
   messages: z.array(assistantChatMessageSchema).min(1),
   context: assistantPageContextSchema,
-  pendingConfirmation: assistantPendingConfirmationSchema.nullable().optional(),
-  /**
-   * Set by the client when the user pressed the explicit Confirm/Cancel
-   * buttons, so intent never depends on free-text parsing. Free-text
-   * "confirm"/"cancel" still works as a fallback.
-   */
-  confirmationDecision: z.enum(["confirm", "cancel"]).nullable().optional(),
 });
 
 export type AssistantChatRequest = z.infer<typeof assistantChatRequestSchema>;
 
+/**
+ * The answer to one message. `actions` are only ever a proposal: nothing on
+ * the page changes until the person applies them.
+ */
+/**
+ * A next step the chat offers after an answer: a question to ask, or a
+ * change to ask for (which comes back as a proposal, never applied as is).
+ */
+export const assistantSuggestionSchema = z.object({
+  label: z.string().trim().min(1).max(160),
+  kind: z.enum(["question", "change"]),
+});
+
+export type AssistantSuggestion = z.infer<typeof assistantSuggestionSchema>;
+
+/** How many next steps an answer offers at most. */
+export const ASSISTANT_MAX_SUGGESTIONS = 3;
+
 export const assistantChatResponseSchema = z.object({
   reply: z.string().min(1),
   actions: z.array(assistantUiActionSchema),
-  pendingConfirmation: assistantPendingConfirmationSchema.nullable(),
   toolCalls: z.array(assistantToolCallSummarySchema),
+  suggestions: z
+    .array(assistantSuggestionSchema)
+    .max(ASSISTANT_MAX_SUGGESTIONS)
+    .default([]),
 });
 
 export type AssistantChatResponse = z.infer<typeof assistantChatResponseSchema>;
 
-export const assistantContextRegistrySchema = z.record(
-  assistantContextKeySchema,
+/** The step the chat runs to check the SQL it wants to propose. */
+export const ASSISTANT_CHECK_SQL_STEP = "check_sql";
+
+/**
+ * What the answer streams while it is worked out, one JSON object per line:
+ * each step as it starts and ends, then the reply (or an error).
+ */
+export const assistantStreamEventSchema = z.discriminatedUnion("type", [
   z.object({
-    title: z.string().min(1),
-    summary: z.string().min(1),
+    type: z.literal("step"),
+    id: z.string().min(1),
+    /** A read tool's name, or ASSISTANT_CHECK_SQL_STEP. */
+    tool: z.string().min(1),
+    /** What it looks at (a table or product name); never data. */
+    detail: z.string().max(120).optional(),
   }),
+  z.object({
+    type: z.literal("step_done"),
+    id: z.string().min(1),
+    ok: z.boolean(),
+  }),
+  z.object({
+    type: z.literal("reply"),
+    response: assistantChatResponseSchema,
+  }),
+  z.object({
+    type: z.literal("error"),
+    message: z.string().min(1),
+  }),
+]);
+
+export type AssistantStreamEvent = z.infer<typeof assistantStreamEventSchema>;
+
+// ── Kept conversations ──────────────────────────────────────────────────────
+
+/**
+ * Which conversation list a chat belongs to: its surface and the id of the
+ * thing it is about (`data-product:<uuid>`). A draft has no id and so keeps
+ * its chat only on the page, until it is saved.
+ */
+export function assistantChatSubject(
+  surface: AssistantSurface,
+  entityId: string,
+): string {
+  return `${surface}:${entityId}`;
+}
+
+const SUBJECT_PATTERN = new RegExp(
+  `^(${ASSISTANT_SURFACES.join("|")}):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`,
 );
 
-export const assistantContexts = assistantContextRegistrySchema.parse({
-  "source.create": {
-    title: "Custom Source Builder",
-    summary:
-      "I build custom connectors with you: I can write and rewrite notebook cells, add documentation, set variables, secrets and packages, pick detectors, and validate the whole thing before you save. Reference things with @ — @cell:2, @file:name, @detector:name.",
-  },
-  "source.edit": {
-    title: "Custom Source Builder",
-    summary:
-      "I edit this connector's notebook with you: rewrite cells, add documentation, adjust packages, variables and detectors, then test the connection. Reference things with @ — @cell:2, @file:name, @detector:name.",
-  },
-  "detector.create": {
-    title: "Detector Studio Assistant",
-    summary:
-      "Brainstorm detector structure, patch detector fields, and confirm detector creation, testing, or training.",
-  },
-  "detector.edit": {
-    title: "Detector Tuning Assistant",
-    summary:
-      "Review, test, retrain, and refine an existing custom detector.",
-  },
-  "fingerprints.tune": {
-    title: "Fingerprints Tuning Assistant",
-    summary:
-      "Explore correlation results and retune label weights, thresholds, and exclusions.",
-  },
-  "inquiry.create": {
-    title: "Inquiry Builder Assistant",
-    summary:
-      "Build and preview inquiry matchers over sources, detectors, and findings before saving.",
-  },
-  "inquiry.manage": {
-    title: "Inquiry Assistant",
-    summary:
-      "Review matches, search related assets and findings, and refine or rematch this inquiry.",
-  },
-  "case.create": {
-    title: "Case Builder Assistant",
-    summary:
-      "Create a case and seed it with evidence from inquiries or findings.",
-  },
-  "case.manage": {
-    title: "Case Assistant",
-    summary:
-      "Manage this case: hypotheses, threads, evidence, and summaries of the investigation so far.",
-  },
-  "app.global": {
-    title: "Classifyre Assistant",
-    summary:
-      "Ask about anything in the workspace — sources, detectors, findings, inquiries, and cases — or jump to the right page.",
-  },
+export const assistantChatSubjectSchema = z
+  .string()
+  .regex(SUBJECT_PATTERN, "Not a conversation subject.");
+
+/** What became of a change the chat proposed to a page. */
+export const assistantChangeStatusSchema = z.enum([
+  "pending",
+  "applied",
+  "declined",
+  "undone",
+]);
+
+export type AssistantChangeStatus = z.infer<typeof assistantChangeStatusSchema>;
+
+/** What one undo snapshot may weigh once serialised (characters of JSON). */
+export const ASSISTANT_UNDO_MAX_SIZE = 256_000;
+/** Applied changes of a conversation that keep their undo snapshot, newest. */
+export const ASSISTANT_UNDO_KEPT = 5;
+
+/**
+ * What the page looked like before a change was applied, and right after it.
+ * When the page no longer shows the "after" state, someone changed it since,
+ * and undo asks before overwriting.
+ */
+export const assistantUndoSnapshotSchema = z
+  .object({
+    state: z.unknown(),
+    after: z.unknown().optional(),
+  })
+  .refine(
+    (snapshot) =>
+      JSON.stringify([snapshot.state ?? null, snapshot.after ?? null]).length <=
+      ASSISTANT_UNDO_MAX_SIZE,
+    { message: "The page was too large to keep for undo." },
+  );
+
+export type AssistantUndoSnapshot = z.infer<typeof assistantUndoSnapshotSchema>;
+
+export const assistantStoredMessageSchema = z.object({
+  id: z.string().min(1).max(120),
+  role: z.enum(["user", "assistant"]),
+  content: z.string().max(100_000),
+  /** Said by the chat itself (stopped, not applied): never sent to the model. */
+  note: z.boolean().optional(),
+  toolCalls: z.array(assistantToolCallSummarySchema).optional(),
+  suggestions: z
+    .array(assistantSuggestionSchema)
+    .max(ASSISTANT_MAX_SUGGESTIONS)
+    .optional(),
+  change: z
+    .object({
+      actions: z.array(assistantUiActionSchema),
+      status: assistantChangeStatusSchema,
+      before: assistantUndoSnapshotSchema.nullable().optional(),
+      /** What applying it reported, such as the outcome of a save. */
+      outcome: z.string().max(4000).optional(),
+    })
+    .optional(),
 });
 
-export type AssistantContextRegistry = typeof assistantContexts;
+export type AssistantStoredMessage = z.infer<
+  typeof assistantStoredMessageSchema
+>;
+
+/**
+ * Keeps the undo snapshots of the newest applied changes only (`keep` of
+ * them; none with 0). Undone and declined changes need none: redo applies
+ * the actions again.
+ */
+export function keepUndoSnapshots<
+  T extends {
+    change?: { status: AssistantChangeStatus; before?: unknown } | undefined;
+  },
+>(messages: readonly T[], keep: number = ASSISTANT_UNDO_KEPT): T[] {
+  let left = keep;
+  const out = [...messages];
+  for (let index = out.length - 1; index >= 0; index -= 1) {
+    const message = out[index]!;
+    const change = message.change;
+    if (!change || change.before == null) continue;
+    if (change.status === "applied" && left > 0) {
+      left -= 1;
+      continue;
+    }
+    out[index] = { ...message, change: { ...change, before: null } };
+  }
+  return out;
+}
+
+/** A conversation is cut to its latest messages when it is kept. */
+export const ASSISTANT_CHAT_MAX_MESSAGES = 80;
+/** Conversations kept per person and subject; the least recent go first. */
+export const ASSISTANT_CHAT_MAX_PER_SUBJECT = 12;
+
+/** What one kept conversation may weigh once serialised (characters of JSON). */
+export const ASSISTANT_CHAT_MAX_SIZE = 1_500_000;
+
+/** A conversation the person has not written in yet is not kept. */
+export function hasUserMessage(
+  messages: readonly { role: "user" | "assistant" }[],
+): boolean {
+  return messages.some((message) => message.role === "user");
+}
+
+export const assistantStoredChatSchema = z.object({
+  subject: assistantChatSubjectSchema,
+  title: z.string().min(1).max(200),
+  // Parsed leniently on purpose: the cut to the latest messages happens when
+  // the chat is saved, so a long one is shortened rather than refused.
+  messages: z
+    .array(assistantStoredMessageSchema)
+    .max(500)
+    .refine(hasUserMessage, {
+      message: "An empty conversation is not kept.",
+    }),
+});
+
+export type AssistantStoredChat = z.infer<typeof assistantStoredChatSchema>;

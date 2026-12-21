@@ -573,7 +573,9 @@ export class AgentExecutorService {
 
   /**
    * Check whether the current CLS person (the agent's owner or one of their
-   * groups) holds OWNER or STEWARD on any asset or source targeted by `event`.
+   * groups) holds OWNER or STEWARD on any asset or source targeted by
+   * `event`, or answers for a Data Product it is about (owner, steward, or a
+   * member of its owning group).
    */
   private async ownerGovernsEvent(
     event: AgentExecuteJobPayload['event'],
@@ -581,7 +583,23 @@ export class AgentExecutorService {
     const person = this.cls.get<ClsPerson | undefined>(CLS_PERSON);
     if (!person) return false;
 
-    const { sourceIds, assetIds } = extractEventTargets(event);
+    const { sourceIds, assetIds, dataProductIds } = extractEventTargets(event);
+    if (dataProductIds.length) {
+      const product = await this.prisma.dataProduct.findFirst({
+        where: {
+          id: { in: dataProductIds },
+          OR: [
+            { ownerUserRef: person.actorRef },
+            { stewardUserRefs: { has: person.actorRef } },
+            ...(person.groupIds.length
+              ? [{ owningGroupId: { in: person.groupIds } }]
+              : []),
+          ],
+        },
+        select: { id: true },
+      });
+      if (product) return true;
+    }
     const expandedSourceIds = new Set(sourceIds);
 
     if (assetIds.length > 0) {

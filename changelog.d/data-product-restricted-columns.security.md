@@ -1,0 +1,1 @@
+Restricted columns can no longer reach a Data Product, not even when its team owns the table: a port that returns one, reads whole rows of a table with restricted columns, or filters, joins or groups on one is refused.

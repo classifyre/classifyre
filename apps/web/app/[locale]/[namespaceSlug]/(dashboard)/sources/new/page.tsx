@@ -1,20 +1,14 @@
 "use client";
 
 import { nsPath } from "@/lib/ns-path";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import {
   api,
-  type AssistantUiAction,
   type StartRunnerDto,
 } from "@workspace/api-client";
-import {
-  useRegisterAssistantBridge,
-  type AssistantPageBridge,
-} from "@/components/assistant-workflow-provider";
-import { buildSourceMentions } from "@/lib/assistant-source-mentions";
 import { getSourceLabel } from "@workspace/schemas/source-labels";
 import { SourceTypeSelector } from "@/components/source-type-selector";
 import {
@@ -51,10 +45,6 @@ import {
 import { toast } from "sonner";
 import { getSourceExamples, type SourceExample } from "@/lib/example-loader";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
-import {
-  flattenObjectToPatches,
-  setValueAtPath,
-} from "@/lib/assistant-form-utils";
 import { sanitizeTemplateConfig } from "@/lib/template-example-sanitizer";
 import { useTranslation } from "@/hooks/use-translation";
 import {
@@ -536,172 +526,6 @@ export default function NewSourcePage() {
     if (backTarget === "types") setSelectedSourceType(null);
     resetSourceFlowState();
   };
-
-  const assistantBridge = useMemo<AssistantPageBridge | null>(() => {
-    if (!selectedSourceType || showExamples) {
-      return null;
-    }
-
-    // Only CUSTOM sources get an assistant. Every other type is a form the
-    // schema already explains better than a chat window can, and one offered on
-    // all of them was noise on the ones that did not need it. A registered
-    // bridge that cannot open is what turns it off here — returning no bridge
-    // would instead fall back to the global assistant.
-    if (selectedSourceType !== "CUSTOM") {
-      return {
-        contextKey: "source.create" as const,
-        canOpen: false,
-        getContext: () => ({
-          key: "source.create" as const,
-          route: "/sources/new",
-          title: t("sources.new.setupAssistant"),
-          entityId: null,
-          values: {},
-          schema: null,
-          validation: { isValid: true, missingFields: [], errors: [] },
-          metadata: { sourceType: selectedSourceType },
-        }),
-        applyAction: () => undefined,
-      };
-    }
-
-    return {
-      contextKey: "source.create" as const,
-      canOpen: true,
-      getMentions: () =>
-        buildSourceMentions({
-          cells: sourceFormRef.current?.getNotebookContext()?.cells ?? null,
-          files: [
-            ...uploadedFiles.map((file) => ({
-              name: file.fileName,
-              detail: "uploaded",
-            })),
-            ...pendingFiles.map((file) => ({
-              name: file.name,
-              detail: "pending upload — saved with the source",
-            })),
-          ],
-          localFolders:
-            sourceFormRef.current?.getNotebookContext()?.localFolders ?? [],
-          detectors,
-        }),
-      getContext: async () => {
-        const formValues = sourceFormRef.current?.getValues() ?? {
-          type: selectedSourceType,
-        };
-        const validation = (await sourceFormRef.current?.validate()) ?? {
-          isValid: false,
-          missingFields: [],
-          errors: ["Source form is not mounted"],
-        };
-
-        return {
-          key: "source.create" as const,
-          route: "/sources/new",
-          title: t("sources.new.setupAssistant"),
-          entityId: sourceId,
-          values: formValues,
-          schema: sourceFormRef.current?.getSchema() as Record<
-            string,
-            unknown
-          > | null,
-          validation,
-          metadata: {
-            sourceType: selectedSourceType,
-            schedule,
-            detectors: normalizeDetectors(detectors),
-            customDetectorIds: selectedCustomDetectorIds,
-            notebookConfig: sourceFormRef.current?.getNotebookContext() ?? null,
-            attachedFiles: [
-              ...uploadedFiles.map((file) => file.fileName),
-              ...pendingFiles.map((file) => file.name),
-            ],
-          },
-        };
-      },
-      applyAction: async (action: AssistantUiAction) => {
-        if (action.type === "patch_fields") {
-          const formPatches = action.patches.filter(
-            (patch) => !patch.path.startsWith("schedule."),
-          );
-          const schedulePatches = action.patches.filter((patch) =>
-            patch.path.startsWith("schedule."),
-          );
-
-          if (formPatches.length > 0) {
-            await sourceFormRef.current?.applyPatches(formPatches);
-          }
-
-          if (schedulePatches.length > 0) {
-            setSchedule((current) =>
-              schedulePatches.reduce<ScheduleValue>((nextSchedule, patch) => {
-                const path = patch.path.replace(/^schedule\./, "");
-                return setValueAtPath(
-                  nextSchedule as Record<string, unknown>,
-                  path,
-                  patch.value,
-                ) as ScheduleValue;
-              }, current),
-            );
-          }
-          return;
-        }
-
-        if (action.type === "notebook_edit") {
-          const touched = sourceFormRef.current?.applyNotebookOperations(
-            action.operations,
-          );
-          if (touched && touched.length > 0) {
-            toast.success(t("sources.new.notebookUpdated"), {
-              description: action.summary ?? touched.join(", "),
-            });
-          }
-          return;
-        }
-
-        if (action.type === "set_detectors") {
-          const next = action.detectors.map((detector) => ({
-            type: detector.type,
-            enabled: detector.enabled ?? true,
-            config: detector.config ?? {},
-          }));
-          // Both, on purpose: the selection the page submits AND the defaults
-          // the detector card seeds itself from. Setting only the first leaves
-          // every switch showing the old answer.
-          setDetectors(next);
-          setDetectorDefaults(next);
-          return;
-        }
-
-        if (action.type === "sync_source") {
-          await sourceFormRef.current?.applyPatches(
-            flattenObjectToPatches(action.values),
-          );
-          updateSourceId(action.sourceId);
-          if (action.schedule) {
-            setSchedule((current) => ({
-              ...current,
-              enabled: action.schedule?.enabled ?? current.enabled,
-              cron: action.schedule?.cron ?? current.cron,
-              timezone: action.schedule?.timezone ?? current.timezone,
-            }));
-          }
-        }
-      },
-    };
-  }, [
-    detectors,
-    pendingFiles,
-    schedule,
-    selectedCustomDetectorIds,
-    selectedSourceType,
-    showExamples,
-    sourceId,
-    t,
-    uploadedFiles,
-  ]);
-
-  useRegisterAssistantBridge(assistantBridge);
 
   return (
     <div className="container max-w-6xl py-8 space-y-6">

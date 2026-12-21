@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { GovernanceStatus, LegalBasis, Prisma } from '@prisma/client';
@@ -40,7 +41,13 @@ import {
   type ValidRule,
 } from './quality-rules';
 import { GovernanceNotifier } from './governance-notifier';
-import { fromContract, toContract, type ContractPlan } from './odcs';
+import {
+  contractIdOf,
+  fromContract,
+  toContract,
+  type ContractInput,
+  type ContractPlan,
+} from './odcs';
 import { parse as parseYaml } from 'yaml';
 import { CLS_SLUG } from '../namespace/namespace.constants';
 import {
@@ -117,6 +124,10 @@ export class GovernanceService {
     { at: number; members: Promise<OrgMember[]> }
   >();
 
+  private readonly columnAccessListeners: ((
+    assetId: string,
+  ) => Promise<void>)[] = [];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cls: ClsService,
@@ -131,6 +142,27 @@ export class GovernanceService {
     @Inject(IDENTITY) private readonly identity: IdentityService,
     private readonly catalog: QueryCatalogService,
   ) {}
+
+  /**
+   * Told, before the change returns, when a column of an asset is restricted
+   * or no longer is: what is shared from it must follow at once.
+   */
+  onColumnAccessChanged(listener: (assetId: string) => Promise<void>): void {
+    this.columnAccessListeners.push(listener);
+  }
+
+  private async columnAccessChanged(assetId: string): Promise<void> {
+    for (const listener of this.columnAccessListeners) {
+      try {
+        await listener(assetId);
+      } catch (error) {
+        Logger.warn(
+          `Column access listener failed for ${assetId}: ${error instanceof Error ? error.message : String(error)}`,
+          GovernanceService.name,
+        );
+      }
+    }
+  }
 
   // ── Who is asking ─────────────────────────────────────────────────────────
 
@@ -1222,7 +1254,10 @@ export class GovernanceService {
   // ── ODCS contract (G-4, R10) ────────────────────────────────────────────────
 
   /** The asset as an ODCS v3.2 contract object (GOV §5.5). */
-  async exportContract(assetId: string): Promise<{
+  async exportContract(
+    assetId: string,
+    server?: ContractInput['server'],
+  ): Promise<{
     name: string;
     contract: Record<string, unknown>;
   }> {
@@ -1233,7 +1268,13 @@ export class GovernanceService {
         this.quality.forAsset(assetId),
         this.prisma.asset.findUnique({
           where: { id: assetId },
-          select: { name: true, urn: true, externalUrl: true },
+          select: {
+            name: true,
+            urn: true,
+            externalUrl: true,
+            sourceType: true,
+            metadata: true,
+          },
         }),
         this.quality.tableName(assetId),
         this.prisma.glossaryReference.findMany({
@@ -1266,7 +1307,7 @@ export class GovernanceService {
       ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
       : null;
     const contract = toContract({
-      id: asset.urn ?? `asset:${assetId}`,
+      id: contractIdOf({ id: assetId, urn: asset.urn }),
       version: `1.${changes}.0`,
       name: asset.name,
       domain: slug,
@@ -1288,6 +1329,7 @@ export class GovernanceService {
       ],
       table: table ?? asset.name,
       physicalName: asset.name,
+      physicalType: physicalTypeOf(asset),
       columns: columns.columns.map((column) => ({
         name: column.name,
         type: column.type,
@@ -1318,8 +1360,34 @@ export class GovernanceService {
       })),
       qualityScore: quality.score,
       url: null,
+      ...(server ? { server } : {}),
     });
     return { name: asset.name, contract };
+  }
+
+  /** Id and current version of each asset's contract, as an export has them. */
+  async contractRefs(
+    assetIds: readonly string[],
+  ): Promise<Map<string, { id: string; version: string }>> {
+    const assets = await this.prisma.asset.findMany({
+      where: { id: { in: [...new Set(assetIds)] } },
+      select: { id: true, urn: true },
+    });
+    return new Map(
+      await Promise.all(
+        assets.map(async (asset) => {
+          const changes = await this.prisma.auditEvent.count({
+            where: {
+              resources: { hasEvery: [`asset:${asset.id}`, 'governance'] },
+            },
+          });
+          return [
+            asset.id,
+            { id: contractIdOf(asset), version: `1.${changes}.0` },
+          ] as const;
+        }),
+      ),
+    );
   }
 
   /**
@@ -1754,9 +1822,9 @@ export class GovernanceService {
           'Showing more of this column needs you to read it in clear: Data reader, unmasked, on this table or its source, or its owner or steward role.',
       });
     }
-    // DQ §5.12: a shared dataset's column never shows more than what its
-    // inputs give it (its floor), whoever asks: removing an inherited mask is
-    // the input owner's call, not the dataset's.
+    // DP (RFC-DP-001 §4.2): a Data Product Output Port column never shows more
+    // than what its inputs give it (its floor), whoever asks: removing an
+    // inherited mask is the input owner's call, not the product's.
     if (column.inherited) {
       const floorPolicy = inheritedPolicy(
         column.inherited.floor,
@@ -1776,7 +1844,7 @@ export class GovernanceService {
             column.inherited.from
               .map((u) => `${u.table}.${u.column}`)
               .join(', ') || 'the tables it reads'
-          }, classified ${column.inherited.floor ?? 'none'}: a shared dataset can make it stricter, never show more.`,
+          }, classified ${column.inherited.floor ?? 'none'}: a Data Product can make it stricter, never show more.`,
         });
       }
     }
@@ -1792,6 +1860,9 @@ export class GovernanceService {
       },
       update: data,
     });
+    if ('access' in data && (previous?.access ?? null) !== data.access) {
+      await this.columnAccessChanged(assetId);
+    }
     const changes: AuditChange[] = [];
     for (const field of fields) {
       if (field === 'reviewClassification') {
@@ -1876,6 +1947,7 @@ export class GovernanceService {
     this.record(target, 'governance.column.move', ['columnName', 'to'], 200, [
       { field: 'column', from: columnName, to: dest.name },
     ]);
+    await this.columnAccessChanged(assetId);
     return this.assetColumns(assetId);
   }
 
@@ -1893,6 +1965,7 @@ export class GovernanceService {
       this.record(target, 'governance.column.remove', ['columnName'], 200, [
         { field: 'column', from: columnName, to: null },
       ]);
+      await this.columnAccessChanged(assetId);
     }
     return this.assetColumns(assetId);
   }
@@ -2156,4 +2229,22 @@ function valueText(value: unknown): string | null {
     return String(value);
   }
   return JSON.stringify(value) ?? null;
+}
+
+/**
+ * A Data Product port that runs SQL on every read is a view; one that reads a
+ * table built outside Classifyre, like every scanned asset, is a table.
+ */
+function physicalTypeOf(asset: {
+  sourceType: string | null;
+  metadata: unknown;
+}): 'table' | 'view' {
+  const meta =
+    asset.metadata && typeof asset.metadata === 'object'
+      ? (asset.metadata as Record<string, unknown>)
+      : {};
+  return asset.sourceType === 'DATA_PRODUCT' &&
+    meta.port_type !== 'external_table'
+    ? 'view'
+    : 'table';
 }

@@ -21,7 +21,6 @@ describe("parseImportedSpecJson", () => {
       spec: {
         tables,
         joins: [],
-        pins: [],
       },
     });
 
@@ -34,15 +33,20 @@ describe("parseImportedSpecJson", () => {
 
   it("rejects specs with unknown keys or exceeding maxTables", () => {
     const unknownKey = parseImportedSpecJson(
-      JSON.stringify({ tables: [], joins: [], pins: [], extra: true }),
+      JSON.stringify({ tables: [], joins: [], extra: true }),
     );
     expect(unknownKey.ok).toBe(false);
+
+    // Comment pins of older exports are dropped, not refused.
+    const withPins = parseImportedSpecJson(
+      JSON.stringify({ tables: [], joins: [], pins: [] }),
+    );
+    expect(withPins.ok).toBe(true);
 
     const tooMany = parseImportedSpecJson(
       JSON.stringify({
         tables: Array.from({ length: 41 }, (_, idx) => makeTable(idx + 1)),
         joins: [],
-        pins: [],
       }),
     );
     expect(tooMany.ok).toBe(false);

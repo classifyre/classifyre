@@ -107,8 +107,10 @@ All URIs are relative to *http://localhost*
 *AssetsApi* | [**sourceAssetsControllerBulkIngest**](docs/AssetsApi.md#sourceassetscontrollerbulkingest) | **POST** /sources/{sourceId}/assets/bulk | Bulk ingest assets
 *AssetsApi* | [**sourceAssetsControllerFinalizeIngest**](docs/AssetsApi.md#sourceassetscontrollerfinalizeingest) | **POST** /sources/{sourceId}/assets/finalize | Finalize ingest run
 *AssetsApi* | [**sourceAssetsControllerListSourceAssets**](docs/AssetsApi.md#sourceassetscontrollerlistsourceassets) | **GET** /sources/{sourceId}/assets | List assets for a source
-*AssistantApi* | [**assistantControllerParseUpload**](docs/AssistantApi.md#assistantcontrollerparseupload) | **POST** /assistant/parse-upload | Parse assistant chat upload
-*AssistantApi* | [**assistantControllerRespond**](docs/AssistantApi.md#assistantcontrollerrespondoperation) | **POST** /assistant/respond | Respond to a contextual assistant turn
+*AssistantApi* | [**assistantControllerRespond**](docs/AssistantApi.md#assistantcontrollerrespondoperation) | **POST** /assistant/respond | Answer one message to the chat embedded in a page
+*AssistantChatsApi* | [**assistantChatsControllerClear**](docs/AssistantChatsApi.md#assistantchatscontrollerclear) | **DELETE** /assistant/chats | Forget your conversations
+*AssistantChatsApi* | [**assistantChatsControllerList**](docs/AssistantChatsApi.md#assistantchatscontrollerlist) | **GET** /assistant/chats | Your conversations about one thing, most recent first
+*AssistantChatsApi* | [**assistantChatsControllerSave**](docs/AssistantChatsApi.md#assistantchatscontrollersave) | **PUT** /assistant/chats/{id} | Keep a conversation
 *CaseBoardApi* | [**caseBoardControllerApplyOps**](docs/CaseBoardApi.md#caseboardcontrollerapplyops) | **POST** /cases/{id}/board/ops | Apply a batch of board ops in one transaction; refused ops are reported per op
 *CaseBoardApi* | [**caseBoardControllerGet**](docs/CaseBoardApi.md#caseboardcontrollerget) | **GET** /cases/{id}/board | The case board: items, links, evidence, the live graph layer, stances and thread summaries
 *CaseBoardApi* | [**caseBoardControllerGetSnapshot**](docs/CaseBoardApi.md#caseboardcontrollergetsnapshot) | **GET** /cases/{id}/board/snapshots/{snapshotId} | One board snapshot, exactly as it was captured
@@ -210,6 +212,44 @@ All URIs are relative to *http://localhost*
 *CustomDetectorsApi* | [**customDetectorsControllerTrainingHistory**](docs/CustomDetectorsApi.md#customdetectorscontrollertraininghistory) | **GET** /custom-detectors/{id}/training-history | List training history for custom detector
 *CustomDetectorsApi* | [**customDetectorsControllerUpdate**](docs/CustomDetectorsApi.md#customdetectorscontrollerupdate) | **PATCH** /custom-detectors/{id} | Update custom detector
 *CustomDetectorsApi* | [**customDetectorsControllerUploadFile**](docs/CustomDetectorsApi.md#customdetectorscontrolleruploadfile) | **POST** /custom-detectors/{id}/files | Upload one file to a code detector
+*DataProductsApi* | [**dataProductsControllerAddGrant**](docs/DataProductsApi.md#dataproductscontrolleraddgrant) | **POST** /data-products/{id}/grants | Grant a group Data reader access across all Output Ports of this Data Product
+*DataProductsApi* | [**dataProductsControllerAddOutputPort**](docs/DataProductsApi.md#dataproductscontrolleraddoutputport) | **POST** /data-products/{id}/output-ports | Add an Output Port: published when it has SQL and nobody has to approve first, else a draft
+*DataProductsApi* | [**dataProductsControllerBlockInput**](docs/DataProductsApi.md#dataproductscontrollerblockinput) | **POST** /data-products/{id}/blocks | Upstream table/source owner blocks a Data Product Input Port immediately
+*DataProductsApi* | [**dataProductsControllerByPortAsset**](docs/DataProductsApi.md#dataproductscontrollerbyportasset) | **GET** /data-products/by-port-asset/{assetId} | Look up the parent Data Product for an Output Port backing Asset
+*DataProductsApi* | [**dataProductsControllerClaim**](docs/DataProductsApi.md#dataproductscontrollerclaim) | **POST** /data-products/{id}/claim | Take a proposed Data Product on for a group
+*DataProductsApi* | [**dataProductsControllerConsumers**](docs/DataProductsApi.md#dataproductscontrollerconsumers) | **GET** /data-products/{id}/consumers | Who uses a Data Product: products built on it, SQL connections and MCP readers of the last 30 days
+*DataProductsApi* | [**dataProductsControllerCreate**](docs/DataProductsApi.md#dataproductscontrollercreate) | **POST** /data-products | Create a Data Product, or propose one by leaving out the owning group
+*DataProductsApi* | [**dataProductsControllerCreateDomain**](docs/DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name
+*DataProductsApi* | [**dataProductsControllerDecideAccessRequest**](docs/DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request
+*DataProductsApi* | [**dataProductsControllerDecideConsent**](docs/DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table
+*DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP
+*DataProductsApi* | [**dataProductsControllerExportOdps**](docs/DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
+*DataProductsApi* | [**dataProductsControllerExternalTarget**](docs/DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
+*DataProductsApi* | [**dataProductsControllerGet**](docs/DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports
+*DataProductsApi* | [**dataProductsControllerImportOdps**](docs/DataProductsApi.md#dataproductscontrollerimportodps) | **POST** /data-products/import-odps | Dry-run or apply a Bitol ODPS v1.1.0 YAML Data Product manifest, checked against the official schema
+*DataProductsApi* | [**dataProductsControllerInputConsents**](docs/DataProductsApi.md#dataproductscontrollerinputconsents) | **GET** /data-products/input-consents | Data Products that asked to use a table or source, and the answer
+*DataProductsApi* | [**dataProductsControllerInputOptions**](docs/DataProductsApi.md#dataproductscontrollerinputoptions) | **GET** /data-products/input-options | What each visible table needs before a Data Product can use it: nothing, an approval already given, or an owner who is asked
+*DataProductsApi* | [**dataProductsControllerList**](docs/DataProductsApi.md#dataproductscontrollerlist) | **GET** /data-products | List Data Products in the workspace storefront
+*DataProductsApi* | [**dataProductsControllerMakeMainVersion**](docs/DataProductsApi.md#dataproductscontrollermakemainversion) | **POST** /data-products/{id}/versions/{versionId}/main | Make a version the one products.&lt;slug&gt;.&lt;port&gt; gives
+*DataProductsApi* | [**dataProductsControllerNextVersion**](docs/DataProductsApi.md#dataproductscontrollernextversion) | **GET** /data-products/{id}/versions/next | What the next version would be, and what it would change
+*DataProductsApi* | [**dataProductsControllerOptions**](docs/DataProductsApi.md#dataproductscontrolleroptions) | **GET** /data-products/options | Publishing capabilities, eligible owning groups, domains, and editable Data Products
+*DataProductsApi* | [**dataProductsControllerPendingDecisions**](docs/DataProductsApi.md#dataproductscontrollerpendingdecisions) | **GET** /data-products/pending-decisions | Approvals waiting for the caller, and proposals a team of theirs can claim
+*DataProductsApi* | [**dataProductsControllerPreviewPort**](docs/DataProductsApi.md#dataproductscontrollerpreviewport) | **POST** /data-products/preview-port | Pre-flight Output Port check: auto-derived Input Ports, owning-group access, strict-floor column preview, and breaking-change check
+*DataProductsApi* | [**dataProductsControllerPublishPort**](docs/DataProductsApi.md#dataproductscontrollerpublishport) | **POST** /data-products/{id}/output-ports/{portId}/publish | Publish the draft of an Output Port, or ask the owners whose approval is missing
+*DataProductsApi* | [**dataProductsControllerPublishVersion**](docs/DataProductsApi.md#dataproductscontrollerpublishversion) | **POST** /data-products/{id}/publish-version | Publish the changed drafts as the next version, or ask the owners whose approval is missing
+*DataProductsApi* | [**dataProductsControllerRemoveGrant**](docs/DataProductsApi.md#dataproductscontrollerremovegrant) | **DELETE** /data-products/{id}/grants/{grantId} | Revoke a group grant from a Data Product
+*DataProductsApi* | [**dataProductsControllerRemoveOutputPort**](docs/DataProductsApi.md#dataproductscontrollerremoveoutputport) | **DELETE** /data-products/{id}/output-ports/{portId} | Remove an Output Port from a Data Product
+*DataProductsApi* | [**dataProductsControllerRequestAccess**](docs/DataProductsApi.md#dataproductscontrollerrequestaccess) | **POST** /data-products/{id}/access-requests | Request Data reader access to a Data Product
+*DataProductsApi* | [**dataProductsControllerRequestConsent**](docs/DataProductsApi.md#dataproductscontrollerrequestconsent) | **POST** /data-products/{id}/input-consents/request | Ask the owners of governed inputs for approval
+*DataProductsApi* | [**dataProductsControllerRetireVersion**](docs/DataProductsApi.md#dataproductscontrollerretireversion) | **POST** /data-products/{id}/versions/{versionId}/retire | Close the own address of a version
+*DataProductsApi* | [**dataProductsControllerSaveDraft**](docs/DataProductsApi.md#dataproductscontrollersavedraft) | **PUT** /data-products/{id}/output-ports/{portId}/draft | Save the canvas and SQL of an Output Port; readers keep the published version
+*DataProductsApi* | [**dataProductsControllerServeVersion**](docs/DataProductsApi.md#dataproductscontrollerserveversion) | **POST** /data-products/{id}/versions/{versionId}/serve | Make a retired version readable again, at its own address
+*DataProductsApi* | [**dataProductsControllerSuggestInputs**](docs/DataProductsApi.md#dataproductscontrollersuggestinputs) | **POST** /data-products/suggest-inputs | Tables and Data Products a Data Product could be built from, with the reasons: its name and description, foreign keys, lineage and key columns. Only what the caller can see.
+*DataProductsApi* | [**dataProductsControllerTransitionLifecycle**](docs/DataProductsApi.md#dataproductscontrollertransitionlifecycle) | **POST** /data-products/{id}/lifecycle | Transition Data Product lifecycle or badge (runs Certification Gate for Certified)
+*DataProductsApi* | [**dataProductsControllerUnblockInput**](docs/DataProductsApi.md#dataproductscontrollerunblockinput) | **DELETE** /data-products/{id}/blocks/{inputPortId} | Lift an upstream owner block on an Input Port
+*DataProductsApi* | [**dataProductsControllerUpdate**](docs/DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle
+*DataProductsApi* | [**dataProductsControllerUpdateOutputPort**](docs/DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata
+*DataProductsApi* | [**dataProductsControllerUses**](docs/DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls)
 *DataQueryApi* | [**dataQueryControllerCancel**](docs/DataQueryApi.md#dataquerycontrollercancel) | **POST** /query-runs/{id}/cancel | Stop one of your queries
 *DataQueryApi* | [**dataQueryControllerCreate**](docs/DataQueryApi.md#dataquerycontrollercreate) | **POST** /query-runs | Run one SELECT; poll the run for its status
 *DataQueryApi* | [**dataQueryControllerCreateSaved**](docs/DataQueryApi.md#dataquerycontrollercreatesaved) | **POST** /saved-queries | Save SQL under a name
@@ -224,25 +264,6 @@ All URIs are relative to *http://localhost*
 *DataQueryApi* | [**dataQueryControllerResult**](docs/DataQueryApi.md#dataquerycontrollerresult) | **GET** /query-runs/{id}/result | The rows of a finished query (Arrow IPC stream), or its exported file
 *DataQueryApi* | [**dataQueryControllerUpdateSaved**](docs/DataQueryApi.md#dataquerycontrollerupdatesaved) | **PATCH** /saved-queries/{id} | Rename a saved query or save new SQL under it
 *DataQueryApi* | [**dataQueryControllerUpdateSettings**](docs/DataQueryApi.md#dataquerycontrollerupdatesettings) | **PUT** /data-query/settings | Set the limits of SQL queries in this workspace
-*DataRequestsApi* | [**dataRequestsControllerAddComment**](docs/DataRequestsApi.md#datarequestscontrolleraddcomment) | **POST** /data-requests/{id}/comments | Pin a discussion comment onto the request canvas
-*DataRequestsApi* | [**dataRequestsControllerCheck**](docs/DataRequestsApi.md#datarequestscontrollercheck) | **POST** /data-requests/{id}/check | Fast static check of the request SQL against the routed group catalog
-*DataRequestsApi* | [**dataRequestsControllerClaim**](docs/DataRequestsApi.md#datarequestscontrollerclaim) | **POST** /data-requests/{id}/claim | Claim a data request for a team member
-*DataRequestsApi* | [**dataRequestsControllerCreate**](docs/DataRequestsApi.md#datarequestscontrollercreate) | **POST** /data-requests | Create a new draft data request case
-*DataRequestsApi* | [**dataRequestsControllerDecline**](docs/DataRequestsApi.md#datarequestscontrollerdecline) | **POST** /data-requests/{id}/decline | Decline a data request with a reason
-*DataRequestsApi* | [**dataRequestsControllerDeliver**](docs/DataRequestsApi.md#datarequestscontrollerdeliver) | **POST** /data-requests/{id}/deliver | Deliver a shared dataset to fulfil the data request
-*DataRequestsApi* | [**dataRequestsControllerDescribe**](docs/DataRequestsApi.md#datarequestscontrollerdescribe) | **POST** /data-requests/{id}/describe | Describe SQL lineage and floors as the routed group (cached by SQL hash)
-*DataRequestsApi* | [**dataRequestsControllerGet**](docs/DataRequestsApi.md#datarequestscontrollerget) | **GET** /data-requests/{id} | Get a data request with spec, deliveries, and live dataset status
-*DataRequestsApi* | [**dataRequestsControllerGetCommentEntries**](docs/DataRequestsApi.md#datarequestscontrollergetcommententries) | **GET** /data-requests/{id}/comments/{threadId}/entries | List entries on a data request comment pin
-*DataRequestsApi* | [**dataRequestsControllerList**](docs/DataRequestsApi.md#datarequestscontrollerlist) | **GET** /data-requests | List data requests (mine, team, or all)
-*DataRequestsApi* | [**dataRequestsControllerOptions**](docs/DataRequestsApi.md#datarequestscontrolleroptions) | **GET** /data-requests/options | List eligible route groups, caller audience groups, and self-serve hint
-*DataRequestsApi* | [**dataRequestsControllerReplyComment**](docs/DataRequestsApi.md#datarequestscontrollerreplycomment) | **POST** /data-requests/{id}/comments/{threadId}/entries | Reply to a data request comment pin
-*DataRequestsApi* | [**dataRequestsControllerRequestChanges**](docs/DataRequestsApi.md#datarequestscontrollerrequestchanges) | **POST** /data-requests/{id}/request-changes | Request changes on a delivered data request
-*DataRequestsApi* | [**dataRequestsControllerReroute**](docs/DataRequestsApi.md#datarequestscontrollerreroute) | **POST** /data-requests/{id}/reroute | Reroute a data request to another data-team group
-*DataRequestsApi* | [**dataRequestsControllerResolveComment**](docs/DataRequestsApi.md#datarequestscontrollerresolvecomment) | **PATCH** /data-requests/{id}/comments/{threadId}/resolve | Resolve or reopen a data request comment pin
-*DataRequestsApi* | [**dataRequestsControllerSubmit**](docs/DataRequestsApi.md#datarequestscontrollersubmit) | **POST** /data-requests/{id}/submit | Submit a draft data request to the routed group
-*DataRequestsApi* | [**dataRequestsControllerUpdateSpec**](docs/DataRequestsApi.md#datarequestscontrollerupdatespec) | **PUT** /data-requests/{id}/spec | Update the visual join canvas spec (optimistic concurrency)
-*DataRequestsApi* | [**dataRequestsControllerUpdateSql**](docs/DataRequestsApi.md#datarequestscontrollerupdatesql) | **PUT** /data-requests/{id}/sql | Hand-edit or regenerate the request SQL (data team only)
-*DataRequestsApi* | [**dataRequestsControllerWithdraw**](docs/DataRequestsApi.md#datarequestscontrollerwithdraw) | **POST** /data-requests/{id}/withdraw | Withdraw an open data request
 *EmbeddingsApi* | [**embeddingControllerBoilerplate**](docs/EmbeddingsApi.md#embeddingcontrollerboilerplate) | **GET** /sources/{sourceId}/boilerplate-clusters | Near-duplicate finding clusters in a source (repeated boilerplate)
 *EmbeddingsApi* | [**embeddingControllerBoilerplateGlobal**](docs/EmbeddingsApi.md#embeddingcontrollerboilerplateglobal) | **GET** /embeddings/boilerplate-clusters | Near-duplicate finding clusters across the corpus, optionally filtered to specific sources
 *EmbeddingsApi* | [**embeddingControllerChunks**](docs/EmbeddingsApi.md#embeddingcontrollerchunks) | **POST** /sources/{sourceId}/embeddings/chunks | Store asset chunk-to-content mappings
@@ -515,17 +536,6 @@ All URIs are relative to *http://localhost*
 *SemanticApi* | [**semanticControllerVocabularyValues**](docs/SemanticApi.md#semanticcontrollervocabularyvalues) | **GET** /semantic/vocabulary/values | Top observed values with counts, for the binding dialog
 *SettingsApi* | [**deploymentSettingsControllerGet**](docs/SettingsApi.md#deploymentsettingscontrollerget) | **GET** /runner-limits | Scan limits of this workspace: what is saved in Settings and what the chart or image sets
 *SettingsApi* | [**deploymentSettingsControllerUpdate**](docs/SettingsApi.md#deploymentsettingscontrollerupdate) | **PUT** /runner-limits | Set scan limits for this workspace; null hands a limit back to the chart or image. Scans at once can only be held below the installation-wide ceiling
-*SharedDatasetsApi* | [**sharedDatasetsControllerBlock**](docs/SharedDatasetsApi.md#shareddatasetscontrollerblock) | **POST** /shared-datasets/{id}/blocks | Block it from reading your table (or source): nobody reads it until lifted
-*SharedDatasetsApi* | [**sharedDatasetsControllerCreate**](docs/SharedDatasetsApi.md#shareddatasetscontrollercreate) | **POST** /shared-datasets | Share a query as a dataset
-*SharedDatasetsApi* | [**sharedDatasetsControllerDescribe**](docs/SharedDatasetsApi.md#shareddatasetscontrollerdescribe) | **POST** /shared-datasets/describe | What a query would be as a shared dataset: columns, inherited classification, inputs, whether you may share it
-*SharedDatasetsApi* | [**sharedDatasetsControllerGet**](docs/SharedDatasetsApi.md#shareddatasetscontrollerget) | **GET** /shared-datasets/{id} | One shared dataset (its asset id)
-*SharedDatasetsApi* | [**sharedDatasetsControllerList**](docs/SharedDatasetsApi.md#shareddatasetscontrollerlist) | **GET** /shared-datasets | Every shared dataset of the workspace
-*SharedDatasetsApi* | [**sharedDatasetsControllerOptions**](docs/SharedDatasetsApi.md#shareddatasetscontrolleroptions) | **GET** /shared-datasets/options | Whether you may share datasets here, and your groups
-*SharedDatasetsApi* | [**sharedDatasetsControllerPromote**](docs/SharedDatasetsApi.md#shareddatasetscontrollerpromote) | **POST** /shared-datasets/{id}/promote | Mark it promoted (ready), or take that back
-*SharedDatasetsApi* | [**sharedDatasetsControllerUnblock**](docs/SharedDatasetsApi.md#shareddatasetscontrollerunblock) | **DELETE** /shared-datasets/{id}/blocks/{blockId} | Lift a block
-*SharedDatasetsApi* | [**sharedDatasetsControllerUpdate**](docs/SharedDatasetsApi.md#shareddatasetscontrollerupdate) | **PATCH** /shared-datasets/{id} | Change the SQL, description or owning group (a new version)
-*SharedDatasetsApi* | [**sharedDatasetsControllerUses**](docs/SharedDatasetsApi.md#shareddatasetscontrolleruses) | **GET** /shared-datasets/uses | Shared datasets that read a table or any table of a source
-*SharedDatasetsApi* | [**sharedDatasetsControllerVersions**](docs/SharedDatasetsApi.md#shareddatasetscontrollerversions) | **GET** /shared-datasets/{id}/versions | Every saved version of its definition
 *SitemapApi* | [**sitemapControllerGetEntries**](docs/SitemapApi.md#sitemapcontrollergetentries) | **GET** /sitemap/entries | One chunk of detail-page ids + last-modified dates
 *SitemapApi* | [**sitemapControllerGetIndex**](docs/SitemapApi.md#sitemapcontrollergetindex) | **GET** /sitemap | Sitemap index: per-entity chunk counts and last-modified dates
 *SourcesApi* | [**cohortControllerPreview**](docs/SourcesApi.md#cohortcontrollerpreview) | **GET** /sources/{id}/cohort-weights | Preview the band split of a source\&#39;s cohorts for its next run
@@ -591,12 +601,10 @@ All URIs are relative to *http://localhost*
 - [AccessRequestTargetDto](docs/AccessRequestTargetDto.md)
 - [AddCaseFindingFiltersDto](docs/AddCaseFindingFiltersDto.md)
 - [AddCaseHypothesisRuleDto](docs/AddCaseHypothesisRuleDto.md)
-- [AddDataRequestCommentDto](docs/AddDataRequestCommentDto.md)
-- [AddDataRequestCommentReplyDto](docs/AddDataRequestCommentReplyDto.md)
-- [AddDataRequestCommentResponseDto](docs/AddDataRequestCommentResponseDto.md)
 - [AddEvidenceDto](docs/AddEvidenceDto.md)
 - [AddExclusionDto](docs/AddExclusionDto.md)
 - [AddFindingDto](docs/AddFindingDto.md)
+- [AddOutputPortDto](docs/AddOutputPortDto.md)
 - [AddThreadEntryDto](docs/AddThreadEntryDto.md)
 - [AgentActionGroupDto](docs/AgentActionGroupDto.md)
 - [AgentDetailDto](docs/AgentDetailDto.md)
@@ -642,12 +650,12 @@ All URIs are relative to *http://localhost*
 - [AssetSeverityCountsResponseDto](docs/AssetSeverityCountsResponseDto.md)
 - [AssetSimilarityDto](docs/AssetSimilarityDto.md)
 - [AssetUsageDto](docs/AssetUsageDto.md)
+- [AssetsOverviewDataProductsDto](docs/AssetsOverviewDataProductsDto.md)
 - [AssetsOverviewDto](docs/AssetsOverviewDto.md)
 - [AssetsOverviewGovernanceDto](docs/AssetsOverviewGovernanceDto.md)
 - [AssetsOverviewRawDto](docs/AssetsOverviewRawDto.md)
-- [AssetsOverviewSharedDto](docs/AssetsOverviewSharedDto.md)
 - [AssignGovernanceRoleDto](docs/AssignGovernanceRoleDto.md)
-- [AssistantControllerRespond200Response](docs/AssistantControllerRespond200Response.md)
+- [AssistantChatDto](docs/AssistantChatDto.md)
 - [AssistantControllerRespondRequest](docs/AssistantControllerRespondRequest.md)
 - [AssistantControllerRespondRequestMessagesInner](docs/AssistantControllerRespondRequestMessagesInner.md)
 - [AttachFindingsDto](docs/AttachFindingsDto.md)
@@ -656,7 +664,7 @@ All URIs are relative to *http://localhost*
 - [AuditEventDto](docs/AuditEventDto.md)
 - [AuditEventsResponseDto](docs/AuditEventsResponseDto.md)
 - [BlockDataConnectionDto](docs/BlockDataConnectionDto.md)
-- [BlockSharedDatasetDto](docs/BlockSharedDatasetDto.md)
+- [BlockDataProductInputDto](docs/BlockDataProductInputDto.md)
 - [BoardEndpointDto](docs/BoardEndpointDto.md)
 - [BoardItemDto](docs/BoardItemDto.md)
 - [BoardLinkCertainty](docs/BoardLinkCertainty.md)
@@ -673,6 +681,7 @@ All URIs are relative to *http://localhost*
 - [BoardTraceResponseDto](docs/BoardTraceResponseDto.md)
 - [BoardTraceSide](docs/BoardTraceSide.md)
 - [BoilerplateClusterDto](docs/BoilerplateClusterDto.md)
+- [BreakingSchemaChangeDto](docs/BreakingSchemaChangeDto.md)
 - [BulkDeleteRunnersDto](docs/BulkDeleteRunnersDto.md)
 - [BulkDeleteRunnersResponseDto](docs/BulkDeleteRunnersResponseDto.md)
 - [BulkIngestAssetsDto](docs/BulkIngestAssetsDto.md)
@@ -707,7 +716,6 @@ All URIs are relative to *http://localhost*
 - [CaseCleanupPreviewDto](docs/CaseCleanupPreviewDto.md)
 - [CaseCleanupResultDto](docs/CaseCleanupResultDto.md)
 - [CaseCleanupRulesDto](docs/CaseCleanupRulesDto.md)
-- [CaseDataRequestSummaryDto](docs/CaseDataRequestSummaryDto.md)
 - [CaseEventDto](docs/CaseEventDto.md)
 - [CaseEvidenceDto](docs/CaseEvidenceDto.md)
 - [CaseFindingDto](docs/CaseFindingDto.md)
@@ -723,13 +731,11 @@ All URIs are relative to *http://localhost*
 - [CaseLeadDto](docs/CaseLeadDto.md)
 - [CaseLinkedInquiryDto](docs/CaseLinkedInquiryDto.md)
 - [CaseListResponseDto](docs/CaseListResponseDto.md)
-- [CaseRequestGroupDto](docs/CaseRequestGroupDto.md)
 - [CaseResponseDto](docs/CaseResponseDto.md)
 - [CaseThreadKind](docs/CaseThreadKind.md)
 - [CaseThumbnailDto](docs/CaseThumbnailDto.md)
 - [CaseTimelineResponseDto](docs/CaseTimelineResponseDto.md)
 - [CaseworkCaseDto](docs/CaseworkCaseDto.md)
-- [CaseworkCaseKindBreakdownDto](docs/CaseworkCaseKindBreakdownDto.md)
 - [CaseworkCaseStatusBreakdownDto](docs/CaseworkCaseStatusBreakdownDto.md)
 - [CaseworkCasesDto](docs/CaseworkCasesDto.md)
 - [CaseworkInquiriesDto](docs/CaseworkInquiriesDto.md)
@@ -737,7 +743,9 @@ All URIs are relative to *http://localhost*
 - [CaseworkInquiryStatusBreakdownDto](docs/CaseworkInquiryStatusBreakdownDto.md)
 - [CaseworkLeadsDto](docs/CaseworkLeadsDto.md)
 - [CaseworkSummaryDto](docs/CaseworkSummaryDto.md)
-- [ClaimDataRequestDto](docs/ClaimDataRequestDto.md)
+- [CertificationGateCheckDto](docs/CertificationGateCheckDto.md)
+- [CertificationGateDto](docs/CertificationGateDto.md)
+- [ClaimDataProductDto](docs/ClaimDataProductDto.md)
 - [ClearCaseEscalationsDto](docs/ClearCaseEscalationsDto.md)
 - [ClearCaseEscalationsResponseDto](docs/ClearCaseEscalationsResponseDto.md)
 - [CliRunnerControllerUpdateRunnerStatusRequest](docs/CliRunnerControllerUpdateRunnerStatusRequest.md)
@@ -752,6 +760,7 @@ All URIs are relative to *http://localhost*
 - [ColumnLineageStepDto](docs/ColumnLineageStepDto.md)
 - [ColumnTermDto](docs/ColumnTermDto.md)
 - [ConnectionTestStatusDto](docs/ConnectionTestStatusDto.md)
+- [ConsumingDataProductUseDto](docs/ConsumingDataProductUseDto.md)
 - [ContractAppliedDto](docs/ContractAppliedDto.md)
 - [ContractImportResultDto](docs/ContractImportResultDto.md)
 - [ContractSkippedDto](docs/ContractSkippedDto.md)
@@ -766,7 +775,10 @@ All URIs are relative to *http://localhost*
 - [CreateCaseEventDto](docs/CreateCaseEventDto.md)
 - [CreateCustomDetectorDto](docs/CreateCustomDetectorDto.md)
 - [CreateDataConnectionDto](docs/CreateDataConnectionDto.md)
-- [CreateDataRequestDto](docs/CreateDataRequestDto.md)
+- [CreateDataProductAccessRequestDto](docs/CreateDataProductAccessRequestDto.md)
+- [CreateDataProductDomainDto](docs/CreateDataProductDomainDto.md)
+- [CreateDataProductDto](docs/CreateDataProductDto.md)
+- [CreateDataProductGrantDto](docs/CreateDataProductGrantDto.md)
 - [CreateDetectorNotebookExecutionDto](docs/CreateDetectorNotebookExecutionDto.md)
 - [CreateExternalRunnerDto](docs/CreateExternalRunnerDto.md)
 - [CreateFindingDto](docs/CreateFindingDto.md)
@@ -776,7 +788,6 @@ All URIs are relative to *http://localhost*
 - [CreateManualEdgeDto](docs/CreateManualEdgeDto.md)
 - [CreateNotebookExecutionDto](docs/CreateNotebookExecutionDto.md)
 - [CreateQueryRunDto](docs/CreateQueryRunDto.md)
-- [CreateSharedDatasetDto](docs/CreateSharedDatasetDto.md)
 - [CreateSourceDto](docs/CreateSourceDto.md)
 - [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
 - [CreateTenantWebhookDto](docs/CreateTenantWebhookDto.md)
@@ -802,33 +813,59 @@ All URIs are relative to *http://localhost*
 - [DataConnectionReadsDto](docs/DataConnectionReadsDto.md)
 - [DataConnectionScopeItemDto](docs/DataConnectionScopeItemDto.md)
 - [DataConnectionSecretDto](docs/DataConnectionSecretDto.md)
+- [DataProductAccessRequestDto](docs/DataProductAccessRequestDto.md)
+- [DataProductActorDto](docs/DataProductActorDto.md)
+- [DataProductAgentReadDto](docs/DataProductAgentReadDto.md)
+- [DataProductAudienceInputDto](docs/DataProductAudienceInputDto.md)
+- [DataProductCertificationDto](docs/DataProductCertificationDto.md)
+- [DataProductColumnDto](docs/DataProductColumnDto.md)
+- [DataProductConnectionUseDto](docs/DataProductConnectionUseDto.md)
+- [DataProductConsentChangeDto](docs/DataProductConsentChangeDto.md)
+- [DataProductConsentColumnDto](docs/DataProductConsentColumnDto.md)
+- [DataProductConsentReaderGroupDto](docs/DataProductConsentReaderGroupDto.md)
+- [DataProductConsentRequestDto](docs/DataProductConsentRequestDto.md)
+- [DataProductConsentUsageDto](docs/DataProductConsentUsageDto.md)
+- [DataProductConsumersDto](docs/DataProductConsumersDto.md)
+- [DataProductContextDto](docs/DataProductContextDto.md)
+- [DataProductDownstreamDto](docs/DataProductDownstreamDto.md)
+- [DataProductDto](docs/DataProductDto.md)
+- [DataProductExistingOptionDto](docs/DataProductExistingOptionDto.md)
+- [DataProductGlossaryTermDto](docs/DataProductGlossaryTermDto.md)
+- [DataProductGrantDto](docs/DataProductGrantDto.md)
+- [DataProductGroupDto](docs/DataProductGroupDto.md)
+- [DataProductHealthCauseDto](docs/DataProductHealthCauseDto.md)
+- [DataProductHealthSummaryDto](docs/DataProductHealthSummaryDto.md)
+- [DataProductInputConsentDto](docs/DataProductInputConsentDto.md)
+- [DataProductInputOptionDto](docs/DataProductInputOptionDto.md)
+- [DataProductInputPortDto](docs/DataProductInputPortDto.md)
+- [DataProductInputSuggestionDto](docs/DataProductInputSuggestionDto.md)
+- [DataProductInputSuggestionReasonDto](docs/DataProductInputSuggestionReasonDto.md)
+- [DataProductInputSuggestionsDto](docs/DataProductInputSuggestionsDto.md)
+- [DataProductOptionsDto](docs/DataProductOptionsDto.md)
+- [DataProductOutputPortDto](docs/DataProductOutputPortDto.md)
+- [DataProductPendingDecisionsDto](docs/DataProductPendingDecisionsDto.md)
+- [DataProductProposalDto](docs/DataProductProposalDto.md)
+- [DataProductReplacementDto](docs/DataProductReplacementDto.md)
+- [DataProductSlaMetadataDto](docs/DataProductSlaMetadataDto.md)
+- [DataProductSummaryDto](docs/DataProductSummaryDto.md)
+- [DataProductSunsetDto](docs/DataProductSunsetDto.md)
+- [DataProductUpstreamColumnDto](docs/DataProductUpstreamColumnDto.md)
+- [DataProductUsageDto](docs/DataProductUsageDto.md)
+- [DataProductVersionColumnDto](docs/DataProductVersionColumnDto.md)
+- [DataProductVersionDto](docs/DataProductVersionDto.md)
+- [DataProductVersionInputDto](docs/DataProductVersionInputDto.md)
+- [DataProductVersionPortDto](docs/DataProductVersionPortDto.md)
 - [DataQuerySettingsDto](docs/DataQuerySettingsDto.md)
-- [DataRequestActorRefDto](docs/DataRequestActorRefDto.md)
-- [DataRequestCheckResultDto](docs/DataRequestCheckResultDto.md)
-- [DataRequestCheckTableDto](docs/DataRequestCheckTableDto.md)
-- [DataRequestCommentThreadDto](docs/DataRequestCommentThreadDto.md)
-- [DataRequestDeliveryDto](docs/DataRequestDeliveryDto.md)
-- [DataRequestDescribeResultDto](docs/DataRequestDescribeResultDto.md)
-- [DataRequestDetailDto](docs/DataRequestDetailDto.md)
-- [DataRequestGroupRefDto](docs/DataRequestGroupRefDto.md)
-- [DataRequestListItemDto](docs/DataRequestListItemDto.md)
-- [DataRequestListResponseDto](docs/DataRequestListResponseDto.md)
-- [DataRequestLiveDatasetDto](docs/DataRequestLiveDatasetDto.md)
-- [DataRequestOptionsDto](docs/DataRequestOptionsDto.md)
-- [DataRequestPermissionsDto](docs/DataRequestPermissionsDto.md)
-- [DataRequestPinAnchorDto](docs/DataRequestPinAnchorDto.md)
-- [DataRequestPinDto](docs/DataRequestPinDto.md)
+- [DecideDataProductAccessRequestDto](docs/DecideDataProductAccessRequestDto.md)
+- [DecideInputConsentDto](docs/DecideInputConsentDto.md)
 - [DecisionsToCaseDto](docs/DecisionsToCaseDto.md)
 - [DecisionsToCaseResponseDto](docs/DecisionsToCaseResponseDto.md)
 - [DecisionsToInquiryDto](docs/DecisionsToInquiryDto.md)
 - [DecisionsToInquiryResponseDto](docs/DecisionsToInquiryResponseDto.md)
-- [DeclineDataRequestDto](docs/DeclineDataRequestDto.md)
 - [DeleteGlossaryTermResponseDto](docs/DeleteGlossaryTermResponseDto.md)
 - [DeleteRunnerResponseDto](docs/DeleteRunnerResponseDto.md)
-- [DeliverDataRequestDto](docs/DeliverDataRequestDto.md)
 - [DenyAccessRequestDto](docs/DenyAccessRequestDto.md)
 - [DeprecateGlossaryTermDto](docs/DeprecateGlossaryTermDto.md)
-- [DescribeSharedDatasetDto](docs/DescribeSharedDatasetDto.md)
 - [DetectorColumnClassification](docs/DetectorColumnClassification.md)
 - [DiscoveryRecentRunDto](docs/DiscoveryRecentRunDto.md)
 - [DiscoveryRunSourceDto](docs/DiscoveryRunSourceDto.md)
@@ -881,6 +918,11 @@ All URIs are relative to *http://localhost*
 - [ExploreStartersResponseDto](docs/ExploreStartersResponseDto.md)
 - [ExploreTermDto](docs/ExploreTermDto.md)
 - [ExploreViewDto](docs/ExploreViewDto.md)
+- [ExternalPortSpecDto](docs/ExternalPortSpecDto.md)
+- [ExternalPortUpstreamDto](docs/ExternalPortUpstreamDto.md)
+- [ExternalPortViewDto](docs/ExternalPortViewDto.md)
+- [ExternalTargetColumnDto](docs/ExternalTargetColumnDto.md)
+- [ExternalTargetDto](docs/ExternalTargetDto.md)
 - [FieldMappingDto](docs/FieldMappingDto.md)
 - [FinalizeIngestRunDto](docs/FinalizeIngestRunDto.md)
 - [FindingBulkOperationDto](docs/FindingBulkOperationDto.md)
@@ -929,9 +971,12 @@ All URIs are relative to *http://localhost*
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
+- [ImportOdpsDto](docs/ImportOdpsDto.md)
+- [ImportOdpsResultDto](docs/ImportOdpsResultDto.md)
 - [IngestEdgeDto](docs/IngestEdgeDto.md)
 - [InheritedColumnDto](docs/InheritedColumnDto.md)
 - [InheritedColumnSourceDto](docs/InheritedColumnSourceDto.md)
+- [InitialOutputPortInputDto](docs/InitialOutputPortInputDto.md)
 - [InquiryActivityDto](docs/InquiryActivityDto.md)
 - [InquiryLinkedCaseDto](docs/InquiryLinkedCaseDto.md)
 - [InquiryListResponseDto](docs/InquiryListResponseDto.md)
@@ -948,6 +993,7 @@ All URIs are relative to *http://localhost*
 - [LinkThreadSupportDto](docs/LinkThreadSupportDto.md)
 - [ListRunnersResponseDto](docs/ListRunnersResponseDto.md)
 - [LocationDto](docs/LocationDto.md)
+- [MakeMainVersionDto](docs/MakeMainVersionDto.md)
 - [MarkAllReadDto](docs/MarkAllReadDto.md)
 - [MatchOptionCustomDetectorDto](docs/MatchOptionCustomDetectorDto.md)
 - [MatchOptionFindingTypeDto](docs/MatchOptionFindingTypeDto.md)
@@ -963,6 +1009,8 @@ All URIs are relative to *http://localhost*
 - [MeResponseDto](docs/MeResponseDto.md)
 - [MeaningTermRefDto](docs/MeaningTermRefDto.md)
 - [MoveAssetColumnDto](docs/MoveAssetColumnDto.md)
+- [NextVersionDto](docs/NextVersionDto.md)
+- [NextVersionPortDto](docs/NextVersionPortDto.md)
 - [NotebookCellDto](docs/NotebookCellDto.md)
 - [NotebookDto](docs/NotebookDto.md)
 - [NotebookExecutionDto](docs/NotebookExecutionDto.md)
@@ -973,6 +1021,10 @@ All URIs are relative to *http://localhost*
 - [NotificationResponseDto](docs/NotificationResponseDto.md)
 - [NotificationsControllerDeleteNotification200Response](docs/NotificationsControllerDeleteNotification200Response.md)
 - [NotificationsControllerMarkAllRead200Response](docs/NotificationsControllerMarkAllRead200Response.md)
+- [OdpsExportDto](docs/OdpsExportDto.md)
+- [OutputPortDraftDto](docs/OutputPortDraftDto.md)
+- [OutputPortPreviewDto](docs/OutputPortPreviewDto.md)
+- [OutputPortSampleQueryDto](docs/OutputPortSampleQueryDto.md)
 - [ParseTrainingExamplesResponseDto](docs/ParseTrainingExamplesResponseDto.md)
 - [ParseTrainingExamplesSkippedReasonsDto](docs/ParseTrainingExamplesSkippedReasonsDto.md)
 - [ParsedTrainingExampleDto](docs/ParsedTrainingExampleDto.md)
@@ -988,9 +1040,11 @@ All URIs are relative to *http://localhost*
 - [PreviewCaseFindingFiltersDto](docs/PreviewCaseFindingFiltersDto.md)
 - [PreviewDiagnosticDto](docs/PreviewDiagnosticDto.md)
 - [PreviewInquiryDto](docs/PreviewInquiryDto.md)
+- [PreviewOutputPortDto](docs/PreviewOutputPortDto.md)
 - [PreviewResponseDto](docs/PreviewResponseDto.md)
-- [PromoteSharedDatasetDto](docs/PromoteSharedDatasetDto.md)
 - [ProposeCaseLeadDto](docs/ProposeCaseLeadDto.md)
+- [PublishDataProductVersionDto](docs/PublishDataProductVersionDto.md)
+- [PublishOutputPortResultDto](docs/PublishOutputPortResultDto.md)
 - [PullFromInquiryDto](docs/PullFromInquiryDto.md)
 - [PullFromInquiryResponseDto](docs/PullFromInquiryResponseDto.md)
 - [PurgeQueuedJobsResponseDto](docs/PurgeQueuedJobsResponseDto.md)
@@ -1020,6 +1074,7 @@ All URIs are relative to *http://localhost*
 - [QueryRunMaskDto](docs/QueryRunMaskDto.md)
 - [QueryRunRowFilterDto](docs/QueryRunRowFilterDto.md)
 - [QueryRunScanDto](docs/QueryRunScanDto.md)
+- [QueryTermDto](docs/QueryTermDto.md)
 - [QuickSearchAssetDto](docs/QuickSearchAssetDto.md)
 - [QuickSearchFindingDto](docs/QuickSearchFindingDto.md)
 - [QuickSearchRequestDto](docs/QuickSearchRequestDto.md)
@@ -1045,12 +1100,11 @@ All URIs are relative to *http://localhost*
 - [ReopenDecisionsDto](docs/ReopenDecisionsDto.md)
 - [ReopenDecisionsResponseDto](docs/ReopenDecisionsResponseDto.md)
 - [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
-- [RequestChangesDto](docs/RequestChangesDto.md)
-- [RerouteDataRequestDto](docs/RerouteDataRequestDto.md)
-- [ResolveDataRequestCommentDto](docs/ResolveDataRequestCommentDto.md)
-- [ResolveDataRequestCommentResponseDto](docs/ResolveDataRequestCommentResponseDto.md)
+- [RequestInputConsentDto](docs/RequestInputConsentDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
+- [ResultContractColumnDto](docs/ResultContractColumnDto.md)
 - [RetireOutOfScopeFindingsDto](docs/RetireOutOfScopeFindingsDto.md)
+- [RetypedColumnDto](docs/RetypedColumnDto.md)
 - [ReviewCaseLeadDto](docs/ReviewCaseLeadDto.md)
 - [ReviewCaseLeadsDto](docs/ReviewCaseLeadsDto.md)
 - [ReviewCaseLeadsResponseDto](docs/ReviewCaseLeadsResponseDto.md)
@@ -1114,11 +1168,14 @@ All URIs are relative to *http://localhost*
 - [RunnersChartsTimelineBucketDto](docs/RunnersChartsTimelineBucketDto.md)
 - [RunnersChartsTopSourceDto](docs/RunnersChartsTopSourceDto.md)
 - [RunnersChartsTotalsDto](docs/RunnersChartsTotalsDto.md)
+- [SaveAssistantChatDto](docs/SaveAssistantChatDto.md)
 - [SaveExploreViewDto](docs/SaveExploreViewDto.md)
+- [SaveOutputPortDraftDto](docs/SaveOutputPortDraftDto.md)
 - [SaveQualityRuleDto](docs/SaveQualityRuleDto.md)
 - [SaveQualityRuleDtoThreshold](docs/SaveQualityRuleDtoThreshold.md)
 - [SaveSavedQueryDto](docs/SaveSavedQueryDto.md)
 - [SaveTrainingExamplesDto](docs/SaveTrainingExamplesDto.md)
+- [SavedOutputPortDraftDto](docs/SavedOutputPortDraftDto.md)
 - [SavedQueryDto](docs/SavedQueryDto.md)
 - [ScanCacheEntryDto](docs/ScanCacheEntryDto.md)
 - [SearchAssetFindingDto](docs/SearchAssetFindingDto.md)
@@ -1172,19 +1229,6 @@ All URIs are relative to *http://localhost*
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
 - [SetWorkerQueuePausedDto](docs/SetWorkerQueuePausedDto.md)
-- [SharedDatasetActorDto](docs/SharedDatasetActorDto.md)
-- [SharedDatasetAudienceDto](docs/SharedDatasetAudienceDto.md)
-- [SharedDatasetBlockDto](docs/SharedDatasetBlockDto.md)
-- [SharedDatasetColumnDto](docs/SharedDatasetColumnDto.md)
-- [SharedDatasetDescriptionDto](docs/SharedDatasetDescriptionDto.md)
-- [SharedDatasetDto](docs/SharedDatasetDto.md)
-- [SharedDatasetGroupDto](docs/SharedDatasetGroupDto.md)
-- [SharedDatasetInputDto](docs/SharedDatasetInputDto.md)
-- [SharedDatasetOptionsDto](docs/SharedDatasetOptionsDto.md)
-- [SharedDatasetSummaryDto](docs/SharedDatasetSummaryDto.md)
-- [SharedDatasetUpstreamDto](docs/SharedDatasetUpstreamDto.md)
-- [SharedDatasetUseDto](docs/SharedDatasetUseDto.md)
-- [SharedDatasetVersionDto](docs/SharedDatasetVersionDto.md)
 - [SimilarFindingAssetDto](docs/SimilarFindingAssetDto.md)
 - [SimilarFindingDto](docs/SimilarFindingDto.md)
 - [SimilarFindingEvidenceAnalysisDto](docs/SimilarFindingEvidenceAnalysisDto.md)
@@ -1205,6 +1249,7 @@ All URIs are relative to *http://localhost*
 - [SplitPairResponseDto](docs/SplitPairResponseDto.md)
 - [StartRunnerDto](docs/StartRunnerDto.md)
 - [StopRunnerResponseDto](docs/StopRunnerResponseDto.md)
+- [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
 - [TenantEventDto](docs/TenantEventDto.md)
@@ -1250,6 +1295,7 @@ All URIs are relative to *http://localhost*
 - [TrainingExampleItemDto](docs/TrainingExampleItemDto.md)
 - [TrainingExamplesStatsDto](docs/TrainingExamplesStatsDto.md)
 - [TrainingExamplesStatsDtoByLabelValue](docs/TrainingExamplesStatsDtoByLabelValue.md)
+- [TransitionDataProductLifecycleDto](docs/TransitionDataProductLifecycleDto.md)
 - [UndoBatchDto](docs/UndoBatchDto.md)
 - [UndoBatchResponseDto](docs/UndoBatchResponseDto.md)
 - [UndoLogEntryDto](docs/UndoLogEntryDto.md)
@@ -1267,9 +1313,8 @@ All URIs are relative to *http://localhost*
 - [UpdateCaseHypothesisRuleDto](docs/UpdateCaseHypothesisRuleDto.md)
 - [UpdateCorrelationConfigDto](docs/UpdateCorrelationConfigDto.md)
 - [UpdateCustomDetectorDto](docs/UpdateCustomDetectorDto.md)
+- [UpdateDataProductDto](docs/UpdateDataProductDto.md)
 - [UpdateDataQuerySettingsDto](docs/UpdateDataQuerySettingsDto.md)
-- [UpdateDataRequestSpecDto](docs/UpdateDataRequestSpecDto.md)
-- [UpdateDataRequestSqlDto](docs/UpdateDataRequestSqlDto.md)
 - [UpdateEdgeDto](docs/UpdateEdgeDto.md)
 - [UpdateEmbeddingSettingsDto](docs/UpdateEmbeddingSettingsDto.md)
 - [UpdateEmbeddingSettingsResponseDto](docs/UpdateEmbeddingSettingsResponseDto.md)
@@ -1281,9 +1326,9 @@ All URIs are relative to *http://localhost*
 - [UpdateNotebookResponseDto](docs/UpdateNotebookResponseDto.md)
 - [UpdateNotificationAudienceDto](docs/UpdateNotificationAudienceDto.md)
 - [UpdateNotificationImportanceDto](docs/UpdateNotificationImportanceDto.md)
+- [UpdateOutputPortDto](docs/UpdateOutputPortDto.md)
 - [UpdateRunnerAssetStatusDto](docs/UpdateRunnerAssetStatusDto.md)
 - [UpdateRunnerLimitsDto](docs/UpdateRunnerLimitsDto.md)
-- [UpdateSharedDatasetDto](docs/UpdateSharedDatasetDto.md)
 - [UpdateSourceDto](docs/UpdateSourceDto.md)
 - [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
 - [UpdateTenantWebhookDto](docs/UpdateTenantWebhookDto.md)

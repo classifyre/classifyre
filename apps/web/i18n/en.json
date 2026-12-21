@@ -3,9 +3,105 @@
     "name": "Classifyre",
     "tagline": "Sovereign Data Governance Platform"
   },
-  "assistant": {
-    "open": "Ask the assistant",
-    "close": "Close the assistant"
+  "embeddedAssistant": {
+    "earlier": "Earlier ({{count}})",
+    "earlierHeading": "Earlier chats about this",
+    "newChat": "New chat",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Reading the page",
+    "stepsOne": "1 step",
+    "stepsMany": "{{count}} steps",
+    "pageChanged": "You changed the page since this answer",
+    "noAccess": "Your role does not include in-app AI in this workspace.",
+    "readOnly": "You can view this, but not change it, so the chat is off here.",
+    "noProvider": {
+      "title": "In-app AI is not set up",
+      "body": "Choose a provider for in-app AI in the settings. The chat then reads this page, looks up tables you may query and proposes changes you apply yourself.",
+      "openSettings": "Open settings",
+      "askAdmin": "Ask a workspace or instance administrator to choose a provider for in-app AI."
+    },
+    "proposal": {
+      "title": "Proposed change",
+      "pending": "Not applied yet",
+      "applied": "Applied",
+      "declined": "Not applied",
+      "undone": "Undone",
+      "saveDraft": "Save as draft",
+      "publish": "Publish",
+      "apply": "Apply",
+      "notThis": "Not this",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "reply": {
+      "declined": "Nothing changed. Say what is wrong with it, or what it should do instead.",
+      "stopped": "Stopped. Nothing was changed.",
+      "error": "No answer: {{message}}",
+      "failed": "the request failed"
+    },
+    "toast": {
+      "applyFailed": "Could not apply the change",
+      "undoFailed": "Could not undo the change",
+      "changedSince": "Changed since",
+      "changedSinceDetail": "What the chat changed was edited after it. Undo puts back what was there before the chat, over those edits.",
+      "undoAnyway": "Undo anyway"
+    },
+    "steps": {
+      "suggest_data_product_inputs": "Looking for tables",
+      "list_queryable_tables": "Listing tables you may query",
+      "query_data": "Reading data",
+      "list_data_products": "Listing Data Products",
+      "get_data_product": "Reading a Data Product",
+      "get_data_product_options": "Reading domains and teams",
+      "preview_data_product_port": "Trying the query",
+      "lookup_glossary": "Looking up the glossary",
+      "check_sql": "Checking the SQL",
+      "other": "Working"
+    },
+    "dataProduct": {
+      "placeholder": "Ask about this canvas…",
+      "untitled": "New Data Product",
+      "draft": "draft",
+      "emptyDraft": "Nothing is on the canvas yet. Say what this product should answer, and I'll find tables you may use and write the query.",
+      "emptyPort": "This output port has nothing on its canvas yet. Say what it should return, and I'll find tables and write the query.",
+      "reads": "This canvas reads {{tables}} and returns {{columns}}.",
+      "tableOne": "1 table",
+      "tableMany": "{{count}} tables",
+      "columnOne": "1 column",
+      "columnMany": "{{count}} columns",
+      "unsourced": "{{count}} of them have no source yet.",
+      "unsourcedOne": "One of them has no source yet.",
+      "problems": "The preview reports {{count}} problems.",
+      "problemsOne": "The preview reports a problem.",
+      "ask": {
+        "whyFailing": "Why does the preview fail?",
+        "fill": "Find sources for the {{count}} columns without one",
+        "findTables": "Which tables could answer this?",
+        "columns": "Start from the columns readers need",
+        "columnsPrefill": "I need these columns: ",
+        "explain": "What does this query return?",
+        "filter": "Add a filter or a grouping",
+        "combine": "How do I join these tables?",
+        "describe": "Suggest a name, description and domain",
+        "fillOne": "Find a source for the column without one",
+        "describeColumns": "Write descriptions for the {{count}} columns without one",
+        "describeColumnsOne": "Write a description for the column without one"
+      },
+      "prompt": {
+        "describeColumn": "Write a short description for the result column {{column}}, from what its source holds.",
+        "describeColumns": "Write a short description for each of these result columns, from what their sources hold: {{columns}}.",
+        "aboutTable": "What is in the table {{table}}, and how could it help this Data Product?"
+      }
+    },
+    "title": "AI chat",
+    "open": "Ask AI",
+    "close": "Close chat",
+    "askNext": "Ask next",
+    "suggestChange": "Ask for a change",
+    "popOut": "Pop out: float the chat over the page",
+    "dock": "Dock the chat back in the page",
+    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it."
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -198,7 +294,8 @@
       "casework": "Casework",
       "pipeline": "Pipeline"
     },
-    "agents": "Agents"
+    "agents": "Agents",
+    "dataProducts": "Data Products"
   },
   "glossary": {
     "title": "Entities & glossary",
@@ -1336,9 +1433,6 @@
       "connectionFailed": "Connection failed.",
       "incompleteSettings": "Source settings are incomplete. Please fix validation errors and try again.",
       "detectorsSaved": "Detector settings saved",
-      "setupAssistant": "Source Setup Assistant",
-      "editAssistant": "Source Edit Assistant",
-      "notebookUpdated": "The assistant updated the notebook",
       "customDraftName": "New custom source",
       "createFailed": "Could not create the source"
     },
@@ -1889,21 +1983,7 @@
       "raw": "Raw assets",
       "rawSub": "{{new}} new · {{updated}} updated",
       "governed": "Governed assets",
-      "governedSub": "{{certified}} certified · {{failing}} failing quality",
-      "shared": "Shared assets",
-      "sharedSub": "{{certified}} certified"
-    },
-    "sharedStatus": {
-      "title": "Status",
-      "lead": "{{count}} shared datasets",
-      "lifecycle": "Lifecycle",
-      "availability": "Can be read now",
-      "promoted": "{{count}} promoted",
-      "locked": "{{count}} locked for you"
-    },
-    "sharedFilter": {
-      "anyAvailability": "Any availability",
-      "promoted": "Promoted"
+      "governedSub": "{{certified}} certified · {{failing}} failing quality"
     },
     "explore": {
       "tab": "Explore",
@@ -2074,7 +2154,6 @@
     "addNew": "Add New Detector",
     "addNewDesc": "Create reusable custom detection logic with rulesets, classifiers, or entity extraction.",
     "create": "Create Detector",
-    "studioAssistant": "Detector Studio Assistant",
     "backToCustom": "Back to Custom Detectors",
     "trainNow": "Train Now",
     "sourcesUsing": "Sources using detector",
@@ -3003,41 +3082,10 @@
     "search": "Search cases…",
     "noInvestigations": "No cases found",
     "noInvestigationsHint": "Adjust filters to broaden your search.",
-    "noDataRequests": "No data requests found",
-    "noDataRequestsHint": "Start a new data request to ask a data team for a governed dataset.",
     "loading": "Loading cases…",
-    "kind": {
-      "INVESTIGATION": "Investigation",
-      "DATA_REQUEST": "Data request"
-    },
-    "requestStates": {
-      "DRAFT": "Draft",
-      "SUBMITTED": "Submitted",
-      "IN_PROGRESS": "In progress",
-      "CHANGES_REQUESTED": "Changes requested",
-      "DELIVERED": "Delivered",
-      "DECLINED": "Declined",
-      "WITHDRAWN": "Withdrawn"
-    },
     "page": {
       "newCase": "New case",
-      "newDataRequest": "New data request",
-      "tabAll": "All",
-      "tabInvestigations": "Investigations",
-      "tabDataRequests": "Data requests",
       "tabInquiries": "Inquiries"
-    },
-    "newPicker": {
-      "back": "Back to cases",
-      "title": "New case",
-      "description": "Choose what kind of case you want to open.",
-      "investigationTitle": "Investigation",
-      "investigationDescription": "Collect evidence, link inquiry watches, map hypotheses and reach a conclusion on the case board.",
-      "investigationAction": "Open investigation",
-      "investigationNoPermission": "Requires case editing permissions.",
-      "dataRequestTitle": "Data request",
-      "dataRequestDescription": "Sketch the tables, joins and columns you need and route the request to a data team for a governed shared dataset.",
-      "dataRequestAction": "Start data request"
     },
     "detail": {
       "notFound": "Case not found or you do not have access to view it.",
@@ -3124,10 +3172,6 @@
       "updatedAt": "Updated {{when}}",
       "newMatches": "New matches: {{count}}",
       "newMatchesHint": "New matches in the linked inquiry watches, waiting to be pulled into the case",
-      "routedTo": "Routed to {{group}}",
-      "deliveredVersion": "{{dataset}} · v{{version}}",
-      "emptyRequestCanvas": "No tables on the canvas yet",
-      "requester": "Requested by {{who}}",
       "stats": {
         "assets": "Assets",
         "findings": "Findings",
@@ -3168,14 +3212,13 @@
   "ai": {
     "ask": "Ask a question about this section...",
     "thinking": "Thinking",
-    "assistantFailed": "Assistant request failed",
-    "assistantQuickStart": "Assistant Quick Start",
-    "assistantQuickStartDesc": "Pick a template or start from blank. You can override everything later.",
     "start": "Start",
     "startBlank": "Start Blank",
     "startBlankDescription": "Begin with an empty form and configure the source from scratch.",
     "template": "Template",
-    "noTemplatesAvailable": "No templates available for this source yet."
+    "noTemplatesAvailable": "No templates available for this source yet.",
+    "quickStart": "Quick start",
+    "quickStartDesc": "Pick a template or start from blank. You can override everything later."
   },
   "mcp": {
     "tokenCreated": "MCP token created. Copy it now because it will not be shown again.",
@@ -3596,7 +3639,7 @@
     "saved": "AI provider settings saved",
     "title": "AI Provider",
     "configuration": "AI provider configuration",
-    "configurationDesc": "Configure which AI provider and model the API uses for assistant features. The API key is stored encrypted and never returned in plaintext.",
+    "configurationDesc": "Configure which AI provider and model the API uses for in-app AI. The API key is stored encrypted and never returned in plaintext.",
     "loading": "Loading AI provider settings…",
     "failedToLoad": "Failed to load AI provider settings",
     "provider": "Provider",
@@ -3620,7 +3663,7 @@
     "needApiKey": "Enter or keep an API key to test the provider",
     "testDescription": "Send a test code task to the configured AI provider",
     "sectionTitle": "AI Providers",
-    "sectionDesc": "Manage reusable AI provider credentials and assign a provider to the Assistant, AI Harness, or both. Keys are stored encrypted and never returned in plaintext.",
+    "sectionDesc": "Manage reusable AI provider credentials and assign a provider to in-app AI, the AI Harness, or both. Keys are stored encrypted and never returned in plaintext.",
     "name": "Name",
     "namePlaceholder": "e.g. Production Claude",
     "nameRequired": "Name is required",
@@ -3653,7 +3696,7 @@
     "newProvider": "New provider",
     "noProviders": "No AI providers yet. Add one to get started.",
     "defaultLabel": "Default provider",
-    "defaultDesc": "Used by the AI assistant and other AI features.",
+    "defaultDesc": "Used by the canvas chat and other AI features in the app.",
     "defaultBadge": "Default",
     "noDefault": "No default selected",
     "setDefault": "Set as default",
@@ -3669,22 +3712,22 @@
     "edit": "Edit",
     "test": "Test",
     "manageTitle": "Manage providers",
-    "manageDesc": "Assign a provider to enable the Assistant, AI Harness, or both. Clear an assignment to disable that feature. Credentials are encrypted at rest and never returned.",
+    "manageDesc": "Assign a provider to enable in-app AI, the AI Harness, or both. Clear an assignment to disable that feature. Credentials are encrypted at rest and never returned.",
     "assignmentSaved": "AI provider assignment saved",
-    "useForAssistant": "Use for AI Assistant",
-    "useForAssistantDesc": "Assign and enable this provider for interactive Assistant requests.",
+    "useForAssistant": "Use for in-app AI",
+    "useForAssistantDesc": "Assign this provider to the canvas chat and AI suggestions in the app.",
     "useForHarness": "Default for automated agents",
     "useForHarnessDesc": "Used by automated agents unless an agent selects a specific model.",
-    "assistantRole": "Assistant",
+    "assistantRole": "In-app AI",
     "harnessRole": "Agents",
-    "assistantBadge": "Assistant",
+    "assistantBadge": "In-app AI",
     "harnessBadge": "Agents default",
     "detectorBadgeOne": "1 detector",
     "detectorsBadge": "{{count}} detectors",
     "usedByDetectors": "Used by detectors",
     "deleteInUseHint": "Reassign the detectors using this provider before deleting it.",
-    "deleteAssistantHint": "This is the assistant model — pick another first.",
-    "deleteRoleHint": "Remove this provider's Assistant and Harness assignments before deleting it.",
+    "deleteAssistantHint": "This is the in-app AI model — pick another first.",
+    "deleteRoleHint": "Remove this provider's in-app AI and Harness assignments before deleting it.",
     "testType": "Test type",
     "testConnectionOption": "Connection",
     "testHarnessOption": "Harness capability",
@@ -3696,7 +3739,7 @@
     "runtimeAndPricing": "Runtime and pricing",
     "runtimeAndPricingDesc": "Describe the model limits and optional pricing used by Harness estimates.",
     "featureAssignments": "Feature assignments",
-    "featureAssignmentsDesc": "One provider may serve the Assistant, Harness, both, or neither.",
+    "featureAssignmentsDesc": "One provider may serve in-app AI, the Harness, both, or neither.",
     "credential": "Credential",
     "credentialDesc": "The API key is encrypted at rest and is never returned in plaintext.",
     "verification": "Provider verification",
@@ -3758,14 +3801,6 @@
       "allPassing": "Every rule passes",
       "howTo": "Add rules on an asset's Governance tab"
     },
-    "incoming": {
-      "label": "Incoming",
-      "requests": "Access requests waiting for you now",
-      "readsToday": "Reads today",
-      "readsPeriod": "Reads in {{days}} days",
-      "exports": "{{count}} exports",
-      "change": "{{change}} vs the {{days}} days before"
-    },
     "scope": {
       "label": "Whose assets",
       "mine": "Mine",
@@ -3805,18 +3840,16 @@
       "allClear": "Nothing waits on you right now.",
       "requests": "Access requests to decide",
       "noRequests": "Nobody is waiting for your decision.",
-      "dataRequests": "Data requests",
-      "dataRequestsTeam": "Waiting on my groups",
-      "dataRequestsMine": "My requests with news",
-      "dataRequestsRequestedBy": "by {{who}}",
-      "noDataRequests": "No data requests need your attention.",
       "failing": "Failing quality",
       "rulesFailing": "{{count}} failing",
       "unfinished": "Unfinished governance",
       "governFirst": "Govern these first",
       "reads": "{{reads}} reads · {{readers}} readers",
       "seeAll": "See all",
-      "agentReviews": "Flagged by your agents"
+      "agentReviews": "Flagged by your agents",
+      "consents": "Data Products asking to use your tables",
+      "proposals": "Proposed Data Products without a team",
+      "proposedBy": "proposed by {{name}}, {{when}}"
     },
     "missing": {
       "owner": "No owner",
@@ -3835,6 +3868,19 @@
       "updatedHint": "Read from a pre-aggregated index that refreshes automatically as findings arrive, which is why this page loads instantly instead of counting millions of rows.",
       "never": "Not yet built",
       "refresh": "Rebuild statistics now"
+    },
+    "dataProducts": {
+      "label": "Data Products",
+      "served": "Ready to use",
+      "healthy": "Healthy",
+      "attention": "Need attention",
+      "certified": "{{count}} certified",
+      "drafts": "Drafts: {{count}}",
+      "proposed": "Proposed: {{count}}"
+    },
+    "myDataProducts": {
+      "title": "Your Data Products",
+      "all": "All {{count}}"
     }
   },
   "explore": {
@@ -4200,8 +4246,9 @@
     "new": "New",
     "cases": "Cases",
     "investigation": "Investigation",
-    "dataRequest": "Data request",
-    "showPath": "Show the full path"
+    "showPath": "Show the full path",
+    "dataProducts": "Data Products",
+    "build": "Build"
   },
   "investigations": {
     "page": {
@@ -4626,7 +4673,6 @@
       "updated": "Inquiry Watch updated",
       "createFailed": "Failed to create inquiry watch",
       "updateFailed": "Failed to update inquiry watch",
-      "assistantTitle": "Inquiry Watch Builder Assistant",
       "loading": "Loading inquiry watch…",
       "optionsLoading": "Loading options…",
       "sourcesMultiselectPlaceholder": "Choose sources…",
@@ -7085,16 +7131,10 @@
       "ogDescription": "Title, severity, inquiry watches and evidence — start a new investigation case."
     },
     "cases": {
-      "title": "Cases — Investigations, Data Requests & Inquiry Watches",
-      "description": "Manage investigations and data requests in one place: collect evidence on the case board, build dataset requests visually and route them to data teams, or run inquiry watches.",
-      "ogTitle": "Cases — Investigations & Data Requests | Classifyre",
-      "ogDescription": "Investigations, visual data requests for governed shared datasets, and inquiry watches."
-    },
-    "dataRequestNew": {
-      "title": "New Data Request — Ask a Data Team for a Shared Dataset",
-      "description": "Create a new data request case. Choose the data team to route it to, pick your audience group, and sketch the tables, joins and columns you need.",
-      "ogTitle": "New Data Request — Shared Dataset Request | Classifyre",
-      "ogDescription": "Route a governed dataset request to a data team and design its SQL visually."
+      "title": "Cases — Investigations & Inquiry Watches",
+      "description": "Manage investigations in one place: collect evidence on the case board and let inquiry watches bring new findings to you.",
+      "ogTitle": "Cases — Investigations | Classifyre",
+      "ogDescription": "Investigations with evidence on a case board, and inquiry watches."
     },
     "duplicates": {
       "title": "Duplicate Review — Find Copies Across All Sources",
@@ -7247,6 +7287,10 @@
       "description": "See duplicate review’s pairs on a canvas: which documents gather the most copies, which sources they cross, and what else ties them. Filter by pattern, kind of match, score, review state and source, and dive into any document.",
       "ogTitle": "Explore Duplicates | Classifyre",
       "ogDescription": "Every duplicate, or the ones a filter picks, on one canvas — and a way into each document."
+    },
+    "dataProducts": {
+      "title": "Data Products",
+      "description": "Find, query and build governed Data Products."
     }
   },
   "cohorts": {
@@ -7680,13 +7724,33 @@
         "deny": "Access request declined",
         "withdraw": "Access request withdrawn"
       },
-      "shared-datasets": {
-        "create": "Dataset shared",
-        "update": "Dataset changed (new version)",
-        "promote": "Dataset promoted",
-        "unpromote": "Dataset no longer promoted",
-        "block": "Dataset blocked by a table it reads",
-        "unblock": "Dataset block lifted"
+      "data-products": {
+        "create": "Data Product created",
+        "update": "Data Product updated",
+        "remove": "Data Product deleted",
+        "add-output-port": "Output Port added",
+        "update-output-port": "Output Port updated",
+        "remove-output-port": "Output Port removed",
+        "publish-version": "Data Product version published",
+        "lifecycle": "Data Product lifecycle or badge changed",
+        "block-input": "Data Product input blocked",
+        "unblock-input": "Data Product input block lifted",
+        "propose": "Data Product proposed",
+        "claim": "Data Product claimed",
+        "certify": "Data Product certified",
+        "retire": "Data Product retired",
+        "version": {
+          "publish": "Version published",
+          "main": "Main version changed",
+          "serve": "Version made readable again",
+          "retire": "Version retired"
+        },
+        "output-port": {
+          "create": "Output Port published",
+          "update": "Output Port changed",
+          "delete": "Output Port removed",
+          "draft": "Output Port drafted"
+        }
       }
     },
     "agentAction": "Agent: {{action}}"
@@ -8017,10 +8081,11 @@
       "viewSql": "SQL",
       "openSourceSchemaHint": "Open Visual Schema for {{name}}",
       "openInSql": "Open in SQL",
-      "requestDataset": "Request as Dataset",
       "emptySqlHint": "Place and join tables on the canvas to generate SQL.",
-      "lockedTablesWarning": "{{count}} table(s) on the canvas are locked for direct queries. Request this selection as a governed shared dataset instead.",
-      "placeFirstN": "Place first {{count}} of {{total}}"
+      "lockedTablesWarning": "{{count}} table(s) on the canvas cannot be queried by you. A Data Product can still use them once their owner agrees.",
+      "placeFirstN": "Place first {{count}} of {{total}}",
+      "startProduct": "Start a Data Product",
+      "tooManyForProduct": "A Data Product canvas holds up to {{max}} tables. Remove some first."
     },
     "objectView": {
       "subtabs": {
@@ -8032,7 +8097,8 @@
         "findings": "Findings",
         "connections": "Connections",
         "access": "Access",
-        "definition": "Definition"
+        "definition": "Definition",
+        "activity": "Activity"
       },
       "showSql": "Show SQL",
       "hideSql": "Hide SQL",
@@ -8307,8 +8373,8 @@
         "rest": "the app",
         "mcp": "MCP",
         "sql": "SQL connections",
-        "dataset": "shared datasets",
-        "agent": "Agent"
+        "agent": "Agent",
+        "data_product": "Data Products"
       }
     },
     "totals": {
@@ -8489,7 +8555,7 @@
     },
     "contract": {
       "title": "Data contract",
-      "description": "This asset as an Open Data Contract Standard (ODCS v3.2) contract: description, team, columns with their access (clear, masked, hidden) and quality rules. Apply one to fill them in.",
+      "description": "This asset as a Linux Foundation / Bitol Open Data Contract Standard (ODCS v3.2) contract: description, team, columns with their access (clear, masked, hidden) and quality rules. Apply one to fill them in.",
       "yaml": "Download YAML",
       "json": "Download JSON",
       "import": "Apply a contract",
@@ -8935,269 +9001,6 @@
     "denied": "Request declined",
     "decideFailed": "Could not decide the request"
   },
-  "sharedDatasets": {
-    "badge": "Shared dataset",
-    "promoted": "Promoted",
-    "allDatasets": "All shared datasets",
-    "definitionTab": "Definition",
-    "activityTab": "Activity",
-    "state": {
-      "live": "Live",
-      "blocked": "Blocked",
-      "unavailable": "Cannot be read",
-      "retired": "Retired"
-    },
-    "page": {
-      "emptyLead": "Write a query on the Query data page and choose Share as dataset.",
-      "locked": "You cannot read it yet: open it to request access"
-    },
-    "share": {
-      "button": "Share as dataset",
-      "editButton": "Save as new version of {{name}}",
-      "title": "Share as dataset",
-      "editTitle": "New version of {{name}}",
-      "lead": "Other groups read the result without access to the tables it reads. Masks and classification of those tables carry over and cannot be loosened; their owners are told and can block it.",
-      "whatTitle": "What it is",
-      "domain": "Domain",
-      "name": "Name",
-      "sqlNameHint": "Readers query it as",
-      "description": "Description",
-      "descriptionHint": "What it shows and what it is for. Readers see this first.",
-      "ownTitle": "Who owns it, and what it inherits",
-      "owningGroup": "Owning group",
-      "pickGroup": "Pick a group of yours",
-      "owningGroupHint": "The tables are read with this group's access, checked on every read. You become its owner.",
-      "checking": "Checking the query…",
-      "inputs": "Reads {{count}} table(s)",
-      "youGovern": "You own or steward it",
-      "told": "{{list}} will be told",
-      "ungoverned": "No owner: nobody is told",
-      "groupReads": "group can read",
-      "groupCannot": "group cannot read",
-      "columns": "Columns and what they inherit",
-      "untraced": "Could not trace where {{list}} come(s) from: they take the strictest classification of all tables read. Name those columns explicitly to narrow it.",
-      "floorRule": "A shared dataset can make a column stricter than what it inherits, never show more.",
-      "audienceTitle": "Who reads it",
-      "audiencePlaceholder": "Groups that may read it",
-      "audienceSearch": "Find a group",
-      "audienceEmpty": "No group found",
-      "audienceHint": "Everyone with access to assets can find it; only these groups read it. You can give and remove access later on its Data tab, and others can request it.",
-      "submit": "Share",
-      "saveVersion": "Save version {{version}}",
-      "shared": "{{name}} is shared",
-      "savedVersion": "Version {{version}} saved"
-    },
-    "inherited": {
-      "tag": "From input",
-      "from": "Inherited from {{list}}",
-      "untraced": "Where this column comes from could not be traced: it takes the strictest classification of all tables read",
-      "floorHint": "The least it is guarded: the dataset can be stricter, never looser."
-    },
-    "overview": {
-      "noDescription": "No description yet.",
-      "owner": "Owner",
-      "noOwner": "No owner",
-      "owningGroup": "Owning group",
-      "owningGroupHint": "Its tables are read with this group's access.",
-      "version": "Version",
-      "versionValue": "{{version}}, changed {{date}}",
-      "promoted": "Promoted",
-      "promotedBy": "Promoted by {{name}}",
-      "notPromoted": "Not promoted",
-      "promote": "Promote",
-      "unpromote": "Take back",
-      "reads": "Reads {{count}} table(s)"
-    },
-    "definition": {
-      "title": "Definition",
-      "lead": "The SQL every read runs, live, over its tables as its owning group reads them.",
-      "query": "Query it",
-      "edit": "Edit on the Query data page",
-      "versions": "Versions",
-      "versionsLead": "Every change of the SQL, description or owning group is a version.",
-      "version": "Version {{version}}"
-    },
-    "columns": {
-      "title": "Columns",
-      "lead": "Each column with the table columns it comes from (column lineage) and the classification it inherits.",
-      "name": "Column",
-      "comesFrom": "Comes from",
-      "inherits": "Inherits",
-      "atLeast": "Readers get at least",
-      "readers": "Readers get",
-      "untraced": "not traced"
-    },
-    "inputs": {
-      "step": "Inputs",
-      "stepDesc": "The tables it reads, who answers for them, and whether one blocks it.",
-      "title": "Tables it reads",
-      "lead": "Their owners were told when it was shared and can block it. Their masks and classification carry into its columns.",
-      "answeredBy": "Answered for by {{list}}",
-      "blocks": "Blocks it"
-    },
-    "uses": {
-      "title": "Shared datasets using this",
-      "leadTable": "Saved queries that share columns of this table with other groups. Blocking one stops every read of it until you lift the block.",
-      "leadSource": "Saved queries that share columns of this source's tables with other groups. Blocking one stops every read of it until you lift the block.",
-      "by": "{{owner}} · {{group}}",
-      "reads": "{{count}} read(s) in 30 days",
-      "blocked": "Blocked by {{name}}",
-      "block": "Block",
-      "lift": "Lift block",
-      "reasonHint": "Why (its owner reads this)",
-      "blockConfirm": "Block it"
-    }
-  },
-  "dataRequest": {
-    "kindLabel": "Data request",
-    "form": {
-      "title": "New data request",
-      "subtitle": "Describe the dataset you need and route it to a data team. You can arrange tables and joins on the canvas next.",
-      "nameLabel": "Title",
-      "namePlaceholder": "Q3 revenue by region",
-      "purposeLabel": "Purpose",
-      "purposePlaceholder": "Explain what decision or report this dataset supports.",
-      "priorityLabel": "Priority",
-      "routeGroupLabel": "Route to data team",
-      "routeGroupPlaceholder": "Pick a data team",
-      "noRouteGroups": "No group holds dataset.publish in this workspace.",
-      "audienceGroupLabel": "Share with group",
-      "audienceGroupPlaceholder": "Pick your group",
-      "noAudienceGroups": "You are not a member of any group in this tenant.",
-      "submit": "Create draft",
-      "created": "Data request draft created.",
-      "preloadedFromSchema": "From Visual Schema: {{tables}} table(s), {{joins}} join(s)"
-    },
-    "rail": {
-      "title": "Catalog",
-      "searchPlaceholder": "Search tables or columns…",
-      "empty": "No matching tables.",
-      "lockedHint": "You cannot query this table directly; you can still place it so the data team builds the dataset.",
-      "addToCanvas": "Add to canvas",
-      "noColumns": "No columns available."
-    },
-    "canvas": {
-      "undo": "Undo",
-      "redo": "Redo",
-      "pinComment": "Pin comment",
-      "saving": "Saving…",
-      "unsaved": "Unsaved",
-      "saved": "Saved",
-      "emptyTitle": "Start drafting your dataset",
-      "emptyHint": "Drag tables from the catalog rail or click + to place them, then connect columns to build joins.",
-      "columnsKept": "kept",
-      "selectAll": "All",
-      "selectNone": "None",
-      "tableMissing": "Table no longer exists in the catalog.",
-      "commentTitle": "Comment",
-      "commentPlaceholder": "Leave a note for the data team or requester…",
-      "postComment": "Pin",
-      "replyPlaceholder": "Write a reply…",
-      "reply": "Reply",
-      "resolveComment": "Resolve",
-      "reopenComment": "Reopen"
-    },
-    "filters": {
-      "title": "Filters",
-      "empty": "No filters on this table yet.",
-      "valuePlaceholder": "Value",
-      "listPlaceholder": "Comma-separated values",
-      "add": "Add filter"
-    },
-    "topBar": {
-      "forAudience": "for {{group}}",
-      "declinedReason": "Declined"
-    },
-    "actions": {
-      "submit": "Submit",
-      "withdraw": "Withdraw",
-      "claim": "Claim",
-      "reroute": "Reroute",
-      "publishDataset": "Publish dataset",
-      "publishNewVersion": "Publish new version",
-      "publishNow": "Publish now",
-      "linkExisting": "Link existing",
-      "deliver": "Deliver",
-      "decline": "Decline",
-      "requestChanges": "Request changes"
-    },
-    "panel": {
-      "tabSql": "SQL",
-      "tabChecks": "Checks",
-      "tabPreview": "Preview",
-      "tabHistory": "History",
-      "sqlEditedBanner": "SQL edited by hand — joins are now notes",
-      "regenerate": "Regenerate from canvas",
-      "regenConfirmTitle": "Regenerate SQL from canvas?",
-      "regenConfirmBody": "This replaces the hand-edited SQL with SQL generated from the current canvas tables, joins, and filters.",
-      "regenerated": "SQL regenerated from canvas.",
-      "saveSql": "Save SQL",
-      "sqlUnsavedHint": "Unsaved SQL edits",
-      "sqlTeamHint": "Press Ctrl/Cmd+Enter to save hand-edited SQL",
-      "groupCanRun": "{{group}} can run this query",
-      "checkHasProblems": "Check reported issues"
-    },
-    "checks": {
-      "heading": "Checked as {{group}}",
-      "subheading": "Permissions, masks, and inherited floors are evaluated as the routed data team.",
-      "runDescribe": "Run full check",
-      "inputsTitle": "Input tables",
-      "noTables": "Add tables on the canvas to check access.",
-      "missing": "Missing",
-      "readable": "Readable",
-      "blocked": "No access",
-      "requestAccessForGroup": "Request access for {{group}}",
-      "maskedList": "Masked: {{cols}}",
-      "hiddenCount": "{{count}} hidden",
-      "describeFailed": "Could not describe this query as the routed group.",
-      "outputColumnsTitle": "Output columns ({{count}})",
-      "untraced": "Untraced"
-    },
-    "preview": {
-      "hint": "Preview runs as you (data team only). Requesters never see raw rows.",
-      "run": "Run preview",
-      "empty": "Run a preview to inspect output rows."
-    },
-    "history": {
-      "deliveriesTitle": "Deliveries",
-      "noDeliveries": "No dataset delivered yet.",
-      "versionsTitle": "Dataset versions",
-      "openDataset": "Open dataset",
-      "removedDataset": "Removed dataset"
-    },
-    "datasetStatus": {
-      "ok": "Available",
-      "retired": "Retired",
-      "blocked": "Blocked",
-      "unavailable": "Unavailable",
-      "removed": "Removed"
-    },
-    "dialogs": {
-      "rerouteTitle": "Reroute data request",
-      "rerouteBody": "Send this request to another data team holding dataset.publish.",
-      "linkTitle": "Link existing shared dataset",
-      "linkBody": "Pick a shared dataset already readable by {{group}}.",
-      "datasetLabel": "Shared dataset",
-      "datasetPlaceholder": "Choose a dataset",
-      "noteLabel": "Delivery note (optional)",
-      "declineTitle": "Decline data request",
-      "declineBody": "Tell the requester why this dataset cannot be provided.",
-      "reasonPlaceholder": "Explain why this request is declined…",
-      "changesTitle": "Request changes",
-      "changesBody": "Explain what should change in the next version. This is also posted as a comment.",
-      "changesPlaceholder": "Describe the columns, filters, or joins to adjust…"
-    },
-    "toast": {
-      "submitted": "Data request submitted.",
-      "withdrawn": "Data request withdrawn.",
-      "claimed": "Data request claimed.",
-      "rerouted": "Data request rerouted.",
-      "delivered": "Shared dataset delivered.",
-      "declined": "Data request declined.",
-      "changesRequested": "Changes requested.",
-      "conflictReloaded": "Updated elsewhere — reloaded latest version."
-    }
-  },
   "visualSchema": {
     "color": {
       "label": "Card color",
@@ -9209,7 +9012,8 @@
       "openData": "Open table data",
       "estimatedRows": "Estimated row count from last scan",
       "rowFilterActive": "Row filter applies to your view of this table",
-      "hiddenColumns": "+{{count}} hidden by governance"
+      "hiddenColumns": "+{{count}} hidden by governance",
+      "peekRows": "Peek rows"
     },
     "context": {
       "color": "Color",
@@ -9268,7 +9072,14 @@
       "onCanvas": "Placed on canvas",
       "tableCount": "{{count}} tables",
       "addSelected": "Add {{count}}",
-      "multiSelectHint": "Cmd/Ctrl+Click to multi-select"
+      "multiSelectHint": "Cmd/Ctrl+Click to multi-select",
+      "title": "Catalog",
+      "searchPlaceholder": "Search tables or columns…",
+      "empty": "No matching tables.",
+      "addToCanvas": "Add to canvas",
+      "noColumns": "No columns available.",
+      "lockedHint": "You cannot query this table yourself yet.",
+      "addTable": "Add {{table}}"
     },
     "inspector": {
       "properties": "Properties",
@@ -9289,7 +9100,18 @@
       "tablesCount": "Tables",
       "joinsCount": "Joins",
       "sourcesCount": "Sources",
-      "selectHint": "Select a table or join edge on the canvas to inspect and edit its properties."
+      "selectHint": "Select a table or join edge on the canvas to inspect and edit its properties.",
+      "askAboutTable": "Ask AI about this table",
+      "resultColumns": {
+        "title": "Result columns",
+        "empty": "The result has no columns yet.",
+        "noDescription": "No description yet",
+        "noSource": "No source yet",
+        "describeOne": "Describe with AI",
+        "describeAll": "Describe all with AI",
+        "describeMissing": "Describe {{count}} without a description",
+        "findSources": "Find sources for {{count}}"
+      }
     },
     "relations": {
       "filterPlaceholder": "Filter relations…",
@@ -9320,6 +9142,178 @@
     "lineage": {
       "openInExplore": "Open in Explore",
       "close": "Close"
+    },
+    "canvas": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "emptyHint": "Drag tables from the catalog rail or click + to place them, then connect columns to build joins.",
+      "columnsKept": "kept",
+      "selectAll": "All",
+      "selectNone": "None",
+      "tableMissing": "Table no longer exists in the catalog.",
+      "emptyTitle": "Start with a table"
+    },
+    "filters": {
+      "title": "Filters",
+      "empty": "No filters on this table yet.",
+      "valuePlaceholder": "Value",
+      "listPlaceholder": "Comma-separated values",
+      "add": "Add filter"
+    },
+    "suggested": {
+      "title": "These tables look connected. Link them?",
+      "more": "and {{count}} more",
+      "accept": "Link them",
+      "acceptAll": "Link all {{count}}",
+      "review": "Choose one by one",
+      "dismiss": "Not now",
+      "badge": "Possible links: {{count}}",
+      "linkOne": "Link {{columns}}",
+      "dismissOne": "Do not link {{columns}}"
+    },
+    "upstream": {
+      "toggle": "Data Product lineage",
+      "show": "Show what the Data Products were built from",
+      "hide": "Hide what the Data Products were built from",
+      "product": "Data Product",
+      "notScanned": "Not scanned yet",
+      "open": "Open {{name}} in a new tab"
+    },
+    "result": {
+      "title": "Result",
+      "columns": "{{count}} columns",
+      "preview": "Preview",
+      "linkColumns": "Link columns",
+      "fillWithAi": "Fill with AI",
+      "linkedToast": "Linked {{linked}} of {{total}} columns",
+      "nothingToLink": "Nothing is waiting for a source.",
+      "emptyTitle": "What should this return?",
+      "emptyAdd": "Add the columns you need",
+      "emptyOr": "or drag tables in from the catalog, and trim what comes in",
+      "emptyAi": "or describe it in the chat",
+      "addPlaceholder": "Add a column, or paste a list",
+      "addHint": "Enter adds it. Paste names, one per line or comma separated, to add many.",
+      "add": "Add",
+      "dropHere": "Drop a column here to add it",
+      "errors": {
+        "duplicate_name": "There is already a column called \"{{name}}\".",
+        "invalid_name": "Give the column a name.",
+        "too_many": "A result has at most 200 columns."
+      },
+      "source": {
+        "needsSource": "needs a source",
+        "fromSql": "from SQL",
+        "formula": "formula",
+        "count": "count rows",
+        "count_distinct": "distinct {{column}}",
+        "sum": "sum of {{column}}",
+        "avg": "average of {{column}}",
+        "min": "min of {{column}}",
+        "max": "max of {{column}}"
+      },
+      "mismatch": "Expected {{expected}}, is {{actual}}",
+      "types": {
+        "any": "Any",
+        "text": "Text",
+        "integer": "Whole number",
+        "decimal": "Decimal number",
+        "date": "Date",
+        "timestamp": "Date & time",
+        "boolean": "Yes/no"
+      },
+      "expect": {
+        "any": "anything",
+        "text": "text",
+        "integer": "a whole number",
+        "decimal": "a number",
+        "date": "a date",
+        "timestamp": "a date and time",
+        "boolean": "yes/no"
+      },
+      "whichOne": "Which one?",
+      "whichOneHint": "Several columns could feed \"{{name}}\".",
+      "menu": {
+        "describe": "Describe…",
+        "rename": "Rename",
+        "calculate": "Calculate",
+        "countRows": "Count rows",
+        "countDistinct": "Count distinct",
+        "sum": "Sum",
+        "avg": "Average",
+        "min": "Minimum",
+        "max": "Maximum",
+        "formula": "Formula…",
+        "linkTo": "Link to",
+        "unlink": "Unlink",
+        "remove": "Remove from result",
+        "noColumns": "No tables on the canvas"
+      },
+      "chips": {
+        "filter": "Filter",
+        "filterCount": "Filter · {{count}}",
+        "filterHint": "Rows of each table can be filtered.",
+        "sort": "Sort",
+        "sortBy": "Sort · {{names}}",
+        "limit": "Limit",
+        "limitN": "Limit {{count}}",
+        "distinct": "Distinct",
+        "grouped": "Grouped by {{names}}",
+        "groupedNone": "Grouped: one row",
+        "groupedHint": "A count or sum is in the result: one row per value of the other columns.",
+        "keptAsWritten": "Kept as written",
+        "addSort": "Add a sort",
+        "noTables": "Add a table to filter its rows.",
+        "asc": "Ascending",
+        "desc": "Descending",
+        "noLimit": "No limit",
+        "limitPlaceholder": "Rows, e.g. 100",
+        "apply": "Apply",
+        "clear": "Clear",
+        "removeSort": "Remove sort by {{name}}"
+      },
+      "writtenInSql": "Written in SQL: the columns are what the query returns. Change names in the SQL; describe them here.",
+      "rowActions": "Actions for {{name}}",
+      "reorder": "Drag to reorder {{name}}",
+      "panel": {
+        "title": "Result column",
+        "back": "Back",
+        "name": "Name",
+        "description": "Description",
+        "descriptionPlaceholder": "What does this column mean? Readers and the canvas chat see this.",
+        "type": "Expected type",
+        "actualType": "The query returns {{type}}.",
+        "examples": "Examples",
+        "examplePlaceholder": "Add an example value, Enter adds it",
+        "examplesHint": "Up to 5. They help link the right column and show readers what to expect.",
+        "removeExample": "Remove example {{example}}",
+        "term": "Glossary term",
+        "source": "Values come from",
+        "fromSql": "The SQL you wrote.",
+        "needsSource": "Nothing yet. Link a column or write a formula.",
+        "noTables": "Add a table to the canvas to link a column.",
+        "linkPlaceholder": "Link a column…",
+        "writeFormula": "Write a formula…",
+        "editFormula": "Edit as formula…"
+      },
+      "formula": {
+        "title": "Formula for {{name}}",
+        "hint": "One SQL expression, e.g. d.amount_eur * 0.2 or upper(d.region). Use the tables' aliases.",
+        "aliases": "Tables:"
+      }
+    },
+    "preview": {
+      "title": "Preview",
+      "result": "Result",
+      "table": "Table {{alias}}",
+      "firstRows": "first {{count}} rows",
+      "stale": "Changed since this ran",
+      "running": "Running…",
+      "run": "Run",
+      "runAgain": "Run again",
+      "close": "Close preview",
+      "nothing": "Add a column to the result to preview it.",
+      "failed": "The preview didn't run",
+      "noRows": "The query returned no rows."
     }
   },
   "agents": {
@@ -9477,5 +9471,836 @@
       "markHandled": "Mark handled",
       "dismiss": "Dismiss"
     }
+  },
+  "dataProducts": {
+    "storefront": {
+      "title": "Data Products",
+      "subtitle": "Data that is ready to use: one address, one contract, and masks that stay on. Built from your tables or from other Data Products.",
+      "searchPlaceholder": "Search Data Products by name, slug, domain, or tag…",
+      "gridView": "Card grid view",
+      "tableView": "Table view",
+      "emptyTitle": "No Data Products yet",
+      "emptyDescription": "Start one here and draft it on the canvas, or start from a query in the SQL workbench.",
+      "noMatchTitle": "No Data Product matches",
+      "noMatchDescription": "Clear a filter or search for something else.",
+      "updating": "Updating…",
+      "count": "{{count}} Data Products"
+    },
+    "fields": {
+      "name": "Name",
+      "slug": "SQL slug",
+      "portName": "Port name",
+      "description": "Description",
+      "intendedAudience": "Intended audience",
+      "owningGroup": "Owning group",
+      "owner": "Owner",
+      "stewards": "Stewards",
+      "version": "Version",
+      "ports": "Ports",
+      "tags": "Tags (comma-separated)",
+      "glossaryTerms": "Glossary terms",
+      "updatedAt": "Last updated",
+      "domains": "Domains"
+    },
+    "sla": {
+      "freshnessTarget": "Freshness target",
+      "supportChannel": "Support channel"
+    },
+    "filters": {
+      "allDomains": "All domains",
+      "badge": "Badge",
+      "allBadges": "All badges",
+      "health": "Health",
+      "allHealth": "All health",
+      "lifecycle": "Lifecycle",
+      "allLifecycles": "All lifecycles",
+      "needsAttention": "Needs attention",
+      "everyone": "All",
+      "mine": "Mine",
+      "allBuilt": "Built anywhere"
+    },
+    "health": {
+      "healthy": "Healthy",
+      "ok": "Healthy",
+      "degraded": "Degraded",
+      "blocked": "Blocked",
+      "unavailable": "Unavailable",
+      "retired": "Retired",
+      "draft": "Draft"
+    },
+    "badge": {
+      "none": "Standard",
+      "promoted": "Promoted",
+      "certified": "Certified",
+      "product": "Data Product"
+    },
+    "lifecycle": {
+      "draft": "Draft",
+      "active": "Active",
+      "deprecated": "Deprecated",
+      "retired": "Retired",
+      "proposed": "Proposed"
+    },
+    "portType": {
+      "live_sql": "Live SQL",
+      "external_table": "Built elsewhere"
+    },
+    "actions": {
+      "newProduct": "New Data Product",
+      "publishFromQuery": "Publish from SQL",
+      "importOdps": "Import ODPS file",
+      "requestAccess": "Request access",
+      "lifecycleCertify": "Lifecycle & Certify",
+      "edit": "Edit",
+      "queryInBrowser": "Query in browser",
+      "retire": "Retire"
+    },
+    "card": {
+      "portsCount": "Outputs: {{count}}",
+      "inputsCount": "Inputs: {{count}}",
+      "gatewayOpen": "SQL open"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "ports": "Output ports",
+      "access": "Access",
+      "versions": "Versions",
+      "activity": "Activity"
+    },
+    "detail": {
+      "notFound": "Data Product not found.",
+      "retireDesc": "Nobody can read it any more and it leaves the list. Its history, its terms and its SQL address stay. The Lifecycle filter “Retired” still finds it.",
+      "retiredToast": "{{name}} is retired."
+    },
+    "overview": {
+      "purposeKicker": "Contract & scope",
+      "purposeTitle": "Business purpose",
+      "noDescription": "No description provided yet.",
+      "ownershipKicker": "Accountability",
+      "ownershipTitle": "Ownership & SLA"
+    },
+    "ports": {
+      "addButton": "Add Output Port",
+      "addTitle": "Add Output Port",
+      "empty": "No output ports yet. Add one to draft what consumers get.",
+      "confirmRemove": "Remove Output Port {{name}}?",
+      "removedToast": "Removed Output Port {{name}}.",
+      "columnCounts": "{{count}} columns · {{masked}} masked",
+      "unpublishedChanges": "unpublished changes",
+      "remove": "Remove output port {{name}}",
+      "confirmRemoveDesc": "Queries and reports that read it stop working. This cannot be undone.",
+      "removeAction": "Remove port",
+      "draftTab": "{{name}} (draft)"
+    },
+    "portCard": {
+      "parentLabel": "Data Product Output Port",
+      "openProduct": "Open Data Product"
+    },
+    "definition": {
+      "title": "Port definition",
+      "noSql": "Nothing drafted yet. Open the builder to pull in tables."
+    },
+    "columns": {
+      "kicker": "Strict-floor schema",
+      "title": "Output columns",
+      "name": "Column",
+      "type": "Type",
+      "upstream": "Upstream lineage",
+      "strictFloor": "Inherited floor",
+      "effectiveMask": "Effective protection"
+    },
+    "inherited": {
+      "tag": "Inherited",
+      "floorHint": "Strict-floor protection cannot be weakened below upstream classification.",
+      "from": "Inherited from {{list}}",
+      "untraced": "Column expression could not be traced to a single upstream column (fail-closed)."
+    },
+    "inputs": {
+      "title": "Input Ports",
+      "empty": "No upstream Input Ports detected yet.",
+      "step": "Input Ports",
+      "stepDesc": "Upstream tables and Data Products read by this Output Port.",
+      "accessLost": "Group access lost",
+      "description": "The tables and Data Products it reads, and whether their owners agreed.",
+      "table": "Table",
+      "kind": "Kind",
+      "readBy": "Read by port",
+      "approval": "Approval",
+      "why": "Why"
+    },
+    "uses": {
+      "kicker": "Downstream impact",
+      "title": "Consuming Data Products",
+      "subtitle": "Data Product Output Ports that declare this asset as an Input Port. Blocking takes effect immediately.",
+      "empty": "No Data Products consume this asset yet.",
+      "active": "Active",
+      "meta": "Owner: {{owner}} · Group: {{group}} · {{reads}} reads (30d)",
+      "reasonPrefix": "Blocked reason:",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockDialogTitle": "Block Data Product input",
+      "blockDialogDesc": "Stop {{name}} from reading this upstream source immediately. Consumers will see a fail-closed blocked status.",
+      "blockReasonLabel": "Reason (shown to product owners)",
+      "blockReasonPlaceholder": "Explain why downstream consumption is paused…",
+      "blockConfirm": "Block input",
+      "blockedToast": "Blocked {{name}}.",
+      "unblockedToast": "Unblocked {{name}}."
+    },
+    "access": {
+      "gatewayTitle": "Open to SQL connections",
+      "gatewayDesc": "When enabled, authorised consumers can connect Power BI, Tableau, DBeaver, or psql using a product-scoped SQL connection.",
+      "gatewayOpened": "Data Product opened to SQL connections.",
+      "gatewayClosed": "Data Product closed to SQL connections.",
+      "grantsKicker": "Consumer audience",
+      "grantsTitle": "Granted groups",
+      "grantGroup": "Grant group",
+      "grantGroupDesc": "Grant data-reader access across all Output Ports of this Data Product.",
+      "grantConfirm": "Grant access",
+      "grantedToast": "Group access granted.",
+      "grantRevoked": "Group grant revoked.",
+      "noGrants": "No audience groups granted yet. Only the owning group can query this product.",
+      "group": "Group",
+      "role": "Role",
+      "expires": "Expires",
+      "noExpiry": "Never",
+      "grantedBy": "Granted by",
+      "revoke": "Revoke",
+      "requestsKicker": "Self-service queue",
+      "requestsTitle": "Access requests",
+      "noRequests": "No access requests yet.",
+      "approve": "Approve",
+      "deny": "Deny",
+      "requestApproved": "Access request approved and group granted.",
+      "requestDenied": "Access request denied.",
+      "requestDialogTitle": "Request access to {{name}}",
+      "requestDialogDesc": "Submit a group access request to the Data Product owner.",
+      "reasonLabel": "Business justification",
+      "durationDays": "Duration (days)",
+      "requestedToast": "Access request submitted.",
+      "lockedPort": "You have no access to this Data Product yet. One request covers all its output ports.",
+      "onProduct": "Access is given on the Data Product {{name}} and covers all its output ports.",
+      "openTab": "Manage access",
+      "portsTitle": "Single ports",
+      "portsDesc": "Access that belongs to one port only: groups that got it on the port itself, requests for masked columns in clear, and SQL connections that read it.",
+      "portOnly": "Only this port",
+      "portDetails": "Requests and connections"
+    },
+    "versions": {
+      "title": "Versions",
+      "intro": "Readers get v{{version}}. An older version is retired when a new one replaces it, unless you keep it at its own address.",
+      "introNone": "Publish an output port to make the first version.",
+      "empty": "No version yet. The first one is made when you publish an output port.",
+      "version": "Version",
+      "whatChanged": "What changed",
+      "published": "Published",
+      "readsDays": "Reads, {{days}} days",
+      "people": "People: {{count}}",
+      "lastRead": "Last read",
+      "never": "Never",
+      "actions": "Actions",
+      "actionsFor": "Actions for v{{version}}",
+      "next": "Next version",
+      "theNext": "the new version",
+      "unpublishedIn": "Unpublished changes in {{ports}}",
+      "unpublishedNote": "Unpublished changes in {{ports}}. Readers still get v{{version}}.",
+      "seeChanges": "See changes",
+      "notYet": "Not published. Readers still get v{{version}}.",
+      "notYetFirst": "Not published yet. Nobody can read it.",
+      "editDraft": "Edit the draft",
+      "noSummary": "No description",
+      "see": "See what is in it",
+      "makeMain": "Make it the main version",
+      "makeMainConfirm": "Make main version",
+      "makeMainTitle": "Make v{{version}} the main version?",
+      "makeMainDesc": "Everyone who reads the product gets v{{version}} right away. Your unpublished changes stay. Output ports that v{{version}} does not have stay as they are.",
+      "mainToast": "v{{version}} is the main version now.",
+      "serve": "Make it readable again",
+      "keptToast": "v{{version}} can be read at its own address.",
+      "retire": "Retire version",
+      "retireTitle": "Retire v{{version}}?",
+      "retireDesc": "Queries that use its own address stop working. You can make it readable again later.",
+      "retiredToast": "v{{version}} is retired.",
+      "neverRead": "Nobody has read v{{version}} in the past year.",
+      "readsNote": "Reads of v{{version}} in the last {{days}} days: {{reads}}. People: {{readers}}. Last read: {{when}}.",
+      "publishButton": "Publish next version",
+      "publishNumber": "Publish v{{version}}",
+      "publishTitle": "Publish v{{version}}",
+      "publishTitleOpen": "Publish the next version",
+      "publishDesc": "Your drafts become what readers get. Removed or retyped columns make it a major version.",
+      "publishedToast": "Published v{{version}}.",
+      "nothingChanged": "Nothing changed since the last version.",
+      "port": "Output port",
+      "forReaders": "What changes for readers",
+      "newPort": "New output port",
+      "sameColumns": "Same columns, different SQL",
+      "addedColumns": "New columns: {{columns}}.",
+      "removedColumns": "Removed columns: {{columns}}.",
+      "retypedColumns": "Changed types: {{columns}}.",
+      "removedPorts": "Removed output ports: {{ports}}.",
+      "breaking": "Breaks queries",
+      "waitingFor": "Needs the approval of the owner of {{tables}}",
+      "askOwners": "Ask the owners",
+      "summaryLabel": "What changed",
+      "summaryPlaceholder": "Leaves out cancelled orders",
+      "contents": "Contents",
+      "reads": "Reads",
+      "sqlNotKept": "Published before versions kept their SQL, so it cannot be served again.",
+      "noPorts": "No output ports were published with it.",
+      "publishedOn": "Published {{when}} by {{name}}.",
+      "draftDesc": "What the drafts say now. It becomes the next version when you publish it.",
+      "ownReads": "At its own address",
+      "mainReads": "While it was the main version, {{from}} to {{to}}",
+      "mainReadsNow": "As the main version, since {{from}}",
+      "neverServed": "Nobody could read this version yet.",
+      "state": {
+        "draft": "Draft",
+        "main": "Main",
+        "available": "Available",
+        "retired": "Retired"
+      },
+      "change": {
+        "added": "New",
+        "changed": "Changed"
+      },
+      "choice": {
+        "label": "The version readers get now",
+        "title": "What happens to v{{current}}?",
+        "retire": "Retire v{{current}}",
+        "retireHint": "Everyone gets v{{next}} at the same address. You can bring v{{current}} back later.",
+        "keep": "Keep v{{current}} readable",
+        "keepHint": "Everyone gets v{{next}}. Who still needs v{{current}} adds {{address}} to the table name.",
+        "beside": "Leave v{{current}} as the main version",
+        "besideHint": "Only who adds {{address}} to the table name gets v{{next}}. Make it the main version when it is ready."
+      },
+      "breakingBeside": "This version breaks what readers use. It is served next to the main version until you make it main, so nobody's dashboard breaks today."
+    },
+    "lifecycleDialog": {
+      "title": "Lifecycle & Certification",
+      "subtitle": "Where this Data Product stands, and who vouches for it.",
+      "lifecycleLabel": "Lifecycle state",
+      "badgeLabel": "Trust badge",
+      "gateTitle": "Certification Gate",
+      "updatedToast": "Lifecycle and badge updated.",
+      "stage": {
+        "draft": "Being built. Nothing to rely on yet.",
+        "active": "In use and maintained.",
+        "deprecated": "Still readable. Readers should move on.",
+        "retired": "Nobody can read it any more."
+      },
+      "trust": {
+        "none": "No one vouches for it yet.",
+        "promoted": "Its team recommends it.",
+        "certified": "Checked, and safe to build on."
+      },
+      "claimFirst": "A team has to claim it first.",
+      "publishFirst": "Publish an output port first.",
+      "checksOpen": "Open checks: {{count}}. Overview lists them.",
+      "needsCertifier": "Only a certifier can give this badge.",
+      "gateCount": "{{passed}} of {{total}} checks passed",
+      "checkPassed": "Passed",
+      "checkOpen": "Open",
+      "needsOwner": "Only its owners can change this.",
+      "sunsetDate": "Readable until",
+      "sunsetHint": "On that day it retires by itself. Reader groups and the teams of products built on it hear now, and again a week before.",
+      "replacement": "Use instead",
+      "noReplacement": "No replacement",
+      "deprecationNote": "Note for readers (optional)",
+      "recertify": "Certify it again: {{reason}}"
+    },
+    "edit": {
+      "stepBasics": "Name, domains, description",
+      "basicsDesc": "The SQL address stays the same, so nothing that reads it breaks.",
+      "usage": "How to use it",
+      "stepUsage": "Audience, support, agents",
+      "saveDetails": "Save details",
+      "detailsSaved": "Details saved",
+      "savedToast": "Details saved.",
+      "publishPort": "Publish {{name}}",
+      "versionNote": "People read version {{version}} now. Your draft replaces it once you publish, as a new version."
+    },
+    "odps": {
+      "exportDesc": "Linux Foundation / Bitol Open Data Product Standard (ODPS v1.1.0). Each output port has its own data contract (ODCS v3.2.0), in the ZIP with the product.",
+      "importTitle": "Import an ODPS file",
+      "importDesc": "Checks the file against ODPS v1.1.0 and creates the Data Product. Ports that still need SQL or an approval start as drafts.",
+      "validateDryRun": "Validate (dry run)",
+      "importApply": "Import Data Product",
+      "importedToast": "Imported Data Product \"{{name}}\".",
+      "button": "Standard files",
+      "exportTitle": "{{name}} as ODPS v1.1.0",
+      "bundle": "Product and contracts (ZIP)",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "publish": {
+      "button": "Publish as Data Product",
+      "modeNew": "New Data Product",
+      "modeAddPort": "Add port to existing",
+      "sqlAddressLabel": "SQL address",
+      "selectProduct": "Target Data Product",
+      "namePlaceholder": "Revenue Analytics",
+      "selectGroup": "Select a group",
+      "owningGroupHint": "This group answers for the product. Its queries run with the access of the group, and masks stay on.",
+      "descriptionPlaceholder": "What business question does this Data Product answer?",
+      "audienceLabel": "Initial consumer groups (optional)",
+      "audiencePlaceholder": "Select groups to grant read access",
+      "previewHeading": "Inputs and masks",
+      "breakingWarning": "Breaking schema change detected (recommended {{bump}} bump). Removed columns: {{removed}}",
+      "columnsPreview": "Output columns",
+      "readyToPublish": "All upstream inputs verified and ready to publish.",
+      "publishButton": "Publish Data Product",
+      "addPort": "Add Output Port",
+      "createdToast": "Published Data Product {{name}}.",
+      "askApproval": "Save and ask for approval",
+      "startedToast": "Draft {{name}} created.",
+      "waitingToast": "{{name}} is saved as a draft until the table owners approve.",
+      "proposedToast": "{{name}} proposed.",
+      "needsConsent": "Some tables still need their owner's approval. They are asked when you publish.",
+      "inClear": "in clear"
+    },
+    "builder": {
+      "open": "Open builder",
+      "publish": "Publish",
+      "ask": "Ask for approval ({{count}})",
+      "askedToast": "The owners have been asked.",
+      "publishedToast": "{{name}} is live.",
+      "waitingToast": "Not published yet. Waiting for approval of: {{tables}}",
+      "conflict": "Someone else saved this draft. Reload to continue from their version; your last changes are not saved.",
+      "reload": "Reload",
+      "notSaved": "The draft could not be saved, so nothing was published.",
+      "readOnly": "Read only",
+      "save": {
+        "saved": "Draft saved",
+        "unsaved": "Unsaved changes",
+        "saving": "Saving…",
+        "conflict": "Changed by someone else",
+        "error": "Not saved. The next change tries again."
+      },
+      "noPort": "This Data Product has no output port yet. Add one to start drafting.",
+      "emptySql": "Drag a table in and join it, or write the SQL here.",
+      "rebuild": "Rebuild from canvas",
+      "rebuildTitle": "Replace your SQL?",
+      "rebuildDesc": "The SQL is written again from the tables and joins on the canvas. Your own changes to it are lost.",
+      "inputsTab": "Inputs",
+      "try": "Try it",
+      "tryHint": "Runs with your own rights. Consumers see the masks above.",
+      "rail": {
+        "catalog_asset": "Catalog",
+        "catalog_asset_hint": "Tables without an owner. Free to use; detected personal data stays masked.",
+        "governed_asset": "Governed assets",
+        "governed_asset_hint": "Tables with an owner, who has to agree unless you are one of them.",
+        "upstream_output_port": "Data Products",
+        "upstream_output_port_hint": "Output ports of other Data Products."
+      }
+    },
+    "consent": {
+      "title": "Use in Data Products",
+      "status": {
+        "not_required": "No approval needed",
+        "auto_approved": "Approved automatically",
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "role": {
+        "OWNER": "owner",
+        "STEWARD": "steward",
+        "CUSTODIAN": "custodian",
+        "OWNING_GROUP": "owning team"
+      },
+      "why": {
+        "ungoverned": "Nobody owns this table, so nobody has to agree. Its baseline masks apply.",
+        "person_role": "{{name}} already has a role on this table ({{role}}).",
+        "group_role": "The team {{name}} already has a role on this table ({{role}}).",
+        "existing_use": "In use since before approvals were introduced.",
+        "approved": "{{name}} approved this {{when}}.",
+        "rejected": "{{name}} rejected this {{when}}.",
+        "waiting": "Asked {{when}}. Can decide: {{names}}",
+        "notAsked": "Nobody has been asked yet. Can decide: {{names}}",
+        "new_columns": "Uses columns of this table that were not approved yet. Readers keep the approved version meanwhile. Can decide: {{names}}",
+        "owning_group_changed": "Another team runs this Data Product now, so the owner is asked again. Can decide: {{names}}",
+        "expired": "The approval ended. Until the owner approves again, readers get nothing from this table. Can decide: {{names}}"
+      },
+      "blocked": "The owner has blocked this table for Data Products.",
+      "problem": {
+        "you_cannot_query": "You cannot query this table yourself.",
+        "group_cannot_query": "The team {{team}} cannot query this table."
+      },
+      "askedBy": "{{name}} asked for {{team}} {{when}}.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "approvedToast": "{{product}} may use {{table}}.",
+      "rejectedToast": "{{product}} may not use {{table}}.",
+      "rejectTitle": "Do not allow this use?",
+      "rejectDesc": "{{product}} may not read {{table}}. If it already does, its readers get nothing from it until you approve it again.",
+      "noteLabel": "Reason (the Data Product team sees it)",
+      "until": "Until {{date}}.",
+      "change": {
+        "awaiting_owner": "Asks to use this table.",
+        "new_columns": "Asks again: the next version also uses {{columns}}. Readers keep what you approved until you decide.",
+        "owning_group_changed": "Asks again: another team runs this Data Product now.",
+        "expired": "Asks again: your approval ended."
+      },
+      "usage": {
+        "purpose": "Purpose",
+        "noPurpose": "No purpose written down yet.",
+        "team": "Run by",
+        "teamValue": "{{owner}}, for the team {{team}}",
+        "readers": "Read by",
+        "readerUntil": "{{name}} (until {{date}})",
+        "noReaders": "No reader groups yet.",
+        "columns": "Columns used",
+        "untraced": "Cannot be traced to single columns: the query may read whole rows.",
+        "access": {
+          "clear": "In clear",
+          "mask": "Masked",
+          "hide": "Hidden",
+          "restrict": "Restricted"
+        },
+        "rows": "Rows",
+        "rowsValue": {
+          "all": "All rows: {{team}} sees every row of this table.",
+          "filtered": "Some rows: the row rules of {{team}} apply.",
+          "none": "No rows: {{team}} sees none of this table."
+        },
+        "readersNote": "The readers today. The team may add reader groups later without asking you again; they get your columns masked as now, never more."
+      },
+      "rejectChange": "Reject change",
+      "approveTitle": "Allow this use?",
+      "approveDesc": "{{product}} may read {{table}}, with the masks shown. Its readers never see more than its team may.",
+      "approveFor": "Approve for",
+      "approveForOption": {
+        "90": "90 days",
+        "180": "180 days",
+        "365": "One year",
+        "730": "Two years",
+        "none": "Until I withdraw it"
+      },
+      "approveForHint": "The team is reminded a week before it ends. A new column or another team asks you again."
+    },
+    "inputKind": {
+      "catalog_asset": "Catalog",
+      "governed_asset": "Governed asset",
+      "upstream_output_port": "Data Product",
+      "declared_external": "External"
+    },
+    "context": {
+      "kicker": "For AI agents and people",
+      "title": "How to use this data",
+      "instructions": "Instructions for AI agents and consumers",
+      "instructionsPlaceholder": "Amounts are net, in euros. Join orders to customers by customer_id.",
+      "constraints": "Limits, one per line",
+      "constraintsPlaceholder": "Not for decisions about single people",
+      "hint": "Agents get this over MCP together with the columns. It is also in the exported standard file."
+    },
+    "move": {
+      "button": "Move",
+      "title": "Move {{name}} to another team",
+      "desc": "The product and all its Output Ports then run as the new team. Each table it reads pauses until its owner agrees to the new team, even if the team may read the table on its own.",
+      "noOtherGroup": "You belong to no other group to move it to.",
+      "confirm": "Move",
+      "movedToast": "{{name}} now belongs to {{team}}. Its tables wait for their owners to agree."
+    },
+    "proposal": {
+      "proposeProduct": "Propose a Data Product",
+      "propose": "Propose",
+      "noTeam": "No team yet, propose it",
+      "noTeamYet": "No team yet",
+      "hint": "A publishing team can claim it. You can draft the query until then.",
+      "note": "{{name}} proposed this {{when}}. It goes live once a team claims and publishes it.",
+      "waiting": "Waiting for a team to claim it",
+      "claim": "Claim",
+      "claimTitle": "Claim {{name}}",
+      "claimDesc": "You become its owner and the team publishes it. The person who proposed it is told.",
+      "claimedToast": "You now own {{name}}."
+    },
+    "canvas": {
+      "label": "Inputs and output ports of {{name}}",
+      "openInput": "Open {{name}}",
+      "openPort": "Open output port {{name}}",
+      "notPublished": "Draft, not published yet",
+      "moreColumns": "+{{count}} more columns"
+    },
+    "activity": {
+      "description": "Reads and changes of this product and all its output ports.",
+      "filter": "Output port",
+      "all": "Product and all ports"
+    },
+    "create": {
+      "stepsLabel": "Steps of a Data Product",
+      "subtitle": "Say what it is for, then pick and join its data on the canvas.",
+      "basics": "Basics",
+      "stepBasics": "Name, address and owner",
+      "basicsDesc": "People find the product by its name and read it at its SQL address.",
+      "basicsPortDesc": "A product can serve several outputs. Each has its own address and its own query.",
+      "portNameHint": "The last part of the SQL address.",
+      "descriptionHint": "Also used to find matching data in the next step.",
+      "suggested": "Suggested",
+      "design": "Design",
+      "stepDesign": "Pick and join its data",
+      "designDesc": "Drag in suggested tables or any from the catalog, link them and choose the columns. Canvas and SQL follow each other.",
+      "access": "Access",
+      "stepAccess": "Who may read it",
+      "accessDesc": "Access is given to the whole product, for every output it has. You can change this later.",
+      "review": "Review",
+      "stepReview": "Columns, masks, approvals",
+      "reviewDesc": "What people get when they read it, and whose approval is still missing.",
+      "nothingYet": "Nothing to review yet. Add a table in Design, or save a draft and go on later.",
+      "saveDraft": "Save draft",
+      "needsName": "Enter a name and a domain first.",
+      "needsPortName": "Enter a port name first.",
+      "needsTables": "Add a table to publish.",
+      "savedWithProblems": "{{name}} is saved, but not everything worked: {{problems}}",
+      "needsLinks": "Link the tables to publish."
+    },
+    "suggest": {
+      "description": "Found by the name and description, and by what is connected to the tables on the canvas. Drag one in, or add it.",
+      "askAi": "Ask AI",
+      "aiUnavailable": "AI gave no answer. The list is unchanged.",
+      "byAi": "Sorted and explained by AI.",
+      "columns": "{{source}}, columns: {{count}}",
+      "add": "Add {{name}}",
+      "loading": "Looking for matching data…",
+      "failed": "Suggestions did not load. The catalog on the right still works.",
+      "none": "Nothing matches yet. Add a table from the catalog, or describe the product in more words.",
+      "needsText": "Enter a name or description in Basics to see matching data.",
+      "reason": {
+        "words": "Matches {{terms}}",
+        "search": "Similar meaning",
+        "foreign_key": "Foreign key with {{via}}",
+        "lineage": "Same data flow as {{via}}",
+        "key_column": "Shares {{terms}} with {{via}}"
+      },
+      "more": "Show {{count}} more"
+    },
+    "sort": {
+      "label": "Sort by",
+      "used": "Most used",
+      "rising": "Rising",
+      "newest": "Newest",
+      "name": "Name"
+    },
+    "usage": {
+      "column": "Reads",
+      "none": "No reads in the last 30 days",
+      "notServed": "Not published yet",
+      "summary": "reads in {{days}} days, readers: {{readers}}",
+      "trend": "{{reads}} reads in {{days}} days, {{previous}} in the days before"
+    },
+    "domains": {
+      "placeholder": "Select domains",
+      "hint": "Terms of your glossary. The first one is the main domain.",
+      "search": "Search domains",
+      "searchOrCreate": "Search, or type a new domain",
+      "empty": "No domain found.",
+      "emptyCreate": "No domains yet. Type a name to create one.",
+      "create": "Create “{{name}}”",
+      "created": "Domain {{name}} is in the glossary.",
+      "openTerm": "Open {{name}} in the glossary"
+    },
+    "glossaryTerms": {
+      "placeholder": "Select glossary terms or entities",
+      "hint": "Concepts and entities from the glossary that this Data Product is about.",
+      "search": "Search glossary terms",
+      "searchOrCreate": "Search, or type a new term",
+      "empty": "No glossary term found.",
+      "emptyCreate": "No terms found. Type a name to create one.",
+      "create": "Create “{{name}}”",
+      "created": "Term {{name}} is in the glossary."
+    },
+    "sqlMap": {
+      "empty": "There is no SQL yet.",
+      "syntax": "This SQL is not complete yet: {{detail}}.",
+      "not_select": "The canvas shows SELECT queries only.",
+      "with": "The canvas cannot show WITH.",
+      "set": "The canvas cannot show {{detail}}.",
+      "subquery": "The canvas cannot show a query inside a query.",
+      "from": "The canvas cannot show this part of FROM: {{detail}}.",
+      "table": "No table {{detail}} in the catalog.",
+      "column": "No column {{detail}} in these tables.",
+      "ambiguous": "{{detail}} is in more than one table. Write the table in front of it.",
+      "join": "The canvas cannot show this join: {{detail}}.",
+      "unlinked": "{{detail}} is not joined to the other tables.",
+      "condition": "The canvas cannot show this condition: {{detail}}.",
+      "too_many": "These are more tables than fit on the canvas.",
+      "staysTyped": "The port serves the SQL as you wrote it.",
+      "mapped": "The canvas shows this SQL. Change either one.",
+      "mappedComments": "The canvas shows this SQL. Your comments are lost once you change the canvas.",
+      "kept": "Also in this SQL, and kept when you change the canvas:",
+      "groupByKept": "GROUP BY the other columns",
+      "remove": "Remove {{name}}"
+    },
+    "consumers": {
+      "loading": "Looking for who uses it…",
+      "nobody": "Nobody read it in the last {{days}} days, and no Data Product is built on it.",
+      "title": "Who uses this",
+      "subtitle": "{{reads}} reads in the last {{days}} days.",
+      "summary": "{{products}} Data Products built on it, {{connections}} SQL connections, {{agents}} MCP readers; {{reads}} reads in {{days}} days.",
+      "downstream": "Data Products built on it",
+      "downstreamLine": "by {{owner}}, reads {{ports}}",
+      "connections": "SQL connections",
+      "connectionLine": "{{person}} · {{queries}} queries · last used {{when}}",
+      "never": "never",
+      "scoped": "made for this product",
+      "agents": "Read through MCP",
+      "agentLine": "{{reads}} reads · last {{when}}"
+    },
+    "certification": {
+      "state": {
+        "active": "Certified",
+        "suspended": "Certified · suspended",
+        "recertify": "Certified · needs review"
+      },
+      "hint": {
+        "active": "The certification holds.",
+        "suspended": "Its health is not good right now. The badge comes back by itself once it is healthy again.",
+        "recertify": "It changed in a way a certifier has to look at again."
+      }
+    },
+    "sunset": {
+      "pill": "Ends {{date}}",
+      "pillWithReplacement": "Ends {{date}} · use {{name}}",
+      "banner": "Deprecated: readable until {{date}}, then it retires.",
+      "useInstead": "Use instead"
+    },
+    "healthCauses": {
+      "title": "Why it is not healthy",
+      "upstream": "Upstream {{table}}: {{rule}} fails"
+    },
+    "settings": {
+      "title": "Data Products",
+      "description": "What the Certified badge promises in this workspace.",
+      "governedInputs": "Certified products use governed inputs only",
+      "governedInputsDesc": "A Data Product can be certified only when every table it reads has an owner or steward.",
+      "saved": "Saved.",
+      "failed": "Could not save the setting."
+    },
+    "external": {
+      "howBuilt": "How is it built?",
+      "kindLive": "In Classifyre",
+      "kindLiveHint": "SQL over your sources, run live on every read.",
+      "kindExternal": "Elsewhere",
+      "kindExternalHint": "A table built by dbt, Databricks, Spark or another pipeline. Classifyre shares it and guards every read.",
+      "designDesc": "Pick the table your pipeline builds, then the columns readers get. Masks and restrictions come from the table and from where its data comes from.",
+      "searchTables": "Search tables",
+      "refresh": "Load the catalog again",
+      "catalogFailed": "The catalog could not be loaded.",
+      "loadingTables": "Loading tables…",
+      "loadingTable": "Reading the table…",
+      "noTables": "No scanned table matches.",
+      "pickTable": "Pick the table your pipeline builds. Only scanned tables Classifyre can read are listed.",
+      "lineage": {
+        "column": "Column lineage",
+        "table": "Table lineage",
+        "none": "Lineage unknown"
+      },
+      "lineageHint": {
+        "column": "Each column is traced to where it comes from.",
+        "table": "Which tables it is built from is known, not which column comes from where.",
+        "none": "Nothing is known about where this table comes from. It can be published, but not certified."
+      },
+      "builtFrom": "Built from {{list}}.",
+      "builtFromLabel": "Built from",
+      "columns": "Columns {{count}} / {{total}}",
+      "all": "All",
+      "none": "None",
+      "restricted": "Restricted",
+      "restrictedVia": "Restricted in {{table}}",
+      "transformationUrl": "Where it is built",
+      "transformationUrlHint": "Optional: the dbt model, repository or job, shown to readers.",
+      "builder": "Notebook or pipeline",
+      "noBuilder": "None",
+      "needsTable": "Pick the table your pipeline builds.",
+      "needsColumns": "Pick at least one column.",
+      "table": "Table",
+      "gone": "Gone from the catalog",
+      "howBuiltLabel": "How it is built",
+      "noLink": "No link given."
+    },
+    "result": {
+      "fillPrompt": "Find sources for these result columns:",
+      "startPrompt": "Help me set up the result columns of this Data Product: ask what its readers need, then declare those columns.",
+      "contractNote": "These go into the contract readers and agents see.",
+      "proposalColumn": "Result column",
+      "proposalRemove": "Removed from the result"
+    },
+    "summary": {
+      "products": "Data Products",
+      "productsSub": "{{live}} in Classifyre, {{external}} elsewhere",
+      "reads": "Reads, {{days}} days",
+      "readsNone": "Nothing read yet",
+      "readsNew": "None in the days before",
+      "readsChange": "{{change}} on the days before ({{previous}})",
+      "attention": "Needs attention",
+      "attentionNone": "Every published one is healthy",
+      "attentionSub": "{{degraded}} degraded, {{blocked}} blocked, {{unavailable}} unavailable",
+      "certified": "Certified",
+      "certifiedSub": "{{promoted}} promoted, {{unpublished}} not published yet"
+    },
+    "list": {
+      "product": "Data Product",
+      "reads": "Reads",
+      "status": "Status",
+      "domains": "Domains",
+      "built": "Built",
+      "ports": "Ports",
+      "portsValue": "{{out}} out, {{in}} in",
+      "owner": "Owner",
+      "version": "Version",
+      "updated": "Updated"
+    },
+    "chooser": {
+      "intro": "This decides where the data is made. Everything after it, the name, the masks and who may read it, works the same way for both.",
+      "fresh": "How fresh",
+      "youDo": "What you do",
+      "bestFor": "Best for",
+      "liveFresh": "As fresh as the sources: the SQL runs on every read.",
+      "liveYouDo": "Pick and join scanned tables on the canvas, or write SQL.",
+      "liveBestFor": "Views and joins over data Classifyre already scans.",
+      "liveCta": "Build it in Classifyre",
+      "externalFresh": "As fresh as your pipeline's last run.",
+      "externalYouDo": "Pick the table your pipeline builds and the columns readers get.",
+      "externalBestFor": "Heavy transforms already modeled in dbt, Databricks, Snowflake or Spark.",
+      "externalCta": "Use a table built elsewhere",
+      "liveFlowLabel": "Your scanned sources are joined by the SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+      "externalFlowLabel": "Your pipeline, such as dbt, Databricks, Snowflake, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with masks, row rules and the read log, for the same readers.",
+      "change": "Change",
+      "sourcesYours": "Your sources",
+      "sourcesExamples": "Sources you scan",
+      "liveCore": "Live SQL",
+      "liveCoreSub": "Joins your tables on every read",
+      "guardCore": "Classifyre",
+      "guardCoreSub": "Guards every read of the table",
+      "guardMasks": "Masks stay on",
+      "guardRows": "Row rules",
+      "guardLog": "Every read logged",
+      "readers": "Who reads it",
+      "readerWorkbench": "SQL workbench",
+      "readerAgents": "AI agents (MCP)",
+      "pipeline": "Your pipeline",
+      "pipelineTable": "The table it builds"
+    }
+  },
+  "connect": {
+    "intro": "Use this data from another tool. Every read keeps your rights, the masks and the log.",
+    "sqlTab": "SQL",
+    "mcpTab": "AI agent (MCP)",
+    "productClosed": "This Data Product is not open to SQL connections.",
+    "mcp": {
+      "intro": "Give Claude, Cursor or your own agent this address and a personal token. It can read what you can read, with the same masks.",
+      "endpoint": "MCP server address",
+      "askLabel": "Then ask your agent",
+      "ask": {
+        "workspace": "In the Classifyre workspace \"{{workspace}}\", list the tables I can query (list_queryable_tables) and describe what they hold.",
+        "asset": "In the Classifyre workspace \"{{workspace}}\", show me the first rows of {{name}} with query_data and explain the columns.",
+        "source": "In the Classifyre workspace \"{{workspace}}\", list the tables of {{name}} I can query (list_queryable_tables) and describe what they hold.",
+        "product": "In the Classifyre workspace \"{{workspace}}\", read the Data Product \"{{name}}\" with get_data_product, follow its instructions, and show me a preview of each output port."
+      },
+      "token": "Get a personal token",
+      "docs": "How to connect an agent",
+      "copy": "Copy: {{label}}",
+      "copied": "Copied"
+    },
+    "productAccess": "Open it on the Access tab"
   }
 }

@@ -1,6 +1,6 @@
 # Classifyre Helm Production Deployment
 
-This guide covers production deployment of Classifyre on Kubernetes with the Helm chart in [`helm/classifyre`](/unstructured/helm/classifyre).
+This guide covers production deployment of Classifyre on Kubernetes with the Helm chart in [`helm/classifyre`](../classifyre/README.md).
 
 Published images:
 
@@ -151,7 +151,7 @@ ingress:
 
 ## k3s NodePort Profile
 
-For single-node k3s without ingress, use the repo values file [`helm/develop/values-vps.yaml`](/unstructured/helm/develop/values-vps.yaml).
+For single-node k3s without ingress, use the repo values file [`helm/develop/values-vps.yaml`](../develop/values-vps.yaml).
 
 That profile keeps:
 
@@ -196,7 +196,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 
 Keep deployment-specific values files in version control so chart upgrades remain reproducible.
 
-The repo also includes a production-oriented starting point at [`helm/classifyre/values-production.example.yaml`](/unstructured/helm/classifyre/values-production.example.yaml).
+The repo also includes a production-oriented starting point at [`helm/classifyre/values-production.example.yaml`](../classifyre/values-production.example.yaml).
 
 ## Verification
 

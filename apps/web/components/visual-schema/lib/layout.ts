@@ -1,7 +1,7 @@
 import type {
-  DataRequestJoin,
-  DataRequestTable,
-} from "@workspace/schemas/data-request";
+  VisualQueryJoin,
+  VisualQueryTable,
+} from "@workspace/schemas/visual-query";
 import { layeredLayout } from "@workspace/schemas/case-board";
 import type { QueryCatalog } from "@/lib/data-query";
 import { SCHEMA_TABLE_WIDTH, snapSchemaCoord } from "../types";
@@ -13,7 +13,7 @@ const CARD_ROW_HEIGHT = 28;
 const CARD_COLLAPSED_HEIGHT = 68;
 
 export function estimateTableCardHeight(
-  table: DataRequestTable,
+  table: VisualQueryTable,
   columnCount?: number,
 ): number {
   if (table.collapsed) return CARD_COLLAPSED_HEIGHT;
@@ -36,8 +36,8 @@ function columnCountMap(catalog: QueryCatalog | null): Map<string, number> {
  * (falling back automatically to layeredLayout when ELK times out or in Node/Jest).
  */
 export async function layoutConnectedGroups(
-  tables: readonly DataRequestTable[],
-  joins: readonly DataRequestJoin[],
+  tables: readonly VisualQueryTable[],
+  joins: readonly VisualQueryJoin[],
   catalog: QueryCatalog | null = null,
 ): Promise<Record<string, { x: number; y: number }>> {
   const visible = tables.filter((t) => !t.hidden);
@@ -90,7 +90,7 @@ export async function layoutConnectedGroups(
  * and zero overlapping bounding boxes.
  */
 export function layoutGrid(
-  tables: readonly DataRequestTable[],
+  tables: readonly VisualQueryTable[],
   catalog: QueryCatalog | null = null,
   columnsPerRow?: number,
 ): Record<string, { x: number; y: number }> {

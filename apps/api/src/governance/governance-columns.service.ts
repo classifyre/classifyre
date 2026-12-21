@@ -280,7 +280,7 @@ export class GovernanceColumnsService {
     };
   }
 
-  /** A shared dataset's floors by column, or null for any other asset. */
+  /** A Data Product Output Port's floors by column, or null for any other asset. */
   private async inheritedFloors(assetId: string): Promise<Map<
     string,
     {
@@ -290,11 +290,11 @@ export class GovernanceColumnsService {
       traced: boolean;
     }
   > | null> {
-    const dataset = await this.prisma.sharedDataset.findUnique({
-      where: { assetId },
+    const port = await this.prisma.dataProductOutputPort.findUnique({
+      where: { backingAssetId: assetId },
       select: { columns: true },
     });
-    if (!dataset) return null;
+    if (!port) return null;
     const [floors, tables] = await Promise.all([
       this.catalog.datasetFloors(assetId),
       this.catalog.tables(),

@@ -328,8 +328,6 @@ function DraftNotebook({
       // Nothing to run against: an execution names a revision of a stored
       // notebook, and there is no stored source in this path.
       run: async () => null,
-      runAndSummarize: async () =>
-        "This source has not been saved yet, so there is no notebook to run.",
       cancel: () => undefined,
       save: async () => null,
     };

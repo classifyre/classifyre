@@ -1,17 +1,17 @@
 import { createStore } from "zustand/vanilla";
 import {
-  DATA_REQUEST_MAX_TABLES,
-  DataRequestSpecSchema,
-  EMPTY_DATA_REQUEST_SPEC,
-  generateRequestSql,
-  type DataRequestFilter,
-  type DataRequestJoin,
-  type DataRequestJoinEndpoint,
-  type DataRequestSpec,
-  type DataRequestTable,
-  type RequestSqlDiagnostic,
+  EMPTY_VISUAL_QUERY_SPEC,
+  generateVisualQuerySql,
+  visualQueryOutputs,
+  type VisualQueryExtras,
+  type VisualQueryFilter,
+  type VisualQueryJoin,
+  type VisualQueryJoinEndpoint,
+  type VisualQuerySpec,
+  type VisualQueryTable,
+  type VisualQuerySqlDiagnostic,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import type { JoinPatch } from "@/components/visual-schema/types";
 import {
@@ -19,7 +19,7 @@ import {
   addJoinsToSpec,
   addTablesToSpec,
   buildCatalogLookup,
-  makeSpecId,
+  dismissLinksInSpec,
   moveTablesInSpec,
   removeFilterInSpec,
   removeJoinFromSpec,
@@ -39,7 +39,36 @@ import {
   VISUAL_SCHEMA_MAX_JOINS,
   VISUAL_SCHEMA_MAX_TABLES,
   VisualSchemaSpecSchema,
+  withExtras,
 } from "@/components/visual-schema/lib/spec-reducer";
+import {
+  addResultColumns as addResultColumnsToSpec,
+  calculateResultColumn as calculateInSpec,
+  hasDeclaredColumns,
+  linkResultColumn as linkInSpec,
+  mergeDeclaredColumns as mergeDeclaredInSpec,
+  moveResultColumn as moveColumnInSpec,
+  moveResultNode as moveNodeInSpec,
+  reconcileResult,
+  removeResultColumn as removeColumnInSpec,
+  setResultDistinct as setDistinctInSpec,
+  setResultOrdering as setOrderingInSpec,
+  unlinkResultColumn as unlinkInSpec,
+  updateResultColumn as updateColumnInSpec,
+  type DeclaredColumnInput,
+  type ResultColumnPatch,
+  type ResultEdit,
+} from "@/components/visual-schema/lib/result-spec";
+import type {
+  ResultCalc,
+  ResultOrdering,
+} from "@/components/visual-schema/lib/result-calc";
+import {
+  applyResultLinks,
+  planResultLinks,
+  type LinkCatalog,
+  type LinkTarget,
+} from "@/components/visual-schema/lib/link-result";
 
 export const QUERY_SCHEMA_MAX_TABLES = VISUAL_SCHEMA_MAX_TABLES;
 export const QUERY_SCHEMA_AUTO_PLACE_THRESHOLD = 25;
@@ -60,28 +89,32 @@ export function querySchemaStorageKey(
  * caller (e.g. columns hidden or restricted by governance since last visit).
  */
 export function sanitizeSpecAgainstCatalog(
-  spec: DataRequestSpec,
+  spec: VisualQuerySpec,
   catalog: QueryCatalog | null,
-): DataRequestSpec {
+): VisualQuerySpec {
   if (!catalog) return spec;
   return sanitizeSpec(spec, catalog, { dropMissingTables: true });
 }
 
 export interface QuerySchemaState {
   catalog: QueryCatalog | null;
-  spec: DataRequestSpec;
+  spec: VisualQuerySpec;
   sql: string;
-  diagnostics: RequestSqlDiagnostic[];
-  undoStack: DataRequestSpec[];
-  redoStack: DataRequestSpec[];
+  diagnostics: VisualQuerySqlDiagnostic[];
+  undoStack: VisualQuerySpec[];
+  redoStack: VisualQuerySpec[];
   initialized: boolean;
+  /** Rows of the result table with several candidates: which one? */
+  resultChoices: Record<string, LinkTarget[]>;
+  /** What the last automatic linking did, for the canvas to say. */
+  resultNotice: { linked: number; total: number; at: number } | null;
 
   setCatalog: (catalog: QueryCatalog | null) => void;
   markInitialized: () => void;
   addTables: (
     tables: QueryCatalogTable[],
     positions?: Array<{ x: number; y: number }>,
-  ) => DataRequestTable[];
+  ) => VisualQueryTable[];
   removeTables: (tableIds: string[]) => void;
   moveTables: (updates: Record<string, { x: number; y: number }>) => void;
   resizeTable: (tableId: string, height: number) => void;
@@ -96,31 +129,58 @@ export interface QuerySchemaState {
   toggleColumn: (tableId: string, column: string) => void;
   setTableColumns: (tableId: string, columns: string[]) => void;
   setTablesColumns: (updates: Record<string, string[]>) => void;
-  addFilter: (tableId: string, filter: DataRequestFilter) => void;
+  addFilter: (tableId: string, filter: VisualQueryFilter) => void;
   removeFilter: (tableId: string, indexOrId: number | string) => void;
   addJoin: (
-    left: DataRequestJoinEndpoint,
-    right: DataRequestJoinEndpoint,
+    left: VisualQueryJoinEndpoint,
+    right: VisualQueryJoinEndpoint,
     options?: JoinPatch,
-  ) => DataRequestJoin | null;
+  ) => VisualQueryJoin | null;
   addJoins: (
     joins: Array<{
-      left: DataRequestJoinEndpoint;
-      right: DataRequestJoinEndpoint;
+      left: VisualQueryJoinEndpoint;
+      right: VisualQueryJoinEndpoint;
       options?: JoinPatch;
     }>,
-  ) => DataRequestJoin[];
+  ) => VisualQueryJoin[];
+  dismissLinks: (keys: string[]) => void;
   updateJoin: (joinId: string, patch: JoinPatch) => void;
   removeJoin: (joinId: string) => void;
   removeTableJoins: (tableIds: string[]) => void;
   applyLayout: (positions: Record<string, { x: number; y: number }>) => void;
   clearCanvas: () => void;
-  importSpec: (nextSpec: DataRequestSpec) => DataRequestSpec | null;
+  importSpec: (nextSpec: VisualQuerySpec) => VisualQuerySpec | null;
+  /** The canvas a query typed by hand stands for. */
+  applySpec: (nextSpec: VisualQuerySpec, recordUndo?: boolean) => void;
+  /** The SQL the canvas keeps but does not draw. */
+  setExtras: (extras: VisualQueryExtras | undefined) => void;
   undo: () => void;
   redo: () => void;
+
+  addResultColumns: (names: string[]) => ResultEditError | null;
+  updateResultColumn: (
+    name: string,
+    patch: ResultColumnPatch,
+  ) => ResultEditError | null;
+  removeResultColumn: (name: string) => void;
+  moveResultColumn: (name: string, toIndex: number) => void;
+  linkResultColumn: (name: string, target: LinkTarget) => void;
+  unlinkResultColumn: (name: string) => void;
+  calculateResultColumn: (name: string, calc: ResultCalc) => void;
+  setResultOrdering: (ordering: ResultOrdering) => void;
+  setResultDistinct: (on: boolean) => void;
+  moveResultNode: (x: number, y: number) => void;
+  /** Link the rows nothing feeds yet; how many of them it could. */
+  linkResultColumns: () => { linked: number; total: number };
+  mergeDeclaredColumns: (
+    columns: DeclaredColumnInput[],
+    remove?: string[],
+  ) => void;
 }
 
-function loadFromStorage(storageKey: string | null): DataRequestSpec | null {
+export type ResultEditError = Extract<ResultEdit, { error: string }>["error"];
+
+function loadFromStorage(storageKey: string | null): VisualQuerySpec | null {
   if (!storageKey || typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(storageKey);
@@ -132,7 +192,7 @@ function loadFromStorage(storageKey: string | null): DataRequestSpec | null {
   }
 }
 
-function saveToStorage(storageKey: string | null, spec: DataRequestSpec): void {
+function saveToStorage(storageKey: string | null, spec: VisualQuerySpec): void {
   if (!storageKey || typeof window === "undefined") return;
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(spec));
@@ -144,24 +204,36 @@ function saveToStorage(storageKey: string | null, spec: DataRequestSpec): void {
 export function createQuerySchemaStore(options: {
   storageKey?: string | null;
   initialCatalog?: QueryCatalog | null;
+  /** A canvas kept on the server; it wins over the browser's own copy. */
+  initialSpec?: VisualQuerySpec | null;
+  maxTables?: number;
+  /**
+   * Drop tables and columns this person cannot see. A canvas several people
+   * work on keeps them, or opening it would delete a colleague's tables.
+   */
+  prune?: boolean;
 } = {}) {
   const storageKey = options.storageKey ?? null;
-  const restored = loadFromStorage(storageKey);
+  const maxTables = options.maxTables ?? QUERY_SCHEMA_MAX_TABLES;
+  const prune = (spec: VisualQuerySpec, catalog: QueryCatalog | null) =>
+    options.prune === false ? spec : sanitizeSpecAgainstCatalog(spec, catalog);
+  const restored = options.initialSpec ?? loadFromStorage(storageKey);
   const initialCatalog = options.initialCatalog ?? null;
   const startSpec = restored
-    ? sanitizeSpecAgainstCatalog(restored, initialCatalog)
-    : EMPTY_DATA_REQUEST_SPEC;
-  const initialGen = generateRequestSql(
+    ? prune(restored, initialCatalog)
+    : EMPTY_VISUAL_QUERY_SPEC;
+  const initialGen = generateVisualQuerySql(
     startSpec,
     buildCatalogLookup(initialCatalog),
-    { maxTables: QUERY_SCHEMA_MAX_TABLES },
+    { maxTables },
   );
 
   return createStore<QuerySchemaState>((set, get) => {
-    const commitSpec = (nextSpec: DataRequestSpec, recordUndo = true) => {
+    const commitSpec = (rawSpec: VisualQuerySpec, recordUndo = true) => {
       const s = get();
-      const gen = generateRequestSql(nextSpec, buildCatalogLookup(s.catalog), {
-        maxTables: QUERY_SCHEMA_MAX_TABLES,
+      const nextSpec = reconcileResult(rawSpec);
+      const gen = generateVisualQuerySql(nextSpec, buildCatalogLookup(s.catalog), {
+        maxTables,
       });
       set({
         spec: nextSpec,
@@ -171,8 +243,26 @@ export function createQuerySchemaStore(options: {
           ? [...s.undoStack.slice(-(MAX_HISTORY - 1)), s.spec]
           : s.undoStack,
         redoStack: recordUndo ? [] : s.redoStack,
+        resultChoices: pruneChoices(s.resultChoices, nextSpec),
       });
       saveToStorage(storageKey, nextSpec);
+    };
+
+    /** Link what can be linked; remember the rest as choices. */
+    const planLinks = (spec: VisualQuerySpec) => {
+      const plan = planResultLinks(spec, get().catalog as LinkCatalog | null);
+      const total = plan.linked.length + plan.choices.length + plan.unmatched.length;
+      return {
+        spec: applyResultLinks(spec, plan.linked),
+        choices: Object.fromEntries(plan.choices.map((c) => [c.name, c.options])),
+        report: { linked: plan.linked.length, total },
+      };
+    };
+
+    const edited = (edit: ResultEdit): ResultEditError | null => {
+      if ("error" in edit) return edit.error;
+      commitSpec(edit.spec);
+      return null;
     };
 
     return {
@@ -183,12 +273,14 @@ export function createQuerySchemaStore(options: {
       undoStack: [],
       redoStack: [],
       initialized: restored !== null && startSpec.tables.length > 0,
+      resultChoices: {},
+      resultNotice: null,
 
       setCatalog: (catalog) => {
         const s = get();
-        const sanitized = sanitizeSpecAgainstCatalog(s.spec, catalog);
-        const gen = generateRequestSql(sanitized, buildCatalogLookup(catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const sanitized = prune(s.spec, catalog);
+        const gen = generateVisualQuerySql(sanitized, buildCatalogLookup(catalog), {
+          maxTables,
         });
         set({
           catalog,
@@ -204,15 +296,35 @@ export function createQuerySchemaStore(options: {
       markInitialized: () => set({ initialized: true }),
 
       addTables: (tables, positions) => {
-        const res = addTablesToSpec(get().spec, tables, {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const before = get().spec;
+        const res = addTablesToSpec(before, tables, {
+          maxTables,
           positions,
           colStepX: 320,
           colStepY: 280,
         });
         if (!res) return [];
-        commitSpec(res.spec);
-        return res.created;
+        if (!hasDeclaredColumns(before)) {
+          commitSpec(res.spec);
+          return res.created;
+        }
+        // The result says what it needs: new tables only feed it.
+        const created = new Set(res.created.map((t) => t.id));
+        const bare = {
+          ...res.spec,
+          tables: res.spec.tables.map((t) =>
+            created.has(t.id) ? { ...t, keep: [] } : t,
+          ),
+        };
+        const { spec, choices, report } = planLinks(bare);
+        commitSpec(spec);
+        set({
+          resultChoices: { ...get().resultChoices, ...choices },
+          resultNotice: { ...report, at: Date.now() },
+        });
+        return res.created.map(
+          (t) => get().spec.tables.find((own) => own.id === t.id) ?? t,
+        );
       },
 
       removeTables: (tableIds) => {
@@ -288,6 +400,11 @@ export function createQuerySchemaStore(options: {
         return res.created;
       },
 
+      dismissLinks: (keys) => {
+        const next = dismissLinksInSpec(get().spec, keys);
+        if (next) commitSpec(next);
+      },
+
       updateJoin: (joinId, patch) => {
         commitSpec(updateJoinInSpec(get().spec, joinId, patch));
       },
@@ -308,7 +425,12 @@ export function createQuerySchemaStore(options: {
       clearCanvas: () => {
         const s = get();
         if (s.spec.tables.length === 0 && s.spec.joins.length === 0) return;
-        commitSpec({ ...s.spec, tables: [], joins: [] });
+        commitSpec({
+          ...withExtras(s.spec, undefined),
+          tables: [],
+          joins: [],
+          dismissedLinks: undefined,
+        });
       },
 
       importSpec: (nextSpec) => {
@@ -317,19 +439,68 @@ export function createQuerySchemaStore(options: {
         if (!parsed.success) return null;
         const sanitized = sanitizeSpec(parsed.data, s.catalog, {
           dropMissingTables: true,
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+          maxTables,
           maxJoins: VISUAL_SCHEMA_MAX_JOINS,
         });
         commitSpec(sanitized);
         return sanitized;
       },
 
+      applySpec: (nextSpec, recordUndo = true) => commitSpec(nextSpec, recordUndo),
+
+      setExtras: (extras) => commitSpec(withExtras(get().spec, extras)),
+
+      addResultColumns: (names) =>
+        edited(addResultColumnsToSpec(get().spec, names)),
+
+      updateResultColumn: (name, patch) =>
+        edited(updateColumnInSpec(get().spec, name, patch)),
+
+      removeResultColumn: (name) =>
+        commitSpec(removeColumnInSpec(get().spec, name)),
+
+      moveResultColumn: (name, toIndex) =>
+        commitSpec(moveColumnInSpec(get().spec, name, toIndex)),
+
+      linkResultColumn: (name, target) => {
+        commitSpec(linkInSpec(get().spec, name, target));
+        const { [name]: _done, ...rest } = get().resultChoices;
+        set({ resultChoices: rest });
+      },
+
+      unlinkResultColumn: (name) =>
+        commitSpec(unlinkInSpec(get().spec, name)),
+
+      calculateResultColumn: (name, calc) => {
+        commitSpec(calculateInSpec(get().spec, name, calc));
+        const { [name]: _done, ...rest } = get().resultChoices;
+        set({ resultChoices: rest });
+      },
+
+      setResultOrdering: (ordering) =>
+        commitSpec(setOrderingInSpec(get().spec, ordering)),
+
+      setResultDistinct: (on) =>
+        commitSpec(setDistinctInSpec(get().spec, on)),
+
+      moveResultNode: (x, y) => commitSpec(moveNodeInSpec(get().spec, x, y)),
+
+      linkResultColumns: () => {
+        const { spec, choices, report } = planLinks(get().spec);
+        if (report.linked > 0) commitSpec(spec);
+        set({ resultChoices: choices, resultNotice: { ...report, at: Date.now() } });
+        return report;
+      },
+
+      mergeDeclaredColumns: (columns, remove) =>
+        commitSpec(mergeDeclaredInSpec(get().spec, columns, remove)),
+
       undo: () => {
         const s = get();
         if (s.undoStack.length === 0) return;
         const previous = s.undoStack[s.undoStack.length - 1]!;
-        const gen = generateRequestSql(previous, buildCatalogLookup(s.catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const gen = generateVisualQuerySql(previous, buildCatalogLookup(s.catalog), {
+          maxTables,
         });
         set({
           spec: previous,
@@ -345,8 +516,8 @@ export function createQuerySchemaStore(options: {
         const s = get();
         if (s.redoStack.length === 0) return;
         const next = s.redoStack[s.redoStack.length - 1]!;
-        const gen = generateRequestSql(next, buildCatalogLookup(s.catalog), {
-          maxTables: QUERY_SCHEMA_MAX_TABLES,
+        const gen = generateVisualQuerySql(next, buildCatalogLookup(s.catalog), {
+          maxTables,
         });
         set({
           spec: next,
@@ -361,58 +532,33 @@ export function createQuerySchemaStore(options: {
   });
 }
 
-export type QuerySchemaStoreApi = ReturnType<typeof createQuerySchemaStore>;
-
-const DRAFT_PREFIX = "classifyre:dr-draft:";
-
 /**
- * Stash a Visual Schema spec briefly in sessionStorage for the
- * Data Query -> New Data Request handoff (?draft=<token>).
+ * Choices only for rows that still need a source, among tables still on the
+ * canvas: a row something feeds now, or a table that left, takes its choice
+ * with it.
  */
-export function saveDataRequestDraft(spec: DataRequestSpec): string | null {
-  if (typeof window === "undefined") return null;
-  const cappedTables = spec.tables.slice(0, DATA_REQUEST_MAX_TABLES);
-  const keptIds = new Set(cappedTables.map((t) => t.id));
-  const candidate: DataRequestSpec = {
-    tables: cappedTables,
-    joins: spec.joins.filter(
-      (j) => keptIds.has(j.left.tableId) && keptIds.has(j.right.tableId),
-    ),
-    pins: [],
-    groups: spec.groups ?? [],
-  };
-  const parsed = DataRequestSpecSchema.safeParse(candidate);
-  if (!parsed.success) return null;
-  const token = makeSpecId("draft");
-  try {
-    window.sessionStorage.setItem(
-      `${DRAFT_PREFIX}${token}`,
-      JSON.stringify(parsed.data),
-    );
-    return token;
-  } catch {
-    return null;
+function pruneChoices(
+  choices: Record<string, LinkTarget[]>,
+  spec: VisualQuerySpec,
+): Record<string, LinkTarget[]> {
+  const names = Object.keys(choices);
+  if (names.length === 0) return choices;
+  const rows = new Set(
+    (spec.result?.columns ?? []).map((c) => c.name.toLowerCase()),
+  );
+  const fed = new Set(visualQueryOutputs(spec).map((o) => o.name.toLowerCase()));
+  const tables = new Set(spec.tables.map((t) => t.id));
+  const next: Record<string, LinkTarget[]> = {};
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (!rows.has(key) || fed.has(key)) continue;
+    const targets = choices[name]!.filter((t) => tables.has(t.tableId));
+    if (targets.length) next[name] = targets;
   }
+  const same =
+    Object.keys(next).length === names.length &&
+    names.every((n) => next[n]?.length === choices[n]!.length);
+  return same ? choices : next;
 }
 
-export function loadDataRequestDraft(token: string | null): DataRequestSpec | null {
-  if (!token || typeof window === "undefined") return null;
-  const key = `${DRAFT_PREFIX}${token}`;
-  try {
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = DataRequestSpecSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearDataRequestDraft(token: string | null): void {
-  if (!token || typeof window === "undefined") return;
-  try {
-    window.sessionStorage.removeItem(`${DRAFT_PREFIX}${token}`);
-  } catch {
-    // ignore
-  }
-}
+export type QuerySchemaStoreApi = ReturnType<typeof createQuerySchemaStore>;

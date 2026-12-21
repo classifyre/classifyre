@@ -4,10 +4,10 @@ Copy each line into the repository's short-description field on Docker Hub.
 
 | Repository | Short description |
 |---|---|
-| `classifyre/all-in-one` | Sovereign data governance platform in one image: access by role, masking, every read logged. |
-| `classifyre/api` | Classifyre API — scans, masking, access control, read audit and the PostgreSQL SQL gateway. |
-| `classifyre/web` | Classifyre Web UI — grant access by group, mask personal data and query your tables. |
-| `classifyre/cli` | Classifyre CLI scan worker — source extraction and detector execution. |
-| `classifyre/classifyre-core` | Classifyre Helm chart for production Kubernetes deployments. |
+| `classifyre/all-in-one` | Sovereign data governance & Data Products in one image: ODPS/ODCS, masking, SQL & MCP. |
+| `classifyre/api` | Classifyre API — Data Products (ODPS/ODCS), masking, MCP server, audit & SQL gateway. |
+| `classifyre/web` | Classifyre Web UI — govern tables, publish Data Products, mask PII and query live data. |
+| `classifyre/cli` | Classifyre CLI — source extraction, PII/secret detectors and DuckDB query execution. |
+| `classifyre/classifyre-core` | Classifyre Helm chart — sovereign Data Products, masking & MCP governance on Kubernetes. |
 
-Character counts (all ≤ 100): all-in-one 92 · api 91 · web 84 · cli 72 · helm 60.
+Character counts (all ≤ 100): all-in-one 86 · api 85 · web 87 · cli 84 · helm 88.

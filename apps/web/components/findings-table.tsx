@@ -43,13 +43,20 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components";
 import { DataTableFooter } from "@/components/data-table-footer";
+import { cn } from "@workspace/ui/lib/utils";
+import {
+  DataTableHeader,
+  DataTableScroll,
+  DataTableUpdating,
+  HintHead,
+  dataTableHeadClass,
+} from "@/components/data-table-parts";
 import { getSourceIcon } from "../lib/source-type-icon";
 import { CsvExportButton, filtersToSearchParams } from "./csv-export-button";
 import { useUrlParams } from "../lib/url-filters";
@@ -890,7 +897,11 @@ export function FindingsTable({
         )}
       </div>
       {searchMode === "hybrid" && draft.search ? (
-        <FeatureOffNotice feature="embeddings" context="search" variant="inline" />
+        <FeatureOffNotice
+          feature="embeddings"
+          context="search"
+          variant="inline"
+        />
       ) : null}
 
       {/* ── Selection banner ── */}
@@ -948,11 +959,11 @@ export function FindingsTable({
             description={t("findings.noFindingsHint")}
           />
         ) : (
-          <div className="max-h-[70vh] overflow-auto rounded-[4px] bg-white dark:bg-card">
+          <DataTableScroll>
             <Table>
-              <TableHeader className="sticky top-0 z-20 bg-white/95 dark:bg-white/95 dark:bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:supports-[backdrop-filter]:bg-card/80">
+              <DataTableHeader>
                 <TableRow>
-                  <TableHead className="w-10 bg-white/95 dark:bg-card/95">
+                  <TableHead className={cn("w-10", dataTableHeadClass)}>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="flex items-center justify-center">
@@ -975,133 +986,75 @@ export function FindingsTable({
                       </TooltipContent>
                     </Tooltip>
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          Importance
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Evidence rank, separate from detector severity
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={"Importance"}
+                      hint={"Evidence rank, separate from detector severity"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.category")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Detector type that fired on this finding
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.category")}
+                      hint={"Detector type that fired on this finding"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.finding")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Finding type and detection identity
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.finding")}
+                      hint={"Finding type and detection identity"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.asset")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        The asset where this finding was detected
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.asset")}
+                      hint={"The asset where this finding was detected"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.source")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        The data source this finding originates from
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.source")}
+                      hint={"The data source this finding originates from"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.matchedContent")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Detected content that triggered this finding
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.matchedContent")}
+                      hint={"Detected content that triggered this finding"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.severity")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Risk level assigned to this finding
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.severity")}
+                      hint={"Risk level assigned to this finding"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.status")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Current review status of this finding
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.status")}
+                      hint={"Current review status of this finding"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.confidence")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        Detection confidence score from the detector model
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.confidence")}
+                      hint={
+                        "Detection confidence score from the detector model"
+                      }
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {t("findings.columns.detected")}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        First and last detection timestamps
-                      </TooltipContent>
-                    </Tooltip>
+                  <TableHead className={dataTableHeadClass}>
+                    <HintHead
+                      label={t("findings.columns.detected")}
+                      hint={"First and last detection timestamps"}
+                    />
                   </TableHead>
-                  <TableHead className="bg-white/95 text-right dark:bg-card/95">
+                  <TableHead className={cn("text-right", dataTableHeadClass)}>
                     <span className="cursor-default text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                       {t("findings.columns.action")}
                     </span>
                   </TableHead>
                 </TableRow>
-              </TableHeader>
+              </DataTableHeader>
               <TableBody>
                 {findings.map((finding) => {
                   const isSelected = selectionMap.has(finding.id);
@@ -1244,7 +1197,9 @@ export function FindingsTable({
                                 size="sm"
                                 className="h-auto max-w-[220px] justify-start p-0 text-left"
                                 onClick={() =>
-                                  router.push(nsPath(`/assets/${finding.assetId}`))
+                                  router.push(
+                                    nsPath(`/assets/${finding.assetId}`),
+                                  )
                                 }
                               >
                                 <span className="truncate text-sm">
@@ -1333,11 +1288,7 @@ export function FindingsTable({
                           <SeverityBadge
                             severity={
                               finding.severity.toLowerCase() as
-                                | "critical"
-                                | "high"
-                                | "medium"
-                                | "low"
-                                | "info"
+                                "critical" | "high" | "medium" | "low" | "info"
                             }
                           >
                             {t(
@@ -1448,16 +1399,11 @@ export function FindingsTable({
                 })}
               </TableBody>
             </Table>
-          </div>
+          </DataTableScroll>
         )}
 
         {isLoading && hasRows && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[4px] bg-background/45 backdrop-blur-[1px]">
-            <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t("findings.selection.updating")}
-            </div>
-          </div>
+          <DataTableUpdating label={t("findings.selection.updating")} />
         )}
       </div>
 

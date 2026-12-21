@@ -2,26 +2,26 @@
 
 import { copyText } from "@workspace/ui/lib/copy-text";
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { useStore } from "zustand";
 import {
   AlertTriangle,
   Check,
   Code2,
   Copy,
-  FilePlus2,
   Lock,
-  Redo2,
+  Package,
   TerminalSquare,
-  Undo2,
   Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  VISUAL_QUERY_MAX_TABLES,
+  type VisualQuerySpec,
+} from "@workspace/schemas/visual-query";
 import { Button } from "@workspace/ui/components/button";
 import { useTranslation } from "@/hooks/use-translation";
 import { useMe } from "@/hooks/use-me";
 import { useNamespace } from "@/components/namespace-provider";
-import { useNsPath } from "@/lib/ns-path";
 import {
   type QueryCatalog,
   type QueryCatalogSource,
@@ -30,15 +30,16 @@ import {
 import { indexCatalogWithSource } from "@/components/visual-schema/lib/catalog-helpers";
 import { findLinks } from "@/components/visual-schema/lib/find-links";
 import { layoutConnectedGroups } from "@/components/visual-schema/lib/layout";
-import type { VisualSchemaAdapter } from "@/components/visual-schema/types";
 import { VisualSchemaWorkspace } from "@/components/visual-schema/visual-schema-workspace";
 import { SqlEditor } from "./sql-editor";
 import {
+  QuerySchemaHistoryBar,
+  useQuerySchemaAdapter,
+} from "./use-query-schema-adapter";
+import {
   createQuerySchemaStore,
   QUERY_SCHEMA_AUTO_PLACE_THRESHOLD,
-  QUERY_SCHEMA_MAX_TABLES,
   querySchemaStorageKey,
-  saveDataRequestDraft,
   type QuerySchemaStoreApi,
 } from "./query-schema-store";
 
@@ -49,6 +50,8 @@ export interface QuerySchemaTabProps {
   /** When provided, auto-generates that source's tables on first empty open (up to 25). */
   autoPopulateSourceId?: string;
   onOpenInSql?: (sql: string) => void;
+  /** Start a Data Product whose first output port is this canvas. */
+  onStartProduct?: (spec: VisualQuerySpec) => void;
   onOpenTable?: (table: QueryCatalogTable, source: QueryCatalogSource) => void;
   onRefreshCatalog?: () => void;
 }
@@ -58,12 +61,11 @@ export function QuerySchemaTab({
   scopeKey,
   autoPopulateSourceId,
   onOpenInSql,
+  onStartProduct,
   onOpenTable,
   onRefreshCatalog,
 }: QuerySchemaTabProps) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const nsPath = useNsPath();
   const { slug } = useNamespace();
   const me = useMe();
   const [copied, setCopied] = React.useState(false);
@@ -90,8 +92,6 @@ export function QuerySchemaTab({
   const spec = useStore(store, (s) => s.spec);
   const sql = useStore(store, (s) => s.sql);
   const diagnostics = useStore(store, (s) => s.diagnostics);
-  const canUndo = useStore(store, (s) => s.undoStack.length > 0);
-  const canRedo = useStore(store, (s) => s.redoStack.length > 0);
   const initialized = useStore(store, (s) => s.initialized);
 
   const targetSource = React.useMemo(
@@ -173,52 +173,11 @@ export function QuerySchemaTab({
 
   const hasErrors = diagnostics.some((d) => d.level === "error");
 
-  const adapter: VisualSchemaAdapter = React.useMemo(
-    () => ({
-      capabilities: {
-        canEdit: true,
-        showColumnSelection: true,
-        showFilters: true,
-        showComments: false,
-        maxTables: QUERY_SCHEMA_MAX_TABLES,
-        allowLockedTables: true,
-      },
-      spec,
-      catalog,
-      diagnostics,
-      canUndo,
-      canRedo,
-      addTables: (tables, positions) =>
-        store.getState().addTables(tables, positions),
-      removeTables: (ids) => store.getState().removeTables(ids),
-      moveTables: (updates) => store.getState().moveTables(updates),
-      resizeTable: (id, h) => store.getState().resizeTable(id, h),
-      setTableColor: (ids, color) => store.getState().setTableColor(ids, color),
-      toggleTableCollapsed: (id) => store.getState().toggleTableCollapsed(id),
-      setTablesCollapsed: (ids, collapsed) =>
-        store.getState().setTablesCollapsed(ids, collapsed),
-      setTablesHidden: (ids, hidden) =>
-        store.getState().setTablesHidden(ids, hidden),
-      renameAlias: (id, alias) => store.getState().renameAlias(id, alias),
-      toggleColumn: (id, col) => store.getState().toggleColumn(id, col),
-      setTableColumns: (id, cols) => store.getState().setTableColumns(id, cols),
-      setTablesColumns: (updates) => store.getState().setTablesColumns(updates),
-      addFilter: (id, filter) => store.getState().addFilter(id, filter),
-      removeFilter: (id, idx) => store.getState().removeFilter(id, idx),
-      addJoin: (l, r, opts) => store.getState().addJoin(l, r, opts),
-      addJoins: (batch) => store.getState().addJoins(batch),
-      updateJoin: (id, patch) => store.getState().updateJoin(id, patch),
-      removeJoin: (id) => store.getState().removeJoin(id),
-      removeTableJoins: (ids) => store.getState().removeTableJoins(ids),
-      applyLayout: (pos) => store.getState().applyLayout(pos),
-      clearCanvas: () => store.getState().clearCanvas(),
-      importSpec: (next) => store.getState().importSpec(next),
-      undo: () => store.getState().undo(),
-      redo: () => store.getState().redo(),
-      onRefreshCatalog,
-    }),
-    [spec, catalog, diagnostics, canUndo, canRedo, store, onRefreshCatalog],
-  );
+  const adapter = useQuerySchemaAdapter(store, catalog, {
+    onRefreshCatalog,
+    // Here the result table is a sketch: what the query returns, nothing promised.
+    result: { mode: "sketch" },
+  });
 
   const handleCopySql = async () => {
     if (!sql) return;
@@ -228,13 +187,16 @@ export function QuerySchemaTab({
     }
   };
 
-  const handleRequestAsDataset = () => {
-    const token = saveDataRequestDraft(spec);
-    if (!token) {
-      toast.error(t("visualSchema.export.failed"));
+  const startProduct = () => {
+    if (spec.tables.length > VISUAL_QUERY_MAX_TABLES) {
+      toast.error(
+        t("dataQuery.schema.tooManyForProduct", {
+          max: VISUAL_QUERY_MAX_TABLES,
+        }),
+      );
       return;
     }
-    router.push(nsPath(`/cases/new/data-request?draft=${encodeURIComponent(token)}`));
+    onStartProduct?.(spec);
   };
 
   const showLargeSourcePrompt =
@@ -261,17 +223,19 @@ export function QuerySchemaTab({
                   count: lockedTablesOnCanvas.length,
                 })}
               </p>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 gap-1 text-xs"
-                onClick={handleRequestAsDataset}
-                data-testid="vs-request-dataset-locked-btn"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" />
-                {t("dataQuery.schema.requestDataset")}
-              </Button>
+              {onStartProduct && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1 text-xs"
+                  onClick={startProduct}
+                  data-testid="vs-start-product-locked-btn"
+                >
+                  <Package className="h-3.5 w-3.5" />
+                  {t("dataQuery.schema.startProduct")}
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -328,6 +292,20 @@ export function QuerySchemaTab({
           {t("dataQuery.schema.openInSql")}
         </Button>
       )}
+      {onStartProduct && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 gap-1 text-xs"
+          disabled={spec.tables.length === 0}
+          onClick={startProduct}
+          data-testid="vs-start-product-btn"
+        >
+          <Package className="h-3.5 w-3.5" />
+          {t("dataQuery.schema.startProduct")}
+        </Button>
+      )}
       <Button
         type="button"
         size="sm"
@@ -344,47 +322,11 @@ export function QuerySchemaTab({
         )}
         {t("dataQuery.objectView.copySql")}
       </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        className="h-8 gap-1 text-xs"
-        disabled={spec.tables.length === 0}
-        onClick={handleRequestAsDataset}
-        data-testid="vs-request-dataset-btn"
-      >
-        <FilePlus2 className="h-3.5 w-3.5" />
-        {t("dataQuery.schema.requestDataset")}
-      </Button>
     </div>
   );
 
   const topLeftSlot = (
-    <div className="flex items-center gap-1 rounded-[6px] border-2 border-border bg-card p-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-7 px-2"
-        disabled={!canUndo}
-        onClick={() => store.getState().undo()}
-        title={t("dataRequest.canvas.undo")}
-        data-testid="vs-undo"
-      >
-        <Undo2 className="h-3.5 w-3.5" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="h-7 px-2"
-        disabled={!canRedo}
-        onClick={() => store.getState().redo()}
-        title={t("dataRequest.canvas.redo")}
-        data-testid="vs-redo"
-      >
-        <Redo2 className="h-3.5 w-3.5" />
-      </Button>
+    <QuerySchemaHistoryBar adapter={adapter}>
       {showLargeSourcePrompt && targetSource && (
         <Button
           type="button"
@@ -406,7 +348,7 @@ export function QuerySchemaTab({
           })}
         </Button>
       )}
-    </div>
+    </QuerySchemaHistoryBar>
   );
 
   return (
@@ -420,7 +362,7 @@ export function QuerySchemaTab({
           rightTabs: [
             {
               value: "sql",
-              label: t("dataRequest.panel.tabSql"),
+              label: t("dataQuery.schema.viewSql"),
               icon: <Code2 className="h-3.5 w-3.5" />,
               testId: "vs-tab-sql",
               content: sqlTabContent,

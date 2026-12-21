@@ -24,8 +24,8 @@ export function SourceExampleSelector({
   const { t } = useTranslation();
   return (
     <AiAssistedCard
-      title={t("ai.assistantQuickStart")}
-      description={t("ai.assistantQuickStartDesc")}
+      title={t("ai.quickStart")}
+      description={t("ai.quickStartDesc")}
     >
       <div className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

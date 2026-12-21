@@ -30,7 +30,7 @@ import { OwnershipCard } from "./ownership-card";
 import { QualityStep } from "./quality-step";
 import { ContractCard } from "./contract-card";
 import { AccessCard } from "./access-card";
-import { DatasetUsesCard } from "@/components/shared-datasets/dataset-cards";
+import { ConsumingDataProductsCard } from "@/components/data-products/consuming-data-products-card";
 import { RowsCard } from "./rows-card";
 import { AccessRequestsCard } from "./access-requests-card";
 import { GovernanceBadge } from "./governance-badge";
@@ -67,6 +67,7 @@ export function AssetGovernanceView({
   reloadAll,
   sourceHref,
   extraSteps = [],
+  accessElsewhere,
 }: {
   governance: AssetGovernanceDto | null;
   loading: boolean;
@@ -82,8 +83,10 @@ export function AssetGovernanceView({
   /** Re-read governance, columns and quality (after a contract import). */
   reloadAll: () => void;
   sourceHref?: string;
-  /** Steps of its own kind, after Ownership (a shared dataset's Inputs, DQ §5.12). */
+  /** Steps of its own kind, after Ownership (a Data Product Output Port's Inputs). */
   extraSteps?: GovernanceStep[];
+  /** Says where access is managed when not here: a port's, on its Data Product. */
+  accessElsewhere?: ReactNode;
 }) {
   const { t } = useTranslation();
   const canViewActivity = useCan("activity.view");
@@ -231,19 +234,21 @@ export function AssetGovernanceView({
             complete: true,
             content: (
               <div className="space-y-4">
-                <div className="grid items-start gap-4 lg:grid-cols-2">
-                  <AccessCard
-                    target={{
-                      type: "asset",
-                      id: assetId,
-                      name: t("sqlConnections.thisTable"),
-                    }}
-                  />
-                  <AccessRequestsCard
-                    filter={{ scopeType: "asset", scopeId: assetId }}
-                  />
-                </div>
-                <DatasetUsesCard scopeType="asset" scopeId={assetId} />
+                {accessElsewhere ?? (
+                  <div className="grid items-start gap-4 lg:grid-cols-2">
+                    <AccessCard
+                      target={{
+                        type: "asset",
+                        id: assetId,
+                        name: t("sqlConnections.thisTable"),
+                      }}
+                    />
+                    <AccessRequestsCard
+                      filter={{ scopeType: "asset", scopeId: assetId }}
+                    />
+                  </div>
+                )}
+                <ConsumingDataProductsCard scopeType="asset" scopeId={assetId} />
               </div>
             ),
           },

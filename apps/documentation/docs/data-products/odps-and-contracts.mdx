@@ -1,0 +1,201 @@
+---
+title: "Open Standards: ODPS & ODCS"
+sidebar_label: Open Standards (ODPS & ODCS)
+description: Export and dry-run import Bitol ODPS v1.1.0 Data Product manifests and linked ODCS v3.2.0 Output Port contracts, validate against official JSON Schemas, and automate via REST API and all 13 MCP tools.
+keywords:
+  - ODPS v1.1.0
+  - ODCS v3.2.0
+  - Bitol data product standard
+  - data contract YAML
+  - import ODPS dry run
+  - data product REST API
+  - data product MCP tools
+---
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Open Standards: ODPS & ODCS
+
+Classifyre exports and validates every **Data Product** using two **Linux Foundation AI & Data (Bitol)** open standards (graduated July 2026; distinct from the older Sitra ODPS specification): **ODPS v1.1.0** for the Data Product manifest and **ODCS v3.2.0** for each published Output Port's data contract. Teams can version manifests in Git, dry-run import products across workspaces, and automate discovery, creation, consent, and export through the REST API and **Model Context Protocol (MCP)** under personal bearer tokens.
+
+---
+
+## How ODPS v1.1.0 and ODCS v3.2.0 fit together
+
+- **ODPS v1.1.0 (`product.odps.yaml`):** Describes the Data Product itself—identity, domains, lifecycle and deprecation state, owner/stewards, support channel, Input Ports, Output Ports, AI context instructions and constraints, management ports, and Classifyre extensions.
+- **ODCS v3.2.0 (`contracts/<port>.odcs.yaml`):** Describes each published Output Port's technical contract—PostgreSQL SQL Gateway connection server, `physicalType` (`view` for Live SQL, `table` for External), column schema, classifications, mask policies, quality rules, and SLAs. Each `outputPorts[]` entry in ODPS links to its ODCS contract via `contractId`.
+
+Every export is checked against the official Bitol JSON Schemas (`odps-v1.1.0.schema.json` and `odcs-v3.2.0.schema.json`).
+
+---
+
+## Export standard files and ZIP bundles
+
+Open any Data Product and click **Standard files** to copy or download the product manifest alone, or download **Product and contracts (ZIP)** (`<slug>.zip`) containing `product.odps.yaml` plus `contracts/<port>.odcs.yaml` for every published Output Port.
+
+| Artifact | UI location | REST API / MCP |
+| --- | --- | --- |
+| **ODPS v1.1.0 manifest** (`product.odps.yaml`) | **Standard files** → Copy / Download YAML | `GET /<workspace>/data-products/:id/odps`, MCP `export_data_product_odps` |
+| **Full ZIP bundle** (`product.odps.yaml` + all ODCS contracts) | **Standard files** → **Product and contracts (ZIP)** | `GET /<workspace>/data-products/:id/bundle` |
+| **Single port ODCS v3.2.0 contract** | **Output ports → Governance → Contract** | `GET /<workspace>/assets/:portAssetId/governance/contract` |
+
+### Validate exported YAML locally against official Bitol schemas
+
+After downloading `<slug>.zip`, verify both the product manifest and each port contract directly in CI or your terminal with [`check-jsonschema`](https://check-jsonschema.readthedocs.io/):
+
+```bash
+unzip -q regional_revenue.zip -d regional_revenue_bundle
+check-jsonschema --schemafile https://raw.githubusercontent.com/bitol-io/open-data-product-standard/main/schema/odps-json-schema-v1.1.0.json regional_revenue_bundle/product.odps.yaml
+check-jsonschema --schemafile https://raw.githubusercontent.com/bitol-io/open-data-contract-standard/main/schema/odcs-json-schema-v3.2.0.json regional_revenue_bundle/contracts/*.odcs.yaml
+```
+
+---
+
+## How Classifyre fields map to ODPS v1.1.0 YAML
+
+| Classifyre field | ODPS v1.1.0 field | Notes |
+| --- | --- | --- |
+| Standard version & kind | `apiVersion: v1.1.0`, `kind: DataProduct` | Strict Bitol v1.1.0 schema |
+| Name, main domain, version, lifecycle | `name`, `domain`, `version`, `status`, `deprecated` | Multi-domain products also list all domains in `classifyre.domains` |
+| Description, audience, limits | `description.purpose`, `description.usage`, `description.limitations` | Plain-text guidance for humans and catalogs |
+| Owner & Stewards | `team.members[]` (`username`, `name`, `role: owner \| steward`) | Named accountability contacts |
+| Support channel | `support[]` (`channel`, `url`, `tool: slack \| teams \| email \| other`) | Plain-text channel names (e.g. `#revenue-data`) go in `classifyre.supportChannel` |
+| AI instructions & limits | `context.instructions`, `context.constraints[]` | Also per-port `context.verifiedStatements[]` for sample questions |
+| Input Ports | `inputPorts[]` (`id`, `name`, `contractId`) | References every upstream table or Data Product port |
+| Output Ports | `outputPorts[]` (`id`, `name`, `type: sql`, `version` — the release that serves the port, the same as in `products.<slug>.<port>_v<version>`, `contractId`, `inputContracts[]`) | Links each port to its ODCS v3.2.0 contract; external URLs export under `authoritativeDefinitions` (`type: transformationImplementation`) |
+| Discovery, health & access URLs | `managementPorts[]` (`catalog`, `health`, `access`) | Standard discoverability, observability, and control endpoints |
+| Classifyre extensions | `customProperties[]` | `classifyre.slug`, `classifyre.buildKind` (`live_sql` \| `external`), `classifyre.badge`, `classifyre.healthStatus`, `classifyre.certificationState`, `classifyre.certificationReason`, `classifyre.sunsetAt`, `classifyre.replacedBy`, `classifyre.deprecationNote`, plus per-port `classifyre.sqlDefinition`, `classifyre.targetTable`, `classifyre.columns` |
+
+### Example ODPS v1.1.0 export
+
+```yaml
+apiVersion: v1.1.0
+kind: DataProduct
+id: urn:classifyre:data-product:regional_revenue
+name: Regional Revenue
+status: active
+domain: Finance
+version: 2.0.0
+description:
+  purpose: Governed deal revenue by sales region for executive dashboards and AI assistants.
+  usage: Finance analysts, regional sales leads, and executive BI dashboards.
+context:
+  instructions: Use amount for booked revenue. Filter stage = 'closed_won' for realized revenue totals.
+  constraints:
+    - constraint: Not for individual salesperson performance scoring.
+team:
+  members:
+    - username: anna.mueller
+      name: Anna Müller
+      role: owner
+inputPorts:
+  - id: input-crm-deals
+    name: crm_database.crm.deals
+    contractId: asset:crm-deals-id
+outputPorts:
+  - id: port-main
+    name: main
+    type: sql
+    version: 2.0.0
+    contractId: asset:regional-revenue-main-id
+    inputContracts:
+      - id: asset:crm-deals-id
+        version: 1.0.0
+    customProperties:
+      - property: classifyre.displayName
+        value: Regional Deals
+      - property: classifyre.sqlDefinition
+        value: SELECT region, stage, COUNT(*) AS deal_count, SUM(amount) AS total_revenue FROM crm_database.crm.deals GROUP BY region, stage
+managementPorts:
+  - name: catalog
+    content: discoverability
+    type: rest
+  - name: health
+    content: observability
+    type: rest
+  - name: access
+    content: control
+    type: rest
+customProperties:
+  - property: classifyre.slug
+    value: regional_revenue
+  - property: classifyre.buildKind
+    value: live_sql
+  - property: classifyre.badge
+    value: certified
+  - property: classifyre.healthStatus
+    value: healthy
+  - property: classifyre.certificationState
+    value: active
+```
+
+---
+
+## How Output Ports map to ODCS v3.2.0 contracts
+
+Each published Output Port generates a linked **ODCS v3.2.0** contract (`apiVersion: v3.2.0`, `kind: DataContract`):
+
+| ODCS v3.2.0 section | What Classifyre writes |
+| --- | --- |
+| Identity & metadata | `id`, `version`, `name`, `domain`, `status`, `description` (`purpose`, `usage`, `limitations`), glossary `authoritativeDefinitions` (`term://glossary/<key>`) |
+| `team.members[]` | Named `owner`, `steward`, and `custodian` assignments with `dateIn` / `dateOut` |
+| `schema[0]` | `name`, `physicalName`, `physicalType` (**`view`** for Live SQL ports, **`table`** for External Data Product ports), table-level `quality[]` rules (`engine: classifyre`) |
+| `schema[0].properties[]` | Every column's `name`, `physicalType`, `logicalType`, `businessName`, `description`, `classification`, `criticalDataElement`, glossary term, column `quality[]` rules, and `customProperties` (`access`: `clear \| mask \| hide \| restrict`, `maskKind`, `accessFrom`: `classification \| steward`) |
+| `servers[]` | PostgreSQL SQL Gateway endpoint (`server: classifyre`, `type: postgresql`, `environment: prod`, `host`, `port`, `database: <workspaceSlug>`, `schema: products.<slug>`) when `SQL_GATEWAY_PUBLIC_HOST` is configured |
+| `slaProperties[]` | `latency` (from freshness quality rules, unit `h`, driver `operational`) and `retention` (driver `regulatory`) |
+| `customProperties[]` | `legalBasis`, `qualityScore`, and `classifyreAsset` URL |
+
+*Where AI context and Reader groups live:* AI instructions and constraints live in the **ODPS v1.1.0** manifest (`context`), while **Reader groups** and access grants are enforced live in Classifyre's workspace IAM rather than emitted as static ODCS `roles`.
+
+---
+
+## Import ODPS files and run dry-run validation
+
+On **Data Products**, click **Import ODPS file** (requires `data_product.publish`) or call `POST /<workspace>/data-products/import-odps`:
+
+1. Paste or upload your ODPS v1.1.0 YAML and click **Validate (dry run)** (`"dryRun": true`). Classifyre validates the file strictly against the official Bitol ODPS v1.1.0 JSON Schema and returns exact field paths for any schema error, plus a preview of the product and ports that would be created.
+2. Confirm the import to create the product. Ports whose SQL is missing, whose upstream tables still require owner consent, or whose External target table (`classifyre.targetTable`) has not been scanned in this workspace are created safely as **Draft** ports.
+
+<Callout type="warning">
+**Security Invariant:** Importing ODPS or ODCS YAML **never** grants access, weakens upstream column masks, bypasses row filters, or skips owner approval. Rights, strict-floor masks, restricted-column blocks, and consent always come live from your Classifyre workspace.
+</Callout>
+
+---
+
+## REST API quick reference
+
+All workspace routes live under `/<workspace>/data-products`:
+
+| Category | Method & path | Capability | Purpose |
+| --- | --- | --- | --- |
+| **Discover** | `GET /data-products` | `data_product.view` | Filter storefront (`domain`, `badge`, `health`, `lifecycle`, `q`, `mine`) |
+| **Inspect** | `GET /data-products/:id` | `data_product.view` | Full spec, ports, health causes, consents, certification gate |
+| **Impact** | `GET /data-products/:id/consumers` | `data_product.view` | 30-day **Who uses this** blast-radius breakdown |
+| **Preview** | `POST /data-products/preview-port` | `workspace.view` | Dry-run Live SQL or External port (derived inputs, masks, approvals) |
+| **Create / Edit** | `POST /data-products`, `PATCH /data-products/:id` | `data_product.publish` *(view to propose)* | Create, propose, or update product metadata |
+| **Claim / Lifecycle** | `POST /data-products/:id/claim`, `POST /data-products/:id/lifecycle` | `data_product.publish` / `manage` / `certify` | Claim proposal, set lifecycle/deprecation, or certify |
+| **Versioning** | `POST /data-products/:id/publish-version`, `POST /data-products/:id/versions/:versionId/main` | `workspace.view` *(owning team / manage)* | Publish next version or promote to **Main** |
+| **Consent & Block** | `POST /data-products/:id/input-consents/:assetId/decide`, `POST /data-products/:id/blocks` | Table Owner / Steward | Approve/reject consent or fail-closed block an input |
+| **Standards** | `GET /data-products/:id/odps`, `GET /data-products/:id/bundle`, `POST /data-products/import-odps` | `data_product.view` / `publish` | Export ODPS YAML, download ZIP bundle, or dry-run/import ODPS |
+
+---
+
+## Complete MCP tool reference (13 tools)
+
+Every AI assistant connected with your personal [MCP bearer token](/settings/mcp-server/) inherits **your exact roles, Reader group permissions, strict-floor masks, and agent consent guardrails**. Classifyre exposes **13** tools in the `Data Products` MCP group:
+
+| Tool | Mode | What it does |
+| --- | --- | --- |
+| `list_data_products` | Read | Search or filter the storefront by domain, badge, health, or query; returns `sunset` and `certification.state` |
+| `get_data_product` | Read | Read full spec, Output Port addresses (`products.<slug>.<port>`), column schemas, inherited masks, health causes, `certification`, `sunset`, and AI `context` |
+| `get_data_product_options` | Read | List eligible `owningGroupId`s, domains, editable products, and whether the caller can publish |
+| `list_data_product_uses` | Read | List every Data Product and Output Port reading a given upstream table or source, with 30-day reads and block status |
+| `suggest_data_product_inputs` | Read | Find matching catalog tables and Data Products by words, semantic meaning, foreign keys, lineage, and shared keys |
+| `preview_data_product_port` | Read | Dry-run a Live SQL or External port without saving to inspect inputs, consent needs, and inherited masks |
+| `export_data_product_odps` | Read | Export the canonical Bitol **ODPS v1.1.0** YAML manifest |
+| `list_data_product_consent_requests` | Read | List pending consent requests (including `new_columns` and `owning_group_changed`) for tables you own or steward |
+| `create_data_product` | Write | Create (or omit `owningGroupId` to propose) a Data Product with an optional first Output Port |
+| `update_data_product` | Write | Update name, domains, glossary terms, description, intended audience, AI instructions, limits, and tags |
+| `add_data_product_output_port` | Write | Add a Live SQL or External Output Port to an existing Data Product |
+| `request_data_product_access` | Write | Submit a group access request for read-only **Data reader** access on a Data Product |
+| `decide_data_product_consent` | Write | Approve (with optional `expiresAt` ≤ 2 years) or reject (reason required) a consent request; enforces all 6 hard guardrails when called by an Automated Agent |

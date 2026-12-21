@@ -59,6 +59,8 @@ export interface ContractInput {
   members: ContractMember[];
   table: string;
   physicalName: string;
+  /** `view` for a Data Product port that runs SQL on every read. */
+  physicalType?: 'table' | 'view';
   columns: {
     name: string;
     type: string;
@@ -77,6 +79,13 @@ export interface ContractInput {
   rules: ContractRule[];
   qualityScore: number | null;
   url: string | null;
+  /** Where its rows are read, for an Output Port of a Data Product. */
+  server?: { host: string; port: number; database: string; schema: string };
+}
+
+/** How a contract, and everything that refers to it, names an asset. */
+export function contractIdOf(asset: { id: string; urn: string | null }) {
+  return asset.urn ?? `asset:${asset.id}`;
 }
 
 /** DuckDB and source types → ODCS logicalType. */
@@ -99,6 +108,7 @@ export function logicalType(type: string): string {
 }
 
 function quality(rule: ContractRule): Record<string, unknown> {
+  const check = { [rule.operator]: rule.threshold };
   const base: Record<string, unknown> = {
     id: rule.key,
     name: rule.name,
@@ -106,7 +116,6 @@ function quality(rule: ContractRule): Record<string, unknown> {
     dimension: rule.dimension,
     severity: rule.severity.toLowerCase(),
     ...(rule.businessImpact ? { businessImpact: rule.businessImpact } : {}),
-    [rule.operator]: rule.threshold,
     ...(rule.schedule ? { schedule: rule.schedule, scheduler: 'cron' } : {}),
   };
   if (rule.type === 'library') {
@@ -114,6 +123,7 @@ function quality(rule: ContractRule): Record<string, unknown> {
     void _query;
     return {
       ...base,
+      ...check,
       type: 'library',
       metric: rule.metric,
       unit: rule.unit,
@@ -121,9 +131,10 @@ function quality(rule: ContractRule): Record<string, unknown> {
     };
   }
   if (rule.type === 'sql') {
-    return { ...base, type: 'sql', query: rule.arguments.query };
+    return { ...base, ...check, type: 'sql', query: rule.arguments.query };
   }
-  // Detector and metadata rules are Classifyre's own: ODCS `custom`.
+  // Detector and metadata rules are Classifyre's own: ODCS `custom`, where
+  // the comparison belongs to the engine and not to the standard's fields.
   return {
     ...base,
     type: 'custom',
@@ -133,6 +144,7 @@ function quality(rule: ContractRule): Record<string, unknown> {
       type: rule.type,
       metric: rule.metric,
       arguments: rule.arguments,
+      ...check,
     }),
   };
 }
@@ -218,14 +230,21 @@ export function toContract(input: ContractInput): Record<string, unknown> {
     team: input.members.length
       ? {
           name: `${input.name} team`,
-          members: input.members.map((m) => dropEmpty({ ...m })),
+          // The standard wants plain dates, the roles keep the moment.
+          members: input.members.map((m) =>
+            dropEmpty({
+              ...m,
+              dateIn: m.dateIn?.slice(0, 10),
+              dateOut: m.dateOut?.slice(0, 10),
+            }),
+          ),
         }
       : null,
     schema: [
       dropEmpty({
         name: input.table,
         physicalName: input.physicalName,
-        physicalType: 'table',
+        physicalType: input.physicalType ?? 'table',
         logicalType: 'object',
         quality: objectRules.map(quality),
         properties: input.columns.map((column) =>
@@ -253,6 +272,16 @@ export function toContract(input: ContractInput): Record<string, unknown> {
         ),
       }),
     ],
+    servers: input.server
+      ? [
+          {
+            server: 'classifyre',
+            type: 'postgresql',
+            environment: 'prod',
+            ...input.server,
+          },
+        ]
+      : [],
     slaProperties: sla,
     customProperties: [
       ...(input.legalBasis
@@ -354,6 +383,26 @@ function accessOf(
   return { access, maskKind };
 }
 
+/** What Classifyre wrote for one of its own checks; null for anything else. */
+function ownImplementation(
+  raw: Record<string, unknown>,
+): Record<string, unknown> | null {
+  if (raw.type !== 'custom' || asText(raw.engine) !== CLASSIFYRE_ENGINE) {
+    return null;
+  }
+  try {
+    const value: unknown =
+      typeof raw.implementation === 'string'
+        ? JSON.parse(raw.implementation)
+        : raw.implementation;
+    return value && typeof value === 'object'
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function rule(
   raw: Record<string, unknown>,
   column: string | null,
@@ -365,7 +414,9 @@ function rule(
     skipped.push({ path, reason: 'A quality rule needs an id or a name.' });
     return null;
   }
-  const operator = OPERATORS.find((op) => op in raw);
+  const own = ownImplementation(raw);
+  const checks = own && OPERATORS.some((op) => op in own) ? own : raw;
+  const operator = OPERATORS.find((op) => op in checks);
   if (!operator) {
     skipped.push({ path, reason: `${key}: no mustBe… comparison.` });
     return null;
@@ -382,7 +433,7 @@ function rule(
     columnName: column,
     dimension: (asText(raw.dimension) ?? 'accuracy').toLowerCase(),
     operator,
-    threshold: raw[operator],
+    threshold: checks[operator],
     severity: (asText(raw.severity) ?? 'medium').toUpperCase(),
     businessImpact: asText(raw.businessImpact),
     schedule: asText(raw.schedule),
@@ -405,26 +456,16 @@ function rule(
     };
   }
   if (type === 'custom' && asText(raw.engine) === CLASSIFYRE_ENGINE) {
-    try {
-      const implementation =
-        typeof raw.implementation === 'string'
-          ? raw.implementation
-          : JSON.stringify(raw.implementation ?? {});
-      const impl = JSON.parse(implementation) as {
-        type?: string;
-        metric?: string;
-        arguments?: Record<string, unknown>;
-      };
-      return {
-        ...common,
-        type: impl.type,
-        metric: impl.metric,
-        arguments: impl.arguments ?? {},
-      };
-    } catch {
+    if (!own) {
       skipped.push({ path, reason: `${key}: its implementation is not JSON.` });
       return null;
     }
+    return {
+      ...common,
+      type: own.type,
+      metric: own.metric,
+      arguments: own.arguments ?? {},
+    };
   }
   skipped.push({
     path,

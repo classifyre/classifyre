@@ -61,11 +61,7 @@ import { Plus, X } from "lucide-react";
 import { SECRET_INPUT_PROPS, SECRET_MASK_STYLE } from "@/lib/secret-input";
 import { FolderPathInput } from "@/components/folder-path-input";
 import { AiAssistedCard } from "@/components/ai-assisted-card";
-import {
-  buildSourcePrompt,
-  getSourceSectionKnowledge,
-} from "@/lib/assistant-knowledge";
-import { collectMissingRequiredFields } from "@/lib/assistant-form-utils";
+import { collectMissingRequiredFields } from "@/lib/required-fields";
 import type { TranslationKey } from "@/i18n";
 import {
   isIngestionSourceType,
@@ -2276,7 +2272,7 @@ export interface JsonSchemaFormProps {
   onAugmentationRunCell?: (cellId: string) => void;
   /** Told when the augmentation editor starts/stops executing. */
   onAugmentationBusyChange?: (busy: boolean) => void;
-  assistantSourceType?: string;
+  sourceType?: string;
   schedule?: ScheduleValue;
   onScheduleChange?: (value: ScheduleValue) => void;
   showActions?: boolean;
@@ -2285,9 +2281,6 @@ export interface JsonSchemaFormProps {
 
 export interface JsonSchemaFormHandle {
   getValues: () => Record<string, unknown>;
-  applyPatches: (
-    patches: Array<{ path: string; value: unknown }>,
-  ) => Promise<void>;
   validate: () => Promise<{
     isValid: boolean;
     missingFields: string[];
@@ -2354,7 +2347,7 @@ export const JsonSchemaForm = React.forwardRef<
     augmentationEditorRef,
     onAugmentationRunCell,
     onAugmentationBusyChange,
-    assistantSourceType,
+    sourceType,
     schedule,
     onScheduleChange,
     showActions = true,
@@ -2414,20 +2407,6 @@ export const JsonSchemaForm = React.forwardRef<
     ref,
     () => ({
       getValues: () => form.getValues() as Record<string, unknown>,
-      applyPatches: async (patches) => {
-        for (const patch of patches) {
-          form.setValue(
-            patch.path as FieldPath<FormValues>,
-            patch.value as PathValue<FormValues, FieldPath<FormValues>>,
-            {
-              shouldDirty: true,
-              shouldTouch: true,
-              shouldValidate: true,
-            },
-          );
-        }
-        await form.trigger();
-      },
       validate: async () => {
         const isValid = await form.trigger();
         const values = form.getValues() as Record<string, unknown>;
@@ -2471,19 +2450,6 @@ export const JsonSchemaForm = React.forwardRef<
       }
     }
     return null;
-  };
-
-  const resolveKnowledge = (...keys: string[]) => {
-    if (!assistantSourceType) {
-      return { sectionKey: keys[0], knowledge: null };
-    }
-    for (const key of keys) {
-      const knowledge = getSourceSectionKnowledge(assistantSourceType, key);
-      if (knowledge) {
-        return { sectionKey: key, knowledge };
-      }
-    }
-    return { sectionKey: keys[0], knowledge: null };
   };
 
   const requiredBlock = getBlockEntry(["required", "required_fields"]);
@@ -2564,8 +2530,8 @@ export const JsonSchemaForm = React.forwardRef<
     ATTIO: true,
   };
   const isTabular =
-    assistantSourceType && isIngestionSourceType(assistantSourceType)
-      ? TABULAR_SOURCE_TYPE_MAP[assistantSourceType]
+    sourceType && isIngestionSourceType(sourceType)
+      ? TABULAR_SOURCE_TYPE_MAP[sourceType]
       : false;
 
   const reservedBlockKeys = new Set(
@@ -2639,29 +2605,10 @@ export const JsonSchemaForm = React.forwardRef<
       >
         {nameSchema &&
           (() => {
-            const knowledge = assistantSourceType
-              ? getSourceSectionKnowledge(assistantSourceType, "name")
-              : null;
             return (
               <AiAssistedCard
                 title={t("forms.sourceName")}
                 description={t("forms.sourceNameDesc")}
-                knowledge={knowledge}
-                promptContext={
-                  assistantSourceType && knowledge
-                    ? buildSourcePrompt({
-                        sourceType: assistantSourceType,
-                        sectionKey: "name",
-                        schema: nameSchema as unknown as Record<
-                          string,
-                          unknown
-                        >,
-                        summary: knowledge.summary,
-                        suggestions: knowledge.suggestions ?? [],
-                        questions: knowledge.questions ?? [],
-                      })
-                    : undefined
-                }
               >
                 <div className="space-y-4">
                   <SchemaField
@@ -2693,7 +2640,6 @@ export const JsonSchemaForm = React.forwardRef<
           <AiAssistedCard
             title={t("forms.authentication")}
             description={undefined}
-            knowledge={null}
           >
             <CoupledOneOfAuthBlock
               requiredKey={requiredBlock.key}
@@ -2712,31 +2658,10 @@ export const JsonSchemaForm = React.forwardRef<
           showRequiredBlock &&
           requiredBlock &&
           (() => {
-            const section = resolveKnowledge(
-              requiredBlock.key,
-              "required",
-              "required_fields",
-            );
             return (
               <AiAssistedCard
                 title={t("forms.requiredFields")}
                 description={undefined}
-                knowledge={section.knowledge}
-                promptContext={
-                  assistantSourceType && section.knowledge
-                    ? buildSourcePrompt({
-                        sourceType: assistantSourceType,
-                        sectionKey: section.sectionKey,
-                        schema: requiredBlock.schema as unknown as Record<
-                          string,
-                          unknown
-                        >,
-                        summary: section.knowledge.summary,
-                        suggestions: section.knowledge.suggestions ?? [],
-                        questions: section.knowledge.questions ?? [],
-                      })
-                    : undefined
-                }
               >
                 <SchemaField
                   name={requiredBlock.key}
@@ -2755,31 +2680,10 @@ export const JsonSchemaForm = React.forwardRef<
           showMaskedBlock &&
           maskedBlock &&
           (() => {
-            const section = resolveKnowledge(
-              maskedBlock.key,
-              "masked",
-              "masked_fields",
-            );
             return (
               <AiAssistedCard
                 title={t("forms.authentication")}
                 description={undefined}
-                knowledge={section.knowledge}
-                promptContext={
-                  assistantSourceType && section.knowledge
-                    ? buildSourcePrompt({
-                        sourceType: assistantSourceType,
-                        sectionKey: section.sectionKey,
-                        schema: maskedBlock.schema as unknown as Record<
-                          string,
-                          unknown
-                        >,
-                        summary: section.knowledge.summary,
-                        suggestions: section.knowledge.suggestions ?? [],
-                        questions: section.knowledge.questions ?? [],
-                      })
-                    : undefined
-                }
               >
                 <SchemaField
                   name={maskedBlock.key}
@@ -2816,12 +2720,6 @@ export const JsonSchemaForm = React.forwardRef<
                   const prop = value as JSONSchema7;
                   const isEntryRequired =
                     optionalRequiredKeys.has(key) || hasRequiredFields(prop);
-                  const section = resolveKnowledge(
-                    `optional.${key}`,
-                    `${optionalBlock?.key}.${key}`,
-                    key,
-                    "optional",
-                  );
                   const heading = formatLabel(key, prop);
 
                   return (
@@ -2830,22 +2728,6 @@ export const JsonSchemaForm = React.forwardRef<
                       title={heading}
                       description={prop.description}
                       withShadow={false}
-                      knowledge={section.knowledge}
-                      promptContext={
-                        assistantSourceType && section.knowledge
-                          ? buildSourcePrompt({
-                              sourceType: assistantSourceType,
-                              sectionKey: section.sectionKey,
-                              schema: prop as unknown as Record<
-                                string,
-                                unknown
-                              >,
-                              summary: section.knowledge.summary,
-                              suggestions: section.knowledge.suggestions ?? [],
-                              questions: section.knowledge.questions ?? [],
-                            })
-                          : undefined
-                      }
                     >
                       <SchemaField
                         name={key}
@@ -2895,33 +2777,12 @@ export const JsonSchemaForm = React.forwardRef<
                 )}
 
                 {legacyOptionalComplexEntries.map(({ key, schema: prop }) => {
-                  const section = resolveKnowledge(
-                    `optional.${key}`,
-                    key,
-                    "optional",
-                  );
                   return (
                     <AiAssistedCard
                       key={key}
                       title={formatLabel(key, prop)}
                       description={prop.description}
                       withShadow={false}
-                      knowledge={section.knowledge}
-                      promptContext={
-                        assistantSourceType && section.knowledge
-                          ? buildSourcePrompt({
-                              sourceType: assistantSourceType,
-                              sectionKey: section.sectionKey,
-                              schema: prop as unknown as Record<
-                                string,
-                                unknown
-                              >,
-                              summary: section.knowledge.summary,
-                              suggestions: section.knowledge.suggestions ?? [],
-                              questions: section.knowledge.questions ?? [],
-                            })
-                          : undefined
-                      }
                     >
                       <div className="space-y-4">
                         <SchemaField
@@ -2944,25 +2805,11 @@ export const JsonSchemaForm = React.forwardRef<
 
         {legacyRequiredSimpleEntries.length > 0 &&
           (() => {
-            const section = resolveKnowledge("required", "configuration");
             return (
               <AiAssistedCard
                 title={t("forms.requiredConfig")}
                 description={
                   schema.description || t("sources.stepper.sourceDetailsDesc")
-                }
-                knowledge={section.knowledge}
-                promptContext={
-                  assistantSourceType && section.knowledge
-                    ? buildSourcePrompt({
-                        sourceType: assistantSourceType,
-                        sectionKey: section.sectionKey,
-                        schema: schema as unknown as Record<string, unknown>,
-                        summary: section.knowledge.summary,
-                        suggestions: section.knowledge.suggestions ?? [],
-                        questions: section.knowledge.questions ?? [],
-                      })
-                    : undefined
                 }
               >
                 <div className="grid gap-4 md:grid-cols-2">
@@ -2990,25 +2837,11 @@ export const JsonSchemaForm = React.forwardRef<
           })()}
 
         {legacyRequiredComplexEntries.map(({ key, schema: prop }) => {
-          const section = resolveKnowledge(key, "required");
           return (
             <AiAssistedCard
               key={key}
               title={formatLabel(key, prop)}
               description={prop.description}
-              knowledge={section.knowledge}
-              promptContext={
-                assistantSourceType && section.knowledge
-                  ? buildSourcePrompt({
-                      sourceType: assistantSourceType,
-                      sectionKey: section.sectionKey,
-                      schema: prop as unknown as Record<string, unknown>,
-                      summary: section.knowledge.summary,
-                      suggestions: section.knowledge.suggestions ?? [],
-                      questions: section.knowledge.questions ?? [],
-                    })
-                  : undefined
-              }
             >
               <div className="space-y-4">
                 <SchemaField

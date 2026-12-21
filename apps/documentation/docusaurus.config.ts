@@ -195,6 +195,12 @@ const config: Config = {
       "@docusaurus/plugin-client-redirects",
       {
         redirects: [
+          { from: "/data-requests", to: "/data-products/" },
+          { from: "/shared-datasets", to: "/data-products/" },
+          {
+            from: "/data-products/ports-and-governance",
+            to: "/data-products/governance-and-trust/",
+          },
           {
             from: "/how-it-works/connections-and-fingerprints",
             to: "/how-it-works/duplicates-and-similarity/",
@@ -251,7 +257,7 @@ const config: Config = {
       {
         siteTitle: "Classifyre Documentation",
         siteDescription:
-          "Technical documentation for Classifyre, the sovereign data governance platform: integrate 40+ sources, detect sensitive data, enforce row/column masking by directory group, publish governed shared datasets, and serve live SQL, Power BI, Excel, and MCP.",
+          "Technical documentation for Classifyre, the sovereign data governance platform: integrate 40+ sources, detect sensitive data, enforce row/column masking by directory group, publish governed Data Products, and serve live SQL, Power BI, Excel, and MCP.",
         depth: 2,
         content: {
           // `/deployment/docker.md` for each page, built from the rendered

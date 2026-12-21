@@ -1,15 +1,11 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
-  CaseKind,
   CaseLeadStatus,
   CaseStatus,
   CaseThreadKind,
   InquiryStatus,
   Prisma,
 } from '@prisma/client';
-import { ClsService } from 'nestjs-cls';
-import { CLS_PERSON, type ClsPerson } from './identity/iam-access-policy';
-import { visibleCaseWhere } from './cases/investigation-filter';
 import { PrismaService } from './prisma.service';
 import type { CaseworkSummaryDto } from './dto/casework-summary.dto';
 
@@ -35,22 +31,14 @@ const RECENT_LIMIT = 5;
  */
 @Injectable()
 export class CaseworkSummaryService {
-  constructor(
-    private readonly prisma: PrismaService,
-    @Optional() private readonly cls?: ClsService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async getSummary(): Promise<CaseworkSummaryDto> {
-    const viewerRef = this.cls?.isActive()
-      ? this.cls.get<ClsPerson | undefined>(CLS_PERSON)?.actorRef
-      : undefined;
-    const caseWhere = visibleCaseWhere(viewerRef);
     // Promise.all, not $transaction: interactive transactions hold a connection
     // for their whole duration, and a read-only summary has nothing to gain from
     // a consistent snapshot across five independent counts.
     const [
       caseStatusGroups,
-      caseKindGroups,
       recentCases,
       inquiryStatusGroups,
       newMatchAggregate,
@@ -59,16 +47,9 @@ export class CaseworkSummaryService {
     ] = await Promise.all([
       this.prisma.case.groupBy({
         by: ['status'],
-        where: caseWhere,
-        _count: { _all: true },
-      }),
-      this.prisma.case.groupBy({
-        by: ['kind'],
-        where: caseWhere,
         _count: { _all: true },
       }),
       this.prisma.case.findMany({
-        where: caseWhere,
         include: countSelect,
         orderBy: { updatedAt: 'desc' },
         take: RECENT_LIMIT,
@@ -121,16 +102,6 @@ export class CaseworkSummaryService {
       }
     }
 
-    const byCaseKind = { investigations: 0, dataRequests: 0 };
-    for (const group of caseKindGroups) {
-      const count = group._count._all;
-      if (group.kind === CaseKind.DATA_REQUEST) {
-        byCaseKind.dataRequests += count;
-      } else {
-        byCaseKind.investigations += count;
-      }
-    }
-
     const byInquiryStatus = { active: 0, archived: 0 };
     let inquiryTotal = 0;
     for (const group of inquiryStatusGroups) {
@@ -144,11 +115,9 @@ export class CaseworkSummaryService {
     return {
       cases: {
         byStatus: byCaseStatus,
-        byKind: byCaseKind,
         total: caseTotal,
         recent: recentCases.map((row) => ({
           id: row.id,
-          kind: row.kind,
           title: row.title,
           status: row.status,
           severity: row.severity,

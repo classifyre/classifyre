@@ -5,6 +5,7 @@ const groups = [
     labelKey: "intelligence",
     items: [
       { titleKey: "dashboard", capability: "finding.view" },
+      { titleKey: "dataProducts", capability: "data_product.view" },
       { titleKey: "assets", capability: "asset.view" },
       { titleKey: "query" },
     ],
@@ -16,7 +17,7 @@ const groups = [
 ];
 
 /**
- * A Data consumer (an agency given one shared dataset) was offered Assets,
+ * A Data consumer (an agency given access to Data Products) was offered Assets,
  * Findings, Sources and Scans, each of which answered with a raw 403
  * (Kestrel & Finch battle test, 2026-11-23).
  */
@@ -26,8 +27,14 @@ describe("sidebar entries by capability", () => {
   });
 
   it("keeps only what the person may open, and drops empty groups", () => {
-    expect(visibleNav(groups, ["workspace.view"])).toEqual([
-      { labelKey: "intelligence", items: [{ titleKey: "query" }] },
+    expect(visibleNav(groups, ["workspace.view", "data_product.view"])).toEqual([
+      {
+        labelKey: "intelligence",
+        items: [
+          { titleKey: "dataProducts", capability: "data_product.view" },
+          { titleKey: "query" },
+        ],
+      },
     ]);
   });
 

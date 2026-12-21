@@ -78,7 +78,7 @@ const accessGovernance: TopicCopy = {
     },
     {
       title: "Nachvollziehbares SQL-Audit-Protokoll",
-      body: "Jeder Tabellenlesezugriff per SQL protokolliert angemeldete Person, Tabelle oder Shared Dataset, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
+      body: "Jeder Tabellenlesezugriff per SQL protokolliert angemeldete Person, Tabelle oder Data Product, Zeitpunkt und Kanal: SQL-Editor, Export, Power BI, Excel, ODBC oder KI-Agent über MCP.",
       href: docs.whoMayQuery,
       linkLabel: "Wer was abfragen darf",
     },
@@ -87,7 +87,7 @@ const accessGovernance: TopicCopy = {
     title: "Die Lücke zwischen Dokument und produktiver Datenbank schließen",
     paragraphs: [
       "Fast jede Organisation besitzt ein dokumentiertes Rollen- und Rechtekonzept. In der Praxis liegen die Daten jedoch verteilt über relationale Datenbanken, Iceberg- und Delta-Lakehouses sowie Dateiablagen – jedes System mit eigenen Logins. Zugriff wird per Ticket und CSV-Export gelöst, und im Audit lässt sich kaum belegen, wer welche Daten gelesen hat.",
-      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein geteiltes Shared Dataset durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
+      "Classifyre schließt diese Lücke ohne Systemwechsel. Gruppen bleiben in Ihrem Verzeichnisdienst, Detektoren klassifizieren sensible und fachspezifische Spalten direkt an der Quelle, und jede Abfrage in Power BI, Excel, SQL oder über ein veröffentlichtes Data Product durchläuft dieselben Zeilenfilter, Masken und SQL-Leseprotokolle.",
       "Das unterstützt die DSGVO-Grundsätze Datenminimierung, Rechenschaftspflicht (Art. 5) und Datenschutz durch Technikgestaltung (Art. 25) sowie NIS2 und DORA. Keine Software ersetzt organisatorische Verantwortung – aber technische Durchsetzung und vollständige Protokolle machen Compliance belegbar.",
     ],
   },
@@ -153,7 +153,7 @@ const immuta: TopicCopy = {
     },
     {
       title: "100 % Apache-2.0 Open Source vs. kommerzielle SaaS-Lizenz",
-      body: "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenanfragen, Datenprodukte und Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
+      body: "Alle Funktionen in Classifyre – SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Datenprodukte und Audit-Log – sind Apache-2.0 ohne Nutzerlizenzen. Immuta erfordert einen kommerziellen Lizenzvertrag.",
       href: docs.deployment,
       linkLabel: "Selbst betriebenes Deployment",
     },
@@ -220,7 +220,7 @@ const immuta: TopicCopy = {
           {
             step: "03 · Kontrollierte Nutzung",
             detail:
-              "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Shared Datasets – jeder SQL-Tabellenlesezugriff protokolliert",
+              "Abfragen über SQL, Power BI, Excel, ODBC, MCP oder Data Products – jeder SQL-Tabellenlesezugriff protokolliert",
           },
         ],
         takeaway:
@@ -266,12 +266,12 @@ const immuta: TopicCopy = {
           us: { level: "native", label: "Persönlicher TLS-Endpunkt" },
         },
         {
-          dimension: "Datenanfragen in Alltagssprache & geteilte Datenprodukte",
+          dimension: "Visuell gebaute Datenprodukte",
           them: {
             level: "supported",
             label: "Marketplace / Zugriffs-Workflows",
           },
-          us: { level: "native", label: "Anfragen + Live-Shared-Datasets" },
+          us: { level: "native", label: "Vorschläge + Live-Data-Products" },
         },
         {
           dimension:
@@ -379,7 +379,7 @@ const immuta: TopicCopy = {
       {
         aspect: "Datenprodukte & Teilen",
         them: "Marketplace-Zugriffsprozesse auf angebundenen Plattformen",
-        us: "Datenanfragen, Freigabeprozess und Live-Shared-Datasets mit vererbter Masken-Untergrenze",
+        us: "Datenprodukte mit eingebauter Freigabe und vererbten Masken",
       },
       {
         aspect: "Lizenz & Kosten",
@@ -545,7 +545,7 @@ const unity: TopicCopy = {
           {
             step: "03 · SQL, BI & Datenprodukte",
             detail:
-              "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus Datenanfragen & Delta-Datenprodukte",
+              "Persönliche Power-BI-, Excel-, ODBC- und SQL-Verbindungen plus Datenprodukte & Delta-Quellen",
           },
         ],
         takeaway:
@@ -596,7 +596,7 @@ const unity: TopicCopy = {
           us: { level: "native", label: "Integriertes TLS-Postgres-Gateway" },
         },
         {
-          dimension: "Datenanfragen & verwaltete Datenprodukte",
+          dimension: "Verwaltete Datenprodukte",
           them: { level: "native", label: "Zugriffsanfragen & Delta Sharing" },
           us: { level: "native", label: "Anfragen & Live-/Delta-Shares" },
         },
@@ -791,10 +791,10 @@ const salesforce: TopicCopy = {
       linkLabel: "Visuelles Schema",
     },
     {
-      title: "Datensatz aus einer gesperrten Tabelle anfragen",
-      body: "Im Demo-Workspace kann ein Vertriebler der Region West die Supportfälle nicht öffnen, sieht aber, welche Spalten es gibt. Er wählt die benötigten Spalten aus, verknüpft sie mit Accounts und schickt die Anfrage an ein Datenteam. Dieses veröffentlicht einen Datensatz mit 51 Fällen aus der Region West. Angefragt war auch der Falltext. Darin hatte Classifyre aber AWS-Schlüssel gefunden, deshalb verbirgt der Datensatz diese Spalte.",
-      href: docs.dataRequests,
-      linkLabel: "Datenanfragen",
+      title: "Datenprodukt aus einer gesperrten Tabelle vorschlagen",
+      body: "Im Demo-Workspace kann ein Vertriebler der Region West die Supportfälle nicht öffnen, sieht aber, welche Spalten es gibt. Er wählt die benötigten Spalten aus, verknüpft sie mit Accounts und schlägt ein Datenprodukt vor. Ein Datenteam übernimmt und veröffentlicht es mit 51 Fällen aus der Region West. Gewünscht war auch der Falltext. Darin hatte Classifyre aber AWS-Schlüssel gefunden, deshalb bleibt diese Spalte verborgen.",
+      href: docs.dataProducts,
+      linkLabel: "Datenprodukte",
     },
     {
       title: "Auch Kopien innerhalb von Salesforce finden",
@@ -1435,10 +1435,10 @@ const deltaSharing: TopicCopy = {
     "Delta Sharing und Classifyre zusammen",
   ],
   h1: "Delta Sharing vs. Classifyre – oder beides? Dateien, gesteuerte Antworten und wie beide zusammenarbeiten",
-  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Shared Datasets über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur. Und es ist nicht nur ein Gegeneinander: Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, damit Empfänger prüfen, maskieren, abfragen und zurückverfolgen können, was ein Partner teilt.",
+  lede: "Delta Sharing (und sein Open-Source-Nachfolger OpenSharing, der gerade bei LF AI & Data eingereicht wird) ist ein starkes offenes Protokoll für das kopierfreie Übertragen großer Datenmengen aus dem Object Storage an Spark oder Python. Classifyre löst die andere Hälfte von Zero-Copy-Sharing: gesteuerte Live-SQL-Abfragen und Data Products über Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server und CRMs – mit automatischer PII-Maskierung, Fail-Closed-Zeilenfiltern, BI-/Excel-/ODBC-Verbindungen, MCP-KI-Agenten und SQL-Leseprotokoll, 100 % Apache-2.0 auf Ihrer eigenen Infrastruktur. Und es ist nicht nur ein Gegeneinander: Ab v0.9.23 liest Classifyre Delta Shares auch als Quelle, damit Empfänger prüfen, maskieren, abfragen und zurückverfolgen können, was ein Partner teilt.",
   demo: "share",
   demoCaption:
-    "Fachabteilungen fordern eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff an; das Datenteam veröffentlicht ein gesteuertes Shared Dataset, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
+    "Fachabteilungen schlagen eine Verknüpfung aus CRM-Kunden und Lakehouse-Bestellungen ohne Rohdatenzugriff vor; das Datenteam veröffentlicht ein gesteuertes Data Product, dessen vererbte Maskierungsgrenze niemand abschwächen kann.",
   mascot: "looking-around",
   mascotAlt: "Architekturvergleich Classifyre vs. Delta Sharing",
   pointsTitle:
@@ -1446,15 +1446,15 @@ const deltaSharing: TopicCopy = {
   points: [
     {
       title: "Beides nutzen: einen Delta Share als Classifyre-Quelle lesen",
-      body: "Ab v0.9.23 tragen Sie Endpunkt und Bearer-Token aus der Profildatei ein, und Classifyre listet die geteilten Tabellen, scannt sie auf personenbezogene Daten und Secrets, maskiert die gefundenen Spalten und lässt Ihre Leute den Share live mit SQL abfragen – unter Ihren eigenen Zeilenfiltern, Shared Datasets und SQL-Verbindungen. Meldet der Sharing-Server, wo eine Tabelle liegt (OpenSharing tut das), verknüpft Classifyre die geteilte Tabelle in der Lineage mit der Delta-Tabelle in Ihrem Bucket. Durchgängig getestet mit OpenSharing und dem offiziellen delta-sharing-Client.",
+      body: "Ab v0.9.23 tragen Sie Endpunkt und Bearer-Token aus der Profildatei ein, und Classifyre listet die geteilten Tabellen, scannt sie auf personenbezogene Daten und Secrets, maskiert die gefundenen Spalten und lässt Ihre Leute den Share live mit SQL abfragen – unter Ihren eigenen Zeilenfiltern, Data Products und SQL-Verbindungen. Meldet der Sharing-Server, wo eine Tabelle liegt (OpenSharing tut das), verknüpft Classifyre die geteilte Tabelle in der Lineage mit der Delta-Tabelle in Ihrem Bucket. Durchgängig getestet mit OpenSharing und dem offiziellen delta-sharing-Client.",
       href: docs.deltaSharingSource,
       linkLabel: "Delta Sharing als Quelle",
     },
     {
       title: "Zeilenfilter und Spaltenmaskierung bei jedem Lesezugriff",
-      body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Shared Datasets erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
-      href: docs.sharedDatasets,
-      linkLabel: "Wie Shared Datasets funktionieren",
+      body: "Delta Sharing kennt im Protokoll weder Zeilen- noch Spaltensicherheit; Databricks lehnt das direkte Teilen von Tabellen mit Zeilenfiltern oder Spaltenmasken ab und verlangt dynamische Views auf Anbieterkosten. Classifyre erzwingt automatische PII- und Secret-Maskierung (geschwärzt, letzte vier Stellen, deterministischer Hash, NULL oder Freitext-Bereinigung) sowie Fail-Closed-Zeilenfilter direkt in der Abfrage-Engine – und Data Products erben diese als verbindliche Untergrenze, die nicht einmal ein Mandanten-Admin abschwächen kann.",
+      href: docs.dataProducts,
+      linkLabel: "So funktionieren Datenprodukte",
     },
     {
       title: "Heute selbst gehostet produktionsreif – kein Demo-YAML-Server",
@@ -1482,7 +1482,7 @@ const deltaSharing: TopicCopy = {
     paragraphs: [
       "Jede Stärke und jede Grenze beider Systeme folgt aus einer einzigen Architekturentscheidung. Delta Sharing hält den Server außerhalb des Datenpfads: Der Server prüft ein Bearer-Token, liest das Delta-Log und liefert zeitlich begrenzte URLs oder temporäre Storage-Zugangsdaten zurück, sodass der Empfänger Parquet-Dateien direkt aus S3, ADLS oder GCS lädt. Das ist ideal, wenn ein externer Spark-Cluster viele Gigabyte oder Terabyte einlesen und die Rechenleistung selbst bezahlen soll.",
       "Genau diese Architektur schafft jedoch harte Governance-Lücken für alltägliche Analysen, BI und abteilungsübergreifendes Teilen. Weil der Sharing-Server keine Zeilen sieht, kann er personenbezogene Spalten nicht maskieren, Zeilenfilter nicht ohne separate Tabellen oder materialisierte Views auf Anbieterkosten durchsetzen, keine Delta-Tabelle mit PostgreSQL oder Salesforce verknüpfen und nicht protokollieren, welche Dateien ein Empfänger tatsächlich aus dem Object Storage geladen hat. Im Open-Source-Bereich ist der alte Referenzserver abgekündigt und der neue OpenSharing Server 0.1.1 noch früh im Aufbau und auf Delta beschränkt.",
-      "Classifyre steht bewusst im Datenpfad. Jede Abfrage läuft in einem kurzlebigen DuckDB-Worker auf Ihrer Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Spaltenmasken und Zeilenfilter gelten für die gesamte Abfrage (WHERE, JOIN und GROUP BY), Bedingungen auf maskierte Spalten verlassen Classifyre nie in Richtung Quelle, und jeder Tabellenlesezugriff per SQL wird mit Person und Tool protokolliert. Eigentümer der zugrunde liegenden Tabellen werden bei neuen Shared Datasets benachrichtigt und können den Zugriff mit einem Klick sperren.",
+      "Classifyre steht bewusst im Datenpfad. Jede Abfrage läuft in einem kurzlebigen DuckDB-Worker auf Ihrer Infrastruktur und liest Tabellen direkt an der Quelle ohne Kopieren. Spaltenmasken und Zeilenfilter gelten für die gesamte Abfrage (WHERE, JOIN und GROUP BY), Bedingungen auf maskierte Spalten verlassen Classifyre nie in Richtung Quelle, und jeder Tabellenlesezugriff per SQL wird mit Person und Tool protokolliert. Eigentümer der zugrunde liegenden Tabellen erteilen bei neuen Data Products befristete Freigaben und können den Zugriff mit einem Klick sperren.",
     ],
     href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
     linkLabel: "Zum Commit-basierten Code-Audit (Delta Sharing & OpenSharing)",
@@ -1516,7 +1516,7 @@ const deltaSharing: TopicCopy = {
           aspect: "Was ein Login liest",
           cells: [
             "Den ganzen Share: 2.400 Kunden, 8 Spalten, 2.400 E-Mail-Adressen und 2.027 IBANs im Klartext",
-            "Ein Shared Dataset; die Tabellen dahinter antworten mit table_not_available",
+            "Ein Data Product; die Tabellen dahinter antworten mit table_not_available",
           ],
         },
         {
@@ -1649,7 +1649,7 @@ const deltaSharing: TopicCopy = {
           },
         ],
         takeaway:
-          "Erzwingt PII-Maskierung, verbindliche Shared-Dataset-Untergrenzen, Cross-Source-Joins und SQL-Protokolle – für Analyse/BI statt Bulk-ETL.",
+          "Erzwingt PII-Maskierung, verbindliche Masken-Untergrenzen für Data Products, Cross-Source-Joins und SQL-Protokolle – für Analyse/BI statt Bulk-ETL.",
       },
     },
     visualExhibits: {
@@ -1660,7 +1660,7 @@ const deltaSharing: TopicCopy = {
       figures: [
         {
           src: "/blog/assets/images/delta-sharing-two-architectures.png",
-          alt: "Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Shared-Datasets im Datenpfad (Classifyre).",
+          alt: "Zweispaltiges Architekturdiagramm: Datei-Auslieferung außerhalb des Datenpfads (Delta Sharing / OpenSharing) im Vergleich zu gesteuerten SQL-Data-Products im Datenpfad (Classifyre).",
           caption:
             "Die Position des Servers entscheidet, wer Compute bezahlt – und ob Maskierung und Zeilenfilter überhaupt möglich sind.",
         },
@@ -1692,7 +1692,7 @@ const deltaSharing: TopicCopy = {
             level: "native",
             label: "Direkter Object-Storage-Lesezugriff",
           },
-          us: { level: "native", label: "In-Place-SQL & Live-Shared-Datasets" },
+          us: { level: "native", label: "In-Place-SQL & Live-Data-Products" },
         },
         {
           dimension: "Zeilenfilter & Spaltenmaskierung",
@@ -1743,10 +1743,10 @@ const deltaSharing: TopicCopy = {
       usPros: {
         heading: "Wo Classifyre überzeugt",
         items: [
-          "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Shared Datasets und Kubernetes-/OpenShift-Helm-Chart.",
-          "Shared Datasets führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus und vererben Quellmasken als unabschwächbare Untergrenze.",
+          "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Data Products (ODPS v1.1 + ODCS v3.2) und Kubernetes-/OpenShift-Helm-Chart.",
+          "Data Products führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
           "Persönliche, befristete und widerrufbare PostgreSQL-TLS-Verbindungen für Power BI, Excel, Tableau, DBeaver und ODBC sowie MCP-KI-Agenten im Berechtigungsrahmen der angemeldeten Person.",
-          "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Shared Dataset protokolliert; Tabelleneigentümer werden benachrichtigt und können mit einem Klick sperren.",
+          "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Data Product protokolliert; Tabelleneigentümer erteilen befristete Freigaben und können mit einem Klick sperren.",
         ],
       },
       usCons: {
@@ -1787,7 +1787,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Zeilenfilter & Spaltenmaskierung",
         them: "Nicht im Protokoll; Databricks sperrt das Teilen maskierter/RLS-Tabellen (Workaround: dynamische Views auf Anbieterkosten)",
-        us: "Automatische klassifikationsbasierte Masken (5 Modi) + Fail-Closed-Zeilenfilter; strikte Vererbung in Shared Datasets",
+        us: "Automatische klassifikationsbasierte Masken (5 Modi) + Fail-Closed-Zeilenfilter; strikte Vererbung in Data Products",
       },
       {
         aspect: "Unterstützte Quellen",
@@ -1797,7 +1797,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Quellenübergreifende Joins",
         them: "Keine im Server (Empfänger verknüpft geladene Dateien lokal)",
-        us: "Bis zu 8 heterogene Quellen in einer Live-Abfrage oder einem Shared Dataset",
+        us: "Bis zu 8 heterogene Quellen in einer Live-Abfrage oder einem Data Product",
       },
       {
         aspect: "Datentransfer & Egress",
@@ -1812,7 +1812,7 @@ const deltaSharing: TopicCopy = {
       {
         aspect: "Audit-Protokoll",
         them: "Server loggt nur Metadaten-/Query-Aufrufe; echte Datei-Downloads erfordern Storage-Access-Logs",
-        us: "Jeder Tabellenlesezugriff per SQL wird mit angemeldetem Nutzer, Verbindung/Tool und Shared Dataset protokolliert",
+        us: "Jeder Tabellenlesezugriff per SQL wird mit angemeldetem Nutzer, Verbindung/Tool und Data Product protokolliert",
       },
       {
         aspect: "Massendurchsatz & CDF",
@@ -1834,7 +1834,7 @@ const deltaSharing: TopicCopy = {
         label: "Classifyre Code-Audit (Dez 2026)",
         href: "/de/blog/articles/delta-sharing-opensharing-source-code-audit/",
       },
-      { label: "Classifyre-Doku: Shared Datasets", href: docs.sharedDatasets },
+      { label: "Classifyre-Doku: Datenprodukte", href: docs.dataProducts },
       { label: "Classifyre-Doku: SQL-Verbindungen", href: docs.sqlConnections },
       {
         label: "Classifyre-Doku: Delta Sharing als Quelle",
@@ -1873,15 +1873,15 @@ const deltaSharing: TopicCopy = {
     },
     {
       q: "Können wir einen Datensatz heute schon mit externen Prüfern oder Partnern teilen?",
-      a: "Ja, für bekannte externe Partner, Kunden oder Prüfer. Legen Sie im Identity-Server eine isolierte Gruppe (z. B. /partner oder /pruefer) mit befristeter Berechtigung für einen Workspace oder ein Shared Dataset an und geben Sie persönliche, ablaufende SQL-Verbindungen oder Web-Zugang aus. Alle Spaltenmasken und Zeilenfilter greifen automatisch; das Deaktivieren im Identity-Server stoppt den Zugriff innerhalb einer Minute. Für öffentliche Datenmarktplätze mit tausenden anonymen Empfängern ist ein Datei-Auslieferungsprotokoll die bessere Wahl.",
+      a: "Ja, für bekannte externe Partner, Kunden oder Prüfer. Legen Sie im Identity-Server eine isolierte Gruppe (z. B. /partner oder /pruefer) mit befristeter Berechtigung für einen Workspace oder ein Data Product an und geben Sie persönliche, ablaufende SQL-Verbindungen oder Web-Zugang aus. Alle Spaltenmasken und Zeilenfilter greifen automatisch; das Deaktivieren im Identity-Server stoppt den Zugriff innerhalb einer Minute. Für öffentliche Datenmarktplätze mit tausenden anonymen Empfängern ist ein Datei-Auslieferungsprotokoll die bessere Wahl.",
     },
     {
-      q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Shared Dataset erstellen?",
-      a: "Nein. Ein Shared Dataset ist eine gespeicherte SQL-Abfrage, die bei jedem Lesezugriff live auf den Quelltabellen läuft – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
+      q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Data Product erstellen?",
+      a: "Nein. Live-SQL-Data-Products laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Data Products binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
     },
     {
-      q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Shared Dataset entfernen?",
-      a: "Nein. Shared Datasets erben Spaltenklassifikationen, Masken und Zeilenfilter der zugrunde liegenden Tabellen als verbindliche Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer werden zudem benachrichtigt und können ein Shared Dataset jederzeit sperren.",
+      q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Data Product entfernen?",
+      a: "Nein. Data Products erben Spaltenklassifikationen, Masken, Restricted-Sperren und Zeilenfilter der zugrunde liegenden Tabellen als verbindliche Untergrenze. Niemand – nicht einmal ein Mandanten-Admin – kann eine Spalte weniger streng anzeigen als geerbt. Tabelleneigentümer erteilen zudem eine befristete Freigabe und können ein Data Product jederzeit sperren.",
     },
   ],
   related: [
@@ -1897,7 +1897,7 @@ const automatedGovernance: TopicCopy = {
   metaTitle:
     "Data Governance nach dem Ausnahmeprinzip: Kontrollierte Agenten & Live-Maskierung",
   metaDescription:
-    "Data Governance für hunderte Datasets ohne Klick-Müdigkeit und Daten-Wildwuchs: maskierte Zugriffe automatisch freigeben, zertifizierte Shared Datasets wiederverwenden und ODCS-Qualität mit Human-in-the-Loop prüfen.",
+    "Data Governance für hunderte Tabellen ohne Klick-Müdigkeit und Duplikate: maskierte Zugriffe und Data-Product-Freigaben automatisch prüfen, zertifizierte Data Products wiederverwenden und ODCS-Qualität mit Human-in-the-Loop überwachen.",
   keywords: [
     "automatisierte data governance",
     "data governance nach dem ausnahmeprinzip",
@@ -1908,10 +1908,10 @@ const automatedGovernance: TopicCopy = {
     "open source governance agent",
   ],
   h1: "Data Governance nach dem Ausnahmeprinzip — mit Live-Maskierung und menschlicher Prüfung.",
-  lede: "Manuelle Ticket-Freigaben scheitern, sobald hunderte Tabellen und KI-Assistenten auf Daten zugreifen wollen. Mit selbst gehosteten Governance-Agenten gibt Classifyre sichere, maskierte Anfragen auf Basis harter Engine-Masken automatisch frei, prüft vor neuen Datasets auf bestehende zertifizierte Shared Datasets und analysiert fehlerhafte Quellen sowie ODCS-Qualitätsregeln — während jeder Klartext-, Restricted- oder Grenzfall an einen Menschen eskaliert, ohne jemals in Quelldatenbanken zurückzuschreiben.",
+  lede: "Manuelle Ticket-Freigaben scheitern, sobald hunderte Tabellen und KI-Assistenten auf Daten zugreifen wollen. Mit selbst gehosteten Governance-Agenten gibt Classifyre sichere, maskierte Anfragen und Data-Product-Freigaben auf Basis harter Engine-Masken automatisch frei, prüft vor neuen Vorschlägen auf bestehende zertifizierte Data Products und analysiert fehlerhafte Quellen sowie ODCS-Qualitätsregeln — während jeder Klartext-, Restricted- oder Grenzfall an einen Menschen eskaliert, ohne jemals in Quelldatenbanken zurückzuschreiben.",
   demo: "agents",
   demoCaption:
-    "Wechseln Sie zwischen den drei Live-Workflows: (1) maskierte Anfragen automatisch freigeben und Klartext eskalieren, (2) bestehende Shared Datasets vor Duplikaten prüfen und (3) ODCS-Qualitätsfehler sowie defekte Scans ohne Quell-Schreibzugriffe analysieren.",
+    "Wechseln Sie zwischen den drei Live-Workflows: (1) maskierte Anfragen automatisch freigeben und Klartext eskalieren, (2) bestehende zertifizierte Data Products vor Duplikaten prüfen und (3) ODCS-Qualitätsfehler sowie defekte Scans ohne Quell-Schreibzugriffe analysieren.",
   mascot: "looking-at-you",
   mascotAlt:
     "Mr. Fyre prüft Regeln für Data Governance nach dem Ausnahmeprinzip",
@@ -1926,14 +1926,14 @@ const automatedGovernance: TopicCopy = {
     },
     {
       title: "Prüfen vor Erstellen: Daten-Wildwuchs stoppen",
-      body: "In wachsenden Unternehmen entstehen schnell fünf fast identische Versionen von customers. Bei jeder neuen Datenanfrage sucht der Agent zuerst in den bestehenden zertifizierten Shared Datasets, empfiehlt oder verknüpft die vorhandene Zero-Copy-Live-Ansicht und prüft die vererbten Masken-Untergrenzen, bevor ein Duplikat entsteht.",
-      href: docs.sharedDatasets,
-      linkLabel: "Shared Datasets & Untergrenzen",
+      body: "In wachsenden Unternehmen entstehen schnell fünf fast identische Versionen von customers. Bei jedem vorgeschlagenen Datenprodukt sucht der Agent zuerst in den bestehenden zertifizierten, empfiehlt das passende und prüft die vererbten Masken, bevor ein Duplikat entsteht.",
+      href: docs.dataProducts,
+      linkLabel: "Datenprodukte",
     },
     {
       title:
         "Kontrollierte Qualitäts- & Quellen-Triage — nie stilles Überschreiben",
-      body: "Datenteams misstrauen zu Recht Black-Box-KI, die still produktive Tabellen verändert oder fehlschlagende Tests abschwächt. Schlägt eine ODCS-Qualitätsregel oder ein Scan fehl, prüft der Agent Logs, Spalten-Lineage und betroffene nachgelagerte Shared Datasets, korrigiert sichere Classifyre-Scaneinstellungen nach Verbindungstest oder legt eine reversible Empfehlung im Dashboard ab – ohne je in Quelldatenbanken zu schreiben.",
+      body: "Datenteams misstrauen zu Recht Black-Box-KI, die still produktive Tabellen verändert oder fehlschlagende Tests abschwächt. Schlägt eine ODCS-Qualitätsregel oder ein Scan fehl, prüft der Agent Logs, Spalten-Lineage und betroffene nachgelagerte Data Products, korrigiert sichere Classifyre-Scaneinstellungen nach Verbindungstest oder legt eine reversible Empfehlung im Dashboard ab – ohne je in Quelldatenbanken zu schreiben.",
       href: docs.agentsCreating,
       linkLabel: "Vorlagen & Trockenlauf",
     },
@@ -1964,16 +1964,16 @@ const automatedGovernance: TopicCopy = {
         fullWidth: true,
       },
     ],
-    note: "Live verifiziert auf Classifyre v0.10.x mit Lakehouse-Lab-PostgreSQL- und S3-Tabellen über alle Workflows: Zugriffs-Freigabe, Shared-Dataset-Reuse, ODCS-Qualitätsverstöße und Scan-Wiederherstellung.",
+    note: "Live verifiziert auf Classifyre v0.10.x mit Lakehouse-Lab-PostgreSQL- und S3-Tabellen über alle Workflows: Zugriffs-Freigabe, Data-Product-Reuse, ODCS-Qualitätsverstöße und Scan-Wiederherstellung.",
     href: docs.agents,
     linkLabel: "Leitfaden Automatisierte Agenten öffnen",
   },
   detail: {
     title: "So funktioniert der schrittweise Rollout in der Praxis",
     paragraphs: [
-      "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Request Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
+      "Starten Sie ohne Risiko im Trockenlauf (Dry Run). Wählen Sie eine fertige Vorlage — Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer oder Finding Spike Triage — formulieren Sie Ihre Regeln in klarem Deutsch oder Englisch und testen Sie im Nur-Lese-Modus auf echtem Workspace-Kontext. Alle Schreib-Tools bleiben dabei deaktiviert.",
       "Im nächsten Schritt aktivieren Sie nur Lesebereiche: Bei jedem passenden Ereignis prüft der Agent Masken, bestehende Datasets, Lineage oder Scan-Logs und legt eine kompakte Empfehlung unter Dashboard → Wartet auf Sie ab. So behalten Menschen jede finale Entscheidung und verkürzen die Prüfzeit von zwanzig Minuten auf wenige Sekunden.",
-      "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben auf eigene Tabellen, Kommentare oder Verknüpfung passender zertifizierter Shared Datasets oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
+      "Sobald das Team den Regeln vertraut, schalten Sie Handeln gezielt nur für Bereiche frei, für die Sie selbst Rechte besitzen — etwa maskierte 90-Tage-Freigaben oder sichere maskierte Data-Product-Freigaben auf eigene Tabellen, Verknüpfung passender zertifizierter Data Products oder sichere Korrekturen an Scan-Konfigurationen nach bestandenem Verbindungstest. Jeder Lauf ist stündlich gedeckelt, nach Token und Kosten erfasst und im zentralen Aktivitätsprotokoll getrennt sichtbar.",
     ],
     href: docs.agentsSafety,
     linkLabel: "Sicherheitsmodell & gesperrte Aktionen ansehen",
@@ -1985,19 +1985,19 @@ const automatedGovernance: TopicCopy = {
   faq: [
     {
       q: "Warum ist die automatische Freigabe maskierter Zugriffe hier sicher, in einem reinen Datenkatalog aber nicht?",
-      a: "Passive Metadaten-Kataloge sitzen nicht im Abfragepfad – eine Freigabe im Katalog muss erst über externe Skripte oder Datenbankrollen umgesetzt werden. Classifyre erzwingt Spaltenmasken (geschwärzt, letzte vier, gehasht, leer, verborgen) und Fail-Closed-Zeilenfilter direkt in der DuckDB-Engine über SQL-Editor, BI-Verbindungen, Shared Datasets und MCP. Auch eine automatisch freigegebene maskierte Rolle kann daher niemals rohe PII oder Restricted-Spalten preisgeben.",
+      a: "Passive Metadaten-Kataloge sitzen nicht im Abfragepfad – eine Freigabe im Katalog muss erst über externe Skripte oder Datenbankrollen umgesetzt werden. Classifyre erzwingt Spaltenmasken (geschwärzt, letzte vier, gehasht, leer, verborgen) und Fail-Closed-Zeilenfilter direkt in der DuckDB-Engine über SQL-Editor, BI-Verbindungen, Data Products und MCP. Auch eine automatisch freigegebene maskierte Rolle kann daher niemals rohe PII oder Restricted-Spalten preisgeben.",
     },
     {
       q: "Kann ein Agent Rechte ausweiten oder weiterlaufen, wenn jemand das Team verlässt?",
       a: "Nein. Jeder Agent gehört strikt der angemeldeten Person, die ihn erstellt hat (selbst ein Workspace-Admin kann keinen Agenten im Namen einer anderen Person anlegen oder ändern). Bei jedem Lauf prüft Classifyre live die aktuellen IAM-Rollen und Asset-Verantwortlichkeiten des Owners; fallen Rechte oder Eigentümerschaft weg, stoppt der Agent sofort. Destruktive Aktionen wie Quellen löschen oder Befunde leeren sind hart gesperrt.",
     },
     {
-      q: "Wie verhindert „Prüfen vor Erstellen“ doppelte Shared Datasets?",
-      a: "Reicht eine Fachabteilung eine Datenanfrage ein, durchsucht der Data-Request-Triage-Agent zuerst die vorhandenen Shared Datasets im Workspace. Deckt ein bestehendes zertifiziertes Shared Dataset die gewünschten Tabellen und Spalten bereits ab, kommentiert der Agent direkt mit dessen Namen und empfiehlt oder verknüpft die bestehende Zero-Copy-Live-Ansicht statt einer neuen Kopie.",
+      q: "Wie verhindert „Prüfen vor Erstellen“ doppelte Datenprodukte?",
+      a: "Schlägt jemand ein Datenprodukt vor, durchsucht der Agent „Data Product Proposal Triage“ zuerst die vorhandenen Datenprodukte im Workspace. Deckt ein zertifiziertes die gewünschten Tabellen und Spalten bereits ab, legt der Agent dem Team einen Hinweis mit dessen Namen ins Dashboard, statt dass ein Duplikat entsteht.",
     },
     {
       q: "Verändert die Qualitäts- oder Quellen-Triage jemals unsere produktiven Quelldatenbanken?",
-      a: "Niemals. Classifyre verbindet sich rein lesend mit Quelldatenbanken. Schlägt eine ODCS-Qualitätsregel fehl, prüft der Data Quality Watchdog letzte Scans, Spalten-Lineage und alle nachgelagerten Shared Datasets und legt eine verständliche Handlungsempfehlung im Dashboard ab. Der Failed Scan Auto-Fixer korrigiert nur sichere Classifyre-Quelleneinstellungen (etwa einen falschen Port) nach erfolgreichem Verbindungstest.",
+      a: "Niemals. Classifyre verbindet sich rein lesend mit Quelldatenbanken. Schlägt eine ODCS-Qualitätsregel fehl, prüft der Data Quality Watchdog letzte Scans, Spalten-Lineage und alle nachgelagerten Data Products und legt eine verständliche Handlungsempfehlung im Dashboard ab. Der Failed Scan Auto-Fixer korrigiert nur sichere Classifyre-Quelleneinstellungen (etwa einen falschen Port) nach erfolgreichem Verbindungstest.",
     },
     {
       q: "Lassen sich Governance-Agenten komplett selbst gehostet ohne OpenAI oder Anthropic betreiben?",
@@ -2011,9 +2011,326 @@ const automatedGovernance: TopicCopy = {
   ],
 };
 
+const purview: TopicCopy = {
+  id: "microsoft-purview-alternative",
+  name: "Classifyre vs. Microsoft Purview",
+  metaTitle:
+    "Microsoft Purview Data Governance Alternative (Ende Nov. 2027) | Classifyre",
+  metaDescription:
+    "Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. November 2027 – neue Konten sind bereits gesperrt. Vergleichen Sie Microsoft Fabric mit Classifyres Fabric-freier 100-%-Apache-2.0-Alternative für SQL Server, Entra ID, Power BI & Bitol ODPS/ODCS Data Products.",
+  keywords: [
+    "Microsoft Purview Alternative",
+    "Microsoft Purview Data Governance Einstellung",
+    "Microsoft Purview Unified Catalog Alternative",
+    "Microsoft Purview Data Map Alternative",
+    "Fabric-freie Purview Migration",
+    "Open Source Microsoft Purview Alternative",
+    "SQL Server Power BI Data Governance",
+    "Souveräne Datenprodukte Apache-2.0",
+  ],
+  h1: "Microsoft Purview Data Governance endet am 12. Nov. 2027: Ihr Fabric-freier Open-Source-Ausstieg",
+  lede: "Am 12. November 2026 kündigte Microsoft das Ende von Microsoft Purview Data Governance (Unified Catalog und Data Map) zum 12. November 2027 an – neue Konten sind ab sofort gesperrt, während Microsoft 365 Purview Security & Compliance unberührt bleibt. Für hybride SQL-Server-, PostgreSQL-, CRM- und Power-BI-Landschaften, die nicht komplett in Microsoft Fabric umziehen möchten, bietet Classifyre eine zu 100 % quelloffene (Apache-2.0), selbst betriebene Alternative aus Österreich mit nativem Entra-ID-Sync, Live-Maskierung und Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Datenprodukten.",
+  demo: "access",
+  demoCaption:
+    "Entra-ID-Gruppen direkt auf SQL Server, PostgreSQL, CRM und Power BI abgebildet – mit Live-Zeilenfiltern und Spaltenmaskierung.",
+  mascot: "looking-at-you",
+  mascotAlt: "Classifyre vs. Microsoft Purview Vergleich",
+  pointsTitle:
+    "Warum hybride Microsoft-Landschaften nach Purview über Fabric hinausschauen",
+  points: [
+    {
+      title: "Klare Abgrenzung: Data Governance endet, M365 Compliance bleibt",
+      body: "Die Abkündigung betrifft gezielt Microsoft Purview Data Governance (Unified Catalog & Data Map) zum 12. November 2027 – ohne automatische Migration und mit nur teilweiser Parität für Nicht-Fabric-Quellen. Microsoft 365 Information Protection, DLP und eDiscovery laufen unverändert weiter.",
+      href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
+      linkLabel: "Microsoft Purview Retirement FAQ",
+    },
+    {
+      title:
+        "Entra ID, SQL Server, Dynamics 365 & Power BI behalten – ohne Fabric-Zwang",
+      body: "Classifyre synchronisiert Microsoft Entra ID und Active Directory, fragt SQL Server mit nativem Pushdown gemeinsam mit PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt-/Databricks-Gold-Tabellen und Parquet ab und liefert Daten über persönliche TLS-Verbindungen direkt an Power BI und Excel.",
+      href: docs.directory,
+      linkLabel: "Entra ID & AD verbinden",
+    },
+    {
+      title: "Selbstprüfende Datenprodukte statt passiver Katalog-Labels",
+      body: "Purview Data Map inventarisierte Metadaten, maskierte aber keine quellenübergreifenden Live-SQL-Abfragen. Classifyre setzt Linux Foundation / Bitol ODPS v1.1.0 Data Products und ODCS v3.2.0 Datenverträge zur Abfragezeit durch – mit unveränderlichen Masken-Untergrenzen, Restricted-Sperren, Owner-Freigabe und Live-Zertifizierung.",
+      href: "/de/data-products/",
+      linkLabel: "Data Products entdecken",
+    },
+    {
+      title: "100 % Apache-2.0 Open Source – souverän auf eigenen Servern",
+      body: "Starten Sie lokal mit Docker oder produktiv per Helm auf Kubernetes und OpenShift – On-Premises, im eigenen Rechenzentrum oder in Ihrer Azure-VPC, ohne Nutzerlizenzen und ohne US-Cloud-Bindung.",
+      href: docs.deployment,
+      linkLabel: "Selbst betriebenes Deployment",
+    },
+  ],
+  detail: {
+    title: "Was das Purview-Ende am 12. November 2027 konkret bedeutet",
+    paragraphs: [
+      "Viele mittelständische und größere Microsoft-Kunden im DACH-Raum nutzten Purview Data Map und Unified Catalog, um On-Premises-SQL-Server, Azure-Datenbanken, Dynamics 365 und Power BI zu inventarisieren, ohne ihre gesamte Datenlandschaft in ein einzelnes Cloud-Lakehouse umzuziehen. Mit der sofortigen Sperre neuer Data-Governance-Konten und dem Support-Ende am 12. November 2027 entsteht unmittelbar vor der EU-AI-Act-Art.-10-Frist (2. Dezember 2027) konkreter Handlungsbedarf.",
+      "Microsofts Zielplattform – Microsoft Fabric OneLake – passt gut für reine Microsoft-Cloud-Umgebungen. Für hybride Unternehmensgruppen mit On-Premises-SQL-Server, PostgreSQL, lokalen ERPs (z. B. BMD, Sage, ABAS), Salesforce, HubSpot, dbt/Databricks oder strengen europäischen Souveränitäts- und DSGVO-/EU-Data-Act-Anforderungen bedeutet Fabric jedoch einen tiefen Plattformwechsel.",
+      "Classifyre bietet den Fabric-freien Ausstieg ohne Datenmigration: Gruppen bleiben in Entra ID, SQL Server und Power BI laufen weiter, 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen) und 42 PII-Typen aus 10 Rechtsräumen laufen lokal auf der eigenen CPU, und zertifizierte Bitol ODPS v1.1 + ODCS v3.2 Datenprodukte versorgen Power BI, Excel, SQL sowie KI-Assistenten über persönliche MCP-Tokens unter einem revisionssicheren Leseprotokoll.",
+    ],
+  },
+  comparison: {
+    title: "Classifyre vs. Microsoft Purview Data Governance & Fabric OneLake",
+    asOf: "Stand Dezember 2026 auf Basis der Microsoft-Learn-FAQ zur Einstellung von Purview Data Governance (12. November 2026).",
+    columns: {
+      aspect: "Kriterium",
+      them: "Microsoft Purview Data Governance / Fabric",
+      us: "Classifyre",
+    },
+    architecture: {
+      title: "Cloud-Suite-Konsolidierung vs. souveräne Eigenbetriebs-Schicht",
+      lede: "Purview Data Governance läuft aus und lenkt Kunden Richtung Microsoft Fabric. Classifyre läuft auf Ihrer eigenen Infrastruktur über Microsoft- und Nicht-Microsoft-Systeme hinweg.",
+      them: {
+        name: "Microsoft Purview Data Governance → Fabric",
+        badge: "Support-Ende 12. Nov. 2027 · Cloud-SaaS-Konsolidierung",
+        flow: [
+          {
+            step: "01 · Auslaufende Data Map & Unified Catalog",
+            detail:
+              "Neue Purview-Data-Governance-Konten seit Nov. 2026 gesperrt; Support-Ende am 12. Nov. 2027 ohne automatische Migration",
+          },
+          {
+            step: "02 · Konsolidierung in Microsoft Fabric",
+            detail:
+              "Governance wandert in OneLake und Fabric-Workloads – mit nur teilweiser Parität für externe On-Prem- oder Nicht-Fabric-Quellen",
+          },
+          {
+            step: "03 · Microsoft-zentrierte Durchsetzung",
+            detail:
+              "Am stärksten integriert, wenn Speicher, Compute und BI geschlossen in Microsoft Fabric & Azure SaaS laufen",
+          },
+        ],
+        takeaway:
+          "Passend, wenn Ihre Organisation ihre gesamte Analyse- und Speicherlandschaft in Microsoft Fabric konsolidiert (M365 Purview bleibt für Mail-/SharePoint-DLP bestehen).",
+      },
+      us: {
+        name: "Classifyre",
+        badge: "100 % Apache-2.0 · Selbst betrieben · Fabric-frei",
+        flow: [
+          {
+            step: "01 · Bestehende Systeme direkt anbinden",
+            detail:
+              "SQL Server (Pushdown), PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt/Databricks, Parquet, S3/Azure/GCS & eigene Python-Konnektoren",
+          },
+          {
+            step: "02 · Entra ID + Live-PII & Masken-Untergrenzen",
+            detail:
+              "Entra-ID-/AD-Gruppensync, 42 PII-Typen auf lokaler CPU, 5 Maskierungsarten, Restricted-Sperren & Fail-Closed-Zeilenfilter",
+          },
+          {
+            step: "03 · Zertifizierte Datenprodukte für BI & MCP",
+            detail:
+              "Bitol ODPS v1.1 + ODCS v3.2 unter products.<slug>.<port> für Power BI, Excel, SQL & 13 persönliche MCP-Tools",
+          },
+        ],
+        takeaway:
+          "Optimal, wenn Sie SQL Server, Entra ID und Power BI neben anderen Systemen ohne Fabric-Migration, ohne SaaS-Lock-in und revisionssicher steuern möchten.",
+      },
+    },
+    scorecard: {
+      title: "Funktionsvergleich auf einen Blick",
+      lede: "Eine ehrliche Einordnung, wo das Microsoft-Ökosystem stark bleibt und wo Classifyre die passendere Lösung ist.",
+      items: [
+        {
+          dimension:
+            "Microsoft 365 Security & Compliance (E-Mail-/SharePoint-DLP, eDiscovery)",
+          them: { level: "native", label: "M365 Purview (unberührt)" },
+          us: { level: "none", label: "Weiterhin über M365 Purview" },
+        },
+        {
+          dimension:
+            "Zukunftssichere Roadmap nach dem 12. Nov. 2027 ohne Fabric-Migration",
+          them: { level: "none", label: "Data Gov. endet Nov. 2027" },
+          us: { level: "native", label: "100 % Apache-2.0 · kein Sunset" },
+        },
+        {
+          dimension:
+            "Quellübergreifende Governance (On-Prem SQL Server, Postgres, CRMs, dbt, Iceberg)",
+          them: { level: "partial", label: "Teilweise Parität außerhalb Fabric" },
+          us: { level: "native", label: "41 Standard + Python-SDK" },
+        },
+        {
+          dimension:
+            "PII-Maskierung & Zeilenfilter zur Abfragezeit über gemischte Quellen",
+          them: { level: "partial", label: "Engine-abhängig / Fabric-gebunden" },
+          us: { level: "native", label: "Einheitliche Engine bei jedem Lesen" },
+        },
+        {
+          dimension:
+            "Offene Datenprodukt-Standards (Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2)",
+          them: { level: "none", label: "Proprietäres Fabric-/Purview-Modell" },
+          us: { level: "native", label: "Schema-validierter ZIP-Export/-Import" },
+        },
+        {
+          dimension: "Native Entra-ID- / Active-Directory- & Power-BI-Anbindung",
+          them: { level: "native", label: "Natives Microsoft-Ökosystem" },
+          us: { level: "native", label: "Entra-ID-Sync + Power-BI-TLS" },
+        },
+        {
+          dimension:
+            "Digitale Souveränität im Eigenbetrieb (On-Prem, Azure-VPC, K8s, OpenShift)",
+          them: { level: "none", label: "Nur Microsoft Cloud SaaS" },
+          us: { level: "native", label: "Komplett auf Docker, K8s & OpenShift" },
+        },
+        {
+          dimension:
+            "Persönlicher MCP-KI-Zugriff (Claude, ChatGPT, Copilot) mit Masken",
+          them: { level: "partial", label: "Copilot- / Fabric-gebunden" },
+          us: { level: "native", label: "13 MCP-Tools · persönliches Token" },
+        },
+      ],
+    },
+    tradeoffs: {
+      title: "Stärken und ehrliche Grenzen – auf beiden Seiten",
+      lede: "Klare Abgrenzung: Was in Microsoft 365 bleibt und was in eine souveräne Data-Governance-Schicht gehört.",
+      themPros: {
+        heading: "Wo Microsoft Purview / Fabric stark ist",
+        items: [
+          "Microsoft 365 Purview Security & Compliance (Vertraulichkeitsbezeichnungen in Office/SharePoint, E-Mail-DLP, Insider Risk, eDiscovery) ist vom Data-Governance-Ende nicht betroffen und bleibt führend im M365-Arbeitsplatz.",
+          "Tiefe Ein-Anbieter-Integration für Organisationen, die Compute, Speicher und BI vollständig in Microsoft Fabric OneLake konsolidieren.",
+          "Vertraute Abrechnung über bestehende Microsoft Enterprise Agreements in reinen Cloud-Umgebungen.",
+        ],
+      },
+      themCons: {
+        heading: "Wo Purview Data Governance / Fabric an Grenzen stößt",
+        items: [
+          "Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. November 2027; neue Konten sind bereits seit November 2026 gesperrt, und es gibt keine automatische Migration.",
+          "Ein Wechsel auf Fabric bedeutet Cloud-SaaS-Bindung und eingeschränkte Parität für On-Premises-SQL-Server, PostgreSQL, Salesforce, dbt, Databricks oder lokale ERPs.",
+          "Proprietäres Metadatenmodell ohne native Durchsetzung von Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 und ohne On-Premises- oder Air-Gapped-Betrieb.",
+        ],
+      },
+      usPros: {
+        heading: "Wo Classifyre stark ist",
+        items: [
+          "100 % Apache-2.0 Open Source, entwickelt in Österreich und selbst betrieben auf Docker, Kubernetes oder OpenShift (inkl. eigener Azure-VPC oder On-Premises) – kein Anbieter-Sunset.",
+          "Nativer Entra-ID-/Active-Directory-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL und persönliche TLS-Verbindungen für Power BI und Excel – ganz ohne Microsoft Fabric.",
+          "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Owner-Freigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-SQL sowie dbt-/Databricks-Gold-Tabellen.",
+          "Verlustfreier Export/Import nach Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 sowie 13 persönliche MCP-Tools für Claude, ChatGPT, Copilot und Cursor.",
+        ],
+      },
+      usCons: {
+        heading: "Ehrliche Grenzen von Classifyre",
+        items: [
+          "Ersetzt nicht Microsoft 365 Purview für Outlook-E-Mail-DLP, SharePoint-Vertraulichkeitslabels, Endpoint-DLP oder juristisches eDiscovery.",
+          "Ausgelegt für interaktive BI-, SQL- und KI-Abfragen (Live-SQL bis 1 Mio. Zeilen/Tabelle), nicht für Multi-Terabyte-Batch-ETL – schwere Pipelines bleiben in SQL Server, dbt, Databricks oder Spark und werden als externe Data Products gesteuert.",
+          "Schützt Zugriffe über Classifyre – direkte geteilte Analysten-Logins auf Quelldatenbanken muss die IT produktiv entziehen.",
+        ],
+      },
+    },
+    chooseWhen: {
+      title: "Entscheidungshilfe nach dem Purview-Data-Governance-Ende",
+      them: {
+        heading:
+          "Wechseln Sie zu Microsoft Fabric (und behalten Sie M365 Purview), wenn …",
+        items: [
+          "Sie bereits 100 % Ihrer analytischen Daten, Pipelines und BI-Berichte in Microsoft Fabric OneLake konsolidieren.",
+          "Ihr Schwerpunkt auf Microsoft-365-Dokumenten-/E-Mail-DLP und SharePoint-Labels liegt (diese bleiben in M365 Purview unberührt).",
+          "Multi-Tenant-Microsoft-Cloud-SaaS vollständig zu Ihren Vorgaben für digitale Souveränität und Budget passt.",
+        ],
+      },
+      us: {
+        heading: "Wählen Sie Classifyre als Purview-Ausstieg, wenn …",
+        items: [
+          "Sie hybride SQL-Server-, PostgreSQL-, CRM- (Dynamics 365, Salesforce, HubSpot), dbt-/Databricks- oder ERP-Daten mit Power BI & KI steuern möchten – ohne Fabric-Zwang.",
+          "Sie echte PII-Maskierung, Fail-Closed-Zeilenfilter, Datenqualität und Revisionssicherheit (DSGVO, EU AI Act Art. 10, EU Data Act) zur Abfragezeit brauchen.",
+          "Sie 100 % Apache-2.0 Open Source auf eigener Infrastruktur mit offenen Linux-Foundation-/Bitol-ODPS-v1.1- + ODCS-v3.2-Verträgen ohne künftige Abkündigungsrisiken wünschen.",
+        ],
+      },
+    },
+    rows: [
+      {
+        aspect: "Lebenszyklus & Abkündigungsrisiko",
+        them: "Purview Data Governance (Unified Catalog & Data Map) endet am 12. Nov. 2027; neue Konten seit Nov. 2026 gesperrt; keine Auto-Migration",
+        us: "100 % Apache-2.0 Open Source im Eigenbetrieb mit voller Bitol-ODPS-/ODCS-Portabilität",
+      },
+      {
+        aspect: "Microsoft 365 Security & DLP",
+        them: "Eigene M365-Purview-Suite (von der Einstellung nicht betroffen)",
+        us: "Kein Ersatz – läuft sauber parallel zu M365 Purview für Datenbank-, Lakehouse-, BI- und KI-Governance",
+      },
+      {
+        aspect: "Microsoft-Stack-Integration",
+        them: "Tiefe Azure- & Microsoft-Fabric-SaaS-Integration",
+        us: "Nativer Entra-ID-/AD-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL, Azure Blob/ADLS, Power-BI- & Excel-TLS-Gateway",
+      },
+      {
+        aspect: "Hybride & Nicht-Microsoft-Quellen",
+        them: "Teilweise Parität außerhalb von Fabric; Ausrichtung auf OneLake",
+        us: "41 eingebaute Konnektoren + Custom Python SDK (42 Quelltypen): Postgres, MySQL, Oracle/ODBC, dbt/Databricks, Iceberg, Delta, Salesforce, HubSpot, lokale ERPs",
+      },
+      {
+        aspect: "Live-Maskierung & Zeilenfilter",
+        them: "Metadaten-Katalog; Durchsetzung abhängig von Fabric oder Quell-DB-Policies",
+        us: "Einheitliche Laufzeit-Durchsetzung: 5 join-fähige Maskierungsarten, Restricted-Sperren & Fail-Closed-Zeilenfilter",
+      },
+      {
+        aspect: "Offene Data-Product-Standards",
+        them: "Proprietäres Purview- / Fabric-Metadatenmodell",
+        us: "Natives Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 als ZIP-Export & Dry-Run-Import",
+      },
+      {
+        aspect: "KI-Assistenten (MCP) & Audit",
+        them: "Microsoft Copilot / Fabric-gebundene Governance",
+        us: "13 persönliche MCP-Tools (Claude, ChatGPT, Copilot, Cursor) mit ODPS-v1.1-KI-Kontext & lückenlosem SQL-/MCP-Leseprotokoll",
+      },
+    ],
+    note: "Die Microsoft-Abkündigung betrifft Purview Data Governance (Unified Catalog & Data Map) mit Support-Ende am 12. November 2027; Microsoft 365 Purview Security & Compliance ist nicht betroffen. Prüfen Sie den aktuellen Stand auf Microsoft Learn. Korrekturen gerne an contact@classifyre.com.",
+    sources: [
+      {
+        label:
+          "Microsoft Learn: Purview Data Governance Retirement FAQ (12. Nov. 2026)",
+        href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
+      },
+      {
+        label: "Linux Foundation / Bitol: ODPS v1.1.0 & ODCS v3.2.0",
+        href: "https://github.com/bitol-io/open-data-product-standard",
+      },
+      {
+        label: "Classifyre: Open-Standard Data Products Überblick",
+        href: "/de/data-products/",
+      },
+      {
+        label: "Classifyre: Entra ID, SQL Server & Power BI Doku",
+        href: docs.sqlConnections,
+      },
+    ],
+  },
+  notDo: {
+    title: "Was Classifyre in Ihrem Microsoft-Stack bewusst nicht ersetzt",
+    body: "Classifyre ersetzt das auslaufende Purview Data Governance (Unified Catalog und Data Map) für Datenbanken, Lakehouses, CRMs, Power BI und KI-Agenten – nicht Microsoft 365 Purview Security & Compliance. Behalten Sie M365 Purview für Outlook-E-Mail-DLP, SharePoint-Labels, Endpoint-DLP und eDiscovery, während Classifyre Ihre strukturierte und hybride Datenlandschaft steuert.",
+  },
+  faq: [
+    {
+      q: "Wird Microsoft Purview vollständig abgeschaltet?",
+      a: "Nein – nur Microsoft Purview Data Governance (Unified Catalog und Data Map) wird zum 12. November 2027 eingestellt; neue Konten sind bereits seit November 2026 gesperrt. Microsoft 365 Purview Security & Compliance (Information Protection, DLP, eDiscovery, Insider Risk) bleibt davon unberührt.",
+    },
+    {
+      q: "Können wir Purview Data Governance ablösen, ohne unsere Daten in Microsoft Fabric umzuziehen?",
+      a: "Ja. Classifyre verbindet sich direkt vor Ort mit On-Premises- oder Azure-SQL-Servern, PostgreSQL, Dynamics 365, Azure Storage, dbt-/Databricks-Gold-Tabellen und Nicht-Microsoft-Systemen, ohne Daten in Fabric OneLake zu kopieren. Entra-ID-Gruppen synchronisieren direkt, Power BI und Excel verbinden sich per persönlichem TLS-Zugang.",
+    },
+    {
+      q: "Läuft Classifyre in unserem eigenen Azure-Tenant oder im eigenen Rechenzentrum?",
+      a: "Ja. Classifyre ist zu 100 % Apache-2.0 und startet per Docker zur lokalen Evaluierung sowie per Helm-Chart auf Kubernetes (inkl. AKS) und OpenShift. Scans, Masken, Datenprodukte und Audit-Protokolle bleiben vollständig in Ihrer eigenen Infrastruktur.",
+    },
+    {
+      q: "Wie schützt uns Classifyre vor einer künftigen Hersteller-Abkündigung?",
+      a: "Zweifach: Die gesamte Plattform steht zu 100 % unter Apache-2.0 im offenen Quellcode (kein geschlossenes SaaS), und jedes Datenprodukt samt Port-Verträgen lässt sich jederzeit als schema-geprüftes Linux-Foundation-/Bitol-ODPS-v1.1.0- + ODCS-v3.2.0-Paket exportieren.",
+    },
+  ],
+  related: [
+    "data-access-governance",
+    "unity-catalog-alternative",
+    "datahub-openmetadata-comparison",
+  ],
+};
+
 export const deTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
   "automated-data-governance": automatedGovernance,
+  "microsoft-purview-alternative": purview,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,

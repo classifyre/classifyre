@@ -24,8 +24,8 @@ export const CONNECTION_STATUSES = [
 export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
 
 export class DataConnectionScopeItemDto {
-  @ApiProperty({ enum: ['source', 'asset'] })
-  type: 'source' | 'asset';
+  @ApiProperty({ enum: ['source', 'asset', 'data_product'] })
+  type: 'source' | 'asset' | 'data_product';
 
   @ApiProperty()
   id: string;
@@ -320,7 +320,7 @@ export class DataConnectionEndpointDto {
   caCertificate: string | null;
 }
 
-const SCOPE_ITEM = /^(source|asset):[0-9a-f-]{36}$/i;
+const SCOPE_ITEM = /^(source|asset|data_product):[0-9a-f-]{36}$/i;
 
 export class CreateDataConnectionDto {
   @ApiProperty({ example: 'Power BI' })
@@ -339,7 +339,7 @@ export class CreateDataConnectionDto {
   @ApiPropertyOptional({
     type: [String],
     description:
-      '`source:<id>` / `asset:<id>` to narrow it to; empty = everything you may query.',
+      '`source:<id>` / `asset:<id>` / `data_product:<id>` to narrow it to; empty = everything you may query.',
   })
   @IsOptional()
   @IsArray()

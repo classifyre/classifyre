@@ -23,7 +23,8 @@ import {
 } from "@/lib/governance";
 import { GovernanceBriefCard } from "@/components/dashboard/governance-brief-card";
 import { QualityBriefCard } from "@/components/dashboard/quality-brief-card";
-import { IncomingCard } from "@/components/dashboard/incoming-card";
+import { DataProductsCard } from "@/components/dashboard/data-products-card";
+import { MyDataProductsCard } from "@/components/dashboard/my-data-products-card";
 import {
   UsageChartCard,
   type UsageSort,
@@ -52,12 +53,16 @@ function periodOf(value: string | null): number {
  */
 /**
  * The dashboard is about assets: someone who sees none (a Data consumer given
- * one shared dataset) goes to the SQL page instead of a page of refusals.
+ * access to Data Products) goes to the Data Products storefront (or SQL page)
+ * instead of a page of refusals.
  */
 export default function DashboardPage() {
   const me = useMe();
   if (me && !(me.capabilities as string[]).includes("asset.view")) {
-    return <NamespaceRedirect to="/query" />;
+    const target = (me.capabilities as string[]).includes("data_product.view")
+      ? "/data-products"
+      : "/query";
+    return <NamespaceRedirect to={target} />;
   }
   return <DashboardContent />;
 }
@@ -67,6 +72,9 @@ function DashboardContent() {
   const { namespace } = useNamespace();
   const me = useMe();
   const signedIn = me !== null && me.actor.kind !== "visitor";
+  const seesProducts = Boolean(
+    (me?.capabilities as string[] | undefined)?.includes("data_product.view"),
+  );
   const { searchParams, setParams } = useUrlParams();
   const [scope, setScope] = useState<DashboardScope>(() =>
     searchParams.get("scope") === "all" ? "all" : "mine",
@@ -125,11 +133,6 @@ function DashboardContent() {
   // Every card's links carry the scope and source shown.
   const link: AssetsLink = (drill) =>
     nsPath(assetsHref(drill, effectiveScope, sourceId));
-
-  const showRequests = () =>
-    document
-      .getElementById("waiting-on-you")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   if (dashboard.loading && !data) {
     return (
@@ -264,13 +267,14 @@ function DashboardContent() {
           scope={effectiveScope}
           link={link}
         />
-        <QualityBriefCard dashboard={data} link={link} />
-        <IncomingCard
-          requestsForMe={overview.data?.governance.requestsForMe}
-          usage={usage.data}
-          days={days}
-          onShowRequests={showRequests}
+        <QualityBriefCard
+          dashboard={data}
+          link={link}
+          className={seesProducts ? "xl:col-span-4" : "xl:col-span-7"}
         />
+        {seesProducts && (
+          <DataProductsCard className="sm:col-span-2 xl:col-span-3" />
+        )}
 
         <UsageChartCard
           usage={usage.data}
@@ -297,6 +301,9 @@ function DashboardContent() {
           loading={dashboard.loading && !data}
           className="sm:col-span-2 xl:col-span-8"
         />
+        {seesProducts && signedIn && scope === "mine" && (
+          <MyDataProductsCard className="sm:col-span-2 xl:col-span-12" />
+        )}
       </div>
     </div>
   );

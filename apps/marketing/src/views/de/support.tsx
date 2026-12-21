@@ -133,7 +133,7 @@ const inquiryChecklist: readonly string[] = [
 const supportFaq: readonly { q: string; a: string }[] = [
   {
     q: "Ist irgendeine Funktion hinter einer kostenpflichtigen Edition gesperrt?",
-    a: "Nein. Jede Funktion – SSO, Rollen, Zeilenfilter, dynamische Spaltenmaskierung, SQL-/BI-Gateway, Datenanfragen, geteilte Datenprodukte, Audit-Log und Helm-Chart – steht zu 100 % unter Apache-2.0. Es gibt keine Enterprise-Edition.",
+    a: "Nein. Jede Funktion – SSO, Rollen, Zeilenfilter, dynamische Spaltenmaskierung, SQL-/BI-Gateway, Live-SQL- und externe Data Products, Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2 Verträge, MCP-Server, Audit-Log und Helm-Chart – steht zu 100 % unter Apache-2.0. Es gibt keine Enterprise-Edition.",
   },
   {
     q: "Gibt es Classifyre als SaaS?",

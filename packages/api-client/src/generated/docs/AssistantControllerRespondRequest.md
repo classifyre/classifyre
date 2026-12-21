@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `messages` | [Array&lt;AssistantControllerRespondRequestMessagesInner&gt;](AssistantControllerRespondRequestMessagesInner.md)
 `context` | object
-`pendingConfirmation` | object
 
 ## Example
 
@@ -19,7 +18,6 @@ import type { AssistantControllerRespondRequest } from '@workspace/api-client'
 const example = {
   "messages": null,
   "context": null,
-  "pendingConfirmation": null,
 } satisfies AssistantControllerRespondRequest
 
 console.log(example)

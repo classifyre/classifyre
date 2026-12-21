@@ -18,6 +18,7 @@ export { McpSettingsController } from './mcp-settings.controller';
 export { AiProviderConfigController } from './ai-provider-config.controller';
 export { AiController } from './ai.controller';
 export { AssistantController } from './assistant.controller';
+export { AssistantChatsController } from './assistant-chats.controller';
 export { CustomDetectorExtractionsController } from './custom-detector-extractions.controller';
 export { CustomDetectorTestsController } from './custom-detector-tests.controller';
 export { CasesController } from './cases.controller';

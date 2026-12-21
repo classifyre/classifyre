@@ -1,5 +1,6 @@
 import {
   firstKeyword,
+  productAddresses,
   parseCursorStatement,
   splitStatements,
   substituteParams,
@@ -172,5 +173,34 @@ describe('cursor statements (psqlODBC UseDeclareFetch, BIC D5)', () => {
       verb: 'DECLARE',
       name: 'c',
     });
+  });
+});
+
+describe('productAddresses', () => {
+  it('reads products.<slug>.<port> as the product, not another database', () => {
+    expect(
+      productAddresses(
+        'SELECT region, sum(net_revenue) FROM products.regional_revenue.main GROUP BY 1',
+      ),
+    ).toBe(
+      'SELECT region, sum(net_revenue) FROM "products.regional_revenue".main GROUP BY 1',
+    );
+  });
+
+  it('keeps pinned versions, aliases, columns and upper case working', () => {
+    expect(
+      productAddresses(
+        'SELECT r.x, PRODUCTS.Customer_360.MAIN_V2_0_0.y FROM Products.customer_360.main_v2_0_0 r',
+      ),
+    ).toBe(
+      'SELECT r.x, "products.customer_360".MAIN_V2_0_0.y FROM "products.customer_360".main_v2_0_0 r',
+    );
+  });
+
+  it('leaves strings, quoted names, comments and other names alone', () => {
+    const sql =
+      `SELECT 'products.a.b', "products.a".b, my_products.a.b -- products.a.b\n` +
+      `FROM "products.daily".main JOIN products.x ON true`;
+    expect(productAddresses(sql)).toBe(sql);
   });
 });

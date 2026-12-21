@@ -9,10 +9,11 @@ import { BUILT_IN_ROLES } from './roles';
 describe('Data consumer role', () => {
   const role = BUILT_IN_ROLES.find((r) => r.key === 'data-consumer');
 
-  it('opens the workspace and nothing else', () => {
+  it('opens the workspace and Data Products storefront and nothing else', () => {
     expect(role).toBeDefined();
     expect(role?.scope).toBe('workspace');
     expect([...(role?.capabilities ?? [])].sort()).toEqual([
+      'data_product.view',
       'notification.view',
       'workspace.view',
     ]);

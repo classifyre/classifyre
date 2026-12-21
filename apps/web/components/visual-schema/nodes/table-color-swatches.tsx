@@ -5,7 +5,7 @@ import { Check, RotateCcw } from "lucide-react";
 import {
   SCHEMA_TABLE_COLORS,
   type SchemaTableColor,
-} from "@workspace/schemas/data-request";
+} from "@workspace/schemas/visual-query";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { SWATCH_CSS_VAR } from "../types";

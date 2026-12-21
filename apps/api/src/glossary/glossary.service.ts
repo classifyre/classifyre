@@ -18,6 +18,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
+import { DOMAIN_SCHEME_KEY } from './domain-scheme';
 import { EmbeddingQueueService } from '../embedding/embedding-queue.service';
 import { EmbeddingService } from '../embedding/embedding.service';
 import { QueryEmbeddingService } from '../embedding/query-embedding.service';
@@ -67,11 +68,7 @@ export type GlossaryUpsertInput = {
 };
 
 export type GlossaryMatchedOn =
-  | 'term'
-  | 'alias'
-  | 'code'
-  | 'hiddenAlias'
-  | 'semantic';
+  'term' | 'alias' | 'code' | 'hiddenAlias' | 'semantic';
 
 export type GlossaryTermView = ReturnType<GlossaryService['toDto']>;
 
@@ -1243,6 +1240,14 @@ export class GlossaryService {
   async remove(idOrKey: string, actor = 'operator') {
     const target = await this.resolveOrThrow(idOrKey);
     const id = target.id;
+    const products = await this.prisma.dataProductGlossaryTerm.count({
+      where: { glossaryTermId: id, role: 'domain' },
+    });
+    if (products > 0) {
+      throw new ConflictException(
+        `"${target.term}" is the domain of ${products} Data Product(s). Give them another domain first, or deprecate this one.`,
+      );
+    }
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.glossaryTerm.findUnique({ where: { id } });
       if (!existing)
@@ -1680,6 +1685,11 @@ export class GlossaryService {
       });
       if (clash && clash.id !== existing?.id) {
         throw new ConflictException(`Scheme key "${wanted}" is in use`);
+      }
+      if (existing?.key === DOMAIN_SCHEME_KEY && wanted !== existing.key) {
+        throw new BadRequestException(
+          'Data Products find their domains by the key of this scheme, so it cannot change.',
+        );
       }
       key = wanted;
     }

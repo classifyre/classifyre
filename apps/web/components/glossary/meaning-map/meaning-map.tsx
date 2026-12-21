@@ -250,7 +250,6 @@ function MeaningCanvas({
       .catch(() => setSources([]));
     api.cases
       .casesControllerList({
-        kind: ["INVESTIGATION"],
         status: [...OPEN_CASE_STATUSES],
         limit: 50,
       })

@@ -193,9 +193,7 @@ export async function governanceAssetWhere(
         clauses.push({
           governance: {
             status: governance.toUpperCase() as
-              | 'ACTIVE'
-              | 'DEPRECATED'
-              | 'RETIRED',
+              'ACTIVE' | 'DEPRECATED' | 'RETIRED',
           },
         });
       }

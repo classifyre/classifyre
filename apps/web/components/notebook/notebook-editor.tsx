@@ -24,7 +24,6 @@ import {
 } from "./preview-assets-dialog";
 import {
   awaitExecution,
-  summarizeExecution,
   useNotebookExecution,
   type ExecutionRecord,
 } from "./use-notebook-execution";
@@ -70,8 +69,8 @@ export interface NotebookEditorProps {
    */
   scope?: "connector" | "augmentation";
   /**
-   * Lets the page reach the notebook the editor owns — the assistant applies
-   * its cell edits through this. Kept imperative because the editor is the
+   * Lets the page reach the notebook the editor owns (run, save, cells). Kept
+   * imperative because the editor is the
    * source of truth for a saved notebook (it autosaves and tracks revisions),
    * so lifting the cells into a parent would mean two owners of one thing.
    */
@@ -108,11 +107,6 @@ export interface NotebookEditorHandle {
     mode: NotebookRunMode,
     targetCellId?: string,
   ) => Promise<ExecutionRecord | null>;
-  /** The same run, rendered as text an assistant can read and act on. */
-  runAndSummarize: (
-    mode: NotebookRunMode,
-    targetCellId?: string,
-  ) => Promise<string>;
   cancel: () => void;
   /** Persists the notebook and resolves with the revision the server assigned. */
   save: () => Promise<number | null>;
@@ -269,8 +263,6 @@ export function NotebookEditor({
       getCells: () => cellsRef.current,
       setCells: mutate,
       run: runMode,
-      runAndSummarize: async (mode, targetCellId) =>
-        summarizeExecution(await runMode(mode, targetCellId)),
       cancel: () => void cancel(),
       save,
     };

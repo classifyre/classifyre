@@ -1,0 +1,147 @@
+---
+title: Data Products
+sidebar_label: Overview & Concepts
+description: Package scanned tables, Governed Assets, and external pipelines into governed Data Products at products.<slug>.<port> with strict-floor masks, owner approval, and ODPS v1.1.0 / ODCS v3.2.0 contracts.
+keywords:
+  - data products
+  - governed data products
+  - data product storefront
+  - ODPS v1.1.0
+  - ODCS v3.2.0
+  - live SQL output port
+  - external data product
+---
+
+import { BuildKindPictures } from "@site/src/components/data-products/build-kind-pictures"
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Data Products
+
+A **Data Product** is a ready-to-use, governed data package that business analysts, BI tools, and AI agents consume at one stable SQL address (`products.<slug>.<port>`) without ever needing direct access to the raw source tables. Every Data Product combines a named owning team, upstream owner approvals, strict-floor column masking, versioned Output Ports, 13 personal-token MCP tools, and open **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** standards.
+
+![Architecture flow showing Catalog tables, Governed Assets, and upstream Data Products feeding Live SQL and Built elsewhere Data Products at products.slug.port for BI tools, SQL clients, MCP AI agents, and Delta Sharing](./images/data-product-architecture-flow.webp)
+
+*Catalog tables and Governed Assets stay in place; Data Products package them into governed Output Ports served over Browser SQL, the PostgreSQL SQL Gateway, MCP, and the Delta Sharing bridge.*
+
+---
+
+## How a Data Product differs from a Catalog table and a Governed Asset
+
+Classifyre keeps the boundary between your upstream catalog and your consumer storefront clear so teams never confuse raw technical tables with curated business products:
+
+| Concept | What it is | Who uses it | Address & protection |
+| --- | --- | --- | --- |
+| **Catalog table** | Any table or file discovered by a scan with no owner assigned yet | Engineers, curators, and publishers | `<source>.<schema>.<table>`; detected PII stays masked automatically |
+| **Governed Asset** | A scanned catalog table with an assigned Owner or Steward, masks, row filters, quality rules, and an ODCS contract | Data owners, stewards, and authorized internal teams | `<source>.<schema>.<table>`; using it inside a Data Product requires **Owner approval** |
+| **Data Product** | A consumer-ready package of one or more **Output Ports**, domains, usage guidance, versions, and health/trust signals | Analysts, BI dashboards, downstream Data Products, and AI agents | `products.<slug>.<port>`; enforces strict-floor masks, hard-blocked **Restricted** columns, and product-level **Reader groups** |
+
+For example, `austria_erp.erp.erp_orders` and `crm.contacts` live in **Discover Assets** as Governed Assets owned by domain teams. The **Regional Revenue** Data Product joins them into a single Output Port (`products.regional_revenue.main`) where `email` stays masked as a strict floor and Finance analysts query the port without touching either raw database.
+
+---
+
+## Two ways a Data Product is built
+
+When you click **New Data Product**, Classifyre first asks **How is it built?** and shows the two choices, each with a picture of how data reaches readers. Pick **In Classifyre** or **Elsewhere**; the form then opens for that kind, and **Basics** shows your choice with a **Change** link. Every Output Port on that product uses the same build kind, and the choice cannot be changed after the product is created.
+
+<BuildKindPictures />
+
+Both end the same way: masks, row rules and the read log apply on every read, whichever tool reads the product. The difference is what comes before. **In Classifyre**, the SQL joins your scanned sources each time someone reads. **Elsewhere**, your pipeline builds one table on its own schedule, and Classifyre only serves and guards it.
+
+| Build kind | Choice on **How is it built?** | Storefront & port badge | How it works | Best for |
+| --- | --- | --- | --- | --- |
+| **Live SQL** | **In Classifyre** | **Live SQL** | A live DuckDB SQL query built visually on the canvas or typed in SQL. Runs live on every read with zero data copy. | Cross-source joins, curated views, aggregations, and chaining on top of other Data Products |
+| **External** | **Elsewhere** | **Built elsewhere** | Binds an existing scanned table materialized by dbt, Databricks, Spark, Airflow, or another pipeline with explicit column selection. | Sharing warehouse marts with Classifyre masking, upstream lineage, schema drift checks, and audit logging |
+
+---
+
+## Core building blocks
+
+### Output Ports and SQL addresses
+
+Every Data Product exposes one or more **Output Ports** under the reserved `products` namespace:
+
+- **Main version address:** `products.<slug>.<port>` (for example, `products.regional_revenue.main`). Readers always hit this address to receive the current **Main** version.
+- **Pinned version address:** `products.<slug>.<port>_v<major>_<minor>_<patch>` (for example, `products.regional_revenue.main_v1_0_0`). Used during breaking schema migrations so dashboards move on their own schedule.
+
+Once published, each Output Port also acts as a governed asset with column descriptions, glossary terms, quality rules, additional port-level masks or row filters, and a full read audit log.
+
+### Input Ports and how they are derived
+
+**Input Ports** record every table or upstream Data Product an Output Port depends on:
+
+- **Live SQL products** derive Input Ports automatically from the tables referenced in your SQL query—plus any tables placed on the canvas while drafting, even before you join them.
+- **External Data Products** derive upstream dependencies automatically from your catalog's lineage graph (up to **5 hops**), displaying a **Column lineage**, **Table lineage**, or **Lineage unknown** badge.
+- **Proposals** can list intended tables manually on the canvas before any team writes production SQL.
+
+### The three roles (always kept separate)
+
+Classifyre separates who builds a Data Product, who is accountable for it, and who can query it:
+
+| Role | What they do | Can edit SQL/columns? | Evaluated for upstream row filters? |
+| --- | --- | --- | --- |
+| **Owning team** | Directory group that builds and operates the Output Ports, receives consent/expiry alerts, and acts as the execution identity | Yes | Yes — ports run with the owning team's row rules plus approved inputs |
+| **Owner & Stewards** | Named contacts displayed on the product, in **Dashboard → Mine**, and to Automated Agents | Only if in owning team or `data_product.manage` | No |
+| **Reader groups** | Directory groups granted read-only SQL and MCP access, with optional end dates | No | No — readers only see what the Output Port exposes |
+
+### Domains
+
+A **Domain** assigns a Data Product to a business area such as *Finance*, *Commercial*, or *Growth*. Domains come from the **Domains** vocabulary in your workspace glossary, so each domain can carry a definition, parent hierarchy, and relations. A product can belong to multiple domains (the first is its main domain), and a domain in use by a Data Product cannot be deleted from the glossary.
+
+---
+
+## Where Data Products appear in Classifyre
+
+### The Data Products storefront
+
+Open **Data Products** in the **Intelligence** section of the sidebar to browse every product in the workspace.
+
+![Classifyre Data Products storefront showing summary totals, Built anywhere and status filters, Certified and Elsewhere badges, 30-day reads, and deprecation sunset pills](./images/storefront-overview.webp)
+
+*The Data Products storefront opens in table view with a summary strip (total products, 30-day reads, needs attention, and certified count), Built anywhere / Domain / Health / Badge / Lifecycle filters, and deprecation end dates.*
+
+- **Search & filters:** Search by name, slug, domain, or tag, then narrow by **Domain**, **Health** (**Healthy**, **Needs attention**, **Degraded**, **Blocked**, **Unavailable**), **Badge** (**Certified**, **Promoted**, **Standard**), **Lifecycle** (**Proposed**, **Draft**, **Active**, **Deprecated**, **Retired** — retired products stay hidden until you explicitly filter for them), **Built anywhere** (**In Classifyre** vs. **Elsewhere**), and **All / Mine**.
+- **Sort & layout:** Click any column header in the default **Table view** (or switch to **Card grid view** and sort by **Most used**, **Rising**, **Newest**, or **Name**).
+- **Header actions:** Click **New Data Product** (or **Propose a Data Product** if you are a viewer without publishing rights), **Publish from SQL**, or **Import ODPS file**.
+
+### Inside a Data Product
+
+Opening any Data Product displays five URL-synced tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Visual Input-to-Output flow canvas, **Certification** gate checklist, health cause alerts, AI instructions & limits, and every Input Port with its owner approval status |
+| **Output ports** | One sub-tab per Output Port (published first) with **Overview**, **Definition**, **Governance**, **Connections**, **Activity**, and **Data** (rows only run when you open **Data**) |
+| **Access** | **Open to SQL connections** toggle, product-scoped SQL connections, **Reader groups** with optional end dates, and incoming access requests |
+| **Activity** | Complete audit log of changes, approvals, blocks, and SQL/MCP reads for the whole product or a single port (requires `activity.view`) |
+| **Versions** | Current **Main** version, unpublished **Draft**, pinned **Available** and **Retired** versions, 30-day read counts per version, and the **Who uses this** blast-radius list |
+
+![Data Product Overview tab showing the Input-to-Output flow diagram, Certified badge checks, owning team, and upstream Input Port approvals](./images/product-detail-overview.webp)
+
+*The Overview tab gives consumers and stewards an immediate trust check: inputs, owner approvals, Certification checks, and clickable Output Ports.*
+
+### Dashboard surfaces
+
+Data Products surface automatically on the workspace **Dashboard**:
+
+- **Data Products summary card:** Workspace-wide counts of **Ready to use**, **Healthy**, **Need attention**, **certified**, **Drafts**, and **Proposed** products. Clicking any count opens the storefront pre-filtered.
+- **Your Data Products** (`Mine` scope): Lists the products you own, steward, or whose owning team you belong to, prioritized by items needing attention (unhealthy, suspended/needs review, or approaching sunset).
+- **Waiting on you:** Action queue surfacing **Data Products asking to use your tables** (for table owners/stewards) and **Proposed Data Products without a team** (for publishing teams).
+
+<Callout type="info">
+Access is always granted at the Data Product level and covers all of its Output Ports. Readers never receive access to underlying catalog tables—only to the published Output Ports.
+</Callout>
+
+---
+
+## Where to go next
+
+| What you want to do | Read |
+| --- | --- |
+| Propose a product without raw table access, claim a proposal, or publish from SQL | [Creating & Proposing](/data-products/creating-and-proposing/) |
+| Design Output Ports on the canvas with the Result table, auto-links, and **Ask AI** | [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/) |
+| Share a dbt, Databricks, Spark, or Airflow table with lineage and drift checks | [External Data Products](/data-products/external-data-products/) |
+| Approve upstream consent, automate with agents, block reads, or certify a product | [Governance, Consent & Trust](/data-products/governance-and-trust/) |
+| Connect Power BI/Tableau/psql/MCP, chain products, ship breaking v2 safely, or troubleshoot errors | [Consuming & Versioning](/data-products/consuming-and-versioning/) |
+| Export/import Bitol ODPS v1.1.0 & ODCS v3.2.0 files or automate via REST API and MCP | [Open Standards: ODPS & ODCS](/data-products/odps-and-contracts/) |
+| Explore the executive & architecture overview on classifyre.com | [Classifyre Data Products](https://www.classifyre.com/data-products/) |

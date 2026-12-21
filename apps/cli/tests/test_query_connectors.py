@@ -436,15 +436,14 @@ def test_a_row_filter_on_a_masked_column_is_not_sent_to_the_source(folder: Path)
     assert all(p.column != "genre" for r in FakeConnector.requests for p in r.predicates)
 
 
-def test_a_shared_dataset_s_reads_are_reported_without_its_filters(folder: Path) -> None:
-    # The dataset's input carries its owning group's row filter: the reader
-    # sees what the read cost, under the dataset's name, never those values
-    # (QC review c5, DQ §5.10).
-    request = _request(folder, "SELECT count(*) AS n FROM shared.films.drama")
+def test_a_data_product_s_reads_are_reported_without_its_filters(folder: Path) -> None:
+    # The Data Product's input carries its owning group's row filter: the reader
+    # sees what the read cost, under the port's name, never those values.
+    request = _request(folder, "SELECT count(*) AS n FROM products.films.drama")
     movies = request["tables"][1]
     request["tables"].append(
         {
-            "source": "shared",
+            "source": "products",
             "schema": "films",
             "table": "drama",
             "dataset": {
@@ -462,7 +461,7 @@ def test_a_shared_dataset_s_reads_are_reported_without_its_filters(folder: Path)
     assert _rows(payload, result) == [
         {"n": sum(1 for m in MOVIES if m["genre"] == "Drama" and m["year"] >= 2010)}
     ]
-    assert [s["table"] for s in payload["scans"]] == ["shared.films.drama"]
+    assert [s["table"] for s in payload["scans"]] == ["products.films.drama"]
     assert payload["scans"][0]["pushed"] == []
     assert payload["scans"][0]["requests"] > 0
 

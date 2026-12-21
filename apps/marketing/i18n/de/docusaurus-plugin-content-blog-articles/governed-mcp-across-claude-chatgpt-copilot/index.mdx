@@ -103,7 +103,7 @@ Jede Person erstellt ihren eigenen persönlichen MCP-Token. Dieser Token handelt
 <Alert>
   <AlertTitle>Demodaten &amp; Live-Verifikation (9. Dezember 2026)</AlertTitle>
   <AlertDescription>
-    <strong>Alpenwerk</strong> (<code>alpenwerk.example.com</code>) ist ein fiktiver europäischer Präzisionswerkzeug-Hersteller mit synthetischen Testtabellen: 1.200 Kunden (540 DE, 420 FR, 240 AT) und 18.000 Bestellungen in Delta Lake auf S3 sowie 1.200 Serviceverträge in PostgreSQL. Alle gezeigten MCP-Aufrufe, Zugriffsverweigerungen, Spaltenmasken, Zeilenfilter, Datenanfragen, geteilten Datensätze und Screenshots wurden live auf Classifyre ausgeführt.
+    <strong>Alpenwerk</strong> (<code>alpenwerk.example.com</code>) ist ein fiktiver europäischer Präzisionswerkzeug-Hersteller mit synthetischen Testtabellen: 1.200 Kunden (540 DE, 420 FR, 240 AT) und 18.000 Bestellungen in Delta Lake auf S3 sowie 1.200 Serviceverträge in PostgreSQL. Alle gezeigten MCP-Aufrufe, Zugriffsverweigerungen, Spaltenmasken, Zeilenfilter, Datenanfragen, geteilten Datensätze (beide inzwischen ersetzt durch <a href="/de/data-products/">Data Products</a> – siehe die <a href="https://docs.classifyre.com/data-products/">Data-Products-Dokumentation</a>) und Screenshots wurden live auf Classifyre ausgeführt.
   </AlertDescription>
 </Alert>
 
@@ -191,7 +191,7 @@ Camille fragt ChatGPT nach verfügbaren Daten für französische Q4-Kunden. Chat
 
 Für Q4-Kundengespräche braucht Camille eine verknüpfte Sicht aus französischen Firmennamen, Bestellvolumen 2026 und CRM-Vertragsstufen – ohne persönliche Telefonnummern oder Bankdaten.
 
-Sie bittet ChatGPT, einen geteilten Datensatz (Datenprodukt) bei den Data Ownern in Deutschland anzufragen. Ihr Assistent nutzt dazu zwei MCP-Werkzeuge:
+Sie bittet ChatGPT, einen geteilten Datensatz (inzwischen ersetzt durch [Data Products](/de/data-products/) und Data-Product-Vorschläge) bei den Data Ownern in Deutschland anzufragen. Ihr Assistent nutzt dazu zwei MCP-Werkzeuge:
 1. `create_data_request` – erstellt die Drei-Tabellen-Anfrage (`commerce.customers`, `commerce.orders`, `crm.service_contracts`) mit Filter `country = 'FR'`, geroutet an `/data-owners-de` für die Zielgruppe `/sales-france`.
 2. `submit_data_request` – setzt den Fall (`62eb4f3c`) auf `SUBMITTED` und löst `data_request.submitted` aus.
 
@@ -302,5 +302,5 @@ Mit einer zentralen MCP-Governance-Schicht müssen sich Unternehmen nicht zwisch
 ### Nächste Schritte
 
 - Konfigurationsbeispiele für alle MCP-Clients finden Sie in der [MCP-Server-Dokumentation](https://docs.classifyre.com/settings/mcp-server/).
-- Details zu [Datenanfragen](https://docs.classifyre.com/data-requests/) und [Chat-Webhooks (Slack, Teams, Telegram, Discord)](https://docs.classifyre.com/webhooks/chat/).
+- Details zu [Data Products](https://docs.classifyre.com/data-products/) (ersetzen die früheren Datenanfragen & geteilten Datensätze – siehe [Data Products erstellen & vorschlagen](https://docs.classifyre.com/data-products/creating-and-proposing/) sowie [ODPS & ODCS](https://docs.classifyre.com/data-products/odps-and-contracts/)) und [Chat-Webhooks (Slack, Teams, Telegram, Discord)](https://docs.classifyre.com/webhooks/chat/).
 - Testen Sie Classifyre direkt im Live-Showcase unter [showcase.classifyre.com](https://showcase.classifyre.com/) oder selbst gehostet per Docker (Apache-2.0).

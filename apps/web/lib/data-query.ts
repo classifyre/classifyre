@@ -1,5 +1,6 @@
 "use client";
 
+import { decimalCell } from "./arrow-decimal";
 import { api } from "@workspace/api-client";
 import type {
   QueryCatalogDto,
@@ -218,7 +219,13 @@ export async function fetchRows(run: QueryRun): Promise<QueryRows> {
       ? "date"
       : DataType.isTimestamp(field.type)
         ? "timestamp"
-        : "value",
+        : DataType.isDecimal(field.type)
+          ? "decimal"
+          : "value",
+  );
+  // Decimals come back unscaled: 601649 is 6016.49 at scale 2.
+  const scales = table.schema.fields.map((field) =>
+    DataType.isDecimal(field.type) ? (field.type as { scale: number }).scale : 0,
   );
   const vectors = table.schema.fields.map((_, index) =>
     table.getChildAt(index),
@@ -229,6 +236,9 @@ export async function fetchRows(run: QueryRun): Promise<QueryRows> {
       vectors.map((vector, index) => {
         const value: unknown = vector?.get(row);
         const kind = kinds[index];
+        if (value !== null && value !== undefined && kind === "decimal") {
+          return decimalCell(String(value), scales[index] ?? 0);
+        }
         if (value !== null && value !== undefined && kind !== "value") {
           const ms = typeof value === "bigint" ? Number(value) : value;
           if (typeof ms === "number" || ms instanceof Date) {
