@@ -287,8 +287,7 @@ describe('AiProviderConfigService keyless endpoints', () => {
     model: 'embeddinggemma-2',
     apiKeyEnc: null as string | null,
     baseUrl: 'http://llama-embedding.classifyre-dev.svc:8080/v1' as
-      | string
-      | null,
+      string | null,
     contextSize: null,
     supportsVision: false,
     supportsEmbedding: true,

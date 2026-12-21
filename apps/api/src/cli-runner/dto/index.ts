@@ -808,14 +808,12 @@ export class RunnerAssetFindingSummaryDto {
   @ApiProperty() id!: string;
   @ApiProperty() detectorType!: string;
   @ApiProperty({ nullable: true, type: String }) customDetectorKey!:
-    | string
-    | null;
+    string | null;
   @ApiProperty() findingType!: string;
   @ApiProperty() severity!: string;
   @ApiProperty() status!: string;
   @ApiProperty({ nullable: true, type: String }) assertedBySourceId!:
-    | string
-    | null;
+    string | null;
 }
 
 export class RunnerAssetQueryItemDto {
@@ -904,11 +902,9 @@ export class RunnerFindingItemDto {
   @ApiProperty() sourceId!: string;
   @ApiProperty() detectorType!: string;
   @ApiProperty({ nullable: true, type: String }) customDetectorKey!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ nullable: true, type: String }) customDetectorName!:
-    | string
-    | null;
+    string | null;
   @ApiProperty() findingType!: string;
   @ApiProperty() category!: string;
   @ApiProperty() severity!: string;
@@ -920,11 +916,9 @@ export class RunnerFindingItemDto {
     unknown
   > | null;
   @ApiProperty({ nullable: true, type: String }) assertedBySourceId!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ nullable: true, type: String }) firstDetectedAt!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ nullable: true, type: String }) lastDetectedAt!: string | null;
 }
 

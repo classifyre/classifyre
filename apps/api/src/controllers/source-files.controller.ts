@@ -53,8 +53,7 @@ export class SourceFilesController {
     @Req() request: FastifyRequest,
   ) {
     let upload:
-      | { data: Buffer; fileName: string; declaredMimeType: string }
-      | undefined;
+      { data: Buffer; fileName: string; declaredMimeType: string } | undefined;
     for await (const part of request.parts()) {
       if (part.type !== 'file') continue;
       if (upload) {

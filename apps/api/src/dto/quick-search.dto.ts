@@ -47,14 +47,12 @@ export class QuickSearchAssetDto {
   @ApiProperty() id!: string;
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) externalUrl!:
-    | string
-    | null;
+    string | null;
   @ApiProperty() assetType!: string;
   @ApiProperty() sourceType!: string;
   @ApiProperty() sourceId!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceName!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({
     description: 'Findings on the asset that are not resolved or dismissed',
   })
@@ -67,17 +65,14 @@ export class QuickSearchFindingDto {
   @ApiProperty() id!: string;
   @ApiProperty() assetId!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) assetName!:
-    | string
-    | null;
+    string | null;
   @ApiProperty() findingType!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) matchedContent!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ enum: Severity }) severity!: Severity;
   @ApiProperty({ enum: DetectorType }) detectorType!: DetectorType;
   @ApiPropertyOptional({ type: String, nullable: true }) customDetectorName!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ enum: FindingStatus }) status!: FindingStatus;
 }
 
@@ -91,8 +86,7 @@ export class QuickSearchTermDto {
   @ApiProperty({ enum: ['CONCEPT', 'ENTITY'] }) kind!: string;
   @ApiProperty({ enum: ['DRAFT', 'APPROVED', 'DEPRECATED'] }) status!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) schemeName!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({
     enum: ['term', 'code', 'alias', 'hiddenAlias'],
     description: 'Which label matched',

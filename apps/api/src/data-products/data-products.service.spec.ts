@@ -901,7 +901,7 @@ describe('DataProductsService', () => {
       open(h, productRow());
       h.tx.dataProductOutputPort.updateMany.mockResolvedValue({ count: 0 });
       await expect(
-        h.service.saveDraft('dp-1', 'port-1', body as never),
+        h.service.saveDraft('dp-1', 'port-1', body),
       ).rejects.toMatchObject({ response: { code: 'DRAFT_CHANGED' } });
       expect(h.consents.record).not.toHaveBeenCalled();
     });
@@ -912,9 +912,9 @@ describe('DataProductsService', () => {
         h,
         productRow({}, { ownerUserRef: 'user:bob', owningGroupId: 'grp-x' }),
       );
-      await expect(
-        h.service.saveDraft('dp-1', 'port-1', body as never),
-      ).rejects.toThrow(ForbiddenException);
+      await expect(h.service.saveDraft('dp-1', 'port-1', body)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 

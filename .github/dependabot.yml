@@ -78,6 +78,12 @@ updates:
         update-types: ["version-update:semver-minor"]
       - dependency-name: "playwright"
         update-types: ["version-update:semver-minor"]
+      # The Radix refresh of 2026-12 (popper 1.5, menu 2.3, popover 1.4,
+      # select 2.5, dismissable-layer 1.2.5) leaves popovers and menus holding
+      # pointer events after Escape; the give-access, workspace-access and
+      # data-product component tests time out on it. Unpin once those pass.
+      - dependency-name: "@radix-ui/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   # ── Python CLI ─────────────────────────────────────────────────────────────
   # Not here: .github/workflows/python-deps.yml upgrades apps/cli/uv.lock

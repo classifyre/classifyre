@@ -312,9 +312,9 @@ describe('DataProductConsentsService', () => {
       ),
     ).toBe(true);
     expect(h.notifier.dataProductConsentRequested).toHaveBeenCalled();
-    expect(
-      (await h.service.pendingFor(olga as never)).map((r) => r.assetId),
-    ).toEqual(['orders']);
+    expect((await h.service.pendingFor(olga)).map((r) => r.assetId)).toEqual([
+      'orders',
+    ]);
 
     await h.service.decide(moved, 'orders', olga, 'approve', null);
     expect(h.rows[0]).toMatchObject({

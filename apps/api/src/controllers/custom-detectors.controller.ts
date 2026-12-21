@@ -221,8 +221,7 @@ export class CustomDetectorsController {
   @ApiResponse({ status: 201, type: CustomDetectorFileDto })
   async uploadFile(@Param('id') id: string, @Req() request: FastifyRequest) {
     let upload:
-      | { data: Buffer; fileName: string; declaredMimeType: string }
-      | undefined;
+      { data: Buffer; fileName: string; declaredMimeType: string } | undefined;
     for await (const part of request.parts()) {
       if (part.type !== 'file') continue;
       if (upload) {

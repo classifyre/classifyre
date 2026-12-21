@@ -215,9 +215,11 @@ export function mergeByStanding(
     background != null &&
     background.count >= MIN_BACKGROUND &&
     Number.isFinite(background.middle);
-  const asMedia = media.map(
-    ({ id, score }): SimilarityRow => ({ id, score, media: true }),
-  );
+  const asMedia = media.map(({ id, score }): SimilarityRow => ({
+    id,
+    score,
+    media: true,
+  }));
   if (!usable(textBackground)) {
     return mergeBestScores(text, asMedia, limit);
   }

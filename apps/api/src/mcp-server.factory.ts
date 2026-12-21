@@ -2374,7 +2374,7 @@ export class McpServerFactoryService {
         jsonResult(
           await this.customDetectorsService.list({
             includeInactive,
-          } as any),
+          }),
         ),
     );
 
@@ -3542,7 +3542,7 @@ export class McpServerFactoryService {
           await this.findingsService.getDiscoveryOverview({
             windowDays,
             includeResolved,
-          } as any),
+          }),
         ),
     );
 
@@ -3937,8 +3937,7 @@ export class McpServerFactoryService {
           idempotentHint: true,
         },
       },
-      async (query) =>
-        jsonResult(await this.inquiriesService.list(query as any)),
+      async (query) => jsonResult(await this.inquiriesService.list(query)),
     );
 
     server.registerTool(
@@ -3984,7 +3983,7 @@ export class McpServerFactoryService {
           await this.inquiriesService.create({
             ...dto,
             createdBy: toolAuthor(),
-          } as any),
+          }),
         ),
     );
 
@@ -4057,7 +4056,7 @@ export class McpServerFactoryService {
         },
       },
       async ({ id, ...query }) =>
-        jsonResult(await this.inquiriesService.listMatches(id, query as any)),
+        jsonResult(await this.inquiriesService.listMatches(id, query)),
     );
 
     server.registerTool(
@@ -4093,8 +4092,7 @@ export class McpServerFactoryService {
           idempotentHint: true,
         },
       },
-      async (dto) =>
-        jsonResult(await this.inquiriesService.preview(dto as any)),
+      async (dto) => jsonResult(await this.inquiriesService.preview(dto)),
     );
 
     server.registerTool(
@@ -4141,7 +4139,7 @@ export class McpServerFactoryService {
           idempotentHint: true,
         },
       },
-      async (query) => jsonResult(await this.casesService.list(query as any)),
+      async (query) => jsonResult(await this.casesService.list(query)),
     );
 
     server.registerTool(
@@ -4211,7 +4209,7 @@ export class McpServerFactoryService {
           await this.casesService.create({
             ...dto,
             createdBy: toolAuthor(),
-          } as any),
+          }),
         ),
     );
 

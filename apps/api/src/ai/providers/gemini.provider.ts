@@ -89,7 +89,10 @@ export class GeminiProvider implements IAiProvider {
         .map((m) => m.content)
         .join('\n\n') || undefined;
 
-    const contents: Array<{ role: string; parts: Array<Record<string, unknown>> }> = [];
+    const contents: Array<{
+      role: string;
+      parts: Array<Record<string, unknown>>;
+    }> = [];
     for (const m of messages) {
       if (m.role === 'system') continue;
       if (m.role === 'tool') {

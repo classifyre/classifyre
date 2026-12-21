@@ -474,14 +474,11 @@ export class BoardTraceNodeDto {
   @ApiProperty({ description: "'asset' or 'external'" }) type!: string;
   @ApiProperty() label!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) assetType!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceType!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sourceName!:
-    | string
-    | null;
+    string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) status!: string | null;
   @ApiProperty() missing!: boolean;
   @ApiProperty({ description: 'Hops from the nearest seed' }) depth!: number;
@@ -509,13 +506,11 @@ export class BoardTraceEdgeDto {
   @ApiProperty() toId!: string;
   @ApiProperty() relationType!: string;
   @ApiPropertyOptional({ type: String, nullable: true }) relationClass!:
-    | string
-    | null;
+    string | null;
   @ApiProperty({ enum: BoardTraceKind, enumName: 'BoardTraceKind' })
   kind!: BoardTraceKind;
   @ApiPropertyOptional({ type: Number, nullable: true }) confidence!:
-    | number
-    | null;
+    number | null;
 }
 
 export class BoardTraceResponseDto {

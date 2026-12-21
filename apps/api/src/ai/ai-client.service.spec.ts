@@ -593,22 +593,17 @@ describe('schema error messages name what was wrong', () => {
 
   it('names the rejected property instead of "additional properties"', () => {
     expect(() =>
-      validateAgainstSchema(
-        { name: 'x', case_sensitive: true },
-        objectSchema as never,
-      ),
+      validateAgainstSchema({ name: 'x', case_sensitive: true }, objectSchema),
     ).toThrow(/case_sensitive/);
   });
 
   it('names the missing property', () => {
-    expect(() => validateAgainstSchema({}, objectSchema as never)).toThrow(
-      /"name"/,
-    );
+    expect(() => validateAgainstSchema({}, objectSchema)).toThrow(/"name"/);
   });
 
   it('lists the allowed values for a bad enum', () => {
     expect(() =>
-      validateAgainstSchema({ name: 'x', mode: 'Z' }, objectSchema as never),
+      validateAgainstSchema({ name: 'x', mode: 'Z' }, objectSchema),
     ).toThrow(/allowed: A, B/);
   });
 });

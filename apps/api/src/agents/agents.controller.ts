@@ -90,9 +90,7 @@ export class AgentsController {
   })
   @ApiQuery({ name: 'status', required: false, enum: AgentReviewStatus })
   @ApiOkResponse({ type: [AgentReviewItemDto] })
-  listReviews(
-    @Query('status') status?: string,
-  ): Promise<AgentReviewItemDto[]> {
+  listReviews(@Query('status') status?: string): Promise<AgentReviewItemDto[]> {
     const parsed = (Object.values(AgentReviewStatus) as string[]).includes(
       status ?? '',
     )

@@ -89,16 +89,14 @@ function reject(
 export function assertKnownAssetSearchKeys(body: unknown): void {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return;
 
-  const sections = Object.keys(body as Record<string, unknown>).filter(
-    (key) => !KNOWN_SECTIONS.has(key),
-  );
+  const sections = Object.keys(body).filter((key) => !KNOWN_SECTIONS.has(key));
   if (sections.length > 0) {
     reject('request section', sections, ASSET_SEARCH_SECTIONS);
   }
 
   const assets = (body as Record<string, unknown>).assets;
   if (assets && typeof assets === 'object' && !Array.isArray(assets)) {
-    const unknown = Object.keys(assets as Record<string, unknown>).filter(
+    const unknown = Object.keys(assets).filter(
       (key) => !KNOWN_ASSET_FILTERS.has(key),
     );
     if (unknown.length > 0) reject('asset filter', unknown, ASSET_FILTER_KEYS);

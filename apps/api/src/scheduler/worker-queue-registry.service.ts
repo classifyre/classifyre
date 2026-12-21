@@ -12,11 +12,7 @@ import {
 } from './worker-queue-state.sql';
 
 export type WorkerQueueStatus =
-  | 'idle'
-  | 'waiting_slot'
-  | 'running'
-  | 'failed'
-  | 'stale';
+  'idle' | 'waiting_slot' | 'running' | 'failed' | 'stale';
 
 export interface WorkerQueueKey {
   namespaceId: string;

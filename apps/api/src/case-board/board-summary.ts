@@ -18,12 +18,7 @@ const VALUE_EXCERPT = 80;
 const RELATIONS_LISTED = 100;
 
 type FindingState =
-  | 'deleted'
-  | 'gone'
-  | 'resolved'
-  | 'dismissed'
-  | 'new'
-  | 'open';
+  'deleted' | 'gone' | 'resolved' | 'dismissed' | 'new' | 'open';
 
 /** The six visible finding states, highest priority first (the board's finding-state.ts). */
 export function findingState(n: GraphNodeDto | undefined): FindingState {

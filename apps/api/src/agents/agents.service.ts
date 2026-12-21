@@ -102,7 +102,9 @@ export class AgentsService {
     eventTypes: readonly string[],
     callerCaps: Set<string>,
   ): string[] {
-    const unique = [...new Set(eventTypes.map((e) => e.trim()).filter(Boolean))];
+    const unique = [
+      ...new Set(eventTypes.map((e) => e.trim()).filter(Boolean)),
+    ];
     if (!unique.length) {
       throw new BadRequestException('Select at least one trigger event.');
     }
@@ -264,8 +266,7 @@ export class AgentsService {
         title: g.title,
         description: g.description,
         canRead: callerCaps.has(g.readCapability),
-        canWrite:
-          g.writeTools.length > 0 && callerCaps.has(g.writeCapability),
+        canWrite: g.writeTools.length > 0 && callerCaps.has(g.writeCapability),
         hasWriteTools: g.writeTools.length > 0,
         readTools: [...g.readTools],
         writeTools: [...g.writeTools],
@@ -687,7 +688,7 @@ export class AgentsService {
     const eventType =
       dto.eventType?.trim() || existing.eventTypes[0] || 'scan.failed';
     const expanded = isEventSelector(eventType)
-      ? expandSelectors([eventType])[0] ?? eventType
+      ? (expandSelectors([eventType])[0] ?? eventType)
       : eventType;
     const def = domainEvent(expanded);
     const dryRun = dto.dryRun !== false;
@@ -735,7 +736,12 @@ export class AgentsService {
 
     const dayMap = new Map<
       string,
-      { runs: number; inputTokens: number; outputTokens: number; costUsd: number }
+      {
+        runs: number;
+        inputTokens: number;
+        outputTokens: number;
+        costUsd: number;
+      }
     >();
     const agentMap = new Map<
       string,
@@ -843,7 +849,8 @@ export class AgentsService {
       where: { id },
       include: { agent: { select: { name: true } } },
     });
-    if (!existing) throw new NotFoundException(`Review item "${id}" not found.`);
+    if (!existing)
+      throw new NotFoundException(`Review item "${id}" not found.`);
     if (existing.ownerSub !== ownerSub) {
       throw new ForbiddenException(
         'Only the owner can mark this agent review item handled or dismissed.',

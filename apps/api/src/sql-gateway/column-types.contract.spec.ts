@@ -118,17 +118,15 @@ describe.each(Object.keys(EXPECTED))(
       expect(rows.numRows).toBe(tableFromIPC(bytes).numRows);
       for (const [column, recorded] of contract.recorded.entries()) {
         // One column at a time, so a failure names it.
-        const fields = contract.recorded.map(
-          (c, i): FieldDescription => ({
-            name: c.name,
-            tableOid: 0,
-            column: 0,
-            typeOid: i === column ? oidOf(ddlType(recorded.type)) : OID.text,
-            typeSize: -1,
-            typeModifier: -1,
-            format: i === column ? format : 0,
-          }),
-        );
+        const fields = contract.recorded.map((c, i): FieldDescription => ({
+          name: c.name,
+          tableOid: 0,
+          column: 0,
+          typeOid: i === column ? oidOf(ddlType(recorded.type)) : OID.text,
+          typeSize: -1,
+          typeModifier: -1,
+          format: i === column ? format : 0,
+        }));
         for (let row = 0; row < rows.numRows; row += 1) {
           expect(() => rows.encodeRow(row, fields)).not.toThrow();
         }

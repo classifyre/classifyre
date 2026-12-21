@@ -112,8 +112,7 @@ export class VocabularyService {
       detectors.map((d) => [
         d.key,
         ((d.pipelineSchema as Record<string, unknown> | null)?.type as
-          | string
-          | undefined) ?? 'GLINER2',
+          string | undefined) ?? 'GLINER2',
       ]),
     );
     const outputs = await withStatementTimeout(

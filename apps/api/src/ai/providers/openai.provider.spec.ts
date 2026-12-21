@@ -162,7 +162,10 @@ describe('OpenAiProvider.completeWithTools', () => {
         {
           name: 'get_access_request',
           description: 'Fetch access request',
-          parameters: { type: 'object', properties: { id: { type: 'string' } } },
+          parameters: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+          },
         },
       ],
       config,

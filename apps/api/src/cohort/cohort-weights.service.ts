@@ -232,8 +232,7 @@ export function cohortSettings(config: unknown): {
 } {
   const raw =
     ((config as Record<string, any> | null)?.optional?.cohort_weights as
-      | Record<string, unknown>
-      | undefined) ?? {};
+      Record<string, unknown> | undefined) ?? {};
   const fixed: Record<string, Partial<Record<CohortBand, number>>> = {};
   if (raw.fixed && typeof raw.fixed === 'object') {
     for (const [name, weights] of Object.entries(raw.fixed)) {

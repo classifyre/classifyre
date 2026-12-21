@@ -45,8 +45,7 @@ export class SocketAccessService {
           : {}),
       },
       classifyrePrincipal: client.data['classifyrePrincipal'] as
-        | Principal
-        | undefined,
+        Principal | undefined,
     };
     try {
       const principal = await this.identity.authenticate(request);
@@ -142,8 +141,7 @@ export class SocketAccessService {
    */
   async person(client: Socket): Promise<ClsPerson | null> {
     const principal = client.data['classifyrePrincipal'] as
-      | Principal
-      | undefined;
+      Principal | undefined;
     if (!principal || principal.visitor) return null;
     if (!principal.actor.id?.startsWith('user:')) return null;
     return {

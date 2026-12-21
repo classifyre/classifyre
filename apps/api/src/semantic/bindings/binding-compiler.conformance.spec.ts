@@ -591,24 +591,40 @@ describe('binding compiler (in memory)', () => {
   it('treats a hidden alias shared by two concepts as ambiguous', () => {
     const b = bindings.find((x) => x.id === 'b-lookup-any')!;
     expect(
-      matchFindingTerms(b, findings.find((f) => f.id === 'f9')!, index),
+      matchFindingTerms(
+        b,
+        findings.find((f) => f.id === 'f9')!,
+        index,
+      ),
     ).toEqual([]);
   });
 
   it('never links through a "no meaning" binding', () => {
     const b = bindings.find((x) => x.id === 'b-no-meaning')!;
     expect(
-      matchFindingTerms(b, findings.find((f) => f.id === 'f15')!, index),
+      matchFindingTerms(
+        b,
+        findings.find((f) => f.id === 'f15')!,
+        index,
+      ),
     ).toEqual([]);
   });
 
   it('respects source scopes', () => {
     const b = bindings.find((x) => x.id === 'b-output-scoped')!;
     expect(
-      matchFindingTerms(b, findings.find((f) => f.id === 'f13')!, index),
+      matchFindingTerms(
+        b,
+        findings.find((f) => f.id === 'f13')!,
+        index,
+      ),
     ).toEqual([]);
     expect(
-      matchFindingTerms(b, findings.find((f) => f.id === 'f14')!, index),
+      matchFindingTerms(
+        b,
+        findings.find((f) => f.id === 'f14')!,
+        index,
+      ),
     ).toEqual(['bank']);
   });
 });

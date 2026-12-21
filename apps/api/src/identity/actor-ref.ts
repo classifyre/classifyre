@@ -13,12 +13,7 @@
  * - anything else    a self-declared name (IAM off), stored as typed
  */
 export type ActorRefKind =
-  | 'user'
-  | 'group'
-  | 'mcp'
-  | 'agent'
-  | 'system'
-  | 'name';
+  'user' | 'group' | 'mcp' | 'agent' | 'system' | 'name';
 
 /** What a person acts through: an MCP token, a SQL connection, or an automated agent. */
 export type DelegationKind = 'mcp' | 'sql' | 'agent';

@@ -2,18 +2,9 @@ import { systemRef } from './actor-ref';
 
 /** `visitor`: someone browsing the public tenant without signing in. */
 export type ActorKind =
-  | 'person'
-  | 'agent'
-  | 'integration'
-  | 'system'
-  | 'visitor';
+  'person' | 'agent' | 'integration' | 'system' | 'visitor';
 export type ActorVia =
-  | 'oidc'
-  | 'mcp-token'
-  | 'sql-connection'
-  | 'internal-key'
-  | 'agent'
-  | 'none';
+  'oidc' | 'mcp-token' | 'sql-connection' | 'internal-key' | 'agent' | 'none';
 
 /**
  * Who is acting, resolved once per request (docs/prd/S1 R1): whoever the

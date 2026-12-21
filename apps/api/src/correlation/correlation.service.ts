@@ -666,9 +666,9 @@ export class CorrelationService {
         select: { updatedAt: true },
       }),
       this.prisma
-        .$queryRaw<
-          Array<{ max: Date | null }>
-        >(Prisma.sql`SELECT MAX(computed_at) AS max FROM correlation_pair_signatures`)
+        .$queryRaw<Array<{ max: Date | null }>>(
+          Prisma.sql`SELECT MAX(computed_at) AS max FROM correlation_pair_signatures`,
+        )
         .catch(() => [{ max: null }]),
     ]);
     const max = newest[0]?.max ?? null;

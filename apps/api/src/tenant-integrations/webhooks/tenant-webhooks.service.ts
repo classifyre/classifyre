@@ -922,8 +922,7 @@ function checked<T>(run: () => T): T {
 function assertTargetShape(
   destination: WebhookDestination,
   body:
-    | { url?: unknown; settings?: unknown; credentials?: unknown }
-    | undefined,
+    { url?: unknown; settings?: unknown; credentials?: unknown } | undefined,
 ): void {
   if (destination.ownUrl) {
     if (body?.settings !== undefined || body?.credentials !== undefined) {

@@ -61,11 +61,7 @@ export interface GlossaryImportOptions {
 }
 
 export type ImportAction =
-  | 'create'
-  | 'update'
-  | 'skip'
-  | 'conflict'
-  | 'refused';
+  'create' | 'update' | 'skip' | 'conflict' | 'refused';
 
 export interface GlossaryImportReport {
   jobId: string | null;

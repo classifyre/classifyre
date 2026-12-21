@@ -282,15 +282,13 @@ describe('quality rules that read the table', () => {
     ['behind a row filter', { filtered: true }],
   ])('refuses a test run by someone %s', async (_, reads) => {
     expect(
-      await outcome(() =>
-        service({ reads }).testQualityRule('a-1', sqlRule as never),
-      ),
+      await outcome(() => service({ reads }).testQualityRule('a-1', sqlRule)),
     ).toBe('TABLE_READ_REQUIRED');
   });
 
   it('lets someone who reads the whole table in clear test it', async () => {
     expect(
-      await outcome(() => service({}).testQualityRule('a-1', sqlRule as never)),
+      await outcome(() => service({}).testQualityRule('a-1', sqlRule)),
     ).toBe('allowed');
   });
 
@@ -299,7 +297,7 @@ describe('quality rules that read the table', () => {
       await outcome(() =>
         service({ reads: { queries: false, clear: false } }).testQualityRule(
           'a-1',
-          rowCount as never,
+          rowCount,
         ),
       ),
     ).toBe('allowed');

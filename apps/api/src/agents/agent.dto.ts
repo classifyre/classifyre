@@ -222,7 +222,8 @@ export class CreateAgentDto {
   @ApiProperty({
     type: [String],
     example: ['access_request.created'],
-    description: 'Domain event types (or <category>.* wildcards) that trigger this agent.',
+    description:
+      'Domain event types (or <category>.* wildcards) that trigger this agent.',
   })
   @IsArray()
   @ArrayMinSize(1)
@@ -391,7 +392,8 @@ export class UpdateAgentScopeDto {
 
 export class TestAgentDto {
   @ApiPropertyOptional({
-    description: 'Event type to simulate; defaults to the agent’s first trigger event.',
+    description:
+      'Event type to simulate; defaults to the agent’s first trigger event.',
   })
   @IsOptional()
   @IsString()

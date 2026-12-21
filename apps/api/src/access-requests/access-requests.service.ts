@@ -16,7 +16,10 @@ import {
   ActorDirectoryService,
   type ResolvedActor,
 } from '../identity/actor-directory.service';
-import { AuditTrailService, channelOfRef } from '../identity/audit-trail.service';
+import {
+  AuditTrailService,
+  channelOfRef,
+} from '../identity/audit-trail.service';
 import {
   DATA_RESOURCE,
   assetResource,
@@ -390,7 +393,9 @@ export class AccessRequestsService {
   /** Read one access request by id (only for its requester or someone who may decide on it). */
   async get(id: string): Promise<AccessRequestView> {
     const person = this.person();
-    const row = await this.prisma.dataAccessRequest.findUnique({ where: { id } });
+    const row = await this.prisma.dataAccessRequest.findUnique({
+      where: { id },
+    });
     if (!row) throw new NotFoundException('No access request has this id.');
     if (row.requesterRef !== person.actorRef) {
       const target = await this.target(
@@ -398,9 +403,7 @@ export class AccessRequestsService {
         row.scopeId,
       );
       if (!(await this.mayDecide(target, person))) {
-        throw new ForbiddenException(
-          'You cannot inspect this access request.',
-        );
+        throw new ForbiddenException('You cannot inspect this access request.');
       }
     }
     const [view] = await this.views([row]);
