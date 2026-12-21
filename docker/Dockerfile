@@ -47,14 +47,14 @@ ARG S6_OVERLAY_VERSION=3.2.3.2
 ARG PG_MAJOR=18
 
 # ── Sources of binaries (Dependabot keeps these current) ──────────────────────
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv-bin
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv-bin
 FROM caddy:2.11.9 AS caddy-bin
 FROM node:24.24.0-trixie-slim AS node-bin
 # The identity server: the stock distribution, the same version as the Helm
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
 # runs on this trixie base unchanged.
-FROM quay.io/keycloak/keycloak:26.8.2 AS keycloak-bin
+FROM quay.io/keycloak/keycloak:26.8.3 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 
 # ── The application, already built ────────────────────────────────────────────
