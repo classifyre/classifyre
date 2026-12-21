@@ -2011,9 +2011,326 @@ const automatedGovernance: TopicCopy = {
   ],
 };
 
+const purview: TopicCopy = {
+  id: "microsoft-purview-alternative",
+  name: "Classifyre vs. Microsoft Purview",
+  metaTitle:
+    "Microsoft Purview Data Governance Alternative (Ende Nov. 2027) | Classifyre",
+  metaDescription:
+    "Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. November 2027 – neue Konten sind bereits gesperrt. Vergleichen Sie Microsoft Fabric mit Classifyres Fabric-freier 100-%-Apache-2.0-Alternative für SQL Server, Entra ID, Power BI & Bitol ODPS/ODCS Data Products.",
+  keywords: [
+    "Microsoft Purview Alternative",
+    "Microsoft Purview Data Governance Einstellung",
+    "Microsoft Purview Unified Catalog Alternative",
+    "Microsoft Purview Data Map Alternative",
+    "Fabric-freie Purview Migration",
+    "Open Source Microsoft Purview Alternative",
+    "SQL Server Power BI Data Governance",
+    "Souveräne Datenprodukte Apache-2.0",
+  ],
+  h1: "Microsoft Purview Data Governance endet am 12. Nov. 2027: Ihr Fabric-freier Open-Source-Ausstieg",
+  lede: "Am 12. November 2026 kündigte Microsoft das Ende von Microsoft Purview Data Governance (Unified Catalog und Data Map) zum 12. November 2027 an – neue Konten sind ab sofort gesperrt, während Microsoft 365 Purview Security & Compliance unberührt bleibt. Für hybride SQL-Server-, PostgreSQL-, CRM- und Power-BI-Landschaften, die nicht komplett in Microsoft Fabric umziehen möchten, bietet Classifyre eine zu 100 % quelloffene (Apache-2.0), selbst betriebene Alternative aus Österreich mit nativem Entra-ID-Sync, Live-Maskierung und Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Datenprodukten.",
+  demo: "access",
+  demoCaption:
+    "Entra-ID-Gruppen direkt auf SQL Server, PostgreSQL, CRM und Power BI abgebildet – mit Live-Zeilenfiltern und Spaltenmaskierung.",
+  mascot: "looking-at-you",
+  mascotAlt: "Classifyre vs. Microsoft Purview Vergleich",
+  pointsTitle:
+    "Warum hybride Microsoft-Landschaften nach Purview über Fabric hinausschauen",
+  points: [
+    {
+      title: "Klare Abgrenzung: Data Governance endet, M365 Compliance bleibt",
+      body: "Die Abkündigung betrifft gezielt Microsoft Purview Data Governance (Unified Catalog & Data Map) zum 12. November 2027 – ohne automatische Migration und mit nur teilweiser Parität für Nicht-Fabric-Quellen. Microsoft 365 Information Protection, DLP und eDiscovery laufen unverändert weiter.",
+      href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
+      linkLabel: "Microsoft Purview Retirement FAQ",
+    },
+    {
+      title:
+        "Entra ID, SQL Server, Dynamics 365 & Power BI behalten – ohne Fabric-Zwang",
+      body: "Classifyre synchronisiert Microsoft Entra ID und Active Directory, fragt SQL Server mit nativem Pushdown gemeinsam mit PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt-/Databricks-Gold-Tabellen und Parquet ab und liefert Daten über persönliche TLS-Verbindungen direkt an Power BI und Excel.",
+      href: docs.directory,
+      linkLabel: "Entra ID & AD verbinden",
+    },
+    {
+      title: "Selbstprüfende Datenprodukte statt passiver Katalog-Labels",
+      body: "Purview Data Map inventarisierte Metadaten, maskierte aber keine quellenübergreifenden Live-SQL-Abfragen. Classifyre setzt Linux Foundation / Bitol ODPS v1.1.0 Data Products und ODCS v3.2.0 Datenverträge zur Abfragezeit durch – mit unveränderlichen Masken-Untergrenzen, Restricted-Sperren, Owner-Freigabe und Live-Zertifizierung.",
+      href: "/de/data-products/",
+      linkLabel: "Data Products entdecken",
+    },
+    {
+      title: "100 % Apache-2.0 Open Source – souverän auf eigenen Servern",
+      body: "Starten Sie lokal mit Docker oder produktiv per Helm auf Kubernetes und OpenShift – On-Premises, im eigenen Rechenzentrum oder in Ihrer Azure-VPC, ohne Nutzerlizenzen und ohne US-Cloud-Bindung.",
+      href: docs.deployment,
+      linkLabel: "Selbst betriebenes Deployment",
+    },
+  ],
+  detail: {
+    title: "Was das Purview-Ende am 12. November 2027 konkret bedeutet",
+    paragraphs: [
+      "Viele mittelständische und größere Microsoft-Kunden im DACH-Raum nutzten Purview Data Map und Unified Catalog, um On-Premises-SQL-Server, Azure-Datenbanken, Dynamics 365 und Power BI zu inventarisieren, ohne ihre gesamte Datenlandschaft in ein einzelnes Cloud-Lakehouse umzuziehen. Mit der sofortigen Sperre neuer Data-Governance-Konten und dem Support-Ende am 12. November 2027 entsteht unmittelbar vor der EU-AI-Act-Art.-10-Frist (2. Dezember 2027) konkreter Handlungsbedarf.",
+      "Microsofts Zielplattform – Microsoft Fabric OneLake – passt gut für reine Microsoft-Cloud-Umgebungen. Für hybride Unternehmensgruppen mit On-Premises-SQL-Server, PostgreSQL, lokalen ERPs (z. B. BMD, Sage, ABAS), Salesforce, HubSpot, dbt/Databricks oder strengen europäischen Souveränitäts- und DSGVO-/EU-Data-Act-Anforderungen bedeutet Fabric jedoch einen tiefen Plattformwechsel.",
+      "Classifyre bietet den Fabric-freien Ausstieg ohne Datenmigration: Gruppen bleiben in Entra ID, SQL Server und Power BI laufen weiter, 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen) und 42 PII-Typen aus 10 Rechtsräumen laufen lokal auf der eigenen CPU, und zertifizierte Bitol ODPS v1.1 + ODCS v3.2 Datenprodukte versorgen Power BI, Excel, SQL sowie KI-Assistenten über persönliche MCP-Tokens unter einem revisionssicheren Leseprotokoll.",
+    ],
+  },
+  comparison: {
+    title: "Classifyre vs. Microsoft Purview Data Governance & Fabric OneLake",
+    asOf: "Stand Dezember 2026 auf Basis der Microsoft-Learn-FAQ zur Einstellung von Purview Data Governance (12. November 2026).",
+    columns: {
+      aspect: "Kriterium",
+      them: "Microsoft Purview Data Governance / Fabric",
+      us: "Classifyre",
+    },
+    architecture: {
+      title: "Cloud-Suite-Konsolidierung vs. souveräne Eigenbetriebs-Schicht",
+      lede: "Purview Data Governance läuft aus und lenkt Kunden Richtung Microsoft Fabric. Classifyre läuft auf Ihrer eigenen Infrastruktur über Microsoft- und Nicht-Microsoft-Systeme hinweg.",
+      them: {
+        name: "Microsoft Purview Data Governance → Fabric",
+        badge: "Support-Ende 12. Nov. 2027 · Cloud-SaaS-Konsolidierung",
+        flow: [
+          {
+            step: "01 · Auslaufende Data Map & Unified Catalog",
+            detail:
+              "Neue Purview-Data-Governance-Konten seit Nov. 2026 gesperrt; Support-Ende am 12. Nov. 2027 ohne automatische Migration",
+          },
+          {
+            step: "02 · Konsolidierung in Microsoft Fabric",
+            detail:
+              "Governance wandert in OneLake und Fabric-Workloads – mit nur teilweiser Parität für externe On-Prem- oder Nicht-Fabric-Quellen",
+          },
+          {
+            step: "03 · Microsoft-zentrierte Durchsetzung",
+            detail:
+              "Am stärksten integriert, wenn Speicher, Compute und BI geschlossen in Microsoft Fabric & Azure SaaS laufen",
+          },
+        ],
+        takeaway:
+          "Passend, wenn Ihre Organisation ihre gesamte Analyse- und Speicherlandschaft in Microsoft Fabric konsolidiert (M365 Purview bleibt für Mail-/SharePoint-DLP bestehen).",
+      },
+      us: {
+        name: "Classifyre",
+        badge: "100 % Apache-2.0 · Selbst betrieben · Fabric-frei",
+        flow: [
+          {
+            step: "01 · Bestehende Systeme direkt anbinden",
+            detail:
+              "SQL Server (Pushdown), PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt/Databricks, Parquet, S3/Azure/GCS & eigene Python-Konnektoren",
+          },
+          {
+            step: "02 · Entra ID + Live-PII & Masken-Untergrenzen",
+            detail:
+              "Entra-ID-/AD-Gruppensync, 42 PII-Typen auf lokaler CPU, 5 Maskierungsarten, Restricted-Sperren & Fail-Closed-Zeilenfilter",
+          },
+          {
+            step: "03 · Zertifizierte Datenprodukte für BI & MCP",
+            detail:
+              "Bitol ODPS v1.1 + ODCS v3.2 unter products.<slug>.<port> für Power BI, Excel, SQL & 13 persönliche MCP-Tools",
+          },
+        ],
+        takeaway:
+          "Optimal, wenn Sie SQL Server, Entra ID und Power BI neben anderen Systemen ohne Fabric-Migration, ohne SaaS-Lock-in und revisionssicher steuern möchten.",
+      },
+    },
+    scorecard: {
+      title: "Funktionsvergleich auf einen Blick",
+      lede: "Eine ehrliche Einordnung, wo das Microsoft-Ökosystem stark bleibt und wo Classifyre die passendere Lösung ist.",
+      items: [
+        {
+          dimension:
+            "Microsoft 365 Security & Compliance (E-Mail-/SharePoint-DLP, eDiscovery)",
+          them: { level: "native", label: "M365 Purview (unberührt)" },
+          us: { level: "none", label: "Weiterhin über M365 Purview" },
+        },
+        {
+          dimension:
+            "Zukunftssichere Roadmap nach dem 12. Nov. 2027 ohne Fabric-Migration",
+          them: { level: "none", label: "Data Gov. endet Nov. 2027" },
+          us: { level: "native", label: "100 % Apache-2.0 · kein Sunset" },
+        },
+        {
+          dimension:
+            "Quellübergreifende Governance (On-Prem SQL Server, Postgres, CRMs, dbt, Iceberg)",
+          them: { level: "partial", label: "Teilweise Parität außerhalb Fabric" },
+          us: { level: "native", label: "41 Standard + Python-SDK" },
+        },
+        {
+          dimension:
+            "PII-Maskierung & Zeilenfilter zur Abfragezeit über gemischte Quellen",
+          them: { level: "partial", label: "Engine-abhängig / Fabric-gebunden" },
+          us: { level: "native", label: "Einheitliche Engine bei jedem Lesen" },
+        },
+        {
+          dimension:
+            "Offene Datenprodukt-Standards (Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2)",
+          them: { level: "none", label: "Proprietäres Fabric-/Purview-Modell" },
+          us: { level: "native", label: "Schema-validierter ZIP-Export/-Import" },
+        },
+        {
+          dimension: "Native Entra-ID- / Active-Directory- & Power-BI-Anbindung",
+          them: { level: "native", label: "Natives Microsoft-Ökosystem" },
+          us: { level: "native", label: "Entra-ID-Sync + Power-BI-TLS" },
+        },
+        {
+          dimension:
+            "Digitale Souveränität im Eigenbetrieb (On-Prem, Azure-VPC, K8s, OpenShift)",
+          them: { level: "none", label: "Nur Microsoft Cloud SaaS" },
+          us: { level: "native", label: "Komplett auf Docker, K8s & OpenShift" },
+        },
+        {
+          dimension:
+            "Persönlicher MCP-KI-Zugriff (Claude, ChatGPT, Copilot) mit Masken",
+          them: { level: "partial", label: "Copilot- / Fabric-gebunden" },
+          us: { level: "native", label: "13 MCP-Tools · persönliches Token" },
+        },
+      ],
+    },
+    tradeoffs: {
+      title: "Stärken und ehrliche Grenzen – auf beiden Seiten",
+      lede: "Klare Abgrenzung: Was in Microsoft 365 bleibt und was in eine souveräne Data-Governance-Schicht gehört.",
+      themPros: {
+        heading: "Wo Microsoft Purview / Fabric stark ist",
+        items: [
+          "Microsoft 365 Purview Security & Compliance (Vertraulichkeitsbezeichnungen in Office/SharePoint, E-Mail-DLP, Insider Risk, eDiscovery) ist vom Data-Governance-Ende nicht betroffen und bleibt führend im M365-Arbeitsplatz.",
+          "Tiefe Ein-Anbieter-Integration für Organisationen, die Compute, Speicher und BI vollständig in Microsoft Fabric OneLake konsolidieren.",
+          "Vertraute Abrechnung über bestehende Microsoft Enterprise Agreements in reinen Cloud-Umgebungen.",
+        ],
+      },
+      themCons: {
+        heading: "Wo Purview Data Governance / Fabric an Grenzen stößt",
+        items: [
+          "Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. November 2027; neue Konten sind bereits seit November 2026 gesperrt, und es gibt keine automatische Migration.",
+          "Ein Wechsel auf Fabric bedeutet Cloud-SaaS-Bindung und eingeschränkte Parität für On-Premises-SQL-Server, PostgreSQL, Salesforce, dbt, Databricks oder lokale ERPs.",
+          "Proprietäres Metadatenmodell ohne native Durchsetzung von Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 und ohne On-Premises- oder Air-Gapped-Betrieb.",
+        ],
+      },
+      usPros: {
+        heading: "Wo Classifyre stark ist",
+        items: [
+          "100 % Apache-2.0 Open Source, entwickelt in Österreich und selbst betrieben auf Docker, Kubernetes oder OpenShift (inkl. eigener Azure-VPC oder On-Premises) – kein Anbieter-Sunset.",
+          "Nativer Entra-ID-/Active-Directory-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL und persönliche TLS-Verbindungen für Power BI und Excel – ganz ohne Microsoft Fabric.",
+          "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Owner-Freigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-SQL sowie dbt-/Databricks-Gold-Tabellen.",
+          "Verlustfreier Export/Import nach Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 sowie 13 persönliche MCP-Tools für Claude, ChatGPT, Copilot und Cursor.",
+        ],
+      },
+      usCons: {
+        heading: "Ehrliche Grenzen von Classifyre",
+        items: [
+          "Ersetzt nicht Microsoft 365 Purview für Outlook-E-Mail-DLP, SharePoint-Vertraulichkeitslabels, Endpoint-DLP oder juristisches eDiscovery.",
+          "Ausgelegt für interaktive BI-, SQL- und KI-Abfragen (Live-SQL bis 1 Mio. Zeilen/Tabelle), nicht für Multi-Terabyte-Batch-ETL – schwere Pipelines bleiben in SQL Server, dbt, Databricks oder Spark und werden als externe Data Products gesteuert.",
+          "Schützt Zugriffe über Classifyre – direkte geteilte Analysten-Logins auf Quelldatenbanken muss die IT produktiv entziehen.",
+        ],
+      },
+    },
+    chooseWhen: {
+      title: "Entscheidungshilfe nach dem Purview-Data-Governance-Ende",
+      them: {
+        heading:
+          "Wechseln Sie zu Microsoft Fabric (und behalten Sie M365 Purview), wenn …",
+        items: [
+          "Sie bereits 100 % Ihrer analytischen Daten, Pipelines und BI-Berichte in Microsoft Fabric OneLake konsolidieren.",
+          "Ihr Schwerpunkt auf Microsoft-365-Dokumenten-/E-Mail-DLP und SharePoint-Labels liegt (diese bleiben in M365 Purview unberührt).",
+          "Multi-Tenant-Microsoft-Cloud-SaaS vollständig zu Ihren Vorgaben für digitale Souveränität und Budget passt.",
+        ],
+      },
+      us: {
+        heading: "Wählen Sie Classifyre als Purview-Ausstieg, wenn …",
+        items: [
+          "Sie hybride SQL-Server-, PostgreSQL-, CRM- (Dynamics 365, Salesforce, HubSpot), dbt-/Databricks- oder ERP-Daten mit Power BI & KI steuern möchten – ohne Fabric-Zwang.",
+          "Sie echte PII-Maskierung, Fail-Closed-Zeilenfilter, Datenqualität und Revisionssicherheit (DSGVO, EU AI Act Art. 10, EU Data Act) zur Abfragezeit brauchen.",
+          "Sie 100 % Apache-2.0 Open Source auf eigener Infrastruktur mit offenen Linux-Foundation-/Bitol-ODPS-v1.1- + ODCS-v3.2-Verträgen ohne künftige Abkündigungsrisiken wünschen.",
+        ],
+      },
+    },
+    rows: [
+      {
+        aspect: "Lebenszyklus & Abkündigungsrisiko",
+        them: "Purview Data Governance (Unified Catalog & Data Map) endet am 12. Nov. 2027; neue Konten seit Nov. 2026 gesperrt; keine Auto-Migration",
+        us: "100 % Apache-2.0 Open Source im Eigenbetrieb mit voller Bitol-ODPS-/ODCS-Portabilität",
+      },
+      {
+        aspect: "Microsoft 365 Security & DLP",
+        them: "Eigene M365-Purview-Suite (von der Einstellung nicht betroffen)",
+        us: "Kein Ersatz – läuft sauber parallel zu M365 Purview für Datenbank-, Lakehouse-, BI- und KI-Governance",
+      },
+      {
+        aspect: "Microsoft-Stack-Integration",
+        them: "Tiefe Azure- & Microsoft-Fabric-SaaS-Integration",
+        us: "Nativer Entra-ID-/AD-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL, Azure Blob/ADLS, Power-BI- & Excel-TLS-Gateway",
+      },
+      {
+        aspect: "Hybride & Nicht-Microsoft-Quellen",
+        them: "Teilweise Parität außerhalb von Fabric; Ausrichtung auf OneLake",
+        us: "41 eingebaute Konnektoren + Custom Python SDK (42 Quelltypen): Postgres, MySQL, Oracle/ODBC, dbt/Databricks, Iceberg, Delta, Salesforce, HubSpot, lokale ERPs",
+      },
+      {
+        aspect: "Live-Maskierung & Zeilenfilter",
+        them: "Metadaten-Katalog; Durchsetzung abhängig von Fabric oder Quell-DB-Policies",
+        us: "Einheitliche Laufzeit-Durchsetzung: 5 join-fähige Maskierungsarten, Restricted-Sperren & Fail-Closed-Zeilenfilter",
+      },
+      {
+        aspect: "Offene Data-Product-Standards",
+        them: "Proprietäres Purview- / Fabric-Metadatenmodell",
+        us: "Natives Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 als ZIP-Export & Dry-Run-Import",
+      },
+      {
+        aspect: "KI-Assistenten (MCP) & Audit",
+        them: "Microsoft Copilot / Fabric-gebundene Governance",
+        us: "13 persönliche MCP-Tools (Claude, ChatGPT, Copilot, Cursor) mit ODPS-v1.1-KI-Kontext & lückenlosem SQL-/MCP-Leseprotokoll",
+      },
+    ],
+    note: "Die Microsoft-Abkündigung betrifft Purview Data Governance (Unified Catalog & Data Map) mit Support-Ende am 12. November 2027; Microsoft 365 Purview Security & Compliance ist nicht betroffen. Prüfen Sie den aktuellen Stand auf Microsoft Learn. Korrekturen gerne an contact@classifyre.com.",
+    sources: [
+      {
+        label:
+          "Microsoft Learn: Purview Data Governance Retirement FAQ (12. Nov. 2026)",
+        href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
+      },
+      {
+        label: "Linux Foundation / Bitol: ODPS v1.1.0 & ODCS v3.2.0",
+        href: "https://github.com/bitol-io/open-data-product-standard",
+      },
+      {
+        label: "Classifyre: Open-Standard Data Products Überblick",
+        href: "/de/data-products/",
+      },
+      {
+        label: "Classifyre: Entra ID, SQL Server & Power BI Doku",
+        href: docs.sqlConnections,
+      },
+    ],
+  },
+  notDo: {
+    title: "Was Classifyre in Ihrem Microsoft-Stack bewusst nicht ersetzt",
+    body: "Classifyre ersetzt das auslaufende Purview Data Governance (Unified Catalog und Data Map) für Datenbanken, Lakehouses, CRMs, Power BI und KI-Agenten – nicht Microsoft 365 Purview Security & Compliance. Behalten Sie M365 Purview für Outlook-E-Mail-DLP, SharePoint-Labels, Endpoint-DLP und eDiscovery, während Classifyre Ihre strukturierte und hybride Datenlandschaft steuert.",
+  },
+  faq: [
+    {
+      q: "Wird Microsoft Purview vollständig abgeschaltet?",
+      a: "Nein – nur Microsoft Purview Data Governance (Unified Catalog und Data Map) wird zum 12. November 2027 eingestellt; neue Konten sind bereits seit November 2026 gesperrt. Microsoft 365 Purview Security & Compliance (Information Protection, DLP, eDiscovery, Insider Risk) bleibt davon unberührt.",
+    },
+    {
+      q: "Können wir Purview Data Governance ablösen, ohne unsere Daten in Microsoft Fabric umzuziehen?",
+      a: "Ja. Classifyre verbindet sich direkt vor Ort mit On-Premises- oder Azure-SQL-Servern, PostgreSQL, Dynamics 365, Azure Storage, dbt-/Databricks-Gold-Tabellen und Nicht-Microsoft-Systemen, ohne Daten in Fabric OneLake zu kopieren. Entra-ID-Gruppen synchronisieren direkt, Power BI und Excel verbinden sich per persönlichem TLS-Zugang.",
+    },
+    {
+      q: "Läuft Classifyre in unserem eigenen Azure-Tenant oder im eigenen Rechenzentrum?",
+      a: "Ja. Classifyre ist zu 100 % Apache-2.0 und startet per Docker zur lokalen Evaluierung sowie per Helm-Chart auf Kubernetes (inkl. AKS) und OpenShift. Scans, Masken, Datenprodukte und Audit-Protokolle bleiben vollständig in Ihrer eigenen Infrastruktur.",
+    },
+    {
+      q: "Wie schützt uns Classifyre vor einer künftigen Hersteller-Abkündigung?",
+      a: "Zweifach: Die gesamte Plattform steht zu 100 % unter Apache-2.0 im offenen Quellcode (kein geschlossenes SaaS), und jedes Datenprodukt samt Port-Verträgen lässt sich jederzeit als schema-geprüftes Linux-Foundation-/Bitol-ODPS-v1.1.0- + ODCS-v3.2.0-Paket exportieren.",
+    },
+  ],
+  related: [
+    "data-access-governance",
+    "unity-catalog-alternative",
+    "datahub-openmetadata-comparison",
+  ],
+};
+
 export const deTopics: Record<TopicId, TopicCopy> = {
   "data-access-governance": accessGovernance,
   "automated-data-governance": automatedGovernance,
+  "microsoft-purview-alternative": purview,
   "immuta-alternative": immuta,
   "unity-catalog-alternative": unity,
   "datahub-openmetadata-comparison": datahubOpenmetadata,

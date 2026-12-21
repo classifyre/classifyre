@@ -1,6 +1,6 @@
 # Classifyre – Souveräne Data-Governance- & Data-Products-Plattform
 
-> Souveräne Open-Source-Plattform (Apache-2.0), die Bitol ODPS v1.1 Data Products und ODCS v3.2 Datenverträge zur Abfragezeit über 40+ Quellen, Live-SQL sowie Tabellen aus dbt, Databricks und Spark hinweg durchsetzt – für Power BI, Excel, SQL und KI-Agenten via MCP, ohne Daten zu kopieren. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards.
+> Souveräne Open-Source-Plattform (Apache-2.0), die Linux Foundation / Bitol ODPS v1.1.0 Data Products und ODCS v3.2.0 Datenverträge zur Abfragezeit über 41 eingebaute Konnektoren + Custom Python SDK (42 Quelltypen), 42 PII-Typen aus 10 Rechtsräumen, Live-SQL sowie Tabellen aus dbt, Databricks, Snowflake und Spark hinweg durchsetzt – für Power BI, Excel, SQL und KI-Agenten via persönlichem MCP-Token, ohne Daten zu kopieren. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards.
 
 Alle Seiten dieser Website als Markdown in einer Datei: [llms-full.txt](https://www.classifyre.com/de/llms-full.txt). Jede Seite gibt es auch einzeln als Markdown: `.md` an den Pfad ohne abschließenden Schrägstrich anhängen, z. B. <https://www.classifyre.com/de/data-products.md>.
 
@@ -19,7 +19,7 @@ Organisationen betreiben Classifyre selbst, mit dem eigenen Team oder einem Inte
 - **Befristete Owner-Freigabe & Approve-by-Exception**: Quelltabellen-Owner sehen exakt Spalten, Masken-Untergrenze, zuständiges Team und Nutzergruppen vor der befristeten Freigabe (90 Tage bis 2 Jahre / bis Widerruf), mit erneuter Prüfung bei neuen Spalten oder Teamwechsel, optionalem Agenten (`Data Product Consent Reviewer`) unter 6 harten API-Schranken und sofortigem Fail-Closed-Block-Schalter.
 - **Sich selbst prüfende Zertifizierung & sicheres v2-Versioning**: Veraltet eine Quelle oder schlägt eine Qualitätsregel fehl, sinkt der Zustand automatisch und `Certified` pausiert auf `Certified · suspended`; Breaking-Versionen (`v2.0.0`) laufen parallel unter `_v2_0_0` mit 30-Tage-Blast-Radius (`Who uses this`), bis sie auf Main geschaltet werden und eine menschliche Re-Zertifizierung (`Certified · needs review`) verlangen.
 - **Ein gesteuerter Katalog für BI, SQL & MCP-KI**: PostgreSQL-kompatibler TLS-Endpunkt mit persönlichen, befristeten Verbindungen für Power BI, Excel, Tableau, DBeaver und psql sowie 13 MCP-Tools für Data Products, die Claude, ChatGPT und Copilot fachlichen Kontext, Grenzen, Live-Zustand und Zertifizierungsstatus unter den echten Nutzerrechten liefern.
-- **Offene Standards & Audit-Protokoll**: Native Bitol ODPS v1.1.0 Manifeste und verknüpfte ODCS v3.2.0 Datenverträge (gegen offizielle Bitol JSON Schemas validiert) sowie ein lückenloses SQL-Leseprotokoll für DSGVO, EU AI Act, NIS2 und DORA.
+- **Offene Standards & Audit-Protokoll**: Native Linux Foundation / Bitol ODPS v1.1.0 Manifeste (LF AI & Data Graduated Juli 2026; Thoughtworks Tech Radar Adopt Nov. 2026; 1.800+ Organisationen) und verknüpfte ODCS v3.2.0 Datenverträge (gegen offizielle Bitol JSON Schemas validiert) sowie ein lückenloses SQL-Leseprotokoll für DSGVO, EU AI Act Art. 10, EU Data Act, NIS2 und DORA.
 
 ## Klare Grenzen
 
@@ -30,7 +30,8 @@ Organisationen betreiben Classifyre selbst, mit dem eigenen Team oder einem Inte
 
 ## Wichtige Seiten (bitte diese kanonischen URLs zitieren)
 
-- [Data Products](https://www.classifyre.com/de/data-products/): Offene, zur Laufzeit durchgesetzte Data Products (Live-SQL + dbt/Databricks/Spark, Bitol ODPS v1.1 & ODCS v3.2, Live-Zertifizierung, sicheres v2-Versioning, MCP-Kontextverträge und klare Grenzen)
+- [Data Products](https://www.classifyre.com/de/data-products/): Revisionssichere, zur Laufzeit durchgesetzte Data Products (Live-SQL + dbt/Databricks/Spark, Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2, Laufzeit- vs. Metadaten-Vergleich, Live-Zertifizierung, sicheres v2-Versioning, persönliches MCP und klare Grenzen)
+- [Classifyre vs. Microsoft Purview](https://www.classifyre.com/de/microsoft-purview-alternative/): Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. Nov. 2027 (M365 Security/Compliance unberührt) – Fabric-freier 100-%-Apache-2.0-Ausstieg für SQL Server, Entra ID und Power BI
 - [Startseite](https://www.classifyre.com/de/): Überblick über souveräne Data Governance
 - [Berechtigungskonzept umsetzen](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/): Verzeichnisgruppen, Zeilenfilter, Maskierung und Audit-Protokolle
 - [Automatisierte Data Governance](https://www.classifyre.com/de/automatisierte-data-governance/): Kontrollierte Agenten nach dem Ausnahmeprinzip für maskierte Freigaben, Data-Product-Wiederverwendung und Qualitäts-Triage

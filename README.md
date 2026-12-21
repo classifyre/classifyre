@@ -4,8 +4,8 @@
 
 # Classifyre
 
-**Enforced Data Products, row-level security, column masking, and AI agent (MCP) governance across 40+ data sources.**  
-Turn live cross-source SQL and tables built in dbt, Databricks, or Spark into versioned, contract-enforced Data Products for Power BI, Excel, SQL, and MCP — zero data migration, 100% Apache-2.0.
+**Enforced Data Products, row-level security, column masking, and personal-token AI agent (MCP) governance across 41 built-in sources + Custom Python SDK.**  
+Turn live cross-source SQL and existing dbt, Databricks, Snowflake, or Spark Gold tables into versioned, contract-enforced Data Products (Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2) for Power BI, Excel, SQL, and MCP — zero pipeline rewrites, zero data migration, 100% Apache-2.0.
 
 [Data Products](https://www.classifyre.com/data-products/) ·
 [Live Read-Only Showcase](https://showcase.classifyre.com/) ·
@@ -18,7 +18,7 @@ Turn live cross-source SQL and tables built in dbt, Databricks, or Spark into ve
 [![Release](https://img.shields.io/github/v/release/classifyre/classifyre?sort=semver&style=flat-square&label=release)](https://github.com/classifyre/classifyre/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/classifyre/classifyre/ci.yml?branch=develop&style=flat-square&label=CI&logo=github)](https://github.com/classifyre/classifyre/actions/workflows/ci.yml)
 [![Artifact Hub](https://img.shields.io/endpoint?style=flat-square&url=https://artifacthub.io/badge/repository/classifyre)](https://artifacthub.io/packages/helm/classifyre/classifyre-core)
-[![Bitol ODPS v1.1 + ODCS v3.2](https://img.shields.io/badge/Standards-ODPS_v1.1_%2B_ODCS_v3.2-0d9488?style=flat-square)](https://docs.classifyre.com/data-products/odps-and-contracts/)
+[![LF / Bitol ODPS v1.1 + ODCS v3.2](https://img.shields.io/badge/Standards-LF_%2F_Bitol_ODPS_v1.1_%2B_ODCS_v3.2-0d9488?style=flat-square)](https://docs.classifyre.com/data-products/odps-and-contracts/)
 [![MCP Ready](https://img.shields.io/badge/AI_Agents-MCP_Ready-7c3aed?style=flat-square)](https://docs.classifyre.com/settings/mcp-server/)
 
 </div>
@@ -31,11 +31,11 @@ Turn live cross-source SQL and tables built in dbt, Databricks, or Spark into ve
 
 Most data catalogs sell passive metadata — YAML contracts and wiki pages that nobody enforces at query time — while teams still maintain brittle masked views or pay per-seat SaaS fees. Classifyre sits over the infrastructure you already run so analysts, BI tools, and AI agents query live tables and **enforced Data Products** under one set of runtime rules.
 
-* **Enforced Data Products — Live SQL & externally built:** Package live cross-source SQL (joining up to 8 systems in place) alongside Gold tables already built in **dbt, Databricks, Spark, or Airflow** in one governed storefront (`products.<slug>.<port>`), with time-bound owner sign-off, zero-downtime v2 versioning, and self-policing Certification that auto-suspends when upstream data drifts or goes stale.
-* **Unbreakable RLS, column masking & hard-blocked fields:** Enforce row filters, strict-floor column masks (redacted, last four, joinable salted hash, empty, hidden — never weakened downstream), and hard-blocked Restricted columns across 40+ sources without copying or migrating data.
-* **AI-ready by design (MCP + Context Contracts):** Every Data Product ships with machine-readable business context, live health, and certification state in Bitol **ODPS v1.1 / ODCS v3.2** format so Claude, ChatGPT, Copilot, and Cursor query verified metrics under the signed-in user's real Entra ID, Okta, Active Directory, or Keycloak permissions.
+* **Enforced Data Products — Live SQL & externally built:** Package live cross-source SQL (joining up to 8 systems in place) alongside Gold tables already built in **dbt, Databricks, Snowflake, Spark, or Airflow** (zero pipeline rewrites) in one governed storefront (`products.<slug>.<port>`), with time-bound owner sign-off, zero-downtime v2 versioning, and self-policing Certification that auto-suspends when upstream data drifts or goes stale.
+* **Unbreakable RLS, column masking & hard-blocked fields:** Enforce row filters, strict-floor column masks (redacted, last four, joinable salted hash, empty, hidden — never weakened downstream), and hard-blocked Restricted columns across 41 built-in sources + Custom Python SDK (42 source types) without copying or migrating data.
+* **AI-ready by design (Personal-token MCP + Context Contracts):** Every Data Product ships with machine-readable business context, live health, and certification state in **Linux Foundation / Bitol ODPS v1.1 / ODCS v3.2** format so Claude, ChatGPT, Copilot, and Cursor query verified metrics via **13 personal-token MCP tools** (no shared static API keys) under the signed-in user's real Entra ID, Okta, Active Directory, or Keycloak permissions.
 * **Live BI & spreadsheet access:** Connect Power BI, Excel, Tableau, Metabase, DBeaver, and standard ODBC/PostgreSQL clients directly to governed tables and Certified Data Products over personal, expiring TLS credentials without breaking analyst workflows.
-* **Open standards & sovereign control:** Native Bitol **ODPS v1.1** and **ODCS v3.2** import/export, local PII/secret detection (regex, Python, local CPU AI, private LLMs), and 100% **Apache-2.0** self-hosted deployment on Docker, Kubernetes, or OpenShift — zero paywalled governance tiers. Built in Austria to European privacy and security standards.
+* **Open standards & sovereign control:** Native **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** import/export, 42 built-in PII types across 10 jurisdictions plus local secret/AI detection (regex, Python, local CPU AI, private LLMs), and 100% **Apache-2.0** self-hosted deployment on Docker, Kubernetes, or OpenShift — zero paywalled governance tiers. Built in Austria to European privacy and security standards (GDPR, EU AI Act Art. 10, EU Data Act, NIS2).
 
 ## How It Fits Into Your Stack
 
@@ -114,7 +114,7 @@ Data governance tools enforce policies in very different ways — some act as me
 
 ### When to Choose an Alternative Instead
 
-* **Choose Microsoft Purview (and Microsoft Fabric) if** your organization is standardized on Microsoft 365, Azure, and Fabric and needs SaaS-managed DLP, document/email sensitivity labeling, and OneLake-native governance. *(Note: Microsoft announced the retirement of standalone Purview Data Governance — Unified Catalog and Data Map — with support ending November 2027 as governance consolidates into Microsoft Fabric's OneLake catalog, while Purview Data Security & Compliance continues.)*
+* **Choose Microsoft Purview (and Microsoft Fabric) if** your organization is standardized on Microsoft 365, Azure, and Fabric and needs SaaS-managed DLP, document/email sensitivity labeling, and OneLake-native governance. *(Note: Microsoft announced the retirement of standalone Purview Data Governance — Unified Catalog and Data Map — with support ending 12 November 2027 and new accounts blocked now, while Microsoft 365 Purview Security & Compliance continues unaffected. See our [Microsoft Purview alternative comparison](https://www.classifyre.com/microsoft-purview-alternative/) for a Fabric-free exit ramp.)*
 * **Choose Immuta if** most of your analytics live inside Snowflake, Databricks, or Starburst and engineers run heavy native notebooks or warehouse compute directly inside those platforms where native policy pushdown is mandatory — and you prefer a commercial vendor over self-hosted open source.
 * **Choose Apache Ranger if** you already operate a Hadoop, Hive, Kafka, or Trino estate at cluster scale and want battle-tested, in-process engine plugins that cache policies locally without introducing a separate query layer.
 * **Choose manual SQL views / DB RLS if** you run a single database (such as one PostgreSQL or Snowflake instance) with a small set of roles and static masking rules. Adding a governance platform for a single-DB setup is usually unnecessary overhead.
@@ -257,4 +257,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and `docs/architecture/PLUGIN_SYSTEM.md
 * **Live Demo:** [showcase.classifyre.com](https://showcase.classifyre.com/)
 * **Documentation:** [docs.classifyre.com](https://docs.classifyre.com/)
 * **Questions & Ideas:** [GitHub Discussions](https://github.com/classifyre/classifyre/discussions) · [Issues](https://github.com/classifyre/classifyre/issues)
-* **Support & Tailoring:** [classifyre.com/support](https://www.classifyre.com/support/) · [contact@classifyre.com](mailto:contact@classifyre.com)
+* **Support & Contact:** [classifyre.com/support](https://www.classifyre.com/support/) · [contact@classifyre.com](mailto:contact@classifyre.com)

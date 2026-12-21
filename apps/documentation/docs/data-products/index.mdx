@@ -12,11 +12,13 @@ keywords:
   - external data product
 ---
 
+import { BuildKindPictures } from "@site/src/components/data-products/build-kind-pictures"
+
 import { Callout } from "@site/src/components/doc-components";
 
 # Data Products
 
-A **Data Product** is a ready-to-use, governed data package that business analysts, BI tools, and AI agents consume at one stable SQL address (`products.<slug>.<port>`) without ever needing direct access to the raw source tables. Every Data Product combines a named owning team, upstream owner approvals, strict-floor column masking, versioned Output Ports, and open **Bitol ODPS v1.1.0** and **ODCS v3.2.0** standards.
+A **Data Product** is a ready-to-use, governed data package that business analysts, BI tools, and AI agents consume at one stable SQL address (`products.<slug>.<port>`) without ever needing direct access to the raw source tables. Every Data Product combines a named owning team, upstream owner approvals, strict-floor column masking, versioned Output Ports, 13 personal-token MCP tools, and open **Linux Foundation / Bitol ODPS v1.1.0** and **ODCS v3.2.0** standards.
 
 ![Architecture flow showing Catalog tables, Governed Assets, and upstream Data Products feeding Live SQL and Built elsewhere Data Products at products.slug.port for BI tools, SQL clients, MCP AI agents, and Delta Sharing](./images/data-product-architecture-flow.webp)
 
@@ -40,9 +42,13 @@ For example, `austria_erp.erp.erp_orders` and `crm.contacts` live in **Discover 
 
 ## Two ways a Data Product is built
 
-When creating a Data Product, you choose **How is it built?** once in the **Basics** step. Every Output Port on that product uses the same build kind, and the choice cannot be changed later.
+When you click **New Data Product**, Classifyre first asks **How is it built?** and shows the two choices, each with a picture of how data reaches readers. Pick **In Classifyre** or **Elsewhere**; the form then opens for that kind, and **Basics** shows your choice with a **Change** link. Every Output Port on that product uses the same build kind, and the choice cannot be changed after the product is created.
 
-| Build kind | Basics tile | Storefront & port badge | How it works | Best for |
+<BuildKindPictures />
+
+Both end the same way: masks, row rules and the read log apply on every read, whichever tool reads the product. The difference is what comes before. **In Classifyre**, the SQL joins your scanned sources each time someone reads. **Elsewhere**, your pipeline builds one table on its own schedule, and Classifyre only serves and guards it.
+
+| Build kind | Choice on **How is it built?** | Storefront & port badge | How it works | Best for |
 | --- | --- | --- | --- | --- |
 | **Live SQL** | **In Classifyre** | **Live SQL** | A live DuckDB SQL query built visually on the canvas or typed in SQL. Runs live on every read with zero data copy. | Cross-source joins, curated views, aggregations, and chaining on top of other Data Products |
 | **External** | **Elsewhere** | **Built elsewhere** | Binds an existing scanned table materialized by dbt, Databricks, Spark, Airflow, or another pipeline with explicit column selection. | Sharing warehouse marts with Classifyre masking, upstream lineage, schema drift checks, and audit logging |
@@ -90,12 +96,12 @@ A **Domain** assigns a Data Product to a business area such as *Finance*, *Comme
 
 Open **Data Products** in the **Intelligence** section of the sidebar to browse every product in the workspace.
 
-![Classifyre Data Products storefront showing search, Domain, Badge, Health, Mine, and Lifecycle filters, usage sparklines, Certified and Built elsewhere badges, and deprecation sunset pills](./images/storefront-overview.webp)
+![Classifyre Data Products storefront showing summary totals, Built anywhere and status filters, Certified and Elsewhere badges, 30-day reads, and deprecation sunset pills](./images/storefront-overview.webp)
 
-*The Data Products storefront surfaces 30-day read counts, active reader counts, trust badges, health status, Built elsewhere markers, and deprecation end dates on every card.*
+*The Data Products storefront opens in table view with a summary strip (total products, 30-day reads, needs attention, and certified count), Built anywhere / Domain / Health / Badge / Lifecycle filters, and deprecation end dates.*
 
-- **Search & filters:** Search by name, slug, domain, or tag, then narrow by **Domain**, **Badge** (**Certified**, **Promoted**, **Standard**), **Health** (**Healthy**, **Needs attention**, **Degraded**, **Blocked**, **Unavailable**), **All / Mine**, and **Lifecycle** (**Proposed**, **Draft**, **Active**, **Deprecated**, **Retired** — retired products stay hidden until you explicitly filter for them). External products carry the **Built elsewhere** badge directly on their cards and headers.
-- **Sort & layout:** Sort by **Most used** (30-day reads), **Rising** (largest 30-day read growth), **Newest**, or **Name**, and switch between **Card grid view** and **Table view**.
+- **Search & filters:** Search by name, slug, domain, or tag, then narrow by **Domain**, **Health** (**Healthy**, **Needs attention**, **Degraded**, **Blocked**, **Unavailable**), **Badge** (**Certified**, **Promoted**, **Standard**), **Lifecycle** (**Proposed**, **Draft**, **Active**, **Deprecated**, **Retired** — retired products stay hidden until you explicitly filter for them), **Built anywhere** (**In Classifyre** vs. **Elsewhere**), and **All / Mine**.
+- **Sort & layout:** Click any column header in the default **Table view** (or switch to **Card grid view** and sort by **Most used**, **Rising**, **Newest**, or **Name**).
 - **Header actions:** Click **New Data Product** (or **Propose a Data Product** if you are a viewer without publishing rights), **Publish from SQL**, or **Import ODPS file**.
 
 ### Inside a Data Product

@@ -26,7 +26,7 @@ Anyone with `data_product.view` can propose a design-first **Data Product** with
 | **Query data** SQL Workbench | **Publish as Data Product** | 4-step wizard pre-filled with your current SQL query |
 | **Visual Schema** canvas | **Start a Data Product** | 4-step wizard pre-filled with your tables, joins, selected columns, and Result table |
 
-You can also add another Output Port to an existing product by opening **New Data Product** and toggling **Add port to existing**, or clicking **Add Output Port** on the product's **Edit** page.
+To add another Output Port to an existing product, open the product and click **Add Output Port** in its header (or on its **Edit** page). **New Data Product** is only for new products.
 
 ---
 
@@ -80,7 +80,7 @@ Click **Publish as Data Product** in the SQL toolbar. Classifyre carries your SQ
 
 ### Fill in Basics and Access
 
-In **Basics**, keep **How is it built?** set to **In Classifyre**, enter a **Name**, pick one or more **Domains**, set the **SQL slug** and **Port name** (default `main`), and select your **Owning group**. In **Access**, optionally pick **Initial consumer groups** (your **Reader groups**).
+On **How is it built?**, choose **In Classifyre** (when you start from **Query data** or the **Visual Schema** canvas, this is already chosen). In **Basics**, enter a **Name**, pick one or more **Domains**, set the **SQL slug** and **Port name** (default `main`), and select your **Owning group**. In **Access**, optionally pick **Initial consumer groups** (your **Reader groups**).
 
 ### Review masks, approvals, and publish
 
@@ -97,15 +97,20 @@ In **Review**, check every output column's inherited mask floor and every Input 
 
 Creating a new Data Product uses a 4-step wizard (**Basics → Design → Access → Review**). Editing an existing product (`Edit`) opens a matching 4-step workspace (**Basics → How to use it → Design → Review**), keeping reader access management on the product's **Access** tab.
 
-![New Data Product Basics step showing In Classifyre vs Elsewhere build options, Domains picker, SQL slug address preview, and Owning group selector](./images/create-basics-step.webp)
+![How is it built chooser showing In Classifyre Live SQL and Elsewhere pipeline cards with live data-flow diagrams](./images/create-how-built.webp)
 
-*The Basics step locks in the build kind (In Classifyre or Elsewhere), assigns glossary domains, previews the products.&lt;slug&gt;.&lt;port&gt; address, and sets the Owning group.*
+*Clicking New Data Product opens the How is it built? chooser first, pairing In Classifyre (Live SQL) and Elsewhere (dbt, Databricks, Snowflake, Spark, or Airflow) with how data reaches readers.*
+
+![New Data Product Basics step showing How it is built with Change link, Domains picker, SQL slug address preview, and Owning group selector](./images/create-basics-step.webp)
+
+*The Basics step shows your chosen build kind (with a Change link), assigns glossary domains, previews the products.&lt;slug&gt;.&lt;port&gt; address, and sets the Owning group.*
 
 ### Creating (`New Data Product`)
 
 | Step | What you configure |
 | --- | --- |
-| **Basics** | **How is it built?** (**In Classifyre** vs. **Elsewhere**), **Name**, **Domains**, **Description**, **Glossary terms**, **SQL slug**, **Port name**, and **Owning group** (or **No team yet, propose it**) |
+| **How is it built?** | Asked first, before the steps: **In Classifyre** (Live SQL) or **Elsewhere** (a table your pipeline builds). Skipped when you start from **Query data** or the canvas. |
+| **Basics** | The chosen build kind (with **Change**), **Name**, **Domains**, **Description**, **Glossary terms**, **SQL slug**, **Port name**, and **Owning group** (or **No team yet, propose it**) |
 | **Design** | Visual canvas + SQL editor for Live SQL ([Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)), or table & explicit column picker for external tables ([External Data Products](/data-products/external-data-products/)) |
 | **Access** | **Initial consumer groups (optional)** granted read-only SQL and MCP access |
 | **Review** | Output columns with inherited masks, contract validation problems, and Input Ports with consent status |

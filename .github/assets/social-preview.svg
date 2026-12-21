@@ -112,7 +112,7 @@
       <rect x="60" y="412" width="270" height="92" rx="12" fill="#111827" stroke="#334155" stroke-width="1.5" />
       <rect x="60" y="430" width="4" height="56" rx="2" fill="#38BDF8" />
       <text x="80" y="448" class="sans" font-size="17" font-weight="700" fill="#F1F5F9">Object Storage &amp; SaaS</text>
-      <text x="80" y="476" class="sans" font-size="15" font-weight="500" fill="#94A3B8">S3 • GCS • Azure • 40+ total</text>
+      <text x="80" y="476" class="sans" font-size="15" font-weight="500" fill="#94A3B8">S3 • GCS • Azure • 41+ &amp; SDK</text>
     </g>
   </g>
 
@@ -201,7 +201,7 @@
       <rect x="958" y="378" width="108" height="24" rx="6" fill="#3B0764" />
       <text x="1012" y="394" text-anchor="middle" class="sans" font-size="12" font-weight="700" letter-spacing="0.6" fill="#E9D5FF">MCP READY</text>
       <text x="958" y="430" class="sans" font-size="20" font-weight="700" fill="#F8FAFC">AI Agents (MCP)</text>
-      <text x="958" y="456" class="sans" font-size="16" font-weight="600" fill="#DDD6FE">ODPS context • User RLS</text>
+      <text x="958" y="456" class="sans" font-size="16" font-weight="600" fill="#DDD6FE">Personal token • User RLS</text>
       <text x="958" y="484" class="sans" font-size="15" font-weight="500" fill="#C4B5FD">Unified SQL audit log</text>
     </g>
   </g>
@@ -214,13 +214,13 @@
     <text x="292" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">No Data Migration</text>
 
     <!-- Pill 2 -->
-    <rect x="495" y="546" width="240" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
-    <circle cx="520" cy="566" r="4.5" fill="#38BDF8" />
-    <text x="536" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">ODPS v1.1 + ODCS v3.2</text>
+    <rect x="480" y="546" width="270" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="504" cy="566" r="4.5" fill="#38BDF8" />
+    <text x="520" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">LF / Bitol ODPS 1.1 · ODCS 3.2</text>
 
     <!-- Pill 3 -->
-    <rect x="759" y="546" width="270" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
-    <circle cx="784" cy="566" r="4.5" fill="#A855F7" />
-    <text x="800" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">Docker • K8s • Air-Gapped</text>
+    <rect x="774" y="546" width="270" height="40" rx="20" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="799" cy="566" r="4.5" fill="#A855F7" />
+    <text x="815" y="571" class="sans" font-size="15" font-weight="600" fill="#E2E8F0">Docker • K8s • Air-Gapped</text>
   </g>
 </svg>

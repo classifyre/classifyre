@@ -139,35 +139,37 @@ slaProperties:
 
 const en = {
   meta: {
-    title: "Open-Source Data Products Platform (Bitol ODPS v1.1 & ODCS v3.2)",
+    title:
+      "Open-Source Data Products Platform (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2)",
     description:
-      "Turn live cross-source SQL and tables built in dbt, Databricks, or Spark into versioned, owner-approved Data Products for Power BI, Excel, SQL, and MCP AI agents — 100% Apache-2.0, enforced at runtime.",
+      "Turn live cross-source SQL and existing dbt, Databricks, or Snowflake Gold tables into versioned, owner-approved Data Products for Power BI, Excel, SQL, and personal-token MCP AI agents — 100% Apache-2.0, enforced at runtime.",
     keywords: [
       "open source data product platform",
       "data products platform",
       "self-hosted data products",
       "governed data products",
-      "Bitol ODPS v1.1",
+      "Linux Foundation Bitol ODPS v1.1",
       "ODCS v3.2 enforcement",
       "govern dbt models as data products",
-      "Databricks data products governance",
-      "MCP server for data products",
+      "Databricks Snowflake data products governance",
+      "personal-token MCP server for data products",
       "AI-ready data products",
     ],
     breadcrumb: "Data Products",
   },
   hero: {
-    eyebrow: "OPEN-STANDARD DATA PRODUCTS · BITOL ODPS v1.1 + ODCS v3.2",
+    eyebrow:
+      "OPEN-STANDARD DATA PRODUCTS · LINUX FOUNDATION / BITOL ODPS v1.1 + ODCS v3.2",
     h1: "Data Products That Enforce Themselves.",
-    lede: "Classifyre is the 100% Apache-2.0 open-source platform that turns both live cross-source SQL and tables built in dbt, Databricks, or Spark into versioned, owner-approved Data Products — ready for Power BI, Excel, SQL, and AI agents over MCP without copying your data.",
+    lede: "Classifyre is the 100% Apache-2.0 open-source platform that turns both live cross-source SQL and existing dbt, Databricks, Snowflake, or Spark Gold marts into versioned, owner-approved Data Products — with zero pipeline rewrites, zero broken Power BI dashboards, and personal-token MCP for AI agents without copying your data.",
     ctaPrimary: "Deploy with Docker or Helm",
     ctaSecondary: "Read the Docs",
     ctaDemo: "See live demo below",
     pillars: [
       "Enforced at query time",
-      "Live SQL + dbt / Databricks",
-      "Self-policing Certified badge",
-      "100% Apache-2.0 · Built in Austria",
+      "Zero rewrites: dbt · Databricks · Snowflake",
+      "Personal-token MCP (no static keys)",
+      "100% Apache-2.0 · LF / Bitol ODPS v1.1",
     ],
   },
   problem: {
@@ -209,16 +211,35 @@ const en = {
       ],
     },
     external: {
-      badge: "BUILT ELSEWHERE · DBT / DATABRICKS / SPARK / AIRFLOW",
-      title: "Govern existing Gold tables without rewriting pipelines",
+      badge: "BUILT ELSEWHERE · DBT / DATABRICKS / SNOWFLAKE / SPARK / AIRFLOW",
+      title: "Govern existing Gold marts with zero pipeline rewrites",
       summary:
-        "Bind tables already materialized by dbt, Databricks, Spark, or Airflow with explicit column selection (no SELECT *) and serve them through the exact same storefront.",
+        "Bind Gold tables already materialized by dbt, Databricks, Snowflake, Spark, or Airflow with explicit column selection (no SELECT *) and serve them through the exact same storefront.",
       bullets: [
-        "5-hop automatic column-level lineage traces back to upstream source tables.",
-        "Upstream PII masks and hard-blocked Restricted columns inherit automatically.",
-        "Hourly schema-drift checks flag dropped/retyped columns and mark ports Unavailable.",
-        "Links straight to your dbt model, notebook, or repository via ODPS metadata.",
+        "Zero pipeline rewrites — keep heavy ETL in dbt, Databricks, or Snowflake.",
+        "5-hop automatic column-level lineage traces back to upstream source tables and inherits PII masks and Restricted blocks.",
+        "Hourly schema-drift checks flag dropped or retyped columns and mark ports Unavailable before Power BI dashboards break silently.",
+        "Links straight to your dbt model, notebook, or Git repository via Linux Foundation / Bitol ODPS metadata.",
       ],
+    },
+    picture: {
+      sources: "Your scanned sources",
+      liveCore: "Live SQL",
+      liveCoreSub: "Joins sources on every read, no copies",
+      guardCore: "Classifyre",
+      guardCoreSub: "Guards every read of your table",
+      guardMasks: "Masks stay on",
+      guardRows: "Row rules per group",
+      guardLog: "Every read logged",
+      readers: "Your teams' tools",
+      readerWorkbench: "SQL workbench",
+      readerAgents: "AI agents (MCP)",
+      pipeline: "Your pipeline",
+      pipelineTable: "Your Gold table",
+      liveDescription:
+        "Your scanned databases, lakehouses and CRMs are joined by live SQL on every read, without copying data. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+      externalDescription:
+        "Your pipeline, such as dbt, Databricks, Spark or Airflow, keeps building its Gold table. Classifyre guards every read of that table with the same masks, row rules and read log, for the same tools.",
     },
     demoCaption:
       "Switch between Live SQL (visual join canvas) and Built Elsewhere (dbt / Databricks Gold table) — both enforce strict mask floors, block Restricted fields, capture owner sign-off, and publish under products.<slug>.<port>.",
@@ -314,21 +335,22 @@ const en = {
       {
         id: "ai-mcp",
         num: "05",
-        short: "AI-ready via MCP",
-        title: "AI-ready by default: MCP + structured Context Contracts",
+        short: "Personal-token MCP",
+        title:
+          "AI-ready without static-key leaks: Personal-token MCP + ODPS Context Contracts",
         summary:
-          "Every Data Product carries business instructions, caveats, live health, and certification state in standard ODPS v1.1 format — so Claude, ChatGPT, and Copilot query verified metrics under the signed-in user's real permissions.",
+          "2026 security audits found 53% of MCP servers rely on static API keys or shared service credentials. Classifyre eliminates static-key MCP risk: every Data Product ships Linux Foundation / Bitol ODPS v1.1 business instructions, caveats, and live health to Claude, ChatGPT, Copilot, and Cursor strictly under the signed-in user's personal bearer token.",
         bullets: [
-          "13 Data Products MCP tools let assistants discover products, read full context & caveats, preview queries, and check health/sunset banners automatically.",
-          "Zero shared service passwords: every assistant authenticates with the user's personal bearer token and inherits their exact group permissions, row filters, and column masks.",
-          "The same Connect a tool dialog issues personal TLS credentials for Power BI, Excel, Tableau, DBeaver, and psql alongside MCP.",
+          "13 Data Products MCP tools (8 read, 5 write) let assistants discover certified products, read full context & caveats, preview queries, and check health/sunset banners automatically.",
+          "Zero static API keys or shared service accounts: every assistant authenticates with the employee's personal bearer token and inherits their exact group permissions, row filters, and column masks.",
+          "The same Connect a tool dialog issues personal TLS credentials for Power BI, Excel, Tableau, DBeaver, and psql alongside MCP under one audit log.",
         ],
         kind: "screenshot" as const,
         imageSrc: "/marketing/data-products/product-connect-dialog.webp",
         imageAlt:
           "Classifyre Connect a tool dialog showing SQL (psql, JDBC, ODBC, Power BI, URI) and AI agent (MCP) tabs for Regional Revenue",
         caption:
-          "Connect a tool dialog: personal TLS credentials for Power BI, psql, JDBC/ODBC, and AI agents over MCP under one audit log.",
+          "Connect a tool dialog: personal TLS credentials for Power BI, psql, JDBC/ODBC, and personal-token AI agents over MCP under one audit log.",
       },
     ],
   },
@@ -365,21 +387,141 @@ const en = {
   },
   standards: {
     marker: "Open standards & zero lock-in",
-    title: "Native Bitol ODPS v1.1.0 & ODCS v3.2.0 — 100% Apache-2.0.",
-    lede: "No proprietary metadata jail and no enterprise paywall. Export full product manifests and linked port contracts as ZIP bundles, validate them in CI, or dry-run import them across workspaces via UI, REST API, or MCP.",
-    badge: "Validated against official Bitol JSON Schemas",
+    title:
+      "Native Linux Foundation / Bitol ODPS v1.1.0 & ODCS v3.2.0 — 100% Apache-2.0.",
+    lede: "No proprietary metadata jail and no enterprise paywall. Classifyre implements the Linux Foundation AI & Data (Bitol) Open Data Product Standard (ODPS v1.1.0 — distinct from the older Sitra ODPS spec) and Open Data Contract Standard (ODCS v3.2.0). Export full product manifests and linked port contracts as ZIP bundles, validate them in CI, or dry-run import across workspaces via UI, REST API, or MCP.",
+    badge: "Validated against official Linux Foundation / Bitol JSON Schemas",
+    proof: [
+      {
+        stat: "July 2026",
+        label: "Linux Foundation AI & Data",
+        detail:
+          "Bitol graduated as a Linux Foundation project stewarding ODPS v1.1 and ODCS v3.2.",
+      },
+      {
+        stat: "Adopt Ring",
+        label: "Thoughtworks Tech Radar (Nov 2026)",
+        detail:
+          "ODCS placed in the Adopt ring (Vol. 35) as the industry standard for data contracts.",
+      },
+      {
+        stat: "1,800+ Orgs",
+        label: "82 Countries · Bitol Register",
+        detail:
+          "Verified cross-industry enterprise adoption across Europe, North America, and APAC.",
+      },
+    ],
     odpsTitle: "product.odps.yaml",
-    odpsSummary: "Bitol ODPS v1.1.0 Data Product manifest (with AI context)",
+    odpsSummary:
+      "Linux Foundation / Bitol ODPS v1.1.0 Data Product manifest (with AI context)",
     odcsTitle: "contracts/customer_orders.odcs.yaml",
-    odcsSummary: "Linked Bitol ODCS v3.2.0 Output Port contract",
+    odcsSummary: "Linked Linux Foundation / Bitol ODCS v3.2.0 Output Port contract",
     highlights: [
-      "100% Apache-2.0 open source — SSO, masking, Data Products, ODPS/ODCS, MCP, and Kubernetes/OpenShift Helm chart included.",
+      "100% Apache-2.0 open source — SSO, masking, Data Products, Bitol ODPS/ODCS, 13 MCP tools, and Kubernetes/OpenShift Helm chart included.",
       "Export single YAML files or full ZIP bundles (product.odps.yaml + contracts/<port>.odcs.yaml) from the UI, REST API, or MCP.",
-      "Dry-run import (POST /data-products/import-odps) validates against official Bitol schemas and safely stages unapproved ports as drafts.",
+      "Dry-run import (POST /data-products/import-odps) validates against official Linux Foundation / Bitol JSON Schemas and safely stages unapproved ports as drafts.",
     ],
     deployTitle: "Test locally in 2 minutes. Scale on Kubernetes or OpenShift.",
     deployCta: "Deployment guide",
     docsStandardsCta: "Read ODPS & ODCS docs",
+  },
+  comparison: {
+    marker: "Runtime-enforced vs. metadata-only",
+    title: "How Classifyre compares to Data Product & catalog platforms.",
+    lede: "Passive metadata catalogs and pure Data Product orchestrators describe YAML contracts without sitting in the query path, while cloud-native silos stop at a single vendor's wall. Classifyre enforces Bitol ODPS v1.1 and ODCS v3.2 live on every SQL, BI, and MCP read.",
+    columns: [
+      "Platform / Category",
+      "Open Source",
+      "Bitol ODPS / ODCS",
+      "Query-Time Masking",
+      "External Binding",
+      "Self-Policing & v2",
+      "Personal-Token MCP",
+    ],
+    legend: {
+      full: "Full native capability",
+      partial: "Partial / cloud-locked / paywalled",
+      missing: "Not included",
+    },
+    rows: [
+      {
+        vendor: "Classifyre",
+        subtitle: "Self-hosted runtime Data Products",
+        highlight: true,
+        cells: [
+          { level: "full" as const, label: "100% Apache-2.0" },
+          { level: "full" as const, label: "ODPS 1.1 + ODCS 3.2" },
+          { level: "full" as const, label: "Live SQL + External" },
+          { level: "full" as const, label: "5-hop + hourly drift" },
+          { level: "full" as const, label: "Auto-suspend + v2" },
+          { level: "full" as const, label: "13 tools (user token)" },
+        ],
+      },
+      {
+        vendor: "Entropy Data · Witboost",
+        subtitle: "Metadata-only Data Product orchestrators",
+        highlight: false,
+        cells: [
+          { level: "partial" as const, label: "CLI-only / Closed" },
+          { level: "full" as const, label: "ODPS / ODCS / DPDS" },
+          { level: "missing" as const, label: "No query/mask engine" },
+          { level: "partial" as const, label: "Metadata / templates" },
+          { level: "partial" as const, label: "Scores / CI policies" },
+          { level: "full" as const, label: "Remote / Market Plane" },
+        ],
+      },
+      {
+        vendor: "DataHub · OpenMetadata",
+        subtitle: "Open-source metadata catalogs",
+        highlight: false,
+        cells: [
+          { level: "partial" as const, label: "Core OSS + SaaS" },
+          { level: "partial" as const, label: "1-way / partial ODCS" },
+          { level: "missing" as const, label: "Passive catalog" },
+          { level: "partial" as const, label: "Metadata only" },
+          { level: "partial" as const, label: "Assertions only" },
+          { level: "full" as const, label: "Catalog MCP" },
+        ],
+      },
+      {
+        vendor: "Collibra · Atlan · Alation",
+        subtitle: "Enterprise SaaS catalogs",
+        highlight: false,
+        cells: [
+          { level: "missing" as const, label: "Closed SaaS" },
+          { level: "partial" as const, label: "Partial ODCS" },
+          { level: "partial" as const, label: "Pushdown / extra SKU" },
+          { level: "partial" as const, label: "Metadata only" },
+          { level: "partial" as const, label: "Manual certs" },
+          { level: "full" as const, label: "2026 MCP" },
+        ],
+      },
+      {
+        vendor: "Fabric OneLake · Unity Catalog",
+        subtitle: "Cloud-native silos (Purview Gov. retiring Nov 2027)",
+        highlight: false,
+        cells: [
+          { level: "partial" as const, label: "Closed / OSS subset" },
+          { level: "partial" as const, label: "Proprietary / DQX" },
+          { level: "partial" as const, label: "Single vendor wall" },
+          { level: "partial" as const, label: "Single-cloud / fed." },
+          { level: "partial" as const, label: "Preview / cloud-bound" },
+          { level: "partial" as const, label: "Platform-native" },
+        ],
+      },
+    ],
+    footnote:
+      "Based on public 2026 vendor documentation and independent ODCS/ODPS audits. Microsoft Purview Data Governance (Unified Catalog & Data Map) retires 12 November 2027.",
+    links: [
+      {
+        label: "Microsoft Purview alternative (Nov 2027)",
+        href: "/microsoft-purview-alternative/",
+      },
+      {
+        label: "DataHub vs OpenMetadata vs Classifyre",
+        href: "/datahub-openmetadata-comparison/",
+      },
+    ],
   },
   boundaries: {
     marker: "Honest boundaries",
@@ -446,10 +588,10 @@ const en = {
   bottomCta: {
     marker: "Ready to run on your own infrastructure",
     title: "Govern Data Products where your data already lives.",
-    lede: "Evaluate locally with one Docker command, read the full 7-page Data Products manual, or talk through your dbt, Databricks, Power BI, and MCP architecture with our engineers.",
+    lede: "Evaluate locally with one Docker command, read the full 7-page Data Products manual, or ask our engineers about your dbt, Databricks, Snowflake, Power BI, or MCP setup.",
     primary: "Deploy open source",
     secondary: "Read Data Products docs",
-    tertiary: "Discuss your architecture",
+    tertiary: "Ask a question",
   },
 } as const;
 
@@ -481,6 +623,18 @@ type GuaranteeItem =
       readonly caption: string;
     };
 
+type ComparisonCellLevel = "full" | "partial" | "missing";
+
+type ComparisonRow = {
+  readonly vendor: string;
+  readonly subtitle: string;
+  readonly highlight: boolean;
+  readonly cells: readonly {
+    readonly level: ComparisonCellLevel;
+    readonly label: string;
+  }[];
+};
+
 type Widen<T> = T extends string
   ? string
   : T extends readonly (infer U)[]
@@ -489,9 +643,15 @@ type Widen<T> = T extends string
       ? { [K in keyof T]: Widen<T[K]> }
       : T;
 
-export type DataProductsPageCopy = Omit<Widen<typeof en>, "guarantees"> & {
+export type DataProductsPageCopy = Omit<
+  Widen<typeof en>,
+  "guarantees" | "comparison"
+> & {
   guarantees: Omit<Widen<typeof en.guarantees>, "items"> & {
     items: readonly GuaranteeItem[];
+  };
+  comparison: Omit<Widen<typeof en.comparison>, "rows"> & {
+    rows: readonly ComparisonRow[];
   };
 };
 

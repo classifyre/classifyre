@@ -94,8 +94,8 @@ for (const locale of ["en", "de"] as const) {
     contentLastmod.set(`${post.route}/`, post.dateModified ?? post.date);
   }
 }
-contentLastmod.set("/data-products/", "2026-12-20");
-contentLastmod.set("/de/data-products/", "2026-12-20");
+contentLastmod.set("/data-products/", "2026-12-21");
+contentLastmod.set("/de/data-products/", "2026-12-21");
 {
   const changelog = path.resolve(__dirname, "../../CHANGELOG.md");
   const newest = fs.existsSync(changelog)

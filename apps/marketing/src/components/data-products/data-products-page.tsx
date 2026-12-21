@@ -1,5 +1,16 @@
-import { AlertTriangle, Check, Database, Layers, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Database,
+  Layers,
+  ShieldCheck,
+} from "lucide-react";
 
+import {
+  ExternalBuildPicture,
+  LiveBuildPicture,
+  exampleBuildSources,
+} from "@workspace/ui/components/data-product-build-picture";
 import { DockerRunBlock } from "@workspace/ui/components/docker-run";
 import {
   HelmLogo,
@@ -44,6 +55,9 @@ import {
  *   render in static semantic HTML so Google and `llms-rehype.ts` capture 100%
  *   of substantive copy verbatim.
  */
+/** On the website every source is shown as scanned and well. */
+const EXAMPLE_SOURCES = exampleBuildSources("ok");
+
 export function DataProductsPage({ locale }: { locale: Locale }) {
   const copy = getDataProductsCopy(locale);
   const de = locale === "de";
@@ -177,65 +191,81 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
               tone="dark"
             />
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <div className="mt-10 grid gap-6">
               {[
                 {
                   block: copy.twoWays.liveSql,
                   Icon: Database,
                   accent: true,
+                  picture: (
+                    <LiveBuildPicture
+                      labels={copy.twoWays.picture}
+                      sources={EXAMPLE_SOURCES}
+                    />
+                  ),
                 },
                 {
                   block: copy.twoWays.external,
                   Icon: Layers,
                   accent: false,
+                  picture: (
+                    <ExternalBuildPicture labels={copy.twoWays.picture} />
+                  ),
                 },
-              ].map(({ block, Icon, accent }) => (
+              ].map(({ block, Icon, accent, picture }) => (
                 <article
                   key={block.badge}
                   className={
                     accent
-                      ? "flex flex-col border-2 border-accent bg-white/[0.04] p-6"
-                      : "flex flex-col border-2 border-white/25 bg-white/[0.02] p-6"
+                      ? "grid border-2 border-accent bg-white/[0.04] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+                      : "grid border-2 border-white/25 bg-white/[0.02] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
                   }
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center bg-accent text-black">
-                      <Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                    <Micro className="text-accent">{block.badge}</Micro>
+                  {/* The way data reaches readers, drawn the way the app draws it. */}
+                  <div className="dark hidden items-center justify-center border-b-2 border-white/15 px-6 py-10 sm:flex lg:border-b-0 lg:border-r-2">
+                    {picture}
                   </div>
-                  <h3 className="mt-4 font-sans text-xl font-bold leading-snug text-white">
-                    {block.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-7 text-white/80">
-                    {block.summary}
-                  </p>
-                  <ul className="mt-5 space-y-2.5 border-t border-white/15 pt-4">
-                    {block.bullets.map((bullet) => (
-                      <li
-                        key={bullet}
-                        className="flex items-start gap-2.5 text-sm leading-6 text-white/80"
-                      >
-                        <span
+                  <div className="flex flex-col p-6 lg:p-8">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-8 shrink-0 items-center justify-center bg-accent text-black">
+                        <Icon
+                          className="size-4"
+                          strokeWidth={2.2}
                           aria-hidden="true"
-                          className="mt-1 inline-flex size-4 shrink-0 items-center justify-center bg-accent text-black"
+                        />
+                      </span>
+                      <Micro className="text-accent">{block.badge}</Micro>
+                    </div>
+                    <h3 className="mt-4 font-sans text-xl font-bold leading-snug text-white">
+                      {block.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-7 text-white/80">
+                      {block.summary}
+                    </p>
+                    <ul className="mt-5 space-y-2.5 border-t border-white/15 pt-4">
+                      {block.bullets.map((bullet) => (
+                        <li
+                          key={bullet}
+                          className="flex items-start gap-2.5 text-sm leading-6 text-white/80"
                         >
-                          <Check className="size-3" strokeWidth={2.8} />
-                        </span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
+                          <span
+                            aria-hidden="true"
+                            className="mt-1 inline-flex size-4 shrink-0 items-center justify-center bg-accent text-black"
+                          >
+                            <Check className="size-3" strokeWidth={2.8} />
+                          </span>
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </article>
               ))}
             </div>
 
             {/* Interactive 2-mode demo directly beneath comparison */}
             <div className="mt-10">
-              <ShareDemo
-                locale={locale}
-                caption={copy.twoWays.demoCaption}
-              />
+              <ShareDemo locale={locale} caption={copy.twoWays.demoCaption} />
             </div>
           </div>
         </section>
@@ -437,6 +467,26 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
               tone="dark"
             />
 
+            {/* 2026 Linux Foundation / Bitol institutional adoption proof */}
+            <dl className="mt-8 grid gap-4 sm:grid-cols-3">
+              {copy.standards.proof.map((item) => (
+                <div
+                  key={item.stat}
+                  className="border border-white/20 bg-white/[0.04] p-4"
+                >
+                  <dt className="font-hero text-3xl uppercase leading-none tracking-[0.02em] text-accent">
+                    {item.stat}
+                  </dt>
+                  <dd className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+                    {item.label}
+                  </dd>
+                  <dd className="mt-1.5 text-xs leading-5 text-white/75">
+                    {item.detail}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
             <div className="mt-10 grid gap-8 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-7">
                 <OdpsPreview
@@ -455,7 +505,9 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
                 <div className="space-y-4 border-2 border-white/20 bg-white/[0.03] p-6">
                   <div className="flex items-center gap-2 text-accent">
                     <ShieldCheck className="size-4" aria-hidden="true" />
-                    <Micro className="text-accent">Apache-2.0 · Linux Foundation Bitol</Micro>
+                    <Micro className="text-accent">
+                      Apache-2.0 · Linux Foundation Bitol
+                    </Micro>
                   </div>
                   <ul className="space-y-3">
                     {copy.standards.highlights.map((item) => (
@@ -529,6 +581,136 @@ export function DataProductsPage({ locale }: { locale: Locale }) {
                     </span>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Section 6B: Runtime-Enforced vs. Metadata-Only Comparison ── */}
+        <section
+          id="comparison"
+          aria-labelledby="dp-comparison-title"
+          className="cl-bleed border-b-2 border-foreground/15 bg-muted/25 py-16 lg:py-24"
+        >
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+            <LandingHead
+              id="dp-comparison-title"
+              mark={copy.comparison.marker}
+              title={copy.comparison.title}
+              lede={copy.comparison.lede}
+            />
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-2.5 rounded-full border border-black bg-accent dark:border-accent"
+                />
+                {copy.comparison.legend.full}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-2.5 rounded-full border-2 border-foreground/60 bg-foreground/20"
+                />
+                {copy.comparison.legend.partial}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-2.5 rounded-full border border-foreground/30 bg-transparent"
+                />
+                {copy.comparison.legend.missing}
+              </span>
+            </div>
+
+            <div className="mt-5 overflow-x-auto border-2 border-foreground/85 bg-card">
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-foreground/85 bg-muted/50">
+                    {copy.comparison.columns.map((col, idx) => (
+                      <th
+                        key={col}
+                        scope="col"
+                        className={
+                          idx === 0
+                            ? "px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-foreground"
+                            : "px-3.5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+                        }
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {copy.comparison.rows.map((row) => (
+                    <tr
+                      key={row.vendor}
+                      className={
+                        row.highlight
+                          ? "border-b-2 border-foreground/80 bg-accent/15 dark:bg-accent/10"
+                          : "border-b border-foreground/15 last:border-b-0"
+                      }
+                    >
+                      <th scope="row" className="px-4 py-3.5 align-top">
+                        <div className="font-sans text-sm font-bold text-foreground">
+                          {row.vendor}
+                        </div>
+                        <div className="mt-0.5 text-xs font-normal text-muted-foreground">
+                          {row.subtitle}
+                        </div>
+                      </th>
+                      {row.cells.map((cell, cellIdx) => (
+                        <td
+                          key={`${row.vendor}-${cellIdx}`}
+                          className="px-3.5 py-3.5 align-top"
+                        >
+                          <span className="inline-flex items-start gap-2">
+                            <span
+                              aria-hidden="true"
+                              className={
+                                cell.level === "full"
+                                  ? "mt-1.5 inline-block size-2.5 shrink-0 rounded-full border border-black bg-accent dark:border-accent"
+                                  : cell.level === "partial"
+                                    ? "mt-1.5 inline-block size-2.5 shrink-0 rounded-full border-2 border-foreground/60 bg-foreground/20"
+                                    : "mt-1.5 inline-block size-2.5 shrink-0 rounded-full border border-foreground/30 bg-transparent"
+                              }
+                            />
+                            <span
+                              className={
+                                row.highlight
+                                  ? "font-mono text-xs font-semibold leading-5 text-foreground"
+                                  : cell.level === "missing"
+                                    ? "font-mono text-xs leading-5 text-muted-foreground/75"
+                                    : "font-mono text-xs leading-5 text-foreground/85"
+                              }
+                            >
+                              {cell.label}
+                            </span>
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <p className="max-w-3xl text-xs leading-5 text-muted-foreground">
+                {copy.comparison.footnote}
+              </p>
+              <div className="flex flex-wrap gap-5">
+                {copy.comparison.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
+                  >
+                    {link.label} →
+                  </a>
+                ))}
               </div>
             </div>
           </div>

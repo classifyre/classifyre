@@ -12,14 +12,14 @@ const PIPELINE: Array<{
     step: "01",
     name: "Connect",
     blurb:
-      "Integrate 40+ databases, lakehouses (Iceberg, Delta, Parquet), and file stores in place.",
+      "Integrate 41 built-in connectors + Custom Python SDK (42 source types) across databases, lakehouses, CRMs, and files in place.",
     href: "/sources/",
   },
   {
     step: "02",
     name: "Detect",
     blurb:
-      "Classify PII, secrets, and custom business rules with regex, Python, local AI, or LLMs.",
+      "Classify 42 PII types (10 jurisdictions), secrets, and custom business rules with regex, Python, local AI, or LLMs.",
     href: "/detectors/",
   },
   {
@@ -40,7 +40,7 @@ const PIPELINE: Array<{
     step: "05",
     name: "Publish & audit",
     blurb:
-      "Package governed Data Products with strict-floor masks, ODPS v1.1.0 & ODCS v3.2.0 contracts, and full audit trails.",
+      "Package governed Data Products with strict-floor masks, Linux Foundation / Bitol ODPS v1.1.0 & ODCS v3.2.0 contracts, and full audit trails.",
     href: "/data-products/",
   },
 ];

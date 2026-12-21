@@ -26,15 +26,15 @@ const enHero = {
   titleA: "Find it. Govern it.",
   titleBLead: "Use it",
   titleBHighlight: "safely.",
-  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — turning live cross-source SQL and tables built in dbt, Databricks, or Spark into versioned, contract-enforced Data Products (Bitol ODPS v1.1 & ODCS v3.2) for Power BI, Excel, SQL, and AI agents over MCP without copying your data.",
+  lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — turning live cross-source SQL and existing dbt, Databricks, or Spark Gold tables into versioned, contract-enforced Data Products (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2) for Power BI, Excel, SQL, and personal-token AI agents over MCP with zero pipeline rewrites and no data copying.",
   ctaPrimary: "Deploy open source",
-  ctaSecondary: "Plan a tailored rollout",
+  ctaSecondary: "Ask a question",
   ctaShowcase: "Explore live demo",
   proofBar: [
     { label: "Licence", value: "100% Apache-2.0 open source" },
     { label: "Infrastructure", value: "Docker, Kubernetes & OpenShift" },
-    { label: "Data estate", value: "Iceberg, Delta, Parquet & 40+ sources" },
-    { label: "Built in Austria", value: "EU standards · deployed worldwide" },
+    { label: "Data estate", value: "41 connectors + Python SDK · Zero copy" },
+    { label: "Open standards", value: "LF / Bitol ODPS v1.1 · ODCS v3.2" },
   ],
 } as const;
 
@@ -243,12 +243,12 @@ const enJourney = {
       step: "Connect & detect",
       title: "Connect any source and detect what matters to your business",
       body: [
-        "Connect 40+ known sources — relational databases, Iceberg, Delta, Parquet, dbt/Databricks tables, cloud object storage, wikis, and collaboration tools — or add custom connectors for proprietary systems. Data is read in place without copying it into another warehouse.",
-        "Start immediately with built-in packs for personal data (EU, US, and global identifiers) and secrets, then add business-specific detectors: simple regex patterns, custom Python checks, lightweight local AI extraction and classification models running on CPU, decision models, or your preferred private LLM.",
+        "Connect 41 built-in sources — relational databases, Iceberg, Delta, Parquet, dbt/Databricks Gold tables, CRMs, cloud object storage, wikis, and collaboration tools — or add custom Python connectors for proprietary systems (42 source types total). Data is read in place without copying it into another warehouse.",
+        "Start immediately with built-in packs for 42 personal data types across 10 jurisdictions and secrets, then add business-specific detectors: simple regex patterns, custom Python checks, lightweight local AI extraction and classification models running on CPU, decision models, or your preferred private LLM.",
       ],
       facts: [
-        "40+ built-in & custom sources",
-        "PII, secrets & column-level lineage",
+        "41 built-in sources + Custom Python SDK",
+        "42 PII types (10 jurisdictions), secrets & lineage",
         "Regex, Python, local CPU AI & LLMs",
         "Score and explanation on every finding",
       ],
@@ -304,14 +304,14 @@ const enJourney = {
       title:
         "Package live SQL or external pipeline tables into certified Data Products",
       body: [
-        "Propose, claim, and publish Data Products in one place — no separate request ticket queue. Combine up to 8 systems live on a visual ER/Result-table canvas (with an in-app AI canvas assistant), or bind pre-built Gold tables from dbt, Databricks, Spark, or Airflow with explicit columns and automatic 5-hop column lineage.",
-        "Upstream table owners see the exact columns, mask floor, and audience before granting time-bound sign-off (or delegating safe masked use to an Approve-by-Exception agent). Breaking schema changes run side-by-side until promoted, and every product exports as Bitol ODPS v1.1 + ODCS v3.2 with AI context.",
+        "Propose, claim, and publish Data Products in one place — no separate request ticket queue and zero pipeline rewrites. Combine up to 8 systems live on a visual ER/Result-table canvas (with an in-app AI canvas assistant), or bind pre-built Gold tables from dbt, Databricks, Spark, Snowflake, or Airflow with explicit columns and automatic 5-hop column lineage.",
+        "Upstream table owners see the exact columns, mask floor, and audience before granting time-bound sign-off (or delegating safe masked use to an Approve-by-Exception agent). Breaking schema changes run side-by-side at _v2_0_0 so Power BI dashboards never break on Monday morning, and every product exports as Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 with AI context.",
       ],
       facts: [
-        "Propose, claim & publish — no ticket backlog",
-        "Live SQL & dbt / Databricks / Spark tables",
-        "Time-bound owner consent & safe v2 versioning",
-        "Bitol ODPS v1.1 + ODCS v3.2 with AI context",
+        "Zero pipeline rewrites for dbt, Databricks & Snowflake",
+        "Live SQL & Built-elsewhere Gold tables",
+        "Side-by-side v2 versioning — zero broken dashboards",
+        "Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2",
       ],
       href: `${routes.dataProducts}/`,
       linkLabel: "Explore Data Products",
@@ -327,12 +327,12 @@ const enJourney = {
       title: "Power BI, Excel, SQL & AI agents — governed at one storefront",
       body: [
         "Analysts and business teams keep the tools they already know. Classifyre exposes every governed table and Data Product (products.<slug>.<port>) over a standard PostgreSQL-compatible TLS endpoint so Power BI, Excel, Tableau, DBeaver, and any ODBC or JDBC client connect with personal, expiring, revocable credentials.",
-        "AI assistants (Claude, ChatGPT, Copilot) connect to the exact same storefront over MCP — receiving business context, caveats, live health, and certification status while inheriting the signed-in person's real group permissions, row filters, and masks.",
+        "AI assistants (Claude, ChatGPT, Copilot, Cursor) connect to the exact same storefront over MCP using personal bearer tokens rather than shared static API keys — receiving ODPS v1.1 business context, caveats, live health, and certification status while inheriting the signed-in person's real group permissions, row filters, and masks.",
       ],
       facts: [
         "Power BI, Excel, Tableau & psql via TLS",
         "Personal, expiring, revocable SQL keys",
-        "AI agents via MCP with context & health",
+        "13 personal-token MCP tools (no static keys)",
         "Every SQL & MCP read audited per person",
       ],
       href: docs.sqlConnections,
@@ -347,7 +347,7 @@ const enJourney = {
       title: "Live certification, data quality, and open ODPS / ODCS contracts",
       body: [
         "Every governed asset and Data Product carries named owners, stewards, and custodians, scheduled quality and freshness checks, and self-policing Certification: when upstream data goes stale or an external table drifts, health degrades automatically and the Certified badge suspends itself so stale tables never wear green checkmarks.",
-        "Every table read with SQL, export, permission change, and owner consent decision is logged with person, timestamp, and tool (Workbench, Power BI, Excel, SQL, MCP, or Agent), exporting cleanly as Bitol ODCS v3.2 and ODPS v1.1 open contracts for GDPR, EU AI Act, NIS2, and DORA audits.",
+        "Every table read with SQL, export, permission change, and owner consent decision is logged with person, timestamp, and tool (Workbench, Power BI, Excel, SQL, MCP, or Agent), exporting cleanly as Linux Foundation / Bitol ODCS v3.2.0 and ODPS v1.1.0 open contracts for GDPR, EU AI Act Art. 10, EU Data Act, NIS2, and DORA audits.",
       ],
       facts: [
         "Self-suspending Certified badges & health rollup",
@@ -540,28 +540,28 @@ const enSectors = {
   },
   rows: [
     {
-      sector: "Public sector & critical infrastructure",
-      data: "Municipal utilities, case registers, billing DBs (Oracle/PostgreSQL), SAP & open-data exports",
+      sector: "Multi-entity & acquisitive commercial groups",
+      data: "SQL Server, PostgreSQL/MySQL, Salesforce/HubSpot/Dynamics 365, local ERPs, Power BI & exiting Purview Data Map",
       finds:
-        "Each district or agency queries only its own jurisdiction via row filters; citizen identifiers and IBANs stay masked; DPOs and CISOs audit every SQL table read under NIS2 and GDPR.",
+        "Group reporting queries Certified cross-subsidiary Data Products in weeks — with a Fabric-free exit ramp from retiring Purview Data Governance — while each subsidiary sees only its own rows and masked PII.",
     },
     {
-      sector: "Healthcare, hospitals & universities",
-      data: "Admissions, lab feeds, clinical & research cohorts, billing tables, document archives",
+      sector: "Data-heavy B2B SaaS, FinTech & dbt / Databricks teams",
+      data: "PostgreSQL/SQL Server, dbt, Databricks & Snowflake Gold tables, Delta/Iceberg, CRMs & MCP AI agents",
       finds:
-        "Analysts and researchers count cohorts and join records on deterministic hashed IDs without ever viewing patient names or national social security numbers.",
+        "Binds existing Gold marts as External Data Products with zero pipeline rewrites, prevents broken dashboards with side-by-side v2 versioning, and replaces static-key MCP servers with personal-token AI access.",
     },
     {
-      sector: "Regulated mid-market & hybrid BI / AI",
-      data: "On-premises PostgreSQL/Oracle/ODBC, Iceberg/Delta/Parquet lakes, EDI feeds, Power BI & MCP agents",
+      sector: "Regulated mid-market, manufacturing & logistics",
+      data: "On-premises SQL Server/PostgreSQL/ODBC, Parquet telemetry, Dynamics 365, file shares, Power BI & Excel",
       finds:
-        "Replaces untracked CSV exports and shared database passwords with personal, expiring BI, Excel, and AI-agent connections governed by directory groups.",
+        "Replaces untracked CSV exports and shared database passwords with directory-governed Data Products — supporting GDPR data minimisation, EU Data Act trade-secret B2B sharing, and NIS2 audits.",
     },
     {
-      sector: "Banking, insurance & actuarial",
-      data: "Core customer tables, claims databases, KYC records, Delta & Iceberg lakes",
+      sector: "Financial services, insurance & public sector",
+      data: "Core customer & claims tables, KYC & case registers, Delta & Iceberg lakes, Oracle/ODBC & archives",
       finds:
-        "Actuaries and analysts query live tables with redacted names and last-four IBANs while compliance holds time-limited clear grants with regulator-ready DORA audit logs.",
+        "Regional teams and actuaries query live tables with redacted names, last-four IBANs, and row filters while compliance holds time-limited clear grants with DORA- and GDPR-ready SQL read logs.",
     },
   ],
   footnote:
@@ -571,6 +571,14 @@ const enSectors = {
     title: "See how Classifyre compares before running a POC",
     lede: "Honest, source-cited architectural comparisons covering licensing, profiling cost, dynamic masking, and operational footprint.",
     cards: [
+      {
+        badge: "Purview Retirement · Nov 2027",
+        title: "Classifyre vs Microsoft Purview",
+        body: "Purview Data Governance retires 12 Nov 2027 (new accounts blocked now). A Fabric-free, 100% Apache-2.0 exit ramp for SQL Server, Entra ID & Power BI.",
+        href: "/microsoft-purview-alternative",
+        cta: "Compare with Purview",
+        featured: true,
+      },
       {
         badge: "3-Way Architecture Comparison · Dec 2026",
         title: "DataHub vs OpenMetadata vs Classifyre",
@@ -590,7 +598,7 @@ const enSectors = {
         secondaryHref:
           "/blog/articles/delta-sharing-opensharing-source-code-audit",
         secondaryLabel: "Read code audit",
-        featured: true,
+        featured: false,
       },
       {
         badge: "Commercial Governance",
@@ -612,6 +620,7 @@ const enSectors = {
   },
   links: [
     { label: "Data Products", href: routes.dataProducts },
+    { label: "vs Microsoft Purview", href: "/microsoft-purview-alternative" },
     { label: "Data access governance", href: "/data-access-governance" },
     { label: "Supported sources", href: routes.sources },
     {
@@ -666,8 +675,10 @@ const enFaq = {
   lede: "",
   items: [
     {
-      q: "What makes Classifyre different from closed-source tools like Immuta, Purview, or Unity Catalog?",
-      a: "Closed-source platforms either lock governance to a single cloud warehouse (such as Unity Catalog to Databricks) or require costly commercial licences and SaaS dependencies. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 40+ databases, lakehouses (Iceberg, Delta, Parquet), and file systems, and combines discovery, multi-level masking, SQL/BI access, data products, and audit logging in one transparent platform.",
+      q: "What makes Classifyre different from closed-source tools like Microsoft Purview, Immuta, or Unity Catalog?",
+      a: "Closed-source platforms either lock governance to a single cloud (such as Unity Catalog to Databricks or Microsoft Fabric OneLake) or require costly commercial licences and SaaS dependencies. Notably, Microsoft Purview Data Governance (Unified Catalog and Data Map) retires on 12 November 2027 with new accounts blocked now (Microsoft 365 Security/Compliance is unaffected), leaving hybrid SQL Server and Power BI shops looking for a Fabric-free exit ramp. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 41 built-in connectors plus a Custom Python SDK (42 source types), and unifies discovery, runtime masking, SQL/BI access, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, personal-token MCP, and audit logging in one transparent platform.",
+      href: "/microsoft-purview-alternative/",
+      linkLabel: "Compare with Microsoft Purview",
     },
     {
       q: "Does Classifyre replace our existing ETL pipelines, IAM, or BI tools?",

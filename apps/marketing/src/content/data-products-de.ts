@@ -3,34 +3,35 @@ import type { DataProductsPageCopy } from "./data-products";
 const de: DataProductsPageCopy = {
   meta: {
     title:
-      "Open-Source Data Products Plattform (Bitol ODPS v1.1 & ODCS v3.2)",
+      "Open-Source Data Products Plattform (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2)",
     description:
-      "Verwandeln Sie Live-SQL und Tabellen aus dbt, Databricks oder Spark in versionierte, von Data Ownern freigegebene Data Products (Datenprodukte) für Power BI, Excel, SQL und MCP-KI-Agenten – 100 % Apache-2.0.",
+      "Revisionssichere, selbstprüfende Datenprodukte für höchste Datenqualität: Live-SQL und Tabellen aus dbt, Databricks oder Spark unter DSGVO, EU AI Act Art. 10 & EU Data Act für Power BI, Excel, SQL und MCP-KI-Agenten – 100 % Apache-2.0 aus Österreich.",
     keywords: [
       "Data Products Plattform",
-      "DSGVO-konforme Data Products",
+      "Revisionssichere Datenprodukte",
+      "Datenqualität DACH",
+      "DSGVO EU AI Act EU Data Act Data Products",
       "Souveräne Data Governance Open Source",
-      "AI-Ready Datenprodukte",
-      "Bitol ODPS v1.1",
+      "Microsoft Purview Alternative Fabric-frei",
+      "Linux Foundation Bitol ODPS v1.1",
       "ODCS v3.2 Durchsetzung",
       "dbt Modelle als Data Products",
-      "Databricks Data Products Governance",
       "MCP Server Data Products",
-      "Self-Hosted Data Products",
     ],
     breadcrumb: "Data Products",
   },
   hero: {
-    eyebrow: "OFFENE DATA PRODUCTS · BITOL ODPS v1.1 + ODCS v3.2",
+    eyebrow:
+      "REVISIONSSICHERE DATENPRODUKTE · LINUX FOUNDATION / BITOL ODPS v1.1 + ODCS v3.2",
     h1: "Data Products, die sich selbst durchsetzen.",
-    lede: "Classifyre ist die 100-%-Apache-2.0-Plattform, die sowohl quellenübergreifendes Live-SQL als auch Tabellen aus dbt, Databricks oder Spark in versionierte, freigegebene Data Products (Datenprodukte) verwandelt – direkt nutzbar in Power BI, Excel, SQL und KI-Agenten via MCP, ohne Daten zu kopieren.",
+    lede: "Datenqualität ist die #1-Priorität im DACH-Raum – doch statische Kataloge schützen keine einzige Abfrage. Classifyre ist die 100-%-Apache-2.0-Plattform aus Österreich, die Live-SQL sowie bestehende dbt-, Databricks- und Spark-Gold-Tabellen in revisionssichere, selbstprüfende Datenprodukte verwandelt – für Power BI, Excel, SQL und KI-Agenten via MCP, konform mit DSGVO, EU AI Act Art. 10 (2. Dez. 2027) und EU Data Act, ohne Microsoft-Fabric-Zwang.",
     ctaPrimary: "Mit Docker oder Helm starten",
     ctaSecondary: "Dokumentation lesen",
     ctaDemo: "Live-Demo unten ansehen",
     pillars: [
-      "Zur Abfragezeit durchgesetzt",
-      "Live-SQL + dbt / Databricks",
-      "Sich selbst prüfendes Certified-Siegel",
+      "Datenqualität & Laufzeit-Maskierung",
+      "DSGVO · EU AI Act · EU Data Act",
+      "Fabric-freie Purview-Alternative",
       "100 % Apache-2.0 · Aus Österreich",
     ],
   },
@@ -83,6 +84,25 @@ const de: DataProductsPageCopy = {
         "Stündliche Schema-Drift-Prüfungen erkennen fehlende oder geänderte Spalten und setzen Ports auf Unavailable.",
         "Direkter Verweis auf Ihr dbt-Modell, Notebook oder Repository im ODPS-Standard.",
       ],
+    },
+    picture: {
+      sources: "Ihre gescannten Quellen",
+      liveCore: "Live-SQL",
+      liveCoreSub: "Verknüpft Quellen bei jedem Lesen, ohne Kopie",
+      guardCore: "Classifyre",
+      guardCoreSub: "Schützt jedes Lesen Ihrer Tabelle",
+      guardMasks: "Masken bleiben an",
+      guardRows: "Zeilenregeln je Gruppe",
+      guardLog: "Jedes Lesen protokolliert",
+      readers: "Tools Ihrer Teams",
+      readerWorkbench: "SQL-Workbench",
+      readerAgents: "KI-Agenten (MCP)",
+      pipeline: "Ihre Pipeline",
+      pipelineTable: "Ihre Gold-Tabelle",
+      liveDescription:
+        "Ihre gescannten Datenbanken, Lakehouses und CRMs werden bei jedem Lesen per Live-SQL verknüpft, ohne Daten zu kopieren. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
+      externalDescription:
+        "Ihre Pipeline, etwa dbt, Databricks, Spark oder Airflow, baut ihre Gold-Tabelle weiter. Classifyre schützt jedes Lesen dieser Tabelle mit denselben Masken, Zeilenregeln und demselben Lese-Protokoll, für dieselben Tools.",
     },
     demoCaption:
       "Wechseln Sie zwischen Live-SQL (visueller Join-Canvas) und Built elsewhere (dbt-/Databricks-Gold-Tabelle) – beide erzwingen Masken-Untergrenzen, blockieren Restricted-Felder, holen Owner-Freigaben ein und veröffentlichen unter products.<slug>.<port>.",
@@ -178,21 +198,22 @@ const de: DataProductsPageCopy = {
       {
         id: "ai-mcp",
         num: "05",
-        short: "AI-Ready via MCP",
-        title: "Standardmäßig KI-fähig: MCP + strukturierte Kontextverträge",
+        short: "Persönliches MCP",
+        title:
+          "Revisionssichere KI ohne statische API-Keys: Persönliches MCP + ODPS-Kontext",
         summary:
-          "Jedes Data Product liefert fachliche Anweisungen, Grenzen, Live-Zustand und Zertifizierungsstatus im Standard ODPS v1.1 – damit Claude, ChatGPT und Copilot geprüfte Kennzahlen unter den echten Rechten der Person abfragen.",
+          "Sicherheits-Audits 2026 zeigen: 53 % aller MCP-Server nutzen statische Geheimnisse oder geteilte Service-Konten. Jedes Classifyre-Datenprodukt liefert fachliche Anweisungen, Grenzen, Live-Zustand und Zertifizierung im Standard Linux Foundation / Bitol ODPS v1.1 – damit Claude, ChatGPT und Copilot unter dem persönlichen Bearer-Token der Person und EU-AI-Act-Art.-10-konform arbeiten.",
         bullets: [
-          "13 MCP-Tools für Data Products ermöglichen Entdeckung, Lesen von Kontext & Grenzen, Vorschauabfragen und automatische Prüfung von Zustand und Abkündigung.",
-          "Keine geteilten Service-Konten: Jede Assistenz nutzt das persönliche Bearer-Token der Person und erbt deren Gruppenrechte, Zeilenfilter und Masken.",
-          "Derselbe Dialog stellt persönliche TLS-Zugänge für Power BI, Excel, Tableau, DBeaver und psql neben MCP bereit.",
+          "13 MCP-Tools für Data Products (8 Read, 5 Write) ermöglichen Entdeckung, Lesen von Kontext & Grenzen, Vorschauabfragen und automatische Prüfung von Zustand und Abkündigung.",
+          "Keine statischen API-Keys oder geteilte Service-Konten: Jede Assistenz nutzt das persönliche Bearer-Token der Person und erbt deren Gruppenrechte, Zeilenfilter und Masken.",
+          "Derselbe Dialog stellt persönliche TLS-Zugänge für Power BI, Excel, Tableau, DBeaver und psql neben MCP unter einem lückenlosen Leseprotokoll bereit.",
         ],
         kind: "screenshot",
         imageSrc: "/marketing/data-products/product-connect-dialog.webp",
         imageAlt:
           "Classifyre Dialog Connect a tool für Regional Revenue mit SQL-Reiter (psql, JDBC, ODBC, Power BI, URI) und AI-agent-(MCP)-Reiter",
         caption:
-          "Dialog „Connect a tool“: persönliche TLS-Zugänge für Power BI, psql, JDBC/ODBC und KI-Agenten via MCP unter einem Audit-Protokoll.",
+          "Dialog „Connect a tool“: persönliche TLS-Zugänge für Power BI, psql, JDBC/ODBC und KI-Agenten via persönlichem MCP-Token unter einem Audit-Protokoll.",
       },
     ],
   },
@@ -228,23 +249,145 @@ const de: DataProductsPageCopy = {
       "Ein Katalog für alle Stufen: Vorschläge, zertifizierte Live-SQL-Produkte, externe dbt-Marts und laufende Abkündigungen auf einen Blick.",
   },
   standards: {
-    marker: "Offene Standards & kein Lock-in",
-    title: "Natives Bitol ODPS v1.1.0 & ODCS v3.2.0 – 100 % Apache-2.0.",
-    lede: "Kein proprietäres Metadaten-Silo und keine Enterprise-Paywall. Exportieren Sie Manifeste samt Port-Verträgen als ZIP-Paket, prüfen Sie sie in Ihrer CI oder testen Sie Importe per Dry-Run über UI, REST API oder MCP.",
-    badge: "Gegen offizielle Bitol JSON Schemas validiert",
+    marker: "Offene Standards & digitale Souveränität",
+    title:
+      "Natives Linux Foundation / Bitol ODPS v1.1.0 & ODCS v3.2.0 – 100 % Apache-2.0.",
+    lede: "Kein proprietäres Metadaten-Silo und keine Enterprise-Paywall. Classifyre implementiert den Linux Foundation AI & Data (Bitol) Open Data Product Standard (ODPS v1.1.0 – klar abgegrenzt vom älteren Sitra-ODPS) sowie ODCS v3.2.0 – belastbar für DSGVO, EU AI Act Art. 10 (2. Dez. 2027) und EU Data Act (B2B-Datenteilung mit Geschäftsgeheimnisschutz). Exportieren Sie Manifeste samt Port-Verträgen als ZIP-Paket oder prüfen Sie Importe per Dry-Run.",
+    badge: "Gegen offizielle Linux Foundation / Bitol JSON Schemas validiert",
+    proof: [
+      {
+        stat: "Juli 2026",
+        label: "Linux Foundation AI & Data",
+        detail:
+          "Bitol graduierte als Linux-Foundation-Projekt für ODPS v1.1 und ODCS v3.2.",
+      },
+      {
+        stat: "Adopt-Ring",
+        label: "Thoughtworks Tech Radar (Nov. 2026)",
+        detail:
+          "ODCS im Adopt-Ring (Vol. 35) als etablierter Standard für Datenverträge.",
+      },
+      {
+        stat: "1.800+ Orgs",
+        label: "82 Länder · Bitol-Register",
+        detail:
+          "Unabhängig bestätigte Verbreitung über Europa, Nordamerika und weltweit.",
+      },
+    ],
     odpsTitle: "product.odps.yaml",
-    odpsSummary: "Bitol ODPS v1.1.0 Data-Product-Manifest (inkl. KI-Kontext)",
+    odpsSummary:
+      "Linux Foundation / Bitol ODPS v1.1.0 Data-Product-Manifest (inkl. KI-Kontext)",
     odcsTitle: "contracts/customer_orders.odcs.yaml",
-    odcsSummary: "Verknüpfter Bitol ODCS v3.2.0 Output-Port-Vertrag",
+    odcsSummary:
+      "Verknüpfter Linux Foundation / Bitol ODCS v3.2.0 Output-Port-Vertrag",
     highlights: [
-      "100 % Apache-2.0 Open Source – SSO, Maskierung, Data Products, ODPS/ODCS, MCP und Kubernetes-/OpenShift-Helm-Chart vollständig enthalten.",
-      "Export einzelner YAML-Dateien oder kompletter ZIP-Pakete (product.odps.yaml + contracts/<port>.odcs.yaml) über UI, REST API oder MCP.",
-      "Dry-Run-Import (POST /data-products/import-odps) validiert gegen offizielle Bitol-Schemas und legt ungenehmigte Ports sicher als Entwurf an.",
+      "100 % Apache-2.0 Open Source aus Österreich – SSO, Maskierung, Data Products, Bitol ODPS/ODCS, 13 MCP-Tools und Kubernetes-/OpenShift-Helm-Chart vollständig enthalten.",
+      "Unterstützt EU Data Act (B2B-Datenteilung unter Schutz von Geschäftsgeheimnissen und PII), DSGVO und EU AI Act Art. 10 durch harte Masken-Untergrenzen und befristete Owner-Freigaben.",
+      "Dry-Run-Import (POST /data-products/import-odps) validiert gegen offizielle Linux Foundation / Bitol JSON Schemas und legt ungenehmigte Ports sicher als Entwurf an.",
     ],
     deployTitle:
       "In 2 Minuten lokal testen. Auf Kubernetes oder OpenShift betreiben.",
     deployCta: "Installationsleitfaden",
     docsStandardsCta: "ODPS- & ODCS-Doku lesen",
+  },
+  comparison: {
+    marker: "Laufzeit-Durchsetzung vs. reine Metadaten",
+    title:
+      "Wie sich Classifyre von Metadaten-Katalogen & Orchestratoren unterscheidet.",
+    lede: "Passive Datenkataloge und reine Data-Product-Orchestratoren beschreiben YAML-Verträge, ohne im Abfragepfad zu sitzen; Cloud-Silos enden an der eigenen Hersteller-Grenze. Classifyre setzt Bitol ODPS v1.1 und ODCS v3.2 live bei jedem SQL-, BI- und MCP-Zugriff durch.",
+    columns: [
+      "Plattform / Kategorie",
+      "Open Source",
+      "Bitol ODPS / ODCS",
+      "Live-Maskierung",
+      "Externe Tabellen",
+      "Selbstprüfung & v2",
+      "Persönliches MCP",
+    ],
+    legend: {
+      full: "Vollständig nativ",
+      partial: "Teilweise / Cloud-gebunden / Paywall",
+      missing: "Nicht enthalten",
+    },
+    rows: [
+      {
+        vendor: "Classifyre",
+        subtitle: "Selbst gehostete Laufzeit-Data-Products",
+        highlight: true,
+        cells: [
+          { level: "full", label: "100 % Apache-2.0" },
+          { level: "full", label: "ODPS 1.1 + ODCS 3.2" },
+          { level: "full", label: "Live-SQL + Extern" },
+          { level: "full", label: "5-Hop + Drift-Check" },
+          { level: "full", label: "Auto-Pause + v2" },
+          { level: "full", label: "13 Tools (Nutzer-Token)" },
+        ],
+      },
+      {
+        vendor: "Entropy Data · Witboost",
+        subtitle: "Metadaten-basierte Data-Product-Orchestratoren",
+        highlight: false,
+        cells: [
+          { level: "partial", label: "Nur CLI / Closed" },
+          { level: "full", label: "ODPS / ODCS / DPDS" },
+          { level: "missing", label: "Keine Abfrage-/Mask-Engine" },
+          { level: "partial", label: "Metadaten / Templates" },
+          { level: "partial", label: "Scores / CI-Regeln" },
+          { level: "full", label: "Remote / Market Plane" },
+        ],
+      },
+      {
+        vendor: "DataHub · OpenMetadata",
+        subtitle: "Open-Source-Metadaten-Kataloge",
+        highlight: false,
+        cells: [
+          { level: "partial", label: "Core OSS + SaaS" },
+          { level: "partial", label: "1-Wege / teilweise ODCS" },
+          { level: "missing", label: "Passiver Katalog" },
+          { level: "partial", label: "Nur Metadaten" },
+          { level: "partial", label: "Nur Assertions" },
+          { level: "full", label: "Katalog-MCP" },
+        ],
+      },
+      {
+        vendor: "Collibra · Atlan · Alation",
+        subtitle: "Enterprise-SaaS-Kataloge",
+        highlight: false,
+        cells: [
+          { level: "missing", label: "Closed SaaS" },
+          { level: "partial", label: "Teilweise ODCS" },
+          { level: "partial", label: "Pushdown / Zusatz-SKU" },
+          { level: "partial", label: "Nur Metadaten" },
+          { level: "partial", label: "Manuelle Zertifikate" },
+          { level: "full", label: "2026 MCP" },
+        ],
+      },
+      {
+        vendor: "Fabric OneLake · Unity Catalog",
+        subtitle: "Cloud-Silos (Purview Data Gov. endet Nov. 2027)",
+        highlight: false,
+        cells: [
+          { level: "partial", label: "Closed / OSS-Teilmenge" },
+          { level: "partial", label: "Proprietär / DQX" },
+          { level: "partial", label: "Ein-Anbieter-Grenze" },
+          { level: "partial", label: "Single-Cloud / Fed." },
+          { level: "partial", label: "Preview / Cloud-geb." },
+          { level: "partial", label: "Plattform-nativ" },
+        ],
+      },
+    ],
+    footnote:
+      "Basierend auf öffentlicher Herstellerdokumentation (2026) und unabhängigen ODCS-/ODPS-Audits. Microsoft Purview Data Governance (Unified Catalog & Data Map) endet am 12. November 2027.",
+    links: [
+      {
+        label: "Microsoft Purview Alternative (Nov. 2027)",
+        href: "/de/microsoft-purview-alternative/",
+      },
+      {
+        label: "DataHub vs. OpenMetadata vs. Classifyre",
+        href: "/de/datahub-openmetadata-comparison/",
+      },
+    ],
   },
   boundaries: {
     marker: "Klare Grenzen",
@@ -311,10 +454,10 @@ const de: DataProductsPageCopy = {
   bottomCta: {
     marker: "Bereit für Ihre eigene Infrastruktur",
     title: "Data Products dort steuern, wo Ihre Daten bereits liegen.",
-    lede: "Testen Sie lokal mit einem Docker-Befehl, lesen Sie das komplette 7-seitige Data-Products-Handbuch oder besprechen Sie Ihre dbt-, Databricks-, Power-BI- und MCP-Architektur direkt mit unseren Entwicklern.",
+    lede: "Testen Sie lokal mit einem Docker-Befehl, lesen Sie das komplette 7-seitige Data-Products-Handbuch oder stellen Sie unseren Entwicklern Fragen zu Ihrer dbt-, Databricks-, Power-BI-, Purview- oder MCP-Umgebung.",
     primary: "Open Source einsetzen",
     secondary: "Data-Products-Doku lesen",
-    tertiary: "Architektur besprechen",
+    tertiary: "Frage stellen",
   },
 };
 

@@ -33,17 +33,19 @@ flowchart LR
 ## The end-to-end governance flow
 
 **1. Connect sources in place.** Point Classifyre at the systems you already
-run — PostgreSQL, MySQL, Databricks, ODBC databases, Iceberg and Delta
-lakehouses, Parquet files in S3/Azure/GCS, Confluence, Jira, or custom
-connectors. Classifyre reads metadata and data in place rather than copying
-your estate into another vendor warehouse. See [Sources](/sources/).
+run — 41 built-in connectors across PostgreSQL, MySQL, SQL Server, Databricks,
+ODBC databases, Iceberg and Delta lakehouses, Parquet files in S3/Azure/GCS,
+CRMs (Salesforce, HubSpot, Dynamics 365, Attio), Confluence, Jira, plus a Custom
+Python SDK (42 source types total). Classifyre reads metadata and data in place
+rather than copying your estate into another vendor warehouse. See
+[Sources](/sources/).
 
 **2. Detect sensitive and business-specific data.** Built-in packs classify
-personal data (PII across EU, US, and global identifiers) and secrets out of
-the box. Custom detectors extend this to any business rule — from regex and
-Python checks to lightweight on-CPU zero-shot extraction and classification
-models, decision models, and private LLMs. Every finding carries a score and
-written explanation. See [Detectors](/detectors/).
+42 personal data types across 10 jurisdictions and secrets out of the box.
+Custom detectors extend this to any business rule — from regex and Python
+checks to lightweight on-CPU zero-shot extraction and classification models,
+decision models, and private LLMs. Every finding carries a score and written
+explanation. See [Detectors](/detectors/).
 
 **3. Govern access by organisation.** Connect Entra ID, Active Directory, Okta,
 or any OIDC/SAML directory. Access is always granted to **groups** — per
@@ -64,20 +66,22 @@ the tools they already know. Classifyre exposes a PostgreSQL-compatible TLS
 endpoint with personal, expiring, revocable connections — eliminating shared
 database passwords. In production, revoking direct analyst logins on underlying
 databases and restricting source network ports to Classifyre ensures BI, SQL,
-and MCP AI tools cannot bypass governance. AI agents connected over MCP inherit
-the exact permissions and masks of the signed-in user. See
+and MCP AI tools cannot bypass governance. AI agents connect over MCP using
+personal bearer tokens (never shared static API keys) and inherit the exact
+permissions and masks of the signed-in user. See
 [SQL Connections](/sql-connections/).
 
 **6. Publish governed data products.** Teams combine data across sources into
-governed **[Data Products](/data-products/)** (Live SQL and external Data Products built elsewhere) with named owners, reader groups, and strict-floor masking. Every Output Port inherits the
+governed **[Data Products](/data-products/)** (Live SQL and external Data Products built elsewhere in dbt, Databricks, Snowflake, Spark, or Airflow) with named owners, reader groups, strict-floor masking, side-by-side v2 versioning, and Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 contracts. Every Output Port inherits the
 masking and classification rules of its underlying tables as a strict floor,
 and supports additional group-level masks and row filters. See
 [Data Products](/data-products/).
 
-**7. Audit every read and verify quality.** Every SQL query, export, grant,
-and approval is recorded with who accessed what and through which tool.
-Scheduled data quality checks and open data contracts (ODCS) keep governed
-tables trustworthy and audit-ready.
+**7. Audit every read and verify quality.** Every SQL and MCP query, export,
+grant, and approval is recorded with who accessed what and through which tool.
+Scheduled data quality checks and open standards (Linux Foundation / Bitol ODCS
+v3.2.0 & ODPS v1.1.0) keep governed tables and Data Products trustworthy and
+audit-ready.
 
 **8. Incident response (optional).** When sensitive data or credentials leak
 outside governed paths, the same connectors and findings feed standing

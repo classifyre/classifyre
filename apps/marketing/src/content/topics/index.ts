@@ -10,6 +10,7 @@ export type { DemoId, TopicChrome, TopicCopy, TopicId } from "./types";
 export const TOPIC_IDS = topicSlugs.map((entry) => entry.id) as TopicId[];
 
 export const COMPARE_TOPIC_IDS: readonly TopicId[] = [
+  "microsoft-purview-alternative",
   "datahub-openmetadata-comparison",
   "delta-sharing-alternative",
   "immuta-alternative",
@@ -67,6 +68,10 @@ export function compareTopicLinks(
   locale: Locale,
 ): { label: string; href: string }[] {
   const labels: Record<string, { en: string; de: string }> = {
+    "microsoft-purview-alternative": {
+      en: "vs Microsoft Purview",
+      de: "vs. Microsoft Purview",
+    },
     "datahub-openmetadata-comparison": {
       en: "vs DataHub & OpenMetadata",
       de: "vs. DataHub & OpenMetadata",
