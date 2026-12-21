@@ -496,6 +496,11 @@ test.describe.serial("smoke with sign-in", () => {
     const table = await ordersTable(admin.api);
 
     // 1. smoke-viewer proposes a product: the orders table on the canvas, no team yet.
+    // A product belongs to at least one domain, a glossary term. A publisher
+    // starts it; the viewer picks it.
+    const domain = await admin.api.ok<{ id: string }>("POST", `/${SLUG}/data-products/domains`, {
+      name: "Smoke",
+    });
     const proposal = await viewer.api.ok<{
       id: string;
       lifecycleStatus: string;
@@ -503,7 +508,7 @@ test.describe.serial("smoke with sign-in", () => {
     }>("POST", `/${SLUG}/data-products`, {
       name: "Orders By Region",
       slug: "orders_by_region",
-      domain: "smoke",
+      domainIds: [domain.id],
       initialPort: {
         portName: "main",
         sqlDefinition: `SELECT order_id, region, amount FROM ${table.sqlName}`,
@@ -534,9 +539,14 @@ test.describe.serial("smoke with sign-in", () => {
     await page.getByTestId("waiting-proposals").getByText("Orders By Region").click();
     await page.getByTestId("dp-claim-btn").click({ timeout: 60_000 });
     await page.getByTestId("dp-claim-confirm").click();
+    // The builder opens from the port, on the Output ports tab.
+    await page.getByTestId("dp-tab-ports").click({ timeout: 60_000 });
     await page.getByTestId("dp-open-builder-main").click({ timeout: 60_000 });
-    await expect(page.getByTestId("data-product-builder")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId("schema-table-node-o")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("edit-data-product")).toBeVisible({ timeout: 60_000 });
+    // The canvas is in the Design step, below the details.
+    await page.getByTestId("visual-schema-workspace").scrollIntoViewIfNeeded({ timeout: 60_000 });
+    // Its table is on the canvas (named after it, as the SQL reads it).
+    await expect(page.locator('[data-testid^="schema-table-node-"]').first()).toBeVisible({ timeout: 60_000 });
     await page.getByTestId("dp-builder-publish").click();
     await expect
       .poll(
