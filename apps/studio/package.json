@@ -14,23 +14,23 @@
     "test:e2e": "echo 'No e2e tests configured for studio'"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.549",
-    "@remotion/google-fonts": "4.0.549",
-    "@remotion/tailwind-v4": "4.0.549",
-    "@remotion/transitions": "4.0.549",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/tailwind-v4": "4.0.550",
+    "@remotion/transitions": "4.0.550",
     "@workspace/case-board": "workspace:*",
     "@workspace/ui": "workspace:*",
     "@xyflow/react": "^13.1.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remotion": "4.0.549",
-    "simple-icons": "^16.40.0"
+    "remotion": "4.0.550",
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
-    "@remotion/eslint-plugin": "4.0.549",
+    "@remotion/eslint-plugin": "4.0.550",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
