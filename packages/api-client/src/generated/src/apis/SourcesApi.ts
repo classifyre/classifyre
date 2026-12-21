@@ -100,6 +100,7 @@ export interface SourceAssetsControllerFinalizeIngestRequest {
 export interface SourceAssetsControllerListSourceAssetsRequest {
     sourceId: string;
     search?: string;
+    sourceId2?: string;
     runnerId?: string;
     status?: Array<SourceAssetsControllerListSourceAssetsStatusEnum>;
     sourceTypes?: Array<SourceAssetsControllerListSourceAssetsSourceTypesEnum>;
@@ -393,6 +394,10 @@ export class SourcesApi extends runtime.BaseAPI {
 
         if (requestParameters['search'] != null) {
             queryParameters['search'] = requestParameters['search'];
+        }
+
+        if (requestParameters['sourceId2'] != null) {
+            queryParameters['sourceId'] = requestParameters['sourceId2'];
         }
 
         if (requestParameters['runnerId'] != null) {

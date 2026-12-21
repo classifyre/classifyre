@@ -1942,6 +1942,15 @@
             }
           },
           {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by source ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "runnerId",
             "required": false,
             "in": "query",
@@ -11744,11 +11753,7 @@
             "schema": {
               "maximum": 100,
               "default": 20,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
+              "type": "object"
             }
           }
         ],
@@ -11785,11 +11790,7 @@
               "minimum": 0.8,
               "maximum": 1,
               "default": 0.95,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
+              "type": "object"
             }
           },
           {
@@ -11799,11 +11800,7 @@
             "schema": {
               "maximum": 100,
               "default": 50,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
+              "type": "object"
             }
           },
           {
@@ -11885,11 +11882,7 @@
               "minimum": 0.8,
               "maximum": 1,
               "default": 0.95,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
+              "type": "object"
             }
           },
           {
@@ -11899,11 +11892,7 @@
             "schema": {
               "maximum": 100,
               "default": 50,
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/Object"
-                }
-              ]
+              "type": "object"
             }
           }
         ],
@@ -38996,10 +38985,6 @@
           "chunks",
           "media"
         ]
-      },
-      "Object": {
-        "type": "object",
-        "properties": {}
       },
       "SimilarFindingAssetDto": {
         "type": "object",
