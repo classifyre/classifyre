@@ -328,7 +328,7 @@ async def test_neo4j_fetch_content() -> None:
     content = await source.fetch_content(asset.hash)
     assert content is not None
     raw, text = content
-    assert "Person" in text
+    assert text.startswith("row_1:\n  name: Alice\n  age: 30")
     assert "Alice" in text or "Alice" in raw
 
 

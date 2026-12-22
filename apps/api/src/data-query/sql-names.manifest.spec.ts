@@ -41,6 +41,7 @@ const LOCATED = {
   view_name: 'Active Accounts',
   report_id: '00O000000000001',
   report_name: 'Q4 Pipeline',
+  collection: 'orders',
   // A notebook's table: declared by tables(), read by scan().
   query: 'scan',
 };
@@ -64,10 +65,12 @@ describe('x-query declaration', () => {
         'ICEBERG_REST',
         'LOCAL_FOLDER',
         'MEILISEARCH',
+        'MONGODB',
         'MSSQL',
         'MYSQL',
         'NEO4J',
         'ODBC',
+        'ORACLE',
         'POSTGRESQL',
         'REDSHIFT',
         'S3_COMPATIBLE_STORAGE',
@@ -179,6 +182,47 @@ describe('x-query declaration', () => {
         columns,
       },
     });
+  });
+
+  it('names a MongoDB collection <source>.<database>.<collection>', () => {
+    const columns = [{ name: '_id', type: 'VARCHAR' }];
+    const metadata = { database: 'Shop', collection: 'orders.2026', columns };
+    expect(tableAddress('MONGODB', 'collection', 'x', metadata)).toEqual({
+      schema: 'Shop',
+      table: 'orders.2026',
+      location: {
+        kind: 'connector',
+        schema: 'Shop',
+        table: 'orders.2026',
+        columns,
+      },
+    });
+    const system = tableAddress('MONGODB', 'collection', 'x', {
+      ...metadata,
+      collection: 'system.profile',
+    });
+    expect(system.location).toBeNull();
+    expect(system.reason).toMatch(/system collections/);
+    const unscanned = { database: 'Shop', collection: 'orders' };
+    expect(
+      tableAddress('MONGODB', 'collection', 'x', unscanned).reason,
+    ).toMatch(/^Scan the source again/);
+  });
+
+  it('reads an Excel workbook as one table, an old .xls not at all', () => {
+    const file = (object_key: string) => ({ object_key });
+    expect(
+      tableAddress('S3_COMPATIBLE_STORAGE', 'file', 'x', file('hr/Staff.xlsx')),
+    ).toEqual({
+      schema: 'hr',
+      table: 'Staff',
+      location: { kind: 'file', format: 'xlsx', objectKey: 'hr/Staff.xlsx' },
+    });
+    for (const key of ['hr/Staff.xls', 'hr/Staff.ods', 'a.zip#Staff.xlsx']) {
+      expect(
+        isTableShaped('S3_COMPATIBLE_STORAGE', 'file', file(key), 'x'),
+      ).toBe(false);
+    }
   });
 
   it('names a notebook table <source>.<schema>.<table> from what tables() declared', () => {

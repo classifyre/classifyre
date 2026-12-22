@@ -59,6 +59,10 @@
     "sources": "Quellen",
     "searchPlaceholder": "Quellen, Kategorien oder Fähigkeiten suchen",
     "clear": "Zurücksetzen",
+    "queryable": "Mit SQL abfragbar",
+    "queryableHint": "Classifyre scannt diese Quelle und macht sie per SQL abfragbar: maskiert, mit Zugriffsrechten und protokolliert.",
+    "scanOnly": "Nur Scan",
+    "scanOnlyHint": "Classifyre scannt diese Quelle. Per SQL abfragen lässt sie sich noch nicht.",
     "emptyTitle": "Keine Quellen gefunden",
     "emptyDescription": "Versuchen Sie ein anderes Stichwort, z. B. SQL, BI, Web oder Chat."
   },

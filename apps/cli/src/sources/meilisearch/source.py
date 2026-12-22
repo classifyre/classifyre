@@ -34,6 +34,7 @@ from ...models.generated_single_asset_scan_results import (
 from ...models.generated_single_asset_scan_results import (
     SingleAssetScanResults,
 )
+from ...utils.document_columns import record_columns, record_text
 from ..base import BaseSource
 
 logger = logging.getLogger(__name__)
@@ -178,8 +179,6 @@ class MeilisearchSource(BaseSource):
         (docs/prd/QC-query-connectors.md §5.7). Best effort: an index whose
         documents cannot be read has no recorded columns, so SQL asks for a
         new scan rather than guessing them."""
-        from ...utils.document_columns import record_columns
-
         try:
             with self._session() as session:
                 data = self._get(
@@ -279,16 +278,10 @@ class MeilisearchSource(BaseSource):
     def _format_documents(
         index_uid: str, docs: list[dict[str, Any]], offset: int = 0
     ) -> tuple[str, str]:
-        lines = [f"index={index_uid}", f"sampled_documents={len(docs)}", ""]
-        for i, doc in enumerate(docs, start=1 + offset):
-            lines.append(f"document_{i}:")
-            for line in json.dumps(doc, ensure_ascii=False, indent=2).splitlines():
-                lines.append(f"  {line}")
-            lines.append("")
         raw = json.dumps(
             {"index": index_uid, "documents": docs, "offset": offset}, ensure_ascii=False
         )
-        return raw, "\n".join(lines).rstrip()
+        return raw, record_text(docs, offset)
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         index_uid = self._index_lookup.get(asset_id)

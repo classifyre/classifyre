@@ -11,7 +11,9 @@ from __future__ import annotations
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
-from ...utils.sql_files import FILE_FORMATS, file_relation
+from ...utils.sql_files import FILE_FORMATS, file_relation, workbook_relation
+from ...utils.workbook import WorkbookError, WorkbookLimits
+from .arrow import connector_max_rows
 from .base import BindingError, QueryBinding, SourceContext, TableLocation
 
 #: Formats DuckDB reads natively, by the ``format`` of a location.
@@ -26,6 +28,8 @@ class ObjectStorageBinding(QueryBinding):
         super().__init__(source)
         self._storage: Any = None
         self._iceberg_version_guessing = False
+        #: Workbooks this query has read: the next one reads them again.
+        self._workbooks: list[str] = []
 
     def relation(self, conn: Any, location: TableLocation) -> str:
         (key,) = self.require(location, "object_key")
@@ -66,8 +70,25 @@ class ObjectStorageBinding(QueryBinding):
         if location.kind == "file":
             if fmt not in FILE_FORMATS:
                 raise BindingError(f"{fmt or 'These'} files cannot be queried with SQL yet.")
+            if fmt == "xlsx":
+                name = f"__book_{self.source.index}_{len(self._workbooks)}"
+                limits = WorkbookLimits(rows=connector_max_rows(), deadline=self.source.deadline)
+                try:
+                    relation = workbook_relation(conn, uri, name, limits)
+                except WorkbookError as exc:
+                    raise BindingError(str(exc)) from None
+                self._workbooks.append(name)
+                return relation
             return file_relation(conn, fmt, uri)
         raise BindingError(f"Unknown table location kind '{location.kind}'.")
+
+    def reset_query(self, conn: Any) -> None:
+        for name in self._workbooks:
+            try:
+                conn.unregister(name)
+            except Exception:  # pragma: no cover - best effort
+                pass
+        self._workbooks.clear()
 
     def local_paths(self) -> list[str]:
         """A local folder's root; a bucket's URL is remote, so not listed."""

@@ -41,9 +41,13 @@ produces.
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  DuckDB has no built-in connector for Meilisearch, so indexes cannot be
-  queried. Land the data in a bucket as Parquet or Delta to query it.
+<QueryNote type="MEILISEARCH" support="connector">
+
+Each index is a table named `<source>.indexes.<index>`, with one column per
+top-level field; objects read as JSON text. Conditions on the index's filterable
+attributes are sent to Meilisearch. See [Live
+sources](/data-query/#live-sources).
+
 </QueryNote>
 
 ## Configuration

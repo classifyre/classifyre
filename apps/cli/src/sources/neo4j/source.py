@@ -21,13 +21,14 @@ from ...models.generated_single_asset_scan_results import (
 )
 from ...models.generated_single_asset_scan_results import (
     DetectionResult,
-    Location,
     SingleAssetScanResults,
 )
+from ...utils.document_columns import record_columns, record_text, value_type
 from ...utils.file_parser import json_safe_default
 from ...utils.hashing import hash_id, unhash_id
 from ..base import BaseSource
 from ..dependencies import require_module
+from ..tabular_utils import record_location
 
 logger = logging.getLogger(__name__)
 
@@ -275,8 +276,6 @@ class Neo4jSource(BaseSource):
         """The label's columns for SQL: ``element_id`` and the properties of
         a sample of its nodes (docs/prd/QC-query-connectors.md §5.6, §5.7).
         Best effort: none when the nodes cannot be read."""
-        from ...utils.document_columns import record_columns
-
         try:
             with self._session() as session:
                 rows = session.run(
@@ -318,8 +317,6 @@ class Neo4jSource(BaseSource):
     ) -> SingleAssetScanResults | None:
         """One relationship type as a table: its endpoints' ids, its
         properties and its endpoints' labels, sampled."""
-        from ...utils.document_columns import record_columns, value_type
-
         escaped = _escape_label(relationship_type)
         try:
             with self._session() as session:
@@ -590,20 +587,7 @@ class Neo4jSource(BaseSource):
     ) -> tuple[str, str]:
         sampling = self._sampling()
         strategy = sampling.strategy
-        lines = [
-            f"label={ref.database}:{ref.label}",
-            f"sampling_strategy={strategy}",
-            f"sampled_nodes={len(nodes)}",
-            "",
-        ]
-
-        serialized_nodes: list[str] = []
-        for index, props in enumerate(nodes, start=1 + node_offset):
-            serialized = self._serialize_node(props)
-            serialized_nodes.append(serialized)
-            lines.append(f"node_{index}: {serialized}")
-
-        text_content = "\n".join(lines)
+        serialized_nodes = [self._serialize_node(props) for props in nodes]
         raw_content = json.dumps(
             {
                 "database": ref.database,
@@ -614,7 +598,7 @@ class Neo4jSource(BaseSource):
             },
             ensure_ascii=False,
         )
-        return raw_content, text_content
+        return raw_content, record_text(nodes, node_offset)
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         cached = self._content_cache.get(asset_id)
@@ -671,24 +655,11 @@ class Neo4jSource(BaseSource):
         asset: SingleAssetScanResults,
         text_content: str,
     ) -> None:
-        import re as _re
-
+        del text_content
         ref = self._label_lookup.get(asset.hash)
         if not ref:
             return
-
-        node_index: int | None = None
-        for line in text_content.splitlines():
-            match = _re.match(r"^node_(\d+):", line)
-            if match and finding.matched_content in line:
-                node_index = int(match.group(1))
-                break
-
-        path = f"{ref.database}:{ref.label}"
-        if node_index is not None:
-            path += f", node {node_index}"
-
-        finding.location = Location(path=path)
+        finding.location = record_location(f"{ref.database}:{ref.label}", "node", finding.metadata)
 
     def abort(self) -> None:
         logger.info("Aborting Neo4j extraction...")

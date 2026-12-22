@@ -293,6 +293,24 @@
           "mssql"
         ]
       },
+      "ORACLE": {
+        "tier": "extension",
+        "assetKinds": [
+          "table"
+        ],
+        "address": "warehouse",
+        "extensions": [
+          "oracle_scanner"
+        ]
+      },
+      "MONGODB": {
+        "tier": "connector",
+        "assetKinds": [
+          "collection"
+        ],
+        "address": "document",
+        "extensions": []
+      },
       "REDSHIFT": {
         "tier": "connector",
         "assetKinds": [
@@ -1874,6 +1892,23 @@
             "document_count": {
               "type": "integer",
               "description": "Estimated number of documents in the collection"
+            },
+            "columns": {
+              "type": "array",
+              "description": "Top-level document fields of a sample as {name, type} objects (DuckDB type names; objects and mixed lists JSON): the collection's columns for SQL",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Field name"
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Field type"
+                  }
+                }
+              }
             }
           },
           "required": [
@@ -5315,6 +5350,10 @@
         "password": {
           "type": "string",
           "description": "Oracle login password"
+        },
+        "ssl_ca": {
+          "type": "string",
+          "description": "PEM-encoded CA certificate the server's certificate is checked against when protocol is TCPS. Paste the full certificate content (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Leave empty for a certificate from a public CA."
         }
       },
       "required": [
@@ -5323,12 +5362,24 @@
       ],
       "additionalProperties": false
     },
+    "OracleProtocol": {
+      "type": "string",
+      "enum": [
+        "TCP",
+        "TCPS"
+      ],
+      "default": "TCP",
+      "description": "How scans and SQL queries connect. TCP: not encrypted by TLS (default); TCPS: TLS, with the server's certificate and host name always checked. The TCPS listener usually has a port of its own (for example 2484)."
+    },
     "OracleOptionalConnection": {
       "title": "OracleOptionalConnection",
       "label": "Oracle Connection",
       "type": "object",
       "description": "Connection tuning for Oracle.",
       "properties": {
+        "protocol": {
+          "$ref": "#/definitions/OracleProtocol"
+        },
         "connect_timeout_seconds": {
           "type": "integer",
           "minimum": 1,

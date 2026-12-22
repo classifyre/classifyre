@@ -1,6 +1,6 @@
 ---
 title: Oracle
-description: Scan Oracle Database schemas, tables and views — extraction, metadata, view and column lineage from Oracle dependency metadata, and every connection setting.
+description: Scan Oracle Database schemas, tables and views — extraction, metadata, view and column lineage from Oracle dependency metadata, live SQL queries, and every connection setting.
 ---
 
 import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
@@ -26,6 +26,12 @@ objects you want scanned, and `SELECT_CATALOG_ROLE` if you want view lineage.
 
 The Oracle client is bundled in thin mode, so there is no Instant Client
 installation to manage on the scanning host.
+
+**Encryption.** Set **protocol** to `TCPS` and use your listener's TLS port to
+encrypt the connection. The server's certificate is checked, for scans and
+queries alike, against the CA certificate you store on the source or, without
+one, the system's trusted roots. Wallets with client certificates are not
+supported.
 
 ## What Classifyre reads
 
@@ -56,10 +62,18 @@ Oracle scan produced instead of appearing twice. See
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  Oracle has no DuckDB connector. Its ODBC driver is the way in: scan it
-  through an ODBC source instead — the same tables under the same names,
-  queryable.
+<QueryNote type="ORACLE" support="live-database">
+
+What to know when you query Oracle, in full under [SQL over your
+tables](/data-query/#oracle):
+
+- **Use a user that can only read.** Oracle's own privileges apply first;
+  Classifyre's masks and row filters apply on top.
+- **Tables scanned before this was available** need one new scan, which records
+  the column types.
+- `BLOB`, `BFILE`, `LONG`, object and other special columns are left out; the
+  rest of the table can be queried.
+
 </QueryNote>
 
 ## Worth knowing

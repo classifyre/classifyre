@@ -22,13 +22,15 @@ from ...models.generated_single_asset_scan_results import (
 )
 from ...models.generated_single_asset_scan_results import (
     DetectionResult,
-    Location,
     SingleAssetScanResults,
 )
+from ...utils.bson_values import bson_document
+from ...utils.document_columns import record_columns, record_text
 from ...utils.file_parser import json_safe_default
 from ...utils.hashing import hash_id, unhash_id
 from ..base import BaseSource
 from ..dependencies import require_module
+from ..tabular_utils import record_location
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +121,9 @@ class MongoDBSource(BaseSource):
 
         kwargs: dict[str, Any] = {
             "connectTimeoutMS": int(options.connect_timeout_ms or 30000),
+            # A date outside the years Python knows would end the whole read.
+            "datetime_conversion": "DATETIME_AUTO",
+            "tz_aware": True,
         }
         if username:
             kwargs["username"] = username
@@ -301,6 +306,8 @@ class MongoDBSource(BaseSource):
         document_count = self._estimate_document_count(collection_ref)
         if document_count is not None:
             asset_metadata["document_count"] = document_count
+        if columns := self._sample_columns(collection_ref):
+            asset_metadata["columns"] = columns
 
         return SingleAssetScanResults(
             hash=asset_hash,
@@ -397,6 +404,32 @@ class MongoDBSource(BaseSource):
         except Exception:
             return None
 
+    #: Documents a scan reads to record a collection's columns, and for how long.
+    COLUMN_SAMPLE_SIZE = 1000
+    COLUMN_SAMPLE_SECONDS = 30
+
+    def _sample_columns(self, collection_ref: CollectionRef) -> list[dict[str, str]]:
+        """The collection's top-level fields over a random sample, as SQL reads
+        them (docs/prd/QC-query-connectors.md §5.7). Read one by one, never
+        held: a document can be 16 MB. Best effort: a collection that cannot be
+        sampled has no recorded columns, and SQL asks for a new scan."""
+        try:
+            collection = self._client()[collection_ref.database][collection_ref.collection]
+            sample = collection.aggregate(
+                [{"$sample": {"size": self.COLUMN_SAMPLE_SIZE}}],
+                allowDiskUse=True,
+                maxTimeMS=self.COLUMN_SAMPLE_SECONDS * 1000,
+            )
+            return record_columns(bson_document(document) for document in sample)
+        except Exception as exc:
+            logger.warning(
+                "Could not sample %s.%s to record its columns: %s",
+                collection_ref.database,
+                collection_ref.collection,
+                type(exc).__name__,
+            )
+            return []
+
     def _sample_collection_documents(self, collection_ref: CollectionRef) -> list[dict[str, Any]]:
         collection = self._client()[collection_ref.database][collection_ref.collection]
         sampling = self._sampling()
@@ -439,20 +472,7 @@ class MongoDBSource(BaseSource):
         sampling = self._sampling()
 
         strategy = sampling.strategy
-        lines = [
-            f"collection={collection_ref.database}.{collection_ref.collection}",
-            f"sampling_strategy={strategy}",
-            f"sampled_documents={len(documents)}",
-            "",
-        ]
-
-        serialized_documents: list[str] = []
-        for index, document in enumerate(documents, start=1 + doc_offset):
-            serialized = self._serialize_document(document)
-            serialized_documents.append(serialized)
-            lines.append(f"doc_{index}: {serialized}")
-
-        text_content = "\n".join(lines)
+        serialized_documents = [self._serialize_document(document) for document in documents]
         raw_content = json.dumps(
             {
                 "database": collection_ref.database,
@@ -463,7 +483,7 @@ class MongoDBSource(BaseSource):
             },
             ensure_ascii=False,
         )
-        return raw_content, text_content
+        return raw_content, record_text([bson_document(d) for d in documents], doc_offset)
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         cached = self._content_cache.get(asset_id)
@@ -537,24 +557,12 @@ class MongoDBSource(BaseSource):
         asset: SingleAssetScanResults,
         text_content: str,
     ) -> None:
-        import re as _re
-
+        del text_content
         collection_ref = self._collection_lookup.get(asset.hash)
         if not collection_ref:
             return
-
-        doc_index: int | None = None
-        for line in text_content.splitlines():
-            match = _re.match(r"^doc_(\d+):", line)
-            if match and finding.matched_content in line:
-                doc_index = int(match.group(1))
-                break
-
         path = f"{collection_ref.database}.{collection_ref.collection}"
-        if doc_index is not None:
-            path += f", document {doc_index}"
-
-        finding.location = Location(path=path)
+        finding.location = record_location(path, "document", finding.metadata)
 
     def abort(self) -> None:
         logger.info("Aborting MongoDB extraction...")

@@ -129,6 +129,16 @@ class ExtensionConnector(ArrowConnector):
     def load_extension(self, conn: Any) -> None:
         load_pinned_extension(conn, self.extension)
 
+    def described(self, cursor: Any, location: TableLocation, relation: str) -> Any:
+        """The Arrow schema the table reads as (:meth:`column_sql`)."""
+        del location
+        return cursor.sql(f"SELECT * FROM {relation} LIMIT 0").to_arrow_table().schema
+
+    def column_sql(self, location: TableLocation, column: str) -> str:
+        """What the side database selects for a column, named as the column."""
+        del location
+        return quote_identifier(column)
+
     # ── ArrowConnector ─────────────────────────────────────────────────
 
     def schema(self, location: TableLocation) -> Any:
@@ -140,8 +150,7 @@ class ExtensionConnector(ArrowConnector):
         if key not in self._schemas:
             relation = self._relation(location)
             with self._cursor(self.source.deadline) as cursor:
-                described = cursor.sql(f"SELECT * FROM {relation} LIMIT 0")
-                self._schemas[key] = described.to_arrow_table().schema
+                self._schemas[key] = self.described(cursor, location, relation)
         recorded = {name.lower() for name, _ in location.columns}
         # Nanoseconds as microseconds (see ``select``), as PostgreSQL has them.
         fields = [
@@ -180,7 +189,7 @@ class ExtensionConnector(ArrowConnector):
         if converted:
             return self.select_converted(location, request, columns, converted)
         where = self.where_sent(location, request, self.dialect)
-        sql = f"SELECT {', '.join(quote_identifier(c) for c in columns)} FROM {relation}"
+        sql = f"SELECT {', '.join(self.column_sql(location, c) for c in columns)} FROM {relation}"
         return f"{sql} WHERE {where.sql}" if where.sql else sql
 
     def select_converted(

@@ -64,6 +64,20 @@ def _geojson(path: Path) -> None:
     path.write_text(json.dumps({"type": "FeatureCollection", "features": [feature]}))
 
 
+def _workbook(path: Path) -> None:
+    """A title, two sheets that share a column, a header of two lines."""
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    book.active.title = "Q1.2026"
+    for row in (["Quarterly export"], [], ["id", "Access\nKey"], [1, SECRET], [2, "none"]):
+        book.active.append(row)
+    book.create_sheet("Late")
+    for row in (["ACCESS KEY", "paid"], [SECRET, True]):
+        book["Late"].append(row)
+    book.save(path)
+
+
 #: file name → (format, writer, the column the secret is in).
 CASES: dict[str, tuple[str, Any, str]] = {
     "plain.csv": ("csv", lambda p: _copy(p, "HEADER"), "token"),
@@ -89,6 +103,7 @@ CASES: dict[str, tuple[str, Any, str]] = {
     "places.geojson": ("geojson", _geojson, "token"),
     "places.fgb": ("fgb", lambda p: _spatial(p, "FlatGeobuf"), "token"),
     "table.dbf": ("dbf", _dbf, "token"),
+    "book.xlsx": ("xlsx", _workbook, "Access Key"),
 }
 
 

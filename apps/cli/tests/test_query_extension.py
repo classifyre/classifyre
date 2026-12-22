@@ -27,6 +27,7 @@ from src.query.connectors.extension import (  # noqa: E402
     side_memory,
 )
 from src.query.connectors.mssql import MSSQLConnector  # noqa: E402
+from src.query.connectors.oracle import OracleConnector  # noqa: E402
 from src.query.connectors.sql_pushdown import Dialect  # noqa: E402
 from src.query.predicate import Predicate  # noqa: E402
 from src.query.runner import run_query  # noqa: E402
@@ -547,3 +548,120 @@ def test_predicates_are_written_as_literals_duckdb_reads_back_exactly() -> None:
         assert read == value
         assert not isinstance(read, float)
         assert isinstance(read, bool) == isinstance(value, bool)
+
+
+# ── Oracle ─────────────────────────────────────────────────────────────
+
+
+class _OracleSource(_Source):
+    alias = "ora"
+    source_type = "ORACLE"
+
+    def __init__(self, **connection: Any) -> None:
+        super().__init__(**connection)
+        self.recipe |= {
+            "type": "ORACLE",
+            "required": {"host": "ora.example.com", "port": 1521, "service_name": "PROD"},
+        }
+
+
+ORACLE_COLUMNS = (
+    ("ID", "NUMBER(10,0)"),
+    ("NAME", "VARCHAR2(80)"),
+    ("CREATED", "TIMESTAMP(9)"),
+    ("SEEN", "TIMESTAMP(6) WITH TIME ZONE"),
+    ("FL", "FLOAT"),
+    ("DOC", "BFILE"),
+    ("SHAPE", "SDO_GEOMETRY"),
+)
+ORACLE_TABLE = TableLocation(
+    kind="connector", database="PROD", schema="HR", table='EMP"S', columns=ORACLE_COLUMNS
+)
+
+
+def _oracle_request(*predicates: Predicate) -> ScanRequest:
+    return ScanRequest(
+        columns=None, predicates=predicates, deadline=time.monotonic() + 60, stats=ScanStats()
+    )
+
+
+def test_oracle_attaches_read_only_by_a_secret() -> None:
+    conn = _Recorder()
+    OracleConnector(_OracleSource()).attach(conn, "db", "PROD")
+    secret, attach = conn.sql
+    assert "PASSWORD 'p'';{}\"w'" in secret
+    assert "SERVICE_NAME 'PROD'" in secret
+    assert "CONNECT_TIMEOUT 10" in secret
+    assert "READ_TIMEOUT" in secret
+    assert "PROTOCOL" not in secret
+    assert "READ_ONLY" in attach
+    assert "SCHEMA 'READER'" in attach
+    assert "p''" not in attach
+
+
+def test_oracle_over_tls_checks_the_certificate() -> None:
+    source = _OracleSource(protocol="TCPS")
+    source.recipe["masked"]["ssl_ca"] = "-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----"
+    connector = OracleConnector(source)
+    conn = _Recorder()
+    connector.attach(conn, "db", "PROD")
+    assert "PROTOCOL 'tcps'" in conn.sql[0]
+    path = Path(conn.sql[0].partition("TLS_CA_FILE '")[2].partition("'")[0])
+    assert "BEGIN CERTIFICATE" in path.read_text()
+    connector.close()
+    assert not path.exists()
+
+
+def test_oracle_columns_of_unreadable_types_are_left_out() -> None:
+    asked: list[str] = []
+
+    class Cursor:
+        def sql(self, sql: str) -> Any:
+            asked.append(sql)
+            return duckdb.connect().sql("SELECT 1 AS id")
+
+    OracleConnector(_OracleSource()).described(Cursor(), ORACLE_TABLE, "rel")
+    assert "BFILE" not in asked[0]
+    assert '"DOC"' not in asked[0]
+    assert '"SHAPE"' not in asked[0]
+    assert 'CAST("SEEN" AS TIMESTAMPTZ) AS "SEEN"' in asked[0]
+    assert 'CAST("FL" AS DOUBLE) AS "FL"' in asked[0]
+    only_files = TableLocation(
+        kind="connector", database="PROD", schema="HR", table="F", columns=(("DOC", "BFILE"),)
+    )
+    with pytest.raises(ConnectorError, match="type SQL cannot read"):
+        OracleConnector(_OracleSource()).described(Cursor(), only_files, "rel")
+
+
+def test_oracle_s_own_sql_holds_names_only() -> None:
+    connector = OracleConnector(_OracleSource())
+    connector._attached["PROD"] = "__side_0"
+    connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema(
+        [("ID", pa.int64()), ("NAME", pa.string()), ("CREATED", pa.timestamp("ns"))]
+    )
+    value = "x' OR 1=1 --"
+    sql = connector.select_converted(
+        ORACLE_TABLE,
+        _oracle_request(Predicate("NAME", "=", value)),
+        ("ID", "CREATED"),
+        ("CREATED",),
+    )
+    statement, _, params = sql.partition(", {")
+    assert 'FROM "HR"."EMP""S" WHERE "NAME" = :1' in statement
+    assert value.replace("'", "''") not in statement
+    assert params == "'1': 'x'' OR 1=1 --'})"
+    assert 'AS TIMESTAMP(6)) AS "CREATED"' in statement
+
+
+def test_oracle_errors_are_reduced_to_their_code() -> None:
+    connector = OracleConnector(_OracleSource())
+    for raised, says in (
+        ("ORA-01017: invalid username/password; reader@secret-host", "ORA-01017"),
+        ("ORA-12345: near 'secret-value'", "ORA-12345"),
+        ("Oracle TCP read timed out for secret", "in time"),
+        ("Oracle TCP connection to secret refused", "unreachable"),
+        ("Oracle timestamp 1500 secret", "could not be read"),
+    ):
+        message = connector._safe(Exception(raised))
+        assert says in message
+        assert "secret" not in message

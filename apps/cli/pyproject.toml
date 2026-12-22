@@ -385,7 +385,9 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = [
+    "bson.*",
     "neo4j.*",
+    "pymongo.*",
 ]
 ignore_missing_imports = true
 

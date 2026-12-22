@@ -312,6 +312,11 @@ class BaseTabularSource(BaseSource):
         """Whether the default listing returns views as well as base tables."""
         return False
 
+    def _is_internal_schema(self, schema: str) -> bool:
+        """A schema of the database's own, left out whatever the scope says."""
+        del schema
+        return False
+
     def _list_tables_for_database(self, database: str) -> list[TableRef]:
         """Discover tables in *database*.  Default uses ``information_schema.tables``."""
         table_types = ("BASE TABLE", "VIEW") if self._include_views_enabled() else ("BASE TABLE",)
@@ -334,7 +339,7 @@ class BaseTabularSource(BaseSource):
             for schema_name, table_name, table_type in cursor.fetchall():
                 if not isinstance(schema_name, str) or not isinstance(table_name, str):
                     continue
-                if schema_name in schema_denylist:
+                if schema_name in schema_denylist or self._is_internal_schema(schema_name):
                     continue
                 if schema_allowlist and schema_name not in schema_allowlist:
                     continue

@@ -967,6 +967,19 @@ class OracleMasked(BaseModel):
     )
     username: str = Field(..., description='Oracle login username')
     password: str = Field(..., description='Oracle login password')
+    ssl_ca: str | None = Field(
+        None,
+        description="PEM-encoded CA certificate the server's certificate is checked against when protocol is TCPS. Paste the full certificate content (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Leave empty for a certificate from a public CA.",
+    )
+
+
+class OracleProtocol(StrEnum):
+    """
+    How scans and SQL queries connect. TCP: not encrypted by TLS (default); TCPS: TLS, with the server's certificate and host name always checked. The TCPS listener usually has a port of its own (for example 2484).
+    """
+
+    TCP = 'TCP'
+    TCPS = 'TCPS'
 
 
 class OracleOptionalConnection(BaseModel):
@@ -977,6 +990,7 @@ class OracleOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
+    protocol: OracleProtocol | None = 'TCP'
     connect_timeout_seconds: int | None = Field(
         10, description='Connection timeout in seconds', ge=1, le=120
     )

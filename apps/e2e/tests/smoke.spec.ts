@@ -313,15 +313,16 @@ test.describe.serial("smoke with sign-in", () => {
   // The scan made the fixture's orders.csv a table asset.
   type CatalogTable = { assetId: string; name: string; sqlName: string; canQuery: boolean };
   type QueryRun = { id: string; status: string; rowCount: number | null; error: { code: string } | null };
-  const ordersTable = async (api: Api) => {
+  const fileTable = async (api: Api, file: string) => {
     const catalog = await api.ok<{ sources: Array<{ tables: CatalogTable[] }> }>(
       "GET",
       `/${SLUG}/data-query/catalog`,
     );
-    const table = catalog.sources.flatMap((s) => s.tables).find((t) => t.name === "orders.csv");
-    expect(table, "orders.csv in the SQL catalog").toBeTruthy();
+    const table = catalog.sources.flatMap((s) => s.tables).find((t) => t.name === file);
+    expect(table, `${file} in the SQL catalog`).toBeTruthy();
     return table!;
   };
+  const ordersTable = (api: Api) => fileTable(api, "orders.csv");
   const finished = async (api: Api, id: string) => {
     await expect
       .poll(async () => (await api.ok<QueryRun>("GET", `/${SLUG}/query-runs/${id}`)).status, {
@@ -377,6 +378,34 @@ test.describe.serial("smoke with sign-in", () => {
       sql: "SELECT * FROM read_csv('/etc/passwd')",
     });
     expect(refused.error?.code).toBe("function_not_allowed");
+  });
+
+  test("the admin queries an Excel workbook, joined with the other file", async () => {
+    const { page, api } = admin;
+    const orders = await ordersTable(api);
+    const returns = await fileTable(api, "returns.xlsx");
+    expect(returns.canQuery).toBe(true);
+    // Both sheets are one table; the title above January's header is not a row.
+    const run = await api.ok<QueryRun>("POST", `/${SLUG}/query-runs`, {
+      sql:
+        `SELECT r.sheet, o.region, r.refund FROM ${returns.sqlName} r ` +
+        `JOIN ${orders.sqlName} o ON o.order_id = r.order_id ORDER BY r.order_id`,
+      format: "csv",
+    });
+    expect((await finished(api, run.id)).status).toBe("SUCCESS");
+    const file = await page.request.fetch(`${BASE_URL}/api/${SLUG}/query-runs/${run.id}/result`);
+    const rows = (await file.text()).trim().split(/\r?\n/);
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toBe("January,north,20.5");
+    expect(rows[3]).toMatch(/^February,/);
+  });
+
+  test("the source catalogue says what can be queried", async () => {
+    const { page } = admin;
+    await page.goto(`/${SLUG}/sources/new`);
+    const mark = (type: string) => page.getByTestId(`source-query-${type}`);
+    await expect(mark("ORACLE")).toHaveAttribute("data-queryable", "true", { timeout: 60_000 });
+    await expect(mark("JIRA")).toHaveAttribute("data-queryable", "false");
   });
 
   test("psql connects with the command the app shows", async () => {

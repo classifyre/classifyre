@@ -9,6 +9,7 @@ from ...models.generated_input import (
     PostgreSQLOptionalScope,
     SamplingConfig,
 )
+from ...utils.postgres_relatives import INTERNAL_DATABASES, is_cockroachdb, is_internal_schema
 from ...utils.postgres_tls import PostgresTls
 from ..dependencies import require_module
 from ..tabular_base import BaseTabularSource
@@ -140,6 +141,9 @@ class PostgreSQLSource(BaseTabularSource):
         denylist = {s.strip() for s in configured if s.strip()}
         return denylist if denylist else set(_DEFAULT_EXCLUDED_SCHEMAS)
 
+    def _is_internal_schema(self, schema: str) -> bool:
+        return is_internal_schema(schema)
+
     def _table_allowlist(self) -> set[str]:
         include_tables = self._scope_options().include_tables or []
         return {item.strip().lower() for item in include_tables if item.strip()}
@@ -236,6 +240,12 @@ class PostgreSQLSource(BaseTabularSource):
                     and database_name not in excluded
                 ):
                     databases.append(database_name)
+            if INTERNAL_DATABASES & set(databases):
+                # Only CockroachDB's: elsewhere it is a name like any other.
+                cursor.execute("SELECT version()")
+                row = cursor.fetchone()
+                if row and is_cockroachdb(str(row[0])):
+                    databases = [name for name in databases if name not in INTERNAL_DATABASES]
 
         return databases if databases else [maintenance_database]
 
@@ -420,7 +430,7 @@ class PostgreSQLSource(BaseTabularSource):
         for schema_name, view_name in rows:
             if not isinstance(schema_name, str) or not isinstance(view_name, str):
                 continue
-            if schema_name in schema_denylist or schema_name in _DEFAULT_EXCLUDED_SCHEMAS:
+            if schema_name in schema_denylist or is_internal_schema(schema_name):
                 continue
             if schema_allowlist and schema_name not in schema_allowlist:
                 continue

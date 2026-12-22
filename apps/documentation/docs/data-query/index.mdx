@@ -30,9 +30,10 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 
 | Source | What becomes a table |
 | --- | --- |
-| PostgreSQL, MySQL | Every scanned table and view |
+| PostgreSQL (also TimescaleDB, CockroachDB), MySQL (also MariaDB, TiDB) | Every scanned table and view |
 | Databricks | Every scanned Unity Catalog table stored as Delta (not views) — see [Databricks](#databricks) |
 | Microsoft SQL Server | Every scanned table and view, read live — see [SQL Server](#sql-server) |
+| Oracle | Every scanned table and view, read live — see [Oracle](#oracle) |
 | Snowflake | Every scanned table and view, read live — see [Snowflake](#snowflake) |
 | Google BigQuery | Every scanned table and view, read live — see [BigQuery](#bigquery) |
 | Amazon Redshift | Every scanned table and view, read live — see [Redshift](#redshift) |
@@ -41,6 +42,7 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | Delta Sharing | Every scanned shared table, as `<source>."<share>.<schema>".<table>` — read live from the files the sharing server signs, see [Delta Sharing](/sources/delta-sharing) |
 | S3-compatible storage, Azure Blob, Google Cloud Storage, Local folder | Delta and Iceberg tables, and the [files](#files-in-a-bucket-or-folder) below |
 | Meilisearch | Every scanned index, as `<source>.indexes.<index>` — read live, see [Live sources](#live-sources) |
+| MongoDB | Every scanned collection and view, as `<source>.<database>.<collection>` — read live, see [Live sources](#live-sources) |
 | Neo4j | Every node label, as `<source>.nodes.<label>`, and every relationship type, as `<source>.relationships.<type>` — read live |
 | Salesforce | Every scanned SObject, as `<source>.objects.<sobject>`, and every Analytics report, as `<source>.reports.<report>` — read live |
 | HubSpot | Every scanned CRM object, as `<source>.objects.<object>`, and every list, as `<source>.lists.<list>` — read live |
@@ -54,17 +56,18 @@ SQL runs on DuckDB. A source is queryable when DuckDB has a built-in way to reac
 | --- | --- | --- |
 | Parquet | `.parquet` | Reads only the columns and row groups a query needs. |
 | CSV, TSV | `.csv`, `.tsv` | Header and column types are detected. The file has to be UTF-8. |
+| Excel | `.xlsx` | All sheets as one table — see [Excel](#excel). |
 | JSON Lines | `.jsonl`, `.ndjson` | One JSON object per line. |
 | JSON | `.json` | A file holding an array of objects (or one object) is one row per object. |
 | Avro | `.avro` | |
 | Geospatial | `.geojson`, `.fgb` (FlatGeobuf), `.dbf` (the table of a shapefile) | One row per feature; the geometry column is WKT text, for example `POINT (1 2)`. |
 | Delta, Iceberg tables | a table folder | Read as they are now, not as the last scan saw them. |
 
-These are what DuckDB can read straight from a bucket without downloading the object. A file of another format is listed with the reason it cannot be queried yet:
+A file of another format is listed with the reason it cannot be queried yet:
 
 | Format | Why not |
 | --- | --- |
-| Excel (`.xlsx`, `.xls`, `.ods`) | DuckDB's spreadsheet reader stalls on objects in a bucket, and a title row above the header costs it columns. |
+| Older and other spreadsheets (`.xls`, `.ods`) | Not supported yet: save them as `.xlsx`. |
 | SQLite, GeoPackage (`.sqlite`, `.db`, `.gpkg`) | SQLite files can only be opened from a local disk. |
 | DuckDB database files, ORC, Arrow IPC (`.arrow`), Vortex | Not readable from a bucket by the query engine yet. |
 | Lance, Hudi and Paimon tables | Not supported yet. |
@@ -73,6 +76,15 @@ These are what DuckDB can read straight from a bucket without downloading the ob
 Scans read all of these (see [File formats](/sources/file-formats/)); SQL is the narrower list.
 
 A scan records each file's columns, and a [SQL connection](/sql-connections) (Power BI, Excel, DBeaver, `psql`) serves a file only with them: a file added or changed since the last scan has none until the next one. A JSON or geospatial file larger than 64 MB can be queried on the Query data page but gets no columns, so SQL connections cannot serve it; nor can a source whose scope reads no content.
+
+### Excel
+
+A workbook is **one table**, read the way a scan reads it, so a mask set on a column covers that column on every sheet.
+
+- **Sheets:** the rows of all sheets, one below the other. The first column, `sheet`, holds the sheet's name (`WHERE sheet = 'Vienna'`). Sheets that share a column name share the column; a column a sheet does not have is empty in its rows.
+- **Header:** found even when a title or blank lines sit above it. Those lines are not part of the table.
+- **Types:** a column is a number, date or yes/no column only when every value in it is one; otherwise it is text. Formulas read as the value Excel last saved.
+- **Limits:** a file of at most 32 MB, 512 MB unpacked, 1,000,000 rows and 5,000,000 cells. A larger workbook is refused with a message that names the limit, never read in part: save it as Parquet or CSV. Every query reads the whole file, so a workbook of a few thousand rows answers quickly and one of 300,000 rows takes about 20 seconds: for large tables, Parquet is far faster.
 
 ### Databricks
 
@@ -102,6 +114,20 @@ A [SQL Server source](/sources/mssql/) is read live while the query runs, with t
 - **Domain sign-in** (authentication mode *LDAP*) does not work for SQL queries. Use a SQL Server login.
 
 Classifyre reads SQL Server with `mssql`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach, but it runs in the query's process: to give these queries a pod of their own, add `MSSQL` to `queryWorker.jobOnlySourceTypes` (each then takes a few seconds longer to start).
+
+### Oracle
+
+An [Oracle source](/sources/oracle/) is read live with the scan's user, and works like [SQL Server](#sql-server) above: only the columns it needs, conditions sent only where they cannot lose a row, every row checked again here, and never a condition on a masked column. What is different:
+
+- **Use a user that can only read** (`CREATE SESSION` and `SELECT` on what you scan). Oracle's own privileges and policies apply first.
+- **Scan once after this release.** Queries need the column types, which earlier scans did not record. Tables without them are listed with that reason.
+- **Text:** Oracle has no empty text, it is `NULL` there and here. A `CHAR` column keeps its padding, so `region = 'EU'` does not find `EU` stored in a `CHAR(4)`: compare with `rtrim(region)`.
+- **Numbers:** `NUMBER(p,s)` keeps every digit. A `NUMBER` declared without a precision reads as a floating-point number, so digits after about the fifteenth are rounded.
+- **Times** have six decimal places. Dates from year 1 to 9999 work, including `9999-12-31`.
+- **Columns that are left out:** `BLOB`, `BFILE`, `LONG`, object types and others SQL cannot read. The rest of the table can be queried.
+- **Encrypted connections** use the source's `TCPS` setting and check the server's certificate.
+
+Classifyre reads Oracle with `oracle_scanner`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach. To give these queries a pod of their own, add `ORACLE` to `queryWorker.jobOnlySourceTypes`.
 
 ### Snowflake
 
@@ -135,10 +161,10 @@ A [Redshift source](/sources/redshift/) is read live with the scan's sign-in (a 
 
 ### Live sources
 
-Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
+MongoDB, Meilisearch, Neo4j, Salesforce, HubSpot, Microsoft Dynamics 365, and Attio have no files or SQL engine for DuckDB to read, so a query reads them through their own API while it runs, with the source's own credentials, and always sees them as they are now.
 
-- **Columns are what the scan recorded.** A Meilisearch index's columns are the top-level fields of its documents (an object reads as its JSON text, a list of text or numbers as a list); a Neo4j label's are its nodes' properties and `element_id`; a CRM object's, list's, report's, or saved view's columns come from its API schema metadata (with lookups, timestamps, and Attio multiselect lists mapped to typed columns). A Neo4j relationship type has `source_element_id` and `target_element_id`, `source_id` and `target_id` (the start and end nodes' `id` property, when every node the scan sampled has one), its own properties, and `source_label` and `target_label`. A field added after the last scan is not there until the next scan; a table scanned before this release asks for one.
-- **Filters go to the source where it can apply them.** Conditions such as `genre = 'Drama'`, `year >= 2015` or `country IN ('AT', 'DE')` are sent to Meilisearch, on its filterable attributes (not `<>` on text: Meilisearch compares text without case). Neo4j gets conditions on number, boolean and date properties and on the ids and labels; a condition on a text property is applied here, because Neo4j would compare a property stored as a number with the text you wrote. CRM connectors push safe predicates to SOQL (`WHERE`), HubSpot Search, Dataverse OData (`$filter`), and Attio query endpoints — withholding `<>` and text range comparisons (`<`, `<=`, `>`, `>=`) on string columns so collation differences never drop rows, and automatically falling back to an unfiltered scan when a field is non-filterable or when a HubSpot Search result exceeds HubSpot's 10,000-row search window. Only the columns the query uses are fetched where the API supports projection; a `LIMIT` stops reading after the first page. Everything is checked again before you see it, so the answer is the same whether or not the source could filter. A condition on a masked column is never sent to the source.
+- **Columns are what the scan recorded.** A Meilisearch index's columns are the top-level fields of its documents (an object reads as its JSON text, a list of text or numbers as a list), and a MongoDB collection's are those of up to 1,000 documents the scan sampled, with an `ObjectId` as its 24 characters; a Neo4j label's are its nodes' properties and `element_id`; a CRM object's, list's, report's, or saved view's columns come from its API schema metadata (with lookups, timestamps, and Attio multiselect lists mapped to typed columns). A Neo4j relationship type has `source_element_id` and `target_element_id`, `source_id` and `target_id` (the start and end nodes' `id` property, when every node the scan sampled has one), its own properties, and `source_label` and `target_label`. A field added after the last scan is not there until the next scan; a table scanned before this release asks for one.
+- **Filters go to the source where it can apply them.** Conditions such as `genre = 'Drama'`, `year >= 2015` or `country IN ('AT', 'DE')` are sent to Meilisearch, on its filterable attributes (not `<>` on text: Meilisearch compares text without case). MongoDB gets conditions its own rules cannot answer with too few documents, so a lookup on an indexed field such as `_id` stays fast. Neo4j gets conditions on number, boolean and date properties and on the ids and labels; a condition on a text property is applied here, because Neo4j would compare a property stored as a number with the text you wrote. CRM connectors push safe predicates to SOQL (`WHERE`), HubSpot Search, Dataverse OData (`$filter`), and Attio query endpoints — withholding `<>` and text range comparisons (`<`, `<=`, `>`, `>=`) on string columns so collation differences never drop rows, and automatically falling back to an unfiltered scan when a field is non-filterable or when a HubSpot Search result exceeds HubSpot's 10,000-row search window. Only the columns the query uses are fetched where the API supports projection; a `LIMIT` stops reading after the first page. Everything is checked again before you see it, so the answer is the same whether or not the source could filter. A condition on a masked column is never sent to the source.
 - **Joins read each side.** A join on a key (`r.source_id = c.id`) is not sent to the source: the live table is read with its own conditions, then joined. Give it a condition of its own on a large table.
 - **One query reads at most 1,000,000 rows from a live table.** More is refused with a message naming the table, never answered on part of it (operators: `CLASSIFYRE_QUERY_CONNECTOR_MAX_ROWS`).
 - **What it cost is shown.** After the query the toolbar says how many live tables, requests and rows it took; hover for each table, the filters sent to it, and the bytes the source read and billed when it reports them. An AI agent gets the same from `query_data`. A request is any call to the source: an API call, a statement, or a page of rows.
@@ -158,7 +184,7 @@ How to write the two functions: [SQL over the source](/sources/custom-connectors
 
 ### Sources that cannot be queried
 
-DuckDB has no built-in connector for Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch or Kafka, so their tables are listed with the reason. Oracle and any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
+There is no way to query Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch or Kafka yet, so their tables are listed with the reason. Any other database with an ODBC driver can be reached through an [ODBC source](/sources/odbc/) instead. The same holds for sources of documents and messages (Confluence, Jira, SharePoint, Slack and the like): they have no tables. Use the source's own query tool, or land the data in a bucket as Parquet or Delta.
 
 A MySQL source set to verify the server's certificate (**SSL mode** *Verify CA* or *Verify identity*) is queried the same way it is scanned: the query checks the server's certificate against the CA you stored on the source (or the system's trusted roots when there is none), and fails to connect if it does not match.
 

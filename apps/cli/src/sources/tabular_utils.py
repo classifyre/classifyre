@@ -258,3 +258,14 @@ def table_format_from(declared: str | None, *, is_view: bool = False) -> str:
     if text in ("external", "external table", "external_table"):
         return "external"
     return "native"
+
+
+def record_location(path: str, noun: str, metadata: dict[str, Any] | None) -> Location:
+    """Where in a sampled record a finding is: ``crm.people, document 3``,
+    with the field it is in (``utils/document_columns.record_text``)."""
+    found = metadata or {}
+    row, column = found.get("tabular_row_index"), found.get("tabular_column_name")
+    return Location(
+        path=f"{path}, {noun} {row}" if row is not None else path,
+        description=f"column {column}" if column else None,
+    )

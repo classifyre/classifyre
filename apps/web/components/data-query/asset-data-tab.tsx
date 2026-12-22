@@ -8,7 +8,7 @@ import { Spinner } from "@workspace/ui/components/spinner";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCan } from "@/hooks/use-me";
 import { useNsPath } from "@/lib/ns-path";
-import { isQueryableSourceType } from "@/lib/schema-loader";
+import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import {
   previewSql,
   type QueryCatalog,

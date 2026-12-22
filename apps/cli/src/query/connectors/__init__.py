@@ -45,6 +45,8 @@ _BINDINGS: dict[str, tuple[str, str]] = {
     "NEO4J": ("neo4j", "Neo4jConnector"),
     "CUSTOM": ("custom", "CustomConnector"),
     "MSSQL": ("mssql", "MSSQLConnector"),
+    "ORACLE": ("oracle", "OracleConnector"),
+    "MONGODB": ("mongodb", "MongoDBConnector"),
     "SNOWFLAKE": ("snowflake", "SnowflakeConnector"),
     "BIGQUERY": ("bigquery", "BigQueryConnector"),
     "REDSHIFT": ("redshift", "RedshiftConnector"),
@@ -81,6 +83,9 @@ _SOURCE_GROUPS: dict[str, tuple[str, ...]] = {
     "CUSTOM": (),
     # Read by a pinned extension: the scan's driver (pymssql) is not imported.
     "MSSQL": (),
+    # The same: neither is oracledb.
+    "ORACLE": (),
+    "MONGODB": ("mongodb",),
     "SNOWFLAKE": ("snowflake",),
     "BIGQUERY": ("bigquery",),
     "REDSHIFT": ("redshift",),

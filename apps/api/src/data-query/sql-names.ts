@@ -24,6 +24,8 @@ export type AddressStrategy =
   | 'search_index'
   /** Graphs read live: `<source>.nodes.<label>`, `<source>.relationships.<type>`. */
   | 'graph'
+  /** Document databases read live: `<source>.<database>.<collection>`. */
+  | 'document'
   /** CRM objects, lists, saved views and reports read live via REST/SOQL/OData. */
   | 'crm'
   /** Databases read live with typed columns: `<source>.<schema>.<table>`. */
@@ -99,6 +101,18 @@ export function joinsDatabasesInSchema(sourceType: string): boolean {
   );
 }
 
+/**
+ * Sources whose tables are documents or graph nodes, not rows with declared
+ * columns. Their scans have to say which field a finding is in; one that says
+ * none can be covered by no mask.
+ */
+export function readsRecords(sourceType: string): boolean {
+  const address = declarationOf(sourceType)?.address;
+  return (
+    address === 'search_index' || address === 'graph' || address === 'document'
+  );
+}
+
 /** The built-in source of Data Products (RFC-DP-001) and its SQL name. */
 export const DATA_PRODUCT_SOURCE_TYPE = 'DATA_PRODUCT';
 export const DATA_PRODUCT_SQL_NAME = 'products';
@@ -130,6 +144,7 @@ const FILE_FORMATS: Record<string, string> = {
   'application/geo+json': 'geojson',
   'application/vnd.flatgeobuf': 'fgb',
   'application/vnd.dbf': 'dbf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
 };
 
 const FILE_FORMATS_BY_EXTENSION: Record<string, string> = {
@@ -143,6 +158,7 @@ const FILE_FORMATS_BY_EXTENSION: Record<string, string> = {
   geojson: 'geojson',
   fgb: 'fgb',
   dbf: 'dbf',
+  xlsx: 'xlsx',
 };
 
 /** Names DuckDB keeps for itself, never given to a source. */
@@ -419,6 +435,22 @@ export function tableAddress(
   if (address === 'search_index') {
     const index = text(metadata.index_name) ?? name;
     return connectorAddress('indexes', index, metadata);
+  }
+  if (address === 'document') {
+    // <source>.<database>.<collection>.
+    const collection = text(metadata.collection) ?? name;
+    const s = database ?? 'main';
+    if (!database || collection.startsWith('system.')) {
+      return {
+        schema: s,
+        table: collection,
+        location: null,
+        reason: database
+          ? 'MongoDB’s own system collections cannot be queried.'
+          : 'Scan the source again to locate it.',
+      };
+    }
+    return connectorAddress(s, collection, metadata);
   }
   if (address === 'graph') {
     if (assetType === 'relationship') {

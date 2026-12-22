@@ -10,8 +10,11 @@ from __future__ import annotations
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
+from ...utils.postgres_relatives import is_cockroachdb, is_internal_schema
 from ...utils.postgres_tls import PostgresTls, PostgresTlsError
 from .base import BindingError, QueryBinding, SourceContext, TableLocation, endpoint_label
+
+_PLAIN_QUERIES = "PLAIN_QUERY_BINARY"
 
 
 def conninfo(values: dict[str, Any]) -> str:
@@ -55,6 +58,11 @@ class PostgresBinding(QueryBinding):
 
     def relation(self, conn: Any, location: TableLocation) -> str:
         database, schema, table = self.require(location, "database", "schema", "table")
+        if is_internal_schema(schema):
+            # Also for a table a scan listed before these were left out.
+            raise BindingError(
+                f"Tables of the database's own schema {schema} cannot be queried with SQL."
+            )
         alias = self._attached.get(database)
         if alias is None:
             self.load(conn, "postgres")
@@ -90,7 +98,28 @@ class PostgresBinding(QueryBinding):
                 lines = [line.strip() for line in reason.splitlines() if line.strip()]
                 raise BindingError("; ".join(lines)) from None
             self._attached[database] = alias
+            self._choose_query_mode(conn, alias)
         return ".".join(quote_identifier(part) for part in (alias, schema, table))
+
+    @staticmethod
+    def _choose_query_mode(conn: Any, alias: str) -> None:
+        """CockroachDB has no binary ``COPY``, which is how the scanner reads:
+        plain queries, then, for every PostgreSQL source of this session (the
+        setting has no narrower scope; they read the same, less in parallel).
+        Asked by a plain query, which every server answers."""
+        [(mode,)] = conn.execute("SELECT current_setting('pg_query_mode')").fetchall()
+        if mode == _PLAIN_QUERIES:
+            return
+        conn.execute(f"SET pg_query_mode = '{_PLAIN_QUERIES}'")
+        try:
+            rows = conn.execute(
+                f"SELECT * FROM postgres_query({sql_literal(alias)}, 'SELECT version()')"
+            ).fetchall()
+        except Exception:
+            # The query itself says what is wrong with the server.
+            rows = []
+        if not (rows and is_cockroachdb(str(rows[0][0]))):
+            conn.execute(f"SET pg_query_mode = {sql_literal(str(mode))}")
 
     def close(self) -> None:
         self._tls.close()

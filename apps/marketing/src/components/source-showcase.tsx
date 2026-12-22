@@ -77,6 +77,10 @@ export function SourceCatalogSection({ locale = "en" }: { locale?: Locale }) {
         sources: t("catalog.sources"),
         searchPlaceholder: t("catalog.searchPlaceholder"),
         clear: t("catalog.clear"),
+        queryable: t("catalog.queryable"),
+        queryableHint: t("catalog.queryableHint"),
+        scanOnly: t("catalog.scanOnly"),
+        scanOnlyHint: t("catalog.scanOnlyHint"),
       }}
       emptyTitle={t("catalog.emptyTitle")}
       emptyDescription={t("catalog.emptyDescription")}

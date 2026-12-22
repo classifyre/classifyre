@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCan } from "@/hooks/use-me";
-import { isQueryableSourceType } from "@/lib/schema-loader";
+import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import {
   catalogOfSource,
   previewSql,

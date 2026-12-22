@@ -34,6 +34,14 @@ class LineCell:
     column_name: str
 
 
+def is_plain_column(name: str) -> bool:
+    """Whether a line ``  <name>: value`` is read back as that column's cell."""
+    if name.splitlines() != [name]:
+        return False
+    match = _CELL_RE.match(f"  {name}: x")
+    return match is not None and match.group(1) == name.strip() == name
+
+
 def cells_of_lines(lines: list[str]) -> list[LineCell | None]:
     """For each line, the cell it is part of; None outside any cell.
 

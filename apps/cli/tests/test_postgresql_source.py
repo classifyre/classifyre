@@ -673,3 +673,65 @@ def test_postgresql_leaves_materialized_views_out_without_views(
     monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _CatalogConnection())
 
     assert all(t.object_type == "TABLE" for t in source._list_tables_for_database("app"))
+
+
+def test_internal_schemas_are_left_out_whatever_the_scope_says(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # TimescaleDB keeps a table's rows a second time in chunks that no mask or
+    # row rule covers; CockroachDB's crdb_internal holds other people's queries.
+    class _Cursor(_CatalogCursor):
+        def execute(self, query: str, params: Any = None) -> None:
+            super().execute(query, params)
+            if "information_schema.tables" in query:
+                self._rows = [
+                    (schema, "t", "BASE TABLE")
+                    for schema in ("_timescaledb_internal", "crdb_internal", "pg_temp_3", "shop")
+                ]
+
+    class _Connection(_CatalogConnection):
+        def cursor(self) -> _CatalogCursor:  # type: ignore[override]
+            return _Cursor()
+
+    source = PostgreSQLSource(
+        _recipe(
+            optional={
+                "scope": {
+                    "database": "app",
+                    "include_views": False,
+                    "exclude_schemas": ["other"],
+                    "include_schemas": ["shop", "_timescaledb_internal"],
+                }
+            }
+        )
+    )
+    monkeypatch.setattr(source, "_get_cached_connection", lambda _database: _Connection())
+    assert [t.schema for t in source._list_tables_for_database("app")] == ["shop"]
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("CockroachDB CCL v25.4.2", ["app_db"]),
+        ("PostgreSQL 17.2 on x86_64", ["app_db", "system"]),
+    ],
+)
+def test_a_database_called_system_is_internal_only_to_cockroachdb(
+    monkeypatch: pytest.MonkeyPatch, version: str, expected: list[str]
+) -> None:
+    class _Cursor(_CatalogCursor):
+        def fetchall(self) -> list[tuple[Any, ...]]:
+            return [("app_db",), ("system",)]
+
+        def fetchone(self) -> tuple[str]:
+            return (version,)
+
+    class _Connection(_CatalogConnection):
+        autocommit = True
+
+        def cursor(self) -> _CatalogCursor:  # type: ignore[override]
+            return _Cursor()
+
+    source = PostgreSQLSource(_recipe(optional={"scope": {"include_all_databases": True}}))
+    monkeypatch.setattr(source, "_connect", lambda _db: _Connection())
+    assert source._resolve_databases() == expected

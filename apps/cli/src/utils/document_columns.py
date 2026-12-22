@@ -8,6 +8,8 @@ DuckDB's names:
 
 * text, whole numbers, decimals, booleans: ``VARCHAR``, ``BIGINT``,
   ``DOUBLE``, ``BOOLEAN`` (whole numbers mixed with decimals: ``DOUBLE``);
+* exact decimals: ``DECIMAL(38,10)`` when they fit it, else ``VARCHAR``
+  (whole numbers mixed with them: ``DECIMAL(38,10)``);
 * a list of one scalar type: that type with ``[]`` (``VARCHAR[]``);
 * objects, mixed lists, and fields of more than one type: ``JSON``, read as
   their JSON text;
@@ -17,10 +19,24 @@ DuckDB's names:
 from __future__ import annotations
 
 import datetime
-from collections.abc import Iterable
+import json
+from collections.abc import Iterable, Sequence
+from decimal import Decimal
 from typing import Any
 
 from .file_metadata import build_columns
+
+#: DuckDB's widest decimal, with room for 28 digits before the point.
+DECIMAL = "DECIMAL(38,10)"
+
+
+def _fits_decimal(value: Decimal) -> bool:
+    if not value.is_finite():
+        return False
+    if value.is_zero():
+        return True
+    exponent = value.normalize().as_tuple().exponent
+    return isinstance(exponent, int) and exponent >= -10 and value.adjusted() < 28
 
 
 def native(value: Any) -> Any:
@@ -48,6 +64,8 @@ def value_type(value: Any) -> str | None:
         return "BIGINT"
     if isinstance(value, float):
         return "DOUBLE"
+    if isinstance(value, Decimal):
+        return DECIMAL if _fits_decimal(value) else "VARCHAR"
     if isinstance(value, str):
         return "VARCHAR"
     if isinstance(value, datetime.datetime):
@@ -70,6 +88,8 @@ def _merge(types: Iterable[str | None]) -> str | None:
         return seen.pop()
     if seen == {"BIGINT", "DOUBLE"}:
         return "DOUBLE"
+    if seen == {"BIGINT", DECIMAL}:
+        return DECIMAL
     if seen == {"BIGINT[]", "DOUBLE[]"}:
         return "DOUBLE[]"
     return "JSON"
@@ -87,3 +107,50 @@ def record_columns(records: Iterable[dict[str, Any]]) -> list[dict[str, str]]:
             types[name].append(value_type(value))
     merged = {name: _merge(types[name]) or "VARCHAR" for name in order}
     return build_columns(order, merged)
+
+
+def record_text(records: Sequence[dict[str, Any]], offset: int = 0) -> str:
+    """Records as detectors read table rows (``detectors/tabular_lines.py``)::
+
+        row_1:
+          email: ana@example.com
+          contact: {"mail": "office@example.com"}
+
+    A finding is then tagged with the field it is in, which is the only thing
+    column masks go by: scanned as one JSON text, a record's personal data
+    classifies no column, and SQL would show it in clear.
+
+    A field whose name cannot be read back from its line (it holds a line
+    break, or starts with a space) comes first, on a line that is no cell. A
+    finding in it names no field, so the API closes the table instead of
+    masking some other column.
+    """
+    from ..detectors.tabular_lines import is_plain_column
+
+    lines: list[str] = []
+    for index, record in enumerate(records, start=1 + offset):
+        lines.append(f"row_{index}:")
+        plain = {name: is_plain_column(name) for name in record}
+        for name in sorted(record, key=lambda n: plain[n]):
+            label = name if plain[name] else f": {json.dumps(name, ensure_ascii=False)}"
+            first, *rest = field_text(record[name]).splitlines() or [""]
+            lines.append(f"  {label}: {first}")
+            lines.extend(f"    {line}" for line in rest)
+        lines.append("")
+    return "\n".join(lines).rstrip()
+
+
+def field_text(value: Any) -> str:
+    """One field as detectors read it: text as it is, objects and lists as JSON."""
+    from .file_parser import json_safe_default
+
+    value = native(value)
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (bool, dict, list, tuple)):
+        return json.dumps(value, ensure_ascii=False, default=json_safe_default)
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return str(json_safe_default(value))
+    return str(value)

@@ -51,9 +51,16 @@ from ...utils.lakehouse_layout import table_root_of, table_roots
 from ...utils.lakehouse_tables import LakehouseTable, TableStorage, describe_table
 from ...utils.payload import spool
 from ...utils.sampling_frontier import time_rank
-from ...utils.sql_files import LINE_FORMATS, describe_file, sql_file_format, suffix_for
+from ...utils.sql_files import (
+    LINE_FORMATS,
+    describe_file,
+    describe_workbook,
+    sql_file_format,
+    suffix_for,
+)
 from ...utils.table_files import JSON_TABLE_MIME_TYPE, LAKEHOUSE_TABLE_MIME_TYPE
 from ...utils.urn import Urn, UrnError
+from ...utils.workbook import WorkbookLimits, read_workbook
 from ..base import BaseSource
 from ..dependencies import require_module
 
@@ -201,6 +208,9 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._object_ref_by_hash: dict[str, ObjectRef] = {}
         # Objects opened by prepare_asset, for the page reader to take over.
         self._prepared: dict[str, tuple[Any, str]] = {}
+        #: Per workbook: the SQL column of each ``<sheet>.<header>`` its rows
+        #: are scanned as (``Workbook.columns``).
+        self._workbook_columns: dict[str, dict[str, str | None]] = {}
         # Object key per asset hash for the run.
         self._object_key_by_hash: dict[str, str] = {}
         self._file_processing_deps_checked = False
@@ -736,11 +746,15 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         try:
             held = self._bytes_cache.get(asset_hash)
             if held is not None:
-                columns = self._columns_of(io.BytesIO(held), fmt)
+                columns = await asyncio.to_thread(
+                    self._columns_of, io.BytesIO(held), fmt, asset_hash=asset_hash
+                )
             else:
                 handle, stream_mime = self._open_object(ref)
                 self._prepared[asset_hash] = (handle, stream_mime)
-                columns = self._columns_of(handle, fmt)
+                columns = await asyncio.to_thread(
+                    self._columns_of, handle, fmt, asset_hash=asset_hash
+                )
                 handle.seek(0)
         except Exception as exc:
             logger.warning(
@@ -903,9 +917,20 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         fmt: str,
         *,
         max_full_file_bytes: int | None = None,
+        asset_hash: str | None = None,
     ) -> list[dict[str, Any]] | None:
         """The columns of an open file; None when it is too large to describe."""
         handle.seek(0)
+        if fmt == "xlsx":
+            most = min(WorkbookLimits.file_bytes, max_full_file_bytes or WorkbookLimits.file_bytes)
+            content = handle.read(most + 1)
+            if len(content) > most:
+                return None
+            workbook = read_workbook(content)
+            if asset_hash is not None:
+                self._workbook_columns[asset_hash] = workbook.columns
+            described = describe_workbook(workbook)
+            return build_columns([name for name, _ in described], dict(described))
         if fmt == "parquet":
             import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
@@ -1807,6 +1832,22 @@ class ObjectStorageSourceBase(BaseSource, ABC):
     ) -> None:
         _ = text_content
         finding.location = Location(path=asset.external_url)
+        self._name_workbook_column(finding, str(asset.hash))
+
+    def _name_workbook_column(self, finding: DetectionResult, asset_hash: str) -> None:
+        """A finding in ``Staff.email`` is in the column ``email`` SQL reads, on
+        every sheet: masks go by that name. One that is in no single column
+        keeps its own, which matches none, and the API closes the table."""
+        columns = self._workbook_columns.get(asset_hash)
+        metadata = finding.metadata
+        if not columns or not isinstance(metadata, dict):
+            return
+        named = metadata.get("tabular_column_name")
+        if isinstance(named, str) and (column := columns.get(named)):
+            several = metadata.get("tabular_column_names")
+            finding.metadata = {**metadata, "tabular_column_name": column}
+            if isinstance(several, list):
+                finding.metadata["tabular_column_names"] = [columns.get(n) or n for n in several]
 
     def evict_asset_cache(self, asset_hash: str) -> None:
         external_url = self._hash_to_uri.get(asset_hash)
@@ -1816,6 +1857,7 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         self._mime_cache.pop(asset_hash, None)
         self._object_ref_by_hash.pop(asset_hash, None)
         self._drop_prepared(asset_hash)
+        self._workbook_columns.pop(asset_hash, None)
         if external_url:
             archive_path = self._member_bytes_cache.pop(external_url, archive_path)
             self._content_cache.pop(external_url, None)

@@ -95,7 +95,7 @@ is ever scanned — see [Lineage & Relationships](/sources/lineage/).
 
 ## Query data & SQL connections
 
-<QueryNote support="database" />
+<QueryNote type="POSTGRESQL" support="database" />
 
 ## Worth knowing
 
@@ -104,6 +104,12 @@ is ever scanned — see [Lineage & Relationships](/sources/lineage/).
   default. Change it if that database doesn't exist in your cluster.
 - **System schemas are skipped** automatically, so `pg_catalog` and
   `information_schema` never produce assets.
+- **TimescaleDB** works like any PostgreSQL. Hypertables and continuous
+  aggregates are scanned and queried as ordinary tables and views. The chunks
+  behind them are left out, always: they hold the same rows a second time, where
+  no mask or row filter applies.
+- **CockroachDB** connects through this source, on its SQL port (`26257`). Its
+  own schemas and its `system` database are left out.
 - **Row-count estimates** come from the planner's statistics rather than a
   `COUNT(*)`, so a huge table costs nothing to describe.
 

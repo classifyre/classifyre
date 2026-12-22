@@ -9,10 +9,11 @@ is a table a SQL connection cannot serve.
 
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .duckdb_engine import connect, load_extension, quote_identifier, sql_literal
+from .workbook import Workbook, WorkbookError, WorkbookLimits, check_size, read_workbook
 
 #: Geospatial files, read with the ``spatial`` extension (``ST_Read``); geometries
 #: come out as WKT text, so no spatial function has to be allowed in SQL.
@@ -20,7 +21,9 @@ SPATIAL_FORMATS = frozenset({"geojson", "fgb", "dbf"})
 
 #: Keep in sync with ``FILE_FORMATS`` in apps/api/src/data-query/sql-names.ts
 #: (``json`` here is read via ``read_json_auto``).
-FILE_FORMATS = frozenset({"parquet", "csv", "tsv", "jsonl", "json", "avro", *SPATIAL_FORMATS})
+FILE_FORMATS = frozenset(
+    {"parquet", "csv", "tsv", "jsonl", "json", "avro", "xlsx", *SPATIAL_FORMATS}
+)
 
 #: Mirrors ``FILE_FORMATS`` / ``FILE_FORMATS_BY_EXTENSION`` in sql-names.ts: the
 #: MIME type decides, else the extension.
@@ -40,6 +43,7 @@ FORMATS_BY_MIME_TYPE = {
     "application/geo+json": "geojson",
     "application/vnd.flatgeobuf": "fgb",
     "application/vnd.dbf": "dbf",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
 }
 FORMATS_BY_EXTENSION = {
     "parquet": "parquet",
@@ -52,6 +56,7 @@ FORMATS_BY_EXTENSION = {
     "geojson": "geojson",
     "fgb": "fgb",
     "dbf": "dbf",
+    "xlsx": "xlsx",
 }
 
 #: Formats a prefix of the file is enough to describe: one record per line.
@@ -139,6 +144,8 @@ def _spatial(conn: Any, uri: str) -> str:
 
 def describe_file(path: str, fmt: str) -> list[tuple[str, str]]:
     """``[(column, SQL type), …]`` a query of the local file ``path`` returns."""
+    if fmt == "xlsx":
+        return describe_workbook(read_workbook(Path(path).read_bytes()))
     conn = connect()
     try:
         relation = file_relation(conn, fmt, sql_literal(path))
@@ -146,3 +153,28 @@ def describe_file(path: str, fmt: str) -> list[tuple[str, str]]:
     finally:
         conn.close()
     return [(str(row[0]), str(row[1])) for row in rows]
+
+
+def describe_workbook(workbook: Workbook) -> list[tuple[str, str]]:
+    """``[(column, SQL type), …]`` of a workbook's table."""
+    conn = connect()
+    try:
+        conn.register("workbook", workbook.table)
+        rows = conn.execute("DESCRIBE SELECT * FROM workbook").fetchall()
+    finally:
+        conn.close()
+    return [(str(row[0]), str(row[1])) for row in rows]
+
+
+def workbook_relation(conn: Any, uri: str, name: str, limits: WorkbookLimits) -> str:
+    """Read the workbook at ``uri`` (a quoted literal) through ``conn``, which
+    has the source's credentials, and register its table as ``name``."""
+    found = conn.execute(f"SELECT size FROM read_blob({uri}) LIMIT 2").fetchall()
+    if len(found) != 1:
+        raise WorkbookError("This workbook could not be found: scan the source again.")
+    # Before it is downloaded.
+    check_size(int(found[0][0]), limits)
+    # All rows, or the connection stays busy and nothing can be registered on it.
+    [(content,)] = conn.execute(f"SELECT content FROM read_blob({uri})").fetchall()
+    conn.register(name, read_workbook(bytes(content), limits).table)
+    return quote_identifier(name)
