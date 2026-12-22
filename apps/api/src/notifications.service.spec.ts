@@ -63,6 +63,15 @@ describe('NotificationsService action URLs', () => {
     expect(result.actionUrl).toBe('/acme/findings?source=s1&status=RESOLVED');
   });
 
+  it('prefixes a page that has the same name as the workspace', async () => {
+    const relative = await create(build('data-products', '/data-products/p1'));
+    expect(relative.actionUrl).toBe('/data-products/data-products/p1');
+    const qualified = await create(
+      build('data-products', '/data-products/assets/a1'),
+    );
+    expect(qualified.actionUrl).toBe('/data-products/assets/a1');
+  });
+
   it('does not double-prefix an already qualified URL', async () => {
     const result = await create(build('acme', '/acme/scans/r1'));
     expect(result.actionUrl).toBe('/acme/scans/r1');

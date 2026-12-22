@@ -58,6 +58,38 @@ const OWNER_CACHE_MS = 60_000;
  * below one. Read, importance and dismissal are each person's own. Visitors
  * of a public tenant are in no group and get none.
  */
+/** The pages of a workspace: `apps/web/app/[locale]/[namespaceSlug]/(dashboard)`. */
+const WORKSPACE_PAGES = new Set([
+  'assets',
+  'cases',
+  'dashboard',
+  'data-products',
+  'detectors',
+  'discovery',
+  'duplicates',
+  'explore',
+  'findings',
+  'fingerprints',
+  'glossary',
+  'investigations',
+  'notifications',
+  'query',
+  'scans',
+  'settings',
+  'sources',
+]);
+
+/**
+ * Whether `path` already starts with the workspace. A workspace may be named
+ * like a page (`data-products`): there `/data-products/<id>` is that page, and
+ * only `/data-products/<page>` is qualified.
+ */
+function isQualified(path: string, slug: string): boolean {
+  const [first, second] = path.split(/[?#]/)[0].split('/').slice(1);
+  if (first !== slug) return false;
+  return !WORKSPACE_PAGES.has(slug) || WORKSPACE_PAGES.has(second ?? '');
+}
+
 @Injectable()
 export class NotificationsService {
   private readonly owners = new Map<
@@ -91,10 +123,7 @@ export class NotificationsService {
     }
     const slug = this.cls.get<string>(CLS_SLUG);
     let normalized = actionUrl;
-    if (
-      slug &&
-      (normalized === `/${slug}` || normalized.startsWith(`/${slug}/`))
-    ) {
+    if (slug && isQualified(normalized, slug)) {
       const rest = normalized.slice(slug.length + 1);
       if (rest === '/investigations') {
         return `/${slug}/cases`;

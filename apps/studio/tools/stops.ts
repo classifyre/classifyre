@@ -6,11 +6,10 @@
  * Once tools/voice.ts has evened the pauses out (VOICE.maxPause), a full stop
  * is no longer the longest silence in a line, so the captions cannot find the
  * sentences by themselves and every line of more than one sentence names its
- * stops. This works them out the way PLAYBOOK.md says to: if speech ran at an
- * even rate, a sentence's share of the line's characters would be its share of
- * the line's time, and the pause nearest to where each sentence should end is
- * the one that ends it. Where `say` breaks a sentence in two for the voice,
- * the sentences counted are those of `text`: that is what the captions show.
+ * stops. It estimates where each sentence should end proportionally by
+ * character share and picks the nearest detected pause. Where `say` breaks a
+ * sentence in two for the voice, the sentences counted are those of `text`:
+ * that is what the captions show.
  *
  * It prints the fitted stops next to the ones in the script and marks every
  * line where they differ, or where the nearest pause is far from where the

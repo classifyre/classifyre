@@ -8,7 +8,8 @@
  * It finds dropped, added and changed words. It mishears brand names and
  * invented names every time, so read a difference before speaking a line
  * again; and it cannot time anything, so pauses are measured by
- * tools/voice.ts, not here. The key is OPEN_ROUTER_KEY in the video's .env.
+ * tools/voice.ts, not here. The key is OPEN_ROUTER_KEY in the video's .env or
+ * apps/studio/.env.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,12 +26,19 @@ const root = path.resolve(import.meta.dirname, "..", "videos", video);
 const { SCRIPT } = (await import(path.join(root, "script.ts"))) as {
   SCRIPT: readonly SceneSpec[];
 };
-const env = readFileSync(path.join(root, ".env"), "utf8");
-const token = /^OPEN_ROUTER_KEY=(.+)$/m
-  .exec(env)?.[1]
-  ?.trim()
-  .replace(/^["']|["']$/g, "");
-if (!token) throw new Error("OPEN_ROUTER_KEY is not in the video's .env");
+function key(): string {
+  for (const dir of [root, path.resolve(import.meta.dirname, "..")]) {
+    const file = path.join(dir, ".env");
+    if (!existsSync(file)) continue;
+    const env = readFileSync(file, "utf8");
+    const found = /^OPEN_ROUTER_KEY=(.+)$/m.exec(env)?.[1]?.trim();
+    if (found) return found.replace(/^["']|["']$/g, "");
+  }
+  throw new Error(
+    "OPEN_ROUTER_KEY not found in videos/<name>/.env or apps/studio/.env",
+  );
+}
+const token = key();
 
 const words = (text: string) =>
   text

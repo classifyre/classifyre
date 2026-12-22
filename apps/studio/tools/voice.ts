@@ -12,7 +12,7 @@
  * is paid for. A line that has no clip yet is spoken whether it is named or
  * not, unless --only is given: then nothing but the named lines is spoken,
  * which is how a trial run on a fresh folder is made. The key is
- * OPEN_ROUTER_KEY in the video's own .env.
+ * OPEN_ROUTER_KEY in the video's .env or apps/studio/.env.
  *
  * With VOICE.maxPause set, what the model said is kept as it came in
  * audio/takes/<id>.flac, and the clip is that take with its long silences
@@ -51,10 +51,16 @@ const { SCRIPT, VOICE } = (await import(path.join(root, "script.ts"))) as {
 };
 
 function key(): string {
-  const env = readFileSync(path.join(root, ".env"), "utf8");
-  const found = /^OPEN_ROUTER_KEY=(.+)$/m.exec(env)?.[1]?.trim();
-  if (!found) throw new Error("OPEN_ROUTER_KEY is not in the video's .env");
-  return found.replace(/^["']|["']$/g, "");
+  for (const dir of [root, path.resolve(import.meta.dirname, "..")]) {
+    const file = path.join(dir, ".env");
+    if (!existsSync(file)) continue;
+    const env = readFileSync(file, "utf8");
+    const found = /^OPEN_ROUTER_KEY=(.+)$/m.exec(env)?.[1]?.trim();
+    if (found) return found.replace(/^["']|["']$/g, "");
+  }
+  throw new Error(
+    "OPEN_ROUTER_KEY not found in videos/<name>/.env or apps/studio/.env",
+  );
 }
 
 /** Cuts the silence the model leaves at either end, down to a breath. */

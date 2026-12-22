@@ -4,29 +4,7 @@ import * as React from "react";
 import { getActiveNamespaceSlug } from "@workspace/api-client";
 import { useOptionalNamespace } from "@/components/namespace-provider";
 import { currentLocale, useLocale } from "@/lib/app-path";
-import {
-  DEFAULT_LOCALE,
-  withLocalePrefix,
-  type Locale,
-} from "@/lib/locale-detection";
-
-/**
- * The single place an app path gains its `/<locale>/<slug>` prefix. `nsPath`,
- * `useNsPath` and `nsHref` (in `components/namespace-provider.tsx`) are the
- * only three entry points, so ~210 call sites inherit both prefixes from here.
- */
-export function withLocaleAndSlug(
-  path: string,
-  slug: string | undefined,
-  locale: Locale,
-): string {
-  if (!path.startsWith("/")) return path;
-  const scoped =
-    !slug || path === `/${slug}` || path.startsWith(`/${slug}/`)
-      ? path
-      : `/${slug}${path === "/" ? "" : path}`;
-  return locale === DEFAULT_LOCALE ? scoped : withLocalePrefix(locale, scoped);
-}
+import { withLocaleAndSlug } from "@/lib/ns-href";
 
 /**
  * Prefix an absolute app path with the active namespace slug so links stay
@@ -39,8 +17,8 @@ export function withLocaleAndSlug(
  * request. For anything evaluated while rendering — a `href={...}` on a Link,
  * a variable that feeds one — use {@link useNsPath} instead.
  *
- * No-ops when there is no active namespace, when the path is not absolute, or
- * when it is already namespace-prefixed.
+ * No-ops when there is no active namespace or when the path is not absolute.
+ * Pass the workspace-relative path: a prefixed one would be prefixed again.
  */
 export function nsPath(path: string): string {
   return withLocaleAndSlug(path, getActiveNamespaceSlug(), currentLocale());

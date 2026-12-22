@@ -1,70 +1,91 @@
 ---
 name: video-studio
-description: Make, edit, preview, or render a Classifyre product video in the monorepo's Remotion studio (apps/studio), and prepare its companion YouTube sheet and EN/DE blog post. Use whenever asked to turn a scenario, script, or storyboard into a video, animate or capture product UI, update a video under apps/studio/videos, or render/export one.
+description: Use when planning, creating, editing, previewing, or rendering a Classifyre video in apps/studio (Remotion), or preparing its voiceover, subtitles, and YouTube metadata.
 ---
 
-# Video studio
+# Video Studio
 
-`apps/studio` is a Remotion app inside the monorepo so videos reuse Classifyre's real UI components, theme, fonts, logo, and mascot (Mr. Fyre).
+`apps/studio` is a Remotion workspace inside the monorepo for creating Classifyre videos with real UI components, theme variables, logo, and mascot (Mr. Fyre). Read `apps/studio/README.md` for technical commands and optional `src/kit/` helpers.
 
-Read these two files before writing code or copy:
+## Creative Freedom & Minimal Rules
 
-1. `apps/studio/README.md` — layout, commands, kit overview, and rendering rules.
-2. `apps/studio/PLAYBOOK.md` — product positioning (data governance), simple/clear writing style, Mr. Fyre voice and visual guidelines, full video pipeline, YouTube packaging, and companion EN/DE blog post guidelines.
+Every video should have its **own fresh visual concept, structure, rhythm, and style**—never repeat a fixed template or copy layouts from old folders in `apps/studio/videos/`. Components in `apps/studio/src/kit/` (laptops, browsers, paper desk, headline cards, etc.) are optional building blocks, not a mandatory look.
 
-## Product focus and tone
+Only four rules are fixed:
 
-Classifyre is a **sovereign data governance platform** (Apache-2.0, self-hosted). Videos and blog posts focus on practical data governance work:
+1. **Mascot (Mr. Fyre) with clean positioning:** Mr. Fyre is the speaking presenter (`mascot/poses/*.png` via `MascotNarrator`, `Fyre2D`, or `Fyre2DActor`, or `Mascot` from `src/kit`). Position him cleanly so he never clips awkwardly or covers important visuals, and never horizontally mirror `think` (its drawn `?` flips backwards). **How** he talks, poses, animates, enters, or interacts with scenes is completely free and creative.
+2. **Main brand green from CSS variable:** Always use Classifyre's main green via its theme CSS variable (`var(--accent)` / `var(--color-accent)` / Tailwind `bg-accent` / `text-accent`, and `var(--accent-ink)` on light backgrounds). Never hardcode a different green.
+3. **Voice consistency:** Keep the TTS voice setup: model `google/gemini-3.8-flash-tts`, voice `Charon`, `maxPause: 0.34` via `apps/studio/tools/voice.ts` (clips normalized to `-18 LUFS`, final export to `-14 LUFS`).
+4. **YouTube technical deliverables:** Every finished video includes a `youtube.md` file with **title**, **description** (with chapters), **tags**, and **transcript**, plus `.srt` subtitle files from `apps/studio/tools/subtitles.ts`. Do not burn `<Captions>` into the video frames unless asked.
 
-- **Access by organisation:** syncing Entra ID / AD / Keycloak groups, setting roles, row filters, and expiring grants (admins do not get clear data by default).
-- **Dynamic column masking:** masking PII inside the query engine (redacted, last four, deterministic hash, empty, hidden) so `WHERE` and `JOIN` cannot leak hidden values.
-- **Governed BI, SQL, and AI access:** personal, expiring TLS connections for Power BI, Excel, Tableau, DBeaver, browser SQL workbench, and MCP AI agents — replacing shared passwords and emailed CSVs.
-- **Governed data assets, quality, and data products:** owners, stewards, Draft → Certified lifecycle, scheduled quality checks, ODCS v3.2 contracts, live shared datasets (run as views, not materialised), and usage analytics.
-- **Cross-source queries in place:** joining databases, lakehouses, files, search/graph, and custom legacy connectors without migration.
-- **Closed-loop leak cases (optional):** used when a topic is specifically about exposed PII, leaked secrets, shadow duplicates, or failing quality rules — not as the default framing for every video.
+## Workflow
 
-Writing and narration rules:
+### 1. Scenario, Spoken Text & Asset Plan (Always First — Stop Before Building)
 
-- **Keep language simple and clear.** Use short sentences, plain everyday words, and concrete examples. Avoid fancy, poetic, or salesy phrasing.
-- **Keep Mr. Fyre as presenter.** Calm, steady, helpful technical guide — not a noir detective running a case.
-- **No forced "what it does not do" closer.** Be accurate and transparent (label demo data, verify claims against code and docs), and mention scope only when it actually helps the viewer. End on the practical takeaway or next step.
+Regardless of what the user asks, **never jump straight into coding or voice generation.** Always start by producing a clear, human-readable plan for review:
 
-## Using the kit and Remotion skills
+1. **Gather what you will show:** Verify real product facts, docs, code, or UI if showing Classifyre features. Collect the concrete assets you plan to use (real UI components/captures, mascot poses, stock imagery via `apps/studio/IMAGE_SEARCH.md`, audio/music).
+2. **Proactively ask for custom generated visuals:** The user can supply or generate custom images or video clips in **any style** (cartoonish, hand-drawn, illustration, motion graphics, 3D animation, comic, hyper-realistic, etc.). Be creative—whenever a scene would look much better with custom media, ask the user for it with a concrete visual description/prompt, style, and aspect ratio.
+3. **Present an easy-to-read review doc** containing:
+   - **Creative direction:** Brief visual concept and what makes this video look distinct.
+   - **Scenario & spoken text:** Scene-by-scene visual beats paired with the exact narration text, written cleanly so a human can read and edit it effortlessly.
+   - **Assets plan:** What you already gathered or will capture vs. custom images/videos you are asking the user to generate or provide.
+4. **Wait for approval:** Go back and forth until the user approves. If the user replies with specific tweaks and tells you to apply them and start building right away, apply those tweaks and proceed immediately to Step 2.
 
-- Reuse `apps/studio/src/kit/` (`Desktop`, `Browser`, `Cursor`, `Camera`, `AppShell`, `FilmBoard`, `cut`, `MascotNarrator`/`Fyre2D`/`Fyre2DActor`, `Chip`/`Headline`, and `src/kit/paper`) instead of rebuilding frames, laptops, or callouts. Prefer `MascotNarrator` (`mascot/poses/*.png`, 25 hand-drawn Procreate poses, zero Blender needed) and check the pose selection guide in `apps/studio/PLAYBOOK.md` (Section 6).
-- **No burnt-in captions:** Never render `<Captions>` on video frames; export `.srt` subtitle files (`tools/subtitles.ts`) instead.
-- **Mascot rules:** Use the single steady `explain` pose when talking (do not alternate two talking poses; `explain-2` is deleted). Never flip `think` — always place `think` on the left facing right (`flip={false}`) so its drawn `?` above the hat does not mirror backwards.
-- **Music tone:** Use warm, upbeat smooth jazz / mellow chords rather than dark or intense drones.
-- **Highlight accuracy:** Never guess pixel coordinates for highlight overlays over screenshots — always measure exact pixel positions on the rendered target size and verify every highlight still before full export.
-- Reuse `apps/studio/tools/` (`voice.ts`, `hear.ts`, `stops.ts`, `bed.sh`, `loop.sh`, `subtitles.ts`, `youtube.sh`) instead of writing one-off scripts.
-- Use `remotion-best-practices` and its sibling `remotion-*` skills for Remotion APIs, timing, transitions, audio, and rendering. Ignore any advice to scaffold a new project or run `npx remotion ...` directly; use `bun run studio` / `bun run studio:render <id>` (or `bun run --cwd apps/studio ...`).
+### 2. Technical Production (Video, Audio & YouTube Package)
 
-## Workflow: from scenario to video
+Once approved:
 
-1. **Save the scenario** verbatim as `apps/studio/videos/<name>/scenario.md`. (`videos/` and `out/` are gitignored — never `git add -f` them.)
-2. **Plan the scenes and length.** Break the scenario into scenes with a frame budget (30 fps) and check word count (~140 words/minute with pauses). Share a short scene table with the user before building anything long.
-3. **Choose how each screen is built** (in this order):
-   - Import directly from `packages/ui/src/components/` (and `packages/case-board` when showing cases).
-   - Borrow prop-driven components from `apps/web` through `apps/studio/src/borrow/` (see `src/borrow/README.md`).
-   - Capture real running app screens with Playwright (`film/shots/capture.mjs`) for read-only or step-by-step workflow pages — fast, zero UI drift, and easy to overlay marks on.
-   - Only rebuild a page from `@workspace/ui` + `T()` (`src/kit/app-shell`) when interactive typing or animation inside the page is required (and list those screens in your hand-over).
-4. **Create `apps/studio/videos/<name>/video.tsx`** default-exporting `defineVideo({ id, component, durationInFrames })`. Split scenes into `scenes/*.tsx` once there are more than two or three.
-5. **Open the preview** (`studio` config in `.claude/launch.json` or `bun run studio`) so the user can review and steer.
-6. **Inspect stills and a check reel** before calling the video done:
-   - Take stills (`bun run --cwd apps/studio still <id> out/<id>-<frame>.png --frame=<n>`) at the end of each scene plus mid-transition.
-   - Render a low-res check reel (`--every-nth-frame=15 --scale=0.25 --muted`) and inspect contact sheets for layout overlaps or errors.
-7. **Render when asked:** `bun run studio:render <id>` → `apps/studio/out/<id>.mp4`, or `sh apps/studio/tools/youtube.sh <id> 1080p` first, inspect and check audio levels, then `4k`. If you stop a render manually, run `pkill -9 -f chrome-headless-shell` so stray browser processes do not linger.
+1. **Save the scenario** to `apps/studio/videos/<name>/scenario.md`. (`videos/` and `out/` are gitignored—never `git add -f` them.)
+2. **Tokens:** `OPEN_ROUTER_KEY` (and optional `PEXELS_API_KEY`, `TUMBLR_KEY`, `TUMBLR_SECRET`) live in `apps/studio/.env` (or per-video `apps/studio/videos/<name>/.env`). `tools/voice.ts` and `tools/hear.ts` read them automatically.
+3. **Generate & verify voiceover:**
+   - Write `apps/studio/videos/<name>/script.ts` exporting `SCRIPT`, `VOICE` (`model: "google/gemini-3.8-flash-tts"`, `voice: "Charon"`, `maxPause: 0.34`), and optional `SUBTITLES`.
+   - Run:
+     ```bash
+     bun apps/studio/tools/voice.ts <name>            # --only <id> for trial, --recut to adjust maxPause
+     bun apps/studio/tools/hear.ts <name>             # verify spoken words against script
+     bun apps/studio/tools/stops.ts <name> --write    # fit sentence pause indices
+     ```
+   - Optional music bed: `sh apps/studio/tools/loop.sh <name> <piece> <seconds>` (or `tools/bed.sh`).
+4. **Build the composition (`apps/studio/videos/<name>/video.tsx`):**
+   - Default-export `defineVideo({ id, component, durationInFrames })`. Split scenes into `scenes/*.tsx` when helpful.
+   - Use `remotion-best-practices` and sibling `remotion-*` skills for Remotion APIs, transitions, media embedding, and audio. Run studio commands with `bun run studio` / `bun run --cwd apps/studio ...` (not `npx remotion`).
+   - **Technical rendering rules:**
+     - Wrap every scene in `Stage` (supplies theme, fonts, and `--accent`).
+     - Drive all motion from the Remotion frame (`useCurrentFrame`, `interpolate`, `spring`, etc.). Never rely on CSS transitions, `animate-*` classes, or `:hover`.
+     - Keep all data deterministic (no `Date.now()` or `Math.random()`).
+     - Render Radix overlays inline or pass a `container` inside `Stage` so portals do not lose theme/fonts.
+     - When showing `@workspace/ui` or borrowed `apps/web` (`src/borrow/web.ts`) components, wrap them in `Viewport` so they scale legibly.
+   - Inspect key stills before exporting:
+     ```bash
+     bun run --cwd apps/studio still <Id> out/check-<n>.png --frame=<n>
+     ```
+5. **Create YouTube deliverables:**
+   - Export subtitles: `bun apps/studio/tools/subtitles.ts <name> <Id>` → `apps/studio/out/<Id>.en.srt` (+ any translations).
+   - Write `apps/studio/videos/<name>/youtube.md` with **Title**, **Description** (including chapters/timestamps), **Tags**, and **Transcript**.
 
-## Technical rules
+### 3. Fast Low-Res Review Export (720p)
 
-- Wrap every scene in `Stage` (supplies theme and fonts). Put product UI inside `Viewport` so it stays readable at 1080p without restyling.
-- Drive all animation from the frame (`Rise`, `Pop`, `useEnter`, `useCount`, `glide`, `interpolate`, `spring`). CSS transitions, `animate-*` classes, and `:hover` states do not render reliably.
-- Keep all data fixed and deterministic. Never use `Date.now()` or `Math.random()`. Do not spread stale `packages/ui/src/mocks` unchecked.
-- Radix overlays portal outside `Stage` and lose theme/fonts; pass a `container` inside `Stage` or render the open state inline.
-- Put helpers shared by multiple videos in `src/kit/` (committed); keep single-video assets and fixtures inside `videos/<name>/`.
-- Verify every product claim against both docs and code before generating voiceover.
-- After editing anything in `apps/studio/src/`, run `bun run --cwd apps/studio lint`, `bun run --cwd apps/studio check-types`, and re-render `ReuseCheck`.
+Export a fast 720p preview first so the user can watch and verify timing, visuals, and audio without waiting on 4K:
 
-## Licence boundary
+```bash
+sh apps/studio/tools/youtube.sh <Id> 720p
+```
 
-Use free Remotion core packages only (`remotion`, `@remotion/cli`, `@remotion/transitions`, `@remotion/google-fonts`, `@remotion/tailwind-v4`, `@remotion/eslint-plugin`, and other free core packages). Do not add Editor Starter, Lambda, or other paid Remotion products. Keep every `remotion` and `@remotion/*` version identical and exact (no `^`).
+Share `apps/studio/out/<Id>-720p.mp4` (and `youtube.md` / `.srt` paths) with the user. **Do not render 4K until the user approves.**
+
+### 4. Final 4K Export (After User Confirmation)
+
+Once the user confirms the 720p review is good and gives the go-ahead for 4K:
+
+```bash
+sh apps/studio/tools/youtube.sh <Id> 4k
+```
+
+→ `apps/studio/out/<Id>-4k.mp4`
+
+## Technical Hygiene & Licence
+
+- If a render is aborted manually, clean up stray browser processes: `pkill -9 -f chrome-headless-shell`.
+- After editing anything in `apps/studio/src/`, run `bun run --cwd apps/studio lint` and `bun run --cwd apps/studio check-types`.
+- Use free Remotion core packages only (`remotion`, `@remotion/cli`, `@remotion/transitions`, `@remotion/google-fonts`, `@remotion/tailwind-v4`, `@remotion/eslint-plugin`). Keep every `remotion` and `@remotion/*` version identical and exact (no `^`). Do not add Editor Starter, Lambda, or other paid Remotion products.

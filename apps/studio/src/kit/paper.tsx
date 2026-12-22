@@ -112,8 +112,7 @@ export function Sheet({
 
 /**
  * A photograph and the snips round it: the picture's size, and the corners of
- * the outline in percent of it (PLAYBOOK.md, "The table", says how the
- * outline is made). A video keeps its own in film/photos/.
+ * the outline in percent of it. A video keeps its own in film/photos/.
  */
 export interface Photo {
   src: string;
@@ -153,8 +152,7 @@ export function Cutout({
 
 /**
  * A photograph kept as a print: a white border, a mono caption strip under
- * it. For a picture of a place, which is not cut out (PLAYBOOK.md, "The
- * table").
+ * it. For a picture of a place, which is not cut out.
  */
 export function Print({
   photo,

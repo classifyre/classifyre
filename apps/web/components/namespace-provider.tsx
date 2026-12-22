@@ -6,7 +6,7 @@ import {
   setActiveNamespaceSlug,
   type Namespace,
 } from "@workspace/api-client";
-import { withLocaleAndSlug } from "@/lib/ns-path";
+import { withLocaleAndSlug } from "@/lib/ns-href";
 import { useLocale } from "@/lib/app-path";
 import { RECENT_WORKSPACES, recordOpened } from "@/lib/recently-opened";
 
