@@ -1,1 +1,0 @@
-A Data Product's health now reflects failing quality and freshness checks on the tables it reads, also further up a chain of Data Products, and says which. The Certified badge is suspended while a product is unhealthy and asks to be certified again after a breaking version or a new table nobody owns; health coming back never clears that.

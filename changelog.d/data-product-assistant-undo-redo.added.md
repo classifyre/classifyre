@@ -1,1 +1,0 @@
-Changes you apply from the Data Product chat can be undone and redone, one by one, from the change itself in the chat. Undo still works after a reload on the same Data Product, and asks first when the change was edited since.

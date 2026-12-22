@@ -5,6 +5,80 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.0.0] - 2026-12-22
+
+### Added
+
+- The chat in the Data Product builder keeps your conversations for you, per Data Product: opening a product starts a fresh chat about it, and its earlier chats are under **Earlier**, after a reload or on another device you sign in from. Chats are never shown for another product, a new draft starts empty, and its chat moves along to the product when you save it. Only you can see your conversations.
+- The chat over the canvas can be popped out to float over the page, where it can be dragged and resized out of the way, and docked back. Whether it was open, docked or floating, and where, is remembered for the next visit, and a Data Product's chat reopens on the conversation that was in front.
+- The visual canvas in Query data and the Data Product builder now has a result table: list the columns you need, or let them fill from the tables you drop in, then count, sum or write formulas, and preview the first 20 rows without leaving the canvas. In a Data Product, the columns you ask for must be in the output before it can be published, and their descriptions become part of the port's contract.
+- Changes you apply from the Data Product chat can be undone and redone, one by one, from the change itself in the chat. Undo still works after a reload on the same Data Product, and asks first when the change was edited since.
+- The Connect button on sources, tables and Data Products now also shows how to reach the data from an AI assistant over MCP, next to the SQL connection.
+- A new agent template, "Data Product consent reviewer", approves masked use of your tables for a stated purpose and flags everything else for you. Classifyre checks each of its decisions itself: an agent never rejects, and never approves personal data in clear, whole rows, or for longer than a year.
+- Table owners now see what a Data Product asks for before they approve: its purpose and team, who reads it, which columns it uses with their masks, and which rows its team sees. They can approve for a set time, and are asked again only when the product wants a new column, another team runs it, or the approval ends.
+- A Data Product can now belong to several domains, and domains are terms of your glossary with their own definition and relations. Pick them from a list or create a new one while you build the product. Domains you already used were moved to the glossary.
+- A new workspace setting lets only Data Products whose tables all have an owner or steward be certified.
+- Using a governed table in a Data Product now needs its owner's approval. It is given automatically when you or your team already answer for that table, and each decision is kept in the activity log with the reason.
+- When a Data Product is used on a canvas, you now see what it was built from, all the way back to the first tables. You can switch this off.
+- The dashboard shows "Your Data Products" with their health, certification and end dates, those you own or steward first, and the Data Products page has a Mine filter.
+- SQL you type for a Data Product now appears on the canvas, so you can switch between the two. Sums, groupings and other parts that have no place on a card are kept when you go on with the canvas, and the editor tells you when a query cannot be drawn.
+- Deprecating a Data Product now asks until when it can be read and what to use instead. Readers and the teams of products built on it are told at once and a week before, the end date shows wherever the product does, and on that day it retires by itself.
+- A Data Product's health now reflects failing quality and freshness checks on the tables it reads, also further up a chain of Data Products, and says which. The Certified badge is suspended while a product is unhealthy and asks to be certified again after a breaking version or a new table nobody owns; health coming back never clears that.
+- Every version of a Data Product now keeps its SQL, columns and inputs, so you can see what was in it and make any of them the main version again. When you publish, the old version is retired unless you keep it readable at its own address, and each version shows how often and by whom it is read, so you know when it is safe to retire.
+- You can now build governed Data Products and find them in their own storefront. Start a draft, place tables, governed assets and other Data Products on the visual canvas, join them or write the SQL yourself, and publish the result live. Source masks carry over automatically, owners can block a use at any time, and products have versions, health and certification.
+- You can now share a table that dbt, Databricks, Spark or another pipeline builds as an external Data Product: choose "Elsewhere" when you create the product, pick the table and its columns, and readers query it like any other Data Product. Masks and restricted columns carry over from the tables its data comes from, the port pauses when a shared column disappears or changes type, and certification requires known lineage.
+- Visual Schema and the Data Product builder now point out tables that look connected and offer to link them with one click. If you decline, a badge keeps the suggestion within reach.
+
+### Changed
+
+- Discover Assets now opens on Raw assets, and the Explore map is its last tab.
+- The chat about a Data Product now opens over the canvas from **Ask AI**, and can be asked from the result table and the Properties panel as well. It looks like a messenger, with answers in bubbles. After every answer it suggests what to ask or change next, keeping questions apart from changes. The steps it took sit in a small line under each answer, which opens to show each call. Properties now lists every result column, and can ask the chat to describe one or all of them.
+- The dashboard now has a Data Products card that shows how many are ready to use, healthy, in need of attention, certified and in draft. It replaces the Incoming card; access requests still wait for you under “Waiting on you”.
+- The chat in the Data Product builder now asks before it changes anything: it explains its idea, shows the SQL line by line against the query on the canvas and the fields it would fill in, and waits for you to apply them or say no and explain what is wrong. Saving or publishing is a proposal of its own, too.
+- A version that breaks what readers use is now published beside the current one instead of replacing it, until you make it the main version. Before you publish, deprecate or retire, you see which Data Products, SQL connections and AI agents read the product, and readers are told when the main version changes.
+- The designer warns when a Data Product is part of a chain of three or more products, and refuses chains longer than five, counting the products built on it too.
+- Data Products are now created and edited on one full page with clear steps instead of a side panel, a dialog and a separate builder. Tables and other Data Products that fit the name and description, or are connected to what is on the canvas, are listed beside it to drag in, each with the reason. This works without AI; with an AI provider you can have the list sorted and explained.
+- A Data Product with unpublished changes now says so, names the ports that changed and the version readers still get, and shows the changes as the next version.
+- The lifecycle and the trust badge of a Data Product are now picked from tiles that say what each one means, and retiring is one of them instead of a separate button. The checks for the Certified badge and the list of inputs are on the Overview tab.
+- A new Data Product first asks how it is built: in Classifyre, or elsewhere. Each choice shows a moving picture of the way data reaches readers. In Classifyre, your scanned sources run into live SQL. Elsewhere, a pipeline such as dbt, Databricks or Spark builds one table. In both, masks, row rules and the read log guard every read on its way to the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents. Adding an output port to an existing product is now the **Add Output Port** button on that product's page instead of a choice in the form.
+- The Data Product page now draws its inputs and output ports, shows each port the way Query data shows a table, and has one activity log for the product and all its ports. Access is managed for the product in one place, and a port's asset page now opens the port inside its product.
+- Data Products can no longer be deleted, also not over the API. Retire one instead: it leaves the list and cannot be read any more, while its history stays.
+- A Data Product's Output Ports now always belong to the product's team, and **Move** next to the team on the product page hands the product to another of your groups. After a move the product pauses on each table until the table's owner agrees to the new team, even when that team has Data reader access of its own or the table was approved automatically for the old team.
+- Data Product cards now show how often and by how many readers a product was read in the last 30 days, and you can sort products by most used, rising, newest or name. This replaces the portfolio health and usage charts above the list.
+- The Data Products page now opens as a list, with every column sortable, and a small strip above it: how many products the filters leave, how much they were read in the last 30 days, how many need attention and how many are certified. Needs attention and Certified filter the list when clicked. The filters, the search, the order and the choice between list and cards are kept in the address, so a link or a reload opens the same list. A new filter picks products built in Classifyre or elsewhere.
+- Loading placeholders are now a quiet grey with a slow sweep of light in both themes, instead of blinking acid green. They stay still when the system asks for reduced motion.
+- Data Products and data contracts are now exported and imported as ODPS v1.1.0 and ODCS v3.2.0, checked against the official schemas. A Data Product and all its contracts can be downloaded as one ZIP file.
+- Live SQL on Oracle sources uses oracle_scanner 0.9.1, a correctness release; a fractional Oracle NUMBER read as a whole number is now refused instead of silently truncated.
+- Tables in Query data, on their own page and as ports of a Data Product now open on the overview instead of reading rows right away, which is faster and costs nothing at the source. Data is the last tab, and a new Activity tab shows who read or changed the table.
+
+### Removed
+
+- Data requests have been removed. Instead, anyone can propose a Data Product, and a team claims and publishes it. Upgrade notice: upgrading turns open data requests into proposed Data Products and permanently deletes closed requests and their comments, so make a backup first if you need them. Agents that watched data requests are paused, webhook subscriptions for data request events need to be switched to the Data Product events, and the data request MCP tools are gone.
+- The floating AI assistant button is gone from every page, together with its chats on sources, detectors, inquiries and cases. AI in the app now lives where the work is: the **Ask** tab beside the Data Product canvas. In **Settings → AI & Models**, the **Assistant** assignment is now called **In-app AI**; your provider assignment stays as it was.
+- Shared Datasets and the legacy dataset.published and dataset.blocked webhook events have been removed in favor of Data Products. Upgrade notice: upgrading deletes existing shared dataset records and past data-request delivery history, and webhook subscriptions for the removed dataset events should be updated to the new Data Product events.
+
+### Fixed
+
+- The canvas chat's own messages, placeholders and errors now appear in the workspace language.
+- Tables you add to Visual Schema with + no longer land on top of a table or the result that is already on the canvas.
+- A table a scan has just found can be queried with SQL at once, instead of appearing in the catalog up to 30 seconds later.
+- The chat in the Data Product builder no longer stays silent: its answer now always appears in the chat, instead of the page changing with no reply.
+- The Data Product consent reviewer agent can now approve requests for table owners who are not Data Product publishers. Before, it could only flag such requests for the owner to approve by hand.
+- An owner's approval of a Data Product now covers the columns of all its ports, so approving a new port no longer asks again about the columns of the others.
+- A Data Product now shows the last four characters of a column its table masks that way, such as a phone number. Before, the value was masked twice and came out as `****`.
+- Moving a Data Product to another team now moves its ports too, and asks the owners of its tables again: until they agree, the new team reads only the tables it has access to itself.
+- Exported ODPS products and ODCS contracts now quote dates and yes/no values, so tools that read YAML 1.1, such as Python's PyYAML, take them as the standard requires instead of rejecting them.
+- In ODPS exports, each output port's version is now the release that serves it, matching its pinned SQL address (a breaking 2.0.0 no longer exports as 1.x).
+- PostgreSQL scans now find materialized views, with their columns and lineage, so a dbt model built as a materialized view can back an External Data Product.
+- A failing SQL quality rule now reads "2 (must be 0)" instead of "2 value (must be 0)", and a Data Product's health banner no longer repeats the rule's name.
+- Decimal numbers in query results and previews show their real value, for example 6016.49, instead of quoted digits.
+- Over SQL connections, a Data Product can be queried at the address the product page shows, `products.<slug>.<port>`, without quoting: BI tools and psql no longer answer "cross-database references are not implemented".
+- In a workspace named like one of its pages, such as "Data Products", the menu entry, links and notifications for that page now open it instead of the Dashboard.
+
+### Security
+
+- Restricted columns can no longer reach a Data Product, not even when its team owns the table: a port that returns one, reads whole rows of a table with restricted columns, or filters, joins or groups on one is refused.
+
 ## [0.10.13] - 2026-12-16
 
 ### Fixed

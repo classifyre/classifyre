@@ -1,1 +1,0 @@
-Data Products and data contracts are now exported and imported as ODPS v1.1.0 and ODCS v3.2.0, checked against the official schemas. A Data Product and all its contracts can be downloaded as one ZIP file.
