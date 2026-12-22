@@ -1,13 +1,10 @@
 version: 2
 
-# Dependabot's proxy only reaches hosts on its egress allowlist, plus the
-# registries declared here for the update entries that name them. A public
-# repository still needs declaring: grafana-community.github.io (where Grafana
-# moved the grafana and tempo charts) is not on the allowlist.
-registries:
-  grafana-community:
-    type: helm-registry
-    url: https://grafana-community.github.io/helm-charts
+# No `registries:` block. A public Helm repository declared without credentials
+# (grafana-community.github.io) made Dependabot reject this whole file as
+# invalid, and an invalid file means none of the groups below apply. The
+# otel-receiver chart's Grafana/Tempo dependencies are therefore not tracked
+# here (the host is not on Dependabot's egress allowlist); bump them by hand.
 
 updates:
   # ── GitHub Actions ─────────────────────────────────────────────────────────
@@ -40,50 +37,54 @@ updates:
     labels: [dependencies, javascript]
     commit-message:
       prefix: "chore(deps)"
+    # Nothing here is ignored. Libraries that must move together arrive as ONE
+    # PR with every update type (major included), so a coupled upgrade is never
+    # split into PRs that cannot pass CI alone. A dependency joins the FIRST
+    # group it matches, so the families come before js-non-major. A group PR
+    # that fails CI stays open and is rebased each week: that is the signal that
+    # a migration is due, not a reason to hide the update.
     groups:
-      # One PR for all minor/patch bumps; majors get individual PRs (breaking changes).
+      # NestJS 12 is ESM-only; common/core/platform-*/websockets/testing/
+      # swagger/cli/schematics must all be the same major. Needs the API's
+      # CommonJS Jest setup moved to ESM before this PR can go green.
+      nestjs:
+        patterns: ["@nestjs/*"]
+      # @playwright/experimental-ct-react (web component tests) lags behind
+      # playwright and runs its own copy; @playwright/test and playwright must
+      # match it. The root package.json pins @playwright/test exactly.
+      playwright:
+        patterns: ["playwright", "playwright-core", "@playwright/*"]
+      # The shared UI primitives; their internals (popper, menu, popover,
+      # dismissable-layer) must be the same generation. The component tests
+      # for dialogs and menus are the gate.
+      radix:
+        patterns: ["@radix-ui/*"]
+      # `next` is pinned exactly and @next/eslint-plugin-next must equal it.
+      next:
+        patterns: ["next", "@next/*", "eslint-config-next"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      # Every remotion package must be the exact same version.
+      remotion:
+        patterns: ["remotion", "@remotion/*"]
+      docusaurus:
+        patterns: ["@docusaurus/*"]
+      opentelemetry:
+        patterns: ["@opentelemetry/*"]
+      ai-sdk:
+        patterns: ["ai", "@ai-sdk/*"]
+      mcp-sdk:
+        patterns: ["@modelcontextprotocol/*"]
+      typescript-eslint:
+        patterns: ["typescript-eslint", "@typescript-eslint/*"]
+      eslint:
+        patterns: ["eslint", "@eslint/*"]
+      # Everything else: one PR for minor/patch bumps. Majors of independent
+      # libraries get their own PR (breaking changes).
       js-non-major:
         update-types: [minor, patch]
-    # Packages with known breaking major upgrades — ignore majors until ready
-    ignore:
-      # TS 6.0 breaks NestJS DTOs — unpin after DTO classes are migrated
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
-      # ESLint 10 incompatible with eslint-plugin-react@7 — unpin after react plugin v8 ships
-      - dependency-name: eslint
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@eslint/js"
-        update-types: ["version-update:semver-major"]
-      # react-hooks v7 adds new rules that break existing code — unpin after fixing violations
-      - dependency-name: eslint-plugin-react-hooks
-        update-types: ["version-update:semver-major"]
-      # recharts v3 changed tooltip payload API — unpin after migrating chart.tsx
-      - dependency-name: recharts
-        update-types: ["version-update:semver-major"]
-      # @base-ui/react >=1.2 references Element at module level, breaking Next.js SSG
-      # (combobox.tsx imports it; barrel export pulls it into SSR bundles)
-      # Unpin when base-ui adds proper SSR guards or combobox moves to a lazy import
-      - dependency-name: "@base-ui/react"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
-      - dependency-name: "@next/eslint-plugin-next"
-        update-types: ["version-update:semver-patch"]
-      # NestJS v12 packages must move together in one dedicated upgrade PR
-      # (core, common, platform-fastify, platform-socket.io, websockets, testing,
-      # schematics); single-package v12 PRs fail codegen and API tests.
-      - dependency-name: "@nestjs/*"
-        update-types: ["version-update:semver-major"]
-      # @playwright/experimental-ct-react is still on 1.62.1; keep playwright
-      # aligned with it (root package.json overrides @playwright/test to 1.62.1).
-      - dependency-name: "@playwright/test"
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: "playwright"
-        update-types: ["version-update:semver-minor"]
-      # The Radix refresh of 2026-12 (popper 1.5, menu 2.3, popover 1.4,
-      # select 2.5, dismissable-layer 1.2.5) leaves popovers and menus holding
-      # pointer events after Escape; the give-access, workspace-access and
-      # data-product component tests time out on it. Unpin once those pass.
-      - dependency-name: "@radix-ui/*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   # ── Python CLI ─────────────────────────────────────────────────────────────
   # Not here: .github/workflows/python-deps.yml upgrades apps/cli/uv.lock
@@ -192,8 +193,6 @@ updates:
   - package-ecosystem: helm
     directory: /helm/otel-receiver
     target-branch: develop
-    registries:
-      - grafana-community
     schedule:
       interval: weekly
       day: monday
