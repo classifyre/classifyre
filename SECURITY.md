@@ -6,7 +6,7 @@ Security fixes are released for the latest minor version of Classifyre. If you a
 
 | Version | Supported |
 | ------- | --------- |
-| Latest minor release (`v0.10.x`) | Yes |
+| Latest minor release (`v1.0.x`) | Yes |
 | Older releases | No |
 
 ## Reporting a Vulnerability

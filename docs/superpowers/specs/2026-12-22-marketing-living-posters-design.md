@@ -119,3 +119,11 @@ Feedback: use the logos of sources; heroes should move without a click; blog, ar
 - Showcase covers: `scripts/covers/scenes.ts`, one scene per workspace, EN and DE. Render from `apps/marketing`:
   `bun --tsconfig-override=./tsconfig.json scripts/covers/render.ts [slug…] [--stills] [--out folder]`.
   It writes `<slug>-<lang>.webp` (1280×720) and `<slug>-<lang>-loop.webp` (960×540, moving, under 2 MB, so it fits as a workspace picture). The site plays the loop on hover, on phones while the card is in the middle of the screen.
+
+## Stage 7: support, security, legal notice
+
+Brief: `/support/` is the page for business and C-level who want Classifyre to fit their company. No prices; a clear call to write to us. Same style for `/security/`. The legal notice names Austria, no city.
+
+- `/support/`: `components/support/`, copy `content/support.ts`. A key is cut for the company (`poster/key-scene.ts`). The message is clicked together and opened in the reader's own mail program; nothing is sent or stored by the site. No promise about response times.
+- `/security/`: `components/security/`, copy `content/security.ts`. A safe one can look into (`poster/safe-scene.ts`), six rules, two deadlines for people who leave, seven limits, how to check a release. Every sentence follows the documentation; change both together.
+- `/impressum/`: `components/imprint/`. Styles of all three: `css/poster-help.css`.
