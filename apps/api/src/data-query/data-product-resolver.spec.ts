@@ -2,6 +2,8 @@ import type { DataPrincipal } from './data-principal';
 import {
   DataProductResolver,
   collectLeafSources,
+  premaskedColumns,
+  withoutRepeatedMasks,
 } from './data-product-resolver';
 
 describe('DataProductResolver', () => {
@@ -149,7 +151,9 @@ describe('DataProductResolver', () => {
       expect(result.ports[0].sql).toBe(
         'SELECT id, email FROM erp.public.orders',
       );
-      expect(result.ports[0].prehashed).toEqual(['email']);
+      expect(result.ports[0].premasked).toEqual([
+        { column: 'email', mask: 'hash' },
+      ]);
       expect(collectLeafSources(result.ports).size).toBe(1);
     }
   });
@@ -558,5 +562,69 @@ describe('DataProductResolver', () => {
         'output_port_blocked',
       );
     });
+  });
+});
+
+describe('columns that arrive masked already', () => {
+  const column = (name: string, ...from: string[]) => ({
+    name,
+    type: 'VARCHAR',
+    upstreams: from.map((c) => ({ assetId: 'a', column: c })),
+    traced: true,
+  });
+  const inputs = [
+    {
+      source: {},
+      table: {
+        assetId: 'a',
+        masks: [
+          { column: 'email', action: 'mask', mask: 'hash' },
+          { column: 'phone', action: 'mask', mask: 'partial' },
+          { column: 'name', action: 'mask', mask: 'redact' },
+        ],
+      },
+    },
+  ] as never;
+
+  it('finds hashed and last-four columns, only when every upstream has that same mask', () => {
+    expect(
+      premaskedColumns(
+        [
+          column('email', 'email'),
+          column('phone', 'phone'),
+          column('name', 'name'),
+          column('mixed', 'email', 'phone'),
+          column('phone_or_clear', 'phone', 'country'),
+          { ...column('untraced', 'phone'), traced: false },
+        ] as never,
+        inputs,
+      ),
+    ).toEqual([
+      { column: 'email', mask: 'hash' },
+      { column: 'phone', mask: 'partial' },
+    ]);
+  });
+
+  it('drops only the same mask: a stricter one for the reader stays', () => {
+    const table = {
+      masks: [
+        { column: 'email', action: 'mask', mask: 'hash' },
+        { column: 'Phone', action: 'mask', mask: 'partial' },
+        { column: 'mobile', action: 'mask', mask: 'redact' },
+        { column: 'fax', action: 'hide' },
+        { column: 'other', action: 'mask', mask: 'partial' },
+      ],
+    } as never;
+    const left = withoutRepeatedMasks(table, [
+      { column: 'email', mask: 'hash' },
+      { column: 'phone', mask: 'partial' },
+      { column: 'mobile', mask: 'partial' },
+      { column: 'fax', mask: 'partial' },
+    ]);
+    expect(left.masks?.map((m) => m.column)).toEqual([
+      'mobile',
+      'fax',
+      'other',
+    ]);
   });
 });

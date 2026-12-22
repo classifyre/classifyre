@@ -43,7 +43,7 @@ export_one() {
 }
 
 case "$WHICH" in
-  720p) export_one 720p 0.6666667 23 85 ;;
+  720p) export_one 720p 0.6666666666666666 23 85 ;;
   1080p) export_one 1080p 1 ;;
   4k) export_one 4k 2 ;;
   both) export_one 1080p 1; export_one 4k 2 ;;

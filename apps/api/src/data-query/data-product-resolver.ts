@@ -54,36 +54,69 @@ export interface ResolvedOutputPort {
   columns: string[];
   inputs: OutputPortInput[];
   /**
-   * Output columns that arrive hashed already: every input column they come
-   * from is hashed in the owning group's view. A reader's hash on top would
-   * double-hash the value and break workspace-wide joinability.
+   * Output columns that arrive hashed, or cut to their last four, already:
+   * every input column they come from has that mask in the owning group's
+   * view. The same mask again would spoil the value: a hash of a hash no
+   * longer joins, and a last-four value is short enough to be redacted whole.
    */
-  prehashed: string[];
+  premasked: PremaskedColumn[];
 }
 
-/** {@link ResolvedOutputPort.prehashed} from the port's lineage and inputs. */
-export function prehashedColumns(
+/** The masks that change a value they have masked before. */
+const NOT_REPEATABLE = ['hash', 'partial'] as const;
+
+export interface PremaskedColumn {
+  column: string;
+  mask: (typeof NOT_REPEATABLE)[number];
+}
+
+/** {@link ResolvedOutputPort.premasked} from the port's lineage and inputs. */
+export function premaskedColumns(
   columns: readonly DatasetColumn[],
   inputs: readonly OutputPortInput[],
-): string[] {
-  const hashed = new Set<string>();
+): PremaskedColumn[] {
+  const key = (assetId: string, column: string) =>
+    `${assetId}\u0000${column.toLowerCase()}`;
+  const maskOf = new Map<string, string | undefined>();
   for (const { table } of inputs) {
     for (const mask of table.masks ?? []) {
-      if (mask.action === 'mask' && mask.mask === 'hash') {
-        hashed.add(`${table.assetId}\u0000${mask.column.toLowerCase()}`);
+      if (mask.action === 'mask') {
+        maskOf.set(key(table.assetId, mask.column), mask.mask);
       }
     }
   }
-  return columns
-    .filter(
-      (column) =>
-        column.traced &&
-        column.upstreams.length > 0 &&
-        column.upstreams.every((u) =>
-          hashed.has(`${u.assetId}\u0000${u.column.toLowerCase()}`),
-        ),
-    )
-    .map((column) => column.name);
+  return columns.flatMap((column) => {
+    if (!column.traced || !column.upstreams.length) return [];
+    const mask = NOT_REPEATABLE.find((kind) =>
+      column.upstreams.every(
+        (u) => maskOf.get(key(u.assetId, u.column)) === kind,
+      ),
+    );
+    return mask ? [{ column: column.name, mask }] : [];
+  });
+}
+
+/**
+ * A port's table without the reader's mask on columns that arrive with that
+ * same mask (§5.12). Any other mask stays, so a stricter one still applies.
+ */
+export function withoutRepeatedMasks(
+  table: CatalogTable,
+  premasked: readonly PremaskedColumn[],
+): CatalogTable {
+  if (!table.masks?.length || !premasked.length) return table;
+  const arrivesAs = new Map(
+    premasked.map(({ column, mask }) => [column.toLowerCase(), mask]),
+  );
+  return {
+    ...table,
+    masks: table.masks.filter(
+      (mask) =>
+        mask.action !== 'mask' ||
+        !mask.mask ||
+        arrivesAs.get(mask.column.toLowerCase()) !== mask.mask,
+    ),
+  };
 }
 
 /** Collect every leaf physical source needed across a tree of resolved Output Ports. */
@@ -567,7 +600,7 @@ export class DataProductResolver {
         sql,
         columns: columns.map((c) => c.name),
         inputs,
-        prehashed: prehashedColumns(columns, inputs),
+        premasked: premaskedColumns(columns, inputs),
       },
     };
   }
