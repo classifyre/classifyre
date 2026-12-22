@@ -67,7 +67,7 @@
     "@types/react-dom": "^19.3.0",
     "@workspace/eslint-config": "workspace:^",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "jest": "^30.5.2",
     "playwright": "~1.62.1",
     "ts-jest": "^29.4.15",
