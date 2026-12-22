@@ -520,7 +520,7 @@ export class PgSession {
         if (handled === 'failed') return;
         if (handled === 'served') continue;
       }
-      let tables: string[] = [];
+      let tables: string[];
       try {
         tables = await this.classify(statement);
         if (!tables.length) {
@@ -755,7 +755,7 @@ export class PgSession {
       return;
     }
     if (await this.forward(raw)) return;
-    let tables: string[] = [];
+    let tables: string[];
     try {
       tables = await this.classify(parsed.sql);
     } catch (error) {

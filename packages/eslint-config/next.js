@@ -42,7 +42,7 @@ export const nextJsConfig = [
       "react-hooks": pluginReactHooks,
       "unused-imports": pluginUnusedImports,
     },
-    settings: { react: { version: "detect" } },
+    settings: { react: { version: "19.3" } },
     rules: {
       ...pluginReactHooks.configs.recommended.rules,
       // React scope no longer necessary with new JSX transform.

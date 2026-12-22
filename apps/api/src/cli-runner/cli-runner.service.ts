@@ -6487,7 +6487,7 @@ export class CliRunnerService {
     let runnerAssets: Awaited<
       ReturnType<typeof this.prisma.runnerAsset.findMany>
     >;
-    let total = 0;
+    let total: number;
 
     if (sortBy === SearchRunnersAssetsSortBy.STATUS_PRIORITY) {
       const statusPriorityOrder = `CASE status

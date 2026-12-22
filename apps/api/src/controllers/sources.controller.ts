@@ -795,7 +795,7 @@ export class SourcesController {
     }
 
     let updated: SourceModel;
-    let scheduleUpdated = false;
+    let scheduleUpdated: boolean;
 
     try {
       // Update source first and compensate if schedule mutation fails.

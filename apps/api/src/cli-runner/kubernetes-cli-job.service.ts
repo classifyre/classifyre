@@ -1421,7 +1421,7 @@ export class KubernetesCliJobService {
     previousOutput: string,
     onLogChunk?: CliJobLogHandler,
   ): Promise<string> {
-    let latestOutput = previousOutput;
+    let latestOutput: string;
 
     try {
       latestOutput = await this.readJobLogs(namespace, jobName);

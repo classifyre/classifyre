@@ -228,7 +228,7 @@ export function pruneModelCache(options: {
 }): string[] {
   const own = path.resolve(options.cacheDir, options.model);
   const cached = cachedModelDirs(options.cacheDir).map((dir) => {
-    let used = 0;
+    let used: number;
     try {
       used = fs.statSync(path.join(dir, LAST_USED)).mtimeMs;
     } catch {
@@ -285,6 +285,7 @@ function prepareEnvironment(
       `Embedding model cache directory ${config.cacheDir} is not writable ` +
         `(${error instanceof Error ? error.message : String(error)}). Set ` +
         'EMBEDDING_CACHE_DIR to a writable path.',
+      { cause: error },
     );
   }
   env.cacheDir = config.cacheDir;

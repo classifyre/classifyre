@@ -45,8 +45,8 @@ updates:
     # a migration is due, not a reason to hide the update.
     groups:
       # NestJS 12 is ESM-only; common/core/platform-*/websockets/testing/
-      # swagger/cli/schematics must all be the same major. Needs the API's
-      # CommonJS Jest setup moved to ESM before this PR can go green.
+      # swagger/cli/schematics must all be the same major. The API's CommonJS
+      # Jest loads it through require(esm) (--experimental-vm-modules).
       nestjs:
         patterns: ["@nestjs/*"]
       # @playwright/experimental-ct-react (web component tests) lags behind

@@ -1721,7 +1721,7 @@ export class CaseBoardService {
     if (!term) throw new BoardOpRejected('Term not found', 'NOT_FOUND');
     const evidence = await this.evidenceOf(ctx, evidenceItem);
     let target: { type: 'finding' | 'asset'; id: string };
-    let assetId: string | null = null;
+    let assetId: string | null;
     if (findingId) {
       target = { type: 'finding', id: findingId };
       assetId =

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { dropShadowedQueryParams } from './openapi-document';
 import { Logger } from '@nestjs/common';
 import multipart from '@fastify/multipart';
 import underPressure from '@fastify/under-pressure';
@@ -247,7 +248,8 @@ async function bootstrap() {
     .setLicense('MIT', 'https://opensource.org/licenses/MIT')
     .build();
 
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  const documentFactory = () =>
+    dropShadowedQueryParams(SwaggerModule.createDocument(app, config));
   // Mounted at `/docs`, NOT `/api`. The ingress routes `/api/(.*)` to this
   // service with the `/api` prefix stripped (and the web app's `/api/[...path]`
   // proxy does the same), so anything served at `/api` on the API process is

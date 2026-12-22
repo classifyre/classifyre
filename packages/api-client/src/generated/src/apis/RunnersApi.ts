@@ -189,7 +189,6 @@ export interface CliRunnerControllerListRunnersRequest {
 
 export interface CliRunnerControllerListSourceRunnersRequest {
     sourceId: string;
-    sourceId2?: string;
     status?: CliRunnerControllerListSourceRunnersStatusEnum;
     skip?: number;
     take?: number;
@@ -774,10 +773,6 @@ export class RunnersApi extends runtime.BaseAPI {
         }
 
         const queryParameters: any = {};
-
-        if (requestParameters['sourceId2'] != null) {
-            queryParameters['sourceId'] = requestParameters['sourceId2'];
-        }
 
         if (requestParameters['status'] != null) {
             queryParameters['status'] = requestParameters['status'];

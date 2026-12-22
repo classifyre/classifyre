@@ -233,7 +233,7 @@ export class VocabularyService {
     sourceId: string,
     now: Date,
   ): Promise<Prisma.VocabularyFieldCreateManyInput[]> {
-    let paths: Array<{ path: string; asset_count: bigint }> = [];
+    let paths: Array<{ path: string; asset_count: bigint }>;
     try {
       paths = await withStatementTimeout(
         this.prisma,

@@ -1339,7 +1339,7 @@ export class QueryRunService {
     }
 
     if (Buffer.isBuffer(body)) {
-      let meta: QueryCallbackMeta = {};
+      let meta: QueryCallbackMeta;
       try {
         meta = metaHeader
           ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
