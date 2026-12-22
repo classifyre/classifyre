@@ -48,7 +48,6 @@ release notes.
 - The Data Products page now opens as a list, with every column sortable, and a small strip above it: how many products the filters leave, how much they were read in the last 30 days, how many need attention and how many are certified. Needs attention and Certified filter the list when clicked. The filters, the search, the order and the choice between list and cards are kept in the address, so a link or a reload opens the same list. A new filter picks products built in Classifyre or elsewhere.
 - Loading placeholders are now a quiet grey with a slow sweep of light in both themes, instead of blinking acid green. They stay still when the system asks for reduced motion.
 - Data Products and data contracts are now exported and imported as ODPS v1.1.0 and ODCS v3.2.0, checked against the official schemas. A Data Product and all its contracts can be downloaded as one ZIP file.
-- Live SQL on Oracle sources uses oracle_scanner 0.9.1, a correctness release; a fractional Oracle NUMBER read as a whole number is now refused instead of silently truncated.
 - Tables in Query data, on their own page and as ports of a Data Product now open on the overview instead of reading rows right away, which is faster and costs nothing at the source. Data is the last tab, and a new Activity tab shows who read or changed the table.
 
 ### Removed
