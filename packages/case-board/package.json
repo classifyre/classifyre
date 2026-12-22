@@ -23,7 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "typescript": "^5.9.3"
   },
   "exports": {
