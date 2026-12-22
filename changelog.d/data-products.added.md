@@ -1,1 +1,0 @@
-You can now build governed Data Products and find them in their own storefront. Start a draft, place tables, governed assets and other Data Products on the visual canvas, join them or write the SQL yourself, and publish the result live. Source masks carry over automatically, owners can block a use at any time, and products have versions, health and certification.

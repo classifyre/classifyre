@@ -1,1 +1,0 @@
-Using a governed table in a Data Product now needs its owner's approval. It is given automatically when you or your team already answer for that table, and each decision is kept in the activity log with the reason.

@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/web",
-  "version": "0.10.14-SNAPSHOT",
+  "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {

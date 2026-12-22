@@ -1,1 +1,0 @@
-The lifecycle and the trust badge of a Data Product are now picked from tiles that say what each one means, and retiring is one of them instead of a separate button. The checks for the Certified badge and the list of inputs are on the Overview tab.
