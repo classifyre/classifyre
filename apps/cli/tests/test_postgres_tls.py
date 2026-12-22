@@ -151,8 +151,13 @@ class _RecordingConn:
     def __init__(self) -> None:
         self.statements: list[str] = []
 
-    def execute(self, sql: str) -> None:
+    def execute(self, sql: str) -> _RecordingConn:
         self.statements.append(sql)
+        return self
+
+    def fetchall(self) -> list[tuple[str]]:
+        # What a new attachment asks: the query mode, then the server's version.
+        return [("COPY" if "current_setting" in self.statements[-1] else "PostgreSQL 17.2",)]
 
 
 def _attach(
@@ -167,7 +172,7 @@ def _attach(
     for database in ("shop", "crm"):
         location = TableLocation(kind="catalog", database=database, schema="public", table="orders")
         binding.relation(conn, location)
-    return binding, conn.statements
+    return binding, [sql for sql in conn.statements if sql.startswith("ATTACH")]
 
 
 def test_the_query_attaches_with_the_stored_ca(monkeypatch: pytest.MonkeyPatch) -> None:
