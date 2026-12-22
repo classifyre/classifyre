@@ -39,8 +39,8 @@ from __future__ import annotations
 import itertools
 import logging
 import re
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from typing import Any
 
@@ -134,8 +134,9 @@ _SKIPPED_TABLE_RE = re.compile(r"^(sqlite_|rtree_|gpkg_)", re.IGNORECASE)
 
 # How far down a sheet the header is looked for.
 _HEADER_SEARCH_ROWS = 20
-#: The most columns an Excel sheet has.
-_MAX_SHEET_COLUMNS = 16_384
+#: A batch of a sheet's rows is cut here too: rows can be 16,384 cells wide.
+_BATCH_CELLS = 500_000
+_BATCH_TEXT = 64 * 1024 * 1024
 
 _UTF8_ENCODINGS = frozenset({"utf-8", "utf8", "ascii"})
 
@@ -230,13 +231,14 @@ def table_schema(source: BinarySource, mime_type: str) -> tuple[list[tuple[str, 
     """
     columns: list[tuple[str, str]] = []
     rows = 0
-    seen_parts: set[str | None] = set()
+    # How many columns of a part are known: a sheet's later rows can have more.
+    known: dict[str | None, int] = {}
     for item in iter_table_batches(source, mime_type, batch_rows=10_000):
-        if item.part not in seen_parts:
-            seen_parts.add(item.part)
-            for field in item.batch.schema:
-                name = f"{item.part}.{field.name}" if item.part else field.name
-                columns.append((name, str(field.type)))
+        schema = item.batch.schema
+        for column in list(schema)[known.get(item.part, 0) :]:
+            name = f"{item.part}.{column.name}" if item.part else column.name
+            columns.append((name, str(column.type)))
+        known[item.part] = max(known.get(item.part, 0), len(schema))
         rows = item.first_row + item.batch.num_rows
     return columns, rows
 
@@ -473,7 +475,7 @@ def _iter_orc(source: BinarySource, begin: int, max_rows: int | None) -> Iterato
 # ── XLSX ─────────────────────────────────────────────────────────────────
 
 
-def _cell_text(value: Any) -> str | None:
+def cell_text(value: Any) -> str | None:
     if value is None:
         return None
     if isinstance(value, datetime):
@@ -533,18 +535,19 @@ def _looks_numeric(cell: str) -> bool:
     return bool(_NUMERIC_RE.match(cell.strip()))
 
 
-def _unique_names(names: list[str]) -> list[str]:
+def _unique_names(names: Iterable[str]) -> list[str]:
     """Names no two of which are the same to SQL, which ignores case."""
     taken: set[str] = set()
-    unique: list[str] = []
-    for name in names:
-        candidate, count = name, 1
-        while candidate.lower() in taken:
-            count += 1
-            candidate = f"{name}_{count}"
-        taken.add(candidate.lower())
-        unique.append(candidate)
-    return unique
+    return [_unique_name(name, taken) for name in names]
+
+
+def _unique_name(name: str, taken: set[str]) -> str:
+    candidate, count = name, 1
+    while candidate.lower() in taken:
+        count += 1
+        candidate = f"{name}_{count}"
+    taken.add(candidate.lower())
+    return candidate
 
 
 def _header_name(cell: str) -> str:
@@ -569,16 +572,29 @@ def _xlsx_batch(
     )
 
 
-@dataclass(frozen=True)
+@dataclass
 class Sheet:
     """One worksheet, read once from top to bottom."""
 
     title: str
+    #: The columns seen so far; :meth:`names_for` a wider row adds more.
     names: list[str]
     #: Rows above the header: a title, a "generated on" stamp.
     above: list[tuple[Any, ...]]
     #: The rows under it, as the cells hold them; rows without a value left out.
     rows: Iterator[tuple[Any, ...]]
+    _taken: set[str] = field(default_factory=set)
+
+    def __post_init__(self) -> None:
+        self.names = [_unique_name(name, self._taken) for name in self.names]
+
+    def names_for(self, width: int) -> list[str]:
+        """The names of the first ``width`` columns, at least those of the
+        header. A column that starts further down has its letter: which row
+        brought it never changes a name."""
+        for index in range(len(self.names), width):
+            self.names.append(_unique_name(_column_letter(index), self._taken))
+        return self.names
 
 
 def iter_sheets(workbook: Any) -> Iterator[Sheet]:
@@ -587,13 +603,10 @@ def iter_sheets(workbook: Any) -> Iterator[Sheet]:
     for sheet in workbook.worksheets:
         rows_iter = sheet_rows(sheet)
         raw = list(itertools.islice(rows_iter, _HEADER_SEARCH_ROWS))
-        head = [[_cell_text(value) for value in row] for row in raw]
+        head = [[cell_text(value) for value in row] for row in raw]
         width = max((len(row) for row in head), default=0)
         if width == 0:
             continue
-        # A column that starts further down is known only from the sheet's own
-        # range, where the program that wrote the file gave one.
-        width = max(width, min(sheet.max_column or 0, _MAX_SHEET_COLUMNS))
         header_at = _header_index(head)
         if header_at is not None and not _rows_follow(head, header_at):
             # A lone row of text is content, not a header over nothing.
@@ -606,14 +619,14 @@ def iter_sheets(workbook: Any) -> Iterator[Sheet]:
             above, raw = raw[:header_at], raw[header_at + 1 :]
         yield Sheet(
             title=str(sheet.title),
-            names=_unique_names(names),
+            names=names,
             above=[row for row in above if _has_value(row)],
             rows=(row for row in itertools.chain(raw, rows_iter) if _has_value(row)),
         )
 
 
 def _has_value(row: tuple[Any, ...]) -> bool:
-    return any(value is not None and _cell_text(value) is not None for value in row)
+    return any(value is not None and cell_text(value) is not None for value in row)
 
 
 def _iter_xlsx(
@@ -630,6 +643,7 @@ def _iter_xlsx(
                 return
             buffer: list[list[str | None]] = []
             buffer_start = row_index
+            cells = text = 0
             # Lines above the header are still content: rows of their own.
             for row in itertools.chain(sheet.above, sheet.rows):
                 if row_index < begin:
@@ -638,12 +652,17 @@ def _iter_xlsx(
                     continue
                 if end is not None and row_index >= end:
                     break
-                buffer.append([_cell_text(value) for value in row[: len(sheet.names)]])
+                values = [cell_text(value) for value in row]
+                sheet.names_for(len(values))
+                buffer.append(values)
                 row_index += 1
-                if len(buffer) >= batch_rows:
+                cells += len(sheet.names)
+                text += sum(len(value) for value in values if value)
+                if len(buffer) >= batch_rows or cells >= _BATCH_CELLS or text >= _BATCH_TEXT:
                     yield _xlsx_batch(pa, buffer, sheet.names, buffer_start, sheet.title)
                     buffer = []
                     buffer_start = row_index
+                    cells = text = 0
             if buffer:
                 yield _xlsx_batch(pa, buffer, sheet.names, buffer_start, sheet.title)
     finally:

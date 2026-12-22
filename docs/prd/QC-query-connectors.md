@@ -747,3 +747,13 @@ Snowflake, BigQuery and Redshift SQL queries are enabled by default. The `previe
 - **One answer:** `isQueryableSourceType` moved to `packages/schemas`. The source cards of all three sites show it, and the docs build fails when a page says otherwise.
 - **Left out:** Hive (its extension adds about 60 MB), Elasticsearch and OpenSearch (no build for DuckDB 2.0.1), ClickHouse (wrong join results and shifted times in the proof of concept), `.xls` and `.ods`.
 - **Tests on the dev stack:** `development/warehouse-smoke/qc6.sh`.
+
+### QC6, code review, 2026-12-22
+
+- **File names are never patterns.** DuckDB reads `*`, `?` and `[` in a name as a pattern, for every format, so a query of `report_[2026].csv` read `report_2.csv`, without that file's masks. `one_file()` (`utils/sql_files.py`) escapes them. An Iceberg folder with such a name is refused: its reader builds the names itself.
+- **Workbooks:** one `Budget` (bytes per part, shared text, cells, characters, deadline) is kept while unpacking, not checked against what the file declares. Only stored and deflated parts are read. The declared sheet range and row gaps cost nothing. Scans have a budget too, only larger.
+- **Error codes:** a limit is `connector_limit` and running out of time is `timeout`, for files as for connectors. Neither is tried again on a new connection.
+- **Oracle:** every statement ends at the query's deadline, also when the server stops answering: the read timeout is what is left of it, and a warm connection attached for a longer query is attached again. `TIMESTAMP WITH LOCAL TIME ZONE` is converted to UTC by Oracle. The host and service name are checked before they become part of a connect string. A CA on the source is the only one trusted. Tables scanned without column types are listed with "scan again".
+- **MongoDB:** driver options are a fixed list. A condition is dropped and the read repeated only when the server says it cannot run it, not on any error. `$type: "array"` is asked for only where a list's text could match, because it makes MongoDB read the whole index.
+- **Relatives:** chunks in a schema of the user's own are found through `timescaledb_information.chunks`. CockroachDB's `system` database is refused, but only there: elsewhere it is a name like any other. The API does not offer internal schemas that an older scan listed.
+- **Kept:** `NUMBER` without a precision as `DOUBLE`. The extension offers that, text, or one fixed scale for all columns; text would break sums and comparisons. The docs name the rounding and the way around it.

@@ -36,6 +36,20 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_EXCLUDED_DATABASES = {"admin", "config", "local"}
 
+#: The driver options a source may add (lower case, as the driver compares
+#: them): which server to read from, waiting, pooling, and TLS. Not those with a
+#: field of their own that hides them (the password), nor what the scan and SQL
+#: rely on (how dates and UUIDs are read), nor anything that runs code.
+_DRIVER_OPTIONS = frozenset(
+    "authmechanismproperties authsource compressors connect connecttimeoutms directconnection "
+    "heartbeatfrequencyms loadbalanced localthresholdms maxconnecting maxidletimems maxpoolsize "
+    "maxstalenessseconds minpoolsize readconcernlevel readpreference readpreferencetags "
+    "replicaset retryreads retrywrites serverselectiontimeoutms sockettimeoutms srvmaxhosts "
+    "srvservicename ssl timeoutms tls tlsallowinvalidcertificates tlsallowinvalidhostnames "
+    "tlscafile tlscertificatekeyfile tlscertificatekeyfilepassword tlscrlfile "
+    "waitqueuetimeoutms zlibcompressionlevel".split()
+)
+
 
 @dataclass(frozen=True)
 class CollectionRef:
@@ -148,9 +162,13 @@ class MongoDBSource(BaseSource):
         if options.direct_connection is not None:
             kwargs["directConnection"] = bool(options.direct_connection)
 
-        additional = options.options or {}
-        if isinstance(additional, dict):
-            kwargs.update(additional)
+        for name, value in (options.options or {}).items():
+            if name.lower() not in _DRIVER_OPTIONS:
+                raise ValueError(
+                    f"The MongoDB driver option '{name}' cannot be set here: use the source's "
+                    "own field for it, or remove it."
+                )
+            kwargs[name] = value
         return kwargs
 
     def _client(self) -> Any:
@@ -415,12 +433,21 @@ class MongoDBSource(BaseSource):
         sampled has no recorded columns, and SQL asks for a new scan."""
         try:
             collection = self._client()[collection_ref.database][collection_ref.collection]
-            sample = collection.aggregate(
-                [{"$sample": {"size": self.COLUMN_SAMPLE_SIZE}}],
-                allowDiskUse=True,
-                maxTimeMS=self.COLUMN_SAMPLE_SECONDS * 1000,
-            )
-            return record_columns(bson_document(document) for document in sample)
+            limit = self.COLUMN_SAMPLE_SIZE
+            count = self._estimate_document_count(collection_ref)
+            if count is not None and count <= limit:
+                # All of it, without the sort $sample needs for a small one.
+                sample = collection.find(
+                    {}, limit=limit, max_time_ms=self.COLUMN_SAMPLE_SECONDS * 1000
+                )
+            else:
+                sample = collection.aggregate(
+                    [{"$sample": {"size": limit}}],
+                    allowDiskUse=True,
+                    maxTimeMS=self.COLUMN_SAMPLE_SECONDS * 1000,
+                )
+            with sample:
+                return record_columns(bson_document(document) for document in sample)
         except Exception as exc:
             logger.warning(
                 "Could not sample %s.%s to record its columns: %s",

@@ -11,13 +11,18 @@ more reason it lives where the person's SQL cannot name it. Checked on Oracle
   fixed scale, which drops digits or fails. Conditions on it stay local.
 * **DATE** has a time in Oracle, so it is a TIMESTAMP.
 * **TIMESTAMP(7) to (9)** would be read as nanoseconds, which end in 1677 and
-  2262: Oracle cuts them to microseconds first (:meth:`select_converted`).
+  2262, and fails with a LOCAL TIME ZONE: Oracle cuts them to microseconds
+  first (:meth:`select_converted`).
 * **TIMESTAMP WITH TIME ZONE** arrives as text with its offset, and FLOAT as
   text: the side database casts them.
 * **One column of a type it cannot read** (BFILE, an object type) fails any
   ``SELECT *``, and only once rows are read: such columns are left out by the
   type the scan recorded, and the others can be queried.
 * **CHAR** keeps its padding, as in Oracle's own output.
+* **READ_TIMEOUT** is the only end to waiting for a server that takes the
+  connection and never answers the login: with 3600 a 6 s query took 60 s. A
+  read that has begun stops when its cursor is interrupted, also of a server
+  that is frozen or asleep.
 """
 
 from __future__ import annotations
@@ -27,14 +32,17 @@ import re
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
+from ...utils.oracle_address import check_oracle_address
 from ...utils.tls import CaFile, system_ca_bundle
-from .arrow import MAX_QUERY_SECONDS, ConnectorError, ScanRequest, whole_seconds_left
+from .arrow import ConnectorError, ScanRequest, whole_seconds_left
 from .base import BindingError, SourceContext, TableLocation, endpoint_label
 from .extension import ExtensionConnector, duckdb_literal
 from .sql_pushdown import Dialect
 
 _ORA = re.compile(r"\bORA-\d{5}\b")
 _TEXT_TYPES = frozenset({"varchar2", "nvarchar2", "char", "nchar"})
+#: Times with more than microseconds, in the session's time zone.
+_FINE_LOCAL_TIME = re.compile(r"TIMESTAMP\([7-9]\) WITH LOCAL TIME ZONE$")
 #: What to do about the errors people meet; any other says only its code.
 _MEANING = {
     "ORA-01017": "refused the source's user name or password",
@@ -73,6 +81,12 @@ def _bind(index: int, value: Any) -> str:
 _PLSQL = Dialect(placeholder=_bind, text_types=_TEXT_TYPES, empty_text_is_null=True)
 
 
+#: Seconds an attachment may wait for the server longer than its query has: a
+#: little, so that the query's own clock ends it, and at most as much as an
+#: earlier query of the session left over. Attaching anew takes 0.2 s.
+_SPARE, _LEFT_OVER = 5, 10
+
+
 class OracleConnector(ExtensionConnector):
     product = "Oracle"
     extension = "oracle_scanner"
@@ -83,6 +97,8 @@ class OracleConnector(ExtensionConnector):
     def __init__(self, source: SourceContext) -> None:
         super().__init__(source)
         self._ca = CaFile("oracle", source.section("masked").get("ssl_ca"))
+        #: The READ_TIMEOUT each database is attached with.
+        self._timeouts: dict[str, int] = {}
 
     def label(self) -> str | None:
         return endpoint_label(self.source, "oracle")
@@ -101,20 +117,22 @@ class OracleConnector(ExtensionConnector):
             raise BindingError(
                 "The Oracle source has no usable port: check its configuration."
             ) from None
+        host = str(required.get("host") or "")
+        try:
+            check_oracle_address(host, database)
+        except ValueError as exc:
+            raise BindingError(str(exc)) from None
         user = str(masked.get("username") or "")
         left = whole_seconds_left(self.source.deadline)
         fields = [
             "TYPE oracle",
-            f"HOST {sql_literal(str(required.get('host') or ''))}",
+            f"HOST {sql_literal(host)}",
             f"PORT {port}",
             f"SERVICE_NAME {sql_literal(database)}",
             f"USER {sql_literal(user)}",
             f"PASSWORD {sql_literal(str(masked.get('password') or ''))}",
             f"CONNECT_TIMEOUT {min(left, self._connect_timeout())}",
-            # Only a last resort: later queries of a session, each with a time
-            # of its own, use this connection too. The cursor's timer ends a
-            # read when its query's time is up.
-            f"READ_TIMEOUT {MAX_QUERY_SECONDS}",
+            f"READ_TIMEOUT {left + _SPARE}",
             "MODULE 'Classifyre'",
             *self._tls_fields(),
         ]
@@ -123,28 +141,55 @@ class OracleConnector(ExtensionConnector):
         # first; tables are always named with theirs.
         conn.execute(
             f"ATTACH {sql_literal(self._secret(alias))} AS {quote_identifier(alias)} "
-            f"(TYPE oracle_scanner, READ_ONLY, SCHEMA {sql_literal(_login(user))})"
+            f"(TYPE oracle_scanner, READ_ONLY, SCHEMA {sql_literal(_login_schema(user))})"
         )
+        self._timeouts[database] = left + _SPARE
 
-    def described(self, cursor: Any, location: TableLocation, relation: str) -> Any:
+    def outlives(self, database: str) -> bool:
+        granted = self._timeouts.get(database, 0) - whole_seconds_left(self.source.deadline)
+        return 0 <= granted <= _LEFT_OVER
+
+    def detach(self, conn: Any, alias: str) -> None:
+        super().detach(conn, alias)
+        conn.execute(f"DROP SECRET {quote_identifier(self._secret(alias))}")
+
+    def read_schema(self, cursor: Any, location: TableLocation, relation: str) -> Any:
         columns = [name for name, kind in location.columns if _readable(kind)]
         if not columns:
             raise ConnectorError(
                 f"{self.where()}: every column of this table is of a type SQL cannot read yet."
+            )
+        # A column dropped since the scan must not take the others with it.
+        # Only binds: a type it cannot read fails first when rows are.
+        there = {name.lower() for name in cursor.sql(f"SELECT * FROM {relation}").columns}
+        columns = [name for name in columns if name.lower() in there]
+        if not columns:
+            raise ConnectorError(
+                f"{self.where()} has none of the columns the last scan recorded for "
+                "this table: scan the source again."
             )
         selected = ", ".join(self.column_sql(location, name) for name in columns)
         return cursor.sql(f"SELECT {selected} FROM {relation} LIMIT 0").to_arrow_table().schema
 
     def column_sql(self, location: TableLocation, column: str) -> str:
         quoted = quote_identifier(column)
-        kind = next((k for n, k in location.columns if n.lower() == column.lower()), "").upper()
-        if kind.startswith("TIMESTAMP") and kind.endswith("WITH TIME ZONE"):
+        kind = self._kind(location, column)
+        if kind.startswith("TIMESTAMP") and kind.endswith("TIME ZONE"):
             return f"CAST({quoted} AS TIMESTAMPTZ) AS {quoted}"
         if kind.startswith("FLOAT"):
             return f"CAST({quoted} AS DOUBLE) AS {quoted}"
         if kind in ("JSON", "XMLTYPE"):
             return f"CAST({quoted} AS VARCHAR) AS {quoted}"
         return quoted
+
+    @staticmethod
+    def _kind(location: TableLocation, column: str) -> str:
+        return next((k for n, k in location.columns if n.lower() == column.lower()), "").upper()
+
+    def loses_digits(self, location: TableLocation, column: str, kind: Any) -> bool:
+        return super().loses_digits(location, column, kind) or bool(
+            _FINE_LOCAL_TIME.match(self._kind(location, column))
+        )
 
     def select_converted(
         self,
@@ -163,8 +208,10 @@ class OracleConnector(ExtensionConnector):
         names = []
         for column in columns:
             quoted = quote_identifier(column)
+            local = self._kind(location, column).endswith("LOCAL TIME ZONE")
+            moment = f"SYS_EXTRACT_UTC({quoted})" if local else quoted
             names.append(
-                f"CAST(TO_TIMESTAMP(TO_CHAR({quoted}, 'SYYYY-MM-DD HH24:MI:SS.FF6'), "
+                f"CAST(TO_TIMESTAMP(TO_CHAR({moment}, 'SYYYY-MM-DD HH24:MI:SS.FF6'), "
                 f"'SYYYY-MM-DD HH24:MI:SS.FF6') AS TIMESTAMP(6)) AS {quoted}"
                 if column in converted
                 else quoted
@@ -202,10 +249,13 @@ class OracleConnector(ExtensionConnector):
         """The same check as the scan's (``OracleSource._tls_kwargs``)."""
         if str(self.source.connection_option("protocol") or "").upper() != "TCPS":
             return []
-        fields = ["PROTOCOL 'tcps'"]
-        if ca := self._ca.path() or system_ca_bundle():
-            fields.append(f"TLS_CA_FILE {sql_literal(ca)}")
-        return fields
+        ca = self._ca.path() or system_ca_bundle()
+        if ca is None:
+            raise BindingError(
+                "There are no trusted certificates to check the Oracle server's with: "
+                "add its CA certificate to the source."
+            )
+        return ["PROTOCOL 'tcps'", f"TLS_CA_FILE {sql_literal(ca)}"]
 
     def _safe(self, exc: Exception) -> str:
         """Never the extension's own text: it repeats names, addresses and
@@ -226,7 +276,7 @@ class OracleConnector(ExtensionConnector):
         return f"{self.where()} could not be read ({type(exc).__name__})."
 
 
-def _login(user: str) -> str:
+def _login_schema(user: str) -> str:
     """The login's own schema: upper case, as Oracle stores an unquoted name."""
     if len(user) > 2 and user[0] == user[-1] == '"':
         return user[1:-1]

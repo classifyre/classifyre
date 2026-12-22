@@ -25,8 +25,15 @@ username and password (or no credentials for an unauthenticated deployment).
 `read` on the databases you want scanned is enough.
 
 Advanced options cover the rest of the real world: authentication mechanism and
-source database, replica set, TLS, direct connection, and any additional driver
-arguments.
+source database, replica set, TLS, direct connection, and further options of the
+driver.
+
+**Driver options** are those that say how to connect: timeouts (`timeoutMS`,
+`serverSelectionTimeoutMS`), the pool (`maxPoolSize`), which members to read from
+(`readPreference`, `readConcernLevel`), compression, and the `tls…` options. A
+scan or query refuses any other option and names it. Those that change how
+values are read would make results wrong, and the user, the password and the
+sign-in method have fields of their own.
 
 ## What Classifyre reads
 

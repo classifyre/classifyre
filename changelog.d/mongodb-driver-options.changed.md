@@ -1,0 +1,1 @@
+MongoDB sources now accept only driver options that say how to connect, such as timeouts, pool size, read preference and TLS. Upgrade notice: a source with any other additional driver option stops with a message that names it, so remove that option.

@@ -346,3 +346,40 @@ def test_oracle_tls_is_used_only_when_asked_for() -> None:
     assert context.check_hostname
     assert context.verify_mode == ssl.CERT_REQUIRED
     assert secure._dsn().startswith("tcps://localhost:11021/")
+
+
+def test_a_source_s_own_ca_is_the_only_one_trusted(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[Any] = []
+    monkeypatch.setattr(
+        "src.sources.oracle.source.ssl_module.create_default_context",
+        lambda cadata=None: asked.append(cadata),
+    )
+    recipe = _recipe(optional={"connection": {"protocol": "TCPS"}})
+    recipe["masked"]["ssl_ca"] = "PEM"
+    source = OracleSource(recipe)
+    source._tls_kwargs(source._connection_options())
+    # Python adds the public CAs only when it is given none.
+    assert asked == ["PEM\n"]
+
+
+@pytest.mark.parametrize(
+    "required",
+    [
+        {"service_name": "PROD?ssl_server_dn_match=off"},
+        {"service_name": "PROD)(SERVER=DEDICATED"},
+        {"host": "db.example.com/other?x=1"},
+        {"host": "user@db.example.com"},
+    ],
+)
+def test_an_address_holds_no_options(required: dict[str, str]) -> None:
+    recipe = _recipe()
+    recipe["required"] |= required
+    with pytest.raises(ValueError, match=r"Oracle (service name|host)"):
+        OracleSource(recipe)
+
+
+@pytest.mark.parametrize("host", ["db-1.example.com", "10.0.0.1", "[::1]", "::1"])
+def test_ordinary_addresses_are_accepted(host: str) -> None:
+    recipe = _recipe()
+    recipe["required"] |= {"host": host, "service_name": "x1_high.adb.example.com"}
+    OracleSource(recipe)

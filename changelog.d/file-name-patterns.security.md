@@ -1,0 +1,1 @@
+A query of a file whose name contains `*`, `?` or `[`, such as `report_[2026].csv`, now always reads that file. Before, it could read another file with a similar name instead, without the masks set on that one.

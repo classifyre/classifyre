@@ -14,6 +14,7 @@ from ...models.generated_input import (
     SamplingStrategy,
 )
 from ...utils.file_parser import render_bytes_cell
+from ...utils.oracle_address import check_oracle_address
 from ...utils.tls import normalise_pem
 from ..dependencies import require_module
 from ..tabular_base import BaseTabularSource
@@ -77,6 +78,7 @@ class OracleSource(BaseTabularSource):
         self._host = self.config.required.host
         self._port = int(self.config.required.port)
         self._service_name = self.config.required.service_name
+        check_oracle_address(self._host, self._service_name)
 
     # ── Identity ─────────────────────────────────────────────────────────
 
@@ -120,10 +122,9 @@ class OracleSource(BaseTabularSource):
         """TLS with the certificate and host name checked, or nothing for TCP."""
         if options.protocol != OracleProtocol.TCPS:
             return {}
-        context = ssl_module.create_default_context()
-        if ca := normalise_pem(self.config.masked.ssl_ca):
-            context.load_verify_locations(cadata=ca)
-        return {"ssl_context": context}
+        # With a CA of its own the server is checked against that one alone.
+        ca = normalise_pem(self.config.masked.ssl_ca) or None
+        return {"ssl_context": ssl_module.create_default_context(cadata=ca)}
 
     def _connect(self, database: str | None = None) -> Any:
         connection_options = self._connection_options()

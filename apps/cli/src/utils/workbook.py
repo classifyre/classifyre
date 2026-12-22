@@ -10,25 +10,28 @@ A column has a type (whole numbers, decimals, booleans, dates, times) only when
 every value of it fits; otherwise it is text, written as the scan reads it.
 Formulas give the value Excel last saved, NULL if it saved none.
 
-A workbook is a zip: 1 MB of it can unpack to gigabytes. It is refused before
-it is unpacked when its size, or what its own directory says it unpacks to
-(``zipfile`` reads no more than that), is over :class:`WorkbookLimits`.
+The whole workbook is read before the first row is given: only its last row
+says what type a column has. :class:`WorkbookLimits` bound what that costs,
+counted while it is read (``xlsx_rows.Budget``).
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import io
-import time
+import itertools
 import zipfile
 from dataclasses import dataclass, field
 from typing import Any
 
-from .table_files import _cell_text, iter_sheets
-from .xlsx_rows import open_workbook
+from .table_files import cell_text, iter_sheets
+from .xlsx_rows import Budget, OverBudgetError, open_workbook
 
 SHEET_COLUMN = "sheet"
 _BATCH_ROWS = 10_000
+#: The table may have this many times the cells the sheets fill: those of a row
+#: on one sheet are empty in the columns of the others.
+_EMPTY_CELLS = 5
 _MB = 1024 * 1024
 #: Excel keeps 15 digits; a longer number another program wrote stays exact as text.
 _EXACT = 2**53
@@ -36,6 +39,17 @@ _EXACT = 2**53
 
 class WorkbookError(ValueError):
     """A message fit to show: it holds nothing from the file."""
+
+    #: The code a query fails with (docs/prd/QC-query-connectors.md).
+    code = "source_unavailable"
+
+
+class WorkbookLimitError(WorkbookError):
+    code = "connector_limit"
+
+
+class WorkbookTimeoutError(WorkbookError):
+    code = "timeout"
 
 
 @dataclass(frozen=True)
@@ -46,6 +60,8 @@ class WorkbookLimits:
     shared_text_bytes: int = 64 * _MB
     rows: int = 1_000_000
     cells: int = 5_000_000
+    #: Characters in all cells together.
+    text: int = 256 * _MB
     #: ``time.monotonic()`` by which it must be read.
     deadline: float | None = None
 
@@ -56,32 +72,28 @@ class Workbook:
     table: Any
     #: ``<sheet>.<header>``, as findings name a cell, → the table's column.
     #: None: two different columns are named that way.
-    columns: dict[str, str | None] = field(default_factory=dict)
+    column_of_label: dict[str, str | None] = field(default_factory=dict)
 
 
 def check_size(size: int, limits: WorkbookLimits) -> None:
     if size > limits.file_bytes:
-        raise WorkbookError(
+        raise WorkbookLimitError(
             f"This workbook is larger than {limits.file_bytes // _MB} MB, the most SQL reads: "
             "save it as CSV or Parquet to query it."
         )
 
 
-def _check_zip(content: bytes, limits: WorkbookLimits) -> None:
-    try:
-        with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            members = archive.infolist()
-    except zipfile.BadZipFile:
-        raise WorkbookError(
-            "This file is not a readable .xlsx workbook (it may be password-protected)."
-        ) from None
-    text = sum(m.file_size for m in members if m.filename.lower().endswith("sharedstrings.xml"))
-    if sum(m.file_size for m in members) > limits.unpacked_bytes or text > limits.shared_text_bytes:
-        raise WorkbookError(
-            "This workbook unpacks to more than SQL reads "
-            f"({limits.unpacked_bytes // _MB} MB, {limits.shared_text_bytes // _MB} MB of text): "
-            "save it as CSV or Parquet to query it."
+def _over(what: str, limits: WorkbookLimits) -> WorkbookLimitError:
+    if what in ("rows", "cells"):
+        most = f"has more than {limits.rows:,} rows or {limits.cells:,} cells"
+    else:
+        most = (
+            f"unpacks to more than {limits.unpacked_bytes // _MB} MB, "
+            f"or {limits.shared_text_bytes // _MB} MB of text"
         )
+    return WorkbookLimitError(
+        f"This workbook {most}, the most SQL reads: save it as CSV or Parquet to query it."
+    )
 
 
 class _Column:
@@ -107,7 +119,7 @@ class _Column:
         self.kinds |= kinds
         chunk = _typed(kinds)
         if chunk is None:
-            values = [_cell_text(value) for value in values]
+            values = [cell_text(value) for value in values]
             chunk = pa.string()
         self.chunks.append(pa.array(values, type=chunk))
         self.length += len(values)
@@ -164,67 +176,85 @@ def _as_text(chunk: Any) -> Any:
 
     if pa.types.is_string(chunk.type):
         return chunk
-    return pa.array([_cell_text(value) for value in chunk.to_pylist()], type=pa.string())
+    return pa.array([cell_text(value) for value in chunk.to_pylist()], type=pa.string())
 
 
 def read_workbook(content: bytes, limits: WorkbookLimits | None = None) -> Workbook:
     """The workbook's table; raises :class:`WorkbookError` over a limit."""
-    import pyarrow as pa
-
     limits = limits or WorkbookLimits()
     check_size(len(content), limits)
-    _check_zip(content, limits)
+    try:
+        return _read(content, limits)
+    except WorkbookError:
+        raise
+    except OverBudgetError as exc:
+        raise _over(exc.what, limits) from None
+    except TimeoutError:
+        raise WorkbookTimeoutError("The query ran out of time reading this workbook.") from None
+    except zipfile.BadZipFile:
+        raise WorkbookError(
+            "This file is not a readable .xlsx workbook (it may be password-protected)."
+        ) from None
+    except Exception:
+        raise WorkbookError(
+            "This file is not a readable .xlsx workbook, or it is damaged."
+        ) from None
+
+
+def _read(content: bytes, limits: WorkbookLimits) -> Workbook:
+    import pyarrow as pa
+
+    budget = Budget(
+        unpacked_bytes=limits.unpacked_bytes,
+        shared_text_bytes=limits.shared_text_bytes,
+        cells=limits.cells,
+        text=limits.text,
+        deadline=limits.deadline,
+    )
     titles = _Column(SHEET_COLUMN)
     columns: dict[str, _Column] = {}
-    names: dict[str, str | None] = {}
-    rows = cells = 0
-    try:
-        book = open_workbook(io.BytesIO(content))
-    except Exception:
-        raise WorkbookError("This file is not a readable .xlsx workbook.") from None
+    labels: dict[str, str | None] = {}
+    rows = 0
+    book = open_workbook(io.BytesIO(content), budget)
     try:
         for sheet in iter_sheets(book):
-            width = len(sheet.names)
-            own = [columns.setdefault(n.lower(), _Column(n)) for n in sheet.names]
-            for name, column in zip(sheet.names, own, strict=True):
-                label = f"{sheet.title}.{name}"
-                known = names.get(label, column.name)
-                names[label] = column.name if known == column.name else None
+            own: list[_Column] = []
+            batch: list[tuple[Any, ...]] = []
             while True:
-                batch = []
-                for row in sheet.rows:
-                    batch.append(row)
-                    if len(batch) >= _BATCH_ROWS:
-                        break
-                if not batch:
-                    break
-                cells += len(batch) * width
-                if rows + len(batch) > limits.rows or cells > limits.cells:
-                    raise WorkbookError(
-                        f"This workbook has more than {limits.rows:,} rows or "
-                        f"{limits.cells:,} cells, the most SQL reads: save it as CSV or "
-                        "Parquet to query it."
-                    )
-                if limits.deadline is not None and time.monotonic() > limits.deadline:
-                    raise WorkbookError("The query ran out of time reading this workbook.")
+                # The columns the rows so far have reached, whatever range the
+                # sheet declares.
+                for name in sheet.names_for(max(map(len, batch), default=0))[len(own) :]:
+                    column = columns.setdefault(name.lower(), _Column(name))
+                    own.append(column)
+                    label = f"{sheet.title}.{name}"
+                    known = labels.get(label, column.name)
+                    labels[label] = column.name if known == column.name else None
+                # A table has a cell for every row in every column of every sheet.
+                if rows + len(batch) > limits.rows:
+                    raise OverBudgetError("rows")
+                if (rows + len(batch)) * len(columns) > limits.cells * _EMPTY_CELLS:
+                    raise OverBudgetError("cells")
                 for index, column in enumerate(own):
+                    budget.check_time()
                     column.pad(rows)
                     column.add([row[index] if index < len(row) else None for row in batch])
                 titles.add([sheet.title] * len(batch))
                 rows += len(batch)
-    except WorkbookError:
-        raise
-    except Exception:
-        raise WorkbookError("This workbook is damaged and could not be read.") from None
+                batch = list(itertools.islice(sheet.rows, _BATCH_ROWS))
+                if not batch:
+                    break
+        if not columns:
+            raise WorkbookError("This workbook has no rows.")
+        # A header called "sheet" keeps its name; ours steps aside.
+        while titles.name in columns:
+            titles.name = f"_{titles.name}"
+        every = [titles, *columns.values()]
+        finished = []
+        for column in every:
+            budget.check_time()
+            column.pad(rows)
+            finished.append(column.finish())
     finally:
         book.close()
-    if not columns:
-        raise WorkbookError("This workbook has no rows.")
-    # A header called "sheet" keeps its name; ours steps aside.
-    while titles.name in columns:
-        titles.name = f"_{titles.name}"
-    every = [titles, *columns.values()]
-    for column in every:
-        column.pad(rows)
-    table = pa.table([c.finish() for c in every], names=[c.name for c in every])
-    return Workbook(table=table, columns=names)
+    table = pa.table(finished, names=[c.name for c in every])
+    return Workbook(table=table, column_of_label=labels)

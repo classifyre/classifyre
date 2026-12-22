@@ -1,1 +1,1 @@
-Scans now read every cell of an Excel sheet, even when the program that wrote the file recorded a wrong sheet range; before, cells outside that range were skipped. Large workbooks are also scanned faster.
+Scans now read every cell of an Excel sheet, even when the program that wrote the file recorded a wrong sheet range. Before, cells outside that range were skipped.

@@ -928,7 +928,7 @@ class ObjectStorageSourceBase(BaseSource, ABC):
                 return None
             workbook = read_workbook(content)
             if asset_hash is not None:
-                self._workbook_columns[asset_hash] = workbook.columns
+                self._workbook_columns[asset_hash] = workbook.column_of_label
             described = describe_workbook(workbook)
             return build_columns([name for name, _ in described], dict(described))
         if fmt == "parquet":

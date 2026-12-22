@@ -26,6 +26,7 @@ from src.utils.sql_files import (
     FORMATS_BY_EXTENSION,
     FORMATS_BY_MIME_TYPE,
     scan_reader_state,
+    sql_file_format,
 )
 
 SECRET = "AKIAIOSFODNN7EXAMPLE"
@@ -242,3 +243,45 @@ def test_api_and_cli_agree_on_which_files_sql_reads(
     assert block, constant
     entries = re.findall(r"^\s*'?([^':\n]+)'?:\s*'([^']+)',", block.group(1), re.M)
     assert dict(entries) == expected
+
+
+#: Each reads the first of the two names as a pattern the second one matches.
+PATTERN_NAMES = [("report_[2026]", "report_2"), ("a*c", "abc"), ("a?c", "abc")]
+
+
+@pytest.mark.parametrize("name", ["plain.csv", "tabs.tsv", "array.json", "lines.jsonl"])
+@pytest.mark.parametrize(("asked", "other"), PATTERN_NAMES)
+def test_a_file_name_is_never_a_pattern(tmp_path: Path, name: str, asked: str, other: str) -> None:
+    _, write, _ = CASES[name]
+    suffix = Path(name).suffix
+    write(tmp_path / f"{asked}{suffix}")
+    (tmp_path / f"{other}{suffix}").write_text('{"wrong": 1}\n')
+    fmt = sql_file_format(None, name)
+    assert fmt is not None
+    assert _query_columns(tmp_path, f"{asked}{suffix}", fmt) != ["wrong"]
+    (tmp_path / f"{asked}{suffix}").unlink()
+    with pytest.raises(AssertionError):
+        _query_columns(tmp_path, f"{asked}{suffix}", fmt)
+
+
+@pytest.mark.parametrize(("asked", "other"), PATTERN_NAMES)
+def test_a_workbook_name_is_never_a_pattern(tmp_path: Path, asked: str, other: str) -> None:
+    _, write, _ = CASES["book.xlsx"]
+    write(tmp_path / f"{other}.xlsx")
+    with pytest.raises(AssertionError, match="could not be found"):
+        _query_columns(tmp_path, f"{asked}.xlsx", "xlsx")
+    write(tmp_path / f"{asked}.xlsx")
+    assert _query_columns(tmp_path, f"{asked}.xlsx", "xlsx")
+
+
+@pytest.mark.parametrize("name", ["book.xlsx", "plain.csv", "places.geojson"])
+def test_a_file_outside_the_folder_is_refused(tmp_path: Path, name: str) -> None:
+    folder = tmp_path / "in"
+    folder.mkdir()
+    CASES[name][1](tmp_path / name)
+    (folder / name).symlink_to(tmp_path / name)
+    fmt = sql_file_format(None, name)
+    assert fmt is not None
+    for key in (name, f"../{name}"):
+        with pytest.raises(AssertionError, match="outside the source's folder"):
+            _query_columns(folder, key, fmt)

@@ -7,8 +7,10 @@ so the real session, views, masks and second database are all exercised.
 
 from __future__ import annotations
 
+import contextlib
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -612,15 +614,85 @@ def test_oracle_over_tls_checks_the_certificate() -> None:
     assert not path.exists()
 
 
+def test_oracle_over_tls_needs_something_to_check_the_certificate_with(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("src.query.connectors.oracle.system_ca_bundle", lambda: None)
+    with pytest.raises(BindingError, match="no trusted certificates"):
+        OracleConnector(_OracleSource(protocol="TCPS")).attach(_Recorder(), "db", "PROD")
+
+
+@pytest.mark.parametrize("service", ["PROD?ssl_server_dn_match=off", "A)(SERVER=x", "a b", ""])
+def test_an_oracle_service_name_is_only_a_name(service: str) -> None:
+    conn = _Recorder()
+    with pytest.raises(BindingError, match="service name"):
+        OracleConnector(_OracleSource()).attach(conn, "db", service)
+    assert conn.sql == []
+
+
+def test_an_oracle_attachment_waits_as_long_as_its_query() -> None:
+    source = _OracleSource()
+    connector = OracleConnector(source)
+    conn = _Recorder()
+    connector._cursor = lambda _deadline: contextlib.nullcontext(conn)  # type: ignore[method-assign, assignment]
+
+    def query(seconds: float) -> str:
+        """The relation the next query of the session reads."""
+        connector.reset_query(None)
+        source.deadline = time.monotonic() + seconds
+        return connector._relation(ORACLE_TABLE).partition(".")[0]
+
+    first = query(30)
+    assert "READ_TIMEOUT 35" in conn.sql[0]
+    assert query(30) == query(26) == first
+    longer = query(300)
+    assert longer != first
+    assert conn.sql[2:4] == [f"DETACH {first}", f'DROP SECRET {first[:-1]}_secret"']
+    assert "READ_TIMEOUT 305" in conn.sql[4]
+    # Not one that could wait five minutes for a query of ten seconds.
+    assert query(10) != longer
+    # Within one query the time left only shrinks: its scans share the first.
+    source.deadline = time.monotonic() + 300
+    assert connector._relation(ORACLE_TABLE).partition(".")[0] != longer
+
+
+def test_a_dropped_oracle_column_leaves_the_others() -> None:
+    conn = duckdb.connect()
+    conn.execute("CREATE TABLE rel AS SELECT 1 AS ID, 'x' AS NAME, 1.5 AS FL")
+    read = OracleConnector(_OracleSource()).read_schema(conn, ORACLE_TABLE, "rel")
+    assert read.names == ["ID", "NAME", "FL"]
+    conn.execute("CREATE TABLE other AS SELECT 1 AS NEW")
+    with pytest.raises(ConnectorError, match="scan the source again"):
+        OracleConnector(_OracleSource()).read_schema(conn, ORACLE_TABLE, "other")
+
+
+def test_oracle_cuts_local_times_itself() -> None:
+    connector = OracleConnector(_OracleSource())
+    table = replace(ORACLE_TABLE, columns=(("AT", "TIMESTAMP(9) WITH LOCAL TIME ZONE"),))
+    zoned = pa.timestamp("us", tz="UTC")
+    assert connector.loses_digits(table, "AT", zoned)
+    coarse = replace(ORACLE_TABLE, columns=(("AT", "TIMESTAMP(6) WITH LOCAL TIME ZONE"),))
+    assert not connector.loses_digits(coarse, "AT", zoned)
+    connector._attached["PROD"] = "__side_0"
+    connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema([("AT", zoned)])
+    sql = connector.select_converted(table, _oracle_request(), ("AT",), ("AT",))
+    assert 'SYS_EXTRACT_UTC("AT")' in sql
+    assert sql.startswith('SELECT CAST("AT" AS TIMESTAMPTZ) AS "AT" FROM oracle_query(')
+
+
 def test_oracle_columns_of_unreadable_types_are_left_out() -> None:
     asked: list[str] = []
 
     class Cursor:
+        columns: ClassVar[list[str]] = [name for name, _ in ORACLE_COLUMNS]
+
         def sql(self, sql: str) -> Any:
+            if sql.startswith("SELECT *"):
+                return self
             asked.append(sql)
             return duckdb.connect().sql("SELECT 1 AS id")
 
-    OracleConnector(_OracleSource()).described(Cursor(), ORACLE_TABLE, "rel")
+    OracleConnector(_OracleSource()).read_schema(Cursor(), ORACLE_TABLE, "rel")
     assert "BFILE" not in asked[0]
     assert '"DOC"' not in asked[0]
     assert '"SHAPE"' not in asked[0]
@@ -630,7 +702,7 @@ def test_oracle_columns_of_unreadable_types_are_left_out() -> None:
         kind="connector", database="PROD", schema="HR", table="F", columns=(("DOC", "BFILE"),)
     )
     with pytest.raises(ConnectorError, match="type SQL cannot read"):
-        OracleConnector(_OracleSource()).described(Cursor(), only_files, "rel")
+        OracleConnector(_OracleSource()).read_schema(Cursor(), only_files, "rel")
 
 
 def test_oracle_s_own_sql_holds_names_only() -> None:

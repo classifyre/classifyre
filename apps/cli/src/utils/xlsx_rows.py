@@ -7,59 +7,175 @@ still opens the workbook (its sheets, styles, dates), and a cell gives the value
 it would give, which ``tests/utils/test_xlsx_rows.py`` checks against it. The
 differences are deliberate:
 
-* the range a sheet declares for itself is not trusted. Some programs write
-  ``A1`` there, and openpyxl then reads that one cell and drops the rest;
+* the range a sheet declares for itself is not read. Some programs write
+  ``A1`` there, and openpyxl then reads that one cell and drops the rest; others
+  the whole grid, which is 16,384 columns for three;
 * a row out of order is read, not skipped;
-* a file with a DTD is refused: no program writes one, and it is how XML is made
-  to unpack without end.
+* ``_x000D_`` in a text is the character it stands for, as Excel shows it.
+
+A workbook comes from anyone who can write to the bucket, so nothing in it is
+believed about its size (:class:`Budget`): 1 MB of zip can hold gigabytes, 40
+bytes of XML a row of 16,384 cells, and one long text can be in every cell. A
+part with a DTD is refused: no program writes one, and it is how XML is made to
+unpack without end.
 """
 
 from __future__ import annotations
 
+import re
+import time
+import zipfile
 from collections.abc import Iterator
+from dataclasses import dataclass
 from typing import Any
 from xml.parsers import expat
 
-_CHUNK = 256 * 1024
-#: Rows left out of the file, up to here, are given as empty ones: the search
-#: for a header looks at no more. Everything after skips empty rows anyway.
-_MAX_GAP = 200
+_MB = 1024 * 1024
+#: Small, because rows wait in memory for the rest of their chunk: at most some
+#: 800 rows of the widest kind.
+_CHUNK = 32 * 1024
+#: The most columns an Excel sheet has.
+MAX_COLUMNS = 16_384
+#: Rows left out of the file are given as empty ones up to here, where the
+#: search for a header ends. Everything after it skips empty rows anyway.
+_GAPS_UP_TO = 200
+#: The parts openpyxl reads whole, into objects many times their size: what the
+#: zip holds and the list of sheets.
+_WHOLE_PART_BYTES = 16 * _MB
+_STYLES_BYTES = 64 * _MB
+#: The text of one row; a cell holds 32,767 characters in Excel.
+_ROW_TEXT = 64 * _MB
+_COMPRESSIONS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
+_ENCRYPTED = 0x1
 
 
-def open_workbook(source: Any) -> Any:
+class OverBudgetError(ValueError):
+    """The workbook holds more than its reader takes. ``what``: of what."""
+
+    def __init__(self, what: str) -> None:
+        super().__init__(f"the workbook has too much {what}")
+        self.what = what
+
+
+@dataclass
+class Budget:
+    """What reading one workbook may cost, counted while it is read. The
+    defaults are a scan's, which hands rows on as it reads them."""
+
+    #: All parts together, unpacked.
+    unpacked_bytes: int = 4096 * _MB
+    #: Read into memory whole, every distinct text of the workbook.
+    shared_text_bytes: int = 256 * _MB
+    #: Cells up to the last one of each row, empty ones included.
+    cells: int = 200_000_000
+    #: Characters in all text cells; a shared text counts in every one.
+    text: int | None = None
+    #: ``time.monotonic()`` by which it must be read.
+    deadline: float | None = None
+
+    def check_time(self) -> None:
+        if self.deadline is not None and time.monotonic() > self.deadline:
+            raise TimeoutError("the workbook took too long to read")
+
+    def spend(self, cells: int, text: int) -> None:
+        self.cells -= cells
+        if self.cells < 0:
+            raise OverBudgetError("cells")
+        if self.text is not None:
+            self.text -= text
+            if self.text < 0:
+                raise OverBudgetError("text")
+
+
+class _Archive(zipfile.ZipFile):
+    """A zip that cannot unpack to more than it is asked for.
+
+    ``zipfile`` never gives more of a part than its directory says it has, and
+    unpacks a deflated one in small steps, so checking what the directory says
+    is enough. It unpacks LZMA and BZIP2 a whole read at a time, however large
+    that gets: refused, as no spreadsheet program writes them.
+    """
+
+    def __init__(self, source: Any, budget: Budget) -> None:
+        super().__init__(source, "r")
+        self._limits: dict[str, int] = {}
+        members = self.infolist()
+        if sum(m.file_size for m in members) > budget.unpacked_bytes:
+            self.close()
+            raise OverBudgetError("content")
+        for member in members:
+            if member.compress_type not in _COMPRESSIONS or member.flag_bits & _ENCRYPTED:
+                self.close()
+                raise ValueError("a part that is encrypted, or packed in an unusual way")
+
+    def allow(self, part: str, size: int) -> None:
+        """Let ``part`` be read up to ``size``; any other is a small one."""
+        self._limits[part] = size
+
+    def open(self, name: Any, mode: Any = "r", pwd: Any = None, **options: Any) -> Any:
+        member = name if isinstance(name, zipfile.ZipInfo) else self.getinfo(name)
+        if member.file_size > self._limits.get(member.filename, _WHOLE_PART_BYTES):
+            raise OverBudgetError("content")
+        return super().open(member, mode, pwd, **options)
+
+
+def open_workbook(source: Any, budget: Budget | None = None) -> Any:
     """The workbook with its worksheets, as ``openpyxl.load_workbook(source,
     read_only=True, data_only=True)`` opens it, without the parts no value
     needs (theme, properties, names): a damaged one there costs nothing."""
     from openpyxl.reader.excel import ExcelReader  # type: ignore[import-untyped]
-    from openpyxl.styles.stylesheet import apply_stylesheet  # type: ignore[import-untyped]
     from openpyxl.worksheet._read_only import ReadOnlyWorksheet  # type: ignore[import-untyped]
-    from openpyxl.xml.constants import SHARED_STRINGS  # type: ignore[import-untyped]
+    from openpyxl.xml.constants import ARC_STYLE, SHARED_STRINGS  # type: ignore[import-untyped]
+
+    budget = budget or Budget()
 
     class Worksheet(ReadOnlyWorksheet):  # type: ignore[misc]
-        def _get_size(self) -> None:
-            # openpyxl's own builds the whole sheet first when it has no range.
-            with self._get_source() as stream:
-                self._max_column = _declared_width(stream)
+        reading = budget
 
-    reader = ExcelReader(source, read_only=True, data_only=True, keep_links=False)
-    reader.read_manifest()
-    if (part := reader.package.find(SHARED_STRINGS)) is not None:
-        with reader.archive.open(part.PartName[1:]) as stream:
-            reader.shared_strings = list(_events(stream, _Strings()))
-    reader.read_workbook()
-    apply_stylesheet(reader.archive, reader.wb)
-    for sheet, rel in reader.parser.find_sheets():
-        if rel.target in reader.valid_files and "chartsheet" not in rel.Type:
+        def _get_size(self) -> None:
+            """The declared range: not asked for (see the module docstring)."""
+
+    # Ours in place of the one the reader opens, before it unpacks anything.
+    archive = _Archive(source, budget)
+    try:
+        reader = ExcelReader(source, read_only=True, data_only=True, keep_links=False)
+        reader.archive = archive
+        reader.read_manifest()
+        budget.check_time()
+        if (part := reader.package.find(SHARED_STRINGS)) is not None:
+            name = part.PartName[1:]
+            archive.allow(name, budget.shared_text_bytes)
+            with archive.open(name) as stream:
+                reader.shared_strings = list(_events(stream, _Strings(), budget))
+        reader.read_workbook()
+        budget.check_time()
+        styles = _Styles()
+        if ARC_STYLE in reader.valid_files:
+            archive.allow(ARC_STYLE, _STYLES_BYTES)
+            with archive.open(ARC_STYLE) as stream:
+                for _ in _events(stream, styles, budget):
+                    pass
+        reader.wb._date_formats, reader.wb._timedelta_formats = styles.dates()
+        parts: set[str] = set()
+        for sheet, rel in reader.parser.find_sheets():
+            if rel.target not in reader.valid_files or "chartsheet" in rel.Type:
+                continue
+            if rel.target in parts:
+                raise ValueError("two sheets in one part")
+            parts.add(rel.target)
+            archive.allow(rel.target, budget.unpacked_bytes)
             opened = Worksheet(reader.wb, sheet.name, rel.target, reader.shared_strings)
             reader.wb._sheets.append(opened)
+    except BaseException:
+        archive.close()
+        raise
     return reader.wb
 
 
 def sheet_rows(sheet: Any) -> Iterator[tuple[Any, ...]]:
     """The sheet's rows as tuples of values, each as long as its last cell."""
-    cells = _Cells(sheet)
     with sheet._get_source() as stream:
-        yield from _events(stream, cells)
+        yield from _events(stream, _Cells(sheet), sheet.reading)
 
 
 class _Handler:
@@ -84,9 +200,10 @@ class _Handler:
         raise ValueError("an .xlsx part with a DTD")
 
 
-def _events(stream: Any, handler: _Handler) -> Iterator[Any]:
+def _events(stream: Any, handler: _Handler, budget: Budget) -> Iterator[Any]:
     parser = handler.parser
     while chunk := stream.read(_CHUNK):
+        budget.check_time()
         parser.Parse(chunk, False)
         if handler.out:
             ready, handler.out = handler.out, []
@@ -103,6 +220,7 @@ class _Cells(_Handler):
         self.dates = book._date_formats
         self.durations = book._timedelta_formats
         self.epoch = book.epoch
+        self.budget: Budget = sheet.reading
 
     def begin(self, prefix: str) -> None:
         from openpyxl.utils import column_index_from_string  # type: ignore[import-untyped]
@@ -115,10 +233,10 @@ class _Cells(_Handler):
         row_tag, cell_tag, value_tag = prefix + "row", prefix + "c", prefix + "v"
         text_tag, inline_tag, phonetic_tag = prefix + "t", prefix + "is", prefix + "rPh"
         strings, dates, durations, epoch = self.strings, self.dates, self.durations, self.epoch
-        parser, text = self.parser, self.text
+        parser, text, spend = self.parser, self.text, self.budget.spend
         columns: dict[str, int] = {}
         row: list[Any] = []
-        number = 0
+        number = given = row_text = 0
         kind = style = ""
         column = 0
         has_value = inline = phonetic = False
@@ -127,7 +245,8 @@ class _Cells(_Handler):
             text.append(data)
 
         def start(tag: str, attrs: dict[str, str]) -> None:
-            nonlocal row, number, kind, style, column, has_value, inline, phonetic
+            nonlocal row, number, given, row_text, kind, style, column
+            nonlocal has_value, inline, phonetic
             if tag == cell_tag:
                 kind = attrs.get("t", "n")
                 style = attrs.get("s", "")
@@ -141,6 +260,8 @@ class _Cells(_Handler):
                     column = known
                 else:
                     column += 1
+                if column > MAX_COLUMNS:
+                    raise ValueError("a cell outside the sheet")
             elif tag == value_tag:
                 if kind != "inlineStr":
                     has_value = True
@@ -148,9 +269,12 @@ class _Cells(_Handler):
             elif tag == row_tag:
                 before = number
                 number = int(float(attrs["r"])) if "r" in attrs else number + 1
-                self.out.extend([()] * min(number - before - 1, _MAX_GAP))
+                if given < _GAPS_UP_TO:
+                    gap = max(0, min(number - before - 1, _GAPS_UP_TO - given))
+                    self.out.extend([()] * gap)
+                    given += gap + 1
                 row = []
-                column = 0
+                column = row_text = 0
             elif tag == text_tag:
                 if inline and not phonetic:
                     parser.CharacterDataHandler = collect
@@ -160,13 +284,17 @@ class _Cells(_Handler):
                 phonetic = True
 
         def end(tag: str) -> None:
-            nonlocal inline, phonetic
+            nonlocal inline, phonetic, row_text
             if tag in (value_tag, text_tag):
                 parser.CharacterDataHandler = None
             elif tag == cell_tag:
                 if text:
                     raw = text[0] if len(text) == 1 else "".join(text)
-                    value = raw if not has_value else convert(raw)
+                    value = convert(raw) if has_value else _unescaped(raw)
+                    if type(value) is str:
+                        row_text += len(value)
+                        if row_text > _ROW_TEXT:
+                            raise OverBudgetError("text")
                     missing = column - len(row) - 1
                     if missing == 0:
                         row.append(value)
@@ -176,6 +304,7 @@ class _Cells(_Handler):
                     else:
                         row[column - 1] = value
             elif tag == row_tag:
+                spend(len(row), row_text)
                 self.out.append(tuple(row))
             elif tag == inline_tag:
                 inline = False
@@ -184,7 +313,10 @@ class _Cells(_Handler):
 
         def convert(raw: str) -> Any:
             if kind == "s":
-                return strings[int(raw)]
+                index = int(raw)
+                if index < 0:
+                    raise ValueError("a text number below 0")
+                return strings[index]
             if kind == "n":
                 value = _number(raw)
                 if style and (style_id := int(style)) in dates:
@@ -197,7 +329,7 @@ class _Cells(_Handler):
                 return bool(int(raw))
             if kind == "d":
                 return from_ISO8601(raw)
-            return raw
+            return _unescaped(raw)
 
         parser.StartElementHandler = start
         parser.EndElementHandler = end
@@ -207,6 +339,22 @@ def _number(raw: str) -> int | float:
     if "." in raw or "E" in raw or "e" in raw:
         return float(raw)
     return int(raw)
+
+
+_ESCAPE = re.compile("_x([0-9A-Fa-f]{4})_")
+
+
+def _unescaped(text: str) -> str:
+    """``_x000D_`` as the character it stands for; ``_x005F_`` is the ``_`` of a
+    text that only looks like one. What no database text can hold stays."""
+    return _ESCAPE.sub(_escaped, text) if "_x" in text else text
+
+
+def _escaped(match: re.Match[str]) -> str:
+    code = int(match[1], 16)
+    if (code < 0x20 and code not in (0x09, 0x0A, 0x0D)) or 0xD800 <= code < 0xE000:
+        return match[0]
+    return chr(code)
 
 
 class _Strings(_Handler):
@@ -230,7 +378,7 @@ class _Strings(_Handler):
             if tag == text_tag:
                 parser.CharacterDataHandler = None
             elif tag == item_tag:
-                self.out.append("".join(text).replace("x005F_", ""))
+                self.out.append(_unescaped("".join(text)))
                 text.clear()
             elif tag == phonetic_tag:
                 phonetic = False
@@ -239,29 +387,48 @@ class _Strings(_Handler):
         parser.EndElementHandler = end
 
 
-class _Width(_Handler):
-    """The last column of the range a sheet declares, which comes first."""
+class _Styles(_Handler):
+    """Which styles make a number a date: openpyxl's own reader builds every
+    font and border too, hundreds of times the size of the part."""
 
-    done = False
+    def __init__(self) -> None:
+        super().__init__()
+        self.formats: dict[int, str] = {}
+        #: The number format of each cell style, in order.
+        self.styles: list[int] = []
 
     def begin(self, prefix: str) -> None:
+        format_tag, style_tag = prefix + "numFmt", prefix + "xf"
+        lists = {prefix + "numFmts", prefix + "cellXfs"}
+        inside = ""
+
         def start(tag: str, attrs: dict[str, str]) -> None:
-            if tag == prefix + "dimension":
-                self.out.append(attrs.get("ref", ""))
-            elif tag == prefix + "sheetData":
-                self.done = True
+            nonlocal inside
+            if tag in lists:
+                inside = tag
+            elif tag == style_tag and inside == prefix + "cellXfs":
+                self.styles.append(int(attrs.get("numFmtId", 0)))
+            elif tag == format_tag and inside == prefix + "numFmts":
+                self.formats[int(attrs["numFmtId"])] = attrs.get("formatCode", "")
+
+        def end(tag: str) -> None:
+            nonlocal inside
+            if tag == inside:
+                inside = ""
 
         self.parser.StartElementHandler = start
+        self.parser.EndElementHandler = end
 
+    def dates(self) -> tuple[set[int], set[int]]:
+        """The styles of dates and times, and those of them that are durations."""
+        from openpyxl.styles.numbers import (  # type: ignore[import-untyped]
+            builtin_format_code,
+            is_date_format,
+            is_timedelta_format,
+        )
 
-def _declared_width(stream: Any) -> int | None:
-    from openpyxl.utils import range_boundaries  # type: ignore[import-untyped]
-
-    handler = _Width()
-    while not handler.done and (chunk := stream.read(8 * 1024)):
-        handler.parser.Parse(chunk, False)
-    try:
-        width = range_boundaries(handler.out[0])[2] if handler.out else None
-    except ValueError:
-        return None
-    return int(width) if width else None
+        used = {n: self.formats.get(n) or builtin_format_code(n) for n in set(self.styles)}
+        date = {n for n, code in used.items() if is_date_format(code)}
+        duration = {n for n, code in used.items() if is_timedelta_format(code)}
+        numbered = list(enumerate(self.styles))
+        return {i for i, n in numbered if n in date}, {i for i, n in numbered if n in duration}

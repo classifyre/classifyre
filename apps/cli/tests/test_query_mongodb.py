@@ -9,6 +9,7 @@ development/warehouse-smoke/qc6_mongodb.py.
 from __future__ import annotations
 
 import datetime as dt
+import time
 import uuid
 from decimal import Decimal
 from typing import Any
@@ -21,9 +22,19 @@ pytest.importorskip("sqlglot")
 pytest.importorskip("pymongo")
 
 from bson import Binary, Decimal128, Int64, ObjectId, Timestamp  # noqa: E402
-from pymongo.errors import OperationFailure, ServerSelectionTimeoutError  # noqa: E402
+from pymongo.errors import (  # noqa: E402
+    AutoReconnect,
+    NetworkTimeout,
+    OperationFailure,
+    ServerSelectionTimeoutError,
+)
 
-from src.query.connectors.mongodb import _projection, mongodb_filter  # noqa: E402
+from src.query.connectors.arrow import ScanRequest, ScanStats  # noqa: E402
+from src.query.connectors.mongodb import (  # noqa: E402
+    MongoDBConnector,
+    _projection,
+    mongodb_filter,
+)
 from src.query.predicate import Predicate  # noqa: E402
 from src.query.runner import run_query  # noqa: E402
 from src.sources.mongodb.source import CollectionRef, MongoDBSource  # noqa: E402
@@ -128,6 +139,33 @@ def test_text_also_lets_through_what_reads_as_text() -> None:
     assert {"objectId", "binData"} <= set(one("name", ">", "a")["$or"][-1]["name"]["$type"])
 
 
+@pytest.mark.parametrize(
+    ("op", "value", "lists"),
+    [
+        ("=", "ana@example.com", False),
+        ("=", '["a"]', True),
+        ("in", ("a", '["a"]'), True),
+        (">=", "ana", False),
+        (">=", "Ana", True),
+        (">", "[", True),
+        ("<", "Ana", False),
+        ("<", "ana", True),
+        ("<=", "[", True),
+        ("!=", "a", True),
+    ],
+)
+def test_lists_are_asked_for_only_where_their_text_can_match(
+    op: Any, value: Any, lists: bool
+) -> None:
+    # MongoDB answers $type "array" by reading the whole collection.
+    asked = [kind for b in one("name", op, value)["$or"] for kind in b["name"].get("$type", [])]
+    assert ("array" in asked) is lists
+    compare = {"=": str.__eq__, "in": lambda a, b: a in b, "!=": str.__ne__}
+    compare |= {"<": str.__lt__, "<=": str.__le__, ">": str.__gt__, ">=": str.__ge__}
+    for text in ("[]", '["a"]', "[1, 2]", "[null]"):
+        assert lists or not compare[op](text, value)
+
+
 def test_an_id_is_sent_as_text_and_as_what_it_reads_as() -> None:
     assert one("_id", "=", OID)["$or"][0] == {"_id": {"$in": [OID, ObjectId(OID)]}}
     assert one("_id", ">=", OID)["$or"][1] == {"_id": {"$gte": ObjectId(OID)}}
@@ -178,11 +216,31 @@ def test_a_projection_names_only_plain_fields() -> None:
 # ── queries ────────────────────────────────────────────────────────────
 
 
+class _Cursor:
+    def __init__(self, documents: Any, client: _Client) -> None:
+        self.documents, self.client = documents, client
+
+    def __iter__(self) -> Any:
+        return self.documents
+
+    def __enter__(self) -> _Cursor:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self.client.closed += 1
+        if self.client.close_error is not None:
+            raise self.client.close_error
+
+
 class _Client:
     def __init__(self, documents: list[dict[str, Any]], refuse: Any = None) -> None:
         self.documents, self.refuse = documents, refuse
         self.finds: list[tuple[Any, Any, dict[str, Any]]] = []
-        self.pings = 0
+        self.pings = self.samples = self.closed = 0
+        self.close_error: Exception | None = None
         self.admin = self
 
     def __getitem__(self, _name: str) -> _Client:
@@ -193,17 +251,24 @@ class _Client:
         if isinstance(self.refuse, ServerSelectionTimeoutError):
             raise self.refuse
 
-    def find(self, where: Any, projection: Any, **options: Any) -> Any:
+    def find(self, where: Any, projection: Any = None, **options: Any) -> Any:
         self.finds.append((where, projection, options))
         return self._cursor(where)
 
-    def aggregate(self, _pipeline: Any, **_options: Any) -> list[dict[str, Any]]:
-        return self.documents
+    def aggregate(self, _pipeline: Any, **_options: Any) -> Any:
+        self.samples += 1
+        return _Cursor(iter(self.documents), self)
+
+    def estimated_document_count(self) -> int:
+        return len(self.documents)
 
     def _cursor(self, where: Any) -> Any:
-        if self.refuse is not None and (where or self.refuse.code != 167):
-            raise self.refuse
-        yield from self.documents
+        def documents() -> Any:
+            if self.refuse is not None and (where or self.refuse.code != 167):
+                raise self.refuse
+            yield from self.documents
+
+        return _Cursor(documents(), self)
 
     def close(self) -> None:
         """Nothing is open."""
@@ -354,10 +419,103 @@ def test_the_scan_records_columns_of_a_sample(monkeypatch: pytest.MonkeyPatch) -
             "sampling": {"strategy": "RANDOM"},
         }
     )
-    monkeypatch.setattr(source, "_client", lambda: _Client(DOCUMENTS[:5]))
+    small = _Client(DOCUMENTS[:5])
+    monkeypatch.setattr(source, "_client", lambda: small)
     assert source._sample_columns(CollectionRef("shop", "people")) == [
         {"name": "_id", "type": "VARCHAR"},
         {"name": "email", "type": "VARCHAR"},
         {"name": "age", "type": "BIGINT"},
         {"name": "note", "type": "VARCHAR"},
     ]
+
+
+def test_only_a_large_collection_is_sampled(monkeypatch: pytest.MonkeyPatch) -> None:
+    for documents, samples in ((DOCUMENTS[:1000], 0), (DOCUMENTS[:1001], 1)):
+        client = _Client(documents)
+        source = MongoDBSource(_mongodb_recipe())
+        monkeypatch.setattr(source, "_client", lambda client=client: client)
+        assert len(source._sample_columns(CollectionRef("shop", "people"))) == 4
+        assert (client.samples, client.closed) == (samples, 1)
+
+
+def _mongodb_recipe(**options: Any) -> dict[str, Any]:
+    return {
+        "type": "MONGODB",
+        "required": {"deployment": "ON_PREM", "host": "h", "port": 27017},
+        "masked": {},
+        "optional": {"connection": {"options": options}},
+        "sampling": {"strategy": "RANDOM"},
+    }
+
+
+def test_driver_options_are_a_known_list() -> None:
+    given = {"readPreference": "secondary", "serverSelectionTimeoutMS": 2000, "TLS": True}
+    kwargs = MongoDBSource(_mongodb_recipe(**given))._build_client_kwargs()
+    assert given.items() <= kwargs.items()
+    for name in (
+        "tz_aware",
+        "TZ_AWARE",
+        "datetime_conversion",
+        "uuidRepresentation",
+        "document_class",
+        "event_listeners",
+        "auto_encryption_opts",
+        "authMechanism",
+        "username",
+        "password",
+        "host",
+    ):
+        with pytest.raises(ValueError, match=f"'{name}' cannot be set") as error:
+            MongoDBSource(_mongodb_recipe(**{name: "secret-value"}))._build_client_kwargs()
+        assert "secret-value" not in str(error.value)
+
+
+def _location(*columns: tuple[str, str]) -> dict[str, Any]:
+    return {
+        "location": {
+            "kind": "connector",
+            "schema": "shop",
+            "table": "people",
+            "columns": [{"name": name, "type": kind} for name, kind in columns],
+        }
+    }
+
+
+def test_lists_of_exact_decimals_can_be_read(ask: Any) -> None:
+    documents = [{"_id": 1, "sums": [Decimal128("1.10"), Decimal128("2")]}, {"_id": 2}]
+    recorded = record_columns(bson_document(d) for d in documents)
+    assert {"name": "sums", "type": f"{DECIMAL}[]"} in recorded
+    rows, _ = ask(
+        "SELECT sums FROM crm.shop.people",
+        _Client(documents),
+        _location(("sums", f"{DECIMAL}[]")),
+    )
+    assert rows == [{"sums": [Decimal("1.10"), Decimal(2)]}, {"sums": None}]
+
+
+def test_a_cursor_that_cannot_be_closed_does_not_fail_the_query(ask: Any) -> None:
+    client = _Client(DOCUMENTS[:3])
+    client.close_error = AutoReconnect("host went away")
+    rows, _ = ask("SELECT age FROM crm.shop.people WHERE age = 1", client)
+    assert rows == [{"age": 1}]
+    assert client.closed == 1
+
+
+@pytest.mark.parametrize(("left", "code"), [(0.2, "timeout"), (30.0, "source_unavailable")])
+def test_only_the_query_s_own_time_running_out_is_a_timeout(left: float, code: str) -> None:
+    connector = MongoDBConnector(_Context())  # type: ignore[arg-type]
+    request = ScanRequest(
+        columns=None, predicates=(), deadline=time.monotonic() + left, stats=ScanStats()
+    )
+    for error in (OperationFailure("secret", 50), NetworkTimeout("secret-host")):
+        failed = connector._error(error, request)
+        assert failed.code == code
+        assert "secret" not in str(failed)
+
+
+class _Context:
+    alias = "crm"
+    source_type = "MONGODB"
+
+    def section(self, _name: str) -> dict[str, Any]:
+        return {"host": "h", "port": 27017}

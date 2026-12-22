@@ -185,10 +185,77 @@ def test_a_wrong_range_does_not_hide_cells() -> None:
     assert _ours(content) == [[(1, 2), (None, 3)]]
 
 
-def test_a_far_away_row_does_not_make_a_million_empty_ones() -> None:
-    content = _sheet('<row r="999999999999"><c r="A1"><v>1</v></c></row>')
-    book = open_workbook(io.BytesIO(content))
-    assert len(list(sheet_rows(book.worksheets[0]))) < 1_000
+def test_only_the_cells_own_styles_make_dates() -> None:
+    content = _with_part(
+        _sheet(
+            '<row><c s="0"><v>1</v></c><c s="1"><v>1</v></c><c s="2"><v>1.5</v></c>'
+            '<c s="3"><v>1</v></c><c s="4"><v>1</v></c></row>'
+        ),
+        "xl/styles.xml",
+        f'<styleSheet xmlns="{NS}"><numFmts count="3"><numFmt numFmtId="170" formatCode="d mmm"/>'
+        '<numFmt numFmtId="171" formatCode="[h]:mm"/><numFmt numFmtId="172" formatCode="0.0"/>'
+        "</numFmts><fonts><font/></fonts><fills><fill><patternFill/></fill></fills><borders><border/></borders>"
+        '<cellStyleXfs><xf numFmtId="14"/></cellStyleXfs>'
+        '<cellXfs><xf/><xf numFmtId="170"/><xf numFmtId="171"/><xf numFmtId="172"/>'
+        '<xf numFmtId="14"/></cellXfs><cellStyles><cellStyle name="Normal" xfId="0"/></cellStyles>'
+        '<dxfs><dxf><numFmt numFmtId="172" formatCode="yyyy"/></dxf></dxfs></styleSheet>',
+    )
+    assert _ours(content) == _theirs(content)
+    assert [type(value).__name__ for value in _ours(content)[0][0]] == [
+        "int",
+        "datetime",
+        "timedelta",
+        "int",
+        "datetime",
+    ]
+
+
+def test_rows_left_out_do_not_make_a_million_empty_ones() -> None:
+    far = "".join(f'<row r="{i * 10**6}"><c><v>1</v></c></row>' for i in range(1, 1001))
+    book = open_workbook(io.BytesIO(_sheet(far)))
+    assert len(list(sheet_rows(book.worksheets[0]))) < 1_300
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        '<c r="A1" t="s"><v>-1</v></c>',
+        '<c r="A1" t="s"><v>7</v></c>',
+        '<c r="XFE1"><v>1</v></c>',
+    ],
+)
+def test_a_cell_that_points_nowhere_is_an_error(cell: str) -> None:
+    book = open_workbook(io.BytesIO(_sheet(f"<row>{cell}</row>")))
+    with pytest.raises((ValueError, IndexError)):
+        list(sheet_rows(book.worksheets[0]))
+
+
+def test_escaped_characters() -> None:
+    texts = {
+        "ana@example.com_x000D_": "ana@example.com\r",
+        "_x005F_x000D_": "_x000D_",
+        "max005F_1": "max005F_1",
+        "_x0000_ _xD800_": "_x0000_ _xD800_",
+    }
+    for raw, shown in texts.items():
+        cells = f'<c t="str"><v>{raw}</v></c><c t="inlineStr"><is><t>{raw}</t></is></c>'
+        assert _ours(_sheet(f"<row>{cells}</row>")) == [[(shown, shown)]]
+        content = _with_part(
+            _sheet('<row><c t="s"><v>0</v></c></row>'),
+            "xl/sharedStrings.xml",
+            f'<sst xmlns="{NS}"><si><t>{raw}</t></si></sst>',
+        )
+        assert _ours(content) == [[(shown,)]]
+
+
+def test_the_file_is_closed_when_it_cannot_be_opened(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[zipfile.ZipFile] = []
+    monkeypatch.setattr(
+        "src.utils.xlsx_rows._Archive.allow", lambda self, *_: opened.append(self) or 1 / 0
+    )
+    with pytest.raises(ZeroDivisionError):
+        open_workbook(io.BytesIO(_sheet("")))
+    assert opened[0].fp is None
 
 
 def test_a_dtd_is_refused() -> None:

@@ -328,6 +328,36 @@ function connectorAddress(
 }
 
 /**
+ * Schemas TimescaleDB, CockroachDB and PostgreSQL keep for themselves, some
+ * with people's data in them. A scan leaves them out since QC6; one made
+ * before may still list them, and a query of them is refused.
+ * Keep in sync with apps/cli/src/utils/postgres_relatives.py.
+ */
+export const INTERNAL_SCHEMAS: ReadonlySet<string> = new Set([
+  'information_schema',
+  'pg_catalog',
+  'pg_toast',
+  'crdb_internal',
+  'pg_extension',
+  'timescaledb_information',
+  'timescaledb_experimental',
+  'toolkit_experimental',
+]);
+export const INTERNAL_SCHEMA_PREFIXES: readonly string[] = [
+  '_timescaledb_',
+  'pg_temp_',
+  'pg_toast_temp_',
+];
+
+function isInternalSchema(name: string): boolean {
+  const lowered = name.toLowerCase();
+  return (
+    INTERNAL_SCHEMAS.has(lowered) ||
+    INTERNAL_SCHEMA_PREFIXES.some((prefix) => lowered.startsWith(prefix))
+  );
+}
+
+/**
  * The schema, table and location of one asset. `multiDatabase` is true when
  * a database source's tables come from more than one database, so the
  * database joins the schema name to keep names apart.
@@ -346,13 +376,19 @@ export function tableAddress(
 
   if (address === 'postgres') {
     const s = schema ?? 'public';
+    const internal = isInternalSchema(s);
     return {
       schema: multiDatabase && database ? `${database}_${s}` : s,
       table: tableName,
-      location: database
-        ? { kind: 'catalog', database, schema: s, table: tableName }
-        : null,
-      reason: database ? undefined : 'Scan the source again to locate it.',
+      location:
+        database && !internal
+          ? { kind: 'catalog', database, schema: s, table: tableName }
+          : null,
+      reason: internal
+        ? 'Tables of the database’s own schemas cannot be queried.'
+        : database
+          ? undefined
+          : 'Scan the source again to locate it.',
     };
   }
   if (address === 'mysql') {
@@ -425,6 +461,19 @@ export function tableAddress(
         table: tableName,
         location: null,
         reason: 'Scan the source again to locate it.',
+      };
+    }
+    if (
+      sourceType === 'ORACLE' &&
+      recordedColumns(metadata).every((column) => !column.type)
+    ) {
+      // Scans before QC6 recorded only names. How Oracle reads a column, and
+      // whether it can at all, depends on its type.
+      return {
+        schema: multiDatabase ? `${database}_${schema}` : schema,
+        table: tableName,
+        location: null,
+        reason: 'Scan the source again to record its column types.',
       };
     }
     const address = connectorAddress(schema, tableName, metadata, database);

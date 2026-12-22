@@ -41,7 +41,7 @@ def test_sheets_are_one_table_with_shared_columns() -> None:
         {"sheet": "Vienna", "name": "Pip", "E-mail": "pip@example.com", "team": None},
         {"sheet": "Graz", "name": None, "E-mail": "lark@example.com", "team": "blue"},
     ]
-    assert book.columns == {
+    assert book.column_of_label == {
         "Vienna.name": "name",
         "Vienna.E-mail": "E-mail",
         "Graz.e-mail": "E-mail",
@@ -94,7 +94,7 @@ def test_a_name_two_columns_share_maps_to_neither() -> None:
     book = read_workbook(
         _book(**{"A.b": [["c", "x"], ["1x", "2x"]], "A": [["b.c", "y"], ["3x", "4x"]]})
     )
-    assert book.columns["A.b.c"] is None
+    assert book.column_of_label["A.b.c"] is None
 
 
 def _refused(content: bytes, limits: WorkbookLimits | None = None) -> str:
@@ -112,12 +112,111 @@ def test_limits_are_named() -> None:
     assert "ran out of time" in _refused(content, WorkbookLimits(deadline=time.monotonic() - 1))
 
 
-def test_a_zip_bomb_is_refused_before_it_is_unpacked() -> None:
+def _rewritten(content: bytes, method: int = zipfile.ZIP_DEFLATED, **parts: Any) -> bytes:
+    """The workbook with parts replaced (``sheet1=…``) or packed another way."""
     buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("xl/sharedStrings.xml", b"a" * (65 * 1024 * 1024))
-    assert len(buffer.getvalue()) < 1024 * 1024
-    assert "unpacks to more" in _refused(buffer.getvalue())
+    with zipfile.ZipFile(io.BytesIO(content)) as old, zipfile.ZipFile(buffer, "w", method) as new:
+        for name in old.namelist():
+            stem = name.rpartition("/")[2].removesuffix(".xml")
+            new.writestr(name, parts.pop(stem, None) or old.read(name))
+        for stem, data in parts.items():
+            new.writestr(f"xl/{stem}.xml", data)
+    return buffer.getvalue()
+
+
+NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+
+
+def _sheet(body: str, dimension: str = "") -> bytes:
+    xml = f'<worksheet xmlns="{NS}">{dimension}<sheetData>{body}</sheetData></worksheet>'
+    return _rewritten(_book(A=[["x"]]), sheet1=xml)
+
+
+@pytest.mark.parametrize("method", [zipfile.ZIP_LZMA, zipfile.ZIP_BZIP2])
+def test_only_what_unpacks_in_steps_is_unpacked(
+    method: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # zipfile unpacks these a whole read at a time, whatever size they claim.
+    content = _rewritten(_book(A=[["n"], [1]]), method)
+    monkeypatch.setattr(zipfile, "_get_decompressor", lambda *_: pytest.fail("unpacked"))
+    assert "not a readable .xlsx" in _refused(content)
+
+
+def test_an_encrypted_part_is_refused() -> None:
+    content = bytearray(_book(A=[["n"], [1]]))
+    content[content.index(b"PK\x01\x02") + 8] |= 1
+    assert "not a readable .xlsx" in _refused(bytes(content))
+
+
+def test_shared_texts_are_limited_wherever_they_are() -> None:
+    book = _book(A=[["n"], ["x"]])
+    with zipfile.ZipFile(io.BytesIO(book)) as archive:
+        types = archive.read("[Content_Types].xml").decode()
+    kind = "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"
+    part = f'<Override PartName="/xl/elsewhere.xml" ContentType="{kind}"/></Types>'
+    content = _rewritten(
+        book,
+        **{"[Content_Types]": types.replace("</Types>", part)},
+        elsewhere=f'<sst xmlns="{NS}"><si><t>{"a" * 2000}</t></si></sst>',
+    )
+    assert read_workbook(content).table.num_rows == 1
+    assert "unpacks to more" in _refused(content, WorkbookLimits(shared_text_bytes=1000))
+
+
+@pytest.mark.parametrize("part", ["workbook", "[Content_Types]"])
+def test_parts_read_whole_are_small(part: str) -> None:
+    content = _rewritten(_book(A=[["n"], [1]]), **{part: b" " * (17 * 1024 * 1024)})
+    assert len(content) < 1024 * 1024
+    assert "unpacks to more" in _refused(content)
+
+
+def test_a_part_never_gives_more_than_it_claims() -> None:
+    content = bytearray(_sheet("<row><c><v>1</v></c></row>" + " " * 5_000_000))
+    at = content.index(b"xl/worksheets/sheet1.xml", content.index(b"PK\x01\x02")) - 46
+    content[at + 24 : at + 28] = (200).to_bytes(4, "little")
+    assert "not a readable .xlsx" in _refused(bytes(content))
+
+
+def test_few_cells_cannot_make_a_wide_table() -> None:
+    rows = "".join(f'<row r="{i}"><c r="XFD{i}"><v>1</v></c></row>' for i in range(1, 2000))
+    assert "cells" in _refused(_sheet(rows))
+    assert "cells" in _refused(
+        # Each sheet is small; every row of one is empty in the columns of the rest.
+        _book(**{f"S{i}": [[f"c{i}_{j}" for j in range(50)], *[["x"]] * 40] for i in range(20)}),
+        WorkbookLimits(cells=20_000),
+    )
+
+
+def test_a_text_in_every_cell_counts_in_every_cell() -> None:
+    content = _book(A=[["n"], *[["long" * 100]] * 50])
+    assert "MB of text" in _refused(content, WorkbookLimits(text=10_000))
+
+
+def test_a_declared_range_makes_no_columns() -> None:
+    body = "".join(f'<row r="{i}"><c r="A{i}"><v>{i}</v></c></row>' for i in range(1, 501))
+    book = read_workbook(_sheet(body, '<dimension ref="A1:XFD500"/>'))
+    assert book.table.column_names == ["sheet", "A"]
+    assert book.table.num_rows == 500
+
+
+def test_a_column_that_starts_further_down_is_read() -> None:
+    rows: list[list[Any]] = [["n", "B"], *[[i, i] for i in range(30)], [30, 30, "late", "later"]]
+    book = read_workbook(_book(A=rows))
+    assert book.table.column_names == ["sheet", "n", "B", "C", "D"]
+    assert book.table["C"].to_pylist()[-2:] == [None, "late"]
+    assert book.column_of_label["A.D"] == "D"
+
+
+def test_errors_say_what_kind_they_are() -> None:
+    content = _book(A=[["n"], [1], [2]])
+    for limits, code in (
+        (WorkbookLimits(rows=1), "connector_limit"),
+        (WorkbookLimits(file_bytes=1), "connector_limit"),
+        (WorkbookLimits(deadline=time.monotonic() - 1), "timeout"),
+    ):
+        with pytest.raises(WorkbookError) as error:
+            read_workbook(content, limits)
+        assert error.value.code == code
 
 
 @pytest.mark.parametrize("content", [b"", b"not a zip", b"PK\x05\x06" + bytes(18)])

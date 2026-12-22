@@ -161,6 +161,54 @@ describe('x-query declaration', () => {
     },
   );
 
+  it('asks for a new scan of an Oracle table whose column types are not known', () => {
+    const metadata = { database: 'PROD', schema: 'HR', table_name: 'STAFF' };
+    const untyped = { ...metadata, columns: ['ID', { name: 'AT' }] };
+    for (const multiDatabase of [false, true]) {
+      const address = tableAddress(
+        'ORACLE',
+        'table',
+        'x',
+        untyped,
+        multiDatabase,
+      );
+      expect(address.location).toBeNull();
+      expect(address.reason).toMatch(/^Scan the source again/);
+      expect(address.schema).toBe(multiDatabase ? 'PROD_HR' : 'HR');
+    }
+    const typed = {
+      ...metadata,
+      columns: ['ID', { name: 'AT', type: 'DATE' }],
+    };
+    expect(tableAddress('ORACLE', 'table', 'x', typed).location).not.toBeNull();
+    // Others read a column the way the database describes it itself.
+    expect(
+      tableAddress('MSSQL', 'table', 'x', untyped).location,
+    ).not.toBeNull();
+  });
+
+  it.each([
+    '_timescaledb_internal',
+    '_TimescaleDB_Catalog',
+    'timescaledb_information',
+    'crdb_internal',
+    'pg_temp_3',
+  ])(
+    'never offers the database’s own schema %s, listed by an old scan',
+    (s) => {
+      const metadata = { database: 'app', schema: s, table_name: 't' };
+      const address = tableAddress('POSTGRESQL', 'table', 't', metadata);
+      expect(address.location).toBeNull();
+      expect(address.reason).toContain('own schemas');
+      expect(
+        tableAddress('POSTGRESQL', 'table', 't', {
+          ...metadata,
+          schema: 'timescaledb',
+        }).location,
+      ).not.toBeNull();
+    },
+  );
+
   it('names a Meilisearch index <source>.indexes.<uid> and sends its recorded columns', () => {
     const columns = [
       { name: 'id', type: 'BIGINT' },

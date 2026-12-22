@@ -10,7 +10,9 @@ Where MongoDB compares differently from SQL (:func:`mongodb_filter`):
 
 * **By type.** ``{a: "5"}`` does not match the number 5, which reads as the
   text ``5`` in a text column. A condition on text therefore also lets through
-  every value that is not text (``$type``), which an index answers too.
+  every value that is not text (``$type``), which an index answers too; all
+  but lists, which it holds item by item: those only where the text of one,
+  ``["a"]``, can meet the condition.
 * **ObjectId and UUID** read as text; ``_id = '66f…'`` is sent as both, so
   the index on ``_id`` is used.
 * **Dates** hold milliseconds: a bound with more is widened, an equality with
@@ -29,7 +31,9 @@ The client, its login and TLS are the scan's own
 from __future__ import annotations
 
 import datetime as dt
+import logging
 import re
+import time
 import uuid
 from collections.abc import Iterator
 from itertools import islice
@@ -41,6 +45,8 @@ from ..predicate import Predicate
 from .arrow import ArrowConnector, ConnectorError, ScanRequest
 from .base import SourceContext, TableLocation, endpoint_label
 
+logger = logging.getLogger(__name__)
+
 #: Documents per batch asked of the server.
 PAGE_SIZE = 1000
 #: A longer ``IN`` list is filtered here instead.
@@ -51,8 +57,7 @@ _OBJECT_ID = re.compile(r"[0-9a-f]{24}\Z")
 #: and binary are apart: they are most ``_id`` s, so ObjectIds and UUIDs are
 #: compared as themselves when they can be.
 _NOT_TEXT = (
-    "number bool date timestamp object array regex "
-    "javascript javascriptWithScope dbPointer minKey maxKey"
+    "number bool date timestamp object regex javascript javascriptWithScope dbPointer minKey maxKey"
 ).split()
 _UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
 _EXACT_IN_DOUBLE = 2**53
@@ -63,6 +68,12 @@ _MEANING = {
     18: "refused the source's user name or password",
 }
 _TIMED_OUT = {50, 262}
+#: What a server says to a condition or collation it does not have, a view to one
+#: that is not its own, and compatible services to either. After any other error
+#: the same read without a condition would fail too, or hide what is wrong.
+_NOT_SUPPORTED = {2, 9, 72, 115, 166, 167, 168, 303, 40415}
+#: How long to tell a server that a cursor is no longer needed.
+_CLOSE_SECONDS = 2.0
 
 
 class MongoDBConnector(ArrowConnector):
@@ -84,8 +95,10 @@ class MongoDBConnector(ArrowConnector):
 
         schema = super().schema(location)
         for index, (name, kind) in enumerate(location.columns):
-            if kind == DECIMAL:
-                schema = schema.set(index, pa.field(name, pa.decimal128(38, 10)))
+            exact = pa.decimal128(38, 10)
+            if kind in (DECIMAL, f"{DECIMAL}[]"):
+                read = exact if kind == DECIMAL else pa.list_(exact)
+                schema = schema.set(index, pa.field(name, read))
         return schema
 
     def scan(self, location: TableLocation, request: ScanRequest) -> Iterator[Any]:
@@ -104,7 +117,7 @@ class MongoDBConnector(ArrowConnector):
                 return
             except _FilterRefusedError as refused:
                 if started or not where:
-                    raise self._error(refused.cause) from None
+                    raise self._error(refused.cause, request) from None
                 # A view with a collation of its own, or a compatible service
                 # without collations: read it all and filter here.
                 where, sent = {}, []
@@ -134,11 +147,11 @@ class MongoDBConnector(ArrowConnector):
                             )
                         page = [bson_document(d) for d in islice(cursor, PAGE_SIZE)]
                 except OperationFailure as exc:
-                    if where and exc.code not in {*_MEANING, *_TIMED_OUT} and not exc.timeout:
+                    if where and exc.code in _NOT_SUPPORTED:
                         raise _FilterRefusedError(exc) from None
-                    raise self._error(exc) from None
+                    raise self._error(exc, request) from None
                 except PyMongoError as exc:
-                    raise self._error(exc) from None
+                    raise self._error(exc, request) from None
                 request.stats.requests += 1
                 if page:
                     yield page
@@ -146,7 +159,12 @@ class MongoDBConnector(ArrowConnector):
                     return
         finally:
             if cursor is not None:
-                cursor.close()
+                try:
+                    with pymongo.timeout(_CLOSE_SECONDS):
+                        cursor.close()
+                except PyMongoError:
+                    # The server drops it by itself after ten minutes.
+                    logger.debug("a cursor could not be closed", exc_info=True)
 
     def _connect(self, request: ScanRequest) -> None:
         """Find a server and sign in, on part of the query's time: the driver
@@ -166,15 +184,20 @@ class MongoDBConnector(ArrowConnector):
         except PyMongoError as exc:
             if getattr(exc, "timeout", False):
                 raise ConnectorError(f"{self.where()} is unreachable.") from None
-            raise self._error(exc) from None
+            raise self._error(exc, request) from None
         request.stats.requests += 1
         self._client = client
 
-    def _error(self, exc: Any) -> ConnectorError:
+    def _error(self, exc: Any, request: ScanRequest) -> ConnectorError:
         """Never the driver's text: it repeats the login, hosts and values."""
         code = getattr(exc, "code", None)
         if getattr(exc, "timeout", False) or code in _TIMED_OUT:
-            return ConnectorError(f"{self.where()} did not answer in time.")
+            # The query's time is up, or a shorter timeout of the source's own.
+            over = request.deadline - time.monotonic() < 1
+            return ConnectorError(
+                f"{self.where()} did not answer in time.",
+                "timeout" if over else "source_unavailable",
+            )
         if code is not None:
             meaning = _MEANING.get(code, "refused the query")
             return ConnectorError(f"{self.where()} {meaning} (code {code}).")
@@ -246,6 +269,21 @@ def _condition(name: str, predicate: Predicate, kind: str) -> dict[str, Any] | N
     return {name: {_OPERATORS[predicate.op]: operands[0]}}
 
 
+def _lists(op: str, values: list[str]) -> list[str]:
+    """``["array"]`` when the text of a list, which starts with ``[``, can meet
+    the condition: asking for lists makes MongoDB read the whole collection."""
+    first = values[0][:1]
+    if op in ("=", "in"):
+        possible = any(value.startswith("[") for value in values)
+    elif op in (">", ">="):
+        possible = first <= "["
+    elif op in ("<", "<="):
+        possible = first >= "["
+    else:
+        possible = True
+    return ["array"] if possible else []
+
+
 def _text_condition(name: str, op: str, values: list[Any]) -> dict[str, Any] | None:
     from bson import Binary, ObjectId
 
@@ -261,14 +299,14 @@ def _text_condition(name: str, op: str, values: list[Any]) -> dict[str, Any] | N
         return {
             "$or": [
                 {name: {"$in": operands}},
-                {name: {"$type": _NOT_TEXT}},
+                {name: {"$type": [*_NOT_TEXT, *_lists(op, values)]}},
                 # Binary that is no UUID reads as its text. MongoDB orders
                 # binary by length, subtype, then bytes.
                 {name: {"$lt": Binary(bytes(16), 4)}},
                 {name: {"$gt": Binary(b"\xff" * 16, 4)}},
             ]
         }
-    others = [*_NOT_TEXT, "binData"]
+    others = [*_NOT_TEXT, *_lists(op, values), "binData"]
     branches: list[dict[str, Any]] = [{name: {_OPERATORS[op]: values[0]}}]
     if op != "!=" and _OBJECT_ID.match(values[0]):
         # Same order as their text: 24 lower-case digits.

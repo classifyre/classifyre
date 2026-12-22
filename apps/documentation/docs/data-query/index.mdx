@@ -84,7 +84,7 @@ A workbook is **one table**, read the way a scan reads it, so a mask set on a co
 - **Sheets:** the rows of all sheets, one below the other. The first column, `sheet`, holds the sheet's name (`WHERE sheet = 'Vienna'`). Sheets that share a column name share the column; a column a sheet does not have is empty in its rows.
 - **Header:** found even when a title or blank lines sit above it. Those lines are not part of the table.
 - **Types:** a column is a number, date or yes/no column only when every value in it is one; otherwise it is text. Formulas read as the value Excel last saved.
-- **Limits:** a file of at most 32 MB, 512 MB unpacked, 1,000,000 rows and 5,000,000 cells. A larger workbook is refused with a message that names the limit, never read in part: save it as Parquet or CSV. Every query reads the whole file, so a workbook of a few thousand rows answers quickly and one of 300,000 rows takes about 20 seconds: for large tables, Parquet is far faster.
+- **Limits:** a file of at most 32 MB, 512 MB unpacked, 1,000,000 rows, 5,000,000 cells and 256 million characters of text. A larger workbook is refused with a message that names the limit, never read in part: save it as Parquet or CSV. Every query reads the whole file, so a workbook of a few thousand rows answers quickly and one of 300,000 rows takes about 20 seconds: for large tables, Parquet is far faster.
 
 ### Databricks
 
@@ -122,9 +122,10 @@ An [Oracle source](/sources/oracle/) is read live with the scan's user, and work
 - **Use a user that can only read** (`CREATE SESSION` and `SELECT` on what you scan). Oracle's own privileges and policies apply first.
 - **Scan once after this release.** Queries need the column types, which earlier scans did not record. Tables without them are listed with that reason.
 - **Text:** Oracle has no empty text, it is `NULL` there and here. A `CHAR` column keeps its padding, so `region = 'EU'` does not find `EU` stored in a `CHAR(4)`: compare with `rtrim(region)`.
-- **Numbers:** `NUMBER(p,s)` keeps every digit. A `NUMBER` declared without a precision reads as a floating-point number, so digits after about the fifteenth are rounded.
+- **Numbers:** `NUMBER(p,s)` keeps every digit. **A `NUMBER` declared without a precision is rounded after about 15 digits**, because it reads as a floating-point number: `9007199254740993` comes back as `9007199254740992`. For long numbers in such a column, scan a view that declares them, `CAST(account_no AS NUMBER(38,0))`, and query that.
 - **Times** have six decimal places. Dates from year 1 to 9999 work, including `9999-12-31`.
-- **Columns that are left out:** `BLOB`, `BFILE`, `LONG`, object types and others SQL cannot read. The rest of the table can be queried.
+- **Columns that are left out:** `BFILE`, object types and others SQL cannot read. The rest of the table can be queried. `BLOB`, `RAW` and `LONG` columns can be read.
+- **A column dropped after the scan** is left out until the next one. A renamed column needs a new scan.
 - **Encrypted connections** use the source's `TCPS` setting and check the server's certificate.
 
 Classifyre reads Oracle with `oracle_scanner`, a community extension for DuckDB. It is part of the image, its file is checked against a reviewed hash when the image is built, and it is never downloaded while a query runs. It is loaded into a database of its own, which your SQL cannot reach. To give these queries a pod of their own, add `ORACLE` to `queryWorker.jobOnlySourceTypes`.

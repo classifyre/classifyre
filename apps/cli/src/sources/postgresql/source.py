@@ -49,6 +49,7 @@ class PostgreSQLSource(BaseTabularSource):
         super().__init__(recipe, source_id, runner_id)
         self.config = PostgreSQLInput.model_validate(recipe)
         self._materialized_views: set[Any] = set()
+        self._chunks: dict[str, frozenset[tuple[str | None, str]]] = {}
         self.runner_id = runner_id or "local-run"
         self._psycopg2 = require_module(
             module_name="psycopg2",
@@ -148,6 +149,32 @@ class PostgreSQLSource(BaseTabularSource):
         include_tables = self._scope_options().include_tables or []
         return {item.strip().lower() for item in include_tables if item.strip()}
 
+    def _accept_table(
+        self, allowlist: set[str], database: str, schema: str | None, table: str
+    ) -> bool:
+        # The rows of another table, without the masks and row rules of it.
+        if (schema, table) in self._timescale_chunks(database):
+            return False
+        return super()._accept_table(allowlist, database, schema, table)
+
+    def _timescale_chunks(self, database: str) -> frozenset[tuple[str | None, str]]:
+        """The tables TimescaleDB keeps a hypertable's rows in. They are in a
+        schema of its own unless ``create_hypertable`` was given another."""
+        known = self._chunks.get(database)
+        if known is None:
+            # An error ends the listing: chunks nobody recognised would be
+            # scanned and offered as tables without masks.
+            rows: list[tuple[str, str]] = []
+            with self._get_cached_connection(database).cursor() as cursor:
+                cursor.execute("SELECT 1 FROM pg_extension WHERE extname = 'timescaledb'")
+                if cursor.fetchone():
+                    cursor.execute(
+                        "SELECT chunk_schema, chunk_name FROM timescaledb_information.chunks"
+                    )
+                    rows = cursor.fetchall()
+            known = self._chunks[database] = frozenset((str(s), str(t)) for s, t in rows)
+        return known
+
     def _table_limit(self) -> int | None:
         limit = self._scope_options().table_limit
         return int(limit) if limit else None
@@ -214,6 +241,14 @@ class PostgreSQLSource(BaseTabularSource):
         include_all = scope.include_all_databases is not False
 
         if configured_database:
+            if configured_database.lower() in INTERNAL_DATABASES:
+                with self._get_cached_connection(configured_database).cursor() as cursor:
+                    cursor.execute("SELECT version()")
+                    row = cursor.fetchone()
+                if row and is_cockroachdb(str(row[0])):
+                    raise ValueError(
+                        f"CockroachDB's own database {configured_database} is never scanned."
+                    )
             return [configured_database]
 
         if not include_all:

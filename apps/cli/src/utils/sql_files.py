@@ -9,6 +9,7 @@ is a table a SQL connection cannot serve.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -100,14 +101,27 @@ def suffix_for(fmt: str) -> str:
     return _SUFFIXES.get(fmt, "")
 
 
+def one_file(uri: str) -> str:
+    """``uri`` as the SQL literal DuckDB's readers open that one file by.
+
+    They take a pattern: ``report_[2026].csv`` would read ``report_2.csv``,
+    under the masks of the file that was named.
+    """
+    return sql_literal(re.sub(r"[*?\[]", r"[\g<0>]", uri))
+
+
 def file_relation(conn: Any, fmt: str, uri: str) -> str:
-    """The SQL relation reading the file at ``uri`` (a quoted literal).
+    """The SQL relation reading the file at ``uri``.
 
     ``conn`` gets whatever extension the format needs.
     """
     extension = _EXTENSIONS.get(fmt)
     if extension:
         load_extension(conn, extension)
+    if fmt in SPATIAL_FORMATS:
+        # GDAL opens the name it is given.
+        return _spatial(conn, sql_literal(uri))
+    uri = one_file(uri)
     if fmt == "parquet":
         return f"read_parquet({uri})"
     if fmt == "csv":
@@ -120,8 +134,6 @@ def file_relation(conn: Any, fmt: str, uri: str) -> str:
         return f"read_json_auto({uri})"
     if fmt == "avro":
         return f"read_avro({uri})"
-    if fmt in SPATIAL_FORMATS:
-        return _spatial(conn, uri)
     raise ValueError(f"{fmt or 'These'} files cannot be queried with SQL yet.")
 
 
@@ -148,7 +160,7 @@ def describe_file(path: str, fmt: str) -> list[tuple[str, str]]:
         return describe_workbook(read_workbook(Path(path).read_bytes()))
     conn = connect()
     try:
-        relation = file_relation(conn, fmt, sql_literal(path))
+        relation = file_relation(conn, fmt, path)
         rows = conn.execute(f"DESCRIBE SELECT * FROM {relation}").fetchall()
     finally:
         conn.close()
@@ -167,14 +179,16 @@ def describe_workbook(workbook: Workbook) -> list[tuple[str, str]]:
 
 
 def workbook_relation(conn: Any, uri: str, name: str, limits: WorkbookLimits) -> str:
-    """Read the workbook at ``uri`` (a quoted literal) through ``conn``, which
-    has the source's credentials, and register its table as ``name``."""
-    found = conn.execute(f"SELECT size FROM read_blob({uri}) LIMIT 2").fetchall()
+    """Read the workbook at ``uri`` through ``conn``, which has the source's
+    credentials, and register its table as ``name``."""
+    file = one_file(uri)
+    found = conn.execute(f"SELECT size FROM read_blob({file}) LIMIT 2").fetchall()
+    if len(found) == 1:
+        # Before it is downloaded; read_workbook checks what arrived.
+        check_size(int(found[0][0]), limits)
+        # All rows, or the connection stays busy and nothing can be registered on it.
+        found = conn.execute(f"SELECT content FROM read_blob({file}) LIMIT 2").fetchall()
     if len(found) != 1:
         raise WorkbookError("This workbook could not be found: scan the source again.")
-    # Before it is downloaded.
-    check_size(int(found[0][0]), limits)
-    # All rows, or the connection stays busy and nothing can be registered on it.
-    [(content,)] = conn.execute(f"SELECT content FROM read_blob({uri})").fetchall()
-    conn.register(name, read_workbook(bytes(content), limits).table)
+    conn.register(name, read_workbook(found[0][0], limits).table)
     return quote_identifier(name)

@@ -8,12 +8,14 @@ its files.
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
+from ...utils.local_roots import LocalRootRefusedError, refuse_local_root
 from ...utils.sql_files import FILE_FORMATS, file_relation, workbook_relation
 from ...utils.workbook import WorkbookError, WorkbookLimits
-from .arrow import connector_max_rows
+from .arrow import ConnectorError, connector_max_rows
 from .base import BindingError, QueryBinding, SourceContext, TableLocation
 
 #: Formats DuckDB reads natively, by the ``format`` of a location.
@@ -47,13 +49,19 @@ class ObjectStorageBinding(QueryBinding):
                     f"({storage.duckdb_secret}, SCOPE {sql_literal(scope)})"
                 )
             self._storage = storage
-        uri = sql_literal(self._storage.uri(key))
+        uri = str(self._storage.uri(key))
+        self._check_local(uri)
         if location.kind == "lakehouse":
             if fmt not in LAKEHOUSE_FORMATS:
                 raise BindingError(f"{fmt or 'This'} tables cannot be queried with SQL yet.")
             self.load(conn, fmt)
             if fmt == "delta":
-                return f"delta_scan({uri})"
+                return f"delta_scan({sql_literal(uri)})"
+            if any(character in uri for character in "*?["):
+                # Its reader lists the table's folder by a pattern.
+                raise BindingError(
+                    "An Iceberg table in a folder with *, ? or [ in its name cannot be queried."
+                )
             # A query reads the table as it is now, not as the last scan saw
             # it: the version a scan recorded is gone once the table moves on.
             # Without a version-hint file DuckDB finds the newest metadata by
@@ -66,7 +74,7 @@ class ObjectStorageBinding(QueryBinding):
                 if not (row and bool(row[0])):
                     conn.execute("SET unsafe_enable_version_guessing = true")
                 self._iceberg_version_guessing = True
-            return f"iceberg_scan({uri}, allow_moved_paths = true)"
+            return f"iceberg_scan({sql_literal(uri)}, allow_moved_paths = true)"
         if location.kind == "file":
             if fmt not in FILE_FORMATS:
                 raise BindingError(f"{fmt or 'These'} files cannot be queried with SQL yet.")
@@ -76,11 +84,25 @@ class ObjectStorageBinding(QueryBinding):
                 try:
                     relation = workbook_relation(conn, uri, name, limits)
                 except WorkbookError as exc:
-                    raise BindingError(str(exc)) from None
+                    raise ConnectorError(str(exc), exc.code) from None
                 self._workbooks.append(name)
                 return relation
             return file_relation(conn, fmt, uri)
         raise BindingError(f"Unknown table location kind '{location.kind}'.")
+
+    def _check_local(self, uri: str) -> None:
+        """A file of a local folder is inside it, and the folder one queries
+        may read: a workbook is read here, before the session is locked down."""
+        for root in self.local_paths():
+            try:
+                refuse_local_root(root, "queries")
+            except LocalRootRefusedError as exc:
+                raise BindingError(str(exc)) from None
+            follows = getattr(self.source.instance(), "_follow_symlinks", None)
+            # As the scan: a link out of the folder only where the source says so.
+            real = os.path.abspath if follows is not None and follows() else os.path.realpath
+            if os.path.commonpath([real(uri), real(root)]) != real(root):
+                raise BindingError("This file is outside the source's folder.")
 
     def reset_query(self, conn: Any) -> None:
         for name in self._workbooks:

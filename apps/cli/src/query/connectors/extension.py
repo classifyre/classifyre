@@ -112,6 +112,9 @@ class ExtensionConnector(ArrowConnector):
         self._side: Any = None
         self._attached: dict[str, str] = {}
         self._schemas: dict[tuple[str, ...], Any] = {}
+        #: Attached or checked (:meth:`outlives`) by the running query.
+        self._current: set[str] = set()
+        self._aliases = 0
 
     # ── what a connector implements ────────────────────────────────────
 
@@ -121,6 +124,16 @@ class ExtensionConnector(ArrowConnector):
         credentials in a secret: never in an attach string, which DuckDB
         shows in ``duckdb_databases()`` and repeats in errors."""
 
+    def outlives(self, database: str) -> bool:
+        """Whether a session's next query can use the attachment as it is: one
+        with a timeout of its own may be too short for it, or too long."""
+        del database
+        return True
+
+    def detach(self, conn: Any, alias: str) -> None:
+        """Undo :meth:`attach`."""
+        conn.execute(f"DETACH {quote_identifier(alias)}")
+
     def secrets(self) -> tuple[str, ...]:
         """Values that must never be in a message."""
         masked = self.source.section("masked")
@@ -129,7 +142,7 @@ class ExtensionConnector(ArrowConnector):
     def load_extension(self, conn: Any) -> None:
         load_pinned_extension(conn, self.extension)
 
-    def described(self, cursor: Any, location: TableLocation, relation: str) -> Any:
+    def read_schema(self, cursor: Any, location: TableLocation, relation: str) -> Any:
         """The Arrow schema the table reads as (:meth:`column_sql`)."""
         del location
         return cursor.sql(f"SELECT * FROM {relation} LIMIT 0").to_arrow_table().schema
@@ -138,6 +151,12 @@ class ExtensionConnector(ArrowConnector):
         """What the side database selects for a column, named as the column."""
         del location
         return quote_identifier(column)
+
+    def loses_digits(self, location: TableLocation, column: str, kind: Any) -> bool:
+        """Whether the source must convert the column's times before the
+        extension reads them as ``kind`` (:meth:`select`)."""
+        del location, column
+        return _is_nanoseconds(kind)
 
     # ── ArrowConnector ─────────────────────────────────────────────────
 
@@ -150,7 +169,7 @@ class ExtensionConnector(ArrowConnector):
         if key not in self._schemas:
             relation = self._relation(location)
             with self._cursor(self.source.deadline) as cursor:
-                self._schemas[key] = self.described(cursor, location, relation)
+                self._schemas[key] = self.read_schema(cursor, location, relation)
         recorded = {name.lower() for name, _ in location.columns}
         # Nanoseconds as microseconds (see ``select``), as PostgreSQL has them.
         fields = [
@@ -185,7 +204,7 @@ class ExtensionConnector(ArrowConnector):
         relation = self._relation(location)
         key = (location.database or "", location.schema or "", location.table or "")
         read = self._schemas[key]
-        converted = tuple(c for c in columns if _is_nanoseconds(read.field(c).type))
+        converted = tuple(c for c in columns if self.loses_digits(location, c, read.field(c).type))
         if converted:
             return self.select_converted(location, request, columns, converted)
         where = self.where_sent(location, request, self.dialect)
@@ -220,8 +239,13 @@ class ExtensionConnector(ArrowConnector):
         request.sent(where.sent)
         return where
 
+    def reset_query(self, conn: Any) -> None:
+        super().reset_query(conn)
+        self._current.clear()
+
     def close(self) -> None:
         super().close()
+        self._current.clear()
         side, self._side = self._side, None
         self._attached.clear()
         self._schemas.clear()
@@ -235,8 +259,17 @@ class ExtensionConnector(ArrowConnector):
 
     def _relation(self, location: TableLocation) -> str:
         database, schema, table = self.require(location, "database", "schema", "table")
+        if database not in self._current:
+            # Before the query's first read, so no scan is using it.
+            old = self._attached.get(database)
+            if old is not None and not self.outlives(database):
+                with self._cursor(self.source.deadline) as cursor:
+                    self.detach(cursor, old)
+                del self._attached[database]
+            self._current.add(database)
         if database not in self._attached:
-            alias = f"__side_{len(self._attached)}"
+            alias = f"__side_{self._aliases}"
+            self._aliases += 1
             with self._cursor(self.source.deadline) as cursor:
                 self.attach(cursor, alias, database)
             self._attached[database] = alias

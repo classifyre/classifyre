@@ -29,9 +29,9 @@ installation to manage on the scanning host.
 
 **Encryption.** Set **protocol** to `TCPS` and use your listener's TLS port to
 encrypt the connection. The server's certificate is checked, for scans and
-queries alike, against the CA certificate you store on the source or, without
-one, the system's trusted roots. Wallets with client certificates are not
-supported.
+queries alike: against the CA certificate you store on the source, and only
+that one, or without one against the system's trusted roots. Wallets with client
+certificates are not supported.
 
 ## What Classifyre reads
 
@@ -71,8 +71,12 @@ tables](/data-query/#oracle):
   Classifyre's masks and row filters apply on top.
 - **Tables scanned before this was available** need one new scan, which records
   the column types.
-- `BLOB`, `BFILE`, `LONG`, object and other special columns are left out; the
-  rest of the table can be queried.
+- **A `NUMBER` declared without a precision is rounded** after about 15 digits,
+  because it reads as a floating-point number. If such a column holds long
+  numbers, such as account or card numbers, scan a view that declares them:
+  `CAST(account_no AS NUMBER(38,0))`. `NUMBER(p,s)` keeps every digit.
+- `BFILE`, object and other special columns are left out; the rest of the table
+  can be queried. `BLOB`, `RAW` and `LONG` columns can be read.
 
 </QueryNote>
 
