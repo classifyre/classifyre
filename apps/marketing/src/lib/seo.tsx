@@ -149,6 +149,49 @@ export function generateSoftwareSchema(
   };
 }
 
+/** A list of things that each have a page of their own. */
+export function generateItemListSchema(
+  name: string,
+  items: readonly { name: string; url: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: item.url,
+    })),
+  };
+}
+
+/** The steps a visitor sees on the page, in order, for search and AI. */
+export function generateHowToSchema({
+  name,
+  url,
+  steps,
+}: {
+  name: string;
+  url: string;
+  steps: readonly { name: string; title: string; say: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name,
+    url,
+    step: steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.name,
+      text: `${step.title} ${step.say}`,
+    })),
+  };
+}
+
 /** FAQPage structured data from a list of questions and answers. */
 export function generateFaqSchema(
   items: readonly { q: string; a: string }[],

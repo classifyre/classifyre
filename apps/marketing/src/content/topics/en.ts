@@ -1929,14 +1929,14 @@ const automatedGovernance: TopicCopy = {
     lede: "Auto-approval is safe only because masking, row filters, permission checks, and read-only source boundaries are enforced in code — never left to model judgment.",
     figures: [
       {
-        src: "/blog/assets/images/automated-governance-architecture.svg",
+        src: "/marketing/diagrams/automated-governance-architecture.svg",
         alt: "Architecture diagram showing workspace events passing through a live owner permission gate into scoped governance agents, splitting into deterministic engine-enforced safe actions and Dashboard human-in-the-loop escalation, logged under the Agent channel with zero writes to source databases.",
         caption:
           "Event-driven approve-by-exception flow: live IAM re-evaluation on every run, hard-blocked destructive tools, separate Agent audit channel, and a strict read-only boundary to source databases.",
         fullWidth: true,
       },
       {
-        src: "/blog/assets/images/automated-governance-trust-tiers.svg",
+        src: "/marketing/diagrams/automated-governance-trust-tiers.svg",
         alt: "Three-stage progressive autonomy diagram: Stage 01 Dry-Run Test (read-only), Stage 02 Read and Flag for Human Review, Stage 03 Scoped Act by exception, backed by five deterministic guardrails outside the LLM.",
         caption:
           "Roll out gradually: verify rules in Dry-Run (zero state changes), run Read & Flag for Review into Dashboard → Waiting on you, then enable Scoped Act only for chosen action areas.",

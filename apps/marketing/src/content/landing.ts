@@ -27,6 +27,7 @@ const enHero = {
   titleBLead: "Use it",
   titleBHighlight: "safely.",
   lede: "Classifyre connects directly to your existing databases, lakehouses, file stores, and identity directory — turning live cross-source SQL and existing dbt, Databricks, or Spark Gold tables into versioned, contract-enforced Data Products (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2) for Power BI, Excel, SQL, and personal-token AI agents over MCP with zero pipeline rewrites and no data copying.",
+  longer: "The longer answer",
   ctaPrimary: "Deploy open source",
   ctaSecondary: "Ask a question",
   ctaShowcase: "Explore live demo",
@@ -36,6 +37,52 @@ const enHero = {
     { label: "Data estate", value: "41 connectors + Python SDK · Zero copy" },
     { label: "Open standards", value: "LF / Bitol ODPS v1.1 · ODCS v3.2" },
   ],
+} as const;
+
+/* ── The opening (hero) ─────────────────────────────────────────────────── */
+
+const enOpening = {
+  what: "Open-source data governance.",
+  where: "On your own servers.",
+  find: {
+    head: "Find it.",
+    say: "Personal data and secrets, found in the systems where they live.",
+    label: "Some of the systems Classifyre scans",
+    flags: { iban: "IBAN", email: "Email", secret: "API key" },
+  },
+  govern: {
+    head: "Govern it.",
+    say: "Owners, contracts and masks, packed into Data Products.",
+    tinAlt:
+      "A tin labelled Data Product, with a named owner, a contract and a Certified seal",
+    fyreAlt: "Mr. Fyre, the Classifyre investigator, guarding the tin",
+  },
+  use: {
+    head: "Use it safely.",
+    say: "SQL, BI tools and AI agents. Everyone sees only their share.",
+    label: "Choose who reads the customers",
+    columns: ["Name", "IBAN", "Revenue"],
+    readers: {
+      analyst: {
+        tool: "Power BI",
+        who: "Lena, analyst",
+        ask: "Top customers",
+        log: "On record: Lena read customers in Power BI.",
+      },
+      finance: {
+        tool: "SQL",
+        who: "Tom, finance",
+        ask: "SELECT name, iban, revenue\nFROM products.sales.customers;",
+        log: "On record: Tom read customers with SQL.",
+      },
+      agent: {
+        tool: "AI over MCP",
+        who: "Claude, for Lena",
+        ask: "Who are our top three customers?",
+        log: "On record: Claude read customers for Lena.",
+      },
+    },
+  },
 } as const;
 
 /* ── The redaction sheet (hero) ─────────────────────────────────────────── */
@@ -387,6 +434,62 @@ const enSpotlight = {
     "Live SQL and externally built Data Products governed side by side in Classifyre — showing trust badges, live health, usage trends, and sunset notices.",
 } as const;
 
+/* ── The tin (Data Products) ─────────────────────────────────────────────── */
+
+const enTin = {
+  title: "Every dataset gets a label.",
+  lede: "A Data Product is a dataset with an owner, a contract and rules that hold. Turn the tin and read it.",
+  canvasLabel: "A tin with a label on all four sides. Drag to turn it.",
+  hint: "Drag to turn",
+  seal: "Certified",
+  sides: [
+    {
+      choose: "What is in it?",
+      say: "Masks travel with the columns. Nobody downstream can loosen them.",
+      rows: [
+        { key: "Name", value: "redacted" },
+        { key: "IBAN", value: "last four" },
+        { key: "Email", value: "hashed" },
+        { key: "Revenue", value: "clear" },
+        { key: "National ID", value: "blocked", mark: "stop" },
+      ],
+    },
+    {
+      choose: "Who vouches for it?",
+      say: "A named owner does, and the checks run on a schedule. When the data goes stale, the seal comes off on its own.",
+      rows: [
+        { key: "Owner", value: "Anna Müller" },
+        { key: "Contract", value: "ODCS v3.2" },
+      ],
+    },
+    {
+      choose: "Who may open it?",
+      say: "Rights belong to the groups in your own directory. A grant can end on a date.",
+      rows: [
+        { key: "Analysts", value: "masked" },
+        { key: "Finance", value: "in clear" },
+        { key: "AI agents", value: "as the asker" },
+        { key: "Everyone else", value: "ask first", mark: "stop" },
+      ],
+    },
+    {
+      choose: "Where does it go?",
+      say: "One address for every tool. Every read with SQL or AI is on record.",
+      rows: [
+        { key: "Power BI", value: "live", mark: "ok" },
+        { key: "Excel", value: "live", mark: "ok" },
+        { key: "SQL", value: "live", mark: "ok" },
+        { key: "Claude, ChatGPT", value: "MCP", mark: "ok" },
+      ],
+    },
+  ],
+  stale: "Let the data go stale",
+  fresh: "Bring in fresh data",
+  staleSay: "The seal is off. It goes back on when the data is fresh again.",
+  more: "See the real storefront",
+  fyreAlt: "Mr. Fyre leaning in to point at the label",
+} as const;
+
 /* ── The differentiator (side-by-side readers) ──────────────────────────── */
 
 const enReaders = {
@@ -675,6 +778,16 @@ const enFaq = {
   lede: "",
   items: [
     {
+      q: "What is Classifyre?",
+      a: "Classifyre is open-source data governance software (Apache-2.0) that you run on your own servers with Docker, Kubernetes or OpenShift. It scans databases, lakehouses, file stores and business apps for personal data and secrets, masks the sensitive columns while a query runs, packs tables into Data Products with an owner and a contract, and logs every read. People keep using Power BI, Excel or SQL, and AI assistants connect over MCP.",
+    },
+    {
+      q: "Can we connect Claude, ChatGPT or our own AI agent to our data?",
+      a: "Yes. Classifyre has an MCP server, so Claude, ChatGPT, Copilot, Cursor and other MCP clients connect with a personal token. The assistant then has the rights of the person who made the token: the same tables, the same rows, the same masks, and its reads are in the log. You can also build your own agents inside Classifyre, tell them in plain language what to do, and decide area by area whether they may act or only suggest. They run on Claude, Gemini, OpenAI or a model you host yourself.",
+      href: "/automated-data-governance/",
+      linkLabel: "How agents approve by exception",
+    },
+    {
       q: "What makes Classifyre different from closed-source tools like Microsoft Purview, Immuta, or Unity Catalog?",
       a: "Closed-source platforms either lock governance to a single cloud (such as Unity Catalog to Databricks or Microsoft Fabric OneLake) or require costly commercial licences and SaaS dependencies. Notably, Microsoft Purview Data Governance (Unified Catalog and Data Map) retires on 12 November 2027 with new accounts blocked now (Microsoft 365 Security/Compliance is unaffected), leaving hybrid SQL Server and Power BI shops looking for a Fabric-free exit ramp. Classifyre is 100% open source under Apache-2.0, runs on your own infrastructure across 41 built-in connectors plus a Custom Python SDK (42 source types), and unifies discovery, runtime masking, SQL/BI access, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, personal-token MCP, and audit logging in one transparent platform.",
       href: "/microsoft-purview-alternative/",
@@ -783,6 +896,7 @@ const enIncident = {
 
 export const en = {
   hero: enHero,
+  opening: enOpening,
   sheet: enSheet,
   path: enPath,
   mascots: enMascots,
@@ -790,6 +904,7 @@ export const en = {
   tension: enTension,
   journey: enJourney,
   spotlight: enSpotlight,
+  tin: enTin,
   readers: enReaders,
   demo: enDemo,
   sectors: enSectors,

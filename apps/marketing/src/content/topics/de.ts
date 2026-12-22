@@ -1950,14 +1950,14 @@ const automatedGovernance: TopicCopy = {
     lede: "Automatische Freigaben sind nur sicher, weil Maskierung, Zeilenfilter, Live-Rechteprüfung und die Nur-Lese-Grenze zu Quelldatenbanken im Code erzwungen werden – nicht durch Modell-Einschätzung.",
     figures: [
       {
-        src: "/blog/assets/images/automated-governance-architecture-de.svg",
+        src: "/marketing/diagrams/automated-governance-architecture-de.svg",
         alt: "Architekturdiagramm: Workspace-Ereignisse durchlaufen die Live-Rechteprüfung und begrenzte Governance-Agenten, verzweigen in Engine-geschützte Routineaktionen oder Dashboard-Eskalation und werden im Agent-Kanal ohne Quell-Schreibzugriffe protokolliert.",
         caption:
           "Ereignisgesteuerte Governance nach dem Ausnahmeprinzip: Live-IAM-Prüfung je Lauf, hart gesperrte Lösch-Tools, eigener Agent-Audit-Kanal und strikte Nur-Lese-Grenze zu Quelldatenbanken.",
         fullWidth: true,
       },
       {
-        src: "/blog/assets/images/automated-governance-trust-tiers-de.svg",
+        src: "/marketing/diagrams/automated-governance-trust-tiers-de.svg",
         alt: "Dreistufiges Autonomie-Modell: Stufe 01 Trockenlauf (Nur Lesen), Stufe 02 Lesen und zur Prüfung melden, Stufe 03 Begrenzt handeln nach dem Ausnahmeprinzip, abgesichert durch fünf deterministische Schutzplanken.",
         caption:
           "Schrittweise einführen: Regeln im Trockenlauf ohne Änderungen testen, danach Empfehlungen unter Dashboard → Wartet auf Sie sammeln und erst zuletzt gezielte Handlungsbereiche aktivieren.",

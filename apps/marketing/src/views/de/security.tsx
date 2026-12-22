@@ -519,7 +519,6 @@ export default function SecurityPageDe() {
         {/* ── Sicherheits-FAQ ──────────────────────────────────────────── */}
         <FaqList
           id="security-faq-title"
-          mark="Sicherheits-FAQ"
           title="Häufige Fragen aus Sicherheitsprüfungen."
           items={securityFaq}
           locale="de"

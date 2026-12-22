@@ -1,0 +1,248 @@
+/*
+ * The machines of the product pages: choices, the scene, and what the chosen
+ * setting means. See `components/poster/demo-panel.tsx`.
+ */
+
+.dm {
+  min-width: 0;
+}
+
+.dm .pb-choices {
+  margin: 0;
+}
+
+.pb-head + .dm {
+  margin-top: 1.5rem;
+}
+
+.dm-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.dm-play {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  place-items: center;
+}
+
+.dm-play svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.dm .pb-choices button {
+  position: relative;
+}
+
+/* While it goes round by itself, the choice fills up until the next one. */
+.dm[data-auto] .pb-choices button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  left: 7px;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: ch-hold var(--hold) linear;
+}
+
+.mc {
+  position: relative;
+  height: clamp(20rem, 100vw, 32rem);
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.mc > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  transition: opacity 0.3s;
+}
+
+/* No WebGL: the words below say it. */
+.mc[data-failed] {
+  display: none;
+}
+
+.mc-wide {
+  height: clamp(17rem, 78vw, 30rem);
+  margin-inline: calc(
+    -1 * max(var(--gutter), (100vw - 100rem) / 2 + var(--gutter))
+  );
+  margin-top: 1rem;
+}
+
+/* All answers lie on top of each other, so that choosing moves nothing. */
+.dm-say {
+  display: grid;
+  margin-top: 0.9rem;
+}
+
+.dm-say > div {
+  grid-area: 1 / 1;
+}
+
+.dm-say > div[data-off] {
+  visibility: hidden;
+}
+
+/* The chosen button says the name already. */
+.dm-say h3 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.dm-say p {
+  max-width: 46rem;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.dm-say .pb-link {
+  margin-top: 0.5rem;
+}
+
+.dm .pb-note {
+  margin-top: 0.75rem;
+}
+
+.rs-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-checks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.rs-checks svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0.25rem;
+  background: #e5202a;
+  color: #fff;
+}
+
+.rs-checks li[data-ok] svg {
+  background: #0a0a0a;
+  color: var(--accent);
+}
+
+@media (min-width: 1000px) {
+  .mc {
+    height: clamp(19rem, 50vh, 36rem);
+    margin-inline: 0;
+  }
+  .mc-wide {
+    height: clamp(18rem, calc(100svh - 32rem), 38rem);
+    margin-inline: calc(
+      -1 * max(var(--gutter), (100vw - 100rem) / 2 + var(--gutter))
+    );
+  }
+  .dm-say p {
+    font-size: 1.1875rem;
+  }
+}
+
+/* A page that opens with a wide machine. */
+.sr-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem clamp(2rem, 5vw, 6rem);
+  margin: 0.75rem 0 1.1rem;
+}
+
+/* German compounds are wider than a small phone. */
+.tp-hero .sr-head h1 {
+  max-width: none;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.sr-head .po-lede,
+.sr-head .po-actions {
+  margin-top: 0;
+}
+
+.sr-head .po-actions {
+  margin-top: 1rem;
+}
+
+@media (min-width: 1000px) {
+  .sr-head {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+    margin: 0.4rem 0 0.8rem;
+  }
+  /* By height too: the machine and its words belong on the first screen. */
+  .tp-hero .sr-head h1 {
+    font-size: clamp(2.7rem, min(5.4vw, 6.9vh), 6.4rem);
+  }
+  .tp-hero .sr-head h1[data-long] {
+    font-size: clamp(2.6rem, min(4.4vw, 6.1vh), 5rem);
+  }
+}
+
+/* How many connectors of each kind. */
+.sr-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sr-kinds li {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 1rem 0 1.1rem;
+  border-top: 3px solid currentColor;
+}
+
+.sr-kinds b {
+  grid-row: 1 / span 2;
+  font-family: var(--font-hero);
+  font-size: 4.2rem;
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.sr-kinds h3 {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.sr-kinds p {
+  margin: 0.2rem 0 0;
+  line-height: 1.45;
+}

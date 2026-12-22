@@ -1,0 +1,375 @@
+/*
+ * /blog/ and its lists: large pictures, poster titles, no boxes.
+ * See `components/blog/`.
+ */
+
+.bl-page {
+  padding-top: clamp(1.5rem, 3vw, 3rem);
+}
+
+.bl-head {
+  display: grid;
+  gap: 1rem clamp(2rem, 5vw, 6rem);
+  margin-bottom: clamp(1.75rem, 3vw, 3rem);
+}
+
+.bl-head h1,
+.bl-hero h1 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(4.5rem, 11vw, 12rem);
+  font-weight: 400;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+.bl-head .po-lede,
+.bl-hero .po-lede {
+  margin-top: 0;
+}
+
+.bl-head .po-actions {
+  margin-top: 1.1rem;
+}
+
+@media (min-width: 900px) {
+  .bl-head {
+    grid-template-columns: auto minmax(0, 40rem);
+    align-items: end;
+    justify-content: space-between;
+  }
+}
+
+.bl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: clamp(2rem, 3.6vw, 3.75rem) clamp(1.25rem, 2vw, 2.25rem);
+  margin-top: clamp(1.75rem, 3vw, 3rem);
+}
+
+.bl-more {
+  margin: clamp(3rem, 5vw, 5rem) 0 0;
+  font-family: var(--font-hero);
+  font-size: clamp(2.6rem, 4.6vw, 5rem);
+  font-weight: 400;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* ── A post ─────────────────────────────────────────────────────── */
+
+.bp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bp-pic {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #0a0a0a;
+}
+
+.bp-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A black picture on a black band still has an edge. */
+.pb[data-tone="ink"] .bp-pic,
+[data-theme="dark"] .bp-pic {
+  --edge: rgb(128 128 128 / 0.5);
+}
+
+.bp-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--edge, transparent);
+}
+
+.bp-words {
+  padding-top: 1rem;
+}
+
+.bp h2,
+.bp h3 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(1.85rem, 2.2vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.bp h2 a,
+.bp h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link of the title covers the card; other links lie on top of it. */
+.bp h2 a::after,
+.bp h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.bp h2 a:focus-visible,
+.bp h3 a:focus-visible {
+  outline: none;
+}
+
+.bp:has(h2 a:focus-visible, h3 a:focus-visible) {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .bp:hover h2 a,
+  .bp:hover h3 a {
+    background: var(--accent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    color: #0a0a0a;
+  }
+}
+
+.bp p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.6rem 0 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  line-height: 1.5;
+}
+
+.bp time {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.bp dl {
+  margin: 0.8rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.bp dl > div {
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr);
+  padding: 0.4rem 0;
+  border-top: 2px solid currentColor;
+}
+
+.bp dt {
+  font-weight: 700;
+}
+
+.bp dd {
+  margin: 0;
+}
+
+.bp .pb-link {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .bp-large {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+    align-items: end;
+  }
+  .bp-large h2 {
+    font-size: clamp(2.6rem, 3.9vw, 4.6rem);
+    line-height: 0.95;
+  }
+  .bp-large p {
+    font-size: 1.1875rem;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+  .bp-large .bp-words {
+    padding: 0;
+  }
+}
+
+/* ── The first screen of the cases ──────────────────────────────── */
+
+.bl-hero {
+  padding: clamp(1.5rem, 3vw, 3rem) 0 clamp(2rem, 4vw, 4rem);
+}
+
+.bl-hero h1 {
+  font-size: clamp(3.4rem, 6.4vw, 7.4rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.bl-hero .po-lede {
+  margin-top: 1rem;
+}
+
+.bl-hero .pb-in {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 4vw, 4.5rem);
+}
+
+@media (min-width: 1000px) {
+  .bl-hero .pb-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: center;
+  }
+}
+
+.bs-pic {
+  display: grid;
+}
+
+.bs-pic .bp-pic {
+  grid-area: 1 / 1;
+}
+
+.bs-pic .bs-new {
+  z-index: 1;
+  animation: bs-in 0.35s;
+}
+
+@keyframes bs-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.bs[data-list] {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 4vw, 4.5rem);
+  margin-top: 1.75rem;
+}
+
+.bs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs li {
+  position: relative;
+  margin: 0;
+  border-top: 2px solid rgb(128 128 128 / 0.55);
+}
+
+.bs li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.bs li[data-at] a {
+  padding-inline: 0.7rem;
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+.bs[data-auto] li[data-at]::after {
+  content: "";
+  position: absolute;
+  right: 0.7rem;
+  bottom: 4px;
+  left: 0.7rem;
+  height: 3px;
+  background: #0a0a0a;
+  transform-origin: left;
+  animation: ch-hold var(--hold) linear;
+}
+
+@media (min-width: 1000px) {
+  .bs[data-list] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* ── Topics and search ──────────────────────────────────────────── */
+
+.bl-tools {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+}
+
+.bl-tools .pb-choices {
+  margin: 0;
+}
+
+.bl-tools label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.bl-tools input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 3px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+.bl-tools input::placeholder {
+  color: inherit;
+  opacity: 0.65;
+}
+
+@media (min-width: 1100px) {
+  .bl-tools {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: end;
+  }
+}
+
+.bl-topic {
+  max-width: 46rem;
+  margin: 1.1rem 0 0;
+  line-height: 1.5;
+}
+
+.bl-none {
+  margin-top: 2rem;
+  font-size: 1.1875rem;
+}
+
+.bl-none button {
+  min-height: 48px;
+  margin-top: 1rem;
+  padding: 0.35rem 1rem 0.25rem;
+  border: 0;
+  background: var(--on);
+  color: var(--on-ink);
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}

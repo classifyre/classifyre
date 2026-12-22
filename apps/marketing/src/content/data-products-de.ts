@@ -28,6 +28,7 @@ const de: DataProductsPageCopy = {
     ctaPrimary: "Mit Docker oder Helm starten",
     ctaSecondary: "Dokumentation lesen",
     ctaDemo: "Live-Demo unten ansehen",
+    ctaShowcase: "Live-Workspace öffnen",
     pillars: [
       "Datenqualität & Laufzeit-Maskierung",
       "DSGVO · EU AI Act · EU Data Act",
@@ -403,7 +404,8 @@ const de: DataProductsPageCopy = {
         body: "Das Sperren einer Quelltabelle stoppt sofort alle Lesezugriffe über Classifyre (Browser-SQL, SQL-Gateway, Power BI und MCP); externe ETL-Pipelines laufen in ihrer eigenen Rechen-Engine weiter, bis sie dort getrennt werden.",
       },
       {
-        title: "Join-fähige DSGVO-Pseudonymisierung, keine mathematische Anonymisierung",
+        title:
+          "Join-fähige DSGVO-Pseudonymisierung, keine mathematische Anonymisierung",
         body: "Deterministisches Hashing erhält Joins und Distinct Counts ohne Klartext-PII und bietet robuste DSGVO-Pseudonymisierung – ersetzt jedoch keine formale k-Anonymität oder Differential Privacy.",
       },
       {
@@ -414,7 +416,8 @@ const de: DataProductsPageCopy = {
   },
   faq: {
     marker: "Häufige Fragen",
-    title: "Klare Antworten für CDOs, Datenarchitekten und Datenschutzbeauftragte.",
+    title:
+      "Klare Antworten für CDOs, Datenarchitekten und Datenschutzbeauftragte.",
     lede: "",
     items: [
       {
@@ -458,6 +461,8 @@ const de: DataProductsPageCopy = {
     primary: "Open Source einsetzen",
     secondary: "Data-Products-Doku lesen",
     tertiary: "Frage stellen",
+    showcase: "Live-Workspace öffnen",
+    caseStudy: "Fallbeispiel lesen",
   },
 };
 

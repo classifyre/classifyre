@@ -379,7 +379,6 @@ export default function SupportPageDe() {
         {/* ── Support FAQ ──────────────────────────────────────────────── */}
         <FaqList
           id="support-faq-title"
-          mark="Support-FAQ"
           title="Fragen rund um Unterstützung."
           items={supportFaq}
           locale="de"

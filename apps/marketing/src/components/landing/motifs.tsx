@@ -9,14 +9,14 @@ import { Reveal } from "@site/src/components/reveal";
  * landing page is assembled from these so the page reads as one designed
  * document rather than a pile of components:
  *
- *   · mono microtype in uppercase with wide tracking: the annotator's voice;
+ *   · small supporting text in sentence case, never tracked-out capitals;
  *   · dot leaders and exhibit pins: the paper index and the string board;
  *   · a display headline in League Gothic: the poster voice.
  */
 
 /* ── Microtype ──────────────────────────────────────────────────────────── */
 
-/** The annotator's voice: mono, uppercase, wide-tracked microtype. */
+/** Small supporting text, in the sentence case of the rest of the page. */
 export function Micro({
   children,
   className,
@@ -29,7 +29,7 @@ export function Micro({
   return (
     <Tag
       className={cn(
-        "font-mono text-[10px] font-bold uppercase tracking-[0.22em]",
+        "font-sans text-[0.9375rem] font-semibold leading-snug",
         className,
       )}
     >
@@ -127,7 +127,7 @@ export function DotRow({
     >
       <span className="shrink-0">{label}</span>
       <span className="cl-dots" aria-hidden="true" />
-      <span className="shrink-0">{value}</span>
+      <span className="min-w-0 text-right">{value}</span>
     </div>
   );
 }
@@ -155,20 +155,15 @@ export function ThreadRule({
   );
 }
 
-/**
- * Section headline: exhibit mark, display title, at most two lines of copy.
- * The display face is the poster voice of the page; every H2 gets it.
- */
+/** Section headline: the display title and at most two lines of copy. */
 export function LandingHead({
   id,
-  mark,
   title,
   lede,
   tone = "light",
   aside,
 }: {
   id: string;
-  mark: string;
   title: ReactNode;
   lede?: string;
   /** "light" = theme background, "dark" = black band. */
@@ -177,29 +172,11 @@ export function LandingHead({
 }) {
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-3xl space-y-5">
-        <ExhibitMark tone={tone === "dark" ? "outline-light" : "outline"}>
-          {mark}
-        </ExhibitMark>
-        <h2
-          id={id}
-          className={cn(
-            "font-hero text-[clamp(2.4rem,5.6vw,4.4rem)] uppercase leading-[0.92] tracking-[0.01em]",
-            tone === "dark" ? "text-white" : "text-foreground",
-          )}
-        >
+      <div className={cn("pb-head", tone === "dark" && "text-white")}>
+        <h2 id={id} className="pb-h2">
           {title}
         </h2>
-        {lede ? (
-          <p
-            className={cn(
-              "max-w-2xl text-base leading-7 sm:text-lg sm:leading-8",
-              tone === "dark" ? "text-white/70" : "text-muted-foreground",
-            )}
-          >
-            {lede}
-          </p>
-        ) : null}
+        {lede ? <p className="po-lede">{lede}</p> : null}
       </div>
       {aside ? <div className="shrink-0">{aside}</div> : null}
     </div>
