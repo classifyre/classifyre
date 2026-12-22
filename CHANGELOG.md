@@ -5,6 +5,35 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.0.1] - 2026-12-22
+
+### Added
+
+- A MongoDB source can now store the CA certificate of a private certificate authority and a client certificate, encrypted like its password. Signing in with a client certificate (X.509) works for scans and SQL queries.
+- Connections to Oracle can now be encrypted (TCPS), for scans and queries. The server's certificate is checked against a CA certificate you store on the source, or the system's trusted roots.
+- CockroachDB can now be queried with SQL through the PostgreSQL source.
+- Excel workbooks (`.xlsx`) in buckets and folders can now be queried with SQL. All sheets form one table with a `sheet` column, and a mask covers a column on every sheet.
+- You can now query MongoDB collections with SQL and join them with your databases and files. Scan an existing MongoDB source once more first, so that its columns are known.
+- You can now query Oracle sources with SQL, live, masked and logged like every other table. Scan an existing Oracle source once more first, so that its column types are known.
+- Every source in the catalog now shows whether its data can be queried with SQL or is scanned only. The documentation says the same for each source and file format.
+
+### Changed
+
+- Large Excel workbooks are now scanned several times faster.
+- MongoDB sources now accept only driver options that say how to connect, such as timeouts, pool size and read preference. Upgrade notice: a source with another additional driver option stops with a message that names it. Move `replicaSet`, `authSource`, `tls` and the like to the source's own fields, and certificate files such as `tlsCAFile` to the new certificate fields.
+
+### Fixed
+
+- Scans now read every cell of an Excel sheet, even when the program that wrote the file recorded a wrong sheet range. Before, cells outside that range were skipped.
+
+### Security
+
+- Personal data found in Meilisearch, Neo4j and MongoDB is now masked in SQL queries. Before, a finding did not say which field it was in, so people with read access could see the values unmasked. Tables of these sources with such findings stay locked until the source is scanned again.
+- An Excel workbook made to unpack to far more than it claims can no longer use up the memory of a scan or query.
+- A query of a file whose name contains `*`, `?` or `[`, such as `report_[2026].csv`, now always reads that file. Before, it could read another file with a similar name instead, without the masks set on that one.
+- A folder source that follows links no longer lets a SQL query read a file through a link to a place that sources may not read, such as system folders or folders outside those mounted for data.
+- Internal tables of TimescaleDB and CockroachDB are no longer scanned, listed or queryable. TimescaleDB keeps a second copy of each row in them, where masks and row filters did not apply.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

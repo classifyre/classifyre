@@ -1,1 +1,0 @@
-Personal data found in Meilisearch, Neo4j and MongoDB is now masked in SQL queries. Before, a finding did not say which field it was in, so people with read access could see the values unmasked. Tables of these sources with such findings stay locked until the source is scanned again.

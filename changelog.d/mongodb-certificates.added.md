@@ -1,1 +1,0 @@
-A MongoDB source can now store the CA certificate of a private certificate authority and a client certificate, encrypted like its password. Signing in with a client certificate (X.509) works for scans and SQL queries.
