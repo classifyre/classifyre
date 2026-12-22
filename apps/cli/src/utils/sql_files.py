@@ -107,7 +107,12 @@ def one_file(uri: str) -> str:
     They take a pattern: ``report_[2026].csv`` would read ``report_2.csv``,
     under the masks of the file that was named.
     """
-    return sql_literal(re.sub(r"[*?\[]", r"[\g<0>]", uri))
+    return sql_literal(as_pattern(uri))
+
+
+def as_pattern(path: str) -> str:
+    """The pattern that matches ``path`` alone."""
+    return re.sub(r"[*?\[]", r"[\g<0>]", path)
 
 
 def file_relation(conn: Any, fmt: str, uri: str) -> str:

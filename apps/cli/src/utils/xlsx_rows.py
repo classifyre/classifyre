@@ -27,7 +27,7 @@ import time
 import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 from xml.parsers import expat
 
 _MB = 1024 * 1024
@@ -49,10 +49,14 @@ _COMPRESSIONS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
 _ENCRYPTED = 0x1
 
 
+#: What a workbook can have too much of: ``content`` is bytes unpacked.
+Excess = Literal["rows", "cells", "text", "row text", "content"]
+
+
 class OverBudgetError(ValueError):
     """The workbook holds more than its reader takes. ``what``: of what."""
 
-    def __init__(self, what: str) -> None:
+    def __init__(self, what: Excess) -> None:
         super().__init__(f"the workbook has too much {what}")
         self.what = what
 
@@ -77,6 +81,11 @@ class Budget:
         if self.deadline is not None and time.monotonic() > self.deadline:
             raise TimeoutError("the workbook took too long to read")
 
+    def unpack(self, size: int) -> None:
+        self.unpacked_bytes -= size
+        if self.unpacked_bytes < 0:
+            raise OverBudgetError("content")
+
     def spend(self, cells: int, text: int) -> None:
         self.cells -= cells
         if self.cells < 0:
@@ -87,18 +96,49 @@ class Budget:
                 raise OverBudgetError("text")
 
 
-class _Archive(zipfile.ZipFile):
-    """A zip that cannot unpack to more than it is asked for.
+class _Part:
+    """One part of the zip, unpacked in small steps and counted.
 
-    ``zipfile`` never gives more of a part than its directory says it has, and
-    unpacks a deflated one in small steps, so checking what the directory says
-    is enough. It unpacks LZMA and BZIP2 a whole read at a time, however large
-    that gets: refused, as no spreadsheet program writes them.
+    ``ZipExtFile.read()`` unpacks everything there is and only then cuts it to
+    the size the directory names: 200 KB that claim to hold ten bytes took
+    200 MB. Reading a given number of bytes never unpacks more than that.
+    """
+
+    def __init__(self, stream: Any, limit: int, budget: Budget) -> None:
+        self._stream, self._left, self._budget = stream, limit, budget
+
+    def read(self, size: int | None = -1) -> bytes:
+        if size is None or size < 0:
+            return b"".join(iter(lambda: self.read(_CHUNK), b""))
+        data: bytes = self._stream.read(min(size, _CHUNK))
+        self._left -= len(data)
+        if self._left < 0:
+            raise OverBudgetError("content")
+        self._budget.unpack(len(data))
+        return data
+
+    def close(self) -> None:
+        self._stream.close()
+
+    def __enter__(self) -> _Part:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+
+class _Archive(zipfile.ZipFile):
+    """A zip whose parts are read through :class:`_Part` alone, by openpyxl too.
+
+    What the directory claims only refuses an honest file early; what counts is
+    what is unpacked. LZMA and BZIP2 are refused, as no spreadsheet program
+    writes them: ``zipfile`` unpacks those a whole read at a time.
     """
 
     def __init__(self, source: Any, budget: Budget) -> None:
         super().__init__(source, "r")
         self._limits: dict[str, int] = {}
+        self._budget = budget
         members = self.infolist()
         if sum(m.file_size for m in members) > budget.unpacked_bytes:
             self.close()
@@ -114,9 +154,10 @@ class _Archive(zipfile.ZipFile):
 
     def open(self, name: Any, mode: Any = "r", pwd: Any = None, **options: Any) -> Any:
         member = name if isinstance(name, zipfile.ZipInfo) else self.getinfo(name)
-        if member.file_size > self._limits.get(member.filename, _WHOLE_PART_BYTES):
+        limit = self._limits.get(member.filename, _WHOLE_PART_BYTES)
+        if member.file_size > limit:
             raise OverBudgetError("content")
-        return super().open(member, mode, pwd, **options)
+        return _Part(super().open(member, mode, pwd, **options), limit, self._budget)
 
 
 def open_workbook(source: Any, budget: Budget | None = None) -> Any:
@@ -130,7 +171,7 @@ def open_workbook(source: Any, budget: Budget | None = None) -> Any:
     budget = budget or Budget()
 
     class Worksheet(ReadOnlyWorksheet):  # type: ignore[misc]
-        reading = budget
+        read_budget = budget
 
         def _get_size(self) -> None:
             """The declared range: not asked for (see the module docstring)."""
@@ -139,6 +180,7 @@ def open_workbook(source: Any, budget: Budget | None = None) -> Any:
     archive = _Archive(source, budget)
     try:
         reader = ExcelReader(source, read_only=True, data_only=True, keep_links=False)
+        reader.archive.close()
         reader.archive = archive
         reader.read_manifest()
         budget.check_time()
@@ -175,7 +217,7 @@ def open_workbook(source: Any, budget: Budget | None = None) -> Any:
 def sheet_rows(sheet: Any) -> Iterator[tuple[Any, ...]]:
     """The sheet's rows as tuples of values, each as long as its last cell."""
     with sheet._get_source() as stream:
-        yield from _events(stream, _Cells(sheet), sheet.reading)
+        yield from _events(stream, _Cells(sheet), sheet.read_budget)
 
 
 class _Handler:
@@ -220,7 +262,7 @@ class _Cells(_Handler):
         self.dates = book._date_formats
         self.durations = book._timedelta_formats
         self.epoch = book.epoch
-        self.budget: Budget = sheet.reading
+        self.budget: Budget = sheet.read_budget
 
     def begin(self, prefix: str) -> None:
         from openpyxl.utils import column_index_from_string  # type: ignore[import-untyped]
@@ -294,7 +336,7 @@ class _Cells(_Handler):
                     if type(value) is str:
                         row_text += len(value)
                         if row_text > _ROW_TEXT:
-                            raise OverBudgetError("text")
+                            raise OverBudgetError("row text")
                     missing = column - len(row) - 1
                     if missing == 0:
                         row.append(value)

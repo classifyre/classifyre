@@ -194,5 +194,7 @@ def gcs_table_storage(
     )
 
 
-def local_table_storage(base: Path) -> TableStorage:
-    return TableStorage(uri=lambda key: str(base / key.lstrip("/")))
+def local_table_storage(base: Path, *, follow_symlinks: bool = False) -> TableStorage:
+    return TableStorage(
+        uri=lambda key: str(base / key.lstrip("/")), follow_symlinks=follow_symlinks
+    )

@@ -138,30 +138,35 @@ async def _scan(path: Path) -> dict[str, Any]:
         source.cleanup()
 
 
-def _query_columns(folder: Path, name: str, fmt: str) -> list[str]:
-    payload, _ = run_query(
-        {
-            "runId": "r",
-            "sql": "SELECT * FROM files.local.t",
-            "maxRows": 10,
-            "timeoutSeconds": 60,
-            "sources": [
-                {
-                    "alias": "files",
-                    "sourceId": "s",
-                    "recipe": {"type": "LOCAL_FOLDER", "required": {"path": str(folder)}},
-                }
-            ],
-            "tables": [
-                {
-                    "source": "files",
-                    "schema": "local",
-                    "table": "t",
-                    "location": {"kind": "file", "format": fmt, "objectKey": name},
-                }
-            ],
-        }
-    )
+def _file_request(
+    folder: Path, name: str, fmt: str, optional: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    recipe = {
+        "type": "LOCAL_FOLDER",
+        "required": {"path": str(folder)},
+        **({"optional": optional} if optional else {}),
+    }
+    return {
+        "runId": "r",
+        "sql": "SELECT * FROM files.local.t",
+        "maxRows": 10,
+        "timeoutSeconds": 60,
+        "sources": [{"alias": "files", "sourceId": "s", "recipe": recipe}],
+        "tables": [
+            {
+                "source": "files",
+                "schema": "local",
+                "table": "t",
+                "location": {"kind": "file", "format": fmt, "objectKey": name},
+            }
+        ],
+    }
+
+
+def _query_columns(
+    folder: Path, name: str, fmt: str, optional: dict[str, Any] | None = None
+) -> list[str]:
+    payload, _ = run_query(_file_request(folder, name, fmt, optional))
     assert payload["status"] == "success", payload
     return [column["name"] for column in payload["columns"]]
 
@@ -285,3 +290,120 @@ def test_a_file_outside_the_folder_is_refused(tmp_path: Path, name: str) -> None
     for key in (name, f"../{name}"):
         with pytest.raises(AssertionError, match="outside the source's folder"):
             _query_columns(folder, key, fmt)
+
+
+@pytest.mark.parametrize("name", ["book.xlsx", "plain.csv", "columns.parquet", "lines.jsonl"])
+@pytest.mark.parametrize("root", ["dir_[1]", "all*", "what?"])
+def test_a_folder_s_own_name_is_no_pattern_either(tmp_path: Path, name: str, root: str) -> None:
+    folder, other = tmp_path / root, tmp_path / {"dir_[1]": "dir_1"}.get(root, f"{root[:-1]}x")
+    fmt = sql_file_format(None, name)
+    assert fmt is not None
+    for made in (folder, other):
+        made.mkdir()
+    (other / name).write_text("wrong\n1\n")
+    CASES[name][1](folder / name)
+    assert _query_columns(folder, name, fmt) != ["wrong"]
+
+
+@pytest.mark.parametrize("name", ["book.xlsx", "plain.csv"])
+def test_a_link_out_of_the_folder_leads_only_where_a_folder_may_be(
+    tmp_path: Path, name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mounted, private = tmp_path / "data", tmp_path / "private"
+    folder = mounted / "in"
+    fmt = sql_file_format(None, name)
+    assert fmt is not None
+    for made in (mounted, folder, mounted / "shared", private):
+        made.mkdir()
+    for place in (mounted / "shared", private):
+        CASES[name][1](place / name)
+    (folder / f"shared-{name}").symlink_to(mounted / "shared" / name)
+    (folder / f"private-{name}").symlink_to(private / name)
+    monkeypatch.setenv("CLASSIFYRE_QUERY_LOCAL_ROOTS", str(mounted))
+    follow = {"traversal": {"follow_symlinks": True}}
+    if name == "book.xlsx":  # read before DuckDB's own wall is up
+        assert _query_columns(folder, f"shared-{name}", fmt, follow)
+    with pytest.raises(AssertionError, match="a link to a folder that queries may not read"):
+        _query_columns(folder, f"private-{name}", fmt, follow)
+
+
+@pytest.mark.parametrize("key", ["sales_[2026]", "a*/orders", "what?"])
+def test_an_iceberg_folder_that_reads_as_a_pattern_is_refused(tmp_path: Path, key: str) -> None:
+    from src.query.connectors import object_storage
+    from src.query.connectors.base import BindingError, TableLocation
+    from src.utils.lakehouse_storage import local_table_storage
+
+    class _Source:
+        def instance(self) -> Any:
+            return self
+
+        def _lakehouse_storage(self) -> Any:
+            return local_table_storage(tmp_path)
+
+    binding = object_storage.ObjectStorageBinding(_Source())  # type: ignore[arg-type]
+    binding.load = lambda *_: None  # type: ignore[method-assign]
+    location = TableLocation(kind="lakehouse", format="iceberg", object_key=key)
+    with pytest.raises(BindingError, match="Iceberg table in a folder with"):
+        binding.relation(None, location)
+    # Delta's reader takes the folder as it is.
+    delta = TableLocation(kind="lakehouse", format="delta", object_key=key)
+    assert binding.relation(None, delta) == f"delta_scan('{tmp_path / key}')"
+
+
+def test_a_workbook_over_a_limit_is_not_read_twice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from src.query.connectors import object_storage
+    from src.query.connectors.arrow import ConnectorError
+    from src.query.session import (
+        QueryRequest,
+        QuerySession,
+        QueryTimeoutError,
+        StickyDuckDbState,
+    )
+    from src.utils.workbook import WorkbookError, WorkbookLimitError, WorkbookTimeoutError
+
+    CASES["book.xlsx"][1](tmp_path / "book.xlsx")
+    raised: list[WorkbookError] = []
+    read: list[str] = []
+    original = object_storage.workbook_relation
+
+    def relation(conn: Any, uri: str, *rest: Any) -> str:
+        read.append(uri)
+        if raised:
+            raise raised[0]
+        return original(conn, uri, *rest)
+
+    monkeypatch.setattr(object_storage, "workbook_relation", relation)
+    sticky = StickyDuckDbState()
+
+    def ask() -> Any:
+        request = QueryRequest.from_dict(_file_request(tmp_path, "book.xlsx", "xlsx"))
+        with QuerySession(request, sticky=sticky) as session:
+            return session.run()
+
+    try:
+        ask()
+        for error, code, reads in (
+            (WorkbookLimitError("It has too many rows."), "connector_limit", 1),
+            (WorkbookTimeoutError("It took too long."), "timeout", 1),
+            # What may be the connection's fault gets a new one, once.
+            (WorkbookError("It is damaged."), "source_unavailable", 2),
+        ):
+            raised[:] = [error]
+            read.clear()
+            with pytest.raises((ConnectorError, QueryTimeoutError)) as failed:
+                ask()
+            assert len(read) == reads
+            if code == "timeout":
+                assert isinstance(failed.value, QueryTimeoutError)
+            else:
+                assert isinstance(failed.value, ConnectorError)
+                assert failed.value.code == code
+                assert str(error) in str(failed.value)
+                named = str(failed.value).startswith("Failed to read files.local.t: ")
+                assert named is (code == "connector_limit")
+            raised.clear()
+            ask()
+    finally:
+        sticky.close()

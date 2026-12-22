@@ -9,9 +9,13 @@ development/warehouse-smoke/qc6_mongodb.py.
 from __future__ import annotations
 
 import datetime as dt
+import shutil
+import subprocess
+import tempfile
 import time
 import uuid
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -29,7 +33,7 @@ from pymongo.errors import (  # noqa: E402
     ServerSelectionTimeoutError,
 )
 
-from src.query.connectors.arrow import ScanRequest, ScanStats  # noqa: E402
+from src.query.connectors.arrow import ConnectorError, ScanRequest, ScanStats  # noqa: E402
 from src.query.connectors.mongodb import (  # noqa: E402
     MongoDBConnector,
     _projection,
@@ -239,7 +243,7 @@ class _Client:
     def __init__(self, documents: list[dict[str, Any]], refuse: Any = None) -> None:
         self.documents, self.refuse = documents, refuse
         self.finds: list[tuple[Any, Any, dict[str, Any]]] = []
-        self.pings = self.samples = self.closed = 0
+        self.pings = self.samples = self.closed = self.counted = 0
         self.close_error: Exception | None = None
         self.admin = self
 
@@ -260,6 +264,7 @@ class _Client:
         return _Cursor(iter(self.documents), self)
 
     def estimated_document_count(self) -> int:
+        self.counted += 1
         return len(self.documents)
 
     def _cursor(self, where: Any) -> Any:
@@ -421,7 +426,7 @@ def test_the_scan_records_columns_of_a_sample(monkeypatch: pytest.MonkeyPatch) -
     )
     small = _Client(DOCUMENTS[:5])
     monkeypatch.setattr(source, "_client", lambda: small)
-    assert source._sample_columns(CollectionRef("shop", "people")) == [
+    assert source._sample_columns(CollectionRef("shop", "people"), 5) == [
         {"name": "_id", "type": "VARCHAR"},
         {"name": "email", "type": "VARCHAR"},
         {"name": "age", "type": "BIGINT"},
@@ -434,7 +439,9 @@ def test_only_a_large_collection_is_sampled(monkeypatch: pytest.MonkeyPatch) -> 
         client = _Client(documents)
         source = MongoDBSource(_mongodb_recipe())
         monkeypatch.setattr(source, "_client", lambda client=client: client)
-        assert len(source._sample_columns(CollectionRef("shop", "people"))) == 4
+        asset = source._collection_to_asset(CollectionRef("shop", "people"))
+        assert len(asset.metadata["columns"]) == 4
+        assert client.counted == 1
         assert (client.samples, client.closed) == (samples, 1)
 
 
@@ -449,7 +456,7 @@ def _mongodb_recipe(**options: Any) -> dict[str, Any]:
 
 
 def test_driver_options_are_a_known_list() -> None:
-    given = {"readPreference": "secondary", "serverSelectionTimeoutMS": 2000, "TLS": True}
+    given = {"readPreference": "secondary", "serverSelectionTimeoutMS": 2000, "MAXPOOLSIZE": 5}
     kwargs = MongoDBSource(_mongodb_recipe(**given))._build_client_kwargs()
     assert given.items() <= kwargs.items()
     for name in (
@@ -464,6 +471,17 @@ def test_driver_options_are_a_known_list() -> None:
         "username",
         "password",
         "host",
+        # Files of the machine it runs on, and what has a field of its own.
+        "tlsCAFile",
+        "tlsCertificateKeyFile",
+        "tlsCertificateKeyFilePassword",
+        "tlsCRLFile",
+        "tls",
+        "SSL",
+        "authSource",
+        "replicaSet",
+        "directConnection",
+        "connectTimeoutMS",
     ):
         with pytest.raises(ValueError, match=f"'{name}' cannot be set") as error:
             MongoDBSource(_mongodb_recipe(**{name: "secret-value"}))._build_client_kwargs()
@@ -513,9 +531,123 @@ def test_only_the_query_s_own_time_running_out_is_a_timeout(left: float, code: s
         assert "secret" not in str(failed)
 
 
+class _WithSource:
+    def __init__(self, source: MongoDBSource) -> None:
+        self._source = source
+
+    def instance(self) -> MongoDBSource:
+        return self._source
+
+
 class _Context:
     alias = "crm"
     source_type = "MONGODB"
 
     def section(self, _name: str) -> dict[str, Any]:
         return {"host": "h", "port": 27017}
+
+
+@pytest.mark.parametrize("code", [1, 6, 26, 96, 8000])
+def test_any_other_error_is_not_answered_by_reading_everything(ask: Any, code: int) -> None:
+    client = _Client(DOCUMENTS, OperationFailure("secret", code))
+    error, _ = ask("SELECT age FROM crm.shop.people WHERE age = 7", client)
+    assert error["code"] == "source_unavailable"
+    assert "secret" not in error["message"]
+    assert len(client.finds) == 1
+
+
+@pytest.fixture(scope="module")
+def certificate(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, str]:
+    """A self-signed certificate, and it with its encrypted private key."""
+    if shutil.which("openssl") is None:
+        pytest.skip("needs openssl")
+    folder = tmp_path_factory.mktemp("mongodb-tls")
+    subprocess.run(
+        "openssl req -x509 -newkey rsa:2048 -passout pass:key-pw -subj /CN=reader "
+        "-days 2 -keyout own.key -out own.crt".split(),
+        cwd=folder,
+        check=True,
+        capture_output=True,
+    )
+    pem = (folder / "own.crt").read_text()
+    return pem, pem + (folder / "own.key").read_text()
+
+
+def _with_certificates(masked: dict[str, str], tls: bool | None = None) -> MongoDBSource:
+    recipe = _mongodb_recipe()
+    recipe["masked"] = masked
+    if tls is not None:
+        recipe["optional"]["connection"]["tls"] = tls
+    return MongoDBSource(recipe)
+
+
+@pytest.mark.parametrize("login", [{}, {"username": "reader", "password": "pw"}])
+def test_stored_certificates_are_files_only_while_the_client_is_made(
+    certificate: tuple[str, str], monkeypatch: pytest.MonkeyPatch, login: dict[str, str]
+) -> None:
+    ca, own = certificate
+    masked = {
+        **login,
+        "ssl_ca": ca.replace("\n", "\\n"),
+        "ssl_client_certificate": own,
+        "ssl_client_key_password": "key-pw",
+    }
+    source = _with_certificates(masked)
+    seen: dict[str, Any] = {}
+    original = source._pymongo.MongoClient
+
+    def client(uri: str, **kwargs: Any) -> Any:
+        seen.update(kwargs)
+        assert Path(kwargs["tlsCAFile"]).read_text() == ca
+        assert Path(kwargs["tlsCertificateKeyFile"]).stat().st_mode & 0o077 == 0
+        return original(uri, connect=False, **kwargs)
+
+    monkeypatch.setattr(source._pymongo, "MongoClient", client)
+    source._client()
+    source.cleanup()
+    assert seen["tls"] is True
+    assert not Path(seen["tlsCAFile"]).exists()
+    assert not Path(seen["tlsCertificateKeyFile"]).exists()
+
+
+def test_a_certificate_does_not_turn_on_tls_that_is_switched_off(
+    certificate: tuple[str, str],
+) -> None:
+    source = _with_certificates({"ssl_ca": certificate[0]}, tls=False)
+    assert source._client().options._options["tls"] is False
+    source.cleanup()
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        {"ssl_ca": "not a certificate"},
+        {"ssl_client_certificate": "own", "ssl_client_key_password": "wrong-pw"},
+        {"ssl_client_certificate": "ca"},  # without its key
+    ],
+)
+def test_a_certificate_that_cannot_be_used_says_so(
+    certificate: tuple[str, str], broken: dict[str, str]
+) -> None:
+    masked = {
+        key: {"ca": certificate[0], "own": certificate[1]}.get(value, value)
+        for key, value in broken.items()
+    }
+    connector = MongoDBConnector(_Context())  # type: ignore[arg-type]
+    connector.source = _WithSource(_with_certificates(masked))  # type: ignore[assignment]
+    request = ScanRequest(
+        columns=None, predicates=(), deadline=time.monotonic() + 30, stats=ScanStats()
+    )
+    with pytest.raises(ConnectorError, match="certificate stored on the MongoDB source") as error:
+        connector._connect(request)
+    for secret in ("wrong-pw", "BEGIN", tempfile.gettempdir()):
+        assert secret not in str(error.value)
+
+
+def test_a_server_that_is_not_trusted_is_not_called_unreachable(ask: Any) -> None:
+    refused = ServerSelectionTimeoutError(
+        "db.example.com:27017: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed"
+    )
+    error, _ = ask("SELECT age FROM crm.shop.people", _Client(DOCUMENTS, refused))
+    assert error["code"] == "source_unavailable"
+    assert "check the CA certificate" in error["message"]

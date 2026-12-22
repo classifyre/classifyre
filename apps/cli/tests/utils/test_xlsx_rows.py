@@ -7,6 +7,7 @@ import io
 import random
 import re
 import zipfile
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -267,3 +268,19 @@ def test_a_dtd_is_refused() -> None:
     )
     with pytest.raises(ValueError, match="DTD"):
         _ours(content)
+
+
+def test_no_file_stays_open(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    book = openpyxl.Workbook()
+    book.active.append(["a"])
+    book.save(tmp_path / "a.xlsx")
+    made: list[zipfile.ZipFile] = []
+    original = zipfile.ZipFile.__init__
+
+    def init(self: zipfile.ZipFile, *args: Any, **kwargs: Any) -> None:
+        original(self, *args, **kwargs)
+        made.append(self)
+
+    monkeypatch.setattr(zipfile.ZipFile, "__init__", init)
+    open_workbook(str(tmp_path / "a.xlsx")).close()
+    assert made and all(archive.fp is None for archive in made)

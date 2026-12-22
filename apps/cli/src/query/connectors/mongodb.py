@@ -175,13 +175,23 @@ class MongoDBConnector(ArrowConnector):
 
         if self._client is not None:
             return
+        from ...sources.mongodb.source import MongoDBSettingsError
+
         source = self.source.instance()
         configured = int(source._connection_options().connect_timeout_ms or 30_000) / 1000
-        client = source._client()
+        try:
+            client = source._client()
+        except MongoDBSettingsError as exc:
+            raise ConnectorError(str(exc)) from None
         try:
             with pymongo.timeout(min(configured, request.timeout(3600) / 2)):
                 client.admin.command("ping")
         except PyMongoError as exc:
+            if "certificate" in str(exc).lower():
+                raise ConnectorError(
+                    f"{self.where()} was not trusted, or did not trust this source: check the "
+                    "CA certificate and the client certificate stored on it."
+                ) from None
             if getattr(exc, "timeout", False):
                 raise ConnectorError(f"{self.where()} is unreachable.") from None
             raise self._error(exc, request) from None

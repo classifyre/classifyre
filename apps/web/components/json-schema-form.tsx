@@ -160,6 +160,7 @@ function isFolderPathFieldSchema(
  */
 const PEM_FIELD_NAMES = new Set([
   "ssl_ca",
+  "ssl_client_certificate",
   "ca_certificate",
   "access_certificate",
   "access_key",

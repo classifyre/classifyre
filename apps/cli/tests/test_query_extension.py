@@ -10,6 +10,8 @@ from __future__ import annotations
 import contextlib
 import threading
 import time
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, ClassVar
@@ -674,6 +676,7 @@ def test_oracle_cuts_local_times_itself() -> None:
     coarse = replace(ORACLE_TABLE, columns=(("AT", "TIMESTAMP(6) WITH LOCAL TIME ZONE"),))
     assert not connector.loses_digits(coarse, "AT", zoned)
     connector._attached["PROD"] = "__side_0"
+    connector._current.add("PROD")
     connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema([("AT", zoned)])
     sql = connector.select_converted(table, _oracle_request(), ("AT",), ("AT",))
     assert 'SYS_EXTRACT_UTC("AT")' in sql
@@ -708,6 +711,7 @@ def test_oracle_columns_of_unreadable_types_are_left_out() -> None:
 def test_oracle_s_own_sql_holds_names_only() -> None:
     connector = OracleConnector(_OracleSource())
     connector._attached["PROD"] = "__side_0"
+    connector._current.add("PROD")
     connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema(
         [("ID", pa.int64()), ("NAME", pa.string()), ("CREATED", pa.timestamp("ns"))]
     )
@@ -737,3 +741,51 @@ def test_oracle_errors_are_reduced_to_their_code() -> None:
         message = connector._safe(Exception(raised))
         assert says in message
         assert "secret" not in message
+
+
+def test_scans_that_start_together_attach_once() -> None:
+    """DuckDB reads the tables of a join in threads of its own."""
+    source = _OracleSource()
+    connector = OracleConnector(source)
+    conn = _Recorder()
+
+    @contextlib.contextmanager
+    def cursor(_deadline: float) -> Iterator[Any]:
+        time.sleep(0.05)  # as long as signing in: the others get here
+        yield conn
+
+    connector._cursor = cursor  # type: ignore[method-assign, assignment]
+    connector._schemas[("PROD", "SHOP", "ORDERS")] = None
+    source.deadline = time.monotonic() + 300
+    first = connector._relation(ORACLE_TABLE)
+    connector.reset_query(None)
+    source.deadline = time.monotonic() + 10
+    conn.sql.clear()
+    with ThreadPoolExecutor(8) as pool:
+        relations = set(pool.map(lambda _: connector._relation(ORACLE_TABLE), range(8)))
+    assert len(relations) == 1 and first not in relations
+    assert [sql.split()[0] for sql in conn.sql] == ["DETACH", "DROP", "CREATE", "ATTACH"]
+
+
+def test_a_view_made_from_a_known_schema_attaches_before_any_read(folder: Path) -> None:
+    """An attachment that cannot be reused is made anew while the views are,
+    where the session can still answer a failure with a new connection."""
+    source = _Source()
+    source.recipe = {"required": {"path": str(folder)}}
+    connector = FileExtension(source)
+    location = TableLocation(
+        kind="connector",
+        database="shop.db",
+        schema="main",
+        table="orders",
+        columns=tuple((c["name"], c["type"]) for c in COLUMNS),
+    )
+    source.deadline = time.monotonic() + 30
+    schema = connector.schema(location)
+    [before] = connector._attached.values()
+    connector.reset_query(None)
+    connector.reusable = lambda _database: False  # type: ignore[method-assign]
+    assert connector.schema(location) == schema
+    [after] = connector._attached.values()
+    assert after != before
+    connector.close()

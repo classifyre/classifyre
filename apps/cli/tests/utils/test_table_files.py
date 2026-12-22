@@ -343,3 +343,35 @@ def test_db_extension_is_sqlite_only_when_the_header_says_so(tmp_path: Path) -> 
     assert resolve_mime_type(b"\x01\x02\x03\x04" * 64, file_name="random.db") == (
         "application/octet-stream"
     )
+
+
+@pytest.mark.parametrize(("limit", "size"), [("_BATCH_CELLS", 12), ("_BATCH_TEXT", 40)])
+def test_xlsx_rows_are_handed_on_before_they_fill_the_memory(
+    monkeypatch: pytest.MonkeyPatch, limit: str, size: int
+) -> None:
+    import openpyxl
+
+    from src.utils import table_files
+
+    book = openpyxl.Workbook()
+    book.active.append(["name", "city"])
+    for index in range(30):
+        # The last rows have a column the header does not.
+        book.active.append([f"p{index:02}", "Bern", *(["late"] if index >= 25 else [])])
+    buffer = io.BytesIO()
+    book.save(buffer)
+    monkeypatch.setattr(table_files, limit, size)
+    batches = list(table_files.iter_table_batches(buffer.getvalue(), XLSX_MIME_TYPE))
+    assert len(batches) > 3
+    assert max(batch.batch.num_rows for batch in batches) <= 6
+    assert [b.first_row for b in batches] == [
+        sum(b.batch.num_rows for b in batches[:i]) for i in range(len(batches))
+    ]
+    rows = [row for batch in batches for row in batch.batch.to_pylist()]
+    assert [row["name"] for row in rows] == [f"p{index:02}" for index in range(30)]
+    assert batches[0].batch.schema.names == ["name", "city"]
+    assert batches[-1].batch.schema.names == ["name", "city", "C"]
+    assert [row.get("C") for row in rows][-6:] == [None, *["late"] * 5]
+    columns, count = table_files.table_schema(buffer.getvalue(), XLSX_MIME_TYPE)
+    assert [name.rpartition(".")[2] for name, _ in columns] == ["name", "city", "C"]
+    assert count == 30

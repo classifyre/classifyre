@@ -23,6 +23,7 @@
     "./assistant_knowledge": "./src/schemas/assistant_knowledge.json",
     "./notebook_completions": "./src/schemas/notebook_completions.json",
     "./notebook_runtime_packages": "./src/schemas/notebook_runtime_packages.json",
+    "./internal_database_schemas": "./src/schemas/internal_database_schemas.json",
     "./local_folder_denylist": "./src/schemas/local_folder_denylist.json",
     "./provider_refusal_markers": "./src/schemas/provider_refusal_markers.json"
   },

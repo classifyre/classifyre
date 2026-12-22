@@ -112,9 +112,12 @@ class ExtensionConnector(ArrowConnector):
         self._side: Any = None
         self._attached: dict[str, str] = {}
         self._schemas: dict[tuple[str, ...], Any] = {}
-        #: Attached or checked (:meth:`outlives`) by the running query.
+        #: Attached or checked (:meth:`reusable`) by the running query.
         self._current: set[str] = set()
         self._aliases = 0
+        #: DuckDB reads the tables of a join in threads of its own; the first
+        #: one opens the side database, or attaches it anew.
+        self._setup = threading.RLock()
 
     # ── what a connector implements ────────────────────────────────────
 
@@ -124,7 +127,7 @@ class ExtensionConnector(ArrowConnector):
         credentials in a secret: never in an attach string, which DuckDB
         shows in ``duckdb_databases()`` and repeats in errors."""
 
-    def outlives(self, database: str) -> bool:
+    def reusable(self, database: str) -> bool:
         """Whether a session's next query can use the attachment as it is: one
         with a timeout of its own may be too short for it, or too long."""
         del database
@@ -166,8 +169,10 @@ class ExtensionConnector(ArrowConnector):
         import pyarrow as pa
 
         key = (location.database or "", location.schema or "", location.table or "")
+        # Also when the schema is known: the views are made one by one, before
+        # any table is read, and a failure there still gets a new connection.
+        relation = self._relation(location)
         if key not in self._schemas:
-            relation = self._relation(location)
             with self._cursor(self.source.deadline) as cursor:
                 self._schemas[key] = self.read_schema(cursor, location, relation)
         recorded = {name.lower() for name, _ in location.columns}
@@ -259,10 +264,15 @@ class ExtensionConnector(ArrowConnector):
 
     def _relation(self, location: TableLocation) -> str:
         database, schema, table = self.require(location, "database", "schema", "table")
+        with self._setup:
+            alias = self._alias(database)
+        return ".".join(quote_identifier(part) for part in (alias, schema, table))
+
+    def _alias(self, database: str) -> str:
         if database not in self._current:
             # Before the query's first read, so no scan is using it.
             old = self._attached.get(database)
-            if old is not None and not self.outlives(database):
+            if old is not None and not self.reusable(database):
                 with self._cursor(self.source.deadline) as cursor:
                     self.detach(cursor, old)
                 del self._attached[database]
@@ -273,10 +283,13 @@ class ExtensionConnector(ArrowConnector):
             with self._cursor(self.source.deadline) as cursor:
                 self.attach(cursor, alias, database)
             self._attached[database] = alias
-        parts = (self._attached[database], schema, table)
-        return ".".join(quote_identifier(part) for part in parts)
+        return self._attached[database]
 
     def _open(self) -> Any:
+        with self._setup:
+            return self._opened()
+
+    def _opened(self) -> Any:
         if self._side is None:
             side = connect(config={"threads": SIDE_THREADS})
             try:

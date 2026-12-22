@@ -145,7 +145,7 @@ class OracleConnector(ExtensionConnector):
         )
         self._timeouts[database] = left + _SPARE
 
-    def outlives(self, database: str) -> bool:
+    def reusable(self, database: str) -> bool:
         granted = self._timeouts.get(database, 0) - whole_seconds_left(self.source.deadline)
         return 0 <= granted <= _LEFT_OVER
 

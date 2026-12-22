@@ -97,44 +97,82 @@ class PostgresBinding(QueryBinding):
                 # One line for each address of the host that was tried.
                 lines = [line.strip() for line in reason.splitlines() if line.strip()]
                 raise BindingError("; ".join(lines)) from None
-            cockroachdb = self._choose_query_mode(conn, alias)
-            if cockroachdb and database.lower() in INTERNAL_DATABASES:
+            try:
+                self._prepare(conn, alias, database)
+            except Exception:
                 conn.execute(f"DETACH {quote_identifier(alias)}")
-                raise BindingError(
-                    f"CockroachDB's own database {database} cannot be queried with SQL."
-                )
+                raise
             self._attached[database] = alias
+        if table.lower().endswith("_chunk"):
+            self._refuse_chunk(conn, alias, schema, table)
         return ".".join(quote_identifier(part) for part in (alias, schema, table))
 
     @staticmethod
-    def _choose_query_mode(conn: Any, alias: str) -> bool:
-        """Whether the server is CockroachDB, set up to be read.
+    def _prepare(conn: Any, alias: str, database: str) -> None:
+        """Set the session up to read the server, or refuse the database.
 
-        It has no binary ``COPY``, which is how the scanner reads: plain
-        queries, then, for every PostgreSQL source of this session (the setting
-        has no narrower scope; they read the same, less in parallel). Asked by
-        a plain query, which every server answers.
+        CockroachDB has no binary ``COPY``, which is how the scanner reads:
+        plain queries, then, for every PostgreSQL source of this session (the
+        setting has no narrower scope; they read the same, less in parallel).
+        Which server it is is asked by a plain query, which every one answers.
         """
         [(mode,)] = conn.execute("SELECT current_setting('pg_query_mode')").fetchall()
-        version = f"SELECT * FROM postgres_query({sql_literal(alias)}, 'SELECT version()')"
+        locked: Exception | None = None
         if mode != _PLAIN_QUERIES:
             try:
                 conn.execute(f"SET pg_query_mode = '{_PLAIN_QUERIES}'")
-            except Exception:
-                # The locked connection of a running session. PostgreSQL answers
-                # in its usual mode; if this server cannot, the error makes the
-                # session open a new connection, which is not locked yet.
-                [(name,)] = conn.execute(version).fetchall()
-                return is_cockroachdb(str(name))
+            except Exception as exc:
+                locked = exc  # the connection of a running session
+        cockroachdb: bool | None = None
         try:
-            rows = conn.execute(version).fetchall()
+            rows = conn.execute(
+                f"SELECT * FROM postgres_query({sql_literal(alias)}, 'SELECT version()')"
+            ).fetchall()
+            cockroachdb = is_cockroachdb(str(rows[0][0])) if rows else None
         except Exception:
-            # The query itself says what is wrong with the server.
-            rows = []
-        found = bool(rows) and is_cockroachdb(str(rows[0][0]))
-        if not found and mode != _PLAIN_QUERIES:
+            # The query itself says what is wrong with the server, unless this
+            # was asked the usual way because the connection is locked.
+            if locked is not None:
+                raise
+        if database.lower() in INTERNAL_DATABASES and cockroachdb is not False:
+            raise BindingError(
+                f"The database {database} cannot be queried with SQL: it is CockroachDB's own"
+                + ("." if cockroachdb else ", or the server did not say that it is not.")
+            )
+        if locked is not None:
+            if cockroachdb:
+                # It could not be read. The session opens a new connection for
+                # an error here, and that one is not locked yet.
+                raise locked
+            return
+        if not cockroachdb and mode != _PLAIN_QUERIES:
             conn.execute(f"SET pg_query_mode = {sql_literal(str(mode))}")
-        return found
+
+    @staticmethod
+    def _refuse_chunk(conn: Any, alias: str, schema: str, table: str) -> None:
+        """TimescaleDB's chunks may be in a schema of the user's own, where only
+        TimescaleDB knows them from tables. Scans leave them out; one made
+        before that may have listed them. Their names end in ``_chunk``."""
+
+        def ask(sql: str) -> int:
+            [(count,)] = conn.execute(
+                f"SELECT * FROM postgres_query({sql_literal(alias)}, {sql_literal(sql)})"
+            ).fetchall()
+            return int(count)
+
+        if ask("SELECT count(*) FROM pg_extension WHERE extname = 'timescaledb'") and ask(
+            "SELECT count(*) FROM timescaledb_information.chunks "
+            f"WHERE chunk_schema = {_pg_text(schema)} AND chunk_name = {_pg_text(table)}"
+        ):
+            raise BindingError(
+                f"{schema}.{table} is a part of a TimescaleDB table: query that table instead."
+            )
 
     def close(self) -> None:
         self._tls.close()
+
+
+def _pg_text(value: str) -> str:
+    """A text literal for PostgreSQL, whatever ``standard_conforming_strings``."""
+    escaped = value.replace("\\", "\\\\").replace("'", "''")
+    return f"E'{escaped}'"

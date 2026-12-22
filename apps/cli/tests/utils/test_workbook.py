@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import time
+import tracemalloc
 import zipfile
 from typing import Any
 
@@ -13,8 +14,15 @@ import pytest
 pytest.importorskip("pyarrow")
 openpyxl = pytest.importorskip("openpyxl")
 
+from src.utils import xlsx_rows  # noqa: E402
 from src.utils.sql_files import describe_workbook  # noqa: E402
-from src.utils.workbook import WorkbookError, WorkbookLimits, read_workbook  # noqa: E402
+from src.utils.workbook import (  # noqa: E402
+    WorkbookError,
+    WorkbookLimits,
+    _over,
+    read_workbook,
+)
+from src.utils.xlsx_rows import Budget, OverBudgetError, _Part  # noqa: E402
 
 
 def _book(**sheets: list[list[Any]]) -> bytes:
@@ -189,7 +197,7 @@ def test_few_cells_cannot_make_a_wide_table() -> None:
 
 def test_a_text_in_every_cell_counts_in_every_cell() -> None:
     content = _book(A=[["n"], *[["long" * 100]] * 50])
-    assert "MB of text" in _refused(content, WorkbookLimits(text=10_000))
+    assert "characters of text" in _refused(content, WorkbookLimits(text=10_000))
 
 
 def test_a_declared_range_makes_no_columns() -> None:
@@ -239,3 +247,46 @@ def test_a_damaged_sheet_says_so() -> None:
 
 def test_a_workbook_without_rows_says_so() -> None:
     assert "no rows" in _refused(_book(A=[]))
+
+
+@pytest.mark.parametrize(
+    "part", ["[Content_Types].xml", "xl/workbook.xml", "xl/_rels/workbook.xml.rels"]
+)
+def test_what_a_part_claims_never_decides_what_is_unpacked(part: str) -> None:
+    # zipfile's own read() unpacks all of it, then cuts it to ten bytes.
+    stem = part.rpartition("/")[2].removesuffix(".xml")
+    book = _book(A=[["n"], [1]])
+    with zipfile.ZipFile(io.BytesIO(book)) as archive:
+        whole = archive.read(part) + b" " * (64 * 1024 * 1024)
+    content = bytearray(_rewritten(book, **{stem: whole}))
+    at = content.index(part.encode(), content.index(b"PK\x01\x02")) - 46
+    content[at + 24 : at + 28] = (10).to_bytes(4, "little")
+    read_workbook(book)  # what is imported once is not the workbook's
+    tracemalloc.start()
+    try:
+        assert "not a readable .xlsx" in _refused(bytes(content))
+        assert tracemalloc.get_traced_memory()[1] < 4 * 1024 * 1024
+    finally:
+        tracemalloc.stop()
+
+
+def test_bytes_are_counted_as_they_are_unpacked() -> None:
+    budget = Budget(unpacked_bytes=100_000)
+    assert _Part(io.BytesIO(b"x" * 60_000), 60_000, budget).read() == b"x" * 60_000
+    assert budget.unpacked_bytes == 40_000
+    for size, limit in ((50_000, 60_000), (20_000, 10_000)):  # all parts, this part
+        with pytest.raises(OverBudgetError) as error:
+            _Part(io.BytesIO(b"x" * size), limit, Budget(unpacked_bytes=40_000)).read()
+        assert error.value.what == "content"
+
+
+def test_the_message_names_the_limit_on_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    content = _book(A=[["n", "m"], ["a" * 30_000, "b" * 30_000], ["c", "d"]])
+    million = 1024 * 1024
+    assert "more than 0 million characters of text" in _refused(
+        content, WorkbookLimits(text=50_000)
+    )
+    assert "256 million characters of text" in str(_over("text", WorkbookLimits()))
+    assert WorkbookLimits().text == 256 * million
+    monkeypatch.setattr(xlsx_rows, "_ROW_TEXT", 50_000)
+    assert "in one row" in _refused(content)

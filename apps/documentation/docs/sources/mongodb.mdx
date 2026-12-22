@@ -30,10 +30,18 @@ driver.
 
 **Driver options** are those that say how to connect: timeouts (`timeoutMS`,
 `serverSelectionTimeoutMS`), the pool (`maxPoolSize`), which members to read from
-(`readPreference`, `readConcernLevel`), compression, and the `tls…` options. A
-scan or query refuses any other option and names it. Those that change how
-values are read would make results wrong, and the user, the password and the
-sign-in method have fields of their own.
+(`readPreference`, `readConcernLevel`), and compression. A scan or query refuses
+any other option and names it. Those that change how values are read would make
+results wrong, and the sign-in, the replica set, TLS and certificates have
+fields of their own.
+
+**Certificates.** If a private certificate authority signed the server's
+certificate, paste the CA certificate (PEM) into **ssl_ca** with the
+credentials. If the server asks for a client certificate, or you sign in with
+`MONGODB-X509`, paste the certificate followed by its private key into
+**ssl_client_certificate**, and the key's password, if it has one, into
+**ssl_client_key_password**. They are stored encrypted, like the password, and
+turn TLS on. Paths such as `tlsCAFile` are refused.
 
 ## What Classifyre reads
 

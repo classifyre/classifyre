@@ -9,6 +9,7 @@ its files.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
 
 from ...utils.duckdb_engine import quote_identifier, sql_literal
@@ -98,11 +99,19 @@ class ObjectStorageBinding(QueryBinding):
                 refuse_local_root(root, "queries")
             except LocalRootRefusedError as exc:
                 raise BindingError(str(exc)) from None
-            follows = getattr(self.source.instance(), "_follow_symlinks", None)
-            # As the scan: a link out of the folder only where the source says so.
-            real = os.path.abspath if follows is not None and follows() else os.path.realpath
+            # As the scan: a link out of the folder only where the source says
+            # so, and then only to where a folder of its own could be.
+            follows = self._storage.follow_symlinks
+            real = os.path.abspath if follows else os.path.realpath
             if os.path.commonpath([real(uri), real(root)]) != real(root):
                 raise BindingError("This file is outside the source's folder.")
+            target = Path(os.path.realpath(uri))
+            try:
+                refuse_local_root(str(target if target.is_dir() else target.parent))
+            except LocalRootRefusedError:
+                raise BindingError(
+                    "This file is a link to a folder that queries may not read."
+                ) from None
 
     def reset_query(self, conn: Any) -> None:
         for name in self._workbooks:

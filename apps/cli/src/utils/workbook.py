@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .table_files import cell_text, iter_sheets
-from .xlsx_rows import Budget, OverBudgetError, open_workbook
+from .xlsx_rows import Budget, Excess, OverBudgetError, open_workbook
 
 SHEET_COLUMN = "sheet"
 _BATCH_ROWS = 10_000
@@ -83,16 +83,20 @@ def check_size(size: int, limits: WorkbookLimits) -> None:
         )
 
 
-def _over(what: str, limits: WorkbookLimits) -> WorkbookLimitError:
-    if what in ("rows", "cells"):
-        most = f"has more than {limits.rows:,} rows or {limits.cells:,} cells"
-    else:
-        most = (
+def _over(what: Excess, limits: WorkbookLimits) -> WorkbookLimitError:
+    cells = f"has more than {limits.rows:,} rows or {limits.cells:,} cells"
+    most: dict[Excess, str] = {
+        "rows": cells,
+        "cells": cells,
+        "text": f"has more than {limits.text // _MB} million characters of text",
+        "row text": "has more than 64 million characters in one row",
+        "content": (
             f"unpacks to more than {limits.unpacked_bytes // _MB} MB, "
-            f"or {limits.shared_text_bytes // _MB} MB of text"
-        )
+            f"or {limits.shared_text_bytes // _MB} MB of different texts"
+        ),
+    }
     return WorkbookLimitError(
-        f"This workbook {most}, the most SQL reads: save it as CSV or Parquet to query it."
+        f"This workbook {most[what]}, the most SQL reads: save it as CSV or Parquet to query it."
     )
 
 
@@ -129,11 +133,15 @@ class _Column:
         import pyarrow.compute as pc
 
         kind = _typed(self.kinds)
-        if kind is None or not self.kinds:
+        text = kind is None or not self.kinds
+        if text:
             kind = pa.string()
-            chunks = [_as_text(chunk) for chunk in self.chunks]
-        else:
-            chunks = [chunk.cast(kind) for chunk in self.chunks]
+        # What was read goes as it is converted: never both of all of it.
+        self.chunks.reverse()
+        chunks = []
+        while self.chunks:
+            chunk = self.chunks.pop()
+            chunks.append(_as_text(chunk) if text else chunk.cast(kind))
         column = pa.chunked_array(chunks, type=kind)
         if pa.types.is_timestamp(kind):
             days = column.cast(pa.date32(), safe=False)
@@ -211,6 +219,21 @@ def _read(content: bytes, limits: WorkbookLimits) -> Workbook:
         text=limits.text,
         deadline=limits.deadline,
     )
+    # The workbook and its texts are gone from here on: only the columns remain.
+    every, labels, rows = _columns(content, budget, limits)
+    finished = []
+    for column in every:
+        budget.check_time()
+        column.pad(rows)
+        finished.append(column.finish())
+    table = pa.table(finished, names=[c.name for c in every])
+    return Workbook(table=table, column_of_label=labels)
+
+
+def _columns(
+    content: bytes, budget: Budget, limits: WorkbookLimits
+) -> tuple[list[_Column], dict[str, str | None], int]:
+    """The columns as read, what findings call them, and how many rows."""
     titles = _Column(SHEET_COLUMN)
     columns: dict[str, _Column] = {}
     labels: dict[str, str | None] = {}
@@ -243,18 +266,11 @@ def _read(content: bytes, limits: WorkbookLimits) -> Workbook:
                 batch = list(itertools.islice(sheet.rows, _BATCH_ROWS))
                 if not batch:
                     break
-        if not columns:
-            raise WorkbookError("This workbook has no rows.")
-        # A header called "sheet" keeps its name; ours steps aside.
-        while titles.name in columns:
-            titles.name = f"_{titles.name}"
-        every = [titles, *columns.values()]
-        finished = []
-        for column in every:
-            budget.check_time()
-            column.pad(rows)
-            finished.append(column.finish())
     finally:
         book.close()
-    table = pa.table(finished, names=[c.name for c in every])
-    return Workbook(table=table, column_of_label=labels)
+    if not columns:
+        raise WorkbookError("This workbook has no rows.")
+    # A header called "sheet" keeps its name; ours steps aside.
+    while titles.name in columns:
+        titles.name = f"_{titles.name}"
+    return [titles, *columns.values()], labels, rows

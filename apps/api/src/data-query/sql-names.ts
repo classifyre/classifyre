@@ -328,32 +328,24 @@ function connectorAddress(
 }
 
 /**
- * Schemas TimescaleDB, CockroachDB and PostgreSQL keep for themselves, some
- * with people's data in them. A scan leaves them out since QC6; one made
- * before may still list them, and a query of them is refused.
- * Keep in sync with apps/cli/src/utils/postgres_relatives.py.
+ * Schemas TimescaleDB, CockroachDB and PostgreSQL keep for themselves: the one
+ * list in packages/schemas/src/schemas/internal_database_schemas.json, which
+ * the CLI reads too. A scan leaves them out since QC6; one made before may
+ * still list them, and a query of them is refused.
  */
-export const INTERNAL_SCHEMAS: ReadonlySet<string> = new Set([
-  'information_schema',
-  'pg_catalog',
-  'pg_toast',
-  'crdb_internal',
-  'pg_extension',
-  'timescaledb_information',
-  'timescaledb_experimental',
-  'toolkit_experimental',
-]);
-export const INTERNAL_SCHEMA_PREFIXES: readonly string[] = [
-  '_timescaledb_',
-  'pg_temp_',
-  'pg_toast_temp_',
-];
+let internalSchemas: { schemas: string[]; prefixes: string[] } | undefined;
 
 function isInternalSchema(name: string): boolean {
+  internalSchemas ??= JSON.parse(
+    fs.readFileSync(
+      resolveSchemaFile(__dirname, 'internal_database_schemas.json'),
+      'utf8',
+    ),
+  ) as { schemas: string[]; prefixes: string[] };
   const lowered = name.toLowerCase();
   return (
-    INTERNAL_SCHEMAS.has(lowered) ||
-    INTERNAL_SCHEMA_PREFIXES.some((prefix) => lowered.startsWith(prefix))
+    internalSchemas.schemas.includes(lowered) ||
+    internalSchemas.prefixes.some((prefix) => lowered.startsWith(prefix))
   );
 }
 

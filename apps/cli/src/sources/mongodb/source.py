@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncGenerator
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -28,6 +29,7 @@ from ...utils.bson_values import bson_document
 from ...utils.document_columns import record_columns, record_text
 from ...utils.file_parser import json_safe_default
 from ...utils.hashing import hash_id, unhash_id
+from ...utils.tls import CaFile, normalise_pem
 from ..base import BaseSource
 from ..dependencies import require_module
 from ..tabular_utils import record_location
@@ -37,18 +39,23 @@ logger = logging.getLogger(__name__)
 _DEFAULT_EXCLUDED_DATABASES = {"admin", "config", "local"}
 
 #: The driver options a source may add (lower case, as the driver compares
-#: them): which server to read from, waiting, pooling, and TLS. Not those with a
-#: field of their own that hides them (the password), nor what the scan and SQL
-#: rely on (how dates and UUIDs are read), nor anything that runs code.
+#: them): which server to read from, waiting, pooling, and how strictly TLS
+#: checks. Not those with a field of their own, which this would override past
+#: what the form shows, or store unencrypted; nor a file of the machine the scan
+#: or query runs on; nor what the scan and SQL rely on (how dates and UUIDs are
+#: read); nor anything that runs code.
 _DRIVER_OPTIONS = frozenset(
-    "authmechanismproperties authsource compressors connect connecttimeoutms directconnection "
+    "authmechanismproperties compressors connect "
     "heartbeatfrequencyms loadbalanced localthresholdms maxconnecting maxidletimems maxpoolsize "
     "maxstalenessseconds minpoolsize readconcernlevel readpreference readpreferencetags "
-    "replicaset retryreads retrywrites serverselectiontimeoutms sockettimeoutms srvmaxhosts "
-    "srvservicename ssl timeoutms tls tlsallowinvalidcertificates tlsallowinvalidhostnames "
-    "tlscafile tlscertificatekeyfile tlscertificatekeyfilepassword tlscrlfile "
+    "retryreads retrywrites serverselectiontimeoutms sockettimeoutms srvmaxhosts "
+    "srvservicename timeoutms tlsallowinvalidcertificates tlsallowinvalidhostnames "
     "waitqueuetimeoutms zlibcompressionlevel".split()
 )
+
+
+class MongoDBSettingsError(ValueError):
+    """The source's settings cannot be used; the message is fit to show."""
 
 
 @dataclass(frozen=True)
@@ -164,7 +171,7 @@ class MongoDBSource(BaseSource):
 
         for name, value in (options.options or {}).items():
             if name.lower() not in _DRIVER_OPTIONS:
-                raise ValueError(
+                raise MongoDBSettingsError(
                     f"The MongoDB driver option '{name}' cannot be set here: use the source's "
                     "own field for it, or remove it."
                 )
@@ -175,10 +182,34 @@ class MongoDBSource(BaseSource):
         if self._mongo_client is not None:
             return self._mongo_client
 
-        client = self._pymongo.MongoClient(
-            self._build_connection_uri(),
-            **self._build_client_kwargs(),
-        )
+        kwargs = self._build_client_kwargs()
+        masked = self.config.masked
+        ca, own = normalise_pem(masked.ssl_ca), normalise_pem(masked.ssl_client_certificate)
+        with ExitStack() as files:
+            # As with PostgreSQL, a stored certificate does not turn TLS on
+            # against the source's own setting, only without one.
+            if (ca or own) and kwargs.get("tls") is not False:
+                kwargs["tls"] = True
+                # The driver reads files, and only while the client is made.
+                for option, pem in (("tlsCAFile", ca), ("tlsCertificateKeyFile", own)):
+                    if pem:
+                        file = CaFile("mongodb", pem)
+                        files.callback(file.close)
+                        kwargs[option] = file.path()
+                if own and masked.ssl_client_key_password:
+                    kwargs["tlsCertificateKeyFilePassword"] = masked.ssl_client_key_password
+            try:
+                client = self._pymongo.MongoClient(self._build_connection_uri(), **kwargs)
+            except (OSError, self._pymongo.errors.ConfigurationError) as exc:
+                # ssl.SSLError is an OSError.
+                if "tlsCAFile" not in kwargs and "tlsCertificateKeyFile" not in kwargs:
+                    raise
+                logger.debug("certificate refused", exc_info=True)
+                raise MongoDBSettingsError(
+                    "A certificate stored on the MongoDB source cannot be used: check that the "
+                    "CA certificate is PEM, and that the client certificate comes with its "
+                    f"private key and the right key password ({type(exc).__name__})."
+                ) from None
         self._mongo_client = client
         return client
 
@@ -324,7 +355,7 @@ class MongoDBSource(BaseSource):
         document_count = self._estimate_document_count(collection_ref)
         if document_count is not None:
             asset_metadata["document_count"] = document_count
-        if columns := self._sample_columns(collection_ref):
+        if columns := self._sample_columns(collection_ref, document_count):
             asset_metadata["columns"] = columns
 
         return SingleAssetScanResults(
@@ -426,7 +457,9 @@ class MongoDBSource(BaseSource):
     COLUMN_SAMPLE_SIZE = 1000
     COLUMN_SAMPLE_SECONDS = 30
 
-    def _sample_columns(self, collection_ref: CollectionRef) -> list[dict[str, str]]:
+    def _sample_columns(
+        self, collection_ref: CollectionRef, count: int | None
+    ) -> list[dict[str, str]]:
         """The collection's top-level fields over a random sample, as SQL reads
         them (docs/prd/QC-query-connectors.md §5.7). Read one by one, never
         held: a document can be 16 MB. Best effort: a collection that cannot be
@@ -434,7 +467,6 @@ class MongoDBSource(BaseSource):
         try:
             collection = self._client()[collection_ref.database][collection_ref.collection]
             limit = self.COLUMN_SAMPLE_SIZE
-            count = self._estimate_document_count(collection_ref)
             if count is not None and count <= limit:
                 # All of it, without the sort $sample needs for a small one.
                 sample = collection.find(

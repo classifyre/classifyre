@@ -30,6 +30,7 @@ from urllib.parse import urlsplit
 
 from ..utils.duckdb_engine import connect, load_extension, quote_identifier, require_duckdb
 from ..utils.local_roots import LocalRootRefusedError, refuse_local_root
+from ..utils.sql_files import as_pattern
 from .bindings import BindingError, ConnectorError, SourceBinding, TableLocation
 from .connectors.arrow import ByteCounts
 from .gate import QueryRefusedError, TableName, validate
@@ -582,7 +583,8 @@ class QuerySession:
         for binding in self._bindings.values():
             for path in binding.local_paths():
                 check_local_root(path)
-                allowed.append(_as_directory(path))
+                # A file is opened by a pattern, and that is checked too.
+                allowed += [_as_directory(path), _as_directory(as_pattern(path))]
         try:
             rows = conn.execute(
                 "SELECT path FROM duckdb_databases() WHERE path IS NOT NULL AND path <> ''"
