@@ -60,6 +60,9 @@ describe('SourceService', () => {
     const sourceFileStorage = {
       delete: jest.fn().mockResolvedValue(undefined),
       deletePrefix: jest.fn().mockResolvedValue(undefined),
+      sourcePrefix: jest.fn(
+        (schema: string, sourceId: string) => `${schema}/${sourceId}/`,
+      ),
     };
     const cls = {
       isActive: () => true,

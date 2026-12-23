@@ -52,6 +52,7 @@ export class SourceFilesController {
     @Param('sourceId') sourceId: string,
     @Req() request: FastifyRequest,
   ) {
+    this.files.assertUploadsWritable();
     let upload:
       { data: Buffer; fileName: string; declaredMimeType: string } | undefined;
     for await (const part of request.parts()) {

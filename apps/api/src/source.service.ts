@@ -431,13 +431,12 @@ export class SourceService {
         ? this.cls.get<string>(CLS_SCHEMA)
         : undefined;
       if (schema) {
-        await this.sourceFileStorage
-          .deletePrefix(`${schema}/${sourceId}/`)
-          .catch((error) => {
-            this.logger.warn(
-              `Failed to clean uploaded file prefix ${schema}/${sourceId}/: ${String(error)}`,
-            );
-          });
+        const prefix = this.sourceFileStorage.sourcePrefix(schema, sourceId);
+        await this.sourceFileStorage.deletePrefix(prefix).catch((error) => {
+          this.logger.warn(
+            `Failed to clean uploaded file prefix ${prefix}: ${String(error)}`,
+          );
+        });
       }
     }
 

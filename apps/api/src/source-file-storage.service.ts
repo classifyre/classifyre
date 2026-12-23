@@ -5,13 +5,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
-  CreateBucketCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
-  HeadBucketCommand,
   ListObjectsV2Command,
-  NoSuchKey,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -19,11 +16,15 @@ import { randomUUID } from 'crypto';
 import { createReadStream, promises as fsp } from 'fs';
 import * as path from 'path';
 import { Readable } from 'stream';
+import {
+  createS3ClientFromEnv,
+  ensureS3Bucket,
+  isNotFoundS3Error,
+} from './utils/s3-object-store.utils';
 
 export type FileUploadsStorageMode = 's3' | 'local' | 'disabled';
 export type FileUploadsDisabledReason =
-  | 's3_not_configured'
-  | 'local_dir_unwritable';
+  's3_not_configured' | 'local_dir_unwritable';
 
 export interface FileUploadsStorageStatus {
   enabled: boolean;
@@ -55,7 +56,12 @@ function normalizePrefix(raw: string | undefined): string {
 
 function safeSegment(value: string, label: string): string {
   const cleaned = value.trim();
-  if (!cleaned || !/^[A-Za-z0-9._-]+$/.test(cleaned) || cleaned === '.' || cleaned === '..') {
+  if (
+    !cleaned ||
+    !/^[A-Za-z0-9._-]+$/.test(cleaned) ||
+    cleaned === '.' ||
+    cleaned === '..'
+  ) {
     throw new Error(`Invalid storage key ${label}: ${value}`);
   }
   return cleaned;
@@ -71,16 +77,6 @@ function normalizeRelativeKey(key: string): string {
     throw new Error(`Invalid storage key: ${key}`);
   }
   return cleaned;
-}
-
-function isNotFoundS3Error(err: unknown): boolean {
-  const e = err as { name?: string; Code?: string; $metadata?: { httpStatusCode?: number } };
-  return (
-    err instanceof NoSuchKey ||
-    e?.name === 'NoSuchKey' ||
-    e?.Code === 'NoSuchKey' ||
-    e?.$metadata?.httpStatusCode === 404
-  );
 }
 
 async function streamToBuffer(body: Readable): Promise<Buffer> {
@@ -190,24 +186,9 @@ class S3BinaryObjectStore implements BinaryObjectStore {
   }
 
   async ensureBucket(logger: Logger): Promise<void> {
-    try {
-      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
-    } catch {
-      try {
-        await this.client.send(
-          new CreateBucketCommand({ Bucket: this.bucket }),
-        );
-        logger.log(`Created S3 bucket for uploaded source files: ${this.bucket}`);
-      } catch (err: unknown) {
-        const e = err as { Code?: string; name?: string; message?: string };
-        if (
-          e?.Code !== 'BucketAlreadyOwnedByYou' &&
-          e?.name !== 'BucketAlreadyOwnedByYou'
-        ) {
-          throw err;
-        }
-      }
-    }
+    await ensureS3Bucket(this.client, this.bucket, logger, {
+      label: 'uploaded source files',
+    });
   }
 }
 
@@ -265,16 +246,7 @@ class LocalFileBinaryObjectStore implements BinaryObjectStore {
   async delete(key: string): Promise<void> {
     const file = this.resolvePath(key);
     await fsp.rm(file, { force: true });
-    // Prune empty parent directories up to (never including) the root.
-    let dir = path.dirname(file);
-    while (dir.startsWith(`${this.resolvedRoot}${path.sep}`)) {
-      try {
-        await fsp.rmdir(dir);
-        dir = path.dirname(dir);
-      } catch {
-        break;
-      }
-    }
+    await this.pruneEmptyParents(path.dirname(file));
   }
 
   async deletePrefix(prefix: string): Promise<void> {
@@ -284,7 +256,12 @@ class LocalFileBinaryObjectStore implements BinaryObjectStore {
     }
     const target = this.resolvePath(normalized);
     await fsp.rm(target, { recursive: true, force: true });
-    let dir = path.dirname(target);
+    await this.pruneEmptyParents(path.dirname(target));
+  }
+
+  /** Prune empty parent directories up to (never including) the root. */
+  private async pruneEmptyParents(startDir: string): Promise<void> {
+    let dir = startDir;
     while (dir.startsWith(`${this.resolvedRoot}${path.sep}`)) {
       try {
         await fsp.rmdir(dir);
@@ -316,7 +293,8 @@ export class SourceFileStorageService implements OnModuleInit {
 
   private store: BinaryObjectStore | null = null;
   private mode: FileUploadsStorageMode = 'disabled';
-  private disabledReason: FileUploadsDisabledReason | null = 's3_not_configured';
+  private disabledReason: FileUploadsDisabledReason | null =
+    's3_not_configured';
 
   async onModuleInit(): Promise<void> {
     await this.configureFromEnv();
@@ -331,23 +309,8 @@ export class SourceFileStorageService implements OnModuleInit {
     const s3Disabled = process.env.S3_CONFIGURED === 'false';
 
     if (bucket && !s3Disabled) {
-      const endpoint = process.env.S3_ENDPOINT?.trim() || undefined;
-      const region = process.env.S3_REGION?.trim() || 'us-east-1';
-      const forcePathStyle = process.env.S3_FORCE_PATH_STYLE !== 'false';
+      const { client, endpoint } = createS3ClientFromEnv();
       const prefix = normalizePrefix(process.env.S3_UPLOADS_PREFIX);
-
-      const client = new S3Client({
-        region,
-        ...(endpoint ? { endpoint } : {}),
-        forcePathStyle,
-        credentials:
-          process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
-            ? {
-                accessKeyId: process.env.S3_ACCESS_KEY_ID,
-                secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
-              }
-            : undefined,
-      });
 
       const s3Store = new S3BinaryObjectStore(client, bucket, prefix);
       await this.retryWithBackoff(
@@ -428,6 +391,14 @@ export class SourceFileStorageService implements OnModuleInit {
     ].join('/');
   }
 
+  namespacePrefix(workspaceScope: string): string {
+    return `${safeSegment(workspaceScope, 'workspace')}/`;
+  }
+
+  sourcePrefix(workspaceScope: string, sourceId: string): string {
+    return `${safeSegment(workspaceScope, 'workspace')}/${safeSegment(sourceId, 'sourceId')}/`;
+  }
+
   async put(key: string, data: Buffer, contentType?: string): Promise<void> {
     this.assertWritable();
     await this.store!.put(key, data, contentType);
@@ -458,7 +429,10 @@ export class SourceFileStorageService implements OnModuleInit {
   }
 
   private async probeDirectoryWritable(dir: string): Promise<boolean> {
-    const probe = path.join(dir, `.classifyre-write-probe-${process.pid}-${randomUUID()}`);
+    const probe = path.join(
+      dir,
+      `.classifyre-write-probe-${process.pid}-${randomUUID()}`,
+    );
     try {
       await fsp.mkdir(dir, { recursive: true });
       await fsp.writeFile(probe, '');
@@ -488,7 +462,10 @@ export class SourceFileStorageService implements OnModuleInit {
           );
           return;
         }
-        const delay = Math.min(baseDelayMs * Math.pow(1.5, attempt - 1), 10_000);
+        const delay = Math.min(
+          baseDelayMs * Math.pow(1.5, attempt - 1),
+          10_000,
+        );
         this.logger.warn(
           `${label} not ready (attempt ${attempt}/${maxAttempts}), retrying in ${Math.round(delay)}ms: ${message}`,
         );
@@ -496,4 +473,31 @@ export class SourceFileStorageService implements OnModuleInit {
       }
     }
   }
+}
+
+/**
+ * Loads bytes for an uploaded source file row, preferring object storage
+ * (`storageKey`) and falling back to legacy inline PostgreSQL `data`.
+ */
+export async function resolveUploadedFileBytes(
+  file: { storageKey?: string | null; data?: Uint8Array | Buffer | null },
+  storage: Pick<SourceFileStorageService, 'get'> | undefined,
+  label: string,
+): Promise<Buffer> {
+  if (file.storageKey) {
+    if (!storage) {
+      throw new Error(
+        `${label} is stored in object storage, which is unavailable.`,
+      );
+    }
+    const stored = await storage.get(file.storageKey);
+    if (!stored) {
+      throw new Error(`${label} bytes are missing from object storage.`);
+    }
+    return stored;
+  }
+  if (file.data) {
+    return Buffer.from(file.data);
+  }
+  throw new Error(`${label} has no stored bytes.`);
 }

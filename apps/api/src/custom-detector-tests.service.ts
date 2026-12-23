@@ -16,7 +16,10 @@ import { CustomDetectorsService } from './custom-detectors.service';
 import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID } from './namespace/namespace.constants';
-import { SourceFileStorageService } from './source-file-storage.service';
+import {
+  resolveUploadedFileBytes,
+  SourceFileStorageService,
+} from './source-file-storage.service';
 import {
   appendApiPath,
   buildNamespaceApiBaseUrl,
@@ -664,30 +667,7 @@ export class CustomDetectorTestsService {
           const sample = samples[index];
           let data = sample.data;
           if (!data && sample.sandboxFile) {
-            const file = await this.prisma.uploadedSourceFile.findFirst({
-              where: sample.sandboxFile,
-              select: { storageKey: true, data: true, fileSizeBytes: true },
-            });
-            if (!file)
-              throw new Error('Sandbox detector sample no longer exists.');
-            if (file.fileSizeBytes > MAX_REMOTE_SAMPLE_BYTES) {
-              throw new Error(
-                'Detector sample is larger than the 25 MiB test limit.',
-              );
-            }
-            if (file.storageKey) {
-              const stored = await this.sourceFileStorage?.get(file.storageKey);
-              if (!stored) {
-                throw new Error(
-                  'Sandbox detector sample bytes are missing from object storage.',
-                );
-              }
-              data = stored;
-            } else if (file.data) {
-              data = Buffer.from(file.data);
-            } else {
-              throw new Error('Sandbox detector sample has no stored bytes.');
-            }
+            data = await this.loadSandboxSampleBytes(sample.sandboxFile);
           }
           data ??= await this.downloadPublicSample(sample.url!);
           await fs.writeFile(
@@ -747,6 +727,25 @@ export class CustomDetectorTestsService {
         findings,
       };
     });
+  }
+
+  private async loadSandboxSampleBytes(sandboxFile: {
+    sourceId: string;
+    fileId: string;
+  }): Promise<Buffer> {
+    const file = await this.prisma.uploadedSourceFile.findFirst({
+      where: { sourceId: sandboxFile.sourceId, id: sandboxFile.fileId },
+      select: { storageKey: true, data: true, fileSizeBytes: true },
+    });
+    if (!file) throw new Error('Sandbox detector sample no longer exists.');
+    if (file.fileSizeBytes > MAX_REMOTE_SAMPLE_BYTES) {
+      throw new Error('Detector sample is larger than the 25 MiB test limit.');
+    }
+    return resolveUploadedFileBytes(
+      file,
+      this.sourceFileStorage,
+      'Sandbox detector sample',
+    );
   }
 
   private getCliPath(): string {

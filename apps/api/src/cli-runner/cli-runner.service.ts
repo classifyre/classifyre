@@ -119,7 +119,10 @@ import {
   mergeErrorLog,
   parseErrorLog,
 } from './runner-error-log';
-import { SourceFileStorageService } from '../source-file-storage.service';
+import {
+  resolveUploadedFileBytes,
+  SourceFileStorageService,
+} from '../source-file-storage.service';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
 function asJsonRecord(value: unknown): Record<string, unknown> | null {
@@ -2862,20 +2865,11 @@ export class CliRunnerService {
         name = `${path.basename(name, extension)}-${file.id.slice(0, 8)}${extension}`;
       }
       used.add(name);
-      let bytes: Buffer | null = null;
-      if (file.storageKey) {
-        if (!this.sourceFileStorage) {
-          throw new Error(
-            `Uploaded file ${file.id} is stored in object storage, which is unavailable.`,
-          );
-        }
-        bytes = await this.sourceFileStorage.get(file.storageKey);
-      } else if (file.data) {
-        bytes = Buffer.from(file.data);
-      }
-      if (!bytes) {
-        throw new Error(`Uploaded file ${file.id} bytes could not be read.`);
-      }
+      const bytes = await resolveUploadedFileBytes(
+        file,
+        this.sourceFileStorage,
+        `Uploaded file ${file.id}`,
+      );
       await fs.writeFile(path.join(directory, name), bytes);
     }
     return directory;

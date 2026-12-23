@@ -38,6 +38,8 @@ describe('PlatformService', () => {
   let tenants: (Tenant & { workspaces: number; upgradeError?: string })[];
   let events: string[];
   let dropped: string[];
+  let schemas: string[];
+  let deletedPrefixes: string[];
 
   function service() {
     const membership = {
@@ -80,6 +82,7 @@ describe('PlatformService', () => {
         );
         return Promise.resolve(true);
       },
+      workspaceSchemas: () => Promise.resolve(schemas),
       markDeleted: (tenantId: string) => {
         tenants = tenants.map((t) =>
           t.id === tenantId ? { ...t, status: 'deleted' as const } : t,
@@ -95,7 +98,14 @@ describe('PlatformService', () => {
         return Promise.resolve();
       },
     } as unknown as TenancyService;
-    return new PlatformService(identity, tenancy);
+    const sourceFileStorage = {
+      namespacePrefix: (schemaName: string) => `${schemaName}/`,
+      deletePrefix: (prefix: string) => {
+        deletedPrefixes.push(prefix);
+        return Promise.resolve();
+      },
+    };
+    return new PlatformService(identity, tenancy, sourceFileStorage as never);
   }
 
   beforeEach(() => {
@@ -113,6 +123,8 @@ describe('PlatformService', () => {
     ];
     events = [];
     dropped = [];
+    schemas = ['ns_globex_1', 'ns_globex_2'];
+    deletedPrefixes = [];
   });
 
   it('lists an organization made in the identity server as a tenant', async () => {
@@ -152,6 +164,7 @@ describe('PlatformService', () => {
     await service().deleteTenant(operator, 't-globex', 'globex');
     expect(tenants[0].status).toBe('deleted');
     expect(dropped).toEqual(['t-globex']);
+    expect(deletedPrefixes).toEqual(['ns_globex_1/', 'ns_globex_2/']);
     expect(events).toEqual(['tenant.deleted']);
   });
 });

@@ -2874,4 +2874,61 @@ describe('CliRunnerService', () => {
       });
     });
   });
+
+  describe('writeNotebookFiles', () => {
+    it('writes S3-backed and legacy Postgres uploaded files to the notebook directory', async () => {
+      const prismaMock: any = {
+        uploadedSourceFile: {
+          findMany: jest.fn().mockResolvedValue([
+            {
+              id: 'file-s3',
+              fileName: 'from-s3.csv',
+              storageKey: 'ns_1/src-1/file-s3',
+              data: null,
+            },
+            {
+              id: 'file-legacy',
+              fileName: 'legacy.txt',
+              storageKey: null,
+              data: new Uint8Array(Buffer.from('legacy-bytes')),
+            },
+          ]),
+        },
+      };
+      const sourceFileStorage = {
+        get: jest.fn().mockResolvedValue(Buffer.from('s3-bytes')),
+      };
+      const service = new (CliRunnerService as any)(
+        prismaMock,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        sourceFileStorage,
+      );
+
+      const dir: string = await service.writeNotebookFiles('src-1');
+      try {
+        expect(sourceFileStorage.get).toHaveBeenCalledWith(
+          'ns_1/src-1/file-s3',
+        );
+        expect(await fs.readFile(`${dir}/from-s3.csv`, 'utf8')).toBe(
+          's3-bytes',
+        );
+        expect(await fs.readFile(`${dir}/legacy.txt`, 'utf8')).toBe(
+          'legacy-bytes',
+        );
+      } finally {
+        await fs.rm(dir, { recursive: true, force: true });
+      }
+    });
+  });
 });

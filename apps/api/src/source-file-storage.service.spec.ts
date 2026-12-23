@@ -3,7 +3,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { Readable } from 'stream';
-import { SourceFileStorageService } from './source-file-storage.service';
+import {
+  resolveUploadedFileBytes,
+  SourceFileStorageService,
+} from './source-file-storage.service';
 
 const ENV_KEYS = [
   'S3_BUCKET',
@@ -49,7 +52,9 @@ describe(SourceFileStorageService.name, () => {
   });
 
   it('uses local filesystem in all-in-one mode when writable and supports put/get/stream/delete/deletePrefix', async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'classifyre-uploads-'));
+    const tmpDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'classifyre-uploads-'),
+    );
     try {
       process.env.CLASSIFYRE_ALLINONE = '1';
       process.env.UPLOADED_FILES_DIR = tmpDir;
@@ -134,7 +139,10 @@ describe(SourceFileStorageService.name, () => {
       const service = new SourceFileStorageService();
       // Skip slow network retry backoff in unit test.
       jest
-        .spyOn(service as unknown as { retryWithBackoff: () => Promise<void> }, 'retryWithBackoff')
+        .spyOn(
+          service as unknown as { retryWithBackoff: () => Promise<void> },
+          'retryWithBackoff',
+        )
         .mockResolvedValue(undefined);
 
       await service.configureFromEnv();
@@ -150,26 +158,81 @@ describe(SourceFileStorageService.name, () => {
     }
   });
 
-  it('rejects unsafe path segments when building keys', () => {
+  it('rejects unsafe path segments when building keys and prefixes', () => {
     const service = new SourceFileStorageService();
+    expect(service.namespacePrefix('ns_1')).toBe('ns_1/');
+    expect(service.sourcePrefix('ns_1', 'src-1')).toBe('ns_1/src-1/');
     expect(() => service.buildKey('../escape', 'src-1', 'file-1')).toThrow();
     expect(() => service.buildKey('ns_1', 'src/1', 'file-1')).toThrow();
+    expect(() => service.namespacePrefix('../escape')).toThrow();
+    expect(() => service.sourcePrefix('ns_1', '../escape')).toThrow();
+  });
+
+  it('resolves uploaded file bytes from object storage or legacy Postgres rows', async () => {
+    const storage = {
+      get: jest
+        .fn()
+        .mockResolvedValueOnce(Buffer.from('from-s3'))
+        .mockResolvedValueOnce(null),
+    };
+
+    const s3Bytes = await resolveUploadedFileBytes(
+      { storageKey: 'ns_1/s1/f1', data: null },
+      storage,
+      'File f1',
+    );
+    expect(s3Bytes.toString()).toBe('from-s3');
+    expect(storage.get).toHaveBeenCalledWith('ns_1/s1/f1');
+
+    await expect(
+      resolveUploadedFileBytes(
+        { storageKey: 'ns_1/s1/missing', data: null },
+        storage,
+        'File missing',
+      ),
+    ).rejects.toThrow(/missing from object storage/);
+
+    await expect(
+      resolveUploadedFileBytes(
+        { storageKey: 'ns_1/s1/f1', data: null },
+        undefined,
+        'File f1',
+      ),
+    ).rejects.toThrow(/unavailable/);
+
+    const legacyBytes = await resolveUploadedFileBytes(
+      { storageKey: null, data: new Uint8Array(Buffer.from('legacy')) },
+      undefined,
+      'Legacy file',
+    );
+    expect(legacyBytes.toString()).toBe('legacy');
+
+    await expect(
+      resolveUploadedFileBytes(
+        { storageKey: null, data: null },
+        storage,
+        'Empty',
+      ),
+    ).rejects.toThrow(/no stored bytes/);
   });
 
   it('delegates S3 put/getStream/deletePrefix through the underlying store', async () => {
     const service = new SourceFileStorageService();
     const sent: Array<{ name: string; input: unknown }> = [];
     const fakeStore = {
-      put: jest.fn(async (key: string, data: Buffer) => {
+      put: jest.fn((key: string, data: Buffer) => {
         sent.push({ name: 'put', input: { key, size: data.length } });
+        return Promise.resolve();
       }),
-      get: jest.fn(async () => Buffer.from('abc')),
-      getStream: jest.fn(async () => ({
-        stream: Readable.from([Buffer.from('abc')]),
-        contentLength: 3,
-      })),
-      delete: jest.fn(async () => undefined),
-      deletePrefix: jest.fn(async () => undefined),
+      get: jest.fn(() => Promise.resolve(Buffer.from('abc'))),
+      getStream: jest.fn(() =>
+        Promise.resolve({
+          stream: Readable.from([Buffer.from('abc')]),
+          contentLength: 3,
+        }),
+      ),
+      delete: jest.fn(() => Promise.resolve(undefined)),
+      deletePrefix: jest.fn(() => Promise.resolve(undefined)),
     };
     (service as unknown as { store: typeof fakeStore }).store = fakeStore;
     (service as unknown as { mode: string }).mode = 's3';

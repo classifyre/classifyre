@@ -1034,7 +1034,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
 
     if (this.sourceFileStorage) {
       await this.sourceFileStorage
-        .deletePrefix(`${row.schema_name}/`)
+        .deletePrefix(this.sourceFileStorage.namespacePrefix(row.schema_name))
         .catch((error) => {
           this.logger.warn(
             `Failed to delete uploaded source files for purged workspace '${row.slug}' (${row.schema_name}): ${String(error)}`,

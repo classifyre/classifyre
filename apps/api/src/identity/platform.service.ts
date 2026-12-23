@@ -221,7 +221,7 @@ export class PlatformService implements OnModuleDestroy {
     if (this.sourceFileStorage) {
       for (const schemaName of workspaceSchemas) {
         await this.sourceFileStorage
-          .deletePrefix(`${schemaName}/`)
+          .deletePrefix(this.sourceFileStorage.namespacePrefix(schemaName))
           .catch((error) => {
             this.logger.warn(
               `Failed to delete uploaded source files for deleted tenant workspace ${schemaName}: ${String(error)}`,

@@ -72,6 +72,10 @@ export class SourceFilesService {
     @Optional() private readonly cls?: ClsService,
   ) {}
 
+  assertUploadsWritable(): void {
+    this.storage.assertWritable();
+  }
+
   async list(sourceId: string) {
     await this.assertFileCapableSource(sourceId);
     return this.prisma.uploadedSourceFile.findMany({
@@ -151,43 +155,6 @@ export class SourceFilesService {
       }
       throw error;
     }
-  }
-
-  async content(sourceId: string, fileId: string) {
-    await this.assertFileCapableSource(sourceId);
-    const file = await this.prisma.uploadedSourceFile.findFirst({
-      where: { id: fileId, sourceId },
-      select: {
-        fileName: true,
-        declaredMimeType: true,
-        storageKey: true,
-        data: true,
-      },
-    });
-    if (!file) {
-      throw new NotFoundException(`Source file ${fileId} not found`);
-    }
-    if (file.storageKey) {
-      const bytes = await this.storage.get(file.storageKey);
-      if (!bytes) {
-        throw new NotFoundException(
-          `Source file ${fileId} bytes not found in object storage`,
-        );
-      }
-      return {
-        fileName: file.fileName,
-        declaredMimeType: file.declaredMimeType,
-        data: bytes,
-      };
-    }
-    if (!file.data) {
-      throw new NotFoundException(`Source file ${fileId} has no stored bytes`);
-    }
-    return {
-      fileName: file.fileName,
-      declaredMimeType: file.declaredMimeType,
-      data: Buffer.from(file.data),
-    };
   }
 
   async contentStream(

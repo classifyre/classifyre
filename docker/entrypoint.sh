@@ -418,7 +418,7 @@ fi
 # Recreate them here instead, after the mounts are in place and while this is
 # still root. Cheap, idempotent, and it makes bind mounts behave exactly like
 # named volumes.
-for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${UV_CACHE_DIR}" \
+for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${UV_CACHE_DIR}" \
            "${PLAYWRIGHT_BROWSERS_PATH}" "${EMBEDDING_CACHE_DIR}"; do
   [ -n "${dir}" ] || continue
   mkdir -p "${dir}"
@@ -428,6 +428,19 @@ for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${UV_CACHE
     chown -R 10001:10001 "${dir}"
   fi
 done
+
+# UPLOADED_FILES_DIR may be mounted read-only or non-chownable on purpose;
+# do not abort container boot here so the API can run its write+unlink probe
+# and cleanly enter local_dir_unwritable degraded mode (or use S3 if set).
+if [ -n "${UPLOADED_FILES_DIR:-}" ]; then
+  if ! mkdir -p "${UPLOADED_FILES_DIR}" 2>/dev/null; then
+    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will disable file uploads if unwritable."
+  elif [ "$(stat -c '%u' "${UPLOADED_FILES_DIR}" 2>/dev/null || echo '')" != "10001" ]; then
+    if ! chown -R 10001:10001 "${UPLOADED_FILES_DIR}" 2>/dev/null; then
+      log "warning: could not chown UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will probe writability on boot."
+    fi
+  fi
+fi
 
 # ── Report ────────────────────────────────────────────────────────────────────
 log "memory=${TOTAL_MB}MB cpus=${CPUS} shm=${SHM_MB}MB"
