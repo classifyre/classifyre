@@ -181,8 +181,8 @@ Public means **read-only** for everyone who has no grant on it:
 ![A visitor reading public workspaces, read-only, with Sign in](./images/public-visitor.png)
 
 - Visitors **read**: workspaces, sources and their scans, assets, findings,
-  detectors, cases, inquiries, the glossary and entities. Anything more asks
-  them to sign in.
+  detectors, cases, inquiries, Data Products, the glossary and entities.
+  Anything more asks them to sign in.
 - What happens behind the scenes stays closed to them, in the app and in the
   API alike:
   - **no activity** — not who changed or read what, not an item's
@@ -196,6 +196,9 @@ Public means **read-only** for everyone who has no grant on it:
   - **no detector definitions** — a custom detector's patterns, prompts or
     code (that needs **detector.manage**), and no AI providers;
   - **no email addresses** of owners and stewards, only their names;
+  - **no Data Product access or exports** — they see a product's ports, SQL,
+    versions, health and owner approvals, but not who has access, who asked for
+    it or who reads it;
   - no access list, no notifications, no MCP tokens, no changes.
 - Members of the tenant reading a public workspace without a grant on it see
   it the same way.

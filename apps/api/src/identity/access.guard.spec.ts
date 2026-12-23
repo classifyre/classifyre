@@ -8,6 +8,7 @@ import {
   PublicRoute,
   Requires,
   SignedInOnly,
+  VisitorsMayRead,
 } from './access.decorators';
 import { AccessGuard, CapabilityRequiredException } from './access.guard';
 import type { AccessPolicy } from './access-policy';
@@ -45,6 +46,18 @@ class SampleController {
 class UndeclaredController {
   @Get('anything')
   anything() {}
+}
+
+@AccessArea({ view: 'data_product.view', change: 'data_product.publish' })
+@SignedInOnly()
+@Controller('closed')
+class SignedInController {
+  @VisitorsMayRead()
+  @Get()
+  opened() {}
+
+  @Get('beside')
+  beside() {}
 }
 
 @PublicRoute()
@@ -310,6 +323,44 @@ describe('AccessGuard on signed-in writes', () => {
     // A signed-in person passes on the same route.
     const signedIn = contextFor(SampleController, 'sql', 'GET');
     await expect(guard.canActivate(signedIn.context)).resolves.toBe(true);
+  });
+
+  it('lets a visitor read the one route opened in a signed-in-only controller, with its capability', async () => {
+    allow = true;
+    const visitorGuard = new AccessGuard(
+      new Reflector(),
+      {
+        set: () => undefined,
+        workspaceId: () => 'ws-1',
+      } as unknown as ActorContextService,
+      { isInternalRequest: () => false } as never,
+      { check: () => ({ allow }), capabilities: () => new Set() },
+      {
+        ...identity,
+        authenticate: () =>
+          Promise.resolve({
+            actor: { ...actor, ref: undefined, kind: 'visitor' },
+            via: 'cookie',
+            grants: [],
+            visitor: true,
+          }),
+      } as never,
+    );
+    const opened = contextFor(SignedInController, 'opened', 'GET');
+    await expect(visitorGuard.canActivate(opened.context)).resolves.toBe(true);
+    const beside = contextFor(SignedInController, 'beside', 'GET');
+    await expect(
+      visitorGuard.canActivate(beside.context),
+    ).rejects.toMatchObject({
+      response: { statusCode: 401, code: 'SIGN_IN_REQUIRED' },
+    });
+    // A workspace that is not public gives a visitor no capability.
+    allow = false;
+    await expect(
+      visitorGuard.canActivate(opened.context),
+    ).rejects.toMatchObject({
+      response: { statusCode: 401, code: 'SIGN_IN_REQUIRED' },
+    });
   });
 
   it('checks the route capability in the workspace', async () => {

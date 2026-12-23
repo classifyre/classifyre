@@ -34,3 +34,10 @@ export const PublicRoute = () => SetMetadata(PUBLIC_ROUTE_KEY, true);
  * query, its history and saved queries are never the public's.
  */
 export const SignedInOnly = () => SetMetadata(SIGNED_IN_KEY, true);
+
+/**
+ * One read route of a `@SignedInOnly()` controller that visitors of a public
+ * workspace may use too. Its capability is checked as ever; the routes beside
+ * it stay closed. `route-access.completeness.spec.ts` lists every use.
+ */
+export const VisitorsMayRead = () => SetMetadata(SIGNED_IN_KEY, false);

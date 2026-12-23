@@ -49,6 +49,7 @@ import { DataTableFooter } from "@/components/data-table-footer";
 import { DataTableUpdating } from "@/components/data-table-parts";
 import { PanelCard, microLabelClass } from "@/components/panel-card";
 import { SearchInput } from "@/components/search-input";
+import { useSignedIn } from "@/hooks/use-tenant";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { useUrlParams } from "@/lib/url-filters";
@@ -124,6 +125,7 @@ function matches(
 export function DataProductStorefront() {
   const { t } = useTranslation();
   const router = useRouter();
+  const signedIn = useSignedIn();
   const { searchParams, setParams } = useUrlParams();
   const href = useNsPath();
 
@@ -300,17 +302,19 @@ export function DataProductStorefront() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-[4px] border-2"
-            asChild
-          >
-            <Link href={href("/query")}>
-              <TerminalSquare className="mr-1.5 size-4" aria-hidden />
-              {t("dataProducts.actions.publishFromQuery")}
-            </Link>
-          </Button>
+          {signedIn && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-[4px] border-2"
+              asChild
+            >
+              <Link href={href("/query")}>
+                <TerminalSquare className="mr-1.5 size-4" aria-hidden />
+                {t("dataProducts.actions.publishFromQuery")}
+              </Link>
+            </Button>
+          )}
           {canPublish && (
             <Button
               variant="outline"
@@ -469,22 +473,24 @@ export function DataProductStorefront() {
             </SelectItem>
           </SelectContent>
         </Select>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          className="h-9"
-          value={mine ? "mine" : "all"}
-          onValueChange={(v) => v && setMine(v === "mine")}
-          data-testid="dp-filter-mine"
-        >
-          <ToggleGroupItem value="all" className="h-9 px-3">
-            {t("dataProducts.filters.everyone")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="mine" className="h-9 px-3">
-            {t("dataProducts.filters.mine")}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        {signedIn && (
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            className="h-9"
+            value={mine ? "mine" : "all"}
+            onValueChange={(v) => v && setMine(v === "mine")}
+            data-testid="dp-filter-mine"
+          >
+            <ToggleGroupItem value="all" className="h-9 px-3">
+              {t("dataProducts.filters.everyone")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="mine" className="h-9 px-3">
+              {t("dataProducts.filters.mine")}
+            </ToggleGroupItem>
+          </ToggleGroup>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           {view === "grid" && (
@@ -560,7 +566,7 @@ export function DataProductStorefront() {
               ))}
             </div>
           )
-        ) : sorted.length === 0 ? (
+        ) : error ? null : sorted.length === 0 ? (
           filtered ? (
             <EmptyState
               icon={Package}

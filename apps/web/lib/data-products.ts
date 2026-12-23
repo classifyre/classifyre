@@ -185,12 +185,9 @@ export function useDataProducts(filters?: DataProductListFilters) {
       .then((rows) => {
         if (alive) setData(rows);
       })
-      .catch((err) => {
-        if (alive) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load Data Products",
-          );
-        }
+      .catch(async (err) => {
+        const why = await apiErrorMessage(err, "Failed to load Data Products");
+        if (alive) setError(why);
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -225,12 +222,9 @@ export function useDataProduct(idOrSlug: string | null | undefined) {
       .then((item) => {
         if (alive) setData(item);
       })
-      .catch((err) => {
-        if (alive) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load Data Product",
-          );
-        }
+      .catch(async (err) => {
+        const why = await apiErrorMessage(err, "Failed to load Data Product");
+        if (alive) setError(why);
       })
       .finally(() => {
         if (alive) setLoading(false);

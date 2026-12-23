@@ -543,6 +543,7 @@ describe('DataProductsService', () => {
 
     return {
       service,
+      cls,
       prisma,
       tx,
       actors,
@@ -1797,6 +1798,112 @@ describe('DataProductsService', () => {
       await expect(h.service.domainIdsFor(['Mine'])).rejects.toThrow(
         ForbiddenException,
       );
+    });
+  });
+
+  describe('visitors of a public workspace', () => {
+    const row = {
+      id: '11111111-1111-4111-8111-111111111111',
+      slug: 'revenue',
+      name: 'Revenue',
+      description: 'Revenue per day',
+      intendedAudience: '',
+      ownerUserRef: 'user:alice',
+      stewardUserRefs: [],
+      owningGroupId: 'grp-data',
+      buildKind: 'live_sql',
+      lifecycleStatus: 'active',
+      badge: 'none',
+      currentVersion: '1.0.0',
+      healthStatus: 'healthy',
+      healthSummary: {},
+      tags: [],
+      context: {},
+      slaMetadata: {},
+      glossaryTerms: [],
+      outputPorts: [],
+      inputPorts: [],
+      versions: [],
+      createdBy: null,
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+    };
+    const grants = [
+      {
+        id: 'g1',
+        groupId: 'grp-audit',
+        role: 'data-reader',
+        expiresAt: null,
+        grantedBy: 'user:alice',
+        createdAt: new Date(0),
+      },
+    ];
+    const accessRequests = [
+      {
+        id: 'r1',
+        dataProductId: row.id,
+        requesterRef: 'user:bob',
+        groupId: 'grp-audit',
+        reason: 'For the audit',
+        durationDays: 30,
+        status: 'pending',
+        decidedBy: null,
+        decidedAt: null,
+        decisionNote: null,
+        createdAt: new Date(0),
+      },
+    ];
+
+    function setup(visitor: boolean) {
+      const h = createHarness();
+      Object.assign(h.prisma, {
+        instanceSettings: { findUnique: jest.fn(() => Promise.resolve(null)) },
+      });
+      h.prisma.dataProduct.findFirst.mockResolvedValue({
+        ...row,
+        grants,
+        accessRequests,
+      });
+      h.domains.list.mockResolvedValue([DOMAIN] as never);
+      if (visitor) {
+        h.cls.get.mockImplementation(((key: unknown) =>
+          key === 'classifyre:principal'
+            ? { visitor: true }
+            : undefined) as never);
+      }
+      return h;
+    }
+
+    it('read a product without who has access or asked for it, and change nothing', async () => {
+      const seen = await setup(true).service.get('revenue');
+      expect(seen).toMatchObject({
+        name: 'Revenue',
+        grants: [],
+        accessRequests: [],
+        canEdit: false,
+        canManage: false,
+        canCertify: false,
+        canClaim: false,
+      });
+      expect(JSON.stringify(seen)).not.toContain('For the audit');
+    });
+
+    it('while people who signed in read both', async () => {
+      const seen = await setup(false).service.get('revenue');
+      expect(seen.grants).toHaveLength(1);
+      expect(seen.accessRequests).toHaveLength(1);
+    });
+
+    it('get the domains to filter by, and nothing they could start', async () => {
+      await expect(setup(true).service.options()).resolves.toEqual({
+        canPublish: false,
+        canPropose: false,
+        viaRole: false,
+        groups: [],
+        domains: [DOMAIN],
+        canCreateDomain: false,
+        editableProducts: [],
+      });
     });
   });
 
