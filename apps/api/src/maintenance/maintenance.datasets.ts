@@ -169,10 +169,8 @@ export const CLEANABLE_DATASETS: readonly CleanableDataset[] = [
   { key: 'scans', tables: ['runners', 'runner_assets'] },
   // Duplicate-detection artefacts, including the scored pairs in `edges` —
   // on a real incident 17 GB of a 42 GB database, which this dataset used to
-  // miss entirely. Human review decisions (verdicts) and review batches are
-  // deliberately NOT listed: they are triage work, and everything here is
-  // rebuilt by the next duplicate check. Owned by the duplicate-detection
-  // switch (Settings → Cleanup › Features).
+  // miss entirely. Everything here is rebuilt by the next duplicate check.
+  // Owned by the duplicate-detection switch (Settings → Duplicates).
   {
     key: 'duplicates',
     tables: [
@@ -182,9 +180,6 @@ export const CLEANABLE_DATASETS: readonly CleanableDataset[] = [
       'asset_signatures',
       'asset_clusters',
       'asset_cluster_members',
-      'correlation_source_pairs',
-      'correlation_patterns',
-      'correlation_cluster_patterns',
       'asset_label_profiles',
       'asset_lineage_profiles',
     ],

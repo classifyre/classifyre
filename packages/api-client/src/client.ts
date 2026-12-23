@@ -47,7 +47,6 @@ export { GraphApi } from "./generated/src/apis/GraphApi";
 export { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 export { AgentsApi } from "./generated/src/apis/AgentsApi";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
-export { CorrelationReviewApi } from "./generated/src/apis/CorrelationReviewApi";
 export { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
 export { GlossaryApi } from "./generated/src/apis/GlossaryApi";
 export { NotebooksApi } from "./generated/src/apis/NotebooksApi";
@@ -67,55 +66,6 @@ export { WebhooksApi } from "./generated/src/apis/WebhooksApi";
 // Notebook DTOs must be listed by name: this file re-exports selectively,
 // so a generated model that is not named here is not importable from the
 // package root however cleanly codegen produced it.
-// Fingerprints review queue. Same rule as the notebook block below: named
-// explicitly, because this file re-exports selectively.
-export type {
-  ReviewPortfolioResponseDto,
-  ReviewPatternDto,
-  ReviewSourceGraphDto,
-  ReviewSourceNodeDto,
-  ReviewSourceEdgeDto,
-  ReviewClustersResponseDto,
-  ReviewClusterRowDto,
-  ReviewSampleResponseDto,
-  ReviewSamplePairDto,
-  ReviewPairResponseDto,
-  ReviewPairAssetDto,
-  ReviewPairRefDto,
-  ReviewFieldRowDto,
-  ReviewSharedValueDto,
-  PatternActionDtoLineageEnum,
-  ReviewWaterfallDto,
-  ReviewWaterfallRowDto,
-  ReviewEgoGraphDto,
-  ReviewEgoNodeDto,
-  ReviewEgoEdgeDto,
-  ReviewLineageEvidenceDto,
-  RecordVerdictDto,
-  RecordVerdictResponseDto,
-  UndoBatchDto,
-  UndoBatchResponseDto,
-  UndoLogEntryDto,
-  UndoLogResponseDto,
-  PatternActionDto,
-  PatternPreviewResponseDto,
-  PatternApplyResponseDto,
-  PatternExclusionCandidateDto,
-  PatternExclusionCandidatesResponseDto,
-  PatternLabelExclusionCandidateDto,
-  SplitPairResponseDto,
-  RebuildIndexResponseDto,
-  ReviewDecisionRowDto,
-  ReviewDecisionsResponseDto,
-  DecisionsToCaseDto,
-  DecisionsToCaseResponseDto,
-  DecisionsToInquiryDto,
-  DecisionsToInquiryResponseDto,
-  RejectCauseDto,
-  RejectCauseLabelDto,
-  ReopenDecisionsDto,
-  ReopenDecisionsResponseDto,
-} from "./generated/src/models";
 
 export type {
   NotebookDto,
@@ -312,7 +262,6 @@ export type {
   ExploreEdgeDto,
   ExploreTermDto,
   ExploreStartersResponseDto,
-  ExplorePatternStarterDto,
   ExploreLineageStarterDto,
   ExploreMarkDto,
   ExploreViewDto,
@@ -353,6 +302,7 @@ export type {
   TenantAdminDto,
   ExplorePositionDto,
   ExploreLinkStarterDto,
+  ExploreGroupStarterDto,
   ExploreAssetRefDto,
   EdgeClass,
   RebuildEdgesResponseDto,
@@ -759,6 +709,14 @@ export type {
   CorrelationGraphResponseDto,
   AssetSimilarityDto,
   CorrelationConfigResponseDto,
+  CorrelationStatusResponseDto,
+  AssetPairResponseDto,
+  AssetPairMemberDto,
+  AssetPairFieldDto,
+  AssetPairSharedValueDto,
+  AssetPairLineageDto,
+  MatchWaterfallDto,
+  MatchWaterfallRowDto,
   CorrelationRecomputeNoteDto,
   CorrelationLabelWeightDto,
   UpdateCorrelationConfigDto,
@@ -1388,7 +1346,6 @@ import { ExploreApi } from "./generated/src/apis/ExploreApi";
 import { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 import { AgentsApi } from "./generated/src/apis/AgentsApi";
 import { CorrelationApi } from "./generated/src/apis/CorrelationApi";
-import { CorrelationReviewApi } from "./generated/src/apis/CorrelationReviewApi";
 import { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
 import { GlossaryApi } from "./generated/src/apis/GlossaryApi";
 import { WorkerQueuesApi } from "./generated/src/apis/WorkerQueuesApi";
@@ -2045,7 +2002,6 @@ class ApiClient {
   public threads: ThreadsApi;
   public agents: AgentsApi;
   public correlation: CorrelationApi;
-  public correlationReview: CorrelationReviewApi;
   public embeddings: EmbeddingsApi;
   public glossary: GlossaryApi;
   public workerQueues: WorkerQueuesApi;
@@ -2088,7 +2044,6 @@ class ApiClient {
     this.threads = new ThreadsApi(this.config);
     this.agents = new AgentsApi(this.config);
     this.correlation = new CorrelationApi(this.config);
-    this.correlationReview = new CorrelationReviewApi(this.config);
     this.embeddings = new EmbeddingsApi(this.config);
     this.glossary = new GlossaryApi(this.config);
     this.workerQueues = new WorkerQueuesApi(this.config);

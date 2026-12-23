@@ -451,7 +451,7 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * The assets with the most lineage, the duplicate patterns with the most pairs (each with its strongest pair), and the links people drew last.
+     * The assets with the most lineage, the largest groups of duplicates, and the links people drew last.
      * Where to start exploring
      */
     async exploreControllerStartersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreStartersResponseDto>> {
@@ -473,7 +473,7 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * The assets with the most lineage, the duplicate patterns with the most pairs (each with its strongest pair), and the links people drew last.
+     * The assets with the most lineage, the largest groups of duplicates, and the links people drew last.
      * Where to start exploring
      */
     async exploreControllerStarters(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreStartersResponseDto> {

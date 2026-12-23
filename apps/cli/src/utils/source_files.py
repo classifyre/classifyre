@@ -22,6 +22,7 @@ from urllib.parse import quote
 import requests
 
 from ..outputs.base import DEFAULT_REST_TIMEOUT_SEC
+from ..outputs.rest import internal_key_headers
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,10 @@ def api_base_url() -> str:
 def request(
     session: requests.Session, api_url: str, path: str, *, stream: bool = False
 ) -> requests.Response:
-    """One GET against the API, with the timeouts a large download needs.
+    """One GET against the API, with the job's key and the timeouts a large download needs.
+
+    Without the key the API sees an anonymous visitor, and answers 401 in every
+    workspace that is not public.
 
     The read budget applies per socket read, so it is generous for a streamed
     download of any size -- a single flat timeout would apply to connect and to
@@ -52,7 +56,7 @@ def request(
         f"{api_url}{path}",
         timeout=(30, DEFAULT_REST_TIMEOUT_SEC),
         stream=stream,
-        headers={"Connection": "close"},
+        headers={**internal_key_headers(), "Connection": "close"},
     )
     response.raise_for_status()
     return response

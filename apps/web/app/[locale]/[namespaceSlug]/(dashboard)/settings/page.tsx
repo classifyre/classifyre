@@ -22,6 +22,7 @@ import {
   Bot,
   BrainCircuit,
   Clock3,
+  Copy,
   Cpu,
   Database,
   Globe,
@@ -48,6 +49,8 @@ import { VersionSettingsSection } from "@/components/version-update-notifier";
 import { RunnerLimitsCard } from "@/components/maintenance/runner-limits-card";
 import { DataQuerySettingsCard } from "@/components/data-query/data-query-settings-card";
 import { DataProductSettingsCard } from "@/components/data-products/data-product-settings-card";
+import { DuplicateSettings } from "@/components/duplicates/duplicate-settings";
+import { SemanticIndexControls } from "@/components/semantic-index-controls";
 import { CleanupCard } from "@/components/maintenance/cleanup-card";
 import { FeatureSwitchesCard } from "@/components/maintenance/feature-switches-card";
 import { PauseWorkspaceCard } from "@/components/namespace/pause-workspace-card";
@@ -123,7 +126,7 @@ function getTimezoneOptions(currentTimezone: string) {
 }
 
 const TAB_TRIGGER_CLASS =
-  "gap-2 px-1 text-xs font-mono uppercase tracking-[0.14em]";
+  "h-9 flex-none gap-2 px-1 text-xs font-mono uppercase tracking-[0.14em]";
 
 /**
  * The workspace settings, for people who hold `settings.view`. Visitors of a
@@ -262,7 +265,7 @@ function WorkspaceSettings() {
         */}
         <TabsList
           variant="line"
-          className="h-auto w-full flex-wrap justify-start gap-x-6 gap-y-1 border-b-2 border-border pb-0"
+          className="w-full flex-wrap justify-start gap-x-6 gap-y-1 group-data-[orientation=horizontal]/tabs:h-auto border-b-2 border-border pb-0"
         >
           <TabsTrigger value="general" className={TAB_TRIGGER_CLASS}>
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -293,6 +296,10 @@ function WorkspaceSettings() {
           <TabsTrigger value="sql-connections" className={TAB_TRIGGER_CLASS}>
             <PlugZap className="h-3.5 w-3.5" />
             {t("settings.tabs.sqlConnections")}
+          </TabsTrigger>
+          <TabsTrigger value="duplicates" className={TAB_TRIGGER_CLASS}>
+            <Copy className="h-3.5 w-3.5" />
+            {t("settings.tabs.duplicates")}
           </TabsTrigger>
           <TabsTrigger value="workers" className={TAB_TRIGGER_CLASS}>
             <Cpu className="h-3.5 w-3.5" />
@@ -504,9 +511,16 @@ function WorkspaceSettings() {
           >
             <AiProvidersCard />
             <EmbeddingSettingsCard />
+            <SemanticIndexControls />
           </TabsContent>
         )}
 
+        <TabsContent
+          value="duplicates"
+          className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"
+        >
+          <DuplicateSettings />
+        </TabsContent>
         <TabsContent
           value="workers"
           className="space-y-6 duration-300 animate-in fade-in-50 slide-in-from-bottom-1"

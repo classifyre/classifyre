@@ -155,10 +155,10 @@ alias or a different port, the two halves name different things and stay apart.
 
 ---
 
-## Lineage as evidence in duplicate review
+## Lineage as evidence for duplicates
 
-Lineage has a second job beyond "where did this come from". It is the cross-check
-that makes [duplicate review](/duplicates/) worth reading.
+Lineage has a second job beyond "where did this come from". It tells you what a
+[duplicate](/duplicates/) means.
 
 When two assets look nearly identical, the interesting question is not *how
 similar are they* but **why**. Duplicate matching answers that from the contents
@@ -172,9 +172,9 @@ combining them genuinely adds information.
 | there is **no path**, and both sides have lineage | **No path** | Convergent duplication — two teams built the same thing and nothing connects them | **High.** Expensive and invisible; nobody has a reason to look. |
 | we have **no lineage** for one side | **Lineage unknown** | A coverage gap | Neither. Judge on the values. |
 
-Reporting derived copies as if they were problems is the main reason
-metadata-only duplicate detection gets ignored, which is why the first row is
-deprioritised and the second gets the alarm colour in the app.
+A copy that lineage explains is expected; one it does not explain is worth a
+look. The details of a pair on a [case board](/investigations/cases/links/) say
+which it is.
 
 ### Which classes count as derivation evidence
 
@@ -190,9 +190,9 @@ data, and somebody opening a file says nothing about where it came from.
 
 The duplicate engine writes its results into the same relationship store, classed
 as `REFERENCE` (similar, likely duplicate) and `IDENTITY` (identical content). If
-the derivation test walked those, every pair in the review queue would find a
-"path" — to itself — every pair would report as explained, nothing would ever be
-escalated, and the whole check would look like it was working.
+the derivation test walked those, every pair would find a "path" (to itself),
+every pair would report as explained, and the check would look like it was
+working.
 
 So relationships produced by the duplicate engine are excluded by name. A
 connector-declared **same as** stays in: different source, genuine evidence. The
@@ -204,7 +204,7 @@ is checking.
 The test approximates "is there a path between these two assets" with "are they
 in the same connected component", which is far cheaper. That approximation fails
 in one direction: a single hairball component makes *everything* look derived,
-and the queue would quietly escalate nothing.
+and no copy would ever look unexplained.
 
 So when one component swallows too much of the lineage graph, Classifyre reports
 **lineage unknown** rather than claiming a path — and says so on screen. It is
@@ -235,8 +235,7 @@ light its whole path, upstream and downstream. The same goes for a source's
 what feeds it stands to its left, what it feeds to its right, one column per
 step, traced upstream, downstream or both and as far as you ask.
 
-Relationships also appear throughout [investigations](/investigations/) and in
-[duplicate review](/duplicates/). On the
+Relationships also appear throughout [investigations](/investigations/). On the
 [case board](/investigations/cases/links/), lineage is drawn with an arrow the
 way the data flowed, visually distinct from containment, duplicates and
 references, and **Show connections** walks lineage upstream and downstream from

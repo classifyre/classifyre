@@ -15,7 +15,10 @@ export function qualityTone(quality: {
   return quality.score >= 100 ? "done" : "progress";
 }
 
-/** A measured value, never shown as 0 when it is not (as its finding says it). */
+/**
+ * A measured value, never shown as 0 when it is not. Its finding says it the
+ * same way (`shownValue` in apps/api/src/governance/quality-rules.ts).
+ */
 export function shownMeasure(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
   if (Number.isInteger(value)) return String(value);

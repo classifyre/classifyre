@@ -3,9 +3,12 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   OnModuleDestroy,
+  Optional,
 } from '@nestjs/common';
+import { SourceFileStorageService } from '../source-file-storage.service';
 import { Pool } from 'pg';
 import {
   PUBLIC_SEARCH_PATH_OPTION,
@@ -65,9 +68,13 @@ export class PlatformService implements OnModuleDestroy {
     options: PUBLIC_SEARCH_PATH_OPTION,
     max: 1,
   });
+  private readonly logger = new Logger(PlatformService.name);
+
   constructor(
     @Inject(IDENTITY) private readonly identity: IdentityService,
     private readonly tenancy: TenancyService,
+    @Optional()
+    private readonly sourceFileStorage?: SourceFileStorageService,
   ) {}
 
   async onModuleDestroy(): Promise<void> {
@@ -207,8 +214,21 @@ export class PlatformService implements OnModuleDestroy {
           'Delete the organization in the identity server first; then its data can be removed here.',
       });
     }
+    const workspaceSchemas =
+      (await this.tenancy.workspaceSchemas?.(tenant.id)) ?? [];
     const workspaces = await this.tenancy.markDeleted(tenant.id);
     await this.tenancy.dropDatabaseIfUnused(tenant.id);
+    if (this.sourceFileStorage) {
+      for (const schemaName of workspaceSchemas) {
+        await this.sourceFileStorage
+          .deletePrefix(this.sourceFileStorage.namespacePrefix(schemaName))
+          .catch((error) => {
+            this.logger.warn(
+              `Failed to delete uploaded source files for deleted tenant workspace ${schemaName}: ${String(error)}`,
+            );
+          });
+      }
+    }
     await this.tenancy.recordTenantEvent(
       tenant.id,
       operator.actor.ref,

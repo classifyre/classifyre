@@ -42,7 +42,7 @@ import {
  */
 export interface CorrelationConfigResponseDto {
     /**
-     * Whether duplicate detection runs in this workspace (Settings → Cleanup › Features). Tuning can be saved while it is off; it takes effect in the full recompute that runs when it is turned back on.
+     * Whether duplicate detection runs in this workspace (Settings → Duplicates). Settings can be saved while it is off; it takes effect in the full recompute that runs when it is turned back on.
      * @type {boolean}
      * @memberof CorrelationConfigResponseDto
      */
@@ -66,6 +66,36 @@ export interface CorrelationConfigResponseDto {
      */
     duplicateMin: number;
     /**
+     * Files with the same bytes are duplicates
+     * @type {boolean}
+     * @memberof CorrelationConfigResponseDto
+     */
+    matchIdentical: boolean;
+    /**
+     * Assets sharing detected values are scored against each other
+     * @type {boolean}
+     * @memberof CorrelationConfigResponseDto
+     */
+    matchValues: boolean;
+    /**
+     * Values that only sound or look alike count too. Has no effect without matchValues.
+     * @type {boolean}
+     * @memberof CorrelationConfigResponseDto
+     */
+    matchSpelling: boolean;
+    /**
+     * Assets repeating the same passage match too. Needs embeddings switched on.
+     * @type {boolean}
+     * @memberof CorrelationConfigResponseDto
+     */
+    matchRepeatedText: boolean;
+    /**
+     * A value or passage found in more assets than this is too common to be evidence
+     * @type {number}
+     * @memberof CorrelationConfigResponseDto
+     */
+    commonValueMax: number;
+    /**
      * 
      * @type {Array<CorrelationLabelWeightDto>}
      * @memberof CorrelationConfigResponseDto
@@ -78,7 +108,7 @@ export interface CorrelationConfigResponseDto {
      */
     exclusions: Array<ExclusionRuleDto>;
     /**
-     * When this tuning starts governing the queue. Weights and exclusions are applied while a scan indexes an asset's correlation values, so a change is not retroactive on its own — a write schedules a full recompute and this says whether that succeeded.
+     * When these settings take effect. Weights and exclusions are applied while a scan indexes an asset's correlation values, so a change is not retroactive on its own — a write schedules a full recompute and this says whether that succeeded.
      * @type {CorrelationRecomputeNoteDto}
      * @memberof CorrelationConfigResponseDto
      */
@@ -93,6 +123,11 @@ export function instanceOfCorrelationConfigResponseDto(value: object): value is 
     if (!('defaultWeight' in value) || value['defaultWeight'] === undefined) return false;
     if (!('relatedMin' in value) || value['relatedMin'] === undefined) return false;
     if (!('duplicateMin' in value) || value['duplicateMin'] === undefined) return false;
+    if (!('matchIdentical' in value) || value['matchIdentical'] === undefined) return false;
+    if (!('matchValues' in value) || value['matchValues'] === undefined) return false;
+    if (!('matchSpelling' in value) || value['matchSpelling'] === undefined) return false;
+    if (!('matchRepeatedText' in value) || value['matchRepeatedText'] === undefined) return false;
+    if (!('commonValueMax' in value) || value['commonValueMax'] === undefined) return false;
     if (!('labels' in value) || value['labels'] === undefined) return false;
     if (!('exclusions' in value) || value['exclusions'] === undefined) return false;
     if (!('recompute' in value) || value['recompute'] === undefined) return false;
@@ -113,6 +148,11 @@ export function CorrelationConfigResponseDtoFromJSONTyped(json: any, ignoreDiscr
         'defaultWeight': json['defaultWeight'],
         'relatedMin': json['relatedMin'],
         'duplicateMin': json['duplicateMin'],
+        'matchIdentical': json['matchIdentical'],
+        'matchValues': json['matchValues'],
+        'matchSpelling': json['matchSpelling'],
+        'matchRepeatedText': json['matchRepeatedText'],
+        'commonValueMax': json['commonValueMax'],
         'labels': ((json['labels'] as Array<any>).map(CorrelationLabelWeightDtoFromJSON)),
         'exclusions': ((json['exclusions'] as Array<any>).map(ExclusionRuleDtoFromJSON)),
         'recompute': CorrelationRecomputeNoteDtoFromJSON(json['recompute']),
@@ -134,6 +174,11 @@ export function CorrelationConfigResponseDtoToJSONTyped(value?: CorrelationConfi
         'defaultWeight': value['defaultWeight'],
         'relatedMin': value['relatedMin'],
         'duplicateMin': value['duplicateMin'],
+        'matchIdentical': value['matchIdentical'],
+        'matchValues': value['matchValues'],
+        'matchSpelling': value['matchSpelling'],
+        'matchRepeatedText': value['matchRepeatedText'],
+        'commonValueMax': value['commonValueMax'],
         'labels': ((value['labels'] as Array<any>).map(CorrelationLabelWeightDtoToJSON)),
         'exclusions': ((value['exclusions'] as Array<any>).map(ExclusionRuleDtoToJSON)),
         'recompute': CorrelationRecomputeNoteDtoToJSON(value['recompute']),

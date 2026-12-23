@@ -17,6 +17,10 @@ import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID } from './namespace/namespace.constants';
 import {
+  resolveUploadedFileBytes,
+  SourceFileStorageService,
+} from './source-file-storage.service';
+import {
   appendApiPath,
   buildNamespaceApiBaseUrl,
   resolveInternalApiBaseUrl,
@@ -83,6 +87,8 @@ export class CustomDetectorTestsService {
     private readonly kubernetesCliJobService?: KubernetesCliJobService,
     @Optional()
     private readonly cls?: ClsService,
+    @Optional()
+    private readonly sourceFileStorage?: SourceFileStorageService,
   ) {}
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
@@ -661,18 +667,7 @@ export class CustomDetectorTestsService {
           const sample = samples[index];
           let data = sample.data;
           if (!data && sample.sandboxFile) {
-            const file = await this.prisma.uploadedSourceFile.findFirst({
-              where: sample.sandboxFile,
-              select: { data: true, fileSizeBytes: true },
-            });
-            if (!file)
-              throw new Error('Sandbox detector sample no longer exists.');
-            if (file.fileSizeBytes > MAX_REMOTE_SAMPLE_BYTES) {
-              throw new Error(
-                'Detector sample is larger than the 25 MiB test limit.',
-              );
-            }
-            data = Buffer.from(file.data);
+            data = await this.loadSandboxSampleBytes(sample.sandboxFile);
           }
           data ??= await this.downloadPublicSample(sample.url!);
           await fs.writeFile(
@@ -732,6 +727,25 @@ export class CustomDetectorTestsService {
         findings,
       };
     });
+  }
+
+  private async loadSandboxSampleBytes(sandboxFile: {
+    sourceId: string;
+    fileId: string;
+  }): Promise<Buffer> {
+    const file = await this.prisma.uploadedSourceFile.findFirst({
+      where: { sourceId: sandboxFile.sourceId, id: sandboxFile.fileId },
+      select: { storageKey: true, data: true, fileSizeBytes: true },
+    });
+    if (!file) throw new Error('Sandbox detector sample no longer exists.');
+    if (file.fileSizeBytes > MAX_REMOTE_SAMPLE_BYTES) {
+      throw new Error('Detector sample is larger than the 25 MiB test limit.');
+    }
+    return resolveUploadedFileBytes(
+      file,
+      this.sourceFileStorage,
+      'Sandbox detector sample',
+    );
   }
 
   private getCliPath(): string {

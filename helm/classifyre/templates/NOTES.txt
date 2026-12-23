@@ -44,8 +44,8 @@ Database mode: {{ .Values.postgres.mode }}
   !! annotation via ingress.annotations for HTTPS.
 {{- end }}
 {{- if not .Values.objectStorage.enabled }}
-  !! NOTE: objectStorage is disabled — runner logs are not persisted and will be lost on pod restart.
-  !! Set objectStorage.enabled=true with an S3-compatible provider for production.
+  !! NOTE: objectStorage is disabled — runner logs are not persisted and source file uploads are disabled.
+  !! Set objectStorage.enabled=true with an S3-compatible provider to persist logs and enable file uploads.
 {{- end }}
 {{- if and .Values.api.autoscaling.enabled }}
   !! NOTE: HPA is enabled. Ensure metrics-server is installed in your cluster, otherwise the

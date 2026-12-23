@@ -236,16 +236,11 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
-      label: "Duplicate Review",
+      label: "Duplicates",
       link: { type: "doc", id: "duplicates/index" },
       items: [
-        "duplicates/review-queue",
-        "duplicates/patterns",
-        "duplicates/pairs",
-        "duplicates/decisions",
         "duplicates/how-matching-works",
-        "duplicates/tuning",
-        "duplicates/glossary",
+        "duplicates/settings",
       ],
     },
     {

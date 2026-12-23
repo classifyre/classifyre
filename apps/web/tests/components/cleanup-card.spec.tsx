@@ -166,13 +166,13 @@ test("rebuildable datasets explain the impact instead of warning", async ({
   ).toBeVisible();
   await cancel();
 
-  // Duplicates: queue empties but past decisions are kept — plain info line.
+  // Duplicates: all of it goes, lineage stays — plain info line.
   await firstTable
     .getByRole("row", { name: /Duplicate artefacts/ })
     .getByRole("button", { name: "Clean", exact: true })
     .click();
   await expect(
-    page.getByText("Lineage and your review decisions are kept", {
+    page.getByText("no duplicates show until the next duplicate check", {
       exact: false,
     }),
   ).toBeVisible();

@@ -58,23 +58,21 @@ describe("leads", () => {
     expect(leadReason(lead({ origin: "DUPLICATE" }))).toBe("DUPLICATE");
   });
 
-  it("filters by reason and text, and puts confirmed and identical copies first", () => {
+  it("filters by reason and text, and puts identical copies first", () => {
     const similar = lead({ importance: 0.9, value: "jane@example.com" });
     const weak = lead({ origin: "DUPLICATE", findingId: null, similarity: 0.65, assetName: "draft.docx" });
     const identical = lead({ origin: "DUPLICATE", findingId: null, similarity: 1, details: { relation: "identical_content" } });
-    const confirmed = lead({ origin: "DUPLICATE", findingId: null, similarity: 0.4, details: { verdict: "CONFIRMED" } });
-    const all = [similar, weak, identical, confirmed];
+    const all = [similar, weak, identical];
 
     expect(selectLeads(all, { origin: "ALL", query: "", sort: "relevance" }).map((l) => l.id)).toEqual([
       identical.id,
-      confirmed.id,
       similar.id,
       weak.id,
     ]);
     expect(selectLeads(all, { origin: "DUPLICATE", query: "draft", sort: "relevance" })).toEqual([weak]);
     expect(selectLeads(all, { origin: "ALL", query: "JANE@", sort: "relevance" })).toEqual([similar]);
-    expect(selectLeads(all, { origin: "ALL", query: "", sort: "newest" })[0]).toBe(confirmed);
-    expect(countByOrigin(all)).toEqual(new Map([["SEMANTIC_NEIGHBOR", 1], ["DUPLICATE", 3]]));
+    expect(selectLeads(all, { origin: "ALL", query: "", sort: "newest" })[0]).toBe(identical);
+    expect(countByOrigin(all)).toEqual(new Map([["SEMANTIC_NEIGHBOR", 1], ["DUPLICATE", 2]]));
   });
 
   it("shows a lead next to what it relates to, else where it already is", () => {
@@ -118,9 +116,6 @@ describe("leads", () => {
         }),
       ),
     ).toEqual({ kind: "shares", labels: ["EMAIL", "PERSON"], asset: "contract.txt", pct: 74 });
-    expect(leadWhy(lead({ origin: "DUPLICATE", viaAssetName: "a.pdf", details: { verdict: "CONFIRMED" } })).kind).toBe(
-      "confirmed",
-    );
     // An agent's reasoning, and a lead from before leads knew what they hang off.
     expect(leadWhy(lead({ origin: "AGENT", rationale: "Same account as H2" }))).toEqual({
       kind: "rationale",

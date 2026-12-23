@@ -119,6 +119,10 @@ import {
   mergeErrorLog,
   parseErrorLog,
 } from './runner-error-log';
+import {
+  resolveUploadedFileBytes,
+  SourceFileStorageService,
+} from '../source-file-storage.service';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
 function asJsonRecord(value: unknown): Record<string, unknown> | null {
@@ -310,6 +314,8 @@ export class CliRunnerService {
     private pause?: NamespacePauseService,
     @Optional()
     private deploymentSettings?: DeploymentSettingsService,
+    @Optional()
+    private sourceFileStorage?: SourceFileStorageService,
     @Optional()
     private queryWorker?: QueryWorkerClient,
     // Value import (see above): the event log for webhooks and other consumers.
@@ -2838,7 +2844,7 @@ export class CliRunnerService {
   private async writeNotebookFiles(sourceId: string): Promise<string | null> {
     const files = await this.prisma.uploadedSourceFile.findMany({
       where: { sourceId },
-      select: { id: true, fileName: true, data: true },
+      select: { id: true, fileName: true, storageKey: true, data: true },
       orderBy: [{ fileName: 'asc' }, { id: 'asc' }],
     });
     if (files.length === 0) return null;
@@ -2859,7 +2865,12 @@ export class CliRunnerService {
         name = `${path.basename(name, extension)}-${file.id.slice(0, 8)}${extension}`;
       }
       used.add(name);
-      await fs.writeFile(path.join(directory, name), Buffer.from(file.data));
+      const bytes = await resolveUploadedFileBytes(
+        file,
+        this.sourceFileStorage,
+        `Uploaded file ${file.id}`,
+      );
+      await fs.writeFile(path.join(directory, name), bytes);
     }
     return directory;
   }

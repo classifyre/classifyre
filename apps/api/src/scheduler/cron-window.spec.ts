@@ -1,4 +1,4 @@
-import { previousCronOccurrence } from './cron-window';
+import { cronEverFires, previousCronOccurrence } from './cron-window';
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
@@ -81,5 +81,24 @@ describe('previousCronOccurrence', () => {
     expect(iso(previousCronOccurrence('0 6 * * *', 'Mars/Olympus', now))).toBe(
       '2026-09-20T06:00:00.000Z',
     );
+  });
+});
+
+describe('cronEverFires', () => {
+  it('is false for what the scheduler cannot read', () => {
+    for (const cron of ['0 30 * * *', '0 6 * * MON', '0 6 * *'])
+      expect(cronEverFires(cron)).toBe(false);
+  });
+
+  it('is false for a day none of its months has', () => {
+    for (const cron of ['0 0 30 2 *', '0 0 31 2,4,11 *'])
+      expect(cronEverFires(cron)).toBe(false);
+    for (const cron of [
+      '0 0 29 2 *', // leap years
+      '0 0 31 2,3 *',
+      '0 0 28-31 2 *',
+      '0 0 30 2 1', // or every Monday in February
+    ])
+      expect(cronEverFires(cron)).toBe(true);
   });
 });

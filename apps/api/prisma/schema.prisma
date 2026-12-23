@@ -140,35 +140,35 @@ model QueryRun {
 /// A channel, not a right: it reads what its person may read right now,
 /// narrowed by `scopeSourceIds`/`scopeAssetIds` and minus its blocks.
 model DataConnection {
-  id              String    @id @default(uuid())
-  name            String
+  id                  String    @id @default(uuid())
+  name                String
   /// The person it belongs to (`user:<sub>`); only they ever see the password.
-  personRef       String    @map("person_ref")
+  personRef           String    @map("person_ref")
   /// What the client signs in as; unique in the workspace.
-  username        String    @unique
+  username            String    @unique
   /// SCRAM-SHA-256 verifier (RFC 5802/7677): the password is never stored.
   /// Null while an issued connection waits for its person to reveal it.
-  scramSalt       String?   @map("scram_salt")
-  scramIterations Int?      @map("scram_iterations")
-  scramStoredKey  String?   @map("scram_stored_key")
-  scramServerKey  String?   @map("scram_server_key")
+  scramSalt           String?   @map("scram_salt")
+  scramIterations     Int?      @map("scram_iterations")
+  scramStoredKey      String?   @map("scram_stored_key")
+  scramServerKey      String?   @map("scram_server_key")
   /// Last characters of the password, to tell connections apart.
-  secretPreview   String?   @map("secret_preview")
+  secretPreview       String?   @map("secret_preview")
   /// Empty all three = everything the person may read.
   scopeSourceIds      String[]  @default([]) @map("scope_source_ids")
   scopeAssetIds       String[]  @default([]) @map("scope_asset_ids")
   scopeDataProductIds String[]  @default([]) @map("scope_data_product_ids")
   /// Who gave it, when someone else did (an admin, an owner); null = made by its person.
-  issuedBy        String?   @map("issued_by")
-  revealedAt      DateTime? @map("revealed_at")
-  expiresAt       DateTime  @map("expires_at")
-  lastUsedAt      DateTime? @map("last_used_at")
-  lastUsedIp      String?   @map("last_used_ip")
-  revokedAt       DateTime? @map("revoked_at")
-  revokedBy       String?   @map("revoked_by")
-  revokeReason    String?   @map("revoke_reason")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  issuedBy            String?   @map("issued_by")
+  revealedAt          DateTime? @map("revealed_at")
+  expiresAt           DateTime  @map("expires_at")
+  lastUsedAt          DateTime? @map("last_used_at")
+  lastUsedIp          String?   @map("last_used_ip")
+  revokedAt           DateTime? @map("revoked_at")
+  revokedBy           String?   @map("revoked_by")
+  revokeReason        String?   @map("revoke_reason")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
   blocks DataConnectionBlock[]
 
@@ -334,7 +334,8 @@ model UploadedSourceFile {
   fileExtension    String   @map("file_extension")
   fileSizeBytes    Int      @map("file_size_bytes")
   contentHash      String   @map("content_hash") @db.VarChar(64)
-  data             Bytes
+  data             Bytes?
+  storageKey       String?  @map("storage_key")
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
@@ -427,9 +428,9 @@ model Asset {
   columnAnnotations         AssetColumnAnnotation[]
   rowPolicy                 AssetRowPolicy?
   qualityRules              QualityRule[]
-  dataProductOutputPort     DataProductOutputPort?  @relation("DataProductOutputPortBacking")
-  dataProductConsents DataProductInputConsent[] @relation("DataProductInputConsentAsset")
-  dataProductInputPorts     DataProductInputPort[]  @relation("DataProductInputSource")
+  dataProductOutputPort     DataProductOutputPort?     @relation("DataProductOutputPortBacking")
+  dataProductConsents       DataProductInputConsent[]  @relation("DataProductInputConsentAsset")
+  dataProductInputPorts     DataProductInputPort[]     @relation("DataProductInputSource")
 
   @@unique([sourceId, hash])
   @@index([urn])
@@ -582,49 +583,49 @@ model DataAccessRequest {
 /// consumption package owned by a team, declaring Input Ports and exposing
 /// 1..N Output Ports under `products.<slug>.<port_name>`.
 model DataProduct {
-  id               String                    @id @default(uuid())
+  id                   String    @id @default(uuid())
   /// SQL-safe identifier: `products.<slug>.<port_name>`.
-  slug             String                    @unique
-  name             String
-  description      String                    @default("") @db.Text
-  intendedAudience String                    @default("") @map("intended_audience") @db.Text
-  slaMetadata      Json                      @default("{}") @map("sla_metadata") @db.JsonB
-  ownerUserRef     String                    @map("owner_user_ref")
-  stewardUserRefs  String[]                  @default([]) @map("steward_user_refs")
+  slug                 String    @unique
+  name                 String
+  description          String    @default("") @db.Text
+  intendedAudience     String    @default("") @map("intended_audience") @db.Text
+  slaMetadata          Json      @default("{}") @map("sla_metadata") @db.JsonB
+  ownerUserRef         String    @map("owner_user_ref")
+  stewardUserRefs      String[]  @default([]) @map("steward_user_refs")
   /// The team that builds it; null while it is only proposed.
-  owningGroupId    String?                   @map("owning_group_id")
+  owningGroupId        String?   @map("owning_group_id")
   /// `proposed` | `draft` | `active` | `deprecated` | `retired`
-  lifecycleStatus  String                    @default("draft") @map("lifecycle_status")
+  lifecycleStatus      String    @default("draft") @map("lifecycle_status")
   /// `none` | `promoted` | `certified`
-  badge            String                    @default("none")
-  promotedAt       DateTime?                 @map("promoted_at")
-  promotedBy       String?                   @map("promoted_by")
-  certifiedAt      DateTime?                 @map("certified_at")
-  certifiedBy      String?                   @map("certified_by")
-  currentVersion   String                    @default("1.0.0") @map("current_version")
+  badge                String    @default("none")
+  promotedAt           DateTime? @map("promoted_at")
+  promotedBy           String?   @map("promoted_by")
+  certifiedAt          DateTime? @map("certified_at")
+  certifiedBy          String?   @map("certified_by")
+  currentVersion       String    @default("1.0.0") @map("current_version")
   /// Computed rollup: `healthy` | `degraded` | `blocked` | `unavailable` | `retired`
-  healthStatus     String                    @default("healthy") @map("health_status")
-  healthSummary    Json                      @default("{}") @map("health_summary") @db.JsonB
-  sqlGatewayOpen   Boolean                   @default(false) @map("sql_gateway_open")
-  tags             String[]                  @default([])
+  healthStatus         String    @default("healthy") @map("health_status")
+  healthSummary        Json      @default("{}") @map("health_summary") @db.JsonB
+  sqlGatewayOpen       Boolean   @default(false) @map("sql_gateway_open")
+  tags                 String[]  @default([])
   /// Guidance for people and AI agents (ODPS `context`).
-  context          Json                      @default("{}") @db.JsonB
+  context              Json      @default("{}") @db.JsonB
   /// Deprecated products: when they retire, and what to use instead.
-  sunsetAt             DateTime?             @map("sunset_at")
-  replacementProductId String?               @map("replacement_product_id")
-  deprecationNote      String?               @map("deprecation_note") @db.Text
-  sunsetRemindedAt     DateTime?             @map("sunset_reminded_at")
+  sunsetAt             DateTime? @map("sunset_at")
+  replacementProductId String?   @map("replacement_product_id")
+  deprecationNote      String?   @map("deprecation_note") @db.Text
+  sunsetRemindedAt     DateTime? @map("sunset_reminded_at")
   /// How its ports are built: `live_sql` (Classifyre runs the SQL on every
   /// read) or `external` (each port reads one table that a pipeline outside
   /// Classifyre builds). Set when it is created; ports never mix the two.
-  buildKind            String                @default("live_sql") @map("build_kind")
+  buildKind            String    @default("live_sql") @map("build_kind")
   /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
-  certificationState   String?               @map("certification_state")
-  certificationReason  String?               @map("certification_reason") @db.Text
-  createdBy        String?                   @map("created_by")
-  createdAt        DateTime                  @default(now()) @map("created_at")
-  updatedBy        String?                   @map("updated_by")
-  updatedAt        DateTime                  @updatedAt @map("updated_at")
+  certificationState   String?   @map("certification_state")
+  certificationReason  String?   @map("certification_reason") @db.Text
+  createdBy            String?   @map("created_by")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedBy            String?   @map("updated_by")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
 
   outputPorts    DataProductOutputPort[]
   inputPorts     DataProductInputPort[]
@@ -644,61 +645,61 @@ model DataProduct {
 /// Holds a 1:1 backing Asset (`sourceType = DATA_PRODUCT`) where all data-plane
 /// governance (strict-floor masks, row filters, ODCS quality, lineage) attaches.
 model DataProductOutputPort {
-  id                  String                 @id @default(uuid())
-  dataProductId       String                 @map("data_product_id")
-  portName            String                 @map("port_name")
-  displayName         String                 @map("display_name")
-  description         String                 @default("") @db.Text
+  id                  String    @id @default(uuid())
+  dataProductId       String    @map("data_product_id")
+  portName            String    @map("port_name")
+  displayName         String    @map("display_name")
+  description         String    @default("") @db.Text
   /// `live_sql` (SQL run on every read) | `external_table` (one scanned table
   /// built outside Classifyre, read with an explicit column list).
-  portType            String                 @default("live_sql") @map("port_type")
+  portType            String    @default("live_sql") @map("port_type")
   /// `external_table`: the scanned table it reads. No foreign key: a rescan
   /// that loses the table leaves the id, and the port turns unavailable.
-  targetAssetId       String?                @map("target_asset_id")
+  targetAssetId       String?   @map("target_asset_id")
   /// `external_table`: where it is built (repository, dbt model, job URL).
-  transformationUrl   String?                @map("transformation_url") @db.Text
+  transformationUrl   String?   @map("transformation_url") @db.Text
   /// `external_table`: a scanned notebook or pipeline asset that builds it.
-  linkedAssetId       String?                @map("linked_asset_id")
+  linkedAssetId       String?   @map("linked_asset_id")
   /// `external_table`: tables upstream of the target in the lineage graph.
   /// Their masks and restricted columns carry to the port; nobody is asked.
-  lineageInputs       String[]               @default([]) @map("lineage_inputs")
+  lineageInputs       String[]  @default([]) @map("lineage_inputs")
   /// `external_table`: `column` | `table` | `none`, how much lineage is known.
-  lineageCoverage     String?                @map("lineage_coverage")
+  lineageCoverage     String?   @map("lineage_coverage")
   /// `external_table`: the contracted columns as the catalog typed them when
   /// published (`[{ name, type }]`). A rescan is compared with these, never
   /// with the query engine's types.
-  targetColumns       Json?                  @map("target_columns") @db.JsonB
+  targetColumns       Json?     @map("target_columns") @db.JsonB
   /// The table readers query; null until the port is first published.
-  backingAssetId      String?                @unique @map("backing_asset_id")
-  owningGroupId       String?                @map("owning_group_id")
-  sqlDefinition       String?                @map("sql_definition") @db.Text
+  backingAssetId      String?   @unique @map("backing_asset_id")
+  owningGroupId       String?   @map("owning_group_id")
+  sqlDefinition       String?   @map("sql_definition") @db.Text
   /// Unpublished work: `{ spec, sql, sqlEdited, inputs }` (PortDraft).
-  draft               Json?                  @db.JsonB
+  draft               Json?     @db.JsonB
   /// Rises with every draft save: a stale save is refused.
-  draftVersion        Int                    @default(0) @map("draft_version")
+  draftVersion        Int       @default(0) @map("draft_version")
   /// Guidance for people and AI agents (ODPS `context`).
-  context             Json                   @default("{}") @db.JsonB
+  context             Json      @default("{}") @db.JsonB
   /// Upstream asset IDs feeding this port (kept in sync with auto-derived Input Ports).
-  inputs              String[]               @default([])
+  inputs              String[]  @default([])
   /// Output columns with lineage (`DatasetColumn[]`).
-  columns             Json                   @default("[]") @db.JsonB
+  columns             Json      @default("[]") @db.JsonB
   /// Field mappings per input (`DescribedLineage[]`).
-  lineage             Json                   @default("[]") @db.JsonB
-  revision            Int                    @default(1)
-  isRequiredForHealth Boolean                @default(true) @map("is_required_for_health")
-  sqlGatewayOverride  Boolean?               @map("sql_gateway_override")
+  lineage             Json      @default("[]") @db.JsonB
+  revision            Int       @default(1)
+  isRequiredForHealth Boolean   @default(true) @map("is_required_for_health")
+  sqlGatewayOverride  Boolean?  @map("sql_gateway_override")
   /// `draft` | `ok` | `degraded` | `blocked` | `unavailable` | `retired`
-  runtimeStatus       String                 @default("ok") @map("runtime_status")
-  unavailableAt       DateTime?              @map("unavailable_at")
-  unavailableWhy      String?                @map("unavailable_why") @db.Text
-  sampleQueries       Json                   @default("[]") @map("sample_queries") @db.JsonB
+  runtimeStatus       String    @default("ok") @map("runtime_status")
+  unavailableAt       DateTime? @map("unavailable_at")
+  unavailableWhy      String?   @map("unavailable_why") @db.Text
+  sampleQueries       Json      @default("[]") @map("sample_queries") @db.JsonB
   /// Set on the copy that serves a version at its own address,
   /// `<port_name>_v1_0_0`; null on the port itself.
-  versionId           String?                @map("version_id")
-  createdBy           String?                @map("created_by")
-  createdAt           DateTime               @default(now()) @map("created_at")
-  updatedBy           String?                @map("updated_by")
-  updatedAt           DateTime               @updatedAt @map("updated_at")
+  versionId           String?   @map("version_id")
+  createdBy           String?   @map("created_by")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedBy           String?   @map("updated_by")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
   dataProduct          DataProduct            @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   backingAsset         Asset?                 @relation("DataProductOutputPortBacking", fields: [backingAssetId], references: [id], onDelete: Cascade)
@@ -718,25 +719,25 @@ model DataProductOutputPort {
 /// An upstream dependency of a Data Product (and specific Output Port),
 /// auto-derived from SQL AST / direct table reference or declared externally.
 model DataProductInputPort {
-  id                   String                 @id @default(uuid())
-  dataProductId        String                 @map("data_product_id")
-  outputPortId         String?                @map("output_port_id")
+  id                   String    @id @default(uuid())
+  dataProductId        String    @map("data_product_id")
+  outputPortId         String?   @map("output_port_id")
   /// `catalog_asset` | `upstream_output_port` | `declared_external`
-  inputKind            String                 @default("catalog_asset") @map("input_kind")
-  sourceAssetId        String?                @map("source_asset_id")
-  upstreamOutputPortId String?                @map("upstream_output_port_id")
-  externalRefUri       String?                @map("external_ref_uri")
+  inputKind            String    @default("catalog_asset") @map("input_kind")
+  sourceAssetId        String?   @map("source_asset_id")
+  upstreamOutputPortId String?   @map("upstream_output_port_id")
+  externalRefUri       String?   @map("external_ref_uri")
   /// `auto_derived` | `manual_declared`
-  derivationMode       String                 @default("auto_derived") @map("derivation_mode")
-  isBlocked            Boolean                @default(false) @map("is_blocked")
-  blockedScopeType     String?                @map("blocked_scope_type")
-  blockedScopeId       String?                @map("blocked_scope_id")
-  blockedBy            String?                @map("blocked_by")
-  blockedAt            DateTime?              @map("blocked_at")
-  blockedReason        String?                @map("blocked_reason") @db.Text
-  owningGroupHasAccess Boolean                @default(true) @map("owning_group_has_access")
-  lastCheckedAt        DateTime               @default(now()) @map("last_checked_at")
-  createdAt            DateTime               @default(now()) @map("created_at")
+  derivationMode       String    @default("auto_derived") @map("derivation_mode")
+  isBlocked            Boolean   @default(false) @map("is_blocked")
+  blockedScopeType     String?   @map("blocked_scope_type")
+  blockedScopeId       String?   @map("blocked_scope_id")
+  blockedBy            String?   @map("blocked_by")
+  blockedAt            DateTime? @map("blocked_at")
+  blockedReason        String?   @map("blocked_reason") @db.Text
+  owningGroupHasAccess Boolean   @default(true) @map("owning_group_has_access")
+  lastCheckedAt        DateTime  @default(now()) @map("last_checked_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
 
   dataProduct        DataProduct            @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   outputPort         DataProductOutputPort? @relation("OutputPortInputs", fields: [outputPortId], references: [id], onDelete: Cascade)
@@ -754,16 +755,16 @@ model DataProductInputPort {
 /// Persists independently of Output Port edits or port additions so blocks
 /// survive edits and cannot be bypassed by adding or re-adding an Input Port.
 model DataProductBlock {
-  id            String      @id @default(uuid())
-  dataProductId String      @map("data_product_id")
+  id            String    @id @default(uuid())
+  dataProductId String    @map("data_product_id")
   /// `asset` | `source`
-  scopeType     String      @map("scope_type")
-  scopeId       String      @map("scope_id")
-  reason        String?     @db.Text
-  blockedBy     String?     @map("blocked_by")
-  blockedAt     DateTime    @default(now()) @map("blocked_at")
-  liftedBy      String?     @map("lifted_by")
-  liftedAt      DateTime?   @map("lifted_at")
+  scopeType     String    @map("scope_type")
+  scopeId       String    @map("scope_id")
+  reason        String?   @db.Text
+  blockedBy     String?   @map("blocked_by")
+  blockedAt     DateTime  @default(now()) @map("blocked_at")
+  liftedBy      String?   @map("lifted_by")
+  liftedAt      DateTime? @map("lifted_at")
 
   dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
 
@@ -778,21 +779,21 @@ model DataProductBlock {
 /// the table already. `approved` and `auto_approved` let the product, and
 /// nothing else, read the table.
 model DataProductInputConsent {
-  id            String    @id @default(uuid())
-  dataProductId String    @map("data_product_id")
-  assetId       String    @map("asset_id")
+  id                    String    @id @default(uuid())
+  dataProductId         String    @map("data_product_id")
+  assetId               String    @map("asset_id")
   /// `auto_approved` | `pending` | `approved` | `rejected`
-  status        String
+  status                String
   /// `person_role` | `group_role` | `awaiting_owner` | `owner_decision` | `existing_use`
-  reason        String
+  reason                String
   /// `OWNER` | `STEWARD` | `CUSTODIAN` | `OWNING_GROUP`, for an automatic approval.
-  basisRole     String?   @map("basis_role")
-  basisRef      String?   @map("basis_ref")
-  requestedBy   String?   @map("requested_by")
-  requestedAt   DateTime  @default(now()) @map("requested_at")
-  decidedBy     String?   @map("decided_by")
-  decidedAt     DateTime? @map("decided_at")
-  note          String?   @db.Text
+  basisRole             String?   @map("basis_role")
+  basisRef              String?   @map("basis_ref")
+  requestedBy           String?   @map("requested_by")
+  requestedAt           DateTime  @default(now()) @map("requested_at")
+  decidedBy             String?   @map("decided_by")
+  decidedAt             DateTime? @map("decided_at")
+  note                  String?   @db.Text
   /// When an owner's approval ends; null: it does not.
   expiresAt             DateTime? @map("expires_at")
   /// The columns of the table the owner agreed to (lower case JSON array);
@@ -815,23 +816,23 @@ model DataProductInputConsent {
 }
 
 model DataProductVersion {
-  id            String      @id @default(uuid())
-  dataProductId String      @map("data_product_id")
+  id            String    @id @default(uuid())
+  dataProductId String    @map("data_product_id")
   version       String
   /// `served` | `retired`. The main version is the product's `currentVersion`.
-  status        String      @default("served")
+  status        String    @default("served")
   /// Since when, and until when, the ports themselves served this version the
   /// last time; both null for one that only had its own address.
-  mainSince     DateTime?   @map("main_since")
-  mainUntil     DateTime?   @map("main_until")
-  changeSummary String      @default("") @map("change_summary") @db.Text
+  mainSince     DateTime? @map("main_since")
+  mainUntil     DateTime? @map("main_until")
+  changeSummary String    @default("") @map("change_summary") @db.Text
   /// Every port as it was, SQL included (`VersionPort[]`, product-versions.ts).
-  portsSnapshot Json        @map("ports_snapshot") @db.JsonB
-  odpsManifest  Json        @default("{}") @map("odps_manifest") @db.JsonB
-  publishedBy   String?     @map("published_by")
-  publishedAt   DateTime    @default(now()) @map("published_at")
+  portsSnapshot Json      @map("ports_snapshot") @db.JsonB
+  odpsManifest  Json      @default("{}") @map("odps_manifest") @db.JsonB
+  publishedBy   String?   @map("published_by")
+  publishedAt   DateTime  @default(now()) @map("published_at")
 
-  dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
+  dataProduct DataProduct             @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   /// The copies that keep it readable at its own address.
   keptPorts   DataProductOutputPort[]
 
@@ -843,13 +844,13 @@ model DataProductVersion {
 /// Unified group consumption grant on a Data Product, compiled into IAM
 /// `data-reader` grants on every Output Port's backing Asset.
 model DataProductGrant {
-  id            String      @id @default(uuid())
-  dataProductId String      @map("data_product_id")
-  groupId       String      @map("group_id")
-  role          String      @default("data-reader")
-  expiresAt     DateTime?   @map("expires_at")
-  grantedBy     String?     @map("granted_by")
-  createdAt     DateTime    @default(now()) @map("created_at")
+  id            String    @id @default(uuid())
+  dataProductId String    @map("data_product_id")
+  groupId       String    @map("group_id")
+  role          String    @default("data-reader")
+  expiresAt     DateTime? @map("expires_at")
+  grantedBy     String?   @map("granted_by")
+  createdAt     DateTime  @default(now()) @map("created_at")
 
   dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
 
@@ -860,20 +861,20 @@ model DataProductGrant {
 
 /// A consumer's request for their group to read a Data Product.
 model DataProductAccessRequest {
-  id             String      @id @default(uuid())
-  dataProductId  String      @map("data_product_id")
-  requesterRef   String      @map("requester_ref")
-  groupId        String      @map("group_id")
-  reason         String      @db.Text
-  durationDays   Int         @default(90) @map("duration_days")
+  id             String    @id @default(uuid())
+  dataProductId  String    @map("data_product_id")
+  requesterRef   String    @map("requester_ref")
+  groupId        String    @map("group_id")
+  reason         String    @db.Text
+  durationDays   Int       @default(90) @map("duration_days")
   /// PENDING | APPROVED | DENIED | WITHDRAWN
-  status         String      @default("PENDING")
-  decidedBy      String?     @map("decided_by")
-  decidedAt      DateTime?   @map("decided_at")
-  decisionNote   String?     @map("decision_note") @db.Text
-  grantId        String?     @map("grant_id")
-  grantExpiresAt DateTime?   @map("grant_expires_at")
-  createdAt      DateTime    @default(now()) @map("created_at")
+  status         String    @default("PENDING")
+  decidedBy      String?   @map("decided_by")
+  decidedAt      DateTime? @map("decided_at")
+  decisionNote   String?   @map("decision_note") @db.Text
+  grantId        String?   @map("grant_id")
+  grantExpiresAt DateTime? @map("grant_expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
 
   dataProduct DataProduct @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
 
@@ -884,12 +885,12 @@ model DataProductAccessRequest {
 
 /// Glossary terms bound to a Data Product for storefront discovery and semantics.
 model DataProductGlossaryTerm {
-  dataProductId  String       @map("data_product_id")
-  glossaryTermId String       @map("glossary_term_id")
+  dataProductId  String @map("data_product_id")
+  glossaryTermId String @map("glossary_term_id")
   /// `domain` (a term of the "domains" scheme) | `term`
-  role           String       @default("term")
+  role           String @default("term")
   /// The order domains were picked in; the first is the main one.
-  position       Int          @default(0)
+  position       Int    @default(0)
 
   dataProduct  DataProduct  @relation(fields: [dataProductId], references: [id], onDelete: Cascade)
   glossaryTerm GlossaryTerm @relation(fields: [glossaryTermId], references: [id], onDelete: Cascade)
@@ -1385,29 +1386,29 @@ model CustomDetectorFeedback {
 }
 
 model CustomDetector {
-  id                  String           @id @default(uuid())
-  key                 String           @unique
-  name                String
-  description         String?          @db.Text
-  pipelineSchema      Json             @map("pipeline_schema") @db.JsonB
-  isActive            Boolean          @default(true) @map("is_active")
-  version             Int              @default(1)
+  id                   String    @id @default(uuid())
+  key                  String    @unique
+  name                 String
+  description          String?   @db.Text
+  pipelineSchema       Json      @map("pipeline_schema") @db.JsonB
+  isActive             Boolean   @default(true) @map("is_active")
+  version              Int       @default(1)
   // What its findings say a column holds (GOV §5.1): confidential, personal,
   // sensitive or secret. Null classifies nothing.
-  columnClassification String?         @map("column_classification")
+  columnClassification String?   @map("column_classification")
   // The columns that protects when a finding is about the whole table (an AI
   // detector's answer, a tag). Empty: every column.
-  classifiedColumns   String[]         @default([]) @map("classified_columns")
-  lastTrainedAt       DateTime?        @map("last_trained_at")
-  lastTrainingSummary Json?            @map("last_training_summary") @db.JsonB
-  aiProviderConfigId  String?          @map("ai_provider_config_id")
+  classifiedColumns    String[]  @default([]) @map("classified_columns")
+  lastTrainedAt        DateTime? @map("last_trained_at")
+  lastTrainingSummary  Json?     @map("last_training_summary") @db.JsonB
+  aiProviderConfigId   String?   @map("ai_provider_config_id")
   // "Find in text" (SL2 §7, D10): the term this REGEX detector was generated
   // from, and a hash of the labels it was generated with. No FK on purpose:
   // deleting the term leaves the detector in place, marked orphaned.
-  generatedFromTermId String?          @map("generated_from_term_id")
-  generatedLabelsHash String?          @map("generated_labels_hash")
-  createdAt           DateTime         @default(now()) @map("created_at")
-  updatedAt           DateTime         @updatedAt @map("updated_at")
+  generatedFromTermId  String?   @map("generated_from_term_id")
+  generatedLabelsHash  String?   @map("generated_labels_hash")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
 
   aiProviderConfig AiProviderConfig?               @relation(fields: [aiProviderConfigId], references: [id], onDelete: Restrict)
   findings         Finding[]
@@ -1737,15 +1738,15 @@ model NotificationAudience {
 }
 
 model InstanceSettings {
-  id                     Int                @id @default(1)
-  mcpEnabled             Boolean            @default(true) @map("mcp_enabled")
+  id                           Int                @id @default(1)
+  mcpEnabled                   Boolean            @default(true) @map("mcp_enabled")
   /// Certify only Data Products whose inputs are all governed (design 2026-12-19).
-  certifiedNeedsGovernedInputs Boolean      @default(false) @map("certified_needs_governed_inputs")
-  language               InstanceLanguage   @default(AUTOMATIC)
-  timezone               String             @default("AUTOMATIC")
-  timeFormat             InstanceTimeFormat @default(AUTOMATIC) @map("time_format")
-  aiProviderConfigId     String?            @map("ai_provider_config_id")
-  agentAiProviderConfigId String?           @map("agent_ai_provider_config_id")
+  certifiedNeedsGovernedInputs Boolean            @default(false) @map("certified_needs_governed_inputs")
+  language                     InstanceLanguage   @default(AUTOMATIC)
+  timezone                     String             @default("AUTOMATIC")
+  timeFormat                   InstanceTimeFormat @default(AUTOMATIC) @map("time_format")
+  aiProviderConfigId           String?            @map("ai_provider_config_id")
+  agentAiProviderConfigId      String?            @map("agent_ai_provider_config_id")
 
   hfTokenEnc String? @map("hf_token_enc")
 
@@ -1756,13 +1757,13 @@ model InstanceSettings {
   maxRunnersPerSource  Int? @map("max_runners_per_source")
 
   // Suggestion generators (SL4 §9): on/off map and minimum score per kind.
-  suggestionGenerators             Json?   @map("suggestion_generators") @db.JsonB
-  suggestionMinScore               Json?   @map("suggestion_min_score") @db.JsonB
-  suggestionLinkCapPerConcept      Int     @default(200) @map("suggestion_link_cap_per_concept")
-  suggestionCooccurrenceMinSupport Int     @default(20) @map("suggestion_cooccurrence_min_support")
-  suggestionCooccurrenceMinLift    Float   @default(3) @map("suggestion_cooccurrence_min_lift")
+  suggestionGenerators             Json? @map("suggestion_generators") @db.JsonB
+  suggestionMinScore               Json? @map("suggestion_min_score") @db.JsonB
+  suggestionLinkCapPerConcept      Int   @default(200) @map("suggestion_link_cap_per_concept")
+  suggestionCooccurrenceMinSupport Int   @default(20) @map("suggestion_cooccurrence_min_support")
+  suggestionCooccurrenceMinLift    Float @default(3) @map("suggestion_cooccurrence_min_lift")
   // Thresholds the pending-proposals event already fired for, per day (SL4 R8).
-  glossaryProposalsNotified        Json?   @map("glossary_proposals_notified") @db.JsonB
+  glossaryProposalsNotified        Json? @map("glossary_proposals_notified") @db.JsonB
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2346,24 +2347,34 @@ model AssetClusterMember {
 // defaultWeight. Editing this triggers a full recompute (logged as a
 // DUPLICATES FINDER run). Defaults mirror correlation.constants.ts.
 model CorrelationConfig {
-  id               Int       @id @default(1)
-  labelWeights     Json      @default("{}") @map("label_weights") @db.JsonB
-  defaultWeight    Int       @default(1) @map("default_weight")
-  relatedMin       Decimal   @default(0.30) @map("related_min") @db.Decimal(3, 2)
-  duplicateMin     Decimal   @default(0.60) @map("duplicate_min") @db.Decimal(3, 2)
+  id                Int       @id @default(1)
+  labelWeights      Json      @default("{}") @map("label_weights") @db.JsonB
+  defaultWeight     Int       @default(1) @map("default_weight")
+  relatedMin        Decimal   @default(0.30) @map("related_min") @db.Decimal(3, 2)
+  duplicateMin      Decimal   @default(0.60) @map("duplicate_min") @db.Decimal(3, 2)
   // Values to ignore when fingerprinting (noise like Person "null"). Array of
   // { id, mode: "value"|"regex"|"label", label, value }. Applied at indexing
   // time; editing triggers a full recompute.
-  exclusions       Json      @default("[]") @map("exclusions") @db.JsonB
-  // Duplicate detection on/off (Settings → Cleanup). Off stops the post-scan
-  // check, every recompute and the review-index build, and holds the
+  exclusions        Json      @default("[]") @map("exclusions") @db.JsonB
+  // What counts as a match (Settings → Duplicates). Spelling needs values;
+  // repeated text needs embeddings.
+  matchIdentical    Boolean   @default(true) @map("match_identical")
+  matchValues       Boolean   @default(true) @map("match_values")
+  matchSpelling     Boolean   @default(true) @map("match_spelling")
+  matchRepeatedText Boolean   @default(true) @map("match_repeated_text")
+  // A value or passage found in more assets than this is no evidence.
+  commonValueMax    Int       @default(2000) @map("common_value_max")
+  // When duplicates were last checked, for the settings page.
+  lastCheckedAt     DateTime? @map("last_checked_at")
+  // Duplicate detection on/off (Settings → Duplicates). Off stops the post-scan
+  // check, every recompute and the pair-index build, and holds the
   // `correlation.scan` queue paused; the tuning above is kept either way.
   // `disabledMode` is "kept" or "deleted" (whether the results were wiped when
   // it was turned off), null while on.
-  enabled          Boolean   @default(true)
-  disabledMode     String?   @map("disabled_mode")
-  enabledChangedAt DateTime? @map("enabled_changed_at")
-  updatedAt        DateTime  @updatedAt @map("updated_at")
+  enabled           Boolean   @default(true)
+  disabledMode      String?   @map("disabled_mode")
+  enabledChangedAt  DateTime? @map("enabled_changed_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   @@map("correlation_config")
 }
@@ -2390,22 +2401,13 @@ model CorrelationPairStaging {
   @@map("correlation_pair_staging")
 }
 
-// ─── Review queue ────────────────────────────────────────────────────────────
+// ─── Pair index ──────────────────────────────────────────────────────────────
 //
-// The correlation engine produces pairs; these tables turn that output into a
-// queue with a completion state. Everything below `CorrelationPairVerdict` is
-// DERIVED — rebuilt wholesale by CorrelationService.refreshReviewIndex() after
-// every recompute — and carries no foreign keys, because a cascade fights a
-// rebuild. Verdicts are the one authored table here and outlive everything.
+// The matched pairs and what Explore, the Assets map and the breakdown need to
+// say about them. All DERIVED: rebuilt by PairIndexService after every
+// recompute, and without foreign keys, because a cascade fights a rebuild.
 
-enum CorrelationVerdict {
-  CONFIRMED
-  REJECTED
-  UNSURE
-  SPLIT
-}
-
-enum CorrelationPatternFamily {
+enum CorrelationMatchFamily {
   SHARED_LABELS
   PHONETIC
   IDENTICAL_CONTENT
@@ -2429,130 +2431,18 @@ enum CorrelationLineageRelation {
   UNKNOWN
 }
 
-// One reviewer decision about one asset pair.
-//
-// Deliberately NOT a column on Edge: scoreAndLink deletes and re-creates every
-// correlation edge on each recompute, so a verdict stored there would be erased
-// by the next scan. The asset pair survives; the edge does not.
-//
-// `scoreAtVerdict` is the score the reviewer actually saw. When the pair is
-// re-scored materially above it the decision is stale, and the UI says so
-// rather than pretending the judgement still stands.
-model CorrelationPairVerdict {
-  id             String             @id @default(uuid())
-  // Canonical order (aId < bId), matching how scoreAndLink writes edges.
-  aId            String             @map("a_id")
-  bId            String             @map("b_id")
-  verdict        CorrelationVerdict
-  // Snapshot of the pattern this pair sat in when it was decided. Patterns are
-  // rebuilt and can drift; the verdict must not.
-  patternKey     String             @map("pattern_key")
-  scoreAtVerdict Decimal            @map("score_at_verdict") @db.Decimal(4, 3)
-  batchId        String             @map("batch_id")
-  note           String?            @db.Text
-  /// `agent:autopilot` when an agent decided it, the operator otherwise. The
-  /// review queue counts human work separately: an agent clearing the safe
-  /// band must not make "work remaining" look like a person did it.
-  decidedBy      String?            @map("decided_by")
-  /// Where this decision was taken further, if anywhere. A confirmed duplicate
-  /// that went nowhere is the common case and stays null — which is exactly
-  /// what the decisions view filters on, so someone can come back later and
-  /// act on what they already judged.
-  caseId         String?            @map("case_id")
-  inquiryId      String?            @map("inquiry_id")
-  decidedAt      DateTime           @default(now()) @map("decided_at")
-
-  @@unique([aId, bId])
-  @@index([patternKey, verdict])
-  @@index([batchId])
-  @@index([decidedAt])
-  @@index([verdict, decidedAt])
-  @@map("correlation_pair_verdicts")
-}
-
-// Header row for one action, so the undo log reads as a list of decisions
-// rather than a list of 840 rows. Written for single verdicts too (pairCount 1)
-// so undo has exactly one shape.
-model CorrelationReviewBatch {
-  id           String    @id @default(uuid())
-  // confirm | reject | unsure | split | exclude
-  action       String
-  patternKey   String?   @map("pattern_key")
-  pairCount    Int       @map("pair_count")
-  clusterCount Int       @map("cluster_count")
-  assetCount   Int       @map("asset_count")
-  summary      String    @db.Text
-  // What undo has to put back: the deleted Edge for a split, the created
-  // exclusion rule id for an exclude. Null when deleting the verdicts suffices.
-  undoPayload  Json?     @map("undo_payload") @db.JsonB
-  undoneAt     DateTime? @map("undone_at")
-  createdBy    String?   @map("created_by")
-  createdAt    DateTime  @default(now()) @map("created_at")
-
-  @@index([createdAt])
-  @@map("correlation_review_batches")
-}
-
-// The level-1 list: one row per failure signature, tens of rows in total.
-//
-// Grouping pairs by the label set that matched them is what makes the estate
-// navigable — 18,140 clusters is unusable however it is sorted, but the same
-// corpus is five or six patterns, and the top one is usually a normalisation
-// rule someone can write in an afternoon.
-//
-// The three bucket arrays hold a 20-bin histogram each (bin =
-// least(19, floor(weighted * 20))), which is everything the level-1 cutoff
-// sliders need. Dragging a cutoff is therefore arithmetic in the browser, not
-// a round trip — the property that makes the page feel instant.
-model CorrelationPattern {
-  patternKey          String                   @id @map("pattern_key")
-  family              CorrelationPatternFamily
-  labels              String[]
-  pairCount           Int                      @map("pair_count")
-  clusterCount        Int                      @map("cluster_count")
-  assetCount          Int                      @map("asset_count")
-  // For NEAR_DUPLICATE_TEXT, pairCount is capped at BOILERPLATE_PAIR_CAP per
-  // group; this is the uncapped size so the row does not overstate its reach.
-  truePairCount       Int                      @map("true_pair_count")
-  avgWeighted         Decimal                  @map("avg_weighted") @db.Decimal(4, 3)
-  maxWeighted         Decimal                  @map("max_weighted") @db.Decimal(4, 3)
-  scoreBuckets        Int[]                    @map("score_buckets")
-  decidedBuckets      Int[]                    @map("decided_buckets")
-  clusterBuckets      Int[]                    @map("cluster_buckets")
-  lineagePathPairs    Int                      @map("lineage_path_pairs")
-  lineageNoPathPairs  Int                      @map("lineage_no_path_pairs")
-  lineageUnknownPairs Int                      @map("lineage_unknown_pairs")
-  // clique | star | chain | bridge | pair | mixed
-  topologyShape       String                   @map("topology_shape")
-  // THRESHOLD | EXCLUSION | MERGE | JUDGEMENT — what the bulk action offers.
-  ruleKind            String                   @map("rule_kind")
-  computedAt          DateTime                 @map("computed_at")
-
-  @@index([pairCount])
-  @@map("correlation_patterns")
-}
-
-// One row per scored pair: the seek index behind levels 2 and 3.
-//
-// Narrow on purpose. The alternative — grouping over Edge.metadata->'sharedByLabel'
-// at read time — cannot use an index, because the grouping key lives inside a
-// JsonB column with variable arity. That is a sequential scan of every
-// correlation edge on every page load and every cutoff drag, which is the same
-// mistake as the unscoped graph this queue replaces.
+// One row per matched pair, in one order (a_id < b_id). Narrow on purpose: the
+// readers filter and sort by kind and score, which cannot use an index inside
+// Edge.metadata.
 model CorrelationPairSignature {
   aId             String                     @map("a_id")
   bId             String                     @map("b_id")
-  patternKey      String                     @map("pattern_key")
-  family          CorrelationPatternFamily
-  // 3dp, unlike the 2dp copy in Edge.metadata: the queue orders by this.
+  family          CorrelationMatchFamily
+  // 3dp, unlike the 2dp copy in Edge.metadata: readers order by this.
   weighted        Decimal                    @db.Decimal(4, 3)
   sharedCount     Int                        @map("shared_count")
-  // The labels that actually matched, before patternKey truncated them to
-  // three. The pattern key is a display handle and is lossy by design; this is
-  // what the cluster rollup and the pair screen show, so a reviewer can always
-  // see what got folded together.
+  // The labels that matched.
   labels          String[]
-  clusterId       String?                    @map("cluster_id")
   sourceAId       String                     @map("source_a_id")
   sourceBId       String                     @map("source_b_id")
   lineageState    CorrelationLineageState    @map("lineage_state")
@@ -2563,57 +2453,20 @@ model CorrelationPairSignature {
   // Incremental refreshes delete by touched asset on either side
   // (`a_id = ANY OR b_id = ANY`); the PK only serves the a_id side.
   @@index([bId])
-  // "the next N undecided pairs in this pattern" as a range seek.
-  @@index([patternKey, weighted(sort: Desc)])
-  @@index([clusterId])
+  // "the strongest pairs" as a range read, without sorting millions of rows.
+  @@index([weighted(sort: Desc)])
   // No index on lineageState. It has three values across millions of rows, and
   // every query that filters on it does so as an extra AND beside a selective
-  // predicate (patternKey, clusterId) that the planner uses instead — measured
-  // at zero scans and 161 MB.
+  // predicate that the planner uses instead — measured at zero scans and
+  // 161 MB.
   @@map("correlation_pair_signatures")
-}
-
-// The level-2 list: clusters rolled up within one pattern.
-model CorrelationClusterPattern {
-  clusterId      String                  @map("cluster_id")
-  patternKey     String                  @map("pattern_key")
-  pairCount      Int                     @map("pair_count")
-  undecidedPairs Int                     @map("undecided_pairs")
-  memberCount    Int                     @map("member_count")
-  sourceCount    Int                     @map("source_count")
-  maxWeighted    Decimal                 @map("max_weighted") @db.Decimal(4, 3)
-  avgWeighted    Decimal                 @map("avg_weighted") @db.Decimal(4, 3)
-  shape          String
-  lineageState   CorrelationLineageState @map("lineage_state")
-  // The FULL label set. CorrelationPattern.labels is truncated to three for its
-  // display key, so this is where a reviewer sees what got folded together.
-  labels         String[]
-
-  @@id([clusterId, patternKey])
-  @@index([patternKey, undecidedPairs(sort: Desc), maxWeighted(sort: Desc)])
-  @@map("correlation_cluster_patterns")
-}
-
-// Nodes are SOURCES, not assets. Duplicates concentrated in one source point at
-// a real data problem with a findable root cause; duplicates spread evenly
-// across every source point at the matcher instead. That distinction is the
-// whole reason this tile exists.
-model CorrelationSourcePair {
-  // Canonical order; sourceAId == sourceBId for intra-source pairs.
-  sourceAId  String @map("source_a_id")
-  sourceBId  String @map("source_b_id")
-  pairCount  Int    @map("pair_count")
-  assetCount Int    @map("asset_count")
-
-  @@id([sourceAId, sourceBId])
-  @@map("correlation_source_pairs")
 }
 
 // Fanout-filtered value counts and weights per asset per label, as of the last
 // scoring pass.
 //
 // Materialised rather than computed on demand because the fanout filter
-// (`owners <= FANOUT_CAP`) is corpus-scoped: deciding whether one pair's values
+// (`owners <= common_value_max`) is corpus-scoped: deciding whether one pair's values
 // are distinctive requires knowing how many OTHER assets hold them, which
 // cannot be re-derived for a single pair without scanning the whole table.
 // This is what makes the "evidence against" bars in the waterfall possible.
@@ -2661,16 +2514,16 @@ enum InquiryStatus {
 // may link one or more questions (saved queries) that guide which findings are
 // relevant; evidence is pulled from those queries' matches or added manually.
 model Case {
-  id          String           @id @default(uuid())
+  id          String     @id @default(uuid())
   title       String
-  description String?          @db.Text
-  status      CaseStatus       @default(OPEN)
-  severity    Severity         @default(MEDIUM)
+  description String?    @db.Text
+  status      CaseStatus @default(OPEN)
+  severity    Severity   @default(MEDIUM)
   assignee    String?
-  createdBy   String?          @map("created_by")
-  conclusion  String?          @db.Text
-  createdAt   DateTime         @default(now()) @map("created_at")
-  updatedAt   DateTime         @updatedAt @map("updated_at")
+  createdBy   String?    @map("created_by")
+  conclusion  String?    @db.Text
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
 
   // Automatic clean-up (CaseCleanupService). Each rule is off by default: a
   // case that loses evidence by itself is a surprise unless the investigator
@@ -2833,11 +2686,11 @@ model CaseEvent {
 // matches) AND type matches, where an empty list for a dimension means "any".
 // findingTypeRegex is evaluated in the app (findingType is dynamic for CUSTOM).
 model Inquiry {
-  id          String           @id @default(uuid())
+  id          String        @id @default(uuid())
   title       String
-  description String?          @db.Text
-  status      InquiryStatus    @default(ACTIVE)
-  createdBy   String?          @map("created_by")
+  description String?       @db.Text
+  status      InquiryStatus @default(ACTIVE)
+  createdBy   String?       @map("created_by")
 
   matchAllSources      Boolean        @default(false) @map("match_all_sources")
   sourceIds            String[]       @map("source_ids")
@@ -3361,34 +3214,34 @@ enum AgentReviewStatus {
 }
 
 model Agent {
-  id                 String         @id @default(uuid())
+  id                 String           @id @default(uuid())
   name               String
-  description        String?        @db.Text
-  category           AgentCategory  @default(CUSTOM)
-  templateId         String?        @map("template_id")
+  description        String?          @db.Text
+  category           AgentCategory    @default(CUSTOM)
+  templateId         String?          @map("template_id")
   // Keycloak subject of the creator. Immutable; agents always run as their owner.
-  ownerSub           String         @map("owner_sub")
-  status             AgentStatus    @default(ACTIVE)
-  instructions       String         @db.Text
+  ownerSub           String           @map("owner_sub")
+  status             AgentStatus      @default(ACTIVE)
+  instructions       String           @db.Text
   // Domain event selectors (same format as webhooks, e.g. "access_request.created", "scan.*").
-  eventTypes         String[]       @default([]) @map("event_types")
-  scopeType          AgentScopeType @default(WORKSPACE) @map("scope_type")
-  scopeSourceIds     String[]       @default([]) @map("scope_source_ids")
-  scopeAssetIds      String[]       @default([]) @map("scope_asset_ids")
+  eventTypes         String[]         @default([]) @map("event_types")
+  scopeType          AgentScopeType   @default(WORKSPACE) @map("scope_type")
+  scopeSourceIds     String[]         @default([]) @map("scope_source_ids")
+  scopeAssetIds      String[]         @default([]) @map("scope_asset_ids")
   // Selected simple action groups ("access_requests:write", "assets:read", ...).
-  toolGroups         String[]       @default([]) @map("tool_groups")
+  toolGroups         String[]         @default([]) @map("tool_groups")
   // Optional individual MCP tool names beyond the selected groups.
-  extraToolNames     String[]       @default([]) @map("extra_tool_names")
-  aiProviderConfigId String?        @map("ai_provider_config_id")
-  maxRunsPerHour     Int            @default(20) @map("max_runs_per_hour")
-  lastTriggeredAt    DateTime?      @map("last_triggered_at")
+  extraToolNames     String[]         @default([]) @map("extra_tool_names")
+  aiProviderConfigId String?          @map("ai_provider_config_id")
+  maxRunsPerHour     Int              @default(20) @map("max_runs_per_hour")
+  lastTriggeredAt    DateTime?        @map("last_triggered_at")
   lastRunStatus      AgentRunOutcome? @map("last_run_status")
-  lastRunSummary     String?        @map("last_run_summary") @db.Text
-  lastError          String?        @map("last_error") @db.Text
+  lastRunSummary     String?          @map("last_run_summary") @db.Text
+  lastError          String?          @map("last_error") @db.Text
   // Soft delete keeps agent names resolvable in Settings -> Activity history.
-  deletedAt          DateTime?      @map("deleted_at")
-  createdAt          DateTime       @default(now()) @map("created_at")
-  updatedAt          DateTime       @updatedAt @map("updated_at")
+  deletedAt          DateTime?        @map("deleted_at")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
 
   aiProviderConfig AiProviderConfig?  @relation("AgentAiProviderOverride", fields: [aiProviderConfigId], references: [id], onDelete: SetNull)
   usageRecords     AgentUsageRecord[]
@@ -3494,29 +3347,29 @@ enum GlossaryRelationType {
 }
 
 model GlossaryTerm {
-  id                String                  @id @default(uuid())
+  id                String                    @id @default(uuid())
   // Canonical name. Unique per scheme for CONCEPTs only, case-insensitively,
   // through a partial index Prisma cannot express (migration
   // 20261001120000_glossary_model):
   //   glossary_terms_concept_scheme_term_key
   //     ON (COALESCE(scheme_id, ''), lower(term)) WHERE kind = 'CONCEPT'
   term              String
-  aliases           String[]                @default([])
+  aliases           String[]                  @default([])
   // Agent-suggested aliases stay out of lookup until an operator accepts them.
-  proposedAliases   String[]                @default([]) @map("proposed_aliases")
-  entityType        GlossaryEntityType      @default(TERM) @map("entity_type")
-  notes             String?                 @db.Text
-  origin            GlossaryOrigin          @default(OPERATOR)
+  proposedAliases   String[]                  @default([]) @map("proposed_aliases")
+  entityType        GlossaryEntityType        @default(TERM) @map("entity_type")
+  notes             String?                   @db.Text
+  origin            GlossaryOrigin            @default(OPERATOR)
   // The approval stamp: APPROVED <=> approvedAt is set (SL1 R6).
-  approvedAt        DateTime?               @map("approved_at")
-  approvedBy        String?                 @map("approved_by")
+  approvedAt        DateTime?                 @map("approved_at")
+  approvedBy        String?                   @map("approved_by")
   // Content hash of "term + aliases + codes + definition + notes" in the
   // shared embedding store (hidden aliases excluded, SL1 R7).
-  embedContentHash  String?                 @map("embed_content_hash")
+  embedContentHash  String?                   @map("embed_content_hash")
   columnAnnotations AssetColumnAnnotation[]
   dataProducts      DataProductGlossaryTerm[]
-  createdAt         DateTime                @default(now()) @map("created_at")
-  updatedAt         DateTime                @updatedAt @map("updated_at")
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
 
   kind          GlossaryTermKind @default(CONCEPT)
   // Stable reference (contract C8): ^[a-z0-9][a-z0-9._-]{0,99}$. A renamed
@@ -4303,23 +4156,23 @@ model AuditEvent {
 /// `dispatchedAt` once all of them took it. Pruned after
 /// DOMAIN_EVENT_RETENTION_DAYS (30).
 model DomainEvent {
-  id             String    @id @default(uuid())
+  id           String    @id @default(uuid())
   /// `resource.action` from events/domain-event-catalog.ts, e.g. `source.updated`.
-  type           String    @db.VarChar(80)
-  occurredAt     DateTime  @default(now()) @map("occurred_at")
+  type         String    @db.VarChar(80)
+  occurredAt   DateTime  @default(now()) @map("occurred_at")
   /// Actor reference (identity/actor-ref.ts); null when nobody can be named.
-  actorRef       String?   @map("actor_ref")
+  actorRef     String?   @map("actor_ref")
   /// person | agent | integration | system
-  actorKind      String    @default("system") @map("actor_kind")
+  actorKind    String    @default("system") @map("actor_kind")
   /// rest | mcp | sql | system
-  channel        String    @default("system")
-  subjectType    String?   @map("subject_type")
-  subjectId      String?   @map("subject_id")
-  subjectName    String?   @map("subject_name")
+  channel      String    @default("system")
+  subjectType  String?   @map("subject_type")
+  subjectId    String?   @map("subject_id")
+  subjectName  String?   @map("subject_name")
   /// Workspace-relative link to the subject (`/sources/<id>`), if it has a page.
-  subjectPath    String?   @map("subject_path")
-  data           Json      @default("{}") @db.JsonB
-  dispatchedAt   DateTime? @map("dispatched_at")
+  subjectPath  String?   @map("subject_path")
+  data         Json      @default("{}") @db.JsonB
+  dispatchedAt DateTime? @map("dispatched_at")
 
   @@index([dispatchedAt, occurredAt])
   @@index([type, occurredAt(sort: Desc)])

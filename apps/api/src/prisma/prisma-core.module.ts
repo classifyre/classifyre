@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { PrismaClientManager } from './prisma-client-manager';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { NamespacePurgeService } from '../registry/namespace-purge.service';
+import { SourceFileStorageService } from '../source-file-storage.service';
 
 /**
  * Makes the shared {@link PrismaClientManager} available in every module.
@@ -16,11 +17,13 @@ import { NamespacePurgeService } from '../registry/namespace-purge.service';
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,
+    SourceFileStorageService,
   ],
   exports: [
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,
+    SourceFileStorageService,
   ],
 })
 export class PrismaCoreModule {}

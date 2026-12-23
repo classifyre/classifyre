@@ -9,8 +9,8 @@ import { LABEL_WEIGHTS } from './correlation.constants';
  * 1, and the config resolver read only the stored map. So on every instance
  * that had never opened the tuning screen, LABEL_WEIGHTS was dead code: an
  * email match and a country-code match both scored 1, the weighted overlap was
- * a plain count of shared values, and every "match weight" the review queue
- * shows — the histogram, the cutoffs, the waterfall bars — was computed from
+ * a plain count of shared values, and every "match weight" the breakdown
+ * shows was computed from
  * weights nobody chose.
  */
 describe('label weights fall back to the shipped defaults', () => {
@@ -77,7 +77,7 @@ describe('label weights fall back to the shipped defaults', () => {
   it('ships the same table to the scoring SQL as to weightOf', async () => {
     prisma.correlationConfig.findUnique.mockResolvedValue(null);
     const cfg = await resolve();
-    // rawWeights is serialised into the scoring and review-index queries. If
+    // rawWeights is serialised into the scoring and pair-index queries. If
     // it disagreed with weightOf, the waterfall bars would not add up to the
     // score printed above them.
     for (const label of Object.keys(LABEL_WEIGHTS)) {

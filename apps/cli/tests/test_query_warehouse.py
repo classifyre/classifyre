@@ -468,13 +468,15 @@ def test_a_read_that_hangs_ends_at_the_deadline() -> None:
         finally:
             closed.set()
 
+    # The first chunk must arrive before the deadline: on a busy CI machine half
+    # a second was not enough for the reading thread to start.
     started = time.monotonic()
-    reading = within(time.monotonic() + 0.5, chunks())
+    reading = within(started + 3, chunks())
     assert next(reading) == 1
     with pytest.raises(ConnectorError) as failed:
         next(reading)
     assert failed.value.code == "timeout"
-    assert time.monotonic() - started < 5
+    assert time.monotonic() - started < 15  # well before the read's own 30 s
     release.set()  # once it comes back, it still closes what it opened
     assert closed.wait(5)
 

@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { CleanupCard } from "@/components/maintenance/cleanup-card";
-import { ServerConfigContext } from "@/components/server-config-provider";
+import {
+  DEFAULT_SERVER_CONFIG,
+  ServerConfigContext,
+} from "@/components/server-config-provider";
 import { InstanceSettingsProvider } from "@/components/instance-settings-provider";
 
 /**
@@ -12,7 +15,7 @@ import { InstanceSettingsProvider } from "@/components/instance-settings-provide
 export function CleanupCardHarness() {
   return (
     <ServerConfigContext.Provider
-      value={{ logsPersisted: false }}
+      value={{ ...DEFAULT_SERVER_CONFIG, logsPersisted: false }}
     >
       <InstanceSettingsProvider>
         <CleanupCard />

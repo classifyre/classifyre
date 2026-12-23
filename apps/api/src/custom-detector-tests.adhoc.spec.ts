@@ -9,7 +9,11 @@ describe('CustomDetectorTestsService ad-hoc batches', () => {
     pipelineSchema: { type: 'IMAGE_CLASSIFICATION', model: 'org/model' },
   };
 
-  function createService(asset: unknown = null, uploadedFile: unknown = null) {
+  function createService(
+    asset: unknown = null,
+    uploadedFile: unknown = null,
+    sourceFileStorage?: { get: jest.Mock },
+  ) {
     const prisma = {
       asset: { findUnique: jest.fn().mockResolvedValue(asset) },
       uploadedSourceFile: {
@@ -24,6 +28,9 @@ describe('CustomDetectorTestsService ad-hoc batches', () => {
     const service = new CustomDetectorTestsService(
       prisma as unknown as PrismaService,
       customDetectors as unknown as CustomDetectorsService,
+      undefined,
+      undefined,
+      sourceFileStorage as never,
     );
     return { service, prisma };
   }
@@ -98,5 +105,32 @@ describe('CustomDetectorTestsService ad-hoc batches', () => {
         sandboxFile: { sourceId: 'source-1', fileId: 'file-1' },
       }),
     ]);
+  });
+
+  it('loads S3-backed sandbox sample bytes from object storage', async () => {
+    const sourceFileStorage = {
+      get: jest.fn().mockResolvedValue(Buffer.from('png-bytes')),
+    };
+    const { service, prisma } = createService(
+      null,
+      {
+        storageKey: 'ns_1/source-1/file-1',
+        data: null,
+        fileSizeBytes: 9,
+      },
+      sourceFileStorage,
+    );
+
+    const bytes: Buffer = await (service as any).loadSandboxSampleBytes({
+      sourceId: 'source-1',
+      fileId: 'file-1',
+    });
+
+    expect(prisma.uploadedSourceFile.findFirst).toHaveBeenCalledWith({
+      where: { sourceId: 'source-1', id: 'file-1' },
+      select: { storageKey: true, data: true, fileSizeBytes: true },
+    });
+    expect(sourceFileStorage.get).toHaveBeenCalledWith('ns_1/source-1/file-1');
+    expect(bytes.toString()).toBe('png-bytes');
   });
 });

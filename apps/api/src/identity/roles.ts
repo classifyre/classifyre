@@ -84,13 +84,13 @@ export const BUILT_IN_ROLES = [
     scope: 'workspace',
     capabilities: [
       ...VIEWS,
-      // Entities and duplicates are decided on values.
+      // Entities and duplicate settings are decided on values.
       'finding.content',
       'agent.use',
       'glossary.edit',
       'glossary.approve',
       'entity.manage',
-      'correlation.review',
+      'correlation.manage',
       'asset.govern',
     ],
   },

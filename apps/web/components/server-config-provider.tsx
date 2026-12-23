@@ -11,6 +11,8 @@ import type { ServerConfig } from "@/lib/server-config";
 // layout renders (ai-health, …) can read it without an import cycle.
 export const DEFAULT_SERVER_CONFIG: ServerConfig = {
   logsPersisted: true,
+  fileUploadsEnabled: true,
+  fileUploadsDisabledReason: null,
 };
 
 export const ServerConfigContext = React.createContext<ServerConfig>(

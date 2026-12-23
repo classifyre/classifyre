@@ -1,0 +1,8 @@
+# Throwaway credentials for local dev object storage, reachable only inside the
+# k3d cluster via ClusterIP. Never reuse these credentials outside local dev.
+image: chrislusf/seaweedfs:latest
+accessKeyId: dev-access-key
+secretAccessKey: dev-secret-key-0123456789
+persistence:
+  enabled: true
+  size: 2Gi

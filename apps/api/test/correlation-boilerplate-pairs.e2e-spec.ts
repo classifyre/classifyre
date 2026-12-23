@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import { CorrelationReviewIndexService } from '../src/correlation/review/correlation-review-index.service';
+import { PairIndexService } from '../src/correlation/pair-index.service';
 import { createTestApp, TestApp } from './create-test-app';
 
 // 2026-09-10: one 43k-member boilerplate group projected ~920M pairs. The
@@ -11,13 +11,22 @@ import { createTestApp, TestApp } from './create-test-app';
 describe('Correlation boilerplate pair projection (e2e)', () => {
   let ctx: TestApp;
 
-  // Oversized enough that the old code cannot finish: 20k members project
-  // 200M pairs (tens of GB of sort spill, minutes of runtime). The fixed code
-  // pre-caps each group to 1,000 ranked assets, so at most 500k pairs.
+  // Wide enough to be a template sentence: refused whole, because more assets
+  // hold it than the "too common" limit allows.
   const GIANT_MEMBERS = 20000;
+  // As wide as that limit lets through: pre-capped to 1,000 ranked assets, so
+  // at most 500k projected pairs, of which 200 are kept.
+  const WIDE_MEMBERS = 2000;
   const SMALL_MEMBERS = 5;
   const GIANT_GH = '9'.repeat(64);
+  const WIDE_GH = 'b'.repeat(64);
   const SMALL_GH = 'a'.repeat(64);
+  const OPTIONS = {
+    labelWeights: {},
+    defaultWeight: 0,
+    commonValueMax: 2000,
+    matchRepeatedText: true,
+  };
   // 2GB separates the two regimes by an order of magnitude: the fixed query
   // spills tens of MB, the old one tens of GB.
   const MAX_TEMP_BYTES = 2 * 1024 * 1024 * 1024;
@@ -30,10 +39,10 @@ describe('Correlation boilerplate pair projection (e2e)', () => {
     await ctx.close();
   });
 
-  it('finishes fast on an oversized group, caps output, keeps small groups intact', async () => {
+  it('finishes fast on an oversized group, caps output, keeps small groups whole', async () => {
     if (ctx.isRemote || !ctx.prisma) return;
     const prisma = ctx.prisma;
-    const total = GIANT_MEMBERS + SMALL_MEMBERS;
+    const total = GIANT_MEMBERS + WIDE_MEMBERS + SMALL_MEMBERS;
 
     // Self-cleaning: the schema survives across reruns, and leftover seed rows
     // would change the group sizes the assertions below depend on.
@@ -73,38 +82,29 @@ describe('Correlation boilerplate pair projection (e2e)', () => {
       SELECT f.id, ${space.id},
              CASE WHEN g <= ${SMALL_MEMBERS}
                   THEN 100000 - g ELSE ${total} - g END,
-             CASE WHEN g <= ${SMALL_MEMBERS} THEN ${SMALL_GH} ELSE ${GIANT_GH} END,
+             CASE WHEN g <= ${SMALL_MEMBERS} THEN ${SMALL_GH}
+                  WHEN g <= ${SMALL_MEMBERS + WIDE_MEMBERS} THEN ${WIDE_GH}
+                  ELSE ${GIANT_GH} END,
              now()
       FROM (SELECT id, row_number() OVER () AS rn FROM findings
             WHERE source_id = ${source.id}) f
       JOIN generate_series(1, ${total}) g ON g = f.rn`);
 
     const tempBefore = await tempBytes(prisma);
-    await ctx
-      .get(CorrelationReviewIndexService)
-      .refresh({ labelWeights: {}, defaultWeight: 0 });
+    await ctx.get(PairIndexService).refresh(OPTIONS);
     const tempAfter = await tempBytes(prisma);
     expect(tempAfter - tempBefore).toBeLessThan(MAX_TEMP_BYTES);
 
-    const rows = await prisma.$queryRaw<{ pattern: string; count: bigint }[]>(
-      Prisma.sql`SELECT pattern_key AS pattern, COUNT(*)::bigint AS count
-                 FROM correlation_pair_signatures
-                 WHERE family = 'NEAR_DUPLICATE_TEXT'
-                 GROUP BY pattern_key`,
-    );
-    const byPattern = new Map(rows.map((r) => [r.pattern, Number(r.count)]));
-    // Oversized group: output capped, never the 200M-pair explosion.
-    expect(byPattern.get(`boilerplate:${GIANT_GH.slice(0, 8)}`)).toBe(200);
-    // Small group: every pair survives, exactly as before the fix.
-    expect(byPattern.get(`boilerplate:${SMALL_GH.slice(0, 8)}`)).toBe(
-      (SMALL_MEMBERS * (SMALL_MEMBERS - 1)) / 2,
-    );
+    const pairs = await pairsByGroup(prisma);
+    expect(pairs.get(GIANT_GH)).toBeUndefined();
+    expect(pairs.get(WIDE_GH)).toBe(200);
+    // Small group: every pair survives.
+    expect(pairs.get(SMALL_GH)).toBe((SMALL_MEMBERS * (SMALL_MEMBERS - 1)) / 2);
   }, 180000);
 
   it('incremental refresh rewrites only touched groups and leaves the rest alone', async () => {
     if (ctx.isRemote || !ctx.prisma) return;
     const prisma = ctx.prisma;
-    const smallPattern = `boilerplate:${SMALL_GH.slice(0, 8)}`;
 
     const smallAssets = await prisma.$queryRaw<{ id: string }[]>(
       Prisma.sql`SELECT DISTINCT f.asset_id AS id
@@ -114,44 +114,53 @@ describe('Correlation boilerplate pair projection (e2e)', () => {
     );
     expect(smallAssets).toHaveLength(SMALL_MEMBERS);
 
-    // Simulate drift: drop the small group's pairs and remember the giant
+    // Simulate drift: drop the small group's pairs and remember the wide
     // group's watermark. An incremental refresh must restore exactly the
     // touched group and not rewrite anything else.
-    await prisma.$executeRaw(
-      Prisma.sql`DELETE FROM correlation_pair_signatures
-                 WHERE pattern_key = ${smallPattern}`,
-    );
-    const [before] = await prisma.$queryRaw<{ max: Date | null }[]>(
-      Prisma.sql`SELECT MAX(computed_at) AS max
-                 FROM correlation_pair_signatures
-                 WHERE pattern_key = ${`boilerplate:${GIANT_GH.slice(0, 8)}`}`,
-    );
-
-    await ctx.get(CorrelationReviewIndexService).refresh({
-      labelWeights: {},
-      defaultWeight: 0,
-      touchedAssetIds: smallAssets.map((a) => a.id),
+    const ids = smallAssets.map((a) => a.id);
+    await prisma.correlationPairSignature.deleteMany({
+      where: { aId: { in: ids } },
     });
+    const watermark = () =>
+      prisma.correlationPairSignature.aggregate({
+        where: { aId: { notIn: ids } },
+        _max: { computedAt: true },
+      });
+    const before = await watermark();
 
-    const rows = await prisma.$queryRaw<{ pattern: string; count: bigint }[]>(
-      Prisma.sql`SELECT pattern_key AS pattern, COUNT(*)::bigint AS count
-                 FROM correlation_pair_signatures
-                 WHERE family = 'NEAR_DUPLICATE_TEXT'
-                 GROUP BY pattern_key`,
-    );
-    const byPattern = new Map(rows.map((r) => [r.pattern, Number(r.count)]));
-    expect(byPattern.get(smallPattern)).toBe(
-      (SMALL_MEMBERS * (SMALL_MEMBERS - 1)) / 2,
-    );
-    expect(byPattern.get(`boilerplate:${GIANT_GH.slice(0, 8)}`)).toBe(200);
-    const [after] = await prisma.$queryRaw<{ max: Date | null }[]>(
-      Prisma.sql`SELECT MAX(computed_at) AS max
-                 FROM correlation_pair_signatures
-                 WHERE pattern_key = ${`boilerplate:${GIANT_GH.slice(0, 8)}`}`,
-    );
-    expect(after.max?.getTime()).toBe(before.max?.getTime());
+    await ctx
+      .get(PairIndexService)
+      .refresh({ ...OPTIONS, touchedAssetIds: ids });
+
+    const pairs = await pairsByGroup(prisma);
+    expect(pairs.get(SMALL_GH)).toBe((SMALL_MEMBERS * (SMALL_MEMBERS - 1)) / 2);
+    expect(pairs.get(WIDE_GH)).toBe(200);
+    expect(await watermark()).toEqual(before);
+  }, 180000);
+
+  it('drops repeated-text pairs once they no longer count', async () => {
+    if (ctx.isRemote || !ctx.prisma) return;
+    await ctx
+      .get(PairIndexService)
+      .refresh({ ...OPTIONS, matchRepeatedText: false });
+    expect((await pairsByGroup(ctx.prisma)).size).toBe(0);
   }, 180000);
 });
+
+/** Repeated-text pairs by the group their first asset belongs to. */
+async function pairsByGroup(
+  prisma: NonNullable<TestApp['prisma']>,
+): Promise<Map<string, number>> {
+  const rows = await prisma.$queryRaw<{ gh: string; count: bigint }[]>(
+    Prisma.sql`SELECT a.duplicate_group_hash AS gh, COUNT(*)::bigint AS count
+               FROM correlation_pair_signatures s
+               JOIN findings f ON f.asset_id = s.a_id
+               JOIN finding_evidence_analyses a ON a.finding_id = f.id
+               WHERE s.family = 'NEAR_DUPLICATE_TEXT'
+               GROUP BY 1`,
+  );
+  return new Map(rows.map((r) => [r.gh, Number(r.count)]));
+}
 
 async function tempBytes(
   prisma: NonNullable<TestApp['prisma']>,

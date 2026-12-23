@@ -55,12 +55,13 @@ function service(rules: object[], queries: object = {}) {
       }),
     },
   };
+  const notifier = { qualityFailing: jest.fn() };
   const quality = new QualityService(
     prisma as never,
     queries as never,
-    { qualityFailing: jest.fn() } as never,
+    notifier as never,
   );
-  return { quality, results, prisma };
+  return { quality, results, prisma, notifier };
 }
 
 describe('rules that could not be measured', () => {
@@ -234,5 +235,89 @@ describe('two runs of one rule that begin to fail at the same moment', () => {
         data: expect.objectContaining({ status: 'done', failed: 2 }),
       }),
     );
+  });
+});
+
+describe('a finding resolved before, when two runs begin to fail at once', () => {
+  const reopen = async (count: number) => {
+    const made = service(
+      [
+        rule('r1', 'HIGH', {
+          asset: {
+            id: 'a1',
+            sourceId: 's1',
+            externalUrl: '',
+            metadata: { columns: [{ name: 'email', type: 'VARCHAR' }] },
+          },
+        }),
+      ],
+      {
+        tableName: () => Promise.resolve('s.p.orders'),
+        createSystem: (input: { onDone: (id: string) => Promise<void> }) => {
+          setTimeout(() => void input.onDone('run1'), 0);
+          return Promise.resolve({ id: 'run1' });
+        },
+        systemResult: () =>
+          Promise.resolve({
+            status: 'SUCCESS',
+            csv: 'q__rows,q_0\n10,1\n',
+            error: null,
+          }),
+      },
+    );
+    const { prisma, quality, notifier } = made;
+    const update = jest.fn().mockResolvedValue({});
+    const updateMany = jest.fn().mockResolvedValue({ count });
+    Object.assign(prisma.finding, { update, updateMany });
+    prisma.finding.findUnique.mockResolvedValue({
+      id: 'f0',
+      status: 'RESOLVED',
+      history: [],
+    });
+    const finished = new Promise<void>((resolve) =>
+      quality.onEvaluationFinished(() => resolve()),
+    );
+    await quality.evaluate(['a1'], 'manual');
+    await finished;
+    return { update, updateMany, notifier };
+  };
+
+  it('is reopened and announced by the run that gets there first', async () => {
+    const { update, updateMany, notifier } = await reopen(1);
+    expect(updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'f0', status: 'RESOLVED' },
+        data: expect.objectContaining({ status: 'OPEN' }),
+      }),
+    );
+    expect(update).not.toHaveBeenCalled();
+    expect(notifier.qualityFailing).toHaveBeenCalledTimes(1);
+  });
+
+  it('only gets the measurement of the other', async () => {
+    const { update, notifier } = await reopen(0);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'f0' },
+      data: expect.not.objectContaining({ status: 'OPEN' }),
+    });
+    expect(notifier.qualityFailing).not.toHaveBeenCalled();
+  });
+});
+
+describe('turning a rule off', () => {
+  const save = async (enabled: boolean) => {
+    const { quality, prisma } = service([]);
+    Object.assign(prisma.qualityRule, {
+      update: jest.fn().mockResolvedValue({ id: 'r', assetId: 'a1' }),
+    });
+    const told = jest.fn();
+    quality.onEvaluationFinished(told);
+    await quality.update('r', rule('r', 'HIGH', { enabled }) as never);
+    return told;
+  };
+
+  it('tells who follows the quality, since no run will', async () => {
+    expect(await save(false)).toHaveBeenCalledWith(['a1']);
+    expect(await save(true)).not.toHaveBeenCalled();
   });
 });

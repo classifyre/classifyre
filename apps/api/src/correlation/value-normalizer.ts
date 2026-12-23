@@ -88,7 +88,7 @@ export function isPhoneticEligible(label: string): boolean {
   // A Tag finding's value is the reason a connector wrote ("aufgelöst am
   // 31.10.2001 — Nachfolger: …"), not a name. Templated reasons are
   // phonetically near-identical across unrelated assets, and matching them
-  // filled duplicate review with 3,556 same-detector pairs of pure noise
+  // filled duplicates with 3,556 same-detector pairs of pure noise
   // (GENESIS field report P6). Exact values still correlate.
   if (key.startsWith('tag_')) return false;
   return !NON_PHONETIC_LABELS.has(key);

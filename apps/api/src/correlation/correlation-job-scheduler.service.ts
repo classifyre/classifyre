@@ -141,7 +141,7 @@ export class CorrelationJobScheduler {
    *
    * Surfaced to callers so a config response can say when the change actually
    * takes effect. Tuning is applied while a scan indexes an asset's correlation
-   * values, so until that recompute runs the review queue still reflects the
+   * values, so until that recompute runs duplicates still reflect the
    * OLD weights — which is exactly why one re-weighting looked instant (a scan
    * happened to be running) and the next looked like it did nothing.
    */

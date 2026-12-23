@@ -46,6 +46,36 @@ export interface UpdateCorrelationConfigDto {
      */
     duplicateMin?: number;
     /**
+     * Files with the same bytes are duplicates
+     * @type {boolean}
+     * @memberof UpdateCorrelationConfigDto
+     */
+    matchIdentical?: boolean;
+    /**
+     * Score assets that share detected values
+     * @type {boolean}
+     * @memberof UpdateCorrelationConfigDto
+     */
+    matchValues?: boolean;
+    /**
+     * Also count values that only sound or look alike
+     * @type {boolean}
+     * @memberof UpdateCorrelationConfigDto
+     */
+    matchSpelling?: boolean;
+    /**
+     * Also match assets repeating the same passage
+     * @type {boolean}
+     * @memberof UpdateCorrelationConfigDto
+     */
+    matchRepeatedText?: boolean;
+    /**
+     * Ignore values and passages found in more assets than this. The maximum is a safety limit: above it one value can project more pairs than the disk holds.
+     * @type {number}
+     * @memberof UpdateCorrelationConfigDto
+     */
+    commonValueMax?: number;
+    /**
      * Per-label weight overrides ({ label: weight })
      * @type {{ [key: string]: number; }}
      * @memberof UpdateCorrelationConfigDto
@@ -79,6 +109,11 @@ export function UpdateCorrelationConfigDtoFromJSONTyped(json: any, ignoreDiscrim
         'defaultWeight': json['defaultWeight'] == null ? undefined : json['defaultWeight'],
         'relatedMin': json['relatedMin'] == null ? undefined : json['relatedMin'],
         'duplicateMin': json['duplicateMin'] == null ? undefined : json['duplicateMin'],
+        'matchIdentical': json['matchIdentical'] == null ? undefined : json['matchIdentical'],
+        'matchValues': json['matchValues'] == null ? undefined : json['matchValues'],
+        'matchSpelling': json['matchSpelling'] == null ? undefined : json['matchSpelling'],
+        'matchRepeatedText': json['matchRepeatedText'] == null ? undefined : json['matchRepeatedText'],
+        'commonValueMax': json['commonValueMax'] == null ? undefined : json['commonValueMax'],
         'labelWeights': json['labelWeights'] == null ? undefined : json['labelWeights'],
         'exclusions': json['exclusions'] == null ? undefined : ((json['exclusions'] as Array<any>).map(ExclusionRuleDtoFromJSON)),
     };
@@ -98,6 +133,11 @@ export function UpdateCorrelationConfigDtoToJSONTyped(value?: UpdateCorrelationC
         'defaultWeight': value['defaultWeight'],
         'relatedMin': value['relatedMin'],
         'duplicateMin': value['duplicateMin'],
+        'matchIdentical': value['matchIdentical'],
+        'matchValues': value['matchValues'],
+        'matchSpelling': value['matchSpelling'],
+        'matchRepeatedText': value['matchRepeatedText'],
+        'commonValueMax': value['commonValueMax'],
         'labelWeights': value['labelWeights'],
         'exclusions': value['exclusions'] == null ? undefined : ((value['exclusions'] as Array<any>).map(ExclusionRuleDtoToJSON)),
     };

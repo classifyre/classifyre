@@ -866,6 +866,7 @@ const HOURS_IN: Record<string, number> = {
 function deriveFromSla(
   entries: unknown[],
   tableNames: readonly string[],
+  columnNames: ReadonlySet<string>,
   rules: PlannedRule[],
   reader: RuleReader,
 ): void {
@@ -910,9 +911,13 @@ function deriveFromSla(
     const id = asText(sla.id);
     const schedule = scheduleOf(sla, id ?? property, path, reader);
     for (const element of elements) {
-      const table = tableNames.find((name) => element.startsWith(`${name}.`));
+      // A column may have a dot in its own name (`address.city`).
+      const own = columnNames.has(element);
+      const table = own
+        ? undefined
+        : tableNames.find((name) => element.startsWith(`${name}.`));
       const column = table ? element.slice(table.length + 1) : element;
-      if (!table && element.includes('.')) {
+      if (!own && !table && element.includes('.')) {
         skip(`${element} is not a column of this table.`);
         continue;
       }
@@ -1049,6 +1054,7 @@ export function fromContract(doc: unknown): ContractPlan {
     [asText(object.name), asText(object.physicalName)].filter(
       (n): n is string => n !== null,
     ),
+    new Set(columns.map((column) => column.name)),
     rules,
     reader,
   );

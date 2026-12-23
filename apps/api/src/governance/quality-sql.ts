@@ -1,3 +1,4 @@
+import { patternProblem } from './quality-pattern';
 import { percentOf, type DetectorArguments } from './quality-rules';
 
 /**
@@ -115,6 +116,36 @@ function countWhere(condition: string): string {
   return `COALESCE(SUM(CASE WHEN ${condition} THEN 1 ELSE 0 END), 0)`;
 }
 
+/** Types whose text is the value itself: `1` is never written `1.0`. */
+const EXACT_TEXT = /char|text|string|int|long|short|byte|date|time|bool|uuid/;
+
+/**
+ * Whether a column's value is one of `values`. They are compared as text, and
+ * numbers also as numbers: a DOUBLE 1 reads `1.0` and a DECIMAL `1.00`.
+ */
+function isOneOf(
+  column: string,
+  type: string | null,
+  values: readonly (string | number)[],
+): string {
+  const asListed = `${asText(column)} IN (${values
+    .map((v) => literal(String(v)))
+    .join(', ')})`;
+  const numbers = EXACT_TEXT.test((type ?? '').toLowerCase())
+    ? []
+    : values.filter(
+        (v) =>
+          /^[+-]?\d+(\.\d+)?$/.test(String(v).trim()) &&
+          // Beyond this a DOUBLE takes neighbouring numbers for the same.
+          Math.abs(Number(v)) <= Number.MAX_SAFE_INTEGER,
+      );
+  return numbers.length
+    ? `(${asListed} OR COALESCE(TRY_CAST(${asText(column)} AS DOUBLE) IN (${numbers
+        .map((v) => String(Number(v)))
+        .join(', ')}), FALSE))`
+    : asListed;
+}
+
 /** A time of day followed by `Z` or an offset: `…T12:00:00+02:00`. */
 const WITH_OFFSET = ':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$';
 
@@ -123,7 +154,8 @@ const WITH_OFFSET = ':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$';
  * type cannot hold one (that would fail the query for every rule in it).
  * EPOCH reads a timestamp without a zone as UTC whatever the session's zone
  * is; a cast between the two would not. Dates kept as text are read with the
- * offset they name, which a plain cast to TIMESTAMP drops.
+ * offset they name, which a plain cast to TIMESTAMP drops. A type we do not
+ * know is read as text too: what is no date is then null and not an error.
  */
 function newestEpoch(column: string, type: string | null): string | null {
   const name = ident(column);
@@ -136,14 +168,13 @@ function newestEpoch(column: string, type: string | null): string | null {
   ) {
     return null;
   }
-  if (/char|text|string/.test(t)) {
-    return (
-      `MAX(CASE WHEN REGEXP_MATCHES(${name}, ${literal(WITH_OFFSET)}) ` +
-      `THEN EPOCH(TRY_CAST(${name} AS TIMESTAMPTZ)) ` +
-      `ELSE EPOCH(TRY_CAST(${name} AS TIMESTAMP)) END)`
-    );
-  }
-  return `EPOCH(MAX(${name}))`;
+  if (/^(date|smalldatetime|timestamp)/.test(t)) return `EPOCH(MAX(${name}))`;
+  const text = asText(column);
+  return (
+    `MAX(CASE WHEN REGEXP_MATCHES(${text}, ${literal(WITH_OFFSET)}) ` +
+    `THEN EPOCH(TRY_CAST(${text} AS TIMESTAMPTZ)) ` +
+    `ELSE EPOCH(TRY_CAST(${text} AS TIMESTAMP)) END)`
+  );
 }
 
 /** What one rule measures, as an expression over `table`, or an error. */
@@ -158,6 +189,7 @@ function expression(
     return { error: `The table has no column ${column}.` };
   }
   const args = rule.arguments ?? {};
+  const type = rule.columnType ?? null;
   if (rule.type === 'sql') {
     const problem = scalarQueryProblem(args.query ?? '');
     if (problem) return { error: problem };
@@ -175,22 +207,18 @@ function expression(
       const missing = args.missingValues?.length ? args.missingValues : [''];
       return {
         sql: countWhere(
-          `${ident(column!)} IS NULL OR ${asText(column!)} IN (${missing
-            .map((v) => literal(String(v)))
-            .join(', ')})`,
+          `${ident(column!)} IS NULL OR ${isOneOf(column!, type, missing)}`,
         ),
       };
     }
     case 'invalidValues': {
       const tests: string[] = [];
       if (args.validValues?.length) {
-        tests.push(
-          `${asText(column!)} NOT IN (${args.validValues
-            .map((v) => literal(String(v)))
-            .join(', ')})`,
-        );
+        tests.push(`NOT ${isOneOf(column!, type, args.validValues)}`);
       }
       if (args.pattern) {
+        const problem = patternProblem(args.pattern);
+        if (problem) return { error: problem };
         tests.push(
           `NOT REGEXP_MATCHES(${asText(column!)}, ${literal(args.pattern)})`,
         );
@@ -218,7 +246,7 @@ function expression(
       };
     }
     case 'dataFreshness': {
-      const newest = newestEpoch(column!, rule.columnType ?? null);
+      const newest = newestEpoch(column!, type);
       return newest
         ? { sql: `(EPOCH(CURRENT_TIMESTAMP) - ${newest}) / 3600.0` }
         : { error: `The column ${column} is not a date or time.` };

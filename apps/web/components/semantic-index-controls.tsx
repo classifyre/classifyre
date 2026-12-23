@@ -120,7 +120,7 @@ export function SemanticIndexControls() {
               any good. These are the numbers that do. */}
           <dl className="grid grid-cols-2 gap-1.5 pt-1">
             <Stat
-              label={t("review.index.vectors")}
+              label={t("correlation.semanticIndex.vectors")}
               value={
                 status.embeddedRows != null
                   ? status.embeddedRows.toLocaleString()
@@ -128,19 +128,19 @@ export function SemanticIndexControls() {
               }
             />
             <Stat
-              label={t("review.index.queued")}
+              label={t("correlation.semanticIndex.queued")}
               value={status.pendingQueueWrites.toLocaleString()}
             />
             <Stat
-              label={t("review.index.model")}
+              label={t("correlation.semanticIndex.model")}
               value={`${status.model} · ${status.dimensions}d`}
             />
             <Stat
-              label={t("review.index.worker")}
+              label={t("correlation.semanticIndex.worker")}
               value={
                 status.workerRegistered
-                  ? t("review.index.workerUp")
-                  : t("review.index.workerDown")
+                  ? t("correlation.semanticIndex.workerUp")
+                  : t("correlation.semanticIndex.workerDown")
               }
               warn={!status.workerRegistered}
             />
@@ -152,7 +152,7 @@ export function SemanticIndexControls() {
           {!status.workerRegistered && (
             <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
               <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-              {t("review.index.workerDownHint")}
+              {t("correlation.semanticIndex.workerDownHint")}
             </p>
           )}
           <div className="flex flex-wrap gap-1.5 pt-1">

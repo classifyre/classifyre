@@ -1,0 +1,5 @@
+apiVersion: v2
+name: dev-s3
+description: Lightweight in-cluster S3-compatible object storage (SeaweedFS) for local Skaffold dev
+version: 0.1.0
+appVersion: "latest"

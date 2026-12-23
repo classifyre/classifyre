@@ -15,7 +15,7 @@ keywords:
   - duplicate detection explained
   - weighted matching
   - match score
-  - duplicate review
+  - automatic duplicate detection
   - match threshold
   - entity resolution basics
   - duplicate vendor invoices
@@ -26,7 +26,7 @@ authors:
   - classifyre
 social:
   description: "Values, weights and two cutoffs in plain words, the noise tuned away on a real workspace, and two supplier invoices paid into one bank account."
-  twitterDescription: "What a weight is, what the two cutoffs decide, and how a match that matters gets from the queue to a case."
+  twitterDescription: "What a weight is, what the two cutoffs decide, and how a match that matters gets from a score to a case."
   tags: ["duplicates", "matching", "weights", "data quality"]
 ---
 
@@ -45,7 +45,7 @@ social:
   description="A plain-language explainer on duplicate matching. How two documents are compared value by value, what a weight is and how the score is worked out, what the two cutoffs decide, how to tune the noise away one change at a time, and what to do with a match that turns out to matter, shown on an invented firm's shared drive."
   path="/blog/articles/same-or-not-duplicate-matching"
   datePublished="2026-10-23T00:00:00.000Z"
-  dateModified="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
   authorName="Classifyre Team"
   articleSection="Guides"
   about={[
@@ -101,6 +101,17 @@ what to do when it is right.
     every number quoted here are real: the workspace's own answers on 23
     October 2026. The pictures are from a short film we made alongside this
     post; the lime boxes and tags on the screens are ours.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Updated in December 2026</AlertTitle>
+  <AlertDescription>
+    When this was written, uncertain matches waited in a review queue. That
+    queue is gone: Classifyre finds duplicates by itself after every scan and
+    the score decides. What it compares, the weights and the score are the
+    same. How strict it is, is set under Settings → Duplicates. The film and
+    some pictures still show the earlier screens.
   </AlertDescription>
 </Alert>
 
@@ -163,52 +174,40 @@ that, a second engine turns text into lists of numbers that place it by
 meaning; [our explainer on vectors](/blog/articles/search-by-meaning/) (and
 [the film](https://www.youtube.com/watch?v=25SHwzepPKE)) shows how.
 
-In duplicate review it has one job. It spots the same passage on many
-documents: a letterhead, a footer, a template. That is furniture, not
-evidence, and knowing it is furniture is what lets you stop it from driving
-matches.
+It has one job here: it spots the same passage in more than one document.
+That can be a letter somebody copied, or a letterhead, a footer, a template.
+The second kind is furniture, not evidence, and if your files are full of it
+you can switch this engine off.
 
 ## Two lines
 
-Two cutoffs decide what happens to a score:
+Two lines decide what happens to a score:
 
-| Below the review line | Between the lines | Above the merge line |
+| Below the lower line | Between the lines | Above the upper line |
 | --- | --- | --- |
-| Dropped | Your queue | Treated as the same thing; nobody looks |
+| Dropped | Related: shown as sharing values | A duplicate: treated as the same thing |
 
 The shipped lines are 0.30 and 0.60. The two invoices, at 0.63, land just
-above the merge line: filed as the same thing, without a person seeing them.
-Where you draw the merge line decides what you never see.
-
-![A ruler from 0 to 1 with the review line at 0.30, the merge line at 0.60, the queue between them in lime, and the two invoices pinned at 0.63: what you never see](/blog/assets/images/review-and-merge-cutoffs.webp)
+above the upper one: the same thing. In the settings you pick **Strict**,
+**Balanced** or **Loose** instead of numbers; the numbers are under Advanced.
 
 ## Tuning the noise away, one change at a time
 
 The firm's shared drive in Classifyre had 146 matched pairs after the scan,
-100 of them above the merge line. Pulling the merge line up to 0.9 for a
-moment (dragging it changes only your view until you save) brought them into
-the queue. At the top: 38 pairs of the firm's own invoices, to six different
-customers.
+100 of them above the upper line. Many were noise: 38 pairs of the firm's own
+invoices, to six different customers.
 
 **1. The firm's own values.** One such pair scored 0.86. Different customers,
 different jobs; what they shared was the firm's own bank account, its phone,
-its address and its payment terms. Marking it *Not a duplicate* opens **What
-made these match**, which lists every shared value with how many documents
-hold it: each of these was in eight or nine. The same labels had made 25
-other pairs. Ticking the four values and pressing **Stop matching on these
-values** writes one rule per value, on its label. The label itself keeps
-counting: the firm's own bank account stops matching, a supplier's bank
-account on two invoices still does.
-
-![The What made these match dialog: the firm's bank account, phone, payment terms and address, each in 8 or 9 documents, the same combination produced 25 other pairs, and Stop matching on these values](/blog/assets/images/classifyre-what-made-these-match.webp)
+its address and its payment terms, each of them in eight or nine documents.
+The same four had made 25 other pairs. Adding the four values under **Ignore
+these** in the settings takes them out, and only them: the firm's own bank
+account stops matching, a supplier's bank account on two invoices still does.
 
 **2. The footer.** After the re-score the values were gone, and what was left
-was the invoice footer itself. The repeated-text engine filed it as a *rule
-candidate*: 25 pairs. Nothing was left to exclude, so the pattern's pairs were
-recorded as not duplicates in one action. One engine says what matched; the
-other says it was furniture.
-
-![A repeated-text pattern marked rule candidate, 25 pairs across 8 invoices](/blog/assets/images/classifyre-repeated-text-footer.webp)
+was the invoice footer itself: the repeated-text engine had found the same
+passage across eight invoices. One engine says what matched; the other says it
+was furniture. On a drive like this one, **Repeated text** can go off.
 
 **3. Weights.** We tried dates at zero. Seven pairs that shared nothing but a
 place name jumped to a perfect 1.00. Zero does not mean "ignore a date when it
@@ -221,20 +220,20 @@ with it:
 | Dates at 0 | 2 ÷ 2 = 1.00 |
 
 Dates went back to 1. Names went from 2 to 1 instead: a signature puts the
-same name on every letter. The pattern of pairs that matched on a name alone
-went from 23 pairs at an average of 0.65 to 21 at 0.58.
+same name on every letter. The pairs that matched on a name alone went from
+23 at an average of 0.65 to 21 at 0.58.
 
 ![The tuning screen with dates set to 0, and a panel working one pair through: 0.25 with dates at 1, 1.00 with dates at 0](/blog/assets/images/dates-at-zero-worked-example.webp)
 
-**4. The lines.** Review at 0.40, merge at 0.85, saved. Nothing under 0.40 is
-stored any more, and 73 pairs were left to look at. The two invoices from the
-start, now 0.71, sit between the lines: at the shipped 0.60 they would have
-been filed as the same thing with nobody looking.
+**4. The lines.** Related from 0.40, duplicate from 0.85, saved. Nothing under
+0.40 is kept any more. The two invoices from the start, now 0.71, are no longer
+filed as one thing; they are two documents that share a bank account, which is
+exactly what is interesting about them.
 
-| | Matched pairs | Above merge | To review |
-| --- | --- | --- | --- |
-| After the scan, shipped lines | 146 | 100 | 46 |
-| After the four steps | 141 | 36 | 73 undecided |
+| | Matched pairs | Duplicates |
+| --- | --- | --- |
+| After the scan, shipped lines | 146 | 100 |
+| After the four steps | 141 | 36 |
 
 ## Reading a pair
 
@@ -246,18 +245,14 @@ The supplier pair, after tuning, read from the top:
 - **Why it scored**: one bar per kind of value. The bars add up to the number
   above; nothing is hidden in a blend. The bank account (+0.39) and the phone
   (+0.26) carry it; the names pull it down.
-- **Linked documents**: these two are not joined into a cluster (no link here
-  reaches the merge line), so the panel shows the documents matched to either
-  of them. One is a new-supplier request, matched to both at 0.77 and 0.67. In
-  a cluster the same panel shows the cluster and marks the weakest link, the
-  one to cut if a chain has joined two things that do not belong together.
+- **Linked documents**: a new-supplier request matches both, at 0.77 and 0.67.
 - **The values behind this match**: each kind, its weight, what it
-  contributed, and the shared values. The search button on a row shows
-  **where else the value appears**.
+  contributed, and the shared values.
 
 ![Why it scored 0.71: the bank account and phone bars carry it, names and companies pull it down; beside it, the new-supplier request linked to both invoices](/blog/assets/images/classifyre-why-it-scored.webp)
 
-Where else does the bank account appear? In four documents. One is the
+Where else does the bank account appear? A finding lists **where else** its
+value was **found**: here, in four documents. One is the
 approved supplier list, where it has belonged to supplier S-007, Wexcombe
 Drying Hire Ltd, since 2 November 2022. So the "new" supplier is paid into an
 old supplier's account, and both billed for the same machines, the same nine
@@ -267,44 +262,22 @@ days, the same job.
 
 ## Where the match goes
 
-From the pair it goes two ways:
+Open one of the invoices: its connections show the other one and the
+new-supplier request, each line saying what is shared. From there they go into
+a case. This one held 3 documents and their 23 findings. For pairs above the
+upper line a case does the looking itself: it suggests the copies of its
+evidence.
 
-- **Add to case** puts both invoices on a case board with what was found in
-  them. The rest of the pair's neighbourhood is offered too: here, the
-  new-supplier request. The case held 3 documents and their 23 findings.
-- **Create inquiry watch** keeps watching for the values that carried the
-  score: that bank account and that phone number, however they are spaced or
-  capitalised, in the same source. On the day it had eight matches (both
-  values in each of four documents). The next invoice that carries them lands
-  there.
+To keep watching, save the bank account and the phone number as an inquiry. On
+the day it had eight matches (both values in each of four documents). The next
+invoice that carries them lands there.
 
 ![An inquiry watch: whose value is the bank account or the phone number, eight matches](/blog/assets/images/classifyre-inquiry-watches-values.webp)
 
-## Decisions
-
-Every pair ends in a verdict:
-
-| Verdict | Means | Later scans |
-| --- | --- | --- |
-| Confirm | The same thing | Unchanged |
-| Not a duplicate | Different | Kept apart |
-| Split | The pair should not hold a cluster together | Kept apart, cluster rebuilt |
-| Unsure | An answer, not a way out | Unchanged |
-
-**Decisions** is where they collect: what you judged, the score you judged it
-at, and where it went. **Went nowhere yet** lists duplicates you confirmed and
-never took anywhere: here, a revised invoice and the second draft of a letter.
-Usually that is fine. When it is not, select them and send them to a case or
-an inquiry. And come back after you tune: a verdict keeps the score it was
-made on, and a pair re-scored since is marked "Re-scored since you decided.
-Worth another look."
-
-![Decisions filtered to went nowhere yet: a revised invoice and a second draft, both confirmed and not used](/blog/assets/images/classifyre-decisions-went-nowhere.webp)
-
 ## What this does not do
 
-- **It merges nothing and deletes nothing.** It records judgements; your files
-  stay as they are.
+- **It merges nothing and deletes nothing.** It shows you that there are two; your
+  files stay as they are.
 - **It cannot tell you why there are two supplier records**: a mistake, a
   rename, or not. That is what the case is for.
 - **It weighs what it is told to weigh.** The weights are yours; the
@@ -315,7 +288,7 @@ Worth another look."
 Read the shared values before the score. And change one thing at a time,
 then look.
 
-Every number on these screens is explained in the docs:
+How it works and what you can set is in the docs:
 [docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
 
 <RelatedCasePosts

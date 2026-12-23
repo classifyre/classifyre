@@ -82,13 +82,10 @@ if (wanted("settings")) {
   await shot("settings-corpus", ["Vectors", "Text chunks"]);
 }
 
-// The duplicate review queue, and its tuning screen.
+// How duplicates are found.
 if (wanted("duplicates")) {
-  await open("/duplicates/");
-  await shot("duplicates-queue", ["Shared values", "Repeated text", "Identical content"]);
-  await open("/duplicates/tune/");
-  console.log(await bring("iban", 220, false));
-  await shot("duplicates-tune", ["iban_code", "phone_number", "person"]);
+  await open("/settings/?tab=duplicates");
+  await shot("duplicates-settings", ["Identical files", "Shared values", "Balanced"]);
 }
 
 // One pair, with the values that linked it: given as a path on the command line.

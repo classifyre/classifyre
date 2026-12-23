@@ -52,6 +52,7 @@ export class SourceFilesController {
     @Param('sourceId') sourceId: string,
     @Req() request: FastifyRequest,
   ) {
+    this.files.assertUploadsWritable();
     let upload:
       { data: Buffer; fileName: string; declaredMimeType: string } | undefined;
     for await (const part of request.parts()) {
@@ -77,16 +78,15 @@ export class SourceFilesController {
     @Param('fileId') fileId: string,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const file = await this.files.content(sourceId, fileId);
-    const data = Buffer.from(file.data);
+    const file = await this.files.contentStream(sourceId, fileId);
     await reply
       .header('Content-Type', file.declaredMimeType)
-      .header('Content-Length', String(data.length))
+      .header('Content-Length', String(file.contentLength))
       .header(
         'Content-Disposition',
         `attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
       )
-      .send(data);
+      .send(file.body);
   }
 
   @Delete(':fileId')

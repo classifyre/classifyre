@@ -41,12 +41,12 @@ describe('the value index as a shared service', () => {
         .fn()
         .mockResolvedValue([{ id: 'code-1', key: 'checksum' }]),
     };
-    const reviewIndex = { refresh: jest.fn().mockResolvedValue(undefined) };
+    const pairIndex = { refresh: jest.fn().mockResolvedValue(undefined) };
     const service = new CorrelationService(
       prisma as never,
       { runExclusive: (fn: () => Promise<unknown>) => fn() } as never,
       {} as never,
-      reviewIndex as never,
+      pairIndex as never,
       undefined,
       {
         isEnabled: () => Promise.resolve(switches.duplicates),
@@ -57,7 +57,7 @@ describe('the value index as a shared service', () => {
       } as never,
       { isEnabled: () => Promise.resolve(switches.entities) } as never,
     );
-    return { service, prisma, reviewIndex, created };
+    return { service, prisma, pairIndex, created };
   };
 
   const finding = (over: Record<string, unknown>) => ({
@@ -72,7 +72,7 @@ describe('the value index as a shared service', () => {
 
   describe('index-only passes', () => {
     it('index while only entities are on, and score nothing', async () => {
-      const { service, prisma, reviewIndex, created } = build({
+      const { service, prisma, pairIndex, created } = build({
         duplicates: false,
         entities: true,
       });
@@ -91,8 +91,8 @@ describe('the value index as a shared service', () => {
         label: 'email_address',
         normalizedValue: 'a@b.example',
       });
-      // No pairs, no clusters, no review queue: that is duplicate detection.
-      expect(reviewIndex.refresh).not.toHaveBeenCalled();
+      // No pairs, no clusters, no pair index: that is duplicate detection.
+      expect(pairIndex.refresh).not.toHaveBeenCalled();
       expect(prisma.edge.findMany).not.toHaveBeenCalled();
     });
 

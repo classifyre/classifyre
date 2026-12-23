@@ -54,7 +54,7 @@ FROM node:24.24.0-trixie-slim AS node-bin
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
 # runs on this trixie base unchanged.
-FROM quay.io/keycloak/keycloak:26.8.4-1 AS keycloak-bin
+FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 
 # ── The application, already built ────────────────────────────────────────────
@@ -225,6 +225,7 @@ ENV HOME=/home/classifyre \
     UV_CACHE_DIR=/cache/uv \
     EMBEDDING_CACHE_DIR=/opt/classifyre/models \
     RUNNER_LOG_DIR=/var/lib/classifyre/runner-logs \
+    UPLOADED_FILES_DIR=/var/lib/classifyre/uploads \
     PLAYWRIGHT_BROWSERS_PATH=/var/lib/classifyre/playwright
 
 # Immutable image content, deliberately outside every declared VOLUME below: a
@@ -259,13 +260,13 @@ RUN set -eux; \
     mkdir -p \
       "${PGDATA}" /var/run/postgresql /var/run/sql-catalog-pg \
       "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" "${RUNNER_LOG_DIR}" \
-      "${PLAYWRIGHT_BROWSERS_PATH}" \
+      "${UPLOADED_FILES_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" \
       /data /var/lib/classifyre/tmp; \
     chown -R postgres:postgres /var/lib/postgresql /var/run/postgresql /var/run/sql-catalog-pg; \
     chmod 700 "${PGDATA}"; \
     chown -R 10001:10001 \
       /app/apps/cli /app/packages "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" \
-      "${RUNNER_LOG_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
+      "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
       /var/lib/classifyre/tmp /opt/keycloak/data; \
     chmod -R a+rX /opt/duckdb-extensions; \
     chmod +x /entrypoint.sh /opt/classifyre/*.sh; \

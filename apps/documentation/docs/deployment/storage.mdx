@@ -1,25 +1,30 @@
 ---
 title: S3-Compatible Object Storage
 sidebar_label: Object Storage (S3)
-description: Configuring external S3-compatible object storage for Classifyre runner logs.
+description: Configuring external S3-compatible object storage for Classifyre runner logs and uploaded source files.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components";
 
 # S3-Compatible Object Storage
 
-Classifyre uses **S3-compatible object storage** to persist long-term runner execution logs. Files uploaded to a Sandbox source are stored in PostgreSQL and follow the normal source lifecycle.
+Classifyre uses **S3-compatible object storage** to store uploaded source files (for Sandbox sources and custom notebooks) and to persist long-term runner execution logs. Only file metadata is stored in PostgreSQL; file contents live in object storage and are removed when a file, source, or workspace is deleted.
 
-Object storage is **optional** and is always **external** to the core Classifyre application. You can use AWS S3, MinIO, Garage, Backblaze B2, Google Cloud Storage, or any other S3-compliant API provider.
+Object storage is **optional** and is always **external** to the core Classifyre application. You can use AWS S3, SeaweedFS, MinIO, Garage, Backblaze B2, Google Cloud Storage, or any other S3-compliant API provider.
+
+<Callout type="info">
+  In the **all-in-one Docker image**, S3 is used when `S3_BUCKET` is configured; otherwise uploaded source files are stored in `UPLOADED_FILES_DIR` (`/var/lib/classifyre/uploads` on the data volume) after verifying at startup that the directory is writable.
+</Callout>
 
 ---
 
 ## Behavior when Object Storage is Disabled
 
-By default, object storage is disabled (`objectStorage.enabled: false`).
+By default on Kubernetes/Helm, object storage is disabled (`objectStorage.enabled: false`).
 
+- **File Uploads Disabled:** Uploading files to Sandbox sources and custom notebooks is refused by the API, and the upload area remains visible in the UI in a disabled state explaining that object storage must be configured. Previously uploaded files remain readable.
 - **Live Streaming Logs:** Scan runner execution logs will still stream live to the Web UI using WebSockets.
-- **No Persistence:** Once the scan job pod finishes and is deleted, the execution logs are lost. You will not be able to view logs for historical runs.
+- **No Log Persistence:** Once the scan job pod finishes and is deleted, the execution logs are lost. You will not be able to view logs for historical runs.
 - **In-App Warning:** Users will see a warning banner in the Classifyre web interface indicating that historical logs are not being persisted.
 
 ---
@@ -33,11 +38,14 @@ objectStorage:
   # -- Set to true to enable S3-compatible object storage
   enabled: true
 
-  # -- S3 bucket used for runner logs
+  # -- S3 bucket used for runner logs and uploaded source files
   bucket: "classifyre-logs"
 
   # -- S3 object key prefix for runner logs
   logPrefix: "runner-logs/"
+
+  # -- S3 object key prefix for uploaded source files
+  uploadsPrefix: "source-files/"
 
   # -- AWS region (required for AWS S3, ignored by most self-hosted providers)
   region: "us-east-1"
@@ -45,7 +53,7 @@ objectStorage:
   # -- S3 endpoint URL. Leave empty for AWS S3. Required for all other providers.
   endpoint: ""
 
-  # -- Force path-style S3 URLs (required for MinIO, Garage, Backblaze B2)
+  # -- Force path-style S3 URLs (required for SeaweedFS, MinIO, Garage, Backblaze B2)
   forcePathStyle: false
 ```
 
@@ -62,13 +70,13 @@ For official AWS S3, leave the `endpoint` blank. The SDK will automatically reso
 ```yaml
 objectStorage:
   enabled: true
-  bucket: "my-aws-logs-bucket"
+  bucket: "my-aws-classifyre-bucket"
   region: "us-west-2"
   endpoint: ""
   forcePathStyle: false
 ```
 
-### MinIO / Garage / Self-Hosted S3
+### SeaweedFS / MinIO / Garage / Self-Hosted S3
 
 For self-hosted options, you must supply the internal or external endpoint and set `forcePathStyle` to `true`.
 
@@ -87,7 +95,7 @@ Specify the Backblaze S3 API endpoint matching your bucket region and enable pat
 ```yaml
 objectStorage:
   enabled: true
-  bucket: "my-b2-logs"
+  bucket: "my-b2-classifyre"
   endpoint: "https://s3.us-west-004.backblazeb2.com"
   forcePathStyle: true
 ```

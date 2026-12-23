@@ -146,7 +146,7 @@ Classifyre integrates cleanly between your existing data estate and the tools yo
 | **Self-policing trust, quality & audit trail** | Scheduled quality, freshness, and external schema-drift checks auto-suspend Certified badges when upstream data breaks; live usage & blast-radius analytics by tool, policy diffs, and full verifiable read audit logs. | [Governance & Trust](https://docs.classifyre.com/data-products/governance-and-trust/) · [Deployment](https://docs.classifyre.com/deployment/) |
 
 <details>
-<summary><strong>Optional: Closed-loop incident response (inquiries, fingerprints, cases &amp; autopilot)</strong></summary>
+<summary><strong>Optional: Closed-loop incident response (inquiries, duplicates, cases &amp; autopilot)</strong></summary>
 
 <br />
 
@@ -155,9 +155,9 @@ When sensitive data or credentials leak, the same connectors and findings also p
 | Capability | What it means | Docs |
 | :--- | :--- | :--- |
 | **Inquiries** | Saved questions that keep surfacing matching findings across scans. | [Inquiries](https://docs.classifyre.com/investigations/inquiry/) |
-| **Fingerprints** | Deterministic duplicate and similarity detection that links the same file or entity across systems. | [Fingerprints](https://docs.classifyre.com/duplicates/) |
+| **Duplicates** | The same file or entity in more than one system, found by itself after every scan. | [Duplicates](https://docs.classifyre.com/duplicates/) |
 | **Cases & hypotheses** | Structured workspaces to collect evidence, weigh competing explanations, and record conclusions. | [Cases](https://docs.classifyre.com/investigations/cases/) |
-| **Autopilot** | Supervised agents that maintain fingerprints and draft case summaries between scans — logging every step. | [Agents](https://docs.classifyre.com/agents/) |
+| **Autopilot** | Supervised agents that draft case summaries between scans — logging every step. | [Agents](https://docs.classifyre.com/agents/) |
 
 </details>
 

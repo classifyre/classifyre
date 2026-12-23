@@ -360,6 +360,28 @@ describe('latency', () => {
     ).toEqual(['a', 'b']);
   });
 
+  it('knows a column with a dot in its name', () => {
+    const { rules, skipped } = plan(
+      { name: 'orders', properties: [{ name: 'meta.updated' }] },
+      {
+        slaProperties: [
+          { property: 'latency', value: 1, unit: 'h', element: 'meta.updated' },
+          {
+            property: 'latency',
+            value: 2,
+            unit: 'h',
+            element: 'orders.meta.updated',
+          },
+        ],
+      },
+    );
+    expect(skipped).toEqual([]);
+    expect(rules.map((r) => [r.columnName, r.threshold])).toEqual([
+      ['meta.updated', 1],
+      ['meta.updated', 2],
+    ]);
+  });
+
   it('says why it cannot be checked', () => {
     expect(sla({ value: 24, unit: 'h' }).skipped[0].reason).toMatch(
       /names no element/,

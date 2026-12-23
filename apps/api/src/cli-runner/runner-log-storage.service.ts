@@ -9,10 +9,7 @@ import {
   PutObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
-  CreateBucketCommand,
-  HeadBucketCommand,
   ListObjectsV2Command,
-  NoSuchKey,
 } from '@aws-sdk/client-s3';
 import { Readable } from 'stream';
 import { promises as fsp, createReadStream } from 'fs';
@@ -24,6 +21,11 @@ import {
   sanitizeStoredLogLine,
   splitPersistWindow,
 } from './runner-error-safety';
+import {
+  createS3ClientFromEnv,
+  ensureS3Bucket,
+  isNotFoundS3Error,
+} from '../utils/s3-object-store.utils';
 
 type RunnerLogStream = 'stderr' | 'stdout' | 'combined';
 
@@ -108,12 +110,8 @@ class S3LogObjectStore implements LogObjectStore {
         }),
       );
       return obj.Body as Readable;
-    } catch (err: any) {
-      if (
-        err instanceof NoSuchKey ||
-        err?.name === 'NoSuchKey' ||
-        err?.$metadata?.httpStatusCode === 404
-      ) {
+    } catch (err: unknown) {
+      if (isNotFoundS3Error(err)) {
         return null;
       }
       throw err;
@@ -161,22 +159,9 @@ class S3LogObjectStore implements LogObjectStore {
   }
 
   async ensureBucket(logger: Logger): Promise<void> {
-    try {
-      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
-    } catch {
-      try {
-        await this.client.send(
-          new CreateBucketCommand({ Bucket: this.bucket }),
-        );
-        logger.log(`Created S3 bucket: ${this.bucket}`);
-      } catch (err: any) {
-        if (err?.Code !== 'BucketAlreadyOwnedByYou') {
-          logger.error(
-            `Failed to create S3 bucket ${this.bucket}: ${err?.message}`,
-          );
-        }
-      }
-    }
+    await ensureS3Bucket(this.client, this.bucket, logger, {
+      throwOnError: false,
+    });
   }
 }
 
@@ -375,22 +360,7 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const endpoint = process.env.S3_ENDPOINT;
-    const region = process.env.S3_REGION || 'us-east-1';
-    const forcePathStyle = process.env.S3_FORCE_PATH_STYLE !== 'false';
-
-    const client = new S3Client({
-      region,
-      ...(endpoint ? { endpoint } : {}),
-      forcePathStyle,
-      credentials:
-        process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
-          ? {
-              accessKeyId: process.env.S3_ACCESS_KEY_ID,
-              secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
-            }
-          : undefined,
-    });
+    const { client, endpoint } = createS3ClientFromEnv();
 
     const s3Store = new S3LogObjectStore(
       client,

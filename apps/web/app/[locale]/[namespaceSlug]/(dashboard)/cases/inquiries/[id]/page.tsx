@@ -236,8 +236,8 @@ function InquiryDetailInner() {
     ...inquiry.findingTypes,
     ...inquiry.findingTypeRegex.map((r) => `/${r}/`),
   ];
-  // What the detected value itself must look like. A watch opened from
-  // duplicate review is nothing but these, and "any finding type" alone read
+  // What the detected value itself must look like. A watch can be
+  // nothing but these, and "any finding type" alone read
   // as if it fired on everything.
   const valueTokens = inquiry.findingValueRegex.map(readableValuePattern);
   const isArchived = inquiry.status === "ARCHIVED";
@@ -500,8 +500,8 @@ function InquiryDetailInner() {
 }
 
 /**
- * A value pattern as a person would write it. Duplicate review writes each
- * value letter by letter in both cases with optional spacing between
+ * A value pattern as a person would write it. A watch made from a value has
+ * it letter by letter in both cases with optional spacing between
  * ("[gG][bB]5[\\s.\\-/]*3…"); undone, that is the value itself. Anything
  * else is shown as the pattern it is.
  */

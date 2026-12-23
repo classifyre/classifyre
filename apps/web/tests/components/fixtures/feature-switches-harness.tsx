@@ -4,7 +4,10 @@ import * as React from "react";
 import { FeatureSwitchesCard } from "@/components/maintenance/feature-switches-card";
 import { FeatureOffNotice } from "@/components/feature-off-notice";
 import { NamespaceProvider } from "@/components/namespace-provider";
-import { ServerConfigContext } from "@/components/server-config-provider";
+import {
+  DEFAULT_SERVER_CONFIG,
+  ServerConfigContext,
+} from "@/components/server-config-provider";
 import { InstanceSettingsProvider } from "@/components/instance-settings-provider";
 
 /**
@@ -15,11 +18,11 @@ import { InstanceSettingsProvider } from "@/components/instance-settings-provide
 export function FeatureSwitchesHarness() {
   return (
     <ServerConfigContext.Provider
-      value={{ logsPersisted: false }}
+      value={{ ...DEFAULT_SERVER_CONFIG, logsPersisted: false }}
     >
       <InstanceSettingsProvider>
         <NamespaceProvider slug="acme">
-          <FeatureOffNotice feature="duplicates" context="review" />
+          <FeatureOffNotice feature="duplicates" context="occurrences" />
           <FeatureSwitchesCard />
         </NamespaceProvider>
       </InstanceSettingsProvider>

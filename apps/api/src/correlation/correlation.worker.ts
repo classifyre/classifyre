@@ -72,8 +72,8 @@ export class CorrelationWorker {
         );
         return;
       }
-      const [patterns, pairs] = await Promise.all([
-        this.prisma.correlationPattern.count(),
+      const [indexed, pairs] = await Promise.all([
+        this.prisma.correlationPairSignature.count(),
         this.prisma.edge.count({
           where: {
             fromType: 'asset',
@@ -82,15 +82,15 @@ export class CorrelationWorker {
           },
         }),
       ]);
-      if (patterns === 0 && pairs > 0) {
+      if (indexed === 0 && pairs > 0) {
         this.logger.log(
-          `Review index empty with ${pairs} correlation edge(s) — building it now.`,
+          `Pair index empty with ${pairs} correlation edge(s) — building it now.`,
         );
-        await this.correlationService.refreshReviewIndexNow();
+        await this.correlationService.rebuildPairIndex();
       }
     } catch (e) {
       this.logger.warn(
-        `Review index warm-up skipped: ${e instanceof Error ? e.message : String(e)}`,
+        `Pair index warm-up skipped: ${e instanceof Error ? e.message : String(e)}`,
       );
     }
   }

@@ -78,7 +78,6 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     build: t("breadcrumb.build"),
     evidence: t("breadcrumb.evidence"),
     add: t("breadcrumb.add"),
-    duplicates: t("nav.fingerprints"),
     glossary: t("glossary.title"),
     explore: t("nav.explore"),
     query: t("nav.query"),
@@ -98,8 +97,6 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     if (previous === "findings") return t("breadcrumb.finding", { id });
     return id;
   }
-  // A duplicate pattern is named by the labels it matched on.
-  if (previous === "patterns") return decodeURIComponent(segment).split("+").join(" + ");
   return decodeURIComponent(segment)
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -116,10 +113,6 @@ function crumbPath(segments: string[], index: number): string {
   if (segments[0] === "cases") {
     if (index === 1 && segments[1] === "inquiries") return "/cases?tab=inquiries";
     if (index === 2 && segments[2] === "evidence") return `/cases/${segments[1]}`;
-  }
-  // Patterns and pairs are opened from the review queue; neither has a list page.
-  if (segments[0] === "duplicates" && index === 1 && (segments[1] === "patterns" || segments[1] === "pairs")) {
-    return "/duplicates";
   }
   return path;
 }

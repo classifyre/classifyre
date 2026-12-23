@@ -5,7 +5,9 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
 import { PrismaService } from './prisma.service';
 import { AssetType, Source, Prisma, RunnerStatus } from '@prisma/client';
 import * as crypto from 'crypto';
@@ -14,6 +16,8 @@ import { mergeEncryptedConfigs } from './utils/masked-config.utils';
 import { normalizeSourceConfig } from './utils/source-config-normalizer';
 import { RunnerLogStorageService } from './cli-runner/runner-log-storage.service';
 import { CorrelationJobScheduler } from './correlation/correlation-job-scheduler.service';
+import { SourceFileStorageService } from './source-file-storage.service';
+import { CLS_SCHEMA } from './namespace/namespace.constants';
 import {
   governedAssetWhere,
   protectedAssetWhere,
@@ -87,6 +91,8 @@ export class SourceService {
     private maskedConfigCryptoService: MaskedConfigCryptoService,
     private runnerLogStorage: RunnerLogStorageService,
     private correlationJobs: CorrelationJobScheduler,
+    @Optional() private sourceFileStorage?: SourceFileStorageService,
+    @Optional() private cls?: ClsService,
   ) {}
 
   generateId(data: any): string {
@@ -369,6 +375,18 @@ export class SourceService {
       select: { id: true },
     });
 
+    const uploadedFileKeys =
+      (await this.prisma.uploadedSourceFile
+        ?.findMany({
+          where: { sourceId, storageKey: { not: null } },
+          select: { storageKey: true },
+        })
+        .then((rows) =>
+          rows
+            .map((row) => row.storageKey)
+            .filter((key): key is string => Boolean(key)),
+        )) ?? [];
+
     for (const { id } of sourceRunners) {
       try {
         await this.runnerLogStorage.deleteRunnerLogs(sourceId, id);
@@ -400,6 +418,28 @@ export class SourceService {
         DELETE FROM edges WHERE asserted_by_source_id = ${sourceId}`;
       return tx.source.delete({ where });
     });
+
+    if (this.sourceFileStorage) {
+      for (const key of uploadedFileKeys) {
+        await this.sourceFileStorage.delete(key).catch((error) => {
+          this.logger.warn(
+            `Failed to delete uploaded source file ${key} for deleted source ${sourceId}: ${String(error)}`,
+          );
+        });
+      }
+      const schema = this.cls?.isActive()
+        ? this.cls.get<string>(CLS_SCHEMA)
+        : undefined;
+      if (schema) {
+        const prefix = this.sourceFileStorage.sourcePrefix(schema, sourceId);
+        await this.sourceFileStorage.deletePrefix(prefix).catch((error) => {
+          this.logger.warn(
+            `Failed to clean uploaded file prefix ${prefix}: ${String(error)}`,
+          );
+        });
+      }
+    }
+
     await this.correlationJobs.scheduleFull('source deleted');
     return deleted;
   }

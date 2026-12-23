@@ -21,7 +21,6 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
   "/cases/new": "cases.page.newCase",
   "/cases/new/investigation": "cases.page.newCase",
   "/cases/inquiries/new": "investigations.page.newInquiry",
-  "/duplicates": "nav.fingerprints",
   "/glossary": "glossary.title",
 };
 

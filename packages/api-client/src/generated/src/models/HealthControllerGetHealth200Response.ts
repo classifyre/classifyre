@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { HealthControllerGetHealth200ResponseFileUploads } from './HealthControllerGetHealth200ResponseFileUploads';
+import {
+    HealthControllerGetHealth200ResponseFileUploadsFromJSON,
+    HealthControllerGetHealth200ResponseFileUploadsFromJSONTyped,
+    HealthControllerGetHealth200ResponseFileUploadsToJSON,
+    HealthControllerGetHealth200ResponseFileUploadsToJSONTyped,
+} from './HealthControllerGetHealth200ResponseFileUploads';
+
 /**
  * 
  * @export
@@ -31,6 +39,12 @@ export interface HealthControllerGetHealth200Response {
      * @memberof HealthControllerGetHealth200Response
      */
     tenantReady?: boolean;
+    /**
+     * 
+     * @type {HealthControllerGetHealth200ResponseFileUploads}
+     * @memberof HealthControllerGetHealth200Response
+     */
+    fileUploads?: HealthControllerGetHealth200ResponseFileUploads;
     /**
      * 
      * @type {string}
@@ -70,6 +84,7 @@ export function HealthControllerGetHealth200ResponseFromJSONTyped(json: any, ign
         
         'status': json['status'] == null ? undefined : json['status'],
         'tenantReady': json['tenantReady'] == null ? undefined : json['tenantReady'],
+        'fileUploads': json['fileUploads'] == null ? undefined : HealthControllerGetHealth200ResponseFileUploadsFromJSON(json['fileUploads']),
         'timestamp': json['timestamp'] == null ? undefined : json['timestamp'],
         'service': json['service'] == null ? undefined : json['service'],
         'version': json['version'] == null ? undefined : json['version'],
@@ -89,6 +104,7 @@ export function HealthControllerGetHealth200ResponseToJSONTyped(value?: HealthCo
         
         'status': value['status'],
         'tenantReady': value['tenantReady'],
+        'fileUploads': HealthControllerGetHealth200ResponseFileUploadsToJSON(value['fileUploads']),
         'timestamp': value['timestamp'],
         'service': value['service'],
         'version': value['version'],

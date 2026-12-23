@@ -592,9 +592,6 @@ export class CaseLeadsService {
           reviewedBy,
         );
       }
-      if (result.lead.origin === 'DUPLICATE') {
-        await this.markVerdictUsed(caseId, result.lead);
-      }
       return { updated: true, status: result.status };
     }
     if (!result.updated || result.status !== CaseLeadStatus.DISMISSED) {
@@ -903,50 +900,38 @@ export class CaseLeadsService {
 
   /**
    * Documents the duplicates engine pairs with the case's evidence: a
-   * byte-identical copy, or one sharing most of its weighted values. Duplicate
-   * review is the authority on a pair: one marked "not a duplicate" or split is
-   * never suggested, and one confirmed comes first and says so.
+   * byte-identical copy, or one sharing most of its weighted values.
    */
   private async lookAlikes(k: CaseKnowledge): Promise<Candidate[]> {
     if (k.evidenceAssets.size === 0) return [];
     if (this.duplicates && !(await this.duplicates.isEnabled())) return [];
     const ids = [...k.evidenceAssets.keys()];
-    const [edges, verdicts] = await Promise.all([
-      this.prisma.edge.findMany({
-        where: {
-          relationType: { in: DUPLICATE_RELATIONS },
-          OR: [
-            { fromType: 'asset', fromId: { in: ids } },
-            { toType: 'asset', toId: { in: ids } },
-          ],
-        },
-        orderBy: { confidence: 'desc' },
-        take: DUPLICATE_EDGES_READ,
-        select: {
-          fromType: true,
-          fromId: true,
-          toType: true,
-          toId: true,
-          relationType: true,
-          confidence: true,
-          metadata: true,
-        },
-      }),
-      this.prisma.correlationPairVerdict.findMany({
-        where: { OR: [{ aId: { in: ids } }, { bId: { in: ids } }] },
-        select: { aId: true, bId: true, verdict: true, scoreAtVerdict: true },
-      }),
-    ]);
-    const verdictOf = new Map(
-      verdicts.map((v) => [pairKey(v.aId, v.bId), v] as const),
-    );
+    const edges = await this.prisma.edge.findMany({
+      where: {
+        relationType: { in: DUPLICATE_RELATIONS },
+        OR: [
+          { fromType: 'asset', fromId: { in: ids } },
+          { toType: 'asset', toId: { in: ids } },
+        ],
+      },
+      orderBy: { confidence: 'desc' },
+      take: DUPLICATE_EDGES_READ,
+      select: {
+        fromType: true,
+        fromId: true,
+        toType: true,
+        toId: true,
+        relationType: true,
+        confidence: true,
+        metadata: true,
+      },
+    });
 
     interface Pair {
       evidenceId: string;
       otherId: string;
       relation: string;
       weight: number;
-      confirmed: boolean;
       sharedLabels: string[];
     }
     const pairs: Pair[] = [];
@@ -962,8 +947,6 @@ export class CaseLeadsService {
       const fromIsEvidence = k.evidenceAssets.has(edge.fromId);
       const evidenceId = fromIsEvidence ? edge.fromId : edge.toId;
       const otherId = fromIsEvidence ? edge.toId : edge.fromId;
-      const verdict = verdictOf.get(pairKey(evidenceId, otherId))?.verdict;
-      if (verdict === 'REJECTED' || verdict === 'SPLIT') continue;
       consider({
         evidenceId,
         otherId,
@@ -972,22 +955,7 @@ export class CaseLeadsService {
           edge.relationType === 'identical_content'
             ? 1
             : Number(edge.confidence),
-        confirmed: verdict === 'CONFIRMED',
         sharedLabels: sharedLabelsOf(edge.metadata),
-      });
-    }
-    // A pair a person confirmed is a duplicate whatever the engine called it.
-    for (const v of verdicts) {
-      if (v.verdict !== 'CONFIRMED') continue;
-      const evidenceId = k.evidenceAssets.has(v.aId) ? v.aId : v.bId;
-      const otherId = evidenceId === v.aId ? v.bId : v.aId;
-      consider({
-        evidenceId,
-        otherId,
-        relation: 'confirmed',
-        weight: Number(v.scoreAtVerdict),
-        confirmed: true,
-        sharedLabels: [],
       });
     }
     if (pairs.length === 0) return [];
@@ -1014,10 +982,8 @@ export class CaseLeadsService {
     const out: Candidate[] = [];
     pairs.sort(
       (a, b) =>
-        Number(b.confirmed) - Number(a.confirmed) ||
         Number(b.relation === 'identical_content') -
-          Number(a.relation === 'identical_content') ||
-        b.weight - a.weight,
+          Number(a.relation === 'identical_content') || b.weight - a.weight,
     );
     for (const pair of pairs) {
       const name = nameOf.get(pair.otherId);
@@ -1038,18 +1004,17 @@ export class CaseLeadsService {
           identical
             ? `Identical copy of "${evidenceName}"`
             : `Shares ${pair.sharedLabels.length > 0 ? pair.sharedLabels.join(', ') : 'most of its values'} with "${evidenceName}" · match weight ${pct(pair.weight)}%`
-        }${pair.confirmed ? ' · confirmed a duplicate in Duplicate review' : ''}`,
+        }`,
         importance: null,
         similarity: Math.min(1, Math.max(0, pair.weight)),
         viaAssetId: pair.evidenceId,
         details: {
           relation: pair.relation,
-          ...(pair.confirmed ? { verdict: 'CONFIRMED' } : {}),
           ...(pair.sharedLabels.length > 0
             ? { sharedLabels: pair.sharedLabels }
             : {}),
         },
-        rank: (pair.confirmed ? 4 : 0) + (identical ? 2 : 0) + pair.weight,
+        rank: (identical ? 2 : 0) + pair.weight,
       });
     }
     return out;
@@ -1235,28 +1200,6 @@ export class CaseLeadsService {
         `Escalation check after accepting a lead in case ${caseId} failed: ${String(error)}`,
       );
     }
-  }
-
-  /**
-   * A confirmed duplicate that now serves a case is followed through: Duplicate
-   * review's Decisions shows where it went instead of "went nowhere yet".
-   */
-  private async markVerdictUsed(caseId: string, lead: CaseLead): Promise<void> {
-    if (!lead.assetId || !lead.viaAssetId) return;
-    const [aId, bId] =
-      lead.assetId <= lead.viaAssetId
-        ? [lead.assetId, lead.viaAssetId]
-        : [lead.viaAssetId, lead.assetId];
-    await this.prisma.correlationPairVerdict
-      .updateMany({
-        where: { aId, bId, verdict: 'CONFIRMED', caseId: null },
-        data: { caseId },
-      })
-      .catch((error) =>
-        this.logger.warn(
-          `Could not link duplicate verdict ${aId}|${bId} to case ${caseId}: ${String(error)}`,
-        ),
-      );
   }
 
   /** One entry per refresh; the automatic ones fold into the latest. */

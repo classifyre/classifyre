@@ -120,23 +120,23 @@ describe('data freshness', () => {
     );
 
   it('is the hours since the newest value, whatever the session time zone', () => {
-    for (const type of [
-      'TIMESTAMP WITH TIME ZONE',
-      'timestamp',
-      'DATE',
-      null,
-    ]) {
+    for (const type of ['TIMESTAMP WITH TIME ZONE', 'timestamp', 'DATE']) {
       expect(compile(type).sql).toContain(
         '(EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX("updated_at"))) / 3600.0 AS q_0',
       );
     }
   });
 
-  it('reads dates kept as text, with the offset they name', () => {
-    const { sql } = compile('VARCHAR');
-    expect(sql).toContain('EPOCH(TRY_CAST("updated_at" AS TIMESTAMPTZ))');
-    expect(sql).toContain('EPOCH(TRY_CAST("updated_at" AS TIMESTAMP))');
-  });
+  // EPOCH(MAX(text)) is an error, and it would fail every rule of the table.
+  it.each(['VARCHAR', null, "enum('a','b')", 'my_domain'])(
+    'reads a column of type %s as text, with the offset it names',
+    (type) => {
+      const { sql } = compile(type);
+      const text = 'CAST("updated_at" AS VARCHAR)';
+      expect(sql).toContain(`EPOCH(TRY_CAST(${text} AS TIMESTAMPTZ))`);
+      expect(sql).toContain(`EPOCH(TRY_CAST(${text} AS TIMESTAMP))`);
+    },
+  );
 
   it('refuses a column that is no date, without spoiling the other rules', () => {
     const compiled = compile('BIGINT');
@@ -169,5 +169,83 @@ describe('measuredOf', () => {
       value: null,
       error: 'The newest date in this column is in the future.',
     });
+  });
+});
+
+describe('lists of values', () => {
+  const compile = (
+    columnType: string | null,
+    metric: 'invalidValues' | 'missingValues',
+    values: (string | number)[],
+  ) =>
+    compileQuality(
+      's.p.t',
+      ['c'],
+      [
+        {
+          id: 'r',
+          type: 'library',
+          metric,
+          columnName: 'c',
+          columnType,
+          arguments:
+            metric === 'invalidValues'
+              ? { validValues: values }
+              : { missingValues: values },
+        },
+      ],
+    ).sql;
+  const text = 'CAST("c" AS VARCHAR)';
+
+  it('compares numbers as numbers: a DOUBLE 1 reads 1.0', () => {
+    for (const type of ['DOUBLE', 'DECIMAL(10,2)', 'number(38,0)', null]) {
+      const asNumbers = `(${text} IN ('1', '2.5', 'n/a') OR COALESCE(TRY_CAST(${text} AS DOUBLE) IN (1, 2.5), FALSE))`;
+      expect(compile(type, 'invalidValues', [1, '2.5', 'n/a'])).toContain(
+        `(NOT ${asNumbers})`,
+      );
+      expect(compile(type, 'missingValues', [1, '2.5', 'n/a'])).toContain(
+        `IS NULL OR ${asNumbers}`,
+      );
+    }
+  });
+
+  it('compares only the text where that is exact, or where nothing is a number', () => {
+    for (const type of ['VARCHAR', 'BIGINT', 'DATE'])
+      expect(compile(type, 'invalidValues', [1, 2])).not.toContain('DOUBLE');
+    expect(compile('DOUBLE', 'missingValues', ['', 'n/a'])).not.toContain(
+      'TRY_CAST',
+    );
+    // A DOUBLE cannot tell these from their neighbours.
+    expect(
+      compile('DECIMAL(38,0)', 'invalidValues', ['9007199254740993']),
+    ).not.toContain('TRY_CAST');
+  });
+});
+
+describe('a saved pattern the engine cannot read', () => {
+  it('is an error of its own rule only', () => {
+    const compiled = compileQuality(
+      's.p.t',
+      ['c'],
+      [
+        {
+          id: 'pattern',
+          type: 'library',
+          metric: 'invalidValues',
+          columnName: 'c',
+          arguments: { pattern: '^(?!000)' },
+        },
+        {
+          id: 'nulls',
+          type: 'library',
+          metric: 'nullValues',
+          columnName: 'c',
+          arguments: {},
+        },
+      ],
+    );
+    expect(compiled.errors.get('pattern')).toContain('(?!');
+    expect(compiled.sql).not.toContain('REGEXP_MATCHES');
+    expect(compiled.aliases.has('nulls')).toBe(true);
   });
 });

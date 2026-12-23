@@ -875,7 +875,7 @@ const EXAMPLE_LEADS: ExampleLead[] = [
       </span>
     ),
     where: "PDF · Finance share",
-    why: "Confirmed a duplicate of contract.pdf in Duplicate review",
+    why: "Shares IBAN and phone with contract.pdf · match weight 80%",
   },
   {
     icon: Sparkles,

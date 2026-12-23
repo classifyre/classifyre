@@ -213,6 +213,15 @@ const config: Config = {
             from: "/investigations/cases/graph",
             to: "/investigations/cases/board/",
           },
+          { from: "/duplicates/review-queue", to: "/duplicates/" },
+          { from: "/duplicates/patterns", to: "/duplicates/" },
+          { from: "/duplicates/pairs", to: "/duplicates/how-matching-works/" },
+          { from: "/duplicates/decisions", to: "/duplicates/" },
+          {
+            from: "/duplicates/glossary",
+            to: "/duplicates/how-matching-works/",
+          },
+          { from: "/duplicates/tuning", to: "/duplicates/settings/" },
           { from: "/flow/investigations", to: "/investigations/" },
           {
             from: "/flow/investigations/inquiry",

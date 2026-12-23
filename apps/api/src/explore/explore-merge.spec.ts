@@ -3,7 +3,6 @@ import {
   mergeNeighbourhood,
   withEdgesAmong,
   withScope,
-  withReview,
   duplicateWalks,
   pickDuplicateHubs,
   type DuplicatePairRow,
@@ -390,8 +389,7 @@ describe('the duplicates map', () => {
     b: string,
     weighted: number,
     family = 'SHARED_LABELS',
-    verdict: string | null = null,
-  ): DuplicatePairRow => ({ a_id: a, b_id: b, family, weighted, verdict });
+  ): DuplicatePairRow => ({ a_id: a, b_id: b, family, weighted });
 
   it('starts from the assets in the most pairs, each with its partners around it', () => {
     const pairs = [
@@ -427,19 +425,6 @@ describe('the duplicates map', () => {
     expect(tight.truncated).toBe(true);
   });
 
-  it('calls a pair a reviewer confirmed the same, whatever it shares', () => {
-    const [same] = duplicateWalks(
-      [pair('h', 'x', 0.5, 'SHARED_LABELS', 'CONFIRMED')],
-      new Map(['h', 'x'].map((id) => [id, asset(id)])),
-      new Set(['h']),
-      new Map(),
-      false,
-    );
-    expect(same.result.edges.map((e) => e.relationType)).toEqual([
-      'confirmed_duplicate',
-    ]);
-  });
-
   it('draws at most a dozen pairs around one starting point', () => {
     const pairs = Array.from({ length: 20 }, (_, i) =>
       pair('hub', `p${String(i).padStart(2, '0')}`, 0.9 - i / 100),
@@ -449,14 +434,14 @@ describe('the duplicates map', () => {
     expect(drawn[0]?.b_id).toBe('p00');
   });
 
-  it('gives each pair the reason duplicate review gives', () => {
+  it('gives each pair the reason it matched', () => {
     const assets = new Map(
       ['h', 'x', 'y', 'z', 'w'].map((id) => [id, asset(id)]),
     );
     const walks = duplicateWalks(
       [
         pair('h', 'x', 0.99, 'IDENTICAL_CONTENT'),
-        pair('h', 'y', 0.81, 'NEAR_DUPLICATE_TEXT', 'CONFIRMED'),
+        pair('h', 'y', 0.81, 'NEAR_DUPLICATE_TEXT'),
         pair('h', 'z', 0.7),
         pair('h', 'w', 0.4),
       ],
@@ -479,7 +464,7 @@ describe('the duplicates map', () => {
     const [same, shared] = walks;
     expect(same.result.edges.map((e) => [e.id, e.relationType])).toEqual([
       ['px:h:x', 'identical_content'],
-      ['px:h:y', 'repeated_text_confirmed'],
+      ['px:h:y', 'repeated_text'],
       ['e-hz', 'likely_duplicate'],
     ]);
     expect(same.result.edges[2]?.sharedByLabel).toEqual({ person: 2 });
@@ -488,56 +473,5 @@ describe('the duplicates map', () => {
     expect(shared.result.nodes.map((n) => n.id)).toEqual(['w']);
     // The starting point is never drawn as its own neighbour.
     expect(same.result.nodes.map((n) => n.id)).toEqual(['x', 'y', 'z']);
-  });
-});
-
-describe('withReview', () => {
-  const view = () =>
-    mergeNeighbourhood({
-      ...empty,
-      seeds: [asset('s')],
-      walks: [
-        {
-          kind: 'duplicates',
-          result: {
-            nodes: [node('a', 'side'), node('b', 'side'), node('c', 'side')],
-            edges: [
-              edge('sa', 's', 'a', 'duplicates'),
-              edge('sb', 'b', 's', 'duplicates'),
-              edge('sc', 's', 'c', 'duplicates'),
-            ],
-            truncated: false,
-          },
-        },
-        {
-          kind: 'lineage',
-          result: {
-            nodes: [node('l', 'down')],
-            edges: [edge('sl', 's', 'l', 'lineage')],
-            truncated: false,
-          },
-        },
-      ],
-    });
-
-  it('says what review decided, and drops what it ruled apart', () => {
-    const after = withReview(
-      view(),
-      new Map([
-        ['a|s', 'CONFIRMED'],
-        ['b|s', 'UNSURE'],
-        ['c|s', 'REJECTED'],
-      ]),
-    );
-    const review = Object.fromEntries(after.edges.map((e) => [e.id, e.review]));
-    expect(review).toEqual({ sa: 'CONFIRMED', sb: 'UNSURE', sl: undefined });
-    // c came only through the rejected pair.
-    expect(after.nodes.map((n) => n.id).sort()).toEqual(['a', 'b', 'l', 's']);
-    expect(after.counts.duplicates).toBe(2);
-  });
-
-  it('marks an undecided pair as such', () => {
-    const after = withReview(view(), new Map());
-    expect(after.edges.find((e) => e.id === 'sc')?.review).toBeNull();
   });
 });

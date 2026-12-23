@@ -27,7 +27,7 @@ assets, cases, inquiries and the glossary.
 | Feature | What it builds | What reads it |
 | --- | --- | --- |
 | **Embeddings** | Vectors of finding evidence, document text and (on a model that embeds them) pictures and sound; the importance rankings derived from them; and the document text chunks and prepared pictures and clips they are embedded from | Importance ranking, near-duplicate text groups, semantic search, similar findings, semantic case leads, automated agent evidence lookups |
-| **Duplicate detection** | Correlation values, signatures, clusters, patterns and the scored duplicate links in the asset graph | [Duplicate review](/duplicates/), "where else found", similar-asset links in the graph, look-alike [case leads](/investigations/cases/leads/), duplicate lookup tools |
+| **Duplicate detection** | Correlation values, signatures, clusters and the scored duplicate links in the asset graph | [Duplicates](/duplicates/#where-you-see-them) on assets, the asset map and in Explore, "where else found", similar-asset links in the graph, look-alike [case leads](/investigations/cases/leads/), duplicate lookup tools |
 | **Entities** | Alias and identifier values of entities, spelling-variant candidates, mention counters and the semantic links that mentions create | [Entity pages and review](/how-it-works/glossary/#entities-from-mentions-to-things), entity watches, entity-based [case leads](/investigations/cases/leads/), "Make entity" |
 
 All three are on in a new workspace; in an existing workspace the entities switch starts off. (Embeddings follow the deployment's default
@@ -37,9 +37,8 @@ data it owns right now, and — while off — which workers it holds paused.
 
 **How** each feature works is configured elsewhere: the embedding model,
 provider and throughput live in [Settings → AI & Models](/settings/embeddings/),
-duplicate matching in [Duplicates → Tuning](/duplicates/tuning/). Both link
-back here for the switch, so there is exactly one place to turn either on or
-off.
+duplicate matching in [Settings → Duplicates](/duplicates/settings/), which
+shows the same switch.
 
 ### Turning a feature off
 
@@ -61,7 +60,7 @@ Either way:
   would run work the workspace switched off. Turning the feature back on
   releases them.
 - **The investigation is never touched**, and neither is anything a person
-  decided: review decisions, cases, inquiries.
+  decided: cases, inquiries, links drawn by hand.
 
 #### Embeddings
 
@@ -89,10 +88,10 @@ the evidence as it stands.
 | | Keep data (pause) | Delete data |
 | --- | --- | --- |
 | Duplicate check after scans | Skipped | Skipped |
-| Recomputes and tuning changes | Wait (tuning is still saved) | Wait |
-| Duplicate review, "where else found", graph similarity links | Frozen as of turning off | Empty |
+| Full checks and changed settings | Wait (settings are still saved) | Wait |
+| Duplicates, "where else found", graph similarity links | Frozen as of turning off | Empty |
 | Look-alike case leads | None suggested (waiting ones stay) | None suggested |
-| Review decisions and asset lineage | Kept | Kept |
+| Duplicate settings and asset lineage | Kept | Kept |
 | Workers held | `correlation.scan` | The same |
 | Turning back on | One full recompute | One full recompute |
 
@@ -125,9 +124,9 @@ The switch opens a dialog that says what catching up costs before it starts:
   everything scanned while they were off, and rankings update as it goes. After
   **delete**, everything is embedded from scratch instead.
 - **Duplicate detection** runs **one full recompute** over every asset. On a
-  large corpus that is about an hour of worker time; Duplicate review fills in
+  large corpus that is about an hour of worker time; duplicates appear
   as it finishes. It is one recompute, not a backlog — the scans, edits and
-  tuning changes made while it was off were deliberately not queued one by one.
+  settings changes made while it was off were deliberately not queued one by one.
 - **Entities** rebuild the alias and identifier values of every entity, replay
   the entities that sources declared while it was off, generate candidates over
   the whole index and recount mentions. Existing workspaces start with the
@@ -149,16 +148,16 @@ suggests turning the feature off instead if the goal is to keep it empty.
 
 | Where | While off |
 | --- | --- |
-| Duplicate review (every tab) | Banner: *Duplicate detection is turned off* — results as of turning off, or none after delete. A note when embeddings are off: near-duplicate text groups are not updated. |
+| Settings → Duplicates | The switch reads *Off*; changed settings wait. While embeddings are off, *Repeated text* says it has no effect |
 | Finding detail → Similar findings | Says embeddings are off instead of silently hiding the card |
 | Findings and Assets search | *Semantic* ranking notes that results match exact text only |
 | Case → Leads | Semantic neighbours are not suggested; leads come from linked inquiries |
 | Finding detail → Where else found | Notes that shared-value lookups come from duplicate detection |
-| Duplicates → Tuning → Semantic index | Reindex and recalibrate are disabled |
+| Settings → AI & Models → Semantic index | Reindex and recalibrate are disabled |
 | Settings → AI & Models | Shows the state (on, off with the corpus kept, off with it deleted) and links here |
 | Settings → Workers | Held queues, with a link here instead of a Resume button |
 
-Every notice links back to this tab.
+Every notice links to the switch.
 
 ### From the API or MCP
 
@@ -247,11 +246,11 @@ you wipe. What each wipe does change, besides freeing space:
   “last seen by” run link (the assets themselves stay); notifications keep
   their text but lose the run link; findings keep the deleted run id as plain
   filterable text.
-- **Duplicate artefacts (rebuilds on the next duplicate check).** Duplicate
-  review, “where else found” and the graph's similarity links go empty until
-  the check runs again — automatically as part of scanning, or via a manual
-  full recompute. Human verdicts and review batches are kept, so triage
-  decisions survive; lineage links are kept, so the lineage view is unchanged.
+- **Duplicate artefacts (rebuilds on the next duplicate check).** Duplicates,
+  “where else found” and the graph's similarity links go empty until
+  the check runs again — automatically as part of scanning, or via **Check
+  again now** in [Settings → Duplicates](/duplicates/settings/). Your settings
+  and lineage links are kept, so the lineage view is unchanged.
   The wipe waits for a duplicate check that is already running rather than
   racing it.
 - **Embeddings.** Importance scores read 0 and semantic search, similar

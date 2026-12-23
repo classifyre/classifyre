@@ -60,7 +60,7 @@ describe('whole-table quality rules (GOV G-4)', () => {
     expect(compiled.sql).toBe(
       'SELECT COUNT(*) AS q__rows, ' +
         'COALESCE(SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END), 0) AS q_0, ' +
-        `COALESCE(SUM(CASE WHEN "status" IS NOT NULL AND (CAST("status" AS VARCHAR) NOT IN ('open', 'it''s') OR NOT REGEXP_MATCHES(CAST("status" AS VARCHAR), '^[a-z]+$')) THEN 1 ELSE 0 END), 0) AS q_1, ` +
+        `COALESCE(SUM(CASE WHEN "status" IS NOT NULL AND (NOT CAST("status" AS VARCHAR) IN ('open', 'it''s') OR NOT REGEXP_MATCHES(CAST("status" AS VARCHAR), '^[a-z]+$')) THEN 1 ELSE 0 END), 0) AS q_1, ` +
         'COUNT("id") - COUNT(DISTINCT "id") AS q_2, ' +
         'COUNT(*) - (SELECT COUNT(*) FROM (SELECT DISTINCT "id", "email" FROM shop.public.orders) AS q__distinct) AS q_3, ' +
         `(SELECT COUNT(*) FROM shop.public.orders WHERE "email" LIKE '%@%') AS q_4 ` +
@@ -147,6 +147,7 @@ describe('whole-table quality rules (GOV G-4)', () => {
       '0 6 32 * *',
       '0 6 * 13 *',
       '0 6 * * MON-FRI',
+      '0 0 30 2 *',
     ])
       expect(() => validSchedule(never)).toThrow(/never runs/);
     expect(validSchedule('0 6-18/2 1,15 * 1-5')).toBe('0 6-18/2 1,15 * 1-5');

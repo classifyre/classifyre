@@ -79,6 +79,11 @@ describe('correlation staging residue', () => {
       duplicateMin: 0.6,
       defaultWeight: 1,
       rawWeights: {},
+      matchIdentical: true,
+      matchValues: true,
+      matchSpelling: true,
+      matchRepeatedText: true,
+      commonValueMax: 2000,
       weightOf: () => 1,
     };
     return { service, prisma, executed, order, warnings, cfg };

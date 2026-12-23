@@ -58,9 +58,6 @@ import {
   withEdgesAmong,
   withMarks,
   withScope,
-  withReview,
-  reviewedPairs,
-  type PairVerdicts,
   duplicateWalks,
   pairKey,
   pickDuplicateHubs,
@@ -73,9 +70,11 @@ import {
 } from './explore-merge';
 
 const MAX_SEEDS = 10;
+/** Duplicate groups offered as starting points: the largest. */
+const GROUP_STARTERS = 12;
 /** Pairs read for the duplicates map, strongest first, before the hubs are picked. */
 const DUPLICATE_PAIRS_READ = 2000;
-/** Lineage edges sampled for hubs before the review index has been built. */
+/** Lineage edges sampled for hubs before the pair index has been built. */
 const LINEAGE_SAMPLE = 20_000;
 /** Edges read between the assets already on the canvas. */
 const EXPLORE_AMONG_LIMIT = 400;
@@ -250,7 +249,7 @@ export class ExploreService {
     const direction = input.direction ?? 'both';
     const scope = input.scope ?? 'all';
     const asked = input.assetIds?.length ? input.assetIds : null;
-    // Duplicate review's pairs are drawn as they are, not walked from seeds.
+    // Matching pairs are drawn as they are, not walked from seeds.
     if (!asked && input.duplicates) {
       return this.duplicatesMap(input.duplicates, scope, kinds);
     }
@@ -345,10 +344,7 @@ export class ExploreService {
       scope,
       sourceOf,
     });
-    return withMarks(
-      withReview(scoped, await this.verdicts(reviewedPairs(scoped))),
-      marks,
-    );
+    return withMarks(scoped, marks);
   }
 
   /**
@@ -393,11 +389,11 @@ export class ExploreService {
               UNION ALL
               SELECT s.a_id, s.b_id FROM correlation_pair_signatures s
               JOIN src ON src.id = s.a_id
-              WHERE ${repeated} AND s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationPatternFamily"
+              WHERE ${repeated} AND s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationMatchFamily"
               UNION ALL
               SELECT s.b_id, s.a_id FROM correlation_pair_signatures s
               JOIN src ON src.id = s.b_id
-              WHERE ${repeated} AND s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationPatternFamily"
+              WHERE ${repeated} AND s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationMatchFamily"
             )
             SELECT ends.id FROM ends
             JOIN assets o ON o.id = ends.other AND o.status <> 'DELETED'::"AssetStatus"
@@ -443,12 +439,11 @@ export class ExploreService {
   }
 
   /**
-   * Duplicate review's pairs that match a filter, drawn as they are: the
+   * The matching pairs a filter asks for, drawn as they are: the
    * assets in the most of them are the starting points, and each of their
-   * pairs is a line, with the same reason the pair screen gives. Lineage and
+   * pairs is a line, with the reason it matched. Lineage and
    * links between what is drawn come along; other pairs do not, so the
-   * canvas shows exactly what the filter asked for. A pair someone ruled
-   * apart is never drawn as the same.
+   * canvas shows exactly what the filter asked for.
    */
   private async duplicatesMap(
     filter: ExploreDuplicatesFilterDto,
@@ -489,23 +484,18 @@ export class ExploreService {
       scope: 'all',
       sourceOf,
     });
-    return withMarks(
-      withReview(scoped, await this.verdicts(reviewedPairs(scoped))),
-      marks,
-    );
+    return withMarks(scoped, marks);
   }
 
-  /** Pairs of duplicate review that match, strongest first. Bounded and timed. */
+  /** Pairs that match the filter, strongest first. Bounded and timed. */
   private async matchingPairs(
     filter: ExploreDuplicatesFilterDto,
     scope: ExploreScope,
   ): Promise<DuplicatePairRow[]> {
     const where: Prisma.Sql[] = [];
-    if (filter.patternKey)
-      where.push(Prisma.sql`s.pattern_key = ${filter.patternKey}`);
     if (filter.family) {
       where.push(
-        Prisma.sql`s.family = ${filter.family}::"CorrelationPatternFamily"`,
+        Prisma.sql`s.family = ${filter.family}::"CorrelationMatchFamily"`,
       );
     }
     if (filter.minScore != null)
@@ -519,24 +509,15 @@ export class ExploreService {
       where.push(Prisma.sql`s.source_a_id = s.source_b_id`);
     if (scope === 'external')
       where.push(Prisma.sql`s.source_a_id <> s.source_b_id`);
-    const review = filter.review ?? 'any';
-    where.push(
-      review === 'confirmed'
-        ? Prisma.sql`v.verdict = 'CONFIRMED'::"CorrelationVerdict"`
-        : review === 'open'
-          ? Prisma.sql`(v.verdict IS NULL OR v.verdict = 'UNSURE'::"CorrelationVerdict")`
-          : Prisma.sql`(v.verdict IS NULL OR v.verdict::text NOT IN ('REJECTED', 'SPLIT'))`,
-    );
     try {
       return await this.prisma.$transaction(
         async (tx) => {
           await tx.$executeRaw`SET LOCAL statement_timeout = '4s'`;
           return tx.$queryRaw<DuplicatePairRow[]>(Prisma.sql`
             SELECT s.a_id, s.b_id, s.family::text AS family,
-                   s.weighted::float8 AS weighted, v.verdict::text AS verdict
+                   s.weighted::float8 AS weighted
             FROM correlation_pair_signatures s
-            LEFT JOIN correlation_pair_verdicts v ON v.a_id = s.a_id AND v.b_id = s.b_id
-            WHERE ${Prisma.join(where, ' AND ')}
+            WHERE ${where.length ? Prisma.join(where, ' AND ') : Prisma.sql`true`}
             ORDER BY s.weighted DESC, s.a_id, s.b_id
             LIMIT ${DUPLICATE_PAIRS_READ}
           `);
@@ -569,28 +550,6 @@ export class ExploreService {
     return new Map(rows.map((r) => [pairKey(r.from_id, r.to_id), r]));
   }
 
-  /** Duplicate review's verdicts for these pairs (canonical order). Bounded by the view. */
-  private async verdicts(
-    pairs: Array<[string, string]>,
-  ): Promise<PairVerdicts> {
-    if (!pairs.length) return new Map();
-    try {
-      const rows = await this.prisma.correlationPairVerdict.findMany({
-        where: {
-          aId: { in: [...new Set(pairs.map(([a]) => a))] },
-          bId: { in: [...new Set(pairs.map(([, b]) => b))] },
-        },
-        select: { aId: true, bId: true, verdict: true },
-      });
-      return new Map(
-        rows.map((r) => [pairKey(r.aId, r.bId), String(r.verdict)]),
-      );
-    } catch (error) {
-      this.logger.warn(`Pair verdicts failed: ${String(error)}`);
-      return new Map();
-    }
-  }
-
   /** Each asset's source, for telling what comes from elsewhere. */
   private async sourcesOf(ids: string[]): Promise<Map<string, string | null>> {
     if (!ids.length) return new Map();
@@ -603,17 +562,16 @@ export class ExploreService {
 
   /**
    * Where to start when nothing is on the canvas, from the data itself: the
-   * assets with the most lineage, the duplicate patterns with the most pairs
-   * (each with its strongest pair), and the links people drew last. All
+   * assets with the most lineage, the largest groups of duplicates, and the links people drew last. All
    * three are reads of small, indexed tables.
    */
   async starters(): Promise<ExploreStartersResponseDto> {
-    const [lineage, patterns, links] = await Promise.all([
+    const [lineage, groups, links] = await Promise.all([
       this.lineageStarters(),
-      this.patternStarters(),
+      this.groupStarters(),
       this.linkStarters(),
     ]);
-    return { lineage, patterns, links };
+    return { lineage, groups, links };
   }
 
   private async resolveSeeds(
@@ -689,10 +647,9 @@ export class ExploreService {
   }
 
   /**
-   * Repeated text: pairs duplicate review found by reading alike passage for
-   * passage (the near-duplicate-text family), which the scorer does not write
-   * as edges. Read from the review index, as "same as". A pair someone ruled
-   * not the same (rejected, or split apart) is left out.
+   * Repeated text: pairs found by reading alike passage for passage
+   * (the near-duplicate-text family), which the scorer does not write as
+   * edges. Read from the pair index, as "same as".
    */
   private async repeatedText(
     seedIds: string[],
@@ -703,15 +660,12 @@ export class ExploreService {
           a_id: string;
           b_id: string;
           weighted: number;
-          verdict: string | null;
         }>
       >(Prisma.sql`
-        SELECT s.a_id, s.b_id, s.weighted::float8 AS weighted, v.verdict::text AS verdict
+        SELECT s.a_id, s.b_id, s.weighted::float8 AS weighted
         FROM correlation_pair_signatures s
-        LEFT JOIN correlation_pair_verdicts v ON v.a_id = s.a_id AND v.b_id = s.b_id
-        WHERE s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationPatternFamily"
+        WHERE s.family = 'NEAR_DUPLICATE_TEXT'::"CorrelationMatchFamily"
           AND (s.a_id = ANY(${seedIds}::text[]) OR s.b_id = ANY(${seedIds}::text[]))
-          AND (v.verdict IS NULL OR v.verdict::text NOT IN ('REJECTED', 'SPLIT'))
         ORDER BY s.weighted DESC
         LIMIT ${EXPLORE_PER_KIND}
       `);
@@ -742,10 +696,7 @@ export class ExploreService {
           fromId: r.a_id,
           toType: 'asset',
           toId: r.b_id,
-          relationType:
-            r.verdict === 'CONFIRMED'
-              ? 'repeated_text_confirmed'
-              : 'repeated_text',
+          relationType: 'repeated_text',
           relationClass: 'IDENTITY',
           kind: 'duplicates',
           confidence: Number(r.weighted),
@@ -807,50 +758,44 @@ export class ExploreService {
     return { status: 'ok', parts };
   }
 
-  private async patternStarters() {
-    const patterns = await this.prisma.correlationPattern.findMany({
-      orderBy: { pairCount: 'desc' },
-      take: 4,
+  /** The largest groups of assets taken for the same thing. */
+  private async groupStarters() {
+    const groups = await this.prisma.assetCluster.findMany({
+      orderBy: [{ memberCount: 'desc' }, { id: 'asc' }],
+      take: GROUP_STARTERS,
       select: {
-        patternKey: true,
-        family: true,
-        labels: true,
-        pairCount: true,
-        assetCount: true,
+        id: true,
+        label: true,
+        memberCount: true,
+        sourceCount: true,
+        members: {
+          orderBy: { assetId: 'asc' },
+          take: MAX_SEEDS,
+          select: { assetId: true },
+        },
       },
     });
-    const pairs = await Promise.all(
-      patterns.map((p) =>
-        this.prisma.correlationPairSignature.findFirst({
-          where: { patternKey: p.patternKey },
-          orderBy: { weighted: 'desc' },
-          select: { aId: true, bId: true },
-        }),
-      ),
-    );
     const refs = await this.assetRefs(
-      pairs.flatMap((pair) => (pair ? [pair.aId, pair.bId] : [])),
+      groups.flatMap((g) => g.members.map((m) => m.assetId)),
     );
-    return patterns.flatMap((p, i) => {
-      const pair = pairs[i];
-      const a = pair && refs.get(pair.aId);
-      const b = pair && refs.get(pair.bId);
-      if (!a || !b) return [];
+    return groups.flatMap((g) => {
+      const assets = g.members.flatMap((m) => refs.get(m.assetId) ?? []);
+      // One asset left is nothing to compare.
+      if (assets.length < 2) return [];
       return [
         {
-          patternKey: p.patternKey,
-          family: String(p.family),
-          labels: p.labels,
-          pairCount: p.pairCount,
-          assetCount: p.assetCount,
-          pair: [a, b],
+          id: g.id,
+          label: g.label,
+          assetCount: g.memberCount,
+          sourceCount: g.sourceCount,
+          assets,
         },
       ];
     });
   }
 
   /**
-   * The assets with the most lineage. The review index keeps each asset's
+   * The assets with the most lineage. The pair index keeps each asset's
    * lineage degree; before it has been built, a bounded sample of lineage
    * edges stands in for it.
    */

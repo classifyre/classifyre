@@ -120,29 +120,13 @@
       },
       "duplicates": {
         "label": "DUPLIKATE",
-        "sub": "Prüfliste, Paar für Paar"
+        "sub": "nach jedem Scan gefunden"
       },
       "cases": {
         "label": "FÄLLE",
         "sub": "Belege + Hypothesen"
       }
     }
-  },
-  "queue": {
-    "beforeEyebrow": "Vorher · Fingerabdrücke",
-    "beforeTitle": "Ähnlichkeiten auf einer Fläche",
-    "beforeVerdict": "412 Paare. Keine Ordnung, keine Zählungen, kein Ende. Jede Sitzung startete bei null.",
-    "beforeAria": "Ein dichter, ungeordneter Graph aus Ähnlichkeitslinks zwischen Assets",
-    "afterEyebrow": "Nachher · Duplikatprüfung",
-    "afterTitle": "Eine sortierte Prüfliste",
-    "afterVerdict": "Dieselben 412 Paare. Eine Regel räumt 146 davon ab; 17 brauchen überhaupt kein Urteil.",
-    "pairsRemaining": "Paare übrig",
-    "left": "übrig",
-    "ruleNeedsJudgement": "braucht Urteil",
-    "ruleCandidate": "Regelkandidat",
-    "cutoffCandidate": "Cutoff-Kandidat",
-    "ruleNone": "kein Urteil nötig",
-    "figcaption": "Derselbe Korpus, zweimal gezeichnet. Nur eines davon lässt sich abschließen."
   },
   "matchWeight": {
     "title": "Treffergewicht",

@@ -615,7 +615,7 @@ No authorization required
 
 Where to start exploring
 
-The assets with the most lineage, the duplicate patterns with the most pairs (each with its strongest pair), and the links people drew last.
+The assets with the most lineage, the largest groups of duplicates, and the links people drew last.
 
 ### Example
 

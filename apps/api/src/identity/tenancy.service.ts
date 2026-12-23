@@ -190,6 +190,18 @@ export class TenancyService implements OnModuleDestroy {
   }
 
   /**
+   * Lists the workspace schema names belonging to a tenant, used to clean up
+   * external storage (uploaded source files) when the tenant is removed.
+   */
+  async workspaceSchemas(tenantId: string): Promise<string[]> {
+    const { rows } = await this.pool.query<{ schema_name: string }>(
+      'SELECT schema_name FROM namespaces WHERE tenant_id = $1',
+      [tenantId],
+    );
+    return rows.map((row) => row.schema_name);
+  }
+
+  /**
    * Marks a tenant deleted, with its grants and the list of its workspaces
    * (their data goes with its database). Returns how many workspaces went.
    */

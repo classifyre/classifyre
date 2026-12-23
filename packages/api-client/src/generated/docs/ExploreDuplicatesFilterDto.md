@@ -6,10 +6,8 @@
 
 Name | Type
 ------------ | -------------
-`patternKey` | string
 `family` | string
 `minScore` | number
-`review` | string
 `sourceId` | string
 
 ## Example
@@ -19,10 +17,8 @@ import type { ExploreDuplicatesFilterDto } from '@workspace/api-client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "patternKey": null,
   "family": null,
   "minScore": null,
-  "review": null,
   "sourceId": null,
 } satisfies ExploreDuplicatesFilterDto
 

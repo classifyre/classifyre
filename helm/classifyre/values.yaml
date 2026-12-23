@@ -1441,7 +1441,7 @@ iam:
     # -- Identity server image repository.
     repository: quay.io/keycloak/keycloak
     # -- Identity server image tag. Keep it a quoted string so Dependabot can bump it.
-    tag: "26.8.4-1"
+    tag: "26.8.4-2"
     # -- Image pull policy.
     pullPolicy: IfNotPresent
   # -- Development only: derive the identity server's public host from each request instead of `appUrl`, so the app can be opened by LAN IP. Tokens then carry whatever host the browser used; never enable in production.
@@ -1847,12 +1847,14 @@ telemetry:
 #   MinIO:        endpoint: http://minio:9000  forcePathStyle: true
 #   Garage:       endpoint: http://garage:3900  forcePathStyle: true
 objectStorage:
-  # -- Set to true to enable S3-compatible object storage.
+  # -- Set to true to enable S3-compatible object storage (persists runner logs and enables source file uploads).
   enabled: false
-  # -- S3 bucket used for runner logs.
+  # -- S3 bucket used for runner logs and uploaded source files.
   bucket: classifyre-logs
   # -- S3 object key prefix for runner logs.
   logPrefix: "runner-logs/"
+  # -- S3 object key prefix for uploaded source files (Sandbox and custom notebook uploads).
+  uploadsPrefix: "source-files/"
   # -- AWS region. Required for AWS S3; ignored by most self-hosted providers.
   region: us-east-1
   # -- S3 endpoint URL. Leave empty for AWS S3 (SDK auto-resolves). Required for all other providers.

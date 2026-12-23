@@ -26,22 +26,10 @@ import {
   type ExploreKind,
   type ExploreScope,
 } from './explore-kinds';
+import { DUPLICATE_FAMILIES } from '../correlation/correlation.constants';
 
-export const DUPLICATE_FAMILIES = [
-  'SHARED_LABELS',
-  'PHONETIC',
-  'IDENTICAL_CONTENT',
-  'NEAR_DUPLICATE_TEXT',
-] as const;
-export const DUPLICATE_REVIEW_STATES = ['any', 'open', 'confirmed'] as const;
-
-/** Which of duplicate review's pairs to draw. */
+/** Which matching pairs to draw. */
 export class ExploreDuplicatesFilterDto {
-  @ApiPropertyOptional({ description: 'Only the pairs of this pattern' })
-  @IsOptional()
-  @IsString()
-  patternKey?: string;
-
   @ApiPropertyOptional({
     enum: DUPLICATE_FAMILIES,
     description:
@@ -61,15 +49,6 @@ export class ExploreDuplicatesFilterDto {
   @Min(0)
   @Max(1)
   minScore?: number;
-
-  @ApiPropertyOptional({
-    enum: DUPLICATE_REVIEW_STATES,
-    description:
-      'any (default): every pair not ruled apart; open: not reviewed yet (or unsure); confirmed: ruled the same',
-  })
-  @IsOptional()
-  @IsIn(DUPLICATE_REVIEW_STATES)
-  review?: (typeof DUPLICATE_REVIEW_STATES)[number];
 
   @ApiPropertyOptional({
     description: 'Only pairs with an asset in this source',
@@ -150,7 +129,7 @@ export class ExploreNeighbourhoodRequestDto {
   @ApiPropertyOptional({
     type: ExploreDuplicatesFilterDto,
     description:
-      "Without assetIds: draw duplicate review's pairs that match, around the assets with the most of them. scope then keeps pairs inside one source (internal) or across two (external).",
+      'Without assetIds: draw the duplicate pairs that match, around the assets with the most of them. scope then keeps pairs inside one source (internal) or across two (external).',
   })
   @IsOptional()
   @ValidateNested()
@@ -261,14 +240,6 @@ export class ExploreEdgeDto {
     description: 'For alike: the passage of the other asset that read closest',
   })
   passage!: string | null;
-  @ApiPropertyOptional({
-    type: String,
-    nullable: true,
-    enum: ['CONFIRMED', 'UNSURE'],
-    description:
-      'For duplicates and shared values: what duplicate review decided about the pair. Pairs ruled apart are never returned.',
-  })
-  review?: 'CONFIRMED' | 'UNSURE' | null;
 }
 
 export class ExploreNeighbourhoodResponseDto {
@@ -318,17 +289,17 @@ export class ExploreAssetRefDto {
     string | null;
 }
 
-export class ExplorePatternStarterDto {
-  @ApiProperty() patternKey!: string;
-  @ApiProperty({ type: [String] }) labels!: string[];
-  @ApiProperty() family!: string;
-  @ApiProperty() pairCount!: number;
+/** Assets taken for the same thing, to start exploring from. */
+export class ExploreGroupStarterDto {
+  @ApiProperty() id!: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) label!: string | null;
   @ApiProperty() assetCount!: number;
+  @ApiProperty() sourceCount!: number;
   @ApiProperty({
     type: [ExploreAssetRefDto],
-    description: 'The strongest pair of this pattern, to start from',
+    description: 'Up to ten of its assets, to start from',
   })
-  pair!: ExploreAssetRefDto[];
+  assets!: ExploreAssetRefDto[];
 }
 
 export class ExploreLineageStarterDto {
@@ -349,8 +320,8 @@ export class ExploreLinkStarterDto {
 export class ExploreStartersResponseDto {
   @ApiProperty({ type: [ExploreLineageStarterDto] })
   lineage!: ExploreLineageStarterDto[];
-  @ApiProperty({ type: [ExplorePatternStarterDto] })
-  patterns!: ExplorePatternStarterDto[];
+  @ApiProperty({ type: [ExploreGroupStarterDto] })
+  groups!: ExploreGroupStarterDto[];
   @ApiProperty({ type: [ExploreLinkStarterDto] })
   links!: ExploreLinkStarterDto[];
 }

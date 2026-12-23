@@ -120,4 +120,48 @@ describe('NamespaceRegistryService stats', () => {
 
     await expect(service.stats()).resolves.toEqual([]);
   });
+
+  it('cleans up stored uploaded source files when a deleted workspace is purged', async () => {
+    const sourceFileStorage = {
+      namespacePrefix: jest.fn((schemaName: string) => `${schemaName}/`),
+      deletePrefix: jest.fn().mockResolvedValue(undefined),
+    };
+    const poolQuery = jest.fn((sql: string) => {
+      if (sql.includes('SELECT slug, schema_name, tenant_id')) {
+        return Promise.resolve({
+          rows: [
+            {
+              slug: 'acme',
+              schema_name: 'ns_acme',
+              tenant_id: 'tenant-1',
+            },
+          ],
+          rowCount: 1,
+        });
+      }
+      if (sql.includes('DELETE FROM namespaces')) {
+        return Promise.resolve({ rows: [], rowCount: 1 });
+      }
+      if (sql.includes('FROM iam_tenants')) {
+        return Promise.resolve({ rows: [], rowCount: 0 });
+      }
+      return Promise.resolve({ rows: [], rowCount: 0 });
+    });
+    const workspaceQuery = jest
+      .fn()
+      .mockResolvedValue({ rows: [], rowCount: 0 });
+
+    const service = new NamespaceRegistryService(sourceFileStorage as never);
+    (service as unknown as { pool: unknown }).pool = {
+      query: poolQuery,
+      end: jest.fn(),
+    };
+    (service as unknown as { poolFor: unknown }).poolFor = () => ({
+      query: workspaceQuery,
+    });
+
+    await expect(service.purgeDeleted('ns-1')).resolves.toBe(true);
+    expect(sourceFileStorage.namespacePrefix).toHaveBeenCalledWith('ns_acme');
+    expect(sourceFileStorage.deletePrefix).toHaveBeenCalledWith('ns_acme/');
+  });
 });

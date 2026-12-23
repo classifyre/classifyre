@@ -640,7 +640,13 @@ telemetry:
   instanceId:
     enabled: false
 objectStorage:
-  enabled: false
+  enabled: true
+  bucket: classifyre-dev
+  region: us-east-1
+  endpoint: http://dev-s3.classifyre-dev.svc.cluster.local:9000
+  forcePathStyle: true
+  accessKeyId: dev-access-key
+  secretAccessKey: dev-secret-key-0123456789
 
 # Sign-in on the k3d dev stack, as everywhere (it is always on).
 # The web app is not deployed in-cluster for local dev (`frontend.enabled:

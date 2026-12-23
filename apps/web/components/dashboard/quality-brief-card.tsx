@@ -95,6 +95,13 @@ export function QualityBriefCard({
                 <span className="truncate font-mono text-sm uppercase tracking-[0.15em] text-white/90">
                   {dimensionLabel(dimension.dimension)}
                 </span>
+                {dimension.unmeasured > 0 && (
+                  <span className="ml-auto shrink-0 text-xs text-white/85">
+                    {t("governance.quality.notMeasured", {
+                      count: dimension.unmeasured.toLocaleString(),
+                    })}
+                  </span>
+                )}
                 <span
                   className="text-2xl font-bold tabular-nums"
                   style={{ fontFamily: "var(--font-hero)" }}
@@ -114,7 +121,7 @@ export function QualityBriefCard({
       )}
 
       <CardFootnote tone="inverted">
-        {failing > 0 ? (
+        {failing > 0 && (
           <Link
             href={link("failing")}
             className="group/fail inline-flex items-center gap-1 text-white/90 hover:text-white"
@@ -125,17 +132,21 @@ export function QualityBriefCard({
             })}
             <ArrowRight className="h-3 w-3 transition-transform group-hover/fail:translate-x-0.5" />
           </Link>
-        ) : unmeasured > 0 ? (
+        )}
+        {unmeasured > 0 && (
           <span data-testid="quality-unmeasured">
             {t("dashboard.qualityBrief.unmeasured", {
               count: unmeasured.toLocaleString(),
             })}
           </span>
-        ) : score !== null ? (
-          t("dashboard.qualityBrief.allPassing")
-        ) : (
-          t("dashboard.qualityBrief.howTo")
         )}
+        {failing === 0 &&
+          unmeasured === 0 &&
+          t(
+            score !== null
+              ? "dashboard.qualityBrief.allPassing"
+              : "dashboard.qualityBrief.howTo",
+          )}
       </CardFootnote>
     </PanelCard>
   );

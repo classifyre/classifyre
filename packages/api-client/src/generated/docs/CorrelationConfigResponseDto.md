@@ -10,6 +10,11 @@ Name | Type
 `defaultWeight` | number
 `relatedMin` | number
 `duplicateMin` | number
+`matchIdentical` | boolean
+`matchValues` | boolean
+`matchSpelling` | boolean
+`matchRepeatedText` | boolean
+`commonValueMax` | number
 `labels` | [Array&lt;CorrelationLabelWeightDto&gt;](CorrelationLabelWeightDto.md)
 `exclusions` | [Array&lt;ExclusionRuleDto&gt;](ExclusionRuleDto.md)
 `recompute` | [CorrelationRecomputeNoteDto](CorrelationRecomputeNoteDto.md)
@@ -25,6 +30,11 @@ const example = {
   "defaultWeight": null,
   "relatedMin": null,
   "duplicateMin": null,
+  "matchIdentical": null,
+  "matchValues": null,
+  "matchSpelling": null,
+  "matchRepeatedText": null,
+  "commonValueMax": null,
   "labels": null,
   "exclusions": null,
   "recompute": null,

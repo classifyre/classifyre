@@ -11,6 +11,7 @@ import {
   Maximize2,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import type { ExploreNeighbourhoodResponseDto } from "@workspace/api-client";
@@ -22,7 +23,6 @@ import {
   ContextMenuSeparator,
 } from "@workspace/ui/components/context-menu";
 import { useTermHref } from "@/components/glossary/glossary-ui";
-import { encodePairId } from "@/components/review/review-format";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 
@@ -139,9 +139,9 @@ export function ExploreContextMenuContent({
         <ContextMenuItem onSelect={() => actions.onDetails(target)}>
           <Info className="size-4" /> {t("explore.menu.why")}
         </ContextMenuItem>
-        {paired && (
-          <ContextMenuItem onSelect={() => actions.onOpen(nsPath(`/duplicates/pairs/${encodePairId(e.fromId, e.toId)}`))}>
-            <ExternalLink className="size-4" /> {t("explore.reviewPair")}
+        {paired && e.origin !== "MANUAL" && (
+          <ContextMenuItem onSelect={() => actions.onOpen(nsPath("/settings?tab=duplicates"))}>
+            <SlidersHorizontal className="size-4" /> {t("explore.adjustMatching")}
           </ContextMenuItem>
         )}
         {e.origin === "MANUAL" && (

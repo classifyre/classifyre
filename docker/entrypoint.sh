@@ -46,12 +46,13 @@ default() {
 : "${WEB_PORT:=3100}"
 : "${TEMP_DIR:=/var/lib/classifyre/tmp}"
 : "${RUNNER_LOG_DIR:=/var/lib/classifyre/runner-logs}"
+: "${UPLOADED_FILES_DIR:=/var/lib/classifyre/uploads}"
 : "${UV_CACHE_DIR:=/cache/uv}"
 : "${CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR:=/opt/duckdb-extensions}"
 : "${EMBEDDING_CACHE_DIR:=/opt/classifyre/models}"
 : "${PLAYWRIGHT_BROWSERS_PATH:=/var/lib/classifyre/playwright}"
 export PG_MAJOR PGDATA PGPORT POSTGRES_USER POSTGRES_DB PORT_HTTP API_PORT WEB_PORT
-export TEMP_DIR RUNNER_LOG_DIR UV_CACHE_DIR CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
+export TEMP_DIR RUNNER_LOG_DIR UPLOADED_FILES_DIR UV_CACHE_DIR CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
 # The folders a local-folder source may point at, for scans and queries
 # (apps/cli/src/utils/local_roots.py): the data mounted under /data, never
 # /var/lib/classifyre, whose masked-config.key decrypts every workspace's
@@ -427,6 +428,19 @@ for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${UV_CACHE_DIR}" \
     chown -R 10001:10001 "${dir}"
   fi
 done
+
+# UPLOADED_FILES_DIR may be mounted read-only or non-chownable on purpose;
+# do not abort container boot here so the API can run its write+unlink probe
+# and cleanly enter local_dir_unwritable degraded mode (or use S3 if set).
+if [ -n "${UPLOADED_FILES_DIR:-}" ]; then
+  if ! mkdir -p "${UPLOADED_FILES_DIR}" 2>/dev/null; then
+    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will disable file uploads if unwritable."
+  elif [ "$(stat -c '%u' "${UPLOADED_FILES_DIR}" 2>/dev/null || echo '')" != "10001" ]; then
+    if ! chown -R 10001:10001 "${UPLOADED_FILES_DIR}" 2>/dev/null; then
+      log "warning: could not chown UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will probe writability on boot."
+    fi
+  fi
+fi
 
 # ── Report ────────────────────────────────────────────────────────────────────
 log "memory=${TOTAL_MB}MB cpus=${CPUS} shm=${SHM_MB}MB"

@@ -54,7 +54,6 @@ import {
   strengthColor,
 } from "./graph-explorer/graph-types";
 import type { EdgeStyleOverride, NodeDecoration } from "./graph-explorer/explorer-types";
-import { CorrelationTuningDialog } from "./correlation-tuning-dialog";
 import { FingerprintsCaseDialog } from "./fingerprints-case-dialog";
 import {
   FingerprintsGraphOverviewFooter,
@@ -113,19 +112,17 @@ const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
  * The correlation ("evidence fingerprints") graph. Reuses the graph-explorer canvas
  * to render the bipartite Asset ↔ shared-value ↔ Asset structure from
  * GET /correlation/graph. Pure-UI conveniences on top: source/label filtering,
- * a tuning dialog, case actions, and bundling of dense shared-value groups into
+ * case actions, and bundling of dense shared-value groups into
  * a single clickable "N shared values" element to cut visual noise.
  */
 export function FingerprintsGraph({
   assetId,
-  onTune,
   focus,
   onExitFocus,
   occurrencesCache,
 }: {
   assetId: string;
   /** When set, the toolbar "Tune" button calls this instead of opening a dialog. */
-  onTune?: () => void;
   /** Externally-driven focus: the subset keeps full colour, the rest dims. */
   focus?: FingerprintsFocus;
   /** Clear `focus` — invoked from the floating pill's Reset and from a background click. */
@@ -162,7 +159,6 @@ export function FingerprintsGraph({
   const [selection, setSelection] = React.useState<GraphSelection>(null);
   // Focused component ("path") around the last-clicked node; dims everything else.
   const [path, setPath] = React.useState<PathResult | null>(null);
-  const [tuneOpen, setTuneOpen] = React.useState(false);
   const [caseOpen, setCaseOpen] = React.useState(false);
   const [ctxMenu, setCtxMenu] = React.useState<GraphMenuAt<GraphNodeDto> | null>(null);
 
@@ -961,14 +957,12 @@ export function FingerprintsGraph({
                 ? t("correlation.fingerprints.useFocusedInCase")
                 : t("correlation.fingerprints.useVisibleInCase")}
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8"
-            onClick={() => (onTune ? onTune() : setTuneOpen(true))}
-          >
-            <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
-            {t("correlation.fingerprints.tune")}
+          <Button variant="outline" size="sm" className="h-8" asChild>
+            {/* In a tab of its own: this graph sits inside a board or a page. */}
+            <a href={nsPath("/settings?tab=duplicates")} target="_blank" rel="noopener noreferrer">
+              <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
+              {t("correlation.fingerprints.tune")}
+            </a>
           </Button>
           <Button variant="outline" size="icon" className="h-8 w-8" onClick={zoomToFit}>
             <Maximize2 className="h-4 w-4" />
@@ -1099,11 +1093,6 @@ export function FingerprintsGraph({
       </GraphNodeMenu>
       {caseDialog}
 
-      <CorrelationTuningDialog
-        open={tuneOpen}
-        onOpenChange={setTuneOpen}
-        onSaved={() => void waitForRecompute(Date.now())}
-      />
       {caseOpen && (
         <FingerprintsCaseDialog
           open={caseOpen}
