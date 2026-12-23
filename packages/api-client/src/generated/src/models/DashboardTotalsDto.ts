@@ -62,6 +62,12 @@ export interface DashboardTotalsDto {
      */
     failing: number;
     /**
+     * Enabled rules whose latest run could not measure them: neither passing nor failing.
+     * @type {number}
+     * @memberof DashboardTotalsDto
+     */
+    unmeasured: number;
+    /**
      * Severity-weighted share of rules passing; null without results.
      * @type {number}
      * @memberof DashboardTotalsDto
@@ -80,6 +86,7 @@ export function instanceOfDashboardTotalsDto(value: object): value is DashboardT
     if (!('deprecated' in value) || value['deprecated'] === undefined) return false;
     if (!('retired' in value) || value['retired'] === undefined) return false;
     if (!('failing' in value) || value['failing'] === undefined) return false;
+    if (!('unmeasured' in value) || value['unmeasured'] === undefined) return false;
     if (!('score' in value) || value['score'] === undefined) return false;
     return true;
 }
@@ -101,6 +108,7 @@ export function DashboardTotalsDtoFromJSONTyped(json: any, ignoreDiscriminator: 
         'deprecated': json['deprecated'],
         'retired': json['retired'],
         'failing': json['failing'],
+        'unmeasured': json['unmeasured'],
         'score': json['score'],
     };
 }
@@ -123,6 +131,7 @@ export function DashboardTotalsDtoToJSONTyped(value?: DashboardTotalsDto | null,
         'deprecated': value['deprecated'],
         'retired': value['retired'],
         'failing': value['failing'],
+        'unmeasured': value['unmeasured'],
         'score': value['score'],
     };
 }

@@ -47,6 +47,12 @@ export class SearchAssetQualityDto {
   @ApiProperty({ description: 'Rules whose latest result fails.' })
   failing: number;
 
+  @ApiProperty({
+    description:
+      'Enabled rules whose latest run could not measure them: neither passing nor failing.',
+  })
+  unmeasured: number;
+
   @ApiPropertyOptional({
     nullable: true,
     description: '0–100 weighted by severity; null until measured.',

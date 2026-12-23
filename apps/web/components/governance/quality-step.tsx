@@ -34,6 +34,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
+import { qualityTone, shownMeasure } from "@/lib/quality-status";
 import {
   QualityRuleBuilder,
   SCHEDULES,
@@ -109,7 +110,7 @@ function History({ rule }: { rule: QualityRuleDto }) {
         <div
           key={index}
           title={`${new Date(result.evaluatedAt).toLocaleString()}: ${
-            result.error ?? result.measuredValue
+            result.error ?? shownMeasure(result.measuredValue)
           }`}
           className={
             "w-1.5 rounded-sm " +
@@ -238,7 +239,7 @@ export function QualityStep({
             {t("governance.quality.title")}
             {quality.score !== null && quality.score !== undefined && (
               <ToneBadge
-                tone={quality.failing ? "error" : "done"}
+                tone={qualityTone(quality)}
                 data-testid="quality-score"
               >
                 {quality.score}
@@ -252,6 +253,16 @@ export function QualityStep({
                   rules: quality.rules.length,
                   failing: quality.failing,
                 })}
+            {quality.unmeasured > 0 && (
+              <span
+                className="ml-2 font-medium text-amber-700 dark:text-amber-400"
+                data-testid="quality-unmeasured"
+              >
+                {t("governance.quality.notMeasured", {
+                  count: quality.unmeasured,
+                })}
+              </span>
+            )}
             {measuring && (
               <span
                 className="ml-2 inline-flex items-center gap-1"
@@ -340,7 +351,7 @@ export function QualityStep({
                       ) : (
                         <span>
                           {t("governance.quality.measured", {
-                            value: rule.latest.measuredValue ?? "—",
+                            value: shownMeasure(rule.latest.measuredValue),
                           })}
                         </span>
                       )}

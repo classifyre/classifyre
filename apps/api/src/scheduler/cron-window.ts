@@ -67,6 +67,11 @@ function expandField(
   return values.size > 0 ? values : null;
 }
 
+/** Whether the scheduler can read `cron`: one it cannot simply never fires. */
+export function isReadableCron(cron: string): boolean {
+  return parseCron(cron) !== null;
+}
+
 function parseCron(cron: string): CronFields | null {
   const parts = cron.trim().split(/\s+/);
   if (parts.length !== 5) return null;

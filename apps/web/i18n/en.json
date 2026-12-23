@@ -3838,6 +3838,7 @@
       "noScore": "No score yet",
       "none": "No quality rules on these assets yet.",
       "failing": "{{count}} governed assets failing a rule",
+      "unmeasured": "{{count}} rules could not be measured",
       "allPassing": "Every rule passes",
       "howTo": "Add rules on an asset's Governance tab"
     },
@@ -8510,6 +8511,7 @@
         "missingValues": "Missing values",
         "invalidValues": "Invalid values",
         "duplicateValues": "Duplicate values",
+        "dataFreshness": "Hours since the newest value",
         "query": "SQL result"
       },
       "unit": {
@@ -8556,6 +8558,7 @@
         "missingValues": "No missing {{column}}",
         "invalidValues": "Only valid {{column}}",
         "duplicateValues": "{{column}} is unique",
+        "dataFreshness": "{{column}} is recent",
         "sql": "SQL check"
       },
       "saveAndRun": "Save and run",
@@ -8566,6 +8569,7 @@
       "passing": "Passing",
       "failing": "Failing",
       "measured": "Measured: {{value}}",
+      "notMeasured": "{{count}} not measured",
       "openFinding": "Open finding",
       "edit": "Edit {{name}}",
       "delete": "Delete {{name}}",
@@ -8649,7 +8653,7 @@
         "library": {
           "title": "Column values",
           "tagline": "Whole table · one query",
-          "body": "Count empty, missing, invalid or duplicate values in a column, or the rows of the table, over every row."
+          "body": "Count empty, missing, invalid or duplicate values in a column, see how old its newest date is, or count the rows of the table."
         },
         "sql": {
           "title": "SQL query",
@@ -8706,6 +8710,10 @@
         "rows": {
           "title": "Table has rows",
           "body": "Counts every row of the table now, not the scan's estimate."
+        },
+        "recent": {
+          "title": "Data is recent",
+          "body": "The newest date in the column is at most a day old."
         },
         "condition": {
           "title": "Rows breaking a rule",
@@ -8771,7 +8779,8 @@
         "missingValues": "Rows with no value, an empty text, or one of the placeholders below.",
         "invalidValues": "Rows whose value is not in the allowed list or does not match the pattern.",
         "duplicateValues": "Rows repeating a value already seen, in one column or a set of columns.",
-        "rowCount": "The rows of the whole table, counted now."
+        "rowCount": "The rows of the whole table, counted now.",
+        "dataFreshness": "Hours since the newest date in the column, over every row. Times without a zone are read as UTC."
       },
       "column": "Column",
       "uniqueTogether": "Columns unique together (pick below)",
@@ -10203,7 +10212,8 @@
     },
     "healthCauses": {
       "title": "Why it is not healthy",
-      "upstream": "Upstream {{table}}: {{rule}} fails"
+      "upstream": "Upstream {{table}}: {{rule}} fails",
+      "notMeasured": "{{table}}: {{rule}} could not be measured"
     },
     "settings": {
       "title": "Data Products",

@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `dimension` | string
 `rules` | number
+`unmeasured` | number
 `score` | number
 
 ## Example
@@ -19,6 +20,7 @@ import type { QualityDimensionScoreDto } from '@workspace/api-client'
 const example = {
   "dimension": completeness,
   "rules": null,
+  "unmeasured": null,
   "score": null,
 } satisfies QualityDimensionScoreDto
 

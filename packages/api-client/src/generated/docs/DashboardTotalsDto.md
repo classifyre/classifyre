@@ -13,6 +13,7 @@ Name | Type
 `deprecated` | number
 `retired` | number
 `failing` | number
+`unmeasured` | number
 `score` | number
 
 ## Example
@@ -29,6 +30,7 @@ const example = {
   "deprecated": null,
   "retired": null,
   "failing": null,
+  "unmeasured": null,
   "score": null,
 } satisfies DashboardTotalsDto
 

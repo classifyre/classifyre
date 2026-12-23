@@ -312,4 +312,54 @@ describe('causeDetail', () => {
     expect(causeDetail(null, 'x')).toBeNull();
     expect(causeDetail('', 'x')).toBeNull();
   });
+
+  describe('a quality rule that could not be measured', () => {
+    const port = {
+      id: 'p1',
+      isRequiredForHealth: true,
+      hasBlockedInput: false,
+      hasUnavailableInput: false,
+      hasFailingQuality: false,
+      hasMissingSource: false,
+    };
+    const unknown = {
+      kind: 'not_measured' as const,
+      table: 'erp.public.orders',
+      rule: 'Email filled',
+      detail: null,
+    };
+
+    it('shows the product degraded and says why, without calling it failing', () => {
+      const res = computeProductHealth({
+        lifecycleStatus: 'active',
+        ports: [{ ...port, upstreamIssues: [unknown] }],
+      });
+      expect(res.healthStatus).toBe('degraded');
+      expect(res.portStatuses.get('p1')).toBe('degraded');
+      expect(res.healthSummary).toMatchObject({
+        failingQualityPorts: 0,
+        measuredStatus: 'healthy',
+        causes: [unknown],
+      });
+    });
+
+    it('does not hide a real failure behind it', () => {
+      const failure = {
+        kind: 'upstream_quality' as const,
+        table: 'erp.public.items',
+        rule: 'No negative stock',
+        detail: null,
+      };
+      const res = computeProductHealth({
+        lifecycleStatus: 'active',
+        ports: [{ ...port, upstreamIssues: [unknown, failure] }],
+      });
+      expect(res.healthSummary).toMatchObject({
+        failingQualityPorts: 1,
+        measuredStatus: 'degraded',
+      });
+      // What failed is told first.
+      expect(res.healthSummary.causes).toEqual([failure, unknown]);
+    });
+  });
 });

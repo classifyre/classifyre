@@ -9,6 +9,8 @@
 | **Closes gaps** | G1 (in-memory fire-and-forget eval), G2 (ambiguous result status, missing provenance & retention), G12 (large-table scoping) |
 | **Depends on** | GOV G-3/G-4 (`QualityService`, `QualityWorker`, `quality-sql.ts`, `MaintenanceService`, `DomainEventsService`) |
 
+> **Corrected 2026-12-23** ([phase 0](./phase-0-trustworthy-results-and-odcs-conformance.md), [gap analysis](./07-standards-gap-analysis.md)): `LEARNING` added to the status enum; the score never counts `ABORTED` or `LEARNING` as passed; the scope CTE keeps DQ-0's `COALESCE`.
+
 ---
 
 ## 1. Problem & Goals
@@ -16,14 +18,14 @@
 Today's quality execution engine has four foundational gaps that will break under production load or block later phases:
 
 1. **Fragile background execution**: `QualityService.evaluate()` (`apps/api/src/governance/quality.service.ts:655-666`) dispatches whole-table queries via an unawaited in-memory `void (async () => ...)()` loop. An API pod restart silently drops every queued table until the next scan or cron tick. Meanwhile, `QualityWorker.tick()` (`quality.worker.ts:55-60`) stamps `lastScheduledAt` *before* evaluation starts.
-2. **Ambiguous result state & thin provenance**: `QualityResult` only has `(measuredValue, passed, error)`. An errored/aborted query stores `passed: false` alongside `error`, making dashboards and downstream consumers guess whether a rule failed on data or aborted on infrastructure. Results lack `rowsChecked`, `passedRows`/`failedRows`, `durationMs`, `appliedThreshold` (so editing a rule retroactively obscures history), and `evaluationScope`.
+2. **Ambiguous result state & thin provenance**: `QualityResult` only has `(measuredValue, passed, error)`. An errored/aborted query stores `passed: false` alongside `error`. DQ-0 already counts such rules as `unmeasured` everywhere a score is shown; what is missing is a status stored on the result. Results lack `rowsChecked`, `passedRows`/`failedRows`, `durationMs`, `appliedThreshold` (so editing a rule retroactively obscures history), and `evaluationScope`.
 3. **No large-table slicing**: Every `library` rule scans 100% of the table. Large fact tables need a clean partition/time-window `scopeFilter` (and opt-in `samplePercent`) that applies identically to numerator and denominator and is honestly recorded on the result.
 4. **Unbounded table growth & partial events**: `quality_results` and `quality_evaluations` have no retention purge job in `MaintenanceService`, and `DomainEvent` only emits `governance.quality_failing` (not recovery or aborted runs).
 
 ### Goals
 - Move table rule execution onto a durable, per-namespace **pg-boss** queue (`governance-quality-eval`) with asset-level deduplication and restart resilience.
 - Introduce a single monotonic `QualityService.recordResults()` write hub (used by inline rules, worker runs, and later external ingestion).
-- Upgrade `QualityResult` to explicit 3-state `PASSED | FAILED | ABORTED` with immutable provenance snapshots (`rowsChecked`, `passedRows`, `failedRows`, `passedPct`, `failedPct`, `durationMs`, `appliedThreshold`, `evaluationScope`, `errorDetails`).
+- Upgrade `QualityResult` to an explicit status `PASSED | FAILED | ABORTED | LEARNING` (`LEARNING` is written from DQ-5 on, but belongs in the enum now: PostgreSQL enums are awkward to extend) with immutable provenance snapshots (`rowsChecked`, `passedRows`, `failedRows`, `passedPct`, `failedPct`, `durationMs`, `appliedThreshold`, `evaluationScope`, `errorDetails`).
 - Support CTE-based `scopeFilter` and `samplePercent` on `QualityRule`.
 - Emit `governance.quality_recovered` and `governance.quality_aborted` domain events.
 - Add configurable retention pruning (default **400 days**) to `MaintenanceService`.
@@ -38,7 +40,7 @@ Today's quality execution engine has four foundational gaps that will break unde
 ### Migration 1: `apps/api/prisma/migrations/<ts1>_quality_result_status_enum/migration.sql`
 ```sql
 DO $$ BEGIN
-  CREATE TYPE "QualityResultStatus" AS ENUM ('PASSED', 'FAILED', 'ABORTED');
+  CREATE TYPE "QualityResultStatus" AS ENUM ('PASSED', 'FAILED', 'ABORTED', 'LEARNING');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
@@ -80,7 +82,7 @@ CREATE INDEX IF NOT EXISTS "quality_results_evaluated_at_idx"
 ```
 
 ### Prisma Model Updates (`apps/api/prisma/schema.prisma`)
-- Add `enum QualityResultStatus { PASSED FAILED ABORTED }`.
+- Add `enum QualityResultStatus { PASSED FAILED ABORTED LEARNING }`.
 - Add the new fields to `QualityRule` and `QualityResult` (keep `passed Boolean` synced as `status === 'PASSED'` for backwards compatibility with existing queries during rollout).
 
 ---
@@ -114,7 +116,7 @@ Extract `recordResults(input: RecordRuleResultsInput)` as the **only** method th
 export interface RuleMeasurementInput {
   ruleId: string;
   evaluatedAt: Date;
-  status: 'PASSED' | 'FAILED' | 'ABORTED';
+  status: 'PASSED' | 'FAILED' | 'ABORTED' | 'LEARNING';
   measuredValue: number | null;
   rowsChecked?: bigint | null;
   passedRows?: bigint | null;
@@ -136,6 +138,8 @@ export interface RuleMeasurementInput {
    - `PASSED/none → FAILED`: raise/reopen `QUALITY` finding (and in Phase 3 open `QualityIncident`), emit `governance.quality_failing` + notify owner/stewards.
    - `FAILED → PASSED`: if `rule.autoCloseIncident` is `true`, resolve finding ("Quality rule passes again"); emit `governance.quality_recovered` + notify owner/stewards.
    - `any → ABORTED`: do **not** resolve an open failure finding; emit `governance.quality_aborted` (rate-limited: once per consecutive abort streak, not on every tick).
+   - `ABORTED` and `LEARNING` are never a pass: neither counts towards `qualityScore`; `ABORTED` counts as `unmeasured` (DQ-0), `LEARNING` is shown on its own.
+   - A certified Data Product stays certified through `ABORTED` (`measuredStatus`, DQ-0): only what was measured suspends it.
 
 ### 3.3 CTE-Based Scope & Sampling Compilation (`apps/api/src/governance/quality-sql.ts`)
 Update `compileQuality()` to support `scopeFilter` and `samplePercent`:
@@ -155,7 +159,7 @@ Update `compileQuality()` to support `scopeFilter` and `samplePercent`:
      USING SAMPLE 10 PERCENT (bernoulli) -- omitted if samplePercent is null
    )
    SELECT COUNT(*) AS q__rows,
-          SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END) AS q_0
+          COALESCE(SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END), 0) AS q_0
    FROM __scoped
    ```
    *(Verify DuckDB `USING SAMPLE` support in `apps/cli/src/query/gate.py`; if `exp.TableSample` needs explicit allowlisting in `gate.py`, allow only percentage Bernoulli sampling and refuse arbitrary table functions.)*
@@ -188,7 +192,7 @@ Register two new governance events in `domain-event-catalog.ts` and `packages/sc
 ## 4. API & DTO Changes
 
 - `QualityRuleDto` (`apps/api/src/governance/governance.dto.ts`): add `autoCloseIncident`, `scopeFilter`, `samplePercent`.
-- `RuleResultDto`: add `status: 'PASSED' | 'FAILED' | 'ABORTED'`, `rowsChecked`, `passedRows`, `failedRows`, `passedPct`, `failedPct`, `durationMs`, `appliedThreshold`, `evaluationScope`, `errorDetails`.
+- `RuleResultDto`: add `status: 'PASSED' | 'FAILED' | 'ABORTED' | 'LEARNING'`, `rowsChecked`, `passedRows`, `failedRows`, `passedPct`, `failedPct`, `durationMs`, `appliedThreshold`, `evaluationScope`, `errorDetails`.
 - `SaveQualityRuleDto`: accept optional `autoCloseIncident`, `scopeFilter`, `samplePercent`.
 - Regenerate `openapi.json` and `@workspace/api-client`, updating `packages/api-client/src/client.ts`.
 

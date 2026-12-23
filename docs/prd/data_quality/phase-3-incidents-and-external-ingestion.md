@@ -1,4 +1,4 @@
-# Phase 3 (DQ-3) · Quality Incident Manager (MTTD/MTTR) & External Result Push API (dbt / GX / Soda)
+# Phase 3 (DQ-3) · Quality Incident Manager (MTTA/MTTR) & External Result Push API (dbt / GX / Soda)
 
 *Part of [PRD DQ2 · Sovereign Data Quality Platform Evolution](./README.md). Builds on [Phase 1](./phase-1-durable-execution-and-provenance.md).*
 
@@ -6,20 +6,22 @@
 | --- | --- |
 | **Status** | Planned, 2026-12-16 |
 | **Size** | L |
-| **Closes gaps** | G6 (incident lifecycle, root-cause reasons, MTTD/MTTR, grouped triage), G7 (external result ingestion for dbt, Great Expectations, Soda, CI) |
+| **Closes gaps** | G6 (incident lifecycle, root-cause reasons, MTTA/MTTR, grouped triage), G7 (external result ingestion for dbt, Great Expectations, Soda, CI) |
 | **Locked decisions** | D1 (dedicated `QualityIncident` linked 1:1 to `QUALITY` `Finding`), D5 (single `recordResults()` hub) |
+
+> **Corrected 2026-12-23** ([phase 0](./phase-0-trustworthy-results-and-odcs-conformance.md), [gap analysis](./07-standards-gap-analysis.md)): incidents get a due date, a measured impact and proof of resolution; opened-to-acknowledged is MTTA, not MTTD.
 
 ---
 
 ## 1. Problem & Goals
 
-1. **Thin incident workflow**: Today a failing rule creates a `Finding` (`OPEN`) and immediately resolves it on the next passing run (`quality.service.ts:642-647`). Teams cannot acknowledge an alert (`ACK`), assign an owner (`ASSIGNED`), record a structured root cause (`MISSING_DATA`, `UPSTREAM_BREAKAGE`, `SCHEMA_DRIFT`, etc.), measure **Mean Time to Detect / Respond (MTTD/MTTR)**, group noisy failures by table/source/owner, or keep a transient flap open for post-mortem (`autoCloseIncident: false`).
+1. **Thin incident workflow**: Today a failing rule creates a `Finding` (`OPEN`) and immediately resolves it on the next passing run (`quality.service.ts:642-647`). Teams cannot acknowledge an alert (`ACK`), assign an owner (`ASSIGNED`), record a structured root cause (`MISSING_DATA`, `UPSTREAM_BREAKAGE`, `SCHEMA_DRIFT`, etc.), measure **mean time to acknowledge and to resolve (MTTA/MTTR)**, group noisy failures by table/source/owner, or keep a transient flap open for post-mortem (`autoCloseIncident: false`).
 2. **Closed to external engines**: Organizations running **dbt tests**, **Great Expectations 1.x**, **Soda Core**, or CI SQL checks have no way to land their test results into Classifyre's governance catalog, ODCS scores, Incident Manager, webhooks, lineage RCA, or Watchdog agents.
 
 ### Goals
-- Introduce `QualityIncident` with a clean `NEW → ACK → ASSIGNED → RESOLVED` state machine, 1:1 linked to the rule's `QUALITY` `Finding`, with final-resolution semantics, MTTD/MTTR tracking, grouped views, and one-click escalation to a Classifyre `Case`.
+- Introduce `QualityIncident` with a clean `NEW → ACK → ASSIGNED → RESOLVED` state machine, 1:1 linked to the rule's `QUALITY` `Finding`, with final-resolution semantics, MTTA/MTTR tracking, grouped views, and one-click escalation to a Classifyre `Case`.
 - Add the `external` rule type and a batch `POST /quality/results` ingestion API (plus dedicated dbt `run_results.json` and Great Expectations 1.x adapters) routed through `QualityService.recordResults()` so external engines get the full Incident Manager, webhooks, lineage, and agent loop for free.
-- Build the workspace **Data Quality Hub** (`/<ws>/quality`) for grouped incident triage, MTTD/MTTR dashboards, and Rule Library management.
+- Build the workspace **Data Quality Hub** (`/<ws>/quality`) for grouped incident triage, MTTA/MTTR dashboards, and Rule Library management.
 
 ---
 
@@ -63,6 +65,9 @@ CREATE TABLE IF NOT EXISTS "quality_incidents" (
   "failure_summary"       TEXT NOT NULL,
   "root_cause"            "QualityRootCause",
   "resolution_comment"    TEXT,
+  "due_at"                TIMESTAMPTZ,
+  "impact"                JSONB,
+  "resolved_by_result_id" TEXT,
   "resolved_by"           TEXT,
   "auto_resolved"         BOOLEAN NOT NULL DEFAULT false,
   "opened_at"             TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -138,8 +143,9 @@ stateDiagram-v2
    - If `rule.autoCloseIncident === true` and an open incident exists: transition it to `RESOLVED` (`autoResolved: true`, `resolvedBy: 'system:quality'`, `resolutionComment: 'Rule passed again'`, `timeToResolutionMs = now - openedAt`) and resolve the linked `Finding`.
    - If `rule.autoCloseIncident === false`: leave the incident `OPEN` (add a `history` note `"Rule passed at <ts>; awaiting manual resolution"`), so owners still investigate transient breakages.
 3. **Final resolution**: `transition()` rejects any transition out of `RESOLVED` with `409 INCIDENT_ALREADY_RESOLVED` ("Resolved incidents cannot be reopened; a new failure opens a new incident").
-4. **MTTD / MTTR metrics**:
+4. **MTTA / MTTR metrics**:
    - `timeToResponseMs`: computed once on the first transition out of `NEW` (`acknowledgedAt - openedAt`).
+     This is time to **acknowledge** (MTTA). Time to **detect** (MTTD) is from when the data went wrong to `openedAt`, and is only known when a result carries that moment (a partition or load time); show it only then.
    - `timeToResolutionMs`: computed on transition to `RESOLVED` (`resolvedAt - openedAt`).
 5. **1:1 Finding sync**:
    - Resolving a `QualityIncident` with `rootCause: 'FALSE_POSITIVE'` marks the linked `Finding` as `FALSE_POSITIVE` (respecting existing Finding review semantics so subsequent runs honor the human verdict).
@@ -147,12 +153,17 @@ stateDiagram-v2
 6. **One-click escalation to `Case`**:
    - `POST /quality/incidents/:id/escalate-case` creates a Classifyre `Case` (or attaches to an existing `caseId`), attaches the linked `Finding` and `Asset` as `CaseEvidence`, sets `QualityIncident.caseId`, and writes a `CaseActivity` entry.
 
-### 3.2 Grouped Incidents & MTTD/MTTR Aggregation
+7. **What an auditor asks for** (the ECB's risk-data guide expects an issue register with severity, root cause, impact, owner, deadline and evidence):
+   - `dueAt`: from the severity by default (workspace setting), changeable by whoever may triage; overdue incidents are a filter and an event.
+   - `impact`: measured when the incident opens and when it closes, not typed in: Data Products and output ports that read the table, distinct readers in the last 30 days, critical data elements among the rule's columns.
+   - `resolvedByResultId`: the passing result that proves the fix. A manual resolution without one is allowed, and shown as "not verified by a check".
+
+### 3.2 Grouped Incidents & MTTA/MTTR Aggregation
 - `GET /quality/incidents` — filterable by `status` (`open | NEW | ACK | ASSIGNED | RESOLVED`), `severity`, `assigneeRef` (`me | unassigned | user:... | group:...`), `assetId`, `sourceId`, `dimension`, `templateId`, `platform`, `days`.
 - `GET /quality/incidents/groups?groupBy=asset|source|template|owner&days=7` — pure PostgreSQL aggregation over `quality_incidents WHERE status <> 'RESOLVED'` (no Elasticsearch needed, O(open incidents)):
   - Returns per group: `groupKey`, `label`, `openCount`, `worstSeverity`, `mostActionableStatus` (`ASSIGNED > ACK > NEW`), `statusCounts`, `assignees[]`, `firstSeenAt`, `lastFailedAt`, and 7-day open-incident trend (`trend: number[]`, `trendDirection: 'RISING' | 'FALLING' | 'STEADY'`).
 - `GET /quality/incidents/metrics?days=30&sourceId=&ownerRef=`:
-  - Returns `{ opened, resolved, openNow, mttdAvgMs, mttdP50Ms, mttdP95Ms, mttrAvgMs, mttrP50Ms, mttrP95Ms, resolutionRatePct, byRootCause[] }`.
+  - Returns `{ opened, resolved, openNow, mttaAvgMs, mttaP50Ms, mttaP95Ms, mttrAvgMs, mttrP50Ms, mttrP95Ms, resolutionRatePct, byRootCause[] }`.
 - `PATCH /quality/incidents/:id` — transition status, assign, edit severity, resolve (`rootCause` + `resolutionComment` required when resolving manually).
 - `POST /quality/incidents/bulk` — bulk Ack, Assign, Severity change, or Resolve (max 100 ids per request).
 
@@ -225,7 +236,7 @@ stateDiagram-v2
 ## 5. Web UI Updates
 
 - **New workspace page `/<ws>/quality`** (sidebar entry under *Governance* / *Intelligence*, plus deep-links from Dashboard & Asset Quality tab):
-  - **Tab 1 · Summary**: Coverage KPIs, overall quality score, score by dimension, daily Pass/Fail/Abort trend, and **MTTD / MTTR response & resolution time chart**.
+  - **Tab 1 · Summary**: Coverage KPIs, overall quality score, score by dimension, daily Pass/Fail/Abort trend, and **MTTA / MTTR response & resolution time chart**.
   - **Tab 2 · Incidents**: Grouped view (`By Asset | By Source | By Template | By Owner`) + flat filterable list with inline actions (**Acknowledge**, **Assign** via `PrincipalPicker`, **Resolve** modal with required `rootCause` + comment, **Inspect failing rows**, **Escalate to Case**).
   - **Tab 3 · Rules**: Workspace-wide rule explorer (filter by source, dimension, platform `classifyre | dbt | great_expectations | soda`, status).
   - **Tab 4 · Rule Library & Dimensions**: CRUD for `QualityRuleTemplate` and `QualityDimension` from Phase 2.

@@ -1,0 +1,1 @@
+Importing an ODCS contract now turns required, unique, primary key, allowed values, patterns and latency into quality rules, and lists every check it cannot run with the reason. Exported contracts give latency as the age of the data, no longer the time since the last scan.

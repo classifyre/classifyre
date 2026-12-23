@@ -600,6 +600,12 @@ export class DashboardTotalsDto {
   failing: number;
 
   @ApiProperty({
+    description:
+      'Enabled rules whose latest run could not measure them: neither passing nor failing.',
+  })
+  unmeasured: number;
+
+  @ApiProperty({
     type: Number,
     nullable: true,
     description:
@@ -625,6 +631,12 @@ export class QualityDimensionScoreDto {
 
   @ApiProperty()
   rules: number;
+
+  @ApiProperty({
+    description:
+      'Enabled rules whose latest run could not measure them: neither passing nor failing.',
+  })
+  unmeasured: number;
 
   @ApiProperty({ type: Number, nullable: true })
   score: number | null;
@@ -1106,6 +1118,12 @@ export class AssetQualityDto {
 
   @ApiProperty()
   failing: number;
+
+  @ApiProperty({
+    description:
+      'Enabled rules whose latest run could not measure them: neither passing nor failing.',
+  })
+  unmeasured: number;
 
   @ApiPropertyOptional({ nullable: true })
   lastEvaluatedAt: Date | null;

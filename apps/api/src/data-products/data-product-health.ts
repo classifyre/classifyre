@@ -31,12 +31,16 @@ export const OUTPUT_PORT_RUNTIME_STATUSES = [
 export type OutputPortRuntimeStatus =
   (typeof OUTPUT_PORT_RUNTIME_STATUSES)[number];
 
+export const HEALTH_CAUSE_KINDS = ['upstream_quality', 'not_measured'] as const;
+export type HealthCauseKind = (typeof HEALTH_CAUSE_KINDS)[number];
+
 /** Why a product is not healthy, said so a reader understands it. */
 export interface HealthCause {
-  kind: 'upstream_quality';
-  /** The upstream table, by its SQL name. */
+  /** The rule failed, or its latest run could not measure it. */
+  kind: HealthCauseKind;
+  /** The table, by its SQL name. */
   table: string;
-  /** The failing rule's name. */
+  /** The rule's name. */
   rule: string;
   /** What it measured, when it says: "29 hours old". */
   detail: string | null;
@@ -64,8 +68,8 @@ export interface PortHealthInput {
   hasFailingQuality: boolean;
   hasMissingSource: boolean;
   /**
-   * Failing quality rules (freshness included) of the governed tables the
-   * port reads (design 2026-12-19).
+   * Quality rules (freshness included) of the governed tables the port reads
+   * that fail (design 2026-12-19) or could not be measured (DQ-0).
    */
   upstreamIssues?: readonly HealthCause[];
 }
@@ -77,7 +81,13 @@ export interface ProductHealthSummary {
   blockedPorts: number;
   unavailablePorts: number;
   updatedAt: string;
-  /** What makes it degraded upstream, at most ten. */
+  /**
+   * The health by what was measured, leaving out rules that could not run.
+   * Certification follows this one: a query that timed out is worth showing,
+   * not worth suspending a certificate for.
+   */
+  measuredStatus: DataProductHealthStatus;
+  /** What makes it degraded upstream, failures first, at most ten. */
   causes: HealthCause[];
 }
 
@@ -95,7 +105,7 @@ export interface ComputedProductHealth {
  *   1. lifecycleStatus = 'retired' -> 'retired'
  *   2. Any required port blocked -> 'blocked'
  *   3. Any required port unavailable/missing source -> 'unavailable'
- *   4. Any failing ODCS quality rule, optional port blocked/unavailable, or lifecycle 'deprecated' -> 'degraded'
+ *   4. Any failing or unmeasured quality rule, optional port blocked/unavailable, or lifecycle 'deprecated' -> 'degraded'
  *   5. Otherwise -> 'healthy'
  */
 export function computeProductHealth(input: {
@@ -106,6 +116,7 @@ export function computeProductHealth(input: {
   const portStatuses = new Map<string, OutputPortRuntimeStatus>();
   let healthyPorts = 0;
   let failingQualityPorts = 0;
+  let unmeasuredPorts = 0;
   let blockedPorts = 0;
   let unavailablePorts = 0;
   let requiredBlocked = false;
@@ -132,10 +143,14 @@ export function computeProductHealth(input: {
       else optionalIssue = true;
     } else if (port.hasFailingQuality || port.upstreamIssues?.length) {
       status = 'degraded';
-      failingQualityPorts++;
+      const failing =
+        port.hasFailingQuality ||
+        port.upstreamIssues?.some((c) => c.kind === 'upstream_quality');
+      if (failing) failingQualityPorts++;
+      else unmeasuredPorts++;
       for (const cause of port.upstreamIssues ?? []) {
-        const key = `${cause.table}\u0000${cause.rule}`;
-        if (!seen.has(key) && causes.length < MAX_CAUSES) {
+        const key = `${cause.kind}\u0000${cause.table}\u0000${cause.rule}`;
+        if (!seen.has(key)) {
           seen.add(key);
           causes.push({ ...cause });
         }
@@ -146,20 +161,29 @@ export function computeProductHealth(input: {
     portStatuses.set(port.id, status);
   }
 
-  let healthStatus: DataProductHealthStatus = 'healthy';
+  let measuredStatus: DataProductHealthStatus = 'healthy';
   if (isRetired) {
-    healthStatus = 'retired';
+    measuredStatus = 'retired';
   } else if (requiredBlocked) {
-    healthStatus = 'blocked';
+    measuredStatus = 'blocked';
   } else if (requiredUnavailable) {
-    healthStatus = 'unavailable';
+    measuredStatus = 'unavailable';
   } else if (
     failingQualityPorts > 0 ||
     optionalIssue ||
     input.lifecycleStatus === 'deprecated'
   ) {
-    healthStatus = 'degraded';
+    measuredStatus = 'degraded';
   }
+
+  const healthStatus: DataProductHealthStatus =
+    measuredStatus === 'healthy' && unmeasuredPorts > 0
+      ? 'degraded'
+      : measuredStatus;
+  // Failures first: of ten causes, none should be an unknown hiding one.
+  const ordered = HEALTH_CAUSE_KINDS.flatMap((kind) =>
+    causes.filter((cause) => cause.kind === kind),
+  );
 
   return {
     healthStatus,
@@ -170,7 +194,8 @@ export function computeProductHealth(input: {
       blockedPorts,
       unavailablePorts,
       updatedAt: (input.now ?? new Date()).toISOString(),
-      causes,
+      measuredStatus,
+      causes: ordered.slice(0, MAX_CAUSES),
     },
     portStatuses,
   };

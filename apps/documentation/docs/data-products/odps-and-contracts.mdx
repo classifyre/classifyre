@@ -140,12 +140,37 @@ Each published Output Port generates a linked **ODCS v3.2.0** contract (`apiVers
 | Identity & metadata | `id`, `version`, `name`, `domain`, `status`, `description` (`purpose`, `usage`, `limitations`), glossary `authoritativeDefinitions` (`term://glossary/<key>`) |
 | `team.members[]` | Named `owner`, `steward`, and `custodian` assignments with `dateIn` / `dateOut` |
 | `schema[0]` | `name`, `physicalName`, `physicalType` (**`view`** for Live SQL ports, **`table`** for External Data Product ports), table-level `quality[]` rules (`engine: classifyre`) |
-| `schema[0].properties[]` | Every column's `name`, `physicalType`, `logicalType`, `businessName`, `description`, `classification`, `criticalDataElement`, glossary term, column `quality[]` rules, and `customProperties` (`access`: `clear \| mask \| hide \| restrict`, `maskKind`, `accessFrom`: `classification \| steward`) |
+| `schema[0].properties[]` | Every column's `name`, `physicalType`, `logicalType`, `businessName`, `description`, `classification`, `criticalDataElement`, glossary term, column `quality[]` rules, `required`, `unique` and `enum` where an active rule allows no exception, and `customProperties` (`access`: `clear \| mask \| hide \| restrict`, `maskKind`, `accessFrom`: `classification \| steward`) |
 | `servers[]` | PostgreSQL SQL Gateway endpoint (`server: classifyre`, `type: postgresql`, `environment: prod`, `host`, `port`, `database: <workspaceSlug>`, `schema: products.<slug>`) when `SQL_GATEWAY_PUBLIC_HOST` is configured |
-| `slaProperties[]` | `latency` (from freshness quality rules, unit `h`, driver `operational`) and `retention` (driver `regulatory`) |
+| `slaProperties[]` | `latency` (how old the newest date in a column may be: from **Hours since the newest value** rules with *at most*, unit `h`, `element` the column, driver `operational`) and `retention` (driver `regulatory`) |
 | `customProperties[]` | `legalBasis`, `qualityScore`, and `classifyreAsset` URL |
 
 *Where AI context and Reader groups live:* AI instructions and constraints live in the **ODPS v1.1.0** manifest (`context`), while **Reader groups** and access grants are enforced live in Classifyre's workspace IAM rather than emitted as static ODCS `roles`.
+
+---
+
+## Import an ODCS contract
+
+On an asset's **Governance** tab, or with `PUT /<workspace>/assets/:id/contract`, apply an ODCS v3.2.0 contract to a table. Every check in it is either turned into a quality rule or listed as skipped, with the reason. Applying the same contract again changes nothing.
+
+| In the contract | Becomes |
+| --- | --- |
+| `quality[]` of type `library` or `sql` | The same rule. Several comparisons on one rule become one rule each |
+| `required: true` | No empty values |
+| `unique: true` | No duplicate values |
+| `primaryKey: true` | No empty and no duplicate values; several key columns are checked together |
+| `enum` | Only the listed values |
+| `logicalTypeOptions.pattern` | Every value matches the pattern |
+| `slaProperties[]` `latency` with an `element` | The newest date in that column is at most this old |
+
+**Always listed as skipped:** references between tables (`relationships`), length and range options, other service levels such as `frequency`, `text` rules, and rules for other engines such as Soda or Great Expectations.
+
+Good to know:
+
+- `mustBeBetween` includes both numbers: `[1, 5]` accepts 1 and 5.
+- Severity `error` becomes **High** and `warning` becomes **Medium**.
+- `{object}` and `{table}` stand for the table in a query, `{property}` and `{column}` for the column, with or without a `$` before them.
+- Times without a time zone are read as UTC.
 
 ---
 

@@ -74,9 +74,24 @@ describe('GovernanceInsightsService.dashboard', () => {
     },
   ];
   const latest = [
-    { dimension: 'completeness', severity: 'HIGH', passed: true },
-    { dimension: 'completeness', severity: 'LOW', passed: false },
-    { dimension: 'validity', severity: 'MEDIUM', passed: null },
+    {
+      dimension: 'completeness',
+      severity: 'HIGH',
+      passed: true,
+      unmeasured: false,
+    },
+    {
+      dimension: 'completeness',
+      severity: 'LOW',
+      passed: false,
+      unmeasured: false,
+    },
+    {
+      dimension: 'validity',
+      severity: 'MEDIUM',
+      passed: null,
+      unmeasured: true,
+    },
   ];
   const perDay = [
     { day: new Date(`${today}T00:00:00Z`), passed: 5n, failed: 1n },
@@ -97,6 +112,25 @@ describe('GovernanceInsightsService.dashboard', () => {
     });
     expect(result.scope).toBe('all');
     expect(result.days).toBe(7);
+  });
+
+  it('counts the rules that could not be measured, per dimension too', async () => {
+    const { insights } = service([
+      coverage,
+      failing,
+      incomplete,
+      [],
+      latest,
+      perDay,
+    ]);
+    const result = await insights.dashboard(alice, { scope: 'all' });
+    expect(result.totals.unmeasured).toBe(1);
+    expect(
+      result.quality.dimensions.map((d) => [d.dimension, d.unmeasured]),
+    ).toEqual([
+      ['completeness', 0],
+      ['validity', 1],
+    ]);
   });
 
   it('keeps mine when they own or steward something', async () => {
@@ -153,6 +187,7 @@ describe('GovernanceInsightsService.dashboard', () => {
       deprecated: 1,
       retired: 0,
       failing: 1,
+      unmeasured: 1,
       score: 80, // HIGH 4 passed of HIGH 4 + LOW 1
     });
     expect(result.failing[0]).toMatchObject({
@@ -163,8 +198,8 @@ describe('GovernanceInsightsService.dashboard', () => {
     expect(result.incomplete[0].missing).toEqual(['steward', 'certification']);
     expect(result.incompleteCount).toBe(3);
     expect(result.quality.dimensions).toEqual([
-      { dimension: 'completeness', rules: 2, score: 80 },
-      { dimension: 'validity', rules: 1, score: null },
+      { dimension: 'completeness', rules: 2, unmeasured: 0, score: 80 },
+      { dimension: 'validity', rules: 1, unmeasured: 1, score: null },
     ]);
     expect(result.quality.perDay).toHaveLength(30);
     expect(result.quality.perDay.at(-1)).toEqual({

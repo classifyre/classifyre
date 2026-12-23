@@ -3838,6 +3838,7 @@
       "noScore": "Noch kein Wert",
       "none": "Noch keine Qualitätsregeln für diese Assets.",
       "failing": "{{count}} verwaltete Assets mit fehlschlagender Regel",
+      "unmeasured": "{{count}} Regeln konnten nicht gemessen werden",
       "allPassing": "Alle Regeln bestehen",
       "howTo": "Regeln im Governance-Tab eines Assets hinzufügen"
     },
@@ -8510,6 +8511,7 @@
         "missingValues": "Fehlende Werte",
         "invalidValues": "Ungültige Werte",
         "duplicateValues": "Doppelte Werte",
+        "dataFreshness": "Stunden seit dem neuesten Wert",
         "query": "SQL-Ergebnis"
       },
       "unit": {
@@ -8556,6 +8558,7 @@
         "missingValues": "Keine fehlenden {{column}}",
         "invalidValues": "Nur gültige {{column}}",
         "duplicateValues": "{{column}} ist eindeutig",
+        "dataFreshness": "{{column}} ist aktuell",
         "sql": "SQL-Prüfung"
       },
       "saveAndRun": "Speichern und prüfen",
@@ -8566,6 +8569,7 @@
       "passing": "Erfüllt",
       "failing": "Verletzt",
       "measured": "Gemessen: {{value}}",
+      "notMeasured": "{{count}} nicht gemessen",
       "openFinding": "Fund öffnen",
       "edit": "{{name}} bearbeiten",
       "delete": "{{name}} löschen",
@@ -8649,7 +8653,7 @@
         "library": {
           "title": "Spaltenwerte",
           "tagline": "Ganze Tabelle · eine Abfrage",
-          "body": "Zählt leere, fehlende, ungültige oder doppelte Werte einer Spalte oder die Zeilen der Tabelle, über alle Zeilen."
+          "body": "Zählt leere, fehlende, ungültige oder doppelte Werte einer Spalte, misst, wie alt ihr neuestes Datum ist, oder zählt die Zeilen der Tabelle."
         },
         "sql": {
           "title": "SQL-Abfrage",
@@ -8706,6 +8710,10 @@
         "rows": {
           "title": "Tabelle hat Zeilen",
           "body": "Zählt jetzt jede Zeile der Tabelle, nicht die Schätzung des Scans."
+        },
+        "recent": {
+          "title": "Daten sind aktuell",
+          "body": "Das neueste Datum in der Spalte ist höchstens einen Tag alt."
         },
         "condition": {
           "title": "Zeilen, die eine Regel verletzen",
@@ -8771,7 +8779,8 @@
         "missingValues": "Zeilen ohne Wert, mit leerem Text oder einem der Platzhalter unten.",
         "invalidValues": "Zeilen, deren Wert nicht in der erlaubten Liste steht oder nicht zum Muster passt.",
         "duplicateValues": "Zeilen, die einen schon gesehenen Wert wiederholen, in einer Spalte oder mehreren.",
-        "rowCount": "Die Zeilen der ganzen Tabelle, jetzt gezählt."
+        "rowCount": "Die Zeilen der ganzen Tabelle, jetzt gezählt.",
+        "dataFreshness": "Stunden seit dem neuesten Datum in der Spalte, über alle Zeilen. Zeiten ohne Zeitzone gelten als UTC."
       },
       "column": "Spalte",
       "uniqueTogether": "Gemeinsam eindeutige Spalten (unten wählen)",
@@ -10203,7 +10212,8 @@
     },
     "healthCauses": {
       "title": "Warum es nicht gesund ist",
-      "upstream": "Vorgelagert {{table}}: {{rule}} schlägt fehl"
+      "upstream": "Vorgelagert {{table}}: {{rule}} schlägt fehl",
+      "notMeasured": "{{table}}: {{rule}} konnte nicht gemessen werden"
     },
     "settings": {
       "title": "Data Products",

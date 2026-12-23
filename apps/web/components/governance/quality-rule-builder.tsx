@@ -55,6 +55,7 @@ import {
   QUALITY_DIMENSIONS,
   QUALITY_OPERATORS,
 } from "@/lib/governance";
+import { shownMeasure } from "@/lib/quality-status";
 
 export type RuleKind = "library" | "sql" | "detector" | "metadata";
 
@@ -64,9 +65,8 @@ const LIBRARY_METRICS = [
   "missingValues",
   "invalidValues",
   "duplicateValues",
-  "rowCount",
-] as const;
-const COLUMN_METRICS = ["nullValues", "missingValues", "invalidValues"];
+  "rowCount", "dataFreshness"] as const;
+const COLUMN_METRICS = ["nullValues", "missingValues", "invalidValues", "dataFreshness"];
 export const SCHEDULES = ["scan", "hourly", "daily", "weekly"] as const;
 const PRESET_CRON: Record<string, string> = {
   hourly: "0 * * * *",
@@ -195,6 +195,7 @@ function templatesFor(
       { id: "unique", title: tk("unique.title"), description: tk("unique.body"), draft: { metric: "duplicateValues", operator: "mustBe", low: "0", dimension: "uniqueness" } },
       { id: "uniqueTogether", title: tk("uniqueTogether.title"), description: tk("uniqueTogether.body"), draft: { metric: "duplicateValues", column: WHOLE, operator: "mustBe", low: "0", dimension: "uniqueness" } },
       { id: "rows", title: tk("rows.title"), description: tk("rows.body"), now: options?.rowCount != null ? t("governance.qualityBuilder.nowRows", { count: options.rowCount }) : null, draft: { metric: "rowCount", column: WHOLE, operator: "mustBeGreaterThan", low: "0", dimension: "completeness" } },
+      { id: "recent", title: tk("recent.title"), description: tk("recent.body"), draft: { metric: "dataFreshness", operator: "mustBeLessOrEqualTo", low: "24", dimension: "timeliness" } },
     ];
   }
   if (kind === "sql") {
@@ -278,6 +279,7 @@ function unitLabel(
   t: (key: TranslationKey) => string,
 ): string {
   if (draft.kind === "library") {
+    if (draft.metric === "dataFreshness") return t("governance.quality.unit.hours");
     return draft.metric === "rowCount"
       ? t("governance.quality.unit.rows")
       : t(`governance.quality.unit.${draft.unit}` as TranslationKey);
@@ -317,7 +319,7 @@ function bodyOf(draft: Draft, fallbackName: string): SaveQualityRuleDto {
         ? null
         : column,
     arguments: args,
-    ...(draft.kind === "library" ? { unit: draft.metric === "rowCount" ? "rows" : draft.unit } : {}),
+    ...(draft.kind === "library" ? { unit: draft.metric === "rowCount" ? "rows" : draft.metric === "dataFreshness" ? "hours" : draft.unit } : {}),
     schedule:
       draft.kind === "library" || draft.kind === "sql"
         ? draft.schedule === "scan"
@@ -558,6 +560,10 @@ export function QualityRuleBuilder({
   }, [assetId]);
 
   const columns = options?.columns ?? [];
+  // Freshness is read from a date: start on the first one the table has.
+  const dateColumn = columns.find((column) =>
+    /^(date|timestamp)/i.test(column.type ?? ""),
+  );
   const findingsByColumn = useMemo(
     () =>
       new Map(
@@ -632,6 +638,9 @@ export function QualityRuleBuilder({
   const chooseTemplate = (template: Template | null) => {
     setDraft((current) => {
       const next = { ...current, ...(template?.draft ?? {}) };
+      if (next.metric === "dataFreshness" && dateColumn) {
+        next.column = dateColumn.name;
+      }
       if (
         next.kind === "library" &&
         COLUMN_METRICS.includes(next.metric) &&
@@ -883,10 +892,14 @@ export function QualityRuleBuilder({
                               ? "uniqueness"
                               : metric === "invalidValues"
                                 ? "conformity"
-                                : "completeness",
+                                : metric === "dataFreshness"
+                                  ? "timeliness"
+                                  : "completeness",
                           ...(metric === "rowCount"
                             ? { operator: "mustBeGreaterThan", low: "0", unit: "rows", column: WHOLE }
-                            : {}),
+                            : metric === "dataFreshness"
+                              ? { operator: "mustBeLessOrEqualTo", low: "24", column: dateColumn?.name ?? draft.column }
+                              : {}),
                         })
                       }
                     >
@@ -1125,7 +1138,7 @@ export function QualityRuleBuilder({
                 {isBetween(draft.operator) && (
                   <Input type="number" className="w-28" value={draft.high} onChange={(event) => set({ high: event.target.value })} aria-label={t("governance.quality.upper")} />
                 )}
-                {draft.kind === "library" && draft.metric !== "rowCount" ? (
+                {draft.kind === "library" && draft.metric !== "rowCount" && draft.metric !== "dataFreshness" ? (
                   <Select value={draft.unit} onValueChange={(value) => set({ unit: value as Draft["unit"] })}>
                     <SelectTrigger className="w-32" data-testid="rule-unit">
                       <SelectValue />
@@ -1293,7 +1306,7 @@ function TestResult({
             {t("governance.qualityBuilder.measuredNow")}
           </div>
           <div className="text-3xl font-black leading-tight">
-            {result.measuredValue ?? "—"}
+            {shownMeasure(result.measuredValue)}
             <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
           </div>
         </div>

@@ -520,6 +520,9 @@ describe('DataProductsService', () => {
         qualityCb = cb;
       }),
       onScanFinished: jest.fn(),
+      unmeasuredRules: jest.fn(() =>
+        Promise.resolve(new Map<string, string[]>()),
+      ),
     };
 
     const service = new DataProductsService(
@@ -2277,6 +2280,123 @@ describe('DataProductsService', () => {
       expect(
         (own.mock.calls as unknown as [string][]).map(([id]) => id),
       ).toEqual(['dp-a', 'dp-b', 'dp-c']);
+    });
+
+    describe('a check that could not run', () => {
+      const certified = (over: Record<string, unknown> = {}) => ({
+        id: 'dp-1',
+        slug: 'orders',
+        name: 'Orders',
+        ownerUserRef: 'user:alice',
+        stewardUserRefs: [],
+        lifecycleStatus: 'active',
+        badge: 'certified',
+        healthStatus: 'healthy',
+        healthSummary: {},
+        certificationState: 'active',
+        certificationReason: null,
+        owningGroupId: 'grp-data',
+        blocks: [],
+        inputConsents: [],
+        outputPorts: [
+          {
+            id: 'port-1',
+            portName: 'main',
+            isRequiredForHealth: true,
+            backingAssetId: 'backing-1',
+            versionId: null,
+            unavailableAt: null,
+            inputs: ['asset-orders'],
+            lineageInputs: [],
+            inputPorts: [],
+          },
+        ],
+        ...over,
+      });
+
+      const recompute = async (h: ReturnType<typeof createHarness>) => {
+        h.prisma.dataProduct.findUnique.mockResolvedValue(certified());
+        h.prisma.finding.findMany.mockResolvedValue([]);
+        h.prisma.asset.findMany.mockResolvedValue([
+          { id: 'asset-orders' },
+        ] as never);
+        const announce = jest
+          .spyOn(h.service as never, 'announceCertification')
+          .mockResolvedValue(undefined as never);
+        await h.service.recomputeHealth('dp-1');
+        const [[{ data }]] = h.tx.dataProduct.update.mock.calls as unknown as [
+          [{ data: Record<string, unknown> }],
+        ];
+        return { data, announce };
+      };
+
+      it('degrades the product, says why, and keeps its certification', async () => {
+        const h = createHarness();
+        h.quality.unmeasuredRules.mockResolvedValue(
+          new Map([['asset-orders', ['Email filled']]]),
+        );
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([]);
+        const { data, announce } = await recompute(h);
+        expect(data).toMatchObject({
+          healthStatus: 'degraded',
+          healthSummary: {
+            measuredStatus: 'healthy',
+            causes: [
+              expect.objectContaining({
+                kind: 'not_measured',
+                rule: 'Email filled',
+              }),
+            ],
+          },
+        });
+        expect(h.tx.dataProduct.updateMany).not.toHaveBeenCalled();
+        expect(announce).not.toHaveBeenCalled();
+      });
+
+      const upstream = (healthSummary: Record<string, unknown>) => [
+        {
+          backingAssetId: 'asset-orders',
+          dataProduct: { name: 'Raw', healthStatus: 'degraded', healthSummary },
+        },
+      ];
+      const unknown = {
+        kind: 'not_measured',
+        table: 'erp.public.raw',
+        rule: 'Email filled',
+        detail: null,
+      };
+
+      it('keeps the certification of products built on it too', async () => {
+        const h = createHarness();
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue(
+          upstream({ measuredStatus: 'healthy', causes: [unknown] }),
+        );
+        const { data } = await recompute(h);
+        expect(data).toMatchObject({
+          healthStatus: 'degraded',
+          healthSummary: {
+            measuredStatus: 'healthy',
+            causes: [{ ...unknown, detail: 'via Raw' }],
+          },
+        });
+        expect(h.tx.dataProduct.updateMany).not.toHaveBeenCalled();
+      });
+
+      it('still suspends when the product above has a real problem as well', async () => {
+        const h = createHarness();
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue(
+          upstream({ measuredStatus: 'degraded', causes: [unknown] }),
+        );
+        await recompute(h);
+        expect(h.tx.dataProduct.updateMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({
+              certificationState: 'suspended',
+              certificationReason: expect.stringContaining('Raw'),
+            }),
+          }),
+        );
+      });
     });
 
     it('never lets health undo a "certify again"', async () => {

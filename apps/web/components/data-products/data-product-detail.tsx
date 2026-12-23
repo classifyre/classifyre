@@ -414,10 +414,12 @@ export function DataProductDetail({ id }: { id: string }) {
               <ul className="mt-1 space-y-0.5 text-xs">
                 {product.healthSummary.causes!.map((cause, index) => (
                   <li key={`${cause.table}:${cause.rule}:${index}`}>
-                    {t("dataProducts.healthCauses.upstream", {
-                      table: cause.table,
-                      rule: cause.rule,
-                    })}
+                    {t(
+                      cause.kind === "not_measured"
+                        ? "dataProducts.healthCauses.notMeasured"
+                        : "dataProducts.healthCauses.upstream",
+                      { table: cause.table, rule: cause.rule },
+                    )}
                     {cause.detail && (
                       <span className="text-muted-foreground">
                         {" "}

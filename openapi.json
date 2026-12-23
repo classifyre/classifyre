@@ -22330,6 +22330,10 @@
             "type": "number",
             "description": "Rules whose latest result fails."
           },
+          "unmeasured": {
+            "type": "number",
+            "description": "Enabled rules whose latest run could not measure them: neither passing nor failing."
+          },
           "score": {
             "type": "number",
             "nullable": true,
@@ -22338,7 +22342,8 @@
         },
         "required": [
           "rules",
-          "failing"
+          "failing",
+          "unmeasured"
         ]
       },
       "SearchAssetGovernanceDetailDto": {
@@ -41445,6 +41450,10 @@
           "failing": {
             "type": "number"
           },
+          "unmeasured": {
+            "type": "number",
+            "description": "Enabled rules whose latest run could not measure them: neither passing nor failing."
+          },
           "lastEvaluatedAt": {
             "format": "date-time",
             "type": "string",
@@ -41462,6 +41471,7 @@
           "rules",
           "dimensions",
           "failing",
+          "unmeasured",
           "measuring",
           "canGovern"
         ]
@@ -42460,6 +42470,10 @@
             "type": "number",
             "description": "Governed, with a failing quality rule (an open QUALITY finding)."
           },
+          "unmeasured": {
+            "type": "number",
+            "description": "Enabled rules whose latest run could not measure them: neither passing nor failing."
+          },
           "score": {
             "type": "number",
             "nullable": true,
@@ -42474,6 +42488,7 @@
           "deprecated",
           "retired",
           "failing",
+          "unmeasured",
           "score"
         ]
       },
@@ -42507,6 +42522,10 @@
           "rules": {
             "type": "number"
           },
+          "unmeasured": {
+            "type": "number",
+            "description": "Enabled rules whose latest run could not measure them: neither passing nor failing."
+          },
           "score": {
             "type": "number",
             "nullable": true
@@ -42515,6 +42534,7 @@
         "required": [
           "dimension",
           "rules",
+          "unmeasured",
           "score"
         ]
       },
@@ -45346,12 +45366,14 @@
           "kind": {
             "type": "string",
             "enum": [
-              "upstream_quality"
-            ]
+              "upstream_quality",
+              "not_measured"
+            ],
+            "description": "upstream_quality: the rule fails. not_measured: its latest run could not measure it, which leaves the certification as it is."
           },
           "table": {
             "type": "string",
-            "description": "The upstream table, by its SQL name."
+            "description": "The table, by its SQL name."
           },
           "rule": {
             "type": "string"
@@ -45389,8 +45411,19 @@
           "updatedAt": {
             "type": "string"
           },
+          "measuredStatus": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "degraded",
+              "blocked",
+              "unavailable",
+              "retired"
+            ],
+            "description": "Health leaving out rules that could not be measured; the certification follows it."
+          },
           "causes": {
-            "description": "Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.",
+            "description": "Why it is degraded: rules of its tables that fail or could not be measured. Missing on summaries computed before causes were recorded.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DataProductHealthCauseDto"

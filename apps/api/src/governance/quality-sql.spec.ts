@@ -1,5 +1,6 @@
 import {
   compileQuality,
+  measuredOf,
   redactQueryError,
   scalarQueryProblem,
 } from './quality-sql';
@@ -70,5 +71,103 @@ describe('redactQueryError', () => {
     expect(redactQueryError('Binder Error: column "email" not found')).toBe(
       'Binder Error: column "email" not found',
     );
+  });
+});
+
+describe('counts on an empty table', () => {
+  it('are 0, not the NULL a bare SUM returns', () => {
+    const { sql } = compileQuality(
+      's.p.t',
+      ['email'],
+      [
+        {
+          id: 'r',
+          type: 'library',
+          metric: 'nullValues',
+          columnName: 'email',
+          arguments: {},
+        },
+      ],
+    );
+    expect(sql).toContain(
+      'COALESCE(SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END), 0) AS q_0',
+    );
+  });
+});
+
+describe('data freshness', () => {
+  const compile = (columnType: string | null) =>
+    compileQuality(
+      's.p.t',
+      ['updated_at', 'email'],
+      [
+        {
+          id: 'fresh',
+          type: 'library',
+          metric: 'dataFreshness',
+          columnName: 'updated_at',
+          columnType,
+          arguments: {},
+        },
+        {
+          id: 'nulls',
+          type: 'library',
+          metric: 'nullValues',
+          columnName: 'email',
+          arguments: {},
+        },
+      ],
+    );
+
+  it('is the hours since the newest value, whatever the session time zone', () => {
+    for (const type of [
+      'TIMESTAMP WITH TIME ZONE',
+      'timestamp',
+      'DATE',
+      null,
+    ]) {
+      expect(compile(type).sql).toContain(
+        '(EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX("updated_at"))) / 3600.0 AS q_0',
+      );
+    }
+  });
+
+  it('reads dates kept as text, with the offset they name', () => {
+    const { sql } = compile('VARCHAR');
+    expect(sql).toContain('EPOCH(TRY_CAST("updated_at" AS TIMESTAMPTZ))');
+    expect(sql).toContain('EPOCH(TRY_CAST("updated_at" AS TIMESTAMP))');
+  });
+
+  it('refuses a column that is no date, without spoiling the other rules', () => {
+    const compiled = compile('BIGINT');
+    expect(compiled.errors.get('fresh')).toMatch(/not a date or time/);
+    expect(compiled.sql).not.toContain('EPOCH');
+    expect(compiled.aliases.has('nulls')).toBe(true);
+  });
+});
+
+describe('measuredOf', () => {
+  const count = { metric: 'nullValues', unit: 'rows' };
+  const fresh = { metric: 'dataFreshness', unit: 'hours' };
+
+  it('takes percentages of the rows read', () => {
+    expect(measuredOf({ ...count, unit: 'percent' }, 1, 200)).toEqual({
+      value: 0.5,
+      error: null,
+    });
+    expect(measuredOf(count, 3, 200)).toEqual({ value: 3, error: null });
+  });
+
+  it('does not take a missing number for a result', () => {
+    expect(measuredOf(count, null, 5).error).toMatch(/no number/);
+    expect(measuredOf(fresh, null, 0).error).toMatch(/No row has a date/);
+  });
+
+  it('forgives a clock slightly ahead, not dates in the future', () => {
+    expect(measuredOf(fresh, -1.5, 5)).toEqual({ value: 0, error: null });
+    expect(measuredOf(fresh, -48, 5)).toEqual({
+      value: null,
+      error: 'The newest date in this column is in the future.',
+    });
   });
 });

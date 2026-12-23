@@ -6,6 +6,7 @@ import { columnsOf } from './governance-columns.service';
 import { GovernanceNotifier } from './governance-notifier';
 import {
   compileQuality,
+  measuredOf,
   readCsvRow,
   redactQueryError,
   ROWS_ALIAS,
@@ -15,6 +16,7 @@ import { tabularColumnsOf } from '../utils/tabular-columns';
 import {
   TABLE_RULE_TYPES,
   failureText,
+  isUnmeasured,
   meets,
   qualityIdentity,
   qualityScore,
@@ -62,12 +64,22 @@ export interface QualityRuleView {
   findingId: string | null;
 }
 
+/** An asset's rules in short. */
+export interface QualitySummary {
+  rules: number;
+  failing: number;
+  unmeasured: number;
+  score: number | null;
+}
+
 export interface AssetQuality {
   rules: QualityRuleView[];
   /** 0–100, weighted by severity; null until a rule has a result. */
   score: number | null;
   dimensions: { dimension: string; score: number | null; rules: number }[];
   failing: number;
+  /** Enabled rules whose latest run ended in an error: no verdict at all. */
+  unmeasured: number;
   lastEvaluatedAt: Date | null;
   /** A whole-table query for this asset's rules is still out. */
   measuring: boolean;
@@ -207,6 +219,7 @@ export class QualityService {
         severity: rule.severity,
         dimension: rule.dimension,
         passed: rule.latest && !rule.latest.error ? rule.latest.passed : null,
+        unmeasured: isUnmeasured(rule.latest),
       }));
     const dimensions = [...new Set(scored.map((r) => r.dimension))].map(
       (dimension) => {
@@ -222,6 +235,7 @@ export class QualityService {
       score: qualityScore(scored),
       dimensions,
       failing: scored.filter((r) => r.passed === false).length,
+      unmeasured: scored.filter((r) => r.unmeasured).length,
       lastEvaluatedAt: dates.length ? new Date(Math.max(...dates)) : null,
       measuring:
         (await this.prisma.qualityEvaluation.count({
@@ -235,16 +249,11 @@ export class QualityService {
     };
   }
 
-  /** Score and failing count per asset, for lists and the checklist. */
+  /** Score, failing and unmeasured per asset, for lists and the checklist. */
   async summaries(
     assetIds: readonly string[],
-  ): Promise<
-    Map<string, { rules: number; failing: number; score: number | null }>
-  > {
-    const out = new Map<
-      string,
-      { rules: number; failing: number; score: number | null }
-    >();
+  ): Promise<Map<string, QualitySummary>> {
+    const out = new Map<string, QualitySummary>();
     if (!assetIds.length) return out;
     const rules = await this.prisma.qualityRule.findMany({
       where: { assetId: { in: [...assetIds] }, enabled: true },
@@ -260,7 +269,7 @@ export class QualityService {
     });
     const byAsset = new Map<
       string,
-      { severity: string; passed: boolean | null }[]
+      { severity: string; passed: boolean | null; unmeasured: boolean }[]
     >();
     for (const rule of rules) {
       const latest = rule.results[0];
@@ -268,6 +277,7 @@ export class QualityService {
       list.push({
         severity: rule.severity,
         passed: latest && !latest.error ? latest.passed : null,
+        unmeasured: isUnmeasured(latest),
       });
       byAsset.set(rule.assetId, list);
     }
@@ -275,8 +285,38 @@ export class QualityService {
       out.set(assetId, {
         rules: list.length,
         failing: list.filter((r) => r.passed === false).length,
+        unmeasured: list.filter((r) => r.unmeasured).length,
         score: qualityScore(list),
       });
+    }
+    return out;
+  }
+
+  /**
+   * The names of the enabled rules whose latest run could not measure them,
+   * per asset (assets without any are left out).
+   */
+  async unmeasuredRules(
+    assetIds: readonly string[],
+  ): Promise<Map<string, string[]>> {
+    const out = new Map<string, string[]>();
+    if (!assetIds.length) return out;
+    const rules = await this.prisma.qualityRule.findMany({
+      where: { assetId: { in: [...assetIds] }, enabled: true },
+      orderBy: { name: 'asc' },
+      select: {
+        assetId: true,
+        name: true,
+        results: {
+          orderBy: { evaluatedAt: 'desc' },
+          take: 1,
+          select: { error: true },
+        },
+      },
+    });
+    for (const rule of rules) {
+      if (!isUnmeasured(rule.results[0])) continue;
+      out.set(rule.assetId, [...(out.get(rule.assetId) ?? []), rule.name]);
     }
     return out;
   }
@@ -343,6 +383,7 @@ export class QualityService {
           type: rule.type,
           metric: rule.metric,
           columnName: rule.columnName,
+          columnType: columnTypeOf(asset.metadata, rule.columnName),
           arguments: rule.arguments,
         },
       ],
@@ -404,22 +445,10 @@ export class QualityService {
     const row = readCsvRow(result.csv);
     const rows = row.get(ROWS_ALIAS) ?? null;
     const raw = row.get(compiled.aliases.get('test') ?? '');
-    if (raw === undefined || raw === null) {
-      return done(
-        { value: null, error: 'The query returned no number.' },
-        { sql: compiled.sql, rowsChecked: rows },
-      );
-    }
-    const value =
-      rule.unit === 'percent'
-        ? rows
-          ? Math.round((raw / rows) * 10_000) / 100
-          : 0
-        : raw;
-    return done(
-      { value, error: null },
-      { sql: compiled.sql, rowsChecked: rows },
-    );
+    return done(measuredOf(rule, raw, rows), {
+      sql: compiled.sql,
+      rowsChecked: rows,
+    });
   }
 
   /**
@@ -689,10 +718,10 @@ export class QualityService {
       // An error says nothing about the data: the finding stays as it is.
       if (measured.error !== null || measured.value === null) continue;
       if (passed) {
-        await this.resolveFinding(rule.id, 'Quality rule passes again');
+        await this.keepFinding(rule, rule.asset, null);
       } else {
         failed += 1;
-        await this.raiseFinding(rule, rule.asset, measured.value);
+        await this.keepFinding(rule, rule.asset, measured.value);
       }
     }
     await this.prisma.qualityEvaluation.update({
@@ -778,10 +807,10 @@ export class QualityService {
         });
         if (m.error !== null || m.value === null) continue;
         if (passed) {
-          await this.resolveFinding(rule.id, 'Quality rule passes again');
+          await this.keepFinding(rule, asset, null);
         } else {
           failed += 1;
-          await this.raiseFinding(rule, asset, m.value);
+          await this.keepFinding(rule, asset, m.value);
         }
       }
       await this.prisma.qualityEvaluation.update({
@@ -809,6 +838,7 @@ export class QualityService {
         type: r.type,
         metric: r.metric,
         columnName: r.columnName,
+        columnType: columnTypeOf(asset.metadata, r.columnName),
         arguments: (r.arguments ?? {}) as DetectorArguments,
       })),
     );
@@ -843,20 +873,7 @@ export class QualityService {
                 continue;
               }
               const raw = row.get(compiled.aliases.get(rule.id) ?? '');
-              if (raw === undefined || raw === null) {
-                measured.set(rule.id, {
-                  value: null,
-                  error: 'The query returned no number for this rule.',
-                });
-                continue;
-              }
-              const value =
-                rule.unit === 'percent'
-                  ? rows
-                    ? Math.round((raw / rows) * 10_000) / 100
-                    : 0
-                  : raw;
-              measured.set(rule.id, { value, error: null });
+              measured.set(rule.id, measuredOf(rule, raw, rows));
             }
             await finish(measured, 'done', runId);
           } finally {
@@ -963,6 +980,37 @@ export class QualityService {
       value: null,
       error: `${rule.type}/${rule.metric} is not evaluated yet.`,
     };
+  }
+
+  /**
+   * Brings a rule's finding in line with its result: `failing` is the value
+   * that fails, null when it passes. Never throws: the result is stored, and
+   * the rules after this one must get theirs too.
+   */
+  private async keepFinding(
+    rule: QualityRule,
+    asset: { id: string; sourceId: string; externalUrl: string },
+    failing: number | null,
+  ): Promise<void> {
+    const keep = () =>
+      failing === null
+        ? this.resolveFinding(rule.id, 'Quality rule passes again')
+        : this.raiseFinding(rule, asset, failing);
+    try {
+      await keep().catch((error: unknown) => {
+        // Another run of the rule stored the finding a moment earlier: the
+        // second look finds it.
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          return keep();
+        }
+        throw error;
+      });
+    } catch (error) {
+      this.logger.warn(`Finding of quality rule ${rule.id}: ${String(error)}`);
+    }
   }
 
   private async raiseFinding(
@@ -1153,4 +1201,14 @@ export class KeyTakenError extends Error {
   constructor(readonly key: string) {
     super(`A rule with key ${key} already exists on this asset.`);
   }
+}
+
+/** A column's type as the scan recorded it, whatever the name's case. */
+function columnTypeOf(metadata: unknown, name: string | null): string | null {
+  const wanted = name?.toLowerCase();
+  if (!wanted) return null;
+  return (
+    columnsOf(metadata).find((column) => column.name.toLowerCase() === wanted)
+      ?.type ?? null
+  );
 }

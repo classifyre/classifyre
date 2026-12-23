@@ -1,4 +1,4 @@
-import type { DetectorArguments } from './quality-rules';
+import { percentOf, type DetectorArguments } from './quality-rules';
 
 /**
  * Library and sql quality rules as one query over a table
@@ -12,6 +12,8 @@ export interface TableRule {
   type: string;
   metric: string;
   columnName: string | null;
+  /** The column's type as the scan recorded it, when it did. */
+  columnType?: string | null;
   arguments: DetectorArguments;
 }
 
@@ -108,8 +110,40 @@ function asText(column: string): string {
   return `CAST(${ident(column)} AS VARCHAR)`;
 }
 
+/** COALESCE: a SUM over no rows is NULL, a count of them is 0. */
 function countWhere(condition: string): string {
-  return `SUM(CASE WHEN ${condition} THEN 1 ELSE 0 END)`;
+  return `COALESCE(SUM(CASE WHEN ${condition} THEN 1 ELSE 0 END), 0)`;
+}
+
+/** A time of day followed by `Z` or an offset: `…T12:00:00+02:00`. */
+const WITH_OFFSET = ':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$';
+
+/**
+ * The newest value of a date column in seconds since 1970, or null when its
+ * type cannot hold one (that would fail the query for every rule in it).
+ * EPOCH reads a timestamp without a zone as UTC whatever the session's zone
+ * is; a cast between the two would not. Dates kept as text are read with the
+ * offset they name, which a plain cast to TIMESTAMP drops.
+ */
+function newestEpoch(column: string, type: string | null): string | null {
+  const name = ident(column);
+  const t = (type ?? '').toLowerCase();
+  if (
+    /^(u?(tiny|small|big|huge)?int|integer|long|short|byte|double|float|real|decimal|numeric|number|bool|uuid|blob|binary|bytea|json|struct|map|list|array|object|record)/.test(
+      t,
+    ) ||
+    /^time(?!stamp)/.test(t)
+  ) {
+    return null;
+  }
+  if (/char|text|string/.test(t)) {
+    return (
+      `MAX(CASE WHEN REGEXP_MATCHES(${name}, ${literal(WITH_OFFSET)}) ` +
+      `THEN EPOCH(TRY_CAST(${name} AS TIMESTAMPTZ)) ` +
+      `ELSE EPOCH(TRY_CAST(${name} AS TIMESTAMP)) END)`
+    );
+  }
+  return `EPOCH(MAX(${name}))`;
 }
 
 /** What one rule measures, as an expression over `table`, or an error. */
@@ -183,6 +217,12 @@ function expression(
         sql: `COUNT(*) - (SELECT COUNT(*) FROM (SELECT DISTINCT ${list} FROM ${table}) AS q__distinct)`,
       };
     }
+    case 'dataFreshness': {
+      const newest = newestEpoch(column!, rule.columnType ?? null);
+      return newest
+        ? { sql: `(EPOCH(CURRENT_TIMESTAMP) - ${newest}) / 3600.0` }
+        : { error: `The column ${column} is not a date or time.` };
+    }
     default:
       return { error: `${rule.type}/${rule.metric} cannot be measured here.` };
   }
@@ -215,6 +255,38 @@ export function compileQuality(
     sql: `SELECT ${parts.join(', ')} FROM ${table}`,
     aliases,
     errors,
+  };
+}
+
+/** Hours a newest date may lie ahead (clocks, local times) and still count. */
+const AHEAD_HOURS = 24;
+
+/** What a rule's number in the query result says, or why it says nothing. */
+export function measuredOf(
+  rule: { metric: string; unit: string },
+  raw: number | null | undefined,
+  rows: number | null,
+): { value: number; error: null } | { value: null; error: string } {
+  const fresh = rule.metric === 'dataFreshness';
+  if (raw === undefined || raw === null) {
+    return {
+      value: null,
+      error: fresh
+        ? 'No row has a date in this column.'
+        : 'The query returned no number for this rule.',
+    };
+  }
+  if (fresh) {
+    return raw < -AHEAD_HOURS
+      ? {
+          value: null,
+          error: 'The newest date in this column is in the future.',
+        }
+      : { value: Math.max(0, raw), error: null };
+  }
+  return {
+    value: rule.unit === 'percent' ? percentOf(raw, rows) : raw,
+    error: null,
   };
 }
 
