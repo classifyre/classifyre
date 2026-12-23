@@ -3,7 +3,7 @@ import { parseSchemes } from '../semantic/asset-meaning-filter';
 import {
   ExploreOverlayService,
   LEGEND,
-  toGlossary,
+  toOverlay,
 } from './explore-overlay.service';
 
 const entry = (node: string, extra = {}) => ({
@@ -22,6 +22,10 @@ function setup(...answers: unknown[][]) {
   const queries: Prisma.Sql[] = [];
   const prisma = {
     $queryRaw: jest.fn((sql: Prisma.Sql) => {
+      // Whether any Data Product has a term: none here.
+      if (sql.sql.startsWith('SELECT EXISTS')) {
+        return Promise.resolve([{ any: false }]);
+      }
       queries.push(sql);
       return Promise.resolve(answers[queries.length - 1] ?? []);
     }),
@@ -45,9 +49,10 @@ function setup(...answers: unknown[][]) {
   };
 }
 
-describe('toGlossary', () => {
+describe('toOverlay', () => {
   it('counts each asset once per entry, on its card and on the level', () => {
-    const answer = toGlossary(
+    const answer = toOverlay(
+      'glossary',
       'scheme',
       [entry('a'), entry('b'), entry('unused')],
       [
@@ -104,6 +109,27 @@ describe('ExploreOverlayService', () => {
     expect(picked.queries[0].values).toEqual(
       expect.arrayContaining([['growth'], ['PERSON']]),
     );
+  });
+
+  it('lists the Data Products the tables are part of', async () => {
+    const { service, queries } = setup(
+      [{ node: 'p1', key: 'daily-revenue', label: 'Daily revenue', total: 1 }],
+      [{ card: 's:1', bits: 1, count: 3 }],
+    );
+    expect(
+      await service.overlay({
+        by: 'products',
+        cards: ['s:1'],
+        assets: { product: ['daily-revenue'] },
+      } as never),
+    ).toMatchObject({
+      by: 'products',
+      legendOf: 'product',
+      more: 0,
+      legend: [{ key: 'daily-revenue', kind: 'PRODUCT', assets: 3 }],
+      marks: [{ card: 's:1', term: 'p1', count: 3 }],
+    });
+    expect(queries[0].sql).toContain("lifecycle_status <> 'retired'");
   });
 
   it('counts duplicates per card, and never a pair ruled apart', async () => {

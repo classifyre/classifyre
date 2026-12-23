@@ -76,10 +76,11 @@ export class ExploreController {
   @Post('overview/overlay')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'The glossary or the duplicates of the cards on the map',
+    summary:
+      'The glossary, Data Products or duplicates of the cards on the map',
     description:
       'For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their ' +
-      'assets carry, with colours and a legend; or how many of their assets are the same as another, and ' +
+      'assets carry, with colours and a legend; which Data Products read or publish them; or how many of their assets are the same as another, and ' +
       'between which cards.',
   })
   @ApiResponse({ status: 200, type: ExploreOverlayResponseDto })

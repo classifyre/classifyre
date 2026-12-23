@@ -1,0 +1,1 @@
+An asset's connections now use the same layout as the Discover Assets map: one toolbar for what to show, a legend for the kinds of connection, one side panel with tabs, and zoom buttons at the bottom left. It opens at a readable size with the asset's details beside it. "Open asset" comes first and opens in a new tab; adding to a case moved to the end.

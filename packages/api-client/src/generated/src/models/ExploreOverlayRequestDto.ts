@@ -98,6 +98,7 @@ export interface ExploreOverlayRequestDto {
  */
 export const ExploreOverlayRequestDtoByEnum = {
     Glossary: 'glossary',
+    Products: 'products',
     Duplicates: 'duplicates'
 } as const;
 export type ExploreOverlayRequestDtoByEnum = typeof ExploreOverlayRequestDtoByEnum[keyof typeof ExploreOverlayRequestDtoByEnum];

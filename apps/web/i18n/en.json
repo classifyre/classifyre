@@ -2023,7 +2023,6 @@
       "open": "Open",
       "openName": "Open {{name}}",
       "explore": "Columns and connections",
-      "openAsset": "Asset page",
       "showMore": "Show more ({{shown}} of {{total}})",
       "listFailed": "The list could not be loaded.",
       "emptyTitle": "No asset matches",
@@ -2054,11 +2053,13 @@
         "count": {
           "scheme": "{{count}} of {{total}} assets, by scheme",
           "term": "{{count}} of {{total}} assets, by term",
-          "duplicates": "{{count}} of {{total}} assets have a duplicate"
+          "duplicates": "{{count}} of {{total}} assets have a duplicate",
+          "product": "{{count}} of {{total}} assets are part of a data product"
         },
         "empty": {
           "glossary": "No asset here is linked to a glossary term.",
-          "duplicates": "No asset here has a duplicate."
+          "duplicates": "No asset here has a duplicate.",
+          "products": "No asset here is part of a data product."
         },
         "more": "{{count}} more, used less",
         "only": "Show only {{name}}",
@@ -2069,7 +2070,8 @@
         "onCard": "Assets with a duplicate: {{count}}",
         "has": "Has a duplicate.",
         "twins": "The cards that hold the other copy are lit.",
-        "showOnMap": "Assets on the map"
+        "showOnMap": "Assets on the map",
+        "products": "Data products"
       }
     }
   },
@@ -3926,10 +3928,6 @@
     "titleMany": "{{name}} and {{count}} more",
     "ledger": "What is on the canvas",
     "spotlightClear": "Show everything again",
-    "inCases": "In cases",
-    "inCasesHint": "Light the assets that are evidence in a case",
-    "watched": "Watched",
-    "watchedHint": "Light the assets whose findings a watch answers",
     "searchPlaceholder": "Search assets by meaning or by words…",
     "clearSearch": "Clear the search",
     "searchHint": "Type in the search box above. Pick a result to start from it, or + to add it to what is on the canvas.",
@@ -3948,7 +3946,7 @@
       "details": "Details",
       "marks": "Cases and watches"
     },
-    "rail": "Panels",
+    "rail": "Beside the canvas",
     "railCollapse": "Close the panel",
     "railExpand": "Open the panel",
     "views": {
@@ -3964,12 +3962,11 @@
       "meaning": "Shared concepts and what reads alike: for assets nothing links yet"
     },
     "view": {
-      "title": "View",
-      "custom": "Chosen by hand",
       "show": "Show",
       "trace": "Trace lineage and links",
       "traceHint": "Which way to walk and how many steps. Duplicates and shared values go at most two steps; concepts and likeness one.",
-      "kinds": "Kinds of connection"
+      "kinds": "Kinds of connection",
+      "steps": "Trace"
     },
     "guide": {
       "lineage": "Lineage: {{up}} upstream, {{down}} downstream.",
@@ -3980,7 +3977,6 @@
       "unlinked": "Nothing links these yet. Sharing concepts or reading alike: {{count}}. Link what belongs together.",
       "custom": "Reached by the kinds you chose: {{count}}.",
       "truncated": "Some were left out to keep this readable.",
-      "also": "Also:",
       "mostConnected": "Its most connected assets: {{count}}.",
       "carriers": "Assets that carry it most: {{count}}.",
       "duplicateHubs": "Assets in the most pairs: {{count}}."
@@ -4038,11 +4034,11 @@
     "removeSeed": "Remove from the starting points",
     "howToRead": "How to read it",
     "howToReadLayout": "Your starting points are in the middle. What feeds them stands to the left, what they feed to the right. What is the same or shares values is above; the concepts they share, what else is about them, and what reads alike are below.",
-    "howToReadLinks": "Each kind of connection has its own line, the one in its counter. Fainter means a weaker score. Point at a line to read why it is there; light a counter to see one kind alone.",
+    "howToReadLinks": "Each kind of connection has its own line, the one in the bar above the canvas. Fainter means a weaker score. Point at a line to read why it is there; click a kind to see it alone.",
     "howToReadYours": "Drag from one asset's edge to another, or use Link to…, to draw a link the data does not know about.",
-    "startOver": "Start over from this",
+    "startOver": "Explore from here",
     "toCase": "Add to a case",
-    "openAsset": "Open the asset",
+    "openAsset": "Open asset",
     "openTerm": "Open in the glossary",
     "partOf": "Part of",
     "itsLinks": "Its links ({{count}})",
@@ -4101,7 +4097,6 @@
     "linked": "Link saved",
     "linkFailed": "Could not save the link",
     "assetTab": "Connections",
-    "openConnections": "Open its connections",
     "home": {
       "savedViews": "Saved views",
       "viewGone": "Its assets are no longer there",
@@ -4157,7 +4152,7 @@
     },
     "scope": {
       "label": "Which connections",
-      "all": "All",
+      "all": "All sources",
       "internal": "Same source",
       "external": "Other sources",
       "showAll": "Show all connections"
@@ -4186,7 +4181,6 @@
     "trailEarlier": "Earlier levels",
     "menu": {
       "details": "Details",
-      "newTab": "Open in a new tab",
       "carriers": "What carries it",
       "why": "Why it is there"
     },
@@ -4206,13 +4200,11 @@
       "unsure": "Marked unsure by a reviewer.",
       "open": "Not reviewed yet."
     },
-    "zoomReset": "Back to 100%",
     "zoomSelection": "Zoom to selection",
     "minimap": "Mini-map",
     "backTo": "Back to {{name}}",
     "columns": {
       "label": "Columns",
-      "groupLabel": "Column lineage on the canvas",
       "on": "On",
       "only": "Only",
       "off": "Off",
@@ -4259,6 +4251,13 @@
         "HEURISTIC": "heuristic",
         "MANUAL": "manual"
       }
+    },
+    "newTab": "Opens in a new tab",
+    "tab": {
+      "details": "Details",
+      "suggestions": "Suggested",
+      "find": "Find",
+      "marks": "Cases"
     }
   },
   "breadcrumb": {

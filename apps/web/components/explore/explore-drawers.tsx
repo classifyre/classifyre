@@ -10,7 +10,6 @@ import {
   Crosshair,
   ExternalLink,
   Eye,
-  GitBranch,
   Loader2,
   LogIn,
   Plus,
@@ -46,8 +45,9 @@ import type { TranslationKey } from "@/i18n";
 import type { ExploreSuggestion } from "@/lib/explore";
 import { useNsPath } from "@/lib/ns-path";
 
-const MICRO = "font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground";
-const ACTION = "h-8 w-full justify-start gap-2 rounded-[4px] border-2 font-mono text-[10px] uppercase tracking-[0.08em]";
+const HEADING = "text-xs font-bold";
+/** As on the main map: the shared small button, square. */
+const ACTION = "h-8 gap-1.5 rounded-[4px]";
 const SEARCH_LIMIT = 12;
 
 /**
@@ -261,7 +261,7 @@ export function FindDrawer({
 
       {query.trim() && (
         <section className="space-y-2 p-4" data-testid="explore-find-canvas">
-          <h3 className={cn(MICRO, "flex items-center gap-2")}>
+          <h3 className={cn(HEADING, "flex items-center gap-2")}>
             {t("explore.find.onCanvas")}
             {onCanvas.finding && <Loader2 className="size-3 animate-spin" aria-hidden />}
           </h3>
@@ -292,7 +292,7 @@ export function FindDrawer({
 
       {query.trim() && (
         <section className="space-y-2 p-4">
-          <h3 className={cn(MICRO, "flex items-center gap-2")}>
+          <h3 className={cn(HEADING, "flex items-center gap-2")}>
             {t("explore.find.elsewhere")}
             {search.searching && <Loader2 className="size-3 animate-spin" aria-hidden />}
           </h3>
@@ -323,7 +323,7 @@ export function FindDrawer({
 
       {seedAssets.length > 0 && (
         <section className="space-y-2 p-4">
-          <h3 className={MICRO}>{t("explore.startingPoints")}</h3>
+          <h3 className={HEADING}>{t("explore.startingPoints")}</h3>
           <ul className="space-y-1">
             {seedAssets.map((a) => (
               <li key={a.id} className="flex items-center gap-1.5">
@@ -343,7 +343,7 @@ export function FindDrawer({
             ))}
           </ul>
           {onAllToCase && drawnCount > 0 && (
-            <Button variant="outline" className={ACTION} onClick={onAllToCase}>
+            <Button size="sm" variant="ghost" className={cn(ACTION, "text-muted-foreground")} onClick={onAllToCase}>
               <Briefcase className="size-3.5" aria-hidden />
               {t("explore.allToCase", { count: drawnCount })}
             </Button>
@@ -427,8 +427,8 @@ export function MarksDrawer({
       {data.cases.length > 0 && (
         <section className="space-y-2 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className={MICRO}>{t("explore.marksCases")}</h3>
-            <Button size="sm" variant="ghost" className="h-6 px-2 font-mono text-[10px] uppercase" onClick={() => onSpotlight("cases")}>
+            <h3 className={HEADING}>{t("explore.marksCases")}</h3>
+            <Button size="sm" variant="ghost" className="h-7 rounded-[4px] px-2 text-xs" onClick={() => onSpotlight("cases")}>
               {t("explore.showOnCanvas")}
             </Button>
           </div>
@@ -453,8 +453,8 @@ export function MarksDrawer({
       {data.inquiries.length > 0 && (
         <section className="space-y-2 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className={MICRO}>{t("explore.marksWatches")}</h3>
-            <Button size="sm" variant="ghost" className="h-6 px-2 font-mono text-[10px] uppercase" onClick={() => onSpotlight("watches")}>
+            <h3 className={HEADING}>{t("explore.marksWatches")}</h3>
+            <Button size="sm" variant="ghost" className="h-7 rounded-[4px] px-2 text-xs" onClick={() => onSpotlight("watches")}>
               {t("explore.showOnCanvas")}
             </Button>
           </div>
@@ -488,7 +488,7 @@ export function MarksDrawer({
 export function DetailsDrawer({
   data,
   graph,
-  selection,
+  selection: picked,
   words,
   onSelect,
   onAddSeed,
@@ -528,26 +528,29 @@ export function DetailsDrawer({
   const nameOf = (type: string, id: string) =>
     type === "term" ? (termById.get(id)?.name ?? id) : (assetById.get(id)?.label ?? id);
 
-  if (!selection) {
-    return (
-      <section className="space-y-2 p-4 text-xs leading-snug text-muted-foreground">
-        <h3 className={MICRO}>{t("explore.howToRead")}</h3>
-        <p>{t("explore.howToReadLayout")}</p>
-        <p>{t("explore.howToReadLinks")}</p>
-        <p>{t("explore.howToReadYours")}</p>
-      </section>
-    );
-  }
+  // Nothing picked: the one asset the canvas starts from is what it is about.
+  const selection: ExploreSelection | null = picked ?? (data.seeds.length === 1 ? { type: "asset", id: data.seeds[0]! } : null);
+  const howToRead = (
+    <section className="space-y-2 text-xs leading-snug text-muted-foreground">
+      <h3 className={HEADING}>{t("explore.howToRead")}</h3>
+      <p>{t("explore.howToReadLayout")}</p>
+      <p>{t("explore.howToReadLinks")}</p>
+      <p>{t("explore.howToReadYours")}</p>
+    </section>
+  );
+  if (!selection) return <div className="p-4">{howToRead}</div>;
 
   if (selection.type === "asset") {
     const a = assetById.get(selection.id);
     if (!a) return null;
     const node = nodeById.get(a.id);
+    // The one thing the canvas starts from: there is nothing to go into.
+    const only = a.side === "seed" && data.seeds.length === 1;
     const touching = data.edges.filter((e) => e.fromId === a.id || e.toId === a.id);
     return (
       <div className="space-y-4 p-4">
         <header>
-          <p className={MICRO}>{a.side === "seed" ? t("explore.startingPoint") : t("explore.neighbour")}</p>
+          <p className={HEADING}>{a.side === "seed" ? t("explore.startingPoint") : t("explore.neighbour")}</p>
           <h3 className="mt-1 text-base leading-snug font-bold break-words">{a.label}</h3>
           {a.sourceName && (
             <p className="text-xs text-muted-foreground">
@@ -557,7 +560,7 @@ export function DetailsDrawer({
           {a.kinds.length > 0 && (
             <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
               {a.kinds.map((k) => (
-                <span key={k} className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
+                <span key={k} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                   <KindLine kind={k} width={12} />
                   {words.kinds[k]}
                 </span>
@@ -567,50 +570,38 @@ export function DetailsDrawer({
         </header>
 
         {!a.external && (
-          <div className="space-y-1.5">
-            {onDiveIn ? (
-              !(a.side === "seed" && data.seeds.length === 1) && (
-                <Button className={ACTION} onClick={() => onDiveIn(a.id)} data-testid="explore-dive-in">
-                  <LogIn className="size-3.5" aria-hidden />
-                  {t("explore.diveIn")}
-                </Button>
-              )
-            ) : (
-              <>
-                {a.side !== "seed" && (
-                  <Button variant="outline" className={ACTION} onClick={() => onAddSeed(a.id)}>
-                    <Plus className="size-3.5" aria-hidden />
-                    {t("explore.addSeed")}
+          <div className="flex flex-wrap gap-2" data-testid="explore-asset-actions">
+            {a.id !== here && (
+              <Button size="sm" className={ACTION} asChild>
+                <a href={nsPath(`/assets/${a.id}`)} target="_blank" rel="noopener noreferrer" title={t("explore.newTab")}>
+                  <ExternalLink className="size-3.5" aria-hidden />
+                  {t("explore.openAsset")}
+                </a>
+              </Button>
+            )}
+            {onDiveIn
+              ? !only && (
+                  <Button size="sm" variant="outline" className={ACTION} onClick={() => onDiveIn(a.id)} data-testid="explore-dive-in">
+                    <LogIn className="size-3.5" aria-hidden />
+                    {t("explore.diveIn")}
+                  </Button>
+                )
+              : !only && (
+                  <Button size="sm" variant="outline" className={ACTION} onClick={() => onStartFrom(a.id)}>
+                    <Crosshair className="size-3.5" aria-hidden />
+                    {t("explore.startOver")}
                   </Button>
                 )}
-                <Button variant="outline" className={ACTION} onClick={() => onStartFrom(a.id)}>
-                  <Crosshair className="size-3.5" aria-hidden />
-                  {t("explore.startOver")}
-                </Button>
-              </>
+            {!onDiveIn && a.side !== "seed" && (
+              <Button size="sm" variant="outline" className={ACTION} onClick={() => onAddSeed(a.id)}>
+                <Plus className="size-3.5" aria-hidden />
+                {t("explore.addSeed")}
+              </Button>
             )}
-            <Button variant="outline" className={ACTION} onClick={() => onToCase(a.id)}>
+            <Button size="sm" variant="ghost" className={cn(ACTION, "text-muted-foreground")} onClick={() => onToCase(a.id)}>
               <Briefcase className="size-3.5" aria-hidden />
               {t("explore.toCase")}
             </Button>
-            {a.id !== here && (
-              <>
-                <Button variant="outline" className={ACTION} asChild>
-                  <Link href={nsPath(`/assets/${a.id}`)}>
-                    <ExternalLink className="size-3.5" aria-hidden />
-                    {t("explore.openAsset")}
-                  </Link>
-                </Button>
-                {!onDiveIn && (
-                  <Button variant="outline" className={ACTION} asChild>
-                    <Link href={nsPath(`/assets/${a.id}?tab=connections`)}>
-                      <GitBranch className="size-3.5" aria-hidden />
-                      {t("explore.openConnections")}
-                    </Link>
-                  </Button>
-                )}
-              </>
-            )}
           </div>
         )}
 
@@ -620,7 +611,7 @@ export function DetailsDrawer({
 
         {node && (node.caseIds.length > 0 || node.inquiryIds.length > 0) && (
           <section className="space-y-1">
-            <h4 className={MICRO}>{t("explore.partOf")}</h4>
+            <h4 className={HEADING}>{t("explore.partOf")}</h4>
             {node.caseIds.map((id) => {
               const c = data.cases.find((x) => x.id === id);
               return c ? (
@@ -647,7 +638,7 @@ export function DetailsDrawer({
         )}
 
         <section>
-          <h4 className={MICRO}>{t("explore.itsLinks", { count: touching.length })}</h4>
+          <h4 className={HEADING}>{t("explore.itsLinks", { count: touching.length })}</h4>
           <ul className="mt-2 space-y-1">
             {touching.map((e) => {
               const otherType = e.fromId === a.id ? e.toType : e.fromType;
@@ -672,6 +663,7 @@ export function DetailsDrawer({
             })}
           </ul>
         </section>
+        {!picked && howToRead}
       </div>
     );
   }
@@ -684,20 +676,20 @@ export function DetailsDrawer({
     return (
       <div className="space-y-4 p-4">
         <header>
-          <p className={MICRO}>{term.kind === "ENTITY" ? words.entity : words.concept}</p>
+          <p className={HEADING}>{term.kind === "ENTITY" ? words.entity : words.concept}</p>
           <h3 className="mt-1 flex items-center gap-2 text-base font-bold">
             <Icon className="size-4" aria-hidden />
             {term.name}
           </h3>
         </header>
-        <Button variant="outline" className={ACTION} asChild>
+        <Button size="sm" variant="outline" className={ACTION} asChild>
           <Link href={termHref(term.key)}>
             <BookOpen className="size-3.5" aria-hidden />
             {t("explore.openTerm")}
           </Link>
         </Button>
         <section>
-          <h4 className={MICRO}>{t("explore.carriedBy", { count: holders.length })}</h4>
+          <h4 className={HEADING}>{t("explore.carriedBy", { count: holders.length })}</h4>
           <ul className="mt-2 space-y-1">
             {holders.map((e) => (
               <li key={e.id}>
@@ -778,7 +770,7 @@ function LinkDetails({
   return (
     <div className="space-y-4 p-4">
       <header>
-        <p className={cn(MICRO, "flex items-center gap-1.5")}>
+        <p className={cn(HEADING, "flex items-center gap-1.5")}>
           <KindLine kind={kind} width={12} />
           {words.kinds[kind]}
           {manual && ` · ${words.yours}`}
@@ -801,7 +793,7 @@ function LinkDetails({
       </header>
 
       <section className="space-y-1.5 text-sm">
-        <h4 className={MICRO}>{t("explore.why")}</h4>
+        <h4 className={HEADING}>{t("explore.why")}</h4>
         <p className="leading-snug">{reason || t(kind === "meaning" ? "explore.whyMeaning" : "explore.whyGeneric")}</p>
         {edge.relationType && !manual && kind !== "meaning" && kind !== "alike" && (
           <p className="font-mono text-[11px] text-muted-foreground">{edge.relationType}</p>
@@ -819,7 +811,7 @@ function LinkDetails({
 
       {(kind === "duplicates" || kind === "similar") && pairHref && (
         <section className="space-y-1 text-sm" data-testid="explore-pair-review">
-          <h4 className={MICRO}>{t("explore.review.title")}</h4>
+          <h4 className={HEADING}>{t("explore.review.title")}</h4>
           <p className="leading-snug">
             {edge.review === "CONFIRMED"
               ? t("explore.review.confirmed")
@@ -832,7 +824,7 @@ function LinkDetails({
 
       <div className="space-y-1.5">
         {pairHref && (
-          <Button variant="outline" className={ACTION} asChild>
+          <Button size="sm" variant="outline" className={ACTION} asChild>
             <Link href={pairHref}>
               <ExternalLink className="size-3.5" aria-hidden />
               {t("explore.reviewPair")}
@@ -840,7 +832,7 @@ function LinkDetails({
           </Button>
         )}
         {manual && (
-          <Button variant="outline" className={ACTION} onClick={remove} disabled={removing}>
+          <Button size="sm" variant="outline" className={ACTION} onClick={remove} disabled={removing}>
             {removing ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Trash2 className="size-3.5" aria-hidden />}
             {t("explore.removeLink")}
           </Button>

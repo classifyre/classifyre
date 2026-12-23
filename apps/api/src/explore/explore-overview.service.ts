@@ -10,7 +10,12 @@ import {
   ensureTermSnapshot,
   resolveTermKeys,
 } from '../semantic/term-snapshot';
-import { schemeTermSql, parseSchemes } from '../semantic/asset-meaning-filter';
+import {
+  schemeTermSql,
+  parseSchemes,
+  TERM_LINKS_SQL,
+} from '../semantic/asset-meaning-filter';
+import { productAssetSql } from '../data-products/product-assets';
 import { clsPerson } from '../governance/cls-person';
 import {
   CARDS,
@@ -39,6 +44,7 @@ const SQL_ASSET_FILTERS = new Set([
   'term',
   'includeNarrower',
   'scheme',
+  'product',
   'runnerId',
   'status',
   'sourceTypes',
@@ -513,16 +519,18 @@ export class ExploreOverviewService {
       );
       assertKnownTermKeys(unknown);
       conditions.push(Prisma.sql`a.id IN (
-        SELECT at.asset_id FROM asset_terms at
-        WHERE at.gone_at IS NULL AND at.term_id = ANY(${termIds}::text[]))`);
+        SELECT l.asset_id FROM ${TERM_LINKS_SQL} l
+        WHERE l.ref_id = ANY(${termIds}::text[]))`);
     }
     const schemes = parseSchemes(assetFilters.scheme);
     if (schemes) {
       conditions.push(Prisma.sql`a.id IN (
-        SELECT at.asset_id FROM asset_terms at
-        JOIN glossary_terms t ON t.id = at.term_id
-        WHERE at.gone_at IS NULL AND ${schemeTermSql(schemes)})`);
+        SELECT l.asset_id FROM ${TERM_LINKS_SQL} l
+        JOIN glossary_terms t ON t.id = l.ref_id
+        WHERE ${schemeTermSql(schemes)})`);
     }
+    const products = list(assetFilters.product);
+    if (products.length) conditions.push(productAssetSql(products));
     const governance = await governanceAssetSql(
       this.prisma,
       assetFilters,

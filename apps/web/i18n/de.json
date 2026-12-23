@@ -2023,7 +2023,6 @@
       "open": "Öffnen",
       "openName": "{{name}} öffnen",
       "explore": "Spalten und Verbindungen",
-      "openAsset": "Asset-Seite",
       "showMore": "Mehr zeigen ({{shown}} von {{total}})",
       "listFailed": "Die Liste konnte nicht geladen werden.",
       "emptyTitle": "Kein Asset passt",
@@ -2054,11 +2053,13 @@
         "count": {
           "scheme": "{{count}} von {{total}} Assets, nach Glossar-Schema",
           "term": "{{count}} von {{total}} Assets, nach Begriff",
-          "duplicates": "{{count}} von {{total}} Assets haben ein Duplikat"
+          "duplicates": "{{count}} von {{total}} Assets haben ein Duplikat",
+          "product": "{{count}} von {{total}} Assets gehören zu einem Datenprodukt"
         },
         "empty": {
           "glossary": "Kein Asset hier ist mit einem Glossarbegriff verknüpft.",
-          "duplicates": "Kein Asset hier hat ein Duplikat."
+          "duplicates": "Kein Asset hier hat ein Duplikat.",
+          "products": "Kein Asset hier gehört zu einem Datenprodukt."
         },
         "more": "{{count}} weitere, seltener verwendet",
         "only": "Nur {{name}} zeigen",
@@ -2069,7 +2070,8 @@
         "onCard": "Assets mit Duplikat: {{count}}",
         "has": "Hat ein Duplikat.",
         "twins": "Die Karten mit der anderen Kopie sind hervorgehoben.",
-        "showOnMap": "Auf der Karte zeigen"
+        "showOnMap": "Auf der Karte zeigen",
+        "products": "Datenprodukte"
       }
     }
   },
@@ -3926,10 +3928,6 @@
     "titleMany": "{{name}} und {{count}} weitere",
     "ledger": "Was auf der Fläche ist",
     "spotlightClear": "Wieder alles zeigen",
-    "inCases": "In Fällen",
-    "inCasesHint": "Die Assets hervorheben, die Beweismittel in einem Fall sind",
-    "watched": "Beobachtet",
-    "watchedHint": "Die Assets hervorheben, deren Befunde eine Beobachtung beantworten",
     "searchPlaceholder": "Assets nach Bedeutung oder Wörtern suchen…",
     "clearSearch": "Suche leeren",
     "searchHint": "Tippen Sie oben in das Suchfeld. Wählen Sie ein Ergebnis, um dort zu beginnen, oder +, um es zur Fläche hinzuzufügen.",
@@ -3948,7 +3946,7 @@
       "details": "Details",
       "marks": "Fälle und Beobachtungen"
     },
-    "rail": "Bereiche",
+    "rail": "Neben der Arbeitsfläche",
     "railCollapse": "Bereich schließen",
     "railExpand": "Bereich öffnen",
     "views": {
@@ -3964,12 +3962,11 @@
       "meaning": "Gemeinsame Begriffe und inhaltlich Ähnliches: für Assets, die noch nichts verbindet"
     },
     "view": {
-      "title": "Ansicht",
-      "custom": "Von Hand gewählt",
       "show": "Zeigen",
       "trace": "Herkunft und Verweise verfolgen",
       "traceHint": "In welche Richtung und wie viele Schritte. Duplikate und gemeinsame Werte gehen höchstens zwei Schritte, Begriffe und Ähnlichkeit einen.",
-      "kinds": "Arten von Verbindung"
+      "kinds": "Arten von Verbindung",
+      "steps": "Verfolgen"
     },
     "guide": {
       "lineage": "Herkunft: {{up}} vorgelagert, {{down}} nachgelagert.",
@@ -3980,7 +3977,6 @@
       "unlinked": "Noch verbindet nichts diese Assets. Mit gemeinsamen Begriffen oder inhaltlich ähnlich: {{count}}. Verbinden Sie, was zusammengehört.",
       "custom": "Über die gewählten Arten erreicht: {{count}}.",
       "truncated": "Einige wurden weggelassen, damit es lesbar bleibt.",
-      "also": "Außerdem:",
       "mostConnected": "Ihre am stärksten verbundenen Assets: {{count}}.",
       "carriers": "Assets, die ihn am stärksten tragen: {{count}}.",
       "duplicateHubs": "Assets in den meisten Paaren: {{count}}."
@@ -4038,9 +4034,9 @@
     "removeSeed": "Aus den Ausgangspunkten entfernen",
     "howToRead": "So lesen Sie es",
     "howToReadLayout": "Ihre Ausgangspunkte stehen in der Mitte. Was sie speist, steht links, was sie speisen, rechts. Was gleich ist oder Werte teilt, steht darüber; die gemeinsamen Begriffe, was sonst noch davon handelt und was sich ähnlich liest, darunter.",
-    "howToReadLinks": "Jede Art von Verbindung hat ihre eigene Linie, die in ihrem Zähler. Blasser heißt schwächer bewertet. Fahren Sie über eine Linie, um zu lesen, warum sie da ist; heben Sie einen Zähler hervor, um nur eine Art zu sehen.",
+    "howToReadLinks": "Jede Art von Verbindung hat ihre eigene Linie, wie in der Leiste über der Arbeitsfläche. Blasser heißt schwächerer Wert. Zeigen Sie auf eine Linie, um zu lesen, warum sie da ist; klicken Sie auf eine Art, um sie allein zu sehen.",
     "howToReadYours": "Ziehen Sie vom Rand eines Assets zu einem anderen oder nutzen Sie Verbinden mit…, um eine Verbindung zu ziehen, die die Daten nicht kennen.",
-    "startOver": "Hier neu beginnen",
+    "startOver": "Von hier aus erkunden",
     "toCase": "Zu einem Fall hinzufügen",
     "openAsset": "Asset öffnen",
     "openTerm": "Im Glossar öffnen",
@@ -4101,7 +4097,6 @@
     "linked": "Verbindung gespeichert",
     "linkFailed": "Die Verbindung konnte nicht gespeichert werden",
     "assetTab": "Verbindungen",
-    "openConnections": "Seine Verbindungen öffnen",
     "home": {
       "savedViews": "Gespeicherte Ansichten",
       "viewGone": "Ihre Assets gibt es nicht mehr",
@@ -4157,7 +4152,7 @@
     },
     "scope": {
       "label": "Welche Verbindungen",
-      "all": "Alle",
+      "all": "Alle Quellen",
       "internal": "Gleiche Quelle",
       "external": "Andere Quellen",
       "showAll": "Alle Verbindungen zeigen"
@@ -4186,7 +4181,6 @@
     "trailEarlier": "Frühere Ebenen",
     "menu": {
       "details": "Details",
-      "newTab": "In neuem Tab öffnen",
       "carriers": "Was ihn trägt",
       "why": "Warum sie da ist"
     },
@@ -4206,13 +4200,11 @@
       "unsure": "Als unsicher markiert.",
       "open": "Noch nicht geprüft."
     },
-    "zoomReset": "Zurück auf 100 %",
     "zoomSelection": "Auf Auswahl zoomen",
     "minimap": "Übersichtskarte",
     "backTo": "Zurück zu {{name}}",
     "columns": {
       "label": "Spalten",
-      "groupLabel": "Spalten-Herkunft auf der Fläche",
       "on": "An",
       "only": "Nur",
       "off": "Aus",
@@ -4259,6 +4251,13 @@
         "HEURISTIC": "Heuristik",
         "MANUAL": "manuell"
       }
+    },
+    "newTab": "Öffnet in einem neuen Tab",
+    "tab": {
+      "details": "Details",
+      "suggestions": "Vorschläge",
+      "find": "Finden",
+      "marks": "Fälle"
     }
   },
   "breadcrumb": {

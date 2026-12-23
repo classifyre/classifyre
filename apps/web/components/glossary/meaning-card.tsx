@@ -27,7 +27,6 @@ import {
 } from "@/lib/semantic-api";
 import { BindDialog } from "./bind-dialog";
 import {
-  MICRO_LABEL,
   MethodBadge,
   SchemeChip,
   TermLink,
@@ -324,7 +323,7 @@ export function AssetMeaningPanel({ assetId, onChanged }: { assetId: string; onC
 
   return (
     <section className="space-y-3" data-testid="asset-meaning">
-      <div className={MICRO_LABEL}>{t("glossary.meaning.title")}</div>
+      <div className="text-xs font-bold">{t("glossary.meaning.title")}</div>
       {data === null ? (
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       ) : data.current.length === 0 ? (
@@ -338,7 +337,7 @@ export function AssetMeaningPanel({ assetId, onChanged }: { assetId: string; onC
       )}
       {history && data && data.history.length > 0 && (
         <div className="space-y-1">
-          <div className={MICRO_LABEL}>{t("glossary.meaning.history")}</div>
+          <div className="text-xs font-bold">{t("glossary.meaning.history")}</div>
           <ul className="space-y-2">
             {data.history.map((entry) => (
               <AssetTermRow key={`h-${entry.term.id}`} entry={entry} />

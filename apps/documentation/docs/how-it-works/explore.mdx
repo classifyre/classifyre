@@ -38,14 +38,14 @@ you from any of them to this canvas ([below](#discover-assets-the-map-of-every-a
 A source's **Connections** tab opens on its **ten most connected assets**, and
 what they are connected to: the lineage between its tables, the pages that link
 its issues, the duplicates inside it and in other sources. The **Find** panel
-searches this source. **Worth adding next** lists the neighbours reached by
-the most kinds of connection.
+searches this source. **Suggested** lists the neighbours reached by the most
+kinds of connection.
 
 The dropdown at the top right says which connections to keep:
 
 | Choice | Keeps |
 |---|---|
-| **All** | Every connection |
+| **All sources** | Every connection |
 | **Same source** | Only connections between assets of this source |
 | **Other sources** | Only connections that leave it: to another source's assets, or to objects no source has scanned yet |
 
@@ -57,16 +57,16 @@ page, *Other sources* starts from the assets with the most connections out of it
 
 **Double-click** an asset, or select it and press **Dive in**: the canvas
 re-centres on it, with its own connections around it, traced the way you had
-chosen. A trail at the top right says where you are: the level you came from
+chosen. A trail in the toolbar says where you are: the level you came from
 and this one, *HD-214 › HD-214 runbook*; the **…** before them lists every level
 further back, *All of Service desk* first. Click any of them to go back out to
-it. **Open asset** opens the asset's own page.
+it. **Open asset** opens the asset's own page in a new tab, so the canvas stays as
+it is.
 
 ## On an asset's page
 
 Every asset page has a **Connections** tab: the same canvas, starting from that
-asset, with the same counters, switch, views, trace and panels, and the same way
-of diving in. Select the asset to see its **meaning** (the concepts it is about,
+asset, with the same toolbar, legend and panel, and the same way of diving in. Select the asset to see its **meaning** (the concepts it is about,
 by binding, declaration, mention or link by hand) and to link a concept by hand.
 For a table or a view, the **column lineage** panel sits under the canvas.
 
@@ -142,8 +142,8 @@ says so. **Only with lineage** leaves them out.
 Click a card to light everything upstream and downstream of it on the level;
 the rest dims. An arrow into a frame then counts only the links of the card you
 picked. The panel beside the map shows its details, with **Columns and
-connections** to open an asset up close and **Asset page** for everything else
-about it. Click the card again, or the background, to clear it.
+connections** to open an asset up close and **Open asset** for its own page, in a
+new tab. Click the card again, or the background, to clear it.
 
 ### Colour by glossary
 
@@ -167,10 +167,38 @@ and an asset's card names them. What the map is narrowed to stands next to the
 path; its cross takes it away again. A deprecated term has no colour.
 
 Opening an asset while the map is coloured by glossary opens it on
-[**By meaning**](#the-views-and-the-guide). The other way round, **Assets on the
+[**By meaning**](#the-views-and-the-legend). The other way round, **Assets on the
 map** on a glossary term, on a scheme, and on a concept of the
 [meaning map](/how-it-works/glossary/#the-meaning-map) opens this map narrowed
 to it. For a term, that includes its narrower terms.
+
+### Colour by data products
+
+**Data products** shows which tables belong together because a
+[Data Product](/data-products/) is built from them. A card is marked with every
+product that reads one of its tables or publishes it, so a table several
+products rest on has several colours, and one with none has no product depending
+on it. Click a product in the legend to light its cards; the funnel next to it
+narrows the map and the list to the tables of that product, across every source.
+Each product keeps its colour from level to level. Retired products are left out.
+
+A glossary term set on a Data Product also counts for the tables it publishes:
+they are coloured by it, and found by it, like tables linked to the term
+themselves.
+
+### An asset up close
+
+Opening an asset keeps the frame of the map: the path above it still leads back,
+and the zoom buttons, the legend and the panel on the right are where they were.
+
+- The **toolbar** picks [what to show](#the-views-and-the-legend), how far to
+  [trace](#tracing-lineage), and whether tables are drawn with their
+  [columns](#columns).
+- The canvas opens at a size you can read, on the asset you came for. When not
+  everything fits, a mini-map shows the rest, and **Fit to view** shows it all.
+- The panel opens on that asset's **Details**. **Open asset** opens its page in
+  a new tab, **Explore from here** starts over from another asset, and **Add as
+  a starting point** brings its connections in beside what is there.
 
 ### Colour by duplicates
 
@@ -193,7 +221,7 @@ so; the exact-word search has no limit.
 
 ## Saved views
 
-When a canvas tells you something, keep it: **Save view** in the top bar gives it
+When a canvas tells you something, keep it: **Save view** above the canvas gives it
 a name and notes. A saved view keeps its starting points, the view, how far and
 which way it traces, and **where you put things**: drag assets where they make
 sense, and **Save changes** keeps the layout. The menu next to it saves a copy
@@ -204,7 +232,7 @@ map. They are kept
 by the identity of the assets, so re-scans leave them whole; an asset deleted at
 its source is not drawn, and comes back if the asset does.
 
-## The views, and the guide
+## The views, and the legend
 
 Explore shows one view at a time, and opens on the one your asset has most to
 show in:
@@ -216,12 +244,15 @@ show in:
 | **All connected** | Lineage, links, duplicates and shared values together | It only has plain links |
 | **By meaning** | The concepts and people it shares, and what reads alike | Nothing links it yet |
 
-A line at the top of the canvas, the **guide**, says what the view shows (*Lineage:
-7 upstream, 7 downstream*) and which other views have something for this asset
-(*Also: By meaning 56*). One click switches.
+**Show** in the toolbar switches between them; the number on each says how many
+assets it has for you, and a view with none is greyed out. The **legend** under
+the toolbar says what the view shows (*Lineage: 7 upstream, 7 downstream*) and
+lists the kinds of connection drawn, each with its line and its count. Click one
+to light that kind and bring it into view; the rest steps back. Click it again to
+see everything.
 
 An asset nothing links yet is not a dead end. Explore opens it **by meaning**, and
-the guide says so: these are the documents it shares concepts with or reads like,
+the legend says so: these are the documents it shares concepts with or reads like,
 so you can link what belongs together.
 
 <ExploreDemo
@@ -232,8 +263,7 @@ so you can link what belongs together.
 
 ## Tracing lineage
 
-The **View** button in the bottom left corner chooses the view, and how lineage
-and links are traced:
+**Trace** in the toolbar says how lineage and links are followed:
 
 - **Upstream, Both, Downstream**: where the data came from, where it went, or both.
 - **How far**: one step at a time up to **∞**, as far as the lineage goes.
@@ -271,7 +301,7 @@ opens it this way.
   caption="Columns on: the per-block count is built from complaints and flats and feeds the damp report, column by column. The spreadsheet exported from it has no columns, so it is a card with its name."
 />
 
-- **Columns** in the top bar counts the column links on the canvas. **On** draws
+- **Columns** in the toolbar: **On** draws
   tables as cards with their columns and everything else on the lineage path as
   cards with their names, **Only** keeps just the tables column lineage
   connects, **Off** draws every asset as a small square with its icon.
@@ -287,16 +317,12 @@ opens it this way.
 ## Reading the canvas
 
 The canvas works as the case board's does: the **wheel zooms**, a drag pans, and
-the row in the bottom right zooms out and in, goes back to 100%, fits
-everything, fits what is selected, and shows a mini-map. **Right-click**
-anything for all it offers: an asset (details, dive in, open it, open it in a
-new tab, add it to a case), a term (what carries it, open it in the glossary), a
+the row in the bottom left goes back up to the map (on Discover Assets), zooms out
+and in, fits everything, fits what is selected, and shows a mini-map. **Right-click**
+anything for all it offers: an asset (details, open it in a new tab, dive in, add
+it to a case), a term (what carries it, open it in the glossary), a
 line (why it is there, review the pair, remove a link you drew), or the empty
 canvas (fit to view).
-
-The **counters** in the top bar count what is on the canvas, one per kind of
-connection, each with the line it is drawn with. Press one to light that kind and
-bring it into view; the rest steps back. Press it again to see everything.
 
 - Your starting points are ringed.
 - **Above** them: what is the *same* (duplicates) and what *shares values*.
@@ -327,30 +353,33 @@ state, and **Review this pair** opens it there. *Alike by meaning* needs
 
 An asset that is evidence in a [case](/investigations/cases/) wears a **CASE**
 badge; one whose findings answer a [watch](/investigations/inquiry/) wears
-**WATCH**. The top bar counts both, and the **Cases and watches** panel lists them
-with links to each, so you see at once what is already being looked at and what
+**WATCH**. The **Cases** tab of the panel counts and lists both, with links to each
+and **Show on canvas** to light them, so you see at once what is already being looked at and what
 nobody has picked up yet.
 
-## The panels
+## The panel
 
-One rail on the right opens the panels, as on the case board:
+The panel on the right has a tab for each thing it holds. The button at the end of
+the legend closes it and opens it again.
 
-| Panel | Holds |
+| Tab | Holds |
 |---|---|
+| **Details** | What you selected, or the asset you started from: its links with their reasons and the cases and watches it is part of; a line's reason and score; a term's documents; a column's lineage step by step |
+| **Suggested** | The neighbours reached by the most kinds of connection, the strongest first |
 | **Find** | One search box. What it matches **on the canvas** glows there and is listed first: by name, by the words of a passage, or closest by meaning (the few that stand out from the rest of the canvas). What it matches **elsewhere** in the workspace can be brought in. Then your starting points |
-| **Worth adding next** | The neighbours reached by the most kinds of connection, the strongest first |
-| **Details** | What you selected: an asset's links with their reasons and the cases and watches it is part of, a line's reason and score, a term's documents, a column's lineage step by step |
-| **Cases and watches** | The cases holding these assets and the watches they answer |
+| **Cases** | The cases holding these assets and the watches they answer |
 
-Click an asset in a panel's list and its details open in that panel, with an
-arrow back to the list, so you never lose your place.
+Click an asset in a tab's list and its details open in that tab, with an arrow back
+to the list, so you never lose your place.
 
 On a source's or an asset's page, double-click an asset to dive in (see above).
-On Explore's own page, a double click or **Add as a starting point** walks on
+On Discover Assets, a double click or **Add as a starting point** walks on
 instead: its own connections come in around it, next to what is there, and
-**Start over from this** makes it the only starting point. **All to a case**
-sends everything on the canvas to a case as evidence; **Add to a case** sends
-one asset.
+**Explore from here** makes it the only starting point.
+
+Where an investigation needs it, **Add to a case** in Details sends one asset to a
+case as evidence, and **All to a case** under **Find** sends everything on the
+canvas.
 
 ## Your own links
 

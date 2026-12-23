@@ -263,7 +263,7 @@ test.describe.serial("smoke with sign-in", () => {
     await page.goto(`/${SLUG}/assets/${id("large_orders")}`);
     await page.getByTestId("asset-connections-tab").click();
     await expect(table("large_orders")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId("explore-columns-auto")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("explore-columns-auto")).toHaveAttribute("aria-checked", "true");
 
     // total: copied from orders.total, summed into vip_customers.spend.
     await table("large_orders").getByTestId("explore-col-total").click();

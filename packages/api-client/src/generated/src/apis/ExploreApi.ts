@@ -369,8 +369,8 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
-     * The glossary or the duplicates of the cards on the map
+     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; which Data Products read or publish them; or how many of their assets are the same as another, and between which cards.
+     * The glossary, Data Products or duplicates of the cards on the map
      */
     async exploreControllerOverlayRaw(requestParameters: ExploreControllerOverlayRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreOverlayResponseDto>> {
         if (requestParameters['exploreOverlayRequestDto'] == null) {
@@ -401,8 +401,8 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
-     * The glossary or the duplicates of the cards on the map
+     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; which Data Products read or publish them; or how many of their assets are the same as another, and between which cards.
+     * The glossary, Data Products or duplicates of the cards on the map
      */
     async exploreControllerOverlay(requestParameters: ExploreControllerOverlayRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreOverlayResponseDto> {
         const response = await this.exploreControllerOverlayRaw(requestParameters, initOverrides);

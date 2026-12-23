@@ -86,6 +86,21 @@ const OVERLAYS: Record<MapOverlay, ExploreOverlayResponseDto> = {
     duplicates: [],
     pairs: [],
   },
+  products: {
+    by: "products",
+    legendOf: "product",
+    assets: 2,
+    legend: [
+      { node: "p1", key: "daily-revenue", label: "Daily revenue", kind: "PRODUCT", entityType: null, scheme: null, color: null, assets: 2 },
+    ],
+    more: 0,
+    marks: [
+      { card: "raw", term: "p1", count: 1 },
+      { card: "a", term: "p1", count: 1 },
+    ],
+    duplicates: [],
+    pairs: [],
+  },
   duplicates: {
     by: "duplicates",
     legendOf: null,

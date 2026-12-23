@@ -36,7 +36,7 @@ export function useExploreWords(onPage = true): ExploreWords {
       yours: t("explore.yours"),
       zoomIn: t("explore.zoomIn"),
       zoomOut: t("explore.zoomOut"),
-      zoomReset: t("explore.zoomReset"),
+      up: t("assets.discover.up"),
       fit: t("explore.fit"),
       zoomSelection: t("explore.zoomSelection"),
       minimap: t("explore.minimap"),

@@ -74,6 +74,12 @@ export interface SearchAssetsFiltersDto {
      */
     scheme?: Array<string>;
     /**
+     * Data Products, by slug: the tables they read and the ones they publish. Retired products have none.
+     * @type {Array<string>}
+     * @memberof SearchAssetsFiltersDto
+     */
+    product?: Array<string>;
+    /**
      * With term: only links by these methods.
      * @type {Array<string>}
      * @memberof SearchAssetsFiltersDto
@@ -268,6 +274,7 @@ export function SearchAssetsFiltersDtoFromJSONTyped(json: any, ignoreDiscriminat
         'term': json['term'] == null ? undefined : json['term'],
         'includeNarrower': json['includeNarrower'] == null ? undefined : json['includeNarrower'],
         'scheme': json['scheme'] == null ? undefined : json['scheme'],
+        'product': json['product'] == null ? undefined : json['product'],
         'meaningMethod': json['meaningMethod'] == null ? undefined : json['meaningMethod'],
         'governance': json['governance'] == null ? undefined : json['governance'],
         'ownerRef': json['ownerRef'] == null ? undefined : json['ownerRef'],
@@ -300,6 +307,7 @@ export function SearchAssetsFiltersDtoToJSONTyped(value?: SearchAssetsFiltersDto
         'term': value['term'],
         'includeNarrower': value['includeNarrower'],
         'scheme': value['scheme'],
+        'product': value['product'],
         'meaningMethod': value['meaningMethod'],
         'governance': value['governance'],
         'ownerRef': value['ownerRef'],

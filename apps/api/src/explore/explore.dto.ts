@@ -678,11 +678,11 @@ export class ExploreOverlayRequestDto extends OmitType(
   ['pick'] as const,
 ) {
   @ApiProperty({
-    enum: ['glossary', 'duplicates'],
+    enum: ['glossary', 'products', 'duplicates'],
     description: 'What to lay over the level.',
   })
-  @IsIn(['glossary', 'duplicates'])
-  by!: 'glossary' | 'duplicates';
+  @IsIn(['glossary', 'products', 'duplicates'])
+  by!: 'glossary' | 'products' | 'duplicates';
 
   @ApiProperty({
     type: [String],
@@ -701,7 +701,7 @@ export class ExploreOverlayTermDto {
 
   @ApiProperty({
     description:
-      'The value to filter by: a term key for `assets.term`, or a scheme for `assets.scheme`.',
+      'The value to filter by: a term key for `assets.term`, a scheme for `assets.scheme`, or a slug for `assets.product`.',
   })
   key!: string;
 
@@ -711,8 +711,8 @@ export class ExploreOverlayTermDto {
   })
   label!: string;
 
-  @ApiProperty({ enum: ['CONCEPT', 'ENTITY'] })
-  kind!: 'CONCEPT' | 'ENTITY';
+  @ApiProperty({ enum: ['CONCEPT', 'ENTITY', 'PRODUCT'] })
+  kind!: 'CONCEPT' | 'ENTITY' | 'PRODUCT';
 
   @ApiProperty({
     type: String,
@@ -762,16 +762,16 @@ export class ExploreOverlayDuplicateDto {
 }
 
 export class ExploreOverlayResponseDto {
-  @ApiProperty({ enum: ['glossary', 'duplicates'] })
-  by!: 'glossary' | 'duplicates';
+  @ApiProperty({ enum: ['glossary', 'products', 'duplicates'] })
+  by!: 'glossary' | 'products' | 'duplicates';
 
   @ApiProperty({
-    enum: ['scheme', 'term'],
+    enum: ['scheme', 'term', 'product'],
     nullable: true,
     description:
-      'What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Null for duplicates.',
+      'What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Data Products for `products`. Null for duplicates.',
   })
-  legendOf!: 'scheme' | 'term' | null;
+  legendOf!: 'scheme' | 'term' | 'product' | null;
 
   @ApiProperty({
     type: Number,

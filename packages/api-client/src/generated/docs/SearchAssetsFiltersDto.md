@@ -15,6 +15,7 @@ Name | Type
 `term` | Array&lt;string&gt;
 `includeNarrower` | boolean
 `scheme` | Array&lt;string&gt;
+`product` | Array&lt;string&gt;
 `meaningMethod` | Array&lt;string&gt;
 `governance` | string
 `ownerRef` | string
@@ -41,6 +42,7 @@ const example = {
   "term": null,
   "includeNarrower": null,
   "scheme": ["financial-distress","entity:ORGANIZATION"],
+  "product": ["daily-revenue"],
   "meaningMethod": null,
   "governance": null,
   "ownerRef": null,

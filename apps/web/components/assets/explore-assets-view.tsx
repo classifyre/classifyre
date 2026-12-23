@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Loader2, Waypoints } from "lucide-react";
 import type { ExploreOverviewNodeDto, SearchAssetsRequestInputDto } from "@workspace/api-client";
 import { EmptyState, Switch } from "@workspace/ui/components";
@@ -12,7 +12,7 @@ import { MapTrail } from "@/components/discover/map-trail";
 import { MapLegend, MeaningChip, OverlayPicker, Swatch, useEntryName } from "@/components/discover/map-legend";
 import { useMeaningNames, useOverlay } from "@/components/discover/use-overlay";
 import { useOverview } from "@/components/discover/use-overview";
-import { EXPLORE_URL_KEYS, ExploreWorkspace, SavedViewsMenu } from "@/components/explore/explore-workspace";
+import { EXPLORE_URL_KEYS, ExploreWorkspace, SavedViewsMenu, type ExploreHere } from "@/components/explore/explore-workspace";
 import { TermLink } from "@/components/glossary/glossary-ui";
 import { useFullBleedHeight } from "@/hooks/use-full-bleed-height";
 import { useTranslation } from "@/hooks/use-translation";
@@ -38,7 +38,6 @@ const BELOW = 16;
  */
 export function ExploreAssetsView() {
   const { t } = useTranslation();
-  const router = useRouter();
   const nsPath = useNsPath();
   const { searchParams, setParams } = useUrlParams();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -66,17 +65,19 @@ export function ExploreAssetsView() {
   const [question, setQuestion] = useState<SearchAssetsRequestInputDto | null>(null);
   const terms = searchParams.getAll("term");
   const schemes = searchParams.getAll("scheme");
+  const products = searchParams.getAll("product");
   const narrower = searchParams.get("narrower") === "1";
-  const meaning = JSON.stringify([terms, schemes, narrower]);
+  const meaning = JSON.stringify([terms, schemes, narrower, products]);
   const request = useMemo<SearchAssetsRequestInputDto | null>(() => {
-    const [term, scheme, includeNarrower] = JSON.parse(meaning) as [string[], string[], boolean];
-    if (!question || (!term.length && !scheme.length)) return question;
+    const [term, scheme, includeNarrower, product] = JSON.parse(meaning) as [string[], string[], boolean, string[]];
+    if (!question || (!term.length && !scheme.length && !product.length)) return question;
     return {
       ...question,
       assets: {
         ...question.assets,
         ...(term.length ? { term, includeNarrower } : {}),
         ...(scheme.length ? { scheme } : {}),
+        ...(product.length ? { product } : {}),
       },
     };
   }, [meaning, question]);
@@ -107,7 +108,7 @@ export function ExploreAssetsView() {
     (strip: CardStrip) => strip.terms.map((node) => entryName(entries.get(node)!)).join(" · "),
     [entries, entryName],
   );
-  const names = useMeaningNames(terms, schemes);
+  const names = useMeaningNames(terms, schemes, products);
   const pickedStrip = selected ? strips?.get(selected) : undefined;
 
   const go = useCallback(
@@ -128,12 +129,19 @@ export function ExploreAssetsView() {
   const enter = (node: ExploreOverviewNodeDto) => {
     if (node.assetId) {
       // Up close on what the colours were about.
-      const close = by === "glossary" ? "meaning" : by;
+      setHere(null);
+      const close = by === "glossary" ? "meaning" : by === "duplicates" ? by : null;
       setParams({ seeds: node.assetId, view: close, kinds: null, saved: null }, "push");
     }
     else go(node.key);
   };
   const steps = data?.trail ?? [];
+  // Up close: what it is about, and the way back to its level. Opened from a
+  // link there is no level yet: its source is.
+  const [here, setHere] = useState<ExploreHere | null>(null);
+  const [actions, setActions] = useState<HTMLElement | null>(null);
+  const wayBack =
+    steps.length || !here?.sourceId ? steps : [{ key: `s:${here.sourceId}`, label: here.sourceName ?? "" }];
   const parent = steps.length > 1 ? steps[steps.length - 2]!.key : null;
   // At the top, or in the only source there is, there is nowhere up to go.
   const canUp = steps.length > 1 || (!!data && data.at !== null && data.level.total < data.total);
@@ -148,8 +156,8 @@ export function ExploreAssetsView() {
 
       <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
         <MapTrail
-          steps={steps}
-          here={focused ? t("assets.discover.closeUp") : undefined}
+          steps={focused ? wayBack : steps}
+          here={focused ? (here?.title ?? t("assets.discover.closeUp")) : undefined}
           onGo={go}
         />
         {loading && !focused && <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label={t("assets.loading")} />}
@@ -172,6 +180,14 @@ export function ExploreAssetsView() {
               }}
             />
           ))}
+        {!focused &&
+          products.map((slug) => (
+            <MeaningChip
+              key={`product:${slug}`}
+              label={names.get(`product:${slug}`) ?? slug}
+              onRemove={() => setParams({ product: products.filter((p) => p !== slug) }, "push")}
+            />
+          ))}
         <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
           {!focused && (
             <OverlayPicker
@@ -192,12 +208,13 @@ export function ExploreAssetsView() {
             current={view.saved}
             onOpen={(id) => setParams({ ...NO_CLOSE_UP, saved: id }, "push")}
           />
+          {focused && <div ref={setActions} className="flex items-center gap-1.5" />}
         </div>
       </div>
 
       {focused ? (
         <Suspense>
-          <ExploreWorkspace embedded onZoomedOut={() => go(at)} />
+          <ExploreWorkspace embedded onZoomedOut={() => go(at ?? wayBack[0]?.key ?? null)} actionsIn={actions} onHere={setHere} />
         </Suspense>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[4px] border-2 border-border">
@@ -213,7 +230,9 @@ export function ExploreAssetsView() {
               onLight={setLitEntry}
               onFilter={(entry) =>
                 setParams(
-                  overlay?.legendOf === "scheme"
+                  entry.kind === "PRODUCT"
+                    ? { product: entry.key }
+                    : overlay?.legendOf === "scheme"
                     ? { scheme: entry.key, term: null, narrower: null }
                     : { term: entry.key, scheme: null, narrower: null },
                   "push",
@@ -294,7 +313,15 @@ export function ExploreAssetsView() {
                       return (
                         <li key={node} className="flex min-w-0 items-center gap-1.5">
                           <Swatch color={colors.get(node)!} round={entry.kind === "ENTITY"} />
-                          {overlay?.legendOf === "term" ? <TermLink termKey={entry.key}>{entryName(entry)}</TermLink> : entryName(entry)}
+                          {overlay?.legendOf === "term" ? (
+                            <TermLink termKey={entry.key}>{entryName(entry)}</TermLink>
+                          ) : entry.kind === "PRODUCT" ? (
+                            <Link className="hover:underline" href={nsPath(`/data-products/${entry.key}`)}>
+                              {entryName(entry)}
+                            </Link>
+                          ) : (
+                            entryName(entry)
+                          )}
                         </li>
                       );
                     })}
@@ -308,7 +335,7 @@ export function ExploreAssetsView() {
                 else select(node.key);
               }}
               onEnter={enter}
-              onOpenAsset={(id) => router.push(nsPath(`/assets/${id}`))}
+              assetHref={(id) => nsPath(`/assets/${id}`)}
             />
           )}
           </div>

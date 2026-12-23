@@ -9,6 +9,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { DUPLICATE_COLOR, MAP_OVERLAYS, type MapOverlay } from "@/lib/map-overlay";
 import { lookupTerms, type LookupHit } from "@/lib/semantic-api";
+import { Segmented } from "./segmented";
 
 const ENTITY = "entity:";
 
@@ -38,36 +39,21 @@ export function Swatch({ color, round, className }: { color: string; round: bool
   );
 }
 
-/** Colour by: nothing, the glossary, duplicates. */
+/** Colour by: nothing, the glossary, Data Products, duplicates. */
 export function OverlayPicker({ value, onChange }: { value: MapOverlay | null; onChange: (by: MapOverlay | null) => void }) {
   const { t } = useTranslation();
   return (
-    <div role="radiogroup" aria-label={t("assets.discover.overlay.by")} className="flex items-center gap-2" data-testid="map-overlay">
-      <span className="text-sm text-muted-foreground" aria-hidden>
-        {t("assets.discover.overlay.by")}
-      </span>
-      <div className="flex h-9 overflow-hidden rounded-[4px] border-2 border-border">
-        {([null, ...MAP_OVERLAYS] as const).map((by) => (
-          <button
-            key={by ?? "none"}
-            type="button"
-            role="radio"
-            aria-checked={value === by}
-            onClick={() => onChange(by)}
-            className={cn(
-              "border-l-2 border-border px-2.5 text-sm first:border-l-0",
-              value === by ? "bg-foreground font-bold text-background" : "bg-card hover:bg-muted",
-            )}
-          >
-            {t(`assets.discover.overlay.${by ?? "none"}`)}
-          </button>
-        ))}
-      </div>
-    </div>
+    <Segmented<MapOverlay | null>
+      label={t("assets.discover.overlay.by")}
+      value={value}
+      onChange={onChange}
+      options={[null, ...MAP_OVERLAYS].map((by) => ({ value: by, label: t(`assets.discover.overlay.${by ?? "none"}`) }))}
+      testId="map-overlay"
+    />
   );
 }
 
-/** A term or scheme the map is narrowed to. */
+/** A term, scheme or Data Product the map is narrowed to. */
 export function MeaningChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   const { t } = useTranslation();
   return (

@@ -15,7 +15,6 @@ import {
   pickView,
   rankSuggestions,
   readExploreView,
-  sameNeighbours,
   sharedValues,
   toExploreGraph,
   VIEW_KINDS,
@@ -251,23 +250,6 @@ describe("from the API to the canvas", () => {
     const ranked = rankSuggestions(res, new Set(["duplicates", "similar", "alike", "lineage", "meaning"]));
     expect(ranked.map((s) => s.id)).toEqual(["dup", "near", "m", "up1"]);
     expect(ranked[0]?.best).toBe(0.9);
-  });
-});
-
-describe("the guide's offers", () => {
-  const res = (nodes: ReturnType<typeof node>[]) =>
-    ({ seeds: ["s"], home: [], nodes, terms: [], edges: [], counts: {}, alike: "ok", truncated: false, cases: [], inquiries: [] }) as never;
-
-  it("treats a view that draws the same neighbours as nothing new", () => {
-    // Links alone: "Lineage" and "All connected" draw the same two.
-    const links = res([node("s", "seed", [], 0), node("a", "side", ["links"]), node("b", "side", ["links"])]);
-    expect(sameNeighbours("lineage", "connected", links)).toBe(true);
-    expect(sameNeighbours("duplicates", "connected", links)).toBe(false);
-  });
-
-  it("offers lineage when it adds what links do not", () => {
-    const mixed = res([node("s", "seed", [], 0), node("a", "up", ["lineage"]), node("d", "side", ["duplicates"])]);
-    expect(sameNeighbours("lineage", "connected", mixed)).toBe(false);
   });
 });
 

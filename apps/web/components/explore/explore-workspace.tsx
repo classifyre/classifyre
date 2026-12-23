@@ -4,6 +4,7 @@ import "@xyflow/react/dist/base.css";
 import "@workspace/case-board/board.css";
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createPortal } from "react-dom";
 import { Panel } from "@xyflow/react";
 import { toast } from "sonner";
 import {
@@ -58,7 +59,6 @@ import {
   pickView,
   rankSuggestions,
   readExploreView,
-  sameNeighbours,
   toExploreGraph,
   viewCount,
   withColumns,
@@ -66,12 +66,11 @@ import {
   type ExploreViewName,
 } from "@/lib/explore";
 import {
-  DrawerFrame,
-  ExploreGuide,
-  ExploreRail,
-  ExploreTopBar,
+  ExploreLegend,
+  ExplorePanel,
+  ExploreToolbar,
+  ExploreTracePopover,
   ExploreTrail,
-  ExploreViewPopover,
   type ExploreDrawer,
 } from "./explore-chrome";
 import { ExploreContextMenuContent } from "./explore-context-menu";
@@ -174,6 +173,13 @@ function useViewState(
   return { view, go, trail, diveIn, diveOut };
 }
 
+/** What a canvas is about: its title, and the source its first starting point is in. */
+export interface ExploreHere {
+  title: string;
+  sourceId: string | null;
+  sourceName: string | null;
+}
+
 /** The address keys an Explore view is kept in. */
 export const EXPLORE_URL_KEYS = ["seeds", "view", "kinds", "depth", "direction", "scope", "q", "saved", "cols"] as const;
 
@@ -185,11 +191,10 @@ const samePositions = (a: Positions, b: Positions) => {
 
 /**
  * Explore: start from assets, see what they are connected to and why, and
- * walk on. Laid out like a case board: the canvas is the page, the ledger
- * on top lights each kind of connection, one rail on the right opens the
- * panels, and the View in the corner picks what to trace and how far. A
- * guide says what the view shows and what the other views have. A view can
- * be saved with a name, the positions people gave things included.
+ * walk on. Laid out like Discover Assets' map: a toolbar picks what to show
+ * and how far to trace, a legend under it says what is drawn and lights one
+ * kind of connection, and one panel on the right holds the details. A view
+ * can be saved with a name, the positions people gave things included.
  *
  * On an asset's page (`mode="asset"`) the same canvas starts from that
  * asset; on a source's (`mode="source"`), from the source's most connected
@@ -209,6 +214,8 @@ export function ExploreWorkspace({
   rootLabel,
   embedded = false,
   onZoomedOut,
+  actionsIn,
+  onHere,
 }: {
   mode?: ExploreMode;
   assetId?: string;
@@ -229,6 +236,10 @@ export function ExploreWorkspace({
   embedded?: boolean;
   /** Zoomed out well past everything drawn: back to where this came from. */
   onZoomedOut?: () => void;
+  /** Where the page around it wants Save and the view's menu; in the toolbar if not said. */
+  actionsIn?: HTMLElement | null;
+  /** What the canvas is about, for the page around it to name. */
+  onHere?: (here: ExploreHere) => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -439,14 +450,17 @@ export function ExploreWorkspace({
   const [spotlight, setSpotlight] = React.useState<ExploreSpotlight | null>(null);
   // Only the Explore page has a start of its own; a source starts from its assets.
   const empty = onPage && !view.seeds.length;
-  // On an asset's page the canvas is small: panels open when asked for.
-  const [drawer, setDrawer] = React.useState<ExploreDrawer | null>(empty || !onPage ? null : "suggestions");
+  // On an asset's page the canvas is small: the panel opens when asked for.
+  const [drawer, setDrawer] = React.useState<ExploreDrawer | null>(onPage ? "details" : null);
+  const lastDrawer = React.useRef<ExploreDrawer>("details");
+  React.useEffect(() => {
+    if (drawer) lastDrawer.current = drawer;
+  }, [drawer]);
   React.useEffect(() => {
     setSelection(null);
     setSpotlight(null);
     setPeek(false);
-    if (!empty && onPage) setDrawer((d) => d ?? "suggestions");
-  }, [seedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seedKey]);
 
   // The search box: typed here, answered in the Find panel (or on the
   // home's table), kept in the address.
@@ -546,6 +560,13 @@ export function ExploreWorkspace({
         ? t("explore.titleMany", { name: seedsShown[0]!.label, count: seedsShown.length - 1 })
         : seedsShown[0]!.label
       : t("explore.title");
+  const place = seedsShown[0] ? data?.nodes.find((n) => n.id === seedsShown[0]!.id) : undefined;
+  const placeId = place?.sourceId ?? null;
+  const placeName = seedsShown[0]?.sourceName ?? null;
+  const named = !!savedView || seedsShown.length > 0;
+  React.useEffect(() => {
+    if (named) onHere?.({ title, sourceId: placeId, sourceName: placeName });
+  }, [named, onHere, placeId, placeName, title]);
   // What this level is called in the trail, once a dive leaves it.
   const here = !view.seeds.length
     ? (rootLabel ?? t("explore.sourceLevel", { name: sourceName ?? "" }))
@@ -561,12 +582,7 @@ export function ExploreWorkspace({
     [diveIn, here, view.seeds],
   );
 
-  // Counted over what this view draws, as every other counter is.
-  const drawn = graph?.assets.filter((a) => a.side === "seed" || a.kinds.some((k) => kinds.has(k))) ?? [];
-  const casedCount = drawn.filter((a) => a.cases?.length).length;
-  const watchedCount = drawn.filter((a) => a.watches?.length).length;
-
-  // What the guide says about the view, and which other views have something.
+  // What the view shows, in a sentence.
   const guide = React.useMemo(() => {
     if (!data || !graph || !viewCounts) return null;
     const currentView: ExploreViewName = view.view ?? pickView(data.counts);
@@ -595,11 +611,7 @@ export function ExploreWorkspace({
       text = `${t(lead as TranslationKey, { count: data.seeds.length })} ${text}`;
     }
     if (data.truncated) text = `${text} ${t("explore.guide.truncated")}`;
-    // A view that would draw what this one draws adds nothing.
-    const offers = EXPLORE_VIEWS.filter(
-      (v) => (view.kinds || v !== currentView) && viewCounts[v] > 0 && (!!view.kinds || !sameNeighbours(v, currentView, data)),
-    ).map((v) => ({ view: v, count: viewCounts[v] }));
-    return { text, offers };
+    return text;
   }, [atRoot, data, graph, kinds, mode, t, view.kinds, view.scope, view.view, viewCounts]);
 
   const actions = onPage ? (
@@ -608,7 +620,7 @@ export function ExploreWorkspace({
       <>
         <Button
           size="sm"
-          variant={dirty || !savedView ? "default" : "outline"}
+          variant={savedView && dirty ? "default" : "outline"}
           className="h-9 gap-1.5 rounded-[4px] border-2"
           onClick={() => void saveCurrent()}
           disabled={!!savedView && !dirty}
@@ -714,44 +726,70 @@ export function ExploreWorkspace({
       )}
       data-testid="explore"
     >
-      <ExploreTopBar
-        title={onPage ? title : undefined}
-        trail={
-          trail.length ? (
-            <ExploreTrail
-              levels={trail.map((l) => l.label)}
-              current={here}
-              onBack={(i) => {
-                setPositions({});
-                diveOut(i);
-              }}
-            />
-          ) : undefined
-        }
-        scope={atRoot && mode === "term" ? undefined : view.scope}
-        onScope={(scope) => go({ scope }, "replace")}
-        kinds={EXPLORE_KINDS.filter((k) => kinds.has(k))}
-        counts={data ? data.counts : null}
-        cases={casedCount}
-        watches={watchedCount}
-        spotlight={spotlight}
-        onSpotlight={(next) => {
-          setSelection(null);
-          setSpotlight(next);
-        }}
-        words={words}
-        actions={actions}
-        columns={
-          graph && columnsData ? (
-            <ColumnsSwitch
-              mode={view.columns}
-              onMode={(columns) => go({ columns }, "replace")}
-              links={columnLinkCount}
-              loading={!columnsData}
-            />
-          ) : undefined
-        }
-      />
+      {actionsIn && actions && createPortal(actions, actionsIn)}
+      {onPage && !embedded && (
+        <div className="flex min-h-12 shrink-0 items-center gap-2.5 border-b-2 border-border px-3">
+          <Compass className="size-4 shrink-0" aria-hidden />
+          <h1 className="min-w-0 truncate text-base font-bold">{title}</h1>
+        </div>
+      )}
+      {!empty && (
+        <>
+          <ExploreToolbar
+            view={view.view}
+            custom={!!view.kinds}
+            counts={viewCounts}
+            onView={(next) => go({ view: next, kinds: null }, "replace")}
+            trace={
+              <ExploreTracePopover
+                kinds={kinds}
+                depth={view.depth}
+                direction={view.direction}
+                words={words}
+                onKinds={(next) => go({ kinds: next }, "replace")}
+                onDepth={(depth) => go({ depth })}
+                onDirection={(direction) => go({ direction })}
+              />
+            }
+            columns={
+              graph && columnsData ? (
+                <ColumnsSwitch mode={view.columns} onMode={(columns) => go({ columns }, "replace")} links={columnLinkCount} />
+              ) : undefined
+            }
+            scope={atRoot && mode === "term" ? undefined : view.scope}
+            onScope={(scope) => go({ scope }, "replace")}
+            trail={
+              trail.length ? (
+                <ExploreTrail
+                  levels={trail.map((l) => l.label)}
+                  current={here}
+                  onBack={(i) => {
+                    setPositions({});
+                    diveOut(i);
+                  }}
+                />
+              ) : undefined
+            }
+            actions={actionsIn === undefined ? actions : null}
+          />
+          <ExploreLegend
+            text={error ? null : guide}
+            kinds={EXPLORE_KINDS.filter((k) => kinds.has(k))}
+            counts={data ? data.counts : null}
+            spotlight={spotlight}
+            onSpotlight={(next) => {
+              setSelection(null);
+              setSpotlight(next);
+            }}
+            words={words}
+            open={!!drawer}
+            onPanel={() => {
+              setPeek(false);
+              setDrawer(drawer ? null : lastDrawer.current);
+            }}
+          />
+        </>
+      )}
 
       <div className="relative flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
@@ -800,7 +838,7 @@ export function ExploreWorkspace({
                     onLink={(from, to) => setLinkPair({ from, to })}
                     iconFor={getAssetKindIcon}
                     words={words}
-                    fitKey={`${data?.seeds.join(",")}|${dataKey}|${kindList.join(",")}|${savedView?.id ?? ""}|${fitNonce}|${columnsOn ? view.columns : "off"}|${isolate}`}
+                    fitKey={`${data?.seeds.join(",")}|${dataKey}|${kindList.join(",")}|${savedView?.id ?? ""}|${fitNonce}|${columnsOn ? view.columns : "off"}|${isolate}|${columnsData ? 1 : 0}`}
                     positions={positions}
                     onPositionsChange={setPositions}
                     className="h-full"
@@ -812,21 +850,6 @@ export function ExploreWorkspace({
                             <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label={t("explore.loading")} />
                           </Panel>
                         )}
-                        <Panel position="bottom-left">
-                          <ExploreViewPopover
-                            view={view.view}
-                            kinds={kinds}
-                            custom={!!view.kinds}
-                            counts={viewCounts}
-                            depth={view.depth}
-                            direction={view.direction}
-                            words={words}
-                            onView={(next) => go({ view: next, kinds: null }, "replace")}
-                            onKinds={(next) => go({ kinds: next }, "replace")}
-                            onDepth={(depth) => go({ depth })}
-                            onDirection={(direction) => go({ direction })}
-                          />
-                        </Panel>
                       </>
                     }
                   />
@@ -873,30 +896,27 @@ export function ExploreWorkspace({
               <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t("explore.loading")} />
             </div>
           )}
-          {/* Over the canvas, not inside it, so it wraps to the canvas's width. */}
-          {guide && !empty && !error && (
-            <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-4">
-              <ExploreGuide text={guide.text} offers={guide.offers} onView={(next) => go({ view: next, kinds: null }, "replace")} />
-            </div>
-          )}
         </div>
 
         {!empty && drawer && (
-          <DrawerFrame
-            title={t(`explore.drawer.${drawer}` as TranslationKey)}
-            onClose={() => {
-              setDrawer(null);
+          <ExplorePanel
+            drawer={drawer}
+            onDrawer={(next) => {
               setPeek(false);
+              setDrawer(next);
             }}
-            onBack={
+            badges={{ suggestions: suggestions.length, marks: (data?.cases.length ?? 0) + (data?.inquiries.length ?? 0) }}
+            back={
               peek
-                ? () => {
-                    setPeek(false);
-                    setSelection(null);
+                ? {
+                    label: t("explore.backTo", { name: t(`explore.drawer.${drawer}` as TranslationKey) }),
+                    onBack: () => {
+                      setPeek(false);
+                      setSelection(null);
+                    },
                   }
                 : undefined
             }
-            backLabel={t("explore.backTo", { name: t(`explore.drawer.${drawer}` as TranslationKey) })}
           >
             {peek && data && graph ? (
               details
@@ -930,16 +950,7 @@ export function ExploreWorkspace({
             ) : (
               <p className="p-4 text-xs text-muted-foreground">{t("explore.nothingSelected")}</p>
             )}
-          </DrawerFrame>
-        )}
-        {!empty && (
-          <ExploreRail
-            drawer={drawer}
-            onDrawer={setDrawer}
-            suggestions={suggestions.length}
-            marks={(data?.cases.length ?? 0) + (data?.inquiries.length ?? 0)}
-            hide={[]}
-          />
+          </ExplorePanel>
         )}
       </div>
 

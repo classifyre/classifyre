@@ -12,7 +12,7 @@ export function MapTrail({
   here,
   onGo,
 }: {
-  steps: ExploreOverviewStepDto[];
+  steps: Array<Pick<ExploreOverviewStepDto, "key" | "label">>;
   /** A last step below the map's own: the close-up. */
   here?: string;
   onGo: (at: string | null) => void;

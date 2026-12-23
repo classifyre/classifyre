@@ -11,7 +11,7 @@ All URIs are relative to *http://localhost*
 | [**exploreControllerGetView**](ExploreApi.md#explorecontrollergetview) | **GET** /explore/views/{id} | One saved Explore view |
 | [**exploreControllerListViews**](ExploreApi.md#explorecontrollerlistviews) | **GET** /explore/views | Saved Explore views, the last changed first |
 | [**exploreControllerNeighbourhood**](ExploreApi.md#explorecontrollerneighbourhood) | **POST** /explore/neighbourhood | What these assets are connected to, and why |
-| [**exploreControllerOverlay**](ExploreApi.md#explorecontrolleroverlay) | **POST** /explore/overview/overlay | The glossary or the duplicates of the cards on the map |
+| [**exploreControllerOverlay**](ExploreApi.md#explorecontrolleroverlay) | **POST** /explore/overview/overlay | The glossary, Data Products or duplicates of the cards on the map |
 | [**exploreControllerOverview**](ExploreApi.md#explorecontrolleroverview) | **POST** /explore/overview | Every asset a filter matches, as a map |
 | [**exploreControllerStarters**](ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring |
 | [**exploreControllerUpdateView**](ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays |
@@ -479,9 +479,9 @@ No authorization required
 
 > ExploreOverlayResponseDto exploreControllerOverlay(exploreOverlayRequestDto)
 
-The glossary or the duplicates of the cards on the map
+The glossary, Data Products or duplicates of the cards on the map
 
-For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
+For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; which Data Products read or publish them; or how many of their assets are the same as another, and between which cards.
 
 ### Example
 

@@ -26,7 +26,7 @@ export interface ExploreOverlayTermDto {
      */
     node: string;
     /**
-     * The value to filter by: a term key for `assets.term`, or a scheme for `assets.scheme`.
+     * The value to filter by: a term key for `assets.term`, a scheme for `assets.scheme`, or a slug for `assets.product`.
      * @type {string}
      * @memberof ExploreOverlayTermDto
      */
@@ -75,7 +75,8 @@ export interface ExploreOverlayTermDto {
  */
 export const ExploreOverlayTermDtoKindEnum = {
     Concept: 'CONCEPT',
-    Entity: 'ENTITY'
+    Entity: 'ENTITY',
+    Product: 'PRODUCT'
 } as const;
 export type ExploreOverlayTermDtoKindEnum = typeof ExploreOverlayTermDtoKindEnum[keyof typeof ExploreOverlayTermDtoKindEnum];
 

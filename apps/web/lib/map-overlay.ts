@@ -1,14 +1,14 @@
 import type { ExploreOverlayResponseDto, ExploreOverlayTermDto } from "@workspace/api-client";
 
 /** What Discover Assets lays over the map, one at a time (`?by=`). */
-export const MAP_OVERLAYS = ["glossary", "duplicates"] as const;
+export const MAP_OVERLAYS = ["glossary", "products", "duplicates"] as const;
 export type MapOverlay = (typeof MAP_OVERLAYS)[number];
 
 export const readOverlay = (value: string | null): MapOverlay | null =>
   (MAP_OVERLAYS as readonly string[]).includes(value ?? "") ? (value as MapOverlay) : null;
 
 /** The map's own part of the address besides the place. */
-export const OVERLAY_URL_KEYS = ["by", "term", "scheme", "narrower"] as const;
+export const OVERLAY_URL_KEYS = ["by", "term", "scheme", "narrower", "product"] as const;
 
 export const DUPLICATE_COLOR = "#8b5cf6";
 /** A scheme without a colour of its own, as on the glossary's map. */
@@ -40,14 +40,15 @@ const hash = (text: string) => [...text].reduce((sum, c) => (sum * 31 + c.charCo
  * A colour for each legend entry. A scheme always has the one chosen for it in
  * the glossary. Terms of one scheme would all look the same, so only the first
  * keeps the scheme's; the others, and terms whose schemes look alike, get one
- * each, by key so that it stays theirs from level to level.
+ * each, by key so that it stays theirs from level to level. So do Data Products,
+ * which have no colour of their own.
  */
-export function legendColors(legend: ExploreOverlayTermDto[], legendOf: "scheme" | "term" | null): Map<string, string> {
+export function legendColors(legend: ExploreOverlayTermDto[], legendOf: ExploreOverlayResponseDto["legendOf"]): Map<string, string> {
   const colors = new Map<string, string>();
   const used = new Set<string>();
   for (const entry of legend) {
     let color = (entry.entityType && ENTITY_COLORS[entry.entityType]) || entry.color?.toLowerCase() || NO_COLOR;
-    if (legendOf === "term" && [...used].some((other) => alike(color, other))) {
+    if (legendOf === "product" || (legendOf === "term" && [...used].some((other) => alike(color, other)))) {
       const start = hash(entry.key);
       for (let i = 0; i < PALETTE.length; i++) {
         const next = PALETTE[(start + i) % PALETTE.length]!;

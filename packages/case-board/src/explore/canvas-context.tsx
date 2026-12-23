@@ -28,7 +28,8 @@ export interface ExploreWords {
   zoomIn: string;
   zoomOut: string;
   /** The percentage: back to 100 %. */
-  zoomReset: string;
+  /** Back to where this was opened from (`onZoomedOut`). */
+  up: string;
   fit: string;
   zoomSelection: string;
   minimap: string;
@@ -71,7 +72,7 @@ export const ENGLISH_WORDS: ExploreWords = {
   yours: "Drawn by a person",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
-  zoomReset: "Back to 100%",
+  up: "Up a level",
   fit: "Fit to view",
   zoomSelection: "Zoom to selection",
   minimap: "Mini-map",

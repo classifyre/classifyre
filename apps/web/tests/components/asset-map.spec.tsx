@@ -95,3 +95,12 @@ test("with duplicates on, a click lights the cards that hold the other copy", as
   await card(page, "b").click({ position: { x: 30, y: 30 } });
   await expect(card(page, "raw")).toHaveAttribute("data-state", "lit");
 });
+
+test("Data Products colour the cards they are made of", async ({ mount, page }) => {
+  await mount(<MapOverlayHarness by="products" />);
+  await expect(card(page, "a")).toContainText("p1");
+  await expect(card(page, "raw").getByTestId("map-strip").locator("span")).toHaveCount(1);
+  await page.getByTestId("legend-entry").click();
+  await expect(card(page, "raw")).toHaveAttribute("data-state", "lit");
+  await expect(card(page, "b")).toHaveAttribute("data-state", "dim");
+});

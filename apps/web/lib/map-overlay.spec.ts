@@ -45,6 +45,13 @@ describe("legendColors", () => {
     expect(colors.get("c")).toBe("#dc2626");
   });
 
+  it("gives each Data Product a colour of its own, the same on every level", () => {
+    const products = Array.from({ length: 12 }, (_, i) => entry(`p-${i}`, { kind: "PRODUCT", color: null }));
+    const colors = legendColors(products, "product");
+    expect(new Set(colors.values()).size).toBe(12);
+    expect(legendColors([products[0]!], "product").get("p-0")).toBe(colors.get("p-0"));
+  });
+
   it("gives entities a colour by type", () => {
     const colors = legendColors([entry("p", { kind: "ENTITY", entityType: "PERSON", color: null })], "scheme");
     expect(colors.get("p")).toBe("#db2777");

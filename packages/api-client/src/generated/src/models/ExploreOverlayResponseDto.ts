@@ -55,7 +55,7 @@ export interface ExploreOverlayResponseDto {
      */
     by: ExploreOverlayResponseDtoByEnum;
     /**
-     * What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Null for duplicates.
+     * What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Data Products for `products`. Null for duplicates.
      * @type {string}
      * @memberof ExploreOverlayResponseDto
      */
@@ -104,6 +104,7 @@ export interface ExploreOverlayResponseDto {
  */
 export const ExploreOverlayResponseDtoByEnum = {
     Glossary: 'glossary',
+    Products: 'products',
     Duplicates: 'duplicates'
 } as const;
 export type ExploreOverlayResponseDtoByEnum = typeof ExploreOverlayResponseDtoByEnum[keyof typeof ExploreOverlayResponseDtoByEnum];
@@ -113,7 +114,8 @@ export type ExploreOverlayResponseDtoByEnum = typeof ExploreOverlayResponseDtoBy
  */
 export const ExploreOverlayResponseDtoLegendOfEnum = {
     Scheme: 'scheme',
-    Term: 'term'
+    Term: 'term',
+    Product: 'product'
 } as const;
 export type ExploreOverlayResponseDtoLegendOfEnum = typeof ExploreOverlayResponseDtoLegendOfEnum[keyof typeof ExploreOverlayResponseDtoLegendOfEnum];
 

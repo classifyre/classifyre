@@ -11,7 +11,6 @@ import {
   Maximize2,
   Plus,
   RotateCcw,
-  SquareArrowOutUpRight,
   Trash2,
 } from "lucide-react";
 import type { ExploreNeighbourhoodResponseDto } from "@workspace/api-client";
@@ -44,7 +43,7 @@ export interface ExploreMenuActions {
   onResetLayout?: () => void;
 }
 
-const LABEL = "max-w-72 truncate font-mono text-[10px] font-normal tracking-[0.12em] text-muted-foreground uppercase";
+const LABEL = "max-w-72 truncate text-xs font-bold";
 
 /**
  * The canvas's right-click menu, the case board's way: React Flow records
@@ -82,9 +81,22 @@ export function ExploreContextMenuContent({
         <ContextMenuItem onSelect={() => actions.onDetails(target)}>
           <Info className="size-4" /> {t("explore.menu.details")}
         </ContextMenuItem>
+        {a.id !== here && (
+          <ContextMenuItem asChild>
+            <a href={nsPath(`/assets/${a.id}`)} target="_blank" rel="noopener noreferrer" title={t("explore.newTab")}>
+              <ExternalLink className="size-4" /> {t("explore.openAsset")}
+            </a>
+          </ContextMenuItem>
+        )}
+        <ContextMenuSeparator />
         {actions.onDiveIn && !onlySeed && (
           <ContextMenuItem onSelect={() => actions.onDiveIn!(a.id)}>
             <LogIn className="size-4" /> {t("explore.diveIn")}
+          </ContextMenuItem>
+        )}
+        {actions.onStartFrom && !onlySeed && (
+          <ContextMenuItem onSelect={() => actions.onStartFrom!(a.id)}>
+            <Crosshair className="size-4" /> {t("explore.startOver")}
           </ContextMenuItem>
         )}
         {actions.onAddSeed && a.side !== "seed" && (
@@ -92,20 +104,7 @@ export function ExploreContextMenuContent({
             <Plus className="size-4" /> {t("explore.addSeed")}
           </ContextMenuItem>
         )}
-        {actions.onStartFrom && (
-          <ContextMenuItem onSelect={() => actions.onStartFrom!(a.id)}>
-            <Crosshair className="size-4" /> {t("explore.startOver")}
-          </ContextMenuItem>
-        )}
-        <ContextMenuSeparator />
-        {a.id !== here && (
-          <ContextMenuItem onSelect={() => actions.onOpen(nsPath(`/assets/${a.id}`))}>
-            <ExternalLink className="size-4" /> {t("explore.openAsset")}
-          </ContextMenuItem>
-        )}
-        <ContextMenuItem onSelect={() => window.open(nsPath(`/assets/${a.id}`), "_blank", "noopener")}>
-          <SquareArrowOutUpRight className="size-4" /> {t("explore.menu.newTab")}
-        </ContextMenuItem>
+        {!onlySeed && <ContextMenuSeparator />}
         <ContextMenuItem onSelect={() => actions.onToCase(a.id)}>
           <Briefcase className="size-4" /> {t("explore.toCase")}
         </ContextMenuItem>

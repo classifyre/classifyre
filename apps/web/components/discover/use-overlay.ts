@@ -55,10 +55,10 @@ export function useOverlay(
   };
 }
 
-/** What the glossary calls the terms and schemes filtered by, by key. */
-export function useMeaningNames(terms: string[], schemes: string[]): Map<string, string> {
+/** What the terms, schemes and Data Products filtered by are called, by key. */
+export function useMeaningNames(terms: string[], schemes: string[], products: string[]): Map<string, string> {
   const [names, setNames] = React.useState<Map<string, string>>(new Map());
-  const key = JSON.stringify([terms, schemes]);
+  const key = JSON.stringify([terms, schemes, products]);
   React.useEffect(() => {
     let live = true;
     const add = (found: Array<[string, string]>) => {
@@ -73,6 +73,12 @@ export function useMeaningNames(terms: string[], schemes: string[]): Map<string,
     for (const term of terms) {
       getTerm(term)
         .then((found) => add([[`term:${term}`, found.term]]))
+        .catch(() => undefined);
+    }
+    for (const slug of products) {
+      api.dataProducts
+        .dataProductsControllerGet({ id: slug })
+        .then((found) => add([[`product:${slug}`, found.name]]))
         .catch(() => undefined);
     }
     return () => {

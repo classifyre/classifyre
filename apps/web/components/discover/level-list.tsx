@@ -116,12 +116,13 @@ export const LevelList = React.forwardRef<
     selected: string | null;
     onSelect: (node: ExploreOverviewNodeDto) => void;
     onEnter: (node: ExploreOverviewNodeDto) => void;
-    onOpenAsset: (assetId: string) => void;
+    /** The page of an asset. */
+    assetHref: (assetId: string) => string;
     /** What the map's colours say about the selected card. */
     about?: React.ReactNode;
     className?: string;
   }
->(function LevelList({ data, request, selected, onSelect, onEnter, onOpenAsset, about, className }, ref) {
+>(function LevelList({ data, request, selected, onSelect, onEnter, assetHref, about, className }, ref) {
   const { t } = useTranslation();
   const nameOf = useNodeName();
   const placeText = useNodePlace();
@@ -202,7 +203,7 @@ export const LevelList = React.forwardRef<
       </ul>
 
       {/* Always as high: the rows must not move between the two clicks of a double click. */}
-      <section className="h-[172px] shrink-0 overflow-y-auto border-t-2 border-border bg-background px-3 py-3" data-testid="discover-card">
+      <section className="h-[204px] shrink-0 overflow-y-auto border-t-2 border-border bg-background px-3 py-3" data-testid="discover-card">
         {!picked ? (
           <p className="text-xs text-muted-foreground">{t("assets.discover.howTo")}</p>
         ) : (
@@ -232,9 +233,11 @@ export const LevelList = React.forwardRef<
                   {t(picked.kind === "asset" ? "assets.discover.explore" : "assets.discover.open")}
                 </Button>
                 {picked.assetId && (
-                  <Button size="sm" variant="outline" className="h-8 gap-1.5 rounded-[4px]" onClick={() => onOpenAsset(picked.assetId!)}>
-                    <ExternalLink className="size-3.5" aria-hidden />
-                    {t("assets.discover.openAsset")}
+                  <Button size="sm" variant="outline" className="h-8 gap-1.5 rounded-[4px]" asChild>
+                    <a href={assetHref(picked.assetId)} target="_blank" rel="noopener noreferrer" title={t("explore.newTab")}>
+                      <ExternalLink className="size-3.5" aria-hidden />
+                      {t("explore.openAsset")}
+                    </a>
                   </Button>
                 )}
               </div>

@@ -16,7 +16,7 @@ import {
   type Connection,
   type NodeChangeset,
 } from "@xyflow/react";
-import { FileText, Map as MapIcon, Maximize2, Minus, Plus, ScanSearch, type LucideIcon } from "lucide-react";
+import { FileText, Map as MapIcon, Maximize2, CornerLeftUp, Minus, Plus, ScanSearch, type LucideIcon } from "lucide-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { EdgeMarkers } from "../components/markers";
 import { ASSET_NODE, ASSET_ROUND, EVIDENCE_ROUND, SOURCE_PORT, TARGET_PORT, type XY } from "../lib/geometry";
@@ -35,6 +35,8 @@ import {
 import { EXPLORE_NODE_TYPES, type ExploreFlowNode } from "./nodes";
 
 const FIT = { padding: "5.4%", maxZoom: 1, duration: 200 } as const;
+/** Below this a card's columns cannot be read: a canvas from one asset opens no smaller. */
+const READABLE = 0.72;
 // Every node's size is known up front, so React Flow never measures one.
 const ASSET_SIZE = { width: ASSET_NODE.width, height: ASSET_NODE.height };
 const TERM_SIZE = { width: TERM_CHIP.width, height: TERM_CHIP.height };
@@ -429,14 +431,34 @@ function Canvas({
     return [...tableLines, ...columnLines];
   }, [cards, columnState, focus, layout, moved, path, selection]);
 
+  // How it opens: everything, unless that is too small to read around the one
+  // asset it starts from. Then that asset, and the mini-map for the rest.
+  const [cropped, setCropped] = React.useState(false);
+  const seeds = layout.assets.filter((a) => a.side === "seed");
+  const only = seeds.length === 1 ? seeds[0]!.id : null;
+  const open = React.useCallback(
+    (duration: number) => {
+      const { width, height } = viewportStore.getState();
+      const whole = width ? getViewportForBounds(rf.getNodesBounds(rf.getNodes()), width, height, 0.01, 1, FIT.padding).zoom : 1;
+      const crop = !!only && whole < READABLE;
+      setCropped(crop);
+      void rf.fitView(crop ? { nodes: [{ id: only }], minZoom: READABLE, maxZoom: READABLE, duration } : { ...FIT, duration });
+    },
+    [only, rf, viewportStore],
+  );
+  const openRef = React.useRef(open);
+  React.useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
   // New starting points refit; toggling a kind keeps the view where it is.
-  // The first fit is React Flow's own (`fitView` below); later ones wait a
-  // tick for the new nodes to reach its store.
+  // The first time is `onInit` below; later ones wait a tick for the new
+  // nodes to reach React Flow's store.
   const fitted = React.useRef(fitKey);
   React.useEffect(() => {
     if (fitted.current === fitKey) return;
     fitted.current = fitKey;
-    const timer = window.setTimeout(() => void rf.fitView(FIT), 0);
+    const timer = window.setTimeout(() => openRef.current(200), 0);
     return () => window.clearTimeout(timer);
   }, [fitKey, rf]);
 
@@ -491,7 +513,9 @@ function Canvas({
     return () => window.clearTimeout(timer);
   }, [pathKey, paneWidth, paneHeight, rf, viewportStore]);
 
-  const [minimap, setMinimap] = React.useState(false);
+  // Shown while part of the canvas is out of view on opening, unless switched.
+  const [mapSwitch, setMapSwitch] = React.useState<boolean | null>(null);
+  const minimap = mapSwitch ?? cropped;
 
   const onNodesChange = React.useCallback((changes: NodeChangeset<ExploreFlowNode>) => {
     const drags = changes.toArray().filter((c) => c.type === "position" && c.position);
@@ -589,8 +613,7 @@ function Canvas({
           onMenuTarget?.(e.type === "explore-column" ? { type: "pane" } : { type: "link", id: e.id })
         }
         onPaneContextMenu={() => onMenuTarget?.({ type: "pane" })}
-        fitView
-        fitViewOptions={FIT}
+        onInit={() => openRef.current(0)}
         nodesConnectable={!!onLink}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={28}
@@ -611,8 +634,9 @@ function Canvas({
           <MiniMap
             pannable
             zoomable
-            position="top-right"
-            className="!border-2 !border-border"
+            position="bottom-right"
+            className="!m-3 overflow-hidden rounded-[4px] !border-2 !border-border !bg-card"
+            style={{ width: 132, height: 92 }}
             nodeColor={(n) =>
               (n as ExploreFlowNode).data.node === "term"
                 ? "var(--cb-violet)"
@@ -622,8 +646,8 @@ function Canvas({
             }
           />
         )}
-        <Panel position="bottom-right">
-          <ZoomControls words={words} minimap={minimap} onMinimap={() => setMinimap((on) => !on)} />
+        <Panel position="bottom-left">
+          <ZoomControls words={words} minimap={minimap} onMinimap={() => setMapSwitch(!minimap)} onUp={onZoomedOut} />
         </Panel>
         {overlay}
       </ReactFlow>
@@ -664,31 +688,36 @@ function ZoomButton({
 }
 
 /**
- * The case board's zoom row, in the same place: out, percentage (back to
- * 100 %), in, fit, fit the selection, and the mini-map.
+ * Moving around, bottom left as on Discover Assets' map: back up, out, in,
+ * fit, fit the selection, and the mini-map.
  */
-function ZoomControls({ words, minimap, onMinimap }: { words: ExploreWords; minimap: boolean; onMinimap: () => void }) {
+function ZoomControls({
+  words,
+  minimap,
+  onMinimap,
+  onUp,
+}: {
+  words: ExploreWords;
+  minimap: boolean;
+  onMinimap: () => void;
+  onUp?: () => void;
+}) {
   const rf = useReactFlow();
-  const zoom = useViewportStore((s) => Math.round(s.transform[2] * 100));
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const duration = reduced ? 0 : 200;
   return (
-    <div className="flex items-center gap-0.5 rounded-[6px] border-2 border-border bg-card p-1" data-testid="explore-zoom">
-      <ZoomButton wide label={words.zoomOut} onClick={() => void rf.zoomOut({ duration })}>
+    <div className="flex items-center gap-0.5 rounded-[4px] border-2 border-border bg-card p-1" data-testid="explore-zoom">
+      {onUp && (
+        <ZoomButton label={words.up} onClick={onUp}>
+          <CornerLeftUp className="size-4" aria-hidden />
+        </ZoomButton>
+      )}
+      <ZoomButton label={words.zoomOut} onClick={() => void rf.zoomOut({ duration })}>
         <Minus className="size-4" aria-hidden />
       </ZoomButton>
-      <button
-        type="button"
-        className="w-12 font-mono text-xs tabular-nums hover:underline"
-        title={words.zoomReset}
-        onClick={() => void rf.zoomTo(1, { duration })}
-      >
-        {zoom}%
-      </button>
-      <ZoomButton wide label={words.zoomIn} onClick={() => void rf.zoomIn({ duration })}>
+      <ZoomButton label={words.zoomIn} onClick={() => void rf.zoomIn({ duration })}>
         <Plus className="size-4" aria-hidden />
       </ZoomButton>
-      <span className="mx-0.5 hidden h-5 w-px bg-border @3xl/board:block" aria-hidden />
       <ZoomButton label={words.fit} onClick={() => void rf.fitView({ ...FIT, duration })}>
         <Maximize2 className="size-4" aria-hidden />
       </ZoomButton>

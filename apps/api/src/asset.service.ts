@@ -1,4 +1,9 @@
-import { schemeTermWhere, parseSchemes } from './semantic/asset-meaning-filter';
+import { productAssetIds } from './data-products/product-assets';
+import {
+  parseSchemes,
+  schemeTermWhere,
+  termLinkWhere,
+} from './semantic/asset-meaning-filter';
 import {
   ConflictException,
   Injectable,
@@ -1389,6 +1394,11 @@ export class AssetService {
       ];
     }
 
+    const also = (condition: Prisma.AssetWhereInput) => {
+      const { AND } = where;
+      where.AND = [...(Array.isArray(AND) ? AND : AND ? [AND] : []), condition];
+    };
+
     // Meaning (SL3 R7.5): a current link of any (or the given) method.
     const termKeys = (assetFilters as { term?: unknown }).term;
     if (Array.isArray(termKeys) && termKeys.length > 0) {
@@ -1417,31 +1427,29 @@ export class AssetService {
           `meaningMethod is one of ${Object.values(SemanticLinkMethod).join(', ')}; got ${invalid.join(', ')}`,
         );
       }
-      where.assetTerms = {
-        some: {
-          termId: { in: termIds },
-          goneAt: null,
-          ...(methods.length
-            ? { method: { in: methods as SemanticLinkMethod[] } }
-            : {}),
-        },
-      };
+      // A method is one of the asset's own links; without one, the terms of
+      // the Data Product a table belongs to count as well.
+      if (methods.length) {
+        where.assetTerms = {
+          some: {
+            termId: { in: termIds },
+            goneAt: null,
+            method: { in: methods as SemanticLinkMethod[] },
+          },
+        };
+      } else {
+        also(termLinkWhere({ id: { in: termIds } }));
+      }
     }
 
     const schemes = parseSchemes((assetFilters as { scheme?: unknown }).scheme);
-    if (schemes) {
-      where.AND = [
-        ...(Array.isArray(where.AND)
-          ? where.AND
-          : where.AND
-            ? [where.AND]
-            : []),
-        {
-          assetTerms: {
-            some: { goneAt: null, term: schemeTermWhere(schemes) },
-          },
-        },
-      ];
+    if (schemes) also(termLinkWhere(schemeTermWhere(schemes)));
+
+    const products = (assetFilters as { product?: unknown }).product;
+    if (Array.isArray(products) && products.length > 0) {
+      also({
+        id: { in: await productAssetIds(this.prisma, products.map(String)) },
+      });
     }
 
     // Raw scanned assets or Data Product Output Ports (RFC-DP-001).

@@ -6,8 +6,10 @@ import {
   schemeTermSql,
   parseSchemes,
   NO_SCHEME,
+  termLinksSql,
   type SchemeFilter,
 } from '../semantic/asset-meaning-filter';
+import { PRODUCT_ASSETS_SQL } from '../data-products/product-assets';
 import { parseOverviewKey } from './explore-overview';
 import { ExploreOverviewService } from './explore-overview.service';
 import type {
@@ -57,8 +59,9 @@ interface Legend {
 }
 
 /** Per legend entry and card, from the bits; the most used first. */
-export function toGlossary(
-  legendOf: 'scheme' | 'term',
+export function toOverlay(
+  by: 'glossary' | 'products',
+  legendOf: 'scheme' | 'term' | 'product',
   entries: LegendEntry[],
   rows: CarriedRow[],
   total: number | null,
@@ -82,14 +85,14 @@ export function toGlossary(
   const order = entries
     .map((entry, at) => ({ ...entry, at, assets: sums[at] }))
     .filter((entry) => entry.assets > 0)
-    // Terms come ranked, those filtered by first.
+    // Terms and products come ranked, those filtered by first.
     .sort((a, b) =>
       legendOf === 'scheme' ? b.assets - a.assets : a.at - b.at,
     );
   const shown = order.slice(0, LEGEND);
   const nodes = new Map(shown.map((entry) => [entry.at, entry.node]));
   return {
-    by: 'glossary',
+    by,
     legendOf,
     assets,
     legend: shown.map(({ at: _at, ...entry }) => entry),
@@ -104,7 +107,8 @@ export function toGlossary(
 
 /**
  * What is laid over a level of Discover Assets when asked: the glossary (which
- * schemes or terms each card carries) or duplicates (how many of its assets
+ * schemes or terms each card carries), the Data Products its tables are part
+ * of, or duplicates (how many of its assets
  * are the same as another). Read apart from the level itself, so the map
  * never waits for it, and only for the cards drawn.
  */
@@ -123,19 +127,92 @@ export class ExploreOverlayService {
     const { match } = await this.overviews.matchSql(search);
     const level = this.level(at, cards ?? []);
     if (by === 'duplicates') return this.duplicates(match, level, cards ?? []);
+    if (by === 'products') {
+      return this.products(
+        match,
+        level,
+        cards ?? [],
+        search.assets?.product ?? [],
+      );
+    }
 
     const schemes = parseSchemes(search.assets?.scheme);
     const picked = search.assets?.term ?? [];
+    const links = await termLinksSql(this.prisma);
     // Schemes first; their terms once one is picked, or while they are few.
     const byScheme =
       !schemes &&
       !picked.length &&
-      (await this.usesManyTerms(match, level.inside));
+      (await this.usesManyTerms(match, level.inside, links));
     const { entries, slot, total } = byScheme
       ? await this.schemeLegend()
-      : await this.termLegend(match, level.inside, schemes, picked);
-    const rows = await this.carried(match, level, cards ?? [], slot, schemes);
-    return toGlossary(byScheme ? 'scheme' : 'term', entries, rows, total);
+      : await this.termLegend(match, level.inside, links, schemes, picked);
+    const rows = await this.carried(
+      match,
+      level,
+      cards ?? [],
+      links,
+      Prisma.sql`
+        SELECT t.id, COALESCE(1::bigint << (${slot} - 1), 0) AS bit
+        FROM glossary_terms t
+        WHERE t.status <> 'DEPRECATED'
+          ${schemes ? Prisma.sql`AND ${schemeTermSql(schemes)}` : Prisma.empty}`,
+    );
+    return toOverlay(
+      'glossary',
+      byScheme ? 'scheme' : 'term',
+      entries,
+      rows,
+      total,
+    );
+  }
+
+  /** The Data Products the level's tables are part of, the largest first. */
+  private async products(
+    match: Prisma.Sql,
+    level: { inside: Prisma.Sql; card: Prisma.Sql },
+    cards: string[],
+    picked: string[],
+  ): Promise<ExploreOverlayResponseDto> {
+    const rows = await this.prisma.$queryRaw<
+      Array<{ node: string; key: string; label: string; total: number }>
+    >(Prisma.sql`
+      SELECT d.id AS node, d.slug AS key, d.name AS label,
+        count(*) OVER ()::int AS total
+      FROM ${PRODUCT_ASSETS_SQL} l
+      JOIN assets a ON a.id = l.asset_id
+      JOIN data_products d ON d.id = l.ref_id
+      WHERE ${match} AND ${level.inside}
+      GROUP BY d.id, d.slug, d.name
+      ORDER BY d.slug = ANY(${picked}::text[]) DESC, count(*) DESC, d.name, d.id
+      LIMIT ${LEGEND}
+    `);
+    const entries = rows.map(({ node, key, label }) => ({
+      node,
+      key,
+      label,
+      kind: 'PRODUCT' as const,
+      entityType: null,
+      scheme: null,
+      color: null,
+    }));
+    const carried = await this.carried(
+      match,
+      level,
+      cards,
+      PRODUCT_ASSETS_SQL,
+      Prisma.sql`
+        SELECT d.id, COALESCE(1::bigint << (array_position(
+          ${entries.map((e) => e.node)}::text[], d.id) - 1), 0) AS bit
+        FROM data_products d`,
+    );
+    return toOverlay(
+      'products',
+      'product',
+      entries,
+      carried,
+      Number(rows[0]?.total ?? 0),
+    );
   }
 
   /** Where an asset is, seen from the level: on it or not, and on which card. */
@@ -166,13 +243,13 @@ export class ExploreOverlayService {
   private async usesManyTerms(
     match: Prisma.Sql,
     inside: Prisma.Sql,
+    links: Prisma.Sql,
   ): Promise<boolean> {
     const rows = await this.prisma.$queryRaw<unknown[]>(Prisma.sql`
-      SELECT DISTINCT at.term_id
-      FROM assets a JOIN asset_terms at ON at.asset_id = a.id
-      JOIN glossary_terms t ON t.id = at.term_id
-      WHERE ${match} AND ${inside}
-        AND at.gone_at IS NULL AND t.status <> 'DEPRECATED'
+      SELECT DISTINCT l.ref_id
+      FROM assets a JOIN ${links} l ON l.asset_id = a.id
+      JOIN glossary_terms t ON t.id = l.ref_id
+      WHERE ${match} AND ${inside} AND t.status <> 'DEPRECATED'
       LIMIT ${LEGEND + 1}
     `);
     return rows.length > LEGEND;
@@ -227,6 +304,7 @@ export class ExploreOverlayService {
   private async termLegend(
     match: Prisma.Sql,
     inside: Prisma.Sql,
+    links: Prisma.Sql,
     schemes: SchemeFilter | null,
     picked: string[],
   ): Promise<Legend> {
@@ -234,18 +312,17 @@ export class ExploreOverlayService {
       Array<LegendEntry & { total: number }>
     >(Prisma.sql`
       WITH used AS (
-        SELECT at.term_id, count(*) AS links
-        FROM assets a JOIN asset_terms at ON at.asset_id = a.id
-        JOIN glossary_terms t ON t.id = at.term_id
-        WHERE ${match} AND ${inside}
-          AND at.gone_at IS NULL AND t.status <> 'DEPRECATED'
+        SELECT l.ref_id, count(*) AS links
+        FROM assets a JOIN ${links} l ON l.asset_id = a.id
+        JOIN glossary_terms t ON t.id = l.ref_id
+        WHERE ${match} AND ${inside} AND t.status <> 'DEPRECATED'
           ${schemes ? Prisma.sql`AND ${schemeTermSql(schemes)}` : Prisma.empty}
-        GROUP BY at.term_id
+        GROUP BY l.ref_id
       )
       SELECT t.id AS node, t.key, t.term AS label, t.kind::text AS kind,
         CASE WHEN t.kind = 'ENTITY' THEN t.entity_type::text END AS "entityType",
         g.name AS scheme, g.color, count(*) OVER ()::int AS total
-      FROM used JOIN glossary_terms t ON t.id = used.term_id
+      FROM used JOIN glossary_terms t ON t.id = used.ref_id
       LEFT JOIN glossary_schemes g ON g.id = t.scheme_id
       ORDER BY t.key = ANY(${picked}::text[]) DESC, used.links DESC, t.term, t.id
       LIMIT ${LEGEND}
@@ -260,31 +337,27 @@ export class ExploreOverlayService {
 
   /**
    * What the assets of the level carry, as one number per asset with a bit for
-   * each legend entry, counted per card. Counting distinct assets per entry
+   * each legend entry, counted per card. `links` are `(asset_id, ref_id)` rows,
+   * `entry` the `(id, bit)` of what they refer to. Counting distinct assets per entry
    * instead takes four times as long over 700,000 links.
    */
   private carried(
     match: Prisma.Sql,
     { inside, card }: { inside: Prisma.Sql; card: Prisma.Sql },
     cards: string[],
-    slot: Prisma.Sql,
-    schemes: SchemeFilter | null,
+    links: Prisma.Sql,
+    entry: Prisma.Sql,
   ): Promise<CarriedRow[]> {
     return this.prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SET LOCAL work_mem = '64MB'`;
         return tx.$queryRaw<CarriedRow[]>(Prisma.sql`
-          WITH entry AS MATERIALIZED (
-            SELECT t.id, COALESCE(1::bigint << (${slot} - 1), 0) AS bit
-            FROM glossary_terms t
-            WHERE t.status <> 'DEPRECATED'
-              ${schemes ? Prisma.sql`AND ${schemeTermSql(schemes)}` : Prisma.empty}
-          ),
+          WITH entry AS MATERIALIZED (${entry}),
           per_asset AS (
             SELECT a.id, bit_or(entry.bit) AS bits
-            FROM assets a JOIN asset_terms at ON at.asset_id = a.id
-            JOIN entry ON entry.id = at.term_id
-            WHERE ${match} AND ${inside} AND at.gone_at IS NULL
+            FROM assets a JOIN ${links} l ON l.asset_id = a.id
+            JOIN entry ON entry.id = l.ref_id
+            WHERE ${match} AND ${inside}
             GROUP BY a.id
           ),
           placed AS (

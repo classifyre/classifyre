@@ -65,6 +65,18 @@ export class SearchAssetsFiltersDto extends OmitType(QueryAssetsDto, [
   scheme?: string[];
 
   @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Data Products, by slug: the tables they read and the ones they publish. Retired products have none.',
+    example: ['daily-revenue'],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  product?: string[];
+
+  @ApiPropertyOptional({
     enum: ['BINDING', 'DECLARED', 'MANUAL', 'SUGGESTED', 'MENTION'],
     isArray: true,
     description: 'With term: only links by these methods.',

@@ -8008,7 +8008,7 @@
     },
     "/explore/overview/overlay": {
       "post": {
-        "description": "For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.",
+        "description": "For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; which Data Products read or publish them; or how many of their assets are the same as another, and between which cards.",
         "operationId": "ExploreController_overlay",
         "parameters": [],
         "requestBody": {
@@ -8033,7 +8033,7 @@
             }
           }
         },
-        "summary": "The glossary or the duplicates of the cards on the map",
+        "summary": "The glossary, Data Products or duplicates of the cards on the map",
         "tags": [
           "explore"
         ]
@@ -21709,6 +21709,16 @@
               "type": "string"
             }
           },
+          "product": {
+            "description": "Data Products, by slug: the tables they read and the ones they publish. Retired products have none.",
+            "example": [
+              "daily-revenue"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "meaningMethod": {
             "type": "array",
             "description": "With term: only links by these methods.",
@@ -32509,6 +32519,7 @@
             "type": "string",
             "enum": [
               "glossary",
+              "products",
               "duplicates"
             ],
             "description": "What to lay over the level."
@@ -32535,7 +32546,7 @@
           },
           "key": {
             "type": "string",
-            "description": "The value to filter by: a term key for `assets.term`, or a scheme for `assets.scheme`."
+            "description": "The value to filter by: a term key for `assets.term`, a scheme for `assets.scheme`, or a slug for `assets.product`."
           },
           "label": {
             "type": "string",
@@ -32545,7 +32556,8 @@
             "type": "string",
             "enum": [
               "CONCEPT",
-              "ENTITY"
+              "ENTITY",
+              "PRODUCT"
             ]
           },
           "entityType": {
@@ -32623,6 +32635,7 @@
             "type": "string",
             "enum": [
               "glossary",
+              "products",
               "duplicates"
             ]
           },
@@ -32630,10 +32643,11 @@
             "type": "string",
             "enum": [
               "scheme",
-              "term"
+              "term",
+              "product"
             ],
             "nullable": true,
-            "description": "What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Null for duplicates."
+            "description": "What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Data Products for `products`. Null for duplicates."
           },
           "assets": {
             "type": "number",

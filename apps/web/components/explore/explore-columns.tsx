@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
-  Columns3,
   CornerUpLeft,
   ExternalLink,
   Focus,
@@ -21,8 +20,7 @@ import {
 } from "@workspace/case-board/explore";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { cn } from "@workspace/ui/lib/utils";
+import { Segmented } from "@/components/discover/segmented";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { columnAssetIds, constantOf, EXPLORE_COLUMNS_MAX, indirectOf, type ExploreColumnMode } from "@/lib/explore";
@@ -63,88 +61,43 @@ export function useColumnsFor(assetIds: readonly string[], enabled: boolean) {
 }
 
 /**
- * Columns, in the top bar: on (tables on the lineage band drawn as cards
+ * Columns, in the toolbar: on (tables on the lineage band drawn as cards
  * with their columns, other assets as cards with their name), only (just
- * what column lines connect; off where there are none, with why), or off
- * (square nodes). On by default.
+ * what column lines connect; off where there are none), or off (square
+ * nodes). On by default.
  */
 export function ColumnsSwitch({
   mode,
   onMode,
   links,
-  loading,
 }: {
   mode: ExploreColumnMode;
   onMode: (mode: ExploreColumnMode) => void;
   /** Column lines on the canvas. */
   links: number;
-  loading: boolean;
 }) {
   const { t } = useTranslation();
-  const none = !loading && links === 0;
-  const options: { value: ExploreColumnMode; label: string; hint: string }[] = [
-    { value: "auto", label: t("explore.columns.on"), hint: t("explore.columns.onHint") },
-    { value: "only", label: t("explore.columns.only"), hint: t("explore.columns.onlyHint") },
-    { value: "off", label: t("explore.columns.off"), hint: t("explore.columns.offHint") },
-  ];
+  const none = links === 0;
   return (
-    <div
-      role="group"
-      aria-label={t("explore.columns.groupLabel")}
-      className={cn(
-        "flex h-9 shrink-0 items-stretch overflow-hidden rounded-[4px] border-2 border-border bg-card",
-      )}
-      data-testid="explore-columns-switch"
-    >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="flex items-center gap-1.5 border-r-2 border-border px-2.5">
-            <Columns3 className="size-3.5 shrink-0" aria-hidden />
-            <span className="hidden font-mono text-[10px] tracking-[0.12em] uppercase @5xl/topbar:inline">
-              {t("explore.columns.label")}
-            </span>
-            {links > 0 && (
-              <span className="font-mono text-[13px] font-bold tabular-nums" data-testid="explore-columns-count">
-                {links}
-              </span>
-            )}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" className="max-w-[300px]">
-          {none ? (
-            <>
-              <p className="font-semibold">{t("explore.columns.none")}</p>
-              <p>{t("explore.columns.noneHint")}</p>
-            </>
-          ) : (
-            t("explore.columns.count", { count: links })
-          )}
-        </TooltipContent>
-      </Tooltip>
-      {options.map((o) => (
-        <Tooltip key={o.value}>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-pressed={mode === o.value}
-              disabled={none && o.value === "only"}
-              onClick={() => onMode(o.value)}
-              className={cn(
-                "px-2.5 font-mono text-[11px] font-semibold transition-colors disabled:cursor-default",
-                "[&:not(:nth-child(2))]:border-l-2 [&:not(:nth-child(2))]:border-border",
-                (none && mode === "only" ? "auto" : mode) === o.value
-                  ? "bg-foreground text-background"
-                  : "enabled:hover:bg-muted",
-              )}
-              data-testid={`explore-columns-${o.value}`}
-            >
-              {o.label}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">{o.hint}</TooltipContent>
-        </Tooltip>
-      ))}
-    </div>
+    <Segmented<ExploreColumnMode>
+      label={t("explore.columns.label")}
+      value={none && mode === "only" ? "auto" : mode}
+      onChange={onMode}
+      options={[
+        { value: "auto", label: t("explore.columns.on"), hint: t("explore.columns.onHint"), testId: "explore-columns-auto" },
+        {
+          value: "only",
+          label: t("explore.columns.only"),
+          hint: none
+            ? `${t("explore.columns.none")}. ${t("explore.columns.noneHint")}`
+            : `${t("explore.columns.onlyHint")} ${t("explore.columns.count", { count: links })}`,
+          disabled: none,
+          testId: "explore-columns-only",
+        },
+        { value: "off", label: t("explore.columns.off"), hint: t("explore.columns.offHint"), testId: "explore-columns-off" },
+      ]}
+      testId="explore-columns-switch"
+    />
   );
 }
 
@@ -305,7 +258,7 @@ export function ColumnTrace({
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3 text-[11px]">
         {onCanvas.has(assetId) && (
-          <a href={openHref(assetId)} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline">
+          <a href={openHref(assetId)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline">
             <ExternalLink className="size-3" aria-hidden />
             {t("explore.columns.trace.openTable")}
           </a>

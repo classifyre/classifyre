@@ -163,22 +163,6 @@ export function viewCount(view: ExploreViewName, res: ExploreNeighbourhoodRespon
   return neighbours.size;
 }
 
-/**
- * Whether two views would draw the same neighbours. The guide offers only a
- * view that adds something: "Lineage" over links alone is "All connected" again.
- */
-export function sameNeighbours(a: ExploreViewName, b: ExploreViewName, res: ExploreNeighbourhoodResponseDto): boolean {
-  const shown = (view: ExploreViewName) => {
-    const kinds = new Set(VIEW_KINDS[view]);
-    return res.nodes
-      .filter((n) => n.side !== "seed" && (n.kinds as ExploreKind[]).some((k) => kinds.has(k)))
-      .map((n) => n.id)
-      .sort()
-      .join(",");
-  };
-  return shown(a) === shown(b);
-}
-
 type Translate = (key: TranslationKey, values?: Record<string, string | number>) => string;
 
 /** "copy_of" → "copy of"; "TRANSFORM" → "transform". */
