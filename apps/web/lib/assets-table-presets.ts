@@ -63,8 +63,8 @@ const EVERY_CONTROL: readonly AssetsTableControl[] = [
 /**
  * What each list shows. The scanned list is about findings; the governed one
  * about who answers for an asset and how good it is; a shared dataset has no
- * source, scan or findings worth a column; the explore list (under the map)
- * is the scanned list whole.
+ * source, scan or findings worth a column; the explore map takes the filters
+ * and draws the rows itself.
  */
 export const ASSETS_TABLE_PRESETS = {
   all: { columns: EVERY_COLUMN, controls: EVERY_CONTROL },
@@ -80,8 +80,17 @@ export const ASSETS_TABLE_PRESETS = {
     ],
     controls: ["searchMode", "source", "schema", "governance", "export"],
   },
-  // Under the map: the scanned list whole, every filter of it drawn there too.
-  explore: { columns: EVERY_COLUMN, controls: EVERY_CONTROL },
+  // Over the map, the filters alone: its levels are the source and the schema.
+  explore: {
+    columns: [],
+    controls: [
+      "searchMode",
+      "severity",
+      "detectors",
+      "assetStatus",
+      "governance",
+    ],
+  },
 } satisfies Record<
   string,
   {

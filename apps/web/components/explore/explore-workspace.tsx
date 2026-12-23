@@ -208,6 +208,7 @@ export function ExploreWorkspace({
   duplicates,
   rootLabel,
   embedded = false,
+  onZoomedOut,
 }: {
   mode?: ExploreMode;
   assetId?: string;
@@ -222,10 +223,12 @@ export function ExploreWorkspace({
   rootLabel?: string;
   /**
    * The page view inside another page (the assets page's Explore tab): a
-   * framed map, the view kept in the address beside the page's own keys,
-   * and no start page of its own — the asset list below is where to start.
+   * framed map filling what its flex parent leaves, the view kept in the
+   * address beside the page's own keys, and no start page of its own — the map it came from is where to start.
    */
   embedded?: boolean;
+  /** Zoomed out well past everything drawn: back to where this came from. */
+  onZoomedOut?: () => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -601,7 +604,6 @@ export function ExploreWorkspace({
 
   const actions = onPage ? (
     <>
-      {embedded && <SavedViewsMenu current={view.saved} onOpen={(id) => go({ saved: id })} />}
       {!empty && (
       <>
         <Button
@@ -705,7 +707,7 @@ export function ExploreWorkspace({
         // case board, a screen tall, no box around it (a rule above and below
         // only). It keeps to its page's width; pages pad differently.
         embedded
-          ? "h-[min(76vh,820px)] min-h-[520px] rounded-[4px] border-2 border-border"
+          ? "min-h-0 flex-1 rounded-[4px] border-2 border-border"
           : onPage
             ? "-mx-4 -mt-2 -mb-4 min-h-[480px]"
             : "h-[calc(100dvh-7rem)] min-h-[560px] border-y-2 border-border",
@@ -794,6 +796,7 @@ export function ExploreWorkspace({
                     highlight={highlight}
                     onMenuTarget={setMenuTarget}
                     onWalk={onPage ? addSeed : dive}
+                    onZoomedOut={onZoomedOut}
                     onLink={(from, to) => setLinkPair({ from, to })}
                     iconFor={getAssetKindIcon}
                     words={words}

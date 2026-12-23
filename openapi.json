@@ -7975,7 +7975,7 @@
     },
     "/explore/overview": {
       "post": {
-        "description": "The asset list's filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.",
+        "description": "The asset list's filter (the sections of POST /search/assets, without paging) as a map read one level at a time: the sources, the schemas of a source, or the assets of a schema (`at`). Lineage is summed between the nodes shown, and what the level is linked to elsewhere comes along as an `outside` node. A large level has a node for its most connected part; `more` says how many have none, `rest` names the sources or schemas, and POST /search/assets pages through the assets.",
         "operationId": "ExploreController_overview",
         "parameters": [],
         "requestBody": {
@@ -32207,61 +32207,47 @@
           "semantic": {
             "$ref": "#/components/schemas/SemanticFindingsSearchDto"
           },
-          "expand": {
-            "description": "Nodes opened in place: `s:<sourceId>`, `g:<sourceId>/<schema>`, `b:<sourceId>/<schema>/<bucket>`. Omitted: the server opens what fits and says so in `expanded`.",
+          "at": {
+            "type": "string",
+            "description": "The place to show: `s:<sourceId>` or `g:<sourceId>/<schema>`. Omitted: everything. A level with a single choice is skipped; the answer says where it is in `at`."
+          },
+          "pick": {
+            "description": "Asset ids that must have a card, with what is next to them, when the level has more assets than cards.",
             "type": "array",
             "items": {
               "type": "string"
             }
-          },
-          "connectedOnly": {
-            "type": "boolean",
-            "description": "Draw only assets with lineage. The others stay counted on their groups; an asset drawn as itself is left out without it."
           }
         }
       },
-      "ExploreOverviewNodeDto": {
+      "ExploreOverviewStepDto": {
         "type": "object",
         "properties": {
           "key": {
-            "type": "string",
-            "description": "`s:`, `g:`, `b:` or `a:` key; see the request."
+            "type": "string"
           },
           "kind": {
             "type": "string",
             "enum": [
               "source",
-              "schema",
-              "bucket",
-              "asset"
+              "schema"
             ]
           },
           "label": {
-            "type": "string",
-            "description": "The source's name, the schema (empty: none), the bucket's first letter, or the asset's name."
-          },
-          "sourceId": {
             "type": "string"
-          },
-          "schema": {
-            "type": "string",
-            "nullable": true
-          },
-          "bucket": {
-            "type": "string",
-            "nullable": true
-          },
-          "assetId": {
-            "type": "string",
-            "nullable": true
-          },
-          "assetType": {
-            "type": "string",
-            "nullable": true
-          },
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "label"
+        ]
+      },
+      "ExploreOverviewCountsDto": {
+        "type": "object",
+        "properties": {
           "total": {
-            "type": "number",
-            "description": "Matching assets inside (1 for an asset)."
+            "type": "number"
           },
           "connected": {
             "type": "number",
@@ -32273,17 +32259,91 @@
           }
         },
         "required": [
+          "total",
+          "connected",
+          "findings"
+        ]
+      },
+      "ExploreOverviewNodeDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "`s:`, `g:` or `a:` key; see the request. `o:` for `places`."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "source",
+              "schema",
+              "asset",
+              "places"
+            ],
+            "description": "`places` is the outside places without a card of their own, as one."
+          },
+          "label": {
+            "type": "string",
+            "description": "The source's name, the schema (empty: none), or the asset's name."
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assetType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The asset's kind, or the source's type."
+          },
+          "total": {
+            "type": "number",
+            "description": "Matching assets inside (1 for an asset); for `places`, how many places."
+          },
+          "connected": {
+            "type": "number",
+            "description": "Of those, how many have lineage."
+          },
+          "findings": {
+            "type": "number",
+            "description": "Of those, how many have open findings; for an asset, its open findings."
+          },
+          "upstream": {
+            "type": "number",
+            "description": "For an asset: how many assets feed it, shown or not."
+          },
+          "downstream": {
+            "type": "number",
+            "description": "For an asset: how many assets it feeds, shown or not."
+          },
+          "outside": {
+            "type": "boolean",
+            "description": "Not on this level, but linked to something that is."
+          }
+        },
+        "required": [
           "key",
           "kind",
           "label",
           "sourceId",
+          "sourceName",
           "schema",
-          "bucket",
           "assetId",
           "assetType",
           "total",
           "connected",
-          "findings"
+          "findings",
+          "upstream",
+          "downstream",
+          "outside"
         ]
       },
       "ExploreOverviewEdgeDto": {
@@ -32297,7 +32357,7 @@
           },
           "count": {
             "type": "number",
-            "description": "Lineage edges summed between the two nodes."
+            "description": "Lineage links summed between the two nodes."
           }
         },
         "required": [
@@ -32311,24 +32371,56 @@
         "properties": {
           "total": {
             "type": "number",
-            "description": "How many assets the filter matches."
+            "description": "How many assets the filter matches, everywhere."
           },
           "ranked": {
             "type": "boolean",
             "description": "True when a search ranks rather than filters: the map holds its best matches."
           },
-          "expanded": {
-            "description": "The nodes opened for this answer.",
+          "at": {
+            "type": "string",
+            "nullable": true,
+            "description": "The place shown; null for everything."
+          },
+          "shows": {
+            "type": "string",
+            "enum": [
+              "source",
+              "schema",
+              "asset"
+            ]
+          },
+          "trail": {
+            "description": "The way down to the place shown.",
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ExploreOverviewStepDto"
             }
+          },
+          "level": {
+            "description": "The matches in the place shown.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExploreOverviewCountsDto"
+              }
+            ]
           },
           "nodes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExploreOverviewNodeDto"
             }
+          },
+          "rest": {
+            "description": "Sources or schemas of the level without a card.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverviewNodeDto"
+            }
+          },
+          "more": {
+            "type": "number",
+            "description": "How many sources, schemas or assets of the level have no card."
           },
           "edges": {
             "type": "array",
@@ -32340,8 +32432,13 @@
         "required": [
           "total",
           "ranked",
-          "expanded",
+          "at",
+          "shows",
+          "trail",
+          "level",
           "nodes",
+          "rest",
+          "more",
           "edges"
         ]
       },

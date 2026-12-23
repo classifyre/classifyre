@@ -46,6 +46,8 @@ export interface TableCardProps<C extends TableCardColumn = TableCardColumn> {
   collapseTestId?: string;
   /** Far zoom: the name alone. */
   compact?: boolean;
+  /** While compact, stay as high as the node: lines still meet the card, and the name has room to be read. */
+  compactFill?: boolean;
   selected?: boolean;
   /** Width fixed to the card's width (the canvas laid it out), not a minimum. */
   fixedWidth?: boolean;
@@ -137,6 +139,7 @@ function TableCardInner<C extends TableCardColumn>(props: TableCardProps<C>) {
     expandLabel = "Expand",
     collapseTestId,
     compact,
+    compactFill,
     selected,
     fixedWidth,
     className,
@@ -164,6 +167,7 @@ function TableCardInner<C extends TableCardColumn>(props: TableCardProps<C>) {
       <div
         className={cn(
           "flex min-h-[52px] flex-col justify-center rounded-xs border border-border bg-card px-3 py-2 text-card-foreground",
+          compactFill && "h-full",
           selected && "outline-2 outline-[var(--cb-select)] outline-offset-1",
           className,
         )}
@@ -172,12 +176,19 @@ function TableCardInner<C extends TableCardColumn>(props: TableCardProps<C>) {
         data-lod="compact"
         {...dataAttributes}
       >
-        <div className="flex items-center gap-1.5">
-          <span className="truncate font-mono text-sm font-bold">{title}</span>
+        <div className={cn("flex items-center gap-1.5", compactFill && "flex-wrap")}>
+          <span
+            className={cn(
+              "font-mono font-bold",
+              compactFill ? "line-clamp-3 break-all text-[26px] leading-tight" : "truncate text-sm",
+            )}
+          >
+            {title}
+          </span>
           {chip}
           {marks}
         </div>
-        {prefix && <div className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">{prefix}</div>}
+        {prefix && <div className={cn("mt-0.5 truncate font-mono text-muted-foreground", compactFill ? "text-lg" : "text-[10px]")}>{prefix}</div>}
         <HiddenHandles columns={columns} />
       </div>
     );

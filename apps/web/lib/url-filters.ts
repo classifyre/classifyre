@@ -31,9 +31,11 @@ export function useUrlParams() {
    * - `string`              → set a single value
    * - `string[]`            → set multiple values (repeated keys: ?k=a&k=b)
    * - `[]` (empty array)    → delete the key
+   *
+   * `history`: "push" for a step the Back button should undo.
    */
   const setParams = useCallback(
-    (updates: Record<string, string | string[] | null | undefined>) => {
+    (updates: Record<string, string | string[] | null | undefined>, history: "replace" | "push" = "replace") => {
       const { router, pathname, searchParams } = latest.current;
       const params = new URLSearchParams(searchParams.toString());
 
@@ -47,7 +49,7 @@ export function useUrlParams() {
       }
 
       const qs = params.toString();
-      router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+      router[history](`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
     },
     [], // intentionally empty — uses `latest` ref
   );

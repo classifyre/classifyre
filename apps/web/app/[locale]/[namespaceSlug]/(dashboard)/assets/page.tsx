@@ -24,7 +24,8 @@ import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
  */
 const TABLE_PARAMS = [
   ...EXPLORE_URL_KEYS,
-  "open",
+  "at",
+  "pick",
   "state",
   "promoted",
   "q",
@@ -40,11 +41,11 @@ const TABLE_PARAMS = [
 ] as const;
 
 /**
- * Discover Assets, three ways (`?tab=`): Raw — the entrance: everything
- * scanned; Governed — what someone owns, scanned or shared, with its usage;
- * Explore — the map of every asset the list under it matches, clusters that
- * open in place, with lineage between them. Each is the same asset list; the dashboard's numbers
- * open them with the same filter (`?governance=`, `?responsible=me`).
+ * Discover Assets, three ways (`?tab=`): Explore — the entrance: a map of the
+ * assets, one level at a time, with the lineage between them; Raw — everything
+ * scanned; Governed — what someone owns, scanned or shared, with its usage.
+ * Raw and Governed are the same asset list; the dashboard's numbers open it
+ * with the same filter (`?governance=`, `?responsible=me`).
  *
  * The tab follows the URL rather than leading it, so the list of the tab
  * switched to mounts on the cleared filters, not on the last tab's.
@@ -61,7 +62,7 @@ export default function AssetsPage() {
     param ?? "",
   )
     ? (param as AssetsTab)
-    : "raw";
+    : "explore";
 
   const switchTab = (next: string) => {
     if (next === tab) return;
@@ -72,7 +73,7 @@ export default function AssetsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className={tab === "explore" ? "space-y-3" : "space-y-6"}>
       <div className="flex flex-wrap items-center gap-3">
         <FileText className="size-7" />
         <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
@@ -89,8 +90,8 @@ export default function AssetsPage() {
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={switchTab} className="gap-6">
-        <AssetTabCards overview={overview.data} />
+      <Tabs value={tab} onValueChange={switchTab} className={tab === "explore" ? "gap-3" : "gap-6"}>
+        <AssetTabCards overview={overview.data} compact={tab === "explore"} />
         <TabsContent value="raw">
           <RawAssetsView statsToken={statsToken} />
         </TabsContent>

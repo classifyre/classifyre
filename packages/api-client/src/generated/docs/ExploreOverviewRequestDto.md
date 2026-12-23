@@ -10,8 +10,8 @@ Name | Type
 `findings` | [SearchFindingsFiltersDto](SearchFindingsFiltersDto.md)
 `options` | [SearchAssetsOptionsDto](SearchAssetsOptionsDto.md)
 `semantic` | [SemanticFindingsSearchDto](SemanticFindingsSearchDto.md)
-`expand` | Array&lt;string&gt;
-`connectedOnly` | boolean
+`at` | string
+`pick` | Array&lt;string&gt;
 
 ## Example
 
@@ -24,8 +24,8 @@ const example = {
   "findings": null,
   "options": null,
   "semantic": null,
-  "expand": null,
-  "connectedOnly": null,
+  "at": null,
+  "pick": null,
 } satisfies ExploreOverviewRequestDto
 
 console.log(example)

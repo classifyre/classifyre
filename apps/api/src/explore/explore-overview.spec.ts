@@ -1,186 +1,204 @@
 import {
-  CLUSTER_SPLIT,
-  bucketOf,
-  chooseDefaultExpansion,
+  CARDS,
+  chooseGroups,
   overviewKey,
   parseOverviewKey,
-  toOverviewResponse,
+  resolveLevel,
+  shownEdges,
+  type LevelGroup,
+  type OverviewNode,
 } from './explore-overview';
 
+const group = (
+  sourceId: string,
+  schema: string | null,
+  total: number,
+): LevelGroup => ({
+  sourceId,
+  sourceName: sourceId.toUpperCase(),
+  sourceType: 'POSTGRESQL',
+  schema,
+  total,
+  connected: 0,
+  findings: 0,
+});
+
+const node = (key: string, over: Partial<OverviewNode> = {}): OverviewNode => ({
+  key,
+  kind: 'schema',
+  label: key,
+  sourceId: 's1',
+  sourceName: 'S1',
+  schema: null,
+  assetId: null,
+  assetType: null,
+  total: 1,
+  connected: 0,
+  findings: 0,
+  upstream: 0,
+  downstream: 0,
+  outside: false,
+  ...over,
+});
+
 describe('overview keys', () => {
-  it('round-trips each kind of node', () => {
-    const cases = [
+  it('round-trips each kind of place', () => {
+    const keys = [
       overviewKey.source('s1'),
-      overviewKey.schema('s1', 'sales'),
+      overviewKey.schema('s1', 'raw/01'),
       overviewKey.schema('s1', null),
-      overviewKey.bucket('s1', 'raw/01', 'o'),
       overviewKey.asset('a1'),
     ];
-    expect(cases).toEqual([
-      's:s1',
-      'g:s1/sales',
-      'g:s1/',
-      'b:s1/raw/01/o',
-      'a:a1',
-    ]);
-    expect(cases.map(parseOverviewKey)).toEqual([
-      {
-        kind: 'source',
-        sourceId: 's1',
-        schema: null,
-        bucket: null,
-        assetId: null,
-      },
-      {
-        kind: 'schema',
-        sourceId: 's1',
-        schema: 'sales',
-        bucket: null,
-        assetId: null,
-      },
-      {
-        kind: 'schema',
-        sourceId: 's1',
-        schema: null,
-        bucket: null,
-        assetId: null,
-      },
-      {
-        kind: 'bucket',
-        sourceId: 's1',
-        schema: 'raw/01',
-        bucket: 'o',
-        assetId: null,
-      },
-      {
-        kind: 'asset',
-        sourceId: null,
-        schema: null,
-        bucket: null,
-        assetId: 'a1',
-      },
+    expect(keys).toEqual(['s:s1', 'g:s1/raw/01', 'g:s1/', 'a:a1']);
+    expect(keys.map(parseOverviewKey)).toEqual([
+      { kind: 'source', sourceId: 's1', schema: null, assetId: null },
+      { kind: 'schema', sourceId: 's1', schema: 'raw/01', assetId: null },
+      { kind: 'schema', sourceId: 's1', schema: null, assetId: null },
+      { kind: 'asset', sourceId: null, schema: null, assetId: 'a1' },
     ]);
   });
 
-  it('rejects what is not a key', () => {
-    expect(parseOverviewKey('x:1')).toBeNull();
-    expect(parseOverviewKey('g:no-slash')).toBeNull();
+  it('is null for anything that is not a key', () => {
+    for (const key of ['', 's:', 'g:', 'g:/x', 'x:1', 'nonsense']) {
+      expect(parseOverviewKey(key)).toBeNull();
+    }
   });
 });
 
-describe('bucketOf', () => {
-  it('buckets a table by its own name, not its schema-qualified one', () => {
-    expect(bucketOf('scale.raw_01.Orders_0001', 'raw_01')).toBe('o');
-    expect(bucketOf('docs/2024/report.pdf', null)).toBe('r');
-    expect(bucketOf('scale.raw_01.0042_x', 'raw_01')).toBe('0-9');
-    expect(bucketOf('scale.raw_01._tmp', 'raw_01')).toBe('#');
-  });
-});
-
-describe('chooseDefaultExpansion', () => {
-  const group = (sourceId: string, schema: string | null, total: number) => ({
-    sourceId,
-    schema,
-    total,
-  });
-
-  it('opens everything for a small workspace', () => {
-    expect(
-      chooseDefaultExpansion([group('s1', 'a', 200), group('s2', null, 100)]),
-    ).toEqual(['s:s1', 'g:s1/a', 's:s2', 'g:s2/']);
-  });
-
-  it('opens the sources down to their schemas when the schemas fit', () => {
-    const groups = Array.from({ length: 200 }, (_, i) =>
-      group(`s${i % 20}`, `schema_${i}`, 200),
-    );
-    const opened = chooseDefaultExpansion(groups);
-    expect(opened.filter((k) => k.startsWith('s:'))).toHaveLength(20);
-    expect(opened.filter((k) => k.startsWith('g:'))).toHaveLength(0);
-  });
-
-  it('shows the sources alone when the schemas are too many', () => {
-    const groups = Array.from({ length: 2000 }, (_, i) =>
-      group(`s${i % 40}`, `schema_${i}`, 20),
-    );
-    expect(chooseDefaultExpansion(groups)).toEqual([]);
-  });
-
-  it('opens a single source whatever it holds', () => {
-    const groups = Array.from({ length: 2000 }, (_, i) =>
-      group('only', `schema_${i}`, 20),
-    );
-    expect(chooseDefaultExpansion(groups)).toEqual(['s:only']);
-  });
-
-  it('keeps a schema above the split shut even in a small workspace', () => {
-    expect(
-      chooseDefaultExpansion([group('s1', 'big', CLUSTER_SPLIT + 1)]),
-    ).toEqual(['s:s1']);
-  });
-});
-
-describe('toOverviewResponse', () => {
-  it('names each node and drops lineage inside one node', () => {
-    const response = toOverviewResponse({
-      total: 3,
-      ranked: false,
-      expanded: ['s:s1'],
-      nodeRows: [
-        {
-          k: 'g:s1/sales',
-          name: null,
-          asset_type: null,
-          total: 2,
-          connected: 2,
-          findings: 1,
-        },
-        {
-          k: 'a:a9',
-          name: 'x.y.z',
-          asset_type: 'table',
-          total: 1,
-          connected: 1,
-          findings: 0,
-          source_id: 's2',
-          schema_name: 'y',
-        },
-      ],
-      edgeRows: [
-        { from_key: 'g:s1/sales', to_key: 'a:a9', count: 4 },
-        { from_key: 'g:s1/sales', to_key: 'g:s1/sales', count: 1 },
+describe('resolveLevel', () => {
+  it('starts at the sources, and goes to schemas, then assets', () => {
+    const groups = [
+      group('s1', 'a', 100),
+      group('s1', 'b', 100),
+      group('s2', 'c', 100),
+    ];
+    expect(resolveLevel(null, groups)).toMatchObject({
+      at: null,
+      shows: 'source',
+      trail: [],
+    });
+    expect(resolveLevel('s:s1', groups)).toMatchObject({
+      at: 's:s1',
+      shows: 'schema',
+      trail: [{ key: 's:s1', kind: 'source', label: 'S1' }],
+    });
+    expect(resolveLevel('g:s1/a', groups)).toMatchObject({
+      at: 'g:s1/a',
+      shows: 'asset',
+      sourceId: 's1',
+      schema: 'a',
+      trail: [
+        { key: 's:s1', kind: 'source', label: 'S1' },
+        { key: 'g:s1/a', kind: 'schema', label: 'a' },
       ],
     });
-    expect(response.nodes).toEqual([
-      {
-        key: 'g:s1/sales',
-        kind: 'schema',
-        label: 'sales',
+  });
+
+  it('skips a level with one choice', () => {
+    // One source: straight to its schemas.
+    expect(
+      resolveLevel(null, [group('s1', 'a', 100), group('s1', 'b', 100)]),
+    ).toMatchObject({ at: 's:s1', shows: 'schema' });
+    // One schema, or none: straight to the assets, and "no schema" is no step.
+    const files = [group('s1', null, 5000), group('s2', 'c', 100)];
+    for (const at of ['s:s1', 'g:s1/']) {
+      expect(resolveLevel(at, files)).toMatchObject({
+        shows: 'asset',
         sourceId: 's1',
-        schema: 'sales',
-        bucket: null,
-        assetId: null,
-        assetType: null,
-        total: 2,
-        connected: 2,
-        findings: 1,
-      },
-      {
-        key: 'a:a9',
-        kind: 'asset',
-        label: 'x.y.z',
-        sourceId: 's2',
-        schema: 'y',
-        bucket: null,
-        assetId: 'a9',
-        assetType: 'table',
-        total: 1,
-        connected: 1,
-        findings: 0,
-      },
-    ]);
-    expect(response.edges).toEqual([
-      { from: 'g:s1/sales', to: 'a:a9', count: 4 },
-    ]);
+        trail: [{ key: 's:s1', kind: 'source', label: 'S1' }],
+      });
+    }
+  });
+
+  it('shows the assets at once where they fit one screen', () => {
+    const groups = [group('s1', 'a', 20), group('s1', 'b', 20)];
+    expect(
+      resolveLevel('s:s1', [...groups, group('s2', 'c', 1)]),
+    ).toMatchObject({ shows: 'asset', sourceId: 's1', schema: undefined });
+    // Everything, across sources.
+    expect(
+      resolveLevel(null, [group('s1', 'a', 20), group('s2', 'b', 20)]),
+    ).toMatchObject({ at: null, shows: 'asset', sourceId: null });
+    expect(
+      resolveLevel(null, [group('s1', 'a', 20), group('s2', 'b', 21)]),
+    ).toMatchObject({ shows: 'source' });
+  });
+
+  it('keeps a place the filter no longer matches, named', () => {
+    const level = resolveLevel(
+      'g:s9/old',
+      [group('s1', 'a', 100)],
+      new Map([['s9', 'Archive']]),
+    );
+    expect(level).toMatchObject({ at: 'g:s9/old', shows: 'asset' });
+    expect(level.trail.map((step) => step.label)).toEqual(['Archive', 'old']);
+  });
+
+  it('starts over for an address that names no place', () => {
+    const groups = [group('s1', 'a', 100), group('s2', 'b', 100)];
+    for (const at of ['a:x', 'b:old/bucket/a', 'nonsense']) {
+      expect(resolveLevel(at, groups)).toMatchObject({ at: null });
+    }
+  });
+});
+
+describe('chooseGroups', () => {
+  it('gives every group a card while they fit', () => {
+    const nodes = Array.from({ length: 60 }, (_, i) => node(`g:s1/${i}`));
+    expect(chooseGroups(nodes)).toEqual({ cards: nodes, rest: [] });
+  });
+
+  it('keeps the most connected beyond that, and hands back the rest', () => {
+    const nodes = Array.from({ length: 61 }, (_, i) =>
+      node(`g:s1/${i}`, { connected: i === 60 ? 5 : 0, total: 61 - i }),
+    );
+    const { cards, rest } = chooseGroups(nodes);
+    expect(cards).toHaveLength(CARDS);
+    expect(rest).toHaveLength(21);
+    expect(cards[0].key).toBe('g:s1/60');
+    expect(cards[1].key).toBe('g:s1/0');
+  });
+});
+
+describe('shownEdges', () => {
+  const places = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      node(`s:o${i}`, { kind: 'source', outside: true }),
+    );
+
+  it('drops what does not touch the level, or has no card', () => {
+    const { edges, nodes } = shownEdges(
+      [node('g:s1/a'), ...places(2)],
+      [
+        { from: 's:o0', to: 'g:s1/a', count: 2 },
+        { from: 's:o0', to: 's:o1', count: 9 },
+        { from: 'g:s1/a', to: 'g:s1/unshown', count: 1 },
+        { from: 'g:s1/a', to: 'g:s1/a', count: 1 },
+      ],
+    );
+    expect(edges).toEqual([{ from: 's:o0', to: 'g:s1/a', count: 2 }]);
+    // A place nothing on the level touches has no card either.
+    expect(nodes.map((n) => n.key)).toEqual(['g:s1/a', 's:o0']);
+  });
+
+  it('sums the places beyond twelve into one card', () => {
+    const { nodes, edges } = shownEdges(
+      [node('g:s1/a'), ...places(14)],
+      places(14).map((p, i) => ({ from: p.key, to: 'g:s1/a', count: i + 1 })),
+    );
+    const outside = nodes.filter((n) => n.outside);
+    expect(outside).toHaveLength(12);
+    // The least linked three: 1 + 2 + 3 links.
+    expect(outside.at(-1)).toMatchObject({
+      key: 'o:',
+      kind: 'places',
+      total: 3,
+    });
+    expect(edges.find((e) => e.from === 'o:')).toEqual({
+      from: 'o:',
+      to: 'g:s1/a',
+      count: 6,
+    });
+    expect(edges.reduce((sum, e) => sum + e.count, 0)).toBe(105);
   });
 });

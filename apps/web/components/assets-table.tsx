@@ -7,17 +7,14 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
 import { formatDate, formatRelative, formatShortUTC } from "@/lib/date";
 import {
   ChevronDown,
   ChevronRight,
-  Compass,
   Filter,
   Loader2,
-  Plus,
   X,
 } from "lucide-react";
 import {
@@ -40,7 +37,6 @@ import {
 } from "@workspace/api-client";
 import {
   Button,
-  Checkbox,
   EmptyState,
   Pagination,
   PaginationContent,
@@ -99,8 +95,6 @@ import { GovernanceBadge } from "@/components/governance/governance-badge";
 import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
 import { DataProductTypeBadge } from "@/components/data-products/data-product-badges";
-import type { ExploreViewName } from "@/lib/explore";
-import { EXPLORE_MAX_SEEDS } from "@/lib/explore";
 import type { AssetKind } from "@/lib/dashboard-links";
 import {
   GOVERNANCE_FILTER_VALUES,
@@ -138,25 +132,10 @@ type AssetsTableProps = {
   defaultGovernance?: (typeof GOVERNANCE_FILTER_VALUES)[number];
   /** Which columns and filters show: the assets page's tabs each need others. */
   preset?: AssetsTablePreset;
-  /** Explore one row (or a pair it stands for), or several picked together. */
-  onExplore?: (assetIds: string[], view: ExploreViewName | null) => void;
-  /** Add the picked rows to what the map already shows. */
-  onAddToMap?: (assetIds: string[]) => void;
-  /** Assets drawn on the map right now: their rows are marked. */
-  onMap?: ReadonlySet<string>;
-  /** First in the filter bar. */
-  toolbar?: ReactNode;
-  /**
-   * Told the list's question whenever its filters change (not its page): the
-   * Explore map draws the same set.
-   */
+  /** Only the filter bar: the Explore map draws the rows its own way. */
+  filtersOnly?: boolean;
+  /** Told the filters' question whenever they change (not the page). */
   onRequestChange?: (request: SearchAssetsRequestInputDto) => void;
-  /**
-   * Narrow the list from outside (the map's "Show in list"): when `at`
-   * changes, the source filter becomes `sourceId`, and the schema filter
-   * `[schema]` ("" for none) — or is cleared when `schema` is undefined.
-   */
-  narrowTo?: { sourceId: string; schema?: string | null; at: number } | null;
 };
 
 type FilterDraft = {
@@ -525,12 +504,8 @@ export function AssetsTable({
   kind,
   defaultGovernance,
   preset = "all",
-  onExplore,
-  onAddToMap,
-  onMap,
-  toolbar,
+  filtersOnly = false,
   onRequestChange,
-  narrowTo,
 }: AssetsTableProps) {
   const governanceDefault: string = defaultGovernance ?? ALL;
   const presetConfig: {
@@ -544,14 +519,6 @@ export function AssetsTable({
     (columns as readonly string[]).includes(column);
   const has = (control: AssetsTableControl) =>
     (controls as readonly string[]).includes(control);
-  // Rows picked to explore together.
-  const [picked, setPicked] = useState<string[]>([]);
-  const togglePicked = (id: string) =>
-    setPicked((current) =>
-      current.includes(id)
-        ? current.filter((x) => x !== id)
-        : [...current, id].slice(-EXPLORE_MAX_SEEDS),
-    );
   const { t } = useTranslation();
   const router = useRouter();
   const { searchParams, setParams } = useUrlParams();
@@ -758,19 +725,6 @@ export function AssetsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schemaSourceId]);
 
-  // ── Narrowed from outside (the map) ───────────────────────────────────────
-
-  const narrowAt = narrowTo?.at;
-  useEffect(() => {
-    if (!narrowTo) return;
-    setDraft((previous) => ({
-      ...previous,
-      sourceId: narrowTo.sourceId,
-      schemas: narrowTo.schema === undefined ? [] : [narrowTo.schema ?? ""],
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [narrowAt]);
-
   // ── The list's question, for the map ─────────────────────────────────────
 
   const requestKey = JSON.stringify(
@@ -809,6 +763,7 @@ export function AssetsTable({
   ]);
 
   useEffect(() => {
+    if (filtersOnly) return;
     let active = true;
 
     const run = async () => {
@@ -879,16 +834,12 @@ export function AssetsTable({
     kind,
     responsibleMe,
     qualityFailing,
+    filtersOnly,
   ]);
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const hasRows = items.length > 0;
-  // The header box picks the rows shown, as many as a map holds.
-  const pickable = items
-    .map((item) => item.asset.id)
-    .slice(0, EXPLORE_MAX_SEEDS);
-  const pickedOnPage = pickable.filter((id) => picked.includes(id)).length;
   const showInitialLoading = isLoading && data === null;
 
   const totalPages = Math.max(
@@ -968,7 +919,6 @@ export function AssetsTable({
         searchMode={has("searchMode") ? searchMode : undefined}
         onSearchModeChange={setSearchMode}
       >
-        {toolbar}
         {has("schema") && schemaOptions.length > 0 && (
           <MultiSelect
             values={draft.schemas}
@@ -1147,55 +1097,6 @@ export function AssetsTable({
         </div>
       </AssetFilterBar>
 
-      {onExplore && picked.length > 0 && (
-        <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[4px] border-2 border-accent/30 bg-background px-4 py-2.5"
-          data-testid="explore-picked-bar"
-        >
-          <span className="font-mono text-xs text-accent-ink">
-            {t("assets.explore.picked", { count: picked.length })}
-          </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="ml-auto h-8 font-mono text-xs uppercase tracking-[0.08em]"
-            onClick={() => setPicked([])}
-          >
-            {t("assets.explore.clearPicked")}
-          </Button>
-          {onAddToMap && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-8 gap-1.5 rounded-[4px] border-2 font-mono text-xs font-bold uppercase tracking-[0.08em]"
-              onClick={() => {
-                onAddToMap(picked);
-                setPicked([]);
-              }}
-              data-testid="explore-picked-add"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden />
-              {t("assets.explore.addToMap", { count: picked.length })}
-            </Button>
-          )}
-          <Button
-            type="button"
-            size="sm"
-            className="h-8 gap-1.5 rounded-[4px] border-0 bg-accent font-mono text-xs font-bold uppercase tracking-[0.08em] text-accent-foreground hover:bg-accent/90"
-            onClick={() => {
-              onExplore(picked, null);
-              setPicked([]);
-            }}
-            data-testid="explore-picked"
-          >
-            <Compass className="h-3.5 w-3.5" aria-hidden />
-            {t("assets.explore.together", { count: picked.length })}
-          </Button>
-        </div>
-      )}
-
       {searchMode === "hybrid" && draft.search.trim() ? (
         <FeatureOffNotice
           feature="embeddings"
@@ -1204,6 +1105,8 @@ export function AssetsTable({
         />
       ) : null}
 
+      {!filtersOnly && (
+        <>
       {error && (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
           {error}
@@ -1228,38 +1131,8 @@ export function AssetsTable({
               <DataTableHeader>
                 <TableRow>
                   <TableHead
-                    className={cn(
-                      dataTableHeadClass,
-                      onExplore ? "w-[104px]" : "w-8",
-                    )}
-                  >
-                    {onExplore && (
-                      <Checkbox
-                        checked={
-                          pickedOnPage === 0
-                            ? false
-                            : pickedOnPage === pickable.length
-                              ? true
-                              : "indeterminate"
-                        }
-                        onCheckedChange={() =>
-                          setPicked((current) =>
-                            pickedOnPage === pickable.length
-                              ? current.filter((id) => !pickable.includes(id))
-                              : [
-                                  ...current,
-                                  ...pickable.filter(
-                                    (id) => !current.includes(id),
-                                  ),
-                                ].slice(0, EXPLORE_MAX_SEEDS),
-                          )
-                        }
-                        aria-label={t("assets.explore.pickAll")}
-                        className="ml-2"
-                        data-testid="explore-pick-all"
-                      />
-                    )}
-                  </TableHead>
+                    className={cn(dataTableHeadClass, "w-8")}
+                  />
                   <TableHead className={dataTableHeadClass}>
                     {renderSortableHead(
                       t("assets.columns.asset"),
@@ -1367,7 +1240,6 @@ export function AssetsTable({
                     sourceIndex.get(asset.sourceId) || "Unknown source";
                   const SourceTypeIcon = getSourceIcon(asset.sourceType);
                   const isOutputPort = asset.sourceType === "DATA_PRODUCT";
-                  const mapped = onMap?.has(asset.id) ?? false;
                   const isExpanded = expandedAssetId === asset.id;
                   const canExpand = canExpandFindings;
 
@@ -1380,22 +1252,9 @@ export function AssetsTable({
 
                   return (
                     <Fragment key={asset.id}>
-                      <TableRow
-                        data-testid="asset-row"
-                        data-on-map={mapped || undefined}
-                      >
+                      <TableRow data-testid="asset-row">
                         <TableCell className="py-2">
                           <div className="flex items-center gap-1">
-                            {onExplore && (
-                              <Checkbox
-                                checked={picked.includes(asset.id)}
-                                onCheckedChange={() => togglePicked(asset.id)}
-                                aria-label={t("assets.explore.pick", {
-                                  name: assetName,
-                                })}
-                                className="mr-1"
-                              />
-                            )}
                             {canExpand ? (
                               <Button
                                 variant="ghost"
@@ -1414,33 +1273,6 @@ export function AssetsTable({
                                 )}
                               </Button>
                             ) : null}
-                            {onExplore && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 w-7 rounded-[4px] border-2 p-0"
-                                    onClick={() => onExplore([asset.id], null)}
-                                    aria-label={t("assets.explore.one", {
-                                      name: assetName,
-                                    })}
-                                    data-testid="asset-explore"
-                                  >
-                                    <Compass
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden
-                                    />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  {t("assets.explore.one", {
-                                    name: assetName,
-                                  })}
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
                           </div>
                         </TableCell>
 
@@ -1470,17 +1302,6 @@ export function AssetsTable({
                               <p className="truncate text-xs text-muted-foreground max-w-[280px]">
                                 {asset.externalUrl}
                               </p>
-                            )}
-                            {mapped && (
-                              <div
-                                className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
-                                data-testid="asset-on-map"
-                              >
-                                <span className="inline-flex items-center gap-1 rounded-[3px] bg-accent px-1.5 py-px font-semibold text-accent-foreground">
-                                  <Compass className="h-3 w-3" aria-hidden />
-                                  {t("assets.explore.onMap")}
-                                </span>
-                              </div>
                             )}
                             {isOutputPort && (
                               <div
@@ -1813,6 +1634,8 @@ export function AssetsTable({
           </Pagination>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

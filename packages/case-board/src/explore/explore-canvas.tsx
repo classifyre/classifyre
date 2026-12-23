@@ -9,6 +9,7 @@ import {
   Panel,
   ReactFlow,
   ReactFlowProvider,
+  getViewportForBounds,
   useReactFlow,
   useViewportStore,
   useReactFlowStoreApi,
@@ -58,6 +59,8 @@ export interface ExploreCanvasProps {
   spotlight?: ExploreSpotlight | null;
   /** A double click on a neighbour: make it a starting point. */
   onWalk?: (assetId: string) => void;
+  /** Zoomed out by hand to well under what shows everything: leave for the level above. */
+  onZoomedOut?: () => void;
   /** Drawing a link from one asset's port to another's. Leave out to draw none. */
   onLink?: (fromAssetId: string, toAssetId: string) => void;
   iconFor?: (assetType: string | null | undefined) => LucideIcon;
@@ -122,6 +125,7 @@ function Canvas({
   onSelect,
   spotlight = null,
   onWalk,
+  onZoomedOut,
   onLink,
   iconFor = defaultIcon,
   words = ENGLISH_WORDS,
@@ -570,6 +574,12 @@ function Canvas({
         onEdgeMouseEnter={(_, e) => setHoveredLinkId(e.id)}
         onEdgeMouseLeave={() => setHoveredLinkId(null)}
         onPaneClick={() => onSelect(null)}
+        onMoveEnd={(event, { zoom }) => {
+          const { width, height } = viewportStore.getState();
+          if (!event || !onZoomedOut || !width) return;
+          const whole = getViewportForBounds(rf.getNodesBounds(rf.getNodes()), width, height, 0.01, 1, 0).zoom;
+          if (zoom <= Math.max(0.1, whole * 0.55)) onZoomedOut();
+        }}
         onNodeContextMenu={(_, n) => {
           if (n.data.node === "asset" || n.data.node === "table") onMenuTarget?.({ type: "asset", id: n.id });
           else if (n.data.node === "term") onMenuTarget?.({ type: "term", id: n.data.term.id });

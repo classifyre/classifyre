@@ -9,7 +9,6 @@ import { SearchAssetsRequestDto } from '../dto/search-assets-request.dto';
 import {
   ArrayMaxSize,
   IsArray,
-  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -653,64 +652,94 @@ export class ExploreOverviewRequestDto extends OmitType(
   ['page'] as const,
 ) {
   @ApiPropertyOptional({
+    description:
+      'The place to show: `s:<sourceId>` or `g:<sourceId>/<schema>`. Omitted: everything. ' +
+      'A level with a single choice is skipped; the answer says where it is in `at`.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  at?: string;
+
+  @ApiPropertyOptional({
     type: [String],
     description:
-      'Nodes opened in place: `s:<sourceId>`, `g:<sourceId>/<schema>`, `b:<sourceId>/<schema>/<bucket>`. ' +
-      'Omitted: the server opens what fits and says so in `expanded`.',
+      'Asset ids that must have a card, with what is next to them, when the level has more assets than cards.',
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(5000)
+  @ArrayMaxSize(20)
   @IsString({ each: true })
-  expand?: string[];
-
-  @ApiPropertyOptional({
-    description:
-      'Draw only assets with lineage. The others stay counted on their groups; an asset drawn as itself is left out without it.',
-  })
-  @IsOptional()
-  @IsBoolean()
-  connectedOnly?: boolean;
+  pick?: string[];
 }
 
 export class ExploreOverviewNodeDto {
   @ApiProperty({
-    description: '`s:`, `g:`, `b:` or `a:` key; see the request.',
+    description: '`s:`, `g:` or `a:` key; see the request. `o:` for `places`.',
   })
   key!: string;
 
-  @ApiProperty({ enum: ['source', 'schema', 'bucket', 'asset'] })
-  kind!: 'source' | 'schema' | 'bucket' | 'asset';
+  @ApiProperty({
+    enum: ['source', 'schema', 'asset', 'places'],
+    description:
+      '`places` is the outside places without a card of their own, as one.',
+  })
+  kind!: 'source' | 'schema' | 'asset' | 'places';
 
   @ApiProperty({
     description:
-      "The source's name, the schema (empty: none), the bucket's first letter, or the asset's name.",
+      "The source's name, the schema (empty: none), or the asset's name.",
   })
   label!: string;
 
   @ApiProperty()
   sourceId!: string;
 
+  @ApiProperty()
+  sourceName!: string;
+
   @ApiProperty({ type: String, nullable: true })
   schema!: string | null;
 
   @ApiProperty({ type: String, nullable: true })
-  bucket!: string | null;
-
-  @ApiProperty({ type: String, nullable: true })
   assetId!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "The asset's kind, or the source's type.",
+  })
   assetType!: string | null;
 
-  @ApiProperty({ description: 'Matching assets inside (1 for an asset).' })
+  @ApiProperty({
+    description:
+      'Matching assets inside (1 for an asset); for `places`, how many places.',
+  })
   total!: number;
 
   @ApiProperty({ description: 'Of those, how many have lineage.' })
   connected!: number;
 
-  @ApiProperty({ description: 'Of those, how many have open findings.' })
+  @ApiProperty({
+    description:
+      'Of those, how many have open findings; for an asset, its open findings.',
+  })
   findings!: number;
+
+  @ApiProperty({
+    description: 'For an asset: how many assets feed it, shown or not.',
+  })
+  upstream!: number;
+
+  @ApiProperty({
+    description: 'For an asset: how many assets it feeds, shown or not.',
+  })
+  downstream!: number;
+
+  @ApiProperty({
+    description: 'Not on this level, but linked to something that is.',
+  })
+  outside!: boolean;
 }
 
 export class ExploreOverviewEdgeDto {
@@ -720,12 +749,36 @@ export class ExploreOverviewEdgeDto {
   @ApiProperty()
   to!: string;
 
-  @ApiProperty({ description: 'Lineage edges summed between the two nodes.' })
+  @ApiProperty({ description: 'Lineage links summed between the two nodes.' })
   count!: number;
 }
 
+export class ExploreOverviewStepDto {
+  @ApiProperty()
+  key!: string;
+
+  @ApiProperty({ enum: ['source', 'schema'] })
+  kind!: 'source' | 'schema';
+
+  @ApiProperty()
+  label!: string;
+}
+
+export class ExploreOverviewCountsDto {
+  @ApiProperty()
+  total!: number;
+
+  @ApiProperty({ description: 'Of those, how many have lineage.' })
+  connected!: number;
+
+  @ApiProperty({ description: 'Of those, how many have open findings.' })
+  findings!: number;
+}
+
 export class ExploreOverviewResponseDto {
-  @ApiProperty({ description: 'How many assets the filter matches.' })
+  @ApiProperty({
+    description: 'How many assets the filter matches, everywhere.',
+  })
   total!: number;
 
   @ApiProperty({
@@ -735,13 +788,38 @@ export class ExploreOverviewResponseDto {
   ranked!: boolean;
 
   @ApiProperty({
-    type: [String],
-    description: 'The nodes opened for this answer.',
+    type: String,
+    nullable: true,
+    description: 'The place shown; null for everything.',
   })
-  expanded!: string[];
+  at!: string | null;
+
+  @ApiProperty({ enum: ['source', 'schema', 'asset'] })
+  shows!: 'source' | 'schema' | 'asset';
+
+  @ApiProperty({
+    type: [ExploreOverviewStepDto],
+    description: 'The way down to the place shown.',
+  })
+  trail!: ExploreOverviewStepDto[];
+
+  @ApiProperty({ description: 'The matches in the place shown.' })
+  level!: ExploreOverviewCountsDto;
 
   @ApiProperty({ type: [ExploreOverviewNodeDto] })
   nodes!: ExploreOverviewNodeDto[];
+
+  @ApiProperty({
+    type: [ExploreOverviewNodeDto],
+    description: 'Sources or schemas of the level without a card.',
+  })
+  rest!: ExploreOverviewNodeDto[];
+
+  @ApiProperty({
+    description:
+      'How many sources, schemas or assets of the level have no card.',
+  })
+  more!: number;
 
   @ApiProperty({ type: [ExploreOverviewEdgeDto] })
   edges!: ExploreOverviewEdgeDto[];

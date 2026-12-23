@@ -20,6 +20,13 @@ import {
     ExploreOverviewNodeDtoToJSON,
     ExploreOverviewNodeDtoToJSONTyped,
 } from './ExploreOverviewNodeDto';
+import type { ExploreOverviewCountsDto } from './ExploreOverviewCountsDto';
+import {
+    ExploreOverviewCountsDtoFromJSON,
+    ExploreOverviewCountsDtoFromJSONTyped,
+    ExploreOverviewCountsDtoToJSON,
+    ExploreOverviewCountsDtoToJSONTyped,
+} from './ExploreOverviewCountsDto';
 import type { ExploreOverviewEdgeDto } from './ExploreOverviewEdgeDto';
 import {
     ExploreOverviewEdgeDtoFromJSON,
@@ -27,6 +34,13 @@ import {
     ExploreOverviewEdgeDtoToJSON,
     ExploreOverviewEdgeDtoToJSONTyped,
 } from './ExploreOverviewEdgeDto';
+import type { ExploreOverviewStepDto } from './ExploreOverviewStepDto';
+import {
+    ExploreOverviewStepDtoFromJSON,
+    ExploreOverviewStepDtoFromJSONTyped,
+    ExploreOverviewStepDtoToJSON,
+    ExploreOverviewStepDtoToJSONTyped,
+} from './ExploreOverviewStepDto';
 
 /**
  * 
@@ -35,7 +49,7 @@ import {
  */
 export interface ExploreOverviewResponseDto {
     /**
-     * How many assets the filter matches.
+     * How many assets the filter matches, everywhere.
      * @type {number}
      * @memberof ExploreOverviewResponseDto
      */
@@ -47,17 +61,47 @@ export interface ExploreOverviewResponseDto {
      */
     ranked: boolean;
     /**
-     * The nodes opened for this answer.
-     * @type {Array<string>}
+     * The place shown; null for everything.
+     * @type {string}
      * @memberof ExploreOverviewResponseDto
      */
-    expanded: Array<string>;
+    at: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof ExploreOverviewResponseDto
+     */
+    shows: ExploreOverviewResponseDtoShowsEnum;
+    /**
+     * The way down to the place shown.
+     * @type {Array<ExploreOverviewStepDto>}
+     * @memberof ExploreOverviewResponseDto
+     */
+    trail: Array<ExploreOverviewStepDto>;
+    /**
+     * The matches in the place shown.
+     * @type {ExploreOverviewCountsDto}
+     * @memberof ExploreOverviewResponseDto
+     */
+    level: ExploreOverviewCountsDto;
     /**
      * 
      * @type {Array<ExploreOverviewNodeDto>}
      * @memberof ExploreOverviewResponseDto
      */
     nodes: Array<ExploreOverviewNodeDto>;
+    /**
+     * Sources or schemas of the level without a card.
+     * @type {Array<ExploreOverviewNodeDto>}
+     * @memberof ExploreOverviewResponseDto
+     */
+    rest: Array<ExploreOverviewNodeDto>;
+    /**
+     * How many sources, schemas or assets of the level have no card.
+     * @type {number}
+     * @memberof ExploreOverviewResponseDto
+     */
+    more: number;
     /**
      * 
      * @type {Array<ExploreOverviewEdgeDto>}
@@ -66,14 +110,31 @@ export interface ExploreOverviewResponseDto {
     edges: Array<ExploreOverviewEdgeDto>;
 }
 
+
+/**
+ * @export
+ */
+export const ExploreOverviewResponseDtoShowsEnum = {
+    Source: 'source',
+    Schema: 'schema',
+    Asset: 'asset'
+} as const;
+export type ExploreOverviewResponseDtoShowsEnum = typeof ExploreOverviewResponseDtoShowsEnum[keyof typeof ExploreOverviewResponseDtoShowsEnum];
+
+
 /**
  * Check if a given object implements the ExploreOverviewResponseDto interface.
  */
 export function instanceOfExploreOverviewResponseDto(value: object): value is ExploreOverviewResponseDto {
     if (!('total' in value) || value['total'] === undefined) return false;
     if (!('ranked' in value) || value['ranked'] === undefined) return false;
-    if (!('expanded' in value) || value['expanded'] === undefined) return false;
+    if (!('at' in value) || value['at'] === undefined) return false;
+    if (!('shows' in value) || value['shows'] === undefined) return false;
+    if (!('trail' in value) || value['trail'] === undefined) return false;
+    if (!('level' in value) || value['level'] === undefined) return false;
     if (!('nodes' in value) || value['nodes'] === undefined) return false;
+    if (!('rest' in value) || value['rest'] === undefined) return false;
+    if (!('more' in value) || value['more'] === undefined) return false;
     if (!('edges' in value) || value['edges'] === undefined) return false;
     return true;
 }
@@ -90,8 +151,13 @@ export function ExploreOverviewResponseDtoFromJSONTyped(json: any, ignoreDiscrim
         
         'total': json['total'],
         'ranked': json['ranked'],
-        'expanded': json['expanded'],
+        'at': json['at'],
+        'shows': json['shows'],
+        'trail': ((json['trail'] as Array<any>).map(ExploreOverviewStepDtoFromJSON)),
+        'level': ExploreOverviewCountsDtoFromJSON(json['level']),
         'nodes': ((json['nodes'] as Array<any>).map(ExploreOverviewNodeDtoFromJSON)),
+        'rest': ((json['rest'] as Array<any>).map(ExploreOverviewNodeDtoFromJSON)),
+        'more': json['more'],
         'edges': ((json['edges'] as Array<any>).map(ExploreOverviewEdgeDtoFromJSON)),
     };
 }
@@ -109,8 +175,13 @@ export function ExploreOverviewResponseDtoToJSONTyped(value?: ExploreOverviewRes
         
         'total': value['total'],
         'ranked': value['ranked'],
-        'expanded': value['expanded'],
+        'at': value['at'],
+        'shows': value['shows'],
+        'trail': ((value['trail'] as Array<any>).map(ExploreOverviewStepDtoToJSON)),
+        'level': ExploreOverviewCountsDtoToJSON(value['level']),
         'nodes': ((value['nodes'] as Array<any>).map(ExploreOverviewNodeDtoToJSON)),
+        'rest': ((value['rest'] as Array<any>).map(ExploreOverviewNodeDtoToJSON)),
+        'more': value['more'],
         'edges': ((value['edges'] as Array<any>).map(ExploreOverviewEdgeDtoToJSON)),
     };
 }

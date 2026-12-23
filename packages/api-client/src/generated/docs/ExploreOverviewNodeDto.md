@@ -10,13 +10,16 @@ Name | Type
 `kind` | string
 `label` | string
 `sourceId` | string
+`sourceName` | string
 `schema` | string
-`bucket` | string
 `assetId` | string
 `assetType` | string
 `total` | number
 `connected` | number
 `findings` | number
+`upstream` | number
+`downstream` | number
+`outside` | boolean
 
 ## Example
 
@@ -29,13 +32,16 @@ const example = {
   "kind": null,
   "label": null,
   "sourceId": null,
+  "sourceName": null,
   "schema": null,
-  "bucket": null,
   "assetId": null,
   "assetType": null,
   "total": null,
   "connected": null,
   "findings": null,
+  "upstream": null,
+  "downstream": null,
+  "outside": null,
 } satisfies ExploreOverviewNodeDto
 
 console.log(example)

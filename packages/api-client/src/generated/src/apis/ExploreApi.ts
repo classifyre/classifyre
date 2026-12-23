@@ -359,7 +359,7 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.
+     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map read one level at a time: the sources, the schemas of a source, or the assets of a schema (`at`). Lineage is summed between the nodes shown, and what the level is linked to elsewhere comes along as an `outside` node. A large level has a node for its most connected part; `more` says how many have none, `rest` names the sources or schemas, and POST /search/assets pages through the assets.
      * Every asset a filter matches, as a map
      */
     async exploreControllerOverviewRaw(requestParameters: ExploreControllerOverviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreOverviewResponseDto>> {
@@ -391,7 +391,7 @@ export class ExploreApi extends runtime.BaseAPI {
     }
 
     /**
-     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send `expand` with the nodes opened, or leave it out and the answer opens what fits and names it in `expanded`.
+     * The asset list\'s filter (the sections of POST /search/assets, without paging) as a map read one level at a time: the sources, the schemas of a source, or the assets of a schema (`at`). Lineage is summed between the nodes shown, and what the level is linked to elsewhere comes along as an `outside` node. A large level has a node for its most connected part; `more` says how many have none, `rest` names the sources or schemas, and POST /search/assets pages through the assets.
      * Every asset a filter matches, as a map
      */
     async exploreControllerOverview(requestParameters: ExploreControllerOverviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreOverviewResponseDto> {

@@ -32,7 +32,7 @@ export interface ExploreOverviewEdgeDto {
      */
     to: string;
     /**
-     * Lineage edges summed between the two nodes.
+     * Lineage links summed between the two nodes.
      * @type {number}
      * @memberof ExploreOverviewEdgeDto
      */

@@ -62,6 +62,29 @@ function getWorker(): Worker | null {
   }
 }
 
+/** One layout in the worker; rejects when it fails or overruns. */
+function layoutInWorker(w: Worker, graph: ElkNode): Promise<ElkNode> {
+  const id = ++seq;
+  return new Promise<ElkNode>((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    w.postMessage({ id, graph });
+    setTimeout(() => {
+      if (pending.has(id)) dropWorker("layout timed out");
+    }, ELK_TIMEOUT_MS);
+  });
+}
+
+/** Any ELK graph, laid out in the same worker; null when it cannot be. */
+export async function runElk(graph: ElkNode): Promise<ElkNode | null> {
+  const w = getWorker();
+  if (!w) return null;
+  try {
+    return await layoutInWorker(w, graph);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * "Tidy up" and the first layout of a board (PRD §8.9): ELK's layered
  * algorithm, left to right, with disconnected groups packed side by side.
@@ -96,15 +119,8 @@ export async function elkLayout(
     children: nodes.map((n) => ({ id: n.id, width: n.width, height: n.height })),
     edges: usable.map((e) => ({ id: e.id, sources: [e.source], targets: [e.target] })),
   };
-  const id = ++seq;
   try {
-    const result = await new Promise<ElkNode>((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      w.postMessage({ id, graph });
-      setTimeout(() => {
-        if (pending.has(id)) dropWorker("layout timed out");
-      }, ELK_TIMEOUT_MS);
-    });
+    const result = await layoutInWorker(w, graph);
     const out = new Map<string, { x: number; y: number }>();
     for (const c of result.children ?? []) {
       out.set(c.id, { x: origin.x + (c.x ?? 0), y: origin.y + (c.y ?? 0) });

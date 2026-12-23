@@ -480,7 +480,7 @@ No authorization required
 
 Every asset a filter matches, as a map
 
-The asset list\&#39;s filter (the sections of POST /search/assets, without paging) as a map of nodes that open in place: sources, their schemas, name buckets of a large schema, and assets. Every match is inside exactly one node, with how many have lineage and open findings; lineage is summed between the nodes shown. Nothing is capped. Send &#x60;expand&#x60; with the nodes opened, or leave it out and the answer opens what fits and names it in &#x60;expanded&#x60;.
+The asset list\&#39;s filter (the sections of POST /search/assets, without paging) as a map read one level at a time: the sources, the schemas of a source, or the assets of a schema (&#x60;at&#x60;). Lineage is summed between the nodes shown, and what the level is linked to elsewhere comes along as an &#x60;outside&#x60; node. A large level has a node for its most connected part; &#x60;more&#x60; says how many have none, &#x60;rest&#x60; names the sources or schemas, and POST /search/assets pages through the assets.
 
 ### Example
 

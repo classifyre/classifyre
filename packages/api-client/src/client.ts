@@ -303,6 +303,7 @@ export type {
   ExploreOverviewResponseDto,
   ExploreOverviewNodeDto,
   ExploreOverviewEdgeDto,
+  ExploreOverviewStepDto,
   AssetSchemaOptionDto,
   ExploreNodeDto,
   ExploreEdgeDto,

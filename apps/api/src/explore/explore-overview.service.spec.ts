@@ -3,38 +3,47 @@ import { ExploreOverviewService } from './explore-overview.service';
 
 type Sql = Prisma.Sql;
 
+const group = (
+  source_id: string,
+  schema_name: string | null,
+  total: number,
+) => ({
+  source_id,
+  source_name: `Source ${source_id}`,
+  source_type: 'POSTGRESQL',
+  schema_name,
+  total,
+  connected: 1,
+  findings: 2,
+});
+
+const asset = (id: string, source_id = 's1') => ({
+  id,
+  name: `shop.${id}`,
+  asset_type: 'table',
+  source_id,
+  source_name: `Source ${source_id}`,
+  schema_name: 'a',
+  up: 1,
+  down: 2,
+  findings: 3,
+});
+
+/** `second`: what the statement after the counts answers. */
 function setup(
-  groups: Array<{
-    source_id: string;
-    schema_name: string | null;
-    total: number;
-  }>,
+  groups: Array<ReturnType<typeof group>>,
+  second: unknown[] = [],
 ) {
   const queries: Sql[] = [];
   const prisma = {
     $queryRaw: jest.fn((sql: Sql) => {
       queries.push(sql);
-      if (queries.length === 1) return Promise.resolve(groups);
-      return Promise.resolve([
-        {
-          nodes: [
-            {
-              k: 's:s1',
-              name: null,
-              asset_type: null,
-              source_name: 'Warehouse',
-              total: 3,
-              connected: 1,
-              findings: 0,
-            },
-          ],
-          edges: [],
-        },
-      ]);
+      return Promise.resolve(queries.length === 1 ? groups : second);
     }),
     asset: {
       findMany: jest.fn().mockResolvedValue([{ id: 'a1' }, { id: 'a2' }]),
     },
+    source: { findUnique: jest.fn().mockResolvedValue({ name: 'Archive' }) },
   };
   const assets = {
     buildAssetSearchWhere: jest.fn().mockResolvedValue({ where: { id: 'x' } }),
@@ -45,77 +54,114 @@ function setup(
 }
 
 describe('ExploreOverviewService', () => {
-  it('keeps assets without lineage counted on their groups when only lineage is drawn', async () => {
-    const { service, queries } = setup([
-      { source_id: 's1', schema_name: 'a', total: 3 },
+  it('sums the sources, and the lineage between them', async () => {
+    const { service } = setup(
+      [group('s1', 'a', 100), group('s1', 'b', 50), group('s2', 'c', 30)],
+      [{ from: 's:s1', to: 's:s2', count: 7 }],
+    );
+
+    const result = await service.overview({});
+
+    expect(result).toMatchObject({
+      total: 180,
+      at: null,
+      shows: 'source',
+      more: 0,
+      level: { total: 180, connected: 3, findings: 6 },
+      edges: [{ from: 's:s1', to: 's:s2', count: 7 }],
+    });
+    expect(result.nodes).toEqual([
+      expect.objectContaining({ key: 's:s1', label: 'Source s1', total: 150 }),
+      expect.objectContaining({ key: 's:s2', label: 'Source s2', total: 30 }),
     ]);
-
-    const result = await service.overview({ connectedOnly: true });
-
-    // Groups are counted whole: the total and what opens do not change.
-    expect(queries[0].sql).not.toMatch(/FROM edges/);
-    expect(result.total).toBe(3);
-    // Only an asset drawn as itself needs lineage to be drawn.
-    expect(queries[1].sql).toMatch(/k NOT LIKE 'a:%'\s+OR EXISTS/);
   });
 
-  it('draws every matching asset when lineage is not asked for', async () => {
-    const { service, queries } = setup([
-      { source_id: 's1', schema_name: 'a', total: 3 },
+  it('shows the schemas of a source, with the sources they are linked to at the edge', async () => {
+    const { service } = setup(
+      [
+        group('s1', 'a', 100),
+        group('s1', 'b', 50),
+        group('s2', 'c', 30),
+        group('s3', 'd', 30),
+      ],
+      [
+        { from: 's:s2', to: 'g:s1/a', count: 4 },
+        { from: 's:s2', to: 's:s3', count: 9 },
+      ],
+    );
+
+    const result = await service.overview({ at: 's:s1' });
+
+    expect(result.shows).toBe('schema');
+    expect(result.level.total).toBe(150);
+    expect(result.total).toBe(210);
+    expect(result.nodes.map((n) => [n.key, n.outside])).toEqual([
+      ['g:s1/a', false],
+      ['g:s1/b', false],
+      ['s:s2', true],
     ]);
+    expect(result.edges).toHaveLength(1);
+  });
 
-    await service.overview({});
+  it('gives the assets of a schema cards, and counts those without one', async () => {
+    const { service, queries } = setup(
+      [group('s1', 'a', 600), group('s1', 'b', 50), group('s2', 'c', 30)],
+      [
+        {
+          nodes: [asset('x'), asset('y')],
+          edges: [
+            { from: 'a:x', to: 'a:y', count: 1 },
+            { from: 'a:y', to: 'g:s1/b', count: 5 },
+          ],
+        },
+      ],
+    );
 
-    expect(queries[1].sql).not.toMatch(/k NOT LIKE 'a:%'/);
+    const result = await service.overview({ at: 'g:s1/a', pick: ['x'] });
+
+    expect(result.more).toBe(598);
+    expect(result.nodes.map((n) => n.key)).toEqual(['a:x', 'a:y', 'g:s1/b']);
+    expect(result.nodes[0]).toMatchObject({
+      assetId: 'x',
+      upstream: 1,
+      downstream: 2,
+      findings: 3,
+    });
+    // The pick leads, and the level is this schema of this source.
+    expect(queries[1].values).toEqual(
+      expect.arrayContaining([['x'], 's1', 'a', 40]),
+    );
+  });
+
+  it('answers a place the filter matches nothing in, without a second read', async () => {
+    const { service, prisma } = setup([group('s1', 'a', 100)]);
+
+    const result = await service.overview({ at: 's:gone' });
+
+    expect(result).toMatchObject({
+      total: 100,
+      level: { total: 0 },
+      nodes: [],
+      more: 0,
+      trail: [{ label: 'Archive' }],
+    });
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
   });
 
   it('reads a plain filter in SQL, without listing the matching ids', async () => {
-    const { service, prisma, assets, queries } = setup([
-      { source_id: 's1', schema_name: 'a', total: 3 },
-    ]);
+    const { service, prisma, assets, queries } = setup([group('s1', 'a', 3)]);
 
-    const result = await service.overview({
-      assets: { sourceId: 's1', search: '50%_off' },
-    });
+    await service.overview({ assets: { sourceId: 's1', search: '50%_off' } });
 
     expect(prisma.asset.findMany).not.toHaveBeenCalled();
     expect(assets.buildAssetSearchWhere).not.toHaveBeenCalled();
     expect(queries[0].values).toEqual(
       expect.arrayContaining(['s1', '%50\\%\\_off%']),
     );
-    expect(result.total).toBe(3);
-    expect(result.nodes[0]).toEqual(
-      expect.objectContaining({ key: 's:s1', label: 'Warehouse', total: 3 }),
-    );
-  });
-
-  it('opens what fits when nothing was opened, and says so', async () => {
-    const { service, queries } = setup([
-      { source_id: 's1', schema_name: 'a', total: 3 },
-    ]);
-
-    const result = await service.overview({});
-
-    expect(result.expanded).toEqual(['s:s1', 'g:s1/a']);
-    expect(queries[1].values).toEqual(
-      expect.arrayContaining([['s1'], ['s1/a']]),
-    );
-  });
-
-  it('keeps what the person opened', async () => {
-    const { service } = setup([
-      { source_id: 's1', schema_name: 'a', total: 3 },
-    ]);
-
-    const result = await service.overview({ expand: ['s:s1'] });
-
-    expect(result.expanded).toEqual(['s:s1']);
   });
 
   it('falls back to the list of matching ids for filters only the list builder knows', async () => {
-    const { service, prisma, assets, queries } = setup([
-      { source_id: 's1', schema_name: null, total: 2 },
-    ]);
+    const { service, prisma, assets, queries } = setup([group('s1', null, 2)]);
 
     await service.overview({ assets: { term: ['customer'] } });
 
@@ -128,9 +174,7 @@ describe('ExploreOverviewService', () => {
   });
 
   it('takes a ranked search as its best matches', async () => {
-    const { service, assets } = setup([
-      { source_id: 's1', schema_name: null, total: 2 },
-    ]);
+    const { service, assets } = setup([group('s1', null, 2)]);
     assets.searchAssets.mockResolvedValueOnce({
       items: [{ asset: { id: 'a1' } }, { asset: { id: 'a2' } }],
       total: 2,

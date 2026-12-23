@@ -8,8 +8,13 @@ Name | Type
 ------------ | -------------
 `total` | number
 `ranked` | boolean
-`expanded` | Array&lt;string&gt;
+`at` | string
+`shows` | string
+`trail` | [Array&lt;ExploreOverviewStepDto&gt;](ExploreOverviewStepDto.md)
+`level` | [ExploreOverviewCountsDto](ExploreOverviewCountsDto.md)
 `nodes` | [Array&lt;ExploreOverviewNodeDto&gt;](ExploreOverviewNodeDto.md)
+`rest` | [Array&lt;ExploreOverviewNodeDto&gt;](ExploreOverviewNodeDto.md)
+`more` | number
 `edges` | [Array&lt;ExploreOverviewEdgeDto&gt;](ExploreOverviewEdgeDto.md)
 
 ## Example
@@ -21,8 +26,13 @@ import type { ExploreOverviewResponseDto } from '@workspace/api-client'
 const example = {
   "total": null,
   "ranked": null,
-  "expanded": null,
+  "at": null,
+  "shows": null,
+  "trail": null,
+  "level": null,
   "nodes": null,
+  "rest": null,
+  "more": null,
   "edges": null,
 } satisfies ExploreOverviewResponseDto
 

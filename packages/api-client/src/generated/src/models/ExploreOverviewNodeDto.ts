@@ -20,19 +20,19 @@ import { mapValues } from '../runtime';
  */
 export interface ExploreOverviewNodeDto {
     /**
-     * `s:`, `g:`, `b:` or `a:` key; see the request.
+     * `s:`, `g:` or `a:` key; see the request. `o:` for `places`.
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
     key: string;
     /**
-     * 
+     * `places` is the outside places without a card of their own, as one.
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
     kind: ExploreOverviewNodeDtoKindEnum;
     /**
-     * The source's name, the schema (empty: none), the bucket's first letter, or the asset's name.
+     * The source's name, the schema (empty: none), or the asset's name.
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
@@ -48,13 +48,13 @@ export interface ExploreOverviewNodeDto {
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
-    schema: string | null;
+    sourceName: string;
     /**
      * 
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
-    bucket: string | null;
+    schema: string | null;
     /**
      * 
      * @type {string}
@@ -62,13 +62,13 @@ export interface ExploreOverviewNodeDto {
      */
     assetId: string | null;
     /**
-     * 
+     * The asset's kind, or the source's type.
      * @type {string}
      * @memberof ExploreOverviewNodeDto
      */
     assetType: string | null;
     /**
-     * Matching assets inside (1 for an asset).
+     * Matching assets inside (1 for an asset); for `places`, how many places.
      * @type {number}
      * @memberof ExploreOverviewNodeDto
      */
@@ -80,11 +80,29 @@ export interface ExploreOverviewNodeDto {
      */
     connected: number;
     /**
-     * Of those, how many have open findings.
+     * Of those, how many have open findings; for an asset, its open findings.
      * @type {number}
      * @memberof ExploreOverviewNodeDto
      */
     findings: number;
+    /**
+     * For an asset: how many assets feed it, shown or not.
+     * @type {number}
+     * @memberof ExploreOverviewNodeDto
+     */
+    upstream: number;
+    /**
+     * For an asset: how many assets it feeds, shown or not.
+     * @type {number}
+     * @memberof ExploreOverviewNodeDto
+     */
+    downstream: number;
+    /**
+     * Not on this level, but linked to something that is.
+     * @type {boolean}
+     * @memberof ExploreOverviewNodeDto
+     */
+    outside: boolean;
 }
 
 
@@ -94,8 +112,8 @@ export interface ExploreOverviewNodeDto {
 export const ExploreOverviewNodeDtoKindEnum = {
     Source: 'source',
     Schema: 'schema',
-    Bucket: 'bucket',
-    Asset: 'asset'
+    Asset: 'asset',
+    Places: 'places'
 } as const;
 export type ExploreOverviewNodeDtoKindEnum = typeof ExploreOverviewNodeDtoKindEnum[keyof typeof ExploreOverviewNodeDtoKindEnum];
 
@@ -108,13 +126,16 @@ export function instanceOfExploreOverviewNodeDto(value: object): value is Explor
     if (!('kind' in value) || value['kind'] === undefined) return false;
     if (!('label' in value) || value['label'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
+    if (!('sourceName' in value) || value['sourceName'] === undefined) return false;
     if (!('schema' in value) || value['schema'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
     if (!('assetId' in value) || value['assetId'] === undefined) return false;
     if (!('assetType' in value) || value['assetType'] === undefined) return false;
     if (!('total' in value) || value['total'] === undefined) return false;
     if (!('connected' in value) || value['connected'] === undefined) return false;
     if (!('findings' in value) || value['findings'] === undefined) return false;
+    if (!('upstream' in value) || value['upstream'] === undefined) return false;
+    if (!('downstream' in value) || value['downstream'] === undefined) return false;
+    if (!('outside' in value) || value['outside'] === undefined) return false;
     return true;
 }
 
@@ -132,13 +153,16 @@ export function ExploreOverviewNodeDtoFromJSONTyped(json: any, ignoreDiscriminat
         'kind': json['kind'],
         'label': json['label'],
         'sourceId': json['sourceId'],
+        'sourceName': json['sourceName'],
         'schema': json['schema'],
-        'bucket': json['bucket'],
         'assetId': json['assetId'],
         'assetType': json['assetType'],
         'total': json['total'],
         'connected': json['connected'],
         'findings': json['findings'],
+        'upstream': json['upstream'],
+        'downstream': json['downstream'],
+        'outside': json['outside'],
     };
 }
 
@@ -157,13 +181,16 @@ export function ExploreOverviewNodeDtoToJSONTyped(value?: ExploreOverviewNodeDto
         'kind': value['kind'],
         'label': value['label'],
         'sourceId': value['sourceId'],
+        'sourceName': value['sourceName'],
         'schema': value['schema'],
-        'bucket': value['bucket'],
         'assetId': value['assetId'],
         'assetType': value['assetType'],
         'total': value['total'],
         'connected': value['connected'],
         'findings': value['findings'],
+        'upstream': value['upstream'],
+        'downstream': value['downstream'],
+        'outside': value['outside'],
     };
 }
 

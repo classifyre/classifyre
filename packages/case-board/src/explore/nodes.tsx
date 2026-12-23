@@ -170,6 +170,7 @@ export const ExploreTableNode = React.memo(function ExploreTableNode({ data, sel
         accentColor={seed ? "var(--cb-evidence)" : a.external ? "var(--cb-edge)" : "var(--foreground)"}
         columns={data.columns}
         compact={compact}
+        compactFill
         selected={!!selected}
         fixedWidth
         className={cn(

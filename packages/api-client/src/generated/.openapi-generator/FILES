@@ -336,10 +336,12 @@ docs/ExploreMarkDto.md
 docs/ExploreNeighbourhoodRequestDto.md
 docs/ExploreNeighbourhoodResponseDto.md
 docs/ExploreNodeDto.md
+docs/ExploreOverviewCountsDto.md
 docs/ExploreOverviewEdgeDto.md
 docs/ExploreOverviewNodeDto.md
 docs/ExploreOverviewRequestDto.md
 docs/ExploreOverviewResponseDto.md
+docs/ExploreOverviewStepDto.md
 docs/ExplorePatternStarterDto.md
 docs/ExplorePositionDto.md
 docs/ExploreStartersResponseDto.md
@@ -1160,10 +1162,12 @@ src/models/ExploreMarkDto.ts
 src/models/ExploreNeighbourhoodRequestDto.ts
 src/models/ExploreNeighbourhoodResponseDto.ts
 src/models/ExploreNodeDto.ts
+src/models/ExploreOverviewCountsDto.ts
 src/models/ExploreOverviewEdgeDto.ts
 src/models/ExploreOverviewNodeDto.ts
 src/models/ExploreOverviewRequestDto.ts
 src/models/ExploreOverviewResponseDto.ts
+src/models/ExploreOverviewStepDto.ts
 src/models/ExplorePatternStarterDto.ts
 src/models/ExplorePositionDto.ts
 src/models/ExploreStartersResponseDto.ts

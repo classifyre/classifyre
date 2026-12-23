@@ -73,17 +73,17 @@ export interface ExploreOverviewRequestDto {
      */
     semantic?: SemanticFindingsSearchDto;
     /**
-     * Nodes opened in place: `s:<sourceId>`, `g:<sourceId>/<schema>`, `b:<sourceId>/<schema>/<bucket>`. Omitted: the server opens what fits and says so in `expanded`.
+     * The place to show: `s:<sourceId>` or `g:<sourceId>/<schema>`. Omitted: everything. A level with a single choice is skipped; the answer says where it is in `at`.
+     * @type {string}
+     * @memberof ExploreOverviewRequestDto
+     */
+    at?: string;
+    /**
+     * Asset ids that must have a card, with what is next to them, when the level has more assets than cards.
      * @type {Array<string>}
      * @memberof ExploreOverviewRequestDto
      */
-    expand?: Array<string>;
-    /**
-     * Draw only assets with lineage. The others stay counted on their groups; an asset drawn as itself is left out without it.
-     * @type {boolean}
-     * @memberof ExploreOverviewRequestDto
-     */
-    connectedOnly?: boolean;
+    pick?: Array<string>;
 }
 
 /**
@@ -107,8 +107,8 @@ export function ExploreOverviewRequestDtoFromJSONTyped(json: any, ignoreDiscrimi
         'findings': json['findings'] == null ? undefined : SearchFindingsFiltersDtoFromJSON(json['findings']),
         'options': json['options'] == null ? undefined : SearchAssetsOptionsDtoFromJSON(json['options']),
         'semantic': json['semantic'] == null ? undefined : SemanticFindingsSearchDtoFromJSON(json['semantic']),
-        'expand': json['expand'] == null ? undefined : json['expand'],
-        'connectedOnly': json['connectedOnly'] == null ? undefined : json['connectedOnly'],
+        'at': json['at'] == null ? undefined : json['at'],
+        'pick': json['pick'] == null ? undefined : json['pick'],
     };
 }
 
@@ -127,8 +127,8 @@ export function ExploreOverviewRequestDtoToJSONTyped(value?: ExploreOverviewRequ
         'findings': SearchFindingsFiltersDtoToJSON(value['findings']),
         'options': SearchAssetsOptionsDtoToJSON(value['options']),
         'semantic': SemanticFindingsSearchDtoToJSON(value['semantic']),
-        'expand': value['expand'],
-        'connectedOnly': value['connectedOnly'],
+        'at': value['at'],
+        'pick': value['pick'],
     };
 }
 
