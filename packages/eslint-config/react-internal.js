@@ -32,7 +32,10 @@ export const config = [
     },
     settings: { react: { version: "19.3" } },
     rules: {
-      ...pluginReactHooks.configs.recommended.rules,
+      // Not the plugin's recommended set: since version 6 it adds the rules of
+      // React Compiler, which this repository does not use.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
       // React scope no longer necessary with new JSX transform.
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
