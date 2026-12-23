@@ -31,13 +31,13 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.109",
-    "@anthropic-ai/sdk": "^0.137.0",
+    "@anthropic-ai/sdk": "^1.23.0",
     "@aws-sdk/client-s3": "^3.1193.0",
     "@fastify/compress": "^9.4.2",
     "@fastify/multipart": "^10.1.10",
     "@fastify/static": "^11.0.0",
     "@fastify/under-pressure": "^9.2.2",
-    "@google/genai": "^2.32.0",
+    "@google/genai": "^3.12.0",
     "@huggingface/transformers": "^4.3.2",
     "@kubernetes/client-node": "^2.0.3",
     "@modelcontextprotocol/node": "^2.1.3",
@@ -68,7 +68,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "csv-stringify": "^6.9.0",
-    "dotenv": "^17.4.2",
+    "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
     "ipaddr.js": "^2.5.0",
     "natural": "^8.2.6",
@@ -114,7 +114,7 @@
     "ts-jest": "^29.4.15",
     "ts-loader": "^10.0.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"
   },
   "jest": {

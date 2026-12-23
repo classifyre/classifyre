@@ -29,6 +29,8 @@ import type {
   IAiProvider,
 } from '../types';
 
+// `options.temperature` is not sent: the Claude API no longer accepts sampling
+// parameters (API version 2026-10-21, which the SDK uses since 1.0).
 export class ClaudeProvider implements IAiProvider {
   async complete(
     messages: AiMessage[],
@@ -65,7 +67,6 @@ export class ClaudeProvider implements IAiProvider {
         max_tokens: options.maxTokens ?? 4096,
         ...(system !== undefined ? { system } : {}),
         messages: claudeMessages,
-        temperature: options.temperature ?? 0.3,
       });
 
       const textBlock = response.content.find(
@@ -159,7 +160,6 @@ export class ClaudeProvider implements IAiProvider {
         ...(system !== undefined ? { system } : {}),
         messages: claudeMessages,
         ...(claudeTools.length > 0 ? { tools: claudeTools } : {}),
-        temperature: options.temperature ?? 0.2,
       });
 
       const text = response.content

@@ -18,6 +18,10 @@ import type {
   IAiProvider,
 } from '../types';
 
+// The SDK defaults to `v1` since version 3. The `-latest` aliases and some
+// preview models, which a workspace can configure, exist only on `v1beta`.
+const GEMINI_API_VERSION = 'v1beta';
+
 export class GeminiProvider implements IAiProvider {
   async complete(
     messages: AiMessage[],
@@ -26,6 +30,7 @@ export class GeminiProvider implements IAiProvider {
   ): Promise<AiProviderResult> {
     const client = new GoogleGenAI({
       apiKey: config.apiKey,
+      apiVersion: GEMINI_API_VERSION,
       httpOptions: { timeout: 30 * 60 * 1000 },
     });
 
@@ -80,6 +85,7 @@ export class GeminiProvider implements IAiProvider {
   ): Promise<AiToolProviderResult> {
     const client = new GoogleGenAI({
       apiKey: config.apiKey,
+      apiVersion: GEMINI_API_VERSION,
       httpOptions: { timeout: 30 * 60 * 1000 },
     });
 

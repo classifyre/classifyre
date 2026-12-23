@@ -7,7 +7,7 @@ module.exports = {
     // The package targets ESM; ts-jest emits CommonJS for the test run only.
     "^.+\\.ts$": [
       "ts-jest",
-      { tsconfig: { module: "commonjs", moduleResolution: "node" } },
+      { tsconfig: { module: "commonjs", moduleResolution: "bundler" } },
     ],
   },
   moduleFileExtensions: ["ts", "js", "json"],

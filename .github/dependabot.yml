@@ -37,7 +37,8 @@ updates:
     labels: [dependencies, javascript]
     commit-message:
       prefix: "chore(deps)"
-    # Nothing here is ignored. Libraries that must move together arrive as ONE
+    # Only what cannot work yet is ignored (see `ignore` below, each with the
+    # condition to remove it). Libraries that must move together arrive as ONE
     # PR with every update type (major included), so a coupled upgrade is never
     # split into PRs that cannot pass CI alone. A dependency joins the FIRST
     # group it matches, so the families come before js-non-major. A group PR
@@ -95,6 +96,14 @@ updates:
         versions: [">=1.63.0"]
       - dependency-name: playwright-core
         versions: [">=1.63.0"]
+      # typescript-eslint supports TypeScript below 6.1 and ts-jest below 7.
+      # Remove when both accept 7.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # The prisma CLI is at 8 while @prisma/client's latest is still 7; both
+      # must be the same major. Remove when @prisma/client 8 is released.
+      - dependency-name: prisma
+        versions: [">=8.0.0"]
 
   # ── Python CLI ─────────────────────────────────────────────────────────────
   # Not here: .github/workflows/python-deps.yml upgrades apps/cli/uv.lock

@@ -118,4 +118,25 @@ describe('ClaudeProvider.completeWithTools', () => {
     ]);
     expect(result.usage).toEqual({ inputTokens: 310, outputTokens: 64 });
   });
+
+  it.each(['complete', 'completeWithTools'] as const)(
+    '%s sends no temperature, which the Claude API rejects',
+    async (method) => {
+      create.mockResolvedValueOnce({
+        content: [{ type: 'text', text: 'ok' }],
+        usage: { input_tokens: 1, output_tokens: 1 },
+      });
+      const provider = new ClaudeProvider();
+      const options = { temperature: 0.2, maxTokens: 512 };
+      const messages = [{ role: 'user' as const, content: 'Hello' }];
+
+      await (method === 'complete'
+        ? provider.complete(messages, config, options)
+        : provider.completeWithTools(messages, [], config, options));
+
+      const [request] = create.mock.calls[0] as [Record<string, unknown>];
+      expect(request.max_tokens).toBe(512);
+      expect(request).not.toHaveProperty('temperature');
+    },
+  );
 });

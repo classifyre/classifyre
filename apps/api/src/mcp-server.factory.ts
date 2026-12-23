@@ -2132,7 +2132,7 @@ export class McpServerFactoryService {
     const source = await this.requireSource(sourceId);
     const config = this.sourceService.decryptSourceConfig(source.config);
     if (scope === 'augmentation') {
-      return ((config.augmentation ?? {}) as Record<string, any>) ?? {};
+      return (config.augmentation ?? {}) as Record<string, any>;
     }
     return (config.optional ?? {}) as Record<string, any>;
   }

@@ -9,7 +9,7 @@ export interface AiMessage {
 export type JsonSchema = Record<string, unknown>;
 
 export interface AiCompletionOptions {
-  /** Sampling temperature (0–1). Default: 0.3. */
+  /** Sampling temperature (0–1). Default: 0.3. Claude does not accept one. */
   temperature?: number;
   /** Max tokens to generate. Provider default when omitted. */
   maxTokens?: number;
