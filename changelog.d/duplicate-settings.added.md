@@ -1,1 +1,0 @@
-Settings has a new Duplicates tab. Turn duplicates on or off, choose Strict, Balanced or Loose, pick what counts (identical files, shared values, similar spelling, repeated text), list values to ignore, and check everything again with one click. Weights and exact thresholds are under Advanced. Matching stays as it was until you change something.

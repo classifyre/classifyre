@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/marketing",
-  "version": "1.0.3-SNAPSHOT",
+  "version": "1.0.3",
   "private": true,
   "scripts": {
     "dev": "docusaurus start --port 3005",
