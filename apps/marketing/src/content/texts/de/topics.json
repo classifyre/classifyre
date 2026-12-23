@@ -12,7 +12,8 @@
       "compare": "Detailvergleich",
       "notDo": "Abgrenzung",
       "run": "Betrieb & Zusammenarbeit",
-      "faq": "Häufige Fragen"
+      "faq": "Häufige Fragen",
+      "related": "Weiterlesen"
     },
     "runTitle": "Auf Ihrer eigenen Infrastruktur betreiben",
     "runBody": "Lokal mit einem Docker-Container evaluieren oder mit Helm produktiv auf Kubernetes und OpenShift betreiben. 100 % Open Source (Apache-2.0) – Ihre Daten bleiben in Ihrem Netz.",

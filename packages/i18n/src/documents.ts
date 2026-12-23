@@ -77,8 +77,10 @@ function topics(): Map<string, string> {
     const file = path.join(SITE, "src/lib/topic-slugs.json");
     const list = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, string>[];
     topicIds = new Map(
-      list.flatMap(({ id, updated: _, ...slugs }) =>
-        Object.values(slugs).map((slug): [string, string] => [slug, id!]),
+      list.flatMap((topic) =>
+        LANGUAGES.flatMap(({ code }): [string, string][] =>
+          topic[code] ? [[topic[code], topic.id!]] : [],
+        ),
       ),
     );
   }

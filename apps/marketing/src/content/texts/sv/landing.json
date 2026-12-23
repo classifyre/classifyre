@@ -88,11 +88,11 @@
       "admin": "Plattformsadmin"
     },
     "notes": {
-      "analyst": "Radfiltret visar bara Amsterdam. Kolumner med personuppgifter maskeras när frågan körs och tokenkolumnen är dold.",
+      "analyst": "Radfiltret visar bara Göteborg. Kolumner med personuppgifter maskeras när frågan körs och tokenkolumnen är dold.",
       "steward": "Tidsbegränsad behörighet till klartext, giltig till och med 30 juni. Varje fråga sparas i granskningsloggen.",
       "admin": "Full åtkomst till infrastrukturen och alla rader, men personuppgifter är fortfarande maskerade som standard."
     },
-    "rowFilter": "radfilter · city = 'Amsterdam'",
+    "rowFilter": "radfilter · city = 'Göteborg'",
     "hidden": "1 dold kolumn",
     "tags": {
       "name": "Namn · 0,97",
@@ -274,7 +274,7 @@
       "1": {
         "q": "Kan vi ansluta Claude, ChatGPT eller vår egen AI-agent till våra data?",
         "a": "Ja. Classifyre har en MCP-server, så Claude, ChatGPT, Copilot, Cursor och andra MCP-klienter ansluter med en personlig token. Assistenten får då samma rättigheter som personen som skapade den: samma tabeller, samma rader, samma maskeringar, och allt den läser hamnar i loggen. Du kan också bygga egna agenter i Classifyre, tala om med vanliga ord vad de ska göra och bestämma område för område om de får agera eller bara ge förslag. De körs på Claude, Gemini, OpenAI eller en modell som du driftar själv.",
-        "linkLabel": "Så godkänner agenter rutinfallen"
+        "linkLabel": "Så fungerar undantagsgranskning"
       },
       "2": {
         "q": "Vad skiljer Classifyre från verktyg med stängd källkod som Microsoft Purview, Immuta och Unity Catalog?",
@@ -317,7 +317,7 @@
       "11": {
         "q": "Hur skalar governance när vi har hundratals dataprodukter och AI-förfrågningar?",
         "a": "Classifyre ersätter manuella ärendeköer med governance där bara undantagen kräver en människa. Personliga, automatiserade agenter arbetar strikt inom sin ägares aktuella rättigheter. De kan automatiskt godkänna rutinmässiga begäranden om maskerad åtkomst och ägarsamtycken för säkra, maskerade dataprodukter, där DuckDB-motorn upprätthåller maskering och radfilter. Begäranden om omaskerad åtkomst eller Restricted-data skickas vidare till en mänsklig ägare. När någon föreslår en dataprodukt letar agenterna först bland de certifierade som redan finns, så att team återanvänder befintliga portar i stället för att skapa fler kopior. När källor går sönder eller kvalitetsregler i ODCS inte uppfylls gör agenterna en triage som inte ändrar något, spårar berörda dataprodukter nedströms och lägger ett beslutsunderlag på din översikt. De börjar med en skrivskyddad testkörning, loggar varje åtgärd i kanalen Agent och skriver aldrig tillbaka till källdatabaserna.",
-        "linkLabel": "Så fungerar governance med automatiskt godkännande"
+        "linkLabel": "Så fungerar undantagsgranskning"
       }
     }
   }

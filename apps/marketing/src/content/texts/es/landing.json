@@ -88,11 +88,11 @@
       "admin": "Admin de la plataforma"
     },
     "notes": {
-      "analyst": "El filtro de filas limita el resultado a Ámsterdam. Las columnas con datos personales se enmascaran al consultar y la del token no aparece.",
+      "analyst": "El filtro de filas limita el resultado a Valencia. Las columnas con datos personales se enmascaran al consultar y la del token no aparece.",
       "steward": "Permiso temporal sin enmascarar, vigente hasta el 30 de junio. Cada consulta queda en el registro de auditoría.",
       "admin": "Acceso completo a la infraestructura y a todas las filas, pero los datos personales siguen enmascarados por defecto."
     },
-    "rowFilter": "filtro de filas · city = 'Amsterdam'",
+    "rowFilter": "filtro de filas · city = 'Valencia'",
     "hidden": "1 columna oculta",
     "tags": {
       "name": "Persona · 0,97",
@@ -130,8 +130,8 @@
     "caption": "Productos de datos en SQL en vivo y creados fuera, gobernados juntos en Classifyre, con sellos de confianza, estado en vivo, evolución del uso y avisos de retirada."
   },
   "tin": {
-    "title": "Cada conjunto de datos, con su etiqueta.",
-    "lede": "Un producto de datos es un conjunto de datos con propietario, contrato y reglas que se cumplen. Gira la lata y léelo.",
+    "title": "Cada dataset, con su etiqueta.",
+    "lede": "Un producto de datos es un dataset con propietario, contrato y reglas que se cumplen. Gira la lata y léelo.",
     "canvasLabel": "Una lata con etiqueta en los cuatro lados. Arrastra para girarla.",
     "hint": "Arrastra para girar",
     "seal": "Certificado",

@@ -122,7 +122,7 @@
     },
     "yes": "ja",
     "no": "nej",
-    "rows": "Rader fungerar likadant. En regel ger kontoret i Amsterdam dess kunder i Amsterdam. Utan en regel för din grupp får du inga rader.",
+    "rows": "Rader fungerar likadant. En regel ger kontoret i Göteborg dess kunder i Göteborg. Utan en regel för din grupp får du inga rader.",
     "note": "Maskering är inte anonymisering: den som kan läsa de andra kolumnerna kan kanske ändå räkna ut vem det är.",
     "more": "Mer om åtkomst och maskering"
   },

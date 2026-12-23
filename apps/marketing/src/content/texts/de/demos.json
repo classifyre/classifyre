@@ -251,17 +251,20 @@
       "0": {
         "name": "iban",
         "cls": "Personenbezogen",
-        "from": "Der Klassifizierung folgen"
+        "from": "Der Klassifizierung folgen",
+        "to": "Maskiert · letzte vier"
       },
       "1": {
         "name": "email",
         "cls": "Personenbezogen",
-        "from": "Der Klassifizierung folgen"
+        "from": "Der Klassifizierung folgen",
+        "to": "Maskiert · gehasht"
       },
       "2": {
         "name": "api_token",
         "cls": "Secret",
-        "from": "Der Klassifizierung folgen"
+        "from": "Der Klassifizierung folgen",
+        "to": "Ausgeblendet"
       }
     },
     "reviewed": "Geprüft",

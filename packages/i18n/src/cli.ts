@@ -189,9 +189,11 @@ function pack(): void {
         );
         const item: Item = { id: items.length + 1, keys: [key], en };
         if (language !== "de" && german.has(key)) item.de = german.get(key)!;
-        if (texts.has(key)) item.now = texts.get(key)!;
-        if (why.has(key)) item.why = why.get(key)!;
-        const others = [...(wordings.get(en) ?? [])].filter((text) => text !== item.now);
+        // The English text that stands in until it is translated tells nothing.
+        const standIn = texts.get(key) === en && lock[key] !== hashText(en);
+        if (texts.has(key) && !standIn) item.now = texts.get(key)!;
+        if (why.has(key) && !standIn) item.why = why.get(key)!;
+        const others = [...(wordings.get(en) ?? [])].filter((text) => text !== item.now && text !== en);
         if (others.length > 0) item.others = others;
         const at = usage(key);
         if (at.length > 0) item.at = at;

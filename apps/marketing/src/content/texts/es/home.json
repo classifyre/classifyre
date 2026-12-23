@@ -33,7 +33,7 @@
       },
       "2": {
         "name": "Crea productos de datos",
-        "say": "Conjuntos de datos con propietario, contrato y versión, en un catálogo donde se solicita el acceso.",
+        "say": "Datasets con propietario, contrato y versión, en un catálogo donde se solicita el acceso.",
         "link": "Productos de datos"
       },
       "3": {

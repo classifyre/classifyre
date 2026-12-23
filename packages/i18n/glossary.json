@@ -565,7 +565,7 @@
         "de": "Asset",
         "es": "activo",
         "it": "asset",
-        "fr": "actif",
+        "fr": "objet",
         "sv": "tillgång"
       },
       "accept": {
@@ -579,7 +579,7 @@
           "asset"
         ],
         "fr": [
-          "actifs?"
+          "objets?"
         ],
         "sv": [
           "tillgång"
@@ -596,7 +596,8 @@
         ],
         "fr": [
           "\\b[Aa]ssets?\\b",
-          "[Rr]essource"
+          "[Rr]essource",
+          "\\b[Aa]ctifs? (de données|gouverné)"
         ],
         "sv": [
           "\\b[Aa]ssets?\\b"
@@ -1618,7 +1619,7 @@
       "note": "German: \"Datensatz\" means one record, not a dataset.",
       "say": {
         "de": "Dataset",
-        "es": "conjunto de datos",
+        "es": "dataset",
         "it": "dataset",
         "fr": "jeu de données",
         "sv": "dataset"
@@ -1628,7 +1629,7 @@
           "dataset"
         ],
         "es": [
-          "conjuntos? de datos"
+          "datasets?"
         ],
         "it": [
           "dataset"
@@ -1646,6 +1647,9 @@
         ],
         "sv": [
           "[Dd]atamängd"
+        ],
+        "es": [
+          "[Cc]onjuntos? de datos"
         ]
       }
     },
@@ -2681,7 +2685,12 @@
       "site.menu.cases": "A published case study (\"praktikfall\"), not a case in the app.",
       "site.menu.access": "\"Behörighetsstyrning\" is the established term people search for.",
       "home.layer.features.1.link": "\"Behörighetsstyrning\" is the established term people search for.",
-      "findingTags.9": "\"sanctioned entity\" is a company here."
+      "findingTags.9": "\"sanctioned entity\" is a company here.",
+      "site.menu.automated": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "home.layer.features.3.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "home.agents.link": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "landing.faq.items.1.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions.",
+      "landing.faq.items.11.linkLabel": "\"Undantagsgranskning\": the agent approves routine cases, a person reviews the exceptions."
     }
   }
 }

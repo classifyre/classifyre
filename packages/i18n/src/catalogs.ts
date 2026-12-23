@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -54,13 +55,14 @@ function areaFile(id: CatalogId, language: LanguageCode, area: string): string {
   return path.join(REPO, CATALOGS[id].dir, language, `${area}.json`);
 }
 
+const load = createRequire(import.meta.url);
 /** English texts of the areas, read from the modules they are written in. */
 const english = new Map<CatalogId, { [area: string]: Json }>();
 function areasOf(id: CatalogId): { [area: string]: Json } {
   let areas = english.get(id);
   if (!areas) {
     const file = path.join(REPO, catalog(id).areas ?? "");
-    areas = (require(file) as { englishTexts(): { [area: string]: Json } }).englishTexts();
+    areas = (load(file) as { englishTexts(): { [area: string]: Json } }).englishTexts();
     english.set(id, areas);
   }
   return areas;

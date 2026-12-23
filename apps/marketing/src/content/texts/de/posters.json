@@ -255,6 +255,9 @@
     "groups": {
       "0": {
         "name": "Büro Graz",
+        "cities": {
+          "0": "Graz"
+        },
         "say": "Die Zeilenregel gibt dieser Gruppe ihre Stadt. Namen und IBANs sind maskiert."
       },
       "1": {
@@ -263,6 +266,9 @@
       },
       "2": {
         "name": "KI-Agent des Büros Graz",
+        "cities": {
+          "0": "Graz"
+        },
         "say": "Er fragt mit den Rechten der Person dahinter. Gleiche Zeilen, gleiche Masken."
       },
       "3": {

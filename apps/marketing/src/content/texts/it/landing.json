@@ -88,11 +88,11 @@
       "admin": "Admin della piattaforma"
     },
     "notes": {
-      "analyst": "Il filtro di riga limita i risultati ad Amsterdam. Le colonne personali sono mascherate al momento della query e la colonna del token è nascosta.",
+      "analyst": "Il filtro di riga limita i risultati a Milano. Le colonne personali sono mascherate al momento della query e la colonna del token è nascosta.",
       "steward": "Autorizzazione temporanea a leggere in chiaro, valida fino al 30 giugno. Ogni query viene registrata nell’audit log.",
       "admin": "Accesso completo all’infrastruttura e a tutte le righe, ma i valori personali restano mascherati di default."
     },
-    "rowFilter": "filtro di riga · city = 'Amsterdam'",
+    "rowFilter": "filtro di riga · city = 'Milano'",
     "hidden": "1 colonna nascosta",
     "tags": {
       "name": "Persona · 0,97",

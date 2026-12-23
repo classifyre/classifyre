@@ -47,7 +47,6 @@ const isPhrase = (value: unknown): value is Phrase =>
 
 /** Keys that hold a setting, not words. */
 const SETTINGS = new Set([
-  "cities",
   "codeLang",
   "demo",
   "demoMode",
@@ -60,29 +59,28 @@ const SETTINGS = new Set([
   "lang",
   "level",
   "logo",
-  "marks",
   "mascot",
-  "match",
   "media",
   "num",
   "pose",
-  "related",
-  "show",
   "src",
-  "tags",
-  "to",
   "type",
   "video",
   "youtubeId",
 ]);
 /** Keys that hold an id or a file name, or else text of several words. */
 const CAPTIONS = new Set(["code", "file", "mark"]);
+/** Keys that hold an id in one place and words in another. An id is lower case. */
+const IDS = new Set(["marks", "match", "related", "show", "tags", "to"]);
 const LINK = /^(https?:|mailto:|\/|#)\S*$/;
 
 /** Whether a string is something to translate rather than a link, id or number. */
 export function isText(key: string, value: string): boolean {
   if (SETTINGS.has(key) || LINK.test(value)) return false;
   if (CAPTIONS.has(key)) return value.includes(" ");
+  if (IDS.has(key)) return /[ \p{Lu}]/u.test(value);
+  // Either names of cities, or "all" for no filter.
+  if (key === "cities") return value !== "all";
   if (key === "score") return /\p{L}/u.test(value);
   // Prices, decimals and phone numbers are written differently per country.
   return /\p{L}{2,}|\d[.,]\d|[€$£]|^\+\d/u.test(value);

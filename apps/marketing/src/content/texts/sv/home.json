@@ -39,7 +39,7 @@
       "3": {
         "name": "Sätter agenter i arbete",
         "say": "De svarar på ofarliga begäranden och åtgärdar misslyckade skanningar. Resten går till dig.",
-        "link": "Så godkänner agenter rutinfallen"
+        "link": "Så fungerar undantagsgranskning"
       },
       "4": {
         "name": "Minns vem som läste vad",
@@ -431,7 +431,7 @@
         "say": "Claude, Gemini, OpenAI eller en modell du kör själv."
       }
     },
-    "link": "Så godkänner agenter rutinfallen"
+    "link": "Så fungerar undantagsgranskning"
   },
   "cases": {
     "title": "Tre problem du kanske känner igen.",

@@ -122,7 +122,7 @@
     },
     "yes": "sì",
     "no": "no",
-    "rows": "Con le righe funziona allo stesso modo. Una regola dà alla sede di Amsterdam i suoi clienti di Amsterdam. Se per il tuo gruppo non c’è una regola, non ottieni nessuna riga.",
+    "rows": "Con le righe funziona allo stesso modo. Una regola dà alla sede di Milano i suoi clienti di Milano. Se per il tuo gruppo non c’è una regola, non ottieni nessuna riga.",
     "note": "Mascherare non è anonimizzare: chi può leggere le altre colonne potrebbe comunque capire di chi si tratta.",
     "more": "Scopri di più su accessi e maschere"
   },

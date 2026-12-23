@@ -21,7 +21,7 @@
     "product": "Produkt",
     "dataProducts": "Dataprodukter",
     "access": "Behörighetsstyrning för data",
-    "automated": "Governance med automatiskt godkännande",
+    "automated": "Governance med undantagsgranskning",
     "crm": "Data governance för CRM",
     "salesforce": "Data governance för Salesforce",
     "sources": "Källor som stöds",

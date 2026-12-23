@@ -95,7 +95,7 @@
     "requestAriaLabel": "Demander l’accès à {{caseName}} : écrire à contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Le pipeline Classifyre : les sources deviennent des actifs, les détecteurs produisent des détections, qui alimentent les veilles et les doublons, et le tout converge vers des dossiers. L’Autopilot se charge de la partie enquête.",
+    "ariaLabel": "Le pipeline Classifyre : les sources deviennent des objets, les détecteurs produisent des détections, qui alimentent les veilles et les doublons, et le tout converge vers des dossiers. L’Autopilot se charge de la partie enquête.",
     "autopilotSide": "CÔTÉ AUTOPILOT",
     "nodes": {
       "sources": {
@@ -135,7 +135,7 @@
     "weight": "poids",
     "footerA": "À gauche de la ligne, les preuves ",
     "footerEm": "contraires",
-    "footerB": ", ici une adresse et un numéro de téléphone présents sur un actif et absents de l’autre. Elles comptent dans la somme, elles n’en sont pas exclues."
+    "footerB": ", ici une adresse et un numéro de téléphone présents sur un objet et absents de l’autre. Elles comptent dans la somme, elles n’en sont pas exclues."
   },
   "share": {
     "share": "Partager",
