@@ -8006,6 +8006,39 @@
         ]
       }
     },
+    "/explore/overview/overlay": {
+      "post": {
+        "description": "For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.",
+        "operationId": "ExploreController_overlay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreOverlayRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreOverlayResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The glossary or the duplicates of the cards on the map",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/explore/neighbourhood": {
       "post": {
         "description": "Starts from up to ten assets and returns their neighbourhood by kind of connection: lineage and links (traced as far as asked, upstream, downstream or both), duplicates, shared values, shared glossary terms (drawn as the term itself), and likeness by meaning. Every link carries its reason; every asset says which cases hold it and which watches it answers. Each kind is read with its own bound, and assets deleted at their source are left out.",
@@ -21665,6 +21698,17 @@
             "type": "boolean",
             "description": "With term: include narrower concepts."
           },
+          "scheme": {
+            "description": "Glossary schemes: assets with a current semantic link to any term of one of them. A scheme by its key, the entities of a type as `entity:<TYPE>`, concepts in no scheme as `-`.",
+            "example": [
+              "financial-distress",
+              "entity:ORGANIZATION"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "meaningMethod": {
             "type": "array",
             "description": "With term: only links by these methods.",
@@ -32440,6 +32484,200 @@
           "rest",
           "more",
           "edges"
+        ]
+      },
+      "ExploreOverlayRequestDto": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "$ref": "#/components/schemas/SearchAssetsFiltersDto"
+          },
+          "findings": {
+            "$ref": "#/components/schemas/SearchFindingsFiltersDto"
+          },
+          "options": {
+            "$ref": "#/components/schemas/SearchAssetsOptionsDto"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticFindingsSearchDto"
+          },
+          "at": {
+            "type": "string",
+            "description": "The place to show: `s:<sourceId>` or `g:<sourceId>/<schema>`. Omitted: everything. A level with a single choice is skipped; the answer says where it is in `at`."
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "glossary",
+              "duplicates"
+            ],
+            "description": "What to lay over the level."
+          },
+          "cards": {
+            "description": "Keys of the cards drawn (`nodes[].key` of the overview), outside places included.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "by",
+          "cards"
+        ]
+      },
+      "ExploreOverlayTermDto": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "description": "What `marks[].term` names."
+          },
+          "key": {
+            "type": "string",
+            "description": "The value to filter by: a term key for `assets.term`, or a scheme for `assets.scheme`."
+          },
+          "label": {
+            "type": "string",
+            "description": "The term or the scheme's name; empty for the entities of a type and for concepts in no scheme."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CONCEPT",
+              "ENTITY"
+            ]
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true,
+            "description": "PERSON, ORGANIZATION, …; null for a concept."
+          },
+          "scheme": {
+            "type": "string",
+            "nullable": true,
+            "description": "The term's scheme; null for a scheme itself."
+          },
+          "color": {
+            "type": "string",
+            "nullable": true,
+            "description": "The scheme's colour."
+          },
+          "assets": {
+            "type": "number",
+            "description": "Assets of the level with it."
+          }
+        },
+        "required": [
+          "node",
+          "key",
+          "label",
+          "kind",
+          "entityType",
+          "scheme",
+          "color",
+          "assets"
+        ]
+      },
+      "ExploreOverlayMarkDto": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "description": "`legend[].node`"
+          },
+          "count": {
+            "type": "number",
+            "description": "Assets of the card with it."
+          }
+        },
+        "required": [
+          "card",
+          "term",
+          "count"
+        ]
+      },
+      "ExploreOverlayDuplicateDto": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number",
+            "description": "Assets of the card that are the same as another."
+          }
+        },
+        "required": [
+          "card",
+          "count"
+        ]
+      },
+      "ExploreOverlayResponseDto": {
+        "type": "object",
+        "properties": {
+          "by": {
+            "type": "string",
+            "enum": [
+              "glossary",
+              "duplicates"
+            ]
+          },
+          "legendOf": {
+            "type": "string",
+            "enum": [
+              "scheme",
+              "term"
+            ],
+            "nullable": true,
+            "description": "What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Null for duplicates."
+          },
+          "assets": {
+            "type": "number",
+            "description": "Assets of the level with any term, or with a duplicate."
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverlayTermDto"
+            }
+          },
+          "more": {
+            "type": "number",
+            "description": "Domains or terms used here beyond the legend."
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverlayMarkDto"
+            }
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverlayDuplicateDto"
+            }
+          },
+          "pairs": {
+            "description": "Duplicate pairs between the cards (and within one, as a pair with itself). Without direction.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreOverviewEdgeDto"
+            }
+          }
+        },
+        "required": [
+          "by",
+          "legendOf",
+          "assets",
+          "legend",
+          "more",
+          "marks",
+          "duplicates",
+          "pairs"
         ]
       },
       "ExploreKind": {

@@ -68,6 +68,12 @@ export interface SearchAssetsFiltersDto {
      */
     includeNarrower?: boolean;
     /**
+     * Glossary schemes: assets with a current semantic link to any term of one of them. A scheme by its key, the entities of a type as `entity:<TYPE>`, concepts in no scheme as `-`.
+     * @type {Array<string>}
+     * @memberof SearchAssetsFiltersDto
+     */
+    scheme?: Array<string>;
+    /**
      * With term: only links by these methods.
      * @type {Array<string>}
      * @memberof SearchAssetsFiltersDto
@@ -261,6 +267,7 @@ export function SearchAssetsFiltersDtoFromJSONTyped(json: any, ignoreDiscriminat
         'metadata': json['metadata'] == null ? undefined : json['metadata'],
         'term': json['term'] == null ? undefined : json['term'],
         'includeNarrower': json['includeNarrower'] == null ? undefined : json['includeNarrower'],
+        'scheme': json['scheme'] == null ? undefined : json['scheme'],
         'meaningMethod': json['meaningMethod'] == null ? undefined : json['meaningMethod'],
         'governance': json['governance'] == null ? undefined : json['governance'],
         'ownerRef': json['ownerRef'] == null ? undefined : json['ownerRef'],
@@ -292,6 +299,7 @@ export function SearchAssetsFiltersDtoToJSONTyped(value?: SearchAssetsFiltersDto
         'metadata': value['metadata'],
         'term': value['term'],
         'includeNarrower': value['includeNarrower'],
+        'scheme': value['scheme'],
         'meaningMethod': value['meaningMethod'],
         'governance': value['governance'],
         'ownerRef': value['ownerRef'],

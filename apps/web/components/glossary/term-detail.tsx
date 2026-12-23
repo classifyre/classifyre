@@ -17,6 +17,7 @@ import {
   Pencil,
   RotateCcw,
   Undo2,
+  Waypoints,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -53,6 +54,7 @@ import {
 } from "@/components/glossary/term-sections";
 import { useTranslation } from "@/hooks/use-translation";
 import { termTabOf, type TermTab } from "@/lib/glossary-tabs";
+import { mapHref } from "@/lib/map-overlay";
 import { useNsPath } from "@/lib/ns-path";
 import type { TranslationKey } from "@/i18n";
 import {
@@ -327,6 +329,12 @@ export default function GlossaryTermDetail() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="rounded-[4px] border-2 border-border">
+            <Link href={nsPath(mapHref({ term: term.key }))} data-testid="term-assets-on-map">
+              <Waypoints className="h-4 w-4" />
+              {t("assets.discover.overlay.showOnMap")}
+            </Link>
+          </Button>
           {term.status === "DRAFT" && (
             <Button
               disabled={busy}

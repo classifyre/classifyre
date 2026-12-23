@@ -14,6 +14,7 @@ Name | Type
 `metadata` | object
 `term` | Array&lt;string&gt;
 `includeNarrower` | boolean
+`scheme` | Array&lt;string&gt;
 `meaningMethod` | Array&lt;string&gt;
 `governance` | string
 `ownerRef` | string
@@ -39,6 +40,7 @@ const example = {
   "metadata": {"legal_form_code":{"in":["GES","AG"]}},
   "term": null,
   "includeNarrower": null,
+  "scheme": ["financial-distress","entity:ORGANIZATION"],
   "meaningMethod": null,
   "governance": null,
   "ownerRef": null,

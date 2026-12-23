@@ -34,6 +34,7 @@ export const ASSET_FILTER_KEYS = [
   'metadata',
   'term',
   'includeNarrower',
+  'scheme',
   'meaningMethod',
   'governance',
   'ownerRef',

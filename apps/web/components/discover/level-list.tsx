@@ -117,9 +117,11 @@ export const LevelList = React.forwardRef<
     onSelect: (node: ExploreOverviewNodeDto) => void;
     onEnter: (node: ExploreOverviewNodeDto) => void;
     onOpenAsset: (assetId: string) => void;
+    /** What the map's colours say about the selected card. */
+    about?: React.ReactNode;
     className?: string;
   }
->(function LevelList({ data, request, selected, onSelect, onEnter, onOpenAsset, className }, ref) {
+>(function LevelList({ data, request, selected, onSelect, onEnter, onOpenAsset, about, className }, ref) {
   const { t } = useTranslation();
   const nameOf = useNodeName();
   const placeText = useNodePlace();
@@ -149,7 +151,7 @@ export const LevelList = React.forwardRef<
         {data.ranked && <p className="text-[11px] text-muted-foreground">{t("assets.discover.ranked", { count: data.total.toLocaleString() })}</p>}
       </header>
 
-      <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
+      <ul data-testid="level-rows" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
         {rows.map((row) => (
           <li key={row.key} className={cn("group flex items-center", row.key === selected && "bg-accent text-accent-foreground")}>
             <button
@@ -199,9 +201,12 @@ export const LevelList = React.forwardRef<
         )}
       </ul>
 
-      {/* Under the rows: they must not move between the two clicks of a double click. */}
-      {picked && (
-        <section className="border-t-2 border-border bg-background px-3 py-3" data-testid="discover-card">
+      {/* Always as high: the rows must not move between the two clicks of a double click. */}
+      <section className="h-[172px] shrink-0 overflow-y-auto border-t-2 border-border bg-background px-3 py-3" data-testid="discover-card">
+        {!picked ? (
+          <p className="text-xs text-muted-foreground">{t("assets.discover.howTo")}</p>
+        ) : (
+          <>
           <div className="flex items-start gap-2">
             <NodeIcon node={picked} className="mt-0.5 size-4 shrink-0" />
             <div className="min-w-0 flex-1">
@@ -220,6 +225,7 @@ export const LevelList = React.forwardRef<
                 {picked.findings > 0 &&
                   ` · ${t(picked.kind === "asset" ? "assets.discover.openFindings" : "assets.discover.findings", { count: picked.findings.toLocaleString() })}`}
               </p>
+              {about}
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <Button size="sm" className="h-8 gap-1.5 rounded-[4px]" onClick={() => onEnter(picked)}>
                   {picked.kind === "asset" ? <Compass className="size-3.5" aria-hidden /> : <Maximize2 className="size-3.5" aria-hidden />}
@@ -234,8 +240,9 @@ export const LevelList = React.forwardRef<
               </div>
             </>
           )}
-        </section>
-      )}
+          </>
+        )}
+      </section>
     </aside>
   );
 });

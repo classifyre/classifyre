@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/experimental-ct-react";
-import { AssetMapHarness } from "./fixtures/asset-map-harness";
+import { AssetMapHarness, MapOverlayHarness } from "./fixtures/asset-map-harness";
 
 type Page = Parameters<Parameters<typeof test>[2]>[0]["page"];
 
@@ -62,4 +62,36 @@ test("cards with the same links share a frame, and a click lights one card's own
 
   await card(page, "b").click({ position: { x: 30, y: 30 } });
   await expect(card(page, "a")).toHaveAttribute("data-state", "plain");
+});
+
+test("the glossary colours cards, and its legend lights the ones with a term", async ({ mount, page }) => {
+  await mount(<MapOverlayHarness by="glossary" />);
+  await expect(card(page, "a")).toContainText("order · invoice");
+  await expect(card(page, "a").getByTestId("map-strip").locator("span")).toHaveCount(2);
+  await expect(card(page, "b").getByTestId("map-strip")).toHaveCount(0);
+
+  const order = page.getByTestId("legend-entry").filter({ hasText: "Order" });
+  await order.click();
+  await expect(card(page, "raw")).toHaveAttribute("data-state", "lit");
+  await expect(card(page, "a")).toHaveAttribute("data-state", "lit");
+  await expect(card(page, "b")).toHaveAttribute("data-state", "dim");
+  await expect(card(page, "a").getByTestId("map-strip").locator("span")).toHaveCount(1);
+  await order.click();
+  await expect(card(page, "b")).toHaveAttribute("data-state", "plain");
+
+  await page.getByRole("button", { name: "Show only Invoice" }).click();
+  await expect(page.getByTestId("h-filter")).toHaveText("invoice");
+});
+
+test("with duplicates on, a click lights the cards that hold the other copy", async ({ mount, page }) => {
+  await mount(<MapOverlayHarness by="duplicates" />);
+  await expect(page.getByTestId("map-legend")).toContainText("2 of 507 assets have a duplicate");
+  await card(page, "a").click({ position: { x: 30, y: 30 } });
+  await expect(card(page, "a")).toHaveAttribute("data-state", "selected");
+  await expect(card(page, "apart")).toHaveAttribute("data-state", "lit");
+  // Its lineage stays out of it.
+  await expect(card(page, "raw")).toHaveAttribute("data-state", "dim");
+  // Without a duplicate, a card shows its lineage as ever.
+  await card(page, "b").click({ position: { x: 30, y: 30 } });
+  await expect(card(page, "raw")).toHaveAttribute("data-state", "lit");
 });

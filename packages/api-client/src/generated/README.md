@@ -298,6 +298,7 @@ All URIs are relative to *http://localhost*
 *ExploreApi* | [**exploreControllerGetView**](docs/ExploreApi.md#explorecontrollergetview) | **GET** /explore/views/{id} | One saved Explore view
 *ExploreApi* | [**exploreControllerListViews**](docs/ExploreApi.md#explorecontrollerlistviews) | **GET** /explore/views | Saved Explore views, the last changed first
 *ExploreApi* | [**exploreControllerNeighbourhood**](docs/ExploreApi.md#explorecontrollerneighbourhood) | **POST** /explore/neighbourhood | What these assets are connected to, and why
+*ExploreApi* | [**exploreControllerOverlay**](docs/ExploreApi.md#explorecontrolleroverlay) | **POST** /explore/overview/overlay | The glossary or the duplicates of the cards on the map
 *ExploreApi* | [**exploreControllerOverview**](docs/ExploreApi.md#explorecontrolleroverview) | **POST** /explore/overview | Every asset a filter matches, as a map
 *ExploreApi* | [**exploreControllerStarters**](docs/ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring
 *ExploreApi* | [**exploreControllerUpdateView**](docs/ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays
@@ -909,6 +910,11 @@ All URIs are relative to *http://localhost*
 - [ExploreNeighbourhoodRequestDto](docs/ExploreNeighbourhoodRequestDto.md)
 - [ExploreNeighbourhoodResponseDto](docs/ExploreNeighbourhoodResponseDto.md)
 - [ExploreNodeDto](docs/ExploreNodeDto.md)
+- [ExploreOverlayDuplicateDto](docs/ExploreOverlayDuplicateDto.md)
+- [ExploreOverlayMarkDto](docs/ExploreOverlayMarkDto.md)
+- [ExploreOverlayRequestDto](docs/ExploreOverlayRequestDto.md)
+- [ExploreOverlayResponseDto](docs/ExploreOverlayResponseDto.md)
+- [ExploreOverlayTermDto](docs/ExploreOverlayTermDto.md)
 - [ExploreOverviewCountsDto](docs/ExploreOverviewCountsDto.md)
 - [ExploreOverviewEdgeDto](docs/ExploreOverviewEdgeDto.md)
 - [ExploreOverviewNodeDto](docs/ExploreOverviewNodeDto.md)

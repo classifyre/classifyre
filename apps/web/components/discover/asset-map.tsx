@@ -19,6 +19,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { runElk } from "@/components/case-board/hooks/elk-layout";
 import { useTranslation } from "@/hooks/use-translation";
 import { CARD_H, CARD_W, MORE_KEY, layoutMap, pathOf, type MapLayout } from "@/lib/asset-map";
+import type { CardStrip } from "@/lib/map-overlay";
 import {
   MAP_EDGE_TYPES,
   MAP_NODE_TYPES,
@@ -45,6 +46,12 @@ export interface AssetMapProps {
   /** Leave out what has no lineage here. */
   lineageOnly: boolean;
   selected: string | null;
+  /** What is laid over the cards, by key. */
+  strips?: Map<string, CardStrip>;
+  /** An asset's strip in words. */
+  says?: (strip: CardStrip) => string;
+  /** Cards to light instead of the selected one's lineage. */
+  highlight?: Set<string> | null;
   onSelect: (key: string | null) => void;
   onEnter: (node: ExploreOverviewNodeDto) => void;
   /** Back up a level; absent at the top. */
@@ -74,7 +81,7 @@ interface Drawn {
   layout: MapLayout;
 }
 
-function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMore }: AssetMapProps) {
+function MapCanvas({ data, lineageOnly, selected, strips, says, highlight, onSelect, onEnter, onUp, onMore }: AssetMapProps) {
   const { t } = useTranslation();
   const rf = useReactFlow();
   const frameRef = React.useRef<HTMLDivElement>(null);
@@ -154,6 +161,23 @@ function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMor
     if (selectedRef.current) bringIn(selectedRef.current, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawn]);
+  // The legend above, or the window, changed the room: fit again, unless someone moved the map.
+  React.useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !drawn) return;
+    let height = frame.clientHeight;
+    let width = frame.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (frame.clientHeight === height && frame.clientWidth === width) return;
+      height = frame.clientHeight;
+      width = frame.clientWidth;
+      const now = rf.getViewport();
+      const then = opened.current;
+      if (then && Math.hypot(now.x - then.x, now.y - then.y) < 1 && Math.abs(now.zoom - then.zoom) < 0.001) show(drawn.layout, true);
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [drawn, rf, show]);
   React.useEffect(() => {
     if (selected) bringIn(selected, 250);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -192,8 +216,8 @@ function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMor
 
   // ── What is drawn ─────────────────────────────────────────────────────────
   const path = React.useMemo(
-    () => (selected && drawn?.layout.at.has(selected) ? pathOf(selected, drawn.data.edges) : null),
-    [drawn, selected],
+    () => highlight ?? (selected && drawn?.layout.at.has(selected) ? pathOf(selected, drawn.data.edges) : null),
+    [drawn, highlight, selected],
   );
   const enterRef = React.useRef(onEnter);
   enterRef.current = onEnter;
@@ -218,13 +242,22 @@ function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMor
       style: { pointerEvents: "none" },
       data: { count: f.keys.length, kind: f.kind },
     }));
-    for (const node of drawn.data.nodes) out.push({
-      id: node.key,
-      type: "card",
-      position: layout.at.get(node.key)!,
-      ...fixed,
-      data: { node, state: state(node.key), onEnter: enter },
-    });
+    for (const node of drawn.data.nodes) {
+      const strip = strips?.get(node.key);
+      out.push({
+        id: node.key,
+        type: "card",
+        position: layout.at.get(node.key)!,
+        ...fixed,
+        data: {
+          node,
+          state: state(node.key),
+          strip,
+          says: strip && node.kind === "asset" ? says?.(strip) : undefined,
+          onEnter: enter,
+        },
+      });
+    }
     const more = layout.at.get(MORE_KEY);
     if (more) {
       out.push({
@@ -248,12 +281,12 @@ function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMor
       });
     }
     return out;
-  }, [drawn, enter, path, selected, t]);
+  }, [drawn, enter, path, says, selected, strips, t]);
 
   const edges = React.useMemo<MapFlowEdge[]>(
     () =>
       (drawn?.layout.edges ?? []).map((e) => {
-        const lit = path ? e.links.filter((l) => path.has(l.from) && path.has(l.to)) : [];
+        const lit = path && !highlight ? e.links.filter((l) => path.has(l.from) && path.has(l.to)) : [];
         return {
           id: e.id,
           type: "lineage",
@@ -269,7 +302,7 @@ function MapCanvas({ data, lineageOnly, selected, onSelect, onEnter, onUp, onMor
           },
         };
       }),
-    [drawn, path],
+    [drawn, highlight, path],
   );
 
   return (

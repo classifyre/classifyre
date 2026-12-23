@@ -28,9 +28,12 @@ import {
   SaveExploreViewDto,
   ExploreFindRequestDto,
   ExploreFindResponseDto,
+  ExploreOverlayRequestDto,
+  ExploreOverlayResponseDto,
   ExploreOverviewRequestDto,
   ExploreOverviewResponseDto,
 } from './explore.dto';
+import { ExploreOverlayService } from './explore-overlay.service';
 import { ExploreOverviewService } from './explore-overview.service';
 import { ExploreService } from './explore.service';
 import { ExploreViewsService } from './explore-views.service';
@@ -45,6 +48,7 @@ export class ExploreController {
     private readonly explore: ExploreService,
     private readonly views: ExploreViewsService,
     private readonly overviews: ExploreOverviewService,
+    private readonly overlays: ExploreOverlayService,
   ) {}
 
   @ReadsOnly()
@@ -65,6 +69,24 @@ export class ExploreController {
     @Body() body: ExploreOverviewRequestDto,
   ): Promise<ExploreOverviewResponseDto> {
     return this.overviews.overview(body ?? {});
+  }
+
+  @ReadsOnly()
+  @ReadOnlyEndpoint()
+  @Post('overview/overlay')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'The glossary or the duplicates of the cards on the map',
+    description:
+      'For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their ' +
+      'assets carry, with colours and a legend; or how many of their assets are the same as another, and ' +
+      'between which cards.',
+  })
+  @ApiResponse({ status: 200, type: ExploreOverlayResponseDto })
+  overlay(
+    @Body() body: ExploreOverlayRequestDto,
+  ): Promise<ExploreOverlayResponseDto> {
+    return this.overlays.overlay(body);
   }
 
   @ReadsOnly()

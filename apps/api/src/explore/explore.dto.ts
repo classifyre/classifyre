@@ -673,6 +673,135 @@ export class ExploreOverviewRequestDto extends OmitType(
   pick?: string[];
 }
 
+export class ExploreOverlayRequestDto extends OmitType(
+  ExploreOverviewRequestDto,
+  ['pick'] as const,
+) {
+  @ApiProperty({
+    enum: ['glossary', 'duplicates'],
+    description: 'What to lay over the level.',
+  })
+  @IsIn(['glossary', 'duplicates'])
+  by!: 'glossary' | 'duplicates';
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'Keys of the cards drawn (`nodes[].key` of the overview), outside places included.',
+  })
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  cards!: string[];
+}
+
+export class ExploreOverlayTermDto {
+  @ApiProperty({ description: 'What `marks[].term` names.' })
+  node!: string;
+
+  @ApiProperty({
+    description:
+      'The value to filter by: a term key for `assets.term`, or a scheme for `assets.scheme`.',
+  })
+  key!: string;
+
+  @ApiProperty({
+    description:
+      "The term or the scheme's name; empty for the entities of a type and for concepts in no scheme.",
+  })
+  label!: string;
+
+  @ApiProperty({ enum: ['CONCEPT', 'ENTITY'] })
+  kind!: 'CONCEPT' | 'ENTITY';
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'PERSON, ORGANIZATION, …; null for a concept.',
+  })
+  entityType!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "The term's scheme; null for a scheme itself.",
+  })
+  scheme!: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "The scheme's colour.",
+  })
+  color!: string | null;
+
+  @ApiProperty({ type: Number, description: 'Assets of the level with it.' })
+  assets!: number;
+}
+
+export class ExploreOverlayMarkDto {
+  @ApiProperty()
+  card!: string;
+
+  @ApiProperty({ description: '`legend[].node`' })
+  term!: string;
+
+  @ApiProperty({ type: Number, description: 'Assets of the card with it.' })
+  count!: number;
+}
+
+export class ExploreOverlayDuplicateDto {
+  @ApiProperty()
+  card!: string;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Assets of the card that are the same as another.',
+  })
+  count!: number;
+}
+
+export class ExploreOverlayResponseDto {
+  @ApiProperty({ enum: ['glossary', 'duplicates'] })
+  by!: 'glossary' | 'duplicates';
+
+  @ApiProperty({
+    enum: ['scheme', 'term'],
+    nullable: true,
+    description:
+      'What the legend lists: schemes, or terms once a scheme or term is filtered by or while there are few. Null for duplicates.',
+  })
+  legendOf!: 'scheme' | 'term' | null;
+
+  @ApiProperty({
+    type: Number,
+    description: 'Assets of the level with any term, or with a duplicate.',
+  })
+  assets!: number;
+
+  @ApiProperty({ type: [ExploreOverlayTermDto] })
+  legend!: ExploreOverlayTermDto[];
+
+  @ApiProperty({
+    type: Number,
+    description: 'Domains or terms used here beyond the legend.',
+  })
+  more!: number;
+
+  @ApiProperty({ type: [ExploreOverlayMarkDto] })
+  marks!: ExploreOverlayMarkDto[];
+
+  @ApiProperty({ type: [ExploreOverlayDuplicateDto] })
+  duplicates!: ExploreOverlayDuplicateDto[];
+
+  @ApiProperty({
+    type: () => [ExploreOverviewEdgeDto],
+    description:
+      'Duplicate pairs between the cards (and within one, as a pair with itself). Without direction.',
+  })
+  pairs!: ExploreOverviewEdgeDto[];
+}
+
 export class ExploreOverviewNodeDto {
   @ApiProperty({
     description: '`s:`, `g:` or `a:` key; see the request. `o:` for `places`.',

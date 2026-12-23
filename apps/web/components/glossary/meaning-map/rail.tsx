@@ -17,6 +17,7 @@ import {
   Plus,
   RotateCw,
   X,
+  Waypoints,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@workspace/ui/components/button";
@@ -29,6 +30,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { formatRelative } from "@/lib/date";
 import type { SchemeFrame } from "@/lib/meaning-map-layout";
+import { mapHref } from "@/lib/map-overlay";
 import { useNsPath } from "@/lib/ns-path";
 import {
   getMapTermRail,
@@ -403,6 +405,12 @@ function ConceptDetail({
       <div className="grid grid-cols-2 gap-1.5">
         <Button asChild size="sm" className="col-span-2 h-8 rounded-[4px]">
           <Link href={termHref(concept.key)}>{t("semanticMap.openTerm")}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline" className="col-span-2 h-8 rounded-[4px] border-2 border-border text-xs">
+          <Link href={nsPath(mapHref({ term: concept.key }))} data-testid="meaning-assets-on-map">
+            <Waypoints className="h-3.5 w-3.5" />
+            {t("assets.discover.overlay.showOnMap")}
+          </Link>
         </Button>
         <Button
           size="sm"

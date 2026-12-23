@@ -1,8 +1,10 @@
 import "@xyflow/react/dist/base.css";
 import * as React from "react";
-import type { ExploreOverviewNodeDto, ExploreOverviewResponseDto } from "@workspace/api-client";
+import type { ExploreOverlayResponseDto, ExploreOverviewNodeDto, ExploreOverviewResponseDto } from "@workspace/api-client";
 import { AssetMap } from "@/components/discover/asset-map";
+import { MapLegend } from "@/components/discover/map-legend";
 import { MapTrail } from "@/components/discover/map-trail";
+import { cardStrips, legendColors, overlayHighlight, type MapOverlay } from "@/lib/map-overlay";
 
 const node = (key: string, label: string, more: Partial<ExploreOverviewNodeDto> = {}): ExploreOverviewNodeDto => ({
   key,
@@ -59,12 +61,99 @@ const SHOP: ExploreOverviewResponseDto = {
   ],
 };
 
+const entry = (key: string, label: string, assets: number) => ({
+  node: key,
+  key,
+  label,
+  kind: "CONCEPT" as const,
+  entityType: null,
+  scheme: "Sales",
+  color: "#a3a3a3",
+  assets,
+});
+const OVERLAYS: Record<MapOverlay, ExploreOverlayResponseDto> = {
+  glossary: {
+    by: "glossary",
+    legendOf: "term",
+    assets: 3,
+    legend: [entry("order", "Order", 2), entry("invoice", "Invoice", 1)],
+    more: 0,
+    marks: [
+      { card: "raw", term: "order", count: 1 },
+      { card: "a", term: "order", count: 1 },
+      { card: "a", term: "invoice", count: 1 },
+    ],
+    duplicates: [],
+    pairs: [],
+  },
+  duplicates: {
+    by: "duplicates",
+    legendOf: null,
+    assets: 2,
+    legend: [],
+    more: 0,
+    marks: [],
+    duplicates: [
+      { card: "a", count: 1 },
+      { card: "apart", count: 1 },
+    ],
+    pairs: [{ from: "a", to: "apart", count: 1 }],
+  },
+};
+
 /** Component tests load no Tailwind: the few rules the map's size and stacking need. */
 const LAYOUT = `
   .size-full { width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; }
   .relative { position: relative; } .absolute { position: absolute; } .inset-0 { inset: 0; }
   .pointer-events-none { pointer-events: none; }
 `;
+
+/** One level with something laid over it, as the page puts them together. */
+export function MapOverlayHarness({ by }: { by: MapOverlay }) {
+  const overlay = OVERLAYS[by];
+  const [selected, setSelected] = React.useState<string | null>(null);
+  const [lit, setLit] = React.useState<string | null>(null);
+  const [filter, setFilter] = React.useState("");
+  const colors = React.useMemo(() => legendColors(overlay.legend, overlay.legendOf), [overlay]);
+  const strips = React.useMemo(
+    () => cardStrips(overlay, colors, new Map(SHOP.nodes.map((n) => [n.key, n.total])), lit),
+    [colors, lit, overlay],
+  );
+  const highlight = React.useMemo(() => overlayHighlight(overlay, lit, selected), [lit, overlay, selected]);
+  const says = React.useCallback((strip: { terms: string[] }) => strip.terms.join(" · "), []);
+  return (
+    <div style={{ width: 1100 }}>
+      <style>{LAYOUT}</style>
+      <MapLegend
+        by={by}
+        overlay={overlay}
+        colors={colors}
+        loading={false}
+        failed={false}
+        total={507}
+        lit={lit}
+        onLight={setLit}
+        onFilter={(e) => setFilter(e.key)}
+        onFindTerm={setFilter}
+      />
+      <div style={{ height: 620, display: "flex" }}>
+        <AssetMap
+          className="size-full"
+          data={SHOP}
+          lineageOnly={false}
+          selected={selected}
+          strips={strips}
+          says={says}
+          highlight={highlight}
+          onSelect={setSelected}
+          onEnter={() => undefined}
+          onMore={() => undefined}
+        />
+      </div>
+      <output data-testid="h-filter">{filter}</output>
+    </div>
+  );
+}
 
 /** The map between two levels, as the page drives it. */
 export function AssetMapHarness({ lineageOnly = false }: { lineageOnly?: boolean }) {

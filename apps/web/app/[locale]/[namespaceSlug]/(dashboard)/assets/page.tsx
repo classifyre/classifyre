@@ -16,6 +16,7 @@ import {
 import { RawAssetsView } from "@/components/assets/raw-assets-view";
 import { GovernedAssetsView } from "@/components/assets/governed-assets-view";
 import { ExploreAssetsView } from "@/components/assets/explore-assets-view";
+import { OVERLAY_URL_KEYS } from "@/lib/map-overlay";
 import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
 
 /**
@@ -24,6 +25,7 @@ import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
  */
 const TABLE_PARAMS = [
   ...EXPLORE_URL_KEYS,
+  ...OVERLAY_URL_KEYS,
   "at",
   "pick",
   "state",

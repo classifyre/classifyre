@@ -74,6 +74,7 @@ import { CaseHypothesisRulesService } from './cases/case-hypothesis-rules.servic
 import { CASE_BOARD_ARRIVALS } from './cases/case-board-arrivals.port';
 import { GraphService } from './graph.service';
 import { ExploreController } from './explore/explore.controller';
+import { ExploreOverlayService } from './explore/explore-overlay.service';
 import { ExploreOverviewService } from './explore/explore-overview.service';
 import { ExploreService } from './explore/explore.service';
 import { ExploreViewsService } from './explore/explore-views.service';
@@ -213,6 +214,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     SourceFilesService,
     AssetService,
     ExploreOverviewService,
+    ExploreOverlayService,
     FindingsService,
     FindingBulkOperationService,
     FindingBulkOperationWorker,

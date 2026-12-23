@@ -52,6 +52,19 @@ export class SearchAssetsFiltersDto extends OmitType(QueryAssetsDto, [
   includeNarrower?: boolean;
 
   @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Glossary schemes: assets with a current semantic link to any term of one of them. ' +
+      'A scheme by its key, the entities of a type as `entity:<TYPE>`, concepts in no scheme as `-`.',
+    example: ['financial-distress', 'entity:ORGANIZATION'],
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  scheme?: string[];
+
+  @ApiPropertyOptional({
     enum: ['BINDING', 'DECLARED', 'MANUAL', 'SUGGESTED', 'MENTION'],
     isArray: true,
     description: 'With term: only links by these methods.',

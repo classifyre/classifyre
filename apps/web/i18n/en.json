@@ -1993,6 +1993,7 @@
     "discover": {
       "root": "All sources",
       "trail": "Where you are on the map",
+      "howTo": "Click a card or a name to see what it is linked to. Double-click opens it.",
       "closeUp": "Columns and connections",
       "up": "Up a level",
       "zoomIn": "Zoom in",
@@ -2035,6 +2036,40 @@
       "frame": {
         "outside": "{{count}} assets linked only outside this level",
         "same": "{{count}} assets with the same links"
+      },
+      "overlay": {
+        "by": "Colour by",
+        "none": "Nothing",
+        "glossary": "Glossary",
+        "duplicates": "Duplicates",
+        "noScheme": "No scheme",
+        "entities": {
+          "PERSON": "People",
+          "ORGANIZATION": "Organizations",
+          "LOCATION": "Locations",
+          "REFERENCE": "References",
+          "TERM": "Named terms",
+          "OTHER": "Other entities"
+        },
+        "count": {
+          "scheme": "{{count}} of {{total}} assets, by scheme",
+          "term": "{{count}} of {{total}} assets, by term",
+          "duplicates": "{{count}} of {{total}} assets have a duplicate"
+        },
+        "empty": {
+          "glossary": "No asset here is linked to a glossary term.",
+          "duplicates": "No asset here has a duplicate."
+        },
+        "more": "{{count}} more, used less",
+        "only": "Show only {{name}}",
+        "remove": "Remove filter {{name}}",
+        "find": "Find a term or entity",
+        "notFound": "No term matches.",
+        "failed": "The colours could not be loaded.",
+        "onCard": "Assets with a duplicate: {{count}}",
+        "has": "Has a duplicate.",
+        "twins": "The cards that hold the other copy are lit.",
+        "showOnMap": "Assets on the map"
       }
     }
   },

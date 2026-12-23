@@ -21,6 +21,8 @@ import type {
   ExploreFindResponseDto,
   ExploreNeighbourhoodRequestDto,
   ExploreNeighbourhoodResponseDto,
+  ExploreOverlayRequestDto,
+  ExploreOverlayResponseDto,
   ExploreOverviewRequestDto,
   ExploreOverviewResponseDto,
   ExploreStartersResponseDto,
@@ -40,6 +42,10 @@ import {
     ExploreNeighbourhoodRequestDtoToJSON,
     ExploreNeighbourhoodResponseDtoFromJSON,
     ExploreNeighbourhoodResponseDtoToJSON,
+    ExploreOverlayRequestDtoFromJSON,
+    ExploreOverlayRequestDtoToJSON,
+    ExploreOverlayResponseDtoFromJSON,
+    ExploreOverlayResponseDtoToJSON,
     ExploreOverviewRequestDtoFromJSON,
     ExploreOverviewRequestDtoToJSON,
     ExploreOverviewResponseDtoFromJSON,
@@ -74,6 +80,10 @@ export interface ExploreControllerGetViewRequest {
 
 export interface ExploreControllerNeighbourhoodRequest {
     exploreNeighbourhoodRequestDto: ExploreNeighbourhoodRequestDto;
+}
+
+export interface ExploreControllerOverlayRequest {
+    exploreOverlayRequestDto: ExploreOverlayRequestDto;
 }
 
 export interface ExploreControllerOverviewRequest {
@@ -355,6 +365,47 @@ export class ExploreApi extends runtime.BaseAPI {
      */
     async exploreControllerNeighbourhood(requestParameters: ExploreControllerNeighbourhoodRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreNeighbourhoodResponseDto> {
         const response = await this.exploreControllerNeighbourhoodRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
+     * The glossary or the duplicates of the cards on the map
+     */
+    async exploreControllerOverlayRaw(requestParameters: ExploreControllerOverlayRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ExploreOverlayResponseDto>> {
+        if (requestParameters['exploreOverlayRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'exploreOverlayRequestDto',
+                'Required parameter "exploreOverlayRequestDto" was null or undefined when calling exploreControllerOverlay().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/explore/overview/overlay`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ExploreOverlayRequestDtoToJSON(requestParameters['exploreOverlayRequestDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ExploreOverlayResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
+     * The glossary or the duplicates of the cards on the map
+     */
+    async exploreControllerOverlay(requestParameters: ExploreControllerOverlayRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ExploreOverlayResponseDto> {
+        const response = await this.exploreControllerOverlayRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -12,13 +12,14 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
-import { ArrowDownRight, ArrowUpLeft, ChevronRight, CircleAlert, Layers, ListTree, Waypoints } from "lucide-react";
+import { ArrowDownRight, ArrowUpLeft, ChevronRight, CircleAlert, Copy, Layers, ListTree, Waypoints } from "lucide-react";
 import type { ExploreOverviewNodeDto } from "@workspace/api-client";
 import { SourceIcon } from "@workspace/ui/components/source-icon";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { ownName, type MapFrame, type MapPoint } from "@/lib/asset-map";
 import { getAssetKindIcon } from "@/lib/asset-kind";
+import { DUPLICATE_COLOR, type CardStrip } from "@/lib/map-overlay";
 
 /** Below this zoom a card is its name alone, as large on screen as before. */
 const NAME_ONLY = 0.7;
@@ -26,7 +27,15 @@ const NAME_ONLY = 0.7;
 export type CardState = "plain" | "selected" | "lit" | "dim";
 
 export type CardFlowNode = Node<
-  { node: ExploreOverviewNodeDto; state: CardState; onEnter: (node: ExploreOverviewNodeDto) => void },
+  {
+    node: ExploreOverviewNodeDto;
+    state: CardState;
+    /** What is laid over the map says about it. */
+    strip?: CardStrip;
+    /** The strip in words, for an asset: its terms. */
+    says?: string;
+    onEnter: (node: ExploreOverviewNodeDto) => void;
+  },
   "card"
 >;
 export type MoreFlowNode = Node<{ count: number; shows: "source" | "schema" | "asset"; state: CardState }, "more">;
@@ -101,19 +110,31 @@ const useNameSize = () =>
     return zoom >= NAME_ONLY ? 0 : Math.min(32, Math.round(13 / zoom));
   });
 
+/** Colours along a card's foot; thicker while the card is only its name. */
+function Strip({ strip, height }: { strip: CardStrip | undefined; height: number }) {
+  if (!strip?.bands.length) return null;
+  return (
+    <div className="flex w-full shrink-0 gap-px" style={{ height }} data-testid="map-strip" aria-hidden>
+      {strip.bands.map((band, i) => (
+        <span key={i} style={{ width: `${band.share * 100}%`, minWidth: 4, backgroundColor: band.color }} />
+      ))}
+    </div>
+  );
+}
+
 const MapCard = React.memo(function MapCard({ data }: NodeProps<CardFlowNode>) {
   const { t } = useTranslation();
   const nameOf = useNodeName();
   const placeOf = useNodePlace();
   const nameSize = useNameSize();
-  const { node, state, onEnter } = data;
+  const { node, state, strip, says, onEnter } = data;
   const name = nameOf(node);
   const isAsset = node.kind === "asset";
   const quiet = state === "selected" ? "" : "text-muted-foreground";
   return (
     <div
-      className={cn(frame(state, node.outside), "cursor-pointer")}
-      title={node.kind === "asset" ? node.label : name}
+      className={cn(frame(state, node.outside), "cursor-pointer overflow-hidden")}
+      title={[isAsset ? node.label : name, says].filter(Boolean).join("\n")}
       data-testid="map-card"
       data-key={node.key}
       data-state={state}
@@ -148,7 +169,7 @@ const MapCard = React.memo(function MapCard({ data }: NodeProps<CardFlowNode>) {
               </button>
             )}
           </div>
-          <div className={cn("truncate px-2.5 text-[11px] leading-tight", quiet)}>{placeOf(node)}</div>
+          <div className={cn("truncate px-2.5 text-[11px] leading-tight", quiet)}>{says || placeOf(node)}</div>
           <div className="flex items-center gap-3 px-2.5 pb-2 pt-1 font-mono text-[11px]">
             {isAsset ? (
               <>
@@ -166,6 +187,15 @@ const MapCard = React.memo(function MapCard({ data }: NodeProps<CardFlowNode>) {
                 <span className="tabular-nums">{t("assets.discover.assetCount", { count: node.total.toLocaleString() })}</span>
               )
             )}
+            {!!strip?.duplicates && (
+              <span
+                className="flex items-center gap-1 tabular-nums"
+                title={isAsset ? t("assets.discover.overlay.has") : t("assets.discover.overlay.onCard", { count: strip.duplicates.toLocaleString() })}
+              >
+                <Copy className="size-3" style={{ color: DUPLICATE_COLOR }} aria-hidden />
+                {!isAsset && strip.duplicates.toLocaleString()}
+              </span>
+            )}
             <span className="ml-auto">
               <FindingsMark
                 count={node.findings}
@@ -175,6 +205,7 @@ const MapCard = React.memo(function MapCard({ data }: NodeProps<CardFlowNode>) {
           </div>
         </>
       )}
+      <Strip strip={strip} height={nameSize ? Math.round(nameSize * 0.6) : 6} />
     </div>
   );
 });

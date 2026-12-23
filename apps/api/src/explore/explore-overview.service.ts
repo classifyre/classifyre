@@ -5,6 +5,12 @@ import { AssetService, assetSchemaWhere } from '../asset.service';
 import { SemanticSearchMode } from '../dto/search-findings-request.dto';
 import { assertKnownAssetSearchKeys } from '../utils/asset-search-keys';
 import { governanceAssetSql } from '../governance/governance-filter';
+import {
+  assertKnownTermKeys,
+  ensureTermSnapshot,
+  resolveTermKeys,
+} from '../semantic/term-snapshot';
+import { schemeTermSql, parseSchemes } from '../semantic/asset-meaning-filter';
 import { clsPerson } from '../governance/cls-person';
 import {
   CARDS,
@@ -30,6 +36,9 @@ const SQL_ASSET_FILTERS = new Set([
   'search',
   'sourceId',
   'schema',
+  'term',
+  'includeNarrower',
+  'scheme',
   'runnerId',
   'status',
   'sourceTypes',
@@ -399,7 +408,7 @@ export class ExploreOverviewService {
    * filters the list's toolbar sends; any other resolves the matching ids with
    * the list's own builder. A ranked search is its best matches.
    */
-  private async matchSql(
+  async matchSql(
     search: Omit<ExploreOverviewRequestDto, 'at' | 'pick'>,
   ): Promise<{ match: Prisma.Sql; ranked: boolean }> {
     const assetFilters = (search.assets ?? {}) as Record<string, unknown>;
@@ -494,6 +503,25 @@ export class ExploreOverviewService {
       conditions.push(
         Prisma.sql`a.source_type::text = ${AssetType.DATA_PRODUCT}`,
       );
+    }
+    const terms = list(assetFilters.term);
+    if (terms.length) {
+      const { termIds, unknown } = resolveTermKeys(
+        await ensureTermSnapshot(this.prisma),
+        terms,
+        assetFilters.includeNarrower === true,
+      );
+      assertKnownTermKeys(unknown);
+      conditions.push(Prisma.sql`a.id IN (
+        SELECT at.asset_id FROM asset_terms at
+        WHERE at.gone_at IS NULL AND at.term_id = ANY(${termIds}::text[]))`);
+    }
+    const schemes = parseSchemes(assetFilters.scheme);
+    if (schemes) {
+      conditions.push(Prisma.sql`a.id IN (
+        SELECT at.asset_id FROM asset_terms at
+        JOIN glossary_terms t ON t.id = at.term_id
+        WHERE at.gone_at IS NULL AND ${schemeTermSql(schemes)})`);
     }
     const governance = await governanceAssetSql(
       this.prisma,

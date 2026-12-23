@@ -160,10 +160,22 @@ describe('ExploreOverviewService', () => {
     );
   });
 
+  it('narrows to a glossary scheme in SQL', async () => {
+    const { service, prisma, queries } = setup([group('s1', null, 2)]);
+
+    await service.overview({ assets: { scheme: ['growth'] } });
+
+    expect(prisma.asset.findMany).not.toHaveBeenCalled();
+    expect(queries[0].sql).toContain('asset_terms');
+    expect(queries[0].values).toEqual(expect.arrayContaining([['growth']]));
+  });
+
   it('falls back to the list of matching ids for filters only the list builder knows', async () => {
     const { service, prisma, assets, queries } = setup([group('s1', null, 2)]);
 
-    await service.overview({ assets: { term: ['customer'] } });
+    await service.overview({
+      assets: { metadata: { legal_form: { eq: 'GES' } } },
+    });
 
     expect(assets.buildAssetSearchWhere).toHaveBeenCalled();
     expect(prisma.asset.findMany).toHaveBeenCalledWith({

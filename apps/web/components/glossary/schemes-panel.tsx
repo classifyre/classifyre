@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Waypoints,
 } from "lucide-react";
 import {
   Button,
@@ -26,6 +28,8 @@ import {
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
+import { mapHref } from "@/lib/map-overlay";
+import { useNsPath } from "@/lib/ns-path";
 import {
   deleteScheme,
   listSchemes,
@@ -256,6 +260,7 @@ export function SchemesPanel({
   onShowOnMap?: (schemeId: string) => void;
 }) {
   const { t } = useTranslation();
+  const nsPath = useNsPath();
   const [schemes, setSchemes] = React.useState<Scheme[] | null>(null);
   const [selected, setSelected] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<Scheme | null>(null);
@@ -353,7 +358,13 @@ export function SchemesPanel({
                   </p>
                 )}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button asChild size="sm" variant="outline" className="h-8 rounded-[4px] border-2 border-border">
+                  <Link href={nsPath(mapHref({ scheme: current.key }))} data-testid="scheme-assets-on-map">
+                    <Waypoints className="h-3.5 w-3.5" />
+                    {t("assets.discover.overlay.showOnMap")}
+                  </Link>
+                </Button>
                 {onShowOnMap && (
                   <Button
                     size="sm"

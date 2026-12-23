@@ -1,3 +1,4 @@
+import { schemeTermWhere, parseSchemes } from './semantic/asset-meaning-filter';
 import {
   ConflictException,
   Injectable,
@@ -1425,6 +1426,22 @@ export class AssetService {
             : {}),
         },
       };
+    }
+
+    const schemes = parseSchemes((assetFilters as { scheme?: unknown }).scheme);
+    if (schemes) {
+      where.AND = [
+        ...(Array.isArray(where.AND)
+          ? where.AND
+          : where.AND
+            ? [where.AND]
+            : []),
+        {
+          assetTerms: {
+            some: { goneAt: null, term: schemeTermWhere(schemes) },
+          },
+        },
+      ];
     }
 
     // Raw scanned assets or Data Product Output Ports (RFC-DP-001).

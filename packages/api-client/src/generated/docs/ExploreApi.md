@@ -11,6 +11,7 @@ All URIs are relative to *http://localhost*
 | [**exploreControllerGetView**](ExploreApi.md#explorecontrollergetview) | **GET** /explore/views/{id} | One saved Explore view |
 | [**exploreControllerListViews**](ExploreApi.md#explorecontrollerlistviews) | **GET** /explore/views | Saved Explore views, the last changed first |
 | [**exploreControllerNeighbourhood**](ExploreApi.md#explorecontrollerneighbourhood) | **POST** /explore/neighbourhood | What these assets are connected to, and why |
+| [**exploreControllerOverlay**](ExploreApi.md#explorecontrolleroverlay) | **POST** /explore/overview/overlay | The glossary or the duplicates of the cards on the map |
 | [**exploreControllerOverview**](ExploreApi.md#explorecontrolleroverview) | **POST** /explore/overview | Every asset a filter matches, as a map |
 | [**exploreControllerStarters**](ExploreApi.md#explorecontrollerstarters) | **GET** /explore/starters | Where to start exploring |
 | [**exploreControllerUpdateView**](ExploreApi.md#explorecontrollerupdateview) | **PATCH** /explore/views/{id} | Change a saved Explore view; what is left out stays |
@@ -455,6 +456,73 @@ example().catch(console.error);
 ### Return type
 
 [**ExploreNeighbourhoodResponseDto**](ExploreNeighbourhoodResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## exploreControllerOverlay
+
+> ExploreOverlayResponseDto exploreControllerOverlay(exploreOverlayRequestDto)
+
+The glossary or the duplicates of the cards on the map
+
+For the cards of an overview level: which glossary schemes (or terms, once one is filtered by) their assets carry, with colours and a legend; or how many of their assets are the same as another, and between which cards.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ExploreApi,
+} from '@workspace/api-client';
+import type { ExploreControllerOverlayRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new ExploreApi();
+
+  const body = {
+    // ExploreOverlayRequestDto
+    exploreOverlayRequestDto: ...,
+  } satisfies ExploreControllerOverlayRequest;
+
+  try {
+    const data = await api.exploreControllerOverlay(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **exploreOverlayRequestDto** | [ExploreOverlayRequestDto](ExploreOverlayRequestDto.md) |  | |
+
+### Return type
+
+[**ExploreOverlayResponseDto**](ExploreOverlayResponseDto.md)
 
 ### Authorization
 

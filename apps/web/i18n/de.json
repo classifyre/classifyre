@@ -440,7 +440,7 @@
       "collapse": "Zuklappen",
       "pick": "Wählen Sie ein Schema",
       "pickHint": "Ein Schema ist ein kontrolliertes Vokabular, etwa die Rechtsformen eines Registers.",
-      "showOnMap": "Auf der Karte zeigen"
+      "showOnMap": "Assets auf der Karte"
     },
     "vocabulary": {
       "coverage": "Semantische Abdeckung: {{share}} % der offenen Funde haben eine Bedeutung · {{outputs}} Ausgaben ungebunden ({{findings}} Funde)",
@@ -1993,6 +1993,7 @@
     "discover": {
       "root": "Alle Quellen",
       "trail": "Ihre Position auf der Karte",
+      "howTo": "Klicken Sie auf eine Karte oder einen Namen, um die Verbindungen zu sehen. Ein Doppelklick öffnet sie.",
       "closeUp": "Spalten und Verbindungen",
       "up": "Eine Ebene höher",
       "zoomIn": "Vergrößern",
@@ -2035,6 +2036,40 @@
       "frame": {
         "outside": "{{count}} Assets, nur nach außen verbunden",
         "same": "{{count}} Assets mit denselben Verbindungen"
+      },
+      "overlay": {
+        "by": "Farbe nach",
+        "none": "Nichts",
+        "glossary": "Glossar",
+        "duplicates": "Duplikate",
+        "noScheme": "Ohne Glossar-Schema",
+        "entities": {
+          "PERSON": "Personen",
+          "ORGANIZATION": "Organisationen",
+          "LOCATION": "Orte",
+          "REFERENCE": "Referenzen",
+          "TERM": "Benannte Begriffe",
+          "OTHER": "Andere Entitäten"
+        },
+        "count": {
+          "scheme": "{{count}} von {{total}} Assets, nach Glossar-Schema",
+          "term": "{{count}} von {{total}} Assets, nach Begriff",
+          "duplicates": "{{count}} von {{total}} Assets haben ein Duplikat"
+        },
+        "empty": {
+          "glossary": "Kein Asset hier ist mit einem Glossarbegriff verknüpft.",
+          "duplicates": "Kein Asset hier hat ein Duplikat."
+        },
+        "more": "{{count}} weitere, seltener verwendet",
+        "only": "Nur {{name}} zeigen",
+        "remove": "Filter {{name}} entfernen",
+        "find": "Begriff oder Entität suchen",
+        "notFound": "Kein Begriff passt.",
+        "failed": "Die Farben konnten nicht geladen werden.",
+        "onCard": "Assets mit Duplikat: {{count}}",
+        "has": "Hat ein Duplikat.",
+        "twins": "Die Karten mit der anderen Kopie sind hervorgehoben.",
+        "showOnMap": "Auf der Karte zeigen"
       }
     }
   },

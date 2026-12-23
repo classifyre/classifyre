@@ -336,6 +336,11 @@ docs/ExploreMarkDto.md
 docs/ExploreNeighbourhoodRequestDto.md
 docs/ExploreNeighbourhoodResponseDto.md
 docs/ExploreNodeDto.md
+docs/ExploreOverlayDuplicateDto.md
+docs/ExploreOverlayMarkDto.md
+docs/ExploreOverlayRequestDto.md
+docs/ExploreOverlayResponseDto.md
+docs/ExploreOverlayTermDto.md
 docs/ExploreOverviewCountsDto.md
 docs/ExploreOverviewEdgeDto.md
 docs/ExploreOverviewNodeDto.md
@@ -1162,6 +1167,11 @@ src/models/ExploreMarkDto.ts
 src/models/ExploreNeighbourhoodRequestDto.ts
 src/models/ExploreNeighbourhoodResponseDto.ts
 src/models/ExploreNodeDto.ts
+src/models/ExploreOverlayDuplicateDto.ts
+src/models/ExploreOverlayMarkDto.ts
+src/models/ExploreOverlayRequestDto.ts
+src/models/ExploreOverlayResponseDto.ts
+src/models/ExploreOverlayTermDto.ts
 src/models/ExploreOverviewCountsDto.ts
 src/models/ExploreOverviewEdgeDto.ts
 src/models/ExploreOverviewNodeDto.ts

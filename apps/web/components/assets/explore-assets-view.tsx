@@ -9,11 +9,15 @@ import { AssetsTable } from "@/components/assets-table";
 import { AssetMap } from "@/components/discover/asset-map";
 import { LevelList } from "@/components/discover/level-list";
 import { MapTrail } from "@/components/discover/map-trail";
+import { MapLegend, MeaningChip, OverlayPicker, Swatch, useEntryName } from "@/components/discover/map-legend";
+import { useMeaningNames, useOverlay } from "@/components/discover/use-overlay";
 import { useOverview } from "@/components/discover/use-overview";
 import { EXPLORE_URL_KEYS, ExploreWorkspace, SavedViewsMenu } from "@/components/explore/explore-workspace";
+import { TermLink } from "@/components/glossary/glossary-ui";
 import { useFullBleedHeight } from "@/hooks/use-full-bleed-height";
 import { useTranslation } from "@/hooks/use-translation";
 import { readExploreView } from "@/lib/explore";
+import { cardStrips, legendColors, overlayHighlight, readOverlay, type CardStrip, type MapOverlay } from "@/lib/map-overlay";
 import { useNsPath } from "@/lib/ns-path";
 import { useUrlParams } from "@/lib/url-filters";
 
@@ -59,7 +63,23 @@ export function ExploreAssetsView() {
   }, [linkedSchema, linkedSource, setParams]);
 
   // ── The level ─────────────────────────────────────────────────────────────
-  const [request, setRequest] = useState<SearchAssetsRequestInputDto | null>(null);
+  const [question, setQuestion] = useState<SearchAssetsRequestInputDto | null>(null);
+  const terms = searchParams.getAll("term");
+  const schemes = searchParams.getAll("scheme");
+  const narrower = searchParams.get("narrower") === "1";
+  const meaning = JSON.stringify([terms, schemes, narrower]);
+  const request = useMemo<SearchAssetsRequestInputDto | null>(() => {
+    const [term, scheme, includeNarrower] = JSON.parse(meaning) as [string[], string[], boolean];
+    if (!question || (!term.length && !scheme.length)) return question;
+    return {
+      ...question,
+      assets: {
+        ...question.assets,
+        ...(term.length ? { term, includeNarrower } : {}),
+        ...(scheme.length ? { scheme } : {}),
+      },
+    };
+  }, [meaning, question]);
   const { data, loading, error } = useOverview(focused ? null : request, at, pick);
   const [lineageOnly, setLineageOnly] = useState(false);
   const linked = useMemo(() => new Set(data?.edges.flatMap((e) => [e.from, e.to])), [data]);
@@ -69,6 +89,26 @@ export function ExploreAssetsView() {
   const level = `${data?.at ?? ""}|${pick ?? ""}`;
   const selected = selection?.level === level ? selection.key : pick ? `a:${pick}` : null;
   const select = (key: string | null) => setSelection({ level, key });
+
+  // ── What is laid over it ──────────────────────────────────────────────────
+  const by = readOverlay(searchParams.get("by"));
+  const { overlay, loading: reading, failed } = useOverlay(focused ? null : request, data, by);
+  const [litEntry, setLitEntry] = useState<string | null>(null);
+  const lit = overlay?.legend.some((e) => e.node === litEntry) ? litEntry : null;
+  const colors = useMemo(() => legendColors(overlay?.legend ?? [], overlay?.legendOf ?? null), [overlay]);
+  const strips = useMemo(
+    () => (overlay && data ? cardStrips(overlay, colors, new Map(data.nodes.map((n) => [n.key, n.total])), lit) : undefined),
+    [colors, data, lit, overlay],
+  );
+  const highlight = useMemo(() => overlayHighlight(overlay, lit, selected), [lit, overlay, selected]);
+  const entryName = useEntryName();
+  const entries = useMemo(() => new Map(overlay?.legend.map((e) => [e.node, e])), [overlay]);
+  const says = useCallback(
+    (strip: CardStrip) => strip.terms.map((node) => entryName(entries.get(node)!)).join(" · "),
+    [entries, entryName],
+  );
+  const names = useMeaningNames(terms, schemes);
+  const pickedStrip = selected ? strips?.get(selected) : undefined;
 
   const go = useCallback(
     (next: string | null) => {
@@ -86,7 +126,11 @@ export function ExploreAssetsView() {
     [at, focused, pick, setParams],
   );
   const enter = (node: ExploreOverviewNodeDto) => {
-    if (node.assetId) setParams({ seeds: node.assetId, view: null, kinds: null, saved: null }, "push");
+    if (node.assetId) {
+      // Up close on what the colours were about.
+      const close = by === "glossary" ? "meaning" : by;
+      setParams({ seeds: node.assetId, view: close, kinds: null, saved: null }, "push");
+    }
     else go(node.key);
   };
   const steps = data?.trail ?? [];
@@ -98,7 +142,7 @@ export function ExploreAssetsView() {
     <div ref={rootRef} className="flex min-h-[560px] flex-col gap-3" data-testid="explore-assets-view">
       {!focused && !linkedSource && (
         <Suspense>
-          <AssetsTable preset="explore" filtersOnly onRequestChange={setRequest} />
+          <AssetsTable preset="explore" filtersOnly onRequestChange={setQuestion} />
         </Suspense>
       )}
 
@@ -109,7 +153,35 @@ export function ExploreAssetsView() {
           onGo={go}
         />
         {loading && !focused && <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-label={t("assets.loading")} />}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        {!focused &&
+          schemes.map((key) => (
+            <MeaningChip
+              key={`scheme:${key}`}
+              label={names.get(`scheme:${key}`) ?? entryName({ key, label: "" })}
+              onRemove={() => setParams({ scheme: schemes.filter((d) => d !== key) }, "push")}
+            />
+          ))}
+        {!focused &&
+          terms.map((key) => (
+            <MeaningChip
+              key={`term:${key}`}
+              label={names.get(`term:${key}`) ?? key}
+              onRemove={() => {
+                const left = terms.filter((x) => x !== key);
+                setParams({ term: left, ...(left.length ? {} : { narrower: null }) }, "push");
+              }}
+            />
+          ))}
+        <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!focused && (
+            <OverlayPicker
+              value={by}
+              onChange={(next: MapOverlay | null) => {
+                setLitEntry(null);
+                setParams({ by: next });
+              }}
+            />
+          )}
           {!focused && (
             <label className="flex h-9 cursor-pointer items-center gap-2 px-1 text-sm">
               <Switch checked={lineageOnly} onCheckedChange={setLineageOnly} data-testid="discover-lineage-only" />
@@ -128,7 +200,29 @@ export function ExploreAssetsView() {
           <ExploreWorkspace embedded onZoomedOut={() => go(at)} />
         </Suspense>
       ) : (
-        <div className="flex min-h-0 flex-1 overflow-hidden rounded-[4px] border-2 border-border">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[4px] border-2 border-border">
+          {by && data && data.level.total > 0 && (
+            <MapLegend
+              by={by}
+              overlay={overlay}
+              colors={colors}
+              loading={reading}
+              failed={failed}
+              total={data.level.total}
+              lit={lit}
+              onLight={setLitEntry}
+              onFilter={(entry) =>
+                setParams(
+                  overlay?.legendOf === "scheme"
+                    ? { scheme: entry.key, term: null, narrower: null }
+                    : { term: entry.key, scheme: null, narrower: null },
+                  "push",
+                )
+              }
+              onFindTerm={(key) => setParams({ term: [...new Set([...terms, key])], scheme: null }, "push")}
+            />
+          )}
+          <div className="flex min-h-0 flex-1">
           <div className="relative min-w-0 flex-1">
             {error ? (
               <div className="p-4 text-sm text-destructive">{error}</div>
@@ -164,7 +258,13 @@ export function ExploreAssetsView() {
                 data={data}
                 lineageOnly={lineageOnly}
                 selected={selected}
-                onSelect={select}
+                strips={strips}
+                says={says}
+                highlight={highlight}
+                onSelect={(key) => {
+                  setLitEntry(null);
+                  select(key);
+                }}
                 onEnter={enter}
                 onUp={canUp ? () => go(parent) : undefined}
                 onMore={() => listRef.current?.querySelector<HTMLElement>("li button")?.focus()}
@@ -178,7 +278,31 @@ export function ExploreAssetsView() {
               data={data}
               request={request}
               selected={selected}
+              about={
+                pickedStrip &&
+                (pickedStrip.duplicates ? (
+                  <p className="mt-1.5 text-xs">
+                    {selected?.startsWith("a:")
+                      ? t("assets.discover.overlay.has")
+                      : t("assets.discover.overlay.onCard", { count: pickedStrip.duplicates.toLocaleString() })}
+                    {highlight && ` ${t("assets.discover.overlay.twins")}`}
+                  </p>
+                ) : (
+                  <ul className="mt-2 flex max-h-24 flex-wrap gap-x-3 gap-y-1 overflow-y-auto text-xs">
+                    {pickedStrip.terms.map((node) => {
+                      const entry = entries.get(node)!;
+                      return (
+                        <li key={node} className="flex min-w-0 items-center gap-1.5">
+                          <Swatch color={colors.get(node)!} round={entry.kind === "ENTITY"} />
+                          {overlay?.legendOf === "term" ? <TermLink termKey={entry.key}>{entryName(entry)}</TermLink> : entryName(entry)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ))
+              }
               onSelect={(node) => {
+                setLitEntry(null);
                 // Without a card of its own yet: ask for one, with what is next to it.
                 if (node.assetId && !data.nodes.some((n) => n.key === node.key)) setParams({ pick: node.assetId }, "push");
                 else select(node.key);
@@ -187,6 +311,7 @@ export function ExploreAssetsView() {
               onOpenAsset={(id) => router.push(nsPath(`/assets/${id}`))}
             />
           )}
+          </div>
         </div>
       )}
     </div>
