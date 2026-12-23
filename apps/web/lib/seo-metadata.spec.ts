@@ -67,7 +67,7 @@ describe("seo metadata", () => {
       expect(de.alternates?.canonical).toBe(`${BASE}/de/acme/findings/`);
     });
 
-    it("advertises both locales and an x-default on every page", async () => {
+    it("advertises every locale and an x-default on every page", async () => {
       const meta = await sectionMetadata("de", "seo.findings", {
         namespaceSlug: "acme",
         path: "/findings",
@@ -76,6 +76,10 @@ describe("seo metadata", () => {
       expect(meta.alternates?.languages).toEqual({
         en: `${BASE}/acme/findings/`,
         de: `${BASE}/de/acme/findings/`,
+        es: `${BASE}/es/acme/findings/`,
+        it: `${BASE}/it/acme/findings/`,
+        fr: `${BASE}/fr/acme/findings/`,
+        sv: `${BASE}/sv/acme/findings/`,
         "x-default": `${BASE}/acme/findings/`,
       });
     });

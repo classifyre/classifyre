@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InstanceSettingsService } from '../instance-settings.service';
 import * as en from './en.json';
 import * as de from './de.json';
+import * as es from './es.json';
+import * as fr from './fr.json';
+import * as it from './it.json';
+import * as sv from './sv.json';
 
 type TranslationObject = { [key: string]: string | TranslationObject };
 type Translations = typeof en;
@@ -10,6 +14,10 @@ const translationMap: Record<string, Translations> = {
   AUTOMATIC: en,
   ENGLISH: en,
   GERMAN: de,
+  SPANISH: es,
+  ITALIAN: it,
+  FRENCH: fr,
+  SWEDISH: sv,
 };
 
 @Injectable()

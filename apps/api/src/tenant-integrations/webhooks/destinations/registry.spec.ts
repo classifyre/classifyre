@@ -1,3 +1,4 @@
+import { CHAT_LANGUAGES, CHAT_TEXT } from './chat-text';
 import { Webhook } from 'standardwebhooks';
 import { DOMAIN_EVENTS } from '../../../events/domain-event-catalog';
 import { buildEnvelope } from '../webhook-envelope';
@@ -66,7 +67,7 @@ describe('destination registry', () => {
         expect(described.origin).toBe(sent.origin);
       });
 
-      it('writes in English unless German is chosen, and nothing else', () => {
+      it('writes in English unless another language is chosen', () => {
         expect(destination.fields.map((spec) => spec.key)).toContain(
           'language',
         );
@@ -85,12 +86,16 @@ describe('destination registry', () => {
         expect(body()).toContain('Scan failed');
         expect(body('de')).toContain('Scan fehlgeschlagen');
         expect(body('de')).not.toContain('Scan failed');
+        for (const language of CHAT_LANGUAGES)
+          expect(body(language)).toContain(
+            CHAT_TEXT[language].events['scan.failed'],
+          );
         expect(() =>
           destination.parse({
             ...config,
-            settings: { ...config.settings, language: 'fr' },
+            settings: { ...config.settings, language: 'pl' },
           }),
-        ).toThrow('language must be one of en, de.');
+        ).toThrow('language must be one of en, de, es, it, fr, sv.');
       });
 
       it('never describes or logs a secret', () => {

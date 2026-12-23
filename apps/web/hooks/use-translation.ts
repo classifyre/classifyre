@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import {
-  getTranslationsForLanguage,
+  useTranslations,
   translate,
   type TranslationKey,
 } from "@/i18n";
@@ -11,10 +11,7 @@ import {
 export function useTranslation() {
   const { resolvedLanguage } = useInstanceSettings();
 
-  const translations = React.useMemo(
-    () => getTranslationsForLanguage(resolvedLanguage),
-    [resolvedLanguage],
-  );
+  const translations = useTranslations(resolvedLanguage);
 
   const t = React.useCallback(
     (key: TranslationKey, params?: Record<string, string | number>): string =>

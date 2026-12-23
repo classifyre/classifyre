@@ -40,8 +40,6 @@ export interface FindingDrawerSaveData {
   comment?: string;
 }
 
-export type FindingDetailDrawerLocale = "en" | "de";
-
 export type DrawerStrings = {
   title: string;
   description: string;
@@ -86,80 +84,43 @@ export interface FindingDetailDrawerProps {
   };
   onSave?: (data: FindingDrawerSaveData) => void;
   isSaving?: boolean;
-  locale?: FindingDetailDrawerLocale;
   strings?: Partial<DrawerStrings>;
 }
 
-const i18n: Record<FindingDetailDrawerLocale, DrawerStrings> = {
-  en: {
-    title: "Details",
-    description: "Review and adjust finding status, severity, and notes.",
-    closeAriaLabel: "Close details",
-    statusSectionLabel: "Status",
-    severitySectionLabel: "Severity",
-    commentSectionLabel: "Comment",
-    commentPlaceholder: "Add a note to this finding…",
-    confidenceSectionLabel: "Confidence",
-    saveChanges: "Save changes",
-    saving: "Saving…",
-    firstDetected: "First detected",
-    lastDetected: "Last detected",
-    openFor: "Open for",
-    resolvedAt: "Resolved",
-    setBy: "Set by",
-    manual: "Manual",
-    confidenceHigh: "High",
-    confidenceMedium: "Medium",
-    confidenceLow: "Low",
-    confidenceVeryLow: "Very Low",
-    statusLabels: {
-      OPEN: "Open",
-      FALSE_POSITIVE: "False Positive",
-      RESOLVED: "Resolved",
-      IGNORED: "Ignored",
-    },
-    severityLabels: {
-      CRITICAL: "Critical",
-      HIGH: "High",
-      MEDIUM: "Medium",
-      LOW: "Low",
-      INFO: "Info",
-    },
+/** Used where the host app passes no `strings` of its own. */
+const DEFAULT_STRINGS: DrawerStrings = {
+  title: "Details",
+  description: "Review and adjust finding status, severity, and notes.",
+  closeAriaLabel: "Close details",
+  statusSectionLabel: "Status",
+  severitySectionLabel: "Severity",
+  commentSectionLabel: "Comment",
+  commentPlaceholder: "Add a note to this finding…",
+  confidenceSectionLabel: "Confidence",
+  saveChanges: "Save changes",
+  saving: "Saving…",
+  firstDetected: "First detected",
+  lastDetected: "Last detected",
+  openFor: "Open for",
+  resolvedAt: "Resolved",
+  setBy: "Set by",
+  manual: "Manual",
+  confidenceHigh: "High",
+  confidenceMedium: "Medium",
+  confidenceLow: "Low",
+  confidenceVeryLow: "Very Low",
+  statusLabels: {
+    OPEN: "Open",
+    FALSE_POSITIVE: "False Positive",
+    RESOLVED: "Resolved",
+    IGNORED: "Ignored",
   },
-  de: {
-    title: "Details",
-    description: "Befundstatus, Schweregrad und Notizen prüfen und anpassen.",
-    closeAriaLabel: "Details schließen",
-    statusSectionLabel: "Status",
-    severitySectionLabel: "Schweregrad",
-    commentSectionLabel: "Kommentar",
-    commentPlaceholder: "Notiz zu diesem Befund hinzufügen…",
-    confidenceSectionLabel: "Konfidenz",
-    saveChanges: "Änderungen speichern",
-    saving: "Wird gespeichert…",
-    firstDetected: "Erstmals erkannt",
-    lastDetected: "Zuletzt erkannt",
-    openFor: "Offen seit",
-    resolvedAt: "Behoben",
-    setBy: "Gesetzt durch",
-    manual: "Manuell",
-    confidenceHigh: "Hoch",
-    confidenceMedium: "Mittel",
-    confidenceLow: "Niedrig",
-    confidenceVeryLow: "Sehr niedrig",
-    statusLabels: {
-      OPEN: "Offen",
-      FALSE_POSITIVE: "Falsch positiv",
-      RESOLVED: "Behoben",
-      IGNORED: "Ignoriert",
-    },
-    severityLabels: {
-      CRITICAL: "Kritisch",
-      HIGH: "Hoch",
-      MEDIUM: "Mittel",
-      LOW: "Niedrig",
-      INFO: "Info",
-    },
+  severityLabels: {
+    CRITICAL: "Critical",
+    HIGH: "High",
+    MEDIUM: "Medium",
+    LOW: "Low",
+    INFO: "Info",
   },
 };
 
@@ -367,10 +328,9 @@ export function FindingDetailDrawer({
   finding,
   onSave,
   isSaving,
-  locale,
   strings,
 }: FindingDetailDrawerProps) {
-  const base = i18n[locale ?? "en"];
+  const base = DEFAULT_STRINGS;
   const s: DrawerStrings = strings
     ? {
         ...base,

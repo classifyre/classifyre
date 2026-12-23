@@ -368,7 +368,7 @@ export function HeaderActions({ visitor }: { visitor: boolean }) {
               <DropdownMenuRadioGroup value={resolvedLanguage} onValueChange={(v) => switchLanguage(v as typeof resolvedLanguage)}>
                 {LANGUAGE_OPTIONS.map((opt) => (
                   <DropdownMenuRadioItem key={opt.value} value={opt.value}>
-                    {t(opt.labelKey)}
+                    {opt.label}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

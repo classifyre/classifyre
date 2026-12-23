@@ -304,6 +304,10 @@ jobs:
             bun install --frozen-lockfile
           fi
 
+      - name: Translations
+        working-directory: packages/i18n
+        run: bun test
+
       - name: Lint
         run: bun run lint
 

@@ -54,6 +54,7 @@ import { PauseWorkspaceCard } from "@/components/namespace/pause-workspace-card"
 import { WorkerQueuesCard } from "@/components/worker-queues-card";
 
 import { useNamespace } from "@/components/namespace-provider";
+import { LANGUAGE_NAMES, LANGUAGES } from "@/lib/locale-detection";
 import { useTranslation } from "@/hooks/use-translation";
 import { AuditEventList } from "@/components/audit-history";
 import { WorkspaceAccessCard } from "@/components/access/workspace-access-card";
@@ -369,16 +370,11 @@ function WorkspaceSettings() {
                       >
                         {t("settings.languages.AUTOMATIC")}
                       </SelectItem>
-                      <SelectItem
-                        value={InstanceSettingsResponseDtoLanguageEnum.English}
-                      >
-                        {t("settings.languages.ENGLISH")}
-                      </SelectItem>
-                      <SelectItem
-                        value={InstanceSettingsResponseDtoLanguageEnum.German}
-                      >
-                        {t("settings.languages.GERMAN")}
-                      </SelectItem>
+                      {LANGUAGES.map((language) => (
+                        <SelectItem key={language} value={language}>
+                          {LANGUAGE_NAMES[language]}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

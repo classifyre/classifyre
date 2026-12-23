@@ -1,10 +1,10 @@
-import type { LanguageSetting } from "./locale-detection";
+import { LANGUAGES, type LanguageSetting } from "./locale-detection";
 
 export const LANGUAGE_COOKIE = "classifyre-language";
 const COOKIE_NAME = LANGUAGE_COOKIE;
 const MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
-const VALID_VALUES = new Set<string>(["AUTOMATIC", "ENGLISH", "GERMAN"]);
+const VALID_VALUES = new Set<string>(["AUTOMATIC", ...LANGUAGES]);
 
 /**
  * Read the per-user language override from cookie.

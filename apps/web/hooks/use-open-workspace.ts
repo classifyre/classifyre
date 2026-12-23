@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Namespace } from "@workspace/api-client";
 import { useActiveNamespaces } from "@/components/active-namespaces-provider";
 import { useLocale } from "@/lib/app-path";
-import { withLocalePrefix } from "@/lib/locale-detection";
+import { withLocaleAndSlug } from "@/lib/ns-href";
 
 /** "Open this workspace", identically wherever a workspace card is shown. */
 export function useOpenWorkspace(): (namespace: Namespace) => void {
@@ -18,7 +18,7 @@ export function useOpenWorkspace(): (namespace: Namespace) => void {
 
   return React.useCallback(
     (ns: Namespace) => {
-      const href = withLocalePrefix(locale, `/${ns.slug}`);
+      const href = withLocaleAndSlug("/", ns.slug, locale);
       activate({
         id: ns.id,
         slug: ns.slug,

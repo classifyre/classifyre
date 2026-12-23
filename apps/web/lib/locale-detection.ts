@@ -1,15 +1,22 @@
 // ─── Language ────────────────────────────────────────────────────────
 
-export type ResolvedLanguage = "ENGLISH" | "GERMAN";
+export type ResolvedLanguage =
+  | "ENGLISH"
+  | "GERMAN"
+  | "SPANISH"
+  | "ITALIAN"
+  | "FRENCH"
+  | "SWEDISH";
 export type LanguageSetting = "AUTOMATIC" | ResolvedLanguage;
 
 /**
  * The locales the app is addressable in. These are URL path segments, so they
  * are also reserved namespace slugs — see `RESERVED_WEB_PREFIXES` in
  * `apps/api/src/namespace/namespace.constants.ts` and
- * `RESERVED_ROUTE_PREFIXES` in `packages/api-client/src/client.ts`.
+ * `LOCALE_PREFIXES` in `packages/api-client/src/client.ts`.
+ * `packages/i18n` checks that every such list names the same languages.
  */
-export const LOCALES = ["en", "de"] as const;
+export const LOCALES = ["en", "de", "es", "it", "fr", "sv"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /**
@@ -26,6 +33,10 @@ export const DEFAULT_LOCALE: Locale = "en";
 const LOCALE_LANGUAGE: Record<Locale, ResolvedLanguage> = {
   en: "ENGLISH",
   de: "GERMAN",
+  es: "SPANISH",
+  it: "ITALIAN",
+  fr: "FRENCH",
+  sv: "SWEDISH",
 };
 
 const LANGUAGE_LOCALE = Object.fromEntries(
@@ -35,11 +46,29 @@ const LANGUAGE_LOCALE = Object.fromEntries(
   ]),
 ) as Record<ResolvedLanguage, Locale>;
 
-/** BCP-47 tags for `<html lang>` and OpenGraph, keyed by locale. */
-const LOCALE_HTML_LANG: Record<Locale, string> = { en: "en", de: "de" };
+/**
+ * Each language in its own words, for the switcher: someone looking for
+ * Swedish looks for "Svenska", whatever language the app is in.
+ */
+export const LANGUAGE_NAMES: Record<ResolvedLanguage, string> = {
+  ENGLISH: "English",
+  GERMAN: "Deutsch",
+  SPANISH: "Español",
+  ITALIAN: "Italiano",
+  FRENCH: "Français",
+  SWEDISH: "Svenska",
+};
+
+/** Languages in the order the switchers list them. */
+export const LANGUAGES = LOCALES.map((locale) => LOCALE_LANGUAGE[locale]);
+
 const LOCALE_OPEN_GRAPH: Record<Locale, string> = {
   en: "en_US",
   de: "de_DE",
+  es: "es_ES",
+  it: "it_IT",
+  fr: "fr_FR",
+  sv: "sv_SE",
 };
 
 export function isLocale(value: unknown): value is Locale {
@@ -57,7 +86,12 @@ export function languageToLocale(language: ResolvedLanguage): Locale {
 }
 
 export function localeHtmlLang(locale: Locale): string {
-  return LOCALE_HTML_LANG[locale];
+  return locale;
+}
+
+/** The tag `Intl` formats dates and numbers with (`"de-DE"`). */
+export function languageIntlTag(language: ResolvedLanguage): string {
+  return LOCALE_OPEN_GRAPH[LANGUAGE_LOCALE[language]].replace("_", "-");
 }
 
 export function localeOpenGraph(locale: Locale): string {
@@ -93,44 +127,74 @@ export function stripLocalePrefix(pathname: string): {
 }
 
 /**
+ * Put a locale in front of a path that has none. The default locale stays
+ * unprefixed, except before a workspace made when its name was not yet a
+ * language: `/it/assets` would open the Italian directory, `/en/it/assets`
+ * opens the workspace.
+ */
+export function joinLocale(locale: Locale, rest: string): string {
+  const first = rest.split(/[/?#]/).filter(Boolean)[0];
+  const prefix =
+    locale === DEFAULT_LOCALE && isLocale(first) && first !== DEFAULT_LOCALE
+      ? `/${DEFAULT_LOCALE}`
+      : localePathPrefix(locale);
+  return `${prefix}${rest === "/" ? "" : rest}` || "/";
+}
+
+/**
  * Prefix an app path with a locale. Idempotent: a path that already carries a
  * locale prefix has it replaced, never doubled.
  */
 export function withLocalePrefix(locale: Locale, path: string): string {
   if (!path.startsWith("/")) return path;
-  const { rest } = stripLocalePrefix(path);
-  const prefix = localePathPrefix(locale);
-  const suffix = rest === "/" ? "" : rest;
-  return `${prefix}${suffix}` || "/";
+  return joinLocale(locale, stripLocalePrefix(path).rest);
 }
 
-const SUPPORTED_PREFIXES: Record<string, ResolvedLanguage> = Object.fromEntries(
-  Object.entries(LOCALE_LANGUAGE).filter(
-    ([, language]) => language !== "ENGLISH",
-  ),
-);
+/** The app's locale for a BCP-47 tag (`"de-AT"` → `"de"`), if it has one. */
+export function localeForTag(tag: string): Locale | null {
+  const primary = (tag.split("-")[0] ?? "").trim().toLowerCase();
+  return isLocale(primary) ? primary : null;
+}
 
 export function resolveLocaleTag(tag: string): ResolvedLanguage {
-  const primary = (tag.split("-")[0] ?? "").toLowerCase();
-  return SUPPORTED_PREFIXES[primary] ?? "ENGLISH";
+  return localeToLanguage(localeForTag(tag) ?? DEFAULT_LOCALE);
+}
+
+/**
+ * The first language the app speaks, in the person's own order. English counts
+ * like any other: someone who reads English first and Spanish second gets
+ * English.
+ */
+export function pickLocale(tags: readonly string[]): Locale {
+  for (const tag of tags) {
+    const locale = localeForTag(tag);
+    if (locale) return locale;
+  }
+  return DEFAULT_LOCALE;
+}
+
+/** {@link pickLocale} for an `Accept-Language` header, honouring its weights. */
+export function localeFromAcceptLanguage(header: string | null): Locale {
+  const tags = (header ?? "")
+    .split(",")
+    .map((part) => {
+      const [tag = "", ...params] = part.trim().split(";");
+      const weight = params.find((param) => param.trim().startsWith("q="));
+      return { tag, q: weight ? Number(weight.trim().slice(2)) || 0 : 1 };
+    })
+    .filter(({ tag, q }) => tag !== "" && q > 0)
+    .sort((a, b) => b.q - a.q)
+    .map(({ tag }) => tag);
+  return pickLocale(tags);
 }
 
 export function detectBrowserLanguage(): ResolvedLanguage {
   if (typeof navigator === "undefined") return "ENGLISH";
-
-  const candidates: readonly string[] =
+  const tags =
     navigator.languages?.length > 0
       ? navigator.languages
-      : navigator.language
-        ? [navigator.language]
-        : [];
-
-  for (const tag of candidates) {
-    const resolved = resolveLocaleTag(tag);
-    if (resolved !== "ENGLISH") return resolved;
-  }
-
-  return "ENGLISH";
+      : [navigator.language ?? ""];
+  return localeToLanguage(pickLocale(tags));
 }
 
 export function resolveLanguage(setting: LanguageSetting): ResolvedLanguage {

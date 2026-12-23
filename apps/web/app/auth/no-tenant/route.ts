@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import de from "@/i18n/de.json";
-import en from "@/i18n/en.json";
+import type en from "@/i18n/en.json";
+import { TRANSLATIONS } from "@/i18n/server";
 import { escapeHtml } from "@/lib/iam/html";
 import { isRefusedReason, type RefusedReason } from "@/lib/iam/refused-reasons";
+import { localeFromAcceptLanguage } from "@/lib/locale-detection";
 import { ID_COOKIE } from "@/lib/iam/session";
 
 /**
@@ -16,8 +17,6 @@ import { ID_COOKIE } from "@/lib/iam/session";
  * it. A plain page outside the app: the app itself would only meet the same
  * 401 again.
  */
-const TEXT = { en: en.noTenantPage, de: de.noTenantPage } as const;
-
 const REASONS = {
   CHOOSE_TENANT: ["severalTitle", "several", "severalFix"],
   TENANT_SUSPENDED: ["suspendedTitle", "suspended", "suspendedFix"],
@@ -28,9 +27,8 @@ const REASONS = {
 } as const satisfies Record<RefusedReason, readonly (keyof typeof en.noTenantPage)[]>;
 
 export function GET(request: NextRequest) {
-  const t = request.headers.get("accept-language")?.toLowerCase().startsWith("de")
-    ? TEXT.de
-    : TEXT.en;
+  const lang = localeFromAcceptLanguage(request.headers.get("accept-language"));
+  const t = TRANSLATIONS[lang].noTenantPage;
   const reason = request.nextUrl.searchParams.get("reason");
   const keys = isRefusedReason(reason) ? REASONS[reason] : REASONS.NO_TENANT;
   const [title = "", text = "", fix = ""] = keys.map((key) => t[key]);
@@ -40,7 +38,7 @@ export function GET(request: NextRequest) {
   const who = signedInName(request.cookies.get(ID_COOKIE)?.value);
 
   const html = `<!doctype html>
-<html lang="${t === TEXT.de ? "de" : "en"}">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

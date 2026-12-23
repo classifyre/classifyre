@@ -16,7 +16,7 @@
     "test:component": "playwright test -c playwright-ct.config.ts",
     "test:component:ui": "playwright test -c playwright-ct.config.ts --ui",
     "test:e2e": "bun run test:component",
-    "test:i18n": "node_modules/.bin/jest lib/i18n-keys.spec.ts --no-coverage",
+    "test:i18n": "bun run --cwd ../../packages/i18n test && node_modules/.bin/jest lib/i18n-keys.spec.ts --no-coverage",
     "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --no-coverage"
   },
   "dependencies": {

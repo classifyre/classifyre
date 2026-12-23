@@ -7,6 +7,12 @@ describe("withLocaleAndSlug", () => {
     expect(withLocaleAndSlug("/", "acme", "en")).toBe("/acme");
   });
 
+  it("keeps a workspace reachable whose name has become a language", () => {
+    expect(withLocaleAndSlug("/assets", "it", "en")).toBe("/en/it/assets");
+    expect(withLocaleAndSlug("/", "it", "en")).toBe("/en/it");
+    expect(withLocaleAndSlug("/assets", "it", "de")).toBe("/de/it/assets");
+  });
+
   it("leaves a path alone outside a workspace, and one that is not absolute", () => {
     expect(withLocaleAndSlug("/assets", undefined, "en")).toBe("/assets");
     expect(withLocaleAndSlug("https://example.com", "acme", "en")).toBe(

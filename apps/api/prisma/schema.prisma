@@ -1931,6 +1931,10 @@ enum InstanceLanguage {
   AUTOMATIC
   ENGLISH
   GERMAN
+  SPANISH
+  ITALIAN
+  FRENCH
+  SWEDISH
 }
 
 enum InstanceTimeFormat {

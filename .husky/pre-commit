@@ -1,21 +1,16 @@
 #!/usr/bin/env sh
-# Verify i18n translation files are in sync (same keys, same order) before every commit.
-# Fails fast if any language file is missing a key, has an extra key, or keys are out of order.
+# Verify the translations before every commit: every language has every text, on the same
+# line as English, made from the current English text, in the agreed words (packages/i18n).
 
 set -e
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 CLASSIFYRE="$REPO_ROOT"
 
-echo "Checking i18n key parity (web)..."
-cd "$CLASSIFYRE/apps/web"
-bun test lib/i18n-keys.spec.ts --silent
-echo "Web i18n OK"
-
-echo "Checking i18n key parity (api)..."
-cd "$CLASSIFYRE/apps/api"
-bun test src/i18n/i18n-keys.spec.ts --silent
-echo "API i18n OK"
+echo "Checking translations (web, API, marketing)..."
+cd "$CLASSIFYRE/packages/i18n"
+bun test
+echo "Translations OK"
 
 echo "Checking generated docs artifacts..."
 cd "$CLASSIFYRE"

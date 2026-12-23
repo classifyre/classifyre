@@ -1,0 +1,2420 @@
+{
+  "terms": [
+    {
+      "term": "finding",
+      "match": "\\bfindings?\\b",
+      "note": "One thing a detector found in the data (an email address, a password). The central object of the product.",
+      "say": {
+        "de": "Befund",
+        "es": "hallazgo",
+        "it": "rilevamento",
+        "fr": "détection",
+        "sv": "träff"
+      },
+      "accept": {
+        "de": [
+          "befund"
+        ],
+        "es": [
+          "hallazgo"
+        ],
+        "it": [
+          "rilevament"
+        ],
+        "fr": [
+          "détection"
+        ],
+        "sv": [
+          "träff"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bFund(?!ament|ort|stell|iert|us)\\w*",
+          "\\b[Ff]indings?\\b"
+        ],
+        "es": [
+          "\\b[Ff]indings?\\b",
+          "[Dd]escubrimiento"
+        ],
+        "it": [
+          "\\b[Ff]indings?\\b",
+          "[Rr]itrovament",
+          "[Ss]copert[ae]\\b"
+        ],
+        "fr": [
+          "\\b[Ff]indings?\\b",
+          "[Tt]rouvaille",
+          "[Dd]écouvertes?\\b"
+        ],
+        "sv": [
+          "\\b[Ff]indings?\\b",
+          "\\b[Ff]ynd"
+        ]
+      }
+    },
+    {
+      "term": "data product",
+      "match": "\\bdata products?\\b",
+      "note": "A published, versioned set of tables with an owner and a contract.",
+      "say": {
+        "de": "Datenprodukt",
+        "es": "producto de datos",
+        "it": "data product",
+        "fr": "produit de données",
+        "sv": "dataprodukt"
+      },
+      "accept": {
+        "de": [
+          "datenprodukt"
+        ],
+        "es": [
+          "productos? de datos"
+        ],
+        "it": [
+          "data product"
+        ],
+        "fr": [
+          "produits? de données"
+        ],
+        "sv": [
+          "dataprodukt"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Data[ -][Pp]roduct"
+        ],
+        "es": [
+          "[Dd]ata [Pp]roduct"
+        ],
+        "it": [
+          "[Pp]rodott[oi] (di )?dati"
+        ],
+        "fr": [
+          "[Dd]ata [Pp]roduct",
+          "[Pp]roduits? data"
+        ],
+        "sv": [
+          "[Dd]ata [Pp]roduct"
+        ]
+      }
+    },
+    {
+      "term": "lineage",
+      "match": "\\blineage\\b",
+      "note": "Where data comes from and where it goes.",
+      "say": {
+        "de": "Lineage",
+        "es": "linaje",
+        "it": "lineage",
+        "fr": "lineage",
+        "sv": "lineage"
+      },
+      "ban": {
+        "de": [
+          "[Hh]erkunft",
+          "[Aa]bstammung"
+        ],
+        "es": [
+          "[Ll]ineage"
+        ],
+        "it": [
+          "[Ll]ignaggio",
+          "[Dd]iscendenza"
+        ],
+        "fr": [
+          "[Ll]ignage",
+          "[Ll]ignée"
+        ],
+        "sv": [
+          "[Hh]ärstamning",
+          "[Hh]ärkomst",
+          "[Ss]läkt"
+        ]
+      }
+    },
+    {
+      "term": "owner",
+      "match": "\\bowners?\\b",
+      "note": "The person answerable for a source, table or data product.",
+      "say": {
+        "de": "Eigentümer",
+        "es": "propietario",
+        "it": "owner",
+        "fr": "propriétaire",
+        "sv": "ägare"
+      },
+      "accept": {
+        "de": [
+          "eigentüm"
+        ],
+        "es": [
+          "propietari"
+        ],
+        "it": [
+          "owner"
+        ],
+        "fr": [
+          "propriétaire"
+        ],
+        "sv": [
+          "ägar"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bOwners?\\b",
+          "Besitzer",
+          "Inhaber"
+        ],
+        "es": [
+          "\\b[Oo]wners?\\b",
+          "[Dd]ueñ"
+        ],
+        "it": [
+          "[Pp]roprietari"
+        ],
+        "fr": [
+          "\\b[Oo]wners?\\b"
+        ],
+        "sv": [
+          "\\b[Oo]wners?\\b"
+        ]
+      }
+    },
+    {
+      "term": "steward",
+      "match": "\\bstewards?\\b(?! or)",
+      "note": "Looks after the data day to day, beside the owner. \"Data Steward\" where it stands alone, \"Steward\" beside an owner.",
+      "say": {
+        "de": "Data Steward",
+        "es": "data steward",
+        "it": "data steward",
+        "fr": "data steward",
+        "sv": "data steward"
+      },
+      "accept": {
+        "de": [
+          "steward"
+        ],
+        "es": [
+          "steward"
+        ],
+        "it": [
+          "steward"
+        ],
+        "fr": [
+          "steward"
+        ],
+        "sv": [
+          "steward"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Aa]dministrador",
+          "[Cc]ustodio"
+        ],
+        "it": [
+          "[Cc]ustode"
+        ],
+        "fr": [
+          "[Ii]ntendant",
+          "[Gg]estionnaire des données"
+        ],
+        "sv": [
+          "[Ff]örvaltare"
+        ]
+      }
+    },
+    {
+      "term": "workspace",
+      "match": "(?<!google )\\bworkspaces?\\b",
+      "note": "One isolated area with its own sources, scans and access rules.",
+      "say": {
+        "de": "Arbeitsbereich",
+        "es": "espacio de trabajo",
+        "it": "workspace",
+        "fr": "espace de travail",
+        "sv": "arbetsyta"
+      },
+      "accept": {
+        "de": [
+          "arbeitsbereich"
+        ],
+        "es": [
+          "espacios? de trabajo"
+        ],
+        "it": [
+          "workspace"
+        ],
+        "fr": [
+          "espaces? de travail"
+        ],
+        "sv": [
+          "arbetsyt"
+        ]
+      },
+      "ban": {
+        "de": [
+          "(?<!Google )\\bWorkspaces?\\b"
+        ],
+        "es": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b",
+          "[Áá]reas? de trabajo"
+        ],
+        "it": [
+          "[Aa]re[ae] di lavoro",
+          "[Ss]pazi[o]? di lavoro"
+        ],
+        "fr": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b"
+        ],
+        "sv": [
+          "(?<!Google )\\b[Ww]orkspaces?\\b"
+        ]
+      }
+    },
+    {
+      "term": "inquiry watch",
+      "match": "\\binquir(y|ies)\\b|\\bwatch(es)?\\b",
+      "note": "A saved question that keeps looking for new matching findings after every scan. \"Inquiry\" alone means the same thing.",
+      "say": {
+        "de": "Beobachtung",
+        "es": "seguimiento",
+        "it": "monitoraggio",
+        "fr": "veille",
+        "sv": "bevakning"
+      },
+      "accept": {
+        "de": [
+          "beobacht"
+        ],
+        "es": [
+          "segui|sigue"
+        ],
+        "it": [
+          "monitor"
+        ],
+        "fr": [
+          "veille|surveill|suiv"
+        ],
+        "sv": [
+          "bevak"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Anfrage-?[Bb]eobacht",
+          "\\bWatch(es)?\\b",
+          "Überwachung"
+        ],
+        "es": [
+          "\\b[Ww]atch",
+          "[Ii]ndagaci"
+        ],
+        "it": [
+          "\\b[Ww]atch",
+          "[Oo]sservazion"
+        ],
+        "fr": [
+          "\\b[Ww]atch",
+          "[Oo]bservation"
+        ],
+        "sv": [
+          "\\b[Ww]atch",
+          "[Ff]örfrågning"
+        ]
+      }
+    },
+    {
+      "term": "case",
+      "match": "(?<!use[ -])(?<!in )(?<!test )(?<!any )\\bcases?\\b(?![- ]?sensitiv)(?! insensitiv)",
+      "note": "An investigation file that collects evidence. Not \"in this case\".",
+      "say": {
+        "de": "Fall",
+        "es": "caso",
+        "it": "caso",
+        "fr": "dossier",
+        "sv": "ärende"
+      },
+      "accept": {
+        "de": [
+          "fall|fäll"
+        ],
+        "es": [
+          "casos?"
+        ],
+        "it": [
+          "cas[oi]"
+        ],
+        "fr": [
+          "dossier"
+        ],
+        "sv": [
+          "ärende"
+        ]
+      }
+    },
+    {
+      "term": "lead",
+      "match": "\\b(open |new )?leads\\b|\\bthis lead\\b|\\bnew lead\\b",
+      "note": "A new finding that may belong to a case and waits for a decision. \"Open leads\" = leads that are still open.",
+      "say": {
+        "de": "Hinweis",
+        "es": "pista",
+        "it": "pista",
+        "fr": "piste",
+        "sv": "spår"
+      },
+      "ban": {
+        "de": [
+          "Hinweise öffnen",
+          "\\bLeads?\\b"
+        ],
+        "es": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "it": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "fr": [
+          "\\b[Ll]eads?\\b"
+        ],
+        "sv": [
+          "\\b[Ll]eads?\\b"
+        ]
+      }
+    },
+    {
+      "term": "evidence",
+      "match": "\\bevidence\\b",
+      "note": "What supports a finding or a case.",
+      "say": {
+        "de": "Beleg",
+        "es": "evidencia",
+        "it": "evidenza",
+        "fr": "preuve",
+        "sv": "bevis"
+      },
+      "accept": {
+        "de": [
+          "beleg"
+        ],
+        "es": [
+          "evidencia"
+        ],
+        "it": [
+          "evidenz"
+        ],
+        "fr": [
+          "preuve"
+        ],
+        "sv": [
+          "bevis"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Evidenz",
+          "[Bb]eweis",
+          "Nachweis"
+        ],
+        "es": [
+          "[Pp]rueba"
+        ],
+        "fr": [
+          "[Éé]vidence"
+        ],
+        "sv": [
+          "[Ee]videns"
+        ]
+      }
+    },
+    {
+      "term": "investigation",
+      "match": "\\binvestigations?\\b",
+      "note": "Looking into something that was found. No police language.",
+      "say": {
+        "de": "Untersuchung",
+        "es": "investigación",
+        "it": "indagine",
+        "fr": "enquête",
+        "sv": "utredning"
+      },
+      "accept": {
+        "de": [
+          "untersuch"
+        ],
+        "es": [
+          "investigaci"
+        ],
+        "it": [
+          "indagin"
+        ],
+        "fr": [
+          "enquête"
+        ],
+        "sv": [
+          "utredning"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Ermittlung"
+        ],
+        "it": [
+          "[Ii]nvestigazion"
+        ],
+        "fr": [
+          "[Ii]nvestigation"
+        ],
+        "sv": [
+          "[Uu]ndersökning"
+        ]
+      }
+    },
+    {
+      "term": "scan",
+      "match": "\\bscans?\\b",
+      "note": "One pass over a source that looks for findings.",
+      "say": {
+        "de": "Scan",
+        "es": "escaneo",
+        "it": "scansione",
+        "fr": "scan",
+        "sv": "skanning"
+      },
+      "accept": {
+        "de": [
+          "scan"
+        ],
+        "es": [
+          "escane"
+        ],
+        "it": [
+          "scansion"
+        ],
+        "fr": [
+          "scan"
+        ],
+        "sv": [
+          "skann"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Ss]cans?\\b"
+        ],
+        "it": [
+          "\\b[Ss]cans?\\b"
+        ],
+        "fr": [
+          "[Bb]alayage",
+          "[Nn]umérisation"
+        ],
+        "sv": [
+          "\\b[Ss]can(s|ning|nar)?\\b",
+          "[Aa]vsökning"
+        ]
+      }
+    },
+    {
+      "term": "source",
+      "match": "(?<!open[ -])\\bsources?\\b(?! code)",
+      "note": "A connected system: a database, a wiki, a bucket.",
+      "say": {
+        "de": "Quelle",
+        "es": "fuente",
+        "it": "sorgente",
+        "fr": "source",
+        "sv": "källa"
+      },
+      "accept": {
+        "de": [
+          "quell"
+        ],
+        "es": [
+          "fuente"
+        ],
+        "it": [
+          "sorgent"
+        ],
+        "fr": [
+          "source"
+        ],
+        "sv": [
+          "käll"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Oo]rígenes de datos"
+        ],
+        "it": [
+          "\\b[Ff]ont[ei]\\b"
+        ]
+      }
+    },
+    {
+      "term": "asset",
+      "match": "\\bassets?\\b",
+      "note": "One item found in a source: a table, a file, a page, a ticket.",
+      "say": {
+        "de": "Asset",
+        "es": "activo",
+        "it": "asset",
+        "fr": "actif",
+        "sv": "tillgång"
+      },
+      "accept": {
+        "de": [
+          "asset"
+        ],
+        "es": [
+          "activo"
+        ],
+        "it": [
+          "asset"
+        ],
+        "fr": [
+          "actifs?"
+        ],
+        "sv": [
+          "tillgång"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Aa]ssets?\\b",
+          "[Rr]ecurso"
+        ],
+        "it": [
+          "[Rr]isors",
+          "[Aa]ttivit"
+        ],
+        "fr": [
+          "\\b[Aa]ssets?\\b",
+          "[Rr]essource"
+        ],
+        "sv": [
+          "\\b[Aa]ssets?\\b"
+        ]
+      }
+    },
+    {
+      "term": "detector",
+      "match": "\\bdetectors?\\b",
+      "note": "A rule or model that looks for one kind of data.",
+      "say": {
+        "de": "Detektor",
+        "es": "detector",
+        "it": "rilevatore",
+        "fr": "détecteur",
+        "sv": "detektor"
+      },
+      "accept": {
+        "de": [
+          "detektor"
+        ],
+        "es": [
+          "detector"
+        ],
+        "it": [
+          "rilevator"
+        ],
+        "fr": [
+          "détecteur"
+        ],
+        "sv": [
+          "detektor"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bDetectors?\\b",
+          "Erkennungsregel"
+        ],
+        "it": [
+          "\\b[Dd]etectors?\\b"
+        ],
+        "fr": [
+          "\\b[Dd]etectors?\\b"
+        ],
+        "sv": [
+          "\\b[Dd]etectors?\\b"
+        ]
+      }
+    },
+    {
+      "term": "severity",
+      "match": "\\bseverit(y|ies)\\b",
+      "note": "How serious a finding is.",
+      "say": {
+        "de": "Schweregrad",
+        "es": "gravedad",
+        "it": "gravità",
+        "fr": "gravité",
+        "sv": "allvarlighetsgrad"
+      },
+      "accept": {
+        "de": [
+          "schwere"
+        ],
+        "es": [
+          "gravedad"
+        ],
+        "it": [
+          "gravità"
+        ],
+        "fr": [
+          "gravité"
+        ],
+        "sv": [
+          "allvarlig"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Ss]everidad"
+        ],
+        "it": [
+          "[Ss]everità"
+        ],
+        "fr": [
+          "[Ss]évérité"
+        ],
+        "sv": [
+          "[Ss]varighet"
+        ]
+      }
+    },
+    {
+      "term": "confidence",
+      "match": "\\bconfidence\\b",
+      "note": "How sure a detector or model is (a score).",
+      "say": {
+        "de": "Konfidenz",
+        "es": "confianza",
+        "it": "confidenza",
+        "fr": "confiance",
+        "sv": "konfidens"
+      },
+      "ban": {
+        "de": [
+          "Vertrauen"
+        ],
+        "fr": [
+          "[Cc]onfidence"
+        ],
+        "sv": [
+          "[Ff]örtroende"
+        ]
+      }
+    },
+    {
+      "term": "glossary",
+      "match": "\\bglossar(y|ies)\\b",
+      "note": "The business glossary: agreed meanings of words.",
+      "say": {
+        "de": "Glossar",
+        "es": "glosario",
+        "it": "glossario",
+        "fr": "glossaire",
+        "sv": "ordlista"
+      },
+      "accept": {
+        "de": [
+          "glossar"
+        ],
+        "es": [
+          "glosario"
+        ],
+        "it": [
+          "glossari"
+        ],
+        "fr": [
+          "glossaire"
+        ],
+        "sv": [
+          "ordlist"
+        ]
+      },
+      "ban": {
+        "sv": [
+          "[Gg]lossar"
+        ]
+      }
+    },
+    {
+      "term": "glossary term",
+      "match": "\\bglossary terms?\\b",
+      "note": "",
+      "say": {
+        "de": "Glossarbegriff",
+        "es": "término del glosario",
+        "it": "termine del glossario",
+        "fr": "terme du glossaire",
+        "sv": "term i ordlistan"
+      },
+      "accept": {
+        "de": [
+          "begriff"
+        ],
+        "es": [
+          "términos?"
+        ],
+        "it": [
+          "termin[ei]"
+        ],
+        "fr": [
+          "termes?"
+        ],
+        "sv": [
+          "term|begrepp"
+        ]
+      }
+    },
+    {
+      "term": "concept",
+      "match": "\\bconcepts?\\b",
+      "note": "One meaning in the glossary (SKOS concept).",
+      "say": {
+        "de": "Konzept",
+        "es": "concepto",
+        "it": "concetto",
+        "fr": "concept",
+        "sv": "begrepp"
+      },
+      "accept": {
+        "de": [
+          "konzept|begriff"
+        ],
+        "es": [
+          "concepto"
+        ],
+        "it": [
+          "concett"
+        ],
+        "fr": [
+          "concept"
+        ],
+        "sv": [
+          "begrepp"
+        ]
+      }
+    },
+    {
+      "term": "scheme",
+      "match": "\\bschemes?\\b",
+      "note": "One named collection of concepts in the glossary (SKOS). Not a database schema: name the glossary where both could be meant.",
+      "say": {
+        "de": "Glossar-Schema",
+        "es": "esquema del glosario",
+        "it": "schema del glossario",
+        "fr": "schéma du glossaire",
+        "sv": "schema i ordlistan"
+      },
+      "accept": {
+        "de": [
+          "schema"
+        ],
+        "es": [
+          "esquema"
+        ],
+        "it": [
+          "schema"
+        ],
+        "fr": [
+          "schéma"
+        ],
+        "sv": [
+          "schema"
+        ]
+      },
+      "soft": true
+    },
+    {
+      "term": "entity",
+      "match": "\\bentit(y|ies)\\b",
+      "note": "A real thing, such as one person or company, that several findings point to.",
+      "say": {
+        "de": "Entität",
+        "es": "entidad",
+        "it": "entità",
+        "fr": "entité",
+        "sv": "entitet"
+      },
+      "ban": {
+        "de": [
+          "\\bEntity\\b"
+        ],
+        "es": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "it": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "fr": [
+          "\\b[Ee]ntity\\b"
+        ],
+        "sv": [
+          "\\b[Ee]ntity\\b"
+        ]
+      }
+    },
+    {
+      "term": "tenant",
+      "match": "\\btenants?\\b",
+      "note": "One customer organisation on a shared installation.",
+      "say": {
+        "de": "Mandant",
+        "es": "tenant",
+        "it": "tenant",
+        "fr": "tenant",
+        "sv": "tenant"
+      },
+      "accept": {
+        "de": [
+          "mandant"
+        ],
+        "es": [
+          "tenant"
+        ],
+        "it": [
+          "tenant"
+        ],
+        "fr": [
+          "tenant"
+        ],
+        "sv": [
+          "tenant"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bTenants?\\b",
+          "Mieter"
+        ],
+        "es": [
+          "[Ii]nquilin"
+        ],
+        "it": [
+          "[Ii]nquilin"
+        ],
+        "fr": [
+          "[Ll]ocataire"
+        ],
+        "sv": [
+          "[Hh]yresgäst",
+          "[Kk]lientorganisation"
+        ]
+      }
+    },
+    {
+      "term": "grant",
+      "match": "\\bgrants?\\b",
+      "note": "A right given to a group.",
+      "say": {
+        "de": "Berechtigung",
+        "es": "permiso",
+        "it": "autorizzazione",
+        "fr": "autorisation",
+        "sv": "behörighet"
+      },
+      "soft": true
+    },
+    {
+      "term": "access request",
+      "match": "\\baccess requests?\\b",
+      "note": "Someone asks to be allowed to read data.",
+      "say": {
+        "de": "Zugriffsanfrage",
+        "es": "solicitud de acceso",
+        "it": "richiesta di accesso",
+        "fr": "demande d’accès",
+        "sv": "åtkomstbegäran"
+      },
+      "accept": {
+        "de": [
+          "zugriffsanfrage"
+        ],
+        "es": [
+          "solicitud(es)? de acceso"
+        ],
+        "it": [
+          "richiest[ae] (di |d.)access"
+        ],
+        "fr": [
+          "demandes? d.accès"
+        ],
+        "sv": [
+          "åtkomstbegär"
+        ]
+      }
+    },
+    {
+      "term": "approve",
+      "match": "\\bapprov(e|es|ed|al|als|ing)\\b",
+      "note": "To say yes to a request.",
+      "say": {
+        "de": "genehmigen",
+        "es": "aprobar",
+        "it": "approvare",
+        "fr": "approuver",
+        "sv": "godkänna"
+      },
+      "accept": {
+        "de": [
+          "genehmig"
+        ],
+        "es": [
+          "aprob|aprueb"
+        ],
+        "it": [
+          "approv"
+        ],
+        "fr": [
+          "approuv|approb"
+        ],
+        "sv": [
+          "godkän"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Zz]ustimm(?!ung)",
+          "[Zz]ugestimmt"
+        ]
+      }
+    },
+    {
+      "term": "mask",
+      "match": "\\b(un)?mask(s|ed|ing)?\\b",
+      "note": "Hiding a value inside the query result.",
+      "say": {
+        "de": "maskieren",
+        "es": "enmascarar",
+        "it": "mascherare",
+        "fr": "masquer",
+        "sv": "maskera"
+      },
+      "accept": {
+        "de": [
+          "mask"
+        ],
+        "es": [
+          "enmascar|máscara"
+        ],
+        "it": [
+          "mascher"
+        ],
+        "fr": [
+          "masqu"
+        ],
+        "sv": [
+          "mask"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Oo]cultar"
+        ],
+        "it": [
+          "[Oo]scur"
+        ]
+      }
+    },
+    {
+      "term": "in clear",
+      "match": "\\bin (the )?clear\\b|\\bclear ?text\\b",
+      "note": "Readable, not masked.",
+      "say": {
+        "de": "im Klartext",
+        "es": "sin enmascarar",
+        "it": "in chiaro",
+        "fr": "en clair",
+        "sv": "i klartext"
+      },
+      "accept": {
+        "de": [
+          "klartext"
+        ],
+        "es": [
+          "sin enmascarar|en claro"
+        ],
+        "it": [
+          "in chiaro"
+        ],
+        "fr": [
+          "en clair"
+        ],
+        "sv": [
+          "klartext"
+        ]
+      }
+    },
+    {
+      "term": "secret",
+      "match": "\\bsecrets?\\b",
+      "note": "A password, key or token.",
+      "say": {
+        "de": "Secret",
+        "es": "secreto",
+        "it": "secret",
+        "fr": "secret",
+        "sv": "hemlighet"
+      },
+      "accept": {
+        "de": [
+          "secret"
+        ],
+        "es": [
+          "secreto"
+        ],
+        "it": [
+          "secret"
+        ],
+        "fr": [
+          "secret"
+        ],
+        "sv": [
+          "hemlig"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Geheimnis"
+        ],
+        "it": [
+          "[Ss]egret"
+        ],
+        "es": [
+          "\\b[Ss]ecrets?\\b"
+        ],
+        "sv": [
+          "\\b[Ss]ecrets?\\b"
+        ]
+      }
+    },
+    {
+      "term": "token",
+      "match": "\\btokens?\\b",
+      "note": "Access token, or a unit of text for a language model.",
+      "say": {
+        "de": "Token",
+        "es": "token",
+        "it": "token",
+        "fr": "token",
+        "sv": "token"
+      },
+      "ban": {
+        "es": [
+          "[Ff]ichas?\\b",
+          "[Tt]estigo"
+        ],
+        "it": [
+          "[Gg]etton"
+        ],
+        "fr": [
+          "[Jj]eton"
+        ],
+        "sv": [
+          "[Pp]olett"
+        ]
+      }
+    },
+    {
+      "term": "query",
+      "match": "\\bquer(y|ies)\\b(?! prompt)",
+      "note": "An SQL query, or asking the data something.",
+      "say": {
+        "de": "Abfrage",
+        "es": "consulta",
+        "it": "query",
+        "fr": "requête",
+        "sv": "fråga"
+      },
+      "accept": {
+        "de": [
+          "abfrag"
+        ],
+        "es": [
+          "consult"
+        ],
+        "it": [
+          "query|interrog"
+        ],
+        "fr": [
+          "requêt|interrog"
+        ],
+        "sv": [
+          "fråg"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bQuer(y|ies)\\b"
+        ],
+        "es": [
+          "\\b[Qq]uer(y|ies)\\b"
+        ],
+        "fr": [
+          "\\b[Qq]uer(y|ies)\\b"
+        ]
+      }
+    },
+    {
+      "term": "dashboard",
+      "match": "\\bdashboards?\\b",
+      "note": "",
+      "say": {
+        "de": "Dashboard",
+        "es": "panel",
+        "it": "dashboard",
+        "fr": "tableau de bord",
+        "sv": "översikt"
+      },
+      "accept": {
+        "de": [
+          "dashboard"
+        ],
+        "es": [
+          "panel"
+        ],
+        "it": [
+          "dashboard"
+        ],
+        "fr": [
+          "tableaux? de bord"
+        ],
+        "sv": [
+          "översikt|dashboard"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Cc]uadros? de mando"
+        ],
+        "it": [
+          "[Cc]ruscott"
+        ],
+        "sv": [
+          "[Ii]nstrument(panel|bräd)"
+        ]
+      }
+    },
+    {
+      "term": "notebook",
+      "match": "\\bnotebooks?\\b",
+      "note": "A code notebook.",
+      "say": {
+        "de": "Notebook",
+        "es": "notebook",
+        "it": "notebook",
+        "fr": "notebook",
+        "sv": "notebook"
+      },
+      "ban": {
+        "de": [
+          "Notizbuch"
+        ],
+        "es": [
+          "[Cc]uaderno"
+        ],
+        "it": [
+          "[Tt]accuin"
+        ],
+        "fr": [
+          "[Cc]arnet",
+          "[Bb]loc-notes"
+        ],
+        "sv": [
+          "[Aa]nteckningsb"
+        ]
+      }
+    },
+    {
+      "term": "canvas",
+      "match": "\\bcanvas(es)?\\b",
+      "note": "The free drawing area with tables or findings on it.",
+      "say": {
+        "de": "Arbeitsfläche",
+        "es": "lienzo",
+        "it": "canvas",
+        "fr": "canevas",
+        "sv": "rityta"
+      },
+      "accept": {
+        "de": [
+          "fläche"
+        ],
+        "es": [
+          "lienzo"
+        ],
+        "it": [
+          "canvas"
+        ],
+        "fr": [
+          "canevas"
+        ],
+        "sv": [
+          "rityt"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bCanvas",
+          "Leinwand"
+        ],
+        "es": [
+          "\\b[Cc]anvas"
+        ],
+        "it": [
+          "\\b[Tt]ela\\b"
+        ],
+        "fr": [
+          "\\b[Cc]anvas",
+          "\\b[Tt]oile"
+        ],
+        "sv": [
+          "\\b[Cc]anvas",
+          "[Dd]uk(en)?\\b"
+        ]
+      }
+    },
+    {
+      "term": "board",
+      "match": "\\b(?<!on )boards?\\b",
+      "note": "The board of a case where evidence is pinned and linked.",
+      "say": {
+        "de": "Board",
+        "es": "tablero",
+        "it": "lavagna",
+        "fr": "tableau",
+        "sv": "tavla"
+      },
+      "accept": {
+        "de": [
+          "board"
+        ],
+        "es": [
+          "tablero"
+        ],
+        "it": [
+          "lavagn"
+        ],
+        "fr": [
+          "tableau"
+        ],
+        "sv": [
+          "tavl"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Pinnwand",
+          "\\bTafel"
+        ],
+        "es": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "it": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "fr": [
+          "\\b[Bb]oards?\\b"
+        ],
+        "sv": [
+          "\\b[Bb]oards?\\b"
+        ]
+      }
+    },
+    {
+      "term": "duplicate",
+      "match": "\\bduplicates?\\b",
+      "note": "Two records or files that are the same or nearly the same.",
+      "say": {
+        "de": "Duplikat",
+        "es": "duplicado",
+        "it": "duplicato",
+        "fr": "doublon",
+        "sv": "dubblett"
+      },
+      "accept": {
+        "de": [
+          "duplikat|doppelt|dupliz"
+        ],
+        "es": [
+          "duplica"
+        ],
+        "it": [
+          "duplicat"
+        ],
+        "fr": [
+          "doublon|double|dupli"
+        ],
+        "sv": [
+          "dubblett|duplicer"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Dublette"
+        ]
+      }
+    },
+    {
+      "term": "match",
+      "match": "\\bmatch(es|ed|ing)?\\b",
+      "note": "Something that fits a pattern or a filter. Swedish: \"träff\" is taken by finding.",
+      "say": {
+        "de": "Treffer",
+        "es": "coincidencia",
+        "it": "corrispondenza",
+        "fr": "correspondance",
+        "sv": "matchning"
+      },
+      "soft": true
+    },
+    {
+      "term": "cluster",
+      "match": "\\bclusters?\\b",
+      "note": "",
+      "say": {
+        "de": "Cluster",
+        "es": "clúster",
+        "it": "cluster",
+        "fr": "cluster",
+        "sv": "kluster"
+      },
+      "accept": {
+        "de": [
+          "cluster"
+        ],
+        "es": [
+          "clúster"
+        ],
+        "it": [
+          "cluster"
+        ],
+        "fr": [
+          "cluster"
+        ],
+        "sv": [
+          "kluster"
+        ]
+      },
+      "ban": {
+        "fr": [
+          "[Gg]rappe"
+        ]
+      }
+    },
+    {
+      "term": "governance",
+      "match": "\\bgovernance\\b",
+      "note": "Rules, ownership and control over data.",
+      "say": {
+        "de": "Governance",
+        "es": "gobierno del dato",
+        "it": "governance",
+        "fr": "gouvernance",
+        "sv": "governance"
+      },
+      "accept": {
+        "de": [
+          "governance"
+        ],
+        "es": [
+          "gobierno"
+        ],
+        "it": [
+          "governance"
+        ],
+        "fr": [
+          "gouvernance"
+        ],
+        "sv": [
+          "governance"
+        ]
+      },
+      "ban": {
+        "es": [
+          "\\b[Gg]overnance\\b",
+          "[Gg]obernanza"
+        ],
+        "fr": [
+          "\\b[Gg]overnance\\b"
+        ],
+        "it": [
+          "[Gg]overnanza"
+        ],
+        "sv": [
+          "[Dd]atastyrning"
+        ]
+      }
+    },
+    {
+      "term": "governed",
+      "match": "\\bgoverned\\b",
+      "note": "Under rules and logged. An asset is governed when it has an owner.",
+      "say": {
+        "de": "geregelt",
+        "es": "gobernado",
+        "it": "governato",
+        "fr": "gouverné",
+        "sv": "styrd"
+      },
+      "soft": true
+    },
+    {
+      "term": "data contract",
+      "match": "\\bdata contracts?\\b",
+      "note": "",
+      "say": {
+        "de": "Datenvertrag",
+        "es": "contrato de datos",
+        "it": "data contract",
+        "fr": "contrat de données",
+        "sv": "datakontrakt"
+      },
+      "accept": {
+        "de": [
+          "datenvertr"
+        ],
+        "es": [
+          "contratos? de datos"
+        ],
+        "it": [
+          "data contract"
+        ],
+        "fr": [
+          "contrats? de données"
+        ],
+        "sv": [
+          "datakontrakt"
+        ]
+      },
+      "ban": {
+        "it": [
+          "[Cc]ontratt[oi] (di |sui )?dati"
+        ]
+      }
+    },
+    {
+      "term": "output port",
+      "match": "\\boutput ports?\\b",
+      "note": "An address where a data product can be read (ODPS term).",
+      "say": {
+        "de": "Output-Port",
+        "es": "puerto de salida",
+        "it": "output port",
+        "fr": "port de sortie",
+        "sv": "utdataport"
+      },
+      "accept": {
+        "de": [
+          "output-port"
+        ],
+        "es": [
+          "puertos? de salida"
+        ],
+        "it": [
+          "output port"
+        ],
+        "fr": [
+          "ports? de sortie"
+        ],
+        "sv": [
+          "utdataport"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Ausgabeport",
+          "Ausgangsport"
+        ],
+        "it": [
+          "[Pp]ort[ae] di (uscita|output)"
+        ]
+      }
+    },
+    {
+      "term": "certified",
+      "match": "\\bcertified\\b",
+      "note": "A badge: checked and recommended.",
+      "say": {
+        "de": "zertifiziert",
+        "es": "certificado",
+        "it": "certificato",
+        "fr": "certifié",
+        "sv": "certifierad"
+      },
+      "accept": {
+        "de": [
+          "zertifi"
+        ],
+        "es": [
+          "certifica"
+        ],
+        "it": [
+          "certificat"
+        ],
+        "fr": [
+          "certifi"
+        ],
+        "sv": [
+          "certifie"
+        ]
+      }
+    },
+    {
+      "term": "draft",
+      "match": "\\bdrafts?\\b",
+      "note": "",
+      "say": {
+        "de": "Entwurf",
+        "es": "borrador",
+        "it": "bozza",
+        "fr": "brouillon",
+        "sv": "utkast"
+      },
+      "accept": {
+        "de": [
+          "entw[uü]rf"
+        ],
+        "es": [
+          "borrador"
+        ],
+        "it": [
+          "bozz"
+        ],
+        "fr": [
+          "brouillon"
+        ],
+        "sv": [
+          "utkast"
+        ]
+      }
+    },
+    {
+      "term": "deprecated",
+      "match": "\\bdeprecated\\b",
+      "note": "Still there, but should no longer be used.",
+      "say": {
+        "de": "veraltet",
+        "es": "obsoleto",
+        "it": "obsoleto",
+        "fr": "obsolète",
+        "sv": "utfasad"
+      },
+      "soft": true
+    },
+    {
+      "term": "dataset",
+      "match": "\\bdatasets?\\b",
+      "note": "German: \"Datensatz\" means one record, not a dataset.",
+      "say": {
+        "de": "Dataset",
+        "es": "conjunto de datos",
+        "it": "dataset",
+        "fr": "jeu de données",
+        "sv": "dataset"
+      },
+      "accept": {
+        "de": [
+          "dataset"
+        ],
+        "es": [
+          "conjuntos? de datos"
+        ],
+        "it": [
+          "dataset"
+        ],
+        "fr": [
+          "jeux? de données"
+        ],
+        "sv": [
+          "dataset"
+        ]
+      },
+      "ban": {
+        "de": [
+          "Datens[aä]tz"
+        ],
+        "sv": [
+          "[Dd]atamängd"
+        ]
+      }
+    },
+    {
+      "term": "embedding",
+      "match": "\\bembeddings?\\b",
+      "note": "A vector of a text or image.",
+      "say": {
+        "de": "Embedding",
+        "es": "embedding",
+        "it": "embedding",
+        "fr": "embedding",
+        "sv": "embedding"
+      },
+      "ban": {
+        "de": [
+          "Einbettung"
+        ],
+        "es": [
+          "[Ii]ncrustaci"
+        ],
+        "it": [
+          "[Ii]ncorporament"
+        ],
+        "fr": [
+          "[Pp]longement",
+          "[Ii]ntégrations?\\b"
+        ],
+        "sv": [
+          "[Ii]nbäddning"
+        ]
+      }
+    },
+    {
+      "term": "prompt",
+      "match": "\\bprompts?\\b",
+      "note": "Text given to a language model.",
+      "say": {
+        "de": "Prompt",
+        "es": "prompt",
+        "it": "prompt",
+        "fr": "prompt",
+        "sv": "prompt"
+      },
+      "soft": true
+    },
+    {
+      "term": "provider",
+      "match": "\\bproviders?\\b",
+      "note": "A company or server that offers AI models.",
+      "say": {
+        "de": "Anbieter",
+        "es": "proveedor",
+        "it": "provider",
+        "fr": "fournisseur",
+        "sv": "leverantör"
+      },
+      "soft": true
+    },
+    {
+      "term": "settings",
+      "match": "\\bsettings\\b",
+      "note": "",
+      "say": {
+        "de": "Einstellungen",
+        "es": "configuración",
+        "it": "impostazioni",
+        "fr": "paramètres",
+        "sv": "inställningar"
+      },
+      "accept": {
+        "de": [
+          "einstellung"
+        ],
+        "es": [
+          "configuraci|ajuste"
+        ],
+        "it": [
+          "impostazion"
+        ],
+        "fr": [
+          "paramètre"
+        ],
+        "sv": [
+          "inställning"
+        ]
+      },
+      "ban": {
+        "es": [
+          "[Aa]justes"
+        ]
+      }
+    },
+    {
+      "term": "sign in",
+      "match": "\\bsign(ed|ing)?[- ]in\\b",
+      "note": "",
+      "say": {
+        "de": "anmelden",
+        "es": "iniciar sesión",
+        "it": "accedere",
+        "fr": "se connecter",
+        "sv": "logga in"
+      },
+      "soft": true
+    },
+    {
+      "term": "rule",
+      "match": "\\brules?\\b",
+      "note": "",
+      "say": {
+        "de": "Regel",
+        "es": "regla",
+        "it": "regola",
+        "fr": "règle",
+        "sv": "regel"
+      },
+      "accept": {
+        "de": [
+          "regel"
+        ],
+        "es": [
+          "regla"
+        ],
+        "it": [
+          "regol"
+        ],
+        "fr": [
+          "règle"
+        ],
+        "sv": [
+          "regel|regler"
+        ]
+      }
+    },
+    {
+      "term": "hypothesis",
+      "match": "\\bhypothes[ei]s\\b",
+      "note": "",
+      "say": {
+        "de": "Hypothese",
+        "es": "hipótesis",
+        "it": "ipotesi",
+        "fr": "hypothèse",
+        "sv": "hypotes"
+      }
+    },
+    {
+      "term": "false positive",
+      "match": "\\bfalse[- ]positives?\\b",
+      "note": "",
+      "say": {
+        "de": "Fehlalarm",
+        "es": "falso positivo",
+        "it": "falso positivo",
+        "fr": "faux positif",
+        "sv": "falsk positiv"
+      },
+      "accept": {
+        "de": [
+          "fehlalarm"
+        ],
+        "es": [
+          "falsos? positivos?"
+        ],
+        "it": [
+          "fals[oi] positiv[oi]"
+        ],
+        "fr": [
+          "faux positifs?"
+        ],
+        "sv": [
+          "falsk(a|t)? positiv"
+        ]
+      },
+      "ban": {
+        "de": [
+          "[Ff]alsch[- ]?[Pp]ositiv",
+          "[Ff]alse[- ][Pp]ositive"
+        ]
+      }
+    },
+    {
+      "term": "timeline",
+      "match": "\\btimeline\\b",
+      "note": "What happened, in order.",
+      "say": {
+        "de": "Zeitleiste",
+        "es": "cronología",
+        "it": "cronologia",
+        "fr": "chronologie",
+        "sv": "tidslinje"
+      },
+      "soft": true
+    },
+    {
+      "term": "personal data",
+      "match": "\\bpersonal data\\b|\\bPII\\b",
+      "note": "French law texts say \"données à caractère personnel\"; elsewhere \"données personnelles\".",
+      "say": {
+        "de": "personenbezogene Daten",
+        "es": "datos personales",
+        "it": "dati personali",
+        "fr": "données personnelles",
+        "sv": "personuppgifter"
+      },
+      "soft": true,
+      "ban": {
+        "sv": [
+          "[Pp]ersonliga uppgifter",
+          "[Pp]ersondata"
+        ]
+      }
+    },
+    {
+      "term": "GDPR",
+      "match": "\\bGDPR\\b",
+      "note": "",
+      "say": {
+        "de": "DSGVO",
+        "es": "RGPD",
+        "it": "GDPR",
+        "fr": "RGPD",
+        "sv": "GDPR"
+      },
+      "ban": {
+        "de": [
+          "\\bGDPR\\b"
+        ],
+        "es": [
+          "\\bGDPR\\b"
+        ],
+        "fr": [
+          "\\bGDPR\\b"
+        ]
+      }
+    },
+    {
+      "term": "run",
+      "match": "\\bruns?\\b",
+      "note": "As a noun: one execution of a scan or an agent. As a verb: start it.",
+      "say": {
+        "de": "Lauf",
+        "es": "ejecución",
+        "it": "esecuzione",
+        "fr": "exécution",
+        "sv": "körning"
+      },
+      "soft": true
+    },
+    {
+      "term": "reader",
+      "match": "\\breaders?\\b",
+      "note": "Whoever reads data: a person, a BI tool, an agent.",
+      "say": {
+        "de": "Lesende",
+        "es": "lector",
+        "it": "lettore",
+        "fr": "lecteur",
+        "sv": "läsare"
+      },
+      "soft": true
+    },
+    {
+      "term": "schedule",
+      "match": "\\bschedules?\\b",
+      "note": "When something runs. Swedish: \"schema\" alone would read as a database schema.",
+      "say": {
+        "de": "Zeitplan",
+        "es": "programación",
+        "it": "pianificazione",
+        "fr": "planification",
+        "sv": "tidsschema"
+      },
+      "soft": true
+    },
+    {
+      "term": "sampling",
+      "match": "\\bsampl(e|es|ing)\\b",
+      "note": "Reading only part of a table.",
+      "say": {
+        "de": "Stichprobe",
+        "es": "muestra",
+        "it": "campione",
+        "fr": "échantillon",
+        "sv": "urval"
+      },
+      "soft": true
+    },
+    {
+      "term": "self-hosted",
+      "match": "\\bself-?hosted\\b",
+      "note": "Runs on the customer’s own machines.",
+      "say": {
+        "de": "selbst betrieben",
+        "es": "en tus propios servidores",
+        "it": "self-hosted",
+        "fr": "auto-hébergé",
+        "sv": "på egna servrar"
+      },
+      "soft": true
+    },
+    {
+      "term": "sovereign",
+      "match": "\\bsovereign\\b",
+      "note": "Marketing: data stays under the customer’s control.",
+      "say": {
+        "de": "souverän",
+        "es": "soberano",
+        "it": "sovrano",
+        "fr": "souverain",
+        "sv": "suverän"
+      },
+      "soft": true
+    },
+    {
+      "term": "endpoint",
+      "match": "\\bendpoints?\\b",
+      "note": "",
+      "say": {
+        "de": "Endpunkt",
+        "es": "endpoint",
+        "it": "endpoint",
+        "fr": "endpoint",
+        "sv": "endpoint"
+      },
+      "soft": true
+    },
+    {
+      "term": "triage",
+      "match": "\\btriage\\b",
+      "note": "Deciding what to do with each finding.",
+      "say": {
+        "de": "Triage",
+        "es": "triaje",
+        "it": "triage",
+        "fr": "tri",
+        "sv": "triage"
+      },
+      "soft": true
+    },
+    {
+      "term": "service account",
+      "match": "\\bservice accounts?\\b",
+      "note": "",
+      "say": {
+        "de": "Dienstkonto",
+        "es": "cuenta de servicio",
+        "it": "account di servizio",
+        "fr": "compte de service",
+        "sv": "tjänstkonto"
+      },
+      "soft": true
+    },
+    {
+      "term": "open source",
+      "match": "\\bopen[- ]source\\b",
+      "note": "",
+      "say": {
+        "de": "Open Source",
+        "es": "código abierto",
+        "it": "open source",
+        "fr": "open source",
+        "sv": "öppen källkod"
+      },
+      "soft": true
+    },
+    {
+      "term": "custom detector",
+      "match": "\\bcustom detectors?\\b",
+      "note": "A detector someone built themselves, unlike the built-in ones.",
+      "say": {
+        "de": "eigener Detektor",
+        "es": "detector personalizado",
+        "it": "detector personalizzato",
+        "fr": "détecteur personnalisé",
+        "sv": "egen detektor"
+      },
+      "ban": {
+        "de": [
+          "Custom-",
+          "[Bb]enutzerdefiniert"
+        ]
+      },
+      "soft": true
+    },
+    {
+      "term": "connector",
+      "match": "\\bconnectors?\\b",
+      "note": "The code that reads one kind of source.",
+      "say": {
+        "de": "Konnektor",
+        "es": "conector",
+        "it": "connettore",
+        "fr": "connecteur",
+        "sv": "anslutning"
+      },
+      "soft": true
+    },
+    {
+      "term": "score",
+      "match": "\\bscores?\\b",
+      "note": "A number for how good or how similar something is.",
+      "say": {
+        "de": "Score",
+        "es": "puntuación",
+        "it": "punteggio",
+        "fr": "score",
+        "sv": "poäng"
+      },
+      "ban": {
+        "de": [
+          "Punktzahl"
+        ]
+      },
+      "soft": true
+    },
+    {
+      "term": "dry run",
+      "match": "\\bdry[- ]run\\b",
+      "note": "Tries something without changing anything.",
+      "say": {
+        "de": "Probelauf",
+        "es": "simulación",
+        "it": "simulazione",
+        "fr": "simulation",
+        "sv": "testkörning"
+      },
+      "ban": {
+        "de": [
+          "Testlauf"
+        ]
+      },
+      "soft": true
+    },
+    {
+      "term": "resolved",
+      "match": "\\bresolved\\b",
+      "note": "Of a finding: the problem is gone. Of a comment: dealt with.",
+      "say": {
+        "de": "behoben (Befund), erledigt (Kommentar)",
+        "es": "resuelto",
+        "it": "risolto",
+        "fr": "résolu",
+        "sv": "löst"
+      },
+      "soft": true
+    },
+    {
+      "term": "open a case",
+      "match": "\\bopen (a|this as a|new) case\\b",
+      "note": "Creates a new case; it does not show an existing one.",
+      "say": {
+        "de": "Fall eröffnen",
+        "es": "abrir un caso",
+        "it": "aprire un caso",
+        "fr": "ouvrir un dossier",
+        "sv": "öppna ett ärende"
+      },
+      "soft": true
+    },
+    {
+      "term": "upstream / downstream",
+      "match": "\\b(up|down)stream\\b",
+      "note": "In lineage: where data comes from, and what is built from it.",
+      "say": {
+        "de": "vorgelagert / nachgelagert",
+        "es": "de origen / derivado",
+        "it": "a monte / a valle",
+        "fr": "en amont / en aval",
+        "sv": "uppströms / nedströms"
+      },
+      "soft": true
+    }
+  ],
+  "keep": [
+    "Classifyre",
+    "Harness AI",
+    "Autopilot",
+    "MCP",
+    "SQL",
+    "API",
+    "ODBC",
+    "JDBC",
+    "URL",
+    "JSON",
+    "YAML",
+    "CSV",
+    "Parquet",
+    "Markdown",
+    "Regex",
+    "YARA",
+    "PII",
+    "GDPR",
+    "NIS2",
+    "ODPS",
+    "ODCS",
+    "Bitol",
+    "dbt",
+    "Iceberg",
+    "DuckDB",
+    "DuckLake",
+    "Docker",
+    "Kubernetes",
+    "Helm",
+    "GitHub",
+    "Apache",
+    "Amazon Athena",
+    "Amazon Redshift",
+    "Apache Hive",
+    "Apache Kafka",
+    "Attio",
+    "Azure Blob Storage",
+    "Google BigQuery",
+    "Google Cloud Storage",
+    "Google Gemini API",
+    "Google Workspace",
+    "Gemini",
+    "Google",
+    "Claude",
+    "Anthropic",
+    "ChatGPT",
+    "Copilot",
+    "OpenAI Decisions",
+    "OpenAI",
+    "OpenRouter",
+    "Perplexity",
+    "Cloudflare Clef",
+    "TypeSafe Jev",
+    "Hugging Face",
+    "HuggingFace Transformers",
+    "Confluence",
+    "Databricks",
+    "Delta Sharing",
+    "Discord",
+    "Dremio",
+    "Dropbox",
+    "Elasticsearch",
+    "Excel",
+    "Tableau",
+    "Power BI",
+    "Microsoft Dynamics 365",
+    "Microsoft SQL Server",
+    "Microsoft Teams",
+    "Microsoft Purview",
+    "Microsoft 365",
+    "HubSpot",
+    "Iceberg REST Catalog",
+    "Jira Service Management",
+    "Jira",
+    "Meilisearch",
+    "MongoDB",
+    "MySQL",
+    "Neo4j",
+    "OpenSearch",
+    "Oracle",
+    "PostgreSQL",
+    "Salesforce",
+    "Slack",
+    "Snowflake",
+    "Telegram",
+    "Trino",
+    "Starburst",
+    "DataHub",
+    "OpenMetadata",
+    "Unity Catalog",
+    "Immuta",
+    "Metabase",
+    "Keycloak",
+    "Webhook",
+    "Webhooks",
+    "Token",
+    "Tokens",
+    "Prompt",
+    "Embedding",
+    "Embeddings",
+    "Slug",
+    "Commit",
+    "English",
+    "Deutsch",
+    "Español",
+    "Italiano",
+    "Français",
+    "Svenska",
+    "ACME Holding GmbH",
+    "stdio",
+    "xlsx",
+    "Open Data Product Standard"
+  ],
+  "identical": {
+    "de": [
+      "Admins",
+      "Agent",
+      "Asset",
+      "ASSETS",
+      "Assets",
+      "Auf Deutsch lesen",
+      "Augmentation",
+      "auto",
+      "Band",
+      "Blog",
+      "Board",
+      "Body",
+      "Branch",
+      "Cluster",
+      "Code",
+      "Codes",
+      "Cookies",
+      "Custodian",
+      "Dashboard",
+      "Dataset",
+      "Datasets",
+      "Definition",
+      "Detail",
+      "Details",
+      "Dimension",
+      "Export",
+      "Filter",
+      "Format",
+      "Governance",
+      "Graph",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "Host",
+      "Hotspots",
+      "In",
+      "in",
+      "Info",
+      "Inputs",
+      "Joins",
+      "Label",
+      "Labels",
+      "Limit",
+      "Lineage",
+      "Logs",
+      "main",
+      "Maximum",
+      "min",
+      "Minimum",
+      "Name",
+      "Neutral",
+      "Notebook",
+      "optional",
+      "Outputs",
+      "Person",
+      "Pipeline",
+      "Pooling",
+      "Port",
+      "Ports",
+      "Queue",
+      "Read in English",
+      "Region",
+      "Repository",
+      "Revision",
+      "Routine",
+      "Sandbox",
+      "Scan",
+      "Scans",
+      "Schema",
+      "Score",
+      "Scores",
+      "Secret",
+      "Secrets",
+      "Signal",
+      "Spam",
+      "Standard",
+      "Start",
+      "Status",
+      "Steward",
+      "Stewards",
+      "Support",
+      "System",
+      "Tag",
+      "Tags",
+      "Test",
+      "Text",
+      "Thread",
+      "Threads",
+      "Training",
+      "Version",
+      "via",
+      "Web",
+      "Worker",
+      "xoxb",
+      "123456789:AA…"
+    ],
+    "es": [
+      "auto",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "main",
+      "min",
+      "xoxb",
+      "123456789:AA…"
+    ],
+    "it": [
+      "auto",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "main",
+      "min",
+      "xoxb",
+      "123456789:AA…"
+    ],
+    "fr": [
+      "auto",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "main",
+      "min",
+      "xoxb",
+      "123456789:AA…"
+    ],
+    "sv": [
+      "auto",
+      "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "main",
+      "min",
+      "xoxb",
+      "123456789:AA…"
+    ]
+  },
+  "never": {
+    "de": [
+      {
+        "find": "\\b([Dd]u|[Dd]ein(e[mnrs]?)?|[Dd]ir|[Dd]ich)\\b",
+        "say": "address people as \"Sie\""
+      },
+      {
+        "find": "—",
+        "say": "use a comma, a colon or \"–\""
+      }
+    ],
+    "es": [
+      {
+        "find": "\\b[Uu]sted(es)?\\b",
+        "say": "address people as \"tú\""
+      }
+    ],
+    "it": [
+      {
+        "find": "(?<![.!?:] |^)\\b(Lei|Suo|Sua|Suoi|Sue|La preghiamo)\\b",
+        "say": "address people as \"tu\""
+      }
+    ],
+    "fr": [
+      {
+        "find": "\\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\\b",
+        "say": "address people as \"vous\""
+      }
+    ],
+    "sv": [
+      {
+        "find": "(?<![.!?:] |^)\\b(Ni|Er|Era|Ert)\\b",
+        "say": "address people as \"du\""
+      },
+      {
+        "find": "—",
+        "say": "use a comma, a colon or \"–\""
+      }
+    ]
+  },
+  "exceptions": {
+    "de": {
+      "webhooks.destinations.setup.slack_bot": "A Slack workspace is Slack's own word.",
+      "investigations.newCase.assigneePlaceholder": "\"leads this case\" is the verb, not a lead.",
+      "governance.classification.secret": "A classification level (Geheim), not a credential.",
+      "dataProducts.odps.exportDesc": "Open Data Product Standard is a name.",
+      "findingTags.9": "\"sanctioned entity\" is a company here."
+    },
+    "es": {},
+    "it": {},
+    "fr": {},
+    "sv": {}
+  }
+}

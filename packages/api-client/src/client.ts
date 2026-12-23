@@ -1452,10 +1452,11 @@ const RESERVED_ROUTE_PREFIXES = new Set([
 /**
  * Locale segments the web app may put ahead of the namespace
  * (`/de/acme/findings`). Mirrors `LOCALES` in
- * `apps/web/lib/locale-detection.ts`; a workspace can never be named one of
- * these, so a leading locale is unambiguous.
+ * `apps/web/lib/locale-detection.ts`; a new workspace cannot be named one of
+ * these. An older one that is (`it`) is linked behind an explicit locale,
+ * `/en/it/…`, so a leading locale is always the language.
  */
-const LOCALE_PREFIXES = new Set(["en", "de"]);
+const LOCALE_PREFIXES = new Set(["en", "de", "es", "it", "fr", "sv"]);
 
 /**
  * The namespace slug encoded in an app pathname, or undefined when the path is

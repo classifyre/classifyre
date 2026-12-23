@@ -21,6 +21,7 @@ import {
 } from "@/components/floating-panel";
 import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { useCan } from "@/hooks/use-me";
+import { languageIntlTag } from "@/lib/locale-detection";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import type { EmbeddedAssistantSession } from "./use-embedded-assistant";
@@ -225,7 +226,8 @@ export function EmbeddedAssistant({
   extraActions?: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const { resolvedLanguage: locale } = useInstanceSettings();
+  const { resolvedLanguage } = useInstanceSettings();
+  const locale = languageIntlTag(resolvedLanguage);
 
   const labels = React.useMemo<Partial<AssistantChatLabels>>(
     () => ({
