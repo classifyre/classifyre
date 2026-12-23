@@ -1,39 +1,39 @@
 "use client";
 
 import { Gauge } from "lucide-react";
-import { ToneBadge, type StatusTone } from "@workspace/ui/components";
+import { ToneBadge } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
+import { qualityTone } from "@/lib/quality-status";
 
 /**
- * An asset's data quality at a glance: its score and how many checks fail
- * now. Failing checks read red, a full pass lime, nothing measured yet grey.
+ * An asset's data quality at a glance: its score, how many checks fail now
+ * and how many could not be measured. Failing checks read red, a full pass
+ * lime, nothing measured yet grey.
  */
 export function QualityChip({
   quality,
   className,
 }: {
   quality:
-    | { rules: number; failing: number; score?: number | null }
+    | {
+        rules: number;
+        failing: number;
+        unmeasured: number;
+        score?: number | null;
+      }
     | null
     | undefined;
   className?: string;
 }) {
   const { t } = useTranslation();
   if (!quality || quality.rules === 0) return null;
-  const tone: StatusTone =
-    quality.failing > 0
-      ? "error"
-      : quality.score === null || quality.score === undefined
-        ? "idle"
-        : quality.score >= 100
-          ? "done"
-          : "progress";
   return (
     <ToneBadge
-      tone={tone}
+      tone={qualityTone(quality)}
       className={`gap-1 ${className ?? ""}`}
       data-testid="quality-chip"
       data-failing={quality.failing}
+      data-unmeasured={quality.unmeasured}
       title={t("governance.qualityChip.hint", {
         rules: quality.rules,
         failing: quality.failing,
@@ -48,6 +48,14 @@ export function QualityChip({
           · {t("governance.qualityChip.failing", { count: quality.failing })}
         </span>
       )}
+      {quality.unmeasured > 0 &&
+        quality.score !== null &&
+        quality.score !== undefined && (
+          <span className="font-semibold">
+            ·{" "}
+            {t("governance.quality.notMeasured", { count: quality.unmeasured })}
+          </span>
+        )}
     </ToneBadge>
   );
 }

@@ -9,6 +9,8 @@
 | **Closes gaps** | G3 (rule catalog & true data freshness), G4 (reusable templates & custom dimensions), G5 (governed failed-row inspection) |
 | **Locked decisions** | D2 (zero-storage live masked inspection only) |
 
+> **Corrected 2026-12-23** ([phase 0](./phase-0-trustworthy-results-and-odcs-conformance.md), [gap analysis](./07-standards-gap-analysis.md)): `dataFreshness` is built in DQ-0; new metrics export as `custom`, because ODCS allows only five library metrics; custom dimensions map to one of the seven ODCS dimensions.
+
 ---
 
 ## 1. Problem & Goals
@@ -42,7 +44,7 @@ All new `library` metrics compile into the **exact same single-pass `SELECT`** i
 | Metric | Level | Arguments | Unit | DuckDB Expression |
 | --- | --- | --- | --- | --- |
 | `rowCount` *(existing)* | Table | — | `rows` | `COUNT(*)` |
-| **`dataFreshness`** *(new)* | Column (timestamp/date) | `timezone?: string` (default `UTC`) | `hours` | `EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - CAST(MAX("col") AS TIMESTAMP))) / 3600.0` (returns `null` if table empty → error/aborted or configurable) |
+| **`dataFreshness`** | Column (timestamp/date, or dates kept as text) | — | `hours` | **Built in DQ-0.** `(EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX("col"))) / 3600.0`. The `CAST(... AS TIMESTAMP)` formula first planned here was one hour off in a session set to Berlin time. No date in the column is an error, never a pass |
 | **`rowsInsertedInWindow`** *(new)* | Column (timestamp/date) | `windowUnit: 'HOUR'\|'DAY'\|'MONTH'`, `windowInterval: number` (1–365) | `rows` | `SUM(CASE WHEN CAST("col" AS TIMESTAMP) >= CURRENT_TIMESTAMP - INTERVAL '<N> <UNIT>' THEN 1 ELSE 0 END)` |
 | **`minValue`** *(new)* | Column (numeric/date) | — | `value` | `MIN("col")` |
 | **`maxValue`** *(new)* | Column (numeric/date) | — | `value` | `MAX("col")` |
@@ -157,7 +159,8 @@ model QualityRuleTemplate {
 - `POST /assets/:id/quality/rules/from-template` (instantiate a `QualityRuleTemplate` on an asset/column with bound parameters).
 
 ### 4.3 ODCS v3.2 Round-Trip (`apps/api/src/governance/odcs.ts`)
-- Export all new library metrics natively under ODCS `type: library` (or `custom` with `engine: classifyre` where ODCS 3.2 has no standard metric name, e.g. `dataFreshness` also emits an `slaProperties[]` `freshness`/`latency` entry).
+- ODCS 3.2 allows exactly five `library` metrics (`nullValues`, `missingValues`, `invalidValues`, `duplicateValues`, `rowCount`): a contract with any other name is invalid. Export every new metric as `type: custom`, `engine: classifyre`, as DQ-0 does for `dataFreshness` (which also writes `slaProperties[]` `latency` with its `element`).
+- `dimension` is a closed list of seven in ODCS. A custom dimension therefore names the ODCS dimension it belongs to (`odcsDimension`, required), exports that one, and keeps its own key in the rule's `customProperties` (`classifyre.dimension`), which the import reads back.
 - Import round-trips all new metrics cleanly with zero skipped entries.
 
 ---

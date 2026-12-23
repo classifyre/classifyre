@@ -7,7 +7,9 @@
 | **Status** | Planned, 2026-12-16 |
 | **Size** | L |
 | **Closes gaps** | G13 (cross-table `referentialIntegrity` & `tableDiff`), G14 (logical multi-asset suites, `DataContractRun` history, read-path trust badges & circuit breakers, sovereign AI rule suggester) |
-| **Locked decisions** | D4 (active read-path trust warnings + opt-in per-dataset `blockOnCriticalQualityFailure` circuit breaker) |
+| **Locked decisions** | D4 (active read-path trust warnings + opt-in per-port `blockOnCriticalQualityFailure` circuit breaker) |
+
+> **Corrected 2026-12-23** ([phase 0](./phase-0-trustworthy-results-and-odcs-conformance.md), [gap analysis](./07-standards-gap-analysis.md)): the breaker and suites sit on Data Product output ports (`SharedDataset` and `DataRequest` no longer exist); a contract's `relationships` become the foreign-key rules.
 
 ---
 
@@ -15,9 +17,9 @@
 
 With Phases 1–5 shipped, Classifyre already matches or beats OpenMetadata OSS on every single-table DQ dimension. Phase 6 delivers four high-leverage enterprise & sovereignty capabilities that turn Classifyre into an **active quality + governance plane**:
 
-1. **Logical Suites & Data Contract Run History**: Group rules across multiple tables (e.g., a domain, pipeline stage, or `SharedDataset` inputs), run them on one schedule or release gate, and persist full `DataContractRun` verdicts (schema drift + SLA + quality score + linked incidents).
+1. **Logical Suites & Data Contract Run History**: Group rules across multiple tables (e.g., a domain, pipeline stage, or a Data Product's inputs), run them on one schedule or release gate, and persist full `DataContractRun` verdicts (schema drift + SLA + quality score + linked incidents).
 2. **Cross-Table Rules (`referentialIntegrity` & single-pass `tableDiff`)**: Leverage DuckDB's multi-source federation to check FK orphan rows and reconcile two tables **even across different sources** (e.g., Postgres vs Snowflake, Delta vs Salesforce) in a single pass — with strict dual-table clear-scope authorization (`TABLE_READ_REQUIRED` on both tables).
-3. **Active Read-Path Trust & Circuit Breakers (Decision D4)**: Couple quality directly to Classifyre's governed read plane (`SharedDataset`, PostgreSQL SQL Gateway, `DataConnection`, MCP `query_data`) via live trust warnings and an opt-in critical-failure circuit breaker.
+3. **Active Read-Path Trust & Circuit Breakers (Decision D4)**: Couple quality directly to Classifyre's governed read plane (Data Product output ports, PostgreSQL SQL Gateway, `DataConnection`, MCP `query_data`) via live trust warnings and an opt-in critical-failure circuit breaker.
 4. **Sovereign Metadata-Only AI Rule Suggester**: Propose ready-to-test ODCS quality rules using Classifyre's existing `AiProviderConfig` (works with local/self-hosted LLMs) fed strictly with **schema, classifications, glossary terms, and finding counts — zero raw row data**.
 
 ---
@@ -31,7 +33,7 @@ CREATE TABLE IF NOT EXISTS "quality_suites" (
   "name"              TEXT NOT NULL,
   "description"       TEXT,
   "owner_ref"         TEXT,
-  "shared_dataset_id" TEXT,
+  "data_product_id"   TEXT,
   "schedule"          TEXT,
   "last_scheduled_at" TIMESTAMPTZ,
   "enabled"           BOOLEAN NOT NULL DEFAULT true,
@@ -39,8 +41,8 @@ CREATE TABLE IF NOT EXISTS "quality_suites" (
   "created_at"        TIMESTAMPTZ NOT NULL DEFAULT now(),
   "updated_at"        TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT "quality_suites_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "quality_suites_shared_dataset_id_fkey"
-    FOREIGN KEY ("shared_dataset_id") REFERENCES "shared_datasets"("asset_id") ON DELETE SET NULL
+  CONSTRAINT "quality_suites_data_product_id_fkey"
+    FOREIGN KEY ("data_product_id") REFERENCES "data_products"("id") ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS "quality_suite_rules" (
@@ -81,8 +83,8 @@ CREATE INDEX IF NOT EXISTS "quality_rules_target_asset_idx"
   ON "quality_rules" ("target_asset_id")
   WHERE "target_asset_id" IS NOT NULL;
 
--- Opt-in read-path circuit breaker on SharedDataset (Decision D4)
-ALTER TABLE "shared_datasets"
+-- Opt-in read-path circuit breaker on Data Product output ports (Decision D4)
+ALTER TABLE "data_product_output_ports"
   ADD COLUMN IF NOT EXISTS "block_on_critical_quality_failure" BOOLEAN NOT NULL DEFAULT false;
 ```
 
@@ -93,7 +95,7 @@ ALTER TABLE "shared_datasets"
 ### 3.1 `QualitySuitesService` (`apps/api/src/governance/quality-suites.service.ts` [NEW])
 - CRUD routes: `GET|POST /quality/suites`, `GET|PUT|DELETE /quality/suites/:id`, `POST /quality/suites/:id/rules` (bulk add/remove rule IDs), `POST /quality/suites/:id/run` (trigger suite execution).
 - **Execution**: Groups member rules by `assetId` (explicitly deduplicated — avoiding OpenMetadata's unsorted `groupby` defect #1), enqueues parallel `governance-quality-eval` pg-boss jobs tagged with `suiteRunId`, and on completion computes suite summary (`passed`, `failed`, `aborted`, `score`) and emits `governance.quality_suite_completed`.
-- **Shared Dataset Auto-Suite**: A `SharedDataset` can optionally bind a `QualitySuite` covering its own rules plus the rules of its upstream `inputs[]`.
+- **Data Product auto-suite**: a Data Product can optionally bind a `QualitySuite` covering its ports' own rules plus the rules of their `inputs[]`.
 
 ### 3.2 `DataContractRun` Validation (`apps/api/src/governance/quality-contracts.service.ts` [NEW])
 - Route: `POST /:namespace/assets/:id/contract/validate` & `GET /:namespace/assets/:id/contract/runs`.
@@ -113,6 +115,8 @@ ALTER TABLE "shared_datasets"
 - Both tables are bound in the DuckDB session's allowlist (`gate.py`) under their `<source>.<schema>.<table>` SQL names, even when they belong to **two different sources** (e.g., Postgres + Snowflake, or Delta + HubSpot).
 - **Strict Anti-Oracle Security**: In `GovernanceService`, authoring, editing, testing, or importing a cross-table rule enforces `TABLE_READ_REQUIRED` (queryable + clear scope + no row filter) on **BOTH** `assetId` and `targetAssetId`.
 
+- **Contracts are the source**: DQ-0 reports an ODCS contract's `relationships` as skipped. From here on the import turns each into a `referentialIntegrity mustBe 0` rule (key `<column>-reference`), when the referenced table is known here and the importer may read both; otherwise it stays in `skipped` with that reason. The export writes the rules back as `relationships`.
+
 ### 4.2 New Cross-Table Library Metrics (`apps/api/src/governance/quality-rules.ts`, `quality-sql.ts`)
 
 | Metric | Arguments | DuckDB Single-Pass SQL | Live `inspectionSql` |
@@ -131,19 +135,17 @@ ALTER TABLE "shared_datasets"
 ## 5. Active Read-Path Governance Coupling (Decision D4)
 
 ### 5.1 Live Trust Badges & Warnings
-- **`SharedDataset` DTO** (`apps/api/src/shared-datasets/shared-datasets.service.ts`):
+- **Data Product DTO** (extends DQ-0's `healthSummary.causes`) (`apps/api/src/data-products/data-products.service.ts`):
   - Compute `qualityHealth` across the dataset's own rules + all upstream `inputs[]` (batched query):
     `{ status: 'HEALTHY' | 'WARNING' | 'CRITICAL', score, failingInputs: [{ assetId, name, failingRules, worstSeverity, openIncidents }] }`.
 - **`DataConnection` & SQL Gateway**:
   - Surface upstream quality warning chips on the SQL Connections UI (`apps/web/components/sql-connections/`).
 - **MCP `query_data` response**:
   - Include a lightweight non-blocking `qualityWarnings[]` array in metadata when any queried table currently has open `HIGH` or `CRITICAL` quality failures, so AI analysts never draw conclusions from broken tables unknowingly!
-- **`DataRequest` Triage**:
-  - Show upstream quality health in `check_data_request` so reviewers know if requested input tables are currently unhealthy.
 
 ### 5.2 Opt-In Critical Quality Circuit Breaker
-- When `SharedDataset.blockOnCriticalQualityFailure === true`:
-  - Before executing a read on that `SharedDataset` (`QueryRunService.create` / SQL Gateway / MCP `query_data`):
+- When `outputPort.blockOnCriticalQualityFailure === true`:
+  - Before executing a read on that output port (`QueryRunService.create` / SQL Gateway / MCP `query_data`):
     - Check if the caller is an `OWNER` or `STEWARD` of the dataset (owners/stewards bypass the breaker to debug, audited with `circuitBreakerBypass: true`).
     - For all other readers: check whether the dataset or any of its `inputs[]` has an active open `QualityIncident` with `severity === 'CRITICAL'` (single indexed query on `quality_incidents WHERE asset_id = ANY($inputs) AND status <> 'RESOLVED' AND severity = 'CRITICAL'`).
     - If found: refuse the query with HTTP `409 Conflict`, code `QUALITY_CIRCUIT_BREAKER`, returning `{ code: 'QUALITY_CIRCUIT_BREAKER', message, failingAssets: [...], incidentIds: [...] }` (and equivalent PostgreSQL error message over the SQL Gateway).
@@ -182,7 +184,7 @@ ALTER TABLE "shared_datasets"
 - **Rule Builder**:
   - Add **Cross-table checks** (`Referential integrity` & `Compare two tables (tableDiff)`) with target table picker and key-column mapping.
   - Add **"Suggest rules" (`Sparkles`)** drawer powered by `POST /assets/:id/quality/suggest`, showing each recommendation with one-click Dry-Run and Accept.
-- **Shared Dataset page**:
+- **Data Product page**:
   - Display live **Upstream Quality Health** banner/pill.
   - Add opt-in **"Pause reads on critical quality failure (Circuit Breaker)"** toggle in Dataset governance settings.
 - Add EN & DE i18n keys.
@@ -194,7 +196,7 @@ ALTER TABLE "shared_datasets"
 ### Automated Tests
 ```bash
 cd apps/api && bunx prisma generate && bun check-types
-cd apps/api && bun test -- src/governance/ src/shared-datasets/ src/data-query/ src/mcp-catalog.completeness.spec.ts
+cd apps/api && bun test -- src/governance/ src/data-products/ src/data-query/ src/mcp-catalog.completeness.spec.ts
 cd apps/cli && uv run pytest tests/test_query.py
 bun --filter web typecheck && bun --filter web lint
 bun build
@@ -207,7 +209,7 @@ bun build
    - `tableDiff` accurately computes `exclusiveA`, `exclusiveB`, `changedRows`, and `totalDiffs` in one query and uses exact `meets()` threshold semantics (no off-by-one).
 2. **Logical suites & contract runs**: Suite run deduplicates assets, runs jobs via pg-boss, rolls up counts, and emits `governance.quality_suite_completed`; `DataContractRun` detects a dropped/renamed column in `schemaValidation` and links active `incidentIds`.
 3. **Read-path circuit breaker**:
-   - With `blockOnCriticalQualityFailure = true` and an active `CRITICAL` incident on an input table, a normal `data-reader` receives `409 QUALITY_CIRCUIT_BREAKER` on `SharedDataset` reads while the dataset's `OWNER` can still query (audited with `circuitBreakerBypass`).
+   - With `blockOnCriticalQualityFailure = true` and an active `CRITICAL` incident on an input table, a normal `data-reader` receives `409 QUALITY_CIRCUIT_BREAKER` on Data Product reads while the dataset's `OWNER` can still query (audited with `circuitBreakerBypass`).
    - Resolving the incident immediately restores reads without re-deploying or mutating grants.
    - With the toggle `false` (default), reads succeed and MCP `query_data` includes `qualityWarnings`.
 4. **AI Suggester privacy & validity**: Unit test asserts the prompt builder strips all `matchedContent`/cell samples, validates every returned candidate through `validateRule()`, and produces useful deterministic suggestions even when no LLM provider is configured.

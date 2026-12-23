@@ -32,10 +32,12 @@ import {
   KeyTakenError,
   QualityService,
   type AssetQuality,
+  type QualitySummary,
 } from './quality.service';
 import {
   RuleError,
   TABLE_RULE_TYPES,
+  qualityPassing,
   validateRule,
   type RuleInput,
   type ValidRule,
@@ -44,6 +46,7 @@ import { GovernanceNotifier } from './governance-notifier';
 import {
   contractIdOf,
   fromContract,
+  sameCheck,
   toContract,
   type ContractInput,
   type ContractPlan,
@@ -97,12 +100,6 @@ import type {
 
 const MEMBERS_TTL_MS = 60_000;
 const MAX_PRINCIPALS = 20;
-
-type QualitySummary = {
-  rules: number;
-  failing: number;
-  score: number | null;
-};
 
 type Target =
   | { scopeType: 'ASSET'; assetId: string; sourceId: string; name: string }
@@ -320,9 +317,7 @@ export class GovernanceService {
         approvedTerms,
         status,
         classificationReviewed: columns.classificationReviewed,
-        qualityPassing: quality
-          ? quality.failing === 0 && quality.score !== null
-          : false,
+        qualityPassing: quality ? qualityPassing(quality) : false,
       }),
       canGovern: await this.mayGovern([...assetRows, ...sourceRows]),
       canAssignRoles: await this.hasCapability(),
@@ -1357,6 +1352,7 @@ export class GovernanceService {
         severity: rule.severity,
         businessImpact: rule.businessImpact,
         schedule: rule.schedule,
+        enabled: rule.enabled,
       })),
       qualityScore: quality.score,
       url: null,
@@ -1589,8 +1585,21 @@ export class GovernanceService {
         const before = existing.get(input.key);
         const column =
           typeof input.columnName === 'string' ? input.columnName : null;
-        if (column && !names.has(column)) {
-          throw new Error(`The table has no column ${column}.`);
+        const read = [
+          ...(column ? [column] : []),
+          ...((input.arguments as { properties?: string[] } | undefined)
+            ?.properties ?? []),
+        ];
+        const gone = read.filter((name) => !names.has(name));
+        if (gone.length) {
+          throw new Error(`The table has no column ${gone.join(', ')}.`);
+        }
+        // `required` on a column someone checks already: nothing to add.
+        if (
+          input.derived &&
+          [...existing.values()].some((rule) => sameCheck(rule, input))
+        ) {
+          continue;
         }
         if (before) {
           const current = await this.quality.rule(before.id);
@@ -2049,7 +2058,7 @@ export class GovernanceService {
                   approvedTerms: details.terms.get(asset.id) ?? 0,
                   status,
                   qualityPassing: assetQuality
-                    ? assetQuality.failing === 0 && assetQuality.score !== null
+                    ? qualityPassing(assetQuality)
                     : undefined,
                 });
                 return {

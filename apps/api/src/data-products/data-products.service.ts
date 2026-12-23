@@ -107,7 +107,9 @@ import {
 import {
   causeDetail,
   computeProductHealth,
+  DATA_PRODUCT_HEALTH_STATUSES,
   evaluateCertificationGate,
+  HEALTH_CAUSE_KINDS,
   nextCertification,
   type CertificationState,
   type HealthCause,
@@ -814,7 +816,11 @@ export class DataProductsService implements OnModuleInit {
         badge: row.badge,
         currentVersion: row.currentVersion,
         healthStatus: row.healthStatus,
-        healthSummary: parseHealthSummary(row.healthSummary, ports.length),
+        healthSummary: parseHealthSummary(
+          row.healthSummary,
+          ports.length,
+          row.healthStatus,
+        ),
         sqlGatewayOpen: row.sqlGatewayOpen,
         tags: row.tags,
         outputPortCount: ports.length,
@@ -1099,7 +1105,11 @@ export class DataProductsService implements OnModuleInit {
       certifiedAt: row.certifiedAt,
       currentVersion: row.currentVersion,
       healthStatus: row.healthStatus,
-      healthSummary: parseHealthSummary(row.healthSummary, outputPorts.length),
+      healthSummary: parseHealthSummary(
+        row.healthSummary,
+        outputPorts.length,
+        row.healthStatus,
+      ),
       sqlGatewayOpen: row.sqlGatewayOpen,
       tags: row.tags,
       outputPortCount: outputPorts.length,
@@ -6052,6 +6062,12 @@ export class DataProductsService implements OnModuleInit {
       ...livePorts.flatMap((op) => op.inputs),
       ...livePorts.flatMap((op) => op.lineageInputs),
     ]);
+    // The port's own table counts here only for what could not be measured:
+    // what fails on it is `hasFailingQuality`.
+    const unmeasured = await this.unmeasuredCauses([
+      ...backingIds,
+      ...livePorts.flatMap((op) => [...op.inputs, ...op.lineageInputs]),
+    ]);
 
     const healthOf = (ports: typeof livePorts) =>
       computeProductHealth({
@@ -6079,8 +6095,17 @@ export class DataProductsService implements OnModuleInit {
             op.inputs.length > 0 &&
             op.inputs.some((id) => !existingSet.has(id)),
           upstreamIssues: [
-            ...new Set([...op.inputs, ...op.lineageInputs]),
-          ].flatMap((id) => upstreamIssues.get(id) ?? []),
+            ...[...new Set([...op.inputs, ...op.lineageInputs])].flatMap(
+              (id) => upstreamIssues.get(id) ?? [],
+            ),
+            ...[
+              ...new Set([
+                op.backingAssetId,
+                ...op.inputs,
+                ...op.lineageInputs,
+              ]),
+            ].flatMap((id) => (id && unmeasured.get(id)) || []),
+          ],
         })),
       });
     const computed = healthOf(livePorts.filter(isPort));
@@ -6090,12 +6115,15 @@ export class DataProductsService implements OnModuleInit {
     ).portStatuses;
 
     const previousHealth = product.healthStatus;
-    const [firstCause] = computed.healthSummary.causes;
+    // Certification follows what was measured (DQ-0): see `measuredStatus`.
+    const firstCause = computed.healthSummary.causes.find(
+      (cause) => cause.kind === 'upstream_quality',
+    );
     const certification = nextCertification({
       badge: product.badge,
       state: product.certificationState,
       reason: product.certificationReason,
-      healthStatus: computed.healthStatus,
+      healthStatus: computed.healthSummary.measuredStatus,
       healthCause: firstCause
         ? `${firstCause.table} fails "${firstCause.rule}"`
         : null,
@@ -6156,15 +6184,38 @@ export class DataProductsService implements OnModuleInit {
         },
       });
     }
-    const causesBefore = JSON.stringify(
-      parseHealthSummary(product.healthSummary, 0).causes,
-    );
+    const before = parseHealthSummary(product.healthSummary, 0, previousHealth);
     return previousHealth !== computed.healthStatus ||
-      causesBefore !== JSON.stringify(computed.healthSummary.causes)
+      before.measuredStatus !== computed.healthSummary.measuredStatus ||
+      JSON.stringify(before.causes) !==
+        JSON.stringify(computed.healthSummary.causes)
       ? product.outputPorts
           .map((op) => op.backingAssetId)
           .filter((id): id is string => Boolean(id))
       : null;
+  }
+
+  /** The rules of these tables whose latest run could not measure them. */
+  private async unmeasuredCauses(
+    assetIds: readonly string[],
+  ): Promise<Map<string, HealthCause[]>> {
+    const rules =
+      (await this.quality?.unmeasuredRules([...new Set(assetIds)])) ??
+      new Map<string, string[]>();
+    if (!rules.size) return new Map();
+    const { tables } = await this.catalog.tables();
+    const sqlOf = new Map(tables.map((t) => [t.assetId, t.sqlName]));
+    return new Map(
+      [...rules].map(([assetId, names]) => [
+        assetId,
+        names.map((rule) => ({
+          kind: 'not_measured' as const,
+          table: sqlOf.get(assetId) ?? assetId,
+          rule,
+          detail: null,
+        })),
+      ]),
+    );
   }
 
   /**
@@ -6203,22 +6254,31 @@ export class DataProductsService implements OnModuleInit {
       const up = port.dataProduct;
       if (!port.backingAssetId || !up) continue;
       if (up.healthStatus === 'healthy') continue;
-      const { causes } = parseHealthSummary(up.healthSummary, 0);
+      const { causes, measuredStatus } = parseHealthSummary(
+        up.healthSummary,
+        0,
+        up.healthStatus,
+      );
+      // Said on its own when no cause names what is really wrong up there.
+      const unexplained =
+        measuredStatus !== 'healthy' &&
+        !causes.some((cause) => cause.kind === 'upstream_quality');
       out.set(port.backingAssetId, [
         ...(out.get(port.backingAssetId) ?? []),
-        ...(causes.length
-          ? causes.map((cause) => ({
-              ...cause,
-              detail: `${cause.detail ? `${cause.detail}; ` : ''}via ${up.name}`,
-            }))
-          : [
+        ...(unexplained
+          ? [
               {
                 kind: 'upstream_quality' as const,
                 table: up.name,
-                rule: `Data Product is ${up.healthStatus}`,
+                rule: `Data Product is ${measuredStatus}`,
                 detail: null,
               },
-            ]),
+            ]
+          : []),
+        ...causes.map((cause) => ({
+          ...cause,
+          detail: `${cause.detail ? `${cause.detail}; ` : ''}via ${up.name}`,
+        })),
       ]);
     }
     if (!failing.length) return out;
@@ -8358,6 +8418,8 @@ function normalizeTags(tags?: string[]): string[] {
 function parseHealthSummary(
   raw: unknown,
   fallbackPorts: number,
+  /** The stored status, for summaries from before `measuredStatus`. */
+  fallbackStatus: string,
 ): ProductHealthSummary {
   const obj =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
@@ -8375,16 +8437,21 @@ function parseHealthSummary(
       typeof obj.updatedAt === 'string'
         ? obj.updatedAt
         : new Date().toISOString(),
+    measuredStatus:
+      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === obj.measuredStatus) ??
+      DATA_PRODUCT_HEALTH_STATUSES.find((s) => s === fallbackStatus) ??
+      'healthy',
     causes: Array.isArray(obj.causes)
       ? obj.causes.flatMap((c): HealthCause[] => {
           if (!c || typeof c !== 'object') return [];
           const v = c as Record<string, unknown>;
-          return v.kind === 'upstream_quality' &&
+          const kind = HEALTH_CAUSE_KINDS.find((k) => k === v.kind);
+          return kind &&
             typeof v.table === 'string' &&
             typeof v.rule === 'string'
             ? [
                 {
-                  kind: 'upstream_quality',
+                  kind,
                   table: v.table,
                   rule: v.rule,
                   detail: typeof v.detail === 'string' ? v.detail : null,

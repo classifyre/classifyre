@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `rules` | number
 `failing` | number
+`unmeasured` | number
 `score` | number
 
 ## Example
@@ -19,6 +20,7 @@ import type { SearchAssetQualityDto } from '@workspace/api-client'
 const example = {
   "rules": null,
   "failing": null,
+  "unmeasured": null,
   "score": null,
 } satisfies SearchAssetQualityDto
 

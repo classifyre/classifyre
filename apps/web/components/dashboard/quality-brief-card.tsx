@@ -23,7 +23,7 @@ const NOTHING = "#111827";
  * The card takes the colour of the most severe failing rule — the same scale
  * the findings pages use, so a red card here means what a red badge means
  * there. With nothing failing it turns the accent's deep green; with no rule
- * at all, slate. Rows are the score per quality dimension.
+ * at all, or one that could not be measured, slate. Rows are the score per quality dimension.
  */
 export function QualityBriefCard({
   dashboard,
@@ -38,6 +38,7 @@ export function QualityBriefCard({
   const totals = dashboard?.totals;
   const score = totals?.score ?? null;
   const failing = totals?.failing ?? 0;
+  const unmeasured = totals?.unmeasured ?? 0;
   const dimensions = (dashboard?.quality.dimensions ?? []).filter(
     (dimension) => dimension.rules > 0,
   );
@@ -48,7 +49,7 @@ export function QualityBriefCard({
     ) ?? (failing > 0 ? "medium" : null);
   const background = worst
     ? FINDING_SEVERITY_COLOR_BY_LEVEL[worst]
-    : score !== null
+    : score !== null && unmeasured === 0
       ? PASSING
       : NOTHING;
 
@@ -124,6 +125,12 @@ export function QualityBriefCard({
             })}
             <ArrowRight className="h-3 w-3 transition-transform group-hover/fail:translate-x-0.5" />
           </Link>
+        ) : unmeasured > 0 ? (
+          <span data-testid="quality-unmeasured">
+            {t("dashboard.qualityBrief.unmeasured", {
+              count: unmeasured.toLocaleString(),
+            })}
+          </span>
         ) : score !== null ? (
           t("dashboard.qualityBrief.allPassing")
         ) : (

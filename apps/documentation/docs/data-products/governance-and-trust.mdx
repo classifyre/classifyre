@@ -181,7 +181,7 @@ Product health is evaluated continuously in strict priority order (highest sever
 | 1 | **Retired** | Lifecycle status is **Retired** |
 | 2 | **Blocked** | An upstream owner blocked an input of a required Output Port |
 | 3 | **Unavailable** | A required port cannot run—lost owning-team access, missing table, External schema drift, or pending consent after a team move |
-| 4 | **Degraded** | A required port fails a quality rule, an upstream table fails a quality/freshness rule (directly, via lineage, or via an upstream Data Product), an optional port is blocked/unavailable, or the product is **Deprecated** |
+| 4 | **Degraded** | A required port fails a quality rule, an upstream table fails a quality/freshness rule (directly, via lineage, or via an upstream Data Product), a rule on one of these tables could not be measured, an optional port is blocked/unavailable, or the product is **Deprecated** |
 | 5 | **Healthy** | All required ports are live, reachable, and passing quality checks |
 
 **Concrete example:** If `erp_orders` misses its 24-hour freshness check, `regional_sales` automatically switches to **Degraded**, displays **Why it is not healthy** → `Upstream erp_orders: freshness fails · 29 hours old` (or names the intermediate product if chained), and suspends its **Certified** badge until `erp_orders` passes again.
@@ -201,7 +201,7 @@ Set a product's trust badge in **Lifecycle & Certify** on the product page.
 | **Standard** | Default | No recommendation yet |
 | **Promoted** | Owner, Steward, or publisher | Recommended by its owning team |
 | **Certified** | Holder of `data_product.certify` | All Certification Gate checks pass |
-| **Certified · suspended** | Automatic (health drop) | Product is **Degraded**, **Blocked**, or **Unavailable**. **Restores automatically** to **Certified** once health returns to **Healthy**. |
+| **Certified · suspended** | Automatic (health drop) | Product is **Degraded**, **Blocked**, or **Unavailable**. A rule that could not be measured does not suspend it. **Restores automatically** to **Certified** once health returns to **Healthy**. |
 | **Certified · needs review** | Automatic (breaking change or governance gap) | Triggered when a breaking major version becomes **Main**, a new ungoverned table is added, or an External port is published with **Lineage unknown**. **Requires a `data_product.certify` holder** to re-certify in **Lifecycle & Certify**. |
 
 ### Certification Gate checklist

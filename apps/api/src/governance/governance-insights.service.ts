@@ -60,11 +60,18 @@ export interface GovernanceDashboard {
     retired: number;
     /** Governed assets with a failing quality rule. */
     failing: number;
+    /** Enabled rules whose latest run ended in an error. */
+    unmeasured: number;
     score: number | null;
   };
   quality: {
     perDay: { day: string; passed: number; failed: number }[];
-    dimensions: { dimension: string; rules: number; score: number | null }[];
+    dimensions: {
+      dimension: string;
+      rules: number;
+      unmeasured: number;
+      score: number | null;
+    }[];
   };
   failing: (DashboardAssetRow & {
     failing: number;
@@ -475,11 +482,17 @@ export class GovernanceInsightsService {
            LIMIT 5`,
         // The latest result of every enabled rule in scope: score and dimensions.
         this.prisma.$queryRaw<
-          { dimension: string; severity: string; passed: boolean | null }[]
+          {
+            dimension: string;
+            severity: string;
+            passed: boolean | null;
+            unmeasured: boolean;
+          }[]
         >`
           WITH ${scoped}
           SELECT r.dimension, r.severity,
-                 CASE WHEN q.error IS NULL THEN q.passed END AS passed
+                 CASE WHEN q.error IS NULL THEN q.passed END AS passed,
+                 q.error IS NOT NULL AS unmeasured
             FROM quality_rules r
             JOIN scoped l ON l.id = r.asset_id
             LEFT JOIN LATERAL (
@@ -508,7 +521,7 @@ export class GovernanceInsightsService {
     }));
     const dimensions = new Map<
       string,
-      { severity: string; passed: boolean | null }[]
+      { severity: string; passed: boolean | null; unmeasured: boolean }[]
     >();
     for (const rule of latest) {
       const list = dimensions.get(rule.dimension) ?? [];
@@ -547,6 +560,7 @@ export class GovernanceInsightsService {
         ),
         retired: coverage.reduce((sum, row) => sum + Number(row.retired), 0),
         failing: coverage.reduce((sum, row) => sum + Number(row.failing), 0),
+        unmeasured: latest.filter((rule) => rule.unmeasured).length,
         score: qualityScore(latest),
       },
       quality: {
@@ -558,6 +572,7 @@ export class GovernanceInsightsService {
           .map(([dimension, rules]) => ({
             dimension,
             rules: rules.length,
+            unmeasured: rules.filter((rule) => rule.unmeasured).length,
             score: qualityScore(rules),
           }))
           .sort((a, b) => a.dimension.localeCompare(b.dimension)),

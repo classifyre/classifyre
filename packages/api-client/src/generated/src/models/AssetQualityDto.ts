@@ -59,6 +59,12 @@ export interface AssetQualityDto {
      */
     failing: number;
     /**
+     * Enabled rules whose latest run could not measure them: neither passing nor failing.
+     * @type {number}
+     * @memberof AssetQualityDto
+     */
+    unmeasured: number;
+    /**
      * 
      * @type {Date}
      * @memberof AssetQualityDto
@@ -85,6 +91,7 @@ export function instanceOfAssetQualityDto(value: object): value is AssetQualityD
     if (!('rules' in value) || value['rules'] === undefined) return false;
     if (!('dimensions' in value) || value['dimensions'] === undefined) return false;
     if (!('failing' in value) || value['failing'] === undefined) return false;
+    if (!('unmeasured' in value) || value['unmeasured'] === undefined) return false;
     if (!('measuring' in value) || value['measuring'] === undefined) return false;
     if (!('canGovern' in value) || value['canGovern'] === undefined) return false;
     return true;
@@ -104,6 +111,7 @@ export function AssetQualityDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'score': json['score'] == null ? undefined : json['score'],
         'dimensions': ((json['dimensions'] as Array<any>).map(QualityDimensionDtoFromJSON)),
         'failing': json['failing'],
+        'unmeasured': json['unmeasured'],
         'lastEvaluatedAt': json['lastEvaluatedAt'] == null ? undefined : (new Date(json['lastEvaluatedAt'])),
         'measuring': json['measuring'],
         'canGovern': json['canGovern'],
@@ -125,6 +133,7 @@ export function AssetQualityDtoToJSONTyped(value?: AssetQualityDto | null, ignor
         'score': value['score'],
         'dimensions': ((value['dimensions'] as Array<any>).map(QualityDimensionDtoToJSON)),
         'failing': value['failing'],
+        'unmeasured': value['unmeasured'],
         'lastEvaluatedAt': value['lastEvaluatedAt'] == null ? value['lastEvaluatedAt'] : value['lastEvaluatedAt'].toISOString(),
         'measuring': value['measuring'],
         'canGovern': value['canGovern'],

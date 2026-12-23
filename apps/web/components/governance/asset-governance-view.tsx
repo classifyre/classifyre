@@ -390,6 +390,7 @@ export function AssetGovernanceView({
                   quality={{
                     rules: quality.rules.filter((rule) => rule.enabled).length,
                     failing: quality.failing,
+                    unmeasured: quality.unmeasured,
                     score: quality.score ?? null,
                   }}
                 />

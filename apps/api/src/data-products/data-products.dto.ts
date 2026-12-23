@@ -22,6 +22,12 @@ import {
   VISUAL_QUERY_RESULT_TYPES,
   type VisualQueryResultType,
 } from '@workspace/schemas/visual-query';
+import {
+  DATA_PRODUCT_HEALTH_STATUSES,
+  HEALTH_CAUSE_KINDS,
+  type DataProductHealthStatus,
+  type HealthCauseKind,
+} from './data-product-health';
 
 export class DataProductActorDto {
   @ApiProperty()
@@ -542,10 +548,14 @@ export class DataProductOutputPortDto {
 }
 
 export class DataProductHealthCauseDto {
-  @ApiProperty({ enum: ['upstream_quality'] })
-  kind: 'upstream_quality';
+  @ApiProperty({
+    enum: HEALTH_CAUSE_KINDS,
+    description:
+      'upstream_quality: the rule fails. not_measured: its latest run could not measure it, which leaves the certification as it is.',
+  })
+  kind: HealthCauseKind;
 
-  @ApiProperty({ description: 'The upstream table, by its SQL name.' })
+  @ApiProperty({ description: 'The table, by its SQL name.' })
   table: string;
 
   @ApiProperty()
@@ -575,9 +585,16 @@ export class DataProductHealthSummaryDto {
   updatedAt: string;
 
   @ApiPropertyOptional({
+    enum: DATA_PRODUCT_HEALTH_STATUSES,
+    description:
+      'Health leaving out rules that could not be measured; the certification follows it.',
+  })
+  measuredStatus?: DataProductHealthStatus;
+
+  @ApiPropertyOptional({
     type: [DataProductHealthCauseDto],
     description:
-      'Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.',
+      'Why it is degraded: rules of its tables that fail or could not be measured. Missing on summaries computed before causes were recorded.',
   })
   causes?: DataProductHealthCauseDto[];
 }

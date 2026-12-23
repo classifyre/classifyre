@@ -32,6 +32,12 @@ export interface SearchAssetQualityDto {
      */
     failing: number;
     /**
+     * Enabled rules whose latest run could not measure them: neither passing nor failing.
+     * @type {number}
+     * @memberof SearchAssetQualityDto
+     */
+    unmeasured: number;
+    /**
      * 0–100 weighted by severity; null until measured.
      * @type {number}
      * @memberof SearchAssetQualityDto
@@ -45,6 +51,7 @@ export interface SearchAssetQualityDto {
 export function instanceOfSearchAssetQualityDto(value: object): value is SearchAssetQualityDto {
     if (!('rules' in value) || value['rules'] === undefined) return false;
     if (!('failing' in value) || value['failing'] === undefined) return false;
+    if (!('unmeasured' in value) || value['unmeasured'] === undefined) return false;
     return true;
 }
 
@@ -60,6 +67,7 @@ export function SearchAssetQualityDtoFromJSONTyped(json: any, ignoreDiscriminato
         
         'rules': json['rules'],
         'failing': json['failing'],
+        'unmeasured': json['unmeasured'],
         'score': json['score'] == null ? undefined : json['score'],
     };
 }
@@ -77,6 +85,7 @@ export function SearchAssetQualityDtoToJSONTyped(value?: SearchAssetQualityDto |
         
         'rules': value['rules'],
         'failing': value['failing'],
+        'unmeasured': value['unmeasured'],
         'score': value['score'],
     };
 }

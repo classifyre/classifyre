@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isReadableCron } from '../scheduler/cron-window';
 import { scalarQueryProblem } from './quality-sql';
 
 /**
@@ -39,6 +40,8 @@ export const METRICS = {
     invalidValues: 'rows',
     duplicateValues: 'rows',
     rowCount: 'rows',
+    /** Ours, not ODCS: how old the newest date in a column is (DQ-0). */
+    dataFreshness: 'hours',
   },
   /** ODCS sql: the one number a SELECT returns. */
   sql: { query: 'value' },
@@ -52,6 +55,15 @@ const COLUMN_METRICS = new Set([
   'nullValues',
   'missingValues',
   'invalidValues',
+  'dataFreshness',
+]);
+
+/** Library metrics that count rows, and so can be a percentage of them. */
+const COUNT_METRICS = new Set([
+  'nullValues',
+  'missingValues',
+  'invalidValues',
+  'duplicateValues',
 ]);
 export type RuleType = keyof typeof METRICS;
 export const RULE_TYPES = Object.keys(METRICS) as RuleType[];
@@ -284,7 +296,12 @@ export function validateRule(input: RuleInput, current?: ValidRule): ValidRule {
     }
   }
   if (type === 'sql') {
-    const query = text(args_.query, 10_000, 'arguments.query');
+    // ODCS writes {object} and {property}; its schema and older contracts
+    // ${table} and ${column}.
+    const query =
+      text(args_.query, 10_000, 'arguments.query')
+        ?.replace(/\$?\{(object|table)\}/g, '{object}')
+        .replace(/\$?\{(property|column)\}/g, '{property}') ?? null;
     if (!query || !/^\s*(select|with)\b/i.test(query)) {
       throw new RuleError('A sql rule needs one SELECT in arguments.query.');
     }
@@ -325,7 +342,7 @@ export function validateRule(input: RuleInput, current?: ValidRule): ValidRule {
         : undefined;
   let unit: string = metrics[metric];
   if (unitRaw === 'percent') {
-    if (type !== 'library' || metric === 'rowCount') {
+    if (type !== 'library' || !COUNT_METRICS.has(metric)) {
       throw new RuleError('Only library counts can be in percent.');
     }
     unit = 'percent';
@@ -383,6 +400,11 @@ export function validSchedule(value: unknown): string | null {
       'A schedule runs at most hourly: its minute field is one number (0–59).',
     );
   }
+  if (!isReadableCron(cron)) {
+    throw new RuleError(
+      `The schedule ${cron} never runs: use numbers within their range (hour 0–23, day 1–31, month 1–12, weekday 0–7).`,
+    );
+  }
   return cron;
 }
 
@@ -414,6 +436,19 @@ export function meets(
   }
 }
 
+/** `count` as a percentage of `rows`, exact: rounding is for showing it. */
+export function percentOf(count: number, rows: number | null): number {
+  return rows ? (count / rows) * 100 : 0;
+}
+
+/** A measured value for people: never 0 when it is not. */
+export function shownValue(value: number): string {
+  if (Number.isInteger(value)) return String(value);
+  const size = Math.abs(value);
+  if (size < 0.01) return value < 0 ? '>-0.01' : '<0.01';
+  return value.toFixed(size < 1 ? 2 : 1);
+}
+
 const OPERATOR_TEXT: Record<Operator, string> = {
   mustBe: 'must be',
   mustNotBe: 'must not be',
@@ -437,7 +472,7 @@ export function failureText(
     ? `${rule.threshold[0]} and ${rule.threshold[1]}`
     : String(rule.threshold);
   const where = rule.columnName ? `${rule.columnName}: ` : '';
-  const shown = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  const shown = shownValue(value);
   // A SQL rule's number is whatever its query returns: it has no unit to name.
   const unit =
     rule.unit === 'value'
@@ -451,6 +486,27 @@ export function failureText(
 /** The detection identity of a rule's finding: one per rule, ever (R9). */
 export function qualityIdentity(ruleId: string): string {
   return createHash('sha256').update(`quality:${ruleId}`).digest('hex');
+}
+
+/**
+ * Whether a rule's latest run could not measure it. Not the same as never
+ * having run, and never the same as passing.
+ */
+export function isUnmeasured(
+  latest: { error: string | null } | null | undefined,
+): boolean {
+  return Boolean(latest?.error);
+}
+
+/** Whether an asset's quality is known and good: the checklist's item. */
+export function qualityPassing(quality: {
+  failing: number;
+  unmeasured: number;
+  score: number | null;
+}): boolean {
+  return (
+    quality.failing === 0 && quality.unmeasured === 0 && quality.score !== null
+  );
 }
 
 /**

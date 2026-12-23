@@ -59,8 +59,8 @@ describe('whole-table quality rules (GOV G-4)', () => {
     );
     expect(compiled.sql).toBe(
       'SELECT COUNT(*) AS q__rows, ' +
-        'SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END) AS q_0, ' +
-        `SUM(CASE WHEN "status" IS NOT NULL AND (CAST("status" AS VARCHAR) NOT IN ('open', 'it''s') OR NOT REGEXP_MATCHES(CAST("status" AS VARCHAR), '^[a-z]+$')) THEN 1 ELSE 0 END) AS q_1, ` +
+        'COALESCE(SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END), 0) AS q_0, ' +
+        `COALESCE(SUM(CASE WHEN "status" IS NOT NULL AND (CAST("status" AS VARCHAR) NOT IN ('open', 'it''s') OR NOT REGEXP_MATCHES(CAST("status" AS VARCHAR), '^[a-z]+$')) THEN 1 ELSE 0 END), 0) AS q_1, ` +
         'COUNT("id") - COUNT(DISTINCT "id") AS q_2, ' +
         'COUNT(*) - (SELECT COUNT(*) FROM (SELECT DISTINCT "id", "email" FROM shop.public.orders) AS q__distinct) AS q_3, ' +
         `(SELECT COUNT(*) FROM shop.public.orders WHERE "email" LIKE '%@%') AS q_4 ` +
@@ -141,6 +141,15 @@ describe('whole-table quality rules (GOV G-4)', () => {
     expect(validSchedule('15 2 * * *')).toBe('15 2 * * *');
     expect(() => validSchedule('*/5 * * * *')).toThrow(/at most hourly/);
     expect(() => validSchedule('daily please')).toThrow(RuleError);
+    // It would never run, and nobody would notice.
+    for (const never of [
+      '0 30 * * *',
+      '0 6 32 * *',
+      '0 6 * 13 *',
+      '0 6 * * MON-FRI',
+    ])
+      expect(() => validSchedule(never)).toThrow(/never runs/);
+    expect(validSchedule('0 6-18/2 1,15 * 1-5')).toBe('0 6-18/2 1,15 * 1-5');
   });
 
   it('finds the rules that came due since they last ran', () => {
@@ -310,7 +319,6 @@ describe('ODCS contracts (GOV §5.5)', () => {
       implementation: expect.stringContaining('"mustBe":0'),
     });
     expect(contract.slaProperties).toEqual([
-      expect.objectContaining({ property: 'latency', value: 24, unit: 'h' }),
       expect.objectContaining({ property: 'retention', value: '10 y' }),
     ]);
   });

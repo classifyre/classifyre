@@ -64,12 +64,32 @@ export interface DataProductHealthSummaryDto {
      */
     updatedAt: string;
     /**
-     * Why it is degraded upstream: failing rules of the tables it reads. Missing on summaries computed before causes were recorded.
+     * Health leaving out rules that could not be measured; the certification follows it.
+     * @type {string}
+     * @memberof DataProductHealthSummaryDto
+     */
+    measuredStatus?: DataProductHealthSummaryDtoMeasuredStatusEnum;
+    /**
+     * Why it is degraded: rules of its tables that fail or could not be measured. Missing on summaries computed before causes were recorded.
      * @type {Array<DataProductHealthCauseDto>}
      * @memberof DataProductHealthSummaryDto
      */
     causes?: Array<DataProductHealthCauseDto>;
 }
+
+
+/**
+ * @export
+ */
+export const DataProductHealthSummaryDtoMeasuredStatusEnum = {
+    Healthy: 'healthy',
+    Degraded: 'degraded',
+    Blocked: 'blocked',
+    Unavailable: 'unavailable',
+    Retired: 'retired'
+} as const;
+export type DataProductHealthSummaryDtoMeasuredStatusEnum = typeof DataProductHealthSummaryDtoMeasuredStatusEnum[keyof typeof DataProductHealthSummaryDtoMeasuredStatusEnum];
+
 
 /**
  * Check if a given object implements the DataProductHealthSummaryDto interface.
@@ -100,6 +120,7 @@ export function DataProductHealthSummaryDtoFromJSONTyped(json: any, ignoreDiscri
         'blockedPorts': json['blockedPorts'],
         'unavailablePorts': json['unavailablePorts'],
         'updatedAt': json['updatedAt'],
+        'measuredStatus': json['measuredStatus'] == null ? undefined : json['measuredStatus'],
         'causes': json['causes'] == null ? undefined : ((json['causes'] as Array<any>).map(DataProductHealthCauseDtoFromJSON)),
     };
 }
@@ -121,6 +142,7 @@ export function DataProductHealthSummaryDtoToJSONTyped(value?: DataProductHealth
         'blockedPorts': value['blockedPorts'],
         'unavailablePorts': value['unavailablePorts'],
         'updatedAt': value['updatedAt'],
+        'measuredStatus': value['measuredStatus'],
         'causes': value['causes'] == null ? undefined : ((value['causes'] as Array<any>).map(DataProductHealthCauseDtoToJSON)),
     };
 }

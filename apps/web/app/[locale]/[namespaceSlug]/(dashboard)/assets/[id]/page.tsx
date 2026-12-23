@@ -292,6 +292,7 @@ export default function AssetDetailPage() {
                       rules: quality.data.rules.filter((rule) => rule.enabled)
                         .length,
                       failing: quality.data.failing,
+                      unmeasured: quality.data.unmeasured,
                       score: quality.data.score ?? null,
                     }}
                   />

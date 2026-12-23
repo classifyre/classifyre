@@ -2,7 +2,9 @@ import {
   failureText,
   keyFrom,
   meets,
+  percentOf,
   qualityIdentity,
+  qualityPassing,
   qualityScore,
   RuleError,
   validateRule,
@@ -114,6 +116,49 @@ describe('quality rules (GOV §5.4)', () => {
     ).toBe('2 (must be 0) — No negative stock');
   });
 
+  it('takes percentages unrounded, so a few bad rows never read as none', () => {
+    expect(percentOf(1, 100_000)).toBeCloseTo(0.001, 10);
+    expect(meets('mustBe', percentOf(1, 100_000), 0)).toBe(false);
+    expect(meets('mustBe', percentOf(400, 10_000_000), 0)).toBe(false);
+    expect(percentOf(5, 100)).toBe(5);
+    expect(percentOf(0, 0)).toBe(0);
+  });
+
+  it('never says 0 for a value that is not', () => {
+    const rule = {
+      columnName: 'iban',
+      operator: 'mustBe' as const,
+      threshold: 0,
+      unit: 'percent',
+      name: 'IBAN filled',
+    };
+    expect(failureText(rule, 0.004)).toBe(
+      'iban: <0.01 percent (must be 0) — IBAN filled',
+    );
+    expect(failureText(rule, 0.04)).toBe(
+      'iban: 0.04 percent (must be 0) — IBAN filled',
+    );
+  });
+
+  it('measures data freshness in hours, on one column', () => {
+    const fresh = {
+      name: 'Orders arrive daily',
+      dimension: 'timeliness',
+      type: 'library',
+      metric: 'dataFreshness',
+      columnName: 'updated_at',
+      operator: 'mustBeLessOrEqualTo',
+      threshold: 24,
+    };
+    expect(validateRule(fresh)).toMatchObject({ unit: 'hours' });
+    expect(() => validateRule({ ...fresh, columnName: null })).toThrow(
+      /one column/,
+    );
+    expect(() => validateRule({ ...fresh, unit: 'percent' })).toThrow(
+      /percent/,
+    );
+  });
+
   it('scores by severity and ignores rules without results', () => {
     expect(qualityScore([])).toBeNull();
     expect(qualityScore([{ severity: 'HIGH', passed: null }])).toBeNull();
@@ -124,6 +169,14 @@ describe('quality rules (GOV §5.4)', () => {
         { severity: 'INFO', passed: false },
       ]),
     ).toBe(89);
+  });
+
+  it('ticks the checklist only when nothing failed and nothing is unknown', () => {
+    const good = { rules: 2, failing: 0, unmeasured: 0, score: 100 };
+    expect(qualityPassing(good)).toBe(true);
+    expect(qualityPassing({ ...good, failing: 1 })).toBe(false);
+    expect(qualityPassing({ ...good, unmeasured: 1 })).toBe(false);
+    expect(qualityPassing({ ...good, score: null })).toBe(false);
   });
 
   it('keeps one identity per rule', () => {

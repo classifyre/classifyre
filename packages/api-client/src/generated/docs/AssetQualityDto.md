@@ -10,6 +10,7 @@ Name | Type
 `score` | number
 `dimensions` | [Array&lt;QualityDimensionDto&gt;](QualityDimensionDto.md)
 `failing` | number
+`unmeasured` | number
 `lastEvaluatedAt` | Date
 `measuring` | boolean
 `canGovern` | boolean
@@ -25,6 +26,7 @@ const example = {
   "score": null,
   "dimensions": null,
   "failing": null,
+  "unmeasured": null,
   "lastEvaluatedAt": null,
   "measuring": null,
   "canGovern": null,

@@ -20,13 +20,13 @@ import { mapValues } from '../runtime';
  */
 export interface DataProductHealthCauseDto {
     /**
-     * 
+     * upstream_quality: the rule fails. not_measured: its latest run could not measure it, which leaves the certification as it is.
      * @type {string}
      * @memberof DataProductHealthCauseDto
      */
     kind: DataProductHealthCauseDtoKindEnum;
     /**
-     * The upstream table, by its SQL name.
+     * The table, by its SQL name.
      * @type {string}
      * @memberof DataProductHealthCauseDto
      */
@@ -50,7 +50,8 @@ export interface DataProductHealthCauseDto {
  * @export
  */
 export const DataProductHealthCauseDtoKindEnum = {
-    UpstreamQuality: 'upstream_quality'
+    UpstreamQuality: 'upstream_quality',
+    NotMeasured: 'not_measured'
 } as const;
 export type DataProductHealthCauseDtoKindEnum = typeof DataProductHealthCauseDtoKindEnum[keyof typeof DataProductHealthCauseDtoKindEnum];
 

@@ -96,6 +96,13 @@ def test_gate_refuses_bypasses(sql: str) -> None:
         "SELECT row_number() OVER (PARTITION BY country ORDER BY id) FROM crm.public.customers",
         "SELECT * EXCLUDE (iban) FROM crm.public.customers",
         "SELECT * FROM crm.public.customers UNION ALL SELECT * FROM crm.public.customers",
+        # Quality rules: data freshness, of a date column and of dates kept as text.
+        "SELECT COUNT(*) AS q__rows, (EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX(\"updated_at\"))) "
+        "/ 3600.0 AS q_0 FROM crm.public.customers",
+        "SELECT (EPOCH(CURRENT_TIMESTAMP) - MAX(CASE WHEN REGEXP_MATCHES(\"updated_at\", "
+        "':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$') THEN EPOCH(TRY_CAST(\"updated_at\" AS TIMESTAMPTZ)) "
+        "ELSE EPOCH(TRY_CAST(\"updated_at\" AS TIMESTAMP)) END)) / 3600.0 AS q_0 "
+        "FROM crm.public.customers",
     ],
 )
 def test_gate_accepts_analytics(sql: str) -> None:

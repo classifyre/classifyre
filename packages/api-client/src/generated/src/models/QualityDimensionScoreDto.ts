@@ -32,6 +32,12 @@ export interface QualityDimensionScoreDto {
      */
     rules: number;
     /**
+     * Enabled rules whose latest run could not measure them: neither passing nor failing.
+     * @type {number}
+     * @memberof QualityDimensionScoreDto
+     */
+    unmeasured: number;
+    /**
      * 
      * @type {number}
      * @memberof QualityDimensionScoreDto
@@ -45,6 +51,7 @@ export interface QualityDimensionScoreDto {
 export function instanceOfQualityDimensionScoreDto(value: object): value is QualityDimensionScoreDto {
     if (!('dimension' in value) || value['dimension'] === undefined) return false;
     if (!('rules' in value) || value['rules'] === undefined) return false;
+    if (!('unmeasured' in value) || value['unmeasured'] === undefined) return false;
     if (!('score' in value) || value['score'] === undefined) return false;
     return true;
 }
@@ -61,6 +68,7 @@ export function QualityDimensionScoreDtoFromJSONTyped(json: any, ignoreDiscrimin
         
         'dimension': json['dimension'],
         'rules': json['rules'],
+        'unmeasured': json['unmeasured'],
         'score': json['score'],
     };
 }
@@ -78,6 +86,7 @@ export function QualityDimensionScoreDtoToJSONTyped(value?: QualityDimensionScor
         
         'dimension': value['dimension'],
         'rules': value['rules'],
+        'unmeasured': value['unmeasured'],
         'score': value['score'],
     };
 }

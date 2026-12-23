@@ -124,6 +124,15 @@ export function AssetGovernanceSummary({
                 score: quality.score ?? "—",
                 failing: quality.failing,
               })}
+              {quality.unmeasured > 0 && (
+                <span className="text-amber-700 dark:text-amber-400">
+                  {" "}
+                  ·{" "}
+                  {t("governance.quality.notMeasured", {
+                    count: quality.unmeasured,
+                  })}
+                </span>
+              )}
             </span>
           )}
         </p>

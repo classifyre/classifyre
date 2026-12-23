@@ -9,6 +9,8 @@
 | **Closes gaps** | G10 (dimensional group-by validation), G11 (adaptive anomaly detection) |
 | **Locked decisions** | D3 (100% OSS deterministic statistical baseline in TypeScript over PostgreSQL `quality_results` — rolling median + MAD / EWMA + weekday seasonality, 7–14 run warmup) |
 
+> **Corrected 2026-12-23** ([phase 0](./phase-0-trustworthy-results-and-odcs-conformance.md), [gap analysis](./07-standards-gap-analysis.md)): warm-up gives `LEARNING`, not `PASSED`: a check that has not learnt yet has not passed.
+
 ---
 
 ## 1. Problem & Goals
@@ -153,7 +155,7 @@ export interface AdaptiveConfig {
   seasonalWeekday?: boolean;
   /** Direction: 'both' (default), 'upper' (only flag spikes), 'lower' (only flag drops). */
   direction?: 'both' | 'upper' | 'lower';
-  /** Optional static fallback evaluated during warmup instead of neutral warmup pass. */
+  /** Optional static fallback evaluated during warmup, instead of no verdict (LEARNING). */
   fallbackThreshold?: { operator: Operator; threshold: Threshold } | null;
 }
 ```
@@ -166,7 +168,7 @@ Given historical non-aborted `(evaluatedAt, measuredValue)` samples $X = [x_1, \
 2. **Warmup guard (eliminates OpenMetadata's silent `±∞` defect)**:
    - If $|X| < \text{minRuns}$:
      - If `fallbackThreshold` is configured: evaluate `meets(fallback.operator, x_now, fallback.threshold)` and record `evaluationScope.baselineWarmup = true`, `baselineCollected = |X|`, `baselineRequired = minRuns`.
-     - Otherwise: mark `status = 'PASSED'` with `predictedValue = median(X)` (if $|X| > 0$), `effectiveMinBound = null`, `effectiveMaxBound = null`, and `evaluationScope.baselineWarmup = true` (shown clearly in UI as *"Learning baseline (4/7 runs)"*).
+     - Otherwise: mark `status = 'LEARNING'` (no verdict: it does not count towards the score and is never shown as passed) with `predictedValue = median(X)` (if $|X| > 0$), `effectiveMinBound = null`, `effectiveMaxBound = null`, and `evaluationScope.baselineWarmup = true` (shown clearly in UI as *"Learning baseline (4/7 runs)"*).
 3. **Method A — Rolling Median + MAD (`method: 'mad'`, default)**:
    - $m = \text{median}(X)$
    - $\text{MAD} = \text{median}(|x_i - m|)$
