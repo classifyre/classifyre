@@ -85,6 +85,16 @@ updates:
       # libraries get their own PR (breaking changes).
       js-non-major:
         update-types: [minor, patch]
+    ignore:
+      # Held at 1.62: @playwright/experimental-ct-react has no newer release and
+      # all of them must be the same version. That package is not ignored, so its
+      # next release opens a pull request: remove these three entries with it.
+      - dependency-name: "@playwright/test"
+        versions: [">=1.63.0"]
+      - dependency-name: playwright
+        versions: [">=1.63.0"]
+      - dependency-name: playwright-core
+        versions: [">=1.63.0"]
 
   # ── Python CLI ─────────────────────────────────────────────────────────────
   # Not here: .github/workflows/python-deps.yml upgrades apps/cli/uv.lock
