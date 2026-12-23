@@ -1595,10 +1595,15 @@ export class GovernanceService {
           throw new Error(`The table has no column ${gone.join(', ')}.`);
         }
         // `required` on a column someone checks already: nothing to add.
-        if (
-          input.derived &&
-          [...existing.values()].some((rule) => sameCheck(rule, input))
-        ) {
+        const same = input.derived
+          ? [...existing.values()].filter((rule) => sameCheck(rule, input))
+          : [];
+        if (same.length) {
+          if (!same.some((rule) => rule.enabled)) {
+            throw new Error(
+              `The rule ${same[0].key} checks this, but it is turned off.`,
+            );
+          }
           continue;
         }
         if (before) {
@@ -1607,6 +1612,12 @@ export class GovernanceService {
           await this.assertReadsTableFully(target, rule);
           await this.quality.update(before.id, rule);
           touched.push(before.id);
+          if (!rule.enabled) {
+            skipped.push({
+              path: `quality: ${input.key}`,
+              reason: 'Updated, but the rule is turned off: it is not checked.',
+            });
+          }
         } else {
           const rule = this.validRule(input);
           await this.assertReadsTableFully(target, rule);

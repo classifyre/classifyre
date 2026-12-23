@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { answerableScopes, governanceAssetSql } from './governance-filter';
-import { qualityScore } from './quality-rules';
+import { qualityScore, type RuleVerdict } from './quality-rules';
 import { assetResource } from '../identity/audit-resources';
 import { personOf } from '../identity/actor-ref';
 import type { GovernancePerson } from './governance-rules';
@@ -481,14 +481,7 @@ export class GovernanceInsightsService {
            ORDER BY reads DESC, l.name
            LIMIT 5`,
         // The latest result of every enabled rule in scope: score and dimensions.
-        this.prisma.$queryRaw<
-          {
-            dimension: string;
-            severity: string;
-            passed: boolean | null;
-            unmeasured: boolean;
-          }[]
-        >`
+        this.prisma.$queryRaw<(RuleVerdict & { dimension: string })[]>`
           WITH ${scoped}
           SELECT r.dimension, r.severity,
                  CASE WHEN q.error IS NULL THEN q.passed END AS passed,
@@ -519,10 +512,7 @@ export class GovernanceInsightsService {
       owned: Number(row.owned),
       certified: Number(row.certified),
     }));
-    const dimensions = new Map<
-      string,
-      { severity: string; passed: boolean | null; unmeasured: boolean }[]
-    >();
+    const dimensions = new Map<string, RuleVerdict[]>();
     for (const rule of latest) {
       const list = dimensions.get(rule.dimension) ?? [];
       list.push(rule);

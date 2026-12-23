@@ -7,6 +7,7 @@ import {
   qualityPassing,
   qualityScore,
   RuleError,
+  shownValue,
   validateRule,
 } from './quality-rules';
 
@@ -99,7 +100,7 @@ describe('quality rules (GOV §5.4)', () => {
       threshold: [0, 24],
     });
     expect(failureText(fresh, 30.25)).toBe(
-      '30.3 hours (must be between 0 and 24) — Fresh',
+      '30.25 hours (must be between 0 and 24) — Fresh',
     );
     // A SQL rule's query returns a number of its own: no unit to name.
     expect(
@@ -122,6 +123,55 @@ describe('quality rules (GOV §5.4)', () => {
     expect(meets('mustBe', percentOf(400, 10_000_000), 0)).toBe(false);
     expect(percentOf(5, 100)).toBe(5);
     expect(percentOf(0, 0)).toBe(0);
+  });
+
+  it('meets a whole percentage it reaches exactly', () => {
+    expect(meets('mustBeLessOrEqualTo', percentOf(7, 100), 7)).toBe(true);
+    expect(meets('mustBeGreaterOrEqualTo', percentOf(29, 100), 29)).toBe(true);
+    for (let rows = 1; rows <= 400; rows += 1)
+      for (let percent = 0; percent <= 100; percent += 1)
+        if ((rows * percent) % 100 === 0)
+          expect(percentOf((rows * percent) / 100, rows)).toBe(percent);
+  });
+
+  it('shows measured values as the web does', () => {
+    // The same cases as apps/web/lib/quality-status.spec.ts.
+    expect([0, 0.004, -0.004, 0.0449, 30.256, 12].map(shownValue)).toEqual([
+      '0',
+      '<0.01',
+      '>-0.01',
+      '0.04',
+      '30.26',
+      '12',
+    ]);
+  });
+
+  it('lets a rule be edited whose schedule or pattern would now be refused', () => {
+    const current = {
+      ...validateRule({
+        name: 'IBAN form',
+        dimension: 'conformity',
+        type: 'library',
+        metric: 'invalidValues',
+        columnName: 'iban',
+        arguments: { pattern: 'x' },
+        operator: 'mustBe',
+        threshold: 0,
+      }),
+      arguments: { pattern: '^(?!DE)' },
+      schedule: '0 6 * * MON',
+    };
+    expect(validateRule({ enabled: false }, current)).toMatchObject({
+      enabled: false,
+      schedule: '0 6 * * MON',
+      arguments: { pattern: '^(?!DE)' },
+    });
+    expect(() => validateRule({ schedule: '0 6 * * TUE' }, current)).toThrow(
+      /never runs/,
+    );
+    expect(() =>
+      validateRule({ arguments: { pattern: '^(?!AT)' } }, current),
+    ).toThrow(/cannot be checked here/);
   });
 
   it('never says 0 for a value that is not', () => {

@@ -1,1 +1,1 @@
-Quality rules in percent are now compared exactly, and checks that could not run are shown as "not measured" instead of being left out of the score. After the upgrade some rules and Data Products that were green can turn red or amber: they were not in order before either.
+Quality checks that could not run are now shown as "not measured" instead of being left out of the score. After the upgrade some assets and Data Products that were green can turn amber.

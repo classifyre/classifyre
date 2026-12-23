@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { isReadableCron } from '../scheduler/cron-window';
+import { cronEverFires } from '../scheduler/cron-window';
+import { patternProblem } from './quality-pattern';
 import { scalarQueryProblem } from './quality-sql';
 
 /**
@@ -276,7 +277,13 @@ export function validateRule(input: RuleInput, current?: ValidRule): ValidRule {
     const pattern = text(args_.pattern, 500, 'arguments.pattern');
     if (missing) args.missingValues = missing;
     if (valid) args.validValues = valid;
-    if (pattern) args.pattern = pattern;
+    if (pattern) {
+      // One saved before this was checked stays, so its rule can be edited.
+      const problem =
+        pattern === current?.arguments.pattern ? null : patternProblem(pattern);
+      if (problem) throw new RuleError(problem);
+      args.pattern = pattern;
+    }
     const properties = args_.properties;
     if (properties !== undefined && properties !== null) {
       if (
@@ -354,7 +361,12 @@ export function validateRule(input: RuleInput, current?: ValidRule): ValidRule {
   ) {
     throw new RuleError(`unit is ${metrics[metric]} or percent.`);
   }
-  const schedule = validSchedule(pick('schedule'));
+  // One saved before schedules were checked stays, so its rule can be edited.
+  const scheduleRaw = pick('schedule');
+  const schedule =
+    current && scheduleRaw === current.schedule
+      ? current.schedule
+      : validSchedule(scheduleRaw);
   const enabled = pick('enabled');
   return {
     key,
@@ -400,9 +412,9 @@ export function validSchedule(value: unknown): string | null {
       'A schedule runs at most hourly: its minute field is one number (0–59).',
     );
   }
-  if (!isReadableCron(cron)) {
+  if (!cronEverFires(cron)) {
     throw new RuleError(
-      `The schedule ${cron} never runs: use numbers within their range (hour 0–23, day 1–31, month 1–12, weekday 0–7).`,
+      `The schedule ${cron} never runs: use numbers within their range (hour 0–23, day 1–31, month 1–12, weekday 0–7) and a day the month has.`,
     );
   }
   return cron;
@@ -436,17 +448,22 @@ export function meets(
   }
 }
 
-/** `count` as a percentage of `rows`, exact: rounding is for showing it. */
+/**
+ * `count` as a percentage of `rows`, exact: rounding is for showing it.
+ * Multiplied first: 7 / 100 * 100 is 7.000000000000001, more than 7.
+ */
 export function percentOf(count: number, rows: number | null): number {
-  return rows ? (count / rows) * 100 : 0;
+  return rows ? (count * 100) / rows : 0;
 }
 
-/** A measured value for people: never 0 when it is not. */
+/**
+ * A measured value for people: never 0 when it is not. The web shows it the
+ * same way (`shownMeasure` in apps/web/lib/quality-status.ts).
+ */
 export function shownValue(value: number): string {
   if (Number.isInteger(value)) return String(value);
-  const size = Math.abs(value);
-  if (size < 0.01) return value < 0 ? '>-0.01' : '<0.01';
-  return value.toFixed(size < 1 ? 2 : 1);
+  if (Math.abs(value) < 0.01) return value < 0 ? '>-0.01' : '<0.01';
+  return String(Number(value.toFixed(2)));
 }
 
 const OPERATOR_TEXT: Record<Operator, string> = {
@@ -496,6 +513,25 @@ export function isUnmeasured(
   latest: { error: string | null } | null | undefined,
 ): boolean {
   return Boolean(latest?.error);
+}
+
+/** What a rule's latest run says about it: what scores and counts add up. */
+export interface RuleVerdict {
+  severity: string;
+  /** null when it never ran or could not be measured. */
+  passed: boolean | null;
+  unmeasured: boolean;
+}
+
+export function verdictOf(
+  severity: string,
+  latest: { passed: boolean; error: string | null } | null | undefined,
+): RuleVerdict {
+  return {
+    severity,
+    passed: latest && !latest.error ? latest.passed : null,
+    unmeasured: isUnmeasured(latest),
+  };
 }
 
 /** Whether an asset's quality is known and good: the checklist's item. */

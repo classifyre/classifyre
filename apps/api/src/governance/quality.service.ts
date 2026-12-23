@@ -20,8 +20,10 @@ import {
   meets,
   qualityIdentity,
   qualityScore,
+  verdictOf,
   type DetectorArguments,
   type Operator,
+  type RuleVerdict,
   type Threshold,
   type ValidRule,
 } from './quality-rules';
@@ -216,10 +218,8 @@ export class QualityService {
     const scored = views
       .filter((rule) => rule.enabled)
       .map((rule) => ({
-        severity: rule.severity,
+        ...verdictOf(rule.severity, rule.latest),
         dimension: rule.dimension,
-        passed: rule.latest && !rule.latest.error ? rule.latest.passed : null,
-        unmeasured: isUnmeasured(rule.latest),
       }));
     const dimensions = [...new Set(scored.map((r) => r.dimension))].map(
       (dimension) => {
@@ -267,18 +267,10 @@ export class QualityService {
         },
       },
     });
-    const byAsset = new Map<
-      string,
-      { severity: string; passed: boolean | null; unmeasured: boolean }[]
-    >();
+    const byAsset = new Map<string, RuleVerdict[]>();
     for (const rule of rules) {
-      const latest = rule.results[0];
       const list = byAsset.get(rule.assetId) ?? [];
-      list.push({
-        severity: rule.severity,
-        passed: latest && !latest.error ? latest.passed : null,
-        unmeasured: isUnmeasured(latest),
-      });
+      list.push(verdictOf(rule.severity, rule.results[0]));
       byAsset.set(rule.assetId, list);
     }
     for (const [assetId, list] of byAsset) {
@@ -547,10 +539,14 @@ export class QualityService {
   }
 
   async update(ruleId: string, rule: ValidRule): Promise<QualityRule> {
-    return this.prisma.qualityRule.update({
+    const updated = await this.prisma.qualityRule.update({
       where: { id: ruleId },
       data: this.data(rule),
     });
+    // A rule that is off is not measured again, so nothing else would tell
+    // those who follow the asset's quality that it no longer counts.
+    if (!rule.enabled) await this.notifyEvaluationFinished([updated.assetId]);
+    return updated;
   }
 
   /** Delete a rule, and resolve the finding it kept open. */
@@ -698,30 +694,8 @@ export class QualityService {
       const measured = await this.measure(rule).catch(
         (error: unknown): Measured => ({ value: null, error: String(error) }),
       );
-      const passed =
-        measured.error === null && measured.value !== null
-          ? meets(
-              rule.operator as Operator,
-              measured.value,
-              rule.threshold as Threshold,
-            )
-          : false;
-      await this.prisma.qualityResult.create({
-        data: {
-          ruleId: rule.id,
-          evaluationId: evaluation.id,
-          measuredValue: measured.value,
-          passed,
-          error: measured.error,
-        },
-      });
-      // An error says nothing about the data: the finding stays as it is.
-      if (measured.error !== null || measured.value === null) continue;
-      if (passed) {
-        await this.keepFinding(rule, rule.asset, null);
-      } else {
+      if (await this.recordResult(evaluation.id, rule, rule.asset, measured)) {
         failed += 1;
-        await this.keepFinding(rule, rule.asset, measured.value);
       }
     }
     await this.prisma.qualityEvaluation.update({
@@ -788,30 +762,7 @@ export class QualityService {
           value: null,
           error: 'Not measured.',
         };
-        const passed =
-          m.error === null && m.value !== null
-            ? meets(
-                rule.operator as Operator,
-                m.value,
-                rule.threshold as Threshold,
-              )
-            : false;
-        await this.prisma.qualityResult.create({
-          data: {
-            ruleId: rule.id,
-            evaluationId: evaluation.id,
-            measuredValue: m.value,
-            passed,
-            error: m.error,
-          },
-        });
-        if (m.error !== null || m.value === null) continue;
-        if (passed) {
-          await this.keepFinding(rule, asset, null);
-        } else {
-          failed += 1;
-          await this.keepFinding(rule, asset, m.value);
-        }
+        if (await this.recordResult(evaluation.id, rule, asset, m)) failed += 1;
       }
       await this.prisma.qualityEvaluation.update({
         where: { id: evaluation.id },
@@ -983,28 +934,57 @@ export class QualityService {
   }
 
   /**
+   * Keeps what a run measured for a rule, and its finding in line with it.
+   * Returns whether the rule fails.
+   */
+  private async recordResult(
+    evaluationId: string,
+    rule: QualityRule,
+    asset: { id: string; sourceId: string; externalUrl: string },
+    { value, error }: Measured,
+  ): Promise<boolean> {
+    const measured = error === null && value !== null;
+    const passed =
+      measured &&
+      meets(rule.operator as Operator, value, rule.threshold as Threshold);
+    await this.prisma.qualityResult.create({
+      data: {
+        ruleId: rule.id,
+        evaluationId,
+        measuredValue: value,
+        passed,
+        error,
+      },
+    });
+    // An error says nothing about the data: the finding stays as it is.
+    if (!measured) return false;
+    await this.syncFinding(rule, asset, passed ? null : value);
+    return !passed;
+  }
+
+  /**
    * Brings a rule's finding in line with its result: `failing` is the value
    * that fails, null when it passes. Never throws: the result is stored, and
    * the rules after this one must get theirs too.
    */
-  private async keepFinding(
+  private async syncFinding(
     rule: QualityRule,
     asset: { id: string; sourceId: string; externalUrl: string },
     failing: number | null,
   ): Promise<void> {
-    const keep = () =>
+    const sync = () =>
       failing === null
         ? this.resolveFinding(rule.id, 'Quality rule passes again')
         : this.raiseFinding(rule, asset, failing);
     try {
-      await keep().catch((error: unknown) => {
+      await sync().catch((error: unknown) => {
         // Another run of the rule stored the finding a moment earlier: the
         // second look finds it.
         if (
           error instanceof Prisma.PrismaClientKnownRequestError &&
           error.code === 'P2002'
         ) {
-          return keep();
+          return sync();
         }
         throw error;
       });
@@ -1031,6 +1011,14 @@ export class QualityService {
       measuredValue: value,
       ...(rule.columnName ? { tabular_column_name: rule.columnName } : {}),
     } as Prisma.InputJsonValue;
+    const measurement = {
+      findingType: `quality:${rule.key}`,
+      matchedContent: content,
+      severity: rule.severity,
+      metadata,
+      lastDetectedAt: now,
+      detectedAt: now,
+    };
     const existing = await this.prisma.finding.findUnique({
       where: { detectionIdentity: identity },
       select: { id: true, status: true, history: true },
@@ -1092,37 +1080,38 @@ export class QualityService {
     }
     // Reopen what the system resolved; a person's decision (false positive,
     // ignored) stands, with the new measurement recorded on it.
-    const reopen = existing.status === FindingStatus.RESOLVED;
-    const history = Array.isArray(existing.history) ? existing.history : [];
+    if (existing.status === FindingStatus.RESOLVED) {
+      const history = Array.isArray(existing.history) ? existing.history : [];
+      // Only while it is still resolved: of two runs that begin to fail at
+      // once, one reopens it and tells people.
+      const reopened = await this.prisma.finding.updateMany({
+        where: { id: existing.id, status: FindingStatus.RESOLVED },
+        data: {
+          status: FindingStatus.OPEN,
+          resolvedAt: null,
+          resolutionReason: null,
+          history: [
+            ...history,
+            {
+              timestamp: now,
+              runnerId: SYSTEM,
+              eventType: HistoryEventType.RE_OPENED,
+              status: FindingStatus.OPEN,
+              severity: rule.severity,
+            },
+          ],
+          ...measurement,
+        },
+      });
+      if (reopened.count) {
+        await announce(existing.id);
+        return;
+      }
+    }
     await this.prisma.finding.update({
       where: { id: existing.id },
-      data: {
-        findingType: `quality:${rule.key}`,
-        matchedContent: content,
-        severity: rule.severity,
-        metadata,
-        lastDetectedAt: now,
-        detectedAt: now,
-        ...(reopen
-          ? {
-              status: FindingStatus.OPEN,
-              resolvedAt: null,
-              resolutionReason: null,
-              history: [
-                ...history,
-                {
-                  timestamp: now,
-                  runnerId: SYSTEM,
-                  eventType: HistoryEventType.RE_OPENED,
-                  status: FindingStatus.OPEN,
-                  severity: rule.severity,
-                },
-              ],
-            }
-          : {}),
-      },
+      data: measurement,
     });
-    if (reopen) await announce(existing.id);
   }
 
   private async resolveFinding(ruleId: string, reason: string): Promise<void> {

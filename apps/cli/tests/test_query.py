@@ -97,12 +97,19 @@ def test_gate_refuses_bypasses(sql: str) -> None:
         "SELECT * EXCLUDE (iban) FROM crm.public.customers",
         "SELECT * FROM crm.public.customers UNION ALL SELECT * FROM crm.public.customers",
         # Quality rules: data freshness, of a date column and of dates kept as text.
-        "SELECT COUNT(*) AS q__rows, (EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX(\"updated_at\"))) "
+        'SELECT COUNT(*) AS q__rows, (EPOCH(CURRENT_TIMESTAMP) - EPOCH(MAX("updated_at"))) '
         "/ 3600.0 AS q_0 FROM crm.public.customers",
-        "SELECT (EPOCH(CURRENT_TIMESTAMP) - MAX(CASE WHEN REGEXP_MATCHES(\"updated_at\", "
-        "':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$') THEN EPOCH(TRY_CAST(\"updated_at\" AS TIMESTAMPTZ)) "
-        "ELSE EPOCH(TRY_CAST(\"updated_at\" AS TIMESTAMP)) END)) / 3600.0 AS q_0 "
-        "FROM crm.public.customers",
+        "SELECT (EPOCH(CURRENT_TIMESTAMP) - MAX(CASE WHEN "
+        'REGEXP_MATCHES(CAST("updated_at" AS VARCHAR), '
+        "':.*(Z|[+-][0-9]{2}(:?[0-9]{2})?)$') "
+        'THEN EPOCH(TRY_CAST(CAST("updated_at" AS VARCHAR) AS TIMESTAMPTZ)) '
+        'ELSE EPOCH(TRY_CAST(CAST("updated_at" AS VARCHAR) AS TIMESTAMP)) END)) '
+        "/ 3600.0 AS q_0 FROM crm.public.customers",
+        # Quality rules: a list of numbers, compared as text and as numbers.
+        'SELECT COALESCE(SUM(CASE WHEN "tier" IS NOT NULL AND (NOT '
+        "(CAST(\"tier\" AS VARCHAR) IN ('1', '2') OR "
+        'COALESCE(TRY_CAST(CAST("tier" AS VARCHAR) AS DOUBLE) IN (1, 2), FALSE))) '
+        "THEN 1 ELSE 0 END), 0) AS q_0 FROM crm.public.customers",
     ],
 )
 def test_gate_accepts_analytics(sql: str) -> None:

@@ -163,7 +163,7 @@ On an asset's **Governance** tab, or with `PUT /<workspace>/assets/:id/contract`
 | `logicalTypeOptions.pattern` | Every value matches the pattern |
 | `slaProperties[]` `latency` with an `element` | The newest date in that column is at most this old |
 
-**Always listed as skipped:** references between tables (`relationships`), length and range options, other service levels such as `frequency`, `text` rules, and rules for other engines such as Soda or Great Expectations.
+**Always listed as skipped:** references between tables (`relationships`), length and range options, other service levels such as `frequency`, `text` rules, and rules for other engines such as Soda or Great Expectations. A check that a rule on the table already makes is not added again; if that rule is turned off, the check is listed too.
 
 Good to know:
 
@@ -171,6 +171,8 @@ Good to know:
 - Severity `error` becomes **High** and `warning` becomes **Medium**.
 - `{object}` and `{table}` stand for the table in a query, `{property}` and `{column}` for the column, with or without a `$` before them.
 - Times without a time zone are read as UTC.
+- Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Lookahead, lookbehind and back-references such as `(?!…)` or `\1` are not part of it: such a pattern is listed as skipped.
+- Listed values are compared as numbers in number columns: `1` also accepts `1.0` and `1.00`.
 
 ---
 

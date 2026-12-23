@@ -67,9 +67,20 @@ function expandField(
   return values.size > 0 ? values : null;
 }
 
-/** Whether the scheduler can read `cron`: one it cannot simply never fires. */
-export function isReadableCron(cron: string): boolean {
-  return parseCron(cron) !== null;
+/** The most days each month can have (29 February comes, 30 does not). */
+const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * Whether `cron` ever fires: not when the scheduler cannot read it, nor on a
+ * day its months do not have (30 February).
+ */
+export function cronEverFires(cron: string): boolean {
+  const fields = parseCron(cron);
+  if (!fields) return false;
+  // Restricting both day fields means "either", and every weekday comes.
+  if (!fields.dayOfMonthRestricted || fields.dayOfWeekRestricted) return true;
+  const firstDay = Math.min(...fields.dayOfMonth);
+  return [...fields.month].some((month) => firstDay <= MONTH_DAYS[month - 1]);
 }
 
 function parseCron(cron: string): CronFields | null {
