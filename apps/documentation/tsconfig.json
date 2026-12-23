@@ -1,7 +1,11 @@
 {
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
+    // @docusaurus/tsconfig sets baseUrl, which TypeScript 6 deprecates; without
+    // our own value, paths would resolve inside that package.
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
+    "strict": false,
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "resolveJsonModule": true,

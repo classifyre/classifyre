@@ -9,7 +9,9 @@
     // `--experimental-vm-modules` (see the test scripts in package.json). The e2e suite compiles the
     // same way (test/tsconfig.e2e.json); API sources are CommonJS either way.
     "module": "commonjs",
-    "moduleResolution": "node10",
-    "resolvePackageJsonExports": false
+    // Specs also load workspace packages, which live outside apps/api.
+    "rootDir": "../..",
+    "moduleResolution": "bundler",
+    "resolvePackageJsonExports": true
   }
 }

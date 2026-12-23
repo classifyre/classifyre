@@ -1,7 +1,6 @@
 {
   "extends": "@workspace/typescript-config/react-library.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "noEmit": true,
     "declaration": false,
     "declarationMap": false,
