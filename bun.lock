@@ -18,7 +18,7 @@
     },
     "apps/api": {
       "name": "@classifyre/api",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@ai-sdk/openai-compatible": "^3.0.109",
         "@anthropic-ai/sdk": "^0.137.0",
@@ -110,11 +110,11 @@
     },
     "apps/cli": {
       "name": "@classifyre/cli",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
     },
     "apps/documentation": {
       "name": "@classifyre/documentation",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@docusaurus/core": "^3.10.2",
         "@docusaurus/faster": "^3.10.2",
@@ -167,7 +167,7 @@
     },
     "apps/marketing": {
       "name": "@classifyre/marketing",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@docusaurus/core": "^3.10.2",
         "@docusaurus/faster": "^3.10.2",
@@ -242,11 +242,11 @@
     },
     "apps/web": {
       "name": "@classifyre/web",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@hookform/resolvers": "^7.0.24",
         "@monaco-editor/react": "^4.7.0",
-        "@stepperize/react": "^7.0.0",
+        "@stepperize/react": "^9.2.0",
         "@vercel/otel": "^2.3.0",
         "@workspace/api-client": "workspace:*",
         "@workspace/case-board": "workspace:*",
@@ -301,7 +301,7 @@
     },
     "packages/api-client": {
       "name": "@workspace/api-client",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "devDependencies": {
         "@openapitools/openapi-generator-cli": "2.42.0",
         "@types/jest": "^30.0.0",
@@ -333,7 +333,7 @@
     },
     "packages/devops": {
       "name": "@workspace/devops",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
     },
     "packages/eslint-config": {
       "name": "@workspace/eslint-config",
@@ -357,7 +357,7 @@
     },
     "packages/schemas": {
       "name": "@workspace/schemas",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "zod": "4.6.7",
       },
@@ -2101,9 +2101,9 @@
 
     "@standard-schema/utils": ["@standard-schema/utils@0.3.0", "", {}, "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="],
 
-    "@stepperize/core": ["@stepperize/core@3.0.0", "", { "peerDependencies": { "typescript": ">=5.0.2" }, "optionalPeers": ["typescript"] }, "sha512-eWhs9qUsNOiuMAWRwajIIX94YnVp5rhd0FDfOQ+XpOevEYa7X0M1lzTQtJ5KWhOtNwCMSUzLV0AijntOdWG3yw=="],
+    "@stepperize/core": ["@stepperize/core@9.2.0", "", { "peerDependencies": { "typescript": ">=5.0.2" }, "optionalPeers": ["typescript"] }, "sha512-1J6a9oleKMrKYrmktIAkXHyUe58n6w5ez5024Rm7HT16b54A0WTOjQ8dZdzbJLMnXQT/+XFrxNlUeHs3Sg6iAg=="],
 
-    "@stepperize/react": ["@stepperize/react@7.0.0", "", { "dependencies": { "@stepperize/core": "3.0.0" }, "peerDependencies": { "react": "^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-Pfudzw2z+qalkt1PuJQZdxY885r3XS4LOt1QSE2vm88R7q2M6UY9X0OjXgc7Onc2d7DerGkzjUxi+VK2cPRzxA=="],
+    "@stepperize/react": ["@stepperize/react@9.2.0", "", { "dependencies": { "@stepperize/core": "9.2.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0" } }, "sha512-R7FlXSn9b+p8fRr8NUUE0W1RA/QVXmuKOphY2PNuQnSotJ1X8bNJ08JnU7HxsOee1y0GrgsHsezWp5Bax1tUbw=="],
 
     "@svgr/babel-plugin-add-jsx-attribute": ["@svgr/babel-plugin-add-jsx-attribute@8.0.0", "", { "peerDependencies": { "@babel/core": "^7.0.0-0" } }, "sha512-b9MIk7yhdS1pMCZM8VeNfUlSKVRhsHZNMl5O9SfaX0l0t5wjdgu4IDzGB8bpnGBBOjGST3rRFVsaaEtI4W6f7g=="],
 
