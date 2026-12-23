@@ -1,7 +1,8 @@
 import type { TopicId } from "@site/src/content/topics/types";
 import type { Locale } from "@site/src/lib/locale";
 
-import de from "./gantry-de";
+import { localized } from "@site/src/content/localized";
+import de from "@site/src/content/texts/de/gantry.json";
 
 /**
  * The gantry at the top of each comparison page: five systems, the tools
@@ -44,7 +45,7 @@ const yes = (say: string): GantryReach => ({ say, full: true });
 const partly = (say: string): GantryReach => ({ say, full: false });
 const rows = yes("Masked rows");
 
-const en: GantryBook = {
+export const en: GantryBook = {
   "microsoft-purview-alternative": {
     label: "Before and after 12 November 2027",
     sceneLabel:
@@ -221,7 +222,9 @@ const en: GantryBook = {
   },
 };
 
+const getBook = localized<GantryBook>(en, { de });
+
 export function getGantry(locale: Locale, id: TopicId): GantryCopy | undefined {
-  const book: Partial<Record<TopicId, GantryCopy>> = locale === "de" ? de : en;
+  const book: Partial<Record<TopicId, GantryCopy>> = getBook(locale);
   return book[id];
 }

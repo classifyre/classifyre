@@ -10,7 +10,19 @@ export const PACKAGE_DIR = path.resolve(
 );
 export const REPO = path.resolve(PACKAGE_DIR, "../..");
 
-/** The JSON translation files, and where the code that uses their keys lives. */
+type Catalog = {
+  /** `<dir>/<lang>.json`, or a folder per language where there are `areas`. */
+  dir: string;
+  /** Where the code that uses the keys lives. */
+  code: readonly string[];
+  /**
+   * The English is written in TypeScript, one module per area, together with
+   * the structure of the page. The languages have `<dir>/<lang>/<area>.json`.
+   */
+  areas?: string;
+};
+
+/** The translation files. */
 export const CATALOGS = {
   web: {
     dir: "apps/web/i18n",
@@ -18,7 +30,12 @@ export const CATALOGS = {
   },
   api: { dir: "apps/api/src/i18n", code: ["apps/api/src"] },
   marketing: { dir: "apps/marketing/src/i18n-data", code: ["apps/marketing/src"] },
-} as const;
+  pages: {
+    dir: "apps/marketing/src/content/texts",
+    code: [],
+    areas: "apps/marketing/src/content/areas.ts",
+  },
+} as const satisfies Record<string, Catalog>;
 
 export type CatalogId = keyof typeof CATALOGS;
 export const CATALOG_IDS = Object.keys(CATALOGS) as CatalogId[];
@@ -27,21 +44,60 @@ export type Json = string | Json[] | { [key: string]: Json };
 /** Dotted path of a text → the text. List items use their index. */
 export type Texts = Map<string, string>;
 
-export function catalogFile(id: CatalogId, language: LanguageCode): string {
+const catalog = (id: CatalogId): Catalog => CATALOGS[id];
+
+function catalogFile(id: CatalogId, language: LanguageCode): string {
   return path.join(REPO, CATALOGS[id].dir, `${language}.json`);
+}
+
+function areaFile(id: CatalogId, language: LanguageCode, area: string): string {
+  return path.join(REPO, CATALOGS[id].dir, language, `${area}.json`);
+}
+
+/** English texts of the areas, read from the modules they are written in. */
+const english = new Map<CatalogId, { [area: string]: Json }>();
+function areasOf(id: CatalogId): { [area: string]: Json } {
+  let areas = english.get(id);
+  if (!areas) {
+    const file = path.join(REPO, catalog(id).areas ?? "");
+    areas = (require(file) as { englishTexts(): { [area: string]: Json } }).englishTexts();
+    english.set(id, areas);
+  }
+  return areas;
 }
 
 export function lockFile(id: CatalogId, language: TargetLanguage): string {
   return path.join(PACKAGE_DIR, "locks", id, `${language}.json`);
 }
 
-export function readRaw(id: CatalogId, language: LanguageCode): string | null {
-  const file = catalogFile(id, language);
-  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+const readFile = (file: string): string | null =>
+  fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+
+/** The files of a language as they are on disk; none for English in TypeScript. */
+export function readRaw(id: CatalogId, language: LanguageCode): Map<string, string> {
+  const files = !catalog(id).areas
+    ? [catalogFile(id, language)]
+    : language === "en"
+      ? []
+      : Object.keys(areasOf(id)).map((area) => areaFile(id, language, area));
+  return new Map(
+    files.flatMap((file) => {
+      const raw = readFile(file);
+      return raw === null ? [] : [[path.relative(REPO, file), raw]];
+    }),
+  );
 }
 
 export function readTree(id: CatalogId, language: LanguageCode): Json {
-  return JSON.parse(readRaw(id, language) ?? "{}") as Json;
+  if (!catalog(id).areas)
+    return JSON.parse(readFile(catalogFile(id, language)) ?? "{}") as Json;
+  if (language === "en") return areasOf(id);
+  const tree: { [area: string]: Json } = {};
+  for (const area of Object.keys(areasOf(id))) {
+    const texts = JSON.parse(readFile(areaFile(id, language, area)) ?? "{}") as Json;
+    if (Object.keys(texts).length > 0) tree[area] = texts;
+  }
+  return tree;
 }
 
 export function flatten(tree: Json, prefix = "", into: Texts = new Map()): Texts {
@@ -97,10 +153,17 @@ export function writeCatalog(
   lock: Lock,
 ): void {
   const source = readTree(id, "en");
-  fs.writeFileSync(
-    catalogFile(id, language),
-    serialize(rebuild(source, texts) ?? {}),
-  );
+  const tree = (rebuild(source, texts) ?? {}) as { [key: string]: Json };
+  if (catalog(id).areas) {
+    // A file for every area, also an empty one: the site imports all of them.
+    for (const area of Object.keys(source)) {
+      const file = areaFile(id, language, area);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, serialize(tree[area] ?? {}));
+    }
+  } else {
+    fs.writeFileSync(catalogFile(id, language), serialize(tree));
+  }
   const ordered: Lock = {};
   for (const key of flatten(source).keys()) {
     const hash = lock[key];

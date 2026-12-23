@@ -1,6 +1,6 @@
-import type { Locale } from "@site/src/lib/locale";
+import { localized } from "@site/src/content/localized";
 
-import de from "./data-products-de";
+import de from "@site/src/content/texts/de/data-products.json";
 
 /**
  * Schema-valid Bitol ODPS v1.1.0 Data Product manifest (validated against
@@ -137,7 +137,7 @@ slaProperties:
     unit: h
     driver: operational`;
 
-const en = {
+export const en = {
   meta: {
     title:
       "Open-Source Data Products Platform (Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2)",
@@ -660,6 +660,4 @@ export type DataProductsPageCopy = Omit<
   };
 };
 
-export function getDataProductsCopy(locale: Locale): DataProductsPageCopy {
-  return locale === "de" ? de : en;
-}
+export const getDataProductsCopy = localized<DataProductsPageCopy>(en, { de });

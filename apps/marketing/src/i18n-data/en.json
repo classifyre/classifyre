@@ -152,9 +152,7 @@
     "backToTop": "Scroll to top",
     "language": "Language",
     "switchToGerman": "Auf Deutsch lesen",
-    "switchToEnglish": "Read in English",
-    "germanName": "Deutsch",
-    "englishName": "English"
+    "switchToEnglish": "Read in English"
   },
   "site": {
     "title": "Classifyre – Sovereign Data Governance Platform",

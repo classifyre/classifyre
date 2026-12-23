@@ -2,6 +2,7 @@ import { SourceIcon } from "@workspace/ui/components/source-icon";
 import { cn } from "@workspace/ui/lib/utils";
 
 import { sampleHash, sampleRows } from "@site/src/content/sample-data";
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   Caret,
@@ -30,21 +31,6 @@ const REVENUE = ["4,812.40", "1,130.00", "2,977.15"];
 const TYPE_AT = 400;
 const CPS = 42;
 
-const L = {
-  en: {
-    title: "Query data",
-    run: "Run",
-    running: "Running on 2 sources",
-    rows: "3 rows · 2 sources joined · email hashed",
-  },
-  de: {
-    title: "Daten abfragen",
-    run: "Ausführen",
-    running: "Läuft auf 2 Quellen",
-    rows: "3 Zeilen · 2 Quellen verknüpft · E-Mail gehasht",
-  },
-} as const;
-
 /** Keywords drawn bold, the rest as typed. */
 function Line({ text }: { text: string }) {
   const parts = text.split(/(\b(?:SELECT|FROM|JOIN|ON|GROUP BY|AS|sum)\b)/);
@@ -70,7 +56,7 @@ export function QueryDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).queryDemo;
   let at = TYPE_AT;
   const lines = SQL.map((line) => {
     const start = at;

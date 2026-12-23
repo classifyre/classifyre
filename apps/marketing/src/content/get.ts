@@ -1,7 +1,7 @@
-import type { Locale } from "@site/src/lib/locale";
+import { localized } from "@site/src/content/localized";
 import { docs } from "@site/src/lib/site";
 
-import de from "./get-de";
+import de from "@site/src/content/texts/de/get.json";
 
 /**
  * /get, one typed object per locale. The commands themselves are the same in
@@ -115,7 +115,7 @@ export interface GetCopy {
   };
 }
 
-const en: GetCopy = {
+export const en: GetCopy = {
   code: {
     copy: "Copy",
     copied: "Copied",
@@ -459,6 +459,4 @@ const en: GetCopy = {
   },
 };
 
-export function getGetCopy(locale: Locale): GetCopy {
-  return locale === "de" ? de : en;
-}
+export const getGetCopy = localized<GetCopy>(en, { de });

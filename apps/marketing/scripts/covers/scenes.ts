@@ -1,3 +1,5 @@
+import { en as copy, getCovers } from "@site/src/content/covers";
+import type { Locale } from "@site/src/lib/locale";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -39,15 +41,16 @@ import {
  * stands right of the middle; the title is on the left.
  */
 
-export type Locale = "en" | "de";
 export type Tone = "accent" | "paper" | "ink";
 
 export interface Cover {
-  slug: string;
+  slug: keyof typeof copy;
   tone: Tone;
-  title: Record<Locale, readonly string[]>;
-  /** Of the title, in hundredths of the width. */
-  size?: number | Record<Locale, number>;
+  /**
+   * Of the title, in hundredths of the width. A language without its own gets
+   * the English size, made smaller when its longest line is longer.
+   */
+  size?: number | ({ en: number } & Partial<Record<Locale, number>>);
   seconds: number;
   /** The moment for the still picture. */
   still: number;
@@ -88,11 +91,11 @@ const crm: Cover = {
   slug: "crm-revenue-governance",
   tone: "accent",
   size: { en: 14.4, de: 13.2 },
-  title: { en: ["Renewals", "at risk"], de: ["Verträge", "auf der Kippe"] },
   seconds: 5,
   still: 0.42,
   logos: ["SALESFORCE", "POSTGRESQL", "ICEBERG_REST"],
   build(hall, { locale, logo }) {
+    const words = getCovers(locale)["crm-revenue-governance"];
     const { steel, enamel, off, put, face, group } = hall;
     const drum = drumMaker(hall);
     const names = ["Salesforce", "PostgreSQL", "Iceberg"];
@@ -146,7 +149,7 @@ const crm: Cover = {
       c.fillStyle = INK;
       c.textAlign = "center";
       c.font = `230px ${HERO}`;
-      c.fillText(locale === "de" ? "90 TAGE" : "90 DAYS", 500, 850);
+      c.fillText(words.days, 500, 850);
     });
     put(new PlaneGeometry(4.5, 4.5), face(paper, true), 0, 0, 0.12, dial);
     const needle = group(0, 0, 0.2, dial);
@@ -192,18 +195,17 @@ const approve: Cover = {
   slug: "approve-by-exception",
   tone: "paper",
   size: { en: 13.2, de: 12.8 },
-  title: { en: ["Yes. Yes.", "Ask first."], de: ["Ja. Ja.", "Erst fragen."] },
   seconds: 6,
   still: 0.985,
   build(hall, { locale }) {
     const { steel, plate, enamel, glow, off, put, face, group } = hall;
     const belt = hall.belt(-24, 24);
     const step = 2.9;
-    const de = locale === "de";
+    const words = getCovers(locale)["approve-by-exception"];
     const kinds = [
-      { ask: de ? "Bestellungen" : "Orders", ok: true },
-      { ask: de ? "Lieferungen" : "Deliveries", ok: true },
-      { ask: de ? "Bankkonten" : "Bank accounts", ok: false },
+      { ask: words.orders, ok: true },
+      { ask: words.deliveries, ok: true },
+      { ask: words.accounts, ok: false },
     ];
     const paper = (n: number, done: boolean) => {
       const { ask, ok } = kinds[n]!;
@@ -228,15 +230,7 @@ const approve: Cover = {
             c.font = `380px ${HERO}`;
             c.fillText("?", 300, 580);
           }
-          const note = (
-            ok
-              ? de
-                ? "bis 31. März"
-                : "until 31 March"
-              : de
-                ? "ein Mensch entscheidet"
-                : "a person decides"
-          ).toUpperCase();
+          const note = (ok ? words.until : words.ask).toUpperCase();
           fit(c, note, 110, 520, HERO);
           c.fillText(note, 300, 710);
         }),
@@ -324,13 +318,10 @@ const group3: Cover = {
   slug: "multi-entity-reporting",
   tone: "ink",
   size: { en: 11.2, de: 12.2 },
-  title: {
-    en: ["Three", "countries,", "one total"],
-    de: ["Drei", "Länder,", "1 Summe"],
-  },
   seconds: 5,
   still: 0.7,
   build(hall, { locale }) {
+    const words = getCovers(locale)["multi-entity-reporting"];
     const { steel, plate, glow, put, face } = hall;
     const drum = drumMaker(hall);
     const flag = (text: string) => {
@@ -343,10 +334,7 @@ const group3: Cover = {
       pen.fillText(text, 150, 268);
       return Object.assign(c as unknown as HTMLImageElement, {});
     };
-    const names =
-      locale === "de"
-        ? ["Österreich", "Deutschland", "UK"]
-        : ["Austria", "Germany", "UK"];
+    const names = words.countries;
     put(
       new RoundedBoxGeometry(6.5, 1.75, 2.6, 4, 0.1),
       plate,
@@ -419,12 +407,11 @@ const share: Cover = {
   slug: "zero-copy-data-sharing",
   tone: "ink",
   size: 13.4,
-  title: { en: ["Live", "rows,", "not files"], de: ["Live", "statt", "Datei"] },
   seconds: 5,
   still: 0.55,
   build(hall, { locale }) {
     const { steel, plate, dull, enamel, glow, off, put, face } = hall;
-    const de = locale === "de";
+    const words = getCovers(locale)["zero-copy-data-sharing"];
     const w = 5.6;
     const h = 3.7;
     const y = FLOOR + 1.05 + h / 2;
@@ -446,9 +433,7 @@ const share: Cover = {
           c.fillRect(0, 0, 1400, 150);
           c.fillStyle = "#fff";
           c.font = `112px ${HERO}`;
-          const head = de
-            ? ["Sendung", "Kunde", "Stadt"]
-            : ["Shipment", "Customer", "City"];
+          const head = words.columns;
           const cols = [60, 500, 960];
           head.forEach((t, n) => c.fillText(t.toUpperCase(), cols[n]!, 118));
           const rows = [
@@ -488,11 +473,8 @@ const share: Cover = {
     );
     const label = (text: string, ground: string) =>
       face(sign(text, ground, INK, 1500, 190));
-    const open = label(
-      de ? "Nur Ihre Zeilen, bis 31. März" : "Only your rows, until 31 March",
-      ACCENT,
-    );
-    const shut = label(de ? "Zugriff beendet" : "Access ended", "#fff");
+    const open = label(words.notice, ACCENT);
+    const shut = label(words.ended, "#fff");
     const plaque = put(new PlaneGeometry(w, 0.7), open, 0, FLOOR + 0.52, 0.12);
     const lamp = put(
       new CylinderGeometry(0.14, 0.14, 0.12, 24),
@@ -519,13 +501,12 @@ const share: Cover = {
 const ai: Cover = {
   slug: "ai-agent-data-access",
   tone: "accent",
-  title: { en: ["What AI", "may read"], de: ["Was KI", "lesen darf"] },
   seconds: 5,
   still: 0.7,
   logos: ["claude", "openai", "copilot"],
   build(hall, { locale, logo }) {
     const { steel, enamel, put, face, group } = hall;
-    const de = locale === "de";
+    const words = getCovers(locale)["ai-agent-data-access"];
     const plates = plateMaker(hall);
     ["claude", "openai", "copilot"].forEach((id, n) => {
       const one = plates(
@@ -552,21 +533,7 @@ const ai: Cover = {
       0,
       sheet,
     );
-    const rows = de
-      ? [
-          ["Ticket", "4711"],
-          ["Kundin", "Lena Vogt"],
-          ["E-Mail", "lena@vogt.eu"],
-          ["IBAN", "AT61 1904 3002"],
-          ["Problem", "Paket fehlt"],
-        ]
-      : [
-          ["Ticket", "4711"],
-          ["Customer", "Lena Vogt"],
-          ["Email", "lena@vogt.eu"],
-          ["IBAN", "AT61 1904 3002"],
-          ["Problem", "Parcel lost"],
-        ];
+    const rows = words.rows;
     put(
       new PlaneGeometry(w, h),
       face(
@@ -618,10 +585,6 @@ const mcp: Cover = {
   slug: "mcp-for-every-team",
   tone: "paper",
   size: 12.6,
-  title: {
-    en: ["One", "socket", "for all"],
-    de: ["Ein", "Anschluss", "für alle"],
-  },
   seconds: 5,
   still: 0.62,
   logos: ["claude", "openai", "copilot"],
@@ -712,44 +675,12 @@ const leak: Cover = {
   slug: "sensitive-data-leak-triage",
   tone: "paper",
   size: 13.6,
-  title: {
-    en: ["Where", "did it", "spread?"],
-    de: ["Wo", "ist es", "überall?"],
-  },
   seconds: 5,
   still: 0.66,
   build(hall, { locale }) {
+    const words = getCovers(locale)["sensitive-data-leak-triage"];
     const { steel, enamel, glow, off, put, face, group } = hall;
-    const names =
-      locale === "de"
-        ? [
-            "Kunden",
-            "Angebot",
-            "Kopie 2",
-            "Notizen",
-            "Plan",
-            "Export",
-            "Bilder",
-            "Kunden alt",
-            "Budget",
-            "Menü",
-            "Logo",
-            "Protokoll",
-          ]
-        : [
-            "Customers",
-            "Offer",
-            "Copy 2",
-            "Notes",
-            "Plan",
-            "Export",
-            "Photos",
-            "Old list",
-            "Budget",
-            "Menu",
-            "Logo",
-            "Minutes",
-          ];
+    const names = words.files;
     const hot = new Set([0, 2, 5, 7]);
     const paper = (name: string, found: boolean) =>
       face(
@@ -854,16 +785,13 @@ const hr: Cover = {
   slug: "dach-betriebsrat-dsgvo-bi",
   tone: "ink",
   size: { en: 14.4, de: 13 },
-  title: { en: ["HR reports.", "No names."], de: ["HR-Bericht", "ohne Namen"] },
   seconds: 5,
   still: 0.6,
   build(hall, { locale }) {
     const { steel, plate, glow, put, face, group } = hall;
-    const de = locale === "de";
+    const words = getCovers(locale)["dach-betriebsrat-dsgvo-bi"];
     const heights = [1.7, 3.1, 2.3, 4.6];
-    const names = de
-      ? ["Lager", "IT", "Büro", "Verkauf"]
-      : ["Stores", "IT", "Office", "Sales"];
+    const names = words.teams;
     const bars = heights.map((h, n) => {
       const x = -2.7 + n * 1.5;
       const one = group(x, FLOOR, -0.6);
@@ -897,7 +825,7 @@ const hr: Cover = {
     );
     put(
       new PlaneGeometry(2.5, 1.05),
-      face(print(900, 378, word(de ? "Gehalt" : "Salary", ACCENT, INK, 0.92))),
+      face(print(900, 378, word(words.salary, ACCENT, INK, 0.92))),
       0,
       1.2,
       0.49,
@@ -938,12 +866,11 @@ const supplier: Cover = {
   slug: "dach-supplier-insolvency-nis2",
   tone: "accent",
   size: { en: 14.4, de: 13 },
-  title: { en: ["Who falls", "next?"], de: ["Wer kippt", "als Erstes?"] },
   seconds: 5,
   still: 0.56,
   build(hall, { locale }) {
     const { steel, enamel, put, face, group } = hall;
-    const de = locale === "de";
+    const words = getCovers(locale)["dach-supplier-insolvency-nis2"];
     const gap = 1.42;
     const high = 3.5;
     const thick = 0.42;
@@ -977,7 +904,7 @@ const supplier: Cover = {
               c.stroke();
               c.fillStyle = INK;
               c.textAlign = "center";
-              const text = (de ? "Geprüft" : "Checked").toUpperCase();
+              const text = words.checked.toUpperCase();
               fit(c, text, 260, 540, HERO);
               c.fillText(text, 315, 900);
             }),
@@ -1026,10 +953,6 @@ const lakehouse: Cover = {
   slug: "open-lakehouse-multi-source",
   tone: "accent",
   size: 12,
-  title: {
-    en: ["Every", "format,", "one rule"],
-    de: ["Jedes", "Format,", "1 Regel"],
-  },
   seconds: 8,
   still: 0,
   logos: [
@@ -1091,10 +1014,6 @@ const formats: Cover = {
   slug: "file-formats",
   tone: "paper",
   size: { en: 14.4, de: 13.6 },
-  title: {
-    en: ["40 file types.", "One scan."],
-    de: ["40 Dateitypen.", "Ein Scan."],
-  },
   seconds: 6,
   still: 0.03,
   build(hall) {
@@ -1178,92 +1097,19 @@ const formats: Cover = {
 const product: Cover = {
   slug: "data-products",
   tone: "ink",
-  title: { en: ["Data with", "a label"], de: ["Daten mit", "Etikett"] },
   seconds: 7,
   still: 0,
   build(hall, { locale }) {
     const { steel, plate, glow, put, face, group } = hall;
-    const de = locale === "de";
+    const words = getCovers(locale)["data-products"];
     const tin = group(0, FLOOR + 0.6 + 1.35 * 1.72, 0);
     tin.scale.setScalar(1.72);
     put(new LatheGeometry(profile(), 120), steel, 0, 0, 0, tin);
     const label = printLabel({
-      name: de ? "Bestellungen" : "Orders",
+      name: words.product,
       seal: "",
       room: true,
-      sides: de
-        ? [
-            {
-              title: "Vertrag",
-              rows: [
-                { key: "Eigentümer", value: "Vertrieb" },
-                { key: "Version", value: "2.1" },
-                { key: "Aktuell", value: "täglich" },
-                { key: "Zustand", value: "gut", mark: "ok" },
-              ],
-            },
-            {
-              title: "Inhalt",
-              rows: [
-                { key: "kunde", value: "Hash" },
-                { key: "email", value: "maskiert" },
-                { key: "summe", value: "offen" },
-              ],
-            },
-            {
-              title: "Zugriff",
-              rows: [
-                { key: "Finanzen", value: "bis Juni" },
-                { key: "Support", value: "nur DE" },
-                { key: "KI", value: "maskiert" },
-              ],
-            },
-            {
-              title: "Wege",
-              rows: [
-                { key: "Excel", value: "ja" },
-                { key: "Power BI", value: "ja" },
-                { key: "SQL", value: "ja" },
-                { key: "MCP", value: "ja" },
-              ],
-            },
-          ]
-        : [
-            {
-              title: "Contract",
-              rows: [
-                { key: "Owner", value: "Sales" },
-                { key: "Version", value: "2.1" },
-                { key: "Fresh", value: "daily" },
-                { key: "Health", value: "good", mark: "ok" },
-              ],
-            },
-            {
-              title: "Inside",
-              rows: [
-                { key: "customer", value: "hashed" },
-                { key: "email", value: "masked" },
-                { key: "total", value: "clear" },
-              ],
-            },
-            {
-              title: "Access",
-              rows: [
-                { key: "Finance", value: "to June" },
-                { key: "Support", value: "UK only" },
-                { key: "AI", value: "masked" },
-              ],
-            },
-            {
-              title: "Ways in",
-              rows: [
-                { key: "Excel", value: "yes" },
-                { key: "Power BI", value: "yes" },
-                { key: "SQL", value: "yes" },
-                { key: "MCP", value: "yes" },
-              ],
-            },
-          ],
+      sides: words.sides,
     });
     const wrapPrint = print(label.width, label.height, (c) =>
       c.drawImage(label, 0, 0),
@@ -1296,9 +1142,7 @@ const product: Cover = {
     );
     disc.rotation.x = Math.PI / 2;
     const sealFace = face(
-      print(512, 512, (c) =>
-        c.drawImage(printSeal(de ? "Geprüft" : "Checked"), 0, 0),
-      ),
+      print(512, 512, (c) => c.drawImage(printSeal(words.checked), 0, 0)),
       true,
     );
     put(new PlaneGeometry(2, 2), sealFace, 0, 0, 0.08, seal);

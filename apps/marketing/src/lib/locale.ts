@@ -2,17 +2,16 @@
  * Locale routing for the blog, mirroring `apps/web/lib/locale-detection.ts`.
  *
  * English is the default locale and is served **unprefixed** (`/sources`);
- * German lives under `/de`. Slugs are not translated (`/sources` ↔
- * `/de/sources`), except the topic pages, which answer one search term each
- * and may carry the German term in the URL (`/some-topic` ↔
- * `/de/ein-thema`); `topic-slugs.json` holds those pairs and is shared
- * with `next-sitemap.config.js`. Keeping the default unprefixed means every
+ * the others live under their code (`/de`). Slugs are not translated
+ * (`/sources` ↔ `/de/sources`), except the topic pages, which answer one
+ * search term each and may carry that language's term in the URL
+ * (`/some-topic` ↔ `/de/ein-thema`); `topic-slugs.json` holds them. Keeping the default unprefixed means every
  * URL that shipped before locale routing keeps working.
  *
  * Server never redirects: one URL always renders one language, which keeps
  * the canonical/hreflang contract crawlers see deterministic. The client
  * redirect (`components/locale-redirect.tsx`) only ever touches unprefixed
- * URLs — a `/de/…` URL is an explicit language choice and must never switch.
+ * URLs: a `/de/…` URL is an explicit language choice and must never switch.
  */
 
 import topicSlugs from "./topic-slugs.json";
@@ -58,7 +57,7 @@ export function withLocalePrefix(locale: Locale, path: string): string {
   const { rest } = stripLocalePrefix(path);
   const translated = translateTopicSlug(rest, locale);
   const suffix = translated === "/" ? "" : translated;
-  return locale === DEFAULT_LOCALE ? suffix || "/" : `/de${suffix}`;
+  return locale === DEFAULT_LOCALE ? suffix || "/" : `/${locale}${suffix}`;
 }
 
 /**
@@ -68,51 +67,67 @@ export function withLocalePrefix(locale: Locale, path: string): string {
 export function translateTopicSlug(rest: string, target: Locale): string {
   const segment = rest.replace(/^\/+|\/+$/g, "");
   if (!segment || segment.includes("/")) return rest;
-  const pair = topicSlugs.find(
-    (entry) => entry.en === segment || entry.de === segment,
+  const slugs = topicSlugs.find((entry) =>
+    LOCALES.some((locale) => entry[locale] === segment),
   );
-  if (!pair) return rest;
+  if (!slugs) return rest;
   const trailing = rest.endsWith("/") ? "/" : "";
-  return `/${pair[target]}${trailing}`;
+  return `/${slugs[target]}${trailing}`;
 }
 
-/** The same page in the other language. Used by the language switcher. */
-export function alternateLocalePath(pathname: string): string {
-  const { locale, rest } = stripLocalePrefix(pathname);
-  const target: Locale = locale === DEFAULT_LOCALE ? "de" : DEFAULT_LOCALE;
-  const switched = withLocalePrefix(target, rest);
-  return switched.endsWith("/") ? switched : `${switched}/`;
+/** What a language's addresses start with: nothing for English. */
+export function localePrefix(locale: Locale): string {
+  return locale === DEFAULT_LOCALE ? "" : `/${locale}`;
 }
 
-export type ResolvedLanguage = "ENGLISH" | "GERMAN";
-
-export function localeToLanguage(locale: Locale): ResolvedLanguage {
-  return locale === "de" ? "GERMAN" : "ENGLISH";
+/** A page's address in a language, ending in the slash the export uses. */
+export function pagePath(locale: Locale, path: string): string {
+  const [, pathname = "", tail = ""] = /^([^?#]*)(.*)$/.exec(path) ?? [];
+  const localized = withLocalePrefix(locale, pathname);
+  return `${localized.endsWith("/") ? localized : `${localized}/`}${tail}`;
 }
 
-export function languageToLocale(language: ResolvedLanguage): Locale {
-  return language === "GERMAN" ? "de" : "en";
+/** The language of the build that is running, from Docusaurus' own setting. */
+export function siteLocale(currentLocale: string | undefined): Locale {
+  return isLocale(currentLocale) ? currentLocale : DEFAULT_LOCALE;
 }
 
-/** Primary subtag of a BCP-47 tag, lowercased (`"de-AT"` → `"de"`). */
-export function resolveLocaleTag(tag: string): ResolvedLanguage {
-  return (tag.split("-")[0] ?? "").toLowerCase() === "de"
-    ? "GERMAN"
-    : "ENGLISH";
+type LocaleInfo = {
+  /** In its own words, for the language switcher. */
+  name: string;
+  /** For `Intl`, feeds and structured data. */
+  tag: string;
+};
+
+export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
+  en: { name: "English", tag: "en-US" },
+  de: { name: "Deutsch", tag: "de-DE" },
+};
+
+/** The tag OpenGraph wants (`"de_DE"`). */
+export function openGraphLocale(locale: Locale): string {
+  return LOCALE_INFO[locale].tag.replace("-", "_");
 }
 
-export function detectBrowserLanguage(): ResolvedLanguage {
-  if (typeof navigator === "undefined") return "ENGLISH";
-  const candidates: readonly string[] =
+/**
+ * The first language this site has, in the reader's own order. English counts
+ * like any other: who reads English first and German second gets English.
+ */
+export function pickLocale(tags: readonly string[]): Locale {
+  for (const tag of tags) {
+    const primary = (tag.split("-")[0] ?? "").toLowerCase();
+    if (isLocale(primary)) return primary;
+  }
+  return DEFAULT_LOCALE;
+}
+
+export function detectBrowserLocale(): Locale {
+  if (typeof navigator === "undefined") return DEFAULT_LOCALE;
+  return pickLocale(
     navigator.languages?.length > 0
       ? navigator.languages
-      : navigator.language
-        ? [navigator.language]
-        : [];
-  for (const tag of candidates) {
-    if (resolveLocaleTag(tag) !== "ENGLISH") return resolveLocaleTag(tag);
-  }
-  return "ENGLISH";
+      : [navigator.language ?? ""],
+  );
 }
 
 export function readLocaleCookie(): Locale | null {
@@ -134,20 +149,17 @@ export function writeLocaleCookie(locale: Locale): void {
  *
  * Only the default locale is eligible: an unprefixed URL carries no explicit
  * language choice and may follow the stored cookie, then the browser. A URL
- * that already carries `/de` is an explicit request and never switches.
+ * that already carries a language is an explicit request and never switches.
  *
  * Pure (no `navigator`, no router) so the rule is unit-testable; the client
  * component supplies the resolved language and performs the navigation.
  */
 export function autoRedirectTarget(
   pathname: string,
-  resolved: ResolvedLanguage,
+  resolved: Locale,
 ): string | null {
   const { locale, rest } = stripLocalePrefix(pathname);
   if (locale !== DEFAULT_LOCALE) return null;
-  if (resolved === localeToLanguage(DEFAULT_LOCALE)) return null;
-  // `next.config.mjs` sets `trailingSlash: true`, so the slash-terminated
-  // form is the one that does not redirect again — emit it directly.
-  const target = withLocalePrefix(languageToLocale(resolved), rest);
-  return target.endsWith("/") ? target : `${target}/`;
+  if (resolved === DEFAULT_LOCALE) return null;
+  return pagePath(resolved, rest);
 }

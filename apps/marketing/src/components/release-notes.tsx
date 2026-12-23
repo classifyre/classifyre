@@ -1,3 +1,4 @@
+import type { Locale } from "@site/src/lib/locale";
 import type { ReactNode } from "react";
 import releases from "@generated/classifyre-marketing-data-plugin/default/releases.json";
 
@@ -120,7 +121,7 @@ export function ReleaseNotesPage({
   locale,
 }: {
   copy: ReleaseNotesCopy;
-  locale: "en" | "de";
+  locale: Locale;
 }) {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
@@ -142,7 +143,7 @@ export function ReleaseNotesPage({
           <p className="text-lg leading-8 text-muted-foreground">
             {copy.intro}
           </p>
-          {locale === "de" && (
+          {locale !== "en" && (
             <p className="border-2 border-border bg-muted/30 p-4 text-sm leading-6 text-muted-foreground">
               {copy.languageNote}
             </p>

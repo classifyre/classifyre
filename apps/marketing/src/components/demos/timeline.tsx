@@ -1,3 +1,5 @@
+import { getDemos } from "@site/src/content/demos";
+import type { Locale } from "@site/src/lib/locale";
 import * as React from "react";
 
 import { cn } from "@workspace/ui/lib/utils";
@@ -89,11 +91,6 @@ export function typedEnd(text: string, at: number, cps = 32): number {
   return at + (text.length / cps) * 1000;
 }
 
-const LABELS = {
-  en: { pause: "Pause", play: "Play", replay: "Replay" },
-  de: { pause: "Pause", play: "Abspielen", replay: "Nochmal" },
-} as const;
-
 /**
  * The window a demo plays in: a paper panel with a title strip and the
  * play controls, and the caption under it.
@@ -109,11 +106,11 @@ export function DemoFrame({
   timeline: ReturnType<typeof useTimeline>;
   title: React.ReactNode;
   caption?: string;
-  locale: "en" | "de";
+  locale: Locale;
   children: React.ReactNode;
   className?: string;
 }) {
-  const labels = LABELS[locale];
+  const labels = getDemos(locale).player;
   return (
     <figure ref={timeline.ref} className={cn("min-w-0", className)}>
       <div className="overflow-hidden rounded-lg border border-white/15 bg-white text-[#0a0a0a] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.85)]">

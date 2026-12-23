@@ -10,6 +10,8 @@ CLASSIFYRE="$REPO_ROOT"
 echo "Checking translations (web, API, marketing)..."
 cd "$CLASSIFYRE/packages/i18n"
 bun test
+cd "$CLASSIFYRE/apps/marketing"
+bun test tests
 echo "Translations OK"
 
 echo "Checking generated docs artifacts..."

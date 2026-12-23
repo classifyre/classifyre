@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { getSite } from "../src/content/site";
+import { localePrefix, LOCALES } from "../src/lib/locale";
 import { scanPosts } from "../src/plugins/marketing-data-plugin";
 
 const siteDir = path.resolve(
@@ -65,18 +67,14 @@ function preloadFonts(
   return pages;
 }
 
-const HEADINGS = {
-  en: { articles: "Articles", cases: "Case files" },
-  de: { articles: "Artikel", cases: "Fallakten" },
-} as const;
-
-for (const locale of ["en", "de"] as const) {
-  const outDir = locale === "en" ? buildDir : path.join(buildDir, "de");
+for (const locale of LOCALES) {
+  const outDir = path.join(buildDir, localePrefix(locale));
   if (!fs.existsSync(path.join(outDir, "index.html"))) {
     console.log(`finish-build: no ${locale} build, skipped`);
     continue;
   }
 
+  const words = getSite(locale).blog;
   const posts = scanPosts(siteDir, locale);
   const sections = (["articles", "cases"] as const).map((section) => {
     const lines = posts
@@ -85,7 +83,7 @@ for (const locale of ["en", "de"] as const) {
         (post) =>
           `- [${post.title}](${origin}${post.route}/): ${post.description}`,
       );
-    return `## ${HEADINGS[locale][section]}\n\n${lines.join("\n")}`;
+    return `## ${section === "articles" ? words.articles : words.casesSidebar}\n\n${lines.join("\n")}`;
   });
 
   const curated = fs.readFileSync(
@@ -99,7 +97,7 @@ for (const locale of ["en", "de"] as const) {
   );
 }
 
-// Body text and the display face of the hero headings. One pass covers /de/.
+// Body text and the display face of the hero headings. One pass covers every language.
 const preloaded = preloadFonts(buildDir, "/", [
   "ibm-plex-sans-latin-400-normal",
   "league-gothic-latin-400-normal",

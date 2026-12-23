@@ -1,5 +1,6 @@
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   Caret,
@@ -52,35 +53,6 @@ const CLEAR: readonly Row[] = [
   ],
 ];
 
-const L = {
-  en: {
-    title: "Query data · live Salesforce",
-    run: "Run",
-    readers: [
-      {
-        who: "Nora · revenue operations",
-        sees: "Every region · personal data masked",
-      },
-      { who: "Caleb · account executive", sees: "West only · in clear" },
-    ],
-    head: ["Company", "Email", "Phone", "Region"],
-    log: "Recorded · Nora and Caleb read contact and account · SQL",
-  },
-  de: {
-    title: "Daten abfragen · Salesforce live",
-    run: "Ausführen",
-    readers: [
-      {
-        who: "Nora · Revenue Operations",
-        sees: "Alle Regionen · Personenbezogenes maskiert",
-      },
-      { who: "Caleb · Account Executive", sees: "Nur West · im Klartext" },
-    ],
-    head: ["Firma", "E-Mail", "Telefon", "Region"],
-    log: "Protokolliert · Nora und Caleb haben contact und account gelesen · SQL",
-  },
-} as const;
-
 const TYPE_AT = 300;
 const CPS = 60;
 const ROW_EVERY = 260;
@@ -92,7 +64,7 @@ export function CrmDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).crmDemo;
   let at = TYPE_AT;
   const lines = SQL.map((line) => {
     const start = at;

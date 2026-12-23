@@ -6,6 +6,20 @@ import type * as Preset from "@docusaurus/preset-classic";
 import { themes as prismThemes } from "prism-react-renderer";
 
 import topicSlugs from "./src/lib/topic-slugs.json";
+import { getSite } from "./src/content/site";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_INFO,
+  localePrefix,
+  LOCALES,
+  pagePath,
+  siteLocale,
+  stripLocalePrefix,
+  translateTopicSlug,
+  type Locale,
+} from "./src/lib/locale";
+import { ogImageName } from "./src/lib/og-image";
+import { prePaintRedirectScript } from "./src/lib/pre-paint-redirect";
 import { parseChangelog } from "./src/lib/changelog";
 import llmsRehype from "./src/plugins/llms-rehype";
 import { scanPosts } from "./src/plugins/marketing-data-plugin";
@@ -30,9 +44,12 @@ const codeDarkTheme = {
 
 const isProd = process.env.NODE_ENV === "production";
 
-const currentLocale: "en" | "de" =
-  process.env.DOCUSAURUS_CURRENT_LOCALE === "de" ? "de" : "en";
-const de = currentLocale === "de";
+const currentLocale = siteLocale(process.env.DOCUSAURUS_CURRENT_LOCALE);
+const words = getSite(currentLocale);
+/** Where this language's files live: "" or "/de". */
+const prefix = localePrefix(currentLocale);
+// A language not in the build does not exist to the reader.
+const others = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
 const siteOrigin = (
   process.env.MARKETING_SITE_URL ??
@@ -46,70 +63,50 @@ function topicRoute(id: string): string {
   return `/${slug}/`;
 }
 
-// Lookup maps for bidirectional EN <-> DE sitemap hreflang & pre-paint redirect
-const enToDeSlug: Record<string, string> = Object.fromEntries(
-  topicSlugs.map((t) => [t.en, t.de]),
-);
-const deToEnSlug: Record<string, string> = Object.fromEntries(
-  topicSlugs.map((t) => [t.de, t.en]),
-);
-
-function alternateUrlsForPathname(pathname: string): {
-  enUrl: string;
-  deUrl: string;
-} {
-  const clean = pathname.startsWith("/") ? pathname : `/${pathname}`;
-  const isDe = clean === "/de" || clean === "/de/" || clean.startsWith("/de/");
-  const stripped = isDe ? clean.replace(/^\/de(?=\/|$)/, "") || "/" : clean;
-  const trimmed = stripped.replace(/^\/|\/$/g, "");
-
-  if (isDe) {
-    const enSlug = deToEnSlug[trimmed];
-    const enPath = enSlug ? `/${enSlug}/` : stripped;
-    return {
-      enUrl: `${siteOrigin}${enPath.endsWith("/") ? enPath : `${enPath}/`}`,
-      deUrl: `${siteOrigin}${clean.endsWith("/") ? clean : `${clean}/`}`,
-    };
-  }
-
-  const deSlug = enToDeSlug[trimmed];
-  const dePath = deSlug
-    ? `/de/${deSlug}/`
-    : `/de${stripped === "/" ? "/" : stripped.endsWith("/") ? stripped : `${stripped}/`}`;
-  return {
-    enUrl: `${siteOrigin}${clean.endsWith("/") ? clean : `${clean}/`}`,
-    deUrl: `${siteOrigin}${dePath}`,
-  };
+/** The same page in every language, for the sitemap's hreflang links. */
+function alternateLinks(pathname: string) {
+  const { rest } = stripLocalePrefix(pathname);
+  const urlFor = (locale: Locale) => `${siteOrigin}${pagePath(locale, rest)}`;
+  return [
+    ...LOCALES.map((locale) => ({
+      lang: locale as string,
+      url: urlFor(locale),
+    })),
+    { lang: "x-default", url: urlFor(DEFAULT_LOCALE) },
+  ];
 }
-
-// Pre-paint redirect script (maps asymmetric EN -> DE topic slugs)
-const topicMapJson = JSON.stringify(enToDeSlug);
-const prePaintLocaleRedirectScript = `(function(){try{var p=location.pathname;if(/^\\/de(\\/|$)/.test(p))return;var m=document.cookie.match(/(?:^|;\\s*)NEXT_LOCALE=([^;]*)/);var c=m&&decodeURIComponent(m[1]);var lang=null;if(c==='de'||c==='en'){lang=c;}else{var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<ls.length;i++){var t=(ls[i]||'').split('-')[0].toLowerCase();if(t==='de'){lang='de';break;}}}if(lang!=='de')return;var map=${topicMapJson};var trimmed=(p||'/').replace(/^\\/|\\/$/g,'');var target=map[trimmed]?'/de/'+map[trimmed]+'/':('/de'+(trimmed?'/'+trimmed+'/':'/'));location.replace(target+location.search+location.hash);}catch(e){}})();`;
 
 // lastmod for pages whose date is in their content, not in git: posts carry
 // their own dates, release notes the newest release.
 const contentLastmod = new Map<string, string>();
-for (const locale of ["en", "de"] as const) {
+for (const locale of LOCALES) {
   for (const post of scanPosts(__dirname, locale)) {
     contentLastmod.set(`${post.route}/`, post.dateModified ?? post.date);
   }
 }
-contentLastmod.set("/data-products/", "2026-12-21");
-contentLastmod.set("/de/data-products/", "2026-12-21");
+for (const locale of LOCALES)
+  contentLastmod.set(pagePath(locale, "/data-products/"), "2026-12-21");
 {
   const changelog = path.resolve(__dirname, "../../CHANGELOG.md");
   const newest = fs.existsSync(changelog)
     ? parseChangelog(fs.readFileSync(changelog, "utf8"))[0]
     : undefined;
   if (newest) {
-    contentLastmod.set("/release-notes/", newest.date);
-    contentLastmod.set("/de/release-notes/", newest.date);
+    for (const locale of LOCALES)
+      contentLastmod.set(pagePath(locale, "/release-notes/"), newest.date);
   }
 }
 
 // Paths that never belong in the sitemap. Matched as whole path segments, so
 // `/blog/articles/search-by-meaning/` is not mistaken for the search page.
-const UNLISTED = /^\/(?:de\/)?(?:search|download|404)(?:\/|\.html|$)/;
+const UNLISTED = /^\/(?:search|download|404)(?:\/|\.html|$)/;
+
+const MAIN_PAGES = new Set([
+  "/data-products/",
+  "/blog/",
+  "/blog/cases/",
+  ...topicSlugs.map((topic) => `/${topic.en}/`),
+]);
 
 const siteSchema = generateBlogSiteSchema(siteOrigin, currentLocale);
 const orgSchema = generateOrganizationSchema(siteOrigin, currentLocale);
@@ -118,9 +115,7 @@ const config: Config = {
   // Appended to every page title ("Articles | Classifyre"); pages that need a
   // longer title set it whole through <MarketingHead>.
   title: "Classifyre",
-  tagline: de
-    ? "Souveräne Data-Governance-Plattform für Ihre bestehenden Systeme"
-    : "Sovereign Data Governance Platform",
+  tagline: words.tagline,
   favicon: "favicon.ico",
 
   future: {
@@ -150,18 +145,14 @@ const config: Config = {
   },
 
   i18n: {
-    defaultLocale: "en",
-    locales: ["en", "de"],
-    localeConfigs: {
-      en: {
-        label: "EN",
-        htmlLang: "en",
-      },
-      de: {
-        label: "DE",
-        htmlLang: "de",
-      },
-    },
+    defaultLocale: DEFAULT_LOCALE,
+    locales: [...LOCALES],
+    localeConfigs: Object.fromEntries(
+      LOCALES.map((locale) => [
+        locale,
+        { label: LOCALE_INFO[locale].name, htmlLang: locale },
+      ]),
+    ),
   },
 
   customFields: {
@@ -180,7 +171,7 @@ const config: Config = {
       attributes: {
         rel: "alternate",
         type: "text/plain",
-        href: de ? "/de/llms.txt" : "/llms.txt",
+        href: `${prefix}/llms.txt`,
         title: "LLMs.txt",
       },
     },
@@ -189,8 +180,8 @@ const config: Config = {
       attributes: {
         rel: "alternate",
         type: "application/rss+xml",
-        href: de ? "/de/rss.xml" : "/rss.xml",
-        title: de ? "Classifyre Journal RSS (DE)" : "Classifyre Journal RSS",
+        href: `${prefix}/rss.xml`,
+        title: words.feeds.journal,
       },
     },
     {
@@ -218,7 +209,7 @@ const config: Config = {
           {
             tagName: "script",
             attributes: { type: "text/javascript" },
-            innerHTML: prePaintLocaleRedirectScript,
+            innerHTML: prePaintRedirectScript(),
           },
         ]
       : []),
@@ -250,9 +241,9 @@ const config: Config = {
           ignorePatterns: [
             "/404/**",
             "/download/**",
-            "/de/download/**",
+            ...others.map((locale) => `/${locale}/download/**`),
             "/search/**",
-            "/de/search/**",
+            ...others.map((locale) => `/${locale}/search/**`),
             "**/tags/**",
             "**/authors/**",
             "**/archive/**",
@@ -261,34 +252,27 @@ const config: Config = {
             const { defaultCreateSitemapItems, ...rest } = params;
             const items = await defaultCreateSitemapItems(rest);
             return items
-              .filter((item) => !UNLISTED.test(new URL(item.url).pathname))
+              .filter(
+                (item) =>
+                  !UNLISTED.test(
+                    stripLocalePrefix(new URL(item.url).pathname).rest,
+                  ),
+              )
               .map((item) => {
                 const pathname = new URL(item.url).pathname;
                 const lastmod = contentLastmod.get(pathname);
-                const { enUrl, deUrl } = alternateUrlsForPathname(pathname);
-                let priority = 0.7;
-                if (pathname === "/" || pathname === "/de/") {
-                  priority = 1.0;
-                } else if (
-                  pathname === "/data-products/" ||
-                  pathname === "/de/data-products/" ||
-                  pathname === "/blog/" ||
-                  pathname === "/de/blog/" ||
-                  pathname === "/blog/cases/" ||
-                  pathname === "/de/blog/cases/" ||
-                  topicSlugs.some(
-                    (t) =>
-                      pathname === `/${t.en}/` || pathname === `/de/${t.de}/`,
-                  )
-                ) {
-                  priority = 0.9;
-                } else if (
-                  pathname.startsWith("/blog/") ||
-                  pathname.startsWith("/de/blog/") ||
-                  pathname.includes("/use-cases/")
-                ) {
-                  priority = 0.8;
-                }
+                const { rest: page } = stripLocalePrefix(pathname);
+                const topic = translateTopicSlug(page, DEFAULT_LOCALE);
+                const path = topic.endsWith("/") ? topic : `${topic}/`;
+                const priority =
+                  path === "/"
+                    ? 1.0
+                    : MAIN_PAGES.has(path)
+                      ? 0.9
+                      : path.startsWith("/blog/") ||
+                          path.includes("/use-cases/")
+                        ? 0.8
+                        : 0.7;
 
                 return {
                   ...item,
@@ -296,11 +280,7 @@ const config: Config = {
                     ? { lastmod: new Date(lastmod).toISOString() }
                     : {}),
                   priority,
-                  links: [
-                    { lang: "en", url: enUrl },
-                    { lang: "de", url: deUrl },
-                    { lang: "x-default", url: enUrl },
-                  ],
+                  links: alternateLinks(pathname),
                 };
               });
           },
@@ -313,20 +293,19 @@ const config: Config = {
     "./src/plugins/tailwind-workspace-plugin.cjs",
     "./src/plugins/marketing-data-plugin.ts",
     "./src/plugins/localized-topics-plugin.ts",
+    "./src/plugins/one-language-plugin.ts",
     [
       // Writes every page as Markdown (`/get.md`) and all of them into
       // llms-full.txt. Its llms.txt is replaced by the curated one in
       // scripts/finish-build.ts.
       "@signalwire/docusaurus-plugin-llms-txt",
       {
-        siteTitle: de
-          ? "Classifyre – Souveräne Data-Governance-Plattform"
-          : "Classifyre – Sovereign Data Governance Platform",
+        siteTitle: words.llmsTitle,
         depth: 2,
         content: {
           enableMarkdownFiles: true,
           enableLlmsFullTxt: true,
-          // Absolute links keep the /de/ prefix; relative ones lost it.
+          // Absolute links keep the language prefix; relative ones lost it.
           relativePaths: false,
           // The topic pages come from our own plugin, which the llms plugin
           // counts as docs.
@@ -339,10 +318,12 @@ const config: Config = {
             "/blog/*/tags/**",
             "/blog/*/authors/**",
             "/blog/*/page/**",
-            "/de/search/**",
-            "/de/blog/*/tags/**",
-            "/de/blog/*/authors/**",
-            "/de/blog/*/page/**",
+            ...others.flatMap((locale) => [
+              `/${locale}/search/**`,
+              `/${locale}/blog/*/tags/**`,
+              `/${locale}/blog/*/authors/**`,
+              `/${locale}/blog/*/page/**`,
+            ]),
           ],
           // A page's <main> holds all of it; some pages render smaller
           // <article> cards inside, so "article" would pick one card.
@@ -357,11 +338,9 @@ const config: Config = {
         id: "articles",
         path: "content/blog/articles",
         routeBasePath: "blog/articles",
-        blogTitle: de ? "Artikel" : "Articles",
-        blogDescription: de
-          ? "Praxisnahe Artikel von Classifyre zu Zugriffssteuerung, Datenmaskierung, Datenqualität und selbst betriebenem Self-Service."
-          : "Practical guides from Classifyre on data access governance, dynamic masking, data quality, and self-hosted analytics.",
-        blogSidebarTitle: de ? "Artikel" : "Articles",
+        blogTitle: words.blog.articles,
+        blogDescription: words.blog.articlesDescription,
+        blogSidebarTitle: words.blog.articles,
         blogSidebarCount: 0,
         postsPerPage: "ALL",
         showReadingTime: true,
@@ -371,7 +350,7 @@ const config: Config = {
         feedOptions: {
           type: ["rss", "atom"],
           xslt: true,
-          title: de ? "Classifyre-Artikel" : "Classifyre articles",
+          title: words.feeds.articles,
         },
         onInlineTags: "ignore",
         onInlineAuthors: "ignore",
@@ -384,11 +363,9 @@ const config: Config = {
         id: "cases",
         path: "content/blog/cases",
         routeBasePath: "blog/cases",
-        blogTitle: de ? "Fallakten" : "Case Files",
-        blogDescription: de
-          ? "Praxisnahe Classifyre-Fallbeispiele und Feldnotizen zu echten öffentlichen Datensätzen und Governance-Szenarien."
-          : "Hands-on Classifyre walkthroughs and field notes on real public datasets and governance scenarios.",
-        blogSidebarTitle: de ? "Fallakten" : "Case files",
+        blogTitle: words.blog.cases,
+        blogDescription: words.blog.casesDescription,
+        blogSidebarTitle: words.blog.casesSidebar,
         blogSidebarCount: 0,
         postsPerPage: "ALL",
         showReadingTime: true,
@@ -398,7 +375,7 @@ const config: Config = {
         feedOptions: {
           type: ["rss", "atom"],
           xslt: true,
-          title: de ? "Classifyre-Fallakten" : "Classifyre case files",
+          title: words.feeds.cases,
         },
         onInlineTags: "ignore",
         onInlineAuthors: "ignore",
@@ -412,7 +389,9 @@ const config: Config = {
           { from: "/download", to: "/get/" },
           { from: "/shared-datasets", to: "/data-products/" },
           { from: "/data-requests", to: "/data-products/" },
-          ...(de ? [{ from: "/datenprodukte", to: "/data-products/" }] : []),
+          ...(currentLocale === "de"
+            ? [{ from: "/datenprodukte", to: "/data-products/" }]
+            : []),
         ],
       },
     ],
@@ -423,7 +402,7 @@ const config: Config = {
       "@easyops-cn/docusaurus-search-local",
       {
         hashed: true,
-        language: ["en", "de"],
+        language: [...LOCALES],
         indexDocs: false,
         indexBlog: true,
         indexPages: true,
@@ -436,7 +415,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: de ? "og/de-home.png" : "og/en-home.png",
+    image: `og/${ogImageName(currentLocale, "home")}`,
     metadata: [
       {
         name: "keywords",
@@ -468,43 +447,35 @@ const config: Config = {
       items: [
         {
           type: "dropdown",
-          label: de ? "Produkt" : "Product",
+          label: words.menu.product,
           position: "right",
           items: [
             {
-              label: "Data Products",
+              label: words.menu.dataProducts,
               to: "/data-products/",
             },
             {
-              label: de
-                ? "Berechtigungskonzept umsetzen"
-                : "Data Access Governance",
+              label: words.menu.access,
               to: topicRoute("data-access-governance"),
             },
             {
-              label: de
-                ? "Automatisierte Data Governance"
-                : "Approve-by-Exception Governance",
+              label: words.menu.automated,
               to: topicRoute("automated-data-governance"),
             },
             {
-              label: de ? "CRM-Datenzugriff steuern" : "CRM Data Governance",
+              label: words.menu.crm,
               to: topicRoute("crm-data-governance"),
             },
             {
-              label: de
-                ? "Salesforce-Daten maskieren"
-                : "Salesforce Data Governance",
+              label: words.menu.salesforce,
               to: topicRoute("salesforce-data-governance"),
             },
             {
-              label: de ? "Unterstützte Quellen" : "Supported Sources",
+              label: words.menu.sources,
               to: "/sources/",
             },
             {
-              label: de
-                ? "Vorfallbearbeitung (Add-on)"
-                : "Incident Response (Add-on)",
+              label: words.menu.incident,
               to: "/use-cases/incident-response/",
             },
           ],
@@ -516,15 +487,15 @@ const config: Config = {
           position: "right",
           items: [
             {
-              label: de ? "Alle Publikationen" : "All publications",
+              label: words.menu.allPosts,
               to: "/blog/",
             },
             {
-              label: de ? "Artikel" : "Articles",
+              label: words.menu.articles,
               to: "/blog/articles/",
             },
             {
-              label: de ? "Live-Showcase & Fallakten" : "Live showcase & cases",
+              label: words.menu.cases,
               to: "/blog/cases/",
             },
           ],

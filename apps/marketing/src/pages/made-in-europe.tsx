@@ -1,3 +1,6 @@
+import type { ComponentType } from "react";
+import { getSite } from "@site/src/content/site";
+import { siteLocale, type Locale } from "@site/src/lib/locale";
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
@@ -5,28 +8,25 @@ import { MarketingHead } from "@site/src/components/seo-head";
 import AboutEn from "@site/src/views/en/made-in-europe";
 import AboutDe from "@site/src/views/de/made-in-europe";
 
+const VIEWS: Record<Locale, ComponentType> = { en: AboutEn, de: AboutDe };
+
 export default function MadeInEuropeRoute() {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
-  const de = locale === "de";
+  const locale = siteLocale(i18n.currentLocale);
 
-  const title = de
-    ? "Über Classifyre – Souveräne Data-Governance-Plattform"
-    : "About Classifyre – Sovereign Data Governance Platform";
-  const description = de
-    ? "Classifyre ist eine souveräne Data-Governance-Plattform aus Österreich, entwickelt nach europäischen Datenschutz- und Sicherheitsstandards und weltweit im Einsatz."
-    : "Classifyre is a sovereign data governance platform engineered in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.";
+  const { title, description } = getSite(locale).pages.about;
+
+  const View = VIEWS[locale];
 
   return (
     <Layout>
       <MarketingHead
         title={title}
         description={description}
-        enPath="/made-in-europe/"
-        dePath="/de/made-in-europe/"
+        path="/made-in-europe/"
         locale={locale}
       />
-      {de ? <AboutDe /> : <AboutEn />}
+      <View />
     </Layout>
   );
 }

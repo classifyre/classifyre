@@ -1,3 +1,6 @@
+import { getSite } from "../content/site";
+import { LOCALE_INFO, type Locale } from "./locale";
+
 export type SiteLikeSchema = {
   "@context": "https://schema.org";
   "@type": string;
@@ -14,25 +17,22 @@ export function normalizeSiteUrl(siteUrl: string): string {
 
 export function generateBlogSiteSchema(
   siteUrl: string,
-  locale: "en" | "de" = "en",
+  locale: Locale = "en",
 ): SiteLikeSchema {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
     name: "Classifyre",
-    description:
-      locale === "de"
-        ? "Souveräne Data-Governance- & Data-Products-Plattform (Apache-2.0): Live-SQL und Tabellen aus dbt, Databricks oder Spark als versionierte Data Products mit Bitol ODPS v1.1 & ODCS v3.2 durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP."
-        : "Sovereign data governance & Data Products platform (Apache-2.0): enforce Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across Live SQL and dbt/Databricks/Spark tables for Power BI, Excel, SQL, and MCP AI agents.",
+    description: getSite(locale).schema.site,
     url: siteUrl,
-    inLanguage: locale === "de" ? "de-DE" : "en-US",
+    inLanguage: LOCALE_INFO[locale].tag,
   };
 }
 
 export function generateOrganizationSchema(
   siteUrl: string,
-  locale: "en" | "de" = "en",
+  locale: Locale = "en",
 ): SiteLikeSchema {
   return {
     "@context": "https://schema.org",
@@ -40,10 +40,7 @@ export function generateOrganizationSchema(
     "@id": `${siteUrl}/#organization`,
     name: "Classifyre",
     url: siteUrl,
-    description:
-      locale === "de"
-        ? "Classifyre entwickelt eine souveräne Data-Governance-Plattform unter Apache-2.0. Entwickelt in Österreich nach europäischen Datenschutz- und Sicherheitsstandards, im Einsatz in Europa, Nordamerika und weltweit."
-        : "Classifyre develops a sovereign data governance platform under Apache-2.0. Built in Austria to European privacy and security standards, deployed by organisations across Europe, North America, and worldwide.",
+    description: getSite(locale).schema.organization,
     foundingLocation: {
       "@type": "Place",
       address: {

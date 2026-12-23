@@ -11,6 +11,7 @@ import {
 
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   DemoFrame,
@@ -34,127 +35,6 @@ export type TrustVersioningMode = "certification" | "versioning";
  *    `Make it the main version` → `v1.0.0` stays Available with sunset date.
  */
 
-const L = {
-  en: {
-    titleCert: "Self-Policing Health & Certification",
-    titleVer: "Zero-Downtime Versioning & Blast-Radius",
-    tabs: {
-      certification: "Self-Policing Certification",
-      versioning: "Zero-Downtime v2 Rollout",
-    },
-    product: "products.commerce.customer_orders",
-    cert: {
-      upstream: "Upstream input · erp.public.orders",
-      stages: [
-        {
-          step: "01 · Steady state",
-          health: "HEALTHY",
-          badge: "CERTIFIED",
-          note: "Freshness & quality rules passing. Readers and MCP agents trust v1.0.0.",
-        },
-        {
-          step: "02 · Upstream goes stale (> 24h)",
-          health: "DEGRADED",
-          badge: "CERTIFIED · SUSPENDED",
-          note: "Upstream erp.public.orders missed freshness target. Badge suspends itself automatically.",
-        },
-        {
-          step: "03 · Upstream recovers",
-          health: "HEALTHY",
-          badge: "CERTIFIED",
-          note: "Next scan passes freshness check. Suspended badge auto-restores with zero ticket noise.",
-        },
-        {
-          step: "04 · Breaking v2.0.0 promoted to Main",
-          health: "HEALTHY",
-          badge: "CERTIFIED · NEEDS REVIEW",
-          note: "Schema contract changed on Main. Human steward must re-certify — never auto-restored.",
-        },
-      ],
-    },
-    ver: {
-      blastTitle: "Who uses this · last 30 days",
-      blastStats: [
-        "14 Power BI readers",
-        "2 downstream Data Products",
-        "38 MCP AI reads",
-      ],
-      v1Addr: "products.commerce.customer_orders",
-      v2Addr: "products.commerce.customer_orders_v2_0_0",
-      v1Label: "v1.0.0",
-      v2Label: "v2.0.0",
-      mainBadge: "MAIN",
-      availBadge: "AVAILABLE",
-      sunsetTag: "Ends 2027-06-30 · use v2.0.0",
-      zeroBroken: "0 broken Power BI dashboards during migration",
-      promoteBtn: "Make it the main version",
-      promotedBtn: "✓ v2.0.0 is now Main",
-      step1: "1. Publish v2.0.0 side-by-side at _v2_0_0 — v1.0.0 stays Main",
-      step2: "2. Downstream teams & MCP validate _v2_0_0 with real masks",
-      step3: "3. Promote v2.0.0 to Main; keep v1.0.0 readable until sunset",
-    },
-  },
-  de: {
-    titleCert: "Sich selbst prüfender Zustand & Zertifizierung",
-    titleVer: "Unterbrechungsfreies v2-Versioning & Blast-Radius",
-    tabs: {
-      certification: "Sich selbst prüfende Zertifizierung",
-      versioning: "Unterbrechungsfreies v2-Rollout",
-    },
-    product: "products.commerce.customer_orders",
-    cert: {
-      upstream: "Upstream-Input · erp.public.orders",
-      stages: [
-        {
-          step: "01 · Regelbetrieb",
-          health: "HEALTHY",
-          badge: "CERTIFIED",
-          note: "Aktualitäts- und Qualitätsregeln bestanden. Teams und MCP-Agenten vertrauen v1.0.0.",
-        },
-        {
-          step: "02 · Upstream veraltet (> 24 Std.)",
-          health: "DEGRADED",
-          badge: "CERTIFIED · SUSPENDED",
-          note: "erp.public.orders verfehlt das Aktualitätsziel. Das Certified-Siegel pausiert automatisch.",
-        },
-        {
-          step: "03 · Upstream erholt sich",
-          health: "HEALTHY",
-          badge: "CERTIFIED",
-          note: "Der nächste Scan besteht die Prüfung. Das pausierte Siegel wird automatisch reaktiviert.",
-        },
-        {
-          step: "04 · Breaking v2.0.0 auf Main geschaltet",
-          health: "HEALTHY",
-          badge: "CERTIFIED · NEEDS REVIEW",
-          note: "Schema-Vertrag auf Main geändert. Fachliche Re-Zertifizierung durch Menschen erforderlich.",
-        },
-      ],
-    },
-    ver: {
-      blastTitle: "Wer nutzt das · letzte 30 Tage",
-      blastStats: [
-        "14 Power-BI-Lesende",
-        "2 nachgelagerte Data Products",
-        "38 MCP-KI-Abfragen",
-      ],
-      v1Addr: "products.commerce.customer_orders",
-      v2Addr: "products.commerce.customer_orders_v2_0_0",
-      v1Label: "v1.0.0",
-      v2Label: "v2.0.0",
-      mainBadge: "MAIN",
-      availBadge: "AVAILABLE",
-      sunsetTag: "Endet 30.06.2027 · v2.0.0 nutzen",
-      zeroBroken: "0 defekte Power-BI-Dashboards während der Umstellung",
-      promoteBtn: "Zur Hauptversion machen",
-      promotedBtn: "✓ v2.0.0 ist jetzt Main",
-      step1: "1. v2.0.0 parallel unter _v2_0_0 veröffentlichen – v1.0.0 bleibt Main",
-      step2: "2. Fachbereiche & MCP testen _v2_0_0 mit echten Masken",
-      step3: "3. v2.0.0 auf Main schalten; v1.0.0 bleibt bis zum Sunset lesbar",
-    },
-  },
-} as const;
-
 export function TrustVersioningDemo({
   locale,
   mode: controlledMode,
@@ -164,7 +44,7 @@ export function TrustVersioningDemo({
   mode?: TrustVersioningMode;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).trustDemo;
   const [internalMode, setInternalMode] = React.useState<TrustVersioningMode>(
     controlledMode ?? "certification",
   );
@@ -173,8 +53,7 @@ export function TrustVersioningDemo({
   const timeline = useTimeline(6400);
   const { t, replay } = timeline;
 
-  const certStageIndex =
-    t < 1500 ? 0 : t < 3200 ? 1 : t < 4600 ? 2 : 3;
+  const certStageIndex = t < 1500 ? 0 : t < 3200 ? 1 : t < 4600 ? 2 : 3;
   const currentCert = l.cert.stages[certStageIndex] ?? l.cert.stages[0];
 
   const blastReveal = step(t, 150, 320);
@@ -392,9 +271,7 @@ export function TrustVersioningDemo({
                     </span>
                   </div>
                   <div className="mt-0.5 truncate font-mono text-[10.5px] text-[#0a0a0a]/70">
-                    {promoted
-                      ? `${l.ver.v1Addr}_v1_0_0`
-                      : l.ver.v1Addr}
+                    {promoted ? `${l.ver.v1Addr}_v1_0_0` : l.ver.v1Addr}
                   </div>
                 </div>
                 {promoted ? (

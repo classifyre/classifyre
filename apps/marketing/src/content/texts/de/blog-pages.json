@@ -1,0 +1,42 @@
+{
+  "overview": {
+    "title": "Blog",
+    "lede": "Wie geregelter Datenzugriff in der Praxis funktioniert: Anleitungen zum Lesen und Arbeitsbereiche zum Hineinsehen.",
+    "articles": "Artikel",
+    "cases": "Live-Showcase",
+    "newest": "Die neuesten Anleitungen.",
+    "allArticles": "Alle {{count}} Artikel",
+    "showcaseTitle": "Ansehen, bevor Sie es installieren.",
+    "showcaseLede": "{{count}} Arbeitsbereiche mit echten Servern und echten Abfragen. Lesen Sie, wie jeder aufgebaut ist, oder öffnen Sie ihn. Ohne Konto.",
+    "allCases": "Alle Arbeitsbereiche",
+    "older": "Aus dem Archiv.",
+    "olderLede": "Frühere Fallakten. Ihre Arbeitsbereiche sind nicht mehr online, die Berichte schon."
+  },
+  "articles": {
+    "title": "Artikel",
+    "back": "Blog"
+  },
+  "cases": {
+    "title": "Ansehen, bevor Sie es installieren.",
+    "lede": "{{count}} Live-Arbeitsbereiche, jeder ein typischer Aufbau von Anfang bis Ende. Echte Server, echte Abfragen, echte Masken. Ohne Konto.",
+    "open": "Showcase öffnen",
+    "self": "Selbst betreiben",
+    "gridTitle": "Was möchten Sie sehen?",
+    "all": "Alle",
+    "topics": "Themen",
+    "search": "Suchen",
+    "searchHint": "Salesforce, MCP, NIS2, Iceberg",
+    "none": "Dazu gibt es nichts. Versuchen Sie ein anderes Wort oder zeigen Sie alle.",
+    "reset": "Alle zeigen",
+    "shown": "{{count}} von {{all}} Arbeitsbereichen",
+    "audience": "Für",
+    "systems": "Mit",
+    "live": "Arbeitsbereich öffnen",
+    "older": "Aus dem Archiv.",
+    "olderLede": "Diese Arbeitsbereiche sind nicht mehr online, aber wir haben sie aufgehoben. Schreiben Sie uns, wenn Sie einen ansehen möchten.",
+    "ask": "Einen anfragen",
+    "askSubject": "Classifyre Fallakte",
+    "endTitle": "Mit Ihren eigenen Daten ausprobieren.",
+    "endSay": "Ein Docker-Befehl, auf Ihrem eigenen Rechner."
+  }
+}

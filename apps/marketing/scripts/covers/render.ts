@@ -10,6 +10,7 @@
  * as the picture of a workspace as they are.
  */
 
+import { LOCALES } from "../../src/lib/locale";
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -89,9 +90,7 @@ const browser = await chromium.launch({
 });
 const jobs = COVERS.filter(
   ({ slug }) => !wanted.length || wanted.includes(slug),
-).flatMap((cover) =>
-  (["en", "de"] as const).map((locale) => ({ ...cover, locale })),
-);
+).flatMap((cover) => LOCALES.map((locale) => ({ ...cover, locale })));
 
 async function draw({ slug, locale, seconds, still }: (typeof jobs)[number]) {
   const name = `${slug}-${locale}`;

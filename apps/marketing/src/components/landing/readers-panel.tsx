@@ -1,3 +1,4 @@
+import { getSite } from "@site/src/content/site";
 import * as React from "react";
 
 import { cn } from "@workspace/ui/lib/utils";
@@ -8,7 +9,7 @@ import {
   sampleHash,
   sampleRows,
 } from "@site/src/content/sample-data";
-import type { Locale } from "@site/src/lib/locale";
+import { LOCALES, type Locale } from "@site/src/lib/locale";
 import { Micro } from "@site/src/components/landing/motifs";
 import {
   typed,
@@ -114,10 +115,9 @@ function buildVariants(locale: Locale): Record<string, Variant> {
   };
 }
 
-const VARIANTS: Record<Locale, Record<string, Variant>> = {
-  en: buildVariants("en"),
-  de: buildVariants("de"),
-};
+const VARIANTS = Object.fromEntries(
+  LOCALES.map((locale) => [locale, buildVariants(locale)]),
+) as Record<Locale, Record<string, Variant>>;
 
 const CPS = 55;
 
@@ -128,7 +128,7 @@ const CPS = 55;
  */
 export function ReadersPanel({ locale }: { locale: Locale }) {
   const r = getLandingCopy(locale).readers;
-  const labels = locale === "de" ? { run: "Ausführen" } : { run: "Run" };
+  const labels = getSite(locale);
 
   // The script: one segment per query.
   const variants = VARIANTS[locale];

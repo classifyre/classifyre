@@ -28,6 +28,24 @@ If a translation is still right after a small English edit, say so:
 Do not add keys to a language file by hand; `apply` keeps them on the same line
 as in `en.json`.
 
+## The marketing site
+
+- **Page copy** is written in English in `apps/marketing/src/content/*.ts`,
+  together with the order, ids and links of the page. A language only has the
+  words: `content/texts/<lang>/<area>.json` (catalog `pages`). A new content
+  file goes into `content/areas.ts`.
+- **Posts** and the two long pages (`src/views`) have a file per language.
+  Headings, components, code blocks, pictures, links and front matter must be
+  the same as in English:
+
+```bash
+bun run i18n documents --lang de               # missing, different or outdated
+bun run i18n documents confirm --lang de <id>  # brought in line with the English
+```
+
+After a build, `bun run --cwd apps/marketing check-build` checks that every page
+names all its translations, and that each of them exists.
+
 ## What fails the test
 
 - a key that is missing, extra, or on another line than in `en.json`

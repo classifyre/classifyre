@@ -13,6 +13,10 @@
  *           --partial      answers may leave ids out (a review sends only changes)
  *   confirm --lang es [--catalog web] (--all | key …)
  *           the English text changed, the translation is still right
+ *   documents [--lang de] [id …]
+ *           posts and long pages: missing, different structure or outdated
+ *   documents confirm --lang de (--all | id …)
+ *           the translation was brought in line with the current English
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +31,7 @@ import {
   writeCatalog,
   type CatalogId,
 } from "./catalogs.ts";
+import { checkDocument, confirmDocuments, documentIds, readDocumentLock } from "./documents.ts";
 import { checkCatalog, checkText, formatProblems, type Rule } from "./checks.ts";
 import { requiredMissing, termsIn } from "./glossary.ts";
 import { isTarget, TARGETS, type TargetLanguage } from "./languages.ts";
@@ -224,6 +229,24 @@ function pack(): void {
   }
 }
 
+/** Posts and the long pages: what is missing, differs in structure or is outdated. */
+function documents(): void {
+  const wanted = rest[0] === "confirm" ? rest.slice(1) : rest;
+  const ids = documentIds().filter((id) => wanted.length === 0 || wanted.includes(id));
+  if (ids.length === 0) fail(`No such document; there are ${documentIds().join(", ")}`);
+  if (rest[0] === "confirm" && wanted.length === 0 && !values.all)
+    fail("Name the documents, or --all");
+  for (const language of languages()) {
+    if (rest[0] === "confirm") confirmDocuments(language, ids);
+    const lock = readDocumentLock(language);
+    const problems = ids.flatMap((id) =>
+      checkDocument(id, language, lock).map((problem) => `  ${id}: ${problem}`),
+    );
+    console.log(`documents/${language}: ${ids.length} checked, ${problems.length} problem(s)`);
+    if (values.lang && problems.length > 0) console.log(problems.join("\n"));
+  }
+}
+
 function* answerFiles(target: string): Generator<string> {
   if (fs.statSync(target).isFile()) {
     yield target;
@@ -322,5 +345,6 @@ const commands: Record<string, () => void> = {
   check: () => apply(false),
   apply: () => apply(),
   confirm,
+  documents,
 };
-(commands[command ?? ""] ?? (() => fail("Commands: status, sync, pack, check, apply, confirm")))();
+(commands[command ?? ""] ?? (() => fail(`Commands: ${Object.keys(commands).join(", ")}`)))();
