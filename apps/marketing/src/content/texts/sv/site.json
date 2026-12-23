@@ -1,0 +1,47 @@
+{
+  "pages": {
+    "home": {
+      "title": "Classifyre – data governance med digital suveränitet",
+      "description": "Data governance med öppen källkod på egna servrar: hitta personuppgifter i databaser och filer, maskera dem i SQL, Power BI, Excel och AI-agenter via MCP.",
+      "keywords": {
+        "0": "data governance digital suveränitet",
+        "1": "plattform för dataprodukter öppen källkod",
+        "2": "dataprodukter data governance",
+        "3": "Bitol ODPS v1.1",
+        "4": "ODCS v3.2 datakontrakt",
+        "5": "behörighetsstyrning data governance",
+        "6": "data governance på egna servrar",
+        "7": "säkerhet på radnivå",
+        "8": "dynamisk datamaskering"
+      },
+      "howTo": "Så blir en tabell en dataprodukt"
+    }
+  },
+  "menu": {
+    "product": "Produkt",
+    "dataProducts": "Dataprodukter",
+    "access": "Behörighetsstyrning för data",
+    "automated": "Governance med automatiskt godkännande",
+    "crm": "Data governance för CRM",
+    "salesforce": "Data governance för Salesforce",
+    "sources": "Källor som stöds",
+    "incident": "Incidenthantering (tillägg)",
+    "allPosts": "Alla inlägg",
+    "articles": "Artiklar",
+    "cases": "Livedemo och praktikfall"
+  },
+  "tagline": "Plattform för data governance med digital suveränitet",
+  "faqMore": "Mer i dokumentationen",
+  "run": "Kör",
+  "footer": {
+    "governance": "Data governance",
+    "compare": "Jämför"
+  },
+  "brandLine": "Data governance med digital suveränitet",
+  "og": {
+    "kicker": "Data governance med digital suveränitet",
+    "home": "Bestäm vem som ser vad.\nDet gäller i varje fråga.",
+    "dataProducts": "Dataprodukter som\nhåller sina regler.",
+    "incident": "När känsliga data läcker,\nspåra det snabbt."
+  }
+}

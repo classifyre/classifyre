@@ -14,7 +14,7 @@
         "7": "Self-Hosted",
         "8": "dynamische Datenmaskierung"
       },
-      "howTo": "de"
+      "howTo": "So wird aus einer Tabelle ein Datenprodukt"
     },
     "privacy": {
       "title": "Datenschutz- & Cookie-Richtlinie | Classifyre",
@@ -131,7 +131,7 @@
     "speaksTo": "Spricht an",
     "systems": "Verbundene Systeme",
     "people": "Rollen in diesem Setup",
-    "proves": "Was dieser Workspace beweist",
+    "proves": "Was dieser Arbeitsbereich beweist",
     "jump": "Direkt im Live-Arbeitsbereich öffnen:",
     "open": "Live öffnen",
     "faq": "Häufige Fragen aus der Praxis",

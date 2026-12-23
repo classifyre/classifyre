@@ -1,0 +1,512 @@
+{
+  "layer": {
+    "title": "Ett lager mellan dina data och alla som behöver dem.",
+    "lede": "Classifyre är programvara med öppen källkod för data governance, och du kör den själv. Dina databaser blir kvar och dina verktyg blir kvar. Classifyre lägger sig emellan.",
+    "sourcesTitle": "Dina data stannar där de är",
+    "sourcesAll": "Alla {{n}} källor",
+    "toolsTitle": "Du behåller dina verktyg",
+    "tools": {
+      "0": {
+        "name": "Power BI, Tableau"
+      },
+      "1": {
+        "name": "Excel"
+      },
+      "2": {
+        "name": "SQL, notebooks"
+      },
+      "3": {
+        "name": "Claude, ChatGPT, Copilot"
+      }
+    },
+    "label": "Det här gör Classifyre",
+    "features": {
+      "0": {
+        "name": "Hittar personuppgifter",
+        "say": "Skannar tabeller, filer, wikier och supportärenden och märker ut namn, IBAN, lösenord och allt du själv definierar.",
+        "link": "Det här kan läsas"
+      },
+      "1": {
+        "name": "Styr vem som ser vad",
+        "say": "Rader och kolumner per grupp. Grupperna kommer från katalogtjänsten du redan har.",
+        "link": "Behörighetsstyrning för data"
+      },
+      "2": {
+        "name": "Paketerar dataprodukter",
+        "say": "Dataset med ägare, kontrakt och version, i en katalog där man begär åtkomst.",
+        "link": "Dataprodukter"
+      },
+      "3": {
+        "name": "Sätter agenter i arbete",
+        "say": "De svarar på ofarliga begäranden och åtgärdar misslyckade skanningar. Resten går till dig.",
+        "link": "Så godkänner agenter rutinfallen"
+      },
+      "4": {
+        "name": "Minns vem som läste vad",
+        "say": "Person, tabell, verktyg och tid. När något läcker utgår du från fakta.",
+        "link": "Incidenthantering"
+      }
+    },
+    "base": "Inloggning och grupper från Entra ID, Active Directory eller Okta",
+    "host": "Körs på dina servrar"
+  },
+  "chain": {
+    "title": "Följ en tabell längs bandet.",
+    "sceneLabel": "En konservburk av stål på ett löpande band. Den passerar tre maskiner som skannar den, trycker dess regler och förseglar den, och stannar där Power BI, SQL och en AI-agent läser från den.",
+    "label": "Stationer",
+    "play": "Spela upp",
+    "pause": "Pausa",
+    "machines": {
+      "0": "Skanning",
+      "1": "Regler",
+      "2": "Sigill"
+    },
+    "screens": {
+      "bi": "Power BI",
+      "sql": "SQL",
+      "ai": "AI-agent"
+    },
+    "question": "Vad är nytt i dag?",
+    "tables": {
+      "0": {
+        "name": "Ordrar",
+        "source": "PostgreSQL",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "kund",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "1": {
+            "key": "epost",
+            "found": "e-post",
+            "seen": "hashat"
+          },
+          "2": {
+            "key": "adress",
+            "found": "adress",
+            "seen": "helt maskerat"
+          },
+          "3": {
+            "key": "belopp",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "status",
+            "seen": "klartext"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "Analytiker",
+            "value": "maskerat"
+          },
+          "1": {
+            "key": "Ekonomi",
+            "value": "i klartext"
+          },
+          "2": {
+            "key": "AI-agenter",
+            "value": "som användaren"
+          },
+          "3": {
+            "key": "Alla andra",
+            "value": "begär åtkomst"
+          }
+        }
+      },
+      "1": {
+        "name": "Supportärenden",
+        "source": "Salesforce",
+        "owner": "Jonas Berg",
+        "columns": {
+          "0": {
+            "key": "kontakt",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "1": {
+            "key": "telefon",
+            "found": "telefon",
+            "seen": "fyra sista"
+          },
+          "2": {
+            "key": "meddelande",
+            "found": "kortnummer",
+            "seen": "rensat"
+          },
+          "3": {
+            "key": "produkt",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "status",
+            "seen": "klartext"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "Kundtjänst",
+            "value": "i klartext"
+          },
+          "1": {
+            "key": "Analytiker",
+            "value": "maskerat"
+          },
+          "2": {
+            "key": "AI-agenter",
+            "value": "som användaren"
+          },
+          "3": {
+            "key": "Alla andra",
+            "value": "begär åtkomst"
+          }
+        }
+      },
+      "2": {
+        "name": "Löner",
+        "source": "Oracle",
+        "owner": "Maria Costa",
+        "columns": {
+          "0": {
+            "key": "medarbetare",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "1": {
+            "key": "iban",
+            "found": "IBAN",
+            "seen": "fyra sista"
+          },
+          "2": {
+            "key": "personnr",
+            "found": "personnummer",
+            "seen": "spärrat"
+          },
+          "3": {
+            "key": "avdelning",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "period",
+            "seen": "klartext"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "HR",
+            "value": "i klartext"
+          },
+          "1": {
+            "key": "Ekonomi",
+            "value": "maskerat"
+          },
+          "2": {
+            "key": "AI-agenter",
+            "value": "som användaren"
+          },
+          "3": {
+            "key": "Alla andra",
+            "value": "begär åtkomst"
+          }
+        }
+      }
+    },
+    "others": {
+      "0": {
+        "name": "Leveranser",
+        "source": "Snowflake",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "forare",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "1": {
+            "key": "adress",
+            "found": "adress",
+            "seen": "helt maskerat"
+          },
+          "2": {
+            "key": "vikt",
+            "seen": "klartext"
+          },
+          "3": {
+            "key": "rutt",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "ankomst",
+            "seen": "klartext"
+          }
+        }
+      },
+      "1": {
+        "name": "Maskindata",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "maskin",
+            "seen": "klartext"
+          },
+          "1": {
+            "key": "operator",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "2": {
+            "key": "temperatur",
+            "seen": "klartext"
+          },
+          "3": {
+            "key": "fel",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "skift",
+            "seen": "klartext"
+          }
+        }
+      },
+      "2": {
+        "name": "Fakturor",
+        "source": "SQL Server",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "bolag",
+            "seen": "klartext"
+          },
+          "1": {
+            "key": "kontakt",
+            "found": "namn",
+            "seen": "helt maskerat"
+          },
+          "2": {
+            "key": "iban",
+            "found": "IBAN",
+            "seen": "fyra sista"
+          },
+          "3": {
+            "key": "belopp",
+            "seen": "klartext"
+          },
+          "4": {
+            "key": "forfaller",
+            "seen": "klartext"
+          }
+        }
+      }
+    },
+    "nothing": "inget",
+    "titles": {
+      "0": "En tabell",
+      "1": "Det här finns i den",
+      "2": "Det här ser analytiker",
+      "3": "Vem går i god för den?"
+    },
+    "owner": "Ägare",
+    "contract": "Kontrakt",
+    "tablesLabel": "Tabell på bandet",
+    "seal": "Certifierad",
+    "stations": {
+      "0": {
+        "name": "Källa",
+        "title": "Det börjar i ditt eget system.",
+        "say": "Classifyre läser tabellen där den ligger. Du behöver inte flytta den till ett annat datalager först.",
+        "facts": {
+          "0": "Databaser, lakehouse, filer, wikier, CRM-system",
+          "1": "Saknas någon? Skriv den i Python"
+        }
+      },
+      "1": {
+        "name": "Träffar",
+        "title": "Skanningen visar vad som finns i den.",
+        "say": "Den läser värdena, inte bara kolumnnamnen. Varje träff har en poäng och en motivering.",
+        "facts": {
+          "0": "42 typer av personuppgifter, plus nycklar och lösenord",
+          "1": "Dina egna: ett mönster, Python eller en AI-modell"
+        }
+      },
+      "2": {
+        "name": "Regler",
+        "title": "Ägaren bestämmer vem som ser vad.",
+        "say": "Kolumner med personuppgifter maskeras från och med nästa fråga. Grupperna får sina rader, så länge du vill.",
+        "facts": {
+          "0": "Maskeringen sker i själva frågan",
+          "1": "En behörighet kan ha ett slutdatum"
+        }
+      },
+      "3": {
+        "name": "Dataprodukt",
+        "title": "Den får namn, kontrakt och sigill.",
+        "say": "En tabell eller flera, sammanfogade med SQL eller byggda i dbt. Om innehållet blir inaktuellt lossnar sigillet av sig självt.",
+        "facts": {
+          "0": "Tabellernas ägare godkänner innan någon läser",
+          "1": "Nya versioner körs parallellt med den gamla"
+        }
+      },
+      "4": {
+        "name": "Användning",
+        "title": "Alla läser från samma adress.",
+        "say": "Var och en får sina egna rader och maskeringar, oavsett verktyg. En AI-agent får samma som personen som frågar.",
+        "facts": {
+          "0": "Dina verktyg ser en vanlig PostgreSQL-databas",
+          "1": "En MCP-server för AI-assistenter"
+        }
+      }
+    },
+    "spans": {
+      "0": {
+        "name": "Ägare och kontrakt"
+      },
+      "1": {
+        "name": "En logg över varje ändring och varje läsning"
+      }
+    }
+  },
+  "agents": {
+    "title": "Claude, ChatGPT eller din egen agent. Samma regler.",
+    "lede": "AI-assistenter ansluter via MCP, den öppna standarden för att ge AI tillgång till verktyg. Var och en arbetar med samma rättigheter som personen den hjälper, och får inte se en rad mer.",
+    "sceneLabel": "En liten stålrobot vid ett löpande band. Den läser en begäran på ett kort, stämplar det, och kortet vänds och visar svaret.",
+    "label": "Vilken AI?",
+    "who": {
+      "0": {
+        "name": "Claude",
+        "say": "Ge den en adress och en av dina token och fråga sedan med vanliga ord. Den läser dina tabeller med dina maskeringar på plats."
+      },
+      "1": {
+        "name": "ChatGPT",
+        "say": "Samma adress, samma regler. Copilot, Cursor och alla andra MCP-klienter ansluter på samma sätt."
+      },
+      "2": {
+        "name": "Din egen agent",
+        "say": "Bygg den i Classifyre med en mening eller två. Den vaknar när något händer och sköter rutinjobbet."
+      }
+    },
+    "prompt": "Godkänn begäranden om maskerad åtkomst på upp till 90 dagar. Lämna resten till mig.",
+    "promptLabel": "Det här säger du till den",
+    "switchLabel": "Får den agera på egen hand?",
+    "on": "Ja, den får agera",
+    "off": "Nej, den ger bara förslag",
+    "sensitive": "{{n}} av {{all}}",
+    "asks": {
+      "summary": "Sammanfatta {{t}} för den här veckan",
+      "summaryAnswer": "Varsågod",
+      "summaryNote": "Läst med Lenas rättigheter. Det står i loggen.",
+      "who": "Vem finns i {{t}}?",
+      "whoAnswer": "Namnen förblir maskerade",
+      "whoNote": "Lena får inte se dem, så det får inte Claude heller.",
+      "export": "Exportera {{t}} med alla namn",
+      "exportAnswer": "Utan namnen",
+      "exportNote": "Att fråga en AI är ingen väg runt maskeringen.",
+      "count": "Vilka kolumner i {{t}} är personuppgifter?",
+      "countNote": "Svaret kommer från skanningen, med motivering.",
+      "request": "Lena vill läsa {{t}}. Maskerat, 30 dagar.",
+      "requestAnswer": "Godkänt",
+      "requestNote": "Med slutdatum, i ditt namn och i loggen.",
+      "requestHeld": "Du bestämmer",
+      "requestHeldNote": "Den föreslår: godkänn. Du klickar.",
+      "clear": "Tom vill läsa {{t}} i klartext. Ingen motivering.",
+      "clearAnswer": "Du bestämmer",
+      "clearNote": "Du har bett den lämna sådana till dig.",
+      "scan": "Nattens skanning misslyckades. Fel port.",
+      "scanAnswer": "Åtgärdat",
+      "scanNote": "Porten är rättad, anslutningen testad, skanningen igång.",
+      "scanHeldNote": "Den hittade den felaktiga porten. Du rättar den."
+    },
+    "facts": {
+      "0": {
+        "title": "Dina rättigheter, inget utöver",
+        "say": "Förlorar en person en roll, förlorar personens AI den också."
+      },
+      "1": {
+        "title": "Allt loggas",
+        "say": "Vilken AI som läste vilken tabell, för vem och när."
+      },
+      "2": {
+        "title": "Du väljer modell",
+        "say": "Claude, Gemini, OpenAI eller en modell du kör själv."
+      }
+    },
+    "link": "Så godkänner agenter rutinfallen"
+  },
+  "cases": {
+    "title": "Tre problem du kanske känner igen.",
+    "label": "Välj ett problem",
+    "sceneLabel": "Föremål på ett löpande band: ett supportärende där kortnumret och telefonnumret täcks av svarta block, två kundposter som visar sig vara samma person och en låda med filer där en lampa hittar kopiorna.",
+    "items": {
+      "0": {
+        "name": "Kortnummer i supportärenden",
+        "say": "Folk skriver vad som helst i Salesforce. Classifyre hittar numren mitt i texten och döljer bara dem, så att resten går att använda.",
+        "link": "Data governance för Salesforce"
+      },
+      "1": {
+        "name": "Samma kund i två CRM-system",
+        "say": "Samma adress ger samma kod. Dina analytiker kan matcha Salesforce mot HubSpot utan att någonsin läsa en e-postadress.",
+        "link": "Data governance för CRM"
+      },
+      "2": {
+        "name": "En kundlista har läckt",
+        "say": "Classifyre hittar de andra kopiorna i dina system. Du samlar dem i ett ärende och ser vilka som hade läst tabellen.",
+        "link": "Hantera dataläckor"
+      }
+    },
+    "scene": {
+      "note": {
+        "0": "Hej, mitt kort",
+        "2": "debiterades två gånger.",
+        "3": "Ring [+31 20 555 0142]"
+      },
+      "crms": {
+        "0": "Salesforce",
+        "1": "HubSpot"
+      },
+      "emails": {
+        "0": "emma@example.com",
+        "1": "Emma@Example.com"
+      },
+      "same": "Samma person",
+      "files": {
+        "0": {
+          "name": "Avtal"
+        },
+        "1": {
+          "name": "Kunder"
+        },
+        "2": {
+          "name": "Foton"
+        },
+        "3": {
+          "name": "Kunder 2"
+        },
+        "4": {
+          "name": "Meny"
+        },
+        "5": {
+          "name": "Kundbackup"
+        }
+      }
+    },
+    "compare": "Tittar du redan på ett annat verktyg?",
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview"
+      },
+      "1": {
+        "name": "DataHub, OpenMetadata"
+      },
+      "2": {
+        "name": "Unity Catalog"
+      },
+      "3": {
+        "name": "Immuta"
+      },
+      "4": {
+        "name": "Delta Sharing"
+      }
+    }
+  }
+}

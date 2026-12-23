@@ -42,11 +42,15 @@ export const GLOSSARY = raw as unknown as Glossary;
 export const LABEL_WORDS = 6;
 
 const cache = new Map<string, RegExp>();
+/** `\b` that knows accented letters: "Enquêtes" does not contain the word "tes". */
+const LETTER = "[\\p{L}\\p{N}_]";
+const EDGE = `(?:(?<!${LETTER})(?=${LETTER})|(?<=${LETTER})(?!${LETTER}))`;
+
 function regex(pattern: string, flags: string): RegExp {
   const id = `${flags}/${pattern}`;
   let found = cache.get(id);
   if (!found) {
-    found = new RegExp(pattern, flags);
+    found = new RegExp(pattern.replaceAll("\\b", EDGE), flags);
     cache.set(id, found);
   }
   return found;

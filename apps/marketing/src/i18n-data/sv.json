@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "product": "Produkt",
+    "get": "Installera",
+    "sources": "Källor",
+    "support": "Support",
+    "blog": "Blogg",
+    "overview": "Alla inlägg",
+    "articles": "Artiklar",
+    "cases": "Praktikfall",
+    "documentation": "Dokumentation",
+    "getCta": "Installera",
+    "showcase": "Livedemo",
+    "githubLabel": "Classifyre på GitHub"
+  },
+  "footer": {
+    "tagline": "Data governance med digital suveränitet",
+    "blurb": "Heltäckande data governance med digital suveränitet för systemen du redan kör. Anslut dina källor, klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera dataprodukter under styrda former och ge teamen direkt åtkomst via SQL, Power BI och Excel. Varje gång en tabell läses med SQL loggas det.",
+    "navHeading": "Navigering",
+    "navHome": "Startsida",
+    "navAbout": "Om oss",
+    "navGet": "Installera",
+    "navSources": "Källor",
+    "navSupport": "Support och anpassning",
+    "navBlog": "Blogg",
+    "navDocumentation": "Dokumentation",
+    "navShowcase": "Livedemo",
+    "navGithub": "GitHub",
+    "legalHeading": "Juridik och kontakt",
+    "security": "Säkerhet",
+    "privacy": "Integritets- och cookiepolicy",
+    "imprint": "Juridisk information",
+    "releaseNotes": "Versionsnyheter",
+    "cookieSettings": "Cookieinställningar",
+    "contact": "Kontakt",
+    "madeIn": "Utvecklat i Österrike",
+    "baselineTagline": "Utvecklat i Österrike · Apache-2.0 · Används i hela världen",
+    "topicsHeading": "Governance och jämförelser"
+  },
+  "cookie": {
+    "message": "Vi använder analyscookies för att se vilka sidor som läses, inget annat. Inga annonser, ingen profilering, ingen försäljning av data. Webbplatsen fungerar precis likadant om du tackar nej.",
+    "policyLabel": "Integritets- och cookiepolicy",
+    "accept": "Godkänn",
+    "decline": "Neka",
+    "regionLabel": "Cookies",
+    "ariaLabel": "Samtycke till cookies"
+  },
+  "blog": {
+    "caseFile": "Praktikfall",
+    "article": "Blogg",
+    "openCaseFile": "Öppna praktikfallet",
+    "readArticle": "Läs artikeln",
+    "backToOverview": "Tillbaka till alla inlägg"
+  },
+  "catalog": {
+    "heading": "Källkatalog",
+    "subheading": "Välj konnektor efter kategori",
+    "matches": "Matchningar",
+    "sources": "Källor",
+    "searchPlaceholder": "Sök källor, kategorier eller funktioner",
+    "clear": "Rensa",
+    "queryable": "Kör SQL-frågor",
+    "queryableHint": "Classifyre skannar källan och låter användare ställa SQL-frågor mot den: maskerat, åtkomststyrt och loggat.",
+    "scanOnly": "Bara skanning",
+    "scanOnlyHint": "Classifyre skannar källan. Den går inte att fråga med SQL än.",
+    "emptyTitle": "Inga källor hittades",
+    "emptyDescription": "Prova ett annat sökord, som SQL, BI, webb eller chatt."
+  },
+  "docker": {
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "copyCommand": "Kopiera kommandot",
+    "notes": [
+      "appen, API:et och den här dokumentationen",
+      "SQL-anslutningar för Power BI, Excel, psql (inte 5432: den används av containerns egen PostgreSQL)",
+      "Postgres behöver det; standardvärdet är för litet",
+      "dina data",
+      "skanningsloggar + nyckel för inloggningsuppgifter",
+      "överlever uppgraderingar"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Byt tema"
+  },
+  "liveCase": {
+    "ariaLabel": "Öppna arbetsytan {{caseName}} i Classifyres livedemo (öppnas i en ny flik)",
+    "liveNamespace": "Arbetsyta i livedemon · pausad och skrivskyddad, inget konto behövs",
+    "inspect": "Öppna {{caseName}} live",
+    "open": "Öppna arbetsytan",
+    "openLive": "Öppna arbetsytan live",
+    "requestLabel": "Arbetsyta på begäran",
+    "requestTitle": "Be oss om {{caseName}}",
+    "requestAction": "Mejla oss",
+    "requestPill": "Begär åtkomst",
+    "requestAriaLabel": "Begär åtkomst till {{caseName}}: mejla contact@classifyre.com"
+  },
+  "evidence": {
+    "ariaLabel": "Flödet i Classifyre: källor blir tillgångar, detektorer ger träffar, träffar leder till bevakningar och dubbletter, och båda samlas i ärenden – med Autopilot som arbetar i utredningshalvan",
+    "autopilotSide": "HÄR ARBETAR AUTOPILOT",
+    "nodes": {
+      "sources": {
+        "label": "KÄLLOR",
+        "sub": "databaser · filer · saas"
+      },
+      "assets": {
+        "label": "TILLGÅNGAR",
+        "sub": "objekt + metadata"
+      },
+      "detectors": {
+        "label": "DETEKTORER",
+        "sub": "inbyggda + dina egna"
+      },
+      "findings": {
+        "label": "TRÄFFAR",
+        "sub": "de viktigaste först"
+      },
+      "inquiries": {
+        "label": "BEVAKNINGAR",
+        "sub": "stående frågor"
+      },
+      "duplicates": {
+        "label": "DUBBLETTER",
+        "sub": "söks efter varje skanning"
+      },
+      "cases": {
+        "label": "ÄRENDEN",
+        "sub": "bevis + hypoteser"
+      }
+    }
+  },
+  "matchWeight": {
+    "title": "Matchningsvikt",
+    "perfect": "Perfekt matchning = 1,00",
+    "barsPrefix": "summan av staplarna nedan är ",
+    "weight": "vikt",
+    "footerA": "Till vänster om linjen står bevis ",
+    "footerEm": "mot",
+    "footerB": ": en adress och ett telefonnummer på den ena tillgången som saknas på den andra. De ingår i summan och utelämnas inte."
+  },
+  "share": {
+    "share": "Dela",
+    "shareThis": "Dela praktikfallet",
+    "filedUnder": "Kategori",
+    "x": "Dela på X",
+    "linkedIn": "Dela på LinkedIn",
+    "email": "Dela via e-post",
+    "copy": "Kopiera länk",
+    "copied": "Länken är kopierad"
+  },
+  "chrome": {
+    "tocTitle": "På den här sidan",
+    "backToTop": "Till toppen",
+    "language": "Språk"
+  },
+  "site": {
+    "title": "Classifyre – data governance med digital suveränitet",
+    "description": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "websiteDescription": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, filtrera rader och maskera kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "blogDescription": "Produktnyheter, artiklar om arkitektur för data governance, installationsguider och genomgångar av detektorer från Classifyre.",
+    "orgDescription": "Classifyre utvecklar en plattform för data governance med digital suveränitet, under Apache-2.0. Den är byggd i Österrike enligt europeiska normer för integritet och säkerhet och används av organisationer i Europa, Nordamerika och resten av världen."
+  },
+  "findingTags": [
+    "läckt e-post",
+    "kreditkort",
+    "felaktigt saldo",
+    "exponerad hemlighet",
+    "fel adress",
+    "läckt inloggning",
+    "insolvens",
+    "obetald faktura",
+    "utgånget avtal",
+    "sanktionerat företag",
+    "inaktuell export",
+    "herrelöst konto",
+    "samtycke saknas",
+    "dubblett av leverantör"
+  ],
+  "closingBoard": {
+    "exhibitA": "Maskerat som standard",
+    "confirmed": "Varje tabelläsning med SQL loggas"
+  },
+  "caseGraph": {
+    "ariaLabel": "Ärendegraf för ärende 42, hemligstämplat material som läckt via e-post: hypoteser om avsändare och konsekvenser kopplade till träffar för e-post, identitet, sekretessmarkering och dubbletter, med en analytikers koppling och markering för Autopilot",
+    "analystLink": "AV ANALYTIKER",
+    "duplicateMatch": "DUBBLETT · SKICKAD FIL = INTERN FIL",
+    "caseOpen": "ÄRENDE #42 · ÖPPET",
+    "caseTitle": "Hemligt material läckt via e-post",
+    "hypothesis1": "HYPOTES 1",
+    "hypothesis1Text": "Avsändare spårad: A. Novak",
+    "hypothesis2": "HYPOTES 2",
+    "hypothesis2Text": "214 poster exponerade",
+    "autopilot": "AV AUTOPILOT"
+  },
+  "governanceTags": [
+    "grupp: sälj nord",
+    "entra id-grupper synkade",
+    "radfilter: nord",
+    "ekonomi: klartext till 30 juni",
+    "analytiker: 90 dagar",
+    "iban hittat 0,99",
+    "personnummer klassificerat",
+    "kolumn maskerad",
+    "hemlighet dold",
+    "ägare: ekonomi",
+    "steward utsedd",
+    "dataprodukt delad",
+    "ordrar + kunder",
+    "maskering som lägstanivå",
+    "power bi via odbc",
+    "excel anslutet",
+    "mcp-läsning loggad",
+    "läsning loggad"
+  ]
+}

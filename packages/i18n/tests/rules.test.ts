@@ -101,6 +101,9 @@ describe("a translation", () => {
   test("uses one form of address", () => {
     expect(rulesFor("Your file", "Das ist Ihr Ordner")).toEqual([]);
     expect(rulesFor("Your file", "Das ist dein Ordner")).toEqual(["style"]);
+    // An accented letter does not end a word.
+    expect(rulesFor("Your file", "Der Name ist Ändu")).toEqual([]);
+    expect(rulesFor("Your file", "Der Name ist édu")).toEqual([]);
   });
 
   test("is not English, except names and shared words", () => {

@@ -2020,7 +2020,7 @@
       "say": {
         "de": "eigener Detektor",
         "es": "detector personalizado",
-        "it": "detector personalizzato",
+        "it": "rilevatore personalizzato",
         "fr": "détecteur personnalisé",
         "sv": "egen detektor"
       },
@@ -2041,7 +2041,7 @@
         "es": "conector",
         "it": "connettore",
         "fr": "connecteur",
-        "sv": "anslutning"
+        "sv": "konnektor"
       },
       "soft": true
     },
@@ -2473,36 +2473,117 @@
       "xoxb"
     ],
     "es": [
+      "123456789:AA…",
       "auto",
+      "Blog",
+      "Cookies",
+      "Error",
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
       "main",
+      "Manual",
       "min",
-      "xoxb",
-      "123456789:AA…"
+      "no",
+      "Pipeline",
+      "Spam",
+      "SQL, notebooks",
+      "xoxb"
     ],
     "it": [
+      "123456789:AA…",
+      "Asset",
       "auto",
+      "Blog",
+      "Cookies",
+      "Dashboard",
+      "DB_HOST=10.0.0.12\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\npassword=winter-2026\nowner=ops@example.com",
+      "Email",
+      "email",
+      "Governance",
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "Home",
+      "iban",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "live",
       "main",
       "min",
-      "xoxb",
-      "123456789:AA…"
+      "no",
+      "Owner",
+      "Password",
+      "Pipeline",
+      "Spam",
+      "SQL, notebooks",
+      "xoxb"
     ],
     "fr": [
+      "123456789:AA…",
+      "Action",
+      "Actions",
+      "Agents",
+      "Articles",
       "auto",
+      "Blog",
+      "Contact",
+      "contact",
+      "Cookies",
+      "Description",
+      "Documentation",
+      "email",
+      "Finance",
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "Importance",
+      "Infrastructure",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
+      "Licence",
+      "machine",
       "main",
+      "message",
       "min",
-      "xoxb",
-      "123456789:AA…"
+      "Notes",
+      "Photos",
+      "Pipeline",
+      "Routine",
+      "Scan",
+      "Scan + SQL",
+      "Scans",
+      "Secrets",
+      "Signal",
+      "Source",
+      "SOURCES",
+      "Sources",
+      "Spam",
+      "SQL, notebooks",
+      "Support",
+      "temperature",
+      "Type",
+      "xoxb"
     ],
     "sv": [
+      "123456789:AA…",
       "auto",
+      "Blog",
+      "Cookies",
       "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "iban",
+      "Lakehouses",
+      "LF / Bitol ODPS v1.1 · ODCS v3.2",
       "main",
       "min",
-      "xoxb",
-      "123456789:AA…"
+      "operator",
+      "Pipeline",
+      "power bi via odbc",
+      "Signal",
+      "Spam",
+      "SQL, notebooks",
+      "Status",
+      "status",
+      "Support",
+      "xoxb"
     ]
   },
   "never": {
@@ -2573,9 +2654,34 @@
       "topics.topics.datahub-openmetadata-comparison.comparison.tradeoffs.usPros.heading": "\"leads\" is the verb, not a lead.",
       "imprint.rows.0.0": "\"Medieninhaber\" is the legal term."
     },
-    "es": {},
-    "it": {},
-    "fr": {},
-    "sv": {}
+    "es": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "landing.faq.items.2.a": "Microsoft Purview Data Governance is a name."
+    },
+    "it": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "findingTags.9": "\"sanctioned entity\" is a company here.",
+      "landing.faq.items.4.a": "\"oscurate\" is the mask, not a bad word for hidden."
+    },
+    "fr": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "home.chain.tables.1.name": "Support cases are \"tickets\", not cases in the app.",
+      "home.cases.items.0.name": "Support cases are \"tickets\", not cases in the app.",
+      "site.menu.automated": "\"Gouvernance par exception\", after \"management par exception\".",
+      "landing.faq.items.11.linkLabel": "\"Gouvernance par exception\", after \"management par exception\".",
+      "site.pages.home.keywords.1": "What people type into a search engine.",
+      "landing.faq.items.2.a": "Microsoft Purview Data Governance is a name."
+    },
+    "sv": {
+      "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
+      "nav.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "blog.caseFile": "A published case study (\"praktikfall\"), not a case in the app.",
+      "blog.openCaseFile": "A published case study (\"praktikfall\"), not a case in the app.",
+      "share.shareThis": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.menu.cases": "A published case study (\"praktikfall\"), not a case in the app.",
+      "site.menu.access": "\"Behörighetsstyrning\" is the established term people search for.",
+      "home.layer.features.1.link": "\"Behörighetsstyrning\" is the established term people search for.",
+      "findingTags.9": "\"sanctioned entity\" is a company here."
+    }
   }
 }

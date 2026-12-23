@@ -1,0 +1,47 @@
+{
+  "pages": {
+    "home": {
+      "title": "Classifyre – Plataforma soberana de gobierno del dato",
+      "description": "Gobierno del dato open source en tus servidores: detecta datos personales en bases de datos y archivos, y enmascáralos en SQL, Power BI, Excel e IA por MCP.",
+      "keywords": {
+        "0": "gobierno de datos soberano",
+        "1": "plataforma de productos de datos open source",
+        "2": "gobierno de productos de datos",
+        "3": "Bitol ODPS v1.1",
+        "4": "contratos de datos ODCS v3.2",
+        "5": "gobierno del acceso a los datos",
+        "6": "gobierno de datos on-premise",
+        "7": "seguridad a nivel de fila",
+        "8": "enmascaramiento dinámico de datos"
+      },
+      "howTo": "Cómo una tabla se convierte en producto de datos"
+    }
+  },
+  "menu": {
+    "product": "Producto",
+    "dataProducts": "Productos de datos",
+    "access": "Gobierno del acceso a los datos",
+    "automated": "Gobierno con aprobación por excepción",
+    "crm": "Gobierno del dato en el CRM",
+    "salesforce": "Gobierno del dato en Salesforce",
+    "sources": "Fuentes compatibles",
+    "incident": "Respuesta a incidentes (complemento)",
+    "allPosts": "Todas las publicaciones",
+    "articles": "Artículos",
+    "cases": "Demo en vivo y casos"
+  },
+  "tagline": "Plataforma soberana de gobierno del dato",
+  "faqMore": "Más en la documentación",
+  "run": "Ejecutar",
+  "footer": {
+    "governance": "Gobierno del dato",
+    "compare": "Comparativas"
+  },
+  "brandLine": "Gobierno del dato soberano",
+  "og": {
+    "kicker": "Plataforma soberana de gobierno del dato",
+    "home": "Decide quién ve qué.\nSe aplica en cada consulta.",
+    "dataProducts": "Productos de datos que\nhacen cumplir sus reglas.",
+    "incident": "Si se filtran datos sensibles,\nsigue el rastro cuanto antes."
+  }
+}

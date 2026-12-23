@@ -1,0 +1,297 @@
+{
+  "scan": {
+    "title": "Collez un texte. Voyez ce qu’il contient.",
+    "lede": "Une colonne « notes » peut contenir n’importe quoi. Classifyre lit donc les valeurs, pas seulement les noms. Essayez le principe ici : cette zone fonctionne dans votre navigateur et n’envoie rien.",
+    "examples": {
+      "0": {
+        "name": "Un ticket de support",
+        "text": "Bonjour, ici Emma Clarke. Merci de rembourser sur FR14 2004 1010 0505 0001 3M02 606, pas sur mon ancienne carte 4111 1111 1111 1111. Vous pouvez me joindre à emma@example.com ou au +33 1 99 00 01 42.\n\nCommande numéro 4111 1111 1111 1112"
+      },
+      "1": {
+        "name": "Un fichier de configuration",
+        "text": "DB_HOST=10.0.0.12\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\npassword=hiver-2026\nowner=ops@example.com"
+      },
+      "2": {
+        "name": "Un export de table",
+        "text": "17;Lucas Martin;rappeler au +33 1 99 00 01 88\n18;Sofia Rossi;IBAN FR76 3000 6000 0112 3456 7890 189\n19;Noah Jensen;IBAN FR14 2004 1010 0505 0001 3M02 607"
+      }
+    },
+    "examplesLabel": "Partir d’un exemple",
+    "inputLabel": "Texte à vérifier",
+    "outputLabel": "Ce qui a été trouvé",
+    "count": {
+      "one": "1 détection",
+      "other": "{{n}} détections"
+    },
+    "nothing": "Rien trouvé. Essayez une adresse e-mail ou un IBAN.",
+    "kinds": {
+      "iban": {
+        "name": "IBAN",
+        "why": "La clé de contrôle est bonne."
+      },
+      "card": {
+        "name": "Numéro de carte",
+        "why": "Le chiffre de contrôle est bon."
+      },
+      "email": {
+        "name": "E-mail",
+        "why": "Une adresse complète."
+      },
+      "phone": {
+        "name": "Téléphone",
+        "why": "Un numéro international."
+      },
+      "ssn": {
+        "name": "Numéro de sécurité sociale américain",
+        "why": "Un numéro qui peut être attribué."
+      },
+      "cloudKey": {
+        "name": "Clé cloud",
+        "why": "Commence comme une clé AWS et en a la longueur."
+      },
+      "token": {
+        "name": "Token GitHub",
+        "why": "Commence comme un token GitHub et en a la longueur."
+      },
+      "password": {
+        "name": "Mot de passe",
+        "why": "C’est écrit juste devant."
+      }
+    },
+    "lookalike": "Ça y ressemble, mais la clé de contrôle est fausse. On n’y touche pas.",
+    "factsTitle": "Les vrais détecteurs vont plus loin",
+    "facts": {
+      "0": {
+        "small": "types de données personnelles, de 10 pays et zones"
+      },
+      "1": {
+        "big": "Secrets",
+        "small": "clés, tokens et mots de passe dans les fichiers et les tables"
+      },
+      "2": {
+        "big": "Les vôtres",
+        "small": "numéros de client, noms de projet : avec une regex, du Python ou un modèle d’IA local"
+      }
+    },
+    "more": "En savoir plus sur les détecteurs"
+  },
+  "masks": {
+    "title": "Cachez la valeur. Gardez son utilité.",
+    "lede": "Un masque agit dans la requête : aucun filtre, aucune jointure ne le contourne. Choisissez-en un et voyez ce qu’un analyste peut encore faire.",
+    "label": "Choisir un masque pour la colonne IBAN",
+    "column": "iban",
+    "gone": "Colonne inexistante",
+    "questions": {
+      "0": "La lire",
+      "1": "L’utiliser dans une jointure",
+      "2": "Compter les valeurs distinctes",
+      "3": "S’en servir pour trouver un client"
+    },
+    "clearLabel": "Qui voit encore la vraie valeur",
+    "kinds": {
+      "0": {
+        "name": "En clair",
+        "say": "Aucun masque. Très bien pour une ville, pas pour un numéro de compte.",
+        "clear": "Toute personne autorisée à interroger la table."
+      },
+      "1": {
+        "name": "4 derniers",
+        "say": "Assez pour confirmer un compte au téléphone.",
+        "clear": "Les personnes autorisées à lire en clair, le propriétaire et les data stewards."
+      },
+      "2": {
+        "name": "Occulté",
+        "say": "La colonne est là, pas son contenu.",
+        "clear": "Les personnes autorisées à lire en clair, le propriétaire et les data stewards."
+      },
+      "3": {
+        "name": "Haché",
+        "say": "La même valeur donne toujours le même code. On peut joindre et compter les clients sans savoir qui ils sont.",
+        "clear": "Les personnes autorisées à lire en clair, le propriétaire et les data stewards."
+      },
+      "4": {
+        "name": "Caché",
+        "say": "La colonne n’apparaît pas dans la table. La demander par son nom renvoie une erreur.",
+        "clear": "Les personnes autorisées à lire en clair, le propriétaire et les data stewards."
+      },
+      "5": {
+        "name": "Restreint",
+        "say": "Pour un numéro de sécurité sociale : caché même aux personnes qui peuvent lire le reste de la table en clair.",
+        "clear": "Seulement le propriétaire et les data stewards."
+      }
+    },
+    "yes": "oui",
+    "no": "non",
+    "rows": "Même principe pour les lignes. Une règle donne à l’agence de Lyon ses clients lyonnais. Sans règle pour votre groupe, vous n’obtenez aucune ligne.",
+    "note": "Masquer n’est pas anonymiser : en lisant les autres colonnes, on peut parfois deviner de qui il s’agit.",
+    "more": "En savoir plus sur les accès et les masques"
+  },
+  "start": {
+    "title": "Quel outil utilisez-vous aujourd’hui ?",
+    "lede": "Trouvez votre situation. Chaque réponse dit quand Classifyre convient, et quand l’autre outil est le meilleur choix.",
+    "toolsTitle": "Un outil de gouvernance ou de partage",
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview"
+      },
+      "1": {
+        "name": "DataHub ou OpenMetadata"
+      },
+      "2": {
+        "name": "Unity Catalog"
+      },
+      "3": {
+        "name": "Immuta"
+      },
+      "4": {
+        "name": "Delta Sharing"
+      }
+    },
+    "topicsTitle": "Pas encore d’outil, mais un problème",
+    "topics": {
+      "0": {
+        "name": "Tout le monde peut tout lire"
+      },
+      "1": {
+        "name": "Les demandes d’accès s’accumulent"
+      },
+      "2": {
+        "name": "Nous exportons depuis Salesforce"
+      },
+      "3": {
+        "name": "Nous avons plusieurs CRM"
+      },
+      "4": {
+        "name": "Personne ne se fie aux tables"
+      },
+      "5": {
+        "name": "Il y a eu une fuite"
+      }
+    },
+    "more": "Exemples par secteur"
+  },
+  "run": {
+    "title": "Essayez-le sur votre ordinateur.",
+    "lede": "Une seule commande lance tout. Pas d’inscription, pas de clé de licence, rien de bloqué.",
+    "steps": {
+      "0": "Exécutez cette commande. Il vous faut Docker.",
+      "1": "Ouvrez localhost:3000 et connectez-vous avec l’identifiant classifyre et le mot de passe classifyre. Vous en choisissez aussitôt un nouveau.",
+      "2": "Connectez une source et lancez un scan. Les détections montrent ce qui a besoin d’une règle."
+    },
+    "clusterTitle": "Puis passez sur votre cluster",
+    "clusterSay": "Le même logiciel, installé avec Helm sur Kubernetes ou OpenShift : dans vos locaux ou dans votre propre compte cloud.",
+    "askTitle": "Un doute ?",
+    "askSay": "Parlez-nous de vos sources, de votre annuaire ou d’une installation que la doc ne couvre pas. Vous aurez une réponse honnête, même si c’est non.",
+    "ask": "Poser une question",
+    "guide": "Guide d’installation",
+    "github": "Code sur GitHub",
+    "fyreAlt": "Mr. Fyre fait signe de la main"
+  },
+  "drums": {
+    "label": "Choisir un type de système",
+    "sceneLabel": "Des fûts en acier aux logos de bases de données, lakehouses, espaces de fichiers et applications métier arrivent sur un tapis roulant. Une lampe les éclaire un à un, et un panneau indique ce que Classifyre peut faire avec chacun.",
+    "scan": "Scan",
+    "sql": "Scan + SQL",
+    "families": {
+      "0": {
+        "name": "Bases de données",
+        "say": "Classifyre lit les tables là où elles sont et échantillonne les valeurs, au lieu de s’arrêter aux noms de colonnes.",
+        "drums": {
+          "0": {
+            "name": "PostgreSQL"
+          },
+          "1": {
+            "name": "SQL Server"
+          },
+          "2": {
+            "name": "Oracle"
+          },
+          "3": {
+            "name": "MySQL"
+          },
+          "4": {
+            "name": "MongoDB"
+          }
+        }
+      },
+      "1": {
+        "name": "Lakehouses",
+        "say": "Tables Iceberg, Delta et Parquet comprises. Rien n’est d’abord copié dans Classifyre.",
+        "drums": {
+          "0": {
+            "name": "Snowflake"
+          },
+          "1": {
+            "name": "Databricks"
+          },
+          "2": {
+            "name": "BigQuery"
+          },
+          "3": {
+            "name": "Iceberg"
+          },
+          "4": {
+            "name": "Trino"
+          }
+        }
+      },
+      "2": {
+        "name": "Stockage de fichiers",
+        "say": "Documents, feuilles de calcul et exports sont ouverts et lus, même ceux que tout le monde a oubliés.",
+        "drums": {
+          "1": {
+            "name": "Azure Blob"
+          },
+          "2": {
+            "name": "Google Cloud"
+          },
+          "3": {
+            "name": "Dropbox"
+          },
+          "4": {
+            "name": "Répertoire"
+          }
+        }
+      },
+      "3": {
+        "name": "CRM",
+        "say": "Objets standard et personnalisés, y compris ce qui a été saisi dans les champs de texte libre.",
+        "drums": {
+          "0": {
+            "name": "Salesforce"
+          },
+          "1": {
+            "name": "HubSpot"
+          },
+          "2": {
+            "name": "Dynamics"
+          },
+          "3": {
+            "name": "Attio"
+          }
+        }
+      },
+      "4": {
+        "name": "Wikis, tickets et code",
+        "say": "Un mot de passe dans une page de wiki, une clé d’API dans un commit : le scan les trouve aussi.",
+        "drums": {
+          "0": {
+            "name": "Confluence"
+          },
+          "1": {
+            "name": "Jira"
+          },
+          "2": {
+            "name": "Git"
+          },
+          "3": {
+            "name": "Microsoft 365"
+          },
+          "4": {
+            "name": "Kafka"
+          }
+        }
+      }
+    }
+  }
+}

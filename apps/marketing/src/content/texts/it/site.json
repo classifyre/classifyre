@@ -1,0 +1,47 @@
+{
+  "pages": {
+    "home": {
+      "title": "Classifyre – Piattaforma di data governance sovrana",
+      "description": "Data governance open source sui tuoi server: trova i dati personali in database e file e li maschera live in SQL, Power BI, Excel e agenti AI via MCP.",
+      "keywords": {
+        "0": "data governance e sovranità dei dati",
+        "1": "piattaforma data product open source",
+        "2": "data product governati",
+        "3": "Bitol ODPS v1.1",
+        "4": "data contract ODCS v3.2",
+        "5": "governance degli accessi ai dati",
+        "6": "data governance self-hosted",
+        "7": "sicurezza a livello di riga",
+        "8": "mascheramento dinamico dei dati"
+      },
+      "howTo": "Come una tabella diventa un data product"
+    }
+  },
+  "menu": {
+    "product": "Prodotto",
+    "dataProducts": "Data product",
+    "access": "Governance degli accessi ai dati",
+    "automated": "Governance con approvazione per eccezioni",
+    "crm": "Data governance per il CRM",
+    "salesforce": "Data governance per Salesforce",
+    "sources": "Sorgenti supportate",
+    "incident": "Gestione degli incidenti (add-on)",
+    "allPosts": "Tutte le pubblicazioni",
+    "articles": "Articoli",
+    "cases": "Showcase live e casi"
+  },
+  "tagline": "Piattaforma di data governance sovrana",
+  "faqMore": "Altro nella documentazione",
+  "run": "Esegui",
+  "footer": {
+    "governance": "Governance",
+    "compare": "Confronti"
+  },
+  "brandLine": "Data governance sovrana",
+  "og": {
+    "kicker": "Piattaforma di data governance sovrana",
+    "home": "Decidi chi vede cosa.\nE vale per ogni query.",
+    "dataProducts": "Data product che fanno\nrispettare le loro regole.",
+    "incident": "Se trapelano dati sensibili,\nricostruisci subito i fatti."
+  }
+}

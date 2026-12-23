@@ -24,7 +24,7 @@ export const en = {
         "row-level security",
         "dynamic data masking",
       ],
-      howTo: "en",
+      howTo: "How a table becomes a Data Product",
     },
     privacy: {
       title: "Privacy & Cookie Policy | Classifyre",

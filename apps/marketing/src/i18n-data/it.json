@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "product": "Prodotto",
+    "get": "Installazione",
+    "sources": "Sorgenti",
+    "support": "Supporto",
+    "blog": "Blog",
+    "overview": "Tutte le pubblicazioni",
+    "articles": "Articoli",
+    "cases": "Casi",
+    "documentation": "Documentazione",
+    "getCta": "Installa",
+    "showcase": "Showcase live",
+    "githubLabel": "Classifyre su GitHub"
+  },
+  "footer": {
+    "tagline": "Data governance sovrana",
+    "blurb": "Data governance sovrana end-to-end per i sistemi che usi già. Collega le sorgenti, classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e dai ai team accesso live via SQL, Power BI ed Excel. Ogni lettura di tabella via SQL finisce nel log.",
+    "navHeading": "Navigazione",
+    "navHome": "Home",
+    "navAbout": "Chi siamo",
+    "navGet": "Installazione",
+    "navSources": "Sorgenti",
+    "navSupport": "Supporto e personalizzazione",
+    "navBlog": "Blog",
+    "navDocumentation": "Documentazione",
+    "navShowcase": "Showcase live",
+    "navGithub": "GitHub",
+    "legalHeading": "Note legali e contatti",
+    "security": "Sicurezza",
+    "privacy": "Privacy e cookie policy",
+    "imprint": "Note legali",
+    "releaseNotes": "Note di rilascio",
+    "cookieSettings": "Impostazioni dei cookie",
+    "contact": "Contatti",
+    "madeIn": "Sviluppato in Austria",
+    "baselineTagline": "Sviluppato in Austria · Apache-2.0 · In uso in tutto il mondo",
+    "topicsHeading": "Governance e confronti"
+  },
+  "cookie": {
+    "message": "Usiamo cookie analitici per capire quali pagine vengono lette, nient’altro. Niente pubblicità, niente profilazione, nessun dato venduto. Se rifiuti, il sito funziona esattamente allo stesso modo.",
+    "policyLabel": "Privacy e cookie policy",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "regionLabel": "Cookie",
+    "ariaLabel": "Consenso ai cookie"
+  },
+  "blog": {
+    "caseFile": "Caso",
+    "article": "Blog",
+    "openCaseFile": "Apri il caso",
+    "readArticle": "Leggi l’articolo",
+    "backToOverview": "Torna a tutte le pubblicazioni"
+  },
+  "catalog": {
+    "heading": "Catalogo delle sorgenti",
+    "subheading": "Scegli il connettore per categoria",
+    "matches": "Risultati",
+    "sources": "Sorgenti",
+    "searchPlaceholder": "Cerca sorgenti, categorie o funzionalità",
+    "clear": "Cancella",
+    "queryable": "Interrogabile in SQL",
+    "queryableHint": "Classifyre scansiona questa sorgente e permette di interrogarla in SQL, con mascheramento, controllo degli accessi e log.",
+    "scanOnly": "Solo scansione",
+    "scanOnlyHint": "Classifyre scansiona questa sorgente. Per ora non si può interrogare in SQL.",
+    "emptyTitle": "Nessuna sorgente trovata",
+    "emptyDescription": "Prova un’altra parola chiave, per esempio SQL, BI, web o chat."
+  },
+  "docker": {
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyCommand": "Copia il comando",
+    "notes": [
+      "l’app, l’API e questa documentazione",
+      "connessioni SQL per Power BI, Excel, psql (non 5432: la usa già il PostgreSQL del container)",
+      "serve a Postgres; il valore predefinito è troppo basso",
+      "i tuoi dati",
+      "log delle scansioni + chiave delle credenziali",
+      "resta anche dopo gli aggiornamenti"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Cambia tema"
+  },
+  "liveCase": {
+    "ariaLabel": "Apri il workspace live {{caseName}} nello showcase di Classifyre (si apre in una nuova scheda)",
+    "liveNamespace": "Workspace live nello showcase · in pausa e in sola lettura, senza registrazione",
+    "inspect": "Apri {{caseName}} live",
+    "open": "Apri il workspace",
+    "openLive": "Apri il workspace live",
+    "requestLabel": "Workspace su richiesta",
+    "requestTitle": "{{caseName}} su richiesta",
+    "requestAction": "Scrivici",
+    "requestPill": "Richiedi l’accesso",
+    "requestAriaLabel": "Richiedi l’accesso a {{caseName}}: scrivi a contact@classifyre.com"
+  },
+  "evidence": {
+    "ariaLabel": "La pipeline di Classifyre: le sorgenti diventano asset, i rilevatori generano rilevamenti, i rilevamenti alimentano monitoraggi e duplicati, e tutto confluisce nei casi. Della metà dedicata alle indagini si occupa l’Autopilot",
+    "autopilotSide": "QUI LAVORA L’AUTOPILOT",
+    "nodes": {
+      "sources": {
+        "label": "SORGENTI",
+        "sub": "database · file · saas"
+      },
+      "assets": {
+        "label": "ASSET",
+        "sub": "elementi + metadati"
+      },
+      "detectors": {
+        "label": "RILEVATORI",
+        "sub": "integrati + i tuoi"
+      },
+      "findings": {
+        "label": "RILEVAMENTI",
+        "sub": "in ordine di importanza"
+      },
+      "inquiries": {
+        "label": "MONITORAGGI",
+        "sub": "domande sempre attive"
+      },
+      "duplicates": {
+        "label": "DUPLICATI",
+        "sub": "trovati dopo ogni scansione"
+      },
+      "cases": {
+        "label": "CASI",
+        "sub": "evidenze + ipotesi"
+      }
+    }
+  },
+  "matchWeight": {
+    "title": "Peso della corrispondenza",
+    "perfect": "Corrispondenza perfetta = 1,00",
+    "barsPrefix": "somma delle barre qui sotto: ",
+    "weight": "peso",
+    "footerA": "A sinistra della linea ci sono le evidenze ",
+    "footerEm": "contrarie",
+    "footerB": ": un indirizzo e un numero di telefono che un asset ha e l’altro no. Rientrano nella somma, non ne restano fuori."
+  },
+  "share": {
+    "share": "Condividi",
+    "shareThis": "Condividi questo caso",
+    "filedUnder": "Archiviato in",
+    "x": "Condividi su X",
+    "linkedIn": "Condividi su LinkedIn",
+    "email": "Condividi via email",
+    "copy": "Copia il link",
+    "copied": "Link copiato"
+  },
+  "chrome": {
+    "tocTitle": "In questa pagina",
+    "backToTop": "Torna su",
+    "language": "Lingua"
+  },
+  "site": {
+    "title": "Classifyre – Piattaforma di data governance sovrana",
+    "description": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
+    "websiteDescription": "Piattaforma di data governance sovrana per i sistemi che usi già. Classifica i dati sensibili, applica filtri di riga e mascheramento delle colonne per gruppo, pubblica data product governati e porta i dati in SQL, Power BI ed Excel, con audit log completo.",
+    "blogDescription": "Novità di prodotto, note di architettura sulla data governance, guide all’installazione e approfondimenti sui rilevatori di Classifyre.",
+    "orgDescription": "Classifyre sviluppa una piattaforma di data governance sovrana con licenza Apache-2.0. Nasce in Austria secondo gli standard europei di privacy e sicurezza ed è in uso presso organizzazioni in Europa, in Nord America e nel resto del mondo."
+  },
+  "findingTags": [
+    "email trapelata",
+    "carta di credito",
+    "saldo non valido",
+    "secret esposto",
+    "indirizzo errato",
+    "credenziali trapelate",
+    "insolvenza",
+    "fattura non pagata",
+    "contratto scaduto",
+    "soggetto sanzionato",
+    "export non aggiornato",
+    "account orfano",
+    "consenso mancante",
+    "fornitore duplicato"
+  ],
+  "closingBoard": {
+    "exhibitA": "Mascherato di default",
+    "confirmed": "Ogni lettura SQL nel log"
+  },
+  "caseGraph": {
+    "ariaLabel": "Grafo del caso 42, una fuga di documenti classificati via email: le ipotesi sul mittente e sull’impatto sono collegate a rilevamenti di email, identità, etichette di classificazione e duplicati, con un collegamento aggiunto dall’analista e uno attribuito all’Autopilot",
+    "analystLink": "COLLEGAMENTO DELL’ANALISTA",
+    "duplicateMatch": "DUPLICATO · FILE INVIATO = FILE INTERNO",
+    "caseOpen": "CASO #42 · APERTO",
+    "caseTitle": "Documenti classificati trapelati via email",
+    "hypothesis1": "IPOTESI 1",
+    "hypothesis1Text": "Mittente individuato: A. Novak",
+    "hypothesis2": "IPOTESI 2",
+    "hypothesis2Text": "214 record esposti",
+    "autopilot": "DALL’AUTOPILOT"
+  },
+  "governanceTags": [
+    "gruppo: vendite nord",
+    "gruppi entra id sincronizzati",
+    "filtro di riga: nord",
+    "finanza: in chiaro fino al 30/6",
+    "analisti: 90 giorni",
+    "iban trovato 0,99",
+    "codice fiscale classificato",
+    "colonna mascherata",
+    "secret nascosto",
+    "owner: finanza",
+    "data steward nominato",
+    "data product condiviso",
+    "ordini + clienti",
+    "maschere sempre ereditate",
+    "power bi tramite odbc",
+    "excel collegato",
+    "lettura mcp nel log",
+    "lettura nel log"
+  ]
+}
