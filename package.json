@@ -68,7 +68,7 @@
     "packages/*"
   ],
   "overrides": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@playwright/test": "1.62.1",
     "zod": "4.6.7",
