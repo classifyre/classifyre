@@ -18,7 +18,7 @@
     },
     "apps/api": {
       "name": "@classifyre/api",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@ai-sdk/openai-compatible": "^3.0.109",
         "@anthropic-ai/sdk": "^0.137.0",
@@ -58,7 +58,7 @@
         "class-transformer": "^0.5.1",
         "class-validator": "^0.15.1",
         "csv-stringify": "^6.9.0",
-        "dotenv": "^17.4.2",
+        "dotenv": "^18.0.10",
         "fastify": "^5.12.10",
         "ipaddr.js": "^2.5.0",
         "natural": "^8.2.6",
@@ -110,11 +110,11 @@
     },
     "apps/cli": {
       "name": "@classifyre/cli",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
     },
     "apps/documentation": {
       "name": "@classifyre/documentation",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@docusaurus/core": "^3.10.2",
         "@docusaurus/faster": "^3.10.2",
@@ -167,7 +167,7 @@
     },
     "apps/marketing": {
       "name": "@classifyre/marketing",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@docusaurus/core": "^3.10.2",
         "@docusaurus/faster": "^3.10.2",
@@ -242,7 +242,7 @@
     },
     "apps/web": {
       "name": "@classifyre/web",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "@hookform/resolvers": "^7.0.24",
         "@monaco-editor/react": "^4.7.0",
@@ -301,7 +301,7 @@
     },
     "packages/api-client": {
       "name": "@workspace/api-client",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "devDependencies": {
         "@openapitools/openapi-generator-cli": "2.42.0",
         "@types/jest": "^30.0.0",
@@ -333,7 +333,7 @@
     },
     "packages/devops": {
       "name": "@workspace/devops",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
     },
     "packages/eslint-config": {
       "name": "@workspace/eslint-config",
@@ -357,7 +357,7 @@
     },
     "packages/schemas": {
       "name": "@workspace/schemas",
-      "version": "1.0.2-SNAPSHOT",
+      "version": "1.0.3-SNAPSHOT",
       "dependencies": {
         "zod": "4.6.7",
       },
@@ -3231,7 +3231,7 @@
 
     "dot-prop": ["dot-prop@6.0.1", "", { "dependencies": { "is-obj": "^2.0.0" } }, "sha512-tE7ztYzXHIeyvc7N+hR3oi7FIbf/NIjVP9hmAt3yMXzrQ072/fpjGLx2GxNxGxUl5V73MEqYzioOMoVhGMJ5cA=="],
 
-    "dotenv": ["dotenv@17.4.2", "", {}, "sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw=="],
+    "dotenv": ["dotenv@18.0.10", "", { "bin": { "dotenv": "dist/cli.cjs" } }, "sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A=="],
 
     "dunder-proto": ["dunder-proto@1.0.1", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.1", "es-errors": "^1.3.0", "gopd": "^1.2.0" } }, "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A=="],
 
@@ -6267,6 +6267,8 @@
 
     "browserslist/caniuse-lite": ["caniuse-lite@1.0.30001799", "", {}, "sha512-hG1bReV+OUU+MOqK4t/ZWI0tZOyz3rqS9XuhOUz1cIcbwBKjOyJEJuw9ER5JuNyqxNk8u/JUVbGibBOL1yrjFw=="],
 
+    "c12/dotenv": ["dotenv@17.4.2", "", {}, "sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw=="],
+
     "cacheable-request/keyv": ["keyv@4.5.4", "", { "dependencies": { "json-buffer": "3.0.1" } }, "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw=="],
 
     "caniuse-api/caniuse-lite": ["caniuse-lite@1.0.30001799", "", {}, "sha512-hG1bReV+OUU+MOqK4t/ZWI0tZOyz3rqS9XuhOUz1cIcbwBKjOyJEJuw9ER5JuNyqxNk8u/JUVbGibBOL1yrjFw=="],
@@ -6684,6 +6686,8 @@
     "multer/type-is": ["type-is@1.6.18", "", { "dependencies": { "media-typer": "0.3.0", "mime-types": "~2.1.24" } }, "sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g=="],
 
     "mysql2/iconv-lite": ["iconv-lite@0.7.3", "", { "dependencies": { "safer-buffer": ">= 2.1.2 < 3.0.0" } }, "sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ=="],
+
+    "natural/dotenv": ["dotenv@17.4.2", "", {}, "sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw=="],
 
     "natural/uuid": ["uuid@13.0.2", "", { "bin": { "uuid": "dist-node/bin/uuid" } }, "sha512-vzi9uRZ926x4XV73S/4qQaTwPXM2JBj6/6lI/byHH1jOpCzb0zDbfytgA9LcN/hzb2l7WQSQnxITOVx5un/wGw=="],
 
