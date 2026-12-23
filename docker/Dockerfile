@@ -54,7 +54,7 @@ FROM node:24.24.0-trixie-slim AS node-bin
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
 # run on a Java 21 runtime. Temurin builds against an old glibc, so its JRE
 # runs on this trixie base unchanged.
-FROM quay.io/keycloak/keycloak:26.8.4 AS keycloak-bin
+FROM quay.io/keycloak/keycloak:26.8.4-1 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 
 # ── The application, already built ────────────────────────────────────────────
