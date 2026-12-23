@@ -169,7 +169,7 @@ const immuta: TopicCopy = {
       "Der Kern-Trade-off: Nativer Cloud-Pushdown vs. universelle Open-Source-Schicht",
     paragraphs: [
       "Die Wahl zwischen Immuta und Classifyre hängt vor allem davon ab, wo Ihre Daten liegen und wie Teams darauf zugreifen. Immutas größte Stärke ist die tiefe native Integration in große Cloud-Datenplattformen: Wenn 95 % Ihrer Analyse-Workloads in Snowflake und Databricks laufen und Data Scientists dort direkt Spark- oder SQL-Jobs ausführen, erzwingt Immutas Pushdown Richtlinien ohne zusätzlichen Abfrage-Hop.",
-      "Classifyre ist für die Realität gebaut, die die meisten europäischen und internationalen Unternehmen sowie Behörden vorfinden: Daten verteilt über On-Premises-Datenbanken (PostgreSQL, MySQL, Oracle/SQL Server via ODBC), S3-/Azure-/GCS-Buckets mit Parquet, Iceberg und Delta, Databricks sowie Wikis und Dateien – oft verbunden mit strengen Anforderungen an Datensouveränität, Kubernetes/OpenShift und Open-Source-Beschaffung.",
+      "Classifyre ist für die Realität gebaut, die die meisten europäischen und internationalen Unternehmen sowie Behörden vorfinden: Daten verteilt über On-Premises-Datenbanken (PostgreSQL, MySQL, Oracle, SQL Server), S3-/Azure-/GCS-Buckets mit Parquet, Iceberg und Delta, Databricks sowie Wikis und Dateien – oft verbunden mit strengen Anforderungen an Datensouveränität, Kubernetes/OpenShift und Open-Source-Beschaffung.",
       "Beide Ansätze haben klare Grenzen. Da Classifyre keine Policies in die interne Compute-Engine von Snowflake oder Databricks schiebt, gelten für direkte Warehouse-Logins außerhalb von Classifyre die dortigen Rechte. Umgekehrt vereinheitlicht Immuta weder On-Premises-Datenbanken, rohe Parquet-/Iceberg-Dateien und unstrukturierte Wikis noch lässt es sich lizenzfrei als Open Source betreiben.",
     ],
   },
@@ -1301,7 +1301,7 @@ const datahubOpenmetadata: TopicCopy = {
           "Schmalere eingebaute Metadaten-Konnektorzahl (~40+ gegenüber 100+)",
           "Schlankeres Spalten-Profiling (keine Histogramme oder Perzentile) und weniger fertige Datenqualitätstests als OpenMetadata",
           "Interaktive SQL-Limits (Standard 10.000 Zeilen, 32 MB, 120 s; 1-Mio.-Live-Leselimit) — keine ETL-Engine",
-          "SQL-Abfragen auf Snowflake, BigQuery und Redshift sind deaktivierte Vorschauen; kein gesteuertes SQL für Athena, Trino, Dremio, Hive, MongoDB, ES, OpenSearch oder Kafka",
+          "SQL-Abfragen auf Snowflake, BigQuery und Redshift sind deaktivierte Vorschauen; kein gesteuertes SQL für Athena, Trino, Dremio, Hive, ES, OpenSearch oder Kafka",
           "Speichert Scan-Befunde (können gefundene Werte enthalten) und Abfrageergebnisse für 24 h; Owner/Stewards sehen Klartext; direkte DB-Logins müssen entzogen werden",
         ],
       },
@@ -1383,7 +1383,7 @@ const datahubOpenmetadata: TopicCopy = {
   },
   notDo: {
     title: "Was Classifyre nicht ersetzt",
-    body: "Classifyre ersetzt keine Bulk-ETL-Engine (SQL-Ergebnisse sind standardmäßig auf 10.000 Zeilen / 32 MB / 120 s begrenzt, mit 1.000.000 Zeilen Live-Leselimit) und keinen reinen 125-Plugin-Metadatengraphen, wenn ausschließlich passives Katalogisieren ohne Live-Zugriffssteuerung gesucht wird. SQL-Abfragen auf Snowflake, BigQuery und Redshift sind standardmäßig deaktivierte Vorschauen (das Scannen von Snowflake ist davon getrennt), und Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch sowie Kafka bieten kein gesteuertes SQL. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, Scan-Befunde und 24-Stunden-Abfrageergebnisse werden gespeichert, Owner und Stewards sehen Originalwerte, und direkte Datenbank-Logins müssen entzogen werden.",
+    body: "Classifyre ersetzt keine Bulk-ETL-Engine (SQL-Ergebnisse sind standardmäßig auf 10.000 Zeilen / 32 MB / 120 s begrenzt, mit 1.000.000 Zeilen Live-Leselimit) und keinen reinen 125-Plugin-Metadatengraphen, wenn ausschließlich passives Katalogisieren ohne Live-Zugriffssteuerung gesucht wird. SQL-Abfragen auf Snowflake, BigQuery und Redshift sind standardmäßig deaktivierte Vorschauen (das Scannen von Snowflake ist davon getrennt), und Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch sowie Kafka bieten kein gesteuertes SQL. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, Scan-Befunde und 24-Stunden-Abfrageergebnisse werden gespeichert, Owner und Stewards sehen Originalwerte, und direkte Datenbank-Logins müssen entzogen werden.",
   },
   faq: [
     {
@@ -1754,7 +1754,7 @@ const deltaSharing: TopicCopy = {
         items: [
           "Für gesteuerte Analyse-, BI-, Export- und KI-Abfragen gebaut – nicht für Multi-TB-Spark-ETL. Standard-SQL-Limits sind 10.000 Zeilen / 32 MB und 120 s (anpassbar; Exporte 1–10 Mio. Zeilen), und Ihre Infrastruktur stellt die DuckDB-Worker.",
           "Liest Delta Shares als Empfänger (ab v0.9.23), stellt das Delta-Sharing-Protokoll aber nicht selbst bereit: keine profile.json für eigene Empfänger, kein CDF, kein Time Travel, kein Spark-Streaming. Ein Bridge-Rezept zum Selbstbetrieb kann kleine gesteuerte Antworten über das Protokoll ausliefern; es ist nicht Teil des Produkts.",
-          "Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch und Kafka bieten kein gesteuertes SQL.",
+          "Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch und Kafka bieten kein gesteuertes SQL.",
         ],
       },
     },
@@ -1848,7 +1848,7 @@ const deltaSharing: TopicCopy = {
   },
   notDo: {
     title: "Was Classifyre nicht tut",
-    body: "Classifyre ist kein Multi-Terabyte-ETL-Transport und bietet keinen externen Delta-Sharing-REST-Endpunkt (keine profile.json-Dateien, kein Change Data Feed, kein Time Travel und kein Spark Structured Streaming); ab v0.9.23 liest es Delta Shares als Empfänger, und eine selbst betriebene Bridge kann kleine gesteuerte Antworten über das Protokoll ausliefern. Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch oder Kafka bieten kein gesteuertes SQL. Geplante Aktualisierungen in den Workspace-Storage (Parquet/Delta) sowie externe Sharing-Protokolle sind unter „Coming next“ geplant und heute nicht ausgeliefert. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, nicht jeder Metadaten-Aufruf. Power BI funktioniert am besten im Import-Modus (DirectQuery dauert pro Visual Sekunden), und das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen – das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.",
+    body: "Classifyre ist kein Multi-Terabyte-ETL-Transport und bietet keinen externen Delta-Sharing-REST-Endpunkt (keine profile.json-Dateien, kein Change Data Feed, kein Time Travel und kein Spark Structured Streaming); ab v0.9.23 liest es Delta Shares als Empfänger, und eine selbst betriebene Bridge kann kleine gesteuerte Antworten über das Protokoll ausliefern. Bei Databricks sind nur Unity-Catalog-Delta-Tabellen abfragbar (keine Views). Engines wie Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch oder Kafka bieten kein gesteuertes SQL. Geplante Aktualisierungen in den Workspace-Storage (Parquet/Delta) sowie externe Sharing-Protokolle sind unter „Coming next“ geplant und heute nicht ausgeliefert. Im Leseprotokoll werden ausschließlich per SQL gelesene Tabellenzeilen erfasst, nicht jeder Metadaten-Aufruf. Power BI funktioniert am besten im Import-Modus (DirectQuery dauert pro Visual Sekunden), und das Entfernen im Firmenverzeichnis stoppt SQL-Verbindungen nach spätestens 30 Tagen – das Deaktivieren im Identity-Server beendet sie innerhalb einer Minute.",
   },
   faq: [
     {
@@ -1950,14 +1950,14 @@ const automatedGovernance: TopicCopy = {
     lede: "Automatische Freigaben sind nur sicher, weil Maskierung, Zeilenfilter, Live-Rechteprüfung und die Nur-Lese-Grenze zu Quelldatenbanken im Code erzwungen werden – nicht durch Modell-Einschätzung.",
     figures: [
       {
-        src: "/blog/assets/images/automated-governance-architecture-de.svg",
+        src: "/marketing/diagrams/automated-governance-architecture-de.svg",
         alt: "Architekturdiagramm: Workspace-Ereignisse durchlaufen die Live-Rechteprüfung und begrenzte Governance-Agenten, verzweigen in Engine-geschützte Routineaktionen oder Dashboard-Eskalation und werden im Agent-Kanal ohne Quell-Schreibzugriffe protokolliert.",
         caption:
           "Ereignisgesteuerte Governance nach dem Ausnahmeprinzip: Live-IAM-Prüfung je Lauf, hart gesperrte Lösch-Tools, eigener Agent-Audit-Kanal und strikte Nur-Lese-Grenze zu Quelldatenbanken.",
         fullWidth: true,
       },
       {
-        src: "/blog/assets/images/automated-governance-trust-tiers-de.svg",
+        src: "/marketing/diagrams/automated-governance-trust-tiers-de.svg",
         alt: "Dreistufiges Autonomie-Modell: Stufe 01 Trockenlauf (Nur Lesen), Stufe 02 Lesen und zur Prüfung melden, Stufe 03 Begrenzt handeln nach dem Ausnahmeprinzip, abgesichert durch fünf deterministische Schutzplanken.",
         caption:
           "Schrittweise einführen: Regeln im Trockenlauf ohne Änderungen testen, danach Empfehlungen unter Dashboard → Wartet auf Sie sammeln und erst zuletzt gezielte Handlungsbereiche aktivieren.",

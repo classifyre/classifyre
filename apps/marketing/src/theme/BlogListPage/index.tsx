@@ -5,15 +5,15 @@ import SearchMetadata from "@theme/SearchMetadata";
 import BlogListPageStructuredData from "@theme/BlogListPage/StructuredData";
 import type { Props } from "@theme/BlogListPage";
 
-import { BlogSectionPage } from "@site/src/components/blog-section-page";
-import { ShowcaseCasesHub } from "@site/src/components/showcase-cases-hub";
+import { ArticlesPage } from "@site/src/components/blog/articles-page";
+import { CasesPage } from "@site/src/components/blog/cases-page";
 import type { BlogPostSummary } from "@site/src/lib/posts";
 
 /**
  * Custom editorial list views:
- * - `/blog/cases/` & `/de/blog/cases/`: the interactive Showcase Cases Hub
- *   (12 live workspaces on top with topic filters + 6 retired on-demand cases below).
- * - `/blog/articles/` & `/de/blog/articles/`: the editorial card grid.
+ * - `/blog/cases/` & `/de/blog/cases/`: the live workspaces with topic filters,
+ *   then the case files whose workspaces are offline.
+ * - `/blog/articles/` & `/de/blog/articles/`: the newest one large, then a grid.
  *
  * Preserves Docusaurus SEO metadata, JSON-LD structured data, and search tags.
  */
@@ -94,13 +94,11 @@ export default function BlogListPage(props: Props) {
           description={pageDescription}
           wrapperClassName="blog-wrapper blog-list-page"
         >
-          <ShowcaseCasesHub posts={posts} locale={locale} />
+          <CasesPage posts={posts} locale={locale} />
         </Layout>
       </>
     );
   }
-
-  const eyebrow = de ? "Artikel" : "Articles";
 
   return (
     <>
@@ -111,9 +109,7 @@ export default function BlogListPage(props: Props) {
         description={metadata.blogDescription}
         wrapperClassName="blog-wrapper blog-list-page"
       >
-        <BlogSectionPage
-          eyebrow={eyebrow}
-          title={metadata.blogTitle}
+        <ArticlesPage
           description={metadata.blogDescription}
           posts={posts}
           locale={locale}

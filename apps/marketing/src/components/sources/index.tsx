@@ -5,38 +5,36 @@ import {
 } from "@workspace/ui/lib/source-catalog";
 import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 
+import { getPosters } from "@site/src/content/posters";
 import { getSourcesCopy } from "@site/src/content/sources";
 import type { Locale } from "@site/src/lib/locale";
 import { withLocalePrefix } from "@site/src/lib/locale";
 import {
   JsonLdScripts,
   generateBreadcrumbSchema,
+  generateItemListSchema,
   siteOrigin,
 } from "@site/src/lib/seo";
 import { docs, contactEmail, repoUrl, routes } from "@site/src/lib/site";
-import { ClosingBoard } from "@site/src/components/closing-board";
 import {
-  DotRow,
-  Enter,
-  ExhibitMark,
-  LandingHead,
-  LandingSection,
-  Micro,
-} from "@site/src/components/landing/motifs";
+  Band,
+  BandHead,
+  Fold,
+  TextLink,
+} from "@site/src/components/poster/band";
+import { DrumsPoster } from "@site/src/components/poster/drums-poster";
+import { SlabButton } from "@site/src/components/poster/slab-button";
 import {
   SourceCatalogSection,
-  SourceMarquee,
+  sourceCatalogEntries,
   sourceCount,
 } from "@site/src/components/source-showcase";
 
 /**
- * /sources (Supported Sources), in the case-dossier language of the landing
- * page: a black poster band with the investigator and the live connector
- * count, the drifting connector tape, the schema-derived catalogue kept
- * exactly as it is, the category breakdown set as a paper index of dot
- * leaders, what every connector gives you as hairline editorial rows, and a
- * black closing board. Shared by both locales; every string comes from
- * `@/content/sources`, every URL from `@/lib/site`.
+ * /sources (Supported Sources): the systems ride past the scanner, then the
+ * whole schema-derived catalogue, how many there are of each kind, and what
+ * every connector gives you. Shared by both locales; every string comes from
+ * `@/content/sources` and `@/content/posters`, every URL from `@/lib/site`.
  */
 
 /* ── Data: counted from the schema, never hand-maintained ────────────── */
@@ -74,225 +72,134 @@ function withCount(template: string, count: number): string {
 
 export function SourcesPage({ locale }: { locale: Locale }) {
   const copy = getSourcesCopy(locale);
+  const words = getPosters(locale);
   const total = sourceCount();
-  const breakdown = categoryBreakdown();
   /** Localized marketing routes keep the site's trailing-slash convention. */
   const getHref =
     locale === "de"
       ? `${withLocalePrefix("de", routes.get)}/`
       : `${routes.get}/`;
-  const siteUrl = siteOrigin();
   const homePath = locale === "de" ? "/de/" : "/";
   const sourcesPath = locale === "de" ? "/de/sources/" : "/sources/";
+  const name = locale === "de" ? "Quellen" : "Sources";
 
   return (
     <>
       <JsonLdScripts
         schemas={[
-          generateBreadcrumbSchema(siteUrl, [
+          generateBreadcrumbSchema(siteOrigin(), [
             { name: "Classifyre", path: homePath },
-            {
-              name: locale === "de" ? "Quellen" : "Sources",
-              path: sourcesPath,
-            },
+            { name, path: sourcesPath },
           ]),
+          generateItemListSchema(
+            withCount(copy.catalog.title, total),
+            sourceCatalogEntries().map((entry) => ({
+              name: entry.label,
+              url: String(entry.href),
+            })),
+          ),
         ]}
       />
-      {/* Without JS the in-view reveals never fire; show everything. */}
-      <noscript>
-        <style>
-          {".cl-reveal{opacity:1 !important;transform:none !important}"}
-        </style>
-      </noscript>
       <main className="flex w-full flex-col">
-        {/* ── Hero band ───────────────────────────────────────────── */}
         <section
           aria-labelledby="sources-hero-title"
-          className="cl-bleed relative overflow-hidden bg-black text-white"
+          data-tone="ink"
+          className="cl-bleed pb tp-hero"
         >
-          <div className="landing-grid absolute inset-0 opacity-[0.10]" />
-          <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-            <div className="max-w-4xl space-y-6">
-              <ExhibitMark>{copy.hero.mark}</ExhibitMark>
-              <h1
-                id="sources-hero-title"
-                className="font-hero text-[clamp(3rem,8vw,6.2rem)] uppercase leading-[0.88] tracking-[0.01em] text-white"
-              >
-                <span className="block">{copy.hero.titleA}</span>
-                <span className="block">
-                  {copy.hero.titleBLead}{" "}
-                  <span className="inline-block bg-accent px-[0.12em] text-black">
-                    {copy.hero.titleBHighlight}
-                  </span>
-                </span>
+          <div className="pb-in">
+            <nav aria-label="Breadcrumb" className="tp-crumbs">
+              <a href={homePath}>Classifyre</a>
+              <span aria-hidden="true">/</span>
+              <span>{name}</span>
+            </nav>
+            <div className="sr-head">
+              <h1 id="sources-hero-title">
+                {copy.hero.titleA} {copy.hero.titleBLead}{" "}
+                {copy.hero.titleBHighlight}
               </h1>
-              <p className="max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-                <strong className="text-white">
-                  {total} {copy.hero.lede.count}
-                </strong>{" "}
-                {copy.hero.lede.tail}
+              <div>
+                <p className="po-lede">{words.sources.lede(total)}</p>
+                <div className="po-actions">
+                  <SlabButton href="#catalog" tone="accent">
+                    {copy.hero.ctaCatalog}
+                  </SlabButton>
+                  <SlabButton href={getHref} tone="line">
+                    {copy.hero.ctaGet}
+                  </SlabButton>
+                </div>
+              </div>
+            </div>
+            <DrumsPoster locale={locale} />
+            <Fold label={words.longer} className="tp-longer">
+              <p>
+                {total} {copy.hero.lede.count} {copy.hero.lede.tail}
               </p>
-              <Micro className="block text-white/50">
-                {withCount(copy.hero.micro, total)}
-              </Micro>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href="#catalog"
-                  className="inline-flex items-center border-2 border-accent bg-accent px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-black transition-colors hover:border-white hover:bg-white"
-                >
-                  {copy.hero.ctaCatalog}
-                </a>
-                <a
-                  href={getHref}
-                  className="inline-flex items-center border-2 border-white/25 px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:border-accent hover:text-accent"
-                >
-                  {copy.hero.ctaGet}
-                </a>
-              </div>
-            </div>
+            </Fold>
           </div>
         </section>
 
-        {/* ── The connector tape ──────────────────────────────────── */}
-        <div className="cl-bleed border-y-2 border-foreground/80 bg-background">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-            <SourceMarquee />
+        <Band id="catalog" titleId="catalog-title">
+          <BandHead
+            id="catalog-title"
+            title={withCount(copy.catalog.title, total)}
+            lede={copy.catalog.lede}
+          >
+            <TextLink href={docs.sourceConfiguration}>
+              {copy.catalog.action}
+            </TextLink>
+          </BandHead>
+          <div className="mt-8">
+            <SourceCatalogSection locale={locale} />
           </div>
-        </div>
+        </Band>
 
-        {/* ── The catalogue, kept as it is ────────────────────────── */}
-        <section id="catalog" aria-labelledby="catalog-title">
-          <LandingSection className="py-20 lg:py-28">
-            <LandingHead
-              id="catalog-title"
-              mark={copy.catalog.marker}
-              title={withCount(copy.catalog.title, total)}
-              lede={copy.catalog.lede}
-              aside={
-                <a
-                  href={docs.sourceConfiguration}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
-                >
-                  {copy.catalog.action} →
-                </a>
-              }
-            />
-            <div className="mt-12">
-              <SourceCatalogSection locale={locale} />
-            </div>
-          </LandingSection>
-        </section>
+        <Band titleId="categories-title" tone="accent">
+          <BandHead id="categories-title" title={copy.categories.title} />
+          <ul className="sr-kinds">
+            {categoryBreakdown().map((entry) => (
+              <li key={entry.category}>
+                <b>{entry.count}</b>
+                <h3>{entry.label}</h3>
+                <p>{entry.description}</p>
+              </li>
+            ))}
+          </ul>
+        </Band>
 
-        {/* ── The categories, as a paper index ────────────────────── */}
-        <section aria-labelledby="categories-title">
-          <LandingSection className="pb-20 lg:pb-28">
-            <LandingHead
-              id="categories-title"
-              mark={copy.categories.marker}
-              title={copy.categories.title}
-              lede={copy.categories.lede}
-            />
+        <Band titleId="capabilities-title">
+          <BandHead
+            id="capabilities-title"
+            title={copy.capabilities.title}
+            lede={copy.capabilities.lede}
+          />
+          <ul className="tp-points">
+            {copy.capabilities.items.map((item) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <div>
+                  <p>{item.body}</p>
+                  <TextLink href={item.href}>{item.hrefLabel}</TextLink>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Band>
 
-            <div className="mt-12">
-              <div className="border-b-2 border-foreground/80 pb-2">
-                <DotRow
-                  label={copy.categories.label}
-                  value={copy.categories.shortLabel}
-                />
-              </div>
-              <ul className="grid gap-x-12 lg:grid-cols-2">
-                {breakdown.map((entry, index) => (
-                  <Enter
-                    key={entry.category}
-                    as="li"
-                    delayMs={index * 50}
-                    className="border-b border-foreground/15 py-4"
-                  >
-                    <DotRow label={entry.label} value={entry.count} />
-                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                      {entry.description}
-                    </p>
-                  </Enter>
-                ))}
-              </ul>
-            </div>
-          </LandingSection>
-        </section>
-
-        {/* ── What every connector gives you ──────────────────────── */}
-        <section aria-labelledby="capabilities-title">
-          <LandingSection className="pb-20 lg:pb-28">
-            <LandingHead
-              id="capabilities-title"
-              mark={copy.capabilities.marker}
-              title={copy.capabilities.title}
-              lede={copy.capabilities.lede}
-            />
-
-            <div className="mt-12 grid gap-x-12 lg:grid-cols-2">
-              {copy.capabilities.items.map((item, index) => (
-                <Enter key={item.title} delayMs={index * 70}>
-                  <article className="border-t-2 border-foreground/80 py-6">
-                    <h3 className="font-serif text-base font-black uppercase tracking-[0.04em]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {item.body}
-                    </p>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 inline-block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink underline-offset-4 hover:underline dark:text-accent"
-                    >
-                      {item.hrefLabel} →
-                    </a>
-                  </article>
-                </Enter>
-              ))}
-            </div>
-          </LandingSection>
-        </section>
-
-        {/* ── Closing ─────────────────────────────────────────────── */}
-        <section
-          aria-labelledby="sources-cta-title"
-          className="cl-bleed relative overflow-hidden bg-black text-white"
-        >
-          <ClosingBoard />
-          <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6 lg:py-24">
-            <h2
-              id="sources-cta-title"
-              className="font-hero text-[clamp(2.5rem,7vw,5rem)] uppercase leading-[0.88] tracking-[0.01em]"
-            >
-              {copy.closing.titleLead}{" "}
-              <span className="inline-block bg-accent px-[0.12em] text-black">
-                {copy.closing.titleHighlight}
-              </span>
-            </h2>
-            <p className="max-w-xl text-base leading-7 text-white/70">
-              {copy.closing.body}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={`${repoUrl}/issues/new`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center border-2 border-accent bg-accent px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-black transition-colors hover:border-white hover:bg-white"
-              >
-                {copy.closing.ctaPrimary}
-              </a>
-              <a
-                href={`mailto:${contactEmail}`}
-                className="inline-flex items-center border-2 border-white/25 px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white transition-colors hover:border-accent hover:text-accent"
-              >
-                {copy.closing.ctaSecondary}
-              </a>
-            </div>
+        <Band titleId="sources-cta-title" tone="ink">
+          <BandHead
+            id="sources-cta-title"
+            title={`${copy.closing.titleLead} ${copy.closing.titleHighlight}`}
+            lede={copy.closing.body}
+          />
+          <div className="po-actions">
+            <SlabButton href={`${repoUrl}/issues/new`} tone="accent" external>
+              {copy.closing.ctaPrimary}
+            </SlabButton>
+            <SlabButton href={`mailto:${contactEmail}`} tone="line">
+              {copy.closing.ctaSecondary}
+            </SlabButton>
           </div>
-        </section>
+        </Band>
       </main>
     </>
   );

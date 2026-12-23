@@ -54,7 +54,7 @@ but not a path data travels. See [Lineage & Relationships](/sources/lineage/).
 
 ## Query data & SQL connections
 
-<QueryNote support="database">
+<QueryNote type="MYSQL" support="database">
   A source set to verify the server&apos;s certificate (**Verify CA** or
   **Verify identity** SSL mode) is queried the same way it is scanned: the
   query checks the certificate against the CA stored on the source (or the
@@ -69,7 +69,11 @@ but not a path data travels. See [Lineage & Relationships](/sources/lineage/).
 - **System databases** — `mysql`, `sys`, `information_schema`,
   `performance_schema` — are excluded automatically.
 - **MariaDB** connects through the same driver and needs no special
-  configuration.
+  configuration, for scans and for SQL queries.
+- **TiDB** can be scanned as it is. SQL queries run in a read-only transaction,
+  a statement TiDB refuses by default: an administrator turns it on with
+  `SET GLOBAL tidb_enable_noop_functions = ON`. TiDB then accepts the statement
+  without enforcing it, so give Classifyre a user that can only read.
 
 ## Configuration
 

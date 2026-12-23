@@ -170,7 +170,7 @@ const immuta: TopicCopy = {
       "The fundamental trade-off: native cloud pushdown vs. universal self-hosted layer",
     paragraphs: [
       "Choosing between Immuta and Classifyre comes down to where your data actually lives and how your users query it. Immuta's greatest strength is deep native integration with major cloud data platforms: if 95% of your analytical estate sits inside Snowflake and Databricks and data scientists run heavy Spark or SQL workloads directly inside those platforms, Immuta's native policy pushdown enforces rules without inserting an extra query hop.",
-      "Classifyre is built for the reality most mid-sized and large organisations face: data spread across on-premises databases (PostgreSQL, MySQL, SQL Server/Oracle via ODBC), S3/Azure/GCS buckets with Parquet, Iceberg, and Delta tables, Databricks, plus documents and collaboration tools — often with strict data residency, Kubernetes/OpenShift, or open-source procurement requirements. Classifyre gives all of those systems one consistent governance layer, one masking engine, and one BI/SQL access gateway.",
+      "Classifyre is built for the reality most mid-sized and large organisations face: data spread across on-premises databases (PostgreSQL, MySQL, SQL Server, Oracle), S3/Azure/GCS buckets with Parquet, Iceberg, and Delta tables, Databricks, plus documents and collaboration tools — often with strict data residency, Kubernetes/OpenShift, or open-source procurement requirements. Classifyre gives all of those systems one consistent governance layer, one masking engine, and one BI/SQL access gateway.",
       "Neither approach is magic. Because Classifyre does not push policies into Snowflake or Databricks internal compute, users who connect directly to Snowflake or Databricks notebooks with their own credentials are governed by those platforms, not Classifyre. Conversely, Immuta cannot unify governance across on-premises databases, object-storage Parquet files, unstructured wikis, and air-gapped environments under an open-source licence.",
     ],
   },
@@ -1288,7 +1288,7 @@ const datahubOpenmetadata: TopicCopy = {
           "Narrower built-in metadata connector count (~40+ vs. 100+)",
           "Lighter column profiling (no histograms or percentile statistics) and fewer ready-made data-quality test types than OpenMetadata",
           "Interactive SQL caps (default 10,000 rows, 32 MB, 120 s; 1,000,000-row live-read cap) — not a bulk ETL engine",
-          "SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; no governed SQL on Athena, Trino, Dremio, Hive, MongoDB, ES, OpenSearch, or Kafka",
+          "SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews; no governed SQL on Athena, Trino, Dremio, Hive, ES, OpenSearch, or Kafka",
           "Stores scan findings (which can include found values) and query results for 24 h; owners/stewards see clear values; direct DB logins must be revoked",
         ],
       },
@@ -1370,7 +1370,7 @@ const datahubOpenmetadata: TopicCopy = {
   },
   notDo: {
     title: "What Classifyre does not replace",
-    body: "Classifyre does not replace a bulk ETL engine (SQL results cap at 10,000 rows / 32 MB / 120 s by default, with a 1,000,000-row live-read cap) or a 125-plugin pure metadata graph if your goal is cataloging dozens of niche orchestrators without live access control. SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews (scanning Snowflake is separate), and Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Only table rows read with SQL are recorded in the read log, scan findings and 24-hour query results are stored, owners and stewards see original values, and direct database logins must be revoked to prevent bypass.",
+    body: "Classifyre does not replace a bulk ETL engine (SQL results cap at 10,000 rows / 32 MB / 120 s by default, with a 1,000,000-row live-read cap) or a 125-plugin pure metadata graph if your goal is cataloging dozens of niche orchestrators without live access control. SQL queries on Snowflake, BigQuery, and Redshift are off-by-default previews (scanning Snowflake is separate), and Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Only table rows read with SQL are recorded in the read log, scan findings and 24-hour query results are stored, owners and stewards see original values, and direct database logins must be revoked to prevent bypass.",
   },
   faq: [
     {
@@ -1734,7 +1734,7 @@ const deltaSharing: TopicCopy = {
         items: [
           "Built for governed analytical, BI, export, and AI-agent reads — not bulk multi-TB Spark ETL. Default SQL limits are 10,000 rows / 32 MB and 120 s (configurable; exports 1M–10M rows), and provider infrastructure runs the DuckDB workers.",
           "Reads Delta Shares as a recipient (from v0.9.23) but does not serve the Delta Sharing protocol itself: no profile.json for your own recipients, no Change Data Feed, no time travel, no Spark streaming. A do-it-yourself bridge recipe can serve small governed answers over the protocol; it is not part of the product.",
-          "On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL.",
+          "On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch, and Kafka have no governed SQL.",
         ],
       },
     },
@@ -1828,7 +1828,7 @@ const deltaSharing: TopicCopy = {
   },
   notDo: {
     title: "What Classifyre does not do",
-    body: "Classifyre is not a bulk multi-terabyte ETL transport and does not serve the external Delta Sharing REST protocol (profile.json files, Change Data Feed, time travel, or Spark Structured Streaming); from v0.9.23 it reads Delta Shares as a recipient, and a bridge you run yourself can serve small governed answers over the protocol. On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Scheduled workspace storage refresh (Parquet/Delta) and external sharing protocol support are planned under Coming next — not shipped today. Only table rows read with SQL are recorded in the read log, not every metadata view. Power BI works best in Import mode (DirectQuery takes seconds per visual), and directory-only offboarding stops SQL connections within 30 days unless the account is disabled in the identity server (which stops them within a minute).",
+    body: "Classifyre is not a bulk multi-terabyte ETL transport and does not serve the external Delta Sharing REST protocol (profile.json files, Change Data Feed, time travel, or Spark Structured Streaming); from v0.9.23 it reads Delta Shares as a recipient, and a bridge you run yourself can serve small governed answers over the protocol. On Databricks, only Unity Catalog Delta tables can be queried (views cannot). Engines such as Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch, and Kafka have no governed SQL. Scheduled workspace storage refresh (Parquet/Delta) and external sharing protocol support are planned under Coming next — not shipped today. Only table rows read with SQL are recorded in the read log, not every metadata view. Power BI works best in Import mode (DirectQuery takes seconds per visual), and directory-only offboarding stops SQL connections within 30 days unless the account is disabled in the identity server (which stops them within a minute).",
   },
   faq: [
     {
@@ -1929,14 +1929,14 @@ const automatedGovernance: TopicCopy = {
     lede: "Auto-approval is safe only because masking, row filters, permission checks, and read-only source boundaries are enforced in code — never left to model judgment.",
     figures: [
       {
-        src: "/blog/assets/images/automated-governance-architecture.svg",
+        src: "/marketing/diagrams/automated-governance-architecture.svg",
         alt: "Architecture diagram showing workspace events passing through a live owner permission gate into scoped governance agents, splitting into deterministic engine-enforced safe actions and Dashboard human-in-the-loop escalation, logged under the Agent channel with zero writes to source databases.",
         caption:
           "Event-driven approve-by-exception flow: live IAM re-evaluation on every run, hard-blocked destructive tools, separate Agent audit channel, and a strict read-only boundary to source databases.",
         fullWidth: true,
       },
       {
-        src: "/blog/assets/images/automated-governance-trust-tiers.svg",
+        src: "/marketing/diagrams/automated-governance-trust-tiers.svg",
         alt: "Three-stage progressive autonomy diagram: Stage 01 Dry-Run Test (read-only), Stage 02 Read and Flag for Human Review, Stage 03 Scoped Act by exception, backed by five deterministic guardrails outside the LLM.",
         caption:
           "Roll out gradually: verify rules in Dry-Run (zero state changes), run Read & Flag for Review into Dashboard → Waiting on you, then enable Scoped Act only for chosen action areas.",

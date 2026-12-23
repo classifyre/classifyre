@@ -1,1 +1,0 @@
-Shared Datasets and the legacy dataset.published and dataset.blocked webhook events have been removed in favor of Data Products. Upgrade notice: upgrading deletes existing shared dataset records and past data-request delivery history, and webhook subscriptions for the removed dataset events should be updated to the new Data Product events.

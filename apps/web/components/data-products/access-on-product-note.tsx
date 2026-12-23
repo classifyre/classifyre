@@ -4,6 +4,7 @@ import Link from "next/link";
 import { KeyRound } from "lucide-react";
 import { Button } from "@workspace/ui/components";
 import { PanelCard } from "@/components/panel-card";
+import { useSignedIn } from "@/hooks/use-tenant";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import type { DataProductDto } from "@/lib/data-products";
@@ -19,6 +20,8 @@ export function AccessOnProductNote({
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
+  // Visitors do not see who has access, so there is no tab to lead to.
+  const signedIn = useSignedIn();
   const label = t("dataProducts.access.openTab");
   return (
     <PanelCard
@@ -29,7 +32,7 @@ export function AccessOnProductNote({
         <KeyRound className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("dataProducts.access.onProduct", { name: product.name })}
       </p>
-      {onOpenAccess ? (
+      {!signedIn ? null : onOpenAccess ? (
         <Button size="sm" variant="outline" onClick={onOpenAccess}>
           {label}
         </Button>

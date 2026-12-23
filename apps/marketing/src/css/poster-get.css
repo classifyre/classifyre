@@ -1,0 +1,405 @@
+/*
+ * /get: slabs of code to copy, and the three pictures beside them.
+ * See `components/get/`.
+ */
+
+/* ── A slab of code ─────────────────────────────────────────────── */
+
+.sl {
+  min-width: 0;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+/* Black on black needs an edge. */
+[data-theme="light"] .pb[data-tone="ink"] .sl,
+[data-theme="dark"] .pb:not([data-tone]) .sl,
+[data-theme="dark"] .pb[data-tone="paper"] .sl {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.sl-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sl-bar > span {
+  align-self: center;
+  padding: 0.6rem 0 0.6rem clamp(1rem, 2vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.sl-bar button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.6rem;
+  min-width: 8.6rem;
+  min-height: 60px;
+  justify-content: center;
+  padding: 0.2rem 1.3rem 0;
+  border: 0;
+  background: #fff;
+  color: #0a0a0a;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: 1.9rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.sl-bar button svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: -0.25rem;
+}
+
+.pb:not([data-tone="accent"]) .sl-bar button,
+.sl-bar button[data-copied] {
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .sl-bar button:hover {
+    background: #d6d6d6;
+  }
+}
+
+.sl-bar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -7px;
+}
+
+.sl pre {
+  margin: 0;
+  padding: 1rem clamp(1rem, 2vw, 1.6rem) 1.4rem;
+  overflow-x: auto;
+  background: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.sl pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.sl mark {
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sl-yours {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
+}
+
+/* ── Several of them ────────────────────────────────────────────── */
+
+.cx {
+  display: grid;
+  gap: 1rem clamp(1.5rem, 3vw, 3.5rem);
+  margin-top: 1.75rem;
+}
+
+.cx > div {
+  min-width: 0;
+}
+
+.cx-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cx-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.35rem 0.9rem 0.25rem;
+  border: 0;
+  background: none;
+  box-shadow: inset 0 0 0 3px currentColor;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.cx-list button b {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .cx-list button:hover {
+    background: rgb(128 128 128 / 0.25);
+  }
+}
+
+.cx-list button[aria-pressed="true"] {
+  background: var(--on);
+  box-shadow: none;
+  color: var(--on-ink);
+}
+
+.cx-panel > p:first-child {
+  max-width: 44rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.gt-install .cx-panel > .gt-way {
+  margin: 1.25rem 0 0;
+}
+
+@media (min-width: 1000px) {
+  .cx:has(.cx-list) {
+    grid-template-columns: minmax(13rem, 19rem) minmax(0, 1fr);
+  }
+  .cx-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .cx-list button {
+    min-height: 58px;
+    padding-inline: 1.1rem;
+    font-size: 2rem;
+  }
+}
+
+/* ── The first screen ───────────────────────────────────────────── */
+
+.gt-hero {
+  padding: clamp(1.25rem, 3.2vh, 2.5rem) 0 clamp(2rem, 4vw, 3.5rem);
+}
+
+.gt-first {
+  display: grid;
+  gap: 1.5rem clamp(1.5rem, 3.5vw, 4rem);
+}
+
+.gt-first > div {
+  min-width: 0;
+}
+
+.gt-hero h1 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(4rem, 8.4vw, 9rem);
+  font-weight: 400;
+  line-height: 0.88;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.gt-hero .po-lede {
+  margin-top: 0.9rem;
+}
+
+.gt-needs {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.gt-needs svg {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.gt-needs a,
+.gt-now a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.gt-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.gt-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.35rem 1rem 0.25rem;
+  box-shadow: inset 0 0 0 3px currentColor;
+  color: inherit;
+  font-family: var(--font-hero);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.gt-jump svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.2rem;
+}
+
+@media (hover: hover) {
+  .gt-jump a:hover {
+    background: #0a0a0a;
+    color: #fff;
+  }
+}
+
+.gt-demo .mc {
+  height: clamp(17rem, 82vw, 27rem);
+}
+
+@media (min-width: 1000px) {
+  .gt-first {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    grid-template-rows: auto 1fr;
+  }
+  .gt-demo {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .gt-demo .mc {
+    height: clamp(20rem, calc(100svh - 21rem), 38rem);
+  }
+  .sl-large pre {
+    font-size: clamp(0.875rem, 1.12vw, 1.125rem);
+  }
+}
+
+/* ── The rest ───────────────────────────────────────────────────── */
+
+.gt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.gt-logos {
+  display: none;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.gt-logos svg {
+  width: clamp(4rem, 6vw, 7rem);
+  height: clamp(4rem, 6vw, 7rem);
+}
+
+@media (min-width: 760px) {
+  .gt-logos {
+    display: flex;
+  }
+}
+
+.gt-head + .dm {
+  margin-top: 1.5rem;
+}
+
+.gt-install {
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.gt-install .pb-choices {
+  margin-top: 1rem;
+}
+
+.gt-sub {
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.gt-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  margin: 0.5rem 0 0;
+}
+
+.gt-facts > div {
+  padding: 0.8rem 0;
+  border-top: 2px solid currentColor;
+}
+
+.gt-facts dt {
+  font-weight: 700;
+}
+
+.gt-facts dd {
+  margin: 0.1rem 0 0;
+}
+
+.gt-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  margin: 1.5rem 0 0;
+}
+
+.gt-same {
+  max-width: 48rem;
+  margin: 1.5rem 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.gt-now {
+  align-items: start;
+}
+
+.gt-now small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.gt-now figure {
+  margin: 0;
+}
+
+.gt-now iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.gt-now figcaption {
+  margin-top: 0.8rem;
+  line-height: 1.5;
+}
+
+.gt-ask {
+  --background: var(--accent);
+  --foreground: #0a0a0a;
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+}

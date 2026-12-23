@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncGenerator
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -22,17 +23,39 @@ from ...models.generated_single_asset_scan_results import (
 )
 from ...models.generated_single_asset_scan_results import (
     DetectionResult,
-    Location,
     SingleAssetScanResults,
 )
+from ...utils.bson_values import bson_document
+from ...utils.document_columns import record_columns, record_text
 from ...utils.file_parser import json_safe_default
 from ...utils.hashing import hash_id, unhash_id
+from ...utils.tls import CaFile, normalise_pem
 from ..base import BaseSource
 from ..dependencies import require_module
+from ..tabular_utils import record_location
 
 logger = logging.getLogger(__name__)
 
 _DEFAULT_EXCLUDED_DATABASES = {"admin", "config", "local"}
+
+#: The driver options a source may add (lower case, as the driver compares
+#: them): which server to read from, waiting, pooling, and how strictly TLS
+#: checks. Not those with a field of their own, which this would override past
+#: what the form shows, or store unencrypted; nor a file of the machine the scan
+#: or query runs on; nor what the scan and SQL rely on (how dates and UUIDs are
+#: read); nor anything that runs code.
+_DRIVER_OPTIONS = frozenset(
+    "authmechanismproperties compressors connect "
+    "heartbeatfrequencyms loadbalanced localthresholdms maxconnecting maxidletimems maxpoolsize "
+    "maxstalenessseconds minpoolsize readconcernlevel readpreference readpreferencetags "
+    "retryreads retrywrites serverselectiontimeoutms sockettimeoutms srvmaxhosts "
+    "srvservicename timeoutms tlsallowinvalidcertificates tlsallowinvalidhostnames "
+    "waitqueuetimeoutms zlibcompressionlevel".split()
+)
+
+
+class MongoDBSettingsError(ValueError):
+    """The source's settings cannot be used; the message is fit to show."""
 
 
 @dataclass(frozen=True)
@@ -119,6 +142,9 @@ class MongoDBSource(BaseSource):
 
         kwargs: dict[str, Any] = {
             "connectTimeoutMS": int(options.connect_timeout_ms or 30000),
+            # A date outside the years Python knows would end the whole read.
+            "datetime_conversion": "DATETIME_AUTO",
+            "tz_aware": True,
         }
         if username:
             kwargs["username"] = username
@@ -143,19 +169,47 @@ class MongoDBSource(BaseSource):
         if options.direct_connection is not None:
             kwargs["directConnection"] = bool(options.direct_connection)
 
-        additional = options.options or {}
-        if isinstance(additional, dict):
-            kwargs.update(additional)
+        for name, value in (options.options or {}).items():
+            if name.lower() not in _DRIVER_OPTIONS:
+                raise MongoDBSettingsError(
+                    f"The MongoDB driver option '{name}' cannot be set here: use the source's "
+                    "own field for it, or remove it."
+                )
+            kwargs[name] = value
         return kwargs
 
     def _client(self) -> Any:
         if self._mongo_client is not None:
             return self._mongo_client
 
-        client = self._pymongo.MongoClient(
-            self._build_connection_uri(),
-            **self._build_client_kwargs(),
-        )
+        kwargs = self._build_client_kwargs()
+        masked = self.config.masked
+        ca, own = normalise_pem(masked.ssl_ca), normalise_pem(masked.ssl_client_certificate)
+        with ExitStack() as files:
+            # As with PostgreSQL, a stored certificate does not turn TLS on
+            # against the source's own setting, only without one.
+            if (ca or own) and kwargs.get("tls") is not False:
+                kwargs["tls"] = True
+                # The driver reads files, and only while the client is made.
+                for option, pem in (("tlsCAFile", ca), ("tlsCertificateKeyFile", own)):
+                    if pem:
+                        file = CaFile("mongodb", pem)
+                        files.callback(file.close)
+                        kwargs[option] = file.path()
+                if own and masked.ssl_client_key_password:
+                    kwargs["tlsCertificateKeyFilePassword"] = masked.ssl_client_key_password
+            try:
+                client = self._pymongo.MongoClient(self._build_connection_uri(), **kwargs)
+            except (OSError, self._pymongo.errors.ConfigurationError) as exc:
+                # ssl.SSLError is an OSError.
+                if "tlsCAFile" not in kwargs and "tlsCertificateKeyFile" not in kwargs:
+                    raise
+                logger.debug("certificate refused", exc_info=True)
+                raise MongoDBSettingsError(
+                    "A certificate stored on the MongoDB source cannot be used: check that the "
+                    "CA certificate is PEM, and that the client certificate comes with its "
+                    f"private key and the right key password ({type(exc).__name__})."
+                ) from None
         self._mongo_client = client
         return client
 
@@ -301,6 +355,8 @@ class MongoDBSource(BaseSource):
         document_count = self._estimate_document_count(collection_ref)
         if document_count is not None:
             asset_metadata["document_count"] = document_count
+        if columns := self._sample_columns(collection_ref, document_count):
+            asset_metadata["columns"] = columns
 
         return SingleAssetScanResults(
             hash=asset_hash,
@@ -397,6 +453,42 @@ class MongoDBSource(BaseSource):
         except Exception:
             return None
 
+    #: Documents a scan reads to record a collection's columns, and for how long.
+    COLUMN_SAMPLE_SIZE = 1000
+    COLUMN_SAMPLE_SECONDS = 30
+
+    def _sample_columns(
+        self, collection_ref: CollectionRef, count: int | None
+    ) -> list[dict[str, str]]:
+        """The collection's top-level fields over a random sample, as SQL reads
+        them (docs/prd/QC-query-connectors.md §5.7). Read one by one, never
+        held: a document can be 16 MB. Best effort: a collection that cannot be
+        sampled has no recorded columns, and SQL asks for a new scan."""
+        try:
+            collection = self._client()[collection_ref.database][collection_ref.collection]
+            limit = self.COLUMN_SAMPLE_SIZE
+            if count is not None and count <= limit:
+                # All of it, without the sort $sample needs for a small one.
+                sample = collection.find(
+                    {}, limit=limit, max_time_ms=self.COLUMN_SAMPLE_SECONDS * 1000
+                )
+            else:
+                sample = collection.aggregate(
+                    [{"$sample": {"size": limit}}],
+                    allowDiskUse=True,
+                    maxTimeMS=self.COLUMN_SAMPLE_SECONDS * 1000,
+                )
+            with sample:
+                return record_columns(bson_document(document) for document in sample)
+        except Exception as exc:
+            logger.warning(
+                "Could not sample %s.%s to record its columns: %s",
+                collection_ref.database,
+                collection_ref.collection,
+                type(exc).__name__,
+            )
+            return []
+
     def _sample_collection_documents(self, collection_ref: CollectionRef) -> list[dict[str, Any]]:
         collection = self._client()[collection_ref.database][collection_ref.collection]
         sampling = self._sampling()
@@ -439,20 +531,7 @@ class MongoDBSource(BaseSource):
         sampling = self._sampling()
 
         strategy = sampling.strategy
-        lines = [
-            f"collection={collection_ref.database}.{collection_ref.collection}",
-            f"sampling_strategy={strategy}",
-            f"sampled_documents={len(documents)}",
-            "",
-        ]
-
-        serialized_documents: list[str] = []
-        for index, document in enumerate(documents, start=1 + doc_offset):
-            serialized = self._serialize_document(document)
-            serialized_documents.append(serialized)
-            lines.append(f"doc_{index}: {serialized}")
-
-        text_content = "\n".join(lines)
+        serialized_documents = [self._serialize_document(document) for document in documents]
         raw_content = json.dumps(
             {
                 "database": collection_ref.database,
@@ -463,7 +542,7 @@ class MongoDBSource(BaseSource):
             },
             ensure_ascii=False,
         )
-        return raw_content, text_content
+        return raw_content, record_text([bson_document(d) for d in documents], doc_offset)
 
     async def fetch_content(self, asset_id: str) -> tuple[str, str] | None:
         cached = self._content_cache.get(asset_id)
@@ -537,24 +616,12 @@ class MongoDBSource(BaseSource):
         asset: SingleAssetScanResults,
         text_content: str,
     ) -> None:
-        import re as _re
-
+        del text_content
         collection_ref = self._collection_lookup.get(asset.hash)
         if not collection_ref:
             return
-
-        doc_index: int | None = None
-        for line in text_content.splitlines():
-            match = _re.match(r"^doc_(\d+):", line)
-            if match and finding.matched_content in line:
-                doc_index = int(match.group(1))
-                break
-
         path = f"{collection_ref.database}.{collection_ref.collection}"
-        if doc_index is not None:
-            path += f", document {doc_index}"
-
-        finding.location = Location(path=path)
+        finding.location = record_location(path, "document", finding.metadata)
 
     def abort(self) -> None:
         logger.info("Aborting MongoDB extraction...")

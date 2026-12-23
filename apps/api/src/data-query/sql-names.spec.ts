@@ -141,7 +141,7 @@ describe('SQL names for data query', () => {
       'people.arrow',
       'app.sqlite',
       'w.duckdb',
-      'staff.xlsx',
+      'staff.xls',
       'places.gpkg',
       'people.vortex',
     ]) {

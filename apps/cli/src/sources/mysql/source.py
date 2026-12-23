@@ -18,6 +18,9 @@ from ..tabular_utils import ForeignKeyDetail, TableRef, ViewLineage
 
 logger = logging.getLogger(__name__)
 
+#: The server's own, without data of the user's; TiDB lists them in upper case.
+#: Left out whatever the exclude list says.
+_INTERNAL_DATABASES = {"information_schema", "metrics_schema", "performance_schema"}
 _DEFAULT_EXCLUDED_DATABASES = {"information_schema", "mysql", "performance_schema", "sys"}
 
 
@@ -160,7 +163,9 @@ class MySQLSource(BaseTabularSource):
             cursor.execute("SHOW DATABASES")
             for row in cursor.fetchall():
                 name = row[0] if isinstance(row, tuple) else None
-                if isinstance(name, str) and name and name not in excluded:
+                if not isinstance(name, str) or not name:
+                    continue
+                if name not in excluded and name.lower() not in _INTERNAL_DATABASES:
                     databases.append(name)
 
         return databases

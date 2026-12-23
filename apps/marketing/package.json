@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/marketing",
-  "version": "0.10.14-SNAPSHOT",
+  "version": "1.0.2-SNAPSHOT",
   "private": true,
   "scripts": {
     "dev": "docusaurus start --port 3005",
@@ -39,7 +39,8 @@
     "posthog-js": "^1.467.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2",
@@ -50,6 +51,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.17.0",

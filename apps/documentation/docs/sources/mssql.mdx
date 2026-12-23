@@ -67,7 +67,7 @@ take table lineage without paying for a query-history sweep. See
 
 ## Query data & SQL connections
 
-<QueryNote support="live-database">
+<QueryNote type="MSSQL" support="live-database">
   Use a login that can only read. Queries check the server's certificate, which
   scans do not, and need a SQL Server login: domain sign-in (LDAP) works for
   scans only. If a SQL query fails with a TLS or self-signed certificate error

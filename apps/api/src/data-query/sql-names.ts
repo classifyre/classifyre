@@ -24,6 +24,8 @@ export type AddressStrategy =
   | 'search_index'
   /** Graphs read live: `<source>.nodes.<label>`, `<source>.relationships.<type>`. */
   | 'graph'
+  /** Document databases read live: `<source>.<database>.<collection>`. */
+  | 'document'
   /** CRM objects, lists, saved views and reports read live via REST/SOQL/OData. */
   | 'crm'
   /** Databases read live with typed columns: `<source>.<schema>.<table>`. */
@@ -99,6 +101,18 @@ export function joinsDatabasesInSchema(sourceType: string): boolean {
   );
 }
 
+/**
+ * Sources whose tables are documents or graph nodes, not rows with declared
+ * columns. Their scans have to say which field a finding is in; one that says
+ * none can be covered by no mask.
+ */
+export function readsRecords(sourceType: string): boolean {
+  const address = declarationOf(sourceType)?.address;
+  return (
+    address === 'search_index' || address === 'graph' || address === 'document'
+  );
+}
+
 /** The built-in source of Data Products (RFC-DP-001) and its SQL name. */
 export const DATA_PRODUCT_SOURCE_TYPE = 'DATA_PRODUCT';
 export const DATA_PRODUCT_SQL_NAME = 'products';
@@ -130,6 +144,7 @@ const FILE_FORMATS: Record<string, string> = {
   'application/geo+json': 'geojson',
   'application/vnd.flatgeobuf': 'fgb',
   'application/vnd.dbf': 'dbf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
 };
 
 const FILE_FORMATS_BY_EXTENSION: Record<string, string> = {
@@ -143,6 +158,7 @@ const FILE_FORMATS_BY_EXTENSION: Record<string, string> = {
   geojson: 'geojson',
   fgb: 'fgb',
   dbf: 'dbf',
+  xlsx: 'xlsx',
 };
 
 /** Names DuckDB keeps for itself, never given to a source. */
@@ -312,6 +328,28 @@ function connectorAddress(
 }
 
 /**
+ * Schemas TimescaleDB, CockroachDB and PostgreSQL keep for themselves: the one
+ * list in packages/schemas/src/schemas/internal_database_schemas.json, which
+ * the CLI reads too. A scan leaves them out since QC6; one made before may
+ * still list them, and a query of them is refused.
+ */
+let internalSchemas: { schemas: string[]; prefixes: string[] } | undefined;
+
+function isInternalSchema(name: string): boolean {
+  internalSchemas ??= JSON.parse(
+    fs.readFileSync(
+      resolveSchemaFile(__dirname, 'internal_database_schemas.json'),
+      'utf8',
+    ),
+  ) as { schemas: string[]; prefixes: string[] };
+  const lowered = name.toLowerCase();
+  return (
+    internalSchemas.schemas.includes(lowered) ||
+    internalSchemas.prefixes.some((prefix) => lowered.startsWith(prefix))
+  );
+}
+
+/**
  * The schema, table and location of one asset. `multiDatabase` is true when
  * a database source's tables come from more than one database, so the
  * database joins the schema name to keep names apart.
@@ -330,13 +368,19 @@ export function tableAddress(
 
   if (address === 'postgres') {
     const s = schema ?? 'public';
+    const internal = isInternalSchema(s);
     return {
       schema: multiDatabase && database ? `${database}_${s}` : s,
       table: tableName,
-      location: database
-        ? { kind: 'catalog', database, schema: s, table: tableName }
-        : null,
-      reason: database ? undefined : 'Scan the source again to locate it.',
+      location:
+        database && !internal
+          ? { kind: 'catalog', database, schema: s, table: tableName }
+          : null,
+      reason: internal
+        ? 'Tables of the database’s own schemas cannot be queried.'
+        : database
+          ? undefined
+          : 'Scan the source again to locate it.',
     };
   }
   if (address === 'mysql') {
@@ -411,6 +455,19 @@ export function tableAddress(
         reason: 'Scan the source again to locate it.',
       };
     }
+    if (
+      sourceType === 'ORACLE' &&
+      recordedColumns(metadata).every((column) => !column.type)
+    ) {
+      // Scans before QC6 recorded only names. How Oracle reads a column, and
+      // whether it can at all, depends on its type.
+      return {
+        schema: multiDatabase ? `${database}_${schema}` : schema,
+        table: tableName,
+        location: null,
+        reason: 'Scan the source again to record its column types.',
+      };
+    }
     const address = connectorAddress(schema, tableName, metadata, database);
     return multiDatabase
       ? { ...address, schema: `${database}_${schema}` }
@@ -419,6 +476,22 @@ export function tableAddress(
   if (address === 'search_index') {
     const index = text(metadata.index_name) ?? name;
     return connectorAddress('indexes', index, metadata);
+  }
+  if (address === 'document') {
+    // <source>.<database>.<collection>.
+    const collection = text(metadata.collection) ?? name;
+    const s = database ?? 'main';
+    if (!database || collection.startsWith('system.')) {
+      return {
+        schema: s,
+        table: collection,
+        location: null,
+        reason: database
+          ? 'MongoDB’s own system collections cannot be queried.'
+          : 'Scan the source again to locate it.',
+      };
+    }
+    return connectorAddress(s, collection, metadata);
   }
   if (address === 'graph') {
     if (assetType === 'relationship') {

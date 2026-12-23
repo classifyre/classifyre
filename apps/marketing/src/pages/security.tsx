@@ -2,8 +2,7 @@ import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 import { MarketingHead } from "@site/src/components/seo-head";
-import SecurityEn from "@site/src/views/en/security";
-import SecurityDe from "@site/src/views/de/security";
+import { SecurityPage } from "@site/src/components/security";
 
 export default function SecurityRoute() {
   const { i18n } = useDocusaurusContext();
@@ -26,7 +25,7 @@ export default function SecurityRoute() {
         dePath="/de/security/"
         locale={locale}
       />
-      {de ? <SecurityDe /> : <SecurityEn />}
+      <SecurityPage locale={locale} />
     </Layout>
   );
 }

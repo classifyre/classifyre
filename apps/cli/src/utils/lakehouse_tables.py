@@ -64,6 +64,8 @@ class TableStorage:
     object_store_options: dict[str, str] = field(default_factory=dict)
     paimon_options: dict[str, str] = field(default_factory=dict)
     unreadable: dict[str, str] = field(default_factory=dict)
+    #: A local folder whose links may lead out of it.
+    follow_symlinks: bool = False
 
 
 @dataclass

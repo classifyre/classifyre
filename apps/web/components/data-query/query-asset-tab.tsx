@@ -79,6 +79,7 @@ import {
 import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { useCan } from "@/hooks/use-me";
+import { useSignedIn } from "@/hooks/use-tenant";
 import { formatAssetKind } from "@/lib/asset-kind";
 import {
   useAssetColumns,
@@ -167,6 +168,7 @@ export function QueryAssetTab({
 }) {
   const { t } = useTranslation();
   const { nsHref } = useNamespace();
+  const signedIn = useSignedIn();
   const canViewActivity = useCan("activity.view");
   const canViewAccess = useCan("access.view");
   const canManageAccess = useCan("access.manage");
@@ -387,7 +389,8 @@ export function QueryAssetTab({
         locked
         actions={
           accessOnProduct ? (
-            product && (
+            product &&
+            signedIn && (
               <Button
                 size="sm"
                 onClick={() => setRequestOpen(true)}
@@ -407,7 +410,11 @@ export function QueryAssetTab({
         }
       >
         {accessOnProduct
-          ? t("dataProducts.access.lockedPort")
+          ? t(
+              signedIn
+                ? "dataProducts.access.lockedPort"
+                : "dataProducts.access.lockedVisitor",
+            )
           : (table.reason ?? t("dataQuery.assetLocked"))}
       </DataNotice>
       {!accessOnProduct && (

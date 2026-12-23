@@ -1,1 +1,0 @@
-Table owners now see what a Data Product asks for before they approve: its purpose and team, who reads it, which columns it uses with their masks, and which rows its team sees. They can approve for a set time, and are asked again only when the product wants a new column, another team runs it, or the approval ends.

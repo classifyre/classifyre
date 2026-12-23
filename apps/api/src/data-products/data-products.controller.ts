@@ -20,7 +20,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
-import { Requires, SignedInOnly } from '../identity/access.decorators';
+import {
+  Requires,
+  SignedInOnly,
+  VisitorsMayRead,
+} from '../identity/access.decorators';
 import { DataProductsService } from './data-products.service';
 import { InputSuggestionsService } from './input-suggestions.service';
 import {
@@ -64,6 +68,11 @@ import {
   UpdateOutputPortDto,
 } from './data-products.dto';
 
+/**
+ * Visitors of a public workspace look at its Data Products: the list and a
+ * product's page. Everything else, exports and who uses them included, asks
+ * them to sign in.
+ */
 @ApiTags('data-products')
 @Controller('data-products')
 @SignedInOnly()
@@ -74,6 +83,7 @@ export class DataProductsController {
   ) {}
 
   @Get()
+  @VisitorsMayRead()
   @Requires('data_product.view')
   @ApiOperation({ summary: 'List Data Products in the workspace storefront' })
   @ApiQuery({
@@ -118,6 +128,7 @@ export class DataProductsController {
   }
 
   @Get('options')
+  @VisitorsMayRead()
   @Requires('workspace.view')
   @ApiOperation({
     summary:
@@ -214,6 +225,7 @@ export class DataProductsController {
   }
 
   @Get('by-port-asset/:assetId')
+  @VisitorsMayRead()
   @Requires('data_product.view')
   @ApiOperation({
     summary: 'Look up the parent Data Product for an Output Port backing Asset',
@@ -275,6 +287,7 @@ export class DataProductsController {
   }
 
   @Get(':id')
+  @VisitorsMayRead()
   @Requires('data_product.view')
   @ApiOperation({ summary: 'Get full Data Product specification and ports' })
   @ApiOkResponse({ type: DataProductDto })

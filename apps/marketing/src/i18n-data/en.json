@@ -59,6 +59,10 @@
     "sources": "Sources",
     "searchPlaceholder": "Search sources, categories, or capabilities",
     "clear": "Clear",
+    "queryable": "Query with SQL",
+    "queryableHint": "Classifyre scans this source and lets people query it with SQL: masked, access-controlled and logged.",
+    "scanOnly": "Scan only",
+    "scanOnlyHint": "Classifyre scans this source. It cannot be queried with SQL yet.",
     "emptyTitle": "No sources found",
     "emptyDescription": "Try a different keyword like SQL, BI, web, or chat."
   },

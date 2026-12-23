@@ -55,6 +55,7 @@ import {
 import { ConnectToolButton } from "@/components/sql-connections/connect-tool-button";
 import { useCan } from "@/hooks/use-me";
 import { useTermHref } from "@/components/glossary/glossary-ui";
+import { useSignedIn } from "@/hooks/use-tenant";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { formatDate, formatRelative } from "@/lib/date";
@@ -148,6 +149,8 @@ export function DataProductDetail({ id }: { id: string }) {
   const product = data;
   const { page, go } = useProductPage();
   const canViewActivity = useCan("activity.view");
+  /** Connecting, asking for access and exporting need an account. */
+  const signedIn = useSignedIn();
   const [requestOpen, setRequestOpen] = useState(false);
   const [certifyOpen, setCertifyOpen] = useState(false);
   /** The port someone asked to remove, until they confirm. */
@@ -289,7 +292,7 @@ export function DataProductDetail({ id }: { id: string }) {
           {product.canClaim && (
             <ClaimProductButton product={product} onClaimed={setData} />
           )}
-          {served && (
+          {signedIn && served && (
             <ConnectToolButton
               scope={{
                 kind: "product",
@@ -299,7 +302,7 @@ export function DataProductDetail({ id }: { id: string }) {
               }}
             />
           )}
-          {served && !product.canQuery && (
+          {signedIn && served && !product.canQuery && (
             <Button
               size="sm"
               variant="outline"
@@ -339,15 +342,17 @@ export function DataProductDetail({ id }: { id: string }) {
               </Link>
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setOdpsOpen(true)}
-            data-testid="dp-export-odps-btn"
-          >
-            <FileCode2 className="mr-1.5 size-4" aria-hidden />
-            {t("dataProducts.odps.button")}
-          </Button>
+          {signedIn && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setOdpsOpen(true)}
+              data-testid="dp-export-odps-btn"
+            >
+              <FileCode2 className="mr-1.5 size-4" aria-hidden />
+              {t("dataProducts.odps.button")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -457,7 +462,7 @@ export function DataProductDetail({ id }: { id: string }) {
       )}
 
       <Tabs
-        value={page.tab}
+        value={!signedIn && page.tab === "access" ? "overview" : page.tab}
         onValueChange={(tab) => go({ tab: tab as ProductTab })}
       >
         <TabsList>
@@ -467,17 +472,19 @@ export function DataProductDetail({ id }: { id: string }) {
           <TabsTrigger value="ports" data-testid="dp-tab-ports">
             {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
           </TabsTrigger>
-          <TabsTrigger value="access" data-testid="dp-tab-access">
-            {t("dataProducts.tabs.access")}
-            {pendingRequests.length > 0 && (
-              <Badge
-                variant="destructive"
-                className="ml-1.5 px-1.5 py-0 text-[10px]"
-              >
-                {pendingRequests.length}
-              </Badge>
-            )}
-          </TabsTrigger>
+          {signedIn && (
+            <TabsTrigger value="access" data-testid="dp-tab-access">
+              {t("dataProducts.tabs.access")}
+              {pendingRequests.length > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="ml-1.5 px-1.5 py-0 text-[10px]"
+                >
+                  {pendingRequests.length}
+                </Badge>
+              )}
+            </TabsTrigger>
+          )}
           {canViewActivity && (
             <TabsTrigger value="activity" data-testid="dp-tab-activity">
               {t("dataProducts.tabs.activity")}
@@ -689,14 +696,16 @@ export function DataProductDetail({ id }: { id: string }) {
           )}
         </TabsContent>
 
-        <TabsContent value="access" className="mt-4">
-          <ProductAccessTab
-            product={product}
-            onUpdated={setData}
-            onReload={reload}
-            onRequestAccess={() => setRequestOpen(true)}
-          />
-        </TabsContent>
+        {signedIn && (
+          <TabsContent value="access" className="mt-4">
+            <ProductAccessTab
+              product={product}
+              onUpdated={setData}
+              onReload={reload}
+              onRequestAccess={() => setRequestOpen(true)}
+            />
+          </TabsContent>
+        )}
 
         {canViewActivity && (
           <TabsContent value="activity" className="mt-4">

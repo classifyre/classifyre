@@ -1,0 +1,1106 @@
+/* Living posters: flat colour, huge League Gothic, one object that moves.
+   Every base style is a finished picture. Motion only leads into it. */
+
+/* ── Buttons ────────────────────────────────────────────────────── */
+
+.po-btn {
+  --slab: var(--foreground);
+  --ink: var(--background);
+  --over: var(--accent);
+  --over-ink: #0a0a0a;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0.35rem 1.6rem 0.25rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--slab);
+  color: var(--ink);
+  font-family: var(--font-hero);
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.18s 0.05s;
+}
+
+.po-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--over);
+  transform: translateX(-101%);
+  transition: transform 0.28s cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+.po-btn[data-tone="accent"] {
+  --slab: var(--accent);
+  --ink: #0a0a0a;
+  --over: #fff;
+}
+
+.po-btn[data-tone="line"] {
+  --slab: transparent;
+  --ink: var(--foreground);
+  --over: var(--foreground);
+  --over-ink: var(--background);
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+@media (hover: hover) {
+  .po-btn:hover {
+    color: var(--over-ink);
+    text-decoration: none;
+  }
+  .po-btn:hover::before {
+    transform: none;
+  }
+}
+
+.po-btn:active {
+  color: var(--over-ink);
+}
+.po-btn:active::before {
+  transform: none;
+}
+
+/* ── Mr. Fyre ───────────────────────────────────────────────────── */
+
+.po-fyre {
+  position: relative;
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.po-fyre > img,
+.po-fyre > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── The first screen ───────────────────────────────────────────── */
+
+.po-hero {
+  --gutter: clamp(1rem, 2.4vw, 2.5rem);
+  /* The finding tags overshoot a little as they land. */
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.po-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.po-top {
+  container-type: inline-size;
+  padding: 1rem var(--gutter);
+}
+
+.po-top h1 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: min(calc(100cqw / var(--em)), 5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.po-top h1 > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.po-top .po-actions {
+  margin-top: 0.8rem;
+}
+
+.po-top .po-btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0.3rem 1rem 0.2rem;
+  font-size: 1.45rem;
+}
+
+/* Three panels in the three colours, the same by day and by night. */
+.po-find {
+  background: #fff;
+  color: #0a0a0a;
+}
+
+.po-govern {
+  background: var(--accent);
+  /* His picture is wider than he is; upwards his hat may fly. */
+  overflow-x: clip;
+  color: #0a0a0a;
+}
+
+.po-use {
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.po-panel {
+  position: relative;
+  min-width: 0;
+  padding: 0.9rem var(--gutter);
+}
+
+.po-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: 3.4rem;
+  font-weight: 400;
+  line-height: 0.92;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.po-panel-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* ── Find it: the systems ───────────────────────────────────────── */
+
+.po-systems {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.po-systems li {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  border: 3px solid currentColor;
+}
+
+.po-systems li svg {
+  width: clamp(1.4rem, 2.6vw, 2.4rem);
+  height: clamp(1.4rem, 2.6vw, 2.4rem);
+  color: inherit;
+}
+
+.po-system-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.po-flag {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.3rem;
+  padding: 0.16em 0.35em 0.06em;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: var(--font-hero);
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+  rotate: -5deg;
+  white-space: nowrap;
+}
+
+/* A lamp passes over the systems; what it finds is flagged behind it. */
+.po-systems li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  animation: po-lamp 7s linear calc(var(--n) * 0.26s) infinite;
+}
+
+.po-systems .po-flag {
+  z-index: 1;
+  animation: po-flag 7s linear calc(var(--n) * 0.26s) infinite;
+}
+
+@keyframes po-lamp {
+  0%,
+  9%,
+  100% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes po-flag {
+  0%,
+  6% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  9%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Govern it: the tin and its guard ───────────────────────────── */
+
+.po-guarded {
+  position: relative;
+}
+
+.po-guarded-tin {
+  position: absolute;
+  bottom: 0;
+}
+
+.po-guarded-tin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.po-guarded-fyre {
+  position: absolute;
+}
+
+/* ── Use it safely: the tool ────────────────────────────────────── */
+
+.po-tabs {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.po-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.4rem 0.6rem 0.3rem;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+
+.po-tab b {
+  display: block;
+  font-family: var(--font-hero);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.po-tab span {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .po-tab:hover {
+    background: rgb(128 128 128 / 0.35);
+  }
+}
+
+.po-tab[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+.po-tool {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.5rem;
+  padding: 0.8rem 0.9rem 0.7rem;
+  background: #fff;
+  color: #0a0a0a;
+}
+
+.po-asks {
+  display: grid;
+  align-items: center;
+  min-height: 2.9rem;
+}
+
+.po-ask {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.po-ask[data-off] {
+  visibility: hidden;
+}
+
+.po-ask p {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.po-ask[data-kind="agent"] p {
+  padding: 0.45rem 0.7rem;
+  background: #ececec;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.po-ask pre {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8125rem, 2.6cqw, 0.9375rem);
+  line-height: 1.45;
+}
+
+.po-agent {
+  flex: none;
+  width: 2.9rem;
+}
+
+.po-agent-eyes {
+  animation: po-shifty 1.6s steps(1) infinite;
+}
+
+@keyframes po-shifty {
+  0%,
+  100% {
+    transform: translateX(-9px);
+  }
+  40% {
+    transform: translateX(9px);
+  }
+  75% {
+    transform: translate(0, 9px);
+  }
+}
+
+.po-view {
+  /* Seen from the upper left: every slab shows its top and its left side. */
+  perspective: 900px;
+  perspective-origin: -10% -90%;
+}
+
+.po-table,
+.po-tr {
+  transform-style: preserve-3d;
+}
+
+.po-table {
+  /* The widest row fills the tool, whatever the names. */
+  font-family: var(--font-hero);
+  font-size: min(calc(100cqw / var(--wide)), 2.6rem);
+  line-height: 1;
+}
+
+.po-tr {
+  display: grid;
+  grid-template-columns: var(--name) var(--iban) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.3em 0 0.24em;
+  border-top: 2px solid #0a0a0a;
+}
+
+.po-tr.po-th {
+  gap: 0;
+  padding: 0.35rem 0 0.2rem;
+  border: 0;
+  grid-template-columns: calc(var(--name) + 0.6em) calc(var(--iban) + 0.6em) 1fr;
+}
+
+.po-th > span {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.po-amount {
+  position: relative;
+  padding-left: 0.18em;
+  white-space: nowrap;
+}
+
+/* In Power BI the amounts are bars; elsewhere they are plain figures. */
+.po-amount > i {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: -0.04em;
+  bottom: -0.02em;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.po-amount {
+  isolation: isolate;
+}
+
+.po-tool[data-reader="analyst"] .po-amount > i {
+  transform: none;
+}
+
+.po-log {
+  margin: 0.4rem 0 0;
+  padding-top: 0.45rem;
+  border-top: 2px solid #0a0a0a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* ── A value and its slab ───────────────────────────────────────── */
+
+.po-text,
+.po-slab {
+  transform-style: preserve-3d;
+}
+
+.po-text {
+  position: relative;
+  display: block;
+  height: 0.77em;
+  line-height: 0.77;
+  white-space: nowrap;
+}
+
+.po-letters {
+  position: absolute;
+  left: 0;
+  top: 0.02em;
+  transform-origin: left center;
+}
+
+.po-letters[data-covered] {
+  clip-path: inset(-10% -5% -10% var(--cut));
+}
+
+.po-three[data-moved] .po-letters[data-covered] {
+  transition: clip-path 0s calc(0.29s + var(--late));
+}
+
+/* A slab: a black box lying on the record. */
+.po-slab {
+  --deep: 0.24em;
+  left: 0;
+  /* Raised towards us it shifts right, so it ends a little short. */
+  width: calc(var(--cut) - var(--short, 0em));
+  position: absolute;
+  top: -0.02em;
+  height: 0.82em;
+}
+
+.po-slab i {
+  position: absolute;
+  display: block;
+}
+
+.po-slab-shade {
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.po-slab-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(10%, -620%, 300px) rotateX(-50deg) rotateZ(9deg);
+  visibility: hidden;
+}
+
+.po-slab[data-down] .po-slab-body {
+  transform: none;
+  visibility: visible;
+}
+
+.po-face-front {
+  inset: 0;
+  background: #0a0a0a;
+  transform: translateZ(var(--deep));
+}
+
+.po-face-top,
+.po-face-bottom {
+  left: 0;
+  right: 0;
+  height: var(--deep);
+}
+
+.po-face-left,
+.po-face-right {
+  top: 0;
+  bottom: 0;
+  width: var(--deep);
+}
+
+.po-face-top {
+  bottom: 100%;
+  background: var(--accent);
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+}
+
+.po-face-bottom {
+  top: 100%;
+  background: var(--accent);
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+
+.po-face-left {
+  right: 100%;
+  background: #7fb200;
+  transform-origin: right;
+  transform: rotateY(90deg);
+}
+
+.po-face-right {
+  left: 100%;
+  background: #7fb200;
+  transform-origin: left;
+  transform: rotateY(-90deg);
+}
+
+.po-three[data-moved] .po-slab[data-down] .po-slab-body {
+  animation: po-slam 0.3s cubic-bezier(0.6, 0, 0.9, 0.5) var(--late) backwards;
+}
+
+.po-three[data-moved] .po-slab[data-down] .po-slab-shade {
+  animation: po-shade 0.3s ease-in var(--late) backwards;
+}
+
+.po-three[data-moved] .po-slab:not([data-down]) .po-slab-body {
+  animation: po-lift 0.5s cubic-bezier(0.5, 0, 0.8, 0.4) var(--late) backwards;
+}
+
+@keyframes po-slam {
+  from {
+    transform: translate3d(-3%, -130%, 330px) rotateX(38deg) rotateZ(-6deg);
+    visibility: visible;
+  }
+}
+
+@keyframes po-shade {
+  from {
+    transform: translate(6%, 60%) scale(1.15);
+    opacity: 0;
+    visibility: visible;
+  }
+  99% {
+    transform: none;
+    opacity: 0.4;
+    visibility: visible;
+  }
+}
+
+@keyframes po-lift {
+  from {
+    transform: none;
+    visibility: visible;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+/* The agent tries the slabs. They rattle, and stay. */
+.po-three[data-reader="agent"] .po-slab[data-down] {
+  animation: po-rattle 0.75s linear calc(0.75s + var(--late)) 2;
+}
+
+@keyframes po-rattle {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  10% {
+    transform: translateZ(16px) rotateZ(-0.9deg);
+  }
+  20% {
+    transform: translateZ(4px) rotateZ(0.8deg);
+  }
+  30% {
+    transform: translateZ(18px) rotateZ(-0.7deg);
+  }
+  42% {
+    transform: translateZ(2px) rotateZ(0.4deg);
+  }
+}
+
+/* ── The first screen on a phone: three bands ───────────────────── */
+
+@media (max-width: 999px) {
+  .po-find,
+  .po-govern {
+    display: grid;
+    grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .po-systems li {
+    min-height: 3.1rem;
+    border-width: 2px;
+  }
+  .po-system-name {
+    display: none;
+  }
+  .po-guarded {
+    align-self: stretch;
+    min-height: 8.75rem;
+  }
+  .po-guarded-tin {
+    left: 0;
+    bottom: -0.4rem;
+    width: 7.4rem;
+  }
+  .po-guarded-fyre {
+    right: -2rem;
+    bottom: -1.55rem;
+    width: 9.6rem;
+  }
+  .po-reading {
+    margin-top: 0.7rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 999px) {
+  .po-find,
+  .po-govern {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  }
+  .po-panel-head h2 {
+    font-size: 5rem;
+  }
+  .po-guarded {
+    min-height: 13rem;
+  }
+  .po-guarded-tin {
+    left: 12%;
+    width: 10rem;
+  }
+  .po-guarded-fyre {
+    right: 4%;
+    width: 15rem;
+    bottom: -2rem;
+  }
+}
+
+/* ── The first screen on a desk: one window high ────────────────── */
+
+@media (min-width: 1000px) {
+  .po-first {
+    --tall: clamp(32rem, calc(100svh - var(--ifm-navbar-height, 4rem)), 54rem);
+    display: flex;
+    flex-direction: column;
+    height: var(--tall);
+  }
+  .po-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    container-type: normal;
+    padding-block: 0.9rem;
+  }
+  .po-top h1 {
+    font-size: clamp(2rem, 3.55vw, 3.6rem);
+  }
+  .po-top h1 > span {
+    display: inline;
+  }
+  .po-top .po-actions {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .po-top .po-btn {
+    white-space: nowrap;
+  }
+  .po-three {
+    flex: 1;
+    display: grid;
+    /* As wide as their heads, so all three heads can be one size. */
+    grid-template-columns: var(--cols);
+    --unit: calc((100% - 6 * var(--gutter)) / var(--em));
+    min-height: 0;
+  }
+  .po-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: clamp(0.8rem, 2.2vh, 1.6rem) var(--gutter) 0;
+  }
+  .po-panel-head h2 {
+    font-size: min(
+      calc((100vw - 6 * var(--gutter)) / var(--em) * 0.97),
+      17.5vh
+    );
+    line-height: 0.88;
+  }
+  .po-panel-head p {
+    min-height: 2.7em;
+    max-width: 30rem;
+    font-size: clamp(0.9375rem, 1.25vw, 1.1875rem);
+  }
+  .po-scene {
+    flex: 1;
+    min-height: 0;
+    margin: clamp(0.6rem, 1.8vh, 1.4rem) 0;
+  }
+  .po-systems {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 0.7rem;
+  }
+  /* The tin and Mr. Fyre stand on the edge of the panel. */
+  .po-guarded {
+    container-type: size;
+    margin-bottom: 0;
+  }
+  .po-guarded > * {
+    --tin: min(92cqw, 80cqh);
+    --fyre: min(92cqw, 80cqh);
+  }
+  .po-guarded-tin {
+    left: calc(var(--tin) * -0.1);
+    bottom: -1.5cqh;
+    width: var(--tin);
+  }
+  .po-guarded-fyre {
+    right: calc(var(--fyre) * -0.24);
+    bottom: calc(var(--fyre) * -0.081);
+    width: var(--fyre);
+  }
+  .po-reading {
+    display: flex;
+    flex-direction: column;
+  }
+  .po-tool {
+    flex: 1;
+    min-height: 0;
+  }
+  /* In a tall window the rows share the height. */
+  .po-view {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+  }
+  .po-table {
+    display: grid;
+    grid-template-rows: auto repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) and (max-height: 700px) {
+  .po-tool {
+    padding-block: 0.5rem;
+  }
+  .po-table {
+    font-size: min(calc(100cqw / var(--wide)), 1.8rem);
+  }
+}
+
+/* ── The facts strip ────────────────────────────────────────────── */
+
+.po-facts {
+  position: relative;
+  z-index: 3;
+  padding: 1.75rem var(--gutter) 1.5rem;
+  background: #0a0a0a;
+  color: #fff;
+}
+
+.po-facts > * {
+  max-width: calc(100rem - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.po-facts ul {
+  display: grid;
+  gap: 0.6rem 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.po-facts li {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.po-facts details {
+  margin-top: 1rem;
+}
+
+.po-facts summary {
+  display: inline-block;
+  padding: 0.7rem 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.po-facts details p {
+  max-width: 48rem;
+  margin: 0.25rem 0 0.75rem;
+  color: rgb(255 255 255 / 0.82);
+  line-height: 1.65;
+}
+
+@media (min-width: 640px) {
+  .po-facts ul {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+@media (min-width: 1100px) {
+  .po-facts ul {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-hero *,
+  .po-btn,
+  .po-btn::before,
+  .po-systems li::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── The tin ────────────────────────────────────────────────────── */
+
+.po-tin-in {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.po-h2 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(3.6rem, 8.2vw, 9rem);
+  font-weight: 400;
+  line-height: 0.88;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.po-lede {
+  max-width: 34rem;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.po-tin-stage {
+  position: relative;
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+}
+
+.po-tin-can {
+  position: relative;
+  width: min(88%, 26rem);
+  aspect-ratio: 4 / 5;
+  margin: 0 0 0 auto;
+}
+
+.po-tin-can > img,
+.po-tin-can > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* A sideways swipe turns the tin, an upward one still scrolls the page. */
+.po-tin-can > canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.po-tin-can > canvas:active {
+  cursor: grabbing;
+}
+
+.po-tin-fyre {
+  position: absolute;
+  z-index: 1;
+  left: -11%;
+  bottom: 0.6rem;
+  width: 50%;
+}
+
+.po-tin-hint {
+  margin: 0;
+  text-align: right;
+  font-size: 0.9375rem;
+  opacity: 0.7;
+}
+
+.po-sides {
+  margin: 1.25rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.po-sides > li {
+  margin: 0;
+}
+
+.po-sides > li > button {
+  display: block;
+  min-height: 48px;
+  padding: 0.22em 0.3em 0.12em;
+  margin-left: -0.3em;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: clamp(2.1rem, 3.3vw, 3.25rem);
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .po-sides > li > button:hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+.po-sides > li > button[aria-pressed="true"] {
+  margin-left: 0;
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+.po-side-say {
+  max-width: 32rem;
+  padding: 0.7rem 0 1.1rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.5;
+}
+
+.po-side-say[data-off] {
+  display: none;
+}
+
+.po-side-say p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.po-rows {
+  margin: 0.8rem 0 0;
+}
+
+.po-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 2px solid currentColor;
+}
+
+.po-rows dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.po-stale {
+  min-height: 44px;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+}
+
+.po-more img {
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--foreground);
+}
+
+@media (min-width: 900px) {
+  .po-tin-in {
+    display: grid;
+    grid-template: auto 1fr / 1fr minmax(0, 46rem);
+    column-gap: 2rem;
+  }
+  .po-tin-head {
+    grid-area: 1 / 1;
+  }
+  .po-tin-talk {
+    grid-area: 2 / 1;
+  }
+  .po-tin-stage {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  .po-tin-can {
+    width: 82%;
+  }
+  .po-tin-fyre {
+    left: -4%;
+    width: 47%;
+  }
+}

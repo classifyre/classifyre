@@ -1,1 +1,0 @@
-A new agent template, "Data Product consent reviewer", approves masked use of your tables for a stated purpose and flags everything else for you. Classifyre checks each of its decisions itself: an agent never rejects, and never approves personal data in clear, whole rows, or for longer than a year.

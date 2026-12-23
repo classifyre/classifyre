@@ -290,3 +290,25 @@ test("an empty credentials block is not rendered at all", async ({ mount }) => {
   await expect(component.getByRole("textbox", { name: /path/i })).toBeVisible();
   await expect(component.getByText(/^Authentication$/)).toHaveCount(0);
 });
+
+test("a certificate with its key is pasted into a text area, its password is not", async ({
+  mount,
+}) => {
+  const component = await mount(
+    <JsonSchemaForm
+      schema={{
+        type: "object",
+        properties: {
+          ssl_client_certificate: { type: "string" },
+          ssl_client_key_password: { type: "string" },
+        },
+      }}
+      defaultValues={{}}
+      onSubmit={() => {}}
+      showCancel={false}
+    />,
+  );
+
+  await expect(component.locator("textarea")).toHaveCount(1);
+  await expect(component.locator("input")).toHaveCount(1);
+});

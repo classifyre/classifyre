@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import ssl
 from collections.abc import AsyncGenerator
 from typing import Any
 
 import pytest
 
 from src.models.generated_single_asset_scan_results import AssetType as OutputAssetType
-from src.sources.oracle.source import OracleSource
+from src.sources.oracle.source import OracleSource, oracle_type_name
 from src.sources.tabular_utils import TableRef
 
 
@@ -318,3 +319,67 @@ async def test_oracle_fetch_content_pages_batches_for_all_strategy(
     assert len(pages) == 12
     assert "item1" in pages[0]
     assert "item12" in pages[11]
+
+
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [
+        (("NUMBER", 12, 2, 0, 22), "NUMBER(12,2)"),
+        (("NUMBER", None, None, 0, 22), "NUMBER"),
+        (("NUMBER", None, 0, 0, 22), "NUMBER(38,0)"),
+        (("NUMBER", 5, -2, 0, 22), "NUMBER(5,-2)"),
+        (("VARCHAR2", None, None, 80, 320), "VARCHAR2(80)"),
+        (("RAW", None, None, 0, 16), "RAW(16)"),
+        (("TIMESTAMP(6) WITH TIME ZONE", None, 6, 0, 13), "TIMESTAMP(6) WITH TIME ZONE"),
+        (("BFILE", None, None, 0, 530), "BFILE"),
+    ],
+)
+def test_oracle_types_are_recorded_with_their_size(row: tuple[Any, ...], expected: str) -> None:
+    assert oracle_type_name(*row) == expected
+
+
+def test_oracle_tls_is_used_only_when_asked_for() -> None:
+    plain = OracleSource(_recipe())
+    assert plain._tls_kwargs(plain._connection_options()) == {}
+    secure = OracleSource(_recipe(optional={"connection": {"protocol": "TCPS"}}))
+    context = secure._tls_kwargs(secure._connection_options())["ssl_context"]
+    assert context.check_hostname
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert secure._dsn().startswith("tcps://localhost:11021/")
+
+
+def test_a_source_s_own_ca_is_the_only_one_trusted(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[Any] = []
+    monkeypatch.setattr(
+        "src.sources.oracle.source.ssl_module.create_default_context",
+        lambda cadata=None: asked.append(cadata),
+    )
+    recipe = _recipe(optional={"connection": {"protocol": "TCPS"}})
+    recipe["masked"]["ssl_ca"] = "PEM"
+    source = OracleSource(recipe)
+    source._tls_kwargs(source._connection_options())
+    # Python adds the public CAs only when it is given none.
+    assert asked == ["PEM\n"]
+
+
+@pytest.mark.parametrize(
+    "required",
+    [
+        {"service_name": "PROD?ssl_server_dn_match=off"},
+        {"service_name": "PROD)(SERVER=DEDICATED"},
+        {"host": "db.example.com/other?x=1"},
+        {"host": "user@db.example.com"},
+    ],
+)
+def test_an_address_holds_no_options(required: dict[str, str]) -> None:
+    recipe = _recipe()
+    recipe["required"] |= required
+    with pytest.raises(ValueError, match=r"Oracle (service name|host)"):
+        OracleSource(recipe)
+
+
+@pytest.mark.parametrize("host", ["db-1.example.com", "10.0.0.1", "[::1]", "::1"])
+def test_ordinary_addresses_are_accepted(host: str) -> None:
+    recipe = _recipe()
+    recipe["required"] |= {"host": host, "service_name": "x1_high.adb.example.com"}
+    OracleSource(recipe)

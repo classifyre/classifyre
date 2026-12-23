@@ -1,322 +1,464 @@
-import type { DockerTrialHintCopy } from "@site/src/components/docker-trial-hint";
 import type { Locale } from "@site/src/lib/locale";
-
-import de from "./get-de";
 import { docs } from "@site/src/lib/site";
 
+import de from "./get-de";
+
 /**
- * /get ("Get Classifyre") copy, one typed object per locale.
- *
- * Every string that renders on the install page lives here, so the German
- * page is a translation of the English one by construction: `get-de.ts` is
- * type-checked against `GetCopy`, and a missing string fails the build
- * instead of silently falling back. Links point at shared URL constants
- * (`@/lib/site`) so the two locales cannot drift apart on destinations,
- * only on words.
+ * /get, one typed object per locale. The commands themselves are the same in
+ * every language and live in `@/lib/deploy-commands`; `code` names one of
+ * them. German is type-checked against `GetCopy`.
  */
 
-/* ── Types ──────────────────────────────────────────────────────────────── */
+export interface Snippet<Code extends string = string> {
+  /** On the button. */
+  name: string;
+  code: Code;
+  /** What the slab is: a file name, or where to paste it. */
+  file: string;
+  say: string;
+}
 
-export type GetCopy = {
-  hero: {
-    /** Rendered as `titleLead` + an accent block with `titleHighlight`. */
-    titleLead: string;
-    titleHighlight: string;
-    /** Prefixed with the version in the component: `v… · micro`. */
-    micro: string;
-    ctaDocker: string;
-    ctaKubernetes: string;
-  };
-  /** Alt text for the hand-inked investigator drawing beside the headline. */
-  mascots: {
-    lookingAround: string;
-  };
-  quickstart: {
-    marker: string;
-    title: string;
-    lede: string;
+export interface GetCopy {
+  code: {
+    copy: string;
+    copied: string;
+    yours: string;
+    steps: string;
   };
   docker: {
-    marker: string;
     title: string;
     lede: string;
-    cardLabel: string;
-    /** The localhost footnote: `DockerTrialHintCopy` + closing suffix + Docker guide link. */
-    footnote: DockerTrialHintCopy & {
-      closingAfterCredentials: string;
-      linkLabel: string;
-      afterLink: string;
+    /** What one does after pasting, and what the picture shows meanwhile. */
+    steps: readonly { name: string; say: string }[];
+    needs: string;
+    guide: string;
+    sceneLabel: string;
+    scene: {
+      parts: readonly string[];
+      typed: string;
+      starting: string;
+      ready: readonly string[];
+      app: {
+        title: string;
+        head: readonly string[];
+        rows: readonly (readonly string[])[];
+        note: string;
+      };
     };
-    includes: readonly { title: string; body: string }[];
-    /** The walkthrough film on YouTube, and the written guide that goes with it. */
-    video: {
-      youtubeId: string;
-      title: string;
-      caption: string;
-      guideLabel: string;
-      guideHref: string;
-    };
-  };
-  firstRun: {
-    marker: string;
-    title: string;
-    lede: string;
-    action: { label: string; href: string };
-    steps: readonly {
-      step: string;
-      title: string;
-      body: string;
-      href?: string;
-      hrefLabel?: string;
-    }[];
+    moreTitle: string;
+    moreLede: string;
+    more: readonly Snippet<"folder" | "psql" | "logs" | "update" | "stop">[];
   };
   kubernetes: {
-    marker: string;
     title: string;
     lede: string;
-    ctaDocs: string;
-    ctaOpenshift: string;
-    ctaChartReadme: string;
-    helmLabel: string;
-    helmTitle: string;
-    inspectLabel: string;
-    installLabel: string;
-    prerequisitesLabel: string;
-    prerequisites: readonly { label: string; value: string }[];
-    imagesLabel: string;
-    imagesValue: string;
-    docsLinkLabel: string;
-    docs: readonly { title: string; body: string; href: string }[];
+    demoLabel: string;
+    sceneLabel: string;
+    bays: readonly { name: string; max: number }[];
+    of: string;
+    /** Containers in each bay, in the order of `bays`. */
+    loads: readonly {
+      name: string;
+      say: string;
+      count: readonly number[];
+      fails?: boolean;
+    }[];
+    installTitle: string;
+    ways: readonly {
+      name: string;
+      say: string;
+      snippets: readonly Snippet<
+        | "oneLine"
+        | "namespace"
+        | "smallValues"
+        | "smallInstall"
+        | "check"
+        | "secrets"
+        | "values"
+        | "install"
+        | "verify"
+      >[];
+    }[];
+    needsTitle: string;
+    needs: readonly { name: string; value: string }[];
+    links: readonly { label: string; href: string }[];
+  };
+  openshift: {
+    title: string;
+    lede: string;
+    demoLabel: string;
+    sceneLabel: string;
+    stamps: readonly { name: string; say: string; plate: readonly string[] }[];
+    installTitle: string;
+    snippets: readonly Snippet<
+      "project" | "values" | "install" | "route" | "check" | "signIn" | "sql"
+    >[];
+    needs: string;
+    guide: string;
   };
   which: {
-    marker: string;
     title: string;
-    lede: string;
-    dockerHead: string;
-    dockerPoints: readonly string[];
-    kubernetesHead: string;
-    kubernetesPoints: readonly string[];
-    /** Where to turn for help: a contact, not a tier. */
-    supportNote: string;
-    supportCta: string;
+    docker: { heading: string; items: readonly string[] };
+    cluster: { heading: string; items: readonly string[] };
+    note: string;
   };
-  closing: {
-    /** Rendered as `titleLead` + an accent block with `titleHighlight`. */
-    titleLead: string;
-    titleHighlight: string;
-    body: string;
-    ctaShowcase: string;
-    linkSource: string;
-    linkSources: string;
-    linkDocs: string;
+  first: {
+    title: string;
+    steps: readonly { title: string; say: string; href: string }[];
+    video: { youtubeId: string; title: string; caption: string };
+    guide: string;
+    guideHref: string;
+    helpTitle: string;
+    help: string;
+    helpCta: string;
+    showcase: string;
   };
-};
-
-/* ── English ────────────────────────────────────────────────────────────── */
-
-const enHero = {
-  titleLead: "Deploy in minutes.",
-  titleHighlight: "Scale on your cluster.",
-  micro: "100% Apache-2.0 open source · no signup",
-  ctaDocker: "Docker",
-  ctaKubernetes: "Kubernetes & OpenShift",
-} as const;
-
-const enMascots = {
-  lookingAround: "Classifyre deployment overview",
-} as const;
-
-const enDocker = {
-  marker: "Option 01 · Docker",
-  title: "Evaluate locally with Docker",
-  lede: "One self-contained image for macOS, Windows, and Linux. PostgreSQL and the scan/query workers are bundled inside, so you can test Classifyre on real data in minutes.",
-  cardLabel: "All-in-one container",
-  footnote: {
-    beforeHost: "Then open ",
-    host: "localhost:3000",
-    afterHost: " and sign in with ",
-    credentials: "classifyre / classifyre",
-    afterCredentials:
-      " (temporary password — you will be prompted to set a new one on first sign-in). Requires Docker and 4 GB RAM. Mounted volumes preserve your configuration across upgrades — see the ",
-    closingAfterCredentials:
-      " (temporary password — you will be asked to choose a new one on first sign-in).",
-    linkLabel: "Docker guide",
-    afterLink:
-      " for environment variables, external databases, and object storage.",
-  },
-  video: {
-    youtubeId: "rdN2UWs3a0o",
-    title: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
-    caption:
-      "Seven minutes, recorded live: the install, a first scan, SQL from pgAdmin and Metabase, and the one-command update.",
-    guideLabel: "Every step written out",
-    guideHref: "/blog/articles/data-governance-on-your-laptop-docker/",
-  },
-  includes: [
-    {
-      title: "Bundled PostgreSQL",
-      body: "Ships with PostgreSQL tuned automatically to container memory. Point DATABASE_URL at your managed database whenever you are ready to scale.",
-    },
-    {
-      title: "Isolated scan & query workers",
-      body: "Extraction, detection, and SQL queries run in isolated short-lived workers — using the exact same engine that runs as Jobs on Kubernetes and OpenShift.",
-    },
-    {
-      title: "Read local files in place",
-      body: "Mount a local directory read-only to test classification and Parquet/CSV queries without copying data out of your environment.",
-    },
-    {
-      title: "Everything stays on your machine",
-      body: "Sources, encrypted credentials, classifications, policies, and audit logs live strictly in your local volumes.",
-    },
-  ],
-} as const;
-
-const enFirstRun = {
-  marker: "First steps",
-  title: "Four steps to governed access on your first source",
-  lede: "Every step runs straight in the web UI — no hand-written config files required.",
-  action: { label: "Tour the app", href: docs.inTheApp },
-  steps: [
-    {
-      step: "01",
-      title: "Start the container & sign in",
-      body: "Run the Docker command and open localhost:3000. On first boot, Classifyre initialises the database, identity service, and default workspace automatically, then sign in with classifyre / classifyre (temporary password — you will be asked to change it on first sign-in).",
-    },
-    {
-      step: "02",
-      title: "Connect a source",
-      body: "Point Classifyre at a database, Iceberg or Delta lakehouse, S3/Azure/GCS bucket, Confluence space, or local folder. Credentials are encrypted at rest.",
-      href: docs.sourceConfiguration,
-      hrefLabel: "Configuring sources",
-    },
-    {
-      step: "03",
-      title: "Run detectors & classify",
-      body: "Enable built-in PII and secret packs or add custom regex, Python, local CPU AI extraction, or LLM detectors. Classifications drive column masking automatically.",
-      href: docs.preBuiltDetectors,
-      hrefLabel: "Detectors reference",
-    },
-    {
-      step: "04",
-      title: "Assign group access & query",
-      body: "Grant a group access with row filters and column masks, then query live from the SQL workbench, Power BI, Excel, or ODBC — with every table read with SQL logged.",
-      href: docs.whoMayQuery,
-      hrefLabel: "Access & masking guide",
-    },
-  ],
-} as const;
-
-const enKubernetes = {
-  marker: "Option 02 · Kubernetes & OpenShift",
-  title: "Run in production on your cluster",
-  lede: "The exact same Apache-2.0 open-source core packaged as a Helm chart for Kubernetes and OpenShift: web UI, API, and stateless scan and query workers that scale to zero between runs.",
-  ctaDocs: "Kubernetes guide",
-  ctaOpenshift: "OpenShift guide",
-  ctaChartReadme: "Helm chart README on GitHub",
-  helmLabel: "OCI Helm chart",
-  helmTitle: "Production-ready on Kubernetes & OpenShift",
-  inspectLabel: "Inspect chart metadata",
-  installLabel: "Install with Helm",
-  prerequisitesLabel: "Prerequisites",
-  prerequisites: [
-    { label: "Kubernetes / OpenShift", value: "K8s ≥ 1.28 / OpenShift ≥ 4.15" },
-    { label: "Helm", value: "≥ 3.12" },
-    { label: "Ingress / Route", value: "nginx or OpenShift Routes" },
-    {
-      label: "PostgreSQL",
-      value: "15+ external (or embedded for a first try)",
-    },
-  ],
-  imagesLabel: "Container images · multi-arch",
-  imagesValue: "linux/amd64 + linux/arm64",
-  docsLinkLabel: "Read the docs",
-  docs: [
-    {
-      title: "Kubernetes guide",
-      body: "Production values files, external PostgreSQL, CloudNativePG, TLS ingress, autoscaling, and storage.",
-      href: docs.kubernetes,
-    },
-    {
-      title: "OpenShift guide",
-      body: "Install as a project admin under the default restricted-v2 policy, with Routes for the web app and for SQL connections.",
-      href: docs.openshift,
-    },
-    {
-      title: "Database configuration",
-      body: "Schema layout, automated migrations on upgrade, and connecting managed PostgreSQL.",
-      href: docs.database,
-    },
-    {
-      title: "Object storage",
-      body: "Optional S3-compatible buckets for scan logs, exports, and governed data artifacts.",
-      href: docs.storage,
-    },
-    {
-      title: "Upgrades & versioning",
-      body: "Predictable image tags aligned with chart versions and safe upgrade paths.",
-      href: docs.upgrades,
-    },
-  ],
-} as const;
-
-const enWhich = {
-  marker: "Choosing a runtime",
-  title: "Start locally, move to your cluster when ready",
-  lede: "Both distributions run the exact same open-source codebase and container images.",
-  dockerHead: "Choose Docker when",
-  dockerPoints: [
-    "You are evaluating Classifyre or running a quick proof of concept.",
-    "You want to test classification, masking, and Power BI/SQL locally in minutes.",
-    "Everything needs to stay on a single workstation or VM.",
-    "You do not want to provision external infrastructure yet.",
-  ],
-  kubernetesHead: "Choose Kubernetes or OpenShift when",
-  kubernetesPoints: [
-    "Multiple departments and teams share the platform across workspaces.",
-    "Scans, quality checks, and Data Products run continuously on a schedule.",
-    "You need elastic worker scaling across large databases and lakehouses.",
-    "Production security requires HA, TLS, and your existing cluster operations.",
-  ],
-  supportNote:
-    "Every feature is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, and data products. If you want help tailoring Classifyre to your IAM, security architecture, custom sources, or Delta data products, talk directly with our engineers.",
-  supportCta: "Support & tailored rollouts",
-} as const;
-
-const enClosing = {
-  titleLead: "Test it on",
-  titleHighlight: "real data.",
-  body: "The clearest way to evaluate Classifyre is against a database or lakehouse you already run. Deploy the container, connect one source, and verify row filters and column masking live.",
-  ctaShowcase: "Explore live demo",
-  linkSource: "Source on GitHub",
-  linkSources: "Supported sources",
-  linkDocs: "Documentation",
-} as const;
-
-/* ── Assembled copy ─────────────────────────────────────────────────────── */
+}
 
 const en: GetCopy = {
-  hero: enHero,
-  mascots: enMascots,
-  quickstart: {
-    marker: "Quick start",
-    title: "Two commands. Same open-source core.",
-    lede: "Evaluate with one Docker container or deploy directly to Kubernetes and OpenShift with Helm.",
+  code: {
+    copy: "Copy",
+    copied: "Copied",
+    yours: "Put in your own value where it is green.",
+    steps: "Steps",
   },
-  docker: enDocker,
-  firstRun: enFirstRun,
-  kubernetes: enKubernetes,
-  which: enWhich,
-  closing: enClosing,
-};
-
-export const getCopy: Record<Locale, GetCopy> = {
-  en,
-  de,
+  docker: {
+    title: "One command. It runs.",
+    lede: "Everything is in one container: the app, the database, sign-in and the scanner. Paste this into a terminal on a Mac, Windows or Linux computer with Docker.",
+    steps: [
+      {
+        name: "Paste it",
+        say: "One Docker command. No account, no licence key, nothing to configure.",
+      },
+      {
+        name: "It starts",
+        say: "The first start takes a minute or two. Database, sign-in and a first workspace set themselves up.",
+      },
+      {
+        name: "Sign in",
+        say: "Open localhost:3000 and sign in with classifyre / classifyre. You choose a new password right away.",
+      },
+    ],
+    needs:
+      "Needs Docker with 4 GB of memory, better 8, and 2 CPU cores. Runs on Intel, AMD and Apple Silicon.",
+    guide: "Docker guide",
+    sceneLabel:
+      "A steel laptop. The command is typed on its screen, a container with five parts inside comes down onto the keyboard and starts, and the screen shows Classifyre with personal data found and masked.",
+    scene: {
+      parts: ["Web app", "API", "Database", "Sign-in", "Scanner"],
+      typed: "docker run classifyre",
+      starting: "Getting ready",
+      ready: ["Database", "Sign-in", "Workspace"],
+      app: {
+        title: "Orders",
+        head: ["customer", "email", "total"],
+        rows: [
+          ["a91f…", "m•••@•••.com", "€ 129"],
+          ["0c7e…", "l•••@•••.com", "€ 58"],
+          ["f42b…", "s•••@•••.com", "€ 310"],
+        ],
+        note: "2 columns masked",
+      },
+    },
+    moreTitle: "Then you will want these.",
+    moreLede:
+      "Your data is in three Docker volumes. It stays when you update or remove the container.",
+    more: [
+      {
+        name: "Read a folder",
+        code: "folder",
+        file: "Terminal, instead of the first command",
+        say: "Gives Classifyre a folder of yours, read-only. In the app, add a source of the kind Mounted Folder with the path /data/documents.",
+      },
+      {
+        name: "Query with SQL",
+        code: "psql",
+        file: "Terminal",
+        say: "Power BI, Excel, DBeaver and psql connect to port 5433. The user and password come from Settings, SQL connections.",
+      },
+      {
+        name: "Update",
+        code: "update",
+        file: "Terminal",
+        say: "Fetches the newest version and restarts with the same settings and data.",
+      },
+      {
+        name: "Look inside",
+        code: "logs",
+        file: "Terminal",
+        say: "Shows what it is doing. Useful during the first start.",
+      },
+      {
+        name: "Stop and start",
+        code: "stop",
+        file: "Terminal",
+        say: "Gives the database two minutes to close properly, then starts it again.",
+      },
+    ],
+  },
+  kubernetes: {
+    title: "The same thing, for the whole company.",
+    lede: "On Kubernetes, each part runs on its own and gets more copies when there is more to do. See what happens in the cluster on a working day.",
+    demoLabel: "What is going on?",
+    sceneLabel:
+      "Four racks with containers: web app, API, SQL queries and scans. More containers drop in when people open reports or scans run, and they leave again afterwards. When one fails, a new one takes its place.",
+    bays: [
+      { name: "Web app", max: 10 },
+      { name: "API", max: 10 },
+      { name: "SQL queries", max: 5 },
+      { name: "Scans", max: 10 },
+    ],
+    of: "of",
+    loads: [
+      {
+        name: "A quiet hour",
+        say: "Two copies of the web app and the API are always there, so one can fail or be updated while the other answers. No scan runs, so no scanner is there.",
+        count: [2, 2, 1, 0],
+      },
+      {
+        name: "Everybody opens the report",
+        say: "Monday, nine o’clock. The cluster adds copies by itself: up to ten of the web app, ten of the API and five for queries. You can set other limits.",
+        count: [5, 8, 5, 0],
+      },
+      {
+        name: "The nightly scans",
+        say: "Each scan is a Kubernetes Job of its own. It gets its own memory and CPU, does its work and is gone.",
+        count: [2, 3, 1, 8],
+      },
+      {
+        name: "One fails",
+        say: "The second copy goes on answering. Kubernetes starts a new one in place of the broken one, and nobody has to get up.",
+        count: [2, 2, 1, 0],
+        fails: true,
+      },
+    ],
+    installTitle: "Install it with Helm.",
+    ways: [
+      {
+        name: "First try",
+        say: "A small install on k3s, k3d or kind, with a database included. For trying it out, not for production.",
+        snippets: [
+          {
+            name: "Namespace",
+            code: "namespace",
+            file: "Terminal",
+            say: "A place of its own in your cluster.",
+          },
+          {
+            name: "Values",
+            code: "smallValues",
+            file: "values-k3s.yaml",
+            say: "No ingress, one open port, and a small PostgreSQL included. Save it under this name.",
+          },
+          {
+            name: "Install",
+            code: "smallInstall",
+            file: "Terminal",
+            say: "The chart comes straight from Docker Hub. There is no repository to add.",
+          },
+          {
+            name: "Check",
+            code: "check",
+            file: "Terminal",
+            say: "Waits until everything is up. Then open port 30100 of your node.",
+          },
+        ],
+      },
+      {
+        name: "Production",
+        say: "Your own PostgreSQL 15 or later, TLS, and two copies of everything that people wait for.",
+        snippets: [
+          {
+            name: "Verify",
+            code: "verify",
+            file: "Terminal",
+            say: "Images and chart are signed. Cosign checks that they are really ours, before anything runs.",
+          },
+          {
+            name: "Secrets",
+            code: "secrets",
+            file: "Terminal",
+            say: "The passwords of two databases on your PostgreSQL server: one for Classifyre, one for sign-in.",
+          },
+          {
+            name: "Values",
+            code: "values",
+            file: "values-prod.yaml",
+            say: "Your address, your certificate and your database. Autoscaling is on without another line.",
+          },
+          {
+            name: "Install",
+            code: "install",
+            file: "Terminal",
+            say: "To upgrade later, use helm upgrade with the same file. The database migrates itself.",
+          },
+          {
+            name: "Check",
+            code: "check",
+            file: "Terminal",
+            say: "Waits until everything is up. Then open your address.",
+          },
+        ],
+      },
+      {
+        name: "One line",
+        say: "For a cluster that has ingress already, with the database included.",
+        snippets: [
+          {
+            name: "Install",
+            code: "oneLine",
+            file: "Terminal",
+            say: "The address people will open is the only value the chart cannot do without.",
+          },
+        ],
+      },
+    ],
+    needsTitle: "What it needs",
+    needs: [
+      { name: "Kubernetes", value: "1.28 or later" },
+      { name: "Helm", value: "3.12 or later" },
+      { name: "PostgreSQL", value: "15 or later, or CloudNativePG" },
+      { name: "Runs on", value: "EKS, GKE, AKS, k3s, k3d, kind" },
+      { name: "Processors", value: "amd64 and arm64" },
+      { name: "User", value: "never root" },
+    ],
+    links: [
+      { label: "Kubernetes guide", href: docs.kubernetes },
+      { label: "Database", href: docs.database },
+      { label: "Object storage", href: docs.storage },
+      { label: "Upgrades", href: docs.upgrades },
+    ],
+  },
+  openshift: {
+    title: "OpenShift. No exceptions needed.",
+    lede: "The same chart and the same images, under the strict rules OpenShift has from the start. There is nothing to ask your platform team to loosen.",
+    demoLabel: "What your platform team will ask",
+    sceneLabel:
+      "A container with the OpenShift logo in a press. The press stamps four plates onto it, one for each guarantee.",
+    stamps: [
+      {
+        name: "Which security policy?",
+        say: "restricted-v2, the default. Every pod runs with the user IDs OpenShift gives the project. There is no security context constraint to add.",
+        plate: ["restricted-v2", "own user IDs"],
+      },
+      {
+        name: "Who has to be admin?",
+        say: "Nobody of the cluster. Whoever administers the project can install it: the chart makes no cluster-wide objects.",
+        plate: ["Project admin", "is enough"],
+      },
+      {
+        name: "How do people get in?",
+        say: "Through OpenShift’s own Routes. One for the web app, one for SQL tools on port 443, where TLS goes all the way to Classifyre.",
+        plate: ["Routes", "with TLS"],
+      },
+      {
+        name: "Has anybody tried?",
+        say: "We do, on every change: it is installed on MicroShift, the OpenShift for a single server, and a browser signs in and uses it.",
+        plate: ["Tested", "every change"],
+      },
+    ],
+    installTitle: "Step by step with oc and Helm.",
+    snippets: [
+      {
+        name: "Project",
+        code: "project",
+        file: "Terminal",
+        say: "You need about 4 CPUs, 10 GiB of memory and a default storage class.",
+      },
+      {
+        name: "Values",
+        code: "values",
+        file: "values-openshift.yaml",
+        say: "Your address and your cluster’s two networks. This command shows the networks: oc get network.config cluster -o jsonpath='{.spec}'",
+      },
+      {
+        name: "Install",
+        code: "install",
+        file: "Terminal",
+        say: "The same chart as on Kubernetes. A small database is included for a first try.",
+      },
+      {
+        name: "Route",
+        code: "route",
+        file: "Terminal",
+        say: "Opens the web app under your address, with the router’s certificate. The longer timeout is for large exports.",
+      },
+      {
+        name: "Check",
+        code: "check",
+        file: "Terminal",
+        say: "Waits until it is up, then asks the web app, the API and sign-in whether they answer.",
+      },
+      {
+        name: "Sign in",
+        code: "signIn",
+        file: "Terminal",
+        say: "Shows the first password for the user admin. You change it at the first sign-in.",
+      },
+      {
+        name: "SQL tools",
+        code: "sql",
+        file: "Terminal, if you want it",
+        say: "A second Route for Power BI, DBeaver and psql. The guide has the two settings that go with it.",
+      },
+    ],
+    needs: "OpenShift 4.15 or later, OKD or MicroShift.",
+    guide: "OpenShift guide",
+  },
+  which: {
+    title: "Which one do I take?",
+    docker: {
+      heading: "Docker, when",
+      items: [
+        "you want to see it with your own data today",
+        "one team uses it, on one computer or one virtual machine",
+        "a restart now and then is fine",
+      ],
+    },
+    cluster: {
+      heading: "Kubernetes or OpenShift, when",
+      items: [
+        "several departments rely on it",
+        "scans and data products run around the clock",
+        "it has to stay up while a server fails or an update runs",
+      ],
+    },
+    note: "It is the same software with every feature, under the Apache 2.0 licence, and the same images run in both.",
+  },
+  first: {
+    title: "It runs. What now?",
+    steps: [
+      {
+        title: "Connect a source",
+        say: "A database, a lakehouse, a bucket, a wiki or a folder. Passwords are stored encrypted.",
+        href: docs.sourceConfiguration,
+      },
+      {
+        title: "Scan it",
+        say: "Switch on the detectors you need. Each finding says where it is and how sure Classifyre is.",
+        href: docs.preBuiltDetectors,
+      },
+      {
+        title: "Decide who sees what",
+        say: "Give a group the table, choose its rows and mask its columns. Then ask in SQL, or from Excel.",
+        href: docs.whoMayQuery,
+      },
+    ],
+    video: {
+      youtubeId: "rdN2UWs3a0o",
+      title: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
+      caption:
+        "Seven minutes, recorded live: the install, a first scan, SQL from pgAdmin and Metabase, and the update.",
+    },
+    guide: "Every step written out",
+    guideHref: "/blog/articles/data-governance-on-your-laptop-docker/",
+    helpTitle: "Stuck, or planning something bigger?",
+    help: "Write to the people who build it: about your sign-in, your security rules or a source that is missing.",
+    helpCta: "Ask us",
+    showcase: "Look around first",
+  },
 };
 
 export function getGetCopy(locale: Locale): GetCopy {
-  return getCopy[locale] ?? en;
+  return locale === "de" ? de : en;
 }
-
-export { en as englishGetCopy };

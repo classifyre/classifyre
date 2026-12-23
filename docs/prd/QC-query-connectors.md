@@ -81,22 +81,22 @@ The source types come from `packages/schemas/src/schemas/all_input_sources.json`
 
 | Source type | Asset kinds read | Tier | Reader | Status |
 | --- | --- | --- | --- | --- |
-| POSTGRESQL | table | native | `postgres` | Built |
-| MYSQL | table | native | `mysql` | Built |
+| POSTGRESQL (also TimescaleDB, CockroachDB) | table | native | `postgres` | Built |
+| MYSQL (also MariaDB, TiDB) | table | native | `mysql` | Built |
 | DATABRICKS | table | native | `unity_catalog` + `delta` | Built |
 | ICEBERG_REST, DUCKLAKE | table | native | `iceberg`, `ducklake` via `DuckDBAttachedSource._attach` | Built |
-| S3_COMPATIBLE_STORAGE, AZURE_BLOB_STORAGE, GOOGLE_CLOUD_STORAGE, LOCAL_FOLDER | table, table files | native | `delta_scan`, `iceberg_scan`, `read_parquet`/`csv`/`json`/`avro`, `ST_Read` | Built |
+| S3_COMPATIBLE_STORAGE, AZURE_BLOB_STORAGE, GOOGLE_CLOUD_STORAGE, LOCAL_FOLDER | table, table files | native | `delta_scan`, `iceberg_scan`, `read_parquet`/`csv`/`json`/`avro`, `ST_Read`; `.xlsx` through the scan's own reader (§11, QC6) | Built |
 | ODBC | table | extension | `odbc_scanner` (nightly) | Built (no pushdown) |
 | SHARED_DATASET | dataset | (API) | DQ §5.12 | Built |
 | **MEILISEARCH** | index | **connector** | `sources/meilisearch/query.py` (*new*), REST | **v1 (QC2)** |
 | **NEO4J** | label, **relationship** (*new kind*) | **connector** | `sources/neo4j/query.py` (*new*), official `neo4j` driver | **v1 (QC2)** |
 | **CUSTOM** | table (what the notebook's `tables()` declares) | **custom** | notebook `scan()` | **built (QC4)** |
 | **MSSQL** | table | **extension** | community `mssql` 0.3.0 in a database of its own (§11, QC5) | **Built (QC5)** |
-| MONGODB | collection | extension → connector | community `mongo`, else `pymongo` with `find(filter, projection)` | Candidate (QC5) |
+| MONGODB | collection | connector | The scan's `pymongo` client, `find(filter, projection)` (§11, QC6) | **Built (QC6)** |
 | BIGQUERY | table | connector | The scan's client: a query job with `maximum_bytes_billed` (§11, QC5). Not the community extension: it documents no byte limit, and its `ATTACH` does not read views | **Built (QC5)** |
 | SNOWFLAKE | table | connector | The scan's client, `fetch_arrow_batches()` (§11, QC5). Not the community extension: it needs a separate ADBC driver, and its README lists projection as not implemented | **Built (QC5)** |
 | ELASTICSEARCH, OPENSEARCH | index | connector | `SearchEngineSourceMixin` client, point-in-time + `search_after`, query DSL pushdown | Later (QC5) |
-| ORACLE | table | connector | the source's `oracledb` client (`fetch_df_all` / Arrow) | Later |
+| ORACLE | table | extension | community `oracle_scanner` 0.9.1 in a database of its own (§11, QC6) | **Built (QC6)** |
 | REDSHIFT | table | connector | The scan's client and a server-side cursor (§11, QC5) | **Built (QC5)** |
 | TRINO, ATHENA, DREMIO, HIVE | table | connector | Trino/Athena clients; Dremio Arrow Flight (`pyarrow.flight`); Hive tables usually read as bucket files | Later |
 | HUGGING_FACE | table files | native | `httpfs` `hf://` Parquet | Candidate |
@@ -736,3 +736,25 @@ Review of `f24e444e...c8d0b15f`. Each finding was checked in the code first, and
 
 Snowflake, BigQuery and Redshift SQL queries are enabled by default. The `preview` flag in `x-query`, `CLASSIFYRE_QUERY_PREVIEW_SOURCES`, `offeredAddress` / `queriesEnabled` in `sql-names.ts`, and `api.cliJobs.query.previewSources` in the Helm chart have been removed. Cost limits (`snowflakeMaxEstimatedBytes`, `bigqueryMaxBytesBilled`) remain unchanged. The 2026-12-01 real-account verification items above remain tracked for live cloud smoke runs (`development/warehouse-smoke/smoke.py`).
 
+
+### QC6, Oracle, MongoDB, Excel and database relatives, 2026-12-22
+
+- **Masking gap closed first.** Findings in Meilisearch, Neo4j and MongoDB documents named no field, so the column was neither masked nor the table locked, and a Data reader saw it in clear (reproduced on the dev stack). Scans now write documents as `row_N:` / `  field: value` (`utils/document_columns.py`), and a nested value counts for its top-level field. The API locks a record table when a sensitive finding names no known column, which also covers workspaces scanned before.
+- **Oracle** (`connectors/oracle.py`): an `ExtensionConnector` like SQL Server. Read-only attachment, `SELECT`s we write, `NUMBER` without a precision as `DOUBLE`, `TIMESTAMP(9)` cut to six places by Oracle, columns of unreadable types left out by their recorded type. The extension's settings are `SET GLOBAL`, because each read has its own cursor. Errors are reduced to the ORA code: the extension's own text repeats values. TCPS is a setting of the source, used by scan and query.
+- **MongoDB** (`connectors/mongodb.py`): an `ArrowConnector` on `pymongo`. A filter may return too much, never too little: MongoDB compares within a type, so a condition is sent only where that cannot lose a document, and all rows are checked again. If the server refuses a filter, the read is repeated without it.
+- **Excel** (`utils/workbook.py`): not DuckDB's reader, which stalled on bucket files and lost columns under a title row. DuckDB fetches the bytes with the source's own access, and the scan's `openpyxl` reader makes one table of all sheets. Limits are checked before unpacking. Rows come from a streaming reader of our own (`utils/xlsx_rows.py`), checked cell by cell against openpyxl, which needs four to five times the CPU: 300,000 rows of five columns went from 74 s to 21 s on the dev stack, four such queries at once took 30 s, and a worker peaked at about 600 MB. Scans use the same reader.
+- **Relatives:** TimescaleDB's chunks and CockroachDB's `crdb_internal` are never scanned and are refused by name at query time. CockroachDB has no binary `COPY`, so it is read with `pg_query_mode='PLAIN_QUERY_BINARY'`.
+- **One answer:** `isQueryableSourceType` moved to `packages/schemas`. The source cards of all three sites show it, and the docs build fails when a page says otherwise.
+- **Left out:** Hive (its extension adds about 60 MB), Elasticsearch and OpenSearch (no build for DuckDB 2.0.1), ClickHouse (wrong join results and shifted times in the proof of concept), `.xls` and `.ods`.
+- **Tests on the dev stack:** `development/warehouse-smoke/qc6.sh`.
+
+### QC6, code review, 2026-12-22
+
+- **File names are never patterns.** DuckDB reads `*`, `?` and `[` in a name as a pattern, for every format, so a query of `report_[2026].csv` read `report_2.csv`, without that file's masks. `one_file()` (`utils/sql_files.py`) escapes them. An Iceberg folder with such a name is refused: its reader builds the names itself.
+- **Workbooks:** one `Budget` (bytes, shared text, cells, characters, deadline) is kept while unpacking. A size the file declares can only refuse it early; every part, also those openpyxl reads, is unpacked in small steps and counted (`_Part`), since `ZipExtFile.read()` unpacks everything before it looks at the declared size: 200 KB took 200 MB. Only stored and deflated parts are read. The declared sheet range and row gaps cost nothing. Scans have a budget too, only larger.
+- **Error codes:** a limit is `connector_limit` and running out of time is `timeout`, for files as for connectors. Neither is tried again on a new connection.
+- **Oracle:** every statement ends at the query's deadline, also when the server stops answering: the read timeout is what is left of it, and a warm connection attached for a longer query is attached again. `TIMESTAMP WITH LOCAL TIME ZONE` reads as UTC: the extension's session is in UTC, and with more than six decimal places, which it cannot read, Oracle converts it. The host and service name are checked before they become part of a connect string. A CA on the source is the only one trusted. Tables scanned without column types are listed with "scan again"; a column dropped since the scan is left out, and the others are read. A connection is attached anew under a lock, because DuckDB reads the tables of a join in threads of its own.
+- **MongoDB:** driver options are a fixed list, without files of the worker and without what has a field of its own. The CA certificate, the client certificate and its key password are stored encrypted and are files only while the client is made. Collections of up to 1,000 documents are read whole for their columns, larger ones sampled. A condition is dropped and the read repeated only when the server says it cannot run it, not on any error. `$type: "array"` is asked for only where a list's text could match, because it makes MongoDB read the whole index.
+- **Relatives:** chunks in a schema of the user's own are found through `timescaledb_information.chunks`, by the scan, and by the query for a table whose name ends in `_chunk`. CockroachDB's `system` database is refused, but only there: elsewhere it is a name like any other, unless the server does not say what it is. The API does not offer internal schemas that an older scan listed; both read them from `packages/schemas/src/schemas/internal_database_schemas.json`.
+- **Local folders:** a file must be inside the source's folder. With `follow_symlinks` a link may lead out of it, but only to where a folder of its own could be: a workbook is read before DuckDB's file access is locked.
+- **Kept:** `NUMBER` without a precision as `DOUBLE`. The extension offers that, text, or one fixed scale for all columns; text would break sums and comparisons. The docs name the rounding and the way around it.

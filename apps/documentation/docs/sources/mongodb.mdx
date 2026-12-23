@@ -1,6 +1,6 @@
 ---
 title: MongoDB
-description: Scan MongoDB collections on Atlas or on-premises — connection and auth options, database and collection scoping, sampled documents, and every setting.
+description: Scan MongoDB collections on Atlas or on-premises — connection and auth options, database and collection scoping, sampled documents, live SQL queries, and every setting.
 ---
 
 import { SourceFacts, SourceParameters, SourceMetadata } from "@/components/source-reference";
@@ -25,8 +25,23 @@ username and password (or no credentials for an unauthenticated deployment).
 `read` on the databases you want scanned is enough.
 
 Advanced options cover the rest of the real world: authentication mechanism and
-source database, replica set, TLS, direct connection, and any additional driver
-arguments.
+source database, replica set, TLS, direct connection, and further options of the
+driver.
+
+**Driver options** are those that say how to connect: timeouts (`timeoutMS`,
+`serverSelectionTimeoutMS`), the pool (`maxPoolSize`), which members to read from
+(`readPreference`, `readConcernLevel`), and compression. A scan or query refuses
+any other option and names it. Those that change how values are read would make
+results wrong, and the sign-in, the replica set, TLS and certificates have
+fields of their own.
+
+**Certificates.** If a private certificate authority signed the server's
+certificate, paste the CA certificate (PEM) into **ssl_ca** with the
+credentials. If the server asks for a client certificate, or you sign in with
+`MONGODB-X509`, paste the certificate followed by its private key into
+**ssl_client_certificate**, and the key's password, if it has one, into
+**ssl_client_key_password**. They are stored encrypted, like the password, and
+turn TLS on. Paths such as `tlsCAFile` are refused.
 
 ## What Classifyre reads
 
@@ -47,15 +62,29 @@ collection cap, and a switch for system collections.
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  DuckDB has no built-in connector for MongoDB, so collections cannot be
-  queried. Land the data in a bucket as Parquet or Delta to query it.
+<QueryNote type="MONGODB" support="connector">
+
+Each collection or view is a table named `<source>.<database>.<collection>`, with
+one column per top-level field:
+
+- **Columns come from a sample of up to 1,000 documents** taken by the scan. A
+  field that appeared later, or only in rare documents, shows up after a scan
+  that sees it.
+- **Objects read as JSON text**, an `ObjectId` as its 24 characters, and lists of
+  text or numbers as lists. A field that holds different types in different
+  documents reads as text.
+- **Masks cover a whole top-level field.** An e-mail address found in
+  `contact.mail` masks `contact`.
+- System collections (`system.*`) cannot be queried.
+
+More under [Live sources](/data-query/#live-sources).
+
 </QueryNote>
 
 ## Worth knowing
 
-- **Reads are non-blocking.** Only find and count operations are issued; nothing
-  is written and no index is built.
+- **Reads are non-blocking.** Scans and queries only read; nothing is written and
+  no index is built. Each query carries a time limit the server enforces.
 - **A secondary replica is a fine target** if you'd rather keep the scan off the
   primary.
 

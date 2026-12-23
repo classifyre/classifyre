@@ -1,12 +1,13 @@
 {
   "name": "@workspace/schemas",
-  "version": "0.10.14-SNAPSHOT",
+  "version": "1.0.2-SNAPSHOT",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./source-docs": "./src/source-docs.ts",
     "./source-labels": "./src/source-labels.ts",
+    "./queryable-sources": "./src/queryable-sources.ts",
     "./detector-docs": "./src/detector-docs.ts",
     "./detector-classification": "./src/detector-classification.ts",
     "./pipeline-schema-utils": "./src/pipeline-schema-utils.ts",
@@ -22,6 +23,7 @@
     "./assistant_knowledge": "./src/schemas/assistant_knowledge.json",
     "./notebook_completions": "./src/schemas/notebook_completions.json",
     "./notebook_runtime_packages": "./src/schemas/notebook_runtime_packages.json",
+    "./internal_database_schemas": "./src/schemas/internal_database_schemas.json",
     "./local_folder_denylist": "./src/schemas/local_folder_denylist.json",
     "./provider_refusal_markers": "./src/schemas/provider_refusal_markers.json"
   },

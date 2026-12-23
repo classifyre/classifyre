@@ -54,6 +54,34 @@ configuration.
 
 ---
 
+## Which files can I query with SQL?
+
+Scans read every format on this page. [SQL](/data-query/) reads the ones below,
+from [S3-compatible storage](/sources/s3-compatible-storage/),
+[Azure Blob](/sources/azure-blob-storage/),
+[Google Cloud Storage](/sources/google-cloud-storage/) and a
+[local folder](/sources/local-folder/): masked, access-controlled, logged, and
+joined with your databases. Files from other sources are scanned only.
+
+| Files | Query with SQL | Good to know |
+| --- | --- | --- |
+| Parquet (`.parquet`) | ✅ Yes | Reads only the columns and row groups a query needs. |
+| CSV, TSV (`.csv`, `.tsv`) | ✅ Yes | Header and column types are detected. The file has to be UTF-8. |
+| Excel (`.xlsx`) | ✅ Yes | All sheets as one table with a `sheet` column, up to 32 MB. See [Excel](/data-query/#excel). |
+| JSON, JSON Lines (`.json`, `.jsonl`, `.ndjson`) | ✅ Yes | One row per object. |
+| Avro (`.avro`) | ✅ Yes | |
+| Geospatial (`.geojson`, `.fgb`, `.dbf`) | ✅ Yes | One row per feature, the geometry as text. |
+| Delta Lake and Apache Iceberg tables | ✅ Yes | Read as they are now, as one table. |
+| Older and other spreadsheets (`.xls`, `.ods`) | ❌ Scan only | Save them as `.xlsx`. |
+| SQLite, GeoPackage, DuckDB (`.sqlite`, `.db`, `.gpkg`, `.duckdb`) | ❌ Scan only | Database files cannot be queried from a bucket or folder yet. |
+| ORC, Arrow, Feather, IPC, Vortex | ❌ Scan only | The query engine cannot read them from a bucket yet. |
+| Hudi, Paimon and Lance tables | ❌ Scan only | Not supported yet. |
+| Compressed files and archives (`.csv.gz`, `.zip`, `.tar.gz`) | ❌ Scan only | SQL does not unpack them; scans do. |
+| KML, GPX, GML, XML | ❌ Scan only | They are read as text, not as rows. |
+| Documents, e-mail, images, audio, video, source code | ❌ Scan only | They have no rows to query. |
+
+---
+
 ## Tables, whatever they were saved as
 
 Every format with rows reaches your detectors the same way: one record at a
@@ -273,10 +301,10 @@ the file are never run, so a crafted database can't make the scan read anything
 else.
 
 **Can I query these files with SQL?**
-The table files DuckDB can read straight from a bucket — Parquet, CSV, TSV,
-JSON, JSON Lines, Avro and the geospatial formats — can, joined with your
-databases. Spreadsheets, SQLite and DuckDB files and ORC are scanned but not
-yet queryable; the full list is under [SQL](/data-query/#what-you-can-query).
+Many of them: Parquet, CSV, TSV, Excel (`.xlsx`), JSON, JSON Lines, Avro and the
+geospatial formats, joined with your databases. SQLite and DuckDB files, ORC and
+older spreadsheets are scanned but not yet queryable. The full list is under
+[Which files can I query with SQL?](#which-files-can-i-query-with-sql).
 
 **My bucket holds Delta or Iceberg tables. Why weren't their Parquet files scanned one by one?**
 Because a table's files include rows the table has deleted. The scan reads each

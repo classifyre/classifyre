@@ -44,9 +44,16 @@ its contents.
 
 ## Query data & SQL connections
 
-<QueryNote support="none">
-  DuckDB has no built-in connector for Neo4j, so the graph cannot be queried.
-  Land the data in a bucket as Parquet or Delta to query it.
+<QueryNote type="NEO4J" support="connector">
+
+Each node label is a table named `<source>.nodes.<label>`, and each relationship
+type is `<source>.relationships.<type>`, with the ids of the nodes it connects,
+so you can join a graph like any other tables. See [Live
+sources](/data-query/#live-sources).
+
+Scans do not read the values of relationship properties, so personal data in
+them is not found by itself: mask those columns by hand.
+
 </QueryNote>
 
 ## Worth knowing

@@ -515,3 +515,21 @@ def test_declared_partial_coverage_overrides_a_complete_listing() -> None:
     source.declare_partial_coverage("timed out")
 
     assert source.listing_complete is False
+
+
+def test_a_server_s_own_databases_are_never_scanned(monkeypatch: pytest.MonkeyPatch) -> None:
+    # TiDB names them in upper case, and has one MySQL does not.
+    class _Cursor(_CatalogCursor):
+        def fetchall(self) -> list[tuple[Any, ...]]:
+            names = ("INFORMATION_SCHEMA", "METRICS_SCHEMA", "PERFORMANCE_SCHEMA", "shop")
+            return [(name,) for name in (*names, "metrics_schema", "mysql", "other")]
+
+    class _Connection(_CatalogConnection):
+        def cursor(self) -> _CatalogCursor:  # type: ignore[override]
+            return _Cursor()
+
+    scope = {"include_all_databases": True, "exclude_databases": ["mysql", "other"]}
+    source = MySQLSource(_recipe(optional={"scope": scope}))
+    monkeypatch.setattr(source, "_get_cached_connection", lambda *_: _Connection())
+    # An exclude list of the user's own replaces the default one, not this.
+    assert source._resolve_databases() == ["shop"]

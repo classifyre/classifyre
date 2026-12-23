@@ -4,6 +4,7 @@ import * as path from 'path';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { resolveRouteAccess, type RouteAccess } from './route-access';
+import { SIGNED_IN_KEY } from './access.decorators';
 import { CAPABILITY_IDS } from './capabilities';
 import { BUILT_IN_ROLES } from './roles';
 
@@ -13,6 +14,8 @@ interface DiscoveredRoute {
   method: string;
   path: string;
   access: RouteAccess | null;
+  /** What the handler itself says; undefined: what its controller says. */
+  signedInOnly: boolean | undefined;
 }
 
 const SRC = path.resolve(__dirname, '..');
@@ -63,6 +66,8 @@ function discoverRoutes(): DiscoveredRoute[] {
             candidate,
             method,
           ),
+          signedInOnly: Reflect.getMetadata(SIGNED_IN_KEY, handler) as
+            boolean | undefined,
         });
       }
     }
@@ -113,6 +118,19 @@ describe('route access completeness', () => {
       'SqlGatewayHealthController.metrics',
       'SqlGatewayHealthController.readiness',
     ]);
+  });
+
+  it('opens only these routes of signed-in-only controllers to visitors, all reads', () => {
+    const opened = routes.filter((route) => route.signedInOnly === false);
+    expect(
+      opened.map((route) => `${route.controller}.${route.handler}`).sort(),
+    ).toEqual([
+      'DataProductsController.byPortAsset',
+      'DataProductsController.get',
+      'DataProductsController.list',
+      'DataProductsController.options',
+    ]);
+    expect(opened.every((route) => route.method === 'GET')).toBe(true);
   });
 
   const printTo = process.env.PRINT_ROUTE_ACCESS;

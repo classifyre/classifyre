@@ -132,7 +132,7 @@ async def test_meilisearch_fetch_content_samples_documents(
     result = await src.fetch_content(assets[0].hash)
     assert result is not None
     _raw, text = result
-    assert text.count("document_") == 10
+    assert text.count("row_") == 10
 
 
 def test_meilisearch_api_key_auth_sets_authorization_header(

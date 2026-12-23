@@ -1,6 +1,7 @@
 import Link from "@docusaurus/Link";
 
 import { Badge } from "@workspace/ui/components/badge";
+import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 
 /**
  * Prose that is true of a *family* of sources rather than one of them.
@@ -279,9 +280,12 @@ export function SharedSettingsNote() {
  * Governance tab. It is not the ODBC *source*.
  */
 export function QueryNote({
+  type,
   support,
   children,
 }: {
+  /** The page's `SOURCE_TYPE` constant: the schema has to agree with `support`. */
+  type: string;
   support:
     | "database"
     | "bucket"
@@ -294,6 +298,14 @@ export function QueryNote({
     | "none";
   children?: React.ReactNode;
 }) {
+  // Fails the docs build, so a page cannot say the opposite of the product.
+  if (isQueryableSourceType(type) !== (support !== "none")) {
+    throw new Error(
+      `The docs page of "${type}" says support="${support}", but x-query in all_input_sources.json says it ${
+        isQueryableSourceType(type) ? "can" : "cannot"
+      } be queried with SQL.`,
+    );
+  }
   if (support === "none") {
     return (
       <Note title="Query data & SQL connections">
@@ -336,10 +348,14 @@ export function QueryNote({
         <p>
           Delta and Iceberg tables — read as they are now, not as the last scan
           saw them — along with Parquet, CSV, TSV, JSON Lines, JSON, Avro and
-          geospatial files (geometry as WKT text). Formats scans read but SQL
-          cannot, like Excel workbooks and SQLite files, are listed with their
-          reason. See{" "}
-          <DocLink href="/data-query/">SQL over your tables</DocLink>.
+          geospatial files (geometry as WKT text), and Excel workbooks (
+          <code>.xlsx</code>, all sheets as one table). Formats scans read but
+          SQL cannot, like SQLite files and old <code>.xls</code> workbooks, are
+          listed with their reason:{" "}
+          <DocLink href="/sources/file-formats/#which-files-can-i-query-with-sql">
+            which files can be queried
+          </DocLink>
+          .
         </p>
       )}
       {support === "databricks" && (

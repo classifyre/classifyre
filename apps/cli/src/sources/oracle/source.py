@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import ssl as ssl_module
 from datetime import datetime
 from typing import Any
 
@@ -8,10 +9,13 @@ from ...models.generated_input import (
     OracleInput,
     OracleOptionalConnection,
     OracleOptionalScope,
+    OracleProtocol,
     SamplingConfig,
     SamplingStrategy,
 )
 from ...utils.file_parser import render_bytes_cell
+from ...utils.oracle_address import check_oracle_address
+from ...utils.tls import normalise_pem
 from ..dependencies import require_module
 from ..tabular_base import BaseTabularSource
 from ..tabular_utils import ForeignKeyDetail, TableRef, ViewLineage
@@ -36,6 +40,23 @@ def _quote_identifier(identifier: str) -> str:
     return '"' + identifier.replace('"', '""') + '"'
 
 
+def oracle_type_name(
+    kind: Any, precision: Any, scale: Any, chars: Any = None, length: Any = None
+) -> str:
+    """A type of ``ALL_TAB_COLUMNS`` with its size."""
+    name = str(kind or "")
+    if name == "NUMBER":
+        if precision is None:
+            # NUMBER(*,0) (INTEGER) has a scale and no precision: 38 digits.
+            return "NUMBER(38,0)" if scale == 0 else "NUMBER"
+        return f"NUMBER({int(precision)},{int(scale or 0)})"
+    if name in ("VARCHAR2", "NVARCHAR2", "CHAR", "NCHAR") and chars:
+        return f"{name}({int(chars)})"
+    if name == "RAW" and length:
+        return f"RAW({int(length)})"
+    return name
+
+
 class OracleSource(BaseTabularSource):
     source_type = "oracle"
 
@@ -57,6 +78,7 @@ class OracleSource(BaseTabularSource):
         self._host = self.config.required.host
         self._port = int(self.config.required.port)
         self._service_name = self.config.required.service_name
+        check_oracle_address(self._host, self._service_name)
 
     # ── Identity ─────────────────────────────────────────────────────────
 
@@ -84,6 +106,8 @@ class OracleSource(BaseTabularSource):
         return OracleOptionalScope()
 
     def _dsn(self) -> str:
+        if self._connection_options().protocol == OracleProtocol.TCPS:
+            return f"tcps://{self._host}:{self._port}/{self._service_name}"
         if hasattr(self._oracledb, "makedsn"):
             return str(
                 self._oracledb.makedsn(
@@ -94,6 +118,14 @@ class OracleSource(BaseTabularSource):
             )
         return f"{self._host}:{self._port}/{self._service_name}"
 
+    def _tls_kwargs(self, options: OracleOptionalConnection) -> dict[str, Any]:
+        """TLS with the certificate and host name checked, or nothing for TCP."""
+        if options.protocol != OracleProtocol.TCPS:
+            return {}
+        # With a CA of its own the server is checked against that one alone.
+        ca = normalise_pem(self.config.masked.ssl_ca) or None
+        return {"ssl_context": ssl_module.create_default_context(cadata=ca)}
+
     def _connect(self, database: str | None = None) -> Any:
         connection_options = self._connection_options()
         connect_kwargs: dict[str, Any] = {
@@ -101,6 +133,7 @@ class OracleSource(BaseTabularSource):
             "password": self.config.masked.password,
             "dsn": self._dsn(),
             "tcp_connect_timeout": int(connection_options.connect_timeout_seconds or 30),
+            **self._tls_kwargs(connection_options),
         }
         try:
             return self._oracledb.connect(**connect_kwargs)
@@ -411,6 +444,30 @@ class OracleSource(BaseTabularSource):
             ]
 
     # ── Column metadata (Oracle catalog) ─────────────────────────────────
+
+    def _available_column_types(self, table_ref: TableRef) -> dict[str, str]:
+        """``{column: type}`` as Oracle writes it: ``NUMBER(12,2)``,
+        ``VARCHAR2(80)``, ``TIMESTAMP(6) WITH TIME ZONE``. SQL queries go by it
+        (``query/connectors/oracle.py``)."""
+        conn = self._get_cached_connection(table_ref.database)
+        types: dict[str, str] = {}
+        nullability: dict[str, bool] = {}
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT column_name, data_type, data_precision, data_scale,
+                       char_length, data_length, nullable
+                FROM all_tab_columns
+                WHERE owner = :owner AND table_name = :table_name
+                ORDER BY column_id
+                """,
+                {"owner": table_ref.schema, "table_name": table_ref.table},
+            )
+            for name, kind, precision, scale, chars, length, nullable in cursor.fetchall():
+                types[str(name)] = oracle_type_name(kind, precision, scale, chars, length)
+                nullability[str(name)] = nullable == "Y"
+        self._column_nullability_cache[table_ref.table_key] = nullability
+        return types
 
     def _available_columns(self, table_ref: TableRef) -> list[str]:
         conn = self._get_cached_connection(table_ref.database)

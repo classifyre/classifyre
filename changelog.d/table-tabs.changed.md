@@ -1,1 +1,0 @@
-Tables in Query data, on their own page and as ports of a Data Product now open on the overview instead of reading rows right away, which is faster and costs nothing at the source. Data is the last tab, and a new Activity tab shows who read or changed the table.

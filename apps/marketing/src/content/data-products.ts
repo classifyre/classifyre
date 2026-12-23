@@ -165,6 +165,7 @@ const en = {
     ctaPrimary: "Deploy with Docker or Helm",
     ctaSecondary: "Read the Docs",
     ctaDemo: "See live demo below",
+    ctaShowcase: "Open the live workspace",
     pillars: [
       "Enforced at query time",
       "Zero rewrites: dbt · Databricks · Snowflake",
@@ -415,7 +416,8 @@ const en = {
     odpsSummary:
       "Linux Foundation / Bitol ODPS v1.1.0 Data Product manifest (with AI context)",
     odcsTitle: "contracts/customer_orders.odcs.yaml",
-    odcsSummary: "Linked Linux Foundation / Bitol ODCS v3.2.0 Output Port contract",
+    odcsSummary:
+      "Linked Linux Foundation / Bitol ODCS v3.2.0 Output Port contract",
     highlights: [
       "100% Apache-2.0 open source — SSO, masking, Data Products, Bitol ODPS/ODCS, 13 MCP tools, and Kubernetes/OpenShift Helm chart included.",
       "Export single YAML files or full ZIP bundles (product.odps.yaml + contracts/<port>.odcs.yaml) from the UI, REST API, or MCP.",
@@ -537,7 +539,8 @@ const en = {
         body: "Blocking an upstream table stops all reads through Classifyre immediately (Browser SQL, SQL Gateway, Power BI, and MCP), while external ETL pipelines continue running in their own compute engine until disconnected.",
       },
       {
-        title: "Join-safe GDPR pseudonymisation, not mathematical anonymisation",
+        title:
+          "Join-safe GDPR pseudonymisation, not mathematical anonymisation",
         body: "Deterministic hashed masking preserves joins and distinct counts without exposing raw PII, providing strong GDPR pseudonymisation — not formal k-anonymity or differential privacy.",
       },
       {
@@ -592,6 +595,8 @@ const en = {
     primary: "Deploy open source",
     secondary: "Read Data Products docs",
     tertiary: "Ask a question",
+    showcase: "Open the live workspace",
+    caseStudy: "Read the case study",
   },
 } as const;
 

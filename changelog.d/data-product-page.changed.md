@@ -1,1 +1,0 @@
-The Data Product page now draws its inputs and output ports, shows each port the way Query data shows a table, and has one activity log for the product and all its ports. Access is managed for the product in one place, and a port's asset page now opens the port inside its product.

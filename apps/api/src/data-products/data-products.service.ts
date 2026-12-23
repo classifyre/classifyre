@@ -465,6 +465,14 @@ export class DataProductsService implements OnModuleInit {
     return person;
   }
 
+  /** Someone who has not signed in, reading a public workspace. */
+  private isVisitor(): boolean {
+    return (
+      this.cls.isActive() &&
+      this.cls.get<Principal | undefined>(CLS_PRINCIPAL)?.visitor === true
+    );
+  }
+
   private optionalPerson(): ClsPerson | undefined {
     return this.cls.isActive()
       ? this.cls.get<ClsPerson | undefined>(CLS_PERSON)
@@ -545,7 +553,8 @@ export class DataProductsService implements OnModuleInit {
         canPropose: false,
         viaRole: false,
         groups: [],
-        domains: [],
+        // Glossary terms, which visitors read: the list filters by them.
+        domains: await this.domains.list(),
         canCreateDomain: false,
         editableProducts: [],
       };
@@ -867,6 +876,11 @@ export class DataProductsService implements OnModuleInit {
       },
     });
     if (!row) throw new NotFoundException('No Data Product has this id.');
+    // Who has access, who asked for it and why is not the public's to read.
+    if (this.isVisitor()) {
+      row.grants = [];
+      row.accessRequests = [];
+    }
     /** The ports themselves, without the copies that serve a version. */
     const ports = row.outputPorts.filter(isPort);
 

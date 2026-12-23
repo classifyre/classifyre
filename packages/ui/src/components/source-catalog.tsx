@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Search } from "lucide-react";
+import { ScanLine, Search, SquareTerminal } from "lucide-react";
 import { Badge } from "./badge";
 import { Button } from "./button";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
 import { SourceIcon } from "./source-icon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import { cn } from "@workspace/ui/lib/utils";
 import {
   SOURCE_CATEGORY_META,
@@ -21,6 +23,11 @@ export interface SourceCatalogCopy {
   sources: string;
   searchPlaceholder: string;
   clear: string;
+  /** Sources whose tables answer SQL, and those that are only scanned. */
+  queryable: string;
+  queryableHint: string;
+  scanOnly: string;
+  scanOnlyHint: string;
 }
 
 const DEFAULT_COPY: SourceCatalogCopy = {
@@ -30,6 +37,12 @@ const DEFAULT_COPY: SourceCatalogCopy = {
   sources: "Sources",
   searchPlaceholder: "Search sources, categories, or capabilities",
   clear: "Clear",
+  queryable: "Query with SQL",
+  queryableHint:
+    "Classifyre scans this source and lets people query it with SQL: masked, access-controlled and logged.",
+  scanOnly: "Scan only",
+  scanOnlyHint:
+    "Classifyre scans this source. It cannot be queried with SQL yet.",
 };
 
 type SourceCatalogProps = {
@@ -48,6 +61,23 @@ function toGroupedEntries(entries: SourceCatalogEntry[]) {
   });
 
   return grouped.filter(([, items]) => items.length > 0);
+}
+
+/** The mark for "can be queried with SQL" or "scan only". Name it beside it. */
+export function QueryMark({ queryable }: { queryable: boolean }) {
+  const Icon = queryable ? SquareTerminal : ScanLine;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border",
+        queryable
+          ? "border-black bg-[#b7ff00] text-black"
+          : "border-border bg-transparent text-muted-foreground",
+      )}
+    >
+      <Icon aria-hidden className="h-3.5 w-3.5" />
+    </span>
+  );
 }
 
 export function SourceCatalog({
@@ -74,12 +104,13 @@ export function SourceCatalog({
         entry.type,
         categoryMeta.label,
         categoryMeta.description,
+        isQueryableSourceType(entry.type) ? text.queryable : text.scanOnly,
         ...entry.keywords,
       ].join(" ");
 
       return searchable.toLowerCase().includes(normalizedSearch);
     });
-  }, [entries, normalizedSearch]);
+  }, [entries, normalizedSearch, text.queryable, text.scanOnly]);
 
   const groupedEntries = React.useMemo(
     () => toGroupedEntries(filteredEntries),
@@ -121,6 +152,17 @@ export function SourceCatalog({
             </Button>
           ) : null}
         </div>
+        {/* What the two marks mean, for anyone who cannot hover a card. */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-2">
+            <QueryMark queryable />
+            {text.queryable}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <QueryMark queryable={false} />
+            {text.scanOnly}
+          </span>
+        </div>
       </Card>
 
       {groupedEntries.length === 0 ? (
@@ -156,6 +198,7 @@ export function SourceCatalog({
 
                   <CardContent className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-3">
                     {categoryEntries.map((entry) => {
+                      const queryable = isQueryableSourceType(entry.type);
                       const sharedClassName = cn(
                         "group text-left rounded-[6px]",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
@@ -170,9 +213,27 @@ export function SourceCatalog({
                             <div className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-black bg-card">
                               <SourceIcon source={entry.icon} size="sm" />
                             </div>
-                            <div className="text-sm font-semibold">
+                            <div className="min-w-0 flex-1 text-sm font-semibold">
                               {entry.label}
                             </div>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span
+                                  data-testid={`source-query-${entry.type}`}
+                                  data-queryable={queryable}
+                                >
+                                  <QueryMark queryable={queryable} />
+                                  <span className="sr-only">
+                                    {queryable ? text.queryable : text.scanOnly}
+                                  </span>
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {queryable
+                                  ? text.queryableHint
+                                  : text.scanOnlyHint}
+                              </TooltipContent>
+                            </Tooltip>
                           </div>
 
                           <div className="mt-3">

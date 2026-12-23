@@ -1,1 +1,0 @@
-The chat over the canvas can be popped out to float over the page, where it can be dragged and resized out of the way, and docked back. Whether it was open, docked or floating, and where, is remembered for the next visit, and a Data Product's chat reopens on the conversation that was in front.

@@ -45,6 +45,8 @@ function service(input: {
   wholeTable?: { level: string; columns?: string[]; type?: string };
   /** The table, when not the file table. */
   table?: unknown;
+  /** Its source's type, when not S3. */
+  sourceType?: string;
 }) {
   const about = input.wholeTable && {
     asset_id: 'a-1',
@@ -143,7 +145,13 @@ function service(input: {
   jest.spyOn(svc, 'tables').mockResolvedValue({
     at: Date.now(),
     sources: [
-      { id: 's-1', name: 'Lake', type: 'S3', sqlName: 'lake', queryable: true },
+      {
+        id: 's-1',
+        name: 'Lake',
+        type: input.sourceType ?? 'S3',
+        sqlName: 'lake',
+        queryable: true,
+      },
     ],
     tables: [(input.table ?? TABLE) as never],
   });
@@ -822,6 +830,46 @@ describe('QueryCatalogService file tables no mask can cover', () => {
       table: { ...TABLE, location: { kind: 'catalog' } },
     });
     expect((await table(svc)).canQuery).toBe(true);
+  });
+});
+
+/**
+ * A document store's scan says which field a finding is in. Scans before QC6
+ * did not, and SQL showed the field in clear to someone who reads it masked.
+ */
+describe('QueryCatalogService tables of documents and nodes', () => {
+  const documents = (sourceType: string, findingColumns: (string | null)[]) =>
+    service({
+      findingColumns,
+      sourceType,
+      table: { ...TABLE, location: { kind: 'connector' } },
+    });
+
+  it.each(['MEILISEARCH', 'NEO4J'])(
+    'closes a %s table with personal data in no known field',
+    async (sourceType) => {
+      const t = await table(documents(sourceType, ['email', null]).svc);
+      expect(t.canQuery).toBe(false);
+      expect(t.reason).toContain('cannot be matched to a column');
+    },
+  );
+
+  it('masks instead when every finding names its field', async () => {
+    const t = await table(documents('MEILISEARCH', ['email']).svc);
+    expect(t.canQuery).toBe(true);
+    expect(t.masks).toContainEqual(
+      expect.objectContaining({ column: 'email', action: 'mask' }),
+    );
+  });
+
+  it('stays open for a field no scan recorded: SQL never shows it', async () => {
+    const t = await table(documents('MEILISEARCH', ['phone']).svc);
+    expect(t.canQuery).toBe(true);
+  });
+
+  it('leaves databases read live to their own columns', async () => {
+    const t = await table(documents('SNOWFLAKE', [null]).svc);
+    expect(t.canQuery).toBe(true);
   });
 });
 

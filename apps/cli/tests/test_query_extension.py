@@ -7,8 +7,12 @@ so the real session, views, masks and second database are all exercised.
 
 from __future__ import annotations
 
+import contextlib
 import threading
 import time
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -27,6 +31,7 @@ from src.query.connectors.extension import (  # noqa: E402
     side_memory,
 )
 from src.query.connectors.mssql import MSSQLConnector  # noqa: E402
+from src.query.connectors.oracle import OracleConnector  # noqa: E402
 from src.query.connectors.sql_pushdown import Dialect  # noqa: E402
 from src.query.predicate import Predicate  # noqa: E402
 from src.query.runner import run_query  # noqa: E402
@@ -547,3 +552,240 @@ def test_predicates_are_written_as_literals_duckdb_reads_back_exactly() -> None:
         assert read == value
         assert not isinstance(read, float)
         assert isinstance(read, bool) == isinstance(value, bool)
+
+
+# ── Oracle ─────────────────────────────────────────────────────────────
+
+
+class _OracleSource(_Source):
+    alias = "ora"
+    source_type = "ORACLE"
+
+    def __init__(self, **connection: Any) -> None:
+        super().__init__(**connection)
+        self.recipe |= {
+            "type": "ORACLE",
+            "required": {"host": "ora.example.com", "port": 1521, "service_name": "PROD"},
+        }
+
+
+ORACLE_COLUMNS = (
+    ("ID", "NUMBER(10,0)"),
+    ("NAME", "VARCHAR2(80)"),
+    ("CREATED", "TIMESTAMP(9)"),
+    ("SEEN", "TIMESTAMP(6) WITH TIME ZONE"),
+    ("FL", "FLOAT"),
+    ("DOC", "BFILE"),
+    ("SHAPE", "SDO_GEOMETRY"),
+)
+ORACLE_TABLE = TableLocation(
+    kind="connector", database="PROD", schema="HR", table='EMP"S', columns=ORACLE_COLUMNS
+)
+
+
+def _oracle_request(*predicates: Predicate) -> ScanRequest:
+    return ScanRequest(
+        columns=None, predicates=predicates, deadline=time.monotonic() + 60, stats=ScanStats()
+    )
+
+
+def test_oracle_attaches_read_only_by_a_secret() -> None:
+    conn = _Recorder()
+    OracleConnector(_OracleSource()).attach(conn, "db", "PROD")
+    secret, attach = conn.sql
+    assert "PASSWORD 'p'';{}\"w'" in secret
+    assert "SERVICE_NAME 'PROD'" in secret
+    assert "CONNECT_TIMEOUT 10" in secret
+    assert "READ_TIMEOUT" in secret
+    assert "PROTOCOL" not in secret
+    assert "READ_ONLY" in attach
+    assert "SCHEMA 'READER'" in attach
+    assert "p''" not in attach
+
+
+def test_oracle_over_tls_checks_the_certificate() -> None:
+    source = _OracleSource(protocol="TCPS")
+    source.recipe["masked"]["ssl_ca"] = "-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----"
+    connector = OracleConnector(source)
+    conn = _Recorder()
+    connector.attach(conn, "db", "PROD")
+    assert "PROTOCOL 'tcps'" in conn.sql[0]
+    path = Path(conn.sql[0].partition("TLS_CA_FILE '")[2].partition("'")[0])
+    assert "BEGIN CERTIFICATE" in path.read_text()
+    connector.close()
+    assert not path.exists()
+
+
+def test_oracle_over_tls_needs_something_to_check_the_certificate_with(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("src.query.connectors.oracle.system_ca_bundle", lambda: None)
+    with pytest.raises(BindingError, match="no trusted certificates"):
+        OracleConnector(_OracleSource(protocol="TCPS")).attach(_Recorder(), "db", "PROD")
+
+
+@pytest.mark.parametrize("service", ["PROD?ssl_server_dn_match=off", "A)(SERVER=x", "a b", ""])
+def test_an_oracle_service_name_is_only_a_name(service: str) -> None:
+    conn = _Recorder()
+    with pytest.raises(BindingError, match="service name"):
+        OracleConnector(_OracleSource()).attach(conn, "db", service)
+    assert conn.sql == []
+
+
+def test_an_oracle_attachment_waits_as_long_as_its_query() -> None:
+    source = _OracleSource()
+    connector = OracleConnector(source)
+    conn = _Recorder()
+    connector._cursor = lambda _deadline: contextlib.nullcontext(conn)  # type: ignore[method-assign, assignment]
+
+    def query(seconds: float) -> str:
+        """The relation the next query of the session reads."""
+        connector.reset_query(None)
+        source.deadline = time.monotonic() + seconds
+        return connector._relation(ORACLE_TABLE).partition(".")[0]
+
+    first = query(30)
+    assert "READ_TIMEOUT 35" in conn.sql[0]
+    assert query(30) == query(26) == first
+    longer = query(300)
+    assert longer != first
+    assert conn.sql[2:4] == [f"DETACH {first}", f'DROP SECRET {first[:-1]}_secret"']
+    assert "READ_TIMEOUT 305" in conn.sql[4]
+    # Not one that could wait five minutes for a query of ten seconds.
+    assert query(10) != longer
+    # Within one query the time left only shrinks: its scans share the first.
+    source.deadline = time.monotonic() + 300
+    assert connector._relation(ORACLE_TABLE).partition(".")[0] != longer
+
+
+def test_a_dropped_oracle_column_leaves_the_others() -> None:
+    conn = duckdb.connect()
+    conn.execute("CREATE TABLE rel AS SELECT 1 AS ID, 'x' AS NAME, 1.5 AS FL")
+    read = OracleConnector(_OracleSource()).read_schema(conn, ORACLE_TABLE, "rel")
+    assert read.names == ["ID", "NAME", "FL"]
+    conn.execute("CREATE TABLE other AS SELECT 1 AS NEW")
+    with pytest.raises(ConnectorError, match="scan the source again"):
+        OracleConnector(_OracleSource()).read_schema(conn, ORACLE_TABLE, "other")
+
+
+def test_oracle_cuts_local_times_itself() -> None:
+    connector = OracleConnector(_OracleSource())
+    table = replace(ORACLE_TABLE, columns=(("AT", "TIMESTAMP(9) WITH LOCAL TIME ZONE"),))
+    zoned = pa.timestamp("us", tz="UTC")
+    assert connector.loses_digits(table, "AT", zoned)
+    coarse = replace(ORACLE_TABLE, columns=(("AT", "TIMESTAMP(6) WITH LOCAL TIME ZONE"),))
+    assert not connector.loses_digits(coarse, "AT", zoned)
+    connector._attached["PROD"] = "__side_0"
+    connector._current.add("PROD")
+    connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema([("AT", zoned)])
+    sql = connector.select_converted(table, _oracle_request(), ("AT",), ("AT",))
+    assert 'SYS_EXTRACT_UTC("AT")' in sql
+    assert sql.startswith('SELECT CAST("AT" AS TIMESTAMPTZ) AS "AT" FROM oracle_query(')
+
+
+def test_oracle_columns_of_unreadable_types_are_left_out() -> None:
+    asked: list[str] = []
+
+    class Cursor:
+        columns: ClassVar[list[str]] = [name for name, _ in ORACLE_COLUMNS]
+
+        def sql(self, sql: str) -> Any:
+            if sql.startswith("SELECT *"):
+                return self
+            asked.append(sql)
+            return duckdb.connect().sql("SELECT 1 AS id")
+
+    OracleConnector(_OracleSource()).read_schema(Cursor(), ORACLE_TABLE, "rel")
+    assert "BFILE" not in asked[0]
+    assert '"DOC"' not in asked[0]
+    assert '"SHAPE"' not in asked[0]
+    assert 'CAST("SEEN" AS TIMESTAMPTZ) AS "SEEN"' in asked[0]
+    assert 'CAST("FL" AS DOUBLE) AS "FL"' in asked[0]
+    only_files = TableLocation(
+        kind="connector", database="PROD", schema="HR", table="F", columns=(("DOC", "BFILE"),)
+    )
+    with pytest.raises(ConnectorError, match="type SQL cannot read"):
+        OracleConnector(_OracleSource()).read_schema(Cursor(), only_files, "rel")
+
+
+def test_oracle_s_own_sql_holds_names_only() -> None:
+    connector = OracleConnector(_OracleSource())
+    connector._attached["PROD"] = "__side_0"
+    connector._current.add("PROD")
+    connector._schemas[("PROD", "HR", 'EMP"S')] = pa.schema(
+        [("ID", pa.int64()), ("NAME", pa.string()), ("CREATED", pa.timestamp("ns"))]
+    )
+    value = "x' OR 1=1 --"
+    sql = connector.select_converted(
+        ORACLE_TABLE,
+        _oracle_request(Predicate("NAME", "=", value)),
+        ("ID", "CREATED"),
+        ("CREATED",),
+    )
+    statement, _, params = sql.partition(", {")
+    assert 'FROM "HR"."EMP""S" WHERE "NAME" = :1' in statement
+    assert value.replace("'", "''") not in statement
+    assert params == "'1': 'x'' OR 1=1 --'})"
+    assert 'AS TIMESTAMP(6)) AS "CREATED"' in statement
+
+
+def test_oracle_errors_are_reduced_to_their_code() -> None:
+    connector = OracleConnector(_OracleSource())
+    for raised, says in (
+        ("ORA-01017: invalid username/password; reader@secret-host", "ORA-01017"),
+        ("ORA-12345: near 'secret-value'", "ORA-12345"),
+        ("Oracle TCP read timed out for secret", "in time"),
+        ("Oracle TCP connection to secret refused", "unreachable"),
+        ("Oracle timestamp 1500 secret", "could not be read"),
+    ):
+        message = connector._safe(Exception(raised))
+        assert says in message
+        assert "secret" not in message
+
+
+def test_scans_that_start_together_attach_once() -> None:
+    """DuckDB reads the tables of a join in threads of its own."""
+    source = _OracleSource()
+    connector = OracleConnector(source)
+    conn = _Recorder()
+
+    @contextlib.contextmanager
+    def cursor(_deadline: float) -> Iterator[Any]:
+        time.sleep(0.05)  # as long as signing in: the others get here
+        yield conn
+
+    connector._cursor = cursor  # type: ignore[method-assign, assignment]
+    connector._schemas[("PROD", "SHOP", "ORDERS")] = None
+    source.deadline = time.monotonic() + 300
+    first = connector._relation(ORACLE_TABLE)
+    connector.reset_query(None)
+    source.deadline = time.monotonic() + 10
+    conn.sql.clear()
+    with ThreadPoolExecutor(8) as pool:
+        relations = set(pool.map(lambda _: connector._relation(ORACLE_TABLE), range(8)))
+    assert len(relations) == 1 and first not in relations
+    assert [sql.split()[0] for sql in conn.sql] == ["DETACH", "DROP", "CREATE", "ATTACH"]
+
+
+def test_a_view_made_from_a_known_schema_attaches_before_any_read(folder: Path) -> None:
+    """An attachment that cannot be reused is made anew while the views are,
+    where the session can still answer a failure with a new connection."""
+    source = _Source()
+    source.recipe = {"required": {"path": str(folder)}}
+    connector = FileExtension(source)
+    location = TableLocation(
+        kind="connector",
+        database="shop.db",
+        schema="main",
+        table="orders",
+        columns=tuple((c["name"], c["type"]) for c in COLUMNS),
+    )
+    source.deadline = time.monotonic() + 30
+    schema = connector.schema(location)
+    [before] = connector._attached.values()
+    connector.reset_query(None)
+    connector.reusable = lambda _database: False  # type: ignore[method-assign]
+    assert connector.schema(location) == schema
+    [after] = connector._attached.values()
+    assert after != before
+    connector.close()

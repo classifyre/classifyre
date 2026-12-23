@@ -121,6 +121,7 @@ async function mockApi(
   page: CtPage,
   grants: object[] = [],
   overrides: object = {},
+  visitor = false,
 ) {
   const audited: string[][] = [];
   const lifecycle: object[] = [];
@@ -144,6 +145,7 @@ async function mockApi(
         ),
       );
     }
+    if (has("/tenant")) return route.fulfill(json({ visitor }));
     if (has("/data-query/catalog")) return route.fulfill(json(CATALOG));
     if (url.pathname.includes("/audit")) {
       audited.push(url.searchParams.getAll("resource"));
@@ -311,6 +313,24 @@ test("the access tab holds the groups and what single ports grant", async ({
   await expect(page.getByTestId("dp-grant-group-btn")).toBeVisible();
   await expect(page.getByTestId("dp-port-access-main")).toBeVisible();
   await expect(page.getByTestId("dp-port-access-by_month")).toHaveCount(0);
+});
+
+test("a visitor looks, and is offered nothing that needs an account", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, [], {}, true);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { search: "tab=access" },
+  });
+  // A link to the access tab opens the overview instead.
+  await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute(
+    "data-state",
+    "active",
+  );
+  await expect(page.getByTestId("dp-tab-ports")).toBeVisible();
+  await expect(page.getByTestId("dp-tab-access")).toHaveCount(0);
+  await expect(page.getByTestId("dp-export-odps-btn")).toHaveCount(0);
 });
 
 test("a product is retired after asking, never deleted", async ({

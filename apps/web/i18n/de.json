@@ -9677,6 +9677,7 @@
       "reasonLabel": "Geschäftliche Begründung",
       "durationDays": "Dauer (Tage)",
       "requestedToast": "Zugriffsanfrage gesendet.",
+      "lockedVisitor": "Melden Sie sich mit einem Konto mit Zugriff an, um die Zeilen zu lesen.",
       "lockedPort": "Sie haben noch keinen Zugriff auf dieses Datenprodukt. Eine Anfrage gilt für alle Output-Ports.",
       "onProduct": "Zugriff wird auf dem Datenprodukt {{name}} vergeben und gilt für alle Output-Ports.",
       "openTab": "Zugriff verwalten",

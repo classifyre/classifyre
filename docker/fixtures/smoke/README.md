@@ -14,3 +14,6 @@ they were written by hand for this test and have never existed anywhere.
 
 `orders.csv` is a small table of invented orders: the smoke test queries it
 with SQL (docs/prd/DQ-data-query.md) once the scan has made it an asset.
+
+`returns.xlsx` is a workbook with two sheets and a title above one header: the
+smoke test joins it with `orders.csv`.

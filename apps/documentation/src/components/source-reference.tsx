@@ -9,11 +9,13 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
+import { QueryMark } from "@workspace/ui/components/source-catalog";
 import { SourceIcon } from "@workspace/ui/components/source-icon";
 import {
   SOURCE_CATEGORY_META,
   resolveSourceCatalogMeta,
 } from "@workspace/ui/lib/source-catalog";
+import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import {
   getSourceDoc,
   type SourceDocFieldRow,
@@ -400,6 +402,7 @@ export function SourceFacts({
   const catalog = resolveSourceCatalogMeta(type, { label: doc.label });
   const category = SOURCE_CATEGORY_META[catalog.category];
   const kinds = doc.assetsMetadata.map((asset) => asset.assetKind);
+  const queryable = isQueryableSourceType(type);
   const outbound = [
     vendor ? { ...vendor, role: "Product" } : null,
     auth ? { ...auth, role: "Credentials" } : null,
@@ -434,6 +437,26 @@ export function SourceFacts({
             Source type
           </dt>
           <dd className="font-mono text-xs text-foreground">{type}</dd>
+        </div>
+        <div className="sm:col-span-2" data-testid="source-query-support">
+          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            Query with SQL
+          </dt>
+          <dd className="flex items-center gap-2 pt-1 text-foreground">
+            <QueryMark queryable={queryable} />
+            {queryable ? (
+              <span>
+                <strong>Available.</strong> People query its data with SQL,
+                masked and logged.{" "}
+                <a href="#query-data--sql-connections">How</a>
+              </span>
+            ) : (
+              <span>
+                <strong>Not yet.</strong> This source is scanned, but its data
+                cannot be queried with SQL.
+              </span>
+            )}
+          </dd>
         </div>
         {kinds.length > 0 ? (
           <div className="sm:col-span-2">

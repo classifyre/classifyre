@@ -2,8 +2,8 @@ apiVersion: v2
 name: classifyre-core
 description: Production-ready Helm chart for Classifyre — enforced Data Products (Bitol ODPS v1.1 + ODCS v3.2), masking, MCP server, SQL gateway, and Kubernetes CLI jobs
 type: application
-version: 0.10.14-SNAPSHOT
-appVersion: "0.10.14-SNAPSHOT"
+version: 1.0.2-SNAPSHOT
+appVersion: "1.0.2-SNAPSHOT"
 kubeVersion: ">=1.28.0-0"
 keywords:
   - classifyre
@@ -32,13 +32,13 @@ annotations:
   # scripts/set-release-version.mjs updates the tags.
   artifacthub.io/images: |
     - name: api
-      image: docker.io/classifyre/api:0.10.14-SNAPSHOT
+      image: docker.io/classifyre/api:1.0.2-SNAPSHOT
     - name: web
-      image: docker.io/classifyre/web:0.10.14-SNAPSHOT
+      image: docker.io/classifyre/web:1.0.2-SNAPSHOT
     - name: cli
-      image: docker.io/classifyre/cli:0.10.14-SNAPSHOT
+      image: docker.io/classifyre/cli:1.0.2-SNAPSHOT
     - name: identity-server
-      image: quay.io/keycloak/keycloak:26.8.2
+      image: quay.io/keycloak/keycloak:26.8.3
     - name: postgres-embedded
       image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie
     - name: sql-catalog

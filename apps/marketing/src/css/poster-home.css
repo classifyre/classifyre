@@ -1,0 +1,927 @@
+/* The home page below the opening: the layer, the line, the switches and the
+   three hard cases. The bands themselves are in poster-sections.css. */
+
+/* ── The layer ──────────────────────────────────────────────────── */
+
+.ly {
+  padding: clamp(3rem, 4.5vw, 4.5rem) 0;
+}
+
+.ly-in {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.ly-side > h3 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ly-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ly-sources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.ly-sources li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 5.6rem;
+  margin: 0;
+  padding: 0.6rem 0.2rem;
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.ly-side .pb-link {
+  margin-top: 0.7rem;
+}
+
+.ly-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.ly-tools li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--foreground);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ly-tools svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.ly-lines {
+  display: none;
+}
+
+.ly-stack ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A slab: its front is the button, its top and side are drawn with borders. */
+.ly-stack li {
+  --deep: 14px;
+  position: relative;
+  margin: 0 0 0 0;
+  padding-top: var(--deep);
+  padding-right: var(--deep);
+  transition: translate 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.ly-stack li::before,
+.ly-stack li::after {
+  content: "";
+  position: absolute;
+  transition: background 0.2s;
+}
+
+.ly-stack li::before {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--deep);
+  background: #4a4a47;
+  clip-path: polygon(
+    var(--deep) 0,
+    100% 0,
+    calc(100% - var(--deep)) 100%,
+    0 100%
+  );
+}
+
+.ly-stack li::after {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--deep);
+  background: #2a2a28;
+  clip-path: polygon(
+    0 var(--deep),
+    100% 0,
+    100% calc(100% - var(--deep)),
+    0 100%
+  );
+}
+
+.ly-stack li > button,
+.ly-say {
+  background: #0a0a0a;
+  color: #fff;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.ly-stack li > button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.6rem 1.25rem 0.4rem;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: clamp(1.9rem, 2.9vw, 2.8rem);
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .ly-stack li:not([data-at]) > button:hover {
+    background: #333330;
+  }
+}
+
+.ly-stack li[data-at] > button,
+.ly-stack li[data-at] > .ly-say {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+.ly-stack li[data-at]::before {
+  background: #dcff7d;
+}
+
+.ly-stack li[data-at]::after {
+  background: #7fb200;
+}
+
+.ly-say {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.7, 0, 0.2, 1),
+    background 0.2s;
+}
+
+.ly-say > div {
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0 1.25rem;
+  transition: visibility 0s 0.35s;
+}
+
+.ly-stack li[data-at] > .ly-say {
+  grid-template-rows: 1fr;
+}
+
+.ly-stack li[data-at] > .ly-say > div {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.ly-say p {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.ly-say a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0.4rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+.ly-base {
+  margin: 0.9rem 14px 0 0;
+  padding: 0.8rem 1.25rem;
+  box-shadow: inset 0 0 0 3px var(--foreground);
+  line-height: 1.4;
+}
+
+.ly-base b {
+  display: block;
+}
+
+@media (max-width: 999px) {
+  .ly-stack li[data-at] {
+    z-index: 1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .ly-in {
+    grid-template-columns:
+      minmax(0, 1fr) clamp(3rem, 6vw, 7rem) minmax(0, 2fr)
+      clamp(3rem, 6vw, 7rem) minmax(0, 1fr);
+    gap: 0;
+    /* The tallest state, so that the page below never moves. */
+    min-height: 35rem;
+  }
+  .ly-sources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ly-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ly-tools li {
+    min-height: 5.6rem;
+    font-size: 1.0625rem;
+  }
+  .ly-lines {
+    display: block;
+    width: 100%;
+    height: 34rem;
+    overflow: visible;
+  }
+  .ly-lines path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+  .ly-lines .ly-pulse {
+    stroke: var(--accent);
+    stroke-width: 9px;
+    stroke-dasharray: 26 400;
+    stroke-dashoffset: 26;
+    visibility: hidden;
+  }
+  .ly-in[data-moves] .ly-pulse {
+    visibility: visible;
+    animation: ly-flow 2.1s linear calc(var(--n) * 0.38s) infinite;
+  }
+  .ly-in[data-moves] [data-out] .ly-pulse {
+    animation-delay: calc(1s + var(--n) * 0.38s);
+  }
+}
+
+@keyframes ly-flow {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+
+/* ── The line ───────────────────────────────────────────────────── */
+
+.ch {
+  padding: clamp(2.5rem, 3.5vw, 3.5rem) 0;
+}
+
+.ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.ch .pb-h2 {
+  font-size: clamp(3.1rem, 5.3vw, 6rem);
+}
+
+.ch-tables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.ch-tables .pb-choices {
+  margin: 0;
+}
+
+.ch-scene {
+  position: relative;
+  height: clamp(16rem, 78vw, 28rem);
+  margin-top: 1rem;
+}
+
+.ch-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  transition: opacity 0.3s;
+}
+
+.ch-rail {
+  margin-top: 0.75rem;
+}
+
+.ch-stops,
+.ch-spans {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ch-stops {
+  gap: 3px;
+}
+
+.ch-stops button {
+  position: relative;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0.5rem 0.4rem 0.35rem;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 3px var(--foreground);
+  color: var(--foreground);
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: clamp(1.02rem, 4.4vw, 2.5rem);
+  line-height: 0.95;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ch-stops button > span {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .ch-stops button:hover {
+    background: rgb(128 128 128 / 0.35);
+  }
+}
+
+.ch-stops button[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+/* While it drives itself, the station fills up until it moves on. */
+.ch[data-auto] .ch-stops button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  left: 7px;
+  height: 3px;
+  background: #0a0a0a;
+  transform-origin: left;
+  animation: ch-hold var(--hold) linear;
+}
+
+@keyframes ch-hold {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ch-spans {
+  gap: 3px;
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ch-spans li {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  background: rgb(128 128 128 / 0.28);
+  color: var(--foreground);
+  font-size: clamp(0.875rem, 1.2vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.ch-spans li[data-on] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.ch-talk {
+  display: grid;
+  margin-top: 1.6rem;
+}
+
+/* All five share one cell, so the longest one sets the height. */
+.ch-say {
+  grid-area: 1 / 1;
+}
+
+.ch-say[data-off] {
+  visibility: hidden;
+}
+
+.ch-say h3 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(2.1rem, 3.4vw, 3.4rem);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.ch-say p {
+  max-width: 36rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.45;
+}
+
+.ch-say ul {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ch-say li {
+  margin: 0;
+  padding: 0.55rem 0;
+  border-top: 2px solid currentColor;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ch-play {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ch-play svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+@media (min-width: 900px) {
+  .ch-scene {
+    height: clamp(20rem, 50vh, 38rem);
+  }
+  .ch-say {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+  }
+  .ch-say h3,
+  .ch-say p {
+    grid-column: 1;
+  }
+  .ch-say ul {
+    grid-area: 1 / 2 / 3 / 3;
+    margin-top: 0.3rem;
+  }
+}
+
+/* ── The robot ──────────────────────────────────────────────────── */
+
+.ag {
+  padding: clamp(3rem, 4.5vw, 4.5rem) 0;
+}
+
+.ag-in {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ag-scene {
+  position: relative;
+  height: clamp(20rem, 98vw, 34rem);
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.ag-scene canvas,
+.cs-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  transition: opacity 0.3s;
+}
+
+.ag-who {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ag-who > li {
+  margin: 0;
+  border-top: 3px solid currentColor;
+}
+
+.ag-who > li:last-child {
+  border-bottom: 3px solid currentColor;
+}
+
+.ag-who > li > button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.55rem 0 0.3rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: clamp(2rem, 3vw, 2.9rem);
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+  transition:
+    padding 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.ag-who > li[data-at] > button {
+  padding-left: 0.4em;
+  background: #0a0a0a;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .ag-who > li:not([data-at]) > button:hover {
+    padding-left: 0.4em;
+  }
+}
+
+.ag-say {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.ag-say > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+
+.ag-who > li[data-at] > .ag-say {
+  grid-template-rows: 1fr;
+}
+
+.ag-who > li[data-at] > .ag-say > div {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.ag-say p {
+  max-width: 34rem;
+  margin: 0;
+  padding: 0.75rem 0 0.9rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.ag-say blockquote {
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ag-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 48px;
+  margin-bottom: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ag-switch i {
+  position: relative;
+  flex: none;
+  width: 4rem;
+  height: 2.1rem;
+  box-shadow: inset 0 0 0 3px #0a0a0a;
+  transition: background 0.15s;
+}
+
+.ag-switch i::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 7px;
+  width: 1.4rem;
+  background: #0a0a0a;
+  transition:
+    translate 0.15s,
+    background 0.15s;
+}
+
+.ag-switch[aria-checked="true"] i {
+  background: #0a0a0a;
+}
+
+.ag-switch[aria-checked="true"] i::before {
+  background: var(--accent);
+  translate: calc(4rem - 1.4rem - 14px) 0;
+}
+
+.ag-facts {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0.75rem;
+}
+
+.ag-facts dt {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.ag-facts dd {
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
+}
+
+@media (min-width: 760px) {
+  .ag-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .ag-in {
+    position: relative;
+  }
+  .ag .pb-h2 {
+    font-size: clamp(3.4rem, 5vw, 5.8rem);
+  }
+  .ag-talk {
+    position: relative;
+    z-index: 1;
+    width: 45%;
+    /* The tallest answer open, and under it the belt. */
+    min-height: 51rem;
+    padding-bottom: 8.5rem;
+  }
+  .ag-scene {
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    height: auto;
+    margin: 0;
+  }
+}
+
+/* On a phone the robot comes right after the headline, then the names. */
+@media (max-width: 999px) {
+  .ag-talk {
+    display: contents;
+  }
+  .ag-scene {
+    order: 1;
+  }
+  .ag-who {
+    order: 2;
+    margin-top: 0;
+  }
+}
+
+/* ── Three problems ─────────────────────────────────────────────── */
+
+.cs {
+  padding: clamp(3rem, 4.5vw, 4.5rem) 0;
+}
+
+.cs-scene {
+  position: relative;
+  height: clamp(17rem, 78vw, 30rem);
+  margin-inline: calc(
+    -1 * max(var(--gutter), (100vw - 100rem) / 2 + var(--gutter))
+  );
+  margin-top: 1rem;
+}
+
+.cs-items {
+  display: grid;
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-items > li {
+  margin: 0;
+}
+
+.cs-items h3 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: 0;
+}
+
+.cs-items button {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.55rem 0.8rem 0.35rem;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 3px var(--foreground);
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--font-hero);
+  font-size: clamp(1.6rem, 2.1vw, 2.2rem);
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.cs-items li[data-at] button {
+  background: var(--accent);
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+.cs-items p {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .cs-scene {
+    height: clamp(20rem, 48vh, 36rem);
+  }
+  .cs-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .cs-items {
+    gap: 0.5rem;
+  }
+  .cs-items > li:not([data-at]) > :not(h3) {
+    display: none;
+  }
+  /* Room for the longest of the three, so that nothing below moves. */
+  .cs-items p {
+    min-height: 6.4rem;
+  }
+}
+
+.cs-compare {
+  margin-top: clamp(3rem, 5vw, 5rem);
+  padding-top: 1.4rem;
+  border-top: 3px solid currentColor;
+}
+
+.cs-compare ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-compare li {
+  margin: 0;
+}
+
+.cs-compare a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+@media (min-width: 900px) {
+  .cs-compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+    gap: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ly *,
+  .ch *,
+  .ag *,
+  .cs * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* By night the page is black, so the slabs take the page's white. */
+[data-theme="dark"] .ly-stack li:not([data-at]) > button,
+[data-theme="dark"] .ly-stack li:not([data-at]) > .ly-say {
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+
+[data-theme="dark"] .ly-stack li:not([data-at])::before {
+  background: #fff;
+}
+
+[data-theme="dark"] .ly-stack li:not([data-at])::after {
+  background: #a5a5a0;
+}
+
+/* ── The tin comes off the line ─────────────────────────────────── */
+
+.po-tin-can[data-fall="up"] {
+  visibility: hidden;
+}
+
+.po-tin-can[data-fall="down"] {
+  animation: tin-fall 0.85s linear;
+}
+
+@keyframes tin-fall {
+  0% {
+    translate: 0 -120%;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  48% {
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1);
+  }
+  64% {
+    translate: 0 -7%;
+    rotate: 1.4deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  80% {
+    translate: 0 0;
+    rotate: -0.6deg;
+    animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1);
+  }
+  90% {
+    translate: 0 -1.5%;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-tin-can {
+    animation: none !important;
+    visibility: visible !important;
+  }
+}

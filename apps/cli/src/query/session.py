@@ -30,6 +30,7 @@ from urllib.parse import urlsplit
 
 from ..utils.duckdb_engine import connect, load_extension, quote_identifier, require_duckdb
 from ..utils.local_roots import LocalRootRefusedError, refuse_local_root
+from ..utils.sql_files import as_pattern
 from .bindings import BindingError, ConnectorError, SourceBinding, TableLocation
 from .connectors.arrow import ByteCounts
 from .gate import QueryRefusedError, TableName, validate
@@ -476,9 +477,7 @@ class QuerySession:
             RowFilter.parse(entry.get("rows")),
         )
 
-    def _dataset_table(
-        self, entry: dict[str, Any], dataset: dict[str, Any]
-    ) -> _Table | None:
+    def _dataset_table(self, entry: dict[str, Any], dataset: dict[str, Any]) -> _Table | None:
         name = TableName.of(
             str(entry.get("source") or ""),
             str(entry.get("schema") or ""),
@@ -584,7 +583,8 @@ class QuerySession:
         for binding in self._bindings.values():
             for path in binding.local_paths():
                 check_local_root(path)
-                allowed.append(_as_directory(path))
+                # A file is opened by a pattern, and that is checked too.
+                allowed += [_as_directory(path), _as_directory(as_pattern(path))]
         try:
             rows = conn.execute(
                 "SELECT path FROM duckdb_databases() WHERE path IS NOT NULL AND path <> ''"
@@ -663,10 +663,12 @@ class QuerySession:
         try:
             relation = binding.relation(conn, location)
         except ConnectorError as exc:
-            # Its code stays: running out of time is not "unavailable".
-            raise ConnectorError(
-                f"Failed to connect to {binding.label()}: {exc}", exc.code
-            ) from exc
+            if exc.code != "source_unavailable":
+                # It answered, with too much or too late.
+                raise ConnectorError(
+                    f"Failed to read {dataset or entry.name}: {exc}", exc.code
+                ) from exc
+            raise ConnectorError(f"Failed to connect to {binding.label()}: {exc}") from exc
         except BindingError as exc:
             # Scan wording: "Failed to connect to <label>: <cause>".
             # The binding already names the endpoint in its message, so
@@ -914,8 +916,11 @@ class QuerySession:
             try:
                 try:
                     self._attach_tables_as_views(conn, validated.tables)
-                except Exception:
+                except Exception as exc:
                     if fired.is_set() or not reused or self._sticky is None:
+                        raise
+                    if isinstance(exc, ConnectorError) and exc.code != "source_unavailable":
+                        # Too large or too slow: it would be again.
                         raise
                     # A newly referenced source/format needed an extension or
                     # path not present before lock_configuration=true: recycle

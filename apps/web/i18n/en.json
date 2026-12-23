@@ -9677,6 +9677,7 @@
       "reasonLabel": "Business justification",
       "durationDays": "Duration (days)",
       "requestedToast": "Access request submitted.",
+      "lockedVisitor": "Sign in with an account that has access to read its rows.",
       "lockedPort": "You have no access to this Data Product yet. One request covers all its output ports.",
       "onProduct": "Access is given on the Data Product {{name}} and covers all its output ports.",
       "openTab": "Manage access",

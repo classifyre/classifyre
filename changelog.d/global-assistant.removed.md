@@ -1,1 +1,0 @@
-The floating AI assistant button is gone from every page, together with its chats on sources, detectors, inquiries and cases. AI in the app now lives where the work is: the **Ask** tab beside the Data Product canvas. In **Settings → AI & Models**, the **Assistant** assignment is now called **In-app AI**; your provider assignment stays as it was.

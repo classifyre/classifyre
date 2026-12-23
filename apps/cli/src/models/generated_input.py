@@ -967,6 +967,19 @@ class OracleMasked(BaseModel):
     )
     username: str = Field(..., description='Oracle login username')
     password: str = Field(..., description='Oracle login password')
+    ssl_ca: str | None = Field(
+        None,
+        description="PEM-encoded CA certificate the server's certificate is checked against when protocol is TCPS. Paste the full certificate content (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Leave empty for a certificate from a public CA.",
+    )
+
+
+class OracleProtocol(StrEnum):
+    """
+    How scans and SQL queries connect. TCP: not encrypted by TLS (default); TCPS: TLS, with the server's certificate and host name always checked. The TCPS listener usually has a port of its own (for example 2484).
+    """
+
+    TCP = 'TCP'
+    TCPS = 'TCPS'
 
 
 class OracleOptionalConnection(BaseModel):
@@ -977,6 +990,7 @@ class OracleOptionalConnection(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
+    protocol: OracleProtocol | None = 'TCP'
     connect_timeout_seconds: int | None = Field(
         10, description='Connection timeout in seconds', ge=1, le=120
     )
@@ -1672,14 +1686,40 @@ class MongoDBMaskedUsernamePassword(BaseModel):
     )
     username: str = Field(..., description='MongoDB login username')
     password: str = Field(..., description='MongoDB login password')
+    ssl_ca: str | None = Field(
+        None,
+        description="CA certificate (PEM) that signed the server's certificate, for a private certificate authority. Paste the whole block (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Turns TLS on unless tls is switched off. Leave empty for a certificate from a public CA.",
+    )
+    ssl_client_certificate: str | None = Field(
+        None,
+        description='Client certificate and its private key (PEM), one block after the other, for a server that asks for one or for the MONGODB-X509 mechanism.',
+    )
+    ssl_client_key_password: str | None = Field(
+        None,
+        description="Password of the client certificate's private key, if it is encrypted",
+    )
 
 
-class MongoDBMaskedNone(RootModel[dict[str, Any]]):
+class MongoDBMaskedNone(BaseModel):
     """
-    Use when the MongoDB endpoint allows anonymous/no-auth access.
+    Use when the MongoDB endpoint allows anonymous/no-auth access, or signs in by client certificate (MONGODB-X509).
     """
 
-    root: dict[str, Any] = Field(..., max_length=0)
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    ssl_ca: str | None = Field(
+        None,
+        description="CA certificate (PEM) that signed the server's certificate, for a private certificate authority. Paste the whole block (-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----). Turns TLS on unless tls is switched off. Leave empty for a certificate from a public CA.",
+    )
+    ssl_client_certificate: str | None = Field(
+        None,
+        description='Client certificate and its private key (PEM), one block after the other, for a server that asks for one or for the MONGODB-X509 mechanism.',
+    )
+    ssl_client_key_password: str | None = Field(
+        None,
+        description="Password of the client certificate's private key, if it is encrypted",
+    )
 
 
 class MongoDBAuthMechanism(StrEnum):
@@ -1729,7 +1769,7 @@ class MongoDBOptionalConnection(BaseModel):
     )
     options: dict[str, Any] | None = Field(
         {},
-        description='Additional pymongo.MongoClient keyword arguments (advanced usage).',
+        description='Further driver options that say how to connect, such as readPreference, maxPoolSize or serverSelectionTimeoutMS. Options with a field of their own, file paths and options that change how values are read are refused.',
     )
 
 

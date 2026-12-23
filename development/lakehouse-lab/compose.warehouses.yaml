@@ -1,8 +1,8 @@
 # Lakehouse lab, databases read through DuckDB extensions
-# (docs/prd/QC-query-connectors.md, QC5). Same k3d network as compose.yaml;
+# (docs/prd/QC-query-connectors.md, QC5 and QC6). Same k3d network as compose.yaml;
 # cluster names in k8s-services.warehouses.yaml.
 #
-#   docker compose -f compose.warehouses.yaml up -d mssql
+#   docker compose -f compose.warehouses.yaml up -d mssql     # or oracle, mongo, ...
 #   kubectl --context k3d-classifyre apply -f k8s-services.warehouses.yaml
 #   ../warehouse-smoke/skaffold.sh
 #
@@ -30,3 +30,65 @@ services:
     networks:
       k3d:
         ipv4_address: 172.18.10.60
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    environment:
+      ORACLE_PASSWORD: Lab-oracle-Admin-1
+    mem_limit: 3g
+    ports: ["127.0.0.1:15210:1521"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.61
+
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: Lab-mongo-Admin-1
+    mem_limit: 1g
+    ports: ["127.0.0.1:27018:27017"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.62
+
+  # The PostgreSQL and MySQL source types, on other products that speak their
+  # protocols.
+  timescale:
+    image: timescale/timescaledb:2.24.0-pg17
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: Lab-timescale-1
+      POSTGRES_DB: metrics
+    mem_limit: 512m
+    ports: ["127.0.0.1:15434:5432"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.63
+
+  cockroach:
+    image: cockroachdb/cockroach:v25.4.2
+    command: start-single-node --insecure --store=type=mem,size=1GiB --cache=64MiB --max-sql-memory=128MiB
+    mem_limit: 1g
+    ports: ["127.0.0.1:26257:26257"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.64
+
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: Lab-maria-Admin-1
+    mem_limit: 512m
+    ports: ["127.0.0.1:13307:3306"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.65
+
+  tidb:
+    image: pingcap/tidb:v8.5.4
+    mem_limit: 1g
+    ports: ["127.0.0.1:14000:4000"]
+    networks:
+      k3d:
+        ipv4_address: 172.18.10.66

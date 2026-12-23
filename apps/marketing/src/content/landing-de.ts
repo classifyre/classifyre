@@ -129,6 +129,7 @@ const de: LandingCopy = {
     titleBLead: "Sicher",
     titleBHighlight: "nutzen.",
     lede: "Datenqualität und revisionssichere, selbstprüfende Datenprodukte auf Ihren eigenen Servern: Classifyre verbindet sich direkt mit Ihren Datenbanken, CRMs, Lakehouses und dbt-/Databricks-Gold-Tabellen und setzt Linux Foundation / Bitol ODPS v1.1 & ODCS v3.2 live für Power BI, Excel, SQL und KI-Agenten via MCP durch – DSGVO-, EU-AI-Act- und EU-Data-Act-konform, ohne Microsoft-Fabric-Zwang.",
+    longer: "Die längere Antwort",
     ctaPrimary: "Open Source einsetzen",
     ctaSecondary: "Frage stellen",
     ctaShowcase: "Live-Demo ansehen",
@@ -141,6 +142,50 @@ const de: LandingCopy = {
       },
       { label: "Aus Österreich", value: "Digitale Souveränität · LF / Bitol" },
     ],
+  },
+
+  opening: {
+    what: "Open-Source-Data-Governance.",
+    where: "Auf Ihren eigenen Servern.",
+    find: {
+      head: "Erkennen.",
+      say: "Personenbezogene Daten und Secrets, gefunden in den Systemen, in denen sie liegen.",
+      label: "Einige der Systeme, die Classifyre scannt",
+      flags: { iban: "IBAN", email: "E-Mail", secret: "API-Key" },
+    },
+    govern: {
+      head: "Steuern.",
+      say: "Verantwortliche, Verträge und Masken, verpackt in Data Products.",
+      tinAlt:
+        "Eine Dose mit dem Etikett Kunden, mit verantwortlicher Person, Vertrag und Siegel",
+      fyreAlt: "Mr. Fyre, der Ermittler von Classifyre, bewacht die Dose",
+    },
+    use: {
+      head: "Sicher nutzen.",
+      say: "SQL, BI-Tools und KI-Agenten. Alle sehen nur ihren Teil.",
+      label: "Auswählen, wer die Kunden liest",
+      columns: ["Name", "IBAN", "Umsatz"],
+      readers: {
+        analyst: {
+          tool: "Power BI",
+          who: "Lena, Analyse",
+          ask: "Top-Kunden",
+          log: "Protokolliert: Lena liest Kunden in Power BI.",
+        },
+        finance: {
+          tool: "SQL",
+          who: "Tom, Finanz",
+          ask: "SELECT name, iban, umsatz\nFROM products.vertrieb.kunden;",
+          log: "Protokolliert: Tom liest Kunden mit SQL.",
+        },
+        agent: {
+          tool: "KI über MCP",
+          who: "Claude, für Lena",
+          ask: "Wer sind unsere drei größten Kunden?",
+          log: "Protokolliert: Claude liest Kunden für Lena.",
+        },
+      },
+    },
   },
 
   sheet: {
@@ -481,6 +526,62 @@ const de: LandingCopy = {
       "Live-SQL- und extern erstellte Data Products Seite an Seite in Classifyre – mit Vertrauensstatus, Live-Zustand, Nutzungskurven und Auslaufhinweisen.",
   },
 
+  tin: {
+    title: "Jeder Datensatz bekommt ein Etikett.",
+    lede: "Ein Data Product ist ein Datensatz mit Verantwortlichen, einem Vertrag und Regeln, die halten. Drehen Sie die Dose und lesen Sie nach.",
+    canvasLabel:
+      "Eine Dose mit einem Etikett auf allen vier Seiten. Zum Drehen ziehen.",
+    hint: "Zum Drehen ziehen",
+    seal: "Zertifiziert",
+    sides: [
+      {
+        choose: "Was ist drin?",
+        say: "Masken wandern mit den Spalten mit. Niemand kann sie später lockern.",
+        rows: [
+          { key: "Name", value: "geschwärzt" },
+          { key: "IBAN", value: "letzte vier" },
+          { key: "E-Mail", value: "gehasht" },
+          { key: "Umsatz", value: "Klartext" },
+          { key: "SV-Nummer", value: "gesperrt", mark: "stop" },
+        ],
+      },
+      {
+        choose: "Wer bürgt dafür?",
+        say: "Eine namentlich genannte Person, und Prüfungen laufen nach Zeitplan. Veralten die Daten, geht das Siegel von selbst ab.",
+        rows: [
+          { key: "Verantwortlich", value: "Anna Müller" },
+          { key: "Vertrag", value: "ODCS v3.2" },
+        ],
+      },
+      {
+        choose: "Wer darf ran?",
+        say: "Rechte gehören den Gruppen aus Ihrem eigenen Verzeichnis. Eine Freigabe kann ein Enddatum haben.",
+        rows: [
+          { key: "Analyse", value: "maskiert" },
+          { key: "Finanz", value: "Klartext" },
+          { key: "KI-Agenten", value: "wie die Person" },
+          { key: "Alle anderen", value: "erst fragen", mark: "stop" },
+        ],
+      },
+      {
+        choose: "Wohin geht es?",
+        say: "Eine Adresse für jedes Werkzeug. Jeder Zugriff per SQL oder KI ist protokolliert.",
+        rows: [
+          { key: "Power BI", value: "live", mark: "ok" },
+          { key: "Excel", value: "live", mark: "ok" },
+          { key: "SQL", value: "live", mark: "ok" },
+          { key: "Claude, ChatGPT", value: "MCP", mark: "ok" },
+        ],
+      },
+    ],
+    stale: "Daten veralten lassen",
+    fresh: "Frische Daten holen",
+    staleSay:
+      "Das Siegel ist ab. Es kommt zurück, sobald die Daten wieder frisch sind.",
+    more: "Den echten Katalog ansehen",
+    fyreAlt: "Mr. Fyre beugt sich vor und zeigt auf das Etikett",
+  },
+
   readers: {
     readers: {
       masked: {
@@ -611,7 +712,10 @@ const de: LandingCopy = {
     },
     links: [
       { label: "Data Products", href: routes.dataProducts },
-      { label: "vs. Microsoft Purview", href: "/microsoft-purview-alternative" },
+      {
+        label: "vs. Microsoft Purview",
+        href: "/microsoft-purview-alternative",
+      },
       {
         label: "Berechtigungskonzept umsetzen",
         href: "/berechtigungskonzept-umsetzen",
@@ -664,6 +768,16 @@ const de: LandingCopy = {
     title: "Klare Antworten für Management, IT und Datenschutz.",
     lede: "",
     items: [
+      {
+        q: "Was ist Classifyre?",
+        a: "Classifyre ist Open-Source-Software für Data Governance (Apache-2.0), die Sie mit Docker, Kubernetes oder OpenShift auf eigenen Servern betreiben. Sie durchsucht Datenbanken, Lakehouses, Dateispeicher und Geschäftsanwendungen nach Personendaten und Zugangsdaten, maskiert sensible Spalten während der Abfrage, packt Tabellen in Data Products mit Verantwortlichen und Vertrag und protokolliert jeden Lesezugriff. Gearbeitet wird weiter mit Power BI, Excel oder SQL, und KI-Assistenten verbinden sich über MCP.",
+      },
+      {
+        q: "Können wir Claude, ChatGPT oder einen eigenen KI-Agenten mit unseren Daten verbinden?",
+        a: "Ja. Classifyre hat einen MCP-Server. Claude, ChatGPT, Copilot, Cursor und andere MCP-Clients verbinden sich mit einem persönlichen Token. Der Assistent hat dann die Rechte der Person, die das Token erstellt hat: dieselben Tabellen, dieselben Zeilen, dieselben Masken, und seine Zugriffe stehen im Protokoll. Sie können auch eigene Agenten in Classifyre bauen, ihnen in einfachen Worten sagen, was sie tun sollen, und je Bereich entscheiden, ob sie handeln oder nur vorschlagen dürfen. Sie laufen mit Claude, Gemini, OpenAI oder einem Modell, das Sie selbst betreiben.",
+        href: "/automated-data-governance/",
+        linkLabel: "So genehmigen Agenten Routinefälle",
+      },
       {
         q: "Was unterscheidet Classifyre von proprietären Systemen wie Microsoft Purview, Immuta oder Unity Catalog?",
         a: "Proprietäre Lösungen binden Governance oft an eine einzelne Cloud-Plattform (wie Unity Catalog an Databricks oder Microsoft Fabric OneLake) oder verlangen hohe kommerzielle Lizenzen und SaaS-Abhängigkeiten. Wichtig für 2027: Microsoft Purview Data Governance (Unified Catalog & Data Map) wird zum 12. November 2027 eingestellt – neue Konten sind bereits gesperrt (Microsoft 365 Security/Compliance ist davon nicht betroffen). Für hybride SQL-Server- und Power-BI-Landschaften bietet Classifyre den Fabric-freien 100-%-Apache-2.0-Ausstieg auf eigener Infrastruktur über 41 eingebaute Konnektoren plus Custom Python SDK (42 Quelltypen), mit Live-Maskierung, Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 Data Products, persönlichem MCP und Audit-Log.",

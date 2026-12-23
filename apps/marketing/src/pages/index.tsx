@@ -1,11 +1,16 @@
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
+import { getHome } from "@site/src/content/home";
 import { getLandingCopy } from "@site/src/content/landing";
 import { LandingPage } from "@site/src/components/landing";
 import { MarketingHead } from "@site/src/components/seo-head";
 import { ogImage } from "@site/src/lib/og-image";
-import { generateFaqSchema, generateSoftwareSchema } from "@site/src/lib/seo";
+import {
+  generateFaqSchema,
+  generateHowToSchema,
+  generateSoftwareSchema,
+} from "@site/src/lib/seo";
 
 export default function HomePage() {
   const { siteConfig, i18n } = useDocusaurusContext();
@@ -18,8 +23,8 @@ export default function HomePage() {
     ? "Classifyre – Souveräne Data-Governance-Plattform"
     : "Classifyre – Sovereign Data Governance Platform";
   const description = de
-    ? "Souveräne Data Governance für bestehende Datenbanken, Lakehouses und Dateien: sensible Daten finden und live maskieren – in SQL, Power BI, Excel und KI-Agenten."
-    : "Sovereign data governance for your existing databases, lakehouses and files: find sensitive data and mask it live in SQL, Power BI, Excel and AI agents.";
+    ? "Open-Source-Data-Governance auf Ihren Servern: persönliche Daten in Datenbanken und Dateien finden, live maskieren – für SQL, Power BI, Excel und KI-Agenten via MCP."
+    : "Open-source data governance on your own servers: find personal data in databases and files, and mask it live in SQL, Power BI, Excel and AI agents over MCP.";
   const img = ogImage(locale, "home", title);
 
   return (
@@ -57,6 +62,13 @@ export default function HomePage() {
         ogImagePath={img.url}
         schemas={[
           generateSoftwareSchema(origin, locale),
+          generateHowToSchema({
+            name: de
+              ? "So wird aus einer Tabelle ein Data Product"
+              : "How a table becomes a Data Product",
+            url: `${origin}${de ? "/de/" : "/"}#how-it-works`,
+            steps: getHome(locale).chain.stations,
+          }),
           generateFaqSchema(copy.faq.items),
         ]}
       />

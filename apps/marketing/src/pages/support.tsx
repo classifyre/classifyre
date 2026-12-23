@@ -2,8 +2,7 @@ import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 import { MarketingHead } from "@site/src/components/seo-head";
-import SupportEn from "@site/src/views/en/support";
-import SupportDe from "@site/src/views/de/support";
+import { SupportPage } from "@site/src/components/support";
 
 export default function SupportRoute() {
   const { i18n } = useDocusaurusContext();
@@ -11,11 +10,11 @@ export default function SupportRoute() {
   const de = locale === "de";
 
   const title = de
-    ? "Support & Kontakt | Classifyre"
-    : "Support & Contact | Classifyre";
+    ? "Support & Kontakt: Classifyre für Ihr Unternehmen"
+    : "Support & Contact: Classifyre for Your Company";
   const description = de
-    ? "Dokumentation, GitHub-Issues, Live-Demo und Release Notes für den Eigenbetrieb von Classifyre – und ein direkter Draht zu den Entwicklern bei Fragen zu Ihrer Umgebung."
-    : "Documentation, GitHub issues, the live demo and release notes for self-hosting Classifyre — and a direct line to the engineers if you have questions about your setup.";
+    ? "Classifyre passend für Ihr Unternehmen: Fragen zu Ihren Systemen, Ihrer Anmeldung, Ihren Regeln und Servern gehen direkt an die Menschen, die es entwickeln."
+    : "Make Classifyre fit your company: ask about your systems, sign-in, rules and servers, and talk directly to the people who build it.";
 
   return (
     <Layout>
@@ -26,7 +25,7 @@ export default function SupportRoute() {
         dePath="/de/support/"
         locale={locale}
       />
-      {de ? <SupportDe /> : <SupportEn />}
+      <SupportPage locale={locale} />
     </Layout>
   );
 }

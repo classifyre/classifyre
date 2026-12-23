@@ -62,6 +62,7 @@ import {
   assignTableNames,
   isTableShaped,
   joinsDatabasesInSchema,
+  readsRecords,
   TABLE_SHAPED_ASSET_KINDS,
   tableAddress,
   uniqueSourceSqlName,
@@ -787,11 +788,15 @@ export class QueryCatalogService {
    * - a file with a finding without a column, or naming one the table does
    *   not have (a title line read as the header). A database's columns are
    *   its own, so only files, whose header a scan has to work out;
+   * - a store of documents or nodes (`readsRecords`) with a finding without a
+   *   field: scans before QC6 recorded none, and masks went by nothing. A
+   *   finding naming a field the table does not list needs no lock: SQL never
+   *   shows a field no scan recorded (`knownColumns`);
    * - any table judged as a whole (`protectedColumns`) whose columns no scan
    *   recorded. With columns, all or the listed ones are masked instead.
    */
   private async unmatchedSensitive(
-    cached: Pick<CachedTables, 'at' | 'tables'>,
+    cached: Pick<CachedTables, 'at' | 'tables' | 'sources'>,
   ): Promise<Set<string>> {
     const key = this.schema() ?? '';
     const hit = this.unmatched.get(key);
@@ -802,13 +807,19 @@ export class QueryCatalogService {
     }
     const isFile = (t: CachedTables['tables'][number]) =>
       t.location?.kind === 'file';
+    const recordSources = new Set(
+      cached.sources.filter((s) => readsRecords(s.type)).map((s) => s.id),
+    );
+    const isRecords = (t: CachedTables['tables'][number]) =>
+      recordSources.has(t.sourceId);
     const checked = new Map(
       cached.tables
-        .filter((t) => isFile(t) || !t.columns.length)
+        .filter((t) => isFile(t) || isRecords(t) || !t.columns.length)
         .map((t) => [
           t.assetId,
           {
             file: isFile(t),
+            records: isRecords(t),
             names: t.columns.map((c) => c.name),
             known: new Set(t.columns.map((c) => c.name.toLowerCase())),
           },
@@ -839,7 +850,8 @@ export class QueryCatalogService {
           !row.column &&
           found.detectorSchema &&
           judgesWholeTable(found.detectorSchema);
-        if (!covered && (table.file || aboutTable)) {
+        const noField = table.records && !row.column;
+        if (!covered && (table.file || noField || aboutTable)) {
           assetIds.add(row.asset_id);
         }
       }

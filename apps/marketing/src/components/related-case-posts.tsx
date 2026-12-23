@@ -1,5 +1,5 @@
 import posts from "@generated/classifyre-marketing-data-plugin/default/posts.json";
-import { BlogPostCard } from "@site/src/components/blog-post-card";
+import { PostCard } from "@site/src/components/blog/post-card";
 import type { Locale } from "@site/src/lib/locale";
 import type { BlogPostSection } from "@site/src/lib/posts";
 
@@ -34,13 +34,11 @@ export function RelatedCasePosts({
   if (related.length === 0) return null;
 
   return (
-    <section className="mt-16 border-t-2 border-border pt-12">
-      <h2 className="mb-8 font-serif text-3xl font-black uppercase tracking-[0.04em] text-foreground sm:text-4xl">
-        {heading}
-      </h2>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <section className="mt-16 border-t-2 border-foreground pt-10">
+      <h2 className="bl-more !mt-0">{heading}</h2>
+      <div className="bl-grid">
         {related.map((post) => (
-          <BlogPostCard key={post.route} post={post} locale={locale} />
+          <PostCard key={post.route} post={post} locale={locale} />
         ))}
       </div>
     </section>

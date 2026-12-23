@@ -11,3 +11,69 @@ apiVersion: v1
 kind: Endpoints
 metadata: {name: lab-mssql, namespace: classifyre-dev}
 subsets: [{addresses: [{ip: 172.18.10.60}], ports: [{name: tds, port: 1433}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-oracle, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 1521, targetPort: 1521}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-oracle, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.61}], ports: [{name: db, port: 1521}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-mongo, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 27017, targetPort: 27017}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-mongo, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.62}], ports: [{name: db, port: 27017}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-timescale, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 5432, targetPort: 5432}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-timescale, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.63}], ports: [{name: db, port: 5432}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-cockroach, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 26257, targetPort: 26257}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-cockroach, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.64}], ports: [{name: db, port: 26257}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-mariadb, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 3306, targetPort: 3306}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-mariadb, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.65}], ports: [{name: db, port: 3306}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: lab-tidb, namespace: classifyre-dev}
+spec:
+  ports: [{name: db, port: 4000, targetPort: 4000}]
+---
+apiVersion: v1
+kind: Endpoints
+metadata: {name: lab-tidb, namespace: classifyre-dev}
+subsets: [{addresses: [{ip: 172.18.10.66}], ports: [{name: db, port: 4000}]}]

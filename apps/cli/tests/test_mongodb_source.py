@@ -254,7 +254,7 @@ async def test_mongodb_fetch_content_uses_cache(
 
     assert first == second
     assert first is not None
-    assert "doc_1:" in first[1]
+    assert "row_1:\n  _id: 1\n  secret: abc" == first[1]
     assert call_count == 1
 
 

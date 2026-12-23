@@ -144,7 +144,7 @@ class LocalFolderSource(ObjectStorageSourceBase):
         yield from self._walk(self._root(), depth=0)
 
     def _lakehouse_storage(self) -> TableStorage | None:
-        return local_table_storage(self._root())
+        return local_table_storage(self._root(), follow_symlinks=self._follow_symlinks())
 
     def _lakehouse_authority(self) -> str | None:
         # A folder has no host of its own; the table's path is its name.

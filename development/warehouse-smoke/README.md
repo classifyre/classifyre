@@ -34,6 +34,24 @@ example `SQL_PORT=25433`.
 
 To stop: `docker compose -f development/lakehouse-lab/compose.warehouses.yaml stop`.
 
+## Oracle, MongoDB, Excel, TimescaleDB and CockroachDB, on the dev stack
+
+```bash
+development/warehouse-smoke/qc6.sh          # start, seed, scan and check
+development/warehouse-smoke/qc6.sh --check  # check only
+```
+
+- It needs what the SQL Server test needs, the lab's `storage` profile and the
+  Meilisearch and Neo4j of `compose.search-graph.yaml`. It works only in
+  workspace `qc6-lab`, with the same two people.
+- `qc6_sources.py` checks REST, the SQL gateway and MCP: rows and totals against
+  the database itself, masks that come from what the scan found, row rules,
+  refused writes, a wrong password whose text never shows, one query that joins
+  four sources, and 32 queries, 8 at a time. What Oracle and MongoDB were asked
+  is read from the servers.
+- `qc6_documents.py` checks that personal data in Meilisearch and Neo4j is
+  masked.
+
 ## Your own Snowflake, BigQuery or Redshift
 
 Use a **test** account and only the invented data. `smoke.py` never has the

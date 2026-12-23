@@ -41,6 +41,7 @@ const LOCATED = {
   view_name: 'Active Accounts',
   report_id: '00O000000000001',
   report_name: 'Q4 Pipeline',
+  collection: 'orders',
   // A notebook's table: declared by tables(), read by scan().
   query: 'scan',
 };
@@ -64,10 +65,12 @@ describe('x-query declaration', () => {
         'ICEBERG_REST',
         'LOCAL_FOLDER',
         'MEILISEARCH',
+        'MONGODB',
         'MSSQL',
         'MYSQL',
         'NEO4J',
         'ODBC',
+        'ORACLE',
         'POSTGRESQL',
         'REDSHIFT',
         'S3_COMPATIBLE_STORAGE',
@@ -158,6 +161,54 @@ describe('x-query declaration', () => {
     },
   );
 
+  it('asks for a new scan of an Oracle table whose column types are not known', () => {
+    const metadata = { database: 'PROD', schema: 'HR', table_name: 'STAFF' };
+    const untyped = { ...metadata, columns: ['ID', { name: 'AT' }] };
+    for (const multiDatabase of [false, true]) {
+      const address = tableAddress(
+        'ORACLE',
+        'table',
+        'x',
+        untyped,
+        multiDatabase,
+      );
+      expect(address.location).toBeNull();
+      expect(address.reason).toMatch(/^Scan the source again/);
+      expect(address.schema).toBe(multiDatabase ? 'PROD_HR' : 'HR');
+    }
+    const typed = {
+      ...metadata,
+      columns: ['ID', { name: 'AT', type: 'DATE' }],
+    };
+    expect(tableAddress('ORACLE', 'table', 'x', typed).location).not.toBeNull();
+    // Others read a column the way the database describes it itself.
+    expect(
+      tableAddress('MSSQL', 'table', 'x', untyped).location,
+    ).not.toBeNull();
+  });
+
+  it.each([
+    '_timescaledb_internal',
+    '_TimescaleDB_Catalog',
+    'timescaledb_information',
+    'crdb_internal',
+    'pg_temp_3',
+  ])(
+    'never offers the database’s own schema %s, listed by an old scan',
+    (s) => {
+      const metadata = { database: 'app', schema: s, table_name: 't' };
+      const address = tableAddress('POSTGRESQL', 'table', 't', metadata);
+      expect(address.location).toBeNull();
+      expect(address.reason).toContain('own schemas');
+      expect(
+        tableAddress('POSTGRESQL', 'table', 't', {
+          ...metadata,
+          schema: 'timescaledb',
+        }).location,
+      ).not.toBeNull();
+    },
+  );
+
   it('names a Meilisearch index <source>.indexes.<uid> and sends its recorded columns', () => {
     const columns = [
       { name: 'id', type: 'BIGINT' },
@@ -179,6 +230,47 @@ describe('x-query declaration', () => {
         columns,
       },
     });
+  });
+
+  it('names a MongoDB collection <source>.<database>.<collection>', () => {
+    const columns = [{ name: '_id', type: 'VARCHAR' }];
+    const metadata = { database: 'Shop', collection: 'orders.2026', columns };
+    expect(tableAddress('MONGODB', 'collection', 'x', metadata)).toEqual({
+      schema: 'Shop',
+      table: 'orders.2026',
+      location: {
+        kind: 'connector',
+        schema: 'Shop',
+        table: 'orders.2026',
+        columns,
+      },
+    });
+    const system = tableAddress('MONGODB', 'collection', 'x', {
+      ...metadata,
+      collection: 'system.profile',
+    });
+    expect(system.location).toBeNull();
+    expect(system.reason).toMatch(/system collections/);
+    const unscanned = { database: 'Shop', collection: 'orders' };
+    expect(
+      tableAddress('MONGODB', 'collection', 'x', unscanned).reason,
+    ).toMatch(/^Scan the source again/);
+  });
+
+  it('reads an Excel workbook as one table, an old .xls not at all', () => {
+    const file = (object_key: string) => ({ object_key });
+    expect(
+      tableAddress('S3_COMPATIBLE_STORAGE', 'file', 'x', file('hr/Staff.xlsx')),
+    ).toEqual({
+      schema: 'hr',
+      table: 'Staff',
+      location: { kind: 'file', format: 'xlsx', objectKey: 'hr/Staff.xlsx' },
+    });
+    for (const key of ['hr/Staff.xls', 'hr/Staff.ods', 'a.zip#Staff.xlsx']) {
+      expect(
+        isTableShaped('S3_COMPATIBLE_STORAGE', 'file', file(key), 'x'),
+      ).toBe(false);
+    }
   });
 
   it('names a notebook table <source>.<schema>.<table> from what tables() declared', () => {
