@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@playwright/experimental-ct-react": "^1.62.1",
-    "@playwright/test": "~1.62.1",
+    "@playwright/test": "~1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/d3-force": "^3.0.10",
     "@types/jest": "^30.0.0",
