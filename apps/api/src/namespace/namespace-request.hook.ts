@@ -114,7 +114,7 @@ export function registerNamespaceHook(
       return;
     }
 
-    let ns: NamespaceContext | null = null;
+    let ns: NamespaceContext | null;
     try {
       ns = await registry.resolve(slug);
     } catch (error) {

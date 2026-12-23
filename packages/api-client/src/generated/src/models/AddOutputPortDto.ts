@@ -46,7 +46,7 @@ export interface AddOutputPortDto {
      * @type {string}
      * @memberof AddOutputPortDto
      */
-    portName?: string;
+    portName: string;
     /**
      * 
      * @type {string}
@@ -125,6 +125,7 @@ export type AddOutputPortDtoPortTypeEnum = typeof AddOutputPortDtoPortTypeEnum[k
  * Check if a given object implements the AddOutputPortDto interface.
  */
 export function instanceOfAddOutputPortDto(value: object): value is AddOutputPortDto {
+    if (!('portName' in value) || value['portName'] === undefined) return false;
     return true;
 }
 
@@ -138,7 +139,7 @@ export function AddOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
     }
     return {
         
-        'portName': json['portName'] == null ? undefined : json['portName'],
+        'portName': json['portName'],
         'displayName': json['displayName'] == null ? undefined : json['displayName'],
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],

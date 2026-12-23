@@ -412,6 +412,7 @@ export function parseOdpsYaml(rawYaml: string): ParsedOdpsImport {
   } catch (err) {
     throw new Error(
       `Invalid ODPS YAML syntax: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
     );
   }
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {

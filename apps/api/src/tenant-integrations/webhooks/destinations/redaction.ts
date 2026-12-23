@@ -40,7 +40,7 @@ export function secretFragments(credentials: DestinationCredentials): string[] {
   for (const value of Object.values(credentials)) {
     if (typeof value !== 'string') continue;
     add(value);
-    let url: URL | null = null;
+    let url: URL | null;
     try {
       url = /^https?:\/\//i.test(value) ? new URL(value) : null;
     } catch {

@@ -343,6 +343,7 @@ export function parseSkosJsonLd(
   } catch (error) {
     throw new Error(
       `Not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
   const nodes: JsonLdNode[] = [];

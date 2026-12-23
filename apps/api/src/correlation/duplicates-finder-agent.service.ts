@@ -141,7 +141,7 @@ export class DuplicatesFinderAgentService {
     }
 
     let caseId = input.caseId ?? null;
-    let caseTitle = '';
+    let caseTitle: string;
     let created = false;
     if (caseId) {
       const existing = await this.cases.findOne(caseId);

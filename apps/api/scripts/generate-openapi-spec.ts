@@ -13,6 +13,7 @@
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from '../src/app.module';
+import { dropShadowedQueryParams } from '../src/openapi-document';
 import { McpToolsCatalogService } from '../src/mcp-tools-catalog.service';
 import { MCP_CAPABILITY_GROUPS, MCP_PROMPTS } from '../src/mcp-catalog';
 import { CAPABILITIES } from '../src/identity/capabilities';
@@ -91,7 +92,9 @@ async function generateSpec() {
     .setLicense('MIT', 'https://opensource.org/licenses/MIT')
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = dropShadowedQueryParams(
+    SwaggerModule.createDocument(app, config),
+  );
 
   // Write OpenAPI spec to file
   const outputPath = join(__dirname, '../openapi.json');

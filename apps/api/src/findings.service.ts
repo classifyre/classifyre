@@ -1819,6 +1819,7 @@ export class FindingsService {
                 `${BULK_OPERATION_TX_TIMEOUT_MS} ms transaction budget ` +
                 `(${message}). Do not raise the timeout to fit it: reduce ` +
                 'BULK_OPERATION_WRITE_BATCH_SIZE.',
+              { cause: error },
             );
           }
           throw error;

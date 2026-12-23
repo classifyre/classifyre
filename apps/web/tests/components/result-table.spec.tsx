@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/experimental-ct-react";
+import type { Locator, Page } from "@playwright/test";
 import { tableFromArrays, tableToIPC } from "apache-arrow";
 import { ResultTableHarness } from "./fixtures/result-table-harness";
 
@@ -10,6 +11,19 @@ const RUN = {
   rowFilters: [],
   scans: [],
 };
+
+/**
+ * Adding the first table moves the canvas to fit it, so a right-click during
+ * the move can miss the row: click again until its menu is open.
+ */
+async function openRowMenu(page: Page, row: Locator) {
+  await expect(async () => {
+    // Closes the canvas's own menu, if the click before landed on that.
+    await page.keyboard.press("Escape");
+    await row.click({ button: "right", timeout: 2_000 });
+    await expect(page.getByRole("menuitem", { name: "Link to" })).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
 
 test.describe("the result table", () => {
   test("is always there and cannot be deleted", async ({ mount, page }) => {
@@ -63,7 +77,7 @@ test.describe("the result table", () => {
     await component.getByTestId("vs-result-add").fill("deal_count");
     await page.keyboard.press("Enter");
     await component.getByTestId("add-table-shop.crm.deals").click();
-    await component.getByTestId("vs-result-row-deal_count").click({ button: "right" });
+    await openRowMenu(page, component.getByTestId("vs-result-row-deal_count"));
     await page.getByRole("menuitem", { name: "Calculate" }).hover();
     await page.getByRole("menuitem", { name: "Count rows" }).click();
     await expect(component.getByTestId("vs-result-row-deal_count")).toHaveAttribute(
@@ -102,7 +116,7 @@ test.describe("the result table", () => {
     await component.getByTestId("vs-result-add").fill("area");
     await page.keyboard.press("Enter");
     await component.getByTestId("add-table-shop.crm.deals").click();
-    await component.getByTestId("vs-result-row-area").click({ button: "right" });
+    await openRowMenu(page, component.getByTestId("vs-result-row-area"));
     await page.getByRole("menuitem", { name: "Link to" }).hover();
     await page.getByRole("menuitem", { name: "d.region" }).click();
     await expect(component.getByTestId("vs-result-row-area")).toHaveAttribute(
@@ -154,7 +168,7 @@ test.describe("the result table", () => {
     await component.getByTestId("vs-result-add").fill("vat");
     await page.keyboard.press("Enter");
     await component.getByTestId("add-table-shop.crm.deals").click();
-    await component.getByTestId("vs-result-row-vat").click({ button: "right" });
+    await openRowMenu(page, component.getByTestId("vs-result-row-vat"));
     await page.getByRole("menuitem", { name: "Calculate" }).hover();
     await page.getByRole("menuitem", { name: "Formula…" }).click();
     const dialog = page.getByTestId("vs-result-formula");
@@ -212,7 +226,7 @@ test.describe("the result table", () => {
 
     await component.getByTestId("vs-result-add").fill("stage");
     await page.keyboard.press("Enter");
-    await component.getByTestId("vs-result-row-stage").click({ button: "right" });
+    await openRowMenu(page, component.getByTestId("vs-result-row-stage"));
     await page.getByRole("menuitem", { name: "Link to" }).hover();
     await page.getByRole("menuitem", { name: "d.stage" }).click();
     await expect(component.getByTestId("vs-preview-stale")).toBeVisible();

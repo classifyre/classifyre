@@ -107,6 +107,7 @@ function readToken(path: string): string {
   } catch (error) {
     throw new Error(
       `QUERY_WORKER_TOKEN_FILE ${path} cannot be read: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
 }

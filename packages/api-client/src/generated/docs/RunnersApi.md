@@ -848,7 +848,7 @@ No authorization required
 
 ## cliRunnerControllerListSourceRunners
 
-> ListRunnersResponseDto cliRunnerControllerListSourceRunners(sourceId, sourceId2, status, skip, take)
+> ListRunnersResponseDto cliRunnerControllerListSourceRunners(sourceId, status, skip, take)
 
 List runners for source
 
@@ -868,8 +868,6 @@ async function example() {
   const body = {
     // string
     sourceId: sourceId_example,
-    // string (optional)
-    sourceId2: sourceId_example,
     // 'PENDING' | 'RUNNING' | 'COMPLETED' | 'WARNING' | 'ERROR' | 'STOPPED' (optional)
     status: status_example,
     // number (optional)
@@ -896,7 +894,6 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **sourceId** | `string` |  | [Defaults to `undefined`] |
-| **sourceId2** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **status** | `PENDING`, `RUNNING`, `COMPLETED`, `WARNING`, `ERROR`, `STOPPED` |  | [Optional] [Defaults to `undefined`] [Enum: PENDING, RUNNING, COMPLETED, WARNING, ERROR, STOPPED] |
 | **skip** | `number` |  | [Optional] [Defaults to `0`] |
 | **take** | `number` |  | [Optional] [Defaults to `20`] |

@@ -224,7 +224,7 @@ export class FindInTextService {
     }
 
     // The binding: OUTPUT (CUSTOM, <key>, regex:<term-key>) → term.
-    let bindingId: string | null = null;
+    let bindingId: string | null;
     try {
       const binding = await this.bindings.create(
         {

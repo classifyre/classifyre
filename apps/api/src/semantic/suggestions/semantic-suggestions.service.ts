@@ -496,10 +496,9 @@ export class SemanticSuggestionsService {
         if (score > 0)
           signals.push({ termId: concept.id, score, kind: 'lexical' });
       }
-      let meaningVector: number[] | null = null;
       if (embeddingsOn && this.queryEmbedding) {
         try {
-          meaningVector = await this.queryEmbedding.embed(
+          const meaningVector = await this.queryEmbedding.embed(
             [label, row.label.detail, row.output?.customDetectorName ?? '']
               .filter(Boolean)
               .join(' · '),
@@ -512,7 +511,7 @@ export class SemanticSuggestionsService {
             });
           }
         } catch {
-          meaningVector = null;
+          // No embedding: the lexical signals above still rank the candidate.
         }
       }
       // Content: do sampled findings of this output sit near the candidate?
