@@ -5,6 +5,16 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.0.2] - 2026-12-23
+
+### Changed
+
+- The Helm chart and the all-in-one image now run the identity server on Keycloak 26.8.4. If your values override `iam.image.tag`, raise that override to `26.8.4-1` to match.
+
+### Fixed
+
+- Visitors of a public workspace can now open its Data Products and look at their ports, SQL, versions, health and approvals, instead of seeing an error. Querying, exporting and seeing who has access still need a sign-in.
+
 ## [1.0.1] - 2026-12-22
 
 ### Added

@@ -1,1 +1,0 @@
-Visitors of a public workspace can now open its Data Products and look at their ports, SQL, versions, health and approvals, instead of seeing an error. Querying, exporting and seeing who has access still need a sign-in.
