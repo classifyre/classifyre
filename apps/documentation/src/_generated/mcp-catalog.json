@@ -5043,7 +5043,7 @@
         {
           "name": "upload_notebook_file",
           "title": "Upload Notebook File",
-          "description": "Upload a file for the notebook to read via ctx.files. Stored in Postgres and deduplicated by content hash.",
+          "description": "Upload a file for the notebook to read via ctx.files. Stored in object storage and deduplicated by content hash.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,

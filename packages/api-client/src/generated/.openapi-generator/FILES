@@ -409,6 +409,7 @@ docs/GraphNodeDto.md
 docs/GraphResponseDto.md
 docs/HealthApi.md
 docs/HealthControllerGetHealth200Response.md
+docs/HealthControllerGetHealth200ResponseFileUploads.md
 docs/HypothesisStatus.md
 docs/IdentityApi.md
 docs/ImportContractDto.md
@@ -1199,6 +1200,7 @@ src/models/GraphEdgeDto.ts
 src/models/GraphNodeDto.ts
 src/models/GraphResponseDto.ts
 src/models/HealthControllerGetHealth200Response.ts
+src/models/HealthControllerGetHealth200ResponseFileUploads.ts
 src/models/HypothesisStatus.ts
 src/models/ImportContractDto.ts
 src/models/ImportOdpsDto.ts

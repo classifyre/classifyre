@@ -22,6 +22,32 @@
                       "type": "boolean",
                       "example": true
                     },
+                    "fileUploads": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "example": true
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "s3",
+                            "local",
+                            "disabled"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "s3_not_configured",
+                            "local_dir_unwritable",
+                            null
+                          ]
+                        }
+                      }
+                    },
                     "timestamp": {
                       "type": "string",
                       "example": "2026-01-31T10:00:00.000Z"

@@ -965,6 +965,7 @@ All URIs are relative to *http://localhost*
 - [GraphNodeDto](docs/GraphNodeDto.md)
 - [GraphResponseDto](docs/GraphResponseDto.md)
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
+- [HealthControllerGetHealth200ResponseFileUploads](docs/HealthControllerGetHealth200ResponseFileUploads.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
 - [ImportOdpsDto](docs/ImportOdpsDto.md)

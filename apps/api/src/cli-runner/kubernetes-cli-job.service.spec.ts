@@ -584,6 +584,42 @@ describe('KubernetesCliJobService', () => {
     ).toContain('/custom-detectors/detector-1/test-scenarios/scenario-1/input');
   });
 
+  it('gives the key to the notebook file download, not to the notebook', async () => {
+    const previous = process.env.CLASSIFYRE_INTERNAL_KEY;
+    process.env.CLASSIFYRE_INTERNAL_KEY = 'job-key';
+    try {
+      const service = new KubernetesCliJobService(
+        mockInstanceSettings(),
+        new InternalApiKeyService(),
+      );
+      const job = await (service as any).buildJobFromTemplate(
+        {
+          apiVersion: 'batch/v1',
+          kind: 'Job',
+          spec: {
+            template: {
+              spec: { containers: [{ name: 'cli', image: 'cli:latest' }] },
+            },
+          },
+        },
+        { sourceId: 'source-1', mode: 'notebook', notebookFilesB64: 'W10=' },
+      );
+      const podSpec = job.spec.template.spec;
+      const keyOf = (c: any) =>
+        c.env?.find((e: any) => e.name === 'CLASSIFYRE_INTERNAL_KEY')?.value;
+
+      const [init] = podSpec.initContainers;
+      expect(init.name).toBe('notebook-files-fetch');
+      expect(keyOf(init)).toBe('job-key');
+      expect(init.args[0]).toContain('opener.open(request(src,True)');
+      expect(init.args[0]).toContain('add_unredirected_header');
+      expect(keyOf(podSpec.containers[0])).toBeUndefined();
+    } finally {
+      if (previous === undefined) delete process.env.CLASSIFYRE_INTERNAL_KEY;
+      else process.env.CLASSIFYRE_INTERNAL_KEY = previous;
+    }
+  });
+
   it('transports a positive/counterexample batch into one evaluation job', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),

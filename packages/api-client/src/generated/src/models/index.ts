@@ -384,6 +384,7 @@ export * from './GraphEdgeDto';
 export * from './GraphNodeDto';
 export * from './GraphResponseDto';
 export * from './HealthControllerGetHealth200Response';
+export * from './HealthControllerGetHealth200ResponseFileUploads';
 export * from './HypothesisStatus';
 export * from './ImportContractDto';
 export * from './ImportOdpsDto';

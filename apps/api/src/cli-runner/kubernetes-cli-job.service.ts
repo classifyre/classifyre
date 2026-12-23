@@ -13,7 +13,10 @@ import type {
   V1PodList,
 } from '@kubernetes/client-node';
 import { InstanceSettingsService } from '../instance-settings.service';
-import { InternalApiKeyService } from '../internal-api-key.service';
+import {
+  INTERNAL_API_KEY_HEADER,
+  InternalApiKeyService,
+} from '../internal-api-key.service';
 import { MAX_ENV_VALUE_BYTES } from './sampling-cursor';
 import { QUERY_COST_LIMITS } from './query-cost-limits';
 
@@ -1137,10 +1140,22 @@ export class KubernetesCliJobService {
       ...(container.securityContext
         ? { securityContext: container.securityContext }
         : {}),
-      env: options.envKeys.map((name) => ({
-        name,
-        value: options.envMap.get(name)?.value || '',
-      })),
+      env: [
+        ...options.envKeys.map((name) => ({
+          name,
+          value: options.envMap.get(name)?.value || '',
+        })),
+        // Only this container gets the key: it runs our download script, never
+        // the notebook. Without it the API answers 401 in a private workspace.
+        ...(this.internalApiKey.value
+          ? [
+              {
+                name: 'CLASSIFYRE_INTERNAL_KEY',
+                value: this.internalApiKey.value,
+              },
+            ]
+          : []),
+      ],
       volumeMounts: [{ name: volumeName, mountPath }],
       command: ['/bin/sh', '-lc'],
       args: [options.fetchCommand],
@@ -1169,6 +1184,13 @@ export class KubernetesCliJobService {
       'class SafeRedirect(urllib.request.HTTPRedirectHandler):',
       '    def redirect_request(self,req,fp,code,msg,headers,newurl):',
       '        safe(newurl,self.allow_private); return super().redirect_request(req,fp,code,msg,headers,newurl)',
+      // Private addresses are allowed only for URLs the API built to itself, so
+      // only those get the key. Unredirected: it never follows to another host.
+      'def request(src,allow_private):',
+      '    req=urllib.request.Request(src)',
+      "    key=os.environ.get('CLASSIFYRE_INTERNAL_KEY','')",
+      `    if key and allow_private: req.add_unredirected_header('${INTERNAL_API_KEY_HEADER}',key)`,
+      '    return req',
     ];
   }
 
@@ -1190,7 +1212,7 @@ export class KubernetesCliJobService {
       '    opener=urllib.request.build_opener(redirect)',
       `    dst=os.path.join("${mountPath}",name)`,
       '    try:',
-      '        with opener.open(src, timeout=60) as r, open(dst,"wb") as f:',
+      '        with opener.open(request(src,True), timeout=60) as r, open(dst,"wb") as f:',
       '            while True:',
       '                chunk=r.read(1048576)',
       '                if not chunk: break',
@@ -1221,7 +1243,7 @@ export class KubernetesCliJobService {
       `    dst=(f"${mountPath}/input-{index:03d}" if batch else f"${mountPath}/input")+item.get("fileExtension","")`,
       '    for attempt in range(30):',
       '        try:',
-      '            with opener.open(src, timeout=60) as r, open(dst,"wb") as f:',
+      '            with opener.open(request(src,allow_private), timeout=60) as r, open(dst,"wb") as f:',
       '                total=0',
       '                while True:',
       '                    chunk=r.read(1048576)',

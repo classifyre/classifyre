@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import ClassVar
 
 import pytest
 
@@ -122,3 +123,31 @@ async def test_sandbox_asset_identity_and_file_metadata_are_stable(monkeypatch) 
         assert again.name == "customer.csv"
     finally:
         source.cleanup()
+
+
+def test_uploaded_file_requests_carry_the_internal_key(monkeypatch) -> None:
+    from src.utils.source_files import list_source_files, stream_source_file
+
+    monkeypatch.setenv("CLASSIFYRE_INTERNAL_KEY", "job-key")
+    sent: list[dict[str, str]] = []
+
+    class Response:
+        headers: ClassVar[dict[str, str]] = {}
+
+        def raise_for_status(self) -> None: ...
+
+        def json(self) -> list[dict[str, str]]:
+            return [{"id": "file-1"}]
+
+        def iter_content(self, chunk_size: int):
+            return iter([b"x"])
+
+    class Session:
+        def request(self, _method: str, _url: str, **kwargs):
+            sent.append(kwargs["headers"])
+            return Response()
+
+    list_source_files(Session(), "http://api", "source-1")
+    stream_source_file(Session(), "http://api", "source-1", "file-1")
+
+    assert [h.get("X-Classifyre-Internal-Key") for h in sent] == ["job-key", "job-key"]
