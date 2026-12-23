@@ -38,7 +38,7 @@ annotations:
     - name: cli
       image: docker.io/classifyre/cli:1.0.3-SNAPSHOT
     - name: identity-server
-      image: quay.io/keycloak/keycloak:26.8.4-1
+      image: quay.io/keycloak/keycloak:26.8.4-2
     - name: postgres-embedded
       image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie
     - name: sql-catalog
