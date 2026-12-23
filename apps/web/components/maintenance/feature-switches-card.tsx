@@ -44,7 +44,7 @@ import { STATUS_TONE, statusBadgeClass } from "@/lib/status-tone";
 /** Where each feature is configured (as opposed to switched). */
 const CONFIGURE_PATH: Record<WorkspaceFeatureKey, string> = {
   embeddings: "/settings?tab=ai",
-  duplicates: "/duplicates/tune",
+  duplicates: "/settings?tab=duplicates",
   entities: "/glossary?tab=entities",
 };
 
@@ -95,8 +95,17 @@ type Pending =
  * is irreversible, and on can mean an hour of worker time. Turning off asks
  * how — keep the data (a pause) or delete it (frees the storage now) — which
  * is the choice the old embeddings toggle made for you by always deleting.
+ *
+ * `only` shows one switch, for the tab that configures that feature; `children`
+ * goes under it.
  */
-export function FeatureSwitchesCard() {
+export function FeatureSwitchesCard({
+  only,
+  children,
+}: {
+  only?: WorkspaceFeatureKey;
+  children?: React.ReactNode;
+} = {}) {
   const { t } = useTranslation();
   const nsPath = useNsPath();
   // Without the right to change it, the control is shown but cannot run.
@@ -281,13 +290,15 @@ export function FeatureSwitchesCard() {
                   })
                 : t("features.noData")}
             </span>
-            <Link
-              href={nsPath(CONFIGURE_PATH[key])}
-              className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline"
-            >
-              {t(`features.items.${key}.configure` as TranslationKey)}
-              <ArrowRight className="h-3 w-3" aria-hidden />
-            </Link>
+            {only ? null : (
+              <Link
+                href={nsPath(CONFIGURE_PATH[key])}
+                className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline"
+              >
+                {t(`features.items.${key}.configure` as TranslationKey)}
+                <ArrowRight className="h-3 w-3" aria-hidden />
+              </Link>
+            )}
           </div>
           {feature.heldQueues.length > 0 ? (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-amber-800 dark:text-amber-300">
@@ -363,11 +374,11 @@ export function FeatureSwitchesCard() {
         <div className="flex flex-wrap items-center gap-2">
           <Power className="h-4 w-4" />
           <p className="text-xs font-mono uppercase tracking-[0.14em]">
-            {t("features.title")}
+            {t(only ? "features.titleOne" : "features.title")}
           </p>
         </div>
         <p className="-mt-2 text-xs text-muted-foreground">
-          {t("features.subtitle")}
+          {t(only ? "features.subtitleOne" : "features.subtitle")}
         </p>
 
         {loading && !features ? (
@@ -391,8 +402,11 @@ export function FeatureSwitchesCard() {
             </Button>
           </div>
         ) : (
-          <div className="space-y-3">{features.map(renderRow)}</div>
+          <div className="space-y-3">
+            {features.filter((f) => !only || f.key === only).map(renderRow)}
+          </div>
         )}
+        {children}
       </CardContent>
 
       {/* Turn off: what stops, then keep or delete. */}

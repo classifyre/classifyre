@@ -16,6 +16,9 @@ import { useNsPath } from "@/lib/ns-path";
  */
 export const FEATURE_SWITCHES_PATH = "/settings?tab=cleanup#features";
 
+/** Duplicate detection is switched where it is tuned. */
+const DUPLICATE_SETTINGS_PATH = "/settings?tab=duplicates";
+
 /**
  * "This part of the page is quiet because a feature is turned off", with the
  * way back.
@@ -47,10 +50,10 @@ export function FeatureOffNotice({
   const body = t(`features.notice.${feature}.${context}` as TranslationKey);
   const action = (
     <Link
-      href={nsPath(FEATURE_SWITCHES_PATH)}
+      href={nsPath(feature === "duplicates" ? DUPLICATE_SETTINGS_PATH : FEATURE_SWITCHES_PATH)}
       className="shrink-0 text-xs font-semibold uppercase tracking-[0.08em] underline underline-offset-2 hover:no-underline"
     >
-      {t("features.notice.action")}
+      {t(feature === "duplicates" ? "features.notice.duplicates.action" : "features.notice.action")}
     </Link>
   );
 

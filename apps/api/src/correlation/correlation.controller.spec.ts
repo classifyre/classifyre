@@ -11,7 +11,11 @@ describe('CorrelationController config changes', () => {
     removeExclusion: jest.fn().mockResolvedValue({ labels: [] }),
     scheduleFullRecompute: jest.fn().mockResolvedValue(undefined),
   };
-  const controller = new CorrelationController(correlation as any, {} as any);
+  const controller = new CorrelationController(
+    correlation as any,
+    {} as any,
+    {} as any,
+  );
 
   beforeEach(() => jest.clearAllMocks());
 

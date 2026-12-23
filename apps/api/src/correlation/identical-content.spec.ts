@@ -35,7 +35,7 @@ describe('exact duplicate linking from the content hash', () => {
     prisma as unknown as PrismaService,
     { runExclusive: (fn: () => Promise<unknown>) => fn() } as never,
     {} as never,
-    // Review index: a derived read model the recompute tolerates failing, so
+    // Pair index: a derived read model the recompute tolerates failing, so
     // these unit tests don't need a real one.
     { refresh: () => Promise.resolve(undefined) } as never,
   );

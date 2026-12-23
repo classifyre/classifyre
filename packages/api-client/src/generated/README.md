@@ -162,29 +162,15 @@ All URIs are relative to *http://localhost*
 *CasesApi* | [**caseworkControllerSummary**](docs/CasesApi.md#caseworkcontrollersummary) | **GET** /casework/summary | Counts and recent activity across cases, inquiries and leads
 *CorrelationApi* | [**correlationControllerAddExclusion**](docs/CorrelationApi.md#correlationcontrolleraddexclusion) | **POST** /correlation/exclusions | Add an exclusion rule (ignore noisy values) and recompute
 *CorrelationApi* | [**correlationControllerCaseAction**](docs/CorrelationApi.md#correlationcontrollercaseaction) | **POST** /correlation/case-action | Create a case (or add to one) from assets selected in the fingerprints graph
-*CorrelationApi* | [**correlationControllerGetConfig**](docs/CorrelationApi.md#correlationcontrollergetconfig) | **GET** /correlation/config | Correlation tuning: per-label weights (dynamic) + match thresholds
+*CorrelationApi* | [**correlationControllerGetConfig**](docs/CorrelationApi.md#correlationcontrollergetconfig) | **GET** /correlation/config | Duplicate settings: what counts as a match, thresholds, label weights
 *CorrelationApi* | [**correlationControllerGraph**](docs/CorrelationApi.md#correlationcontrollergraph) | **GET** /correlation/graph | Correlation (\&quot;evidence fingerprints\&quot;) graph for ONE asset or ONE source
 *CorrelationApi* | [**correlationControllerOccurrences**](docs/CorrelationApi.md#correlationcontrolleroccurrences) | **GET** /findings/occurrences | Where else a normalized finding value appears (reverse index)
+*CorrelationApi* | [**correlationControllerPair**](docs/CorrelationApi.md#correlationcontrollerpair) | **GET** /correlation/pairs/{aId}/{bId} | Why two assets match: the score, its breakdown, their lineage
 *CorrelationApi* | [**correlationControllerRecompute**](docs/CorrelationApi.md#correlationcontrollerrecompute) | **POST** /assets/{id}/recompute-correlation | Recompute correlation for a single asset (on demand)
+*CorrelationApi* | [**correlationControllerRecomputeAll**](docs/CorrelationApi.md#correlationcontrollerrecomputeall) | **POST** /correlation/recompute | Check every asset for duplicates again, in the background
 *CorrelationApi* | [**correlationControllerRemoveExclusion**](docs/CorrelationApi.md#correlationcontrollerremoveexclusion) | **DELETE** /correlation/exclusions/{id} | Remove an exclusion rule and recompute
-*CorrelationApi* | [**correlationControllerUpdateConfig**](docs/CorrelationApi.md#correlationcontrollerupdateconfig) | **PUT** /correlation/config | Update correlation tuning and schedule a full recompute (logged)
-*CorrelationReviewApi* | [**correlationReviewControllerApply**](docs/CorrelationReviewApi.md#correlationreviewcontrollerapply) | **POST** /correlation/review/patterns/{patternKey}/apply | Decide a whole pattern at once, reversibly via the undo log
-*CorrelationReviewApi* | [**correlationReviewControllerCause**](docs/CorrelationReviewApi.md#correlationreviewcontrollercause) | **GET** /correlation/review/pairs/{aId}/{bId}/cause | What drove this match, framed as something to fix
-*CorrelationReviewApi* | [**correlationReviewControllerClusters**](docs/CorrelationReviewApi.md#correlationreviewcontrollerclusters) | **GET** /correlation/review/patterns/{patternKey}/clusters | Level 2: clusters inside one pattern
-*CorrelationReviewApi* | [**correlationReviewControllerDecisions**](docs/CorrelationReviewApi.md#correlationreviewcontrollerdecisions) | **GET** /correlation/review/decisions | What has been decided, and what became of it
-*CorrelationReviewApi* | [**correlationReviewControllerDecisionsToCase**](docs/CorrelationReviewApi.md#correlationreviewcontrollerdecisionstocase) | **POST** /correlation/review/decisions/case | Take decided pairs into a case as evidence
-*CorrelationReviewApi* | [**correlationReviewControllerDecisionsToInquiry**](docs/CorrelationReviewApi.md#correlationreviewcontrollerdecisionstoinquiry) | **POST** /correlation/review/decisions/inquiry | Open an inquiry that keeps watching for what these pairs had in common
-*CorrelationReviewApi* | [**correlationReviewControllerExclusionCandidates**](docs/CorrelationReviewApi.md#correlationreviewcontrollerexclusioncandidates) | **GET** /correlation/review/patterns/{patternKey}/exclusion-candidates | The values inside a near-duplicate text group, and their reach
-*CorrelationReviewApi* | [**correlationReviewControllerPair**](docs/CorrelationReviewApi.md#correlationreviewcontrollerpair) | **GET** /correlation/review/pairs/{aId}/{bId} | Level 3: one pair — comparison, match-weight decomposition, local graph, lineage evidence
-*CorrelationReviewApi* | [**correlationReviewControllerPortfolio**](docs/CorrelationReviewApi.md#correlationreviewcontrollerportfolio) | **GET** /correlation/review/portfolio | Level 1: work remaining, the pattern queue, and the source meta-graph
-*CorrelationReviewApi* | [**correlationReviewControllerPreview**](docs/CorrelationReviewApi.md#correlationreviewcontrollerpreview) | **POST** /correlation/review/patterns/{patternKey}/preview | What a bulk action would do. Read-only — nothing is applied.
-*CorrelationReviewApi* | [**correlationReviewControllerRebuild**](docs/CorrelationReviewApi.md#correlationreviewcontrollerrebuild) | **POST** /correlation/review/rebuild | Rebuild the review rollups from existing correlation data
-*CorrelationReviewApi* | [**correlationReviewControllerRecordVerdicts**](docs/CorrelationReviewApi.md#correlationreviewcontrollerrecordverdicts) | **POST** /correlation/review/verdicts | Record a decision on one or more pairs
-*CorrelationReviewApi* | [**correlationReviewControllerReopen**](docs/CorrelationReviewApi.md#correlationreviewcontrollerreopen) | **POST** /correlation/review/decisions/reopen | Put decided pairs back in the queue
-*CorrelationReviewApi* | [**correlationReviewControllerSample**](docs/CorrelationReviewApi.md#correlationreviewcontrollersample) | **GET** /correlation/review/patterns/{patternKey}/sample | The next undecided pairs in a pattern, strongest first
-*CorrelationReviewApi* | [**correlationReviewControllerSplit**](docs/CorrelationReviewApi.md#correlationreviewcontrollersplit) | **POST** /correlation/review/pairs/{aId}/{bId}/split | Cut the link between two assets. The verdict keeps later scans from rejoining them.
-*CorrelationReviewApi* | [**correlationReviewControllerUndo**](docs/CorrelationReviewApi.md#correlationreviewcontrollerundo) | **POST** /correlation/review/verdicts/undo | Revert one batch of decisions
-*CorrelationReviewApi* | [**correlationReviewControllerUndoLog**](docs/CorrelationReviewApi.md#correlationreviewcontrollerundolog) | **GET** /correlation/review/undo-log | Recent bulk actions, newest first
+*CorrelationApi* | [**correlationControllerStatus**](docs/CorrelationApi.md#correlationcontrollerstatus) | **GET** /correlation/status | How many duplicates there are and when they were last checked
+*CorrelationApi* | [**correlationControllerUpdateConfig**](docs/CorrelationApi.md#correlationcontrollerupdateconfig) | **PUT** /correlation/config | Update duplicate settings and schedule a full recompute
 *CustomDetectorExtractionsApi* | [**customDetectorExtractionsControllerCoverage**](docs/CustomDetectorExtractionsApi.md#customdetectorextractionscontrollercoverage) | **GET** /custom-detectors/{id}/extractions/coverage | 
 *CustomDetectorExtractionsApi* | [**customDetectorExtractionsControllerGetByFinding**](docs/CustomDetectorExtractionsApi.md#customdetectorextractionscontrollergetbyfinding) | **GET** /findings/{findingId}/extraction | 
 *CustomDetectorExtractionsApi* | [**customDetectorExtractionsControllerSearch**](docs/CustomDetectorExtractionsApi.md#customdetectorextractionscontrollersearch) | **GET** /custom-detectors/{id}/extractions | 
@@ -641,6 +627,11 @@ All URIs are relative to *http://localhost*
 - [AssetListItemDto](docs/AssetListItemDto.md)
 - [AssetListResponseDto](docs/AssetListResponseDto.md)
 - [AssetMediaChunkDto](docs/AssetMediaChunkDto.md)
+- [AssetPairFieldDto](docs/AssetPairFieldDto.md)
+- [AssetPairLineageDto](docs/AssetPairLineageDto.md)
+- [AssetPairMemberDto](docs/AssetPairMemberDto.md)
+- [AssetPairResponseDto](docs/AssetPairResponseDto.md)
+- [AssetPairSharedValueDto](docs/AssetPairSharedValueDto.md)
 - [AssetQualityDto](docs/AssetQualityDto.md)
 - [AssetResponseDto](docs/AssetResponseDto.md)
 - [AssetRowRuleDto](docs/AssetRowRuleDto.md)
@@ -769,6 +760,7 @@ All URIs are relative to *http://localhost*
 - [CorrelationGraphResponseDto](docs/CorrelationGraphResponseDto.md)
 - [CorrelationLabelWeightDto](docs/CorrelationLabelWeightDto.md)
 - [CorrelationRecomputeNoteDto](docs/CorrelationRecomputeNoteDto.md)
+- [CorrelationStatusResponseDto](docs/CorrelationStatusResponseDto.md)
 - [CreateAccessRequestDto](docs/CreateAccessRequestDto.md)
 - [CreateAgentDto](docs/CreateAgentDto.md)
 - [CreateAiProviderConfigDto](docs/CreateAiProviderConfigDto.md)
@@ -859,10 +851,6 @@ All URIs are relative to *http://localhost*
 - [DataQuerySettingsDto](docs/DataQuerySettingsDto.md)
 - [DecideDataProductAccessRequestDto](docs/DecideDataProductAccessRequestDto.md)
 - [DecideInputConsentDto](docs/DecideInputConsentDto.md)
-- [DecisionsToCaseDto](docs/DecisionsToCaseDto.md)
-- [DecisionsToCaseResponseDto](docs/DecisionsToCaseResponseDto.md)
-- [DecisionsToInquiryDto](docs/DecisionsToInquiryDto.md)
-- [DecisionsToInquiryResponseDto](docs/DecisionsToInquiryResponseDto.md)
 - [DeleteGlossaryTermResponseDto](docs/DeleteGlossaryTermResponseDto.md)
 - [DeleteRunnerResponseDto](docs/DeleteRunnerResponseDto.md)
 - [DenyAccessRequestDto](docs/DenyAccessRequestDto.md)
@@ -903,6 +891,7 @@ All URIs are relative to *http://localhost*
 - [ExploreFindHitDto](docs/ExploreFindHitDto.md)
 - [ExploreFindRequestDto](docs/ExploreFindRequestDto.md)
 - [ExploreFindResponseDto](docs/ExploreFindResponseDto.md)
+- [ExploreGroupStarterDto](docs/ExploreGroupStarterDto.md)
 - [ExploreKind](docs/ExploreKind.md)
 - [ExploreLineageStarterDto](docs/ExploreLineageStarterDto.md)
 - [ExploreLinkStarterDto](docs/ExploreLinkStarterDto.md)
@@ -921,7 +910,6 @@ All URIs are relative to *http://localhost*
 - [ExploreOverviewRequestDto](docs/ExploreOverviewRequestDto.md)
 - [ExploreOverviewResponseDto](docs/ExploreOverviewResponseDto.md)
 - [ExploreOverviewStepDto](docs/ExploreOverviewStepDto.md)
-- [ExplorePatternStarterDto](docs/ExplorePatternStarterDto.md)
 - [ExplorePositionDto](docs/ExplorePositionDto.md)
 - [ExploreStartersResponseDto](docs/ExploreStartersResponseDto.md)
 - [ExploreTermDto](docs/ExploreTermDto.md)
@@ -1007,6 +995,8 @@ All URIs are relative to *http://localhost*
 - [MatchOptionFindingTypeDto](docs/MatchOptionFindingTypeDto.md)
 - [MatchOptionSourceDto](docs/MatchOptionSourceDto.md)
 - [MatchOptionsResponseDto](docs/MatchOptionsResponseDto.md)
+- [MatchWaterfallDto](docs/MatchWaterfallDto.md)
+- [MatchWaterfallRowDto](docs/MatchWaterfallRowDto.md)
 - [McpCapabilityGroupDto](docs/McpCapabilityGroupDto.md)
 - [McpConnectionRoleDto](docs/McpConnectionRoleDto.md)
 - [McpOverviewResponseDto](docs/McpOverviewResponseDto.md)
@@ -1036,12 +1026,6 @@ All URIs are relative to *http://localhost*
 - [ParseTrainingExamplesResponseDto](docs/ParseTrainingExamplesResponseDto.md)
 - [ParseTrainingExamplesSkippedReasonsDto](docs/ParseTrainingExamplesSkippedReasonsDto.md)
 - [ParsedTrainingExampleDto](docs/ParsedTrainingExampleDto.md)
-- [PatternActionDto](docs/PatternActionDto.md)
-- [PatternApplyResponseDto](docs/PatternApplyResponseDto.md)
-- [PatternExclusionCandidateDto](docs/PatternExclusionCandidateDto.md)
-- [PatternExclusionCandidatesResponseDto](docs/PatternExclusionCandidatesResponseDto.md)
-- [PatternLabelExclusionCandidateDto](docs/PatternLabelExclusionCandidateDto.md)
-- [PatternPreviewResponseDto](docs/PatternPreviewResponseDto.md)
 - [PivotGraphDto](docs/PivotGraphDto.md)
 - [PlatformMeDto](docs/PlatformMeDto.md)
 - [PlatformTenantDto](docs/PlatformTenantDto.md)
@@ -1091,22 +1075,15 @@ All URIs are relative to *http://localhost*
 - [QuickSearchTermDto](docs/QuickSearchTermDto.md)
 - [ReaderWithoutRowsDto](docs/ReaderWithoutRowsDto.md)
 - [RebuildEdgesResponseDto](docs/RebuildEdgesResponseDto.md)
-- [RebuildIndexResponseDto](docs/RebuildIndexResponseDto.md)
 - [RecomputeCorrelationResponseDto](docs/RecomputeCorrelationResponseDto.md)
-- [RecordVerdictDto](docs/RecordVerdictDto.md)
-- [RecordVerdictResponseDto](docs/RecordVerdictResponseDto.md)
 - [ReferencingFindingDto](docs/ReferencingFindingDto.md)
 - [ReferencingFindingsResponseDto](docs/ReferencingFindingsResponseDto.md)
 - [RegisterDiscoveredAssetsDto](docs/RegisterDiscoveredAssetsDto.md)
 - [RegisterDiscoveredAssetsResponseDto](docs/RegisterDiscoveredAssetsResponseDto.md)
-- [RejectCauseDto](docs/RejectCauseDto.md)
-- [RejectCauseLabelDto](docs/RejectCauseLabelDto.md)
 - [RejectedBoardOpDto](docs/RejectedBoardOpDto.md)
 - [RelationTypeDto](docs/RelationTypeDto.md)
 - [RelationTypesResponseDto](docs/RelationTypesResponseDto.md)
 - [RematchResponseDto](docs/RematchResponseDto.md)
-- [ReopenDecisionsDto](docs/ReopenDecisionsDto.md)
-- [ReopenDecisionsResponseDto](docs/ReopenDecisionsResponseDto.md)
 - [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
 - [RequestInputConsentDto](docs/RequestInputConsentDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
@@ -1116,28 +1093,6 @@ All URIs are relative to *http://localhost*
 - [ReviewCaseLeadDto](docs/ReviewCaseLeadDto.md)
 - [ReviewCaseLeadsDto](docs/ReviewCaseLeadsDto.md)
 - [ReviewCaseLeadsResponseDto](docs/ReviewCaseLeadsResponseDto.md)
-- [ReviewClusterRowDto](docs/ReviewClusterRowDto.md)
-- [ReviewClustersResponseDto](docs/ReviewClustersResponseDto.md)
-- [ReviewDecisionRowDto](docs/ReviewDecisionRowDto.md)
-- [ReviewDecisionsResponseDto](docs/ReviewDecisionsResponseDto.md)
-- [ReviewEgoEdgeDto](docs/ReviewEgoEdgeDto.md)
-- [ReviewEgoGraphDto](docs/ReviewEgoGraphDto.md)
-- [ReviewEgoNodeDto](docs/ReviewEgoNodeDto.md)
-- [ReviewFieldRowDto](docs/ReviewFieldRowDto.md)
-- [ReviewLineageEvidenceDto](docs/ReviewLineageEvidenceDto.md)
-- [ReviewPairAssetDto](docs/ReviewPairAssetDto.md)
-- [ReviewPairRefDto](docs/ReviewPairRefDto.md)
-- [ReviewPairResponseDto](docs/ReviewPairResponseDto.md)
-- [ReviewPatternDto](docs/ReviewPatternDto.md)
-- [ReviewPortfolioResponseDto](docs/ReviewPortfolioResponseDto.md)
-- [ReviewSamplePairDto](docs/ReviewSamplePairDto.md)
-- [ReviewSampleResponseDto](docs/ReviewSampleResponseDto.md)
-- [ReviewSharedValueDto](docs/ReviewSharedValueDto.md)
-- [ReviewSourceEdgeDto](docs/ReviewSourceEdgeDto.md)
-- [ReviewSourceGraphDto](docs/ReviewSourceGraphDto.md)
-- [ReviewSourceNodeDto](docs/ReviewSourceNodeDto.md)
-- [ReviewWaterfallDto](docs/ReviewWaterfallDto.md)
-- [ReviewWaterfallRowDto](docs/ReviewWaterfallRowDto.md)
 - [RevokeDataConnectionDto](docs/RevokeDataConnectionDto.md)
 - [RoleDto](docs/RoleDto.md)
 - [RotateTenantWebhookSecretDto](docs/RotateTenantWebhookSecretDto.md)
@@ -1186,6 +1141,7 @@ All URIs are relative to *http://localhost*
 - [SavedOutputPortDraftDto](docs/SavedOutputPortDraftDto.md)
 - [SavedQueryDto](docs/SavedQueryDto.md)
 - [ScanCacheEntryDto](docs/ScanCacheEntryDto.md)
+- [ScheduleCorrelationResponseDto](docs/ScheduleCorrelationResponseDto.md)
 - [SearchAssetFindingDto](docs/SearchAssetFindingDto.md)
 - [SearchAssetGovernanceDetailDto](docs/SearchAssetGovernanceDetailDto.md)
 - [SearchAssetGovernanceDto](docs/SearchAssetGovernanceDto.md)
@@ -1254,7 +1210,6 @@ All URIs are relative to *http://localhost*
 - [SourceResponseDto](docs/SourceResponseDto.md)
 - [SourcesControllerGetSchedule200Response](docs/SourcesControllerGetSchedule200Response.md)
 - [SourcesControllerUpdateStatusRequest](docs/SourcesControllerUpdateStatusRequest.md)
-- [SplitPairResponseDto](docs/SplitPairResponseDto.md)
 - [StartRunnerDto](docs/StartRunnerDto.md)
 - [StopRunnerResponseDto](docs/StopRunnerResponseDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
@@ -1304,10 +1259,6 @@ All URIs are relative to *http://localhost*
 - [TrainingExamplesStatsDto](docs/TrainingExamplesStatsDto.md)
 - [TrainingExamplesStatsDtoByLabelValue](docs/TrainingExamplesStatsDtoByLabelValue.md)
 - [TransitionDataProductLifecycleDto](docs/TransitionDataProductLifecycleDto.md)
-- [UndoBatchDto](docs/UndoBatchDto.md)
-- [UndoBatchResponseDto](docs/UndoBatchResponseDto.md)
-- [UndoLogEntryDto](docs/UndoLogEntryDto.md)
-- [UndoLogResponseDto](docs/UndoLogResponseDto.md)
 - [UpdateAgentDto](docs/UpdateAgentDto.md)
 - [UpdateAgentScopeDto](docs/UpdateAgentScopeDto.md)
 - [UpdateAiProviderConfigDto](docs/UpdateAiProviderConfigDto.md)

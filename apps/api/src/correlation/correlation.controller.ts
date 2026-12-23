@@ -14,6 +14,8 @@ import {
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CorrelationService } from './correlation.service';
 import { DuplicatesFinderAgentService } from './duplicates-finder-agent.service';
+import { PairExplanationService } from './pair-explanation.service';
+import { AssetPairResponseDto } from '../dto/correlation-pair.dto';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import {
   AddExclusionDto,
@@ -21,19 +23,22 @@ import {
   CaseActionResponseDto,
   CorrelationConfigResponseDto,
   CorrelationGraphResponseDto,
+  CorrelationStatusResponseDto,
   RecomputeCorrelationResponseDto,
+  ScheduleCorrelationResponseDto,
   UpdateCorrelationConfigDto,
   ValueOccurrencesResponseDto,
 } from '../dto/correlation.dto';
 import { AccessArea, Requires } from '../identity/access.decorators';
 
 @ApiTags('correlation')
-@AccessArea({ view: 'asset.view', change: 'correlation.review' })
+@AccessArea({ view: 'asset.view', change: 'correlation.manage' })
 @Controller()
 export class CorrelationController {
   constructor(
     private readonly correlation: CorrelationService,
     private readonly duplicatesFinder: DuplicatesFinderAgentService,
+    private readonly pairs: PairExplanationService,
   ) {}
 
   @Get('correlation/graph')
@@ -41,7 +46,7 @@ export class CorrelationController {
     summary:
       'Correlation ("evidence fingerprints") graph for ONE asset or ONE source',
     description:
-      'Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Corpus-wide duplicate work is served by /correlation/review/* instead, from pre-aggregated rollups.',
+      'Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Explore draws matching pairs across the workspace, bounded.',
   })
   @ApiQuery({
     name: 'assetId',
@@ -65,10 +70,53 @@ export class CorrelationController {
     );
   }
 
+  @Get('correlation/pairs/:aId/:bId')
+  @ApiOperation({
+    summary: 'Why two assets match: the score, its breakdown, their lineage',
+  })
+  @ApiResponse({ status: 200, type: AssetPairResponseDto })
+  @ApiResponse({ status: 404, description: 'The two assets do not match' })
+  async pair(
+    @Param('aId') aId: string,
+    @Param('bId') bId: string,
+  ): Promise<AssetPairResponseDto> {
+    return this.pairs.explain(aId, bId);
+  }
+
+  @Get('correlation/status')
+  @ApiOperation({
+    summary: 'How many duplicates there are and when they were last checked',
+  })
+  @ApiResponse({ status: 200, type: CorrelationStatusResponseDto })
+  async status(): Promise<CorrelationStatusResponseDto> {
+    return this.correlation.getStatus();
+  }
+
+  @BlockWhenPaused()
+  @Post('correlation/recompute')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Check every asset for duplicates again, in the background',
+  })
+  @ApiResponse({ status: 200, type: ScheduleCorrelationResponseDto })
+  @ApiResponse({
+    status: 409,
+    description: 'Duplicate detection is turned off for this workspace',
+  })
+  async recomputeAll(): Promise<ScheduleCorrelationResponseDto> {
+    await this.correlation.assertEnabled();
+    return {
+      scheduled: await this.correlation.scheduleFullRecompute(
+        'manual duplicate check',
+        true,
+      ),
+    };
+  }
+
   @Get('correlation/config')
   @ApiOperation({
     summary:
-      'Correlation tuning: per-label weights (dynamic) + match thresholds',
+      'Duplicate settings: what counts as a match, thresholds, label weights',
   })
   @ApiResponse({ status: 200, type: CorrelationConfigResponseDto })
   async getConfig(): Promise<CorrelationConfigResponseDto> {
@@ -77,7 +125,7 @@ export class CorrelationController {
 
   @Put('correlation/config')
   @ApiOperation({
-    summary: 'Update correlation tuning and schedule a full recompute (logged)',
+    summary: 'Update duplicate settings and schedule a full recompute',
   })
   @ApiResponse({ status: 200, type: CorrelationConfigResponseDto })
   async updateConfig(

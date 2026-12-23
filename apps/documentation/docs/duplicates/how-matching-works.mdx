@@ -1,20 +1,22 @@
 ---
-title: How Matching Works
+title: How matching works
 description: The four ways Classifyre decides two assets look like the same thing — weighted value overlap, similar spelling, byte-identical content, and near-duplicate text from embeddings.
 ---
 
-# How Matching Works
+# How matching works
 
-Every pair in the queue got there for one of four reasons. Each is a different
-kind of claim with a different strength, so they are kept apart rather than
-blended into a single "similarity" number.
+Every match has one of four reasons. Each is a different kind of claim with a
+different strength, so they are kept apart rather than blended into a single
+"similarity" number.
 
-| Family | Shown as | The claim |
+| Shown as | In the API | The claim |
 |---|---|---|
-| `SHARED_LABELS` | **Shared values** | These two assets contain the same concrete values |
-| `PHONETIC` | **Similar spelling** | Their name-like values sound the same, spelled differently |
-| `IDENTICAL_CONTENT` | **Identical content** | The same bytes, twice |
-| `NEAR_DUPLICATE_TEXT` | **Repeated text** | Different words, same meaning |
+| **Shared values** | `SHARED_LABELS` | These two assets contain the same concrete values |
+| **Similar spelling** | `PHONETIC` | Their name-like values sound the same, spelled differently |
+| **Identical content** | `IDENTICAL_CONTENT` | The same bytes, twice |
+| **Repeated text** | `NEAR_DUPLICATE_TEXT` | A passage that says the same, almost word for word |
+
+Each can be turned off in [Duplicate settings](/duplicates/settings/#what-counts).
 
 ---
 
@@ -58,14 +60,14 @@ count:
 Those are the shipped defaults. Every one of them is editable, and any label
 Classifyre doesn't recognise — including every [custom
 detector](/detectors/custom-detectors/) — starts at the default weight of 1. See
-[Tuning](/duplicates/tuning/).
+[Weight per label](/duplicates/settings/#weight-per-label).
 
 The built-in detectors label a finding with their own name for it:
 `IBAN_CODE`, `PHONE_NUMBER`, `EMAIL_ADDRESS`, `US_SSN`, `DE_TAX_ID`,
 `AWS Access Key`. Each of those is read as the label it stands for, so
 `IBAN_CODE` weighs 6 like `iban`, `PHONE_NUMBER` is normalised and weighs 4
-like `phone`, and the national identifiers weigh 5. The tuning screen lists
-them under the names your findings carry.
+like `phone`, and the national identifiers weigh 5. The settings list them under
+the names your findings carry.
 
 ### The score
 
@@ -80,12 +82,30 @@ with two matching values can score higher than a huge document that shares
 twenty values out of four hundred, and that is the right answer — the tiny record
 really is more likely to be the same thing.
 
+### What the score decides
+
+| Score | Means |
+|---|---|
+| 60% or more | A **duplicate**: the same thing, joined into a group |
+| 30% to 60% | **Related**: shown as sharing values |
+| Below 30% | Not kept |
+
+Both lines [can be moved](/duplicates/settings/#how-strict).
+
+### Why it scored what it did
+
+Wherever two assets are compared, such as on a
+[case board](/investigations/cases/links/), one bar per label shows what it
+added to the score, and the bars add up to the total. A label found on only one
+side counts against the match. Under the bars are the shared values themselves.
+Seeing them needs the right to read finding content.
+
 ### Values that are too common to mean anything
 
-A value held by thousands of assets is not evidence — it's furniture. Values
-above a fan-out ceiling are dropped from matching entirely, because pairing every
-asset that contains, say, a standard support email address would produce
-thousands of confident, useless matches.
+A value held by thousands of assets is not evidence, it's furniture. A value
+found in more than [2,000 assets](/duplicates/settings/#too-common) is left out
+of matching entirely: pairing every asset that contains, say, a support email
+address would produce thousands of confident, useless matches.
 
 Empty files are excluded from identical-content matching for the same reason.
 
@@ -108,20 +128,13 @@ Two guards keep this honest:
   (`john` and `jane` collide). The pair also has to clear a string-similarity
   threshold, or the match contributes no weight.
 
-Phonetic pairs are filed under their own family so you can judge them as a group
-— they're the ones most worth spot-checking.
-
 ---
 
 ## 3. Identical content
 
 If two assets have the same content hash, they are the same bytes. That is a
-stronger and differently-derived claim than "their findings overlap", so it gets
-its own relationship type and its own pattern family, and it never overwrites a
-value-overlap match.
-
-Patterns in this family are marked **no judgement needed** — confirming them is
-bookkeeping, not analysis.
+stronger claim than "their findings overlap", so it is shown as its own kind of
+match, always at 100%, and it never overwrites a value match.
 
 Two limits apply:
 
@@ -144,10 +157,10 @@ What is embedded is a finding's **evidence**: the match together with about
 160 characters of text on either side of it. Two pieces of evidence are grouped
 when the cosine similarity of their vectors is 0.95 or more.
 
-This is what catches **boilerplate**: the confidentiality notice on four hundred
-contracts, the template paragraph in every ticket, the standard footer. Those
-groups are a real problem, because boilerplate quietly drives value matches
-everywhere it appears.
+This finds the letter that was rewritten and the paragraph copied into another
+document. It also finds **boilerplate**: the confidentiality notice on four
+hundred contracts. If that is all it finds for you, turn
+[Repeated text](/duplicates/settings/#what-counts) off; nothing else changes.
 
 Two findings a few words apart in one sentence (a name, and the date after it)
 carry almost the same evidence text. That is one passage read twice, not a
@@ -160,45 +173,36 @@ differently: on one, a reworded letter scores 0.87 against its original and
 two unrelated sentences score 0.04; on another the same letter scores 0.98 and
 unrelated sentences 0.73. See
 [Changing a model rebuilds the corpus](/settings/embeddings/#changing-a-model-rebuilds-the-corpus) before reading
-much into the size of this pattern family after a model change.
+much into the number of these matches after a model change.
 
-Which is why patterns in this family are marked **rule candidate**: the fix isn't
-to judge four hundred pairs, it's to stop the values inside the boilerplate from
-driving matches elsewhere. That is one button — see
-[Stop matching on these values](/duplicates/patterns/#rule-candidate-stop-matching-on-these-values).
+> **This needs embeddings.** Without an [embedding
+> model](/settings/embeddings/), or before the semantic index is built, there is
+> simply no repeated text. Nothing else is affected.
 
-> **This engine needs embeddings.** If no [embedding
-> model](/settings/embeddings/) is configured, or the semantic index hasn't been
-> built, there are simply no repeated-text patterns in the queue. Nothing else is
-> affected.
-
-Two practical notes: near-duplicate groups are found at the **finding** level and
-projected onto asset pairs, which is quadratic — a fifty-asset group is 1,225
-pairs — so the projection is capped. The pattern row shows the capped count
-alongside the true size, so the number on screen is never a lie. And a pair that
-already has a shared-value explanation keeps it: the value overlap is the more
-actionable of the two.
+Two assets with a repeated passage are shown as the same, but are not put in one
+group because of it. A pair that also shares values keeps that reason: it is the
+more useful of the two. For a passage found in very many assets, only the
+closest pairs are kept.
 
 ---
 
-## Clusters
+## Groups
 
-When several assets are linked by strong enough matches, they are grouped into a
-**cluster**: a set of assets treated as one thing, even across different systems.
+Assets linked by strong enough matches are joined into a **group** (a
+*cluster*): one thing, even across different systems. If A matches B and B
+matches C, all three are one group, even if A and C never matched each other.
 
-Clusters are built by transitively joining strong pairs, which is powerful and
-has one failure mode worth knowing about: **one weak link can chain two unrelated
-groups into one cluster.** That's exactly what the
-[cluster shape](/duplicates/patterns/#cluster-shapes) and the [split
-action](/duplicates/pairs/#split-the-cluster-here) exist to catch.
-
-Every asset belongs to at most one cluster.
+That has one failure mode worth knowing: **one weak link can chain two unrelated
+groups into one.** If a group looks too big, choose a
+[stricter setting](/duplicates/settings/#how-strict), or
+[ignore the value](/duplicates/settings/#ignore-these) that chains it. Every
+asset belongs to at most one group.
 
 ---
 
 ## What lineage adds
 
-Fingerprint matching and [lineage](/sources/lineage/) come from completely
+Matching and [lineage](/sources/lineage/) come from completely
 different places — findings on one side; connector catalogs, query logs and dbt
 manifests on the other. Because they don't share a source, combining them
 actually adds information.
@@ -209,15 +213,12 @@ actually adds information.
 | High | **No path** | Convergent duplication. Two teams built the same thing and nothing connects them. | **High — the case worth chasing** |
 | High | **Unknown** | We have no lineage for at least one side. A coverage gap, not evidence. | Judge on the values |
 
-Reporting derived copies as if they were problems is the main reason
-metadata-only duplicate detection gets ignored. That's why the second row gets
-the alarm colour in the app, and why an agent is never allowed to clear it.
+So before you treat two look-alike tables as a problem, look at their lineage.
 
 > **One important exclusion.** Classifyre's own similarity edges are *not*
-> counted as lineage evidence. If they were, every pair in the queue would find
-> a "path" to itself and nothing would ever be escalated. Only lineage from
-> independent sources counts. See [Lineage as
-> evidence](/sources/lineage/#lineage-as-evidence-in-duplicate-review).
+> counted as lineage evidence. If they were, every pair would find a "path" to
+> itself. Only lineage from independent sources counts. See [Lineage as
+> evidence](/sources/lineage/#lineage-as-evidence-for-duplicates).
 
 ---
 
@@ -228,10 +229,6 @@ Correlation runs automatically after a source finishes ingesting, before the
 already up to date. Repeated scans of the same source are coalesced so a busy
 ingest doesn't trigger a recompute per scan.
 
-Changing weights, cutoffs, or exclusions schedules a full re-score, because those
-change every number in the queue.
-
-The **review index** — the rollups behind the three levels — is rebuilt as part
-of every recompute. If a workspace was scanned before this feature existed, its
-queue reads empty until you press **Rebuild** in [Tuning](/duplicates/tuning/);
-that rolls up data that was already scanned and does not re-scan anything.
+Changing the [settings](/duplicates/settings/) checks every asset again, and so
+does **Check again now** there. Until a check is done, the previous duplicates
+stay visible.

@@ -15,17 +15,17 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { api, type ReviewPairResponseDto } from "@workspace/api-client";
+import { api, type AssetPairResponseDto } from "@workspace/api-client";
 import { BOARD_LINK_KINDS, type BoardStance } from "@workspace/schemas/case-board";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { cn } from "@workspace/ui/lib/utils";
-import { MatchWeightWaterfall } from "@/components/review/match-weight-waterfall";
-import { LineageEvidenceChip } from "@/components/review/lineage-evidence-chip";
-import { PairValuesTable } from "@/components/review/pair-values-table";
-import { encodePairId, score2 } from "@/components/review/review-format";
+import { MatchWeightWaterfall } from "@/components/duplicates/match-weight-waterfall";
+import { LineageEvidenceChip } from "@/components/duplicates/lineage-evidence-chip";
+import { PairValuesTable } from "@/components/duplicates/pair-values-table";
+import { score2 } from "@/components/duplicates/format";
 import { nsPath } from "@/lib/ns-path";
 import { useTranslation } from "@/hooks/use-translation";
 import { useBoard, useBoardStore, useUiStore } from "../store/board-context";
@@ -496,16 +496,16 @@ function SystemEdgeDetails({ systemEdgeId, onFlyTo }: { systemEdgeId: string; on
   );
 }
 
-/** How strongly two assets match, and on what: the duplicate review's own breakdown. */
+/** How strongly two assets match, and on what: the engine's own breakdown. */
 function DuplicatePair({ aId, bId }: { aId: string; bId: string }) {
   const { t } = useTranslation();
-  const [pair, setPair] = React.useState<ReviewPairResponseDto | null>(null);
+  const [pair, setPair] = React.useState<AssetPairResponseDto | null>(null);
   const [state, setState] = React.useState<"loading" | "ready" | "missing">("loading");
   React.useEffect(() => {
     let active = true;
     setState("loading");
-    api.correlationReview
-      .correlationReviewControllerPair({ aId, bId })
+    api.correlation
+      .correlationControllerPair({ aId, bId })
       .then((p) => {
         if (!active) return;
         setPair(p);
@@ -540,13 +540,10 @@ function DuplicatePair({ aId, bId }: { aId: string; bId: string }) {
           compact
         />
       </div>
-      {pair.verdict && (
-        <p className="font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
-          {t("review.pair.alreadyDecided", { verdict: pair.verdict })}
-          {pair.verdictStale ? ` · ${t("review.pair.staleVerdict")}` : ""}
-        </p>
-      )}
       <MatchWeightWaterfall waterfall={pair.waterfall} />
+      {pair.valuesHidden ? (
+        <p className="text-xs text-muted-foreground">{t("caseBoard.edgeDetails.valuesHidden")}</p>
+      ) : (
       <details className="group rounded-[4px] border-2 border-border">
         <summary className="cursor-pointer px-2 py-1.5 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
           {t("caseBoard.edgeDetails.sharedValues", { count: pair.fields.length })}
@@ -555,9 +552,7 @@ function DuplicatePair({ aId, bId }: { aId: string; bId: string }) {
           <PairValuesTable fields={pair.fields} waterfall={pair.waterfall.rows} aName={pair.a.name} bName={pair.b.name} />
         </div>
       </details>
-      <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => openInTab(`/duplicates/pairs/${encodePairId(aId, bId)}`)}>
-        <ExternalLink className="size-3" /> {t("caseBoard.edgeDetails.openReview")}
-      </Button>
+      )}
     </div>
   );
 }

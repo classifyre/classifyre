@@ -20,12 +20,6 @@ import { mapValues } from '../runtime';
  */
 export interface ExploreDuplicatesFilterDto {
     /**
-     * Only the pairs of this pattern
-     * @type {string}
-     * @memberof ExploreDuplicatesFilterDto
-     */
-    patternKey?: string;
-    /**
      * Only this kind of match: shared values, similar spelling, identical content, repeated text
      * @type {string}
      * @memberof ExploreDuplicatesFilterDto
@@ -37,12 +31,6 @@ export interface ExploreDuplicatesFilterDto {
      * @memberof ExploreDuplicatesFilterDto
      */
     minScore?: number;
-    /**
-     * any (default): every pair not ruled apart; open: not reviewed yet (or unsure); confirmed: ruled the same
-     * @type {string}
-     * @memberof ExploreDuplicatesFilterDto
-     */
-    review?: ExploreDuplicatesFilterDtoReviewEnum;
     /**
      * Only pairs with an asset in this source
      * @type {string}
@@ -63,16 +51,6 @@ export const ExploreDuplicatesFilterDtoFamilyEnum = {
 } as const;
 export type ExploreDuplicatesFilterDtoFamilyEnum = typeof ExploreDuplicatesFilterDtoFamilyEnum[keyof typeof ExploreDuplicatesFilterDtoFamilyEnum];
 
-/**
- * @export
- */
-export const ExploreDuplicatesFilterDtoReviewEnum = {
-    Any: 'any',
-    Open: 'open',
-    Confirmed: 'confirmed'
-} as const;
-export type ExploreDuplicatesFilterDtoReviewEnum = typeof ExploreDuplicatesFilterDtoReviewEnum[keyof typeof ExploreDuplicatesFilterDtoReviewEnum];
-
 
 /**
  * Check if a given object implements the ExploreDuplicatesFilterDto interface.
@@ -91,10 +69,8 @@ export function ExploreDuplicatesFilterDtoFromJSONTyped(json: any, ignoreDiscrim
     }
     return {
         
-        'patternKey': json['patternKey'] == null ? undefined : json['patternKey'],
         'family': json['family'] == null ? undefined : json['family'],
         'minScore': json['minScore'] == null ? undefined : json['minScore'],
-        'review': json['review'] == null ? undefined : json['review'],
         'sourceId': json['sourceId'] == null ? undefined : json['sourceId'],
     };
 }
@@ -110,10 +86,8 @@ export function ExploreDuplicatesFilterDtoToJSONTyped(value?: ExploreDuplicatesF
 
     return {
         
-        'patternKey': value['patternKey'],
         'family': value['family'],
         'minScore': value['minScore'],
-        'review': value['review'],
         'sourceId': value['sourceId'],
     };
 }

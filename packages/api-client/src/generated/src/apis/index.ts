@@ -11,7 +11,6 @@ export { AssistantChatsApi } from './AssistantChatsApi';
 export { CaseBoardApi } from './CaseBoardApi';
 export { CasesApi } from './CasesApi';
 export { CorrelationApi } from './CorrelationApi';
-export { CorrelationReviewApi } from './CorrelationReviewApi';
 export { CustomDetectorExtractionsApi } from './CustomDetectorExtractionsApi';
 export { CustomDetectorTestsApi } from './CustomDetectorTestsApi';
 export { CustomDetectorsApi } from './CustomDetectorsApi';

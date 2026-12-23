@@ -80,28 +80,6 @@ every view, so switching to *Lineage* shows how the documents about it feed
 each other without losing why they are there. Double-click a document to dive
 in; the trail leads back to the term.
 
-## In duplicate review
-
-Duplicate review's **Explore** section draws its pairs on the canvas instead of
-listing them: the documents in the most pairs are the starting points, each
-with what is the same as it around it, every line with the reason the pair
-screen gives (*same content*, *repeated text · 97%*, *likely the same · person
-×2*, *confirmed the same*). Filters above the canvas pick which pairs:
-
-| Filter | Picks |
-|---|---|
-| **Pattern** | One [pattern](/duplicates/patterns/); a pattern's page links straight here with **Explore** |
-| **Kind of match** | Shared values, similar spelling, identical content, repeated text |
-| **Score** | Any, from the *worth a look* cutoff, or from the *likely the same* one |
-| **Review** | Every pair not ruled apart, pairs not reviewed yet, or pairs confirmed the same |
-| **Source** | Pairs with a document in one source |
-
-The dropdown at the top right keeps pairs **within one source** or **across
-two**. Pairs someone ruled apart are never drawn as the same. Lineage and links
-between the drawn documents come along, so a copy that is explained by lineage
-shows it. Double-click a document to dive into everything it is connected to;
-the queue is still where pairs are decided.
-
 ## Discover Assets: the map of every asset
 
 **Discover Assets** in the sidebar opens the [Assets](/how-it-works/in-the-app/#discover-assets)
@@ -203,11 +181,10 @@ and the zoom buttons, the legend and the panel on the right are where they were.
 ### Colour by duplicates
 
 **Duplicates** marks the assets that are the same as another: identical content,
-repeated text, a likely duplicate, or a pair someone confirmed. A source or
+repeated text or a likely duplicate. A source or
 schema says how many of its assets have one. Click a card to light the cards that
-hold the other copy. Assets that only share some values are not marked, and
-neither is a pair someone rejected in
-[duplicate review](/how-it-works/duplicates-and-similarity/).
+hold the other copy. Assets that only share some values are not marked. What
+counts is set in [Settings → Duplicates](/duplicates/settings/).
 
 ### Large schemas
 
@@ -342,11 +319,9 @@ canvas (fit to view).
 | **Shared concepts** | Both are about the same [glossary](/how-it-works/glossary/) concept or entity | the concept itself, as a box |
 | **Alike by meaning** | They read alike, compared by meaning rather than by words | *84% alike*, with the closest passage |
 
-*Same as* and *shared values* come from the same evidence as
-[duplicate review](/duplicates/), and carry what review decided: a pair a
-reviewer confirmed reads *confirmed the same*, one marked unsure says so, and a
-pair ruled apart is never drawn. Select one of those lines to see its review
-state, and **Review this pair** opens it there. *Alike by meaning* needs
+*Same as* and *shared values* are found by
+[duplicate detection](/duplicates/); **Adjust how duplicates are found** on such
+a line opens its settings. *Alike by meaning* needs
 [embeddings](/settings/embeddings/) switched on.
 
 ## What is already in a case

@@ -14,7 +14,7 @@ import { useOptionalNamespace } from "@/components/namespace-provider";
  *
  * One fetch per workspace, cached at module level and handed to every caller
  * through `useSyncExternalStore`, because the consumers are scattered — the
- * duplicates page, finding details, search, the Workers tab — and each would
+ * duplicate settings, finding details, search, the Workers tab — and each would
  * otherwise ask the API the same question. Anything that changes a switch or
  * wipes a feature's data calls {@link refreshWorkspaceFeatures}, so the banners
  * elsewhere catch up without a reload.

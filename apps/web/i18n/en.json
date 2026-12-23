@@ -282,7 +282,6 @@
     "detectors": "Custom Detectors",
     "cases": "Cases",
     "investigations": "Investigations",
-    "fingerprints": "Duplicate review",
     "glossary": "Entities & glossary",
     "scans": "Scans",
     "operations": "Operations",
@@ -847,7 +846,8 @@
       "access": "Access",
       "sqlConnections": "SQL connections",
       "agents": "Agents",
-      "ai": "AI & Models"
+      "ai": "AI & Models",
+      "duplicates": "Duplicates"
     },
     "cleanup": {
       "title": "Storage & cleanup",
@@ -917,8 +917,8 @@
         },
         "duplicates": {
           "name": "Duplicate artefacts",
-          "desc": "Match candidates, signatures, correlation values, clusters and the scored duplicate links in the asset graph. Review decisions and lineage are kept; the next duplicate check rebuilds the rest.",
-          "impact": "Everything duplicate detection produced is removed, including its scored links in the asset graph; Duplicate review stays empty until the next duplicate check. Lineage and your review decisions are kept."
+          "desc": "Match candidates, signatures, correlation values, clusters and the scored duplicate links in the asset graph. Lineage is kept; the next duplicate check rebuilds the rest.",
+          "impact": "Everything duplicate detection produced is removed, including its scored links in the asset graph; no duplicates show until the next duplicate check. Lineage is kept."
         },
         "embeddings": {
           "name": "Embeddings",
@@ -1130,6 +1130,7 @@
   },
   "features": {
     "title": "Features",
+    "titleOne": "On or off",
     "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, inquiry watches, glossary — is never touched.",
     "loading": "Reading feature switches…",
     "loadFailed": "Could not load the feature switches",
@@ -1153,8 +1154,8 @@
       },
       "duplicates": {
         "name": "Duplicate detection",
-        "desc": "Matches assets that share identifying values after every scan. Feeds Duplicate review, “where else found”, similar-asset links in the graph and the harness duplicates tools.",
-        "configure": "Tuning"
+        "desc": "Finds the same and similar assets by itself after every scan. Shown on assets, the asset map, in Explore and as case suggestions.",
+        "configure": "What counts as a duplicate"
       },
       "entities": {
         "name": "Entities",
@@ -1181,12 +1182,12 @@
         "delete": "Deletes vectors, importance rankings (scores reset to 0), document text chunks and vector indexes, and new scans stop saving text chunks. Turning back on re-embeds every finding (hours of worker CPU on a large corpus); document text only comes back by rescanning sources with a full rescan."
       },
       "duplicates": {
-        "stop1": "No duplicate check after scans; recomputes and tuning changes wait until it is turned back on.",
-        "stop2": "Duplicate review, “where else found”, similar-asset links in the graph and the harness duplicates tools stop updating.",
+        "stop1": "No duplicate check after scans; changed settings wait until it is turned back on.",
+        "stop2": "Duplicates on assets, the asset map, in Explore and in case suggestions stop updating, and so does “where else found”.",
         "stop3": "Scans still hand off to the AI harness — only the duplicate check is skipped.",
         "stop4": "The correlation.scan worker is paused (Settings → Workers) and cannot be resumed there.",
-        "keep": "Kept: every match and pattern as it stands now, and all review decisions.",
-        "delete": "Deletes match candidates, signatures, correlation values, clusters, patterns and the scored duplicate links in the asset graph. Lineage links and your review decisions are kept. Duplicate review stays empty until it is turned back on and the recompute finishes."
+        "keep": "Kept: every match as it stands now.",
+        "delete": "Deletes match candidates, signatures, correlation values, clusters and the scored duplicate links in the asset graph. Lineage links and your settings are kept. No duplicates show until it is turned back on and the recompute finishes."
       },
       "entities": {
         "stop1": "No entity resolution after scans: mention counters, candidates and mention links stop updating.",
@@ -1203,7 +1204,7 @@
       "cancel": "Cancel",
       "embeddingsKept": "Embedding resumes where it stopped: content scanned while it was off is embedded in the background, and rankings update as it catches up.",
       "embeddingsDeleted": "Embedding starts from scratch: every finding is re-embedded in the background — hours of worker CPU on a large corpus. Document text deleted earlier only comes back by rescanning sources with a full rescan.",
-      "duplicates": "Runs one full recompute over every asset to catch up with everything scanned while it was off — on a large corpus about an hour of worker time. Duplicate review fills in as it finishes.",
+      "duplicates": "Runs one full recompute over every asset to catch up with everything scanned while it was off — on a large corpus about an hour of worker time. Duplicates appear as it finishes.",
       "entities": "Matches the names and identifiers of your entities against everything already scanned. If duplicate detection is off, the value index is rebuilt first — on a large corpus that takes a while. Counters and candidates appear as it finishes."
     },
     "deleteKept": {
@@ -1232,9 +1233,8 @@
       },
       "duplicates": {
         "title": "Duplicate detection is turned off",
-        "review": "New scans are not checked for duplicates, so this queue shows the results from before it was turned off.",
-        "reviewDeleted": "Its results were deleted, so there is nothing to review until it is turned back on.",
-        "occurrences": "Shared-value lookups come from duplicate detection, which is turned off for this workspace."
+        "occurrences": "Shared-value lookups come from duplicate detection, which is turned off for this workspace.",
+        "action": "Turn on in Settings → Duplicates"
       },
       "entities": {
         "title": "Entities are turned off",
@@ -1245,7 +1245,8 @@
       "heldBy": "Held · {{feature}} off",
       "heldHint": "Paused because {{feature}} is turned off for this workspace. It resumes when you turn it back on in Settings → Cleanup.",
       "turnOn": "Turn on in Cleanup"
-    }
+    },
+    "subtitleOne": "Turning it off stops the work and asks whether to keep or delete what it found."
   },
   "sources": {
     "title": "Sources",
@@ -3979,8 +3980,7 @@
       "custom": "Reached by the kinds you chose: {{count}}.",
       "truncated": "Some were left out to keep this readable.",
       "mostConnected": "Its most connected assets: {{count}}.",
-      "carriers": "Assets that carry it most: {{count}}.",
-      "duplicateHubs": "Assets in the most pairs: {{count}}."
+      "carriers": "Assets that carry it most: {{count}}."
     },
     "kind": {
       "lineage": "Lineage",
@@ -4048,7 +4048,6 @@
     "whyMeaning": "Both are about this term.",
     "whyGeneric": "The data records this link.",
     "score": "Score {{percent}}%",
-    "reviewPair": "Review this pair",
     "removeLink": "Remove this link",
     "linkRemoved": "Link removed",
     "linkRemoveFailed": "Could not remove the link",
@@ -4063,10 +4062,7 @@
       "shares": "shares {{values}}",
       "sharesValues": "shares detected values",
       "alike": "{{percent}}% alike",
-      "repeatedText": "repeated text · {{percent}}%",
-      "repeatedTextConfirmed": "repeated text · confirmed the same",
-      "confirmed": "confirmed the same",
-      "unsure": "{{reason}} · unsure"
+      "repeatedText": "repeated text · {{percent}}%"
     },
     "linkTitle": "Link two assets",
     "linkDescription": "Say what connects them. The link shows on Explore, on case boards, and in lineage when it means lineage.",
@@ -4113,22 +4109,23 @@
         "search": "Match",
         "critical": "Open findings",
         "lineage": "Lineage",
-        "duplicates": "Pairs",
+        "duplicates": "Assets",
         "links": "Drawn"
       },
       "empty": {
         "search": "Nothing found for that.",
         "critical": "No open critical or high findings.",
         "lineage": "No lineage yet.",
-        "duplicates": "No duplicate patterns yet.",
+        "duplicates": "No duplicates found yet.",
         "links": "No links drawn yet."
       },
       "lineageLinks": "{{count}} lineage links",
-      "pairs": "{{count}} pairs",
       "pick": "Pick {{name}}",
       "clearPicked": "Clear",
       "explorePicked": "Explore {{count}} together",
-      "explore": "Explore"
+      "explore": "Explore",
+      "groupAssets": "{{count}} assets",
+      "groupSources": "Sources: {{count}}"
     },
     "saved": {
       "saveView": "Save view",
@@ -4175,9 +4172,7 @@
       "source": "This source has no assets yet",
       "sourceHint": "Run a scan; its assets and what they are connected to appear here.",
       "term": "Nothing carries this term yet",
-      "termHint": "Assets appear here once a binding, a mention or a link by hand ties them to it.",
-      "duplicates": "No pairs match these filters",
-      "duplicatesHint": "Widen the filters, or reset them to see every duplicate."
+      "termHint": "Assets appear here once a binding, a mention or a link by hand ties them to it."
     },
     "trailEarlier": "Earlier levels",
     "menu": {
@@ -4195,12 +4190,6 @@
       "by_words": "in its text"
     },
     "linkHint": "To link it to another asset, pull a line from its edge to that asset. Right-click anything on the canvas for all it offers.",
-    "review": {
-      "title": "Duplicate review",
-      "confirmed": "Confirmed the same by a reviewer.",
-      "unsure": "Marked unsure by a reviewer.",
-      "open": "Not reviewed yet."
-    },
     "zoomSelection": "Zoom to selection",
     "minimap": "Mini-map",
     "backTo": "Back to {{name}}",
@@ -4259,7 +4248,8 @@
       "suggestions": "Suggested",
       "find": "Find",
       "marks": "Cases"
-    }
+    },
+    "adjustMatching": "Adjust how duplicates are found"
   },
   "breadcrumb": {
     "home": "Home",
@@ -5428,10 +5418,9 @@
       "indirect": "(whole table)",
       "openLineage": "Open lineage",
       "loadingPair": "Loading the match…",
-      "noPair": "The duplicate review has no breakdown for this pair yet.",
+      "noPair": "There is no breakdown for this pair yet. It appears after the next duplicate check.",
       "matchScore": "match score",
       "sharedValues": "Shared values ({{count}})",
-      "openReview": "Open in duplicate review",
       "stance": "Stance on a hypothesis",
       "bearing": "How it bears on the hypothesis",
       "methods": {
@@ -5462,7 +5451,8 @@
           "title": "Global relationship",
           "body": "Someone made this link a relationship of the whole workspace: every case that holds both sees it."
         }
-      }
+      },
+      "valuesHidden": "The values are hidden: reading them needs access to finding content."
     },
     "term": {
       "unknown": "Concept",
@@ -5725,7 +5715,6 @@
       "watch": "Answer to the watch “{{watch}}”",
       "new": "new",
       "identical": "Identical copy of {{asset}}",
-      "confirmed": "Confirmed a duplicate of {{asset}} in Duplicate review",
       "shares": "Shares {{labels}} with {{asset}}",
       "sharesValues": "Shares most of its values with {{asset}}",
       "matchWeight": "match weight {{pct}}%"
@@ -5789,7 +5778,7 @@
       "legend": "Legend",
       "legendAsset": "Asset ({{count}})",
       "legendValue": "Shared value ({{count}})",
-      "tune": "Tune",
+      "tune": "Adjust matching",
       "filterSource": "Source",
       "filterLabel": "Label",
       "sharedValuesN": "{{count}} shared values",
@@ -5815,39 +5804,6 @@
       "label": "Exclude all '{{label}}'",
       "done": "Excluded — recomputing in the background",
       "failed": "Failed to add exclusion"
-    },
-    "tune": {
-      "title": "Tune correlation",
-      "desc": "Weights are per finding label (dynamic). Saving recomputes all fingerprints — tracked as a Duplicates Finder run.",
-      "loadFailed": "Failed to load tuning",
-      "saved": "Saved — recomputing fingerprints in the background",
-      "saveFailed": "Failed to save tuning",
-      "save": "Save & recompute",
-      "saving": "Saving…",
-      "relatedMin": "Related threshold",
-      "relatedMinHint": "Minimum weighted match to link two assets as related.",
-      "duplicateMin": "Duplicate threshold",
-      "duplicateMinHint": "Minimum weighted match to treat assets as the same entity (clustered).",
-      "defaultWeight": "Default weight",
-      "defaultWeightHint": "Used for any label without an explicit weight.",
-      "labelWeights": "Label weights",
-      "noLabels": "No labels in the data yet.",
-      "retired": "not in data",
-      "exclusions": "Exclusions",
-      "exclusionsHint": "Values to ignore when correlating (noise like \"null\"). Saved with a recompute.",
-      "exMode": "Mode",
-      "exValueMode": "Value",
-      "exRegexMode": "Regex",
-      "exLabelMode": "Label",
-      "exLabelField": "Label",
-      "exValueField": "Value",
-      "exPatternField": "Pattern",
-      "exAny": "any",
-      "exAdd": "Add",
-      "scoringTitle": "Scoring",
-      "noExclusions": "No exclusions yet.",
-      "recomputeNote": "Saving recomputes all fingerprints (a Duplicates Finder run).",
-      "reset": "Reset"
     },
     "caseAction": {
       "title": "Assets → case",
@@ -5905,11 +5861,15 @@
       "reindexStarted": "Reindex started",
       "reindexFailed": "Failed to start reindex",
       "recalibrateStarted": "Recalculation scheduled",
-      "recalibrateFailed": "Failed to schedule recalculation"
+      "recalibrateFailed": "Failed to schedule recalculation",
+      "vectors": "Vectors",
+      "queued": "Queued",
+      "model": "Model",
+      "worker": "Worker",
+      "workerUp": "running",
+      "workerDown": "not running",
+      "workerDownHint": "No worker is serving the embedding queue right now, so nothing queued would be embedded. Start the worker, then reindex."
     }
-  },
-  "fingerprints": {
-    "tabTune": "Tune correlation"
   },
   "harness": {
     "title": "Harness AI Autopilot",
@@ -6420,7 +6380,6 @@
         "investigations": "Inquiries and cases",
         "detectionConfig": "Detection configuration",
         "detectorAuthoring": "Detector authoring",
-        "duplicateReview": "Duplicate review",
         "knowledge": "Memory and glossary",
         "alerts": "Operator alerts",
         "corpusHygiene": "Delete findings and assets",
@@ -6675,154 +6634,9 @@
     "startBlankDescription": "Begin with an empty notebook and write augment() from scratch.",
     "templateFallbackDescription": "A worked augmentation notebook."
   },
-  "review": {
-    "title": "Duplicate review",
-    "subtitle": "Assets that look like the same thing, grouped by why they matched.",
-    "loadFailed": "Could not load the review queue.",
-    "empty": "Nothing to review. No assets have been matched to each other yet.",
-    "emptyHint": "Run a scan, or lower the match threshold in tuning.",
-    "retry": "Try again",
-    "back": "Back",
-    "band": {
-      "title": "Where the matches stand",
-      "autoConfirmed": "Above your merge cutoff",
-      "needsReview": "Needs your review",
-      "rejected": "Below your review cutoff",
-      "caption": "Move a cutoff and every number on this page follows."
-    },
-    "hero": {
-      "eyebrow": "Needs your review",
-      "pairsRemaining": "pairs remaining",
-      "ofTotal": "of {{total}} matched pairs",
-      "allDoneHint": "Every matched pair in this band has been decided.",
-      "duplicateRate": "Duplicate rate",
-      "assetsAffected": "{{affected}} of {{total}} assets"
-    },
-    "patterns": {
-      "title": "Work by pattern",
-      "clusters": "{{count}} clusters",
-      "avg": "avg {{score}}",
-      "undecided": "{{count}} left",
-      "capped": "showing {{shown}} of {{total}} pairs",
-      "noneInBand": "No pairs in the current cutoff band.",
-      "family": {
-        "SHARED_LABELS": "Shared values",
-        "PHONETIC": "Similar spelling",
-        "IDENTICAL_CONTENT": "Identical content",
-        "NEAR_DUPLICATE_TEXT": "Repeated text"
-      },
-      "rule": {
-        "THRESHOLD": "cutoff candidate",
-        "EXCLUSION": "rule candidate",
-        "MERGE": "no judgement needed",
-        "JUDGEMENT": "needs judgement"
-      },
-      "shape": {
-        "clique": "every asset matches every other",
-        "star": "one asset matches all the rest",
-        "chain": "matches form a line; the ends do not match",
-        "bridge": "two tight groups joined by one weak link",
-        "partial": "some members match, others do not",
-        "pair": "two assets",
-        "mixed": "mixed shapes"
-      },
-      "miscLabel": "Everything else",
-      "clustersOne": "1 cluster",
-      "undecidedOne": "1 left"
-    },
-    "histogram": {
-      "title": "Score distribution",
-      "reviewCutoff": "review",
-      "mergeCutoff": "merge",
-      "hint": "Drag a cutoff. Nothing is saved until you say so.",
-      "save": "Save cutoffs",
-      "saving": "Saving…",
-      "saved": "Saved. A recompute is running.",
-      "saveHint": "Saving re-scores the whole corpus.",
-      "unsaved": "Unsaved — this view only"
-    },
-    "sources": {
-      "title": "Where duplicates come from",
-      "caption": "Nodes are systems, not assets. Thickness is pair count.",
-      "concentrated": "{{percent}}% of pairs run between two systems — that is a findable cause.",
-      "spread": "Pairs are spread evenly across systems, which more often points at the matcher than at the data.",
-      "none": "No cross-source matches yet.",
-      "withinOne": "{{percent}}% of pairs are inside “{{source}}” alone — that points at how this one system ingests or deduplicates, not at an integration.",
-      "within": "Inside {{source}}",
-      "openDetail": "See where they come from",
-      "colSystems": "Systems",
-      "colKind": "Kind",
-      "colPairs": "Pairs",
-      "colAssets": "Assets",
-      "colShare": "Share",
-      "kindInternal": "Inside one system",
-      "kindCross": "Between two systems",
-      "kindInternalHint": "Both assets in the pair live in the same source. That points at how this one system ingests or deduplicates.",
-      "kindCrossHint": "The two assets come from different sources. That points at the integration between them.",
-      "iconHint": "{{name}} — {{type}} connector",
-      "detailTitle": "Where duplicates come from",
-      "openPairs": "Review these pairs",
-      "clearFilter": "clear",
-      "clickToFilter": "Click to show only these pairs",
-      "clickToClear": "Click to stop filtering by this",
-      "tooltipStats": "{{pairs}} pairs · {{assets}} assets · {{share}}% of all pairs"
-    },
-    "clusters": {
-      "title": "Clusters in this pattern",
-      "subtitle": "For checking the rule above, not for grinding through.",
-      "empty": "No clusters match these filters.",
-      "showing": "Showing {{shown}} of {{total}}",
-      "colCluster": "Cluster",
-      "colShape": "Shape",
-      "colUndecided": "Undecided",
-      "colScore": "Top score",
-      "colLabels": "Labels",
-      "assets": "assets",
-      "purpose": "A cluster is a group of assets the engine joined together transitively. Use this to sanity-check the rule above: a cluster far larger than you expect usually means one weak link chained two unrelated groups, and the top score tells you how strong its strongest pair is."
-    },
-    "bulk": {
-      "undoLog": "Undo log",
-      "applied": "Applied to {{count}} pairs. Reversible from the undo log.",
-      "pairsAffected": "pairs",
-      "clustersAffected": "clusters",
-      "assetsAffected": "assets",
-      "before": "Before",
-      "after": "After",
-      "confirmAll": "Confirm all in band"
-    },
-    "exclude": {
-      "action": "Stop matching on these values",
-      "title": "Stop the template from driving matches",
-      "intro": "These assets share the same passage of text. The values inside it are what make them match documents elsewhere — excluding them stops that, everywhere, from the next scan on.",
-      "impact": "{{pairs}} matched pairs in other patterns rest on one of these {{values}} values. This does not change the pairs in this pattern: those come from the repeated text itself, and are recorded as not-duplicates.",
-      "assets": "in {{count}} assets",
-      "none": "Nothing left to exclude: no value in this group appears in more than one asset, or a rule already covers it. The pairs can still be recorded as not duplicates.",
-      "capped": "Showing the {{shown}} widest of {{total}} values.",
-      "recomputeNote": "Writes instance-wide exclusion rules and re-scores the corpus. Reversible from the undo log.",
-      "apply": "Exclude {{count}} values",
-      "applyNone": "Record as not duplicates",
-      "cancel": "Cancel",
-      "applied": "{{rules}} exclusion rules written, {{pairs}} pairs decided. A recompute is running."
-    },
-    "undo": {
-      "title": "Recent actions",
-      "empty": "Nothing to undo yet.",
-      "undo": "Undo",
-      "undone": "Undone",
-      "stale": "The index was rebuilt after this action, so it can no longer be reversed cleanly.",
-      "pairs": "{{count}} pairs",
-      "done": "Reverted {{count}} decisions."
-    },
-    "pair": {
-      "eyebrow": "Match weight",
-      "noValues": "No comparable values.",
-      "notFound": "That pair is no longer in the review queue.",
-      "alreadyDecided": "Already decided: {{verdict}}",
-      "staleVerdict": "This pair has been re-scored since it was decided.",
-      "remaining": "{{count}} left in this pattern",
-      "queueClear": "Nothing left to review in this pattern."
-    },
-    "waterfall": {
+  "duplicates": {
+    "match": {
+      "weight": "Match weight",
       "title": "Why it scored {{score}}",
       "caption": "The bars add up to the number above. Nothing is hidden in a blend.",
       "perfect": "Perfect match = {{value}}",
@@ -6833,24 +6647,15 @@
       "drift": "The label profile and the scorer disagree; the reference line shows by how much.",
       "tooltip": "weight {{weight}} × {{count}} values"
     },
-    "ego": {
-      "title": "This cluster",
-      "titleLinked": "Linked documents",
-      "linkedCaption": "These two are not joined into a cluster: no link here reaches your merge cutoff. Shown instead are the documents matched to either of them.",
-      "linkedMember": "linked",
-      "caption": "One link holds these two groups together. Cutting it splits the cluster in two.",
-      "weak": "cut point",
-      "truncated": "{{count}} more not shown",
-      "noCluster": "These two are not part of a larger cluster.",
-      "single": "Nothing to split — this cluster is just these two assets.",
-      "noBridge": "No single link holds this cluster together, so cutting one edge will not separate these two.",
-      "minWeight": "min",
-      "seed": "under review",
-      "member": "cluster member",
-      "link": "link",
-      "linkHint": "How strongly these two match. Weak links are where a cluster should usually be cut.",
-      "openAsset": "Open asset",
-      "cutHint": "The only link joining these two groups. Its score says how strong that match is — a high score means cutting it is a real judgement call, not an obvious one."
+    "values": {
+      "title": "The values behind this match",
+      "colLabel": "Label",
+      "colContribution": "Contributed",
+      "colShared": "Shared values",
+      "weight": "weight {{weight}}",
+      "noneShared": "nothing shared",
+      "whereElse": "Where else this value appears",
+      "none": "No comparable values."
     },
     "lineage": {
       "path": "Shared upstream",
@@ -6869,153 +6674,78 @@
         "CONNECTED_OTHER": "connected upstream",
         "DISCONNECTED": "nothing connects them",
         "UNKNOWN": "unknown"
+      }
+    },
+    "settings": {
+      "title": "How duplicates are found",
+      "subtitle": "Every pair of assets gets a score from what they have in common. The score alone decides: there is nothing to review.",
+      "loadFailed": "The settings could not be loaded.",
+      "saved": "Saved. Checking every asset again in the background.",
+      "savedOff": "Saved. It takes effect when duplicate detection is turned back on.",
+      "saveFailed": "The settings could not be saved.",
+      "save": "Save and re-check",
+      "saveOff": "Save",
+      "reset": "Undo changes",
+      "note": "Saving checks every asset again. Duplicates stay visible while it runs.",
+      "noteOff": "Duplicate detection is off, so changes wait until it is turned back on.",
+      "readOnly": "You can see these settings but not change them.",
+      "lastCheck": "Last check {{when}}",
+      "neverChecked": "Not checked yet",
+      "pairs": "Matching pairs: {{count}}",
+      "groups": "Duplicate groups: {{count}}",
+      "checkNow": "Check again now",
+      "checking": "Checking…",
+      "checkFailed": "The check could not be started.",
+      "spellingNeedsValues": "Needs shared values.",
+      "textNeedsEmbeddings": "Has no effect while embeddings are off. Open AI & Models.",
+      "strictness": {
+        "title": "How strict",
+        "strict": "Strict",
+        "strictHint": "Only near-certain duplicates. Some real ones are missed.",
+        "balanced": "Balanced",
+        "balancedHint": "Most of what identifies them has to match. The default.",
+        "loose": "Loose",
+        "looseHint": "Finds more, including pairs that only look alike.",
+        "custom": "Custom: duplicate from {{duplicate}}%, related from {{related}}% (see Advanced)."
       },
-      "escalateEyebrow": "Worth chasing"
-    },
-    "actions": {
-      "confirm": "Confirm",
-      "split": "Split the cluster here",
-      "unsure": "Unsure, next",
-      "unsureHint": "Routes this pair to a second look. Forcing a yes or no here produces bad decisions.",
-      "case": "Add to case",
-      "inquiry": "Create inquiry watch",
-      "confirmed": "Confirmed. Reversible from the undo log.",
-      "splitDone": "Split. Later scans will not rejoin these.",
-      "unsureDone": "Marked unsure.",
-      "failed": "That did not save — the pair is back in the queue.",
-      "inquiryTitle": "Watch for what {{a}} and {{b}} share",
-      "reject": "Not a duplicate",
-      "rejected": "Recorded as not a duplicate.",
-      "causeTitle": "What made these match",
-      "causeDominant": "Mostly “{{label}}” — it carries {{percent}}% of the score at weight {{weight}}.",
-      "causeSpread": "No single value drove this; the score is spread across {{count}} labels.",
-      "causeSimilar": "The same combination produced {{count}} other pairs.",
-      "fixWeight": "Lower “{{label}}” weight",
-      "fixExclude": "Stop matching on these values",
-      "fixApplied": "Applied. A recompute is running.",
-      "fixSkip": "Just reject",
-      "causeHolders": "in {{count}} documents",
-      "causePickHint": "Ticked: values found in more documents than these two. A value on every document of its kind (a letterhead, your own bank account) says nothing about whether two of them are the same."
-    },
-    "keys": {
-      "legend": "Shortcuts",
-      "confirm": "confirm",
-      "split": "split",
-      "unsure": "unsure",
-      "case": "case",
-      "inquiry": "inquiry",
-      "back": "back",
-      "reject": "not a duplicate"
-    },
-    "filters": {
-      "all": "All"
-    },
-    "rebuild": "Build the index",
-    "rebuilding": "Building…",
-    "rebuildHint": "Rolls up correlation data that has already been scanned. It does not re-scan anything.",
-    "rebuildDone": "Index built: {{pairs}} pairs across {{patterns}} patterns.",
-    "rebuildEmpty": "Nothing to roll up yet — no assets have been matched to each other.",
-    "index": {
-      "vectors": "Vectors",
-      "queued": "Queued",
-      "model": "Model",
-      "worker": "Worker",
-      "workerUp": "running",
-      "workerDown": "not running",
-      "workerDownHint": "No worker is serving the embedding queue right now, so nothing queued would be embedded. Start the worker, then reindex.",
-      "dupTitle": "Duplicate index",
-      "dupPairs": "Pairs",
-      "dupPatterns": "Patterns",
-      "dupBuilt": "Built",
-      "dupNever": "never",
-      "dupRebuild": "Rebuild",
-      "dupRebuilding": "Rebuilding…",
-      "dupHint": "Rolled up from correlation data on every scan. Rebuild only if this looks stale.",
-      "dupLineage": "Lineage",
-      "dupLineageNone": "no coverage"
-    },
-    "decisions": {
-      "title": "Decisions",
-      "tabQueue": "Review queue",
-      "tabDecisions": "Decisions",
-      "subtitle": "What you have judged, and what became of it.",
-      "empty": "Nothing decided yet.",
-      "emptyHint": "Decisions you take in the queue collect here, so you can check them or act on them later.",
-      "filterAll": "All",
-      "filterUnactioned": "Went nowhere yet",
-      "unactionedHint": "Confirmed as duplicates but never taken into a case or an inquiry watch.",
-      "byAgent": "agent",
-      "byOperator": "you",
-      "agentShare": "{{count}} decided by an agent",
-      "inCase": "in a case",
-      "inInquiry": "in an inquiry watch",
-      "nowhere": "not used yet",
-      "selected": "{{count}} selected",
-      "selectAll": "Select every decision on this page",
-      "clear": "Clear",
-      "toCase": "Add to case",
-      "toInquiry": "Open inquiry watch",
-      "reopen": "Reopen",
-      "reopened": "Back in the queue.",
-      "staleHint": "Re-scored since you decided. Worth another look.",
-      "inquiryDone": "Inquiry Watch “{{title}}” opened with {{count}} matches.",
-      "verdict": {
-        "CONFIRMED": "Duplicate",
-        "REJECTED": "Not a duplicate",
-        "UNSURE": "Unsure",
-        "SPLIT": "Split"
+      "matches": {
+        "title": "What counts",
+        "matchIdentical": "Identical files",
+        "matchIdenticalHint": "The same bytes, whatever the name or place.",
+        "matchValues": "Shared values",
+        "matchValuesHint": "Detected values two assets have in common, such as an IBAN, an email address or a name.",
+        "matchSpelling": "Similar spelling",
+        "matchSpellingHint": "Also values that only look or sound alike, such as Meier and Meyer.",
+        "matchRepeatedText": "Repeated text",
+        "matchRepeatedTextHint": "Passages that say the same almost word for word."
       },
-      "colPair": "Pair",
-      "colVerdict": "Decision",
-      "colScore": "Score",
-      "colPattern": "Pattern",
-      "colOutcome": "Used in",
-      "colDecided": "Decided",
-      "view": "Open the pair"
-    },
-    "values": {
-      "title": "The values behind this match",
-      "colLabel": "Label",
-      "colContribution": "Contributed",
-      "colShared": "Shared values",
-      "weight": "weight {{weight}}",
-      "noneShared": "nothing shared",
-      "whereElse": "Where else this value appears"
-    },
-    "pairs": {
-      "title": "Pairs to review",
-      "showing": "{{shown}} shown of {{total}} undecided",
-      "colPair": "Pair",
-      "colScore": "Score",
-      "colLineage": "Lineage",
-      "review": "Review this pair",
-      "empty": "No undecided pairs here",
-      "emptyHint": "Everything in this band has been decided, or the filters exclude it.",
-      "colMatchedOn": "Matched on",
-      "colValues": "Values that matched"
-    },
-    "backToPatterns": "Back to patterns",
-    "backToPattern": "Back to pattern",
-    "explore": {
-      "tab": "Explore",
-      "pattern": "Pattern",
-      "allPatterns": "All patterns",
-      "patternOption": "{{name}} · {{count}}",
-      "family": "Kind of match",
-      "allFamilies": "Every kind",
-      "score": "Score",
-      "scoreAny": "Any score",
-      "score_review": "Worth a look (from {{score}})",
-      "score_merge": "Likely the same (from {{score}})",
-      "review": "Review",
-      "review_any": "Every pair not ruled apart",
-      "review_open": "Not reviewed yet",
-      "review_confirmed": "Confirmed the same",
-      "source": "Source",
-      "allSources": "All sources",
-      "reset": "Reset filters",
-      "allDuplicates": "All duplicates",
-      "openPattern": "Explore"
+      "ignore": {
+        "title": "Ignore these",
+        "hint": "Values that say nothing about an asset, such as “null” or your own company name.",
+        "kind": "What to ignore",
+        "value": "Exact value",
+        "regex": "Pattern (regex)",
+        "label": "Whole label",
+        "whichLabel": "Which label",
+        "anyLabel": "In any label",
+        "add": "Add",
+        "remove": "Stop ignoring {{rule}}"
+      },
+      "advanced": {
+        "title": "Advanced",
+        "duplicateMin": "Duplicate from",
+        "duplicateMinHint": "From this score two assets are the same thing and are grouped.",
+        "relatedMin": "Related from",
+        "relatedMinHint": "From this score two assets are shown as sharing values.",
+        "common": "Too common",
+        "commonHint": "Ignore a value or passage found in more assets than this. {{max}} at most, to protect the database.",
+        "weights": "Weight per label",
+        "weightsHint": "How much a shared value of this label counts. 0 ignores the label in the score.",
+        "defaultWeight": "Every other label",
+        "defaultWeightHint": "For labels without a weight of their own.",
+        "noLabels": "No labels in the data yet.",
+        "unused": "not in the data"
+      }
     }
   },
   "seo": {
@@ -7174,36 +6904,6 @@
       "ogTitle": "Cases — Investigations | Classifyre",
       "ogDescription": "Investigations with evidence on a case board, and inquiry watches."
     },
-    "duplicates": {
-      "title": "Duplicate Review — Find Copies Across All Sources",
-      "description": "Find assets that look like the same thing — grouped by shared fingerprint values and match reason. Review clusters, compare pairs, tune correlation and track every decision.",
-      "ogTitle": "Duplicate Review — Clusters & Pairs | Classifyre",
-      "ogDescription": "Near-duplicates by shared values and fingerprints — clusters, pairs and tuning for the whole workspace."
-    },
-    "duplicatesDecisions": {
-      "title": "Duplicate Decisions — Resolution History & Case Use",
-      "description": "Audit every duplicate decision — kept, dismissed or escalated — and see whether each was used in a case or an inquiry watch. The full history of duplicate review for this workspace.",
-      "ogTitle": "Duplicate Decisions — Resolution History | Classifyre",
-      "ogDescription": "Every duplicate decision taken and where it was used — cases and inquiry watches."
-    },
-    "duplicatePair": {
-      "title": "Duplicate Pair — Compare Two Assets Side by Side",
-      "description": "Why two assets matched: shared fingerprint values, similarity score and snippet comparison. Confirm as duplicate or dismiss — every decision is audited and can feed cases.",
-      "ogTitle": "Duplicate Pair — Why Two Assets Matched | Classifyre",
-      "ogDescription": "Shared values, similarity and evidence for one duplicate pair — confirm or dismiss."
-    },
-    "duplicatePattern": {
-      "title": "Duplicate Pattern — Clustered by Shared Reason",
-      "description": "One duplicate pattern and the asset cluster behind it: every pair that matched for the same shared value or fingerprint, grouped for bulk review and case action.",
-      "ogTitle": "Duplicate Pattern — Cluster by Reason | Classifyre",
-      "ogDescription": "All pairs that matched for the same shared value — review the cluster together."
-    },
-    "duplicateTune": {
-      "title": "Tuning — Weights, Thresholds & Fingerprint Health",
-      "description": "Tune duplicate detection: per-label weights, related and duplicate thresholds, default weight and semantic index health. Saving recomputes fingerprints for the whole workspace.",
-      "ogTitle": "Tuning — Duplicate Detection Settings | Classifyre",
-      "ogDescription": "Label weights, thresholds and index health for fingerprint-based duplicate detection."
-    },
     "settings": {
       "title": "Settings — Workspace, Agents & AI Configuration",
       "description": "Configure this workspace: language and time defaults, instance version, AI providers, Harness autopilot, embedding, MCP servers and export/import. All settings are workspace-scoped.",
@@ -7294,12 +6994,6 @@
         }
       }
     },
-    "fingerprints": {
-      "title": "Fingerprints — Evidence Correlations & Shared Values",
-      "description": "Evidence fingerprints that connect assets sharing the same findings — emails, phones, identifiers and more. Search the graph, filter by source and exclude noise while duplicates recompute in the background.",
-      "ogTitle": "Fingerprints — Evidence Correlations | Classifyre",
-      "ogDescription": "Assets linked by shared finding values — fingerprints, graph and correlation tuning."
-    },
     "harness": {
       "title": "Harness AI — Autopilot Control Plane",
       "description": "Autonomous control plane for the AI autopilot: agents that triage findings, build cases and draft hypotheses after every scan. Review activity, runs, memory, system brief and configuration.",
@@ -7319,12 +7013,6 @@
       "description": "Classifyre documentation — how the app works, section by section: connect Confluence, Jira, SharePoint and more, run scans, triage findings, dedupe assets and investigate with the AI autopilot.",
       "ogTitle": "Documentation — Connect, Scan & Investigate | Classifyre",
       "ogDescription": "Connect sources, scan them, review findings and investigate what matters — with an AI autopilot doing the legwork. Guides for every workflow."
-    },
-    "duplicatesExplore": {
-      "title": "Explore Duplicates — Every Copy on One Canvas",
-      "description": "See duplicate review’s pairs on a canvas: which documents gather the most copies, which sources they cross, and what else ties them. Filter by pattern, kind of match, score, review state and source, and dive into any document.",
-      "ogTitle": "Explore Duplicates | Classifyre",
-      "ogDescription": "Every duplicate, or the ones a filter picks, on one canvas — and a way into each document."
     },
     "dataProducts": {
       "title": "Data Products",

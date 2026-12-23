@@ -16,17 +16,22 @@
 import * as runtime from '../runtime';
 import type {
   AddExclusionDto,
+  AssetPairResponseDto,
   CaseActionRequestDto,
   CaseActionResponseDto,
   CorrelationConfigResponseDto,
   CorrelationGraphResponseDto,
+  CorrelationStatusResponseDto,
   RecomputeCorrelationResponseDto,
+  ScheduleCorrelationResponseDto,
   UpdateCorrelationConfigDto,
   ValueOccurrencesResponseDto,
 } from '../models/index';
 import {
     AddExclusionDtoFromJSON,
     AddExclusionDtoToJSON,
+    AssetPairResponseDtoFromJSON,
+    AssetPairResponseDtoToJSON,
     CaseActionRequestDtoFromJSON,
     CaseActionRequestDtoToJSON,
     CaseActionResponseDtoFromJSON,
@@ -35,8 +40,12 @@ import {
     CorrelationConfigResponseDtoToJSON,
     CorrelationGraphResponseDtoFromJSON,
     CorrelationGraphResponseDtoToJSON,
+    CorrelationStatusResponseDtoFromJSON,
+    CorrelationStatusResponseDtoToJSON,
     RecomputeCorrelationResponseDtoFromJSON,
     RecomputeCorrelationResponseDtoToJSON,
+    ScheduleCorrelationResponseDtoFromJSON,
+    ScheduleCorrelationResponseDtoToJSON,
     UpdateCorrelationConfigDtoFromJSON,
     UpdateCorrelationConfigDtoToJSON,
     ValueOccurrencesResponseDtoFromJSON,
@@ -60,6 +69,11 @@ export interface CorrelationControllerOccurrencesRequest {
     label?: string;
     value?: string;
     valueHash?: string;
+}
+
+export interface CorrelationControllerPairRequest {
+    aId: string;
+    bId: string;
 }
 
 export interface CorrelationControllerRecomputeRequest {
@@ -158,7 +172,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Correlation tuning: per-label weights (dynamic) + match thresholds
+     * Duplicate settings: what counts as a match, thresholds, label weights
      */
     async correlationControllerGetConfigRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CorrelationConfigResponseDto>> {
         const queryParameters: any = {};
@@ -179,7 +193,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Correlation tuning: per-label weights (dynamic) + match thresholds
+     * Duplicate settings: what counts as a match, thresholds, label weights
      */
     async correlationControllerGetConfig(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CorrelationConfigResponseDto> {
         const response = await this.correlationControllerGetConfigRaw(initOverrides);
@@ -187,7 +201,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Corpus-wide duplicate work is served by /correlation/review/_* instead, from pre-aggregated rollups.
+     * Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Explore draws matching pairs across the workspace, bounded.
      * Correlation (\"evidence fingerprints\") graph for ONE asset or ONE source
      */
     async correlationControllerGraphRaw(requestParameters: CorrelationControllerGraphRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CorrelationGraphResponseDto>> {
@@ -217,7 +231,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Corpus-wide duplicate work is served by /correlation/review/_* instead, from pre-aggregated rollups.
+     * Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Explore draws matching pairs across the workspace, bounded.
      * Correlation (\"evidence fingerprints\") graph for ONE asset or ONE source
      */
     async correlationControllerGraph(requestParameters: CorrelationControllerGraphRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CorrelationGraphResponseDto> {
@@ -267,6 +281,51 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
+     * Why two assets match: the score, its breakdown, their lineage
+     */
+    async correlationControllerPairRaw(requestParameters: CorrelationControllerPairRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AssetPairResponseDto>> {
+        if (requestParameters['aId'] == null) {
+            throw new runtime.RequiredError(
+                'aId',
+                'Required parameter "aId" was null or undefined when calling correlationControllerPair().'
+            );
+        }
+
+        if (requestParameters['bId'] == null) {
+            throw new runtime.RequiredError(
+                'bId',
+                'Required parameter "bId" was null or undefined when calling correlationControllerPair().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/correlation/pairs/{aId}/{bId}`;
+        urlPath = urlPath.replace(`{${"aId"}}`, encodeURIComponent(String(requestParameters['aId'])));
+        urlPath = urlPath.replace(`{${"bId"}}`, encodeURIComponent(String(requestParameters['bId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => AssetPairResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Why two assets match: the score, its breakdown, their lineage
+     */
+    async correlationControllerPair(requestParameters: CorrelationControllerPairRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AssetPairResponseDto> {
+        const response = await this.correlationControllerPairRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Recompute correlation for a single asset (on demand)
      */
     async correlationControllerRecomputeRaw(requestParameters: CorrelationControllerRecomputeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<RecomputeCorrelationResponseDto>> {
@@ -300,6 +359,35 @@ export class CorrelationApi extends runtime.BaseAPI {
      */
     async correlationControllerRecompute(requestParameters: CorrelationControllerRecomputeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RecomputeCorrelationResponseDto> {
         const response = await this.correlationControllerRecomputeRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Check every asset for duplicates again, in the background
+     */
+    async correlationControllerRecomputeAllRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ScheduleCorrelationResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/correlation/recompute`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ScheduleCorrelationResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Check every asset for duplicates again, in the background
+     */
+    async correlationControllerRecomputeAll(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ScheduleCorrelationResponseDto> {
+        const response = await this.correlationControllerRecomputeAllRaw(initOverrides);
         return await response.value();
     }
 
@@ -341,7 +429,36 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update correlation tuning and schedule a full recompute (logged)
+     * How many duplicates there are and when they were last checked
+     */
+    async correlationControllerStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CorrelationStatusResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/correlation/status`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CorrelationStatusResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * How many duplicates there are and when they were last checked
+     */
+    async correlationControllerStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CorrelationStatusResponseDto> {
+        const response = await this.correlationControllerStatusRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Update duplicate settings and schedule a full recompute
      */
     async correlationControllerUpdateConfigRaw(requestParameters: CorrelationControllerUpdateConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CorrelationConfigResponseDto>> {
         if (requestParameters['updateCorrelationConfigDto'] == null) {
@@ -372,7 +489,7 @@ export class CorrelationApi extends runtime.BaseAPI {
     }
 
     /**
-     * Update correlation tuning and schedule a full recompute (logged)
+     * Update duplicate settings and schedule a full recompute
      */
     async correlationControllerUpdateConfig(requestParameters: CorrelationControllerUpdateConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CorrelationConfigResponseDto> {
         const response = await this.correlationControllerUpdateConfigRaw(requestParameters, initOverrides);

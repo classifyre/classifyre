@@ -455,14 +455,13 @@ export function withMarks(
   };
 }
 
-/** One pair of duplicate review, as the duplicates map reads it. */
+/** One matching pair, as the duplicates map reads it. */
 export interface DuplicatePairRow {
   a_id: string;
   b_id: string;
   /** SHARED_LABELS, PHONETIC, IDENTICAL_CONTENT or NEAR_DUPLICATE_TEXT. */
   family: string;
   weighted: number;
-  verdict: string | null;
 }
 
 /** The scorer's edge for a pair matched on values. */
@@ -543,8 +542,7 @@ export function pickDuplicateHubs(
 
 /**
  * The drawn pairs as two walks, "same as" and "shared values", with the
- * reason duplicate review gives: identical content, repeated text (confirmed
- * or with its score), or what the scorer says of a pair matched on values.
+ * reason they match: identical content, repeated text, or what the scorer says of a pair matched on values.
  */
 export function duplicateWalks(
   pairs: DuplicatePairRow[],
@@ -563,13 +561,8 @@ export function duplicateWalks(
     let kind: 'duplicates' | 'similar' = 'duplicates';
     let relationType: string;
     if (p.family === 'IDENTICAL_CONTENT') relationType = 'identical_content';
-    else if (p.family === 'NEAR_DUPLICATE_TEXT') {
-      relationType =
-        p.verdict === 'CONFIRMED' ? 'repeated_text_confirmed' : 'repeated_text';
-    } else if (p.verdict === 'CONFIRMED') {
-      // A reviewer's word outranks the score: it is the same, whatever it shares.
-      relationType = 'confirmed_duplicate';
-    } else {
+    else if (p.family === 'NEAR_DUPLICATE_TEXT') relationType = 'repeated_text';
+    else {
       relationType = edge?.relation_type ?? 'related';
       if (relationType !== 'likely_duplicate') kind = 'similar';
     }
@@ -608,58 +601,4 @@ export function duplicateWalks(
     { kind: 'duplicates', result: walks.duplicates },
     { kind: 'similar', result: walks.similar },
   ];
-}
-
-/** Duplicate review's verdict for a pair, keyed by `pairKey`. */
-export type PairVerdicts = ReadonlyMap<string, string>;
-
-/**
- * What duplicate review decided, on every "same as" and "shared values"
- * line: confirmed, unsure, or nothing yet. A pair someone ruled apart (or
- * split) is not the same, whatever the scorer says, so its line goes, and so
- * does a neighbour only that line brought.
- */
-export function withReview(
-  view: ExploreNeighbourhoodResponseDto,
-  verdicts: PairVerdicts,
-): ExploreNeighbourhoodResponseDto {
-  let dropped = false;
-  const edges: ExploreEdgeDto[] = [];
-  for (const e of view.edges) {
-    const paired =
-      (e.kind === 'duplicates' || e.kind === 'similar') &&
-      e.fromType === 'asset' &&
-      e.toType === 'asset';
-    if (!paired) {
-      edges.push(e);
-      continue;
-    }
-    const verdict = verdicts.get(pairKey(e.fromId, e.toId));
-    if (verdict === 'REJECTED' || verdict === 'SPLIT') {
-      dropped = true;
-      continue;
-    }
-    edges.push({
-      ...e,
-      review: verdict === 'CONFIRMED' || verdict === 'UNSURE' ? verdict : null,
-    });
-  }
-  if (!dropped) return { ...view, edges };
-  const tied = new Set(edges.flatMap((e) => [e.fromId, e.toId]));
-  const nodes = view.nodes.filter((n) => n.side === 'seed' || tied.has(n.id));
-  return { ...view, nodes, edges, counts: countKinds(nodes, edges) };
-}
-
-/** The asset pairs of a view's "same as" and "shared values" lines. */
-export function reviewedPairs(
-  view: ExploreNeighbourhoodResponseDto,
-): Array<[string, string]> {
-  return view.edges
-    .filter(
-      (e) =>
-        (e.kind === 'duplicates' || e.kind === 'similar') &&
-        e.fromType === 'asset' &&
-        e.toType === 'asset',
-    )
-    .map((e) => (e.fromId < e.toId ? [e.fromId, e.toId] : [e.toId, e.fromId]));
 }

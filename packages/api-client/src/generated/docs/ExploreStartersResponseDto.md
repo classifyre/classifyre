@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `lineage` | [Array&lt;ExploreLineageStarterDto&gt;](ExploreLineageStarterDto.md)
-`patterns` | [Array&lt;ExplorePatternStarterDto&gt;](ExplorePatternStarterDto.md)
+`groups` | [Array&lt;ExploreGroupStarterDto&gt;](ExploreGroupStarterDto.md)
 `links` | [Array&lt;ExploreLinkStarterDto&gt;](ExploreLinkStarterDto.md)
 
 ## Example
@@ -18,7 +18,7 @@ import type { ExploreStartersResponseDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "lineage": null,
-  "patterns": null,
+  "groups": null,
   "links": null,
 } satisfies ExploreStartersResponseDto
 

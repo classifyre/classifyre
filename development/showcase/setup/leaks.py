@@ -145,10 +145,6 @@ def cases() -> None:
           "Both handle personal data without an agreement, and their liability is not limited.")])
 
 
-def copies() -> None:
-    ws.not_copies("legal/contracts", "Two contracts from one template, not a copy.")
-
-
 def checks() -> None:
     ws.quality(f"{CRM}.customers", [
         {"name": "Each customer appears once", "dimension": "uniqueness", "type": "library", "metric": "duplicateValues",
@@ -179,4 +175,4 @@ def meaning() -> None:
 
 
 if __name__ == "__main__":
-    steps(globals(), ["create", "sources", "govern", "questions", "cases", "copies", "checks", "meaning", "activity"])
+    steps(globals(), ["create", "sources", "govern", "questions", "cases", "checks", "meaning", "activity"])

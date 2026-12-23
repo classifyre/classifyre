@@ -108,14 +108,12 @@ describe('ExploreService.neighbourhood', () => {
         b_id: 'x',
         family: 'IDENTICAL_CONTENT',
         weighted: 1,
-        verdict: null,
       },
       {
         a_id: 'hub',
         b_id: 'y',
         family: 'NEAR_DUPLICATE_TEXT',
         weighted: 0.9,
-        verdict: null,
       },
     ] as never;
 
@@ -253,10 +251,10 @@ describe('ExploreService.neighbourhood', () => {
     ]);
   });
 
-  it('adds repeated-text pairs from duplicate review as "same as"', async () => {
+  it('adds repeated-text pairs as "same as"', async () => {
     const h = harness();
     h.prisma.$queryRaw.mockResolvedValueOnce([
-      { a_id: 'a', b_id: 'b', weighted: 0.92, verdict: 'CONFIRMED' },
+      { a_id: 'a', b_id: 'b', weighted: 0.92 },
     ]);
 
     const view = await h.service.neighbourhood({
@@ -269,15 +267,10 @@ describe('ExploreService.neighbourhood', () => {
       expect.objectContaining({
         id: 'px:a:b',
         kind: 'duplicates',
-        relationType: 'repeated_text_confirmed',
+        relationType: 'repeated_text',
         confidence: 0.92,
       }),
     ]);
-    // Pairs ruled not the same never come back.
-    const sql = (h.prisma.$queryRaw.mock.calls[0] as unknown[])[0] as {
-      strings: string[];
-    };
-    expect(sql.strings.join('?')).toContain("NOT IN ('REJECTED', 'SPLIT')");
   });
 
   it('caps depth at six hops', async () => {

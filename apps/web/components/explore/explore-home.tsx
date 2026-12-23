@@ -25,7 +25,6 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
-import { patternName } from "@/components/review/review-format";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { getAssetKindIcon } from "@/lib/asset-kind";
@@ -105,7 +104,7 @@ export function ExploreHome({
   const [views, setViews] = React.useState<ExploreViewDto[] | null>(null);
   React.useEffect(() => {
     let live = true;
-    api.explore.exploreControllerStarters().then((res) => live && setStarters(res)).catch(() => live && setStarters({ lineage: [], patterns: [], links: [] }));
+    api.explore.exploreControllerStarters().then((res) => live && setStarters(res)).catch(() => live && setStarters({ lineage: [], groups: [], links: [] }));
     api.explore.exploreControllerListViews().then((res) => live && setViews(res)).catch(() => live && setViews([]));
     return () => {
       live = false;
@@ -162,13 +161,13 @@ export function ExploreHome({
           pickable: true,
         })) ?? null,
       duplicates:
-        starters?.patterns.slice(0, rowLimit).map((p) => ({
-          key: p.patternKey,
-          assetIds: p.pair.map((a) => a.id),
+        starters?.groups.slice(0, rowLimit).map((g) => ({
+          key: g.id,
+          assetIds: g.assets.map((a) => a.id),
           view: "duplicates" as const,
-          name: `${p.pair[0]?.name ?? ""} ↔ ${p.pair[1]?.name ?? ""}`,
-          sub: patternName(p, t(`review.patterns.family.${p.family}` as TranslationKey), t("review.patterns.miscLabel")),
-          signal: t("explore.home.pairs", { count: p.pairCount }),
+          name: g.assets.slice(0, 2).map((a) => a.name).join(" ↔ "),
+          sub: t("explore.home.groupSources", { count: g.sourceCount }),
+          signal: t("explore.home.groupAssets", { count: g.assetCount }),
           pickable: false,
         })) ?? null,
       links:

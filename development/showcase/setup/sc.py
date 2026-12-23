@@ -16,7 +16,7 @@ import zlib
 from functools import cache
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, unquote
+from urllib.parse import unquote
 
 import httpx
 import pyarrow as pa
@@ -504,20 +504,6 @@ class Workspace:
         for table in tables:
             self.admin.call("PUT", f"assets/{self.asset(table)}/governance", {"status": "ACTIVE"})
         print(f"certified: {len(tables)} tables")
-
-    def not_copies(self, part_of_both: str, note: str) -> None:
-        """The steward rejects look-alikes whose two files both lie under one folder (a template, not a copy)."""
-        paths = {i: n for n, i in self.files().items()}
-        rejected = 0
-        for pattern in self.steward.get("correlation/review/portfolio")["patterns"]:
-            key = quote(pattern["patternKey"], safe="")
-            pairs = self._items(self.steward.get(f"correlation/review/patterns/{key}/sample?limit=100"))
-            ours = [{"aId": p["aId"], "bId": p["bId"]} for p in pairs
-                    if part_of_both in paths.get(p.get("aId"), "") and part_of_both in paths.get(p.get("bId"), "")]
-            if ours:
-                self.steward.post("correlation/review/verdicts", {"pairs": ours, "verdict": "REJECTED", "note": note})
-                rejected += len(ours)
-        print(f"not copies: {rejected} pairs")
 
     # -- data requests ------------------------------------------------------------------
     def canvas(self, tables: dict[str, tuple[str, list[str], int, int]], joins: list[tuple[str, str, str]],

@@ -172,7 +172,7 @@ tenant_db="$(psql_in classifyre_control "SELECT database_name FROM iam_tenants W
 [ -n "${tenant_db}" ] || fail "the first tenant has no database"
 ok "the first tenant has its own database (${tenant_db})"
 [ "$(psql_in "${tenant_db}" "SELECT 1 FROM pg_extension WHERE extname='vector'")" = 1 ] \
-  || fail "the pgvector extension is not installed — semantic search and duplicate review will not work"
+  || fail "the pgvector extension is not installed — semantic search and repeated-text matching will not work"
 ok "pgvector installed"
 
 # ── The smoke test ────────────────────────────────────────────────────────────

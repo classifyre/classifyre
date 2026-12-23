@@ -12,24 +12,24 @@ import { CorrelationService } from './correlation.service';
  *
  * The unscoped graph and its snapshot cache are gone; `buildGraphFromDatabase`
  * survives only for one asset or one source. These tests pin the seam that
- * matters — a recompute rolls up into the review index and does not build
+ * matters — a recompute rolls up into the pair index and does not build
  * anything — because the expensive call is one line and reads as harmless.
  */
-describe('recompute → review index', () => {
+describe('recompute → pair index', () => {
   function harness(
     refresh: jest.Mock = jest.fn().mockResolvedValue(undefined),
   ) {
     const correlationLock = {
       runExclusive: jest.fn(<T>(operation: () => Promise<T>) => operation()),
     };
-    const reviewIndex = { refresh };
+    const pairIndex = { refresh };
 
     const service = Object.create(
       CorrelationService.prototype,
     ) as CorrelationService;
     Object.assign(service, {
       correlationLock,
-      reviewIndex,
+      pairIndex,
       // Would assemble a graph. Calling it at all is the regression.
       buildGraphFromDatabase: jest.fn(() => {
         throw new Error('buildGraphFromDatabase must not run during recompute');
@@ -41,7 +41,7 @@ describe('recompute → review index', () => {
       },
     });
 
-    return { service, correlationLock, reviewIndex };
+    return { service, correlationLock, pairIndex };
   }
 
   it('does not build a graph for a single asset', async () => {
@@ -80,16 +80,17 @@ describe('recompute → review index', () => {
 });
 
 // GENESIS field report P6: a full recompute (what a config change schedules)
-// rescored every pair but left the review queue on the old weights.
-describe('full recompute → review index', () => {
+// rescored every pair but left the pair index on the old weights.
+describe('full recompute → pair index', () => {
   function fullHarness(refresh: jest.Mock) {
     const service = Object.create(
       CorrelationService.prototype,
     ) as CorrelationService;
     Object.assign(service, {
-      reviewIndex: { refresh },
+      pairIndex: { refresh },
       logger: { error: jest.fn(), log: jest.fn(), warn: jest.fn() },
       prisma: {
+        $executeRaw: jest.fn().mockResolvedValue(1),
         asset: {
           count: jest.fn().mockResolvedValue(0),
           findMany: jest.fn().mockResolvedValue([]),
@@ -98,6 +99,11 @@ describe('full recompute → review index', () => {
       loadConfig: jest.fn().mockResolvedValue({
         rawWeights: { tag_x: 0 },
         defaultWeight: 1,
+        matchIdentical: true,
+        matchValues: true,
+        matchSpelling: true,
+        matchRepeatedText: true,
+        commonValueMax: 2000,
         weightOf: () => 1,
       }),
       scoreAndLink: jest
@@ -111,16 +117,19 @@ describe('full recompute → review index', () => {
     return service;
   }
 
-  it('rebuilds the review queue under the new weights', async () => {
+  it('rebuilds the pair index under the new weights', async () => {
     const refresh = jest.fn().mockResolvedValue(undefined);
     await (fullHarness(refresh) as any).recomputeAllUnlocked();
     expect(refresh).toHaveBeenCalledWith({
       labelWeights: { tag_x: 0 },
       defaultWeight: 1,
+      commonValueMax: 2000,
+      matchRepeatedText: true,
+      touchedAssetIds: undefined,
     });
   });
 
-  it('still completes the recompute when the queue rebuild fails', async () => {
+  it('still completes the recompute when the index rebuild fails', async () => {
     const refresh = jest.fn().mockRejectedValue(new Error('boom'));
     await expect(
       (fullHarness(refresh) as any).recomputeAllUnlocked(),

@@ -33,7 +33,7 @@ graph LR
     Detect --> Finding["Findings<br/>signals to triage"]
 
     Finding --> Inquiry["Inquiries<br/>standing questions"]
-    Finding --> FP["Duplicate review<br/>the same thing, twice"]
+    Finding --> FP["Duplicates<br/>the same thing, twice"]
 
     Inquiry --> Case["Cases<br/>investigation case files"]
     FP --> Case
@@ -53,7 +53,7 @@ Reading it left to right:
 2. **[Detectors](/detectors/)** read each asset and raise
    **[findings](/detectors/findings/)** — the signals worth looking at.
 3. **[Inquiries](/investigations/inquiry/)** keep watch over findings by
-   rule, and **[Duplicate review](/duplicates/)** connects them by shared
+   rule, and **[duplicate detection](/duplicates/)** connects assets by shared
    identity — the same thing showing up more than once.
 4. **[Cases](/investigations/cases/)** are the case files where evidence is
    collected and **[hypotheses](/investigations/cases/hypothesis/)** are
@@ -74,7 +74,7 @@ The investigation layer is made of four ideas. Each has its own page.
 | Building block | What it does | When you reach for it |
 |---|---|---|
 | **[Inquiry](/investigations/inquiry/)** | A saved question that continuously surfaces matching findings | You want to *keep watching* for a class of issue |
-| **[Duplicate review](/duplicates/)** | Assets that look like the same thing, grouped by *why* they matched and queued for a decision | You want to find *the same thing showing up in many places* |
+| **[Duplicates](/duplicates/)** | Assets that are the same thing, found by themselves after every scan | You want to find *the same thing showing up in many places* |
 | **[Cases](/investigations/cases/)** | A workspace collecting evidence, hypotheses, and a conclusion | You're ready to *investigate and resolve* something |
 | **[Autopilot](/agents/)** | AI agents that run the above for you | You want the legwork *done automatically* |
 
@@ -82,7 +82,7 @@ The investigation layer is made of four ideas. Each has its own page.
 graph TD
     Findings["Findings<br/>Raw signals from detectors"]
     Inquiry["Inquiry<br/>A saved question over findings"]
-    FP["Duplicate review<br/>Matched pairs & clusters"]
+    FP["Duplicates<br/>Matching assets"]
     Case["Case<br/>An investigation case file"]
     Evidence["Evidence<br/>Snapshotted assets attached to a case"]
     CaseFinding["Case Finding<br/>A finding pulled into evidence"]
@@ -92,7 +92,7 @@ graph TD
     Findings -- "matched by" --> Inquiry
     Findings -- "correlated by" --> FP
     Inquiry -- "drives" --> Case
-    FP -- "seeds (cluster → case)" --> Case
+    FP -- "suggested as leads" --> Case
     Case -- "contains" --> Evidence
     Evidence -- "has" --> CaseFinding
     CaseFinding -- "linked to" --> Thread
@@ -107,8 +107,8 @@ graph TD
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Watch: Inquiry watches findings / duplicates cluster them
-    Watch --> Case: Open a case (from an inquiry or a cluster)
+    [*] --> Watch: Inquiry watches findings / duplicates are linked
+    Watch --> Case: Open a case (from an inquiry or an asset)
     Case --> EvidenceAdded: Pull matches in as evidence
     Case --> HypothesisProposed: Propose hypotheses
     EvidenceAdded --> HypothesisProposed
@@ -124,8 +124,8 @@ stateDiagram-v2
 
 - **Inquiry** — Define what you want to watch and get a live count of matching
   findings, refreshed every scan.
-- **Duplicate review** — Work through matched pairs grouped by why they matched,
-  and turn what you confirm straight into a case.
+- **Duplicates** — Found after every scan. A case suggests the documents that
+  look like its evidence.
 - **Case** — Collect evidence, weigh hypotheses, and reach a conclusion. Linked
   inquiries keep it fed with fresh matches.
 - **Evidence & threads** — Snapshotted assets with their findings, and
@@ -144,6 +144,6 @@ hypotheses after each scan — with a written reason for every action. You stay 
 control with observe-only mode and can steer it whenever you like.
 
 Start anywhere: **[Inquiry](/investigations/inquiry/)** ·
-**[Duplicate review](/duplicates/)** ·
+**[Duplicates](/duplicates/)** ·
 **[Cases](/investigations/cases/)** ·
 **[Autopilot](/agents/)**

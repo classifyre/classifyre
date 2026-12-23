@@ -132,7 +132,7 @@ describe('ExploreOverlayService', () => {
     expect(queries[0].sql).toContain("lifecycle_status <> 'retired'");
   });
 
-  it('counts duplicates per card, and never a pair ruled apart', async () => {
+  it('counts duplicates per card, not pairs that only share values', async () => {
     const { service, queries } = setup([
       {
         assets: 2,
@@ -143,7 +143,7 @@ describe('ExploreOverlayService', () => {
     const answer = await service.overlay({ by: 'duplicates', cards: ['s:1'] });
     expect(answer).toMatchObject({ legendOf: null, assets: 2, legend: [] });
     expect(answer.pairs).toEqual([{ from: 's:1', to: 's:2', count: 1 }]);
-    expect(queries[0].sql).toContain("NOT IN ('REJECTED', 'SPLIT')");
+    expect(queries[0].sql).toContain("e.relation_type = 'likely_duplicate'");
   });
 
   it('rejects a filter it does not know rather than widening the answer', async () => {

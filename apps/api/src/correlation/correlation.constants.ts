@@ -49,7 +49,7 @@ export const CORRELATION_SCAN_COALESCE_SECONDS = 60;
  * Each of these names means the label on the right: its weight, its value
  * normalisation and its place among the labels that are never matched
  * phonetically. A label keeps its own name everywhere else (stored values,
- * pattern keys, the tuning screen), so nothing already indexed is renamed.
+ * the settings page), so nothing already indexed is renamed.
  */
 export const LABEL_ALIASES: Record<string, string> = {
   email_address: 'email',
@@ -140,15 +140,25 @@ export const DUPLICATE_MIN = 0.6;
 export const CANDIDATE_CAP = 200;
 
 /**
- * A value shared by more than this many assets is a "hub" (e.g. a common,
- * non-discriminating token like a country code) and is excluded from the
- * pairwise self-join entirely — not for memory (the join now runs in
- * Postgres, not Node), but because pairing every owner of a non-discriminating
- * value produces spurious "exact duplicate" edges between otherwise-unrelated
- * assets. Enforced as a SQL filter, so it costs nothing in API memory and can
- * be set much higher than the old in-memory cap.
+ * A value shared by more than this many assets is a "hub" (a common,
+ * non-discriminating token like a country code) and is left out of the
+ * pairwise self-join: pairing every owner of it would produce spurious
+ * duplicates between unrelated assets. The same limit refuses passages
+ * repeated that widely, so both halves agree about what is too common.
+ *
+ * The default and the ceiling of the "too common" setting. A workspace may
+ * lower it; raising it past this is what lets one value project hundreds of
+ * millions of pairs and fill the disk.
+ *
+ * For passages, measured on firmenbuch-test-2: 24 groups spanned 2,000+ assets
+ * each and carried 57.7% of all membership from 0.1% of groups — template
+ * sentences that appear in every filing in the register. This applies to the
+ * pair projection only, not to evidence ranking.
  */
-export const FANOUT_CAP = 2000;
+export const COMMON_VALUE_MAX = 2000;
+
+/** Two owners is the fewest that can make a pair at all. */
+export const COMMON_VALUE_MIN = 2;
 
 /** Flush correlation edges to the DB in batches of this size (memory guard). */
 export const EDGE_BATCH = 2000;
@@ -165,7 +175,7 @@ export const EMPTY_CONTENT_SHA256 =
  * Largest byte-identical group that still gets linked. The claim stays true
  * past this size, but a group of thousands of identical stub files says nothing
  * about any individual member and would drag them all into one useless
- * mega-cluster. Same reasoning as FANOUT_CAP, applied to exact matches.
+ * mega-cluster. Same reasoning as COMMON_VALUE_MAX, applied to exact matches.
  */
 export const IDENTICAL_GROUP_CAP = 500;
 
@@ -227,39 +237,16 @@ export const NON_PHONETIC_LABELS = new Set([
     .map(([alias]) => alias),
 ]);
 
-// ── Review queue ────────────────────────────────────────────────────────────
+/** The ways two assets can match. Mirrors the CorrelationMatchFamily enum. */
+export const DUPLICATE_FAMILIES = [
+  'SHARED_LABELS',
+  'PHONETIC',
+  'IDENTICAL_CONTENT',
+  'NEAR_DUPLICATE_TEXT',
+] as const;
 
-/**
- * Number of histogram bins the review queue stores per pattern. Twenty bins
- * over [0,1] is a 0.05 resolution — fine enough to see the valley between the
- * duplicate and non-duplicate modes, coarse enough that every pattern's whole
- * distribution fits in one small array that ships to the browser. Dragging a
- * cutoff then costs no round trip, which is what makes the page feel live.
- */
-export const SCORE_BUCKET_COUNT = 20;
+// ── Pair index ──────────────────────────────────────────────────────────────
 
-/**
- * How many labels a pattern key names before it collapses to `+N`.
- *
- * Raw label sets explode combinatorially — 2^|labels| possible keys — and a
- * thousand-row pattern list would just be the cluster list with extra steps.
- * Truncating keeps the level-1 list to a screenful. The cost is that the key
- * is lossy, which is why CorrelationClusterPattern carries the full set.
- */
-export const PATTERN_LABEL_CAP = 3;
-
-/**
- * Patterns smaller than this collapse into `misc`. A pattern is a thing you
- * write one rule for; a pattern of two pairs is just two pairs.
- */
-export const MIN_PATTERN_PAIRS = 5;
-
-/**
- * Cap on asset pairs materialised per near-duplicate text group. These groups
- * are finding-level and projecting them onto asset pairs is quadratic — a
- * 50-asset group is 1,225 pairs. The pattern row stores the true size
- * alongside the capped count so the number on screen is not a lie.
- */
 /**
  * Cosine from which two pieces of evidence are taken for the same text said
  * twice. One number for every model, which is a simplification: models spread
@@ -268,6 +255,11 @@ export const MIN_PATTERN_PAIRS = 5;
  */
 export const NEAR_DUPLICATE_MIN = 0.95;
 
+/**
+ * Cap on asset pairs materialised per near-duplicate text group. These groups
+ * are finding-level and projecting them onto asset pairs is quadratic: a
+ * 50-asset group is 1,225 pairs.
+ */
 export const BOILERPLATE_PAIR_CAP = 200;
 
 /**
@@ -284,29 +276,6 @@ export const BOILERPLATE_PAIR_CAP = 200;
  * DiskPressure (2026-09-10). The output cap alone cannot prevent that: it
  * trims rows only after the sort has materialised them all.
  */
-/**
- * Asset breadth past which a near-duplicate text group stops being evidence.
- *
- * The label side of the review queue already refuses hub values: a value held
- * by more than FANOUT_CAP assets is a category, not an identifier. The text
- * side had no equivalent — it capped pairs *per group* and ranked entrants, but
- * never asked whether a group was too broad to mean anything. The two halves of
- * one queue therefore applied different standards for "too common".
- *
- * Measured on firmenbuch-test-2: 24 groups spanned 2,000+ assets each and
- * carried 341,057 of 591,106 group memberships — 57.7% of all membership from 0.1% of
- * groups. Those are template sentences that appear in every filing in the
- * register. The interesting groups are the 13,182 with two to five members.
- *
- * Deliberately applied to the pair PROJECTION only, not to evidence ranking.
- * The same groups also push `importanceScore` down through the
- * `duplicate_group` reason on 98% of analyses, which is arguably the larger
- * harm — but re-scoring is a product decision with a much wider blast radius,
- * so it is recorded in docs/architecture/STORAGE_RECLAIM.md rather than
- * changed here.
- */
-export const BOILERPLATE_GROUP_BREADTH_CAP = 2000;
-
 export const BOILERPLATE_RANK_CAP = 1000;
 
 /**
@@ -335,8 +304,7 @@ export const LINEAGE_ROOT_CAP = 8;
  * The 2x2 approximates "is there a path between these assets" with "are they in
  * the same connected component", which is O(E) instead of a breadth-first
  * search seeded at every asset. The approximation fails in one direction: a
- * single hairball component makes every pair look derived, and the queue would
- * quietly escalate nothing. Past this share we report UNKNOWN, which is honest
+ * single hairball component makes every pair look derived. Past this share we report UNKNOWN, which is honest
  * about the fact that we cannot tell.
  */
 export const LINEAGE_HAIRBALL_SHARE = 0.4;
@@ -349,16 +317,3 @@ export const LINEAGE_HAIRBALL_SHARE = 0.4;
  * until there is enough of a graph for a share to describe anything.
  */
 export const LINEAGE_HAIRBALL_MIN_ASSETS = 25;
-
-/**
- * The band an agent may clear on its own.
- *
- * Only pairs at or above this score AND explained by lineage: a derived copy
- * with a near-perfect match is the case where a human adds nothing. Everything
- * else — anything unexplained, anything ambiguous — stays for a person, which
- * is the whole point of routing rather than automating.
- *
- * Agent decisions are stamped with AI_ACTOR and counted apart, so the queue's
- * headline stays a count of human work.
- */
-export const AGENT_SAFE_BAND_MIN = 0.95;

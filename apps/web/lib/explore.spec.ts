@@ -139,26 +139,14 @@ describe("the reason on a link", () => {
     );
   });
 
-  it("names repeated text, and says when a reviewer confirmed it", () => {
+  it("names repeated text with how alike it is", () => {
     expect(linkReason(edge({ kind: "duplicates", relationType: "repeated_text", confidence: 0.973 }), t)).toBe(
       "explore.reason.repeatedText(97)",
-    );
-    expect(linkReason(edge({ kind: "duplicates", relationType: "repeated_text_confirmed" }), t)).toBe(
-      "explore.reason.repeatedTextConfirmed",
     );
   });
 
   it("gives likeness as a percentage", () => {
     expect(linkReason(edge({ kind: "alike", confidence: 0.836 }), t)).toBe("explore.reason.alike(84)");
-  });
-
-  it("says what duplicate review decided before what the scorer says", () => {
-    const shared = { kind: "similar" as const, relationType: "related", sharedByLabel: { person: 2 } };
-    expect(linkReason(edge({ ...shared, review: "CONFIRMED" }), t)).toBe("explore.reason.confirmed");
-    expect(linkReason(edge({ ...shared, review: "UNSURE" }), t)).toBe(
-      "explore.reason.unsure(explore.reason.shares(person ×2))",
-    );
-    expect(linkReason(edge({ ...shared, review: null }), t)).toBe("explore.reason.shares(person ×2)");
   });
 
   it("shows what a person wrote on their own link", () => {

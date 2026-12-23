@@ -94,7 +94,7 @@ const docSections = [
     title: "Investigations",
     badge: "CORE WORKFLOW",
     description:
-      "Where findings become answers: inquiries keep watch, fingerprints connect duplicates across systems, and cases collect evidence toward a conclusion.",
+      "Where findings become answers: inquiries keep watch, duplicates across systems are linked by themselves, and cases collect evidence toward a conclusion.",
     href: "/docs/investigations/",
     items: [
       { label: "Overview", href: "/docs/investigations/" },

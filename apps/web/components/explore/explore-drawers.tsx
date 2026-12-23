@@ -14,6 +14,7 @@ import {
   LogIn,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
   UserRound,
   X,
@@ -38,7 +39,6 @@ import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTermHref } from "@/components/glossary/glossary-ui";
-import { encodePairId } from "@/components/review/review-format";
 import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import type { TranslationKey } from "@/i18n";
@@ -719,8 +719,8 @@ export function DetailsDrawer({
       words={words}
       onSelect={onSelect}
       onChanged={onChanged}
-      pairHref={
-        e.kind === "duplicates" || e.kind === "similar" ? nsPath(`/duplicates/pairs/${encodePairId(e.fromId, e.toId)}`) : null
+      tuneHref={
+        (e.kind === "duplicates" || e.kind === "similar") && e.origin !== "MANUAL" ? nsPath("/settings?tab=duplicates") : null
       }
       toTerm={e.toType === "term" ? termNodeId(e.toId) : null}
     />
@@ -735,7 +735,7 @@ function LinkDetails({
   words,
   onSelect,
   onChanged,
-  pairHref,
+  tuneHref,
   toTerm,
 }: {
   edge: ExploreEdgeDto;
@@ -745,7 +745,8 @@ function LinkDetails({
   words: ExploreWords;
   onSelect: (selection: ExploreSelection | null) => void;
   onChanged: () => void;
-  pairHref: string | null;
+  /** Where matching is tuned, for a pair the engine matched. */
+  tuneHref: string | null;
   toTerm: string | null;
 }) {
   const { t } = useTranslation();
@@ -809,25 +810,12 @@ function LinkDetails({
         {manual && <p className="text-xs leading-snug text-muted-foreground">{t("explore.yoursLasts")}</p>}
       </section>
 
-      {(kind === "duplicates" || kind === "similar") && pairHref && (
-        <section className="space-y-1 text-sm" data-testid="explore-pair-review">
-          <h4 className={HEADING}>{t("explore.review.title")}</h4>
-          <p className="leading-snug">
-            {edge.review === "CONFIRMED"
-              ? t("explore.review.confirmed")
-              : edge.review === "UNSURE"
-                ? t("explore.review.unsure")
-                : t("explore.review.open")}
-          </p>
-        </section>
-      )}
-
       <div className="space-y-1.5">
-        {pairHref && (
+        {tuneHref && (
           <Button size="sm" variant="outline" className={ACTION} asChild>
-            <Link href={pairHref}>
-              <ExternalLink className="size-3.5" aria-hidden />
-              {t("explore.reviewPair")}
+            <Link href={tuneHref}>
+              <SlidersHorizontal className="size-3.5" aria-hidden />
+              {t("explore.adjustMatching")}
             </Link>
           </Button>
         )}

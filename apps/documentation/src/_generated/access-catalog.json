@@ -176,9 +176,9 @@
       "description": "Create, merge and change entities."
     },
     {
-      "id": "correlation.review",
+      "id": "correlation.manage",
       "scope": "workspace",
-      "description": "Decide duplicates and change correlation settings."
+      "description": "Change how duplicates are found and check for them again."
     },
     {
       "id": "agent.view",
@@ -363,7 +363,7 @@
         "glossary.edit",
         "glossary.approve",
         "entity.manage",
-        "correlation.review",
+        "correlation.manage",
         "asset.govern"
       ]
     },
@@ -426,7 +426,7 @@
         "glossary.approve",
         "entity.view",
         "entity.manage",
-        "correlation.review",
+        "correlation.manage",
         "agent.view",
         "agent.automate",
         "agent.configure",
@@ -544,7 +544,7 @@
         "glossary.approve",
         "entity.view",
         "entity.manage",
-        "correlation.review",
+        "correlation.manage",
         "agent.view",
         "agent.automate",
         "agent.configure",
@@ -614,7 +614,7 @@
         "glossary.approve",
         "entity.view",
         "entity.manage",
-        "correlation.review",
+        "correlation.manage",
         "agent.view",
         "agent.automate",
         "agent.configure",

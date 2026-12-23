@@ -49,7 +49,6 @@ export function FingerprintsCaseDialog({
   assetIds,
   assetLabel,
   preselected,
-  pairs,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -58,12 +57,6 @@ export function FingerprintsCaseDialog({
   assetLabel?: (id: string) => string;
   /** Which of `assetIds` start ticked; all of them when omitted. */
   preselected?: string[];
-  /**
-   * The decided pairs these assets come from. Given, the case is made through
-   * duplicate review, which stamps each pair's verdict with the case, so
-   * Decisions shows where the pair went.
-   */
-  pairs?: Array<{ aId: string; bId: string }>;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -122,14 +115,9 @@ export function FingerprintsCaseDialog({
         mode === "existing"
           ? { caseId }
           : { title: title.trim(), description: description.trim() || undefined, severity };
-      const res =
-        pairs && pairs.length > 0
-          ? await api.correlationReview.correlationReviewControllerDecisionsToCase({
-              decisionsToCaseDto: { pairs, assetIds: chosenIds, attachFindings, ...target },
-            })
-          : await api.correlation.correlationControllerCaseAction({
-              caseActionRequestDto: { assetIds: chosenIds, attachFindings, ...target },
-            });
+      const res = await api.correlation.correlationControllerCaseAction({
+        caseActionRequestDto: { assetIds: chosenIds, attachFindings, ...target },
+      });
       toast.success(
         t("correlation.caseAction.done", {
           assets: String(res.assetsAdded),

@@ -152,8 +152,8 @@ export class ExploreController {
   @ApiOperation({
     summary: 'Where to start exploring',
     description:
-      'The assets with the most lineage, the duplicate patterns with the most pairs (each ' +
-      'with its strongest pair), and the links people drew last.',
+      'The assets with the most lineage, the largest groups of duplicates, and ' +
+      'the links people drew last.',
   })
   @ApiResponse({ status: 200, type: ExploreStartersResponseDto })
   starters(): Promise<ExploreStartersResponseDto> {

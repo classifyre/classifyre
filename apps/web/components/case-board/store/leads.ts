@@ -40,11 +40,11 @@ export function leadReason(lead: CaseLeadDto): LeadReason {
   return lead.origin as LeadOrigin;
 }
 
-/** One order across kinds: a person-confirmed or identical copy first, then by score. */
+/** One order across kinds: an identical copy first, then by score. */
 export function leadRelevance(lead: CaseLeadDto): number {
   if (lead.origin === "DUPLICATE") {
     const d = details(lead);
-    return (d.verdict === "CONFIRMED" ? 1.2 : d.relation === "identical_content" ? 1.1 : 0) + (lead.similarity ?? 0);
+    return (d.relation === "identical_content" ? 1.1 : 0) + (lead.similarity ?? 0);
   }
   return lead.importance ?? lead.similarity ?? 0;
 }
@@ -95,7 +95,7 @@ export type LeadWhy =
   | { kind: "sameValue"; via: string; asset: string | null }
   | { kind: "similar"; pct: number; via: string; asset: string | null }
   | { kind: "watch"; watch: string; isNew: boolean }
-  | { kind: "confirmed" | "identical"; asset: string }
+  | { kind: "identical"; asset: string }
   | { kind: "shares"; labels: string[]; asset: string; pct: number }
   /** Autopilot's reasoning, a person's note, or a lead older than its `via`. */
   | { kind: "rationale"; text: string };
@@ -114,7 +114,6 @@ export function leadWhy(lead: CaseLeadDto): LeadWhy {
     case "DUPLICATE": {
       const asset = lead.viaAssetName ?? lead.viaLabel;
       if (!asset) return rationale;
-      if (d.verdict === "CONFIRMED") return { kind: "confirmed", asset };
       if (d.relation === "identical_content") return { kind: "identical", asset };
       const labels = Array.isArray(d.sharedLabels) ? d.sharedLabels.map(String) : [];
       return { kind: "shares", labels, asset, pct: pct(lead.similarity) };

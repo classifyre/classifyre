@@ -4618,7 +4618,7 @@
       "title": "Correlation",
       "description": "Tune and inspect deterministic asset correlation (evidence fingerprints and duplicate detection).",
       "operations": [
-        "Tune label weights and related/duplicate thresholds",
+        "Choose what counts as a duplicate, the thresholds and label weights",
         "Exclude noisy values, regexes, or labels from correlation",
         "Recompute a single asset synchronously or schedule a full background recompute",
         "Trace where a normalized finding value appears across assets"
@@ -4627,7 +4627,7 @@
         {
           "name": "get_correlation_config",
           "title": "Get Correlation Config",
-          "description": "Correlation tuning: per-label weights (dynamic) plus related/duplicate match thresholds.",
+          "description": "How duplicates are found: what counts as a match (identical files, shared values, similar spelling, repeated text), related/duplicate thresholds, the \"too common\" limit, per-label weights and exclusions.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -4636,7 +4636,7 @@
         {
           "name": "save_correlation_config",
           "title": "Save Correlation Config",
-          "description": "Update correlation tuning (weights/thresholds/exclusions) and schedule a background recompute.",
+          "description": "Update how duplicates are found (what counts, thresholds, weights, exclusions) and schedule a background recompute.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -4655,6 +4655,36 @@
               "name": "duplicateMin",
               "type": "number",
               "required": false
+            },
+            {
+              "name": "matchIdentical",
+              "type": "boolean",
+              "required": false,
+              "description": "Files with the same bytes are duplicates"
+            },
+            {
+              "name": "matchValues",
+              "type": "boolean",
+              "required": false,
+              "description": "Score assets that share detected values"
+            },
+            {
+              "name": "matchSpelling",
+              "type": "boolean",
+              "required": false,
+              "description": "Also count values that only sound or look alike"
+            },
+            {
+              "name": "matchRepeatedText",
+              "type": "boolean",
+              "required": false,
+              "description": "Also match assets repeating the same passage"
+            },
+            {
+              "name": "commonValueMax",
+              "type": "integer",
+              "required": false,
+              "description": "Ignore values found in more assets than this"
             },
             {
               "name": "labelWeights",
@@ -5534,7 +5564,7 @@
         {
           "name": "generate_case_leads",
           "title": "Generate Case Leads",
-          "description": "Refresh leads for a case now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence (pairs rejected or split in Duplicate review are never suggested). The case also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).",
+          "description": "Refresh leads for a case now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence. The case also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -7245,7 +7275,7 @@
         {
           "name": "explore_connections",
           "title": "Explore Connections",
-          "description": "What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the cases it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: patternKey, family, minScore, review any|open|confirmed, sourceId) to draw duplicate review's matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.",
+          "description": "What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the cases it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: family, minScore, sourceId) to draw the matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.",
           "readOnly": true,
           "destructive": false,
           "idempotent": true,
@@ -7281,11 +7311,6 @@
               "required": false
             },
             {
-              "name": "duplicates.patternKey",
-              "type": "string",
-              "required": false
-            },
-            {
               "name": "duplicates.family",
               "type": "enum",
               "required": false,
@@ -7300,16 +7325,6 @@
               "name": "duplicates.minScore",
               "type": "number",
               "required": false
-            },
-            {
-              "name": "duplicates.review",
-              "type": "enum",
-              "required": false,
-              "enumValues": [
-                "any",
-                "open",
-                "confirmed"
-              ]
             },
             {
               "name": "duplicates.sourceId",

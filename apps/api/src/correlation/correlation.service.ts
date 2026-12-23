@@ -21,7 +21,8 @@ import {
   DUPLICATE_MIN,
   EDGE_BATCH,
   EMPTY_CONTENT_SHA256,
-  FANOUT_CAP,
+  COMMON_VALUE_MAX,
+  COMMON_VALUE_MIN,
   IDENTICAL_GROUP_CAP,
   IDENTICAL_GROUP_PAGE,
   LABEL_ALIASES,
@@ -42,9 +43,10 @@ import {
   DuplicateDetectionOffException,
 } from './correlation-switch.service';
 import {
-  CorrelationReviewIndexService,
-  type ReviewIndexStats,
-} from './review/correlation-review-index.service';
+  PairIndexService,
+  type PairIndexOptions,
+  type PairIndexStats,
+} from './pair-index.service';
 import { EntitySwitchService } from '../entities/entity-switch.service';
 import {
   hashSet,
@@ -99,18 +101,17 @@ export const CORRELATION_RELATION_TYPES = [
  * Measured on firmenbuch-test-2 before the fix: 22 hub values spanning 333,622
  * rows were admissible incrementally and excluded by a full recompute. The
  * accumulated difference was 4.05M scored pairs against the 574,419 a full
- * recompute produced — a review queue that was 86% non-evidence, ~6 GB of
- * storage, and a portfolio endpoint that took 122s instead of 3.8s.
+ * recompute produced: 86% non-evidence and ~6 GB of storage.
  *
  * Cost is one aggregate over `asset_correlation_values` per scan: 1.25s for
  * 607k rows, against a self-join that dominates the run either way.
  */
-export function hubValuesCte(): Prisma.Sql {
+export function hubValuesCte(commonValueMax: number): Prisma.Sql {
   return Prisma.sql`
     SELECT value_hash
     FROM asset_correlation_values
     GROUP BY value_hash
-    HAVING COUNT(*) > ${FANOUT_CAP}
+    HAVING COUNT(*) > ${commonValueMax}
   `;
 }
 
@@ -169,6 +170,13 @@ const ASSET_SELECT = {
   source: { select: { name: true } },
 } satisfies Prisma.AssetSelect;
 
+/** What linking identical files reports when it did not run. */
+const NO_IDENTICAL: {
+  pairs: number;
+  groups: number;
+  affectedAssetIds: string[];
+} = { pairs: 0, groups: 0, affectedAssetIds: [] };
+
 /** Minimal fields needed to render an asset graph node. */
 const ASSET_NODE_SELECT = {
   id: true,
@@ -202,6 +210,16 @@ interface ResolvedConfig {
   defaultWeight: number;
   relatedMin: number;
   duplicateMin: number;
+  /** Files with the same bytes count as duplicates. */
+  matchIdentical: boolean;
+  /** Assets sharing detected values are scored against each other. */
+  matchValues: boolean;
+  /** Values that only sound or look alike count too. Needs `matchValues`. */
+  matchSpelling: boolean;
+  /** Assets repeating the same passage count too. Needs embeddings. */
+  matchRepeatedText: boolean;
+  /** A value or passage held by more assets than this is no evidence. */
+  commonValueMax: number;
   /** True when a (normalized) label/value should be ignored. */
   isExcluded: (label: string, value: string) => boolean;
 }
@@ -216,19 +234,27 @@ export interface CorrelationConfigDto {
   defaultWeight: number;
   relatedMin: number;
   duplicateMin: number;
+  /** Files with the same bytes count as duplicates. */
+  matchIdentical: boolean;
+  /** Assets sharing detected values are scored against each other. */
+  matchValues: boolean;
+  /** Values that only sound or look alike count too. Needs `matchValues`. */
+  matchSpelling: boolean;
+  /** Assets repeating the same passage count too. Needs embeddings. */
+  matchRepeatedText: boolean;
+  /** A value or passage held by more assets than this is no evidence. */
+  commonValueMax: number;
   /** Every label currently present in the index, with its effective weight. */
   labels: Array<{ label: string; weight: number; inUse: boolean }>;
   exclusions: ExclusionRule[];
   /**
-   * When the tuning in this response actually starts governing the queue.
+   * When the settings in this response take effect.
    *
    * Weights and exclusions are applied while a scan indexes an asset's
-   * correlation values, so a change is NOT retroactive on its own — the review
-   * queue keeps showing the old scores until every asset is re-fingerprinted.
-   * A write therefore queues a full recompute, and this block says whether that
+   * correlation values, so a change is NOT retroactive on its own — the old
+   * scores stay until every asset is re-fingerprinted. A write therefore queues a full recompute, and this block says whether that
    * queueing succeeded. Without it, one re-weighting looked instant (a scan was
-   * running and did the work) and the next looked like it did nothing, with
-   * neither the config response nor `review/rebuild` explaining the difference.
+   * running and did the work) and the next looked like it did nothing.
    */
   recompute: {
     /** True when this call queued a full recompute. False on a plain read. */
@@ -240,10 +266,25 @@ export interface CorrelationConfigDto {
   };
 }
 
+export interface CorrelationStatus {
+  enabled: boolean;
+  /** Matched asset pairs, whatever they matched on. */
+  pairs: number;
+  /** Groups of assets taken for the same thing. */
+  groups: number;
+  /** When duplicates were last checked; null before the first check. */
+  lastCheckedAt: Date | null;
+}
+
 export interface SaveCorrelationConfigInput {
   defaultWeight?: number;
   relatedMin?: number;
   duplicateMin?: number;
+  matchIdentical?: boolean;
+  matchValues?: boolean;
+  matchSpelling?: boolean;
+  matchRepeatedText?: boolean;
+  commonValueMax?: number;
   labelWeights?: Record<string, number>;
   exclusions?: Array<{
     id?: string;
@@ -353,7 +394,7 @@ export class CorrelationService {
     private readonly prisma: PrismaService,
     private readonly correlationLock: CorrelationLockService,
     private readonly jobs: CorrelationJobScheduler,
-    private readonly reviewIndex: CorrelationReviewIndexService,
+    private readonly pairIndex: PairIndexService,
     @Optional() private readonly pause?: NamespacePauseService,
     // Optional and last: the specs construct this service positionally, and
     // an absent switch reads as "on", which is every workspace's default.
@@ -483,27 +524,15 @@ export class CorrelationService {
         `Pairs scored: ${relatedPairs} related, ${duplicatePairs} duplicate. Linking exact duplicates…`,
         { relatedPairs, duplicatePairs },
       );
-    const identical = await this.linkIdenticalContent([], true, onProgress);
+    const identical = cfg.matchIdentical
+      ? await this.linkIdenticalContent([], true, onProgress)
+      : await this.dropIdenticalLinks();
     if (onProgress) await onProgress('Rebuilding clusters…');
     const clustersTouched = await this.rebuildAllClusters(cfg);
-    // The incremental path refreshes the review queue's read model; this one
-    // did not, so after a config change the queue kept serving the pairs the
-    // new weights had just removed (20,506 of them in one namespace, against 0
-    // real pairs) until some later scan rebuilt it (GENESIS field report P6).
-    // Same contract as there: a failed refresh leaves the previous index.
-    if (onProgress) await onProgress('Rebuilding the review queue…');
-    try {
-      await this.reviewIndex.refresh({
-        labelWeights: cfg.rawWeights,
-        defaultWeight: cfg.defaultWeight,
-      });
-    } catch (e) {
-      this.logger.error(
-        `Review index refresh failed after a full recompute: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
-      );
-    }
+    // Same contract as the incremental path: a failed refresh leaves the
+    // previous index in place, and the next check rebuilds it.
+    if (onProgress) await onProgress('Rebuilding the pair index…');
+    await this.refreshPairIndex(cfg);
     return {
       assetsProcessed: processed,
       valuesIndexed,
@@ -523,7 +552,7 @@ export class CorrelationService {
   // above index AND score, and stay gated by the duplicates switch exactly as
   // before. These index only, for a workspace where duplicate detection is off
   // and entities are on: same fingerprints, same exclusions, same lock — and
-  // no pairs, clusters or review index.
+  // no pairs, clusters or pair index.
 
   /** Whether anything reads the value index right now. */
   async valueIndexWanted(): Promise<boolean> {
@@ -635,25 +664,26 @@ export class CorrelationService {
     // The shipped weights are the floor, not a code comment. `label_weights`
     // defaults to `{}`, so reading only the stored map gave every label the
     // same weight of 1 — a credit card counted exactly as much as a country
-    // code, and every "match weight" in the review queue was really a raw
+    // code, and every match weight was really a raw
     // count of shared values. Stored entries still win, so an operator (or
     // fingerprints.tune_config) can override any of them.
     const weights = effectiveLabelWeights(stored);
     return {
       weightOf: (label: string) => weights[normalizeLabel(label)] ?? def,
-      // The scoring SQL and the review index both read this, so they have to
+      // The scoring SQL and the pair index both read this, so they have to
       // see the same table `weightOf` does or the waterfall bars stop adding
       // up to the score above them.
       rawWeights: weights,
       defaultWeight: def,
       relatedMin: row ? Number(row.relatedMin) : RELATED_MIN,
       duplicateMin: row ? Number(row.duplicateMin) : DUPLICATE_MIN,
+      ...matchSettings(row),
       isExcluded: buildExclusionPredicate(parseExclusions(row?.exclusions)),
     };
   }
 
   /**
-   * Whether the review index needs a full rebuild rather than an incremental
+   * Whether the pair index needs a full rebuild rather than an incremental
    * one. Compares the tuning row's age against the newest index row: anything
    * built before the current tuning is stale corpus-wide, not just for the
    * assets the next cycle touches. True when there is nothing to be
@@ -724,6 +754,7 @@ export class CorrelationService {
       defaultWeight,
       relatedMin: row ? Number(row.relatedMin) : RELATED_MIN,
       duplicateMin: row ? Number(row.duplicateMin) : DUPLICATE_MIN,
+      ...matchSettings(row),
       labels,
       exclusions: parseExclusions(row?.exclusions),
       // Nothing is queued while the switch is off (the scheduler refuses), so
@@ -763,7 +794,7 @@ export class CorrelationService {
         note:
           'Read-only. Correlation tuning is applied when a scan indexes an ' +
           "asset's correlation values, so changing it schedules a full " +
-          'recompute — the queue does not change before that recompute runs.',
+          'recompute — duplicates do not change before that recompute runs.',
       };
     }
     if (scheduled) {
@@ -773,8 +804,8 @@ export class CorrelationService {
         note:
           'A full recompute was queued and starts within ' +
           `${startsWithinSeconds}s. This change is NOT retroactive until it ` +
-          'finishes: scores and the review queue still reflect the previous ' +
-          'tuning until every asset has been re-fingerprinted.',
+          'finishes: duplicates still reflect the previous ' +
+          'settings until every asset has been re-fingerprinted.',
       };
     }
     return {
@@ -787,7 +818,7 @@ export class CorrelationService {
     };
   }
 
-  /** Append one exclusion rule (server-assigned id). Caller schedules recompute. */
+  /** Append one exclusion rule (server-assigned id); saving queues the recompute. */
   async addExclusion(
     rule: Omit<ExclusionRule, 'id'>,
   ): Promise<CorrelationConfigDto> {
@@ -799,58 +830,7 @@ export class CorrelationService {
     return this.saveConfig({ exclusions: rules });
   }
 
-  /**
-   * Append several exclusion rules in one write, returning the ids created.
-   *
-   * Looping `addExclusion` would read-modify-write the singleton config once
-   * per rule and schedule a full recompute each time — and a caller that has
-   * to undo the batch would have no way to name what it created. Rules that
-   * normalise to something unusable, or that restate a rule already present,
-   * are dropped rather than stored twice.
-   */
-  async addExclusions(
-    rules: Array<Omit<ExclusionRule, 'id'>>,
-  ): Promise<{ config: CorrelationConfigDto; added: ExclusionRule[] }> {
-    const existing = await this.prisma.correlationConfig.findUnique({
-      where: { id: 1 },
-    });
-    const current = parseExclusions(existing?.exclusions);
-    const seen = new Set(
-      current.map((r) => `${r.mode}|${r.label ?? ''}|${r.value ?? ''}`),
-    );
-
-    const added: ExclusionRule[] = [];
-    for (const raw of rules) {
-      const normalized = { ...normalizeRule(raw), id: randomUUID() };
-      if (!isUsableRule(normalized)) continue;
-      const key = `${normalized.mode}|${normalized.label ?? ''}|${normalized.value ?? ''}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      added.push(normalized);
-    }
-    if (added.length === 0) {
-      return { config: await this.getConfig(), added: [] };
-    }
-    const config = await this.saveConfig({
-      exclusions: [...current, ...added],
-    });
-    return { config, added };
-  }
-
-  /** Remove several exclusion rules in one write. */
-  async removeExclusions(ids: string[]): Promise<CorrelationConfigDto> {
-    const drop = new Set(ids.filter(Boolean));
-    if (drop.size === 0) return this.getConfig();
-    const existing = await this.prisma.correlationConfig.findUnique({
-      where: { id: 1 },
-    });
-    const rules = parseExclusions(existing?.exclusions).filter(
-      (r) => !drop.has(r.id),
-    );
-    return this.saveConfig({ exclusions: rules });
-  }
-
-  /** Remove an exclusion rule by id. Caller schedules recompute. */
+  /** Remove an exclusion rule by id; saving queues the recompute. */
   async removeExclusion(id: string): Promise<CorrelationConfigDto> {
     const existing = await this.prisma.correlationConfig.findUnique({
       where: { id: 1 },
@@ -861,12 +841,12 @@ export class CorrelationService {
     return this.saveConfig({ exclusions: rules });
   }
 
-  /** Upsert the singleton config. Does NOT recompute — the caller schedules it. */
+  /** Upsert the singleton config and queue the full recompute that applies it. */
   async saveConfig(
     input: SaveCorrelationConfigInput,
   ): Promise<CorrelationConfigDto> {
     // Deliberately NOT pause-guarded: tuning writes are plain config, and the
-    // recompute the caller schedules stays frozen on its own (workers stopped,
+    // recompute queued below stays frozen on its own (workers stopped,
     // recompute* guarded) until resume.
     const existing = await this.prisma.correlationConfig.findUnique({
       where: { id: 1 },
@@ -900,6 +880,16 @@ export class CorrelationService {
       input.duplicateMin ??
         (existing ? Number(existing.duplicateMin) : DUPLICATE_MIN),
     );
+    const current = matchSettings(existing);
+    const match = {
+      matchIdentical: input.matchIdentical ?? current.matchIdentical,
+      matchValues: input.matchValues ?? current.matchValues,
+      matchSpelling: input.matchSpelling ?? current.matchSpelling,
+      matchRepeatedText: input.matchRepeatedText ?? current.matchRepeatedText,
+      commonValueMax: clampCommonValueMax(
+        input.commonValueMax ?? current.commonValueMax,
+      ),
+    };
     const exclusions = (
       input.exclusions ?? parseExclusions(existing?.exclusions)
     )
@@ -914,6 +904,7 @@ export class CorrelationService {
         defaultWeight,
         relatedMin,
         duplicateMin,
+        ...match,
         exclusions: exclusions,
       },
       update: {
@@ -921,6 +912,7 @@ export class CorrelationService {
         defaultWeight,
         relatedMin,
         duplicateMin,
+        ...match,
         exclusions: exclusions,
       },
     });
@@ -936,9 +928,8 @@ export class CorrelationService {
    * This used to rebuild the whole correlation graph afterwards, which on a
    * real corpus meant 61k nodes and 272k edges — over 2 GB of live JS objects,
    * enough to exhaust the API heap on its own, once per batch of touched
-   * assets during a steady scan. That graph no longer exists: the review queue
-   * reads pre-aggregated rollups instead, refreshed inside `recompute` as part
-   * of the same pass.
+   * assets during a steady scan. That graph no longer exists: readers use the
+   * pair index instead, refreshed inside `recompute` as part of the same pass.
    */
   private async runRecompute<T>(operation: () => Promise<T>): Promise<T> {
     return this.correlationLock.runExclusive(operation);
@@ -993,11 +984,9 @@ export class CorrelationService {
     //    runs whatever the scorer produced — and its affected assets join the
     //    cluster reconciliation below, otherwise a group linked only by content
     //    would never be pulled into a cluster.
-    const identical = await this.linkIdenticalContent(
-      touchedIds,
-      full,
-      onProgress,
-    );
+    const identical = cfg.matchIdentical
+      ? await this.linkIdenticalContent(touchedIds, full, onProgress)
+      : NO_IDENTICAL;
     const clusterSeed = Array.from(
       new Set([...affectedAssetIds, ...identical.affectedAssetIds]),
     );
@@ -1008,39 +997,14 @@ export class CorrelationService {
       ? await this.rebuildAllClusters(cfg)
       : await this.reconcileClusters(clusterSeed, cfg);
 
-    // 5. Roll the result up into the review queue. Deliberately last: cluster
-    //    ids are an input, and a pair rolled up against a stale cluster would
-    //    put a reviewer in front of a group that no longer exists.
+    // 5. The pair index, which Explore, the Assets map and the breakdown read.
     //
-    //    A failure here must not fail the recompute. The scoring above is the
-    //    system of record; this is a derived read model, and the next scan
-    //    rebuilds it. Losing a scan's edges to a rollup bug would be far worse
-    //    than serving a stale queue for one cycle.
-    //
-    //    Swallowing is only safe because each rebuild phase is transactional:
-    //    a failure rolls back to the previous index, so the queue is stale
-    //    rather than empty. An empty queue reads as "nothing left to review",
-    //    which is the one wrong answer this feature must never give.
-    try {
-      // Incremental scope is only valid when the index was built under the
-      // same tuning: a config change alters what every pair means, so a
-      // config newer than the newest index row forces a full rebuild even for
-      // an incremental recompute. Without this, new weights would only ever
-      // reach the next cycle's touched assets and the rest of the queue would
-      // silently keep the old ones.
-      const fullRefresh = full || (await this.indexNeedsFullRefresh());
-      await this.reviewIndex.refresh({
-        labelWeights: cfg.rawWeights,
-        defaultWeight: cfg.defaultWeight,
-        touchedAssetIds: fullRefresh ? undefined : touchedIds,
-      });
-    } catch (e) {
-      this.logger.error(
-        `Review index refresh failed (correlation itself is unaffected): ${
-          e instanceof Error ? e.message : String(e)
-        }`,
-      );
-    }
+    //    Incremental scope is only valid when the index was built under the
+    //    same settings: a change alters what every pair means, so settings
+    //    newer than the newest index row force a full rebuild. Without this,
+    //    new weights would only ever reach the next cycle's touched assets.
+    const fullRefresh = full || (await this.indexNeedsFullRefresh());
+    await this.refreshPairIndex(cfg, fullRefresh ? undefined : touchedIds);
 
     return {
       assetsProcessed: touchedIds.length,
@@ -1052,6 +1016,41 @@ export class CorrelationService {
       clustersTouched,
       topMatch,
     };
+  }
+
+  /**
+   * Refresh the pair index after scoring, and note when duplicates were last
+   * checked.
+   *
+   * A failure here must not fail the recompute. The scoring is the system of
+   * record; this is a derived read model the next check rebuilds. Swallowing
+   * is only safe because each rebuild phase is transactional: a failure rolls
+   * back to the previous index, so it is stale rather than empty.
+   */
+  private async refreshPairIndex(
+    cfg: ResolvedConfig,
+    touchedAssetIds?: string[],
+  ): Promise<void> {
+    try {
+      await this.pairIndex.refresh({
+        ...pairIndexOptions(cfg),
+        touchedAssetIds,
+      });
+      // Raw, so `updated_at` does not move: it is the settings' own age, and
+      // indexNeedsFullRefresh compares it with the index. For the same reason
+      // a row created here is dated before any index.
+      await this.prisma.$executeRaw`
+        INSERT INTO correlation_config (id, updated_at, last_checked_at)
+        VALUES (1, ${new Date(0)}, ${new Date()})
+        ON CONFLICT (id) DO UPDATE SET last_checked_at = EXCLUDED.last_checked_at
+      `;
+    } catch (e) {
+      this.logger.error(
+        `Pair index refresh failed (correlation itself is unaffected): ${
+          e instanceof Error ? e.message : String(e)
+        }`,
+      );
+    }
   }
 
   // ── Fingerprints ──────────────────────────────────────────────────────────
@@ -1444,6 +1443,23 @@ export class CorrelationService {
     return { pairs, groups, affectedAssetIds: Array.from(affected) };
   }
 
+  /**
+   * Identical files stopped counting: remove what linkIdenticalContent wrote.
+   * Only a full recompute does this, and switching it off queues one. Links
+   * people drew stay.
+   */
+  private async dropIdenticalLinks(): Promise<typeof NO_IDENTICAL> {
+    await this.prisma.edge.deleteMany({
+      where: {
+        fromType: ASSET_REL,
+        toType: ASSET_REL,
+        relationType: REL_IDENTICAL,
+        origin: { not: 'MANUAL' },
+      },
+    });
+    return NO_IDENTICAL;
+  }
+
   // ── Scoring + linking ───────────────────────────────────────────────────────
 
   private async scoreAndLink(
@@ -1459,13 +1475,19 @@ export class CorrelationService {
     // Working set = the assets we need value-vectors for. Full recompute spans
     // everything (null = no filter); an incremental run spans touched plus
     // anything sharing a value.
-    const workingIds = full
-      ? null
-      : await this.incrementalWorkingSet(touchedIds);
+    const workingIds =
+      full || !cfg.matchValues
+        ? null
+        : await this.incrementalWorkingSet(touchedIds);
 
     // One row per asset (weight total + value count) — never the
     // per-occurrence blowup. Safe to hold in memory at any dataset size.
-    const totals = await this.loadAssetTotals(workingIds, cfg);
+    const totals = cfg.matchValues
+      ? await this.loadAssetTotals(workingIds, cfg)
+      : new Map<
+          string,
+          { weight: number; count: number; nfWeight: number; nfCount: number }
+        >();
 
     // The pairwise overlap — formerly a hashOwners reverse index built in
     // Node memory, which is what actually OOM'd on a full recompute — is now
@@ -1476,7 +1498,17 @@ export class CorrelationService {
     const runId = randomUUID();
     await this.sweepStagingResidue();
     try {
-      await this.stagePairAggregates(runId, touchedIds, workingIds, cfg, full);
+      // With shared values switched off nothing is staged; what they produced
+      // before is still wiped below.
+      if (cfg.matchValues) {
+        await this.stagePairAggregates(
+          runId,
+          touchedIds,
+          workingIds,
+          cfg,
+          full,
+        );
+      }
 
       // Wipe stale correlation edges (all of them on a full rebuild, else only
       // those touching the recomputed assets). Links people drew stay, even
@@ -1621,20 +1653,22 @@ export class CorrelationService {
       // Phase 2: phonetic-only pairs.  Processes one (label, phonetic_hash)
       // group at a time — O(PHONETIC_FANOUT_CAP²) memory per group, constant
       // total.  Groups larger than the cap are skipped (non-discriminating).
-      const ph = await this.scorePhoneticCandidates(
-        touchedIds,
-        cfg,
-        full,
-        totals,
-      );
-      for (const id of ph.affectedAssetIds) affected.add(id);
-      relatedPairs += ph.relatedPairs;
-      duplicatePairs += ph.duplicatePairs;
-      if (
-        ph.topMatch &&
-        (!topMatch || ph.topMatch.weighted > topMatch.weighted)
-      )
-        topMatch = ph.topMatch;
+      if (cfg.matchValues && cfg.matchSpelling) {
+        const ph = await this.scorePhoneticCandidates(
+          touchedIds,
+          cfg,
+          full,
+          totals,
+        );
+        for (const id of ph.affectedAssetIds) affected.add(id);
+        relatedPairs += ph.relatedPairs;
+        duplicatePairs += ph.duplicatePairs;
+        if (
+          ph.topMatch &&
+          (!topMatch || ph.topMatch.weighted > topMatch.weighted)
+        )
+          topMatch = ph.topMatch;
+      }
 
       return {
         relatedPairs,
@@ -1689,7 +1723,7 @@ export class CorrelationService {
         nf_count: bigint;
       }>
     >(Prisma.sql`
-      WITH hub_values AS (${hubValuesCte()})
+      WITH hub_values AS (${hubValuesCte(cfg.commonValueMax)})
       SELECT v.asset_id,
              SUM(COALESCE((${weightsJson}::jsonb ->> v.label)::numeric, ${cfg.defaultWeight})) AS total_weight,
              COUNT(*) AS value_count,
@@ -1793,7 +1827,7 @@ export class CorrelationService {
       -- Hub values are excluded: they are non-discriminating and would produce
       -- spurious duplicate edges. loadAssetTotals applies the same exclusion so
       -- numerator and denominator stay consistent.
-      hub_values AS (${hubValuesCte()}),
+      hub_values AS (${hubValuesCte(cfg.commonValueMax)}),
       av AS (
         SELECT raw.* FROM raw
         WHERE NOT EXISTS (
@@ -2100,39 +2134,11 @@ export class CorrelationService {
     return Array.from(working);
   }
 
-  /**
-   * Pairs a reviewer has ruled out, as `aId|bId` keys.
-   *
-   * Cluster union has to honour these or the product lies: a reviewer splits a
-   * cluster, the next scan re-scores the same pair, union-find joins it back,
-   * and the decision silently disappears. Only REJECTED and SPLIT suppress —
-   * UNSURE is explicitly not a decision, and CONFIRMED agrees with the engine
-   * anyway.
-   *
-   * Bounded by the number of decisions ever made, not by the number of edges,
-   * so this stays small even on a corpus where everything else is large.
-   */
-  private async getSuppressedPairs(): Promise<Set<string>> {
-    const rows = await this.prisma.correlationPairVerdict.findMany({
-      where: { verdict: { in: ['REJECTED', 'SPLIT'] } },
-      select: { aId: true, bId: true },
-    });
-    const set = new Set<string>();
-    for (const v of rows) {
-      // Edges are written in canonical order, but store both directions so a
-      // verdict recorded from either side of the pair still suppresses.
-      set.add(`${v.aId}|${v.bId}`);
-      set.add(`${v.bId}|${v.aId}`);
-    }
-    return set;
-  }
-
   /** Rebuild every cluster from scratch (full recompute): union-find over all
    * likely-duplicate edges, streamed so memory stays bounded. */
   private async rebuildAllClusters(cfg: ResolvedConfig): Promise<number> {
     await this.prisma.assetCluster.deleteMany({});
 
-    const suppressed = await this.getSuppressedPairs();
     const uf = new UnionFind([]);
     let cursor: string | undefined;
     for (;;) {
@@ -2149,7 +2155,6 @@ export class CorrelationService {
       });
       if (rows.length === 0) break;
       for (const e of rows) {
-        if (suppressed.has(`${e.fromId}|${e.toId}`)) continue;
         uf.union(e.fromId, e.toId);
       }
       if (rows.length < this.batches.streamPage) break;
@@ -2226,10 +2231,8 @@ export class CorrelationService {
       select: { fromId: true, toId: true },
     });
 
-    const suppressed = await this.getSuppressedPairs();
     const uf = new UnionFind(workingIds);
     for (const e of allDupEdges) {
-      if (suppressed.has(`${e.fromId}|${e.toId}`)) continue;
       uf.union(e.fromId, e.toId);
     }
 
@@ -2375,26 +2378,36 @@ export class CorrelationService {
   }
 
   /**
-   * Rebuild the review queue's rollups from the correlation data already in
-   * the database.
+   * Rebuild the pair index from the correlation data already in the database.
    *
-   * Deliberately NOT a recompute. The index is derived entirely from edges,
-   * clusters and correlation values that a previous scan already produced, so
-   * refingerprinting the corpus to populate it would be doing the expensive
-   * half of the work for none of the benefit. This is what a namespace that
-   * has been scanned but never had a review index needs, and it is cheap
-   * enough to run on worker boot.
+   * Deliberately NOT a recompute: the index is derived from edges and values a
+   * previous scan produced, so this is cheap enough to run on worker boot, for
+   * a workspace whose index is missing (restored from a dump, say).
    */
-  async refreshReviewIndexNow(): Promise<ReviewIndexStats> {
-    // The rebuild re-projects near-duplicate text groups into the queue as
-    // well, so while duplicate detection is off it would grow the very tables
-    // the operator switched off.
+  async rebuildPairIndex(): Promise<PairIndexStats> {
+    // Repeated passages are projected in as well, so while duplicate detection
+    // is off this would grow the very table the operator switched off.
     await this.featureSwitch?.assertEnabled();
-    const cfg = await this.loadConfig();
-    return this.reviewIndex.refresh({
-      labelWeights: cfg.rawWeights,
-      defaultWeight: cfg.defaultWeight,
-    });
+    return this.pairIndex.refresh(pairIndexOptions(await this.loadConfig()));
+  }
+
+  /** What duplicate detection holds right now, for the settings page. */
+  async getStatus(): Promise<CorrelationStatus> {
+    const [enabled, pairs, groups, config] = await Promise.all([
+      this.isEnabled(),
+      this.prisma.correlationPairSignature.count(),
+      this.prisma.assetCluster.count(),
+      this.prisma.correlationConfig.findUnique({
+        where: { id: 1 },
+        select: { lastCheckedAt: true },
+      }),
+    ]);
+    return {
+      enabled,
+      pairs,
+      groups,
+      lastCheckedAt: config?.lastCheckedAt ?? null,
+    };
   }
 
   /**
@@ -3016,6 +3029,42 @@ function effectiveLabelWeights(
   return out;
 }
 
+/** What counts as a match, with the shipped defaults for a missing row. */
+function matchSettings(
+  row: {
+    matchIdentical: boolean;
+    matchValues: boolean;
+    matchSpelling: boolean;
+    matchRepeatedText: boolean;
+    commonValueMax: number;
+  } | null,
+) {
+  return {
+    matchIdentical: row?.matchIdentical ?? true,
+    matchValues: row?.matchValues ?? true,
+    matchSpelling: row?.matchSpelling ?? true,
+    matchRepeatedText: row?.matchRepeatedText ?? true,
+    commonValueMax: clampCommonValueMax(
+      row?.commonValueMax ?? COMMON_VALUE_MAX,
+    ),
+  };
+}
+
+function pairIndexOptions(cfg: ResolvedConfig): PairIndexOptions {
+  return {
+    labelWeights: cfg.rawWeights,
+    defaultWeight: cfg.defaultWeight,
+    commonValueMax: cfg.commonValueMax,
+    matchRepeatedText: cfg.matchRepeatedText,
+  };
+}
+
+/** Lowering the limit is a choice; raising it past the ceiling is an outage. */
+function clampCommonValueMax(n: number): number {
+  if (!Number.isFinite(n)) return COMMON_VALUE_MAX;
+  return Math.min(COMMON_VALUE_MAX, Math.max(COMMON_VALUE_MIN, Math.round(n)));
+}
+
 /** Weights are small positive integers. */
 function clampWeight(n: number): number {
   if (!Number.isFinite(n)) return DEFAULT_LABEL_WEIGHT;
@@ -3033,7 +3082,7 @@ function round2(n: number): number {
 }
 
 /**
- * Four decimals, for the numbers the review queue does arithmetic with.
+ * Four decimals, for the numbers the breakdown does arithmetic with.
  * `weighted` stays at two because everything already displaying it expects
  * that, but a waterfall built from 2dp inputs does not land on the 2dp total.
  */

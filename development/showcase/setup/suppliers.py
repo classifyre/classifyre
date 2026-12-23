@@ -264,8 +264,6 @@ def cases() -> None:
     def asset(part: str) -> str:
         return next(i for n, i in files.items() if part in n)
 
-    ws.not_copies("custom://", "Two companies in the register, not one twice.")
-    ws.not_copies("master-agreements", "Two contracts from one template, not a copy.")
     sofia = ws.as_("sofia.marino")
     signs = of("insolvency_proceedings", "penalty_for", "negative_equity", "director_removed", "bank_details_change")
     ws.case(

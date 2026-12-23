@@ -42,7 +42,6 @@ describe('CaseLeadsService', () => {
     caseInquiry: { findMany: jest.fn() },
     case: { findUnique: jest.fn() },
     edge: { findMany: jest.fn() },
-    correlationPairVerdict: { findMany: jest.fn(), updateMany: jest.fn() },
     $queryRaw: jest.fn(),
     $transaction: jest.fn(),
   };
@@ -98,8 +97,6 @@ describe('CaseLeadsService', () => {
     prisma.caseInquiry.findMany.mockResolvedValue([]);
     prisma.case.findUnique.mockResolvedValue({ id: 'case-1', status: 'OPEN' });
     prisma.edge.findMany.mockResolvedValue([]);
-    prisma.correlationPairVerdict.findMany.mockResolvedValue([]);
-    prisma.correlationPairVerdict.updateMany.mockResolvedValue({ count: 1 });
     prisma.$queryRaw.mockResolvedValue([]);
     graph.inferEdgesForAsset.mockResolvedValue(undefined);
     duplicates.isEnabled.mockResolvedValue(true);
@@ -180,7 +177,7 @@ describe('CaseLeadsService', () => {
       expect(escalation.escalateArrivals).not.toHaveBeenCalled();
     });
 
-    it('accepts a look-alike document by adding the asset, and marks its confirmed verdict used', async () => {
+    it('accepts a look-alike document by adding the asset', async () => {
       prisma.caseLead.findUnique.mockResolvedValue({
         ...lead,
         findingId: null,
@@ -210,16 +207,6 @@ describe('CaseLeadsService', () => {
       );
       expect(prisma.caseFinding.createMany).not.toHaveBeenCalled();
       expect(graph.inferEdgesForAsset).toHaveBeenCalledWith('copy-9');
-      // Stored in canonical order, like the edges the pair came from.
-      expect(prisma.correlationPairVerdict.updateMany).toHaveBeenCalledWith({
-        where: {
-          aId: 'asset-1',
-          bId: 'copy-9',
-          verdict: 'CONFIRMED',
-          caseId: null,
-        },
-        data: { caseId: 'case-1' },
-      });
     });
 
     it('leaves a stale lead proposed when its finding no longer exists', async () => {
@@ -364,7 +351,7 @@ describe('CaseLeadsService', () => {
       expect(embeddings.similarFindings).toHaveBeenCalledTimes(1);
     });
 
-    it('proposes look-alike documents, skipping pairs rejected in Duplicate review', async () => {
+    it('proposes look-alike documents, exact copies first', async () => {
       prisma.caseEvidence.findMany.mockResolvedValue([
         { entityId: 'asset-1', label: 'invoice.pdf' },
       ]);
@@ -373,7 +360,7 @@ describe('CaseLeadsService', () => {
           fromType: 'asset',
           fromId: 'asset-1',
           toType: 'asset',
-          toId: 'rejected',
+          toId: 'copy',
           relationType: 'identical_content',
           confidence: 1,
           metadata: null,
@@ -388,23 +375,9 @@ describe('CaseLeadsService', () => {
           metadata: { sharedByLabel: { EMAIL: 1, IBAN: 3 } },
         },
       ]);
-      prisma.correlationPairVerdict.findMany.mockResolvedValue([
-        {
-          aId: 'asset-1',
-          bId: 'rejected',
-          verdict: 'REJECTED',
-          scoreAtVerdict: 1,
-        },
-        {
-          aId: 'asset-1',
-          bId: 'confirmed',
-          verdict: 'CONFIRMED',
-          scoreAtVerdict: 0.4,
-        },
-      ]);
       prisma.asset.findMany.mockResolvedValue([
         { id: 'look-alike', name: 'invoice (1).pdf' },
-        { id: 'confirmed', name: 'scan.pdf' },
+        { id: 'copy', name: 'scan.pdf' },
       ]);
 
       await service.generate('case-1');
@@ -416,14 +389,14 @@ describe('CaseLeadsService', () => {
           d.findingId,
         ]),
       ).toEqual([
-        ['confirmed', null],
+        ['copy', null],
         ['look-alike', null],
       ]);
       expect(data[0]).toEqual(
         expect.objectContaining({
           origin: 'DUPLICATE',
           viaAssetId: 'asset-1',
-          details: { relation: 'confirmed', verdict: 'CONFIRMED' },
+          details: { relation: 'identical_content' },
         }),
       );
       expect(data[1].rationale).toBe(

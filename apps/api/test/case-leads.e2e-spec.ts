@@ -14,8 +14,7 @@ import { createTestApp, TestApp } from './create-test-app';
 
 /**
  * Case leads against a real schema: the partial unique index on asset leads,
- * the look-alike source reading the duplicates engine's edges and Duplicate
- * review's verdicts, settling, and the timeline entry a refresh writes. The
+ * the look-alike source reading the duplicates engine's edges, settling, and the timeline entry a refresh writes. The
  * semantic source needs pgvector and is covered by the unit spec.
  */
 describe('Case leads (e2e)', () => {
@@ -95,21 +94,6 @@ describe('Case leads (e2e)', () => {
     });
   }
 
-  async function verdict(x: string, y: string, v: 'CONFIRMED' | 'REJECTED') {
-    const [aId, bId] = x <= y ? [x, y] : [y, x];
-    await prisma.correlationPairVerdict.create({
-      data: {
-        aId,
-        bId,
-        verdict: v,
-        patternKey: 'EMAIL',
-        scoreAtVerdict: 0.8,
-        batchId: randomUUID(),
-        decidedBy: actor,
-      },
-    });
-  }
-
   beforeAll(async () => {
     ctx = await createTestApp();
     prisma = ctx.prisma!;
@@ -135,7 +119,6 @@ describe('Case leads (e2e)', () => {
   afterAll(async () => {
     if (prisma) {
       await prisma.case.deleteMany({});
-      await prisma.correlationPairVerdict.deleteMany({});
       await prisma.edge.deleteMany({});
       await prisma.finding.deleteMany({});
       await prisma.asset.deleteMany({});
@@ -145,14 +128,13 @@ describe('Case leads (e2e)', () => {
     await ctx?.close();
   });
 
-  it('suggests look-alike documents, honours Duplicate review, and settles itself', async () => {
+  it('suggests look-alike documents and settles itself', async () => {
     const evidence = await seedAsset('contract.txt', {
       finding: 'jane@example.com',
     });
     const copy = await seedAsset('contract (copy).txt');
     const lookAlike = await seedAsset('contract-v2.txt');
-    const rejected = await seedAsset('newsletter.txt');
-    const confirmed = await seedAsset('scan-of-contract.txt');
+    const scan = await seedAsset('scan-of-contract.txt');
     const deleted = await seedAsset('deleted.txt', {
       status: AssetStatus.DELETED,
     });
@@ -160,10 +142,8 @@ describe('Case leads (e2e)', () => {
     await link(lookAlike.assetId, evidence.assetId, 'likely_duplicate', 0.74, {
       sharedByLabel: { EMAIL: 2, PERSON: 1 },
     });
-    await link(evidence.assetId, rejected.assetId, 'identical_content', 1);
+    await link(evidence.assetId, scan.assetId, 'likely_duplicate', 0.66);
     await link(evidence.assetId, deleted.assetId, 'likely_duplicate', 0.9);
-    await verdict(evidence.assetId, rejected.assetId, 'REJECTED');
-    await verdict(evidence.assetId, confirmed.assetId, 'CONFIRMED');
 
     const created = await post('/cases')
       .send({ title: 'Leads case' })
@@ -173,7 +153,7 @@ describe('Case leads (e2e)', () => {
       .send({ findingIds: [evidence.findingId] })
       .expect(200);
 
-    // ── A refresh: three look-alikes, none rejected or deleted ─────────────
+    // ── A refresh: three look-alikes, none deleted ─────────────
     const generated = await post(`/cases/${caseId}/leads/generate`).expect(201);
     expect(generated.body).toEqual(
       expect.objectContaining({ proposed: 3, byOrigin: { DUPLICATE: 3 } }),
@@ -188,7 +168,7 @@ describe('Case leads (e2e)', () => {
       ]),
     );
     expect([...byAsset.keys()].sort()).toEqual(
-      [copy.assetId, lookAlike.assetId, confirmed.assetId].sort(),
+      [copy.assetId, lookAlike.assetId, scan.assetId].sort(),
     );
     for (const lead of byAsset.values()) {
       expect(lead).toEqual(
@@ -202,9 +182,8 @@ describe('Case leads (e2e)', () => {
         }),
       );
     }
-    expect(byAsset.get(confirmed.assetId)!.details).toEqual({
-      relation: 'confirmed',
-      verdict: 'CONFIRMED',
+    expect(byAsset.get(scan.assetId)!.details).toEqual({
+      relation: 'likely_duplicate',
     });
     expect(byAsset.get(copy.assetId)!.details).toEqual({
       relation: 'identical_content',
@@ -231,25 +210,16 @@ describe('Case leads (e2e)', () => {
     });
     expect(duplicateRow.count).toBe(0);
 
-    // ── Accepting a look-alike adds the document and follows its verdict ──
-    const confirmedLead = byAsset.get(confirmed.assetId)!;
-    await post(`/cases/${caseId}/leads/${confirmedLead.id as string}/review`)
+    // ── Accepting a look-alike adds the document ──
+    const scanLead = byAsset.get(scan.assetId)!;
+    await post(`/cases/${caseId}/leads/${scanLead.id as string}/review`)
       .send({ action: 'ACCEPT' })
       .expect(201);
     expect(
       await prisma.caseEvidence.count({
-        where: { caseId, entityId: confirmed.assetId },
+        where: { caseId, entityId: scan.assetId },
       }),
     ).toBe(1);
-    const [aId, bId] = [evidence.assetId, confirmed.assetId].sort();
-    expect(
-      (
-        await prisma.correlationPairVerdict.findUniqueOrThrow({
-          where: { aId_bId: { aId, bId } },
-        })
-      ).caseId,
-    ).toBe(caseId);
-
     // ── A lead whose document joins another way settles as accepted ───────
     await post(`/cases/${caseId}/evidence`)
       .send({ entityType: 'asset', entityId: copy.assetId })
@@ -298,7 +268,8 @@ describe('Case leads (e2e)', () => {
     expect(refreshes).toHaveLength(1);
     expect(refreshes[0]).toEqual(
       expect.objectContaining({
-        actor,
+        // The signed-in person, not the name the header offers.
+        actor: 'user:e2e-tester',
         payload: expect.objectContaining({
           proposed: 3,
           byOrigin: { DUPLICATE: 3 },

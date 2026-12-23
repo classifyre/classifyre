@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { ExploreGroupStarterDto } from './ExploreGroupStarterDto';
+import {
+    ExploreGroupStarterDtoFromJSON,
+    ExploreGroupStarterDtoFromJSONTyped,
+    ExploreGroupStarterDtoToJSON,
+    ExploreGroupStarterDtoToJSONTyped,
+} from './ExploreGroupStarterDto';
 import type { ExploreLinkStarterDto } from './ExploreLinkStarterDto';
 import {
     ExploreLinkStarterDtoFromJSON,
@@ -27,13 +34,6 @@ import {
     ExploreLineageStarterDtoToJSON,
     ExploreLineageStarterDtoToJSONTyped,
 } from './ExploreLineageStarterDto';
-import type { ExplorePatternStarterDto } from './ExplorePatternStarterDto';
-import {
-    ExplorePatternStarterDtoFromJSON,
-    ExplorePatternStarterDtoFromJSONTyped,
-    ExplorePatternStarterDtoToJSON,
-    ExplorePatternStarterDtoToJSONTyped,
-} from './ExplorePatternStarterDto';
 
 /**
  * 
@@ -49,10 +49,10 @@ export interface ExploreStartersResponseDto {
     lineage: Array<ExploreLineageStarterDto>;
     /**
      * 
-     * @type {Array<ExplorePatternStarterDto>}
+     * @type {Array<ExploreGroupStarterDto>}
      * @memberof ExploreStartersResponseDto
      */
-    patterns: Array<ExplorePatternStarterDto>;
+    groups: Array<ExploreGroupStarterDto>;
     /**
      * 
      * @type {Array<ExploreLinkStarterDto>}
@@ -66,7 +66,7 @@ export interface ExploreStartersResponseDto {
  */
 export function instanceOfExploreStartersResponseDto(value: object): value is ExploreStartersResponseDto {
     if (!('lineage' in value) || value['lineage'] === undefined) return false;
-    if (!('patterns' in value) || value['patterns'] === undefined) return false;
+    if (!('groups' in value) || value['groups'] === undefined) return false;
     if (!('links' in value) || value['links'] === undefined) return false;
     return true;
 }
@@ -82,7 +82,7 @@ export function ExploreStartersResponseDtoFromJSONTyped(json: any, ignoreDiscrim
     return {
         
         'lineage': ((json['lineage'] as Array<any>).map(ExploreLineageStarterDtoFromJSON)),
-        'patterns': ((json['patterns'] as Array<any>).map(ExplorePatternStarterDtoFromJSON)),
+        'groups': ((json['groups'] as Array<any>).map(ExploreGroupStarterDtoFromJSON)),
         'links': ((json['links'] as Array<any>).map(ExploreLinkStarterDtoFromJSON)),
     };
 }
@@ -99,7 +99,7 @@ export function ExploreStartersResponseDtoToJSONTyped(value?: ExploreStartersRes
     return {
         
         'lineage': ((value['lineage'] as Array<any>).map(ExploreLineageStarterDtoToJSON)),
-        'patterns': ((value['patterns'] as Array<any>).map(ExplorePatternStarterDtoToJSON)),
+        'groups': ((value['groups'] as Array<any>).map(ExploreGroupStarterDtoToJSON)),
         'links': ((value['links'] as Array<any>).map(ExploreLinkStarterDtoToJSON)),
     };
 }

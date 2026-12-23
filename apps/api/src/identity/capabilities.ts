@@ -216,9 +216,9 @@ export const CAPABILITIES = [
     description: 'Create, merge and change entities.',
   },
   {
-    id: 'correlation.review',
+    id: 'correlation.manage',
     scope: 'workspace',
-    description: 'Decide duplicates and change correlation settings.',
+    description: 'Change how duplicates are found and check for them again.',
   },
   // Agents
   {

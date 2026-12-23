@@ -403,8 +403,6 @@ function useWhy() {
         return why.isNew
           ? `${t("caseLeads.why.watch", { watch: why.watch })} · ${t("caseLeads.why.new")}`
           : t("caseLeads.why.watch", { watch: why.watch });
-      case "confirmed":
-        return t("caseLeads.why.confirmed", { asset: why.asset });
       case "identical":
         return t("caseLeads.why.identical", { asset: why.asset });
       case "shares":
@@ -442,8 +440,8 @@ function LeadCard({
   const { t } = useTranslation();
   const why = useWhy();
   const reason = leadReason(lead);
-  // Confirmed duplicates and same values are the strongest reasons there are.
-  const strong = reason === "SAME_VALUE" || (lead.details as Record<string, unknown> | null)?.verdict === "CONFIRMED";
+  // The very same value is the strongest reason there is.
+  const strong = reason === "SAME_VALUE";
   const ReasonIcon = ORIGIN_ICON[reason] ?? Radar;
   const asset = lead.kind === "ASSET";
   const AssetIcon = getAssetKindIcon(lead.assetType);

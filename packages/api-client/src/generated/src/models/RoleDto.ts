@@ -97,7 +97,7 @@ export const RoleDtoCapabilitiesEnum = {
     GlossaryApprove: 'glossary.approve',
     EntityView: 'entity.view',
     EntityManage: 'entity.manage',
-    CorrelationReview: 'correlation.review',
+    CorrelationManage: 'correlation.manage',
     AgentView: 'agent.view',
     AgentAutomate: 'agent.automate',
     AgentConfigure: 'agent.configure',

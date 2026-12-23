@@ -272,7 +272,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
       'get_value_occurrences',
     ],
     operations: [
-      'Tune label weights and related/duplicate thresholds',
+      'Choose what counts as a duplicate, the thresholds and label weights',
       'Exclude noisy values, regexes, or labels from correlation',
       'Recompute a single asset synchronously or schedule a full background recompute',
       'Trace where a normalized finding value appears across assets',

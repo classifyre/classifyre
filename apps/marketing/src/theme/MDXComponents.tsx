@@ -32,7 +32,6 @@ import {
 import { ArticleHero } from "@site/src/components/article-hero";
 import { ArticleJsonLd } from "@site/src/components/article-json-ld";
 import { ArticleSideRail } from "@site/src/components/article-side-rail";
-import { FingerprintsVsQueue } from "@site/src/components/fingerprints-vs-queue";
 import { LiveCaseLink } from "@site/src/components/live-case-link";
 import { MascotPose } from "@site/src/components/mascot-pose";
 import { MatchWeightMock } from "@site/src/components/match-weight-mock";
@@ -82,7 +81,6 @@ export default {
   ArticleHero,
   ArticleJsonLd,
   ArticleSideRail,
-  FingerprintsVsQueue,
   LiveCaseLink,
   MascotPose,
   MatchWeightMock,

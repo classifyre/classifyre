@@ -79,7 +79,7 @@ The case also keeps its list honest:
 
 | Part | Example | What it tells you |
 |---|---|---|
-| **Reason** | **LOOK-ALIKE** | Why the case suggests it (see above). Confirmed duplicates and same-value leads have a darker outline |
+| **Reason** | **LOOK-ALIKE** | Why the case suggests it (see above). Same-value leads have a darker outline |
 | **Score** | *Match 80%* · *Importance 91* · *87% similar* · *Identical* | How strong the reason is: a look-alike's match weight, a finding's importance, or its similarity |
 | **Severity** | **HIGH** | The finding's severity (not shown for documents) |
 | **What** | `IBAN DE44 5001…` or a document's name | The finding and its value, or the document |
@@ -146,26 +146,18 @@ and its review stays as it was.
 - **Reason chips** show how many leads of each kind wait. Click one to show only
   those, and click it again for all.
 - **Search** filters by value, document, source, and what the lead relates to.
-- **Sort** by **Most relevant** (confirmed and identical copies first, then by
-  score) or **Newest**.
+- **Sort** by **Most relevant** (identical copies first, then by score) or **Newest**.
 
 ---
 
-## Leads and Duplicate review
+## Leads and duplicates
 
-Look-alike leads come from the same engine as [Duplicate review](/duplicates/),
-and the two agree:
+Look-alike leads come from [duplicate detection](/duplicates/). How strict it is,
+and which values it ignores, is set in
+[Settings → Duplicates](/duplicates/settings/). Turning it off stops look-alike
+leads.
 
-- a pair you marked **Not a duplicate** or **Split** is never suggested;
-- a pair you **confirmed** comes first and says *Confirmed a duplicate … in
-  Duplicate review*. When you accept it, its decision shows the case under
-  **Used in**, so it no longer counts as *went nowhere yet* in
-  [Decisions](/duplicates/decisions/);
-- turning duplicate detection off in [Features](/settings/cleanup/) stops
-  look-alike leads.
-
-The other direction still works too: **Add to case** in Decisions brings
-confirmed pairs into a case in bulk.
+A look-alike you dismiss is never suggested for this case again.
 
 ---
 

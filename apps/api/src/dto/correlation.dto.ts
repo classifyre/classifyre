@@ -13,6 +13,10 @@ import {
 } from 'class-validator';
 import { Severity } from '@prisma/client';
 import { GraphResponseDto } from './graph.dto';
+import {
+  COMMON_VALUE_MAX,
+  COMMON_VALUE_MIN,
+} from '../correlation/correlation.constants';
 
 export class AssetSimilarityDto {
   @ApiProperty() fromId!: string;
@@ -91,7 +95,7 @@ export class CorrelationRecomputeNoteDto {
 export class CorrelationConfigResponseDto {
   @ApiProperty({
     description:
-      'Whether duplicate detection runs in this workspace (Settings → Cleanup › Features). Tuning can be saved while it is off; it takes effect in the full recompute that runs when it is turned back on.',
+      'Whether duplicate detection runs in this workspace (Settings → Duplicates). Settings can be saved while it is off; it takes effect in the full recompute that runs when it is turned back on.',
   })
   enabled!: boolean;
   @ApiProperty({ description: 'Fallback weight for any unlisted label' })
@@ -104,6 +108,27 @@ export class CorrelationConfigResponseDto {
     description: 'Min weighted match for a likely duplicate (0-1)',
   })
   duplicateMin!: number;
+  @ApiProperty({ description: 'Files with the same bytes are duplicates' })
+  matchIdentical!: boolean;
+  @ApiProperty({
+    description: 'Assets sharing detected values are scored against each other',
+  })
+  matchValues!: boolean;
+  @ApiProperty({
+    description:
+      'Values that only sound or look alike count too. Has no effect without matchValues.',
+  })
+  matchSpelling!: boolean;
+  @ApiProperty({
+    description:
+      'Assets repeating the same passage match too. Needs embeddings switched on.',
+  })
+  matchRepeatedText!: boolean;
+  @ApiProperty({
+    description:
+      'A value or passage found in more assets than this is too common to be evidence',
+  })
+  commonValueMax!: number;
   @ApiProperty({ type: [CorrelationLabelWeightDto] })
   labels!: CorrelationLabelWeightDto[];
   @ApiProperty({ type: [ExclusionRuleDto] })
@@ -112,12 +137,34 @@ export class CorrelationConfigResponseDto {
   @ApiProperty({
     type: CorrelationRecomputeNoteDto,
     description:
-      'When this tuning starts governing the queue. Weights and exclusions are ' +
+      'When these settings take effect. Weights and exclusions are ' +
       "applied while a scan indexes an asset's correlation values, so a change " +
       'is not retroactive on its own — a write schedules a full recompute and ' +
       'this says whether that succeeded.',
   })
   recompute!: CorrelationRecomputeNoteDto;
+}
+
+export class CorrelationStatusResponseDto {
+  @ApiProperty({ description: 'Whether duplicate detection runs here' })
+  enabled!: boolean;
+  @ApiProperty({ description: 'Matched asset pairs, whatever they match on' })
+  pairs!: number;
+  @ApiProperty({ description: 'Groups of assets taken for the same thing' })
+  groups!: number;
+  @ApiPropertyOptional({
+    type: Date,
+    nullable: true,
+    description: 'When duplicates were last checked; null before the first',
+  })
+  lastCheckedAt!: Date | null;
+}
+
+export class ScheduleCorrelationResponseDto {
+  @ApiProperty({
+    description: 'False when the job queue could not take the check',
+  })
+  scheduled!: boolean;
 }
 
 export class UpdateCorrelationConfigDto {
@@ -141,6 +188,46 @@ export class UpdateCorrelationConfigDto {
   @Min(0)
   @Max(1)
   duplicateMin?: number;
+
+  @ApiPropertyOptional({
+    description: 'Files with the same bytes are duplicates',
+  })
+  @IsOptional()
+  @IsBoolean()
+  matchIdentical?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Score assets that share detected values',
+  })
+  @IsOptional()
+  @IsBoolean()
+  matchValues?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Also count values that only sound or look alike',
+  })
+  @IsOptional()
+  @IsBoolean()
+  matchSpelling?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Also match assets repeating the same passage',
+  })
+  @IsOptional()
+  @IsBoolean()
+  matchRepeatedText?: boolean;
+
+  @ApiPropertyOptional({
+    minimum: COMMON_VALUE_MIN,
+    maximum: COMMON_VALUE_MAX,
+    description:
+      'Ignore values and passages found in more assets than this. The maximum is a safety limit: above it one value can project more pairs than the disk holds.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(COMMON_VALUE_MIN)
+  @Max(COMMON_VALUE_MAX)
+  commonValueMax?: number;
 
   @ApiPropertyOptional({
     description: 'Per-label weight overrides ({ label: weight })',

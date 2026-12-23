@@ -9,6 +9,11 @@ Name | Type
 `defaultWeight` | number
 `relatedMin` | number
 `duplicateMin` | number
+`matchIdentical` | boolean
+`matchValues` | boolean
+`matchSpelling` | boolean
+`matchRepeatedText` | boolean
+`commonValueMax` | number
 `labelWeights` | { [key: string]: number; }
 `exclusions` | [Array&lt;ExclusionRuleDto&gt;](ExclusionRuleDto.md)
 
@@ -22,6 +27,11 @@ const example = {
   "defaultWeight": null,
   "relatedMin": null,
   "duplicateMin": null,
+  "matchIdentical": null,
+  "matchValues": null,
+  "matchSpelling": null,
+  "matchRepeatedText": null,
+  "commonValueMax": null,
   "labelWeights": null,
   "exclusions": null,
 } satisfies UpdateCorrelationConfigDto

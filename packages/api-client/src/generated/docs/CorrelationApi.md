@@ -6,12 +6,15 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 | [**correlationControllerAddExclusion**](CorrelationApi.md#correlationcontrolleraddexclusion) | **POST** /correlation/exclusions | Add an exclusion rule (ignore noisy values) and recompute |
 | [**correlationControllerCaseAction**](CorrelationApi.md#correlationcontrollercaseaction) | **POST** /correlation/case-action | Create a case (or add to one) from assets selected in the fingerprints graph |
-| [**correlationControllerGetConfig**](CorrelationApi.md#correlationcontrollergetconfig) | **GET** /correlation/config | Correlation tuning: per-label weights (dynamic) + match thresholds |
+| [**correlationControllerGetConfig**](CorrelationApi.md#correlationcontrollergetconfig) | **GET** /correlation/config | Duplicate settings: what counts as a match, thresholds, label weights |
 | [**correlationControllerGraph**](CorrelationApi.md#correlationcontrollergraph) | **GET** /correlation/graph | Correlation (\&quot;evidence fingerprints\&quot;) graph for ONE asset or ONE source |
 | [**correlationControllerOccurrences**](CorrelationApi.md#correlationcontrolleroccurrences) | **GET** /findings/occurrences | Where else a normalized finding value appears (reverse index) |
+| [**correlationControllerPair**](CorrelationApi.md#correlationcontrollerpair) | **GET** /correlation/pairs/{aId}/{bId} | Why two assets match: the score, its breakdown, their lineage |
 | [**correlationControllerRecompute**](CorrelationApi.md#correlationcontrollerrecompute) | **POST** /assets/{id}/recompute-correlation | Recompute correlation for a single asset (on demand) |
+| [**correlationControllerRecomputeAll**](CorrelationApi.md#correlationcontrollerrecomputeall) | **POST** /correlation/recompute | Check every asset for duplicates again, in the background |
 | [**correlationControllerRemoveExclusion**](CorrelationApi.md#correlationcontrollerremoveexclusion) | **DELETE** /correlation/exclusions/{id} | Remove an exclusion rule and recompute |
-| [**correlationControllerUpdateConfig**](CorrelationApi.md#correlationcontrollerupdateconfig) | **PUT** /correlation/config | Update correlation tuning and schedule a full recompute (logged) |
+| [**correlationControllerStatus**](CorrelationApi.md#correlationcontrollerstatus) | **GET** /correlation/status | How many duplicates there are and when they were last checked |
+| [**correlationControllerUpdateConfig**](CorrelationApi.md#correlationcontrollerupdateconfig) | **PUT** /correlation/config | Update duplicate settings and schedule a full recompute |
 
 
 
@@ -149,7 +152,7 @@ No authorization required
 
 > CorrelationConfigResponseDto correlationControllerGetConfig()
 
-Correlation tuning: per-label weights (dynamic) + match thresholds
+Duplicate settings: what counts as a match, thresholds, label weights
 
 ### Example
 
@@ -208,7 +211,7 @@ No authorization required
 
 Correlation (\&quot;evidence fingerprints\&quot;) graph for ONE asset or ONE source
 
-Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Corpus-wide duplicate work is served by /correlation/review/_* instead, from pre-aggregated rollups.
+Always scoped. The unscoped whole-corpus graph was removed along with the canvas it fed: it assembled every cluster in the namespace on every request, which is what made the fingerprints page slow. Explore draws matching pairs across the workspace, bounded.
 
 ### Example
 
@@ -343,6 +346,75 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## correlationControllerPair
+
+> AssetPairResponseDto correlationControllerPair(aId, bId)
+
+Why two assets match: the score, its breakdown, their lineage
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CorrelationApi,
+} from '@workspace/api-client';
+import type { CorrelationControllerPairRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new CorrelationApi();
+
+  const body = {
+    // string
+    aId: aId_example,
+    // string
+    bId: bId_example,
+  } satisfies CorrelationControllerPairRequest;
+
+  try {
+    const data = await api.correlationControllerPair(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **aId** | `string` |  | [Defaults to `undefined`] |
+| **bId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**AssetPairResponseDto**](AssetPairResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+| **404** | The two assets do not match |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## correlationControllerRecompute
 
 > RecomputeCorrelationResponseDto correlationControllerRecompute(id)
@@ -389,6 +461,64 @@ example().catch(console.error);
 ### Return type
 
 [**RecomputeCorrelationResponseDto**](RecomputeCorrelationResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+| **409** | Duplicate detection is turned off for this workspace |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## correlationControllerRecomputeAll
+
+> ScheduleCorrelationResponseDto correlationControllerRecomputeAll()
+
+Check every asset for duplicates again, in the background
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CorrelationApi,
+} from '@workspace/api-client';
+import type { CorrelationControllerRecomputeAllRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new CorrelationApi();
+
+  try {
+    const data = await api.correlationControllerRecomputeAll();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ScheduleCorrelationResponseDto**](ScheduleCorrelationResponseDto.md)
 
 ### Authorization
 
@@ -474,11 +604,68 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## correlationControllerStatus
+
+> CorrelationStatusResponseDto correlationControllerStatus()
+
+How many duplicates there are and when they were last checked
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CorrelationApi,
+} from '@workspace/api-client';
+import type { CorrelationControllerStatusRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new CorrelationApi();
+
+  try {
+    const data = await api.correlationControllerStatus();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**CorrelationStatusResponseDto**](CorrelationStatusResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## correlationControllerUpdateConfig
 
 > CorrelationConfigResponseDto correlationControllerUpdateConfig(updateCorrelationConfigDto)
 
-Update correlation tuning and schedule a full recompute (logged)
+Update duplicate settings and schedule a full recompute
 
 ### Example
 

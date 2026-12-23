@@ -19,7 +19,7 @@ export function FeatureSwitchesHarness() {
     >
       <InstanceSettingsProvider>
         <NamespaceProvider slug="acme">
-          <FeatureOffNotice feature="duplicates" context="review" />
+          <FeatureOffNotice feature="duplicates" context="occurrences" />
           <FeatureSwitchesCard />
         </NamespaceProvider>
       </InstanceSettingsProvider>

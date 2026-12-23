@@ -24,14 +24,11 @@ export const LEGEND = 12;
 const MAX_SCHEMES = 45;
 
 /**
- * Pairs duplicate review holds to be the same: identical or repeated text,
- * what the scorer calls likely the same, and what a person confirmed. Pairs
- * that only share values are not, and one ruled apart never is.
+ * Pairs held to be the same: identical or repeated text, and what the scorer
+ * calls likely the same. Pairs that only share values are not.
  */
-const SAME_SQL = Prisma.sql`(v.verdict IS NULL OR v.verdict::text NOT IN ('REJECTED', 'SPLIT'))
-  AND (
+const SAME_SQL = Prisma.sql`(
     s.family::text IN ('IDENTICAL_CONTENT', 'NEAR_DUPLICATE_TEXT')
-    OR v.verdict::text = 'CONFIRMED'
     OR EXISTS (
       SELECT 1 FROM edges e
       WHERE e.relation_type = 'likely_duplicate'
@@ -387,7 +384,6 @@ export class ExploreOverlayService {
       WITH same AS MATERIALIZED (
         SELECT s.a_id, s.b_id
         FROM correlation_pair_signatures s
-        LEFT JOIN correlation_pair_verdicts v ON v.a_id = s.a_id AND v.b_id = s.b_id
         WHERE ${SAME_SQL}
       ),
       placed AS MATERIALIZED (

@@ -1,0 +1,131 @@
+---
+title: Duplicate settings
+sidebar_label: Settings
+description: Decide whether duplicates are found and how — how strict, what counts, which values to ignore, and the numbers behind it.
+---
+
+# Duplicate settings
+
+**Settings → Duplicates** decides whether duplicates are found, and how. Most
+workspaces never need to change anything here: the defaults suit a mixed set of
+documents and tables.
+
+Everyone who can see the workspace settings can see this page. A **Curator** or
+**Workspace admin** can change how matching works; only a workspace admin can
+turn it on or off.
+
+---
+
+## On or off
+
+The switch at the top turns duplicate detection on or off for the workspace,
+and asks whether to [keep or delete](/settings/cleanup/#duplicate-detection)
+what it found. Under it you see when the last check ran, how many pairs match
+and how many groups they form. **Check again now** checks every asset once more
+in the background; a scan does this by itself for the assets it touched.
+
+---
+
+## How strict
+
+| | Duplicate from | Related from | Choose it when |
+|---|---|---|---|
+| **Strict** | 80% | 50% | Unrelated assets are marked as the same |
+| **Balanced** | 60% | 30% | The default |
+| **Loose** | 45% | 20% | Real copies are missed |
+
+---
+
+## What counts
+
+| | |
+|---|---|
+| **Identical files** | The same bytes, whatever the name or place |
+| **Shared values** | Values found in both assets, such as an IBAN, an email address or a name |
+| **Similar spelling** | Also values that only look or sound alike, such as *Meier* and *Meyer*. Needs **Shared values** |
+| **Repeated text** | Passages that say the same almost word for word. Needs [embeddings](/settings/embeddings/) |
+
+Turning one off also removes the matches it made. Lines people drew by hand
+always stay.
+
+---
+
+## Ignore these
+
+Some values say nothing about an asset: `null`, a support address on every
+ticket, your own company name in every footer. List them here and they never
+make two assets match.
+
+| | Ignores | Use it for |
+|---|---|---|
+| **Exact value** | One value, in any label or only in the one you name | `null`, `noreply@example.com` |
+| **Pattern (regex)** | Every value that fits a pattern | Test data: `^test-` |
+| **Whole label** | Every value of one label | A detector whose results say nothing about identity |
+
+You can also right-click a value in an asset's shared-values graph and ignore
+it from there. Removing a rule brings its matches back.
+
+---
+
+## Advanced
+
+### Duplicate from, Related from
+
+The two scores behind **How strict**. Set your own and the choice above reads
+*Custom*. *Related from* decides what is kept at all; *Duplicate from* decides
+what is the same thing and gets grouped.
+
+### Too common
+
+A value or passage found in more assets than this is ignored, because
+something that appears everywhere is not evidence. The highest you can set is
+2,000, which is also the default: letting more common values in would create
+millions of pairs and could fill the database. Lower it if frequent values still
+cause matches.
+
+### Weight per label
+
+Every label has a weight that says how much a shared value of it counts.
+
+| Weight | Labels | Why |
+|---|---|---|
+| 6 | `credit_card`, `iban`, `ssn`, `passport` | Two documents sharing one are about the same person or account |
+| 5 | `national_id`, `email`, `api_key`, `secret` | Nearly as strong |
+| 4 | `phone` | Strong, but numbers are shared |
+| 3 | `address` | Households, offices |
+| 2 | `person`, `name` | Common names collide |
+| 1 | `url`, `domain`, `ip`, `country`, and every other label | Little on their own |
+
+Built-in detectors use their own names, and those are read the same way:
+`IBAN_CODE` weighs 6, `EMAIL_ADDRESS` 5, `PHONE_NUMBER` 4.
+
+- Raise a label that identifies something in *your* data. A
+  [custom detector](/detectors/custom-detectors/) that finds a policy number
+  deserves 4 or 5.
+- Lower a label that causes bad matches, often `person` in a set of documents
+  signed by the same few people.
+- Be careful with **0**. It takes the label out of the score completely, also
+  as evidence *against* a match: two letters that share a place and disagree on
+  every date then score 100%.
+
+**Every other label** is the weight of labels without one of their own. Labels
+that no longer appear in your data are marked *not in the data* and keep their
+weight.
+
+---
+
+## Save and re-check
+
+Nothing changes until you save. Saving checks every asset again in the
+background; on a large workspace that can take an hour. The previous duplicates
+stay visible until the new ones are ready.
+
+Change **one thing at a time** and look at the result. Changing five things at
+once tells you nothing about which one helped.
+
+---
+
+## The semantic index
+
+*Repeated text* reads from the [semantic index](/settings/embeddings/). Its
+state, **Reindex** and **Recalculate** are in **Settings → AI & Models**.

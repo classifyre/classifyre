@@ -1,6 +1,6 @@
 ---
 title: A Tour of the App
-description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources, Scans, Assets, Query data, Findings, Duplicate Review, Investigations, Glossary, and beyond.
+description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources, Scans, Assets, Query data, Findings, Investigations, Glossary, and beyond.
 ---
 
 # A Tour of the App
@@ -66,10 +66,8 @@ status. Both are in the sidebar.
 ## Explore
 
 **What an asset, a source or a glossary term is connected to, and why.** Every
-source and every asset has a **Connections** tab, every glossary term opens on
-*Where it is connected*, and duplicate review has an **Explore** section that
-draws its pairs, filtered by pattern, kind, score, review state and source: a canvas of what it is connected to, by
-lineage, links, duplicates, shared values and meaning, each line saying why.
+source and every asset has a **Connections** tab, and every glossary term opens
+on *Where it is connected*: a canvas of what it is connected to, by lineage, links, duplicates, shared values and meaning, each line saying why.
 A source's opens on its most connected assets. Keep every connection, only
 those inside the source, or only those leaving it for other sources; double-click
 an asset to dive in, and follow the trail back out. Trace lineage upstream,
@@ -163,18 +161,15 @@ stick across future scans.
 Learn more: **[Findings & Results](/detectors/findings/)** and
 **[Detectors](/detectors/)**.
 
-## Duplicate review
+## Duplicates
 
-**The same thing, seen everywhere.** Assets that share concrete values — an
-email address, an ID, a name — or that read as near-duplicate text are matched
-into pairs and clusters.
+**The same thing, seen everywhere.** Assets that are identical, share concrete
+values (an email address, an ID, a name) or repeat the same text are linked by
+themselves after every scan. They have no screen of their own: you see them on
+an asset's **Connections**, on the asset map coloured by **Duplicates**, and as
+suggestions in a case. **Settings → Duplicates** decides how strict it is.
 
-The screen is a **queue, not a graph**: matches are grouped by *why* they
-matched, patterns are ranked by how much work one decision settles, and you work
-through pairs with the keyboard until it's empty. What you confirm can go
-straight into a case or an inquiry.
-
-Learn more: **[Duplicate Review](/duplicates/)** and the plain-English
+Learn more: **[Duplicates](/duplicates/)** and the plain-English
 [Connections & Duplicates](/how-it-works/duplicates-and-similarity/).
 
 ## Investigations (optional add-on)

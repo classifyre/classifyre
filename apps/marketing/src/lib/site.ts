@@ -53,7 +53,6 @@ export const docs = {
   agentsSafety: "https://docs.classifyre.com/agents/permissions-and-safety/",
   glossary: "https://docs.classifyre.com/how-it-works/glossary/",
   duplicates: "https://docs.classifyre.com/duplicates/",
-  duplicatesGlossary: "https://docs.classifyre.com/duplicates/glossary/",
   cases: "https://docs.classifyre.com/investigations/cases/",
   inquiry: "https://docs.classifyre.com/investigations/inquiry/",
   detectors: "https://docs.classifyre.com/detectors/",

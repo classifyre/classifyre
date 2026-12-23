@@ -82,6 +82,10 @@ import { CasesService } from './cases.service';
 import { CaseThreadsService } from './case-threads.service';
 import { CaseActivityService } from './case-activity.service';
 import { CorrelationService } from './correlation/correlation.service';
+import {
+  COMMON_VALUE_MAX,
+  COMMON_VALUE_MIN,
+} from './correlation/correlation.constants';
 import { CaseActivityType, CaseThreadKind } from '@prisma/client';
 import { EmbeddingService } from './embedding/embedding.service';
 import { GlossaryService } from './glossary/glossary.service';
@@ -1084,7 +1088,7 @@ export class McpServerFactoryService {
       {
         title: 'Generate Case Leads',
         description:
-          'Refresh leads for a case now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence (pairs rejected or split in Duplicate review are never suggested). The case also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).',
+          'Refresh leads for a case now from its own evidence: findings similar to it, high-importance answers of its linked watches, and look-alike documents the duplicates engine pairs with its evidence. The case also refreshes its leads by itself whenever its evidence or watches change, so this is only needed for an immediate refresh. Bounded (per-kind quotas, at most 60 waiting) and idempotent (existing/dismissed leads are skipped).',
         inputSchema: { caseId: z.string().uuid() },
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
@@ -2223,7 +2227,7 @@ export class McpServerFactoryService {
       {
         title: 'Explore Connections',
         description:
-          "What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the cases it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: patternKey, family, minScore, review any|open|confirmed, sourceId) to draw duplicate review's matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.",
+          'What up to ten assets are connected to, and why — the same view as the Explore page. Kinds: lineage (data flowing in or out, traced `depth` hops `direction` up, down or both), links (references, usage, links people drew, traced the same way), duplicates (the same content or the same thing), similar (shared detected values, with how many per label), meaning (glossary concepts and entities the assets share, returned as terms between them), alike (likeness by meaning from the vectors, with the closest passage). Every asset lists the cases it is evidence in and the watches it answers. Each kind is bounded; assets deleted at their source are left out. Give a sourceId without assetIds to explore a whole source from its most connected assets. scope keeps only connections inside the same source (internal), only those leaving it (external), or all (default); every asset says whether it is foreign. Give a termId to start from the assets that carry a glossary term. Give duplicates (a filter: family, minScore, sourceId) to draw the matching pairs around the assets with the most of them; scope then keeps pairs within one source or across two. Start from search_assets to find the seeds.',
         inputSchema: {
           assetIds: z.array(z.string()).max(10).optional(),
           sourceId: z.string().optional(),
@@ -2231,7 +2235,6 @@ export class McpServerFactoryService {
           termId: z.string().optional(),
           duplicates: z
             .object({
-              patternKey: z.string().optional(),
               family: z
                 .enum([
                   'SHARED_LABELS',
@@ -2241,7 +2244,6 @@ export class McpServerFactoryService {
                 ])
                 .optional(),
               minScore: z.number().min(0).max(1).optional(),
-              review: z.enum(['any', 'open', 'confirmed']).optional(),
               sourceId: z.string().optional(),
             })
             .optional(),
@@ -2580,7 +2582,7 @@ export class McpServerFactoryService {
         }),
         annotations: {
           readOnlyHint: false,
-          // Resolved findings leave inquiries, correlation and duplicate review.
+          // Resolved findings leave inquiries and duplicate detection.
           destructiveHint: true,
         },
       },
@@ -5444,7 +5446,7 @@ export class McpServerFactoryService {
       {
         title: 'Get Correlation Config',
         description:
-          'Correlation tuning: per-label weights (dynamic) plus related/duplicate match thresholds.',
+          'How duplicates are found: what counts as a match (identical files, shared values, similar spelling, repeated text), related/duplicate thresholds, the "too common" limit, per-label weights and exclusions.',
         inputSchema: {},
         annotations: {
           readOnlyHint: true,
@@ -5459,11 +5461,34 @@ export class McpServerFactoryService {
       {
         title: 'Save Correlation Config',
         description:
-          'Update correlation tuning (weights/thresholds/exclusions) and schedule a background recompute.',
+          'Update how duplicates are found (what counts, thresholds, weights, exclusions) and schedule a background recompute.',
         inputSchema: {
           defaultWeight: z.number().int().min(0).max(100).optional(),
           relatedMin: z.number().min(0).max(1).optional(),
           duplicateMin: z.number().min(0).max(1).optional(),
+          matchIdentical: z
+            .boolean()
+            .optional()
+            .describe('Files with the same bytes are duplicates'),
+          matchValues: z
+            .boolean()
+            .optional()
+            .describe('Score assets that share detected values'),
+          matchSpelling: z
+            .boolean()
+            .optional()
+            .describe('Also count values that only sound or look alike'),
+          matchRepeatedText: z
+            .boolean()
+            .optional()
+            .describe('Also match assets repeating the same passage'),
+          commonValueMax: z
+            .number()
+            .int()
+            .min(COMMON_VALUE_MIN)
+            .max(COMMON_VALUE_MAX)
+            .optional()
+            .describe('Ignore values found in more assets than this'),
           labelWeights: z
             .record(z.string(), z.number())
             .optional()

@@ -77,7 +77,7 @@ export interface ExploreNeighbourhoodRequestDto {
      */
     termId?: string;
     /**
-     * Without assetIds: draw duplicate review's pairs that match, around the assets with the most of them. scope then keeps pairs inside one source (internal) or across two (external).
+     * Without assetIds: draw the duplicate pairs that match, around the assets with the most of them. scope then keeps pairs inside one source (internal) or across two (external).
      * @type {ExploreDuplicatesFilterDto}
      * @memberof ExploreNeighbourhoodRequestDto
      */

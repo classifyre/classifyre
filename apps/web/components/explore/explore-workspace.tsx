@@ -20,7 +20,6 @@ import {
 import {
   api,
   type ExploreNeighbourhoodResponseDto,
-  type ExploreDuplicatesFilterDto,
   type ExploreViewDto,
 } from "@workspace/api-client";
 import {
@@ -86,9 +85,9 @@ type Positions = Record<string, XY>;
 
 /**
  * The Explore page, or the Connections of an asset, a source or a glossary
- * term, or duplicate review's Explore section.
+ * term.
  */
-export type ExploreMode = "page" | "asset" | "source" | "term" | "duplicates";
+export type ExploreMode = "page" | "asset" | "source" | "term";
 
 /** A level dived in from: the view there, and what the trail calls it. */
 type Level = { view: ExploreView; label: string };
@@ -199,9 +198,7 @@ const samePositions = (a: Positions, b: Positions) => {
  * On an asset's page (`mode="asset"`) the same canvas starts from that
  * asset; on a source's (`mode="source"`), from the source's most connected
  * assets; on a glossary term's (`mode="term"`), from the assets that carry
- * it, with the term pinned between them; in duplicate review
- * (`mode="duplicates"`), from the pairs a filter matches. There, a double
- * click dives into an asset and the trail leads back out, and the scope
+ * it, with the term pinned between them. There, a double click dives into an asset and the trail leads back out, and the scope
  * keeps all connections, those inside the source, or those leaving it.
  */
 export function ExploreWorkspace({
@@ -210,7 +207,6 @@ export function ExploreWorkspace({
   sourceId,
   sourceName,
   termId,
-  duplicates,
   rootLabel,
   embedded = false,
   onZoomedOut,
@@ -224,8 +220,6 @@ export function ExploreWorkspace({
   sourceName?: string;
   /** The glossary term explored (`mode="term"`). */
   termId?: string;
-  /** Which of duplicate review's pairs to draw (`mode="duplicates"`). */
-  duplicates?: ExploreDuplicatesFilterDto;
   /** What the trail calls the level a dive starts from. */
   rootLabel?: string;
   /**
@@ -249,11 +243,10 @@ export function ExploreWorkspace({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const noRef = React.useRef<HTMLDivElement>(null);
   useFullBleedHeight(onPage && !embedded ? rootRef : noRef);
-  const duplicatesKey = duplicates ? JSON.stringify(duplicates) : "";
-  const rootKey = `${sourceId ?? ""}|${termId ?? ""}|${duplicatesKey}`;
+  const rootKey = `${sourceId ?? ""}|${termId ?? ""}`;
   const { view, go, trail, diveIn, diveOut } = useViewState(mode, assetId, rootKey, embedded);
-  // The level a source, a term or duplicate review is explored from: no assets asked for.
-  const atRoot = !view.seeds.length && ((onSource && !!sourceId) || (mode === "term" && !!termId) || mode === "duplicates");
+  // The level a source or a term is explored from: no assets asked for.
+  const atRoot = !view.seeds.length && ((onSource && !!sourceId) || (mode === "term" && !!termId));
 
   const [data, setData] = React.useState<ExploreNeighbourhoodResponseDto | null>(null);
   // What `data` answers: the view is picked only from an answer to the current question.
@@ -265,7 +258,7 @@ export function ExploreWorkspace({
   const fetchKey = `${seedKey}|${view.depth}|${view.direction}|${view.scope}|${mode}|${rootKey}`;
 
   React.useEffect(() => {
-    // A source, a term or duplicate review needs no seeds: the API picks them.
+    // A source or a term needs no seeds: the API picks them.
     if (!view.seeds.length && !atRoot) {
       setData(null);
       setError(null);
@@ -283,7 +276,6 @@ export function ExploreWorkspace({
             assetIds: view.seeds,
             sourceId: onSource ? sourceId : undefined,
             termId: atRoot && mode === "term" ? termId : undefined,
-            duplicates: atRoot && mode === "duplicates" ? (duplicates ?? {}) : undefined,
             // A term's carriers come from everywhere: no source to be inside of.
             scope: atRoot && mode === "term" ? "all" : view.scope,
             depth: view.depth,
@@ -607,7 +599,7 @@ export function ExploreWorkspace({
     }
     if (atRoot) {
       const lead =
-        mode === "term" ? "explore.guide.carriers" : mode === "duplicates" ? "explore.guide.duplicateHubs" : "explore.guide.mostConnected";
+        mode === "term" ? "explore.guide.carriers" : "explore.guide.mostConnected";
       text = `${t(lead as TranslationKey, { count: data.seeds.length })} ${text}`;
     }
     if (data.truncated) text = `${text} ${t("explore.guide.truncated")}`;

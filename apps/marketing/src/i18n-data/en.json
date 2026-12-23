@@ -120,29 +120,13 @@
       },
       "duplicates": {
         "label": "DUPLICATES",
-        "sub": "review queue, pair by pair"
+        "sub": "found after every scan"
       },
       "cases": {
         "label": "CASES",
         "sub": "evidence + hypotheses"
       }
     }
-  },
-  "queue": {
-    "beforeEyebrow": "Before · Fingerprints",
-    "beforeTitle": "A similarity canvas",
-    "beforeVerdict": "412 pairs. No order, no counts, no end. Every session started from scratch.",
-    "beforeAria": "A dense, unordered graph of similarity links between assets",
-    "afterEyebrow": "After · Duplicate review",
-    "afterTitle": "A ranked queue",
-    "afterVerdict": "Same 412 pairs. One rule clears 146 of them; 17 need no judgement at all.",
-    "pairsRemaining": "pairs remaining",
-    "left": "left",
-    "ruleNeedsJudgement": "needs judgement",
-    "ruleCandidate": "rule candidate",
-    "cutoffCandidate": "cutoff candidate",
-    "ruleNone": "no judgement needed",
-    "figcaption": "The same corpus, drawn two ways. Only one of them can be finished."
   },
   "matchWeight": {
     "title": "Match weight",

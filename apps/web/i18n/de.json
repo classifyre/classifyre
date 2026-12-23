@@ -282,7 +282,6 @@
     "detectors": "Custom-Detektoren",
     "cases": "Fälle",
     "investigations": "Ermittlungen",
-    "fingerprints": "Dublettenprüfung",
     "glossary": "Entitäten & Glossar",
     "scans": "Scans",
     "operations": "Operationen",
@@ -847,7 +846,8 @@
       "access": "Zugriff",
       "sqlConnections": "SQL-Verbindungen",
       "agents": "Agenten",
-      "ai": "KI & Modelle"
+      "ai": "KI & Modelle",
+      "duplicates": "Duplikate"
     },
     "cleanup": {
       "title": "Speicher & Bereinigung",
@@ -917,8 +917,8 @@
         },
         "duplicates": {
           "name": "Duplikat-Artefakte",
-          "desc": "Trefferkandidaten, Signaturen, Korrelationswerte, Cluster und die bewerteten Duplikat-Verbindungen im Asset-Graphen. Prüfentscheidungen und Lineage bleiben erhalten; die nächste Duplikatprüfung baut den Rest neu auf.",
-          "impact": "Alles, was die Duplikaterkennung erzeugt hat, wird entfernt — einschließlich ihrer bewerteten Verbindungen im Asset-Graphen; die Duplikatprüfung bleibt bis zur nächsten Duplikatprüfung leer. Lineage und Ihre Prüfentscheidungen bleiben erhalten."
+          "desc": "Trefferkandidaten, Signaturen, Korrelationswerte, Cluster und die bewerteten Duplikat-Verbindungen im Asset-Graphen. Die Lineage bleibt erhalten; die nächste Duplikatprüfung baut den Rest neu auf.",
+          "impact": "Alles, was die Duplikaterkennung erzeugt hat, wird entfernt, einschließlich ihrer bewerteten Verbindungen im Asset-Graphen; bis zur nächsten Duplikatprüfung sind keine Duplikate zu sehen. Die Lineage bleibt erhalten."
         },
         "embeddings": {
           "name": "Embeddings",
@@ -1130,6 +1130,7 @@
   },
   "features": {
     "title": "Funktionen",
+    "titleOne": "An oder aus",
     "subtitle": "Die Hintergrund-Engines, die den Großteil der abgeleiteten Daten dieses Arbeitsbereichs erzeugen. Wird eine ausgeschaltet, stoppt ihre Arbeit und ihre Worker pausieren; die Untersuchung selbst — Quellen, Befunde, Assets, Fälle, Beobachtungen, Glossar — bleibt immer unberührt.",
     "loading": "Funktionsschalter werden gelesen…",
     "loadFailed": "Die Funktionsschalter konnten nicht geladen werden",
@@ -1153,8 +1154,8 @@
       },
       "duplicates": {
         "name": "Duplikaterkennung",
-        "desc": "Ordnet nach jedem Scan Assets einander zu, die identifizierende Werte teilen. Speist die Duplikatprüfung, „Wo sonst gefunden“, Ähnlichkeitsverbindungen im Graphen und die Duplikat-Werkzeuge des Harness.",
-        "configure": "Feinabstimmung"
+        "desc": "Findet nach jedem Scan von selbst gleiche und ähnliche Assets. Zu sehen bei Assets, auf der Asset-Karte, in Explore und als Fallvorschläge.",
+        "configure": "Was als Duplikat zählt"
       },
       "entities": {
         "name": "Entitäten",
@@ -1181,12 +1182,12 @@
         "delete": "Löscht Vektoren, Wichtigkeits-Rankings (Werte werden auf 0 gesetzt), Text-Chunks der Dokumente und Vektorindizes; neue Scans speichern keine Text-Chunks mehr. Nach dem Wiedereinschalten wird jeder Befund neu eingebettet (bei großen Korpora Stunden Worker-CPU); Dokumenttext kommt nur durch einen vollständigen erneuten Scan der Quellen zurück."
       },
       "duplicates": {
-        "stop1": "Keine Duplikatprüfung nach Scans; Neuberechnungen und Änderungen der Feinabstimmung warten bis zum Wiedereinschalten.",
-        "stop2": "Duplikatprüfung, „Wo sonst gefunden“, Ähnlichkeitsverbindungen im Graphen und die Duplikat-Werkzeuge des Harness werden nicht mehr aktualisiert.",
+        "stop1": "Keine Duplikatprüfung nach Scans; geänderte Einstellungen warten bis zum Wiedereinschalten.",
+        "stop2": "Duplikate bei Assets, auf der Asset-Karte, in Explore und in Fallvorschlägen werden nicht mehr aktualisiert, ebenso „Wo sonst gefunden“.",
         "stop3": "Scans werden weiterhin an das KI-Harness übergeben — nur die Duplikatprüfung entfällt.",
         "stop4": "Der Worker correlation.scan wird pausiert (Einstellungen → Worker) und lässt sich dort nicht fortsetzen.",
-        "keep": "Behalten werden alle Treffer und Muster im aktuellen Stand sowie alle Prüfentscheidungen.",
-        "delete": "Löscht Trefferkandidaten, Signaturen, Korrelationswerte, Cluster, Muster und die bewerteten Duplikat-Verbindungen im Asset-Graphen. Herkunftsverbindungen (Lineage) und Ihre Prüfentscheidungen bleiben erhalten. Die Duplikatprüfung bleibt leer, bis die Funktion wieder eingeschaltet ist und die Neuberechnung abgeschlossen ist."
+        "keep": "Behalten werden alle Treffer im aktuellen Stand.",
+        "delete": "Löscht Trefferkandidaten, Signaturen, Korrelationswerte, Cluster und die bewerteten Duplikat-Verbindungen im Asset-Graphen. Herkunftsverbindungen (Lineage) und Ihre Einstellungen bleiben erhalten. Duplikate sind erst wieder zu sehen, wenn die Funktion eingeschaltet und die Neuberechnung abgeschlossen ist."
       },
       "entities": {
         "stop1": "Keine Entitätsauflösung nach Scans: Erwähnungszähler, Kandidaten und Erwähnungsverknüpfungen werden nicht mehr aktualisiert.",
@@ -1203,7 +1204,7 @@
       "cancel": "Abbrechen",
       "embeddingsKept": "Das Einbetten wird dort fortgesetzt, wo es aufgehört hat: Inhalte, die während der Pause gescannt wurden, werden im Hintergrund eingebettet, und die Rankings werden beim Aufholen aktualisiert.",
       "embeddingsDeleted": "Das Einbetten beginnt von vorn: Jeder Befund wird im Hintergrund neu eingebettet — bei großen Korpora Stunden Worker-CPU. Zuvor gelöschter Dokumenttext kommt nur durch einen vollständigen erneuten Scan der Quellen zurück.",
-      "duplicates": "Führt eine vollständige Neuberechnung über alle Assets aus, um alles aufzuholen, was während der Pause gescannt wurde — bei großen Korpora etwa eine Stunde Worker-Zeit. Die Duplikatprüfung füllt sich, sobald sie abgeschlossen ist.",
+      "duplicates": "Führt eine vollständige Neuberechnung über alle Assets aus, um alles aufzuholen, was während der Pause gescannt wurde — bei großen Korpora etwa eine Stunde Worker-Zeit. Duplikate erscheinen, sobald sie abgeschlossen ist.",
       "entities": "Gleicht die Namen und Identifikatoren Ihrer Entitäten mit allem ab, was bereits gescannt wurde. Ist die Duplikaterkennung aus, wird zuerst der Werteindex neu aufgebaut — bei großen Korpora dauert das eine Weile. Zähler und Kandidaten erscheinen, sobald es abgeschlossen ist."
     },
     "deleteKept": {
@@ -1232,9 +1233,8 @@
       },
       "duplicates": {
         "title": "Duplikaterkennung ist ausgeschaltet",
-        "review": "Neue Scans werden nicht auf Duplikate geprüft; diese Liste zeigt den Stand vor dem Ausschalten.",
-        "reviewDeleted": "Ihre Ergebnisse wurden gelöscht; bis zum Wiedereinschalten gibt es nichts zu prüfen.",
-        "occurrences": "Abfragen gemeinsamer Werte stammen aus der Duplikaterkennung, die für diesen Arbeitsbereich ausgeschaltet ist."
+        "occurrences": "Abfragen gemeinsamer Werte stammen aus der Duplikaterkennung, die für diesen Arbeitsbereich ausgeschaltet ist.",
+        "action": "Unter Einstellungen → Duplikate einschalten"
       },
       "entities": {
         "title": "Entitäten sind ausgeschaltet",
@@ -1245,7 +1245,8 @@
       "heldBy": "Angehalten · {{feature}} aus",
       "heldHint": "Pausiert, weil {{feature}} für diesen Arbeitsbereich ausgeschaltet ist. Wird fortgesetzt, sobald Sie die Funktion unter Einstellungen → Bereinigung wieder einschalten.",
       "turnOn": "In Bereinigung einschalten"
-    }
+    },
+    "subtitleOne": "Beim Ausschalten stoppt die Arbeit, und Sie entscheiden, ob das Gefundene bleibt oder gelöscht wird."
   },
   "sources": {
     "title": "Quellen",
@@ -3979,8 +3980,7 @@
       "custom": "Über die gewählten Arten erreicht: {{count}}.",
       "truncated": "Einige wurden weggelassen, damit es lesbar bleibt.",
       "mostConnected": "Ihre am stärksten verbundenen Assets: {{count}}.",
-      "carriers": "Assets, die ihn am stärksten tragen: {{count}}.",
-      "duplicateHubs": "Assets in den meisten Paaren: {{count}}."
+      "carriers": "Assets, die ihn am stärksten tragen: {{count}}."
     },
     "kind": {
       "lineage": "Herkunft",
@@ -4048,7 +4048,6 @@
     "whyMeaning": "Beide handeln von diesem Begriff.",
     "whyGeneric": "Die Daten verzeichnen diese Verbindung.",
     "score": "Bewertung {{percent}} %",
-    "reviewPair": "Dieses Paar prüfen",
     "removeLink": "Diese Verbindung entfernen",
     "linkRemoved": "Verbindung entfernt",
     "linkRemoveFailed": "Die Verbindung konnte nicht entfernt werden",
@@ -4063,10 +4062,7 @@
       "shares": "teilt {{values}}",
       "sharesValues": "teilt erkannte Werte",
       "alike": "{{percent}} % ähnlich",
-      "repeatedText": "wiederholter Text · {{percent}} %",
-      "repeatedTextConfirmed": "wiederholter Text · als gleich bestätigt",
-      "confirmed": "als gleich bestätigt",
-      "unsure": "{{reason}} · unsicher"
+      "repeatedText": "wiederholter Text · {{percent}} %"
     },
     "linkTitle": "Zwei Assets verbinden",
     "linkDescription": "Sagen Sie, was sie verbindet. Die Verbindung erscheint in Erkunden, auf Fall-Boards und, wenn sie Herkunft bedeutet, in der Herkunft.",
@@ -4113,22 +4109,23 @@
         "search": "Treffer",
         "critical": "Offene Befunde",
         "lineage": "Herkunft",
-        "duplicates": "Paare",
+        "duplicates": "Assets",
         "links": "Gezogen"
       },
       "empty": {
         "search": "Dazu wurde nichts gefunden.",
         "critical": "Keine offenen kritischen oder hohen Befunde.",
         "lineage": "Noch keine Herkunft.",
-        "duplicates": "Noch keine Duplikatmuster.",
+        "duplicates": "Noch keine Duplikate gefunden.",
         "links": "Noch keine gezogenen Verbindungen."
       },
       "lineageLinks": "{{count}} Herkunftsverbindungen",
-      "pairs": "{{count}} Paare",
       "pick": "{{name}} auswählen",
       "clearPicked": "Leeren",
       "explorePicked": "{{count}} zusammen erkunden",
-      "explore": "Erkunden"
+      "explore": "Erkunden",
+      "groupAssets": "{{count}} Assets",
+      "groupSources": "Quellen: {{count}}"
     },
     "saved": {
       "saveView": "Ansicht speichern",
@@ -4175,9 +4172,7 @@
       "source": "Diese Quelle hat noch keine Assets",
       "sourceHint": "Starten Sie einen Scan; ihre Assets und womit sie verbunden sind, erscheinen hier.",
       "term": "Noch trägt nichts diesen Begriff",
-      "termHint": "Assets erscheinen hier, sobald eine Bindung, eine Erwähnung oder eine Verknüpfung von Hand sie mit ihm verbindet.",
-      "duplicates": "Keine Paare passen zu diesen Filtern",
-      "duplicatesHint": "Erweitern Sie die Filter oder setzen Sie sie zurück, um alle Duplikate zu sehen."
+      "termHint": "Assets erscheinen hier, sobald eine Bindung, eine Erwähnung oder eine Verknüpfung von Hand sie mit ihm verbindet."
     },
     "trailEarlier": "Frühere Ebenen",
     "menu": {
@@ -4195,12 +4190,6 @@
       "by_words": "im Text"
     },
     "linkHint": "Um es mit einem anderen Asset zu verbinden, ziehen Sie eine Linie von seinem Rand zu diesem Asset. Ein Rechtsklick zeigt alles, was die Fläche bietet.",
-    "review": {
-      "title": "Duplikatprüfung",
-      "confirmed": "Von einer Prüferin oder einem Prüfer als gleich bestätigt.",
-      "unsure": "Als unsicher markiert.",
-      "open": "Noch nicht geprüft."
-    },
     "zoomSelection": "Auf Auswahl zoomen",
     "minimap": "Übersichtskarte",
     "backTo": "Zurück zu {{name}}",
@@ -4259,7 +4248,8 @@
       "suggestions": "Vorschläge",
       "find": "Finden",
       "marks": "Fälle"
-    }
+    },
+    "adjustMatching": "Duplikatsuche anpassen"
   },
   "breadcrumb": {
     "home": "Startseite",
@@ -5428,10 +5418,9 @@
       "indirect": "(ganze Tabelle)",
       "openLineage": "Herkunft öffnen",
       "loadingPair": "Treffer wird geladen…",
-      "noPair": "Die Duplikatprüfung hat für dieses Paar noch keine Aufschlüsselung.",
+      "noPair": "Für dieses Paar gibt es noch keine Aufschlüsselung. Sie erscheint nach der nächsten Duplikatprüfung.",
       "matchScore": "Übereinstimmung",
       "sharedValues": "Gemeinsame Werte ({{count}})",
-      "openReview": "In der Duplikatprüfung öffnen",
       "stance": "Haltung zu einer Hypothese",
       "bearing": "Wie es die Hypothese betrifft",
       "methods": {
@@ -5462,7 +5451,8 @@
           "title": "Globale Beziehung",
           "body": "Jemand hat diese Verbindung zu einer Beziehung des ganzen Arbeitsbereichs gemacht: Jeder Fall mit beiden sieht sie."
         }
-      }
+      },
+      "valuesHidden": "Die Werte sind ausgeblendet: Sie zu lesen erfordert Zugriff auf Befundinhalte."
     },
     "term": {
       "unknown": "Konzept",
@@ -5725,7 +5715,6 @@
       "watch": "Antwort der Beobachtung „{{watch}}“",
       "new": "neu",
       "identical": "Identische Kopie von {{asset}}",
-      "confirmed": "In der Duplikatprüfung als Duplikat von {{asset}} bestätigt",
       "shares": "Teilt {{labels}} mit {{asset}}",
       "sharesValues": "Teilt die meisten Werte mit {{asset}}",
       "matchWeight": "Übereinstimmung {{pct}} %"
@@ -5789,7 +5778,7 @@
       "legend": "Legende",
       "legendAsset": "Asset ({{count}})",
       "legendValue": "Gemeinsamer Wert ({{count}})",
-      "tune": "Justieren",
+      "tune": "Abgleich anpassen",
       "filterSource": "Quelle",
       "filterLabel": "Label",
       "sharedValuesN": "{{count}} gemeinsame Werte",
@@ -5815,39 +5804,6 @@
       "label": "Alle '{{label}}' ausschließen",
       "done": "Ausgeschlossen — wird im Hintergrund neu berechnet",
       "failed": "Ausschluss konnte nicht hinzugefügt werden"
-    },
-    "tune": {
-      "title": "Korrelation justieren",
-      "desc": "Gewichte gelten pro Fund-Label (dynamisch). Speichern berechnet alle Fingerabdrücke neu — als Duplicates-Finder-Lauf protokolliert.",
-      "loadFailed": "Justierung konnte nicht geladen werden",
-      "saved": "Gespeichert — Fingerabdrücke werden im Hintergrund neu berechnet",
-      "saveFailed": "Justierung konnte nicht gespeichert werden",
-      "save": "Speichern & neu berechnen",
-      "saving": "Speichern…",
-      "relatedMin": "Schwelle „verwandt“",
-      "relatedMinHint": "Minimale gewichtete Übereinstimmung, um zwei Assets als verwandt zu verknüpfen.",
-      "duplicateMin": "Schwelle „Duplikat“",
-      "duplicateMinHint": "Minimale gewichtete Übereinstimmung, um Assets als dieselbe Entität (Cluster) zu behandeln.",
-      "defaultWeight": "Standardgewicht",
-      "defaultWeightHint": "Wird für jedes Label ohne explizites Gewicht verwendet.",
-      "labelWeights": "Label-Gewichte",
-      "noLabels": "Noch keine Labels in den Daten.",
-      "retired": "nicht in Daten",
-      "exclusions": "Ausschlüsse",
-      "exclusionsHint": "Werte, die bei der Korrelation ignoriert werden (Rauschen wie \"null\"). Wird mit Neuberechnung gespeichert.",
-      "exMode": "Modus",
-      "exValueMode": "Wert",
-      "exRegexMode": "Regex",
-      "exLabelMode": "Label",
-      "exLabelField": "Label",
-      "exValueField": "Wert",
-      "exPatternField": "Muster",
-      "exAny": "beliebig",
-      "exAdd": "Hinzufügen",
-      "scoringTitle": "Bewertung",
-      "noExclusions": "Noch keine Ausschlüsse.",
-      "recomputeNote": "Speichern berechnet alle Fingerabdrücke neu (ein Duplicates-Finder-Lauf).",
-      "reset": "Zurücksetzen"
     },
     "caseAction": {
       "title": "Assets → Fall",
@@ -5905,11 +5861,15 @@
       "reindexStarted": "Neuindizierung gestartet",
       "reindexFailed": "Neuindizierung konnte nicht gestartet werden",
       "recalibrateStarted": "Neuberechnung geplant",
-      "recalibrateFailed": "Neuberechnung konnte nicht geplant werden"
+      "recalibrateFailed": "Neuberechnung konnte nicht geplant werden",
+      "vectors": "Vektoren",
+      "queued": "In Warteschlange",
+      "model": "Modell",
+      "worker": "Worker",
+      "workerUp": "läuft",
+      "workerDown": "läuft nicht",
+      "workerDownHint": "Gerade bedient kein Worker die Embedding-Warteschlange, Eingereihtes würde also nicht eingebettet. Starten Sie den Worker und indizieren Sie dann neu."
     }
-  },
-  "fingerprints": {
-    "tabTune": "Korrelation justieren"
   },
   "harness": {
     "title": "Harness-KI-Autopilot",
@@ -6420,7 +6380,6 @@
         "investigations": "Fragen und Fälle",
         "detectionConfig": "Erkennungs-Konfiguration",
         "detectorAuthoring": "Detektoren erstellen",
-        "duplicateReview": "Duplikatprüfung",
         "knowledge": "Gedächtnis und Glossar",
         "alerts": "Benachrichtigungen",
         "corpusHygiene": "Funde und Assets löschen",
@@ -6675,154 +6634,9 @@
     "startBlankDescription": "Mit einem leeren Notebook beginnen und augment() von Grund auf schreiben.",
     "templateFallbackDescription": "Ein ausgearbeitetes Augmentation-Notebook."
   },
-  "review": {
-    "title": "Dublettenprüfung",
-    "subtitle": "Assets, die dasselbe zu sein scheinen — gruppiert danach, warum sie zusammenpassen.",
-    "loadFailed": "Die Prüfliste konnte nicht geladen werden.",
-    "empty": "Nichts zu prüfen. Es wurden noch keine Assets einander zugeordnet.",
-    "emptyHint": "Starten Sie einen Scan oder senken Sie den Schwellenwert in der Feinjustierung.",
-    "retry": "Erneut versuchen",
-    "back": "Zurück",
-    "band": {
-      "title": "Stand der Treffer",
-      "autoConfirmed": "Über Ihrer Zusammenführungsgrenze",
-      "needsReview": "Ihre Prüfung nötig",
-      "rejected": "Unter Ihrer Prüfgrenze",
-      "caption": "Verschieben Sie eine Grenze, und jede Zahl auf dieser Seite folgt."
-    },
-    "hero": {
-      "eyebrow": "Ihre Prüfung nötig",
-      "pairsRemaining": "Paare offen",
-      "ofTotal": "von {{total}} gefundenen Paaren",
-      "allDoneHint": "Jedes Paar in diesem Bereich wurde entschieden.",
-      "duplicateRate": "Dublettenquote",
-      "assetsAffected": "{{affected}} von {{total}} Assets"
-    },
-    "patterns": {
-      "title": "Arbeit nach Muster",
-      "clusters": "{{count}} Cluster",
-      "avg": "Ø {{score}}",
-      "undecided": "{{count}} offen",
-      "capped": "{{shown}} von {{total}} Paaren gezeigt",
-      "noneInBand": "Keine Paare im aktuellen Bereich.",
-      "family": {
-        "SHARED_LABELS": "Gemeinsame Werte",
-        "PHONETIC": "Ähnliche Schreibweise",
-        "IDENTICAL_CONTENT": "Identischer Inhalt",
-        "NEAR_DUPLICATE_TEXT": "Wiederholter Text"
-      },
-      "rule": {
-        "THRESHOLD": "Grenzwert-Kandidat",
-        "EXCLUSION": "Regel-Kandidat",
-        "MERGE": "keine Abwägung nötig",
-        "JUDGEMENT": "Abwägung nötig"
-      },
-      "shape": {
-        "clique": "jedes Asset passt zu jedem anderen",
-        "star": "ein Asset passt zu allen übrigen",
-        "chain": "die Treffer bilden eine Kette; die Enden passen nicht zueinander",
-        "bridge": "zwei enge Gruppen, verbunden durch ein schwaches Glied",
-        "partial": "manche Mitglieder passen zueinander, andere nicht",
-        "pair": "zwei Assets",
-        "mixed": "gemischte Formen"
-      },
-      "miscLabel": "Alles Übrige",
-      "clustersOne": "1 Cluster",
-      "undecidedOne": "1 offen"
-    },
-    "histogram": {
-      "title": "Verteilung der Punktzahlen",
-      "reviewCutoff": "Prüfung",
-      "mergeCutoff": "Zusammenführen",
-      "hint": "Grenze verschieben. Nichts wird gespeichert, bis Sie es sagen.",
-      "save": "Grenzen speichern",
-      "saving": "Wird gespeichert…",
-      "saved": "Gespeichert. Eine Neuberechnung läuft.",
-      "saveHint": "Das Speichern bewertet den gesamten Bestand neu.",
-      "unsaved": "Ungespeichert — nur diese Ansicht"
-    },
-    "sources": {
-      "title": "Woher die Dubletten kommen",
-      "caption": "Knoten sind Systeme, nicht Assets. Die Dicke ist die Zahl der Paare.",
-      "concentrated": "{{percent}}% der Paare verlaufen zwischen zwei Systemen — das ist eine auffindbare Ursache.",
-      "spread": "Die Paare verteilen sich gleichmäßig über die Systeme, was eher für ein Problem im Abgleich spricht als in den Daten.",
-      "none": "Noch keine systemübergreifenden Treffer.",
-      "withinOne": "{{percent}}% der Paare liegen allein innerhalb von „{{source}}“ — das deutet auf die Erfassung oder Entdopplung dieses einen Systems hin, nicht auf eine Schnittstelle.",
-      "within": "Innerhalb von {{source}}",
-      "openDetail": "Herkunft ansehen",
-      "colSystems": "Systeme",
-      "colKind": "Art",
-      "colPairs": "Paare",
-      "colAssets": "Assets",
-      "colShare": "Anteil",
-      "kindInternal": "Innerhalb eines Systems",
-      "kindCross": "Zwischen zwei Systemen",
-      "kindInternalHint": "Beide Assets des Paares liegen in derselben Quelle. Das deutet auf die Erfassung oder Entdopplung dieses einen Systems hin.",
-      "kindCrossHint": "Die beiden Assets stammen aus verschiedenen Quellen. Das deutet auf die Schnittstelle dazwischen hin.",
-      "iconHint": "{{name}} — {{type}}-Konnektor",
-      "detailTitle": "Woher Dubletten kommen",
-      "openPairs": "Diese Paare prüfen",
-      "clearFilter": "zurücksetzen",
-      "clickToFilter": "Klicken, um nur diese Paare zu zeigen",
-      "clickToClear": "Klicken, um diesen Filter aufzuheben",
-      "tooltipStats": "{{pairs}} Paare · {{assets}} Assets · {{share}}% aller Paare"
-    },
-    "clusters": {
-      "title": "Cluster in diesem Muster",
-      "subtitle": "Zum Prüfen der Regel oben, nicht zum Durcharbeiten.",
-      "empty": "Keine Cluster passen zu diesen Filtern.",
-      "showing": "{{shown}} von {{total}} gezeigt",
-      "colCluster": "Cluster",
-      "colShape": "Form",
-      "colUndecided": "Offen",
-      "colScore": "Höchstwert",
-      "colLabels": "Label",
-      "assets": "Assets",
-      "purpose": "Ein Cluster ist eine Gruppe von Assets, die die Engine transitiv zusammengefasst hat. Nutzen Sie das zur Plausibilitätsprüfung der Regel oben: Ein unerwartet großes Cluster bedeutet meist, dass ein schwaches Glied zwei unabhängige Gruppen verkettet hat; der Höchstwert zeigt, wie stark das stärkste Paar darin ist."
-    },
-    "bulk": {
-      "undoLog": "Verlauf",
-      "applied": "Auf {{count}} Paare angewendet. Über den Verlauf umkehrbar.",
-      "pairsAffected": "Paare",
-      "clustersAffected": "Cluster",
-      "assetsAffected": "Assets",
-      "before": "Vorher",
-      "after": "Nachher",
-      "confirmAll": "Alle im Bereich bestätigen"
-    },
-    "exclude": {
-      "action": "Diese Werte nicht mehr abgleichen",
-      "title": "Verhindern, dass die Vorlage Treffer erzeugt",
-      "intro": "Diese Assets teilen denselben Textabschnitt. Die Werte darin sorgen dafür, dass sie zu Dokumenten anderswo passen — sie auszuschließen beendet das ab dem nächsten Scan, überall.",
-      "impact": "{{pairs}} Treffer­paare in anderen Mustern beruhen auf einem dieser {{values}} Werte. An den Paaren in diesem Muster ändert das nichts: die stammen aus dem wiederholten Text selbst und werden als Nicht-Duplikate erfasst.",
-      "assets": "in {{count}} Assets",
-      "none": "Nichts mehr auszuschließen: Kein Wert dieser Gruppe steht in mehr als einem Asset, oder eine Regel deckt ihn schon ab. Die Paare lassen sich trotzdem als keine Dubletten erfassen.",
-      "capped": "Es werden die {{shown}} weitesten von {{total}} Werten gezeigt.",
-      "recomputeNote": "Schreibt instanzweite Ausschlussregeln und bewertet den Korpus neu. Über das Undo-Protokoll umkehrbar.",
-      "apply": "{{count}} Werte ausschließen",
-      "applyNone": "Als keine Dubletten erfassen",
-      "cancel": "Abbrechen",
-      "applied": "{{rules}} Ausschlussregeln geschrieben, {{pairs}} Paare entschieden. Eine Neuberechnung läuft."
-    },
-    "undo": {
-      "title": "Letzte Aktionen",
-      "empty": "Noch nichts zum Rückgängigmachen.",
-      "undo": "Rückgängig",
-      "undone": "Rückgängig gemacht",
-      "stale": "Der Index wurde nach dieser Aktion neu aufgebaut; sie lässt sich nicht mehr sauber umkehren.",
-      "pairs": "{{count}} Paare",
-      "done": "{{count}} Entscheidungen zurückgenommen."
-    },
-    "pair": {
-      "eyebrow": "Trefferstärke",
-      "noValues": "Keine vergleichbaren Werte.",
-      "notFound": "Dieses Paar ist nicht mehr in der Prüfliste.",
-      "alreadyDecided": "Bereits entschieden: {{verdict}}",
-      "staleVerdict": "Dieses Paar wurde seit der Entscheidung neu bewertet.",
-      "remaining": "{{count}} in diesem Muster übrig",
-      "queueClear": "In diesem Muster gibt es nichts mehr zu prüfen."
-    },
-    "waterfall": {
+  "duplicates": {
+    "match": {
+      "weight": "Trefferstärke",
       "title": "Warum {{score}}",
       "caption": "Die Balken ergeben zusammen die Zahl darüber. Nichts verschwindet in einer Mischung.",
       "perfect": "Perfekter Treffer = {{value}}",
@@ -6833,24 +6647,15 @@
       "drift": "Werteprofil und Bewertung weichen voneinander ab; die Bezugslinie zeigt, um wie viel.",
       "tooltip": "Gewicht {{weight}} × {{count}} Werte"
     },
-    "ego": {
-      "title": "Dieses Cluster",
-      "titleLinked": "Verbundene Dokumente",
-      "linkedCaption": "Diese beiden sind zu keinem Cluster verbunden: keine Verbindung hier erreicht Ihre Zusammenführungsgrenze. Stattdessen stehen hier die Dokumente, die mit einem der beiden übereinstimmen.",
-      "linkedMember": "verbunden",
-      "caption": "Eine einzige Verbindung hält diese beiden Gruppen zusammen. Sie zu trennen teilt das Cluster in zwei.",
-      "weak": "Trennstelle",
-      "truncated": "{{count}} weitere nicht gezeigt",
-      "noCluster": "Diese beiden gehören zu keinem größeren Cluster.",
-      "single": "Nichts zu trennen — dieses Cluster besteht nur aus diesen beiden Assets.",
-      "noBridge": "Kein einzelnes Glied hält dieses Cluster zusammen; das Trennen einer Kante würde diese beiden nicht auseinanderbringen.",
-      "minWeight": "min",
-      "seed": "in Prüfung",
-      "member": "Clustermitglied",
-      "link": "Verbindung",
-      "linkHint": "Wie stark diese beiden übereinstimmen. An schwachen Verbindungen sollte ein Cluster meist getrennt werden.",
-      "openAsset": "Asset öffnen",
-      "cutHint": "Die einzige Verbindung zwischen diesen beiden Gruppen. Ihre Punktzahl zeigt, wie stark die Übereinstimmung ist — ein hoher Wert heißt, das Trennen ist eine echte Abwägung und nichts Offensichtliches."
+    "values": {
+      "title": "Die Werte hinter dieser Übereinstimmung",
+      "colLabel": "Label",
+      "colContribution": "Beitrag",
+      "colShared": "Gemeinsame Werte",
+      "weight": "Gewicht {{weight}}",
+      "noneShared": "nichts gemeinsam",
+      "whereElse": "Wo dieser Wert sonst vorkommt",
+      "none": "Keine vergleichbaren Werte."
     },
     "lineage": {
       "path": "Gemeinsamer Ursprung",
@@ -6869,153 +6674,78 @@
         "CONNECTED_OTHER": "stromaufwärts verbunden",
         "DISCONNECTED": "nichts verbindet sie",
         "UNKNOWN": "unbekannt"
+      }
+    },
+    "settings": {
+      "title": "Wie Duplikate gefunden werden",
+      "subtitle": "Jedes Paar von Assets bekommt einen Wert aus dem, was beide gemeinsam haben. Der Wert allein entscheidet: Es gibt nichts zu prüfen.",
+      "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
+      "saved": "Gespeichert. Alle Assets werden im Hintergrund erneut geprüft.",
+      "savedOff": "Gespeichert. Wirksam, sobald die Duplikaterkennung wieder eingeschaltet ist.",
+      "saveFailed": "Die Einstellungen konnten nicht gespeichert werden.",
+      "save": "Speichern und neu prüfen",
+      "saveOff": "Speichern",
+      "reset": "Änderungen verwerfen",
+      "note": "Beim Speichern werden alle Assets erneut geprüft. Duplikate bleiben währenddessen sichtbar.",
+      "noteOff": "Die Duplikaterkennung ist aus; Änderungen warten bis zum Wiedereinschalten.",
+      "readOnly": "Sie können diese Einstellungen sehen, aber nicht ändern.",
+      "lastCheck": "Letzte Prüfung {{when}}",
+      "neverChecked": "Noch nicht geprüft",
+      "pairs": "Treffer-Paare: {{count}}",
+      "groups": "Duplikat-Gruppen: {{count}}",
+      "checkNow": "Jetzt erneut prüfen",
+      "checking": "Prüfung läuft…",
+      "checkFailed": "Die Prüfung konnte nicht gestartet werden.",
+      "spellingNeedsValues": "Benötigt gemeinsame Werte.",
+      "textNeedsEmbeddings": "Ohne Wirkung, solange Embeddings aus sind. KI & Modelle öffnen.",
+      "strictness": {
+        "title": "Wie streng",
+        "strict": "Streng",
+        "strictHint": "Nur nahezu sichere Duplikate. Einige echte bleiben unentdeckt.",
+        "balanced": "Ausgewogen",
+        "balancedHint": "Das meiste, was sie kennzeichnet, muss übereinstimmen. Der Standard.",
+        "loose": "Locker",
+        "looseHint": "Findet mehr, auch Paare, die sich nur ähneln.",
+        "custom": "Eigene Werte: Duplikat ab {{duplicate}} %, verwandt ab {{related}} % (siehe Erweitert)."
       },
-      "escalateEyebrow": "Nachgehen lohnt sich"
-    },
-    "actions": {
-      "confirm": "Bestätigen",
-      "split": "Cluster hier trennen",
-      "unsure": "Unsicher, weiter",
-      "unsureHint": "Leitet dieses Paar zu einer zweiten Sichtung. Ein erzwungenes Ja oder Nein führt hier zu schlechten Entscheidungen.",
-      "case": "Zu Fall hinzufügen",
-      "inquiry": "Untersuchung anlegen",
-      "confirmed": "Bestätigt. Über den Verlauf umkehrbar.",
-      "splitDone": "Getrennt. Spätere Scans führen diese nicht wieder zusammen.",
-      "unsureDone": "Als unsicher markiert.",
-      "failed": "Das wurde nicht gespeichert — das Paar ist wieder in der Liste.",
-      "inquiryTitle": "Beobachten, was {{a}} und {{b}} gemeinsam haben",
-      "reject": "Keine Dublette",
-      "rejected": "Als „keine Dublette“ erfasst.",
-      "causeTitle": "Was diese Übereinstimmung verursacht hat",
-      "causeDominant": "Überwiegend „{{label}}“ — trägt {{percent}}% der Punktzahl bei Gewicht {{weight}}.",
-      "causeSpread": "Kein einzelner Wert war ausschlaggebend; die Punktzahl verteilt sich auf {{count}} Label.",
-      "causeSimilar": "Dieselbe Kombination hat {{count}} weitere Paare erzeugt.",
-      "fixWeight": "Gewicht von „{{label}}“ senken",
-      "fixExclude": "Diese Werte nicht mehr für Treffer nutzen",
-      "fixApplied": "Angewendet. Eine Neuberechnung läuft.",
-      "fixSkip": "Nur ablehnen",
-      "causeHolders": "in {{count}} Dokumenten",
-      "causePickHint": "Angehakt: Werte, die in mehr Dokumenten als diesen beiden stehen. Ein Wert auf jedem Dokument seiner Art (ein Briefkopf, das eigene Bankkonto) sagt nichts darüber, ob zwei davon dasselbe sind."
-    },
-    "keys": {
-      "legend": "Tastenkürzel",
-      "confirm": "bestätigen",
-      "split": "trennen",
-      "unsure": "unsicher",
-      "case": "Fall",
-      "inquiry": "Untersuchung",
-      "back": "zurück",
-      "reject": "keine Dublette"
-    },
-    "filters": {
-      "all": "Alle"
-    },
-    "rebuild": "Index aufbauen",
-    "rebuilding": "Wird aufgebaut…",
-    "rebuildHint": "Fasst bereits gescannte Korrelationsdaten zusammen. Es wird nichts neu gescannt.",
-    "rebuildDone": "Index aufgebaut: {{pairs}} Paare in {{patterns}} Mustern.",
-    "rebuildEmpty": "Noch nichts zusammenzufassen — es wurden noch keine Assets einander zugeordnet.",
-    "index": {
-      "vectors": "Vektoren",
-      "queued": "In Warteschlange",
-      "model": "Modell",
-      "worker": "Worker",
-      "workerUp": "läuft",
-      "workerDown": "läuft nicht",
-      "workerDownHint": "Gerade bedient kein Worker die Embedding-Warteschlange, Eingereihtes würde also nicht eingebettet. Starten Sie den Worker und indizieren Sie dann neu.",
-      "dupTitle": "Dublettenindex",
-      "dupPairs": "Paare",
-      "dupPatterns": "Muster",
-      "dupBuilt": "Aufgebaut",
-      "dupNever": "nie",
-      "dupRebuild": "Neu aufbauen",
-      "dupRebuilding": "Wird aufgebaut…",
-      "dupHint": "Wird bei jedem Scan aus den Korrelationsdaten zusammengefasst. Nur neu aufbauen, wenn dies veraltet wirkt.",
-      "dupLineage": "Herkunft",
-      "dupLineageNone": "keine Abdeckung"
-    },
-    "decisions": {
-      "title": "Entscheidungen",
-      "tabQueue": "Prüfliste",
-      "tabDecisions": "Entscheidungen",
-      "subtitle": "Was Sie beurteilt haben — und was daraus wurde.",
-      "empty": "Noch nichts entschieden.",
-      "emptyHint": "Entscheidungen aus der Prüfliste sammeln sich hier, damit Sie sie später prüfen oder verwenden können.",
-      "filterAll": "Alle",
-      "filterUnactioned": "Noch ungenutzt",
-      "unactionedHint": "Als Dubletten bestätigt, aber nie in einen Fall oder eine Untersuchung übernommen.",
-      "byAgent": "Agent",
-      "byOperator": "Sie",
-      "agentShare": "{{count}} von einem Agenten entschieden",
-      "inCase": "in einem Fall",
-      "inInquiry": "in einer Untersuchung",
-      "nowhere": "noch ungenutzt",
-      "selected": "{{count}} ausgewählt",
-      "selectAll": "Alle Entscheidungen auf dieser Seite auswählen",
-      "clear": "Aufheben",
-      "toCase": "Zu Fall hinzufügen",
-      "toInquiry": "Untersuchung anlegen",
-      "reopen": "Erneut öffnen",
-      "reopened": "Zurück in der Prüfliste.",
-      "staleHint": "Seit Ihrer Entscheidung neu bewertet. Ein zweiter Blick lohnt sich.",
-      "inquiryDone": "Untersuchung „{{title}}“ mit {{count}} Treffern angelegt.",
-      "verdict": {
-        "CONFIRMED": "Dublette",
-        "REJECTED": "Keine Dublette",
-        "UNSURE": "Unsicher",
-        "SPLIT": "Getrennt"
+      "matches": {
+        "title": "Was zählt",
+        "matchIdentical": "Identische Dateien",
+        "matchIdenticalHint": "Dieselben Bytes, egal unter welchem Namen oder an welchem Ort.",
+        "matchValues": "Gemeinsame Werte",
+        "matchValuesHint": "Erkannte Werte, die zwei Assets gemeinsam haben, etwa IBAN, E-Mail-Adresse oder Name.",
+        "matchSpelling": "Ähnliche Schreibweise",
+        "matchSpellingHint": "Auch Werte, die nur ähnlich aussehen oder klingen, etwa Meier und Meyer.",
+        "matchRepeatedText": "Wiederholter Text",
+        "matchRepeatedTextHint": "Passagen, die fast wörtlich dasselbe sagen."
       },
-      "colPair": "Paar",
-      "colVerdict": "Entscheidung",
-      "colScore": "Punktzahl",
-      "colPattern": "Muster",
-      "colOutcome": "Verwendet in",
-      "colDecided": "Entschieden",
-      "view": "Paar öffnen"
-    },
-    "values": {
-      "title": "Die Werte hinter dieser Übereinstimmung",
-      "colLabel": "Label",
-      "colContribution": "Beitrag",
-      "colShared": "Gemeinsame Werte",
-      "weight": "Gewicht {{weight}}",
-      "noneShared": "nichts gemeinsam",
-      "whereElse": "Wo dieser Wert sonst vorkommt"
-    },
-    "pairs": {
-      "title": "Zu prüfende Paare",
-      "showing": "{{shown}} von {{total}} offenen gezeigt",
-      "colPair": "Paar",
-      "colScore": "Punktzahl",
-      "colLineage": "Herkunft",
-      "review": "Dieses Paar prüfen",
-      "empty": "Keine offenen Paare hier",
-      "emptyHint": "Alles in diesem Bereich ist entschieden, oder die Filter schließen es aus.",
-      "colMatchedOn": "Übereinstimmung bei",
-      "colValues": "Übereinstimmende Werte"
-    },
-    "backToPatterns": "Zurück zu den Mustern",
-    "backToPattern": "Zurück zum Muster",
-    "explore": {
-      "tab": "Erkunden",
-      "pattern": "Muster",
-      "allPatterns": "Alle Muster",
-      "patternOption": "{{name}} · {{count}}",
-      "family": "Art der Übereinstimmung",
-      "allFamilies": "Jede Art",
-      "score": "Wert",
-      "scoreAny": "Jeder Wert",
-      "score_review": "Einen Blick wert (ab {{score}})",
-      "score_merge": "Wahrscheinlich gleich (ab {{score}})",
-      "review": "Prüfung",
-      "review_any": "Jedes nicht getrennte Paar",
-      "review_open": "Noch nicht geprüft",
-      "review_confirmed": "Als gleich bestätigt",
-      "source": "Quelle",
-      "allSources": "Alle Quellen",
-      "reset": "Filter zurücksetzen",
-      "allDuplicates": "Alle Duplikate",
-      "openPattern": "Erkunden"
+      "ignore": {
+        "title": "Das ignorieren",
+        "hint": "Werte, die nichts über ein Asset aussagen, etwa „null“ oder der eigene Firmenname.",
+        "kind": "Was ignoriert wird",
+        "value": "Genauer Wert",
+        "regex": "Muster (Regex)",
+        "label": "Ganzes Label",
+        "whichLabel": "Welches Label",
+        "anyLabel": "In jedem Label",
+        "add": "Hinzufügen",
+        "remove": "{{rule}} nicht mehr ignorieren"
+      },
+      "advanced": {
+        "title": "Erweitert",
+        "duplicateMin": "Duplikat ab",
+        "duplicateMinHint": "Ab diesem Wert gelten zwei Assets als dasselbe und werden gruppiert.",
+        "relatedMin": "Verwandt ab",
+        "relatedMinHint": "Ab diesem Wert werden zwei Assets mit gemeinsamen Werten angezeigt.",
+        "common": "Zu häufig",
+        "commonHint": "Einen Wert oder eine Passage ignorieren, die in mehr Assets vorkommt. Höchstens {{max}}, zum Schutz der Datenbank.",
+        "weights": "Gewicht je Label",
+        "weightsHint": "Wie viel ein gemeinsamer Wert dieses Labels zählt. Mit 0 zählt das Label nicht.",
+        "defaultWeight": "Alle anderen Labels",
+        "defaultWeightHint": "Für Labels ohne eigenes Gewicht.",
+        "noLabels": "Noch keine Labels in den Daten.",
+        "unused": "nicht in den Daten"
+      }
     }
   },
   "seo": {
@@ -7174,36 +6904,6 @@
       "ogTitle": "Fälle — Ermittlungen | Classifyre",
       "ogDescription": "Ermittlungen mit Belegen auf dem Fall-Board und Anfrage-Beobachtungen."
     },
-    "duplicates": {
-      "title": "Duplikatprüfung — Kopien über alle Quellen hinweg finden",
-      "description": "Finden Sie Assets, die dasselbe zu sein scheinen — gruppiert nach gemeinsamen Fingerabdruckwerten und Trefferbegründung. Prüfen Sie Cluster, vergleichen Sie Paare, justieren Sie die Korrelation und verfolgen Sie jede Entscheidung.",
-      "ogTitle": "Duplikatprüfung — Cluster & Paare | Classifyre",
-      "ogDescription": "Beinahe-Duplikate nach gemeinsamen Werten und Fingerabdrücken — Cluster, Paare und Justierung für den gesamten Arbeitsbereich."
-    },
-    "duplicatesDecisions": {
-      "title": "Duplikatentscheidungen — Verlauf & Verwendung in Fällen",
-      "description": "Prüfen Sie jede Duplikatentscheidung — behalten, verworfen oder eskaliert — und sehen Sie, ob sie in einem Fall oder einer Anfrage-Beobachtung verwendet wurde. Der vollständige Verlauf der Duplikatprüfung dieses Arbeitsbereichs.",
-      "ogTitle": "Duplikatentscheidungen — Verlauf | Classifyre",
-      "ogDescription": "Jede getroffene Duplikatentscheidung und wo sie verwendet wurde — Fälle und Anfrage-Beobachtungen."
-    },
-    "duplicatePair": {
-      "title": "Duplikatpaar — zwei Assets nebeneinander vergleichen",
-      "description": "Warum zwei Assets zusammenpassen: gemeinsame Fingerabdruckwerte, Ähnlichkeitswert und Textvergleich. Als Duplikat bestätigen oder verwerfen — jede Entscheidung wird protokolliert und kann in Fälle einfließen.",
-      "ogTitle": "Duplikatpaar — warum zwei Assets zusammenpassen | Classifyre",
-      "ogDescription": "Gemeinsame Werte, Ähnlichkeit und Belege eines Duplikatpaars — bestätigen oder verwerfen."
-    },
-    "duplicatePattern": {
-      "title": "Duplikatmuster — nach gemeinsamer Begründung gruppiert",
-      "description": "Ein Duplikatmuster und das dahinterliegende Asset-Cluster: jedes Paar, das aufgrund desselben gemeinsamen Werts oder Fingerabdrucks zusammenpasst — gruppiert für Sammelprüfung und Fallaktion.",
-      "ogTitle": "Duplikatmuster — Cluster nach Begründung | Classifyre",
-      "ogDescription": "Alle Paare, die aufgrund desselben gemeinsamen Werts zusammenpassen — das Cluster gemeinsam prüfen."
-    },
-    "duplicateTune": {
-      "title": "Justierung — Gewichte, Schwellen & Fingerabdruckzustand",
-      "description": "Justieren Sie die Duplikaterkennung: Gewichte je Label, Schwellen für verwandt und Duplikat, Standardgewicht und Zustand des semantischen Index. Beim Speichern werden die Fingerabdrücke des gesamten Arbeitsbereichs neu berechnet.",
-      "ogTitle": "Justierung — Einstellungen der Duplikaterkennung | Classifyre",
-      "ogDescription": "Label-Gewichte, Schwellen und Indexzustand für die fingerabdruckbasierte Duplikaterkennung."
-    },
     "settings": {
       "title": "Einstellungen — Arbeitsbereich, Agenten & KI-Konfiguration",
       "description": "Konfigurieren Sie diesen Arbeitsbereich: Sprache und Zeitvorgaben, Instanzversion, KI-Anbieter, automatisierte Agenten, Embedding, MCP-Server sowie Export und Import. Alle Einstellungen gelten je Arbeitsbereich.",
@@ -7294,12 +6994,6 @@
         }
       }
     },
-    "fingerprints": {
-      "title": "Fingerabdrücke — Belegkorrelationen & gemeinsame Werte",
-      "description": "Beleg-Fingerabdrücke verbinden Assets, die dieselben Funde teilen — E-Mail-Adressen, Telefonnummern, Kennungen und mehr. Durchsuchen Sie das Diagramm, filtern Sie nach Quelle und blenden Sie Rauschen aus, während Duplikate im Hintergrund neu berechnet werden.",
-      "ogTitle": "Fingerabdrücke — Belegkorrelationen | Classifyre",
-      "ogDescription": "Assets, die durch gemeinsame Fundwerte verbunden sind — Fingerabdrücke, Diagramm und Korrelationsjustierung."
-    },
     "harness": {
       "title": "Harness KI — Steuerungsebene des Autopiloten",
       "description": "Autonome Steuerungsebene des KI-Autopiloten: Agenten, die Funde triagieren, Fälle aufbauen und nach jedem Scan Hypothesen entwerfen. Prüfen Sie Aktivität, Läufe, Gedächtnis, Systemlage und Konfiguration.",
@@ -7319,12 +7013,6 @@
       "description": "Die Classifyre-Dokumentation — wie die Anwendung Abschnitt für Abschnitt funktioniert: Confluence, Jira, SharePoint und mehr anbinden, Scans ausführen, Funde triagieren, Assets entdoppeln und mit dem KI-Autopiloten ermitteln.",
       "ogTitle": "Dokumentation — anbinden, scannen & ermitteln | Classifyre",
       "ogDescription": "Quellen anbinden, scannen, Funde prüfen und dem Wesentlichen nachgehen — mit einem KI-Autopiloten, der die Laufarbeit übernimmt. Anleitungen für jeden Arbeitsablauf."
-    },
-    "duplicatesExplore": {
-      "title": "Duplikate erkunden — jede Kopie auf einer Fläche",
-      "description": "Sehen Sie die Paare der Duplikatprüfung auf einer Fläche: welche Dokumente die meisten Kopien sammeln, welche Quellen sie verbinden und was sie sonst zusammenhält. Filtern Sie nach Muster, Art der Übereinstimmung, Wert, Prüfstand und Quelle, und tauchen Sie in jedes Dokument ein.",
-      "ogTitle": "Duplikate erkunden | Classifyre",
-      "ogDescription": "Alle Duplikate oder die, die ein Filter wählt, auf einer Fläche — und ein Weg in jedes Dokument."
     },
     "dataProducts": {
       "title": "Datenprodukte",

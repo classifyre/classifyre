@@ -155,7 +155,7 @@ test("lists both switches with their state and what they cost", async ({
   // The notice another page would show, with the way back.
   await expect(component.getByTestId("feature-off-duplicates")).toBeVisible();
   await expect(
-    component.getByRole("link", { name: "Turn on in Settings → Cleanup" }),
+    component.getByRole("link", { name: "Turn on in Settings → Duplicates" }),
   ).toBeVisible();
 });
 

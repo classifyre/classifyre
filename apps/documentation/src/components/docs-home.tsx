@@ -160,9 +160,9 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
     href: "/investigations/",
   },
   {
-    name: "Duplicate review",
+    name: "Duplicates",
     blurb:
-      "Assets that look like the same thing, queued so the list can be finished.",
+      "The same thing in more than one place, found by itself after every scan.",
     href: "/duplicates/",
   },
   {

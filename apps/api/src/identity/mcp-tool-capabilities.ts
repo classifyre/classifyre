@@ -23,7 +23,7 @@ export const MCP_GROUP_ACCESS: Record<string, AccessAreaOptions> = {
   case_board: { view: 'case.view', change: 'case.edit' },
   // AccessRequestsService enforces owner/steward/access.manage and no-self-approval live per request.
   access_requests: { view: 'workspace.view', change: 'workspace.view' },
-  correlation: { view: 'asset.view', change: 'correlation.review' },
+  correlation: { view: 'asset.view', change: 'correlation.manage' },
   // Notebook code is how a source is configured: reading it needs
   // source.manage, like the REST notebook routes.
   custom_source_code: { view: 'source.manage', change: 'code.author' },

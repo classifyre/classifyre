@@ -17,21 +17,20 @@ import { CorrelationController } from './correlation.controller';
 import { CorrelationJobScheduler } from './correlation-job-scheduler.service';
 import { CorrelationLockService } from './correlation-lock.service';
 import { CorrelationSwitchService } from './correlation-switch.service';
-import { CorrelationReviewIndexService } from './review/correlation-review-index.service';
-import { CorrelationReviewService } from './review/correlation-review.service';
-import { CorrelationReviewController } from './review/correlation-review.controller';
+import { PairIndexService } from './pair-index.service';
+import { PairExplanationService } from './pair-explanation.service';
 import { GlossaryModule } from '../glossary/glossary.module';
 
 /**
  * Deterministic asset correlation / duplicate detection. Derives evidence
  * fingerprints from findings, maintains a reverse index + identity clusters,
- * runs the DUPLICATES FINDER AGENT after each scan, and powers the fingerprints
- * graph (tuning, filtering, case actions). CasesService is reused so case
+ * runs the DUPLICATES FINDER AGENT after each scan, and powers the
+ * fingerprints graph and the duplicate settings. CasesService is reused so case
  * mutations keep their normal CaseActivity audit trail. PgBossModule is global.
  */
 @Module({
   imports: [MatchingModule, GlossaryModule],
-  controllers: [CorrelationController, CorrelationReviewController],
+  controllers: [CorrelationController],
   providers: [
     PrismaService,
     GraphService,
@@ -51,9 +50,9 @@ import { GlossaryModule } from '../glossary/glossary.module';
     CorrelationLockService,
     CorrelationSwitchService,
     CorrelationJobScheduler,
-    CorrelationReviewIndexService,
+    PairIndexService,
     CorrelationService,
-    CorrelationReviewService,
+    PairExplanationService,
     DuplicatesFinderAgentService,
     CorrelationWorker,
   ],
@@ -64,8 +63,7 @@ import { GlossaryModule } from '../glossary/glossary.module';
     // recompute.
     CorrelationSwitchService,
     CorrelationLockService,
-    CorrelationReviewIndexService,
-    CorrelationReviewService,
+    PairIndexService,
     CorrelationJobScheduler,
     DuplicatesFinderAgentService,
     CorrelationWorker,
