@@ -7,6 +7,7 @@ import { Progress } from "@workspace/ui/components/progress";
 import { cn } from "@workspace/ui/lib/utils";
 import { toast } from "sonner";
 import { useTranslation } from "@/hooks/use-translation";
+import { useServerConfig } from "@/components/server-config-provider";
 import {
   deleteSourceFile,
   uploadSourceFileWithProgress,
@@ -91,6 +92,9 @@ export function UploadedFiles({
   requireAtLeastOne = false,
 }: UploadedFilesProps) {
   const { t } = useTranslation();
+  const { fileUploadsEnabled, fileUploadsDisabledReason } = useServerConfig();
+  const uploadsBlocked = !fileUploadsEnabled;
+  const dropzoneDisabled = disabled || uploadsBlocked;
   const [dragging, setDragging] = useState(false);
   const [uploads, setUploads] = useState<ActiveUpload[]>([]);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
@@ -160,6 +164,7 @@ export function UploadedFiles({
 
   const append = useCallback(
     (incoming: File[]) => {
+      if (dropzoneDisabled) return;
       const oversized = incoming.filter(
         (file) => file.size > MAX_UPLOADED_FILE_BYTES,
       );
@@ -183,7 +188,14 @@ export function UploadedFiles({
       for (const file of accepted) next.set(pendingFileKey(file), file);
       onPendingFilesChange?.([...next.values()]);
     },
-    [live, onPendingFilesChange, pendingFiles, startUpload, t],
+    [
+      dropzoneDisabled,
+      live,
+      onPendingFilesChange,
+      pendingFiles,
+      startUpload,
+      t,
+    ],
   );
 
   const removeStored = useCallback(
@@ -290,21 +302,39 @@ export function UploadedFiles({
         </div>
       )}
 
+      {uploadsBlocked && (
+        <div
+          role="status"
+          data-testid="uploaded-files-disabled-notice"
+          className="flex items-start gap-2.5 rounded-[6px] border-2 border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-foreground"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <p>
+            {fileUploadsDisabledReason === "local_dir_unwritable"
+              ? t("sources.uploadedFiles.disabledLocalUnwritable")
+              : t("sources.uploadedFiles.disabledNoS3")}
+          </p>
+        </div>
+      )}
+
       <div
         data-testid="uploaded-files-dropzone"
+        aria-disabled={dropzoneDisabled}
         className={cn(
           "rounded-[6px] border-2 border-dashed p-6 text-center transition-colors",
           dragging ? "border-foreground bg-accent" : "border-border",
-          disabled && "pointer-events-none opacity-50",
+          dropzoneDisabled && "cursor-not-allowed opacity-50",
         )}
         onDragEnter={(event) => {
           event.preventDefault();
+          if (dropzoneDisabled) return;
           dragDepth.current += 1;
           setDragging(true);
         }}
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={(event) => {
           event.preventDefault();
+          if (dropzoneDisabled) return;
           dragDepth.current -= 1;
           if (dragDepth.current <= 0) setDragging(false);
         }}
@@ -312,6 +342,7 @@ export function UploadedFiles({
           event.preventDefault();
           dragDepth.current = 0;
           setDragging(false);
+          if (dropzoneDisabled) return;
           append(Array.from(event.dataTransfer.files));
         }}
       >
@@ -326,6 +357,7 @@ export function UploadedFiles({
           ref={inputRef}
           type="file"
           multiple
+          disabled={dropzoneDisabled}
           className="hidden"
           onChange={(event) => {
             append(Array.from(event.target.files ?? []));
@@ -336,6 +368,7 @@ export function UploadedFiles({
           type="button"
           variant="outline"
           className="mt-4"
+          disabled={dropzoneDisabled}
           onClick={() => inputRef.current?.click()}
         >
           {t("sources.uploadedFiles.chooseFiles")}

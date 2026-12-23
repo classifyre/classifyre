@@ -334,7 +334,8 @@ model UploadedSourceFile {
   fileExtension    String   @map("file_extension")
   fileSizeBytes    Int      @map("file_size_bytes")
   contentHash      String   @map("content_hash") @db.VarChar(64)
-  data             Bytes
+  data             Bytes?
+  storageKey       String?  @map("storage_key")
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 

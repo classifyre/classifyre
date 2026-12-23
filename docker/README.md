@@ -214,18 +214,21 @@ Leave these unset to use the PostgreSQL server inside the image.
 
 ### Object storage (S3, MinIO, R2, …)
 
-Scan logs are written to disk by default. Point them at object storage if you
-would rather keep them there — useful when the container is disposable but the
-logs are not.
+Scan logs and uploaded source files are written to the `/var/lib/classifyre`
+volume by default (after verifying that `UPLOADED_FILES_DIR` is writable).
+Set `S3_BUCKET` to store them in S3-compatible object storage instead — useful
+when the container is disposable or shared across hosts.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `S3_BUCKET` | unset | Setting this switches scan logs from disk to S3. |
+| `S3_BUCKET` | unset | Setting this switches scan logs and uploaded source files from disk to S3. |
 | `S3_ENDPOINT` | AWS | Required for MinIO, R2, Backblaze, Garage, and anything else non-AWS. |
 | `S3_REGION` | `us-east-1` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | unset | Omit both to use the instance/ambient credential chain. |
 | `S3_FORCE_PATH_STYLE` | `true` | Required by MinIO and most self-hosted providers. Set `false` for AWS. |
-| `S3_LOG_PREFIX` | `runner-logs/` | Key prefix. |
+| `S3_LOG_PREFIX` | `runner-logs/` | Key prefix for scan logs. |
+| `S3_UPLOADS_PREFIX` | `source-files/` | Key prefix for uploaded source files. |
+| `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
 
 ```bash
 -e S3_BUCKET=classifyre-logs \

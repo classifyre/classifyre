@@ -16,6 +16,7 @@ import { CustomDetectorsService } from './custom-detectors.service';
 import { KubernetesCliJobService } from './cli-runner/kubernetes-cli-job.service';
 import { ClsService } from 'nestjs-cls';
 import { CLS_NAMESPACE_ID } from './namespace/namespace.constants';
+import { SourceFileStorageService } from './source-file-storage.service';
 import {
   appendApiPath,
   buildNamespaceApiBaseUrl,
@@ -83,6 +84,8 @@ export class CustomDetectorTestsService {
     private readonly kubernetesCliJobService?: KubernetesCliJobService,
     @Optional()
     private readonly cls?: ClsService,
+    @Optional()
+    private readonly sourceFileStorage?: SourceFileStorageService,
   ) {}
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
@@ -663,7 +666,7 @@ export class CustomDetectorTestsService {
           if (!data && sample.sandboxFile) {
             const file = await this.prisma.uploadedSourceFile.findFirst({
               where: sample.sandboxFile,
-              select: { data: true, fileSizeBytes: true },
+              select: { storageKey: true, data: true, fileSizeBytes: true },
             });
             if (!file)
               throw new Error('Sandbox detector sample no longer exists.');
@@ -672,7 +675,19 @@ export class CustomDetectorTestsService {
                 'Detector sample is larger than the 25 MiB test limit.',
               );
             }
-            data = Buffer.from(file.data);
+            if (file.storageKey) {
+              const stored = await this.sourceFileStorage?.get(file.storageKey);
+              if (!stored) {
+                throw new Error(
+                  'Sandbox detector sample bytes are missing from object storage.',
+                );
+              }
+              data = stored;
+            } else if (file.data) {
+              data = Buffer.from(file.data);
+            } else {
+              throw new Error('Sandbox detector sample has no stored bytes.');
+            }
           }
           data ??= await this.downloadPublicSample(sample.url!);
           await fs.writeFile(

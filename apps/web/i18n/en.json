@@ -1275,7 +1275,9 @@
       "empty": "No files attached yet.",
       "uploading": "uploading {{percent}}%",
       "uploadFailed": "The upload failed",
-      "deleteFailed": "The file could not be removed"
+      "deleteFailed": "The file could not be removed",
+      "disabledNoS3": "File uploads are disabled because S3-compatible object storage is not configured. Configure objectStorage in your deployment to enable uploads.",
+      "disabledLocalUnwritable": "File uploads are disabled because the upload storage directory is not writable. Check container volume permissions or configure S3-compatible object storage."
     },
     "totalSources": "Total Sources",
     "connectedSources": "Connected sources",

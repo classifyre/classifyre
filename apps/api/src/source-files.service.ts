@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   Optional,
 } from '@nestjs/common';
@@ -12,12 +13,16 @@ import {
   Prisma,
   RunnerStatus,
 } from '@prisma/client';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
+import { ClsService } from 'nestjs-cls';
 import * as path from 'path';
+import type { Readable } from 'stream';
 import { PrismaService } from './prisma.service';
 import { HistoryEventType } from './types/finding-history.types';
 import { historyColumn, historyEntryForStorage } from './types/finding-history';
 import { CorrelationJobScheduler } from './correlation/correlation-job-scheduler.service';
+import { SourceFileStorageService } from './source-file-storage.service';
+import { CLS_SCHEMA } from './namespace/namespace.constants';
 
 // Uploads are not size-capped by the API; the transport (Fastify bodyLimit /
 // @fastify/multipart) is unbounded too, so a large uploaded file is stored
@@ -49,11 +54,22 @@ const fileMetadataSelect = {
   updatedAt: true,
 } satisfies Prisma.UploadedSourceFileSelect;
 
+export interface SourceFileStreamResult {
+  fileName: string;
+  declaredMimeType: string;
+  contentLength: number;
+  body: Buffer | Readable;
+}
+
 @Injectable()
 export class SourceFilesService {
+  private readonly logger = new Logger(SourceFilesService.name);
+
   constructor(
     private readonly prisma: PrismaService,
+    private readonly storage: SourceFileStorageService,
     @Optional() private readonly correlationJobs?: CorrelationJobScheduler,
+    @Optional() private readonly cls?: ClsService,
   ) {}
 
   async list(sourceId: string) {
@@ -71,6 +87,8 @@ export class SourceFilesService {
     declaredMimeType: string;
     data: Buffer;
   }) {
+    this.storage.assertWritable();
+
     const source = await this.assertFileCapableSource(params.sourceId);
     this.assertSourceIdle(source);
     if (params.data.length === 0) {
@@ -91,21 +109,38 @@ export class SourceFilesService {
       });
     }
 
+    const fileId = randomUUID();
+    const declaredMimeType =
+      params.declaredMimeType || 'application/octet-stream';
+    const storageKey = this.storage.buildKey(
+      this.workspaceScope(),
+      params.sourceId,
+      fileId,
+    );
+
+    await this.storage.put(storageKey, params.data, declaredMimeType);
+
     try {
       return await this.prisma.uploadedSourceFile.create({
         data: {
+          id: fileId,
           sourceId: params.sourceId,
           fileName: path.basename(params.fileName || 'upload'),
-          declaredMimeType:
-            params.declaredMimeType || 'application/octet-stream',
+          declaredMimeType,
           fileExtension: path.extname(params.fileName || '').toLowerCase(),
           fileSizeBytes: params.data.length,
           contentHash,
-          data: new Uint8Array(params.data),
+          storageKey,
+          data: null,
         },
         select: fileMetadataSelect,
       });
     } catch (error) {
+      await this.storage.delete(storageKey).catch((cleanupErr: unknown) => {
+        this.logger.warn(
+          `Failed to clean up uploaded object ${storageKey} after database error: ${String(cleanupErr)}`,
+        );
+      });
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -125,13 +160,84 @@ export class SourceFilesService {
       select: {
         fileName: true,
         declaredMimeType: true,
+        storageKey: true,
         data: true,
       },
     });
     if (!file) {
       throw new NotFoundException(`Source file ${fileId} not found`);
     }
-    return file;
+    if (file.storageKey) {
+      const bytes = await this.storage.get(file.storageKey);
+      if (!bytes) {
+        throw new NotFoundException(
+          `Source file ${fileId} bytes not found in object storage`,
+        );
+      }
+      return {
+        fileName: file.fileName,
+        declaredMimeType: file.declaredMimeType,
+        data: bytes,
+      };
+    }
+    if (!file.data) {
+      throw new NotFoundException(`Source file ${fileId} has no stored bytes`);
+    }
+    return {
+      fileName: file.fileName,
+      declaredMimeType: file.declaredMimeType,
+      data: Buffer.from(file.data),
+    };
+  }
+
+  async contentStream(
+    sourceId: string,
+    fileId: string,
+  ): Promise<SourceFileStreamResult> {
+    await this.assertFileCapableSource(sourceId);
+    const file = await this.prisma.uploadedSourceFile.findFirst({
+      where: { id: fileId, sourceId },
+      select: {
+        fileName: true,
+        declaredMimeType: true,
+        fileSizeBytes: true,
+        storageKey: true,
+      },
+    });
+    if (!file) {
+      throw new NotFoundException(`Source file ${fileId} not found`);
+    }
+
+    if (file.storageKey) {
+      const stored = await this.storage.getStream(file.storageKey);
+      if (!stored) {
+        throw new NotFoundException(
+          `Source file ${fileId} bytes not found in object storage`,
+        );
+      }
+      return {
+        fileName: file.fileName,
+        declaredMimeType: file.declaredMimeType,
+        contentLength: stored.contentLength ?? file.fileSizeBytes,
+        body: stored.stream,
+      };
+    }
+
+    // Legacy file stored in PostgreSQL before object storage migration.
+    const legacy = await this.prisma.uploadedSourceFile.findFirst({
+      where: { id: fileId, sourceId },
+      select: { data: true },
+    });
+    if (!legacy?.data) {
+      throw new NotFoundException(`Source file ${fileId} has no stored bytes`);
+    }
+    const buffer = Buffer.from(legacy.data);
+    return {
+      fileName: file.fileName,
+      declaredMimeType: file.declaredMimeType,
+      contentLength: buffer.length,
+      body: buffer,
+    };
   }
 
   async delete(sourceId: string, fileId: string): Promise<void> {
@@ -140,11 +246,12 @@ export class SourceFilesService {
     const isSandbox = source.type === AssetType.SANDBOX;
 
     let graphAffected = false;
+    let deletedStorageKey: string | null = null;
     await this.prisma.$transaction(async (tx) => {
       const [file, count] = await Promise.all([
         tx.uploadedSourceFile.findFirst({
           where: { id: fileId, sourceId },
-          select: { id: true },
+          select: { id: true, storageKey: true },
         }),
         tx.uploadedSourceFile.count({ where: { sourceId } }),
       ]);
@@ -217,7 +324,17 @@ export class SourceFilesService {
       }
 
       await tx.uploadedSourceFile.delete({ where: { id: fileId } });
+      deletedStorageKey = file.storageKey ?? null;
     });
+
+    if (deletedStorageKey) {
+      await this.storage.delete(deletedStorageKey).catch((err: unknown) => {
+        this.logger.warn(
+          `Failed to delete stored object ${deletedStorageKey} for file ${fileId}: ${String(err)}`,
+        );
+      });
+    }
+
     if (graphAffected) {
       await this.correlationJobs?.scheduleFull('uploaded source file deleted');
     }
@@ -241,6 +358,13 @@ export class SourceFilesService {
 
   externalUrl(sourceId: string, fileId: string): string {
     return `sandbox://${sourceId}/${fileId}`;
+  }
+
+  private workspaceScope(): string {
+    const schema = this.cls?.isActive()
+      ? this.cls.get<string>(CLS_SCHEMA)
+      : undefined;
+    return schema || 'default';
   }
 
   private async assertFileCapableSource(sourceId: string) {

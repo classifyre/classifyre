@@ -666,6 +666,8 @@ which each deployment sets on its own after including this block.
   value: {{ .Values.objectStorage.bucket | quote }}
 - name: S3_LOG_PREFIX
   value: {{ .Values.objectStorage.logPrefix | quote }}
+- name: S3_UPLOADS_PREFIX
+  value: {{ .Values.objectStorage.uploadsPrefix | quote }}
 - name: S3_REGION
   value: {{ .Values.objectStorage.region | quote }}
 - name: S3_FORCE_PATH_STYLE

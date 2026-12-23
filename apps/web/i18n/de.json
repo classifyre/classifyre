@@ -1275,7 +1275,9 @@
       "empty": "Noch keine Dateien angehängt.",
       "uploading": "lädt hoch {{percent}}%",
       "uploadFailed": "Der Upload ist fehlgeschlagen",
-      "deleteFailed": "Die Datei konnte nicht entfernt werden"
+      "deleteFailed": "Die Datei konnte nicht entfernt werden",
+      "disabledNoS3": "Datei-Uploads sind deaktiviert, da kein S3-kompatibler Objektspeicher konfiguriert ist. Konfigurieren Sie objectStorage in Ihrem Deployment, um Uploads zu aktivieren.",
+      "disabledLocalUnwritable": "Datei-Uploads sind deaktiviert, da das Upload-Speicherverzeichnis nicht beschreibbar ist. Prüfen Sie die Volume-Berechtigungen des Containers oder konfigurieren Sie einen S3-kompatiblen Objektspeicher."
     },
     "totalSources": "Quellen gesamt",
     "connectedSources": "Verbundene Quellen",

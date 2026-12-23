@@ -17,6 +17,14 @@ profiles:
       tolerateFailuresUntilDeadline: true
       helm:
         releases:
+          # Lightweight in-cluster S3 server (SeaweedFS) so dev objectStorage
+          # works independently of the optional lakehouse lab.
+          - name: dev-s3
+            chartPath: development/dev-s3
+            namespace: classifyre-dev
+            createNamespace: true
+            skipBuildDependencies: true
+            wait: false
           - name: classifyre
             chartPath: helm/classifyre
             namespace: classifyre-dev
@@ -76,6 +84,14 @@ profiles:
       tolerateFailuresUntilDeadline: true
       helm:
         releases:
+          # Lightweight in-cluster S3 server (SeaweedFS) so dev objectStorage
+          # works independently of the optional lakehouse lab.
+          - name: dev-s3
+            chartPath: development/dev-s3
+            namespace: classifyre-dev
+            createNamespace: true
+            skipBuildDependencies: true
+            wait: false
           - name: classifyre
             chartPath: helm/classifyre
             namespace: classifyre-vps-db

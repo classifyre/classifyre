@@ -1887,7 +1887,7 @@ export class McpServerFactoryService {
       {
         title: 'Upload Notebook File',
         description:
-          'Upload a file for the notebook to read via ctx.files. Stored in Postgres and deduplicated by content hash.',
+          'Upload a file for the notebook to read via ctx.files. Stored in object storage and deduplicated by content hash.',
         inputSchema: {
           sourceId: z.string().uuid(),
           fileName: z.string(),

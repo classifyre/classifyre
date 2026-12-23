@@ -15,7 +15,11 @@ import { InstanceSettingsProvider } from "@/components/instance-settings-provide
 export function FeatureSwitchesHarness() {
   return (
     <ServerConfigContext.Provider
-      value={{ logsPersisted: false }}
+      value={{
+        logsPersisted: false,
+        fileUploadsEnabled: true,
+        fileUploadsDisabledReason: null,
+      }}
     >
       <InstanceSettingsProvider>
         <NamespaceProvider slug="acme">

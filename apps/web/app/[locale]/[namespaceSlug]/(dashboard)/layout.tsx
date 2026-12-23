@@ -1,6 +1,14 @@
 import { DashboardLayout } from "@/components/dashboard-layout";
-import { getServerConfig } from "@/lib/server-config";
+import { loadServerConfig } from "@/lib/server-config";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <DashboardLayout serverConfig={getServerConfig()}>{children}</DashboardLayout>;
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <DashboardLayout serverConfig={await loadServerConfig()}>
+      {children}
+    </DashboardLayout>
+  );
 }

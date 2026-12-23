@@ -6,8 +6,10 @@ import {
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { SourceFileStorageService } from '../source-file-storage.service';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import {
@@ -203,6 +205,11 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     string,
     { paused: boolean; expiresAt: number }
   >();
+
+  constructor(
+    @Optional()
+    private readonly sourceFileStorage?: SourceFileStorageService,
+  ) {}
 
   async onModuleInit(): Promise<void> {
     // The pre-boot orchestrator normally created this already. The same
@@ -1024,6 +1031,16 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
       [id],
     );
     if (deleted.rowCount === 0) return false;
+
+    if (this.sourceFileStorage) {
+      await this.sourceFileStorage
+        .deletePrefix(`${row.schema_name}/`)
+        .catch((error) => {
+          this.logger.warn(
+            `Failed to delete uploaded source files for purged workspace '${row.slug}' (${row.schema_name}): ${String(error)}`,
+          );
+        });
+    }
     // A deleted tenant keeps its database for its soft-deleted workspaces;
     // it goes with the last of them.
     const left = await this.pool.query(

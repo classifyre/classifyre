@@ -37,6 +37,9 @@ describe('SourceService', () => {
       runner: {
         findMany: jest.fn().mockResolvedValue([]),
       },
+      uploadedSourceFile: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
       governanceRole: {
         findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
@@ -54,11 +57,21 @@ describe('SourceService', () => {
     };
     const maskedConfigCryptoService = new MaskedConfigCryptoService();
     const correlationJobs = { scheduleFull: jest.fn() };
+    const sourceFileStorage = {
+      delete: jest.fn().mockResolvedValue(undefined),
+      deletePrefix: jest.fn().mockResolvedValue(undefined),
+    };
+    const cls = {
+      isActive: () => true,
+      get: (key: string) => (key === 'schemaName' ? 'ns_test' : undefined),
+    };
     const service = new SourceService(
       prisma as any,
       maskedConfigCryptoService,
       runnerLogStorage as any,
       correlationJobs as any,
+      sourceFileStorage as any,
+      cls as any,
     );
     return {
       service,
@@ -66,6 +79,7 @@ describe('SourceService', () => {
       maskedConfigCryptoService,
       runnerLogStorage,
       correlationJobs,
+      sourceFileStorage,
     };
   }
 
@@ -286,6 +300,28 @@ describe('SourceService', () => {
     expect(runnerLogStorage.deleteRunnerLogs).toHaveBeenCalledWith(
       'source-1',
       'runner-2',
+    );
+  });
+
+  it('removes stored uploaded source files when a source is deleted', async () => {
+    const { service, prisma, sourceFileStorage } = createService();
+    prisma.source.findUnique.mockResolvedValue({ id: 'source-1' });
+    prisma.uploadedSourceFile.findMany.mockResolvedValue([
+      { storageKey: 'ns_test/source-1/file-1' },
+      { storageKey: 'ns_test/source-1/file-2' },
+    ]);
+    prisma.source.delete.mockResolvedValue({ id: 'source-1' });
+
+    await service.deleteSource({ id: 'source-1' });
+
+    expect(sourceFileStorage.delete).toHaveBeenCalledWith(
+      'ns_test/source-1/file-1',
+    );
+    expect(sourceFileStorage.delete).toHaveBeenCalledWith(
+      'ns_test/source-1/file-2',
+    );
+    expect(sourceFileStorage.deletePrefix).toHaveBeenCalledWith(
+      'ns_test/source-1/',
     );
   });
 
