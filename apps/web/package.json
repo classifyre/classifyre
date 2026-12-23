@@ -20,7 +20,7 @@
     "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --no-coverage"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.24",
     "@monaco-editor/react": "^4.7.0",
     "@stepperize/react": "^7.0.0",
     "@vercel/otel": "^2.3.0",
