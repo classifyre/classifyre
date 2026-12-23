@@ -35,6 +35,7 @@ ws = Workspace(
     "A retailer serves its numbers as Data Products: owners, versions, approvals, dbt marts, BI and AI agents on one SQL address.",
     ["Data Products"],
     [("Data Products on classifyre.com", "https://www.classifyre.com/data-products"),
+     ("Case study: Data Products at a retailer", "https://www.classifyre.com/blog/cases/data-products/"),
      ("Data Products documentation", "https://docs.classifyre.com/data-products/"),
      ("Talk about your own data products", "https://www.classifyre.com/support")])
 

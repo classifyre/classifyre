@@ -38,6 +38,8 @@ COVERS: dict[str, tuple[str, str, list[tuple[list[str], str, str, str]]]] = {
     "file-formats": ("File discovery", "Personal data and keys in every kind of file", [
         (["PDF", "Word", "Excel", "PowerPoint", "E-mail", "Scans", "Audio", "Video", "Parquet", "Delta", "Archives", "Maps"],
          "Read, transcribed, scanned", "Findings & SQL", "stop")]),
+    "data-products": ("Data Products", "Company numbers with an owner, versions and a contract", [
+        (["Shop & dbt marts", "Payments", "Web events"], "Owners approve, columns masked", "BI tools & AI agents", "ok")]),
 }
 GRID = ("open-lakehouse-multi-source", "file-formats")
 CSS = """
