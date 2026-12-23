@@ -36,6 +36,6 @@
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10.17.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }

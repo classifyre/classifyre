@@ -58,7 +58,7 @@
     "postcss": "^8.5.6",
     "satori": "^0.67.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   },
   "browserslist": {
     "production": [
