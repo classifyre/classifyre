@@ -294,15 +294,41 @@ model Workflow {
   scheduleSetAt    DateTime? @map("schedule_set_at")
   /// The run whose results readers see.
   publishedRunId   String?   @map("published_run_id")
+  /// Agents connected over MCP may change and run it. The owner decides.
+  agentAccess      Boolean   @default(false) @map("agent_access")
   createdBy        String?   @map("created_by")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
 
-  source Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  runs   WorkflowRun[]
+  source   Source            @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  runs     WorkflowRun[]
+  versions WorkflowVersion[]
 
   @@index([ownerSub])
   @@map("workflows")
+}
+
+/// What a workflow was at one revision, who made it so and why. Never changed
+/// afterwards, except for its note.
+model WorkflowVersion {
+  id           String   @id @default(uuid())
+  workflowId   String   @map("workflow_id")
+  revision     Int
+  /// Who saved it, and through what (`user:<sub>@mcp:<token>`); null for what
+  /// was there before versions were kept.
+  actor        String?
+  note         String?  @db.Text
+  /// Code, tables, packages, variables and schedule; secrets by name only.
+  snapshot     Json
+  /// `[{ what, change, name? }]` against the revision before.
+  changes      Json     @default("[]")
+  restoredFrom Int?     @map("restored_from")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, revision])
+  @@map("workflow_versions")
 }
 
 model WorkflowRun {

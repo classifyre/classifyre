@@ -58,7 +58,7 @@ A workflow has a hidden built-in source of type `WORKFLOW`, as Data Products hav
 | Result files                         | the S3 or local folder object store of uploaded files       | prefix `workflows/<workspace>/<workflow>/<run>/<output>.parquet`; the last 3 published versions are kept                                                                                           |
 | Personal data check, columns, assets | scan runner                                                 | source type `workflow` over the staged files                                                                                                                                                       |
 | SQL on results                       | `object_storage.py`                                         | location `<workflow>.main.<output>` → the published file                                                                                                                                           |
-| Schedule                             | pg-boss, `schedule-card.tsx`                                | queue `workflows-tick`                                                                                                                                                                              |
+| Schedule                             | pg-boss, `schedule-card.tsx`                                | queue `workflows-tick`                                                                                                                                                                             |
 | Data Product                         | any port that reads a result, by SQL or as a finished table | no build kind of its own: the tables behind the result become Input Ports, so their owners are asked, for all columns. The workflow cannot run with an input the Data Product was not approved for |
 | Chat                                 | the embedded assistant (`apps/api/src/assistant`)           | surface `workflow` (§6)                                                                                                                                                                            |
 
@@ -90,6 +90,38 @@ The proposal says what was checked: **test run passed** with the result's column
 
 **Test runs are real code:** they can call outside services, for example. So in a workflow with secrets or variables the chat tests nothing until the person switches that on, beside the chat; it is off again on the next visit. Rows and values are not sent to the model from a test run, only columns, counts and errors, with secrets removed.
 
+## 6a. Versions
+
+Every save is kept in `workflow_versions`: the workflow as it was, who saved it and through what (`user:<id>@mcp:<token>` for an agent), when, what changed in words, and an optional note. The code asks for no commit: saving is enough. A save that changes nothing makes no version.
+
+- A version holds everything but secret values. A secret is named when it was added, changed or removed.
+- **Comparing** happens in the browser, line by line per cell, with the version before or with what is stored now ("what restoring would change").
+- **Restoring** saves the old state as a new version, so nothing is lost. The schedule and the secrets stay as they are now, because both act by themselves.
+- A run names its version. Taking over is a version too.
+- Workflows from before this got one version without a person when the table was created.
+
+## 6b. Agents over MCP
+
+Many people do not write code any more; they have an agent that does. Beside the chat (§6), which needs a provider set up in Classifyre, somebody can connect the agent they already use: Claude Code, Codex, GitHub Copilot, the Claude app, Copilot Studio or any other MCP client.
+
+**Tools** (group `workflows`): `get_workflow_guide`, `list_workflows`, `get_workflow`, `create_workflow`, `update_workflow`, `test_workflow`, `run_workflow`, `get_workflow_run`, `list_workflow_runs`, `cancel_workflow_run`, `list_workflow_versions`, `get_workflow_version`, `restore_workflow_version`. The guide holds the SDK reference generated from the code (§6). An update is checked the way the chat's proposals are; with a problem nothing is saved and the agent is told what to correct. A call waits at most 45 seconds for a run, since clients give up after 60, and then says how to go on waiting.
+
+**The rules:**
+
+1. The agent acts as the person whose token it uses, through the same service as the page. Only the owner's agent changes or runs anything.
+2. Even then only in a workflow where the owner switched on **Agents may edit and run this workflow**. It is off at first, on in a workflow the agent created itself, and off again after a take-over. Without it an agent only reads the definition, not what cells printed. The reason: the agent's code runs with the owner's rights, secrets and schedule.
+3. An agent cannot set variables, secrets or the schedule, delete, take over, or flip that switch.
+4. Automated agents, which nobody watches, never get the changing tools (`AGENT_HARD_BLOCKED_TOOLS`).
+5. Every call is in the activity log with the person and the token; a change also with the versions, what changed and the agent's note.
+
+**The page** asks every 4 seconds, while it is visible, whether something happened (`GET /workflows/:id/state`). A new version is shown at once, with the changed cells marked; when the person has unsaved changes it waits for their decision instead. An agent's test or run is followed like the person's own.
+
+**Connecting:** the panel creates a token that reaches this workspace only, shows the setup for the chosen client, and gives a prompt with the workflow's id to paste. Checked against the clients' documentation on 2026-12-24: [Claude Code](https://code.claude.com/docs/en/mcp), [Codex](https://learn.chatgpt.com/docs/extend/mcp), [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), [Claude connectors](https://support.claude.com/en/articles/11175166), [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-existing-server-to-agent). ChatGPT in the browser has no way to send a token, so it cannot connect until Classifyre's MCP server supports OAuth. Copilot Studio was not tried: whether it adds "Bearer" itself is not documented.
+
+## 6c. The notebook
+
+Learned from JupyterLab and Databricks: a cell is either written in or selected, and the same keys work (Shift+Enter, Ctrl/Cmd+Enter, A, B, D D, M, Y). Beyond that: how each cell went and how long it took, a table of contents with those states, a jump to the failed cell, folding of code and output, undo of a deleted cell, and a note when an output is older than its code. There is no kernel: running a cell runs the ones above it in a fresh process, and the notebook says so. The same cells are used for custom sources and code detectors.
+
 ## 7. Security
 
 - Notebook code runs as the same user as the process that starts it. Checked 2026-12-23: a child could read the callback key from its parent's `/proc/<pid>/environ`, and the request file from `/tmp`. Fixed for Kubernetes jobs in `src/utils/process_secrets.py`; workflow jobs do not hold the key at all.
@@ -103,14 +135,15 @@ The proposal says what was checked: **test run passed** with the result's column
 
 ## 9. Build order
 
-| Phase | What                                                                                                                                                            | State                                                                                                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| WF0   | This document; notebook code cannot read its parent's credentials                                                                                               | built, checked in a live scan on Kubernetes; the all-in-one image is not covered (section 7)                            |
-| WF1   | Tables, API, run token, `ctx.read`, `ctx.sql`, runs                                                                                                             | built, checked live on the skaffold stack (including an API restart in the middle of a run) and in the all-in-one image |
-| WF2   | `ctx.write`, stage, scan, publish; rules 6 and 7; lineage                                                                                                       | built, checked live                                                                                                     |
-| WF3   | Pages, schedule, Data Products built by a workflow, user docs                                                                                                   | built, checked live, including the approval of the input owners                                                         |
-| WF4   | The chat, with the SDK reference, static check and test run                                                                                                     | built, checked live with a real model                                                                                   |
-| Later | Start after a scan or another workflow; export and import with input mapping, then templates; MCP tools; writing to a customer's warehouse; incremental results |                                                                                                                         |
+| Phase | What                                                                                                                                                                           | State                                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| WF0   | This document; notebook code cannot read its parent's credentials                                                                                                              | built, checked in a live scan on Kubernetes; the all-in-one image is not covered (section 7)                            |
+| WF1   | Tables, API, run token, `ctx.read`, `ctx.sql`, runs                                                                                                                            | built, checked live on the skaffold stack (including an API restart in the middle of a run) and in the all-in-one image |
+| WF2   | `ctx.write`, stage, scan, publish; rules 6 and 7; lineage                                                                                                                      | built, checked live                                                                                                     |
+| WF3   | Pages, schedule, Data Products built by a workflow, user docs                                                                                                                  | built, checked live, including the approval of the input owners                                                         |
+| WF4   | The chat, with the SDK reference, static check and test run                                                                                                                    | built, checked live with a real model                                                                                   |
+| WF5   | Versions, agents over MCP, a page that follows both, the notebook's keys and outline                                                                                           | built, checked live with an MCP client: created, corrected after a failed test, published and restored a workflow       |
+| Later | Start after a scan or another workflow; export and import with input mapping, then templates; OAuth for the MCP server; writing to a customer's warehouse; incremental results |                                                                                                                         |
 
 ## 10. Acceptance
 
@@ -118,4 +151,5 @@ The proposal says what was checked: **test run passed** with the result's column
 - An undeclared input, an expired token and a finished run are refused. An oversized read fails.
 - A failed scan keeps the old version. A stricter mask closes the result. A workspace-wide reader cannot see it.
 - The chat: given a question about data that exists, it finds the tables, proposes code whose test run passed, and applying and running it publishes a result. Given code that fails, it corrects it or says it is not tested.
+- An agent without the switch, or with somebody else's token, changes nothing. With it, its save shows on the open page, and never replaces unsaved changes by itself.
 - Live on the skaffold stack with a real model, including an API restart in the middle of a run.

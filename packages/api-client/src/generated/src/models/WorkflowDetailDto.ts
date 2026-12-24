@@ -188,6 +188,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     canKeepResults: boolean;
+    /**
+     * Agents its owner connected over MCP may change and run it.
+     * @type {boolean}
+     * @memberof WorkflowDetailDto
+     */
+    agentAccess: boolean;
 }
 
 /**
@@ -210,6 +216,7 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('secretNames' in value) || value['secretNames'] === undefined) return false;
     if (!('results' in value) || value['results'] === undefined) return false;
     if (!('canKeepResults' in value) || value['canKeepResults'] === undefined) return false;
+    if (!('agentAccess' in value) || value['agentAccess'] === undefined) return false;
     return true;
 }
 
@@ -244,6 +251,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'secretNames': json['secretNames'],
         'results': ((json['results'] as Array<any>).map(WorkflowResultTableDtoFromJSON)),
         'canKeepResults': json['canKeepResults'],
+        'agentAccess': json['agentAccess'],
     };
 }
 
@@ -279,6 +287,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'secretNames': value['secretNames'],
         'results': ((value['results'] as Array<any>).map(WorkflowResultTableDtoToJSON)),
         'canKeepResults': value['canKeepResults'],
+        'agentAccess': value['agentAccess'],
     };
 }
 

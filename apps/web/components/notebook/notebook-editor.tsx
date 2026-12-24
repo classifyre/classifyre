@@ -137,6 +137,9 @@ export function NotebookEditor({
 
   const { execution, run, cancel, busy } = useNotebookExecution(sourceId);
 
+  /** What each cell said when the run on screen was started. */
+  const [ranCells, setRanCells] = React.useState<NotebookCell[]>([]);
+
   const cellsRef = React.useRef(cells);
   cellsRef.current = cells;
   const revisionRef = React.useRef(revision);
@@ -238,6 +241,7 @@ export function NotebookEditor({
     ): Promise<ExecutionRecord | null> => {
       const current = dirty ? await save() : revisionRef.current;
       if (current == null) return null;
+      setRanCells(cellsRef.current);
       try {
         const started = await run({
           revision: current,
@@ -529,6 +533,12 @@ export function NotebookEditor({
           blamed:
             execution?.failedCellId === cellId &&
             execution.targetCellId !== cellId,
+          stale: ranCells.some(
+            (ran) =>
+              ran.id === cellId &&
+              ran.source !==
+                cells.find((cell) => cell.id === cellId)?.source,
+          ),
         })}
       />
     </div>

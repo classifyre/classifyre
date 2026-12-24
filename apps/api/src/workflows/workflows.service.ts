@@ -10,10 +10,12 @@ import {
   Prisma,
   type Workflow,
   type WorkflowRun,
+  type WorkflowVersion,
 } from '@prisma/client';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
 import { outputsOf } from '../data-query/workflow-results';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
+import { AuditTrailService } from '../identity/audit-trail.service';
 import { userRef } from '../identity/actor-ref';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { NotificationsService } from '../notifications.service';
@@ -38,6 +40,9 @@ import type {
   WorkflowResultTableDto,
   WorkflowRunDetailDto,
   WorkflowRunDto,
+  WorkflowStateDto,
+  WorkflowVersionDetailDto,
+  WorkflowVersionDto,
 } from './workflows.dto';
 import {
   workflowDefinition,
@@ -48,6 +53,13 @@ import {
   type WorkflowInput,
   type WorkflowOutput,
 } from './workflow-rules';
+import {
+  changesBetween,
+  describeChanges,
+  snapshotOf,
+  type WorkflowChange,
+  type WorkflowSnapshot,
+} from './workflow-versions';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import { WorkflowResultStore } from './workflow-result.store';
 import type { RunError } from './workflow-publisher.service';
@@ -96,6 +108,7 @@ export class WorkflowsService {
     private readonly store: WorkflowResultStore,
     private readonly notifications: NotificationsService,
     private readonly worker: WorkflowsWorker,
+    private readonly audit: AuditTrailService,
   ) {}
 
   // -- reading ---------------------------------------------------------------
@@ -168,6 +181,7 @@ export class WorkflowsService {
       secretNames: Object.keys(workflow.secrets as object).sort(),
       results,
       canKeepResults: this.store.enabled,
+      agentAccess: workflow.agentAccess,
     };
   }
 
@@ -216,9 +230,72 @@ export class WorkflowsService {
     };
   }
 
+  /** What an open page asks for every few seconds, to notice other hands. */
+  async state(id: string): Promise<WorkflowStateDto> {
+    const [workflow, version, run] = await Promise.all([
+      this.byId(id),
+      this.prisma.workflowVersion.findFirst({
+        where: { workflowId: id },
+        orderBy: { revision: 'desc' },
+        omit: { snapshot: true },
+      }),
+      this.prisma.workflowRun.findFirst({
+        where: { workflowId: id },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          kind: true,
+          status: true,
+          triggeredBy: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+    return {
+      revision: workflow.revision,
+      agentAccess: workflow.agentAccess,
+      version: version ? toVersionDto(version) : null,
+      latestRun: run,
+    };
+  }
+
+  /** Every saved version, newest first, without the code of each. */
+  async listVersions(id: string): Promise<WorkflowVersionDto[]> {
+    await this.byId(id);
+    const versions = await this.prisma.workflowVersion.findMany({
+      where: { workflowId: id },
+      orderBy: { revision: 'desc' },
+      omit: { snapshot: true },
+    });
+    return versions.map(toVersionDto);
+  }
+
+  /** One version, and the one before it to compare with. */
+  async getVersion(
+    id: string,
+    revision: number,
+  ): Promise<WorkflowVersionDetailDto> {
+    const [version, before] = await this.prisma.workflowVersion.findMany({
+      where: { workflowId: id, revision: { lte: revision } },
+      orderBy: { revision: 'desc' },
+      take: 2,
+    });
+    if (version?.revision !== revision) {
+      throw new NotFoundException('There is no such version.');
+    }
+    return {
+      ...toVersionDto(version),
+      snapshot: version.snapshot as unknown as WorkflowSnapshot,
+      previous: (before?.snapshot ?? null) as unknown as WorkflowSnapshot,
+    };
+  }
+
   // -- changing --------------------------------------------------------------
 
-  async create(dto: CreateWorkflowDto): Promise<WorkflowDetailDto> {
+  async create(
+    dto: CreateWorkflowDto,
+    { agentAccess = false } = {},
+  ): Promise<WorkflowDetailDto> {
     const ownerSub = this.who.callerSubOrThrow();
     const ref = userRef(ownerSub);
     const name = workflowName(dto.name);
@@ -241,17 +318,21 @@ export class WorkflowsService {
           assignedBy: ref,
         },
       });
-      return tx.workflow.create({
+      const workflow = await tx.workflow.create({
         data: {
           name,
           description: dto.description?.trim() || null,
           ownerSub,
           sourceId: source.id,
           cells: json([STARTER_CELL]),
+          agentAccess,
           createdBy: ref,
         },
       });
+      await this.keepVersion(tx, workflow, []);
+      return workflow;
     });
+    this.audit.describe(created.id, { entityName: name });
     await this.worker.startTicking();
     this.catalog.invalidate();
     return this.get(created.id);
@@ -261,10 +342,14 @@ export class WorkflowsService {
     const workflow = await this.owned(id);
     const definition = this.merged(workflow, dto);
     const secrets = { ...(workflow.secrets as Record<string, string>) };
+    const replaced: WorkflowChange[] = [];
     for (const [name, value] of Object.entries(dto.secrets ?? {})) {
       if (value === null) delete secrets[name];
       else {
         workflowSettings({ [name]: value }, 'secrets');
+        if (name in secrets) {
+          replaced.push({ what: 'secret', change: 'changed', name });
+        }
         secrets[name] = this.crypto.encryptString(value);
       }
     }
@@ -278,9 +363,10 @@ export class WorkflowsService {
     }
     const name =
       dto.name === undefined ? workflow.name : workflowName(dto.name);
-    const schedule = this.schedule(workflow, dto);
-    const saved = await this.prisma.workflow.updateMany({
-      where: { id, revision: dto.revision, ownerSub: workflow.ownerSub },
+    return this.saveNext(workflow, {
+      revision: dto.revision,
+      note: dto.note,
+      alsoChanged: replaced,
       data: {
         name,
         ...(dto.description === undefined
@@ -292,15 +378,110 @@ export class WorkflowsService {
         packages: json(definition.packages),
         variables: json(definition.variables),
         secrets: json(secrets),
-        ...schedule,
-        revision: { increment: 1 },
+        ...this.schedule(workflow, dto),
       },
     });
-    if (!saved.count) {
-      throw new ConflictException(
-        'This workflow was changed somewhere else. Reload it before saving.',
+  }
+
+  /**
+   * Put back an earlier version, as a new one: nothing in between is lost.
+   * Its schedule and secrets are left as they are now, since both act on
+   * their own (a schedule runs, a secret opens something).
+   */
+  async restore(
+    id: string,
+    revision: number,
+    dto: { revision: number },
+  ): Promise<WorkflowDetailDto> {
+    const workflow = await this.owned(id);
+    const { snapshot } = await this.getVersion(id, revision);
+    const definition = workflowDefinition(snapshot);
+    const secrets = workflow.secrets as Record<string, string>;
+    const both = Object.keys(definition.variables).filter(
+      (name) => name in secrets,
+    );
+    if (both.length) {
+      throw new BadRequestException(
+        `${both.join(', ')} was a variable then and is a secret now. Remove the secret first.`,
       );
     }
+    return this.saveNext(workflow, {
+      revision: dto.revision,
+      restoredFrom: revision,
+      data: {
+        name: workflowName(snapshot.name),
+        description: snapshot.description,
+        cells: json(definition.cells),
+        inputs: json(definition.inputs),
+        outputs: json(definition.outputs),
+        packages: json(definition.packages),
+        variables: json(definition.variables),
+      },
+    });
+  }
+
+  /** Save as the next version, if the caller saw the latest one. */
+  private async saveNext(
+    workflow: Workflow,
+    {
+      revision,
+      note,
+      restoredFrom,
+      alsoChanged = [],
+      data,
+    }: {
+      revision: number;
+      note?: string;
+      restoredFrom?: number;
+      alsoChanged?: WorkflowChange[];
+      data: Omit<Prisma.WorkflowUpdateManyMutationInput, 'name'> & {
+        name: string;
+      };
+    },
+  ): Promise<WorkflowDetailDto> {
+    const { id } = workflow;
+    const after = { ...workflow, ...data } as Workflow;
+    const changes = [
+      ...changesBetween(snapshotOf(workflow), snapshotOf(after)),
+      ...alsoChanged,
+    ];
+    if (revision === workflow.revision && !changes.length) return this.get(id);
+    await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.workflow.updateMany({
+        where: { id, revision, ownerSub: workflow.ownerSub },
+        data: { ...data, revision: { increment: 1 } },
+      });
+      // Read a moment ago and saved since, or never seen by the caller.
+      if (!saved.count || revision !== workflow.revision) {
+        throw new ConflictException(
+          'This workflow was changed somewhere else. Reload it before saving.',
+        );
+      }
+      await this.keepVersion(
+        tx,
+        { ...after, revision: revision + 1 },
+        changes,
+        { note, restoredFrom },
+      );
+    });
+    this.audit.describe(id, {
+      entityName: data.name,
+      changes: [
+        {
+          field: 'version',
+          from: String(revision),
+          to: String(revision + 1),
+        },
+        ...(restoredFrom
+          ? [{ field: 'restored version', to: String(restoredFrom) }]
+          : []),
+        ...(changes.length
+          ? [{ field: 'changed', to: describeChanges(changes) }]
+          : []),
+        ...(note?.trim() ? [{ field: 'note', to: note.trim() }] : []),
+      ],
+    });
+    const { name } = data;
     if (name !== workflow.name) {
       await this.prisma.source.update({
         where: { id: workflow.sourceId },
@@ -311,10 +492,83 @@ export class WorkflowsService {
     return this.get(id);
   }
 
+  private async keepVersion(
+    tx: Prisma.TransactionClient,
+    workflow: Workflow,
+    changes: WorkflowChange[],
+    { note, restoredFrom }: { note?: string; restoredFrom?: number } = {},
+  ): Promise<void> {
+    await tx.workflowVersion.create({
+      data: {
+        workflowId: workflow.id,
+        revision: workflow.revision,
+        actor: this.who.callerRef(),
+        note: note?.trim() || null,
+        snapshot: json(snapshotOf(workflow)),
+        changes: json(changes),
+        restoredFrom: restoredFrom ?? null,
+      },
+    });
+  }
+
+  /** Say afterwards what a version was for. */
+  async annotate(
+    id: string,
+    revision: number,
+    note: string,
+  ): Promise<WorkflowVersionDto> {
+    const { name } = await this.owned(id);
+    const text = note.trim() || null;
+    const { count } = await this.prisma.workflowVersion.updateMany({
+      where: { workflowId: id, revision },
+      data: { note: text },
+    });
+    if (!count) throw new NotFoundException('There is no such version.');
+    this.audit.describe(id, {
+      entityName: name,
+      changes: [{ field: `note of version ${revision}`, to: text }],
+    });
+    const version = await this.prisma.workflowVersion.findUniqueOrThrow({
+      where: { workflowId_revision: { workflowId: id, revision } },
+      omit: { snapshot: true },
+    });
+    return toVersionDto(version);
+  }
+
+  /**
+   * Let agents connected over MCP change and run it, or stop them. Their code
+   * would run with the owner's rights and secrets, so only the owner decides,
+   * in the app, for one workflow at a time.
+   */
+  async setAgentAccess(
+    id: string,
+    enabled: boolean,
+  ): Promise<WorkflowDetailDto> {
+    const workflow = await this.owned(id);
+    await this.prisma.workflow.updateMany({
+      where: { id, ownerSub: workflow.ownerSub },
+      data: { agentAccess: enabled },
+    });
+    this.audit.describe(id, {
+      entityName: workflow.name,
+      changes: [
+        {
+          field: 'agent access',
+          from: workflow.agentAccess ? 'on' : 'off',
+          to: enabled ? 'on' : 'off',
+        },
+      ],
+    });
+    return this.get(id);
+  }
+
   private schedule(
     workflow: Workflow,
     dto: UpdateWorkflowDto,
-  ): Prisma.WorkflowUpdateManyMutationInput {
+  ): Pick<
+    Prisma.WorkflowUpdateManyMutationInput,
+    'scheduleEnabled' | 'scheduleCron' | 'scheduleTimezone' | 'scheduleSetAt'
+  > {
     if (
       dto.scheduleEnabled === undefined &&
       dto.scheduleCron === undefined &&
@@ -371,10 +625,11 @@ export class WorkflowsService {
     const ref = userRef(workflow.ownerSub);
     const run = await this.runs.start(workflow, {
       kind: dto.kind,
-      triggeredBy: ref,
+      triggeredBy: this.who.callerRef(),
       targetCellId: dto.targetCellId,
       ...(dto.draft ? { draft: this.merged(workflow, dto.draft) } : {}),
     });
+    this.audit.describe(id, { entityName: workflow.name });
     return this.toRunDto(run, workflow, await this.people([ref]));
   }
 
@@ -409,11 +664,19 @@ export class WorkflowsService {
           scheduleEnabled: false,
           scheduleSetAt: now,
           publishedRunId: null,
+          agentAccess: false,
           revision: { increment: 1 },
         },
       });
       if (!taken.count) {
         throw new ConflictException('Somebody else took it over just now.');
+      }
+      const next = await tx.workflow.findUnique({ where: { id } });
+      if (next) {
+        await this.keepVersion(tx, next, [
+          { what: 'owner', change: 'changed' },
+          ...changesBetween(snapshotOf(workflow), snapshotOf(next)),
+        ]);
       }
       const role = {
         scopeType: 'SOURCE' as const,
@@ -428,6 +691,10 @@ export class WorkflowsService {
       });
     });
     await this.runs.cancelAll(id);
+    this.audit.describe(id, {
+      entityName: workflow.name,
+      changes: [{ field: 'owner', from: former, to: ref }],
+    });
     this.catalog.invalidate();
     await this.notifications
       .createFor(
@@ -471,6 +738,7 @@ export class WorkflowsService {
     });
     // The workflow and its runs go with their source.
     await this.sources.removeSource({ id: workflow.sourceId });
+    this.audit.describe(id, { entityName: workflow.name });
     this.catalog.invalidate();
   }
 
@@ -550,6 +818,7 @@ export class WorkflowsService {
         displayName: 'Former member',
       },
       triggeredBy: run.triggeredBy,
+      targetCellId: run.targetCellId,
       outputs: outputsOf(run).map(({ name, rowCount, bytes }) => ({
         name,
         rowCount,
@@ -570,3 +839,16 @@ export class WorkflowsService {
 }
 
 type RunRow = Omit<WorkflowRun, 'result' | 'reads' | 'snapshot'>;
+
+function toVersionDto(
+  version: Omit<WorkflowVersion, 'snapshot'>,
+): WorkflowVersionDto {
+  return {
+    revision: version.revision,
+    actor: version.actor,
+    note: version.note,
+    changes: version.changes as unknown as WorkflowChange[],
+    restoredFrom: version.restoredFrom,
+    createdAt: version.createdAt,
+  };
+}

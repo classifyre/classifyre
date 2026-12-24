@@ -5,8 +5,21 @@ import type {
 import { SEMANTIC_MCP_TOOL_NAMES } from './semantic/semantic-mcp-tools';
 import { ENTITY_MCP_TOOL_NAMES } from './entities/entities-mcp-tools';
 import { DATA_PRODUCT_MCP_TOOL_NAMES } from './data-products/data-products-mcp-tools';
+import { WORKFLOW_MCP_TOOL_NAMES } from './workflows/workflow-mcp-names';
 
 export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
+  {
+    id: 'workflows',
+    title: 'Workflows',
+    description:
+      'Read, write, test and run workflows: Python notebooks that read governed tables and build new ones. Agents change and run only workflows whose owner switched it on.',
+    toolNames: [...WORKFLOW_MCP_TOOL_NAMES],
+    operations: [
+      'Write the code and its inputs and outputs',
+      'Test it, read the error, correct it and test again',
+      'See every version and put one back',
+    ],
+  },
   {
     id: 'sources',
     title: 'Sources',

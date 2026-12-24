@@ -36,6 +36,8 @@ export const MCP_GROUP_ACCESS: Record<string, AccessAreaOptions> = {
   // ownership), like the REST routes, which also need only workspace.view.
   data: { view: 'workspace.view', change: 'workspace.view' },
   data_products: { view: 'data_product.view', change: 'data_product.publish' },
+  // Only the owner, and only where they let agents in: WorkflowAgentService.
+  workflows: { view: 'workflow.view', change: 'workflow.manage' },
 };
 
 export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
@@ -116,6 +118,7 @@ const MCP_GROUP_ENTITY: Record<string, { type: string; idKeys: string[] }> = {
   entities: { type: 'entities', idKeys: ['entityId', 'idOrKey', 'id'] },
   correlation: { type: 'correlation', idKeys: ['assetId', 'id'] },
   access_requests: { type: 'data-access-request', idKeys: ['id', 'requestId'] },
+  workflows: { type: 'workflows', idKeys: ['workflowId'] },
   data_products: {
     type: 'data-products',
     idKeys: ['dataProductId', 'productId', 'id'],

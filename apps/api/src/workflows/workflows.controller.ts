@@ -6,9 +6,11 @@ import {
   Headers,
   HttpCode,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Res,
 } from '@nestjs/common';
 import {
@@ -26,12 +28,18 @@ import {
 import { WorkflowRunsService } from './workflow-runs.service';
 import {
   CreateWorkflowDto,
+  RestoreWorkflowVersionDto,
   StartWorkflowRunDto,
   UpdateWorkflowDto,
+  WorkflowAgentAccessDto,
   WorkflowDetailDto,
   WorkflowDto,
   WorkflowRunDetailDto,
   WorkflowRunDto,
+  WorkflowStateDto,
+  WorkflowVersionDetailDto,
+  WorkflowVersionDto,
+  WorkflowVersionNoteDto,
 } from './workflows.dto';
 import { WorkflowsService } from './workflows.service';
 
@@ -98,6 +106,75 @@ export class WorkflowsController {
   @ApiOkResponse({ type: WorkflowDetailDto })
   takeOver(@Param('id', ParseUUIDPipe) id: string): Promise<WorkflowDetailDto> {
     return this.workflows.takeOver(id);
+  }
+
+  @Get('workflows/:id/state')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'Its latest version and run, for an open page' })
+  @ApiOkResponse({ type: WorkflowStateDto })
+  state(@Param('id', ParseUUIDPipe) id: string): Promise<WorkflowStateDto> {
+    return this.workflows.state(id);
+  }
+
+  @Get('workflows/:id/versions')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'Every saved version, newest first' })
+  @ApiOkResponse({ type: [WorkflowVersionDto] })
+  versions(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WorkflowVersionDto[]> {
+    return this.workflows.listVersions(id);
+  }
+
+  @Get('workflows/:id/versions/:revision')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'One version, with the one before it' })
+  @ApiOkResponse({ type: WorkflowVersionDetailDto })
+  version(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revision', ParseIntPipe) revision: number,
+  ): Promise<WorkflowVersionDetailDto> {
+    return this.workflows.getVersion(id, revision);
+  }
+
+  @Patch('workflows/:id/versions/:revision')
+  @Requires('workflow.manage')
+  @ApiOperation({ summary: 'Say what a version was for' })
+  @ApiOkResponse({ type: WorkflowVersionDto })
+  annotate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revision', ParseIntPipe) revision: number,
+    @Body() body: WorkflowVersionNoteDto,
+  ): Promise<WorkflowVersionDto> {
+    return this.workflows.annotate(id, revision, body.note);
+  }
+
+  @Post('workflows/:id/versions/:revision/restore')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Put back an earlier version, as a new one',
+    description: 'Its schedule and secrets stay as they are now.',
+  })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  restore(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('revision', ParseIntPipe) revision: number,
+    @Body() body: RestoreWorkflowVersionDto,
+  ): Promise<WorkflowDetailDto> {
+    return this.workflows.restore(id, revision, body);
+  }
+
+  @Put('workflows/:id/agent-access')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Let agents connected over MCP change and run your workflow',
+  })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  agentAccess(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: WorkflowAgentAccessDto,
+  ): Promise<WorkflowDetailDto> {
+    return this.workflows.setAgentAccess(id, body.enabled);
   }
 
   @Get('workflows/:id/runs')

@@ -20,6 +20,7 @@ import {
   DataTableHeader,
   DataTableScroll,
 } from "@/components/data-table-parts";
+import { ActorChip } from "@/components/actor-chip";
 import { useFormatDuration } from "@/hooks/use-format-duration";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatDate } from "@/lib/date";
@@ -35,9 +36,11 @@ const REFRESH_MS = 5000;
 export function WorkflowRunList({
   workflowId,
   refreshKey,
+  onOpenVersion,
 }: {
   workflowId: string;
   refreshKey: string;
+  onOpenVersion: (revision: number) => void;
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
@@ -100,6 +103,7 @@ export function WorkflowRunList({
             <DataTableHead>{t("workflows.runs.started")}</DataTableHead>
             <DataTableHead>{t("workflows.runs.duration")}</DataTableHead>
             <DataTableHead>{t("workflows.runs.ranAs")}</DataTableHead>
+            <DataTableHead>{t("workflows.runs.version")}</DataTableHead>
             <DataTableHead>{t("workflows.runs.results")}</DataTableHead>
           </TableRow>
         </DataTableHeader>
@@ -117,7 +121,13 @@ export function WorkflowRunList({
                 </div>
               </TableCell>
               <TableCell className="align-top text-xs">
-                {formatDate(run.startedAt ?? run.createdAt)}
+                <span className="block">
+                  {formatDate(run.startedAt ?? run.createdAt)}
+                </span>
+                <ActorChip
+                  actorRef={run.triggeredBy}
+                  className="text-muted-foreground"
+                />
               </TableCell>
               <TableCell className="align-top text-xs">
                 {run.startedAt && run.finishedAt
@@ -129,6 +139,15 @@ export function WorkflowRunList({
               </TableCell>
               <TableCell className="align-top text-xs">
                 {run.runAs.displayName}
+              </TableCell>
+              <TableCell className="align-top text-xs">
+                <button
+                  type="button"
+                  className="underline underline-offset-2"
+                  onClick={() => onOpenVersion(run.revision)}
+                >
+                  {t("workflows.versions.number", { version: run.revision })}
+                </button>
               </TableCell>
               <TableCell className="max-w-[460px] whitespace-normal align-top text-xs">
                 {run.error ? (

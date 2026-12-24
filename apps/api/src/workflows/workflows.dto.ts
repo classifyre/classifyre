@@ -10,6 +10,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { WORKFLOW_PARTS, type WorkflowPart } from './workflow-versions';
 
 export class WorkflowCellDto {
   @ApiProperty()
@@ -94,6 +95,13 @@ export class WorkflowRunDto {
 
   @ApiPropertyOptional({ type: String, nullable: true })
   triggeredBy: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'For CELL: it ran up to this cell.',
+  })
+  targetCellId: string | null;
 
   @ApiProperty({ type: [WorkflowRunOutputDto] })
   outputs: WorkflowRunOutputDto[];
@@ -224,6 +232,156 @@ export class WorkflowDetailDto extends WorkflowDto {
       'False without object storage: cells and tests work, runs do not.',
   })
   canKeepResults: boolean;
+
+  @ApiProperty({
+    description: 'Agents its owner connected over MCP may change and run it.',
+  })
+  agentAccess: boolean;
+}
+
+export class WorkflowChangeDto {
+  @ApiProperty({ enum: WORKFLOW_PARTS })
+  what: WorkflowPart;
+
+  @ApiProperty({ enum: ['added', 'changed', 'removed'] })
+  change: 'added' | 'changed' | 'removed';
+
+  @ApiPropertyOptional({ description: 'Which cell, table, package, …' })
+  name?: string;
+}
+
+export class WorkflowVersionDto {
+  @ApiProperty()
+  revision: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Who saved it and through what; null for what was there before versions were kept.',
+  })
+  actor: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  note: string | null;
+
+  @ApiProperty({
+    type: [WorkflowChangeDto],
+    description: 'Against the version before.',
+  })
+  changes: WorkflowChangeDto[];
+
+  @ApiPropertyOptional({ type: Number, nullable: true })
+  restoredFrom: number | null;
+
+  @ApiProperty()
+  createdAt: Date;
+}
+
+export class WorkflowSnapshotScheduleDto {
+  @ApiPropertyOptional({ type: String, nullable: true })
+  cron: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  timezone: string | null;
+}
+
+/** What a workflow was at one version; secrets by name only. */
+export class WorkflowSnapshotDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  description: string | null;
+
+  @ApiProperty({ type: [WorkflowCellDto] })
+  cells: WorkflowCellDto[];
+
+  @ApiProperty({ type: [WorkflowInputDto] })
+  inputs: WorkflowInputDto[];
+
+  @ApiProperty({ type: [WorkflowOutputDto] })
+  outputs: WorkflowOutputDto[];
+
+  @ApiProperty({ type: [String] })
+  packages: string[];
+
+  @ApiProperty({ type: Object })
+  variables: Record<string, string>;
+
+  @ApiProperty({ type: [String] })
+  secretNames: string[];
+
+  @ApiPropertyOptional({ type: WorkflowSnapshotScheduleDto, nullable: true })
+  schedule: WorkflowSnapshotScheduleDto | null;
+}
+
+export class WorkflowVersionDetailDto extends WorkflowVersionDto {
+  @ApiProperty({ type: WorkflowSnapshotDto })
+  snapshot: WorkflowSnapshotDto;
+
+  @ApiPropertyOptional({
+    type: WorkflowSnapshotDto,
+    nullable: true,
+    description: 'The version before; null for the first one.',
+  })
+  previous: WorkflowSnapshotDto | null;
+}
+
+export class WorkflowLatestRunDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ enum: WorkflowRunKind, enumName: 'WorkflowRunKind' })
+  kind: WorkflowRunKind;
+
+  @ApiProperty({ enum: WorkflowRunStatus, enumName: 'WorkflowRunStatus' })
+  status: WorkflowRunStatus;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  triggeredBy: string | null;
+
+  @ApiProperty()
+  createdAt: Date;
+}
+
+export class WorkflowStateDto {
+  @ApiProperty()
+  revision: number;
+
+  @ApiProperty()
+  agentAccess: boolean;
+
+  @ApiPropertyOptional({ type: WorkflowVersionDto, nullable: true })
+  version: WorkflowVersionDto | null;
+
+  @ApiPropertyOptional({
+    type: WorkflowLatestRunDto,
+    nullable: true,
+    description: 'The newest run of any kind, also a test or a cell.',
+  })
+  latestRun: WorkflowLatestRunDto | null;
+}
+
+export class RestoreWorkflowVersionDto {
+  @ApiProperty({
+    description: 'The latest revision the caller saw; refused when it moved.',
+  })
+  @IsInt()
+  revision: number;
+}
+
+export class WorkflowVersionNoteDto {
+  @ApiProperty({ description: 'Empty removes it.' })
+  @IsString()
+  @MaxLength(500)
+  note: string;
+}
+
+export class WorkflowAgentAccessDto {
+  @ApiProperty()
+  @IsBoolean()
+  enabled: boolean;
 }
 
 export class CreateWorkflowDto {
@@ -273,6 +431,12 @@ export class UpdateWorkflowDto extends WorkflowDraftDto {
   })
   @IsInt()
   revision: number;
+
+  @ApiPropertyOptional({ description: 'What this version is for.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

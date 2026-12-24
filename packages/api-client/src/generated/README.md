@@ -577,16 +577,22 @@ All URIs are relative to *http://localhost*
 *WorkerQueuesApi* | [**workerQueuesControllerOverview**](docs/WorkerQueuesApi.md#workerqueuescontrolleroverview) | **GET** /worker-queues | List background queues with live worker state and backlog
 *WorkerQueuesApi* | [**workerQueuesControllerPurgeQueued**](docs/WorkerQueuesApi.md#workerqueuescontrollerpurgequeued) | **POST** /worker-queues/{queue}/purge | Drop a queue’s waiting backlog
 *WorkerQueuesApi* | [**workerQueuesControllerSetPaused**](docs/WorkerQueuesApi.md#workerqueuescontrollersetpaused) | **PUT** /worker-queues/{queue}/paused | Pause or resume a background queue
+*WorkflowsApi* | [**workflowsControllerAgentAccess**](docs/WorkflowsApi.md#workflowscontrolleragentaccess) | **PUT** /workflows/{id}/agent-access | Let agents connected over MCP change and run your workflow
+*WorkflowsApi* | [**workflowsControllerAnnotate**](docs/WorkflowsApi.md#workflowscontrollerannotate) | **PATCH** /workflows/{id}/versions/{revision} | Say what a version was for
 *WorkflowsApi* | [**workflowsControllerCancel**](docs/WorkflowsApi.md#workflowscontrollercancel) | **POST** /workflow-runs/{runId}/cancel | Stop a run
 *WorkflowsApi* | [**workflowsControllerCreate**](docs/WorkflowsApi.md#workflowscontrollercreate) | **POST** /workflows | Create a workflow
 *WorkflowsApi* | [**workflowsControllerGet**](docs/WorkflowsApi.md#workflowscontrollerget) | **GET** /workflows/{id} | One workflow with its code
 *WorkflowsApi* | [**workflowsControllerList**](docs/WorkflowsApi.md#workflowscontrollerlist) | **GET** /workflows | Workflows of this workspace
 *WorkflowsApi* | [**workflowsControllerRemove**](docs/WorkflowsApi.md#workflowscontrollerremove) | **DELETE** /workflows/{id} | Delete your workflow and its results
+*WorkflowsApi* | [**workflowsControllerRestore**](docs/WorkflowsApi.md#workflowscontrollerrestore) | **POST** /workflows/{id}/versions/{revision}/restore | Put back an earlier version, as a new one
 *WorkflowsApi* | [**workflowsControllerRun**](docs/WorkflowsApi.md#workflowscontrollerrun) | **GET** /workflow-runs/{runId} | One run
 *WorkflowsApi* | [**workflowsControllerRuns**](docs/WorkflowsApi.md#workflowscontrollerruns) | **GET** /workflows/{id}/runs | Runs of a workflow, newest first
 *WorkflowsApi* | [**workflowsControllerStart**](docs/WorkflowsApi.md#workflowscontrollerstart) | **POST** /workflows/{id}/runs | Run your workflow, test it, or run one cell
+*WorkflowsApi* | [**workflowsControllerState**](docs/WorkflowsApi.md#workflowscontrollerstate) | **GET** /workflows/{id}/state | Its latest version and run, for an open page
 *WorkflowsApi* | [**workflowsControllerTakeOver**](docs/WorkflowsApi.md#workflowscontrollertakeover) | **POST** /workflows/{id}/take-over | Become the owner of a workflow
 *WorkflowsApi* | [**workflowsControllerUpdate**](docs/WorkflowsApi.md#workflowscontrollerupdate) | **PATCH** /workflows/{id} | Change your workflow
+*WorkflowsApi* | [**workflowsControllerVersion**](docs/WorkflowsApi.md#workflowscontrollerversion) | **GET** /workflows/{id}/versions/{revision} | One version, with the one before it
+*WorkflowsApi* | [**workflowsControllerVersions**](docs/WorkflowsApi.md#workflowscontrollerversions) | **GET** /workflows/{id}/versions | Every saved version, newest first
 
 
 ### Models
@@ -1099,6 +1105,7 @@ All URIs are relative to *http://localhost*
 - [ReplayTenantWebhookDto](docs/ReplayTenantWebhookDto.md)
 - [RequestInputConsentDto](docs/RequestInputConsentDto.md)
 - [ResolvedActorDto](docs/ResolvedActorDto.md)
+- [RestoreWorkflowVersionDto](docs/RestoreWorkflowVersionDto.md)
 - [ResultContractColumnDto](docs/ResultContractColumnDto.md)
 - [RetireOutOfScopeFindingsDto](docs/RetireOutOfScopeFindingsDto.md)
 - [RetypedColumnDto](docs/RetypedColumnDto.md)
@@ -1320,11 +1327,14 @@ All URIs are relative to *http://localhost*
 - [WorkerOverviewDto](docs/WorkerOverviewDto.md)
 - [WorkerQueueDto](docs/WorkerQueueDto.md)
 - [WorkerQueueInstanceDto](docs/WorkerQueueInstanceDto.md)
+- [WorkflowAgentAccessDto](docs/WorkflowAgentAccessDto.md)
 - [WorkflowCellDto](docs/WorkflowCellDto.md)
+- [WorkflowChangeDto](docs/WorkflowChangeDto.md)
 - [WorkflowDetailDto](docs/WorkflowDetailDto.md)
 - [WorkflowDraftDto](docs/WorkflowDraftDto.md)
 - [WorkflowDto](docs/WorkflowDto.md)
 - [WorkflowInputDto](docs/WorkflowInputDto.md)
+- [WorkflowLatestRunDto](docs/WorkflowLatestRunDto.md)
 - [WorkflowOutputDto](docs/WorkflowOutputDto.md)
 - [WorkflowOwnerDto](docs/WorkflowOwnerDto.md)
 - [WorkflowResultTableDto](docs/WorkflowResultTableDto.md)
@@ -1334,6 +1344,12 @@ All URIs are relative to *http://localhost*
 - [WorkflowRunKind](docs/WorkflowRunKind.md)
 - [WorkflowRunOutputDto](docs/WorkflowRunOutputDto.md)
 - [WorkflowRunStatus](docs/WorkflowRunStatus.md)
+- [WorkflowSnapshotDto](docs/WorkflowSnapshotDto.md)
+- [WorkflowSnapshotScheduleDto](docs/WorkflowSnapshotScheduleDto.md)
+- [WorkflowStateDto](docs/WorkflowStateDto.md)
+- [WorkflowVersionDetailDto](docs/WorkflowVersionDetailDto.md)
+- [WorkflowVersionDto](docs/WorkflowVersionDto.md)
+- [WorkflowVersionNoteDto](docs/WorkflowVersionNoteDto.md)
 - [WorkspaceMcpConnectionDto](docs/WorkspaceMcpConnectionDto.md)
 - [WorkspaceMcpConnectionsDto](docs/WorkspaceMcpConnectionsDto.md)
 

@@ -6,6 +6,9 @@ import { QueryRunService } from './data-query/query-run.service';
 import { DataProductsService } from './data-products/data-products.service';
 import { InputSuggestionsService } from './data-products/input-suggestions.service';
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { WorkflowAgentService } from './workflows/workflow-agent.service';
+import { registerWorkflowMcpTools } from './workflows/workflows-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
   CLS_CAPABILITIES,
@@ -510,6 +513,7 @@ export class McpServerFactoryService {
     @Optional() private readonly accessRequests?: AccessRequestsService,
     @Optional() private readonly dataProducts?: DataProductsService,
     @Optional() private readonly inputSuggestions?: InputSuggestionsService,
+    @Optional() private readonly workflowAgent?: WorkflowAgentService,
   ) {}
 
   /**
@@ -916,6 +920,12 @@ export class McpServerFactoryService {
       suggestions: this.inputSuggestions,
       catalog: this.queryCatalog,
     });
+
+    registerWorkflowMcpTools(
+      server as unknown as Parameters<typeof registerWorkflowMcpTools>[0],
+      this.workflowAgent,
+      requirePerson,
+    );
   }
 
   private registerAccessRequestTools(server: McpServerCompat) {

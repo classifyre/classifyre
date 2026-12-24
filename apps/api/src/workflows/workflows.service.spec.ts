@@ -61,6 +61,12 @@ function setup(caller = 'ann', workflow = row()) {
       findFirst: jest.fn(() => Promise.resolve(null)),
       findMany: jest.fn(() => Promise.resolve([runRow()])),
     },
+    workflowVersion: {
+      create: jest.fn(() => Promise.resolve({})),
+      findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+      findFirst: jest.fn(() => Promise.resolve(null)),
+      updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
+    },
     source: {
       create: jest.fn(() => Promise.resolve({ id: 's-1' })),
       update: jest.fn(() => Promise.resolve({})),
@@ -86,9 +92,14 @@ function setup(caller = 'ann', workflow = row()) {
   const sources = { removeSource: jest.fn(() => Promise.resolve()) };
   const notifications = { createFor: jest.fn(() => Promise.resolve()) };
   const worker = { startTicking: jest.fn(() => Promise.resolve()) };
+  const audit = { describe: jest.fn() };
   const service = new WorkflowsService(
     prisma as never,
-    { callerSub: () => caller, callerSubOrThrow: () => caller } as never,
+    {
+      callerSub: () => caller,
+      callerSubOrThrow: () => caller,
+      callerRef: () => `user:${caller}@mcp:t-1`,
+    } as never,
     runs as never,
     {
       requestPrincipal: () => Promise.resolve({}),
@@ -104,7 +115,12 @@ function setup(caller = 'ann', workflow = row()) {
     { enabled: true } as never,
     notifications as never,
     worker as never,
+    audit as never,
   );
+  const kept = () =>
+    (prisma.workflowVersion.create.mock.calls as unknown[][]).map(
+      ([call]) => (call as { data: Record<string, unknown> }).data,
+    );
   const update = () =>
     (prisma.workflow.updateMany.mock.calls as unknown[][])[0][0] as {
       where: Record<string, unknown>;
@@ -119,6 +135,8 @@ function setup(caller = 'ann', workflow = row()) {
     worker,
     saved,
     update,
+    audit,
+    kept,
   };
 }
 
@@ -217,6 +235,7 @@ describe('WorkflowsService', () => {
       const same = setup('ann', planned);
       await same.service.update('w-1', {
         revision: 3,
+        name: 'Sums',
         scheduleEnabled: true,
         scheduleCron: '0 6 * * *',
         scheduleTimezone: 'UTC',
@@ -242,6 +261,108 @@ describe('WorkflowsService', () => {
     });
   });
 
+  describe('versions', () => {
+    it('keeps what was saved, by whom, through what and why', async () => {
+      const { service, kept, audit } = setup();
+      await service.update('w-1', {
+        revision: 3,
+        note: ' Print two ',
+        cells: [
+          { id: 'main', type: 'code', source: 'print(2)' },
+          { id: 'more', type: 'code', source: 'print(3)' },
+        ],
+      });
+      expect(kept()).toEqual([
+        expect.objectContaining({
+          workflowId: 'w-1',
+          revision: 4,
+          actor: 'user:ann@mcp:t-1',
+          note: 'Print two',
+          restoredFrom: null,
+          changes: [
+            { what: 'cell', change: 'changed', name: 'main' },
+            { what: 'cell', change: 'added', name: 'more' },
+          ],
+        }),
+      ]);
+      expect(audit.describe).toHaveBeenCalledWith('w-1', {
+        entityName: 'Totals',
+        changes: expect.arrayContaining([
+          { field: 'version', from: '3', to: '4' },
+          { field: 'changed', to: 'cell main changed, cell more added' },
+          { field: 'note', to: 'Print two' },
+        ]),
+      });
+    });
+
+    it('makes no version when nothing changed, and still refuses an old revision', async () => {
+      const { service, prisma, kept, saved } = setup();
+      await service.update('w-1', { revision: 3, name: 'Totals' });
+      expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+      expect(kept()).toEqual([]);
+
+      saved.count = 0;
+      await expect(
+        service.update('w-1', { revision: 2, name: 'Totals' }),
+      ).rejects.toThrow(ConflictException);
+      expect(kept()).toEqual([]);
+    });
+
+    it('names a secret, and never keeps its value', async () => {
+      const { service, kept } = setup();
+      await service.update('w-1', {
+        revision: 3,
+        secrets: { TOKEN: 'sesame', KEY: 'open' },
+      });
+      const [version] = kept();
+      expect(version.changes).toEqual([
+        { what: 'secret', change: 'added', name: 'KEY' },
+        { what: 'secret', change: 'changed', name: 'TOKEN' },
+      ]);
+      expect(JSON.stringify(version)).not.toMatch(/enc:|sesame|open/);
+    });
+
+    it('puts an earlier version back as a new one, without its schedule or secrets', async () => {
+      const { service, prisma, kept, update } = setup();
+      const snapshot = {
+        name: 'Totals',
+        description: null,
+        cells: [{ id: 'main', type: 'code', source: 'print(0)' }],
+        inputs: [],
+        outputs: [{ name: 'totals' }],
+        packages: [],
+        variables: {},
+        secretNames: ['OLD'],
+        schedule: { cron: '0 6 * * *', timezone: 'UTC' },
+      };
+      prisma.workflowVersion.findMany.mockResolvedValue([
+        { revision: 1, changes: [], snapshot },
+      ]);
+      await service.restore('w-1', 1, { revision: 3 });
+      expect(update().data).toMatchObject({ cells: snapshot.cells });
+      expect(update().data).not.toHaveProperty('secrets');
+      expect(update().data).not.toHaveProperty('scheduleEnabled');
+      expect(kept()[0]).toMatchObject({ revision: 4, restoredFrom: 1 });
+
+      await expect(service.restore('w-1', 2, { revision: 3 })).rejects.toThrow(
+        'no such version',
+      );
+    });
+
+    it('lets only the owner restore, annotate or let agents in', async () => {
+      const { service, prisma } = setup('ben');
+      for (const attempt of [
+        () => service.restore('w-1', 1, { revision: 3 }),
+        () => service.annotate('w-1', 1, 'x'),
+        () => service.setAgentAccess('w-1', true),
+      ]) {
+        await expect(attempt()).rejects.toThrow(ForbiddenException);
+      }
+      expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+      expect(prisma.workflowVersion.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
   it('ends what the former owner’s rights gave when it is taken over', async () => {
     const { service, prisma, runs, notifications, update } = setup('ben');
     await service.takeOver('w-1');
@@ -252,6 +373,7 @@ describe('WorkflowsService', () => {
         secrets: {},
         scheduleEnabled: false,
         publishedRunId: null,
+        agentAccess: false,
       },
     });
     expect(prisma.governanceRole.updateMany).toHaveBeenCalledWith({

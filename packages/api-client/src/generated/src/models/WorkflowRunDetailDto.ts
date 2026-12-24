@@ -98,6 +98,12 @@ export interface WorkflowRunDetailDto {
      */
     triggeredBy?: string | null;
     /**
+     * For CELL: it ran up to this cell.
+     * @type {string}
+     * @memberof WorkflowRunDetailDto
+     */
+    targetCellId?: string | null;
+    /**
      * 
      * @type {Array<WorkflowRunOutputDto>}
      * @memberof WorkflowRunDetailDto
@@ -182,6 +188,7 @@ export function WorkflowRunDetailDtoFromJSONTyped(json: any, ignoreDiscriminator
         'revision': json['revision'],
         'runAs': WorkflowOwnerDtoFromJSON(json['runAs']),
         'triggeredBy': json['triggeredBy'] == null ? undefined : json['triggeredBy'],
+        'targetCellId': json['targetCellId'] == null ? undefined : json['targetCellId'],
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowRunOutputDtoFromJSON)),
         'error': json['error'] == null ? undefined : WorkflowRunErrorDtoFromJSON(json['error']),
         'runnerId': json['runnerId'] == null ? undefined : json['runnerId'],
@@ -211,6 +218,7 @@ export function WorkflowRunDetailDtoToJSONTyped(value?: WorkflowRunDetailDto | n
         'revision': value['revision'],
         'runAs': WorkflowOwnerDtoToJSON(value['runAs']),
         'triggeredBy': value['triggeredBy'],
+        'targetCellId': value['targetCellId'],
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowRunOutputDtoToJSON)),
         'error': WorkflowRunErrorDtoToJSON(value['error']),
         'runnerId': value['runnerId'],

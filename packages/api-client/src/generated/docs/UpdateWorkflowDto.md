@@ -12,6 +12,7 @@ Name | Type
 `packages` | Array&lt;string&gt;
 `variables` | object
 `revision` | number
+`note` | string
 `name` | string
 `description` | string
 `secrets` | object
@@ -32,6 +33,7 @@ const example = {
   "packages": null,
   "variables": null,
   "revision": null,
+  "note": null,
   "name": null,
   "description": null,
   "secrets": null,

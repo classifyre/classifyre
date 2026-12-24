@@ -337,8 +337,8 @@ export class WorkflowChatService {
   }
 
   /** The proposal with real tables behind its names, and unchanged cells filled in. */
-  private async resolve(
-    page: ChatPage,
+  async resolve(
+    page: Pick<ChatPage, 'cells'>,
     proposal: AssistantWorkflowAction,
     problems: string[],
   ): Promise<AssistantWorkflowAction> {
@@ -400,7 +400,7 @@ export class WorkflowChatService {
 }
 
 /** Names, types and counts of what a test would have written. */
-function writtenBy(result: unknown): AssistantWorkflowCheck['outputs'] {
+export function writtenBy(result: unknown): AssistantWorkflowCheck['outputs'] {
   const outputs = (result as { result?: { outputs?: unknown } } | null)?.result
     ?.outputs;
   return (Array.isArray(outputs) ? outputs : []).map((entry) => {

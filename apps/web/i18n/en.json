@@ -6647,6 +6647,43 @@
       "button": "Templates",
       "hint": "Adds the template's cells below your own. Nothing is replaced.",
       "failed": "Templates could not be loaded."
+    },
+    "output": "Output",
+    "done": "Done",
+    "stale": "from before the last change to this cell",
+    "emptyCell": "Empty cell",
+    "cellLabel": "Cell {{index}}: {{title}}",
+    "changedBy": "Changed by {{name}}",
+    "runCellHint": "Run this cell and the ones above it (Shift+Enter)",
+    "showCode": "Show code",
+    "hideCode": "Hide code",
+    "showAllCode": "Show all code",
+    "hideAllCode": "Hide all code",
+    "deleted": "Cell deleted",
+    "undo": "Undo",
+    "outline": "In this notebook",
+    "keys": {
+      "button": "Keyboard shortcuts",
+      "title": "Keyboard shortcuts",
+      "hint": "Letters act on a selected cell. Press Esc to stop writing and select the cell.",
+      "always": "While writing",
+      "selected": "With a cell selected",
+      "run": "Run",
+      "runNext": "Run and go to the next cell",
+      "runInsert": "Run and add a cell below",
+      "save": "Save",
+      "leave": "Select the cell",
+      "edit": "Write in the cell",
+      "move": "Go to the cell above or below",
+      "moveCell": "Move the cell up or down",
+      "above": "Add a cell above",
+      "below": "Add a cell below",
+      "delete": "Delete the cell",
+      "undo": "Undo deleting",
+      "markdown": "Turn into Markdown",
+      "code": "Turn into code",
+      "output": "Show or hide the output",
+      "help": "Show this list"
     }
   },
   "augmentation": {
@@ -10102,6 +10139,8 @@
       "notebook": "Notebook",
       "tables": "Inputs and outputs",
       "runs": "Runs",
+      "versions": "Versions",
+      "activity": "Activity",
       "settings": "Settings"
     },
     "kind": {
@@ -10194,7 +10233,8 @@
       "empty": "No runs yet. Tests are not listed here.",
       "live": "In use",
       "rows": "{{name}}: {{count}} rows",
-      "check": "Check for personal data"
+      "check": "Check for personal data",
+      "version": "Version"
     },
     "schedule": {
       "title": "Run schedule",
@@ -10215,6 +10255,120 @@
       "title": "Take over {{name}}?",
       "body": "From then on it runs with your rights instead of those of {{owner}}. Its secrets are removed, its schedule is turned off, and its results stay closed until you run it.",
       "failed": "Could not take over the workflow"
+    },
+    "goToFailed": "Go to the cell",
+    "news": {
+      "saved": "saved version {{version}}",
+      "waiting": "Your own changes are still here and not saved. Loading that version replaces them.",
+      "see": "See what changed",
+      "load": "Load it",
+      "dismiss": "Got it"
+    },
+    "versions": {
+      "description": "Every save is kept: who changed what, and when. An earlier version can be put back at any time.",
+      "number": "Version {{version}}",
+      "current": "Current",
+      "first": "Created",
+      "restoredFrom": "Restored version {{version}}",
+      "compare": "Compare with",
+      "whatChanged": "What it changed",
+      "againstNow": "What restoring would change",
+      "restore": "Restore",
+      "restoreTitle": "Restore version {{version}}?",
+      "restoreBody": "It is saved as version {{version}}, so nothing is lost. The schedule and the secrets stay as they are now.",
+      "restored": "Version {{version}} was restored",
+      "restoreFailed": "Could not restore the version",
+      "saveFirst": "Save your changes first; restoring would replace them.",
+      "note": "Note",
+      "addNote": "Add note",
+      "editNote": "Edit note",
+      "notePlaceholder": "What changed, and why",
+      "noteFailed": "Could not save the note",
+      "same": "No difference.",
+      "gap": "{{count}} unchanged lines",
+      "lineAdded": "Added line",
+      "lineRemoved": "Removed line",
+      "reordered": "Cells reordered",
+      "unknownTable": "a table you cannot see",
+      "cells": {
+        "added": "Cells added: {{count}}",
+        "changed": "Cells changed: {{count}}",
+        "removed": "Cells removed: {{count}}"
+      },
+      "change": {
+        "added": "added",
+        "changed": "changed",
+        "removed": "removed"
+      },
+      "what": {
+        "name": "Name",
+        "description": "Description",
+        "input": "Input",
+        "output": "Output",
+        "package": "Package",
+        "variable": "Variable",
+        "secret": "Secret",
+        "schedule": "Schedule",
+        "owner": "Owner"
+      }
+    },
+    "agent": {
+      "button": "Connect an agent",
+      "title": "Connect an agent",
+      "description": "Let the AI agent you already use write this workflow. It reads the tables you may query, edits the notebook, tests it and corrects itself. You see every change here.",
+      "allow": "Let agents in",
+      "allowLabel": "Agents may edit and run this workflow",
+      "allowHint": "Only agents using your own token. They work with your rights: their code can use this workflow's secrets, and they see what cells print. They cannot change secrets, variables or the schedule. Every change is kept as a version and listed under Activity.",
+      "allowFailed": "Could not change it",
+      "connect": "Connect it, once",
+      "connected": "Connected: {{name}}, last call {{when}}",
+      "which": "Your agent",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "Claude app",
+        "copilotStudio": "Copilot Studio",
+        "other": "Another agent"
+      },
+      "hint": {
+        "claudeCode": "Paste one command into a terminal, then start Claude Code.",
+        "codex": "The Codex app, command line and editor extension share one settings file and sign in with your ChatGPT account. ChatGPT in the browser cannot use a token, so it cannot connect here.",
+        "copilot": "For Copilot in VS Code and on the command line. The file does not contain the token.",
+        "claude": "In Claude, open Settings, Connectors, and add a custom connector. On a Team or Enterprise plan an owner does this.",
+        "copilotStudio": "In Microsoft Copilot Studio, open your agent, then Tools, Add a tool, New tool, Model Context Protocol. Choose API key, type Header, name Authorization.",
+        "other": "Any agent that speaks MCP over HTTP and can send a header, for example Cursor."
+      },
+      "notReachable": "This agent calls from its maker's servers. They cannot reach this address, which only exists in your own network.",
+      "mcpOff": "MCP is off in this workspace, so no agent can connect. An administrator switches it on under",
+      "createToken": "Create token and show the setup",
+      "tokenHint": "Already connected? Go on with the next step. The token is yours alone and only reaches this workspace.",
+      "tokenOnce": "Copy it now: the token is not shown again. You can revoke it any time under MCP connections in your account.",
+      "waiting": "Waiting for the first call from your agent",
+      "setup": {
+        "terminal": "Run in a terminal",
+        "codexFile": "Add to ~/.codex/config.toml",
+        "copilotFile": "Save as .mcp.json in your project, or in ~/.copilot/mcp-config.json",
+        "environment": "Set in the terminal you start it from",
+        "claudeUrl": "Address of the connector",
+        "claudeKey": "API key, sent as Authorization: Bearer",
+        "studioUrl": "Server URL",
+        "studioKey": "Value of the Authorization header",
+        "otherUrl": "Server address (streamable HTTP)",
+        "otherHeader": "Header"
+      },
+      "ask": "Tell it what to do",
+      "wish": "What should the workflow do?",
+      "wishPlaceholder": "One row per customer with their number of orders and total revenue in the last 12 months.",
+      "prompt": {
+        "label": "Paste this into your agent",
+        "intro": "Work on the Classifyre workflow \"{{name}}\" (workflowId {{id}}, workspace \"{{workspace}}\") through the classifyre MCP server.",
+        "wish": "Look at what it does today and suggest what to improve. Ask me before you change anything.",
+        "how": "First call get_workflow_guide and get_workflow. Save with update_workflow and a short note, then run test_workflow and correct the code until the test passes. Do not call run_workflow, which publishes the result, unless I ask for it."
+      },
+      "watch": "Leave this page open: changes and test results show up in the notebook as the agent works.",
+      "copy": "Copy",
+      "copyFailed": "Could not copy"
     }
   }
 }

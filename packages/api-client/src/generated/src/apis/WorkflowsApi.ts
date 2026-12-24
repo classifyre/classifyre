@@ -16,20 +16,30 @@
 import * as runtime from '../runtime';
 import type {
   CreateWorkflowDto,
+  RestoreWorkflowVersionDto,
   StartWorkflowRunDto,
   UpdateWorkflowDto,
+  WorkflowAgentAccessDto,
   WorkflowDetailDto,
   WorkflowDto,
   WorkflowRunDetailDto,
   WorkflowRunDto,
+  WorkflowStateDto,
+  WorkflowVersionDetailDto,
+  WorkflowVersionDto,
+  WorkflowVersionNoteDto,
 } from '../models/index';
 import {
     CreateWorkflowDtoFromJSON,
     CreateWorkflowDtoToJSON,
+    RestoreWorkflowVersionDtoFromJSON,
+    RestoreWorkflowVersionDtoToJSON,
     StartWorkflowRunDtoFromJSON,
     StartWorkflowRunDtoToJSON,
     UpdateWorkflowDtoFromJSON,
     UpdateWorkflowDtoToJSON,
+    WorkflowAgentAccessDtoFromJSON,
+    WorkflowAgentAccessDtoToJSON,
     WorkflowDetailDtoFromJSON,
     WorkflowDetailDtoToJSON,
     WorkflowDtoFromJSON,
@@ -38,7 +48,26 @@ import {
     WorkflowRunDetailDtoToJSON,
     WorkflowRunDtoFromJSON,
     WorkflowRunDtoToJSON,
+    WorkflowStateDtoFromJSON,
+    WorkflowStateDtoToJSON,
+    WorkflowVersionDetailDtoFromJSON,
+    WorkflowVersionDetailDtoToJSON,
+    WorkflowVersionDtoFromJSON,
+    WorkflowVersionDtoToJSON,
+    WorkflowVersionNoteDtoFromJSON,
+    WorkflowVersionNoteDtoToJSON,
 } from '../models/index';
+
+export interface WorkflowsControllerAgentAccessRequest {
+    id: string;
+    workflowAgentAccessDto: WorkflowAgentAccessDto;
+}
+
+export interface WorkflowsControllerAnnotateRequest {
+    id: string;
+    revision: number;
+    workflowVersionNoteDto: WorkflowVersionNoteDto;
+}
 
 export interface WorkflowsControllerCancelRequest {
     runId: string;
@@ -56,6 +85,12 @@ export interface WorkflowsControllerRemoveRequest {
     id: string;
 }
 
+export interface WorkflowsControllerRestoreRequest {
+    id: string;
+    revision: number;
+    restoreWorkflowVersionDto: RestoreWorkflowVersionDto;
+}
+
 export interface WorkflowsControllerRunRequest {
     runId: string;
 }
@@ -69,6 +104,10 @@ export interface WorkflowsControllerStartRequest {
     startWorkflowRunDto: StartWorkflowRunDto;
 }
 
+export interface WorkflowsControllerStateRequest {
+    id: string;
+}
+
 export interface WorkflowsControllerTakeOverRequest {
     id: string;
 }
@@ -78,10 +117,121 @@ export interface WorkflowsControllerUpdateRequest {
     updateWorkflowDto: UpdateWorkflowDto;
 }
 
+export interface WorkflowsControllerVersionRequest {
+    id: string;
+    revision: number;
+}
+
+export interface WorkflowsControllerVersionsRequest {
+    id: string;
+}
+
 /**
  * 
  */
 export class WorkflowsApi extends runtime.BaseAPI {
+
+    /**
+     * Let agents connected over MCP change and run your workflow
+     */
+    async workflowsControllerAgentAccessRaw(requestParameters: WorkflowsControllerAgentAccessRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDetailDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerAgentAccess().'
+            );
+        }
+
+        if (requestParameters['workflowAgentAccessDto'] == null) {
+            throw new runtime.RequiredError(
+                'workflowAgentAccessDto',
+                'Required parameter "workflowAgentAccessDto" was null or undefined when calling workflowsControllerAgentAccess().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/workflows/{id}/agent-access`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: WorkflowAgentAccessDtoToJSON(requestParameters['workflowAgentAccessDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowDetailDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Let agents connected over MCP change and run your workflow
+     */
+    async workflowsControllerAgentAccess(requestParameters: WorkflowsControllerAgentAccessRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDetailDto> {
+        const response = await this.workflowsControllerAgentAccessRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Say what a version was for
+     */
+    async workflowsControllerAnnotateRaw(requestParameters: WorkflowsControllerAnnotateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowVersionDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerAnnotate().'
+            );
+        }
+
+        if (requestParameters['revision'] == null) {
+            throw new runtime.RequiredError(
+                'revision',
+                'Required parameter "revision" was null or undefined when calling workflowsControllerAnnotate().'
+            );
+        }
+
+        if (requestParameters['workflowVersionNoteDto'] == null) {
+            throw new runtime.RequiredError(
+                'workflowVersionNoteDto',
+                'Required parameter "workflowVersionNoteDto" was null or undefined when calling workflowsControllerAnnotate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/workflows/{id}/versions/{revision}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"revision"}}`, encodeURIComponent(String(requestParameters['revision'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: WorkflowVersionNoteDtoToJSON(requestParameters['workflowVersionNoteDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowVersionDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Say what a version was for
+     */
+    async workflowsControllerAnnotate(requestParameters: WorkflowsControllerAnnotateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowVersionDto> {
+        const response = await this.workflowsControllerAnnotateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Stop a run
@@ -264,6 +414,63 @@ export class WorkflowsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Its schedule and secrets stay as they are now.
+     * Put back an earlier version, as a new one
+     */
+    async workflowsControllerRestoreRaw(requestParameters: WorkflowsControllerRestoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowDetailDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerRestore().'
+            );
+        }
+
+        if (requestParameters['revision'] == null) {
+            throw new runtime.RequiredError(
+                'revision',
+                'Required parameter "revision" was null or undefined when calling workflowsControllerRestore().'
+            );
+        }
+
+        if (requestParameters['restoreWorkflowVersionDto'] == null) {
+            throw new runtime.RequiredError(
+                'restoreWorkflowVersionDto',
+                'Required parameter "restoreWorkflowVersionDto" was null or undefined when calling workflowsControllerRestore().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/workflows/{id}/versions/{revision}/restore`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"revision"}}`, encodeURIComponent(String(requestParameters['revision'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: RestoreWorkflowVersionDtoToJSON(requestParameters['restoreWorkflowVersionDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowDetailDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Its schedule and secrets stay as they are now.
+     * Put back an earlier version, as a new one
+     */
+    async workflowsControllerRestore(requestParameters: WorkflowsControllerRestoreRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDetailDto> {
+        const response = await this.workflowsControllerRestoreRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * One run
      */
     async workflowsControllerRunRaw(requestParameters: WorkflowsControllerRunRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowRunDetailDto>> {
@@ -385,6 +592,43 @@ export class WorkflowsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Its latest version and run, for an open page
+     */
+    async workflowsControllerStateRaw(requestParameters: WorkflowsControllerStateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowStateDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerState().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflows/{id}/state`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowStateDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Its latest version and run, for an open page
+     */
+    async workflowsControllerState(requestParameters: WorkflowsControllerStateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowStateDto> {
+        const response = await this.workflowsControllerStateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * It runs with your rights from then on. Its schedule is switched off, its secrets are removed and its result closes until the next run.
      * Become the owner of a workflow
      */
@@ -467,6 +711,88 @@ export class WorkflowsApi extends runtime.BaseAPI {
      */
     async workflowsControllerUpdate(requestParameters: WorkflowsControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowDetailDto> {
         const response = await this.workflowsControllerUpdateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * One version, with the one before it
+     */
+    async workflowsControllerVersionRaw(requestParameters: WorkflowsControllerVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowVersionDetailDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerVersion().'
+            );
+        }
+
+        if (requestParameters['revision'] == null) {
+            throw new runtime.RequiredError(
+                'revision',
+                'Required parameter "revision" was null or undefined when calling workflowsControllerVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflows/{id}/versions/{revision}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"revision"}}`, encodeURIComponent(String(requestParameters['revision'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowVersionDetailDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * One version, with the one before it
+     */
+    async workflowsControllerVersion(requestParameters: WorkflowsControllerVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowVersionDetailDto> {
+        const response = await this.workflowsControllerVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Every saved version, newest first
+     */
+    async workflowsControllerVersionsRaw(requestParameters: WorkflowsControllerVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkflowVersionDto>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerVersions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflows/{id}/versions`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(WorkflowVersionDtoFromJSON));
+    }
+
+    /**
+     * Every saved version, newest first
+     */
+    async workflowsControllerVersions(requestParameters: WorkflowsControllerVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkflowVersionDto>> {
+        const response = await this.workflowsControllerVersionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

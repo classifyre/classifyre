@@ -78,6 +78,12 @@ export interface UpdateWorkflowDto {
      */
     revision: number;
     /**
+     * What this version is for.
+     * @type {string}
+     * @memberof UpdateWorkflowDto
+     */
+    note?: string;
+    /**
      * 
      * @type {string}
      * @memberof UpdateWorkflowDto
@@ -139,6 +145,7 @@ export function UpdateWorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'packages': json['packages'] == null ? undefined : json['packages'],
         'variables': json['variables'] == null ? undefined : json['variables'],
         'revision': json['revision'],
+        'note': json['note'] == null ? undefined : json['note'],
         'name': json['name'] == null ? undefined : json['name'],
         'description': json['description'] == null ? undefined : json['description'],
         'secrets': json['secrets'] == null ? undefined : json['secrets'],
@@ -165,6 +172,7 @@ export function UpdateWorkflowDtoToJSONTyped(value?: UpdateWorkflowDto | null, i
         'packages': value['packages'],
         'variables': value['variables'],
         'revision': value['revision'],
+        'note': value['note'],
         'name': value['name'],
         'description': value['description'],
         'secrets': value['secrets'],

@@ -5381,6 +5381,248 @@
         ]
       }
     },
+    "/workflows/{id}/state": {
+      "get": {
+        "operationId": "WorkflowsController_state",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Its latest version and run, for an open page",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions": {
+      "get": {
+        "operationId": "WorkflowsController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowVersionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every saved version, newest first",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions/{revision}": {
+      "get": {
+        "operationId": "WorkflowsController_version",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One version, with the one before it",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkflowsController_annotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowVersionNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Say what a version was for",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions/{revision}/restore": {
+      "post": {
+        "description": "Its schedule and secrets stay as they are now.",
+        "operationId": "WorkflowsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreWorkflowVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put back an earlier version, as a new one",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/agent-access": {
+      "put": {
+        "operationId": "WorkflowsController_agentAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowAgentAccessDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Let agents connected over MCP change and run your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
     "/workflows/{id}/runs": {
       "get": {
         "operationId": "WorkflowsController_runs",
@@ -27621,6 +27863,11 @@
             "type": "string",
             "nullable": true
           },
+          "targetCellId": {
+            "type": "string",
+            "nullable": true,
+            "description": "For CELL: it ran up to this cell."
+          },
           "outputs": {
             "type": "array",
             "items": {
@@ -27905,6 +28152,10 @@
           "canKeepResults": {
             "type": "boolean",
             "description": "False without object storage: cells and tests work, runs do not."
+          },
+          "agentAccess": {
+            "type": "boolean",
+            "description": "Agents its owner connected over MCP may change and run it."
           }
         },
         "required": [
@@ -27923,7 +28174,8 @@
           "variables",
           "secretNames",
           "results",
-          "canKeepResults"
+          "canKeepResults",
+          "agentAccess"
         ]
       },
       "UpdateWorkflowDto": {
@@ -27960,6 +28212,10 @@
             "type": "number",
             "description": "The revision this changes; refused when it is not the latest."
           },
+          "note": {
+            "type": "string",
+            "description": "What this version is for."
+          },
           "name": {
             "type": "string"
           },
@@ -27985,6 +28241,312 @@
         },
         "required": [
           "revision"
+        ]
+      },
+      "WorkflowChangeDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "name",
+              "description",
+              "cell",
+              "order",
+              "input",
+              "output",
+              "package",
+              "variable",
+              "secret",
+              "schedule",
+              "owner"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "changed",
+              "removed"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Which cell, table, package, …"
+          }
+        },
+        "required": [
+          "what",
+          "change"
+        ]
+      },
+      "WorkflowVersionDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who saved it and through what; null for what was there before versions were kept."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "changes": {
+            "description": "Against the version before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowChangeDto"
+            }
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "changes",
+          "createdAt"
+        ]
+      },
+      "WorkflowLatestRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunStatus"
+              }
+            ]
+          },
+          "triggeredBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "createdAt"
+        ]
+      },
+      "WorkflowStateDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "agentAccess": {
+            "type": "boolean"
+          },
+          "version": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowVersionDto"
+              }
+            ]
+          },
+          "latestRun": {
+            "nullable": true,
+            "description": "The newest run of any kind, also a test or a cell.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowLatestRunDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "agentAccess"
+        ]
+      },
+      "WorkflowSnapshotScheduleDto": {
+        "type": "object",
+        "properties": {
+          "cron": {
+            "type": "string",
+            "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "WorkflowSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowCellDto"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "type": "object"
+          },
+          "secretNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "schedule": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowSnapshotScheduleDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "cells",
+          "inputs",
+          "outputs",
+          "packages",
+          "variables",
+          "secretNames"
+        ]
+      },
+      "WorkflowVersionDetailDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who saved it and through what; null for what was there before versions were kept."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "changes": {
+            "description": "Against the version before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowChangeDto"
+            }
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/WorkflowSnapshotDto"
+          },
+          "previous": {
+            "nullable": true,
+            "description": "The version before; null for the first one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowSnapshotDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "changes",
+          "createdAt",
+          "snapshot"
+        ]
+      },
+      "WorkflowVersionNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "Empty removes it."
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "RestoreWorkflowVersionDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number",
+            "description": "The latest revision the caller saw; refused when it moved."
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "WorkflowAgentAccessDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ]
       },
       "WorkflowDraftDto": {
@@ -28083,6 +28645,11 @@
           "triggeredBy": {
             "type": "string",
             "nullable": true
+          },
+          "targetCellId": {
+            "type": "string",
+            "nullable": true,
+            "description": "For CELL: it ran up to this cell."
           },
           "outputs": {
             "type": "array",

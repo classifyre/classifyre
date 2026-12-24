@@ -1,0 +1,1 @@
+Let the AI agent you already use write your workflows. Connect Claude Code, ChatGPT Codex, GitHub Copilot or another MCP client from the workflow page: it edits the notebook, tests it and corrects itself, with your rights and masks. You watch every change live, and all of it is in the activity log.

@@ -27,6 +27,7 @@ Name | Type
 `secretNames` | Array&lt;string&gt;
 `results` | [Array&lt;WorkflowResultTableDto&gt;](WorkflowResultTableDto.md)
 `canKeepResults` | boolean
+`agentAccess` | boolean
 
 ## Example
 
@@ -56,6 +57,7 @@ const example = {
   "secretNames": null,
   "results": null,
   "canKeepResults": null,
+  "agentAccess": null,
 } satisfies WorkflowDetailDto
 
 console.log(example)

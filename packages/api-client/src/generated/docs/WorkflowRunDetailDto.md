@@ -13,6 +13,7 @@ Name | Type
 `revision` | number
 `runAs` | [WorkflowOwnerDto](WorkflowOwnerDto.md)
 `triggeredBy` | string
+`targetCellId` | string
 `outputs` | [Array&lt;WorkflowRunOutputDto&gt;](WorkflowRunOutputDto.md)
 `error` | [WorkflowRunErrorDto](WorkflowRunErrorDto.md)
 `runnerId` | string
@@ -36,6 +37,7 @@ const example = {
   "revision": null,
   "runAs": null,
   "triggeredBy": null,
+  "targetCellId": null,
   "outputs": null,
   "error": null,
   "runnerId": null,

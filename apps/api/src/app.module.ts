@@ -40,6 +40,7 @@ import { AgentsService } from './agents/agents.service';
 import { AgentExecutorService } from './agents/agent-executor.service';
 import { AgentTriggerConsumer } from './agents/agent-trigger.consumer';
 import { AgentsWorker } from './agents/agents.worker';
+import { WorkflowAgentService } from './workflows/workflow-agent.service';
 import { WorkflowChatService } from './workflows/workflow-chat.service';
 import { WorkflowIdentityService } from './workflows/workflow-identity.service';
 import { WorkflowResultsModule } from './workflows/workflow-result.store';
@@ -255,6 +256,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AgentsWorker,
     AgentsService,
     WorkflowChatService,
+    WorkflowAgentService,
     WorkflowIdentityService,
     WorkflowPublisher,
     WorkflowRunsService,

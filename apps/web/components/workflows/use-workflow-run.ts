@@ -23,7 +23,6 @@ export function useWorkflowRun(
 ) {
   const [run, setRun] = React.useState<WorkflowRunDetailDto | null>(null);
   const [starting, setStarting] = React.useState(false);
-  const [targetCellId, setTargetCellId] = React.useState<string | null>(null);
   const followed = React.useRef<string | null>(null);
   const ended = React.useRef(onEnd);
   ended.current = onEnd;
@@ -72,7 +71,6 @@ export function useWorkflowRun(
           id: workflowId,
           startWorkflowRunDto: { kind, ...options },
         });
-        setTargetCellId(options.targetCellId ?? null);
         setRun({ ...started, result: null });
         followed.current = started.id;
         setStarting(false);
@@ -92,7 +90,7 @@ export function useWorkflowRun(
 
   return {
     run,
-    targetCellId,
+    targetCellId: run?.targetCellId ?? null,
     busy: starting || (run !== null && !isRunOver(run.status)),
     start,
     follow,

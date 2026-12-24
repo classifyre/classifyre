@@ -15,6 +15,8 @@ import {
   WorkflowRunKind,
   type WorkflowDetailDto,
   type WorkflowRunDetailDto,
+  type WorkflowStateDto,
+  type WorkflowVersionDto,
 } from "@workspace/api-client";
 import {
   Alert,
@@ -44,7 +46,12 @@ import {
 import { DetailBackButton } from "@/components/detail-back-button";
 import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
 import type { CellOutputValue } from "@/components/notebook/cell-output";
-import { CellList, type CellRunState } from "@/components/notebook/cell-list";
+import {
+  CellList,
+  goToCell,
+  type CellRunState,
+} from "@/components/notebook/cell-list";
+import { AuditEventTable } from "@/components/audit-history";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { WORKFLOW_NOTEBOOK } from "@/lib/monaco/python-completions";
@@ -60,17 +67,32 @@ import {
   updateOf,
   type WorkflowDraft,
 } from "@/lib/workflows";
+import { ConnectAgent } from "./connect-agent";
 import { LoadFailed } from "./load-failed";
 import { useWorkflowAssistant } from "./use-workflow-assistant";
 import { useWorkflowRun } from "./use-workflow-run";
 import { WorkflowRunBadge } from "./workflow-run-badge";
 import { WorkflowRunList } from "./workflow-run-list";
 import { WorkflowSettings } from "./workflow-settings";
-import { WorkflowInputs, WorkflowOutputs } from "./workflow-tables";
+import {
+  catalogTables,
+  WorkflowInputs,
+  WorkflowOutputs,
+} from "./workflow-tables";
+import { useWorkflowNews } from "./use-workflow-news";
+import { WorkflowNews, WorkflowVersions } from "./workflow-versions";
 import { PageHeading } from "@/components/page-title";
+import { useActor } from "@/hooks/use-actors";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
-const TABS = ["notebook", "tables", "runs", "settings"] as const;
+const TABS = [
+  "notebook",
+  "tables",
+  "runs",
+  "versions",
+  "activity",
+  "settings",
+] as const;
 type Tab = (typeof TABS)[number];
 
 /** `/workflows/:id`: loads the workflow and the tables the person may use. */
@@ -137,7 +159,15 @@ function WorkflowEditor({
   const canEdit = workflow.mine && canManage;
   const { searchParams, setParams } = useUrlParams();
   const asked = searchParams.get("tab") as Tab;
-  const tab = TABS.includes(asked) ? asked : "notebook";
+  const canViewActivity = useCan("activity.view");
+  const tabs = TABS.filter((one) => one !== "activity" || canViewActivity);
+  const tab = tabs.includes(asked) ? asked : "notebook";
+  const openVersion = Number(searchParams.get("version")) || null;
+  const showVersion = (revision: number | null) =>
+    setParams({
+      tab: "versions",
+      version: revision === null ? null : String(revision),
+    });
 
   const [draft, setDraft] = React.useState<WorkflowDraft>(() =>
     draftOf(workflow),
@@ -212,6 +242,84 @@ function WorkflowEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // -- what happens elsewhere ----------------------------------------------
+
+  /** Saved by somebody else while the page was open. */
+  const [news, setNews] = React.useState<{
+    version: WorkflowVersionDto;
+    /** Set while it waits for the changes made here. */
+    waiting: WorkflowDetailDto | null;
+  } | null>(null);
+  const newsActor = useActor(news?.version.actor);
+  // The agent, when there is one: its person is the one looking at the page.
+  const newsBy = newsActor?.via ?? newsActor?.name;
+  const changedCells = React.useMemo(
+    () =>
+      new Set(
+        news && !news.waiting
+          ? news.version.changes.flatMap((change) =>
+              change.what === "cell" && change.name ? [change.name] : [],
+            )
+          : [],
+      ),
+    [news],
+  );
+  const knownRun = React.useRef<string | null | undefined>(undefined);
+  const local = React.useRef({ workflow, changed, saving, busy, news });
+  local.current = { workflow, changed, saving, busy, news };
+
+  /** Put what is stored on the page, in place of what is on it. */
+  const show = React.useCallback(
+    (stored: WorkflowDetailDto) => {
+      onStored(stored);
+      setDraft(draftOf(stored));
+      setProblem(null);
+    },
+    [onStored],
+  );
+
+  useWorkflowNews(
+    workflow.id,
+    React.useCallback(
+      (state: WorkflowStateDto) => {
+        const { workflow, saving, busy, news } = local.current;
+        const latest = state.latestRun;
+        const first = knownRun.current === undefined;
+        const unknown = latest && latest.id !== knownRun.current;
+        // A run started here is known already.
+        if (!busy) {
+          knownRun.current = latest?.id ?? null;
+          // Tests the chat makes of its own proposals belong to the chat.
+          const shown =
+            latest?.kind === WorkflowRunKind.Run ||
+            latest?.triggeredBy?.includes("@mcp:");
+          if (unknown && shown && (!first || !isRunOver(latest.status))) {
+            void follow(latest.id).catch(() => undefined);
+          }
+        }
+        const { version } = state;
+        if (saving || !version) return;
+        if (state.revision <= workflow.revision) {
+          if (state.agentAccess !== workflow.agentAccess) void refresh();
+          return;
+        }
+        if (news?.waiting?.revision === state.revision) return;
+        void api.workflows
+          .workflowsControllerGet({ id: workflow.id })
+          .then((stored) => {
+            const now = local.current;
+            if (now.saving || stored.revision <= now.workflow.revision) return;
+            // Saved again since the question: the next answer names it.
+            if (stored.revision !== version.revision) return;
+            if (!now.changed) show(stored);
+            setNews({ version, waiting: now.changed ? stored : null });
+          })
+          .catch(() => undefined);
+      },
+      [follow, refresh, show],
+    ),
+  );
+
   const fail = React.useCallback(async (cause: unknown, fallback: string) => {
     const status = (cause as { response?: Response }).response?.status;
     setProblem({
@@ -231,6 +339,7 @@ function WorkflowEditor({
           updateWorkflowDto: updateOf(draft, workflow),
         });
         onStored(stored);
+        setNews(null);
         // Typed secrets are the server's now; what else was typed meanwhile stays.
         const { secrets } = draftOf(stored);
         setDraft((current) => ({
@@ -247,10 +356,17 @@ function WorkflowEditor({
       }
     }, [draft, workflow, onStored, fail, t]);
 
+  const savedCells = React.useRef(new Map<number, WorkflowDraft["cells"]>());
+  const ranCells = React.useRef(
+    new Map<string, WorkflowDraft["cells"] | null>(),
+  );
+  const startedWith = React.useRef<WorkflowDraft["cells"] | null>(null);
+
   const start = async (kind: WorkflowRunKind, targetCellId?: string) => {
     setProblem(null);
     // A run that publishes is of the saved workflow; a test may be of changes.
     if (kind === WorkflowRunKind.Run && changed && !(await save())) return;
+    startedWith.current = draft.cells;
     try {
       await session.start(kind, {
         ...(targetCellId ? { targetCellId } : {}),
@@ -259,6 +375,7 @@ function WorkflowEditor({
           : { draft: runnableDraft(draft) }),
       });
     } catch (cause) {
+      startedWith.current = null;
       await fail(cause, t("workflows.startFailed"));
     }
   };
@@ -288,6 +405,20 @@ function WorkflowEditor({
   );
 
   const results = React.useMemo(() => cellResults(run), [run]);
+  /** What each cell said when the run on screen started, where that is known. */
+  savedCells.current.set(workflow.revision, workflow.cells);
+  if (run && !ranCells.current.has(run.id)) {
+    ranCells.current.set(run.id, startedWith.current);
+    startedWith.current = null;
+  }
+  const ran =
+    run &&
+    (ranCells.current.get(run.id) ?? savedCells.current.get(run.revision));
+  const tableName = React.useMemo(() => {
+    const tables = catalogTables(catalog);
+    return (assetId: string) =>
+      tables.get(assetId)?.sqlName ?? t("workflows.versions.unknownTable");
+  }, [catalog, t]);
   const runState = (cellId: string): CellRunState => {
     const cell = results.get(cellId);
     const failed = run?.error?.cellId === cellId;
@@ -295,7 +426,11 @@ function WorkflowEditor({
     return {
       status: failed
         ? "error"
-        : run && !isRunOver(run.status) && (!target || target === cellId)
+        : run &&
+            !isRunOver(run.status) &&
+            // The code is through by then; only its results are looked at.
+            run.status !== "CHECKING" &&
+            (!target || target === cellId)
           ? run.status === "PENDING"
             ? "queued"
             : "running"
@@ -309,17 +444,26 @@ function WorkflowEditor({
           ? { type: run.error.code, message: run.error.message, cellId }
           : null,
       blamed: failed && target !== null && target !== cellId,
+      stale: ran
+        ? ran.some(
+            (one) =>
+              one.id === cellId &&
+              one.source !==
+                draft.cells.find((cell) => cell.id === cellId)?.source,
+          )
+        : false,
     };
   };
+
+  const failedCell =
+    draft.cells.find((cell) => cell.id === run?.error?.cellId)?.id ?? null;
 
   return (
     <div className="space-y-5" data-testid="workflow-page">
       <div className="flex flex-wrap items-start gap-3">
         <DetailBackButton fallbackHref="/workflows" />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <PageHeading record>
-            {draft.name || workflow.name}
-          </PageHeading>
+        <div className="min-w-0 flex-1 basis-56 space-y-1.5">
+          <PageHeading record>{draft.name || workflow.name}</PageHeading>
           <p className="text-xs text-muted-foreground">
             {workflow.mine
               ? t("workflows.runsAsYou")
@@ -328,72 +472,7 @@ function WorkflowEditor({
         </div>
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="text-xs text-muted-foreground"
-              data-testid="workflow-save-state"
-            >
-              {saving
-                ? t("notebook.saving")
-                : changed
-                  ? t("notebook.unsaved")
-                  : t("notebook.saved")}
-            </span>
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-[4px] border-2"
-              disabled={!changed || saving}
-              onClick={() => void save()}
-              data-testid="workflow-save"
-            >
-              <Save className="mr-1.5 size-4" aria-hidden />
-              {t("common.save")}
-            </Button>
-            {busy ? (
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-[4px] border-2"
-                onClick={() =>
-                  void session
-                    .cancel()
-                    .catch((cause) => fail(cause, t("workflows.cancelFailed")))
-                }
-                data-testid="workflow-cancel"
-              >
-                <Square className="mr-1.5 size-4" aria-hidden />
-                {t("notebook.cancel")}
-              </Button>
-            ) : (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-[4px] border-2"
-                  title={t("workflows.testHint")}
-                  onClick={() => void start(WorkflowRunKind.Test)}
-                  data-testid="workflow-test"
-                >
-                  <FlaskConical className="mr-1.5 size-4" aria-hidden />
-                  {t("workflows.test")}
-                </Button>
-                <Button
-                  size="sm"
-                  className="rounded-[4px]"
-                  title={
-                    workflow.canKeepResults
-                      ? t("workflows.runHint")
-                      : t("workflows.noStorage")
-                  }
-                  disabled={!workflow.canKeepResults || saving}
-                  onClick={() => void start(WorkflowRunKind.Run)}
-                  data-testid="workflow-run"
-                >
-                  <Play className="mr-1.5 size-4" aria-hidden />
-                  {t("workflows.run")}
-                </Button>
-              </>
-            )}
+            <ConnectAgent workflow={workflow} onStored={onStored} />
             <EmbeddedAssistantLauncher
               session={chat}
               className="h-8 rounded-[4px]"
@@ -421,64 +500,178 @@ function WorkflowEditor({
         </Alert>
       )}
 
-      {run && (
-        <div
-          className="flex flex-wrap items-center gap-3 rounded-[4px] border px-3 py-2 text-sm"
-          data-testid="workflow-current-run"
-        >
-          <WorkflowRunBadge status={run.status} />
-          <span className="text-xs text-muted-foreground">
-            {t(`workflows.kind.${run.kind}`)}
-          </span>
-          {run.error ? (
-            <span className="min-w-0 text-destructive">
-              {run.error.message}
-            </span>
-          ) : isRunOver(run.status) ? (
-            <span className="font-mono text-xs">
-              {run.outputs
-                .map((output) =>
-                  t("workflows.runs.rows", {
-                    name: output.name,
-                    count: output.rowCount.toLocaleString(),
-                  }),
-                )
-                .join(", ")}
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              {t(
-                run.status === "CHECKING"
-                  ? "workflows.checking"
-                  : "workflows.starting",
-              )}
-            </span>
-          )}
-        </div>
+      {news && (
+        <WorkflowNews
+          version={news.version}
+          waiting={Boolean(news.waiting)}
+          onSee={() => showVersion(news.version.revision)}
+          onLoad={() => {
+            if (news.waiting) show(news.waiting);
+            setNews({ ...news, waiting: null });
+          }}
+          onDismiss={() => setNews(null)}
+        />
       )}
 
       <Tabs
         value={tab}
         onValueChange={(next) =>
-          setParams({ tab: next === "notebook" ? null : next })
+          setParams({ tab: next === "notebook" ? null : next, version: null })
         }
       >
-        <TabsList>
-          {TABS.map((one) => (
-            <TabsTrigger
-              key={one}
-              value={one}
-              data-testid={`workflow-tab-${one}`}
-            >
-              {t(`workflows.tabs.${one}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* Stays in reach however long the notebook is. */}
+        <div className="sticky top-0 z-20 -mx-1 flex flex-wrap items-center justify-between gap-2 bg-background px-1 py-2">
+          <div className="max-w-full overflow-x-auto">
+            <TabsList>
+              {tabs.map((one) => (
+                <TabsTrigger
+                  key={one}
+                  value={one}
+                  data-testid={`workflow-tab-${one}`}
+                >
+                  {t(`workflows.tabs.${one}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {canEdit && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="text-xs text-muted-foreground"
+                data-testid="workflow-save-state"
+              >
+                {saving
+                  ? t("notebook.saving")
+                  : changed
+                    ? t("notebook.unsaved")
+                    : t("notebook.saved")}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-[4px] border-2"
+                disabled={!changed || saving}
+                onClick={() => void save()}
+                data-testid="workflow-save"
+              >
+                <Save className="mr-1.5 size-4" aria-hidden />
+                {t("common.save")}
+              </Button>
+              {busy ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-[4px] border-2"
+                  onClick={() =>
+                    void session
+                      .cancel()
+                      .catch((cause) =>
+                        fail(cause, t("workflows.cancelFailed")),
+                      )
+                  }
+                  data-testid="workflow-cancel"
+                >
+                  <Square className="mr-1.5 size-4" aria-hidden />
+                  {t("notebook.cancel")}
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-[4px] border-2"
+                    title={t("workflows.testHint")}
+                    onClick={() => void start(WorkflowRunKind.Test)}
+                    data-testid="workflow-test"
+                  >
+                    <FlaskConical className="mr-1.5 size-4" aria-hidden />
+                    {t("workflows.test")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="rounded-[4px]"
+                    title={
+                      workflow.canKeepResults
+                        ? t("workflows.runHint")
+                        : t("workflows.noStorage")
+                    }
+                    disabled={!workflow.canKeepResults || saving}
+                    onClick={() => void start(WorkflowRunKind.Run)}
+                    data-testid="workflow-run"
+                  >
+                    <Play className="mr-1.5 size-4" aria-hidden />
+                    {t("workflows.run")}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+        {run && (
+          <div
+            className="flex flex-wrap items-center gap-3 rounded-[4px] border px-3 py-2 text-sm mt-3"
+            data-testid="workflow-current-run"
+          >
+            <WorkflowRunBadge status={run.status} />
+            <span className="text-xs text-muted-foreground">
+              {t(`workflows.kind.${run.kind}`)}
+            </span>
+            {run.error ? (
+              <>
+                <span className="min-w-0 flex-1 basis-60 break-words text-destructive">
+                  {run.error.cellId ? `${run.error.code}: ` : ""}
+                  {run.error.message}
+                </span>
+                {failedCell && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      if (tab !== "notebook") {
+                        setParams({ tab: null, version: null });
+                      }
+                      // After the tab has shown its cells.
+                      setTimeout(() => goToCell(failedCell), 50);
+                    }}
+                    data-testid="workflow-go-to-failed"
+                  >
+                    {t("workflows.goToFailed")}
+                  </Button>
+                )}
+              </>
+            ) : isRunOver(run.status) ? (
+              <span className="font-mono text-xs">
+                {run.outputs
+                  .map((output) =>
+                    t("workflows.runs.rows", {
+                      name: output.name,
+                      count: output.rowCount.toLocaleString(),
+                    }),
+                  )
+                  .join(", ")}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                {t(
+                  run.status === "CHECKING"
+                    ? "workflows.checking"
+                    : "workflows.starting",
+                )}
+              </span>
+            )}
+          </div>
+        )}
         <TabsContent value="notebook" className="mt-4">
           <CellList
             notebookId={`${WORKFLOW_NOTEBOOK}${workflow.id}`}
             scope="workflow"
+            outline
+            changedBy={(cellId) =>
+              changedCells.has(cellId)
+                ? (newsBy ?? t("actors.person"))
+                : undefined
+            }
             cells={draft.cells}
             disabled={!canEdit}
             onChange={(cells) => patch({ cells })}
@@ -513,12 +706,33 @@ function WorkflowEditor({
           <WorkflowRunList
             workflowId={workflow.id}
             refreshKey={
-              run?.kind === WorkflowRunKind.Run
-                ? `${run.id}:${run.status}`
-                : ""
+              run?.kind === WorkflowRunKind.Run ? `${run.id}:${run.status}` : ""
             }
+            onOpenVersion={showVersion}
           />
         </TabsContent>
+        <TabsContent value="versions" className="mt-4">
+          <WorkflowVersions
+            workflow={workflow}
+            open={openVersion}
+            onOpen={showVersion}
+            canEdit={canEdit}
+            changed={changed}
+            tableName={tableName}
+            onRestored={(stored) => {
+              show(stored);
+              setNews(null);
+            }}
+          />
+        </TabsContent>
+        {canViewActivity && (
+          <TabsContent value="activity" className="mt-4">
+            <AuditEventTable
+              key={`${workflow.revision}:${run?.id}:${run?.status}`}
+              filter={{ entityType: "workflows", entityId: workflow.id }}
+            />
+          </TabsContent>
+        )}
         <TabsContent value="settings" className="mt-4">
           <WorkflowSettings
             workflow={workflow}

@@ -4,17 +4,162 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
+| [**workflowsControllerAgentAccess**](WorkflowsApi.md#workflowscontrolleragentaccess) | **PUT** /workflows/{id}/agent-access | Let agents connected over MCP change and run your workflow |
+| [**workflowsControllerAnnotate**](WorkflowsApi.md#workflowscontrollerannotate) | **PATCH** /workflows/{id}/versions/{revision} | Say what a version was for |
 | [**workflowsControllerCancel**](WorkflowsApi.md#workflowscontrollercancel) | **POST** /workflow-runs/{runId}/cancel | Stop a run |
 | [**workflowsControllerCreate**](WorkflowsApi.md#workflowscontrollercreate) | **POST** /workflows | Create a workflow |
 | [**workflowsControllerGet**](WorkflowsApi.md#workflowscontrollerget) | **GET** /workflows/{id} | One workflow with its code |
 | [**workflowsControllerList**](WorkflowsApi.md#workflowscontrollerlist) | **GET** /workflows | Workflows of this workspace |
 | [**workflowsControllerRemove**](WorkflowsApi.md#workflowscontrollerremove) | **DELETE** /workflows/{id} | Delete your workflow and its results |
+| [**workflowsControllerRestore**](WorkflowsApi.md#workflowscontrollerrestore) | **POST** /workflows/{id}/versions/{revision}/restore | Put back an earlier version, as a new one |
 | [**workflowsControllerRun**](WorkflowsApi.md#workflowscontrollerrun) | **GET** /workflow-runs/{runId} | One run |
 | [**workflowsControllerRuns**](WorkflowsApi.md#workflowscontrollerruns) | **GET** /workflows/{id}/runs | Runs of a workflow, newest first |
 | [**workflowsControllerStart**](WorkflowsApi.md#workflowscontrollerstart) | **POST** /workflows/{id}/runs | Run your workflow, test it, or run one cell |
+| [**workflowsControllerState**](WorkflowsApi.md#workflowscontrollerstate) | **GET** /workflows/{id}/state | Its latest version and run, for an open page |
 | [**workflowsControllerTakeOver**](WorkflowsApi.md#workflowscontrollertakeover) | **POST** /workflows/{id}/take-over | Become the owner of a workflow |
 | [**workflowsControllerUpdate**](WorkflowsApi.md#workflowscontrollerupdate) | **PATCH** /workflows/{id} | Change your workflow |
+| [**workflowsControllerVersion**](WorkflowsApi.md#workflowscontrollerversion) | **GET** /workflows/{id}/versions/{revision} | One version, with the one before it |
+| [**workflowsControllerVersions**](WorkflowsApi.md#workflowscontrollerversions) | **GET** /workflows/{id}/versions | Every saved version, newest first |
 
+
+
+## workflowsControllerAgentAccess
+
+> WorkflowDetailDto workflowsControllerAgentAccess(id, workflowAgentAccessDto)
+
+Let agents connected over MCP change and run your workflow
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerAgentAccessRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // WorkflowAgentAccessDto
+    workflowAgentAccessDto: ...,
+  } satisfies WorkflowsControllerAgentAccessRequest;
+
+  try {
+    const data = await api.workflowsControllerAgentAccess(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **workflowAgentAccessDto** | [WorkflowAgentAccessDto](WorkflowAgentAccessDto.md) |  | |
+
+### Return type
+
+[**WorkflowDetailDto**](WorkflowDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerAnnotate
+
+> WorkflowVersionDto workflowsControllerAnnotate(id, revision, workflowVersionNoteDto)
+
+Say what a version was for
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerAnnotateRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // number
+    revision: 8.14,
+    // WorkflowVersionNoteDto
+    workflowVersionNoteDto: ...,
+  } satisfies WorkflowsControllerAnnotateRequest;
+
+  try {
+    const data = await api.workflowsControllerAnnotate(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **revision** | `number` |  | [Defaults to `undefined`] |
+| **workflowVersionNoteDto** | [WorkflowVersionNoteDto](WorkflowVersionNoteDto.md) |  | |
+
+### Return type
+
+[**WorkflowVersionDto**](WorkflowVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## workflowsControllerCancel
@@ -336,6 +481,79 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## workflowsControllerRestore
+
+> WorkflowDetailDto workflowsControllerRestore(id, revision, restoreWorkflowVersionDto)
+
+Put back an earlier version, as a new one
+
+Its schedule and secrets stay as they are now.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerRestoreRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // number
+    revision: 8.14,
+    // RestoreWorkflowVersionDto
+    restoreWorkflowVersionDto: ...,
+  } satisfies WorkflowsControllerRestoreRequest;
+
+  try {
+    const data = await api.workflowsControllerRestore(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **revision** | `number` |  | [Defaults to `undefined`] |
+| **restoreWorkflowVersionDto** | [RestoreWorkflowVersionDto](RestoreWorkflowVersionDto.md) |  | |
+
+### Return type
+
+[**WorkflowDetailDto**](WorkflowDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## workflowsControllerRun
 
 > WorkflowRunDetailDto workflowsControllerRun(runId)
@@ -534,6 +752,71 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## workflowsControllerState
+
+> WorkflowStateDto workflowsControllerState(id)
+
+Its latest version and run, for an open page
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerStateRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies WorkflowsControllerStateRequest;
+
+  try {
+    const data = await api.workflowsControllerState(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**WorkflowStateDto**](WorkflowStateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## workflowsControllerTakeOver
 
 > WorkflowDetailDto workflowsControllerTakeOver(id)
@@ -658,6 +941,139 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerVersion
+
+> WorkflowVersionDetailDto workflowsControllerVersion(id, revision)
+
+One version, with the one before it
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerVersionRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // number
+    revision: 8.14,
+  } satisfies WorkflowsControllerVersionRequest;
+
+  try {
+    const data = await api.workflowsControllerVersion(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **revision** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**WorkflowVersionDetailDto**](WorkflowVersionDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerVersions
+
+> Array&lt;WorkflowVersionDto&gt; workflowsControllerVersions(id)
+
+Every saved version, newest first
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerVersionsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies WorkflowsControllerVersionsRequest;
+
+  try {
+    const data = await api.workflowsControllerVersions(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;WorkflowVersionDto&gt;**](WorkflowVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: `application/json`
 
 

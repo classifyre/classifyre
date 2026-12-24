@@ -6647,6 +6647,43 @@
       "button": "Vorlagen",
       "hint": "Fügt die Zellen der Vorlage unter Ihren eigenen ein. Nichts wird ersetzt.",
       "failed": "Vorlagen konnten nicht geladen werden."
+    },
+    "output": "Ausgabe",
+    "done": "Fertig",
+    "stale": "von vor der letzten Änderung an dieser Zelle",
+    "emptyCell": "Leere Zelle",
+    "cellLabel": "Zelle {{index}}: {{title}}",
+    "changedBy": "Geändert von {{name}}",
+    "runCellHint": "Diese Zelle und die darüber ausführen (Umschalt+Enter)",
+    "showCode": "Code einblenden",
+    "hideCode": "Code ausblenden",
+    "showAllCode": "Allen Code einblenden",
+    "hideAllCode": "Allen Code ausblenden",
+    "deleted": "Zelle gelöscht",
+    "undo": "Rückgängig",
+    "outline": "In diesem Notebook",
+    "keys": {
+      "button": "Tastenkürzel",
+      "title": "Tastenkürzel",
+      "hint": "Buchstaben wirken auf eine ausgewählte Zelle. Mit Esc beenden Sie das Schreiben und wählen die Zelle aus.",
+      "always": "Beim Schreiben",
+      "selected": "Bei ausgewählter Zelle",
+      "run": "Ausführen",
+      "runNext": "Ausführen und zur nächsten Zelle",
+      "runInsert": "Ausführen und darunter eine Zelle hinzufügen",
+      "save": "Speichern",
+      "leave": "Zelle auswählen",
+      "edit": "In die Zelle schreiben",
+      "move": "Zur Zelle darüber oder darunter",
+      "moveCell": "Zelle nach oben oder unten verschieben",
+      "above": "Zelle darüber hinzufügen",
+      "below": "Zelle darunter hinzufügen",
+      "delete": "Zelle löschen",
+      "undo": "Löschen rückgängig machen",
+      "markdown": "In Markdown umwandeln",
+      "code": "In Code umwandeln",
+      "output": "Ausgabe ein- oder ausblenden",
+      "help": "Diese Liste anzeigen"
     }
   },
   "augmentation": {
@@ -10102,6 +10139,8 @@
       "notebook": "Notebook",
       "tables": "Ein- und Ausgaben",
       "runs": "Läufe",
+      "versions": "Versionen",
+      "activity": "Aktivität",
       "settings": "Einstellungen"
     },
     "kind": {
@@ -10194,7 +10233,8 @@
       "empty": "Noch keine Läufe. Tests werden hier nicht aufgeführt.",
       "live": "In Verwendung",
       "rows": "{{name}}: {{count}} Zeilen",
-      "check": "Prüfung auf personenbezogene Daten"
+      "check": "Prüfung auf personenbezogene Daten",
+      "version": "Version"
     },
     "schedule": {
       "title": "Zeitplan",
@@ -10215,6 +10255,120 @@
       "title": "{{name}} übernehmen?",
       "body": "Danach läuft er mit Ihren Rechten statt mit denen von {{owner}}. Die Secrets werden entfernt, der Zeitplan wird ausgeschaltet, und die Ergebnisse bleiben geschlossen, bis Sie ihn ausführen.",
       "failed": "Workflow konnte nicht übernommen werden"
+    },
+    "goToFailed": "Zur Zelle",
+    "news": {
+      "saved": "hat Version {{version}} gespeichert",
+      "waiting": "Ihre eigenen Änderungen sind noch hier und nicht gespeichert. Wenn Sie die Version laden, werden sie ersetzt.",
+      "see": "Änderungen ansehen",
+      "load": "Laden",
+      "dismiss": "Verstanden"
+    },
+    "versions": {
+      "description": "Jede Speicherung bleibt erhalten: wer was wann geändert hat. Eine frühere Version lässt sich jederzeit wiederherstellen.",
+      "number": "Version {{version}}",
+      "current": "Aktuell",
+      "first": "Erstellt",
+      "restoredFrom": "Version {{version}} wiederhergestellt",
+      "compare": "Vergleichen mit",
+      "whatChanged": "Was sie geändert hat",
+      "againstNow": "Was Wiederherstellen ändern würde",
+      "restore": "Wiederherstellen",
+      "restoreTitle": "Version {{version}} wiederherstellen?",
+      "restoreBody": "Sie wird als Version {{version}} gespeichert, es geht also nichts verloren. Zeitplan und Secrets bleiben, wie sie jetzt sind.",
+      "restored": "Version {{version}} wurde wiederhergestellt",
+      "restoreFailed": "Die Version konnte nicht wiederhergestellt werden",
+      "saveFirst": "Speichern Sie zuerst Ihre Änderungen; Wiederherstellen würde sie ersetzen.",
+      "note": "Notiz",
+      "addNote": "Notiz hinzufügen",
+      "editNote": "Notiz bearbeiten",
+      "notePlaceholder": "Was sich geändert hat und warum",
+      "noteFailed": "Die Notiz konnte nicht gespeichert werden",
+      "same": "Kein Unterschied.",
+      "gap": "{{count}} unveränderte Zeilen",
+      "lineAdded": "Hinzugefügte Zeile",
+      "lineRemoved": "Entfernte Zeile",
+      "reordered": "Zellen neu angeordnet",
+      "unknownTable": "eine Tabelle, die Sie nicht sehen können",
+      "cells": {
+        "added": "Zellen hinzugefügt: {{count}}",
+        "changed": "Zellen geändert: {{count}}",
+        "removed": "Zellen entfernt: {{count}}"
+      },
+      "change": {
+        "added": "hinzugefügt",
+        "changed": "geändert",
+        "removed": "entfernt"
+      },
+      "what": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "input": "Eingabe",
+        "output": "Ausgabe",
+        "package": "Paket",
+        "variable": "Variable",
+        "secret": "Secret",
+        "schedule": "Zeitplan",
+        "owner": "Eigentümer"
+      }
+    },
+    "agent": {
+      "button": "Agent verbinden",
+      "title": "Agent verbinden",
+      "description": "Lassen Sie den KI-Agenten, den Sie ohnehin nutzen, diesen Workflow schreiben. Er liest die Tabellen, die Sie abfragen dürfen, bearbeitet das Notebook, testet es und korrigiert sich. Sie sehen jede Änderung hier.",
+      "allow": "Agenten zulassen",
+      "allowLabel": "Agenten dürfen diesen Workflow bearbeiten und ausführen",
+      "allowHint": "Nur Agenten mit Ihrem eigenen Token. Sie arbeiten mit Ihren Rechten: Ihr Code kann die Secrets dieses Workflows nutzen, und sie sehen, was Zellen ausgeben. Secrets, Variablen und Zeitplan können sie nicht ändern. Jede Änderung bleibt als Version erhalten und steht unter Aktivität.",
+      "allowFailed": "Das konnte nicht geändert werden",
+      "connect": "Einmalig verbinden",
+      "connected": "Verbunden: {{name}}, letzter Aufruf {{when}}",
+      "which": "Ihr Agent",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "Claude-App",
+        "copilotStudio": "Copilot Studio",
+        "other": "Anderer Agent"
+      },
+      "hint": {
+        "claudeCode": "Fügen Sie einen Befehl in ein Terminal ein und starten Sie dann Claude Code.",
+        "codex": "Die Codex-App, die Kommandozeile und die Editor-Erweiterung teilen sich eine Einstellungsdatei und nutzen Ihr ChatGPT-Konto. ChatGPT im Browser kann kein Token verwenden und sich hier daher nicht verbinden.",
+        "copilot": "Für Copilot in VS Code und auf der Kommandozeile. Die Datei enthält das Token nicht.",
+        "claude": "Öffnen Sie in Claude Einstellungen, Konnektoren, und fügen Sie einen eigenen Konnektor hinzu. Bei Team oder Enterprise macht das ein Owner.",
+        "copilotStudio": "Öffnen Sie in Microsoft Copilot Studio Ihren Agenten, dann Tools, Tool hinzufügen, Neues Tool, Model Context Protocol. Wählen Sie API-Schlüssel, Typ Header, Name Authorization.",
+        "other": "Jeder Agent, der MCP über HTTP spricht und einen Header senden kann, zum Beispiel Cursor."
+      },
+      "notReachable": "Dieser Agent ruft von den Servern seines Anbieters aus an. Sie erreichen diese Adresse nicht, denn es gibt sie nur in Ihrem eigenen Netz.",
+      "mcpOff": "MCP ist in diesem Arbeitsbereich aus, daher kann sich kein Agent verbinden. Eine Administratorin oder ein Administrator schaltet es ein unter",
+      "createToken": "Token erstellen und Einrichtung zeigen",
+      "tokenHint": "Schon verbunden? Weiter mit dem nächsten Schritt. Das Token gehört nur Ihnen und erreicht nur diesen Arbeitsbereich.",
+      "tokenOnce": "Kopieren Sie es jetzt: Das Token wird nicht noch einmal gezeigt. Sie können es jederzeit in Ihrem Konto unter MCP-Verbindungen widerrufen.",
+      "waiting": "Warten auf den ersten Aufruf Ihres Agenten",
+      "setup": {
+        "terminal": "In einem Terminal ausführen",
+        "codexFile": "In ~/.codex/config.toml einfügen",
+        "copilotFile": "Als .mcp.json im Projekt speichern oder in ~/.copilot/mcp-config.json",
+        "environment": "Im Terminal setzen, aus dem Sie ihn starten",
+        "claudeUrl": "Adresse des Konnektors",
+        "claudeKey": "API-Schlüssel, gesendet als Authorization: Bearer",
+        "studioUrl": "Server-URL",
+        "studioKey": "Wert des Headers Authorization",
+        "otherUrl": "Serveradresse (Streamable HTTP)",
+        "otherHeader": "Header"
+      },
+      "ask": "Sagen, was er tun soll",
+      "wish": "Was soll der Workflow tun?",
+      "wishPlaceholder": "Eine Zeile pro Kunde mit der Zahl der Bestellungen und dem Umsatz der letzten 12 Monate.",
+      "prompt": {
+        "label": "In Ihren Agenten einfügen",
+        "intro": "Arbeite über den MCP-Server classifyre am Classifyre-Workflow „{{name}}“ (workflowId {{id}}, Workspace „{{workspace}}“).",
+        "wish": "Sieh dir an, was er heute tut, und schlage Verbesserungen vor. Frag mich, bevor du etwas änderst.",
+        "how": "Rufe zuerst get_workflow_guide und get_workflow auf. Speichere mit update_workflow und einer kurzen Notiz, führe dann test_workflow aus und korrigiere den Code, bis der Test besteht. Rufe run_workflow, das das Ergebnis veröffentlicht, nur auf, wenn ich darum bitte."
+      },
+      "watch": "Lassen Sie diese Seite offen: Änderungen und Testergebnisse erscheinen im Notebook, während der Agent arbeitet.",
+      "copy": "Kopieren",
+      "copyFailed": "Kopieren nicht möglich"
     }
   }
 }

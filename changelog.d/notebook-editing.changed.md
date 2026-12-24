@@ -1,0 +1,1 @@
+Notebooks work with the keyboard shortcuts known from Jupyter and Databricks. They show how each cell went and how long it took, take you to the failed cell, fold code and output, and bring back a deleted cell.

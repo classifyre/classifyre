@@ -3,6 +3,8 @@ import { ClsService } from 'nestjs-cls';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { IDENTITY } from '../identity/identity.tokens';
 import type { IdentityService } from '../identity/identity.service';
+import { currentActorRef } from '../identity/actor-context.service';
+import { personOf, userRef } from '../identity/actor-ref';
 import type { Capability } from '../identity/capabilities';
 import { runAsPrincipal } from '../identity/principal-context';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
@@ -32,6 +34,13 @@ export class WorkflowIdentityService {
     return person?.actorRef.startsWith('user:')
       ? person.actorRef.slice('user:'.length)
       : null;
+  }
+
+  /** The person with what they act through: `user:<sub>@mcp:<token>`. */
+  callerRef(): string {
+    const sub = this.callerSubOrThrow();
+    const ref = currentActorRef();
+    return ref && personOf(ref) === userRef(sub) ? ref : userRef(sub);
   }
 
   callerSubOrThrow(): string {
