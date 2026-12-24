@@ -5,6 +5,41 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.0.3] - 2026-12-23
+
+### Added
+
+- The map on Discover Assets can be coloured by the glossary or by duplicates. By glossary, every card shows which schemes, terms and entities its assets carry, in the colours chosen for the schemes; click an entry of the legend to light the cards with it, or narrow the map to it. By duplicates, cards say how many of their assets have another copy, and a click lights the cards that hold it. Terms, schemes and entities in the glossary have a new "Assets on the map" button.
+- The map on Discover Assets can be coloured by data products: every card shows which products read or publish its tables, and the map and list can be narrowed to one product. Glossary terms set on a data product now also count for the tables it publishes, in the map's colours and in the glossary filters.
+- Quality rules can now check how recent the data itself is: "Data is recent" measures the hours since the newest date in a column, so a table that is still scanned but no longer filled is noticed.
+- Settings has a new Duplicates tab. Turn duplicates on or off, choose Strict, Balanced or Loose, pick what counts (identical files, shared values, similar spelling, repeated text), list values to ignore, and check everything again with one click. Weights and exact thresholds are under Advanced. Matching stays as it was until you change something.
+- Importing an ODCS contract now turns required, unique, primary key, allowed values, patterns and latency into quality rules, and lists every check it cannot run with the reason.
+
+### Changed
+
+- An asset's connections now use the same layout as the Discover Assets map: one toolbar for what to show, a legend for the kinds of connection, one side panel with tabs, and zoom buttons at the bottom left. It opens at a readable size with the asset's details beside it. "Open asset" comes first and opens in a new tab; adding to a case moved to the end.
+- Discover Assets now opens on the map: Explore is the first tab, followed by the Raw assets and Governed assets tables.
+- The map on Discover Assets now shows one level at a time (sources, schemas, assets, then columns), with cards you can read, counted lineage arrows and every asset of the level listed beside it. Double-click or zoom in to open a card, zoom out or use the path above the map to go back up; links to the previous map open at the top level.
+- Answers from older Claude models, such as Claude Sonnet 4.5, can vary slightly more between runs, because Claude no longer accepts a temperature setting.
+- The Helm chart and the all-in-one image now run the identity server on the 26.8.4-2 rebuild of Keycloak. If your values override `iam.image.tag`, raise that override to match.
+- Exported ODCS contracts now give latency as the age of the data, no longer the time since the last scan.
+- Quality rule schedules that can never run, such as hour 30 or 30 February, are now refused with the reason.
+- Uploaded source files are now stored in S3-compatible object storage instead of PostgreSQL, and are removed automatically when a file, source, or workspace is deleted. When object storage is not configured in Kubernetes deployments, file uploads are refused and the upload area stays visible in a disabled state with an explanation; the all-in-one Docker image uses S3 when configured and otherwise falls back to its writable data volume.
+
+### Removed
+
+- Duplicate review is gone: the queue, patterns, pair pages, decisions and undo log no longer exist, and duplicates are decided by their score after every scan. **The upgrade permanently deletes all earlier review decisions**, so assets someone once ruled apart can be grouped again. Back up the database first if you need that history. Old links lead to the asset map or to the new settings, `correlation/review` API calls no longer work, and the permission `correlation.review` is now `correlation.manage`.
+
+### Fixed
+
+- AI features now work with Claude 4.7 and newer models, which rejected every request before.
+- Lists of allowed or missing values now work in number columns: 1 also matches 1.0 and 1.00. Some rules on such columns can change their result after the upgrade.
+- A pattern that cannot be checked, such as one with a lookahead, is now refused when you save or import it, and no longer stops the other quality rules of the table.
+- Quality rules in percent are now compared exactly instead of rounded to two decimals. After the upgrade some rules that were green can turn red: they had a few bad rows before too.
+- Quality checks that could not run are now shown as "not measured" instead of being left out of the score. After the upgrade some assets and Data Products that were green can turn amber.
+- A table no longer stays on "measuring" for ten minutes when two quality runs begin to fail at the same moment.
+- Uploaded files can be scanned again in private workspaces, and notebook runs and detector tests can read them too. The download was refused as not signed in.
+
 ## [1.0.2] - 2026-12-23
 
 ### Changed

@@ -1,1 +1,0 @@
-The map on Discover Assets can be coloured by data products: every card shows which products read or publish its tables, and the map and list can be narrowed to one product. Glossary terms set on a data product now also count for the tables it publishes, in the map's colours and in the glossary filters.

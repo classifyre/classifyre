@@ -1,1 +1,0 @@
-The map on Discover Assets now shows one level at a time (sources, schemas, assets, then columns), with cards you can read, counted lineage arrows and every asset of the level listed beside it. Double-click or zoom in to open a card, zoom out or use the path above the map to go back up; links to the previous map open at the top level.
