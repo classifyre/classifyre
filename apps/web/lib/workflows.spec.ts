@@ -57,6 +57,14 @@ describe("the draft", () => {
     expect(isChanged({ ...named, name: "Revenue" }, saved)).toBe(false);
   });
 
+  it("runs in Classifyre until a Spark source is chosen", () => {
+    const draft = draftOf(saved);
+    expect(updateOf(draft, saved).engineSourceId).toBeNull();
+    const onSpark = { ...draft, engineSourceId: "s1" };
+    expect(isChanged(onSpark, saved)).toBe(true);
+    expect(updateOf(onSpark, saved).engineSourceId).toBe("s1");
+  });
+
   it("sends the revision, and no schedule nobody touched", () => {
     const update = updateOf(draftOf(saved), saved);
     expect(update).toMatchObject({ revision: 3, packages: ["humanize==4.9"] });

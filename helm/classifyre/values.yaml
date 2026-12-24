@@ -548,8 +548,9 @@ api:
     # tables. Runs, tests and single cells are one short-lived Job each.
     # Results are kept in objectStorage; without it only tests and cells run.
     workflow:
-      # -- Memory of one workflow Job (request = limit). The tables it reads
-      # and what its code makes of them have to fit.
+      # -- Memory of one workflow Job (request = limit). Tables read with
+      # `ctx.read` and what the code makes of them have to fit; `ctx.open`
+      # works from the pod's disk.
       memory: 4Gi
       # -- CPU request of one workflow Job.
       cpuRequest: 250m
@@ -557,6 +558,14 @@ api:
       cpu: "2"
       # -- How long one run may take, at least 60.
       timeoutSeconds: 3600
+      # -- The most bytes one table read or written by a workflow may have, as
+      # a Parquet file. 5000000000 (5 GB) is also the most it can be: more
+      # does not fit in one S3 upload. How many rows a workflow may read is
+      # set per workspace, in Settings.
+      maxTableBytes: 5000000000
+      # -- How long one read of a workflow may take, at most 1380. A workspace
+      # with a longer time limit for queries gives its reads that one.
+      readTimeoutSeconds: 1200
     # -- Enable Kubernetes-backed CLI jobs.
     enabled: true
     # -- Namespace used for CLI jobs. Empty means release namespace.

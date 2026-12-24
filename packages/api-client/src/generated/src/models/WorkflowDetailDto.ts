@@ -105,6 +105,18 @@ export interface WorkflowDetailDto {
      */
     outputs: Array<WorkflowOutputDto>;
     /**
+     * The Spark source it runs on; null: in Classifyre.
+     * @type {string}
+     * @memberof WorkflowDetailDto
+     */
+    engineSourceId?: string | null;
+    /**
+     * The source its results are kept in: their scans and assets.
+     * @type {string}
+     * @memberof WorkflowDetailDto
+     */
+    sourceId: string;
+    /**
      * 
      * @type {boolean}
      * @memberof WorkflowDetailDto
@@ -140,12 +152,6 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     updatedAt: Date;
-    /**
-     * 
-     * @type {string}
-     * @memberof WorkflowDetailDto
-     */
-    sourceId: string;
     /**
      * 
      * @type {number}
@@ -194,6 +200,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     agentAccess: boolean;
+    /**
+     * What that source is called; null when it is gone.
+     * @type {string}
+     * @memberof WorkflowDetailDto
+     */
+    engineName?: string | null;
 }
 
 /**
@@ -206,9 +218,9 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('mine' in value) || value['mine'] === undefined) return false;
     if (!('inputs' in value) || value['inputs'] === undefined) return false;
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
+    if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('scheduleEnabled' in value) || value['scheduleEnabled'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
-    if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('revision' in value) || value['revision'] === undefined) return false;
     if (!('cells' in value) || value['cells'] === undefined) return false;
     if (!('packages' in value) || value['packages'] === undefined) return false;
@@ -237,13 +249,14 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'mine': json['mine'],
         'inputs': ((json['inputs'] as Array<any>).map(WorkflowInputDtoFromJSON)),
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
+        'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'sourceId': json['sourceId'],
         'scheduleEnabled': json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
         'lastRun': json['lastRun'] == null ? undefined : WorkflowRunDtoFromJSON(json['lastRun']),
         'publishedAt': json['publishedAt'] == null ? undefined : (new Date(json['publishedAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
-        'sourceId': json['sourceId'],
         'revision': json['revision'],
         'cells': ((json['cells'] as Array<any>).map(WorkflowCellDtoFromJSON)),
         'packages': json['packages'],
@@ -252,6 +265,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'results': ((json['results'] as Array<any>).map(WorkflowResultTableDtoFromJSON)),
         'canKeepResults': json['canKeepResults'],
         'agentAccess': json['agentAccess'],
+        'engineName': json['engineName'] == null ? undefined : json['engineName'],
     };
 }
 
@@ -273,13 +287,14 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'mine': value['mine'],
         'inputs': ((value['inputs'] as Array<any>).map(WorkflowInputDtoToJSON)),
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
+        'engineSourceId': value['engineSourceId'],
+        'sourceId': value['sourceId'],
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],
         'scheduleTimezone': value['scheduleTimezone'],
         'lastRun': WorkflowRunDtoToJSON(value['lastRun']),
         'publishedAt': value['publishedAt'] == null ? value['publishedAt'] : value['publishedAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
-        'sourceId': value['sourceId'],
         'revision': value['revision'],
         'cells': ((value['cells'] as Array<any>).map(WorkflowCellDtoToJSON)),
         'packages': value['packages'],
@@ -288,6 +303,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'results': ((value['results'] as Array<any>).map(WorkflowResultTableDtoToJSON)),
         'canKeepResults': value['canKeepResults'],
         'agentAccess': value['agentAccess'],
+        'engineName': value['engineName'],
     };
 }
 

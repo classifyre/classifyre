@@ -2000,6 +2000,41 @@
       }
     }
   ],
+  "SPARK_CONNECT": [
+    {
+      "name": "Own Spark cluster",
+      "description": "Run workflows on a Spark Connect server behind TLS, signed in with a token",
+      "config": {
+        "type": "SPARK_CONNECT",
+        "required": {
+          "address": "spark.company.com:443",
+          "spark_version": "4.3.0"
+        },
+        "masked": {
+          "token": "your-spark-token"
+        }
+      }
+    },
+    {
+      "name": "Databricks cluster",
+      "description": "Run workflows on a Databricks cluster with the personal access token of a service account",
+      "config": {
+        "type": "SPARK_CONNECT",
+        "required": {
+          "address": "adb-1234567890.12.azuredatabricks.net:443",
+          "spark_version": "4.0.0"
+        },
+        "masked": {
+          "token": "your-personal-access-token"
+        },
+        "optional": {
+          "connection": {
+            "databricks_cluster_id": "0123-456789-abcdefgh"
+          }
+        }
+      }
+    }
+  ],
   "MEILISEARCH": [
     {
       "name": "Local dev instance scan",

@@ -154,6 +154,7 @@ export function useWorkflowAssistant({
             variables: draft.variables.map((entry) => entry.key),
             secrets: draft.secrets.map((entry) => entry.key),
             schedule: draft.schedule.enabled ? draft.schedule.cron : null,
+            runsOn: draft.engineSourceId ? "Spark" : "Classifyre",
             mayUseSecrets,
             lastRun:
               run && isRunOver(run.status)

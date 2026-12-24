@@ -1603,7 +1603,24 @@
     },
     "editNoAccessTitle": "Sie können diese Quelle nicht bearbeiten",
     "editNoAccessDescription": "Wie eine Quelle eingerichtet ist – Verbindung, Stichprobe, Detektoren und Code –, sehen nur Personen, die Quellen ändern dürfen.",
-    "editNoAccessBack": "Zurück zur Quelle"
+    "editNoAccessBack": "Zurück zur Quelle",
+    "engine": {
+      "notScanned": "Führt Code aus",
+      "connection": "Verbindung",
+      "address": "Adresse",
+      "version": "Spark-Version",
+      "tls": "Verschlüsselt (TLS)",
+      "cluster": "Databricks-Cluster",
+      "withoutTls": "Die Verbindung ist nicht verschlüsselt: Wer im Netzwerk mitliest, sieht die Zeilen, die an Spark gehen. Ohne TLS wird ein Token abgelehnt.",
+      "workflows": "Workflows, die darauf laufen",
+      "noWorkflows": "Noch keine. Wählen Sie diese Quelle in einem Workflow unter „Läuft auf“.",
+      "accessTitle": "Wer Workflows darauf laufen lassen darf",
+      "accessHint": "Ihr Code kann die Zugangsdaten dieser Quelle lesen und alles, was deren Konto in Spark lesen darf. Verwenden Sie ein Dienstkonto, das nur rechnen darf.",
+      "workflowsHint": "Die Tabellen, die sie bauen, stehen unter Assets. Detektoren wählen Sie je Workflow.",
+      "detectors": "Detektoren und Scans",
+      "openWorkflow": "Workflow öffnen",
+      "runsOn": "Läuft auf {{name}}"
+    }
   },
   "findings": {
     "title": "Befunde",
@@ -2885,6 +2902,7 @@
     "newRunStarted": "Neue Ausführung gestartet",
     "failedToStop": "Ausführung konnte nicht gestoppt werden",
     "failedToStart": "Neue Ausführung konnte nicht gestartet werden",
+    "failedToLoadCharts": "Die Scan-Diagramme konnten nicht geladen werden",
     "updatingCharts": "Diagramme werden aktualisiert...",
     "windowDays": {
       "7days": "7 Tage",
@@ -6519,6 +6537,7 @@
     "SANDBOX": "Sandbox",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -7511,6 +7530,9 @@
       "query-runs": {
         "read-table": "Tabelle gelesen"
       },
+      "sources": {
+        "run-workflow": "Von einem Workflow verwendet"
+      },
       "data-access-requests": {
         "create": "Zugriff angefragt",
         "approve": "Zugriffsanfrage zugestimmt",
@@ -7822,6 +7844,7 @@
       "open": "Zugriff",
       "description": {
         "source": "Gruppen, die die Tabellen dieser Quelle abfragen dürfen: die Rolle Datenleser für die Quelle, eine ihrer Tabellen oder den ganzen Arbeitsbereich.",
+        "engine": "Gruppen, die Workflows auf dieser Quelle laufen lassen dürfen: die Rolle Datenleser für die Quelle oder den ganzen Arbeitsbereich.",
         "asset": "Gruppen, die diese Tabelle abfragen dürfen: die Rolle Datenleser für die Tabelle, ihre Quelle oder den ganzen Arbeitsbereich."
       },
       "activity": "Aktivität",
@@ -7839,6 +7862,8 @@
       "maxRows": "Zeilen pro Ergebnis",
       "timeout": "Zeitlimit (Sekunden)",
       "exportMaxRows": "Zeilen pro Export",
+      "workflowMaxRows": "Zeilen, die ein Workflow lesen darf",
+      "workflowMaxRowsHint": "Pro Tabelle. Leer: so viele wie ein Export.",
       "save": "Limits speichern",
       "saved": "Gespeichert",
       "changedBy": "Zuletzt geändert von"
@@ -10140,6 +10165,7 @@
       "notebook": "Notebook",
       "tables": "Ein- und Ausgaben",
       "runs": "Läufe",
+      "scans": "Scans",
       "versions": "Versionen",
       "activity": "Aktivität",
       "settings": "Einstellungen"
@@ -10182,6 +10208,8 @@
       "inputsHint": "Die Tabellen, die er liest",
       "outputs": "Ausgaben",
       "outputsHint": "Die Tabellen, die er erstellt",
+      "runsOn": "Läuft auf",
+      "runsOnHint": "Wo die Arbeit erledigt wird",
       "schedule": "Zeitplan",
       "scheduleHint": "Wann er von selbst läuft",
       "needsName": "Geben Sie ihm zuerst einen Namen.",
@@ -10309,6 +10337,7 @@
         "package": "Paket",
         "variable": "Variable",
         "secret": "Secret",
+        "engine": "Läuft auf",
         "schedule": "Zeitplan",
         "owner": "Eigentümer"
       }
@@ -10380,6 +10409,32 @@
         "how": "Rufe zuerst get_workflow_guide und get_workflow auf. Speichere mit update_workflow und einer kurzen Notiz, führe dann test_workflow aus und korrigiere den Code, bis der Test besteht. Rufe run_workflow, das das Ergebnis veröffentlicht, nur auf, wenn ich darum bitte."
       },
       "watch": "Lassen Sie diese Seite offen: Änderungen und Testergebnisse erscheinen im Notebook, während der Agent arbeitet."
+    },
+    "runsOn": {
+      "title": "Läuft auf",
+      "description": "Wo die schwere Arbeit des Codes erledigt wird.",
+      "here": "Kleine und mittlere Tabellen, nichts einzurichten",
+      "noAccess": "Sie haben keinen Zugriff darauf",
+      "unknown": "Eine Spark-Quelle",
+      "code": "Mit Spark arbeitet der Code über"
+    },
+    "scans": {
+      "description": "Jeder Lauf scannt seine Tabellen, bevor jemand sie öffnen kann. Hier können Sie die aktuellen erneut scannen, zum Beispiel mit anderen Detektoren.",
+      "results": "Tabellen und Befunde öffnen",
+      "nothing": "Führen Sie den Workflow zuerst aus: Es gibt noch keine Tabellen.",
+      "now": "Jetzt scannen",
+      "started": "Der Scan läuft.",
+      "startFailed": "Der Scan konnte nicht gestartet werden",
+      "settings": "Detektoren",
+      "settingsHint": "Sie lesen die Tabellen nach jedem Lauf und bei jedem Scan. Nach personenbezogenen Daten und Geheimnissen wird immer gesucht, weil das entscheidet, wer eine Spalte lesen darf. Schlägt ein Detektor fehl, veröffentlicht der Lauf nichts, und Leser behalten die bisherigen Tabellen.",
+      "choose": "Detektoren wählen",
+      "custom": "Eigene Detektoren: {{count}}",
+      "rows": "Zeilen je Tabelle, ab einer zufälligen Stelle",
+      "everyRow": "Jede Zeile",
+      "everyRowHint": "Detektoren lesen Zeile für Zeile: Eine große Tabelle kann Stunden oder Tage dauern, und ein Lauf veröffentlicht erst nach seinem Scan.",
+      "rowsRange": "Zwischen 10 und 10.000",
+      "saved": "Gespeichert. Der nächste Scan verwendet es.",
+      "saveFailed": "Die Detektoren konnten nicht gespeichert werden"
     }
   }
 }

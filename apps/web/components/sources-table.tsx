@@ -76,6 +76,7 @@ import { Can } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { BulkUpdateSourcesDialog } from "./bulk-update-sources-dialog";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -887,7 +888,11 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
 
                       {/* Runner status */}
                       <TableCell className="py-3">
-                        {runner?.id ? (
+                        {isEngineSourceType(source.type) ? (
+                          <span className="text-xs text-muted-foreground">
+                            {t("sources.engine.notScanned")}
+                          </span>
+                        ) : runner?.id ? (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -1062,7 +1067,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 )}
                               </Button>
                             </>
-                          ) : (
+                          ) : isEngineSourceType(source.type) ? null : (
                             <Button
                               size="sm"
                               className="h-8 rounded-[4px] border-2 border-border bg-black text-white hover:bg-black/90"

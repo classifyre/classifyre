@@ -57,7 +57,9 @@ import { LoadFailed } from "./load-failed";
 import { useWorkflowAssistant } from "./use-workflow-assistant";
 import { useWorkflowRun } from "./use-workflow-run";
 import { WorkflowRunList } from "./workflow-run-list";
+import { WorkflowScans } from "./workflow-scans";
 import { WorkflowSettings } from "./workflow-settings";
+import { useWorkflowEngines } from "./runs-on";
 import {
   catalogTables,
   WorkflowInputs,
@@ -74,6 +76,7 @@ const TABS = [
   "notebook",
   "tables",
   "runs",
+  "scans",
   "versions",
   "activity",
   "settings",
@@ -145,6 +148,7 @@ function WorkflowEditor({
   const { searchParams, setParams } = useUrlParams();
   const asked = searchParams.get("tab") as Tab;
   const canViewActivity = useCan("activity.view");
+  const engines = useWorkflowEngines(useCan("workflow.manage"));
   const tabs = TABS.filter((one) => one !== "activity" || canViewActivity);
   const tab = tabs.includes(asked) ? asked : "notebook";
   const openVersion = Number(searchParams.get("version")) || null;
@@ -333,9 +337,16 @@ function WorkflowEditor({
 
   const tableName = React.useMemo(() => {
     const tables = catalogTables(catalog);
-    return (assetId: string) =>
-      tables.get(assetId)?.sqlName ?? t("workflows.versions.unknownTable");
-  }, [catalog, t]);
+    // Versions name what they refer to by its id: tables, and a Spark source.
+    const places = new Map((engines ?? []).map(({ id, name }) => [id, name]));
+    if (workflow.engineSourceId && workflow.engineName) {
+      places.set(workflow.engineSourceId, workflow.engineName);
+    }
+    return (id: string) =>
+      tables.get(id)?.sqlName ??
+      places.get(id) ??
+      t("workflows.versions.unknownTable");
+  }, [catalog, engines, workflow.engineSourceId, workflow.engineName, t]);
 
   return (
     <div className="space-y-5" data-testid="workflow-page">
@@ -490,6 +501,13 @@ function WorkflowEditor({
             onOpenVersion={showVersion}
           />
         </TabsContent>
+        <TabsContent value="scans" className="mt-4">
+          <WorkflowScans
+            key={workflow.publishedAt?.toString()}
+            workflow={workflow}
+            disabled={!canEdit}
+          />
+        </TabsContent>
         <TabsContent value="versions" className="mt-4">
           <WorkflowVersions
             workflow={workflow}
@@ -516,6 +534,7 @@ function WorkflowEditor({
           <WorkflowSettings
             workflow={workflow}
             draft={draft}
+            engines={engines}
             disabled={!canEdit}
             onChange={patch}
           />

@@ -177,4 +177,19 @@ describe('normalizeSourceConfig sampling', () => {
       'LATEST',
     );
   });
+
+  it('keeps only the connection of a source that runs code', () => {
+    const connection = {
+      type: 'SPARK_CONNECT',
+      required: { address: 'spark:443', spark_version: '4.3.0' },
+      masked: { token: 't' },
+    };
+    expect(
+      normalizeSourceConfig('SPARK_CONNECT', {
+        ...connection,
+        sampling: { strategy: 'ALL' },
+        detectors: [{ type: 'PII', enabled: true }],
+      }),
+    ).toEqual(connection);
+  });
 });

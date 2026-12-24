@@ -10,10 +10,14 @@ All URIs are relative to *http://localhost*
 | [**workflowsControllerCreate**](WorkflowsApi.md#workflowscontrollercreate) | **POST** /workflows | Create a workflow |
 | [**workflowsControllerGet**](WorkflowsApi.md#workflowscontrollerget) | **GET** /workflows/{id} | One workflow with its code |
 | [**workflowsControllerList**](WorkflowsApi.md#workflowscontrollerlist) | **GET** /workflows | Workflows of this workspace |
+| [**workflowsControllerListEngines**](WorkflowsApi.md#workflowscontrollerlistengines) | **GET** /workflow-engines | Spark sources you may run workflows on |
 | [**workflowsControllerRemove**](WorkflowsApi.md#workflowscontrollerremove) | **DELETE** /workflows/{id} | Delete your workflow and its results |
 | [**workflowsControllerRestore**](WorkflowsApi.md#workflowscontrollerrestore) | **POST** /workflows/{id}/versions/{revision}/restore | Put back an earlier version, as a new one |
 | [**workflowsControllerRun**](WorkflowsApi.md#workflowscontrollerrun) | **GET** /workflow-runs/{runId} | One run |
 | [**workflowsControllerRuns**](WorkflowsApi.md#workflowscontrollerruns) | **GET** /workflows/{id}/runs | Runs of a workflow, newest first |
+| [**workflowsControllerSaveScanSettings**](WorkflowsApi.md#workflowscontrollersavescansettings) | **PUT** /workflows/{id}/scan | Choose the detectors that read the results of your workflow |
+| [**workflowsControllerScanResults**](WorkflowsApi.md#workflowscontrollerscanresults) | **POST** /workflows/{id}/scan | Scan the published results of your workflow again |
+| [**workflowsControllerScanSettings**](WorkflowsApi.md#workflowscontrollerscansettings) | **GET** /workflows/{id}/scan | How the results of a workflow are scanned |
 | [**workflowsControllerStart**](WorkflowsApi.md#workflowscontrollerstart) | **POST** /workflows/{id}/runs | Run your workflow, test it, or run one cell |
 | [**workflowsControllerState**](WorkflowsApi.md#workflowscontrollerstate) | **GET** /workflows/{id}/state | Its latest version and run, for an open page |
 | [**workflowsControllerTakeOver**](WorkflowsApi.md#workflowscontrollertakeover) | **POST** /workflows/{id}/take-over | Become the owner of a workflow |
@@ -416,6 +420,65 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## workflowsControllerListEngines
+
+> Array&lt;WorkflowEngineDto&gt; workflowsControllerListEngines()
+
+Spark sources you may run workflows on
+
+Those you have query access to.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerListEnginesRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  try {
+    const data = await api.workflowsControllerListEngines();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**Array&lt;WorkflowEngineDto&gt;**](WorkflowEngineDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## workflowsControllerRemove
 
 > workflowsControllerRemove(id)
@@ -665,6 +728,208 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;WorkflowRunDto&gt;**](WorkflowRunDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerSaveScanSettings
+
+> WorkflowScanDto workflowsControllerSaveScanSettings(id, workflowScanDto)
+
+Choose the detectors that read the results of your workflow
+
+Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerSaveScanSettingsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // WorkflowScanDto
+    workflowScanDto: ...,
+  } satisfies WorkflowsControllerSaveScanSettingsRequest;
+
+  try {
+    const data = await api.workflowsControllerSaveScanSettings(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **workflowScanDto** | [WorkflowScanDto](WorkflowScanDto.md) |  | |
+
+### Return type
+
+[**WorkflowScanDto**](WorkflowScanDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerScanResults
+
+> WorkflowScanStartedDto workflowsControllerScanResults(id)
+
+Scan the published results of your workflow again
+
+Without running it.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerScanResultsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies WorkflowsControllerScanResultsRequest;
+
+  try {
+    const data = await api.workflowsControllerScanResults(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**WorkflowScanStartedDto**](WorkflowScanStartedDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## workflowsControllerScanSettings
+
+> WorkflowScanDto workflowsControllerScanSettings(id)
+
+How the results of a workflow are scanned
+
+### Example
+
+```ts
+import {
+  Configuration,
+  WorkflowsApi,
+} from '@workspace/api-client';
+import type { WorkflowsControllerScanSettingsRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new WorkflowsApi();
+
+  const body = {
+    // string
+    id: id_example,
+  } satisfies WorkflowsControllerScanSettingsRequest;
+
+  try {
+    const data = await api.workflowsControllerScanSettings(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**WorkflowScanDto**](WorkflowScanDto.md)
 
 ### Authorization
 

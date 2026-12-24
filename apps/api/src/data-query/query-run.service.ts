@@ -5,14 +5,20 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  PayloadTooLargeException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { Prisma, QueryRunStatus } from '@prisma/client';
 import { tableFromIPC } from 'apache-arrow';
 import { jsonValue } from '../sql-gateway/pg-types';
 import { workflowPrincipal } from './data-principal';
 import type { ReadRules } from './workflow-results';
-import { WorkflowResultStore } from '../workflows/workflow-result.store';
+import {
+  UploadRefused,
+  WorkflowResultStore,
+  type UploadTarget,
+} from '../workflows/workflow-result.store';
 import { PrismaService } from '../prisma.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QUERY_RESULT_MARKER } from '../cli-runner/query-worker.client';
@@ -78,6 +84,35 @@ export const MAX_SOURCES_PER_QUERY = 8;
 export const MAX_RESULT_BYTES = 32 * 1024 * 1024;
 /** Bytes an exported file may be; larger exports are refused, not cut. */
 export const MAX_EXPORT_BYTES = 256 * 1024 * 1024;
+
+/**
+ * Bytes one table of a workflow may have, as a Parquet file: what one upload
+ * and one copy of S3 can hold. `WORKFLOW_MAX_TABLE_BYTES` can only lower it.
+ */
+export const MAX_WORKFLOW_TABLE_BYTES = 5_000_000_000;
+
+export function workflowTableBytes(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  return Math.min(
+    positiveInt(env.WORKFLOW_MAX_TABLE_BYTES, MAX_WORKFLOW_TABLE_BYTES),
+    MAX_WORKFLOW_TABLE_BYTES,
+  );
+}
+
+/**
+ * How long one read of a workflow may take. Never near {@link LOST_AFTER_MS}:
+ * a run that old is taken for lost. `WORKFLOW_READ_TIMEOUT_SECONDS`.
+ */
+export function workflowReadSeconds(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  // Its job then has five minutes to upload and one to start.
+  return Math.min(positiveInt(env.WORKFLOW_READ_TIMEOUT_SECONDS, 1200), 1380);
+}
+
+/** A link to upload one file lasts this long; the upload may take longer. */
+export const UPLOAD_LINK_SECONDS = 10 * 60;
 
 export const EXPORT_FORMATS = ['xlsx', 'csv', 'parquet'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
@@ -221,6 +256,21 @@ export interface QueryDescription {
   lineage: DescribedLineage[];
   /** `source.schema.table` of every table it reads. */
   tables: string[];
+}
+
+/** The size a job says its file has, within what a table may have. */
+export function announcedBytes(value: unknown): number {
+  const bytes = typeof value === 'number' ? Math.trunc(value) : NaN;
+  if (!(bytes > 0)) {
+    throw new BadRequestException('Say how many bytes the file has.');
+  }
+  const most = workflowTableBytes();
+  if (bytes > most) {
+    throw new PayloadTooLargeException(
+      `The table is ${Math.ceil(bytes / 1e6)} MB as a file. A workflow can read or write at most ${Math.floor(most / 1e6)} MB at once.`,
+    );
+  }
+  return bytes;
 }
 
 /** Who a run is for and how it came: the cap counts people, the audit names the channel. */
@@ -698,6 +748,11 @@ export class QueryRunService {
     inputs: readonly { name: string; assetId: string }[];
     /** A test run reads no more rows than this. */
     limit?: number;
+    /**
+     * Folder in the result store the rows go to, as a Parquet file. Without
+     * it they come back as Arrow, kept with the run and small.
+     */
+    deliverTo?: string;
   }): Promise<
     | { runId: string; done: Promise<void>; rules: ReadRules[] }
     | { refused: { code: string; message: string } }
@@ -773,9 +828,21 @@ export class QueryRunService {
         used: [...used.values()],
         tables,
         namedAssetIds: tables.map(({ table }) => table.assetId),
-        maxRows: input.limit ?? settings.exportMaxRows,
-        maxResultBytes: MAX_EXPORT_BYTES,
-        timeoutSeconds: settings.timeoutSeconds,
+        maxRows:
+          input.limit ?? settings.workflowMaxRows ?? settings.exportMaxRows,
+        ...(input.deliverTo
+          ? {
+              deliverTo: input.deliverTo,
+              maxResultBytes: workflowTableBytes(),
+              timeoutSeconds: Math.max(
+                settings.timeoutSeconds,
+                workflowReadSeconds(),
+              ),
+            }
+          : {
+              maxResultBytes: MAX_EXPORT_BYTES,
+              timeoutSeconds: settings.timeoutSeconds,
+            }),
       });
       return { runId: launched.run.id, done: launched.done, rules };
     } catch (error) {
@@ -985,6 +1052,8 @@ export class QueryRunService {
     /** Describe the SQL (columns and lineage) instead of running it. */
     describe?: boolean;
     extra?: Record<string, unknown>;
+    /** Folder in the result store for the rows, instead of a posted result. */
+    deliverTo?: string;
   }) {
     void this.purgeExpired().catch(() => undefined);
     const named = input.tables
@@ -1020,12 +1089,17 @@ export class QueryRunService {
     }
     const attached = [...attach.values()];
     const { token, hash } = newCallbackToken();
+    const id = randomUUID();
     // `assetIds` starts as the tables named in code and is replaced with the
     // job's authoritative table list on success (received in `receiveResult`);
     // per-table audit is recorded there, never here, so refusals and failures
     // audit nothing and successes audit exactly what was read.
     const run = await this.prisma.queryRun.create({
       data: {
+        id,
+        ...(input.deliverTo
+          ? { resultKey: `${input.deliverTo}/${id}.parquet` }
+          : {}),
         sql: input.sql,
         status: QueryRunStatus.PENDING,
         actorRef: input.actor.ref ?? null,
@@ -1122,8 +1196,20 @@ export class QueryRunService {
         : {}),
     };
 
+    if (input.deliverTo) {
+      Object.assign(request, {
+        delivery: 'file',
+        uploadUrl: request.callbackUrl.replace(/result$/, 'upload'),
+      });
+    }
+
     // Settles once the job has ended: its result arrived, or it failed.
-    const done = this.execute(run.id, request, input.timeoutSeconds);
+    const done = this.execute(
+      run.id,
+      request,
+      input.timeoutSeconds,
+      Boolean(input.deliverTo),
+    );
     return { run, done };
   }
 
@@ -1322,6 +1408,7 @@ export class QueryRunService {
     runId: string,
     request: Record<string, unknown>,
     timeoutSeconds: number,
+    ownJob = false,
   ): Promise<void> {
     try {
       // Only a run still waiting starts: one cancelled meanwhile stays so.
@@ -1334,6 +1421,7 @@ export class QueryRunService {
         runId,
         request,
         timeoutSeconds,
+        ownJob,
         mayStartJob: () => this.overflowRefusal(runId),
         isCancelled: () => this.isCancelled(runId),
         onJobCreated: async ({ jobName, namespace }) => {
@@ -1411,6 +1499,31 @@ export class QueryRunService {
       .catch(() => undefined);
   }
 
+  /** Where the job of a workflow's read puts its rows, by the run's token. */
+  async uploadTarget(
+    runId: string,
+    token: string | undefined,
+    bytes: unknown,
+  ): Promise<UploadTarget> {
+    const run = await this.prisma.queryRun.findUnique({
+      where: { id: runId },
+      select: { callbackTokenHash: true, status: true, resultKey: true },
+    });
+    if (
+      !run?.resultKey ||
+      !this.results ||
+      TERMINAL.includes(run.status) ||
+      !isCallbackToken(run.callbackTokenHash, token)
+    ) {
+      throw new UnauthorizedException('Unknown query run or token.');
+    }
+    return this.results.uploadTarget(
+      run.resultKey,
+      announcedBytes(bytes),
+      UPLOAD_LINK_SECONDS,
+    );
+  }
+
   /** The job's callback: an Arrow stream on success, JSON on failure. */
   async receiveResult(
     runId: string,
@@ -1430,6 +1543,7 @@ export class QueryRunService {
         purpose: true,
         channel: true,
         connectionId: true,
+        resultKey: true,
       },
     });
     if (!run || !isCallbackToken(run.callbackTokenHash, token)) {
@@ -1479,12 +1593,37 @@ export class QueryRunService {
       return;
     }
 
-    if (Buffer.isBuffer(body)) {
+    const inStorage =
+      !Buffer.isBuffer(body) &&
+      body?.status === 'success' &&
+      body.format === 'file';
+    if (inStorage) {
+      try {
+        if (!run.resultKey || !this.results) {
+          throw new UploadRefused('This query was not asked for a file.');
+        }
+        await this.results.verify(run.resultKey, announcedBytes(body.bytes));
+      } catch (error) {
+        this.logger.warn(`Rows of query run ${runId}: ${String(error)}`);
+        await this.fail(
+          runId,
+          'no_result',
+          error instanceof UploadRefused
+            ? error.message
+            : 'The rows could not be read back from storage.',
+        );
+        return;
+      }
+    }
+
+    if (Buffer.isBuffer(body) || inStorage) {
       let meta: QueryCallbackMeta;
       try {
-        meta = metaHeader
-          ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
-          : {};
+        meta = inStorage
+          ? body
+          : metaHeader
+            ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
+            : {};
       } catch {
         meta = {};
       }
@@ -1497,8 +1636,9 @@ export class QueryRunService {
         where: settleable,
         data: {
           status: QueryRunStatus.SUCCESS,
-          result: new Uint8Array(body),
-          resultBytes: body.length,
+          ...(Buffer.isBuffer(body)
+            ? { result: new Uint8Array(body), resultBytes: body.length }
+            : {}),
           rowCount: meta.rowCount ?? null,
           truncated: Boolean(meta.truncated),
           truncatedReason: meta.truncatedReason ?? null,

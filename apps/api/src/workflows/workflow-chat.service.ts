@@ -137,12 +137,23 @@ export function staticProblems(
   };
   const inputs = definition.inputs.map((entry) => entry.name);
   const outputs = definition.outputs.map((entry) => entry.name);
-  declared(
-    'read',
-    inputs,
-    (name) =>
-      `ctx.read("${name}"): no input has that name. Inputs: ${inputs.join(', ') || 'none'}. Add it to inputs in the same set_workflow.`,
-  );
+  for (const method of ['read', 'open', 'spark_read']) {
+    declared(
+      method,
+      inputs,
+      (name) =>
+        `ctx.${method}("${name}"): no input has that name. Inputs: ${inputs.join(', ') || 'none'}. Add it to inputs in the same set_workflow.`,
+    );
+  }
+  if (
+    !definition.engineSourceId &&
+    /\bctx\.(spark|spark_read)\b/.test(code) &&
+    SDK_NAMES.has('spark')
+  ) {
+    problems.push(
+      'ctx.spark and ctx.spark_read need a Spark source, and this workflow runs in Classifyre. Only the person can choose one, under "Runs on" in Settings: use ctx.sql and ctx.open instead, or ask them to.',
+    );
+  }
   declared(
     'write',
     outputs,
@@ -219,6 +230,7 @@ export class WorkflowChatService {
         outputs: resolved.outputs ?? page.outputs,
         packages: resolved.packages ?? page.packages,
         variables,
+        engineSourceId: workflow.engineSourceId,
       });
     } catch (error) {
       if (!(error instanceof BadRequestException)) throw error;

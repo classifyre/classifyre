@@ -5,9 +5,11 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -43,6 +45,17 @@ export interface BinaryObjectStore {
   getStream(key: string): Promise<StoredFileStream | null>;
   delete(key: string): Promise<void>;
   deletePrefix(prefix: string): Promise<void>;
+  /** Size of a stored file, and what tells this content from another. */
+  stat(key: string): Promise<StoredFileStat | null>;
+  /** Some bytes of a file; negative `from`: that many from its end. */
+  slice(key: string, from: number, length: number): Promise<Buffer>;
+  /** Move a file, without its bytes passing through this process. */
+  move(from: string, to: string, stat: StoredFileStat): Promise<void>;
+}
+
+export interface StoredFileStat {
+  bytes: number;
+  etag?: string;
 }
 
 const DEFAULT_S3_UPLOADS_PREFIX = 'source-files/';
@@ -185,6 +198,49 @@ export class S3BinaryObjectStore implements BinaryObjectStore {
     } while (continuationToken);
   }
 
+  async stat(key: string): Promise<StoredFileStat | null> {
+    try {
+      const head = await this.client.send(
+        new HeadObjectCommand({
+          Bucket: this.bucket,
+          Key: this.objectKey(key),
+        }),
+      );
+      return { bytes: head.ContentLength ?? 0, etag: head.ETag };
+    } catch (err) {
+      if (isNotFoundS3Error(err)) return null;
+      throw err;
+    }
+  }
+
+  async slice(key: string, from: number, length: number): Promise<Buffer> {
+    const part = await this.client.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: this.objectKey(key),
+        Range:
+          from < 0 ? `bytes=${from}` : `bytes=${from}-${from + length - 1}`,
+      }),
+    );
+    return part.Body ? streamToBuffer(part.Body as Readable) : Buffer.alloc(0);
+  }
+
+  async move(from: string, to: string, stat: StoredFileStat): Promise<void> {
+    await this.client.send(
+      new CopyObjectCommand({
+        Bucket: this.bucket,
+        Key: this.objectKey(to),
+        CopySource: `${this.bucket}/${this.objectKey(from)
+          .split('/')
+          .map(encodeURIComponent)
+          .join('/')}`,
+        // Not a file that took its place since it was looked at.
+        ...(stat.etag ? { CopySourceIfMatch: stat.etag } : {}),
+      }),
+    );
+    await this.delete(from);
+  }
+
   async ensureBucket(logger: Logger): Promise<void> {
     await ensureS3Bucket(this.client, this.bucket, logger, {
       label: 'uploaded source files',
@@ -274,6 +330,45 @@ export class LocalFileBinaryObjectStore implements BinaryObjectStore {
     const target = this.resolvePath(normalized);
     await fsp.rm(target, { recursive: true, force: true });
     await this.pruneEmptyParents(path.dirname(target));
+  }
+
+  async stat(key: string): Promise<StoredFileStat | null> {
+    try {
+      return { bytes: (await fsp.stat(this.resolvePath(key))).size };
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
+      throw err;
+    }
+  }
+
+  async slice(key: string, from: number, length: number): Promise<Buffer> {
+    const file = await fsp.open(this.resolvePath(key), 'r');
+    try {
+      const start = from < 0 ? (await file.stat()).size + from : from;
+      const { buffer, bytesRead } = await file.read(
+        Buffer.alloc(length),
+        0,
+        length,
+        Math.max(0, start),
+      );
+      return buffer.subarray(0, bytesRead);
+    } finally {
+      await file.close();
+    }
+  }
+
+  async move(from: string, to: string): Promise<void> {
+    const target = this.resolvePath(to);
+    await fsp.mkdir(path.dirname(target), { recursive: true });
+    await fsp.rename(this.resolvePath(from), target);
+    await this.pruneEmptyParents(path.dirname(this.resolvePath(from)));
+  }
+
+  /** Where a process on this machine writes the file itself. */
+  async pathFor(key: string): Promise<string> {
+    const file = this.resolvePath(key);
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    return file;
   }
 
   /** Prune empty parent directories up to (never including) the root. */

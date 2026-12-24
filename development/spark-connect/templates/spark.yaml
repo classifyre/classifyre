@@ -1,0 +1,149 @@
+{{- $name := .Release.Name }}
+{{- $host := printf "%s.%s.svc" $name .Release.Namespace }}
+{{- /* Made once and kept: a source that was set up must go on working after the
+       next `skaffold dev`. */}}
+{{- $old := (lookup "v1" "Secret" .Release.Namespace $name).data | default dict }}
+{{- $token := randAlphaNum 32 }}
+{{- $caCert := "" }}{{- $cert := "" }}{{- $key := "" }}
+{{- if hasKey $old "token" }}
+{{- $token = index $old "token" | b64dec }}
+{{- $caCert = index $old "ca.crt" | b64dec }}
+{{- $cert = index $old "tls.crt" | b64dec }}
+{{- $key = index $old "tls.key" | b64dec }}
+{{- else }}
+{{- $ca := genCA (printf "%s-ca" $name) 3650 }}
+{{- $signed := genSignedCert $host nil (list $host $name "localhost") 3650 $ca }}
+{{- $caCert = $ca.Cert }}{{- $cert = $signed.Cert }}{{- $key = $signed.Key }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+stringData:
+  token: {{ $token | quote }}
+  ca.crt: {{ $caCert | quote }}
+  tls.crt: {{ $cert | quote }}
+  tls.key: {{ $key | quote }}
+  # Spark's own server knows neither TLS nor sign-in; Databricks and others put
+  # a proxy like this one in front of it.
+  nginx.conf: |
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    events {}
+    http {
+      access_log off;
+      client_body_temp_path /tmp/body;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+      map $http_authorization $known {
+        default 0;
+        "Bearer {{ $token }}" 1;
+      }
+      server {
+        listen 8443 ssl;
+        http2 on;
+        ssl_certificate /tls/tls.crt;
+        ssl_certificate_key /tls/tls.key;
+        client_max_body_size 0;
+        client_body_timeout 1h;
+        grpc_read_timeout 1h;
+        grpc_send_timeout 1h;
+        location / {
+          if ($known = 0) {
+            add_header grpc-status 16 always;
+            add_header grpc-message "wrong token" always;
+            return 204;
+          }
+          grpc_pass grpc://127.0.0.1:15002;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: spark
+          image: {{ .Values.image }}
+          # Only the proxy beside it reaches the server.
+          command:
+            - /opt/spark/bin/spark-submit
+            - --class
+            - org.apache.spark.sql.connect.service.SparkConnectServer
+            - --master
+            - {{ .Values.master | quote }}
+            - --driver-memory
+            - {{ .Values.heap | quote }}
+            # Java allows as much again for network buffers outside the heap,
+            # and the container was killed for it after a few large tables.
+            - --driver-java-options
+            - -XX:MaxDirectMemorySize={{ .Values.buffers }}
+            - --conf
+            - spark.connect.grpc.binding.address=127.0.0.1
+            - --conf
+            - spark.ui.enabled=false
+            - spark-internal
+          startupProbe:
+            exec:
+              command: ["bash", "-c", "</dev/tcp/127.0.0.1/15002"]
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: ["bash", "-c", "</dev/tcp/127.0.0.1/15002"]
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          env:
+            # Keeps the C library from holding on to freed memory per thread.
+            - {name: MALLOC_ARENA_MAX, value: "2"}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+        - name: tls
+          image: {{ .Values.proxyImage }}
+          command: ["nginx", "-c", "/tls/nginx.conf", "-g", "daemon off;"]
+          ports:
+            - name: grpcs
+              containerPort: 8443
+          readinessProbe:
+            tcpSocket: {port: grpcs}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: tls
+          secret:
+            secretName: {{ $name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - name: grpcs
+      port: 443
+      targetPort: grpcs

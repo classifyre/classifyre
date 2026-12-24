@@ -38,6 +38,12 @@ export interface DataQuerySettingsDto {
      */
     exportMaxRows: number;
     /**
+     * Rows one read of a workflow may deliver; null: as many as an export.
+     * @type {number}
+     * @memberof DataQuerySettingsDto
+     */
+    workflowMaxRows: number | null;
+    /**
      * 
      * @type {string}
      * @memberof DataQuerySettingsDto
@@ -58,6 +64,7 @@ export function instanceOfDataQuerySettingsDto(value: object): value is DataQuer
     if (!('maxRows' in value) || value['maxRows'] === undefined) return false;
     if (!('timeoutSeconds' in value) || value['timeoutSeconds'] === undefined) return false;
     if (!('exportMaxRows' in value) || value['exportMaxRows'] === undefined) return false;
+    if (!('workflowMaxRows' in value) || value['workflowMaxRows'] === undefined) return false;
     return true;
 }
 
@@ -74,6 +81,7 @@ export function DataQuerySettingsDtoFromJSONTyped(json: any, ignoreDiscriminator
         'maxRows': json['maxRows'],
         'timeoutSeconds': json['timeoutSeconds'],
         'exportMaxRows': json['exportMaxRows'],
+        'workflowMaxRows': json['workflowMaxRows'],
         'updatedBy': json['updatedBy'] == null ? undefined : json['updatedBy'],
         'updatedAt': json['updatedAt'] == null ? undefined : (new Date(json['updatedAt'])),
     };
@@ -93,6 +101,7 @@ export function DataQuerySettingsDtoToJSONTyped(value?: DataQuerySettingsDto | n
         'maxRows': value['maxRows'],
         'timeoutSeconds': value['timeoutSeconds'],
         'exportMaxRows': value['exportMaxRows'],
+        'workflowMaxRows': value['workflowMaxRows'],
         'updatedBy': value['updatedBy'],
         'updatedAt': value['updatedAt'] == null ? value['updatedAt'] : value['updatedAt'].toISOString(),
     };

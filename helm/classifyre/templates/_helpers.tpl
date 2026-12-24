@@ -662,6 +662,10 @@ which each deployment sets on its own after including this block.
   value: {{ .cpu | quote }}
 - name: WORKFLOW_TIMEOUT_SECONDS
   value: {{ .timeoutSeconds | quote }}
+- name: WORKFLOW_MAX_TABLE_BYTES
+  value: {{ int64 .maxTableBytes | quote }}
+- name: WORKFLOW_READ_TIMEOUT_SECONDS
+  value: {{ .readTimeoutSeconds | quote }}
 {{- end }}
 {{- if .Values.api.cliJobs.huggingFace.existingSecret }}
 - name: HF_TOKEN_INSTANCE_SET

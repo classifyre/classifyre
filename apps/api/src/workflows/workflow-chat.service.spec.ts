@@ -45,6 +45,22 @@ describe('staticProblems', () => {
     expect(problems).toContain('there is no such secret');
   });
 
+  it('takes Spark code only where the workflow runs on Spark', () => {
+    const code = definition('ctx.write("totals", ctx.spark_read("orders"))');
+    expect(staticProblems(code, none)).toEqual([
+      expect.stringContaining('need a Spark source'),
+    ]);
+    expect(
+      staticProblems({ ...code, engineSourceId: 'spark-1' }, none),
+    ).toEqual([]);
+    expect(
+      staticProblems(
+        { ...definition('ctx.spark_read("order")'), engineSourceId: 's' },
+        none,
+      ),
+    ).toEqual([expect.stringContaining('Inputs: orders')]);
+  });
+
   it('accepts a setting that brings its own default', () => {
     expect(
       staticProblems(

@@ -9,6 +9,7 @@ Name | Type
 `maxRows` | number
 `timeoutSeconds` | number
 `exportMaxRows` | number
+`workflowMaxRows` | number
 `updatedBy` | string
 `updatedAt` | Date
 
@@ -22,6 +23,7 @@ const example = {
   "maxRows": null,
   "timeoutSeconds": null,
   "exportMaxRows": null,
+  "workflowMaxRows": null,
   "updatedBy": null,
   "updatedAt": null,
 } satisfies DataQuerySettingsDto

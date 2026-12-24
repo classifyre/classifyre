@@ -81,6 +81,12 @@ import { useCan } from "@/hooks/use-me";
 import { SourceGovernanceView } from "@/components/governance/source-ownership";
 import { SourceGovernanceSummary } from "@/components/governance/governance-summary";
 import { useSourceGovernance } from "@/lib/governance";
+import {
+  EngineSourceView,
+  ResultsOfWorkflow,
+  TestEngineButton,
+} from "@/components/engine-source-view";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 const EMPTY_CHARTS: SearchAssetsChartsResponseDto = {
   totals: {
@@ -149,6 +155,9 @@ export default function SourceViewPage() {
   const hasActions = canManage || canPurge || canUseAgent;
 
   const [source, setSource] = useState<SourceResponseDto | null>(null);
+  const isEngine = isEngineSourceType(source?.type);
+  // The results of a workflow: changed and deleted with it, never here.
+  const isResults = source?.type === "WORKFLOW";
   // SQL catalog for the Data tab (the Data tab is always visible so users see
   // why querying is unavailable and can enable/scan/grant access inline).
   const [queryCatalog, setQueryCatalog] = useState<QueryCatalog | null>(null);
@@ -531,12 +540,13 @@ export default function SourceViewPage() {
                   {source.description}
                 </p>
               )}
+              {isResults && <ResultsOfWorkflow sourceId={sourceId} />}
             </div>
           </div>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            {hasActions && (
+            {(isEngine ? canManage : isResults ? canPurge : hasActions) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -548,7 +558,7 @@ export default function SourceViewPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {canManage && (
+                  {canManage && !isResults && (
                     <DropdownMenuItem
                       data-testid="source-edit"
                       onClick={() =>
@@ -559,8 +569,8 @@ export default function SourceViewPage() {
                       {t("sources.editSource")}
                     </DropdownMenuItem>
                   )}
-                  {canPurge && <DropdownMenuSeparator />}
-                  {canPurge && (
+                  {canPurge && !isEngine && <DropdownMenuSeparator />}
+                  {canPurge && !isEngine && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setPurgeFindingsOpen(true)}
@@ -569,7 +579,7 @@ export default function SourceViewPage() {
                       {t("sources.purgeFindings.button")}
                     </DropdownMenuItem>
                   )}
-                  {canPurge && (
+                  {canPurge && !isEngine && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setPurgeAssetsOpen(true)}
@@ -578,8 +588,8 @@ export default function SourceViewPage() {
                       {t("sources.purgeAssets.button")}
                     </DropdownMenuItem>
                   )}
-                  {canManage && <DropdownMenuSeparator />}
-                  {canManage && (
+                  {canManage && !isResults && <DropdownMenuSeparator />}
+                  {canManage && !isResults && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setDeleteSourceOpen(true)}
@@ -591,7 +601,8 @@ export default function SourceViewPage() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {canRun && (
+            {isEngine && canManage && <TestEngineButton sourceId={sourceId} />}
+            {canRun && !isEngine && (
               <Button
                 size="sm"
                 onClick={handleStartScan}
@@ -633,6 +644,9 @@ export default function SourceViewPage() {
         onOpenChange={setDeleteSourceOpen}
       />
 
+      {isEngine ? (
+        <EngineSourceView source={source} canManage={canManage} />
+      ) : (
       <Tabs
         value={tab}
         onValueChange={setTab}
@@ -1084,6 +1098,7 @@ export default function SourceViewPage() {
           />
         </TabsContent>
       </Tabs>
+      )}
 
       <BulkUpdateDialog
         open={bulkDialogOpen}

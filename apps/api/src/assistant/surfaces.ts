@@ -103,7 +103,7 @@ const WORKFLOW_KNOWLEDGE = [
   'A Python notebook that reads governed tables and writes new ones. Cells run top to bottom in one fresh process. It reads its declared inputs by name and writes its declared outputs by name; each output becomes a table others can query once a run has published it. It runs as its owner, who is the person you talk to.',
   '',
   '## What you see',
-  'The form values hold the notebook as it is now: cells (id, type, source), inputs (name in the code, table), outputs, packages. metadata.inputColumns lists the real columns of every input with their types and masks, metadata.variables and metadata.secrets only the names. metadata.lastRun says how the last run on the page ended. Read them before you answer; they change between messages.',
+  'The form values hold the notebook as it is now: cells (id, type, source), inputs (name in the code, table), outputs, packages. metadata.inputColumns lists the real columns of every input with their types and masks, metadata.variables and metadata.secrets only the names. metadata.runsOn is where the code runs: only on a Spark source do ctx.spark and ctx.spark_read work. metadata.lastRun says how the last run on the page ended. Read them before you answer; they change between messages.',
   '',
   '## The data',
   '  - Use only tables and columns a tool result or metadata.inputColumns showed you in this conversation. Find tables with suggest_data_product_inputs (use their words) or list_queryable_tables, and look at their columns before you write code. Never guess a name.',

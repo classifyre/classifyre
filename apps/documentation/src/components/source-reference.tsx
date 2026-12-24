@@ -15,6 +15,7 @@ import {
   SOURCE_CATEGORY_META,
   resolveSourceCatalogMeta,
 } from "@workspace/ui/lib/source-catalog";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import {
   getSourceDoc,
@@ -449,6 +450,11 @@ export function SourceFacts({
                 <strong>Available.</strong> People query its data with SQL,
                 masked and logged.{" "}
                 <a href="#query-data--sql-connections">How</a>
+              </span>
+            ) : isEngineSourceType(type) ? (
+              <span>
+                <strong>Nothing to query.</strong> This source runs the code of
+                workflows. It is not scanned.
               </span>
             ) : (
               <span>

@@ -71,6 +71,12 @@ export interface WorkflowDraftDto {
      * @memberof WorkflowDraftDto
      */
     variables?: object;
+    /**
+     * The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre.
+     * @type {string}
+     * @memberof WorkflowDraftDto
+     */
+    engineSourceId?: string | null;
 }
 
 /**
@@ -95,6 +101,7 @@ export function WorkflowDraftDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'outputs': json['outputs'] == null ? undefined : ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'packages': json['packages'] == null ? undefined : json['packages'],
         'variables': json['variables'] == null ? undefined : json['variables'],
+        'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
     };
 }
 
@@ -114,6 +121,7 @@ export function WorkflowDraftDtoToJSONTyped(value?: WorkflowDraftDto | null, ign
         'outputs': value['outputs'] == null ? undefined : ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'packages': value['packages'],
         'variables': value['variables'],
+        'engineSourceId': value['engineSourceId'],
     };
 }
 

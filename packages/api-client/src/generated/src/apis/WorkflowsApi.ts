@@ -22,8 +22,11 @@ import type {
   WorkflowAgentAccessDto,
   WorkflowDetailDto,
   WorkflowDto,
+  WorkflowEngineDto,
   WorkflowRunDetailDto,
   WorkflowRunDto,
+  WorkflowScanDto,
+  WorkflowScanStartedDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
   WorkflowVersionDto,
@@ -44,10 +47,16 @@ import {
     WorkflowDetailDtoToJSON,
     WorkflowDtoFromJSON,
     WorkflowDtoToJSON,
+    WorkflowEngineDtoFromJSON,
+    WorkflowEngineDtoToJSON,
     WorkflowRunDetailDtoFromJSON,
     WorkflowRunDetailDtoToJSON,
     WorkflowRunDtoFromJSON,
     WorkflowRunDtoToJSON,
+    WorkflowScanDtoFromJSON,
+    WorkflowScanDtoToJSON,
+    WorkflowScanStartedDtoFromJSON,
+    WorkflowScanStartedDtoToJSON,
     WorkflowStateDtoFromJSON,
     WorkflowStateDtoToJSON,
     WorkflowVersionDetailDtoFromJSON,
@@ -96,6 +105,19 @@ export interface WorkflowsControllerRunRequest {
 }
 
 export interface WorkflowsControllerRunsRequest {
+    id: string;
+}
+
+export interface WorkflowsControllerSaveScanSettingsRequest {
+    id: string;
+    workflowScanDto: WorkflowScanDto;
+}
+
+export interface WorkflowsControllerScanResultsRequest {
+    id: string;
+}
+
+export interface WorkflowsControllerScanSettingsRequest {
     id: string;
 }
 
@@ -378,6 +400,37 @@ export class WorkflowsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Those you have query access to.
+     * Spark sources you may run workflows on
+     */
+    async workflowsControllerListEnginesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkflowEngineDto>>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflow-engines`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(WorkflowEngineDtoFromJSON));
+    }
+
+    /**
+     * Those you have query access to.
+     * Spark sources you may run workflows on
+     */
+    async workflowsControllerListEngines(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkflowEngineDto>> {
+        const response = await this.workflowsControllerListEnginesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Delete your workflow and its results
      */
     async workflowsControllerRemoveRaw(requestParameters: WorkflowsControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -541,6 +594,131 @@ export class WorkflowsApi extends runtime.BaseAPI {
      */
     async workflowsControllerRuns(requestParameters: WorkflowsControllerRunsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkflowRunDto>> {
         const response = await this.workflowsControllerRunsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.
+     * Choose the detectors that read the results of your workflow
+     */
+    async workflowsControllerSaveScanSettingsRaw(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerSaveScanSettings().'
+            );
+        }
+
+        if (requestParameters['workflowScanDto'] == null) {
+            throw new runtime.RequiredError(
+                'workflowScanDto',
+                'Required parameter "workflowScanDto" was null or undefined when calling workflowsControllerSaveScanSettings().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/workflows/{id}/scan`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: WorkflowScanDtoToJSON(requestParameters['workflowScanDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.
+     * Choose the detectors that read the results of your workflow
+     */
+    async workflowsControllerSaveScanSettings(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanDto> {
+        const response = await this.workflowsControllerSaveScanSettingsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Without running it.
+     * Scan the published results of your workflow again
+     */
+    async workflowsControllerScanResultsRaw(requestParameters: WorkflowsControllerScanResultsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanStartedDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerScanResults().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflows/{id}/scan`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanStartedDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Without running it.
+     * Scan the published results of your workflow again
+     */
+    async workflowsControllerScanResults(requestParameters: WorkflowsControllerScanResultsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanStartedDto> {
+        const response = await this.workflowsControllerScanResultsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * How the results of a workflow are scanned
+     */
+    async workflowsControllerScanSettingsRaw(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling workflowsControllerScanSettings().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/workflows/{id}/scan`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * How the results of a workflow are scanned
+     */
+    async workflowsControllerScanSettings(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanDto> {
+        const response = await this.workflowsControllerScanSettingsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

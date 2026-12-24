@@ -13,13 +13,14 @@ Name | Type
 `mine` | boolean
 `inputs` | [Array&lt;WorkflowInputDto&gt;](WorkflowInputDto.md)
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
+`engineSourceId` | string
+`sourceId` | string
 `scheduleEnabled` | boolean
 `scheduleCron` | string
 `scheduleTimezone` | string
 `lastRun` | [WorkflowRunDto](WorkflowRunDto.md)
 `publishedAt` | Date
 `updatedAt` | Date
-`sourceId` | string
 `revision` | number
 `cells` | [Array&lt;WorkflowCellDto&gt;](WorkflowCellDto.md)
 `packages` | Array&lt;string&gt;
@@ -28,6 +29,7 @@ Name | Type
 `results` | [Array&lt;WorkflowResultTableDto&gt;](WorkflowResultTableDto.md)
 `canKeepResults` | boolean
 `agentAccess` | boolean
+`engineName` | string
 
 ## Example
 
@@ -43,13 +45,14 @@ const example = {
   "mine": null,
   "inputs": null,
   "outputs": null,
+  "engineSourceId": null,
+  "sourceId": null,
   "scheduleEnabled": null,
   "scheduleCron": null,
   "scheduleTimezone": null,
   "lastRun": null,
   "publishedAt": null,
   "updatedAt": null,
-  "sourceId": null,
   "revision": null,
   "cells": null,
   "packages": null,
@@ -58,6 +61,7 @@ const example = {
   "results": null,
   "canKeepResults": null,
   "agentAccess": null,
+  "engineName": null,
 } satisfies WorkflowDetailDto
 
 console.log(example)

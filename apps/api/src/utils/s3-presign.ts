@@ -1,11 +1,6 @@
 import { createHash, createHmac } from 'crypto';
 
-/**
- * A link that reads one S3 object for a while, with nothing but the link
- * (AWS Signature Version 4, query string form). For CLI jobs, which are given
- * the one file they need and never the platform's storage key.
- */
-export function presignedGetUrl(input: {
+export interface PresignInput {
   endpoint?: string;
   region: string;
   bucket: string;
@@ -18,7 +13,36 @@ export function presignedGetUrl(input: {
   };
   expiresSeconds: number;
   now?: Date;
-}): string {
+}
+
+/**
+ * A link that reads one S3 object for a while, with nothing but the link
+ * (AWS Signature Version 4, query string form). For CLI jobs, which are given
+ * the one file they need and never the platform's storage key.
+ */
+export function presignedGetUrl(input: PresignInput): string {
+  return presign('GET', input, {});
+}
+
+/**
+ * A link that writes one S3 object of exactly this size for a while. Whoever
+ * holds it can write again until it expires, so nothing that was checked may
+ * stay under its key (workflows/workflow-result.store.ts).
+ */
+export function presignedPutUrl(
+  input: PresignInput & { contentLength: number },
+): string {
+  return presign('PUT', input, {
+    'content-length': String(input.contentLength),
+  });
+}
+
+function presign(
+  method: 'GET' | 'PUT',
+  input: PresignInput,
+  /** Lower-case names of headers the request has to carry as signed. */
+  extraHeaders: Record<string, string>,
+): string {
   const { region, bucket, credentials } = input;
   const base = new URL(
     input.endpoint ??
@@ -39,6 +63,10 @@ export function presignedGetUrl(input: {
     .replace(/[-:]|\.\d{3}/g, '');
   const day = stamp.slice(0, 8);
   const scope = `${day}/${region}/s3/aws4_request`;
+  const headers = Object.entries({ ...extraHeaders, host }).sort(([a], [b]) =>
+    a < b ? -1 : 1,
+  );
+  const signedHeaders = headers.map(([name]) => name).join(';');
   const query = [
     ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'],
     ['X-Amz-Credential', `${credentials.accessKeyId}/${scope}`],
@@ -47,17 +75,17 @@ export function presignedGetUrl(input: {
     ...(credentials.sessionToken
       ? [['X-Amz-Security-Token', credentials.sessionToken]]
       : []),
-    ['X-Amz-SignedHeaders', 'host'],
+    ['X-Amz-SignedHeaders', signedHeaders],
   ]
     .map(([name, value]) => `${encode(name)}=${encode(value)}`)
     .join('&');
   const request = [
-    'GET',
+    method,
     canonicalPath,
     query,
-    `host:${host}`,
+    ...headers.map(([name, value]) => `${name}:${value}`),
     '',
-    'host',
+    signedHeaders,
     'UNSIGNED-PAYLOAD',
   ].join('\n');
   const toSign = [

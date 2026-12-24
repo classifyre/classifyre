@@ -15,6 +15,7 @@ const base: WorkflowSnapshot = {
   outputs: [{ name: 'totals' }],
   packages: ['humanize==4.9'],
   variables: { REGION: 'EU' },
+  engineSourceId: null,
   secretNames: ['TOKEN'],
   schedule: null,
 };
@@ -26,6 +27,12 @@ describe('changesBetween', () => {
     expect(change({})).toBe('');
     // No description and an empty one read the same.
     expect(change({ description: '' })).toBe('');
+  });
+
+  it('takes a version without a place to run as run here', () => {
+    const old = { ...base, engineSourceId: undefined } as never;
+    expect(changesBetween(old, base)).toEqual([]);
+    expect(change({ engineSourceId: 's-1' })).toBe('engine changed');
   });
 
   it('names each part that changed', () => {

@@ -10,6 +10,7 @@ columns, row counts and the scan of every row.
 from __future__ import annotations
 
 import logging
+import tempfile
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -20,6 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ...models.generated_input import SandboxInput, SandboxRequired
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
+from ...utils.file_transfer import fetch_file
+from ...utils.range_reader import HttpRangeReader, open_buffered
 from ..object_storage.base import ObjectRef, ObjectStorageSourceBase
 
 logger = logging.getLogger(__name__)
@@ -44,10 +47,26 @@ class WorkflowInput(SandboxInput):
     required: WorkflowRequired
 
 
+class _ResultReader(HttpRangeReader):
+    def _fetch_range(self, start: int, end_inclusive: int) -> bytes:
+        try:
+            return super()._fetch_range(start, end_inclusive)
+        except requests.RequestException as exc:
+            # The link is a key to the file: only the kind of failure is told.
+            raise RuntimeError(
+                f"Could not read the result {self._label} ({type(exc).__name__})."
+            ) from None
+
+
 class WorkflowSource(ObjectStorageSourceBase):
     source_type = "workflow"
     provider_label = "WORKFLOW"
     input_model = WorkflowInput
+    # A result may be larger than the scan's memory. The check reads its footer
+    # and the row groups it looks at, wherever the file is.
+    SUPPORTS_RANGE_READS = True
+    # Every run makes new files, so there is never one that was checked before.
+    SUPPORTS_SCAN_CACHE = False
 
     def _files(self) -> dict[str, WorkflowResultFile]:
         return {file.name: file for file in self.config.required.files}
@@ -59,9 +78,8 @@ class WorkflowSource(ObjectStorageSourceBase):
         return default
 
     def _max_object_bytes(self) -> int:
-        # A Parquet file cut short has no footer and so no rows: the check
-        # reads all of it. The API caps what a run may stage.
-        return 1024 * 1024 * 1024
+        # Smaller files are fetched whole, larger ones read by byte range.
+        return 64 * 1024 * 1024
 
     def _list_objects(self) -> Iterator[ObjectRef]:
         for file in self._files().values():
@@ -89,6 +107,25 @@ class WorkflowSource(ObjectStorageSourceBase):
                 f"Could not download the result {ref.key}: HTTP {response.status_code}."
             )
         return response.content, "application/parquet"
+
+    def _open_object_range_reader(self, ref: ObjectRef) -> Any | None:
+        file = self._files()[ref.key]
+        if "://" not in file.uri:
+            return Path(file.uri).open("rb")
+        if not ref.size:
+            return None
+        return open_buffered(
+            _ResultReader(
+                requests.Session(), file.uri, size=ref.size, timeout=(10, 300), label=ref.key
+            )
+        )
+
+    def _stream_object(self, ref: ObjectRef) -> Iterator[bytes]:
+        with tempfile.TemporaryDirectory(prefix="workflow-") as folder:
+            path = fetch_file(self._files()[ref.key].uri, Path(folder) / "result")
+            with path.open("rb") as handle:
+                while chunk := handle.read(4 * 1024 * 1024):
+                    yield chunk
 
     def _external_url(self, key: str) -> str:
         return f"workflow://{self.source_id}/{key}"

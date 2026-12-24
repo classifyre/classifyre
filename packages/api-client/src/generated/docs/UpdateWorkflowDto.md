@@ -11,6 +11,7 @@ Name | Type
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
 `packages` | Array&lt;string&gt;
 `variables` | object
+`engineSourceId` | string
 `revision` | number
 `note` | string
 `name` | string
@@ -32,6 +33,7 @@ const example = {
   "outputs": null,
   "packages": null,
   "variables": null,
+  "engineSourceId": null,
   "revision": null,
   "note": null,
   "name": null,

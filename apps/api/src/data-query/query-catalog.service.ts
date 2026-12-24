@@ -146,10 +146,15 @@ export interface QueryCatalog {
   relations?: CatalogRelation[];
 }
 
+/** The most an admin can let workflows read at once (an INTEGER column). */
+const MAX_WORKFLOW_ROWS = 2_000_000_000;
+
 export interface QuerySettings {
   maxRows: number;
   timeoutSeconds: number;
   exportMaxRows: number;
+  /** Rows one read of a workflow may deliver; null: as many as an export. */
+  workflowMaxRows: number | null;
   updatedBy: string | null;
   updatedAt: Date | null;
 }
@@ -182,7 +187,7 @@ interface CachedUnmatched {
 }
 
 const UNMASKABLE_REASON =
-  'Personal data or secrets in this table cannot be matched to a column, so they cannot be masked. Scan the source again, or ask to read it in clear.';
+  'Personal data or secrets in this table cannot be matched to a column, so they cannot be masked. Scan the source again, dismiss its findings if they are wrong, or ask to read it in clear.';
 
 /** What a principal may query: {@link QueryCatalogService.scope}. */
 export interface QueryScope {
@@ -242,6 +247,7 @@ export class QueryCatalogService {
       maxRows: row?.maxRows ?? 10_000,
       timeoutSeconds: row?.timeoutSeconds ?? 120,
       exportMaxRows: row?.exportMaxRows ?? 1_000_000,
+      workflowMaxRows: row?.workflowMaxRows ?? null,
       updatedBy: row?.updatedBy ?? null,
       updatedAt: row?.updatedAt ?? null,
     };
@@ -251,6 +257,8 @@ export class QueryCatalogService {
     maxRows?: number;
     timeoutSeconds?: number;
     exportMaxRows?: number;
+    /** Null: as many as an export. */
+    workflowMaxRows?: number | null;
   }): Promise<QuerySettings> {
     const data = {
       ...(typeof input.maxRows === 'number'
@@ -272,6 +280,16 @@ export class QueryCatalogService {
             ),
           }
         : {}),
+      ...(input.workflowMaxRows === null
+        ? { workflowMaxRows: null }
+        : typeof input.workflowMaxRows === 'number'
+          ? {
+              workflowMaxRows: Math.min(
+                Math.max(Math.trunc(input.workflowMaxRows), 1),
+                MAX_WORKFLOW_ROWS,
+              ),
+            }
+          : {}),
       updatedBy: this.actors.current().ref ?? null,
     };
     await this.prisma.dataQuerySettings.upsert({

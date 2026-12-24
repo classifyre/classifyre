@@ -60,27 +60,15 @@ import {
   type WorkflowChange,
   type WorkflowSnapshot,
 } from './workflow-versions';
+import { WorkflowEnginesService } from './workflow-engines.service';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import { WorkflowResultStore } from './workflow-result.store';
 import type { RunError } from './workflow-publisher.service';
 import { WorkflowRunsService } from './workflow-runs.service';
+import { resultScanConfig } from './workflow-scan.service';
 import { WorkflowsWorker } from './workflows.worker';
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;
-
-/**
- * How a result is checked. The rows are taken from a random place in it: the
- * detectors read a row at a time, so all of a large result would take days.
- */
-const SOURCE_CONFIG = {
-  type: 'WORKFLOW',
-  required: {},
-  sampling: { strategy: 'RANDOM', rows_per_page: 200 },
-  detectors: [
-    { type: 'PII', enabled: true },
-    { type: 'SECRETS', enabled: true },
-  ],
-};
 
 const STARTER_CELL: WorkflowCell = {
   id: 'main',
@@ -109,6 +97,7 @@ export class WorkflowsService {
     private readonly notifications: NotificationsService,
     private readonly worker: WorkflowsWorker,
     private readonly audit: AuditTrailService,
+    private readonly engines: WorkflowEnginesService,
   ) {}
 
   // -- reading ---------------------------------------------------------------
@@ -150,7 +139,7 @@ export class WorkflowsService {
 
   async get(id: string): Promise<WorkflowDetailDto> {
     const workflow = await this.byId(id);
-    const [lastRun, published, results] = await Promise.all([
+    const [lastRun, published, results, engine] = await Promise.all([
       this.prisma.workflowRun.findFirst({
         where: { workflowId: id, kind: 'RUN' },
         orderBy: { createdAt: 'desc' },
@@ -163,6 +152,7 @@ export class WorkflowsService {
           })
         : null,
       this.results(workflow),
+      this.engines.find(workflow.engineSourceId),
     ]);
     const people = await this.people([
       userRef(workflow.ownerSub),
@@ -173,7 +163,6 @@ export class WorkflowsService {
         lastRun,
         publishedAt: published?.publishedAt ?? null,
       }),
-      sourceId: workflow.sourceId,
       revision: workflow.revision,
       cells: workflow.cells as unknown as WorkflowCell[],
       packages: workflow.packages as unknown as string[],
@@ -182,6 +171,7 @@ export class WorkflowsService {
       results,
       canKeepResults: this.store.enabled,
       agentAccess: workflow.agentAccess,
+      engineName: engine?.name ?? null,
     };
   }
 
@@ -305,7 +295,7 @@ export class WorkflowsService {
           name,
           description: 'Results of a workflow.',
           type: AssetType.WORKFLOW,
-          config: SOURCE_CONFIG,
+          config: resultScanConfig(),
         },
       });
       // Its owner answers for its results: reads them, and decides who may.
@@ -341,6 +331,12 @@ export class WorkflowsService {
   async update(id: string, dto: UpdateWorkflowDto): Promise<WorkflowDetailDto> {
     const workflow = await this.owned(id);
     const definition = this.merged(workflow, dto);
+    const { engineSourceId } = definition;
+    // Only a new choice is checked here: every run checks it anyway, and
+    // somebody who lost access must still be able to change the rest.
+    if (engineSourceId && engineSourceId !== workflow.engineSourceId) {
+      await this.engines.assertUsable(engineSourceId);
+    }
     const secrets = { ...(workflow.secrets as Record<string, string>) };
     const replaced: WorkflowChange[] = [];
     for (const [name, value] of Object.entries(dto.secrets ?? {})) {
@@ -377,6 +373,7 @@ export class WorkflowsService {
         outputs: json(definition.outputs),
         packages: json(definition.packages),
         variables: json(definition.variables),
+        engineSourceId,
         secrets: json(secrets),
         ...this.schedule(workflow, dto),
       },
@@ -386,21 +383,27 @@ export class WorkflowsService {
   /**
    * Put back an earlier version, as a new one: nothing in between is lost.
    * Its schedule and secrets are left as they are now, since both act on
-   * their own (a schedule runs, a secret opens something). So are the
-   * variables with `keepVariables`: for an agent, which may not set them.
+   * their own (a schedule runs, a secret opens something). So is where it
+   * runs, when that place is gone or closed to the owner by now. For an agent,
+   * which may set neither, `keepSettings` leaves variables and place alone.
    */
   async restore(
     id: string,
     revision: number,
     dto: { revision: number },
-    { keepVariables = false } = {},
+    { keepSettings = false } = {},
   ): Promise<WorkflowDetailDto> {
     const workflow = await this.owned(id);
     const { snapshot } = await this.getVersion(id, revision);
     const definition = workflowDefinition({
       ...snapshot,
-      ...(keepVariables ? { variables: workflow.variables } : {}),
+      ...(keepSettings ? { variables: workflow.variables } : {}),
     });
+    const place = definition.engineSourceId;
+    const engineSourceId =
+      keepSettings || (place && !(await this.engines.isUsable(place)))
+        ? workflow.engineSourceId
+        : place;
     const secrets = workflow.secrets as Record<string, string>;
     const both = Object.keys(definition.variables).filter(
       (name) => name in secrets,
@@ -421,6 +424,7 @@ export class WorkflowsService {
         outputs: json(definition.outputs),
         packages: json(definition.packages),
         variables: json(definition.variables),
+        engineSourceId,
       },
     });
   }
@@ -624,6 +628,10 @@ export class WorkflowsService {
       outputs: draft.outputs ?? workflow.outputs,
       packages: draft.packages ?? workflow.packages,
       variables: draft.variables ?? workflow.variables,
+      engineSourceId:
+        draft.engineSourceId === undefined
+          ? workflow.engineSourceId
+          : draft.engineSourceId,
     });
   }
 
@@ -797,6 +805,8 @@ export class WorkflowsService {
       mine: this.isPerson(ref),
       inputs: workflow.inputs as unknown as WorkflowInput[],
       outputs: workflow.outputs as unknown as WorkflowOutput[],
+      engineSourceId: workflow.engineSourceId,
+      sourceId: workflow.sourceId,
       scheduleEnabled: workflow.scheduleEnabled,
       scheduleCron: workflow.scheduleCron,
       scheduleTimezone: workflow.scheduleTimezone,

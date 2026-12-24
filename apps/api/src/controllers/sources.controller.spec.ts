@@ -472,6 +472,7 @@ describe('SourcesController', () => {
 
       expect(mockSourceService.sources).toHaveBeenCalledWith({
         where: {
+          NOT: { type: { in: ['SPARK_CONNECT'] } },
           name: { contains: 'test', mode: 'insensitive' },
           runnerStatus: { in: [RunnerStatus.PENDING] },
         },
@@ -525,7 +526,10 @@ describe('SourcesController', () => {
       });
 
       expect(mockSourceService.sources).toHaveBeenCalledWith({
-        where: { name: { contains: 'test', mode: 'insensitive' } },
+        where: {
+          NOT: { type: { in: ['SPARK_CONNECT'] } },
+          name: { contains: 'test', mode: 'insensitive' },
+        },
       });
       expect(mockCliRunnerService.startRun).toHaveBeenCalledWith(
         mockSource.id,

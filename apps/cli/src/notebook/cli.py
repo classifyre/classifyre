@@ -193,6 +193,7 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
         execute_workflow,
         workflow_client,
         workflow_context,
+        workflow_packages,
         workflow_redactor,
     )
 
@@ -202,7 +203,7 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
     client = workflow_client(workflow)
     warm_interactive_group()
     warm_declared_groups(workflow.get("cells") or [])
-    report = install_packages(workflow.get("packages"))
+    report = install_packages(workflow_packages(workflow))
     if report.error:
         response = ExecutionResponse.failure(
             request.mode,
@@ -216,11 +217,11 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
             target_cell_id=request.target_cell_id,
         )
     else:
+        context = workflow_context(workflow, client)
+        _end_on_stop(context)
         _install_timeout(_timeout_from_limits(workflow.get("limits")))
         try:
-            response = execute_workflow(
-                request, workflow, workflow_context(workflow, client), redactor
-            )
+            response = execute_workflow(request, workflow, context, redactor)
         except _TimeoutError as exc:
             response = ExecutionResponse.failure(
                 request.mode,
@@ -231,7 +232,20 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
         finally:
             _clear_timeout()
     deliver(client, response)
+    if not report.error:
+        context._close()
     return response
+
+
+def _end_on_stop(context: Any) -> None:
+    """A run somebody stops must not go on elsewhere. The code cannot catch
+    this, as it could an exception: the process ends here."""
+
+    def stop(_signal: int, _frame: Any) -> None:
+        context._close()
+        os._exit(128 + signal.SIGTERM)
+
+    signal.signal(signal.SIGTERM, stop)
 
 
 def run_request(raw_request: dict[str, Any]) -> ExecutionResponse:

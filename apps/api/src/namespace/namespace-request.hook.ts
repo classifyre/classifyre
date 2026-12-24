@@ -287,9 +287,9 @@ export async function authorizeWorkspaceRequest(
   return true;
 }
 
-const QUERY_RUN_CALLBACK_RE = /^\/query-runs\/[0-9a-f-]{36}\/result$/i;
+const QUERY_RUN_CALLBACK_RE = /^\/query-runs\/[0-9a-f-]{36}\/(result|upload)$/i;
 
-/** Unauthenticated: a query job's result callback. */
+/** Unauthenticated: a query job's result, or where to put it. */
 export function isQueryRunCallback(request: {
   url: string;
   method: string;

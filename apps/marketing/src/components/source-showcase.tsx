@@ -5,6 +5,7 @@ import {
   SOURCE_TYPE_CATALOG_META,
   type SourceCatalogEntry,
 } from "@workspace/ui/lib/source-catalog";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 
 import { translate, type TranslationKey } from "@site/src/i18n-data";
@@ -18,21 +19,28 @@ import { docs } from "@site/src/lib/site";
  * no marketing-copy edit.
  */
 
-const marqueeSeed = Object.keys(SOURCE_TYPE_CATALOG_META).map((type) => ({
-  type,
-  ...resolveSourceCatalogMeta(type),
-}));
+/** What Classifyre reads: not Spark, which only runs the code of workflows. */
+export const connectorDocs = getAllSourceDocs().filter(
+  ({ sourceType }) => !isEngineSourceType(sourceType),
+);
+
+const marqueeSeed = Object.keys(SOURCE_TYPE_CATALOG_META)
+  .filter((type) => !isEngineSourceType(type))
+  .map((type) => ({
+    type,
+    ...resolveSourceCatalogMeta(type),
+  }));
 
 /** Doubled so the CSS marquee can loop without a visible seam. */
 const marqueeEntries = [...marqueeSeed, ...marqueeSeed];
 
 export function sourceCount(): number {
-  return getAllSourceDocs().length;
+  return connectorDocs.length;
 }
 
 /** Catalogue entries, each linking to that connector's page on the docs site. */
 export function sourceCatalogEntries(): SourceCatalogEntry[] {
-  return getAllSourceDocs()
+  return connectorDocs
     .map((source) => ({
       type: source.sourceType,
       href: `${docs.sources}${source.slug}/`,

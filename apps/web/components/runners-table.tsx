@@ -1,5 +1,6 @@
 "use client";
 
+import { ActorChip } from "@/components/actor-chip";
 import { nsPath } from "@/lib/ns-path";
 import {
   Fragment,
@@ -105,6 +106,8 @@ type RunnerStatusFilterValue = SearchRunnersStatus;
 
 type RunnersTableProps = {
   statuses?: RunnerStatusFilterValue[];
+  /** Only this source's scans: nobody can change or widen it. */
+  lockedSourceId?: string;
   onFiltersChange?: (filters: SearchRunnersFiltersInputDto | undefined) => void;
 };
 
@@ -156,6 +159,9 @@ type SortDraft = {
   by: SearchRunnersSortBy;
   order: SearchRunnersSortOrder;
 };
+
+/** One value for every render: a new list would load the table again. */
+const ANY_STATUS: RunnerStatusFilterValue[] = [];
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 20;
@@ -252,7 +258,8 @@ function nextSort(current: SortDraft, field: SearchRunnersSortBy): SortDraft {
 }
 
 export function RunnersTable({
-  statuses = [],
+  statuses = ANY_STATUS,
+  lockedSourceId,
   onFiltersChange,
 }: RunnersTableProps = {}) {
   const router = useRouter();
@@ -334,7 +341,11 @@ export function RunnersTable({
   >(() => {
     const filters: SearchRunnersFiltersInputDto = {
       search: debouncedSearch || undefined,
-      sourceId: draft.sourceIds.length > 0 ? draft.sourceIds : undefined,
+      sourceId: lockedSourceId
+        ? [lockedSourceId]
+        : draft.sourceIds.length > 0
+          ? draft.sourceIds
+          : undefined,
       triggerType:
         draft.triggerTypes.length > 0 ? draft.triggerTypes : undefined,
       status: statuses.length > 0 ? statuses : undefined,
@@ -345,7 +356,13 @@ export function RunnersTable({
     )
       ? filters
       : undefined;
-  }, [debouncedSearch, draft.sourceIds, draft.triggerTypes, statuses]);
+  }, [
+    debouncedSearch,
+    draft.sourceIds,
+    draft.triggerTypes,
+    statuses,
+    lockedSourceId,
+  ]);
 
   useEffect(() => {
     onFiltersChange?.(effectiveFilters);
@@ -1110,7 +1127,9 @@ export function RunnersTable({
                         <div className="text-xs text-muted-foreground">
                           {runner.triggeredBy === "pg-boss"
                             ? t("runners.scheduler")
-                            : runner.triggeredBy || t("common.none")}
+                            : /^[a-z]+:/.test(runner.triggeredBy ?? "")
+                              ? <ActorChip actorRef={runner.triggeredBy} />
+                              : runner.triggeredBy || t("common.none")}
                         </div>
                       </TableCell>
                       <TableCell className="py-2">

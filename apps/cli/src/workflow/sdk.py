@@ -10,16 +10,25 @@ from __future__ import annotations
 import sys
 import tempfile
 import types
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from ..notebook.sdk import MODULE_NAME
+from ..utils.resources import get_effective_memory_mb
+from . import spark as on_spark
 from .client import WorkflowClient, WorkflowError
 
 #: ``run`` publishes results, ``cell`` and ``test`` store nothing.
 KINDS = ("run", "cell", "test")
+
+#: Rows and bytes of a row group, the least a reader of a result has to fetch.
+GROUP_ROWS = 122_880
+GROUP_BYTES = 128 * 1024 * 1024
+#: Of the job's memory, for tables held as Arrow. The rest is for the work on
+#: them: a pandas copy alone is often as large.
+MEMORY_SHARE = 0.5
 
 
 @dataclass
@@ -51,6 +60,7 @@ class WorkflowContext:
         secrets: Mapping[str, str] | None = None,
         kind: str = "cell",
         client: WorkflowClient | None = None,
+        spark: on_spark.SparkSettings | None = None,
         logger: Callable[[str], None] | None = None,
     ) -> None:
         self._inputs = list(inputs)
@@ -59,8 +69,17 @@ class WorkflowContext:
         self._secrets = dict(secrets or {})
         self._kind = kind if kind in KINDS else "cell"
         self._client = client
+        self._spark = spark
+        #: Opened when the code first asks for it; ended with the run.
+        self._session: Any = None
+        self._frames: dict[str, Any] = {}
         self._logger = logger or print
         self._cache: dict[str, Any] = {}
+        self._files: dict[str, Path] = {}
+        #: Rows read so far; deleted with the context.
+        self._folder: tempfile.TemporaryDirectory[str] | None = None
+        #: Bytes of the tables ``ctx.read`` and ``ctx.sql`` hold in memory.
+        self._held = 0
         self._written: dict[str, WrittenOutput] = {}
 
     # -- tables --------------------------------------------------------------
@@ -70,14 +89,35 @@ class WorkflowContext:
 
         Masked columns arrive masked, also on tables you may read in clear, and
         row filters apply. A hashed column can still be joined on; a redacted
-        one cannot. A read over the workspace's export limit fails instead of
-        being cut: filter it with ``ctx.sql``. In a test run it returns at most
-        1,000 rows::
+        one cannot. A read over the workspace's row limit for workflows fails
+        instead of being cut: filter it with ``ctx.sql``. The whole table is
+        held in memory; for one that does not fit use ``ctx.open``. In a test
+        run it returns at most 1,000 rows::
 
             orders = ctx.read("orders").to_pandas()
         """
         self._require(name, self._inputs, "input")
         return self._fetch(f"input:{name}", {"input": name})
+
+    def open(self, name: str) -> Any:
+        """A declared input on disk, for tables larger than memory.
+
+        The same rows as ``ctx.read``, as a ``pyarrow.dataset.Dataset``: hand
+        it to DuckDB or polars, or go through it in batches. In a test run it
+        has at most 1,000 rows::
+
+            import duckdb
+            orders = ctx.open("orders")
+            totals = duckdb.sql("SELECT region, sum(amount) AS total FROM orders GROUP BY 1")
+            ctx.write("totals", totals)
+        """
+        self._require(name, self._inputs, "input")
+        import pyarrow.dataset as ds
+
+        file = self._file(f"input:{name}", {"input": name})
+        if file.suffix == ".parquet":
+            return ds.dataset(file, format="parquet")
+        return ds.dataset(self._fetch(f"input:{name}", {"input": name}))
 
     def sql(self, query: str) -> Any:
         """The result of one SELECT over the declared inputs, as an Arrow table.
@@ -94,10 +134,51 @@ class WorkflowContext:
             raise WorkflowError("ctx.sql() needs a SELECT statement.")
         return self._fetch(f"sql:{text}", {"sql": text})
 
+    @property
+    def spark(self) -> Any:
+        """The Spark session of this run (``pyspark.sql.SparkSession``).
+
+        Only in a workflow that runs on a Spark source, chosen under "Runs on".
+        The session is this run's own and ends with it, and so do its temporary
+        views. The rest of the notebook runs in Classifyre; only DataFrames of
+        this session are worked on by Spark::
+
+            ctx.spark_read("orders").createOrReplaceTempView("orders")
+            result = ctx.spark.sql("SELECT region, sum(amount) AS total FROM orders GROUP BY region")
+        """
+        if self._spark is None:
+            raise WorkflowError(
+                "This workflow runs in Classifyre, not on Spark. Choose a Spark source under "
+                "'Runs on' in its settings."
+            )
+        if self._session is None:
+            self._session = on_spark.connect(self._spark)
+        return self._session
+
+    def spark_read(self, name: str) -> Any:
+        """A declared input as a Spark DataFrame, for ``ctx.spark``.
+
+        The same masked rows as ``ctx.read``, sent to Spark once per run and
+        kept there until the run ends. Up to 1 GB: filter or aggregate a larger
+        table first with ``ctx.sql``. Sending 1 GB takes some minutes. In a test
+        run it has at most 1,000 rows::
+
+            orders = ctx.spark_read("orders")
+            ctx.write("revenue", orders.groupBy("region").sum("amount"))
+        """
+        self._require(name, self._inputs, "input")
+        if name not in self._frames:
+            session = self.spark
+            self._frames[name] = on_spark.send(session, name, self.open(name))
+        return self._frames[name]
+
     def write(self, name: str, table: Any) -> None:
         """Hand over a declared output; it replaces the whole table.
 
         Takes an Arrow table, a pandas or polars DataFrame, or a list of dicts.
+        A DuckDB relation, a polars LazyFrame, a pyarrow Dataset or
+        RecordBatchReader is written piece by piece, so it may be larger than
+        memory. So is a Spark DataFrame.
         Every declared output must be written once per run. Readers see it only
         after the run finished and it was checked for personal data. Running a
         cell or a test stores nothing and shows the columns and row count::
@@ -107,14 +188,27 @@ class WorkflowContext:
         self._require(name, self._outputs, "output")
         if name in self._written:
             raise WorkflowError(f"The output {name!r} was already written in this run.")
-        arrow = to_arrow(table, name)
-        written = WrittenOutput(
-            name=name,
-            row_count=arrow.num_rows,
-            columns=[{"name": f.name, "type": str(f.type)} for f in arrow.schema],
-        )
-        if self._kind == "run":
-            self._stage(name, arrow, written)
+        with tempfile.TemporaryDirectory(prefix="workflow-") as folder:
+            count: int | None = None
+            if on_spark.is_spark_frame(table):
+                if self._kind == "run":
+                    table = on_spark.to_reader(table)
+                else:
+                    # Spark counts: the rows would be sent here to be dropped.
+                    columns, count = on_spark.shape(table)
+                    table = columns.empty_table()
+            rows = to_reader(table, name, Path(folder))
+            written = WrittenOutput(
+                name=name,
+                row_count=0,
+                columns=[{"name": f.name, "type": str(f.type)} for f in rows.schema],
+            )
+            if self._kind == "run":
+                self._stage(name, rows, written, Path(folder))
+            elif count is not None:
+                written.row_count = count
+            else:
+                written.row_count = sum(batch.num_rows for batch in rows)
         self._written[name] = written
         self.log(
             f"{'Wrote' if self._kind == 'run' else 'Would write'} {name}: "
@@ -157,6 +251,12 @@ class WorkflowContext:
 
     # -- runtime -------------------------------------------------------------
 
+    def _close(self) -> None:
+        """End what the run opened elsewhere. Safe to call twice."""
+        session, self._session = self._session, None
+        if session is not None:
+            on_spark.close(session)
+
     def _written_outputs(self) -> list[dict[str, Any]]:
         return [output.to_dict() for output in self._written.values()]
 
@@ -170,27 +270,55 @@ class WorkflowContext:
                 f"{', '.join(declared) or '(none)'}. Add it to the workflow's settings."
             )
 
+    def _file(self, key: str, request: dict[str, Any]) -> Path:
+        """The rows of one read on disk, asked for once per run."""
+        if key not in self._files:
+            if self._client is None:
+                raise WorkflowError("Tables can only be read while the workflow runs.")
+            if self._folder is None:
+                self._folder = tempfile.TemporaryDirectory(prefix="workflow-")
+            into = Path(self._folder.name) / f"read-{len(self._files)}"
+            self._files[key] = self._client.read(request, into)
+        return self._files[key]
+
     def _fetch(self, key: str, request: dict[str, Any]) -> Any:
         if key in self._cache:
             return self._cache[key]
-        if self._client is None:
-            raise WorkflowError("Tables can only be read while the workflow runs.")
         import pyarrow as pa
+        import pyarrow.parquet as pq
 
-        with pa.ipc.open_stream(self._client.read(request)) as reader:
-            table = reader.read_all()
+        file = self._file(key, request)
+        if file.suffix == ".parquet":
+            with pq.ParquetFile(file) as parquet:
+                table = pa.Table.from_batches(
+                    self._that_fit(parquet.iter_batches()), schema=parquet.schema_arrow
+                )
+        else:
+            with pa.ipc.open_stream(file) as reader:
+                table = reader.read_all()
         self._cache[key] = table
         return table
 
-    def _stage(self, name: str, arrow: Any, written: WrittenOutput) -> None:
+    def _that_fit(self, batches: Iterable[Any]) -> Iterator[Any]:
+        """Stop with advice where the job would run out of memory and be killed."""
+        room = int(get_effective_memory_mb() * 1024 * 1024 * MEMORY_SHARE)
+        held = self._held
+        for batch in batches:
+            held += batch.nbytes
+            if held > room:
+                raise WorkflowError(
+                    "This table does not fit in the memory of the run. Read only what you "
+                    "need with ctx.sql, or use ctx.open to work on it from disk."
+                )
+            yield batch
+        self._held = held
+
+    def _stage(self, name: str, rows: Any, written: WrittenOutput, folder: Path) -> None:
         if self._client is None:
             raise WorkflowError("Results can only be written while the workflow runs.")
-        import pyarrow.parquet as pq
-
-        with tempfile.TemporaryDirectory(prefix="workflow-") as folder:
-            file = Path(folder) / f"{name}.parquet"
-            pq.write_table(arrow, file, compression="zstd")
-            self._client.stage(name, file, written.to_dict())
+        file = folder / f"{name}.parquet"
+        written.row_count = write_parquet(rows, file)
+        self._client.stage(name, file, written.to_dict())
 
 
 def _lookup(values: dict[str, str], what: str, name: str, default: str | None) -> str:
@@ -203,32 +331,68 @@ def _lookup(values: dict[str, str], what: str, name: str, default: str | None) -
     )
 
 
-def to_arrow(table: Any, name: str) -> Any:
-    """Any of the accepted shapes as an Arrow table with usable column names."""
+def write_parquet(rows: Any, file: Path) -> int:
+    """Write batches as they come, in row groups a reader can skip; count them."""
     import pyarrow as pa
+    import pyarrow.parquet as pq
 
+    count = 0
+    waiting: list[Any] = []
+    with pq.ParquetWriter(file, rows.schema, compression="zstd") as writer:
+
+        def flush() -> None:
+            if waiting:
+                # Twice: a little over one group stays one, not one and a crumb.
+                writer.write_table(
+                    pa.Table.from_batches(waiting, schema=rows.schema),
+                    row_group_size=2 * GROUP_ROWS,
+                )
+                waiting.clear()
+
+        for batch in rows:
+            count += batch.num_rows
+            waiting.append(batch)
+            if (
+                sum(b.num_rows for b in waiting) >= GROUP_ROWS
+                or sum(b.nbytes for b in waiting) >= GROUP_BYTES
+            ):
+                flush()
+        flush()
+    return count
+
+
+def to_reader(table: Any, name: str, folder: Path) -> Any:
+    """Any of the accepted shapes as a stream of batches with usable column
+    names. What can be larger than memory is never loaded whole."""
+    import pyarrow as pa
+    import pyarrow.dataset as ds
+
+    if type(table).__name__ == "LazyFrame" and hasattr(table, "sink_parquet"):
+        # polars writes its own streaming result to disk.
+        lazy = folder / "lazy.parquet"
+        table.sink_parquet(lazy)
+        table = ds.dataset(lazy, format="parquet")
     if isinstance(table, pa.RecordBatchReader):
-        arrow = table.read_all()
-    elif isinstance(table, pa.Table):
-        arrow = table
-    elif isinstance(table, list):
-        if not table or not all(isinstance(row, Mapping) for row in table):
-            raise WorkflowError(f"{name}: a list must hold at least one row, each a dict.")
-        # Every key, not only those of the first row, which Arrow goes by.
-        keys = list(dict.fromkeys(str(key) for row in table for key in row))
-        arrow = pa.Table.from_pylist([{k: row.get(k) for k in keys} for row in table])
-    elif hasattr(table, "to_arrow"):  # polars, DuckDB relations
-        arrow = table.to_arrow()
-    elif type(table).__module__.split(".")[0] == "pandas" and hasattr(table, "columns"):
-        arrow = pa.Table.from_pandas(table, preserve_index=False)
+        reader = table
+    elif isinstance(table, ds.Dataset):
+        reader = table.scanner().to_reader()
+    elif hasattr(table, "to_arrow_reader"):  # a DuckDB relation
+        reader = table.to_arrow_reader(GROUP_ROWS)
     else:
-        raise WorkflowError(
-            f"{name}: ctx.write() takes an Arrow table, a pandas or polars DataFrame, "
-            f"or a list of dicts, not {type(table).__name__}."
-        )
-    if isinstance(arrow, pa.RecordBatchReader):
-        arrow = arrow.read_all()
-    names = [str(column).strip() for column in arrow.column_names]
+        reader = to_arrow(table, name).to_reader()
+    names = _column_names(reader.schema.names, name)
+    # pandas adds its own schema notes; readers have no use for them.
+    schema = pa.schema(
+        [column.with_name(new) for column, new in zip(reader.schema, names, strict=True)]
+    )
+    return pa.RecordBatchReader.from_batches(
+        schema,
+        (pa.RecordBatch.from_arrays(batch.columns, schema=schema) for batch in reader),
+    )
+
+
+def _column_names(raw: Iterable[Any], name: str) -> list[str]:
+    names = [str(column).strip() for column in raw]
     if not names:
         raise WorkflowError(f"{name}: the table has no columns.")
     folded = [column.lower() for column in names]
@@ -236,8 +400,31 @@ def to_arrow(table: Any, name: str) -> Any:
         raise WorkflowError(
             f"{name}: every column needs its own name (upper and lower case count as the same)."
         )
-    # pandas adds its own schema notes; readers have no use for them.
-    return arrow.rename_columns(names).replace_schema_metadata(None)
+    return names
+
+
+def to_arrow(table: Any, name: str) -> Any:
+    """A table held in memory, in any of the accepted shapes, as Arrow."""
+    import pyarrow as pa
+
+    if isinstance(table, pa.Table):
+        arrow = table
+    elif isinstance(table, list):
+        if not table or not all(isinstance(row, Mapping) for row in table):
+            raise WorkflowError(f"{name}: a list must hold at least one row, each a dict.")
+        # Every key, not only those of the first row, which Arrow goes by.
+        keys = list(dict.fromkeys(str(key) for row in table for key in row))
+        arrow = pa.Table.from_pylist([{k: row.get(k) for k in keys} for row in table])
+    elif hasattr(table, "to_arrow"):  # polars
+        arrow = table.to_arrow()
+    elif type(table).__module__.split(".")[0] == "pandas" and hasattr(table, "columns"):
+        arrow = pa.Table.from_pandas(table, preserve_index=False)
+    else:
+        raise WorkflowError(
+            f"{name}: ctx.write() takes an Arrow table, a pandas or polars DataFrame, "
+            f"a DuckDB relation, a Spark DataFrame, or a list of dicts, not {type(table).__name__}."
+        )
+    return arrow
 
 
 def workflow_namespace(context: WorkflowContext) -> dict[str, Any]:

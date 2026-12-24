@@ -91,6 +91,18 @@ export interface WorkflowDto {
      */
     outputs: Array<WorkflowOutputDto>;
     /**
+     * The Spark source it runs on; null: in Classifyre.
+     * @type {string}
+     * @memberof WorkflowDto
+     */
+    engineSourceId?: string | null;
+    /**
+     * The source its results are kept in: their scans and assets.
+     * @type {string}
+     * @memberof WorkflowDto
+     */
+    sourceId: string;
+    /**
      * 
      * @type {boolean}
      * @memberof WorkflowDto
@@ -138,6 +150,7 @@ export function instanceOfWorkflowDto(value: object): value is WorkflowDto {
     if (!('mine' in value) || value['mine'] === undefined) return false;
     if (!('inputs' in value) || value['inputs'] === undefined) return false;
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
+    if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('scheduleEnabled' in value) || value['scheduleEnabled'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
@@ -160,6 +173,8 @@ export function WorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'mine': json['mine'],
         'inputs': ((json['inputs'] as Array<any>).map(WorkflowInputDtoFromJSON)),
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
+        'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'sourceId': json['sourceId'],
         'scheduleEnabled': json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
@@ -187,6 +202,8 @@ export function WorkflowDtoToJSONTyped(value?: WorkflowDto | null, ignoreDiscrim
         'mine': value['mine'],
         'inputs': ((value['inputs'] as Array<any>).map(WorkflowInputDtoToJSON)),
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
+        'engineSourceId': value['engineSourceId'],
+        'sourceId': value['sourceId'],
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],
         'scheduleTimezone': value['scheduleTimezone'],

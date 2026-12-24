@@ -1668,6 +1668,7 @@
                   "DYNAMICS_365",
                   "ATTIO",
                   "DELTA_SHARING",
+                  "SPARK_CONNECT",
                   "DATA_PRODUCT",
                   "WORKFLOW"
                 ]
@@ -2054,6 +2055,7 @@
                   "DYNAMICS_365",
                   "ATTIO",
                   "DELTA_SHARING",
+                  "SPARK_CONNECT",
                   "DATA_PRODUCT",
                   "WORKFLOW"
                 ]
@@ -5257,6 +5259,32 @@
         ]
       }
     },
+    "/workflow-engines": {
+      "get": {
+        "description": "Those you have query access to.",
+        "operationId": "WorkflowsController_listEngines",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowEngineDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Spark sources you may run workflows on",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
     "/workflows/{id}": {
       "get": {
         "operationId": "WorkflowsController_get",
@@ -5618,6 +5646,107 @@
           }
         },
         "summary": "Let agents connected over MCP change and run your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/scan": {
+      "get": {
+        "operationId": "WorkflowsController_scanSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the results of a workflow are scanned",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "put": {
+        "description": "Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.",
+        "operationId": "WorkflowsController_saveScanSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowScanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose the detectors that read the results of your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "post": {
+        "description": "Without running it.",
+        "operationId": "WorkflowsController_scanResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanStartedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Scan the published results of your workflow again",
         "tags": [
           "Workflows"
         ]
@@ -20077,6 +20206,7 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
+                "SPARK_CONNECT",
                 "DATA_PRODUCT",
                 "WORKFLOW"
               ]
@@ -20330,7 +20460,8 @@
               "SALESFORCE",
               "HUBSPOT",
               "DYNAMICS_365",
-              "ATTIO"
+              "ATTIO",
+              "SPARK_CONNECT"
             ],
             "description": "The type of the source",
             "example": "CONFLUENCE"
@@ -20526,7 +20657,8 @@
               "SALESFORCE",
               "HUBSPOT",
               "DYNAMICS_365",
-              "ATTIO"
+              "ATTIO",
+              "SPARK_CONNECT"
             ],
             "description": "The type of the source",
             "example": "CONFLUENCE"
@@ -21036,6 +21168,7 @@
               "DYNAMICS_365",
               "ATTIO",
               "DELTA_SHARING",
+              "SPARK_CONNECT",
               "DATA_PRODUCT",
               "WORKFLOW"
             ]
@@ -21646,6 +21779,7 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
+                "SPARK_CONNECT",
                 "DATA_PRODUCT",
                 "WORKFLOW"
               ]
@@ -22906,6 +23040,7 @@
               "DYNAMICS_365",
               "ATTIO",
               "DELTA_SHARING",
+              "SPARK_CONNECT",
               "DATA_PRODUCT",
               "WORKFLOW"
             ]
@@ -27951,6 +28086,15 @@
               "$ref": "#/components/schemas/WorkflowOutputDto"
             }
           },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it runs on; null: in Classifyre."
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The source its results are kept in: their scans and assets."
+          },
           "scheduleEnabled": {
             "type": "boolean"
           },
@@ -27988,8 +28132,36 @@
           "mine",
           "inputs",
           "outputs",
+          "sourceId",
           "scheduleEnabled",
           "updatedAt"
+        ]
+      },
+      "WorkflowEngineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPARK_CONNECT"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "description": "Host and port."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "address"
         ]
       },
       "CreateWorkflowDto": {
@@ -28086,6 +28258,15 @@
               "$ref": "#/components/schemas/WorkflowOutputDto"
             }
           },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it runs on; null: in Classifyre."
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The source its results are kept in: their scans and assets."
+          },
           "scheduleEnabled": {
             "type": "boolean"
           },
@@ -28113,9 +28294,6 @@
           },
           "updatedAt": {
             "format": "date-time",
-            "type": "string"
-          },
-          "sourceId": {
             "type": "string"
           },
           "revision": {
@@ -28156,6 +28334,11 @@
           "agentAccess": {
             "type": "boolean",
             "description": "Agents its owner connected over MCP may change and run it."
+          },
+          "engineName": {
+            "type": "string",
+            "nullable": true,
+            "description": "What that source is called; null when it is gone."
           }
         },
         "required": [
@@ -28165,9 +28348,9 @@
           "mine",
           "inputs",
           "outputs",
+          "sourceId",
           "scheduleEnabled",
           "updatedAt",
-          "sourceId",
           "revision",
           "cells",
           "packages",
@@ -28207,6 +28390,11 @@
           },
           "variables": {
             "type": "object"
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
           },
           "revision": {
             "type": "number",
@@ -28258,6 +28446,7 @@
               "package",
               "variable",
               "secret",
+              "engine",
               "schedule",
               "owner"
             ]
@@ -28437,6 +28626,11 @@
           "variables": {
             "type": "object"
           },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it ran on; missing or null: in Classifyre."
+          },
           "secretNames": {
             "type": "array",
             "items": {
@@ -28549,6 +28743,50 @@
           "enabled"
         ]
       },
+      "WorkflowScanDto": {
+        "type": "object",
+        "properties": {
+          "detectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Built-in detectors as `{ type, enabled, config }`. PII and SECRETS are always on."
+          },
+          "customDetectors": {
+            "description": "Ids of custom detectors.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "Rows looked at in each result, from a random place. Null: every row."
+          }
+        },
+        "required": [
+          "detectors",
+          "customDetectors",
+          "rows"
+        ]
+      },
+      "WorkflowScanStartedDto": {
+        "type": "object",
+        "properties": {
+          "runnerId": {
+            "type": "string",
+            "description": "The scan that was started."
+          }
+        },
+        "required": [
+          "runnerId"
+        ]
+      },
       "WorkflowDraftDto": {
         "type": "object",
         "properties": {
@@ -28578,6 +28816,11 @@
           },
           "variables": {
             "type": "object"
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
           }
         }
       },
@@ -37736,6 +37979,7 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
+                "SPARK_CONNECT",
                 "DATA_PRODUCT",
                 "WORKFLOW"
               ]
@@ -41590,6 +41834,11 @@
           "exportMaxRows": {
             "type": "number"
           },
+          "workflowMaxRows": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rows one read of a workflow may deliver; null: as many as an export."
+          },
           "updatedBy": {
             "type": "string",
             "nullable": true
@@ -41603,7 +41852,8 @@
         "required": [
           "maxRows",
           "timeoutSeconds",
-          "exportMaxRows"
+          "exportMaxRows",
+          "workflowMaxRows"
         ]
       },
       "UpdateDataQuerySettingsDto": {
@@ -41623,6 +41873,13 @@
             "type": "number",
             "minimum": 1,
             "maximum": 10000000
+          },
+          "workflowMaxRows": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 2000000000,
+            "description": "Null: as many as an export."
           }
         }
       },

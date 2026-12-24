@@ -101,6 +101,9 @@ model QueryRun {
   error             Json?
   /// Arrow IPC stream, or the exported file. Dropped with the row when it expires.
   result            Bytes?
+  /// Where the rows are instead, for a workflow's read: a Parquet file in the
+  /// workflow result store, which goes when the workflow's run ends.
+  resultKey         String?        @map("result_key")
   /// Null for rows shown in the app; `xlsx`, `csv` or `parquet` for an export.
   resultFormat      String?        @map("result_format")
   /// Null for a person's query; `quality` for a quality rule's measurement
@@ -260,6 +263,8 @@ model DataQuerySettings {
   timeoutSeconds Int      @default(120) @map("timeout_seconds")
   /// Rows an export (Excel, CSV, Parquet) may hold; Excel stops at 1,048,575.
   exportMaxRows  Int      @default(1000000) @map("export_max_rows")
+  /// Rows one read of a workflow may deliver; null: as many as an export.
+  workflowMaxRows Int?    @map("workflow_max_rows")
   updatedBy      String?  @map("updated_by")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
@@ -296,6 +301,8 @@ model Workflow {
   publishedRunId   String?   @map("published_run_id")
   /// Agents connected over MCP may change and run it. The owner decides.
   agentAccess      Boolean   @default(false) @map("agent_access")
+  /// The source whose Spark runs its code; null runs it here (WF §5b).
+  engineSourceId   String?   @map("engine_source_id")
   createdBy        String?   @map("created_by")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
@@ -305,6 +312,7 @@ model Workflow {
   versions WorkflowVersion[]
 
   @@index([ownerSub])
+  @@index([engineSourceId])
   @@map("workflows")
 }
 
@@ -2009,6 +2017,8 @@ enum AssetType {
   DYNAMICS_365
   ATTIO
   DELTA_SHARING
+  /// Runs the code of workflows; never scanned (docs/prd/WF-workflows.md §5b).
+  SPARK_CONNECT
   /// The built-in source of governed Data Products (RFC-DP-001):
   /// one per workspace, never scanned, never deleted.
   DATA_PRODUCT

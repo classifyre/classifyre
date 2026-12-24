@@ -29,6 +29,7 @@ import {
   valuesIndexJobOptions,
 } from '../correlation/correlation.constants';
 import { ClsService } from 'nestjs-cls';
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
 import { DomainEventsService } from '../events/domain-events.service';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { workspaceDatabaseUrl } from '../tenant-databases';
@@ -126,6 +127,7 @@ import {
   resolveUploadedFileBytes,
   SourceFileStorageService,
 } from '../source-file-storage.service';
+import { withSourcesShown } from '../workflows/engine-results';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
 function asJsonRecord(value: unknown): Record<string, unknown> | null {
@@ -856,6 +858,11 @@ export class CliRunnerService {
     });
     if (!source) {
       throw new NotFoundException(`Source ${sourceId} not found`);
+    }
+    if (isEngineSourceType(source.type)) {
+      throw new BadRequestException(
+        'This source runs the code of workflows: there is nothing to scan.',
+      );
     }
 
     const previousSourceState = await this.normalizeSourceRunStateBeforeClaim(
@@ -2613,12 +2620,14 @@ export class CliRunnerService {
        * Asked for queries only a Job may run (`job_only`) too.
        */
       mayStartJob?: () => Promise<string | null>;
+      /** Never in the query worker, whose slots are for people waiting. */
+      ownJob?: boolean;
     },
   ): Promise<{ output: string; exitCode: number }> {
     // The warm query worker first; a Job (or local process) when it does not
     // take the query (all slots busy, draining, unreachable).
     if (this.queryWorker?.enabled) {
-      const result = await this.queryWorker.run(params);
+      const result = params.ownJob ? null : await this.queryWorker.run(params);
       if (result && !('notTaken' in result)) return result;
       // Jobs only a Job may run (ODBC) count against the same share: they
       // are Jobs all the same (review of 383fd5c4, P6).
@@ -6146,7 +6155,9 @@ export class CliRunnerService {
       ? Math.min(200, Math.max(1, limit))
       : 50;
 
-    const where = this.buildSearchRunnersWhere(request?.filters);
+    const where = this.buildSearchRunnersWhere(
+      await withSourcesShown(this.prisma, request?.filters),
+    );
     const orderBy = this.buildSearchRunnersOrderBy({
       sortBy: page.sortBy,
       sortOrder: page.sortOrder,
@@ -6210,7 +6221,9 @@ export class CliRunnerService {
     windowStart.setUTCDate(windowStart.getUTCDate() - (windowDays - 1));
     windowStart.setUTCHours(0, 0, 0, 0);
 
-    const conditions = this.buildSearchRunnerSqlConditions(request.filters);
+    const conditions = this.buildSearchRunnerSqlConditions(
+      await withSourcesShown(this.prisma, request.filters),
+    );
     const whereClause =
       conditions.length > 0
         ? Prisma.sql`${Prisma.join(conditions, ' AND ')}`

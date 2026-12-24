@@ -55,12 +55,19 @@ class Api {
     path: string,
     body?: unknown,
   ): Promise<{ status: number; body: T }> {
-    const response = await this.request.fetch(`${BASE_URL}/api${path}`, {
-      method,
-      // Signed-in writes must come from the app's own origin.
-      headers: { Origin: BASE_URL, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-      data: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const send = () =>
+      this.request.fetch(`${BASE_URL}/api${path}`, {
+        method,
+        // Signed-in writes must come from the app's own origin.
+        headers: { Origin: BASE_URL, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+        data: body === undefined ? undefined : JSON.stringify(body),
+      });
+    let response = await send();
+    // Access lasts five minutes, longer waits outlive it: renew as the app does.
+    if (response.status() === 401) {
+      const renewed = await this.request.post(`${BASE_URL}/auth/refresh/`, { headers: { Origin: BASE_URL } });
+      if (renewed.ok()) response = await send();
+    }
     const text = await response.text();
     let parsed: unknown = text;
     try {
@@ -313,12 +320,14 @@ test.describe.serial("smoke with sign-in", () => {
   // The scan made the fixture's orders.csv a table asset.
   type CatalogTable = { assetId: string; name: string; sqlName: string; canQuery: boolean };
   type QueryRun = { id: string; status: string; rowCount: number | null; error: { code: string } | null };
-  const fileTable = async (api: Api, file: string) => {
+  const fileTable = async (api: Api, file: string, schema?: string) => {
     const catalog = await api.ok<{ sources: Array<{ tables: CatalogTable[] }> }>(
       "GET",
       `/${SLUG}/data-query/catalog`,
     );
-    const table = catalog.sources.flatMap((s) => s.tables).find((t) => t.name === file);
+    const table = catalog.sources
+      .flatMap((s) => s.tables)
+      .find((t) => (schema ? t.sqlName.endsWith(`.${schema}.${file}`) : t.name === file));
     expect(table, `${file} in the SQL catalog`).toBeTruthy();
     return table!;
   };
@@ -400,6 +409,80 @@ test.describe.serial("smoke with sign-in", () => {
     expect(rows[3]).toMatch(/^February,/);
   });
 
+  // ── Workflows (docs/prd/WF-workflows.md) ────────────────────────────────
+  type WorkflowRun = {
+    id: string;
+    status: string;
+    error: { code: string; message: string } | null;
+  };
+  type Workflow = { id: string; revision: number; canKeepResults: boolean };
+  /** Runs it and waits for the end, the check of its results included. */
+  const runWorkflow = async (api: Api, id: string, kind: "RUN" | "TEST") => {
+    const run = await api.ok<{ id: string }>("POST", `/${SLUG}/workflows/${id}/runs`, { kind });
+    const state = () => api.ok<WorkflowRun>("GET", `/${SLUG}/workflow-runs/${run.id}`);
+    await expect
+      .poll(async () => (await state()).status, { timeout: 12 * 60_000, intervals: [3_000] })
+      .toMatch(/^(SUCCESS|ERROR|CANCELLED)$/);
+    return state();
+  };
+  /** The rows of a query, as lines of CSV with their header. */
+  const csv = async (sql: string) => {
+    const { page, api } = admin;
+    const run = await api.ok<QueryRun>("POST", `/${SLUG}/query-runs`, { sql, format: "csv" });
+    const done = await finished(api, run.id);
+    expect(done.status, JSON.stringify(done.error)).toBe("SUCCESS");
+    const file = await page.request.fetch(`${BASE_URL}/api/${SLUG}/query-runs/${run.id}/result`);
+    return (await file.text()).trim().split(/\r?\n/);
+  };
+  /** A result's name in SQL, once readers may see it. */
+  const resultTable = async (name: string) => {
+    const tables = async () =>
+      (
+        await admin.api.ok<{ sources: Array<{ tables: CatalogTable[] }> }>("GET", `/${SLUG}/data-query/catalog`)
+      ).sources.flatMap((s) => s.tables);
+    await expect
+      .poll(async () => (await tables()).some((t) => t.sqlName.endsWith(`.${name}`) && t.canQuery), {
+        timeout: 60_000,
+        intervals: [2_000],
+      })
+      .toBe(true);
+    return (await tables()).find((t) => t.sqlName.endsWith(`.${name}`))!.sqlName;
+  };
+
+  test("a workflow builds a table that is checked and then queried", async () => {
+    const { page, api } = admin;
+    await page.goto(`/${SLUG}/workflows/new`);
+    await page.locator("#workflow-name").fill(`Regions ${RUN}`);
+    await page.getByTestId("workflow-create").click();
+    await expect(page.getByTestId("workflow-page")).toBeVisible({ timeout: 60_000 });
+    const id = /\/workflows\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+
+    const orders = await ordersTable(api);
+    const workflow = await api.ok<Workflow>("GET", `/${SLUG}/workflows/${id}`);
+    await api.ok("PATCH", `/${SLUG}/workflows/${id}`, {
+      revision: workflow.revision,
+      inputs: [{ name: "orders", assetId: orders.assetId }],
+      outputs: [{ name: "smoke_regions" }],
+      cells: [
+        {
+          id: "main",
+          type: "code",
+          source: [
+            'regions = ctx.sql("SELECT region, count(*) AS orders FROM orders GROUP BY region")',
+            'ctx.write("smoke_regions", regions)',
+          ].join("\n"),
+        },
+      ],
+    });
+    // Without object storage nothing is kept: the code can still be tested.
+    const run = await runWorkflow(api, id, workflow.canKeepResults ? "RUN" : "TEST");
+    expect(run.status, JSON.stringify(run.error)).toBe("SUCCESS");
+    if (!workflow.canKeepResults) return;
+    const rows = await csv(`SELECT region, orders FROM ${await resultTable("smoke_regions")} ORDER BY region`);
+    expect(rows).toHaveLength(4);
+    expect(rows[1]).toMatch(/^north,/);
+  });
+
   test("the source catalogue says what can be queried", async () => {
     const { page } = admin;
     await page.goto(`/${SLUG}/sources/new`);
@@ -449,6 +532,127 @@ test.describe.serial("smoke with sign-in", () => {
       `SELECT format('%I.%I', table_schema, table_name) FROM information_schema.tables WHERE table_schema = '${source}.${schema}' AND table_name = '${relation}'`,
     );
     expect(run(`SELECT count(*) FROM ${name}`)).toBe("6");
+  });
+
+  test("a workflow runs on Spark, with masked rows and only for who may use it", async () => {
+    const address = process.env.SMOKE_SPARK_ADDRESS;
+    test.skip(
+      !address || !process.env.SMOKE_LINEAGE_PG_HOST,
+      "needs the dev stack's Spark and sales database (SMOKE_SPARK_*, set by the seed)",
+    );
+    const { page, api } = admin;
+    const config = (token: string) => ({
+      type: "SPARK_CONNECT",
+      required: { address, spark_version: env("SMOKE_SPARK_VERSION") },
+      masked: { token },
+      optional: {
+        connection: {
+          ca_certificate: Buffer.from(env("SMOKE_SPARK_CA_BASE64"), "base64").toString(),
+        },
+      },
+    });
+
+    // 1. Added like any source. A wrong token is said, the right one works.
+    const spark = await api.ok<{ id: string }>("POST", `/${SLUG}/sources`, {
+      type: "SPARK_CONNECT",
+      name: `Spark ${RUN}`,
+      config: config("not-the-token"),
+    });
+    await page.goto(`/${SLUG}/sources/${spark.id}`);
+    await expect(page.getByTestId("engine-workflows")).toBeVisible({ timeout: 60_000 });
+    const status = page.locator("[data-test-status]");
+    const testConnection = async () => {
+      await page.getByTestId("btn-test-source").click();
+      await expect(status).toHaveAttribute("data-test-status", /^(success|error)$/, { timeout: 5 * 60_000 });
+      const answer = await status.getAttribute("data-test-status");
+      await page.keyboard.press("Escape");
+      return answer;
+    };
+    expect(await testConnection()).toBe("error");
+    await api.ok("PUT", `/${SLUG}/sources/${spark.id}`, { config: config(env("SMOKE_SPARK_TOKEN")) });
+    expect(await testConnection()).toBe("success");
+    // There is nothing to scan in it.
+    expect((await api.call("POST", `/${SLUG}/sources/${spark.id}/runs`)).status).toBe(400);
+
+    // 2. Chosen under "Runs on" while the workflow is made.
+    await page.goto(`/${SLUG}/workflows/new`);
+    await page.locator("#workflow-name").fill(`On Spark ${RUN}`);
+    await page.getByTestId(`runs-on-${spark.id}`).click();
+    await page.getByTestId("workflow-create").click();
+    await expect(page.getByTestId("workflow-page")).toBeVisible({ timeout: 60_000 });
+    const id = /\/workflows\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    const workflow = await api.ok<Workflow & { engineSourceId: string | null }>("GET", `/${SLUG}/workflows/${id}`);
+    expect(workflow.engineSourceId).toBe(spark.id);
+
+    // 3. Personal data is masked before Spark sees it, and the rows come back.
+    const customers = await fileTable(api, "customers", "sales");
+    // Classified by hand: detectors do not take an address under .test for one.
+    await api.ok("PUT", `/${SLUG}/assets/${customers.assetId}/columns/email`, { classification: "personal" });
+    await api.ok("PATCH", `/${SLUG}/workflows/${id}`, {
+      revision: workflow.revision,
+      inputs: [{ name: "customers", assetId: customers.assetId }],
+      outputs: [{ name: "smoke_on_spark" }],
+      cells: [
+        {
+          id: "main",
+          type: "code",
+          source: [
+            'customers = ctx.spark_read("customers")',
+            'clear = customers.filter(customers.email.contains("@example.test")).count()',
+            'print("clear addresses on Spark:", clear)',
+            'ctx.write("smoke_on_spark", ctx.spark.createDataFrame([(customers.count(), clear)], "customers long, clear long"))',
+          ].join("\n"),
+        },
+      ],
+    });
+    const run = await runWorkflow(api, id, "RUN");
+    expect(run.status, JSON.stringify(run.error)).toBe("SUCCESS");
+    expect((await csv(`SELECT customers, clear FROM ${await resultTable("smoke_on_spark")}`))[1]).toBe("40,0");
+    // The token the job was given is nowhere in what it printed.
+    expect(JSON.stringify(run)).not.toContain(env("SMOKE_SPARK_TOKEN"));
+    // The page of the Spark source shows the table, and where it came from.
+    await page.goto(`/${SLUG}/sources/${spark.id}?tab=assets`);
+    await expect(page.getByText("smoke_on_spark").first()).toBeVisible({ timeout: 60_000 });
+    await page.goto(`/${SLUG}/sources/${spark.id}?tab=connections`);
+    await expect(page.locator(".react-flow__node").filter({ hasText: "customers" }).first()).toBeVisible({
+      timeout: 60_000,
+    });
+
+    // 4. In use, so it stays; and its activity says who used it.
+    expect((await api.call("DELETE", `/${SLUG}/sources/${spark.id}`)).status).toBe(409);
+    await page.goto(`/${SLUG}/sources/${spark.id}`);
+    await expect(page.getByTestId("engine-workflows")).toContainText(`On Spark ${RUN}`, { timeout: 60_000 });
+    const used = await api.ok<{ items: Array<{ operation: string }> }>(
+      "GET",
+      `/${SLUG}/audit-events?entityType=sources&entityId=${spark.id}`,
+    );
+    expect(used.items.map((event) => event.operation)).toContain("sources.run-workflow");
+
+    // 5. Somebody who writes workflows but was not given this source: refused.
+    const groups = await api.ok<Array<{ id: string; path: string }>>("GET", `/${SLUG}/access/groups`);
+    const grant = await api.ok<{ id: string }>("POST", `/${SLUG}/access/grants`, {
+      subjectType: "group",
+      subjectId: groups.find((g) => g.path === VIEWERS_GROUP)!.id,
+      roleKey: "code-author",
+    });
+    try {
+      await expect
+        .poll(async () => (await viewer.api.call("GET", `/${SLUG}/workflow-engines`)).status, {
+          timeout: 90_000,
+          intervals: [5_000],
+        })
+        .toBe(200);
+      expect(await viewer.api.ok("GET", `/${SLUG}/workflow-engines`)).toEqual([]);
+      const own = await viewer.api.ok<Workflow>("POST", `/${SLUG}/workflows`, { name: `Viewer's ${RUN}` });
+      const refused = await viewer.api.call("PATCH", `/${SLUG}/workflows/${own.id}`, {
+        revision: own.revision,
+        engineSourceId: spark.id,
+      });
+      expect(refused.status).toBe(400);
+      await viewer.api.ok("DELETE", `/${SLUG}/workflows/${own.id}`);
+    } finally {
+      await api.ok("DELETE", `/${SLUG}/access/grants/${grant.id}`);
+    }
   });
 
   test("a viewer sees the table locked until their group is given data access to it", async () => {

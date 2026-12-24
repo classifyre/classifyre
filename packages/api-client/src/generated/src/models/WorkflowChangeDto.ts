@@ -53,6 +53,7 @@ export const WorkflowChangeDtoWhatEnum = {
     Package: 'package',
     Variable: 'variable',
     Secret: 'secret',
+    Engine: 'engine',
     Schedule: 'schedule',
     Owner: 'owner'
 } as const;

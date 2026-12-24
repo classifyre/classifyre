@@ -383,6 +383,11 @@ ignore_missing_imports = true
 module = ["IPython.*", "matplotlib.*"]
 ignore_missing_imports = true
 
+# Installed when a workflow runs on Spark, in the version of its server.
+[[tool.mypy.overrides]]
+module = ["pyspark.*", "grpc"]
+ignore_missing_imports = true
+
 [[tool.mypy.overrides]]
 module = [
     "bson.*",

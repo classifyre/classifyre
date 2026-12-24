@@ -36,6 +36,8 @@ function setup(
 ) {
   const queries: Sql[] = [];
   const prisma = {
+    // No workflow runs on these sources: each shows only itself.
+    workflow: { findMany: () => Promise.resolve([]) },
     $queryRaw: jest.fn((sql: Sql) => {
       queries.push(sql);
       return Promise.resolve(queries.length === 1 ? groups : second);
@@ -156,7 +158,7 @@ describe('ExploreOverviewService', () => {
     expect(prisma.asset.findMany).not.toHaveBeenCalled();
     expect(assets.buildAssetSearchWhere).not.toHaveBeenCalled();
     expect(queries[0].values).toEqual(
-      expect.arrayContaining(['s1', '%50\\%\\_off%']),
+      expect.arrayContaining([['s1'], '%50\\%\\_off%']),
     );
   });
 

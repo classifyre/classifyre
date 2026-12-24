@@ -265,6 +265,14 @@ export class DataQuerySettingsDto {
   @ApiProperty()
   exportMaxRows: number;
 
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    description:
+      'Rows one read of a workflow may deliver; null: as many as an export.',
+  })
+  workflowMaxRows: number | null;
+
   @ApiPropertyOptional({ nullable: true, type: String })
   updatedBy: string | null;
 
@@ -281,6 +289,15 @@ export class UpdateDataQuerySettingsDto {
 
   @ApiPropertyOptional({ minimum: 1, maximum: 10000000 })
   exportMaxRows?: number;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Number,
+    minimum: 1,
+    maximum: 2000000000,
+    description: 'Null: as many as an export.',
+  })
+  workflowMaxRows?: number | null;
 }
 
 export class CreateQueryRunDto {

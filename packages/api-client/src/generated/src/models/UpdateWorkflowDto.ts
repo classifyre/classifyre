@@ -72,6 +72,12 @@ export interface UpdateWorkflowDto {
      */
     variables?: object;
     /**
+     * The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre.
+     * @type {string}
+     * @memberof UpdateWorkflowDto
+     */
+    engineSourceId?: string | null;
+    /**
      * The revision this changes; refused when it is not the latest.
      * @type {number}
      * @memberof UpdateWorkflowDto
@@ -144,6 +150,7 @@ export function UpdateWorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'outputs': json['outputs'] == null ? undefined : ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'packages': json['packages'] == null ? undefined : json['packages'],
         'variables': json['variables'] == null ? undefined : json['variables'],
+        'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
         'revision': json['revision'],
         'note': json['note'] == null ? undefined : json['note'],
         'name': json['name'] == null ? undefined : json['name'],
@@ -171,6 +178,7 @@ export function UpdateWorkflowDtoToJSONTyped(value?: UpdateWorkflowDto | null, i
         'outputs': value['outputs'] == null ? undefined : ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'packages': value['packages'],
         'variables': value['variables'],
+        'engineSourceId': value['engineSourceId'],
         'revision': value['revision'],
         'note': value['note'],
         'name': value['name'],

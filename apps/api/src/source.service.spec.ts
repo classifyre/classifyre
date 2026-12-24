@@ -44,6 +44,7 @@ describe('SourceService', () => {
         findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
       },
+      workflow: { findMany: jest.fn().mockResolvedValue([]) },
       $executeRaw: jest.fn().mockResolvedValue(0),
       $transaction: jest.fn(),
       ...prismaOverrides,
@@ -388,6 +389,19 @@ describe('SourceService', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
+    it('refuses to delete a Spark source workflows run on, and names them', async () => {
+      const { service } = createService({
+        workflow: {
+          findMany: jest
+            .fn()
+            .mockResolvedValue([{ name: 'Revenue' }, { name: 'Totals' }]),
+        },
+      });
+      await expect(service.assertSourceDeletable('source-1')).rejects.toThrow(
+        'Workflows run on this source: Revenue, Totals.',
+      );
+    });
+
     it('refuses to delete a source with owned assets', async () => {
       const assetCount = jest.fn().mockResolvedValue(2);
       const { service, prisma } = createService({
@@ -494,7 +508,9 @@ describe('SourceService', () => {
 
       expect(groupBy).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] } },
+          where: {
+            type: { notIn: ['DATA_PRODUCT', 'WORKFLOW', 'SPARK_CONNECT'] },
+          },
         }),
       );
       expect(response.totals).toMatchObject({

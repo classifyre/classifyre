@@ -208,6 +208,9 @@ class QueryRequest:
     #: Describe the SQL instead of running it: its output columns and their
     #: column lineage, no rows (a shared dataset being shared, §5.12).
     describe: bool = False
+    #: Deliver the rows as a Parquet file, to the place this answers (a
+    #: workflow's read, WF §5a), instead of in the result itself.
+    upload_url: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> QueryRequest:
@@ -238,6 +241,11 @@ class QueryRequest:
             search_path=[str(p) for p in data.get("searchPath") or [] if isinstance(p, str)],
             mask_salt=str(data.get("maskSalt") or ""),
             describe=data.get("describe") is True,
+            upload_url=(
+                str(data["uploadUrl"])
+                if data.get("delivery") == "file" and data.get("uploadUrl")
+                else None
+            ),
         )
 
 
@@ -258,6 +266,8 @@ class QueryResult:
     #: What reading each connector table cost (QC §5.3): table, requests,
     #: rows, filters sent, ms, scans.
     scans: list[dict[str, Any]] = field(default_factory=list)
+    #: The rows on disk, while the session is open (``upload_url``).
+    file: Path | None = None
 
 
 @dataclass
@@ -896,6 +906,47 @@ class QuerySession:
             },
         )
 
+    def _to_file(self, conn: Any, sql: str) -> QueryResult:
+        """Every row as a Parquet file. A result over the limit is an error:
+        a workflow must not go on with part of a table."""
+        import pyarrow.parquet as pq
+
+        path = Path(self._spill_path) / "rows.parquet"
+        cap = int(self.request.max_rows)
+        # One row more than the limit says whether there are more; the footer
+        # knows how many there are, so the query runs once.
+        conn.execute(
+            f"COPY (SELECT {_file_columns(conn, sql)} FROM ({sql}) AS __result "
+            f"LIMIT {cap + 1}) TO '{path}' (FORMAT parquet, COMPRESSION zstd)"
+        )
+        footer = pq.read_metadata(path)
+        if footer.num_rows > cap:
+            raise QueryRefusedError(
+                f"This read has more than {cap:,} rows, the most a workflow may read here. "
+                "Filter or aggregate it with ctx.sql, or ask an administrator to raise the limit.",
+                "result_too_large",
+            )
+        size, most = path.stat().st_size, self.request.max_result_bytes
+        if size > most:
+            raise QueryRefusedError(
+                f"This read is {size // 1_000_000:,} MB as a file, more than the "
+                f"{most // 1_000_000:,} MB a workflow may read at once: "
+                "select fewer rows or columns.",
+                "result_too_large",
+            )
+        return QueryResult(
+            arrow=b"",
+            row_count=footer.num_rows,
+            truncated=False,
+            truncated_reason=None,
+            columns=[
+                {"name": f.name, "type": str(f.type)} for f in footer.schema.to_arrow_schema()
+            ],
+            media_type=EXPORT_FORMATS["parquet"],
+            export_format="file",
+            file=path,
+        )
+
     def run(self) -> QueryResult:
         if self.request.describe:
             return self.describe()
@@ -952,7 +1003,9 @@ class QuerySession:
                         self._sticky.mark_locked()
                 elif self._sticky is not None:
                     self._sticky.record_reuse()
-                if self.request.export_format:
+                if self.request.upload_url:
+                    exported = self._to_file(conn, validated.sql)
+                elif self.request.export_format:
                     exported = self._export(conn, validated.sql)
                 else:
                     limit = int(self.request.max_rows) + 1
@@ -969,7 +1022,7 @@ class QuerySession:
                     raise failed from None
                 raise
         executed = time.monotonic()
-        if self.request.export_format:
+        if self.request.upload_url or self.request.export_format:
             result = exported
         else:
             result = _to_result(table, self.request.max_rows, self.request.max_result_bytes)
@@ -1041,6 +1094,28 @@ def _export_columns(conn: Any, sql: str, fmt: str) -> str:
             columns.append(f"left({ident}, {XLSX_MAX_CELL_CHARS}) AS {ident}")
         else:
             columns.append(ident)
+    return ", ".join(columns) or "*"
+
+
+#: Types a Parquet file would hold as something else: a sum over whole numbers
+#: (HUGEINT) as a rounded one, a time span as raw bytes. They become what the
+#: same read returns as Arrow (:func:`_js_safe`).
+_FILE_CASTS = {
+    "HUGEINT": "DECIMAL(38, 0)",
+    "INTERVAL": "VARCHAR",
+    "UUID": "VARCHAR",
+    "TIME": "VARCHAR",
+    "TIME WITH TIME ZONE": "VARCHAR",
+}
+
+
+def _file_columns(conn: Any, sql: str) -> str:
+    described = conn.execute(f"DESCRIBE SELECT * FROM ({sql}) AS __result").fetchall()
+    columns = []
+    for name, kind, *_ in described:
+        ident = quote_identifier(str(name))
+        cast = _FILE_CASTS.get(str(kind).upper())
+        columns.append(f"CAST({ident} AS {cast}) AS {ident}" if cast else ident)
     return ", ".join(columns) or "*"
 
 

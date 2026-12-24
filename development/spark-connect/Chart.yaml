@@ -1,0 +1,5 @@
+apiVersion: v2
+name: spark-connect
+description: One small Spark Connect server behind TLS and a token, for testing workflows that run on Spark on the dev stack
+version: 0.1.0
+appVersion: "4.3.0"

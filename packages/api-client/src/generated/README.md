@@ -583,10 +583,14 @@ All URIs are relative to *http://localhost*
 *WorkflowsApi* | [**workflowsControllerCreate**](docs/WorkflowsApi.md#workflowscontrollercreate) | **POST** /workflows | Create a workflow
 *WorkflowsApi* | [**workflowsControllerGet**](docs/WorkflowsApi.md#workflowscontrollerget) | **GET** /workflows/{id} | One workflow with its code
 *WorkflowsApi* | [**workflowsControllerList**](docs/WorkflowsApi.md#workflowscontrollerlist) | **GET** /workflows | Workflows of this workspace
+*WorkflowsApi* | [**workflowsControllerListEngines**](docs/WorkflowsApi.md#workflowscontrollerlistengines) | **GET** /workflow-engines | Spark sources you may run workflows on
 *WorkflowsApi* | [**workflowsControllerRemove**](docs/WorkflowsApi.md#workflowscontrollerremove) | **DELETE** /workflows/{id} | Delete your workflow and its results
 *WorkflowsApi* | [**workflowsControllerRestore**](docs/WorkflowsApi.md#workflowscontrollerrestore) | **POST** /workflows/{id}/versions/{revision}/restore | Put back an earlier version, as a new one
 *WorkflowsApi* | [**workflowsControllerRun**](docs/WorkflowsApi.md#workflowscontrollerrun) | **GET** /workflow-runs/{runId} | One run
 *WorkflowsApi* | [**workflowsControllerRuns**](docs/WorkflowsApi.md#workflowscontrollerruns) | **GET** /workflows/{id}/runs | Runs of a workflow, newest first
+*WorkflowsApi* | [**workflowsControllerSaveScanSettings**](docs/WorkflowsApi.md#workflowscontrollersavescansettings) | **PUT** /workflows/{id}/scan | Choose the detectors that read the results of your workflow
+*WorkflowsApi* | [**workflowsControllerScanResults**](docs/WorkflowsApi.md#workflowscontrollerscanresults) | **POST** /workflows/{id}/scan | Scan the published results of your workflow again
+*WorkflowsApi* | [**workflowsControllerScanSettings**](docs/WorkflowsApi.md#workflowscontrollerscansettings) | **GET** /workflows/{id}/scan | How the results of a workflow are scanned
 *WorkflowsApi* | [**workflowsControllerStart**](docs/WorkflowsApi.md#workflowscontrollerstart) | **POST** /workflows/{id}/runs | Run your workflow, test it, or run one cell
 *WorkflowsApi* | [**workflowsControllerState**](docs/WorkflowsApi.md#workflowscontrollerstate) | **GET** /workflows/{id}/state | Its latest version and run, for an open page
 *WorkflowsApi* | [**workflowsControllerTakeOver**](docs/WorkflowsApi.md#workflowscontrollertakeover) | **POST** /workflows/{id}/take-over | Become the owner of a workflow
@@ -1333,6 +1337,7 @@ All URIs are relative to *http://localhost*
 - [WorkflowDetailDto](docs/WorkflowDetailDto.md)
 - [WorkflowDraftDto](docs/WorkflowDraftDto.md)
 - [WorkflowDto](docs/WorkflowDto.md)
+- [WorkflowEngineDto](docs/WorkflowEngineDto.md)
 - [WorkflowInputDto](docs/WorkflowInputDto.md)
 - [WorkflowLatestRunDto](docs/WorkflowLatestRunDto.md)
 - [WorkflowOutputDto](docs/WorkflowOutputDto.md)
@@ -1344,6 +1349,8 @@ All URIs are relative to *http://localhost*
 - [WorkflowRunKind](docs/WorkflowRunKind.md)
 - [WorkflowRunOutputDto](docs/WorkflowRunOutputDto.md)
 - [WorkflowRunStatus](docs/WorkflowRunStatus.md)
+- [WorkflowScanDto](docs/WorkflowScanDto.md)
+- [WorkflowScanStartedDto](docs/WorkflowScanStartedDto.md)
 - [WorkflowSnapshotDto](docs/WorkflowSnapshotDto.md)
 - [WorkflowSnapshotScheduleDto](docs/WorkflowSnapshotScheduleDto.md)
 - [WorkflowStateDto](docs/WorkflowStateDto.md)

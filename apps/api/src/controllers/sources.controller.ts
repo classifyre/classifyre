@@ -77,6 +77,7 @@ import { SourceFilesService } from '../source-files.service';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { SourceConfigInterceptor } from '../identity/source-config-access';
 import { AccessArea, Requires } from '../identity/access.decorators';
+import { ENGINE_SOURCE_TYPES } from '@workspace/schemas/engine-sources';
 
 @UseInterceptors(SourceConfigInterceptor)
 @AccessArea({ view: 'source.view', change: 'source.manage' })
@@ -305,9 +306,13 @@ export class SourcesController {
       );
     }
 
+    // Spark is neither scanned nor sampled, and one in a selection would
+    // refuse the change for all the others.
+    const scanned = { NOT: { type: { in: [...ENGINE_SOURCE_TYPES] } } };
     return hasIds
-      ? { id: { in: dto.ids } }
+      ? { ...scanned, id: { in: dto.ids } }
       : {
+          ...scanned,
           ...(dto.filters?.search
             ? {
                 name: {

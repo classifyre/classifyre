@@ -18,6 +18,7 @@ export type VersionPart =
   | "package"
   | "variable"
   | "secret"
+  | "engine"
   | "schedule";
 
 export interface CellDiff {
@@ -56,6 +57,7 @@ export function snapshotOfWorkflow(workflow: WorkflowDetailDto): Snapshot {
     packages: workflow.packages,
     variables: workflow.variables,
     secretNames: workflow.secretNames,
+    engineSourceId: workflow.engineSourceId ?? null,
     schedule:
       workflow.scheduleEnabled && workflow.scheduleCron
         ? {
@@ -74,7 +76,10 @@ export function afterRestoring(version: Snapshot, now: Snapshot): Snapshot {
   return { ...version, secretNames: now.secretNames, schedule: now.schedule };
 }
 
-/** Everything of a snapshot beside its cells, as text by name. */
+/**
+ * Everything of a snapshot beside its cells, as text by name. `tableName` is
+ * asked for the Spark source it runs on as well.
+ */
 function partsOf(
   snapshot: Snapshot | null,
   tableName: (assetId: string) => string,
@@ -102,6 +107,9 @@ function partsOf(
   }
   // Only that there is one: its value is never kept with a version.
   for (const name of snapshot.secretNames) put("secret", "", name);
+  if (snapshot.engineSourceId) {
+    put("engine", tableName(snapshot.engineSourceId));
+  }
   if (snapshot.schedule) {
     const { cron, timezone } = snapshot.schedule;
     put("schedule", `${cron} (${timezone})`);
@@ -117,6 +125,7 @@ const ORDER: VersionPart[] = [
   "package",
   "variable",
   "secret",
+  "engine",
   "schedule",
 ];
 

@@ -18,6 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..utils.file_transfer import TransferError
 from ..utils.process_secrets import consume_request_file
 from ..utils.redaction import (
     ENCRYPTED_CONFIG_PATHS,
@@ -151,6 +152,11 @@ def run_query(
     try:
         with QuerySession(request, sticky=sticky) as session:
             result = session.run()
+            if result.file is not None:
+                # Before the session ends, which deletes the file.
+                size = _deliver_file(request, result.file)
+    except TransferError as exc:
+        return error_payload("no_result", str(exc)), None
     except QueryRefusedError as exc:
         return error_payload(exc.code, redact(str(exc))), None
     except QueryTimeoutError as exc:
@@ -187,13 +193,40 @@ def run_query(
         "columns": result.columns,
         "timings": result.timings,
         "tables": result.tables,
-        "bytes": len(result.arrow),
+        "bytes": size if result.file is not None else len(result.arrow),
         "format": result.export_format or "arrow",
         "mediaType": result.media_type,
     }
     if result.scans:
         payload["scans"] = result.scans
-    return payload, result
+    # A delivered file is in place already: only what it is goes to the API.
+    return payload, None if result.file is not None else result
+
+
+def _deliver_file(request: QueryRequest, file: Path) -> int:
+    """Upload the rows to the one place the API names for this run."""
+    import requests
+
+    from ..utils.file_transfer import put_file
+
+    size = file.stat().st_size
+
+    def target() -> dict[str, Any]:
+        response = requests.post(
+            str(request.upload_url),
+            json={"bytes": size},
+            headers={TOKEN_HEADER: request.callback_token or ""},
+            timeout=(10, 60),
+        )
+        if response.status_code >= 500:
+            raise requests.ConnectionError(f"HTTP {response.status_code}")
+        if response.status_code >= 400:
+            raise TransferError(f"The API gave no place for the rows: HTTP {response.status_code}.")
+        place = response.json()
+        return place if isinstance(place, dict) else {}
+
+    put_file(target, file)
+    return size
 
 
 def run_query_command(path: str | None) -> int:

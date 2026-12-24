@@ -28,6 +28,7 @@ export const WORKFLOW_PARTS = [
   'package',
   'variable',
   'secret',
+  'engine',
   'schedule',
   'owner',
 ] as const;
@@ -50,6 +51,7 @@ type Versioned = Pick<
   | 'outputs'
   | 'packages'
   | 'variables'
+  | 'engineSourceId'
   | 'secrets'
   | 'scheduleEnabled'
   | 'scheduleCron'
@@ -65,6 +67,7 @@ export function snapshotOf(workflow: Versioned): WorkflowSnapshot {
     outputs: workflow.outputs as unknown as WorkflowOutput[],
     packages: workflow.packages as unknown as string[],
     variables: workflow.variables as Record<string, string>,
+    engineSourceId: workflow.engineSourceId ?? null,
     secretNames: Object.keys((workflow.secrets ?? {}) as object).sort(),
     schedule: workflow.scheduleEnabled
       ? {
@@ -151,6 +154,10 @@ export function changesBetween(
     ...named('variable', variables(before), variables(after)),
     ...named('secret', secrets(before), secrets(after)),
   );
+  // Versions from before the choice existed ran here, which is null too.
+  if ((before.engineSourceId ?? null) !== (after.engineSourceId ?? null)) {
+    changes.push({ what: 'engine', change: 'changed' });
+  }
   if (JSON.stringify(before.schedule) !== JSON.stringify(after.schedule)) {
     changes.push({
       what: 'schedule',

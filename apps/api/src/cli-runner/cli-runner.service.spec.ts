@@ -1252,6 +1252,25 @@ describe('CliRunnerService', () => {
     });
   });
 
+  it('refuses to scan a source that runs the code of workflows', async () => {
+    const { service, prisma } = createService();
+    const create = jest.fn();
+    prisma.$transaction.mockImplementation((callback: any) =>
+      callback({
+        source: {
+          findUnique: jest
+            .fn()
+            .mockResolvedValue({ id: 'source-1', type: 'SPARK_CONNECT' }),
+        },
+        runner: { create },
+      }),
+    );
+    await expect(service.startRun('source-1')).rejects.toThrow(
+      'there is nothing to scan',
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('rejects startRun when source already has a running scan', async () => {
     const { service, prisma } = createService();
     prisma.$transaction.mockImplementation((callback: any) => {

@@ -37,6 +37,7 @@ describe('WorkflowRunCallbackController', () => {
       read: jest.fn().mockResolvedValue({ id: 'q-1' }),
       readState: jest.fn().mockResolvedValue({ status: 'SUCCESS' }),
       readResult: jest.fn().mockResolvedValue(Buffer.from('arrow')),
+      outputTarget: jest.fn().mockResolvedValue({ url: 'https://s3' }),
       stage: jest.fn().mockResolvedValue(undefined),
       finish: jest.fn().mockResolvedValue(undefined),
     };
@@ -54,7 +55,8 @@ describe('WorkflowRunCallbackController', () => {
     () => controller.read(RUN, 't', { input: 'orders' }),
     () => controller.readState(RUN, 'q-1', 't'),
     () => controller.readResult(RUN, 'q-1', 't', reply() as never),
-    () => controller.stage(RUN, 'totals', 't', '{}', Buffer.from('')),
+    () => controller.outputTarget(RUN, 'totals', 't', { bytes: 9 }),
+    () => controller.stage(RUN, 'totals', 't', { bytes: 9 }),
     () => controller.result(RUN, 't', { status: 'success' }),
   ];
 
@@ -64,7 +66,7 @@ describe('WorkflowRunCallbackController', () => {
       await expect(call()).rejects.toThrow('no token');
     }
     const { authenticate, ...others } = runs;
-    expect(authenticate).toHaveBeenCalledTimes(5);
+    expect(authenticate).toHaveBeenCalledTimes(6);
     for (const other of Object.values(others)) {
       expect(other).not.toHaveBeenCalled();
     }
@@ -75,12 +77,8 @@ describe('WorkflowRunCallbackController', () => {
     for (const call of calls(controller)) await call();
     expect(runs.authenticate).toHaveBeenCalledWith(RUN, 't');
     expect(runs.read).toHaveBeenCalledWith(run, { input: 'orders' });
-    expect(runs.stage).toHaveBeenCalledWith(
-      run,
-      'totals',
-      Buffer.from(''),
-      '{}',
-    );
+    expect(runs.outputTarget).toHaveBeenCalledWith(run, 'totals', { bytes: 9 });
+    expect(runs.stage).toHaveBeenCalledWith(run, 'totals', { bytes: 9 });
     expect(runs.finish).toHaveBeenCalledWith(RUN, { status: 'success' });
   });
 });

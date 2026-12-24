@@ -65,6 +65,7 @@ class AssetType(StrEnum):
     HUBSPOT = 'HUBSPOT'
     DYNAMICS_365 = 'DYNAMICS_365'
     ATTIO = 'ATTIO'
+    SPARK_CONNECT = 'SPARK_CONNECT'
 
 
 class DetectorType(StrEnum):
@@ -2123,6 +2124,7 @@ class Type(StrEnum):
     HUBSPOT = 'HUBSPOT'
     DYNAMICS_365 = 'DYNAMICS_365'
     ATTIO = 'ATTIO'
+    SPARK_CONNECT = 'SPARK_CONNECT'
 
 
 class Neo4jRequired(BaseModel):
@@ -2626,6 +2628,7 @@ class Type18(StrEnum):
     HUBSPOT = 'HUBSPOT'
     DYNAMICS_365 = 'DYNAMICS_365'
     ATTIO = 'ATTIO'
+    SPARK_CONNECT = 'SPARK_CONNECT'
 
 
 class KafkaSecurityProtocol(StrEnum):
@@ -2915,6 +2918,80 @@ class OpenSearchOptional(BaseModel):
     )
     connection: SearchEngineOptionalConnection | None = None
     scope: SearchEngineOptionalScope | None = None
+
+
+class SparkConnectRequired(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    address: str = Field(
+        ...,
+        description='Host and port of the Spark Connect server, e.g. spark.company.com:443. Without a port, 443 with TLS and 15002 without.',
+        pattern='^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$',
+    )
+    spark_version: str = Field(
+        ...,
+        description='Spark version of the server, e.g. 4.3.0. Workflows use the client of this version. Spark 4.0 or newer.',
+        pattern='^4\\.[0-9]{1,2}\\.[0-9]{1,2}$',
+    )
+
+
+class SparkConnectMasked(BaseModel):
+    """
+    The sign-in of the Spark server. The code of every workflow that runs on this Spark can read it, so use a service account that may only compute: one that cannot read your raw tables.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    token: str | None = Field(
+        None,
+        description='Access token, sent as Authorization: Bearer. For Databricks a personal access token. Needs TLS.',
+    )
+
+
+class SparkConnectOptionalConnection(BaseModel):
+    """
+    How to reach the Spark server.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    use_tls: bool | None = Field(
+        True,
+        description='Encrypt the connection. Without it anyone on the network path can read the data sent to Spark, and a token is refused.',
+    )
+    ca_certificate: str | None = Field(
+        None,
+        description="PEM-encoded CA certificate that signed the server's certificate. Only for a private or self-signed CA.",
+    )
+    databricks_cluster_id: str | None = Field(
+        None,
+        description='Databricks only: the cluster to run on, e.g. 0123-456789-abcdefgh',
+        pattern='^[A-Za-z0-9-]{1,64}$',
+    )
+
+
+class SparkConnectOptional(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    connection: SparkConnectOptionalConnection | None = None
+
+
+class SparkConnectInput(BaseModel):
+    """
+    A Spark server that runs the code of workflows (docs/prd/WF-workflows.md §5b). It is never scanned, so it has no sampling, detectors or schedule.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['SPARK_CONNECT']
+    required: SparkConnectRequired
+    masked: SparkConnectMasked | None = None
+    optional: SparkConnectOptional | None = None
 
 
 class NoAuthentication4(BaseModel):
@@ -6561,6 +6638,7 @@ class SourceInput(
         | HubSpotInput
         | Dynamics365Input
         | AttioInput
+        | SparkConnectInput
     ]
 ):
     root: (
@@ -6606,6 +6684,7 @@ class SourceInput(
         | HubSpotInput
         | Dynamics365Input
         | AttioInput
+        | SparkConnectInput
     ) = Field(
         ...,
         description='Merged configuration schema with all source types and common definitions',

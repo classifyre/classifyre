@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { ScanLine, Search, SquareTerminal } from "lucide-react";
+import { Code2, ScanLine, Search, SquareTerminal } from "lucide-react";
 import { Badge } from "./badge";
 import { Button } from "./button";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
 import { SourceIcon } from "./source-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
 import { cn } from "@workspace/ui/lib/utils";
 import {
@@ -28,6 +29,9 @@ export interface SourceCatalogCopy {
   queryableHint: string;
   scanOnly: string;
   scanOnlyHint: string;
+  /** One that is not read at all: workflows run their code on it. */
+  runsCode: string;
+  runsCodeHint: string;
 }
 
 const DEFAULT_COPY: SourceCatalogCopy = {
@@ -43,7 +47,17 @@ const DEFAULT_COPY: SourceCatalogCopy = {
   scanOnly: "Scan only",
   scanOnlyHint:
     "Classifyre scans this source. It cannot be queried with SQL yet.",
+  runsCode: "Runs code",
+  runsCodeHint:
+    "Workflows run their code here. Classifyre neither scans nor queries it.",
 };
+
+function useOf(type: string, text: SourceCatalogCopy) {
+  if (isEngineSourceType(type)) return [text.runsCode, text.runsCodeHint];
+  return isQueryableSourceType(type)
+    ? [text.queryable, text.queryableHint]
+    : [text.scanOnly, text.scanOnlyHint];
+}
 
 type SourceCatalogProps = {
   entries: SourceCatalogEntry[];
@@ -87,7 +101,7 @@ export function SourceCatalog({
   emptyDescription = "Try a different keyword like SQL, BI, web, or chat.",
   copy,
 }: SourceCatalogProps) {
-  const text = { ...DEFAULT_COPY, ...copy };
+  const text = React.useMemo(() => ({ ...DEFAULT_COPY, ...copy }), [copy]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
@@ -104,13 +118,13 @@ export function SourceCatalog({
         entry.type,
         categoryMeta.label,
         categoryMeta.description,
-        isQueryableSourceType(entry.type) ? text.queryable : text.scanOnly,
+        useOf(entry.type, text)[0],
         ...entry.keywords,
       ].join(" ");
 
       return searchable.toLowerCase().includes(normalizedSearch);
     });
-  }, [entries, normalizedSearch, text.queryable, text.scanOnly]);
+  }, [entries, normalizedSearch, text]);
 
   const groupedEntries = React.useMemo(
     () => toGroupedEntries(filteredEntries),
@@ -199,6 +213,7 @@ export function SourceCatalog({
                   <CardContent className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-3">
                     {categoryEntries.map((entry) => {
                       const queryable = isQueryableSourceType(entry.type);
+                      const [use, useHint] = useOf(entry.type, text);
                       const sharedClassName = cn(
                         "group text-left rounded-[6px]",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
@@ -222,16 +237,16 @@ export function SourceCatalog({
                                   data-testid={`source-query-${entry.type}`}
                                   data-queryable={queryable}
                                 >
-                                  <QueryMark queryable={queryable} />
-                                  <span className="sr-only">
-                                    {queryable ? text.queryable : text.scanOnly}
-                                  </span>
+                                  {isEngineSourceType(entry.type) ? (
+                                    <Code2 className="size-4 text-muted-foreground" aria-hidden />
+                                  ) : (
+                                    <QueryMark queryable={queryable} />
+                                  )}
+                                  <span className="sr-only">{use}</span>
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
-                                {queryable
-                                  ? text.queryableHint
-                                  : text.scanOnlyHint}
+                                {useHint}
                               </TooltipContent>
                             </Tooltip>
                           </div>

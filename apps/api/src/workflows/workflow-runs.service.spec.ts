@@ -3,16 +3,14 @@ import { ConflictException } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { errorOf, WorkflowRunsService } from './workflow-runs.service';
 import { WorkflowRefused } from './workflow-identity.service';
+import { UploadRefused } from './workflow-result.store';
 
 const TOKEN = 'the-token';
-const PARQUET = Buffer.concat([
-  Buffer.from('PAR1'),
-  Buffer.alloc(16),
-  Buffer.from('PAR1'),
-]);
-const META = Buffer.from(
-  JSON.stringify({ rowCount: 2, columns: [{ name: 'id', type: 'BIGINT' }] }),
-).toString('base64');
+const STAGED = {
+  bytes: 24,
+  rowCount: 2,
+  columns: [{ name: 'id', type: 'BIGINT' }],
+};
 
 const workflow = {
   id: 'wf',
@@ -134,11 +132,14 @@ function setup(row: ReturnType<typeof run>) {
   };
   const store = {
     enabled: true,
-    put: jest.fn().mockResolvedValue(undefined),
+    accept: jest.fn().mockResolvedValue(undefined),
+    uploadTarget: jest.fn().mockResolvedValue({ url: 'https://s3/put' }),
+    link: jest.fn().mockResolvedValue('https://s3/get'),
     deletePrefix: jest.fn().mockResolvedValue(undefined),
   };
   const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
   const pause = { isPaused: jest.fn().mockResolvedValue(false) };
+  const engines = { connection: jest.fn() };
   const service = new WorkflowRunsService(
     prisma as never,
     { get: () => 'ns' } as never,
@@ -156,9 +157,11 @@ function setup(row: ReturnType<typeof run>) {
     { decryptString: (value: string) => value } as never,
     notifications as never,
     pause as never,
+    engines as never,
   );
   return {
     service,
+    engines,
     row,
     prisma,
     who,
@@ -169,6 +172,88 @@ function setup(row: ReturnType<typeof run>) {
     updates,
   };
 }
+
+describe('where a run goes', () => {
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  const definition = {
+    cells: [{ id: 'main', type: 'code' as const, source: 'print(1)' }],
+    inputs: [],
+    outputs: [{ name: 'totals' }],
+    packages: [],
+    variables: {},
+  };
+  const workflow = (engineSourceId: string | null) =>
+    ({
+      id: 'w',
+      ownerSub: 'ann',
+      revision: 1,
+      ...definition,
+      engineSourceId,
+    }) as never;
+
+  it('hands the sign-in of its Spark source to the job, asked for as the owner', async () => {
+    const { service, engines, who, cliRunner, row } = setup(run());
+    const spark = { address: 'spark:443', version: '4.3.0', token: 't' };
+    let asOwner = false;
+    who.asOwner.mockImplementation(async (_w: unknown, work: () => unknown) => {
+      asOwner = true;
+      const answer = await work();
+      asOwner = false;
+      return answer;
+    });
+    engines.connection.mockImplementation(() => {
+      expect(asOwner).toBe(true);
+      return Promise.resolve(spark);
+    });
+    cliRunner.runWorkflowExecution.mockResolvedValue({
+      output: '',
+      exitCode: 1,
+    });
+    await service.start(workflow('spark-1'), {
+      kind: 'RUN',
+      triggeredBy: null,
+    });
+    await flush();
+    expect(engines.connection).toHaveBeenCalledWith(
+      'spark-1',
+      expect.objectContaining({ id: expect.any(String) }),
+    );
+    expect(
+      cliRunner.runWorkflowExecution.mock.calls[0][0].request.workflow.spark,
+    ).toEqual(spark);
+    // What is kept of a run names the place, never its sign-in.
+    expect(JSON.stringify(row.snapshot)).toContain('spark-1');
+    expect(JSON.stringify(row.snapshot)).not.toContain('spark:443');
+  });
+
+  it('starts no job when the owner may not use the source', async () => {
+    const { service, engines, cliRunner, row } = setup(run());
+    engines.connection.mockRejectedValue(
+      new WorkflowRefused('The owner has no query access.'),
+    );
+    await service.start(workflow('spark-1'), {
+      kind: 'RUN',
+      triggeredBy: null,
+    });
+    await flush();
+    expect(cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+    expect(row).toMatchObject({ status: 'ERROR', error: { code: 'refused' } });
+  });
+
+  it('asks for no sign-in when it runs here', async () => {
+    const { service, engines, cliRunner } = setup(run());
+    cliRunner.runWorkflowExecution.mockResolvedValue({
+      output: '',
+      exitCode: 1,
+    });
+    await service.start(workflow(null), { kind: 'RUN', triggeredBy: null });
+    await flush();
+    expect(engines.connection).not.toHaveBeenCalled();
+    expect(
+      cliRunner.runWorkflowExecution.mock.calls[0][0].request.workflow,
+    ).not.toHaveProperty('spark');
+  });
+});
 
 describe('the token of a run', () => {
   it('opens its own run while that goes on', async () => {
@@ -247,6 +332,42 @@ describe('reads', () => {
     ).resolves.toEqual({ status: 'SUCCESS' });
   });
 
+  it('delivers the rows as a file, except to a test run', async () => {
+    const real = setup(run());
+    real.queries.createForWorkflow.mockResolvedValue({ runId: 'q', rules: [] });
+    await real.service.read(real.row as never, { input: 'orders' });
+    expect(real.queries.createForWorkflow).toHaveBeenCalledWith(
+      expect.objectContaining({ deliverTo: 'ns/wf/run/reads' }),
+    );
+    const test = setup(run({ kind: 'TEST' }));
+    test.queries.createForWorkflow.mockResolvedValue({ runId: 'q', rules: [] });
+    await test.service.read(test.row as never, { input: 'orders' });
+    expect(test.queries.createForWorkflow.mock.calls[0][0]).not.toHaveProperty(
+      'deliverTo',
+    );
+  });
+
+  it('answers with a link to the file, and tells busy from failed', async () => {
+    const reads = [{ queryRunId: 'q', rules: [] }];
+    const { service, prisma, row } = setup(run({ reads }));
+    prisma.queryRun.findUnique.mockResolvedValue({
+      status: 'SUCCESS',
+      truncated: false,
+      resultKey: 'ns/wf/run/reads/q.parquet',
+    });
+    await expect(service.readState(row as never, 'q')).resolves.toEqual({
+      status: 'SUCCESS',
+      file: 'https://s3/get',
+    });
+    prisma.queryRun.findUnique.mockResolvedValue({
+      status: 'ERROR',
+      error: { code: 'busy', message: 'All jobs are taken.' },
+    });
+    await expect(service.readState(row as never, 'q')).resolves.toMatchObject({
+      status: 'BUSY',
+    });
+  });
+
   it('hands out no read of another run', async () => {
     const { service, row } = setup(run());
     await expect(service.readResult(row as never, 'q')).rejects.toThrow(
@@ -256,22 +377,64 @@ describe('reads', () => {
 });
 
 describe('staging', () => {
-  it('keeps a declared output of a real run', async () => {
+  it('takes a declared output of a real run away from where code can write', async () => {
     const { service, store, row } = setup(run());
-    await service.stage(row as never, 'totals', PARQUET, META);
-    expect(store.put).toHaveBeenCalledWith('ns/wf/run/totals.parquet', PARQUET);
+    await expect(
+      service.outputTarget(row as never, 'totals', { bytes: 24 }),
+    ).resolves.toEqual({ url: 'https://s3/put' });
+    const [uploadKey] = store.uploadTarget.mock.calls[0];
+    await service.stage(row as never, 'totals', STAGED);
+    await service.stage(row as never, 'totals', STAGED);
+    const [first, second] = store.accept.mock.calls;
+    expect(first).toEqual([
+      uploadKey,
+      expect.stringMatching(/^ns\/wf\/run\/totals-[0-9a-f-]{36}\.parquet$/),
+      24,
+    ]);
+    // A late file never replaces one that was checked.
+    expect(second[1]).not.toBe(first[1]);
+  });
+
+  it('counts for nothing once the run has ended', async () => {
+    const { service, prisma, row } = setup(run());
+    prisma.$executeRaw.mockResolvedValue(0);
+    await expect(service.stage(row as never, 'totals', STAGED)).rejects.toThrow(
+      'has ended',
+    );
+  });
+
+  it('answers the same call again when its first answer got lost', async () => {
+    const outputs = [{ name: 'totals', key: 'k', bytes: 24 }];
+    const { service, store, row } = setup(run({ outputs }));
+    store.accept.mockRejectedValue(new UploadRefused('never arrived'));
+    await expect(
+      service.stage(row as never, 'totals', STAGED),
+    ).resolves.toBeUndefined();
+  });
+
+  it('says what is wrong with an uploaded file', async () => {
+    const { service, store, row } = setup(run());
+    store.accept.mockRejectedValue(new UploadRefused('Not a Parquet file.'));
+    await expect(service.stage(row as never, 'totals', STAGED)).rejects.toThrow(
+      'totals: Not a Parquet file.',
+    );
   });
 
   it.each([
-    ['an undeclared output', run(), 'other', PARQUET],
-    ['an output of a test run', run({ kind: 'TEST' }), 'totals', PARQUET],
-    ['a file that is no Parquet', run(), 'totals', Buffer.from('id\n1\n2\n3')],
-  ])('refuses %s', async (_name, row, name, body) => {
+    ['an undeclared output', run(), 'other', 24],
+    ['an output of a test run', run({ kind: 'TEST' }), 'totals', 24],
+    ['a file larger than a table may be', run(), 'totals', 6_000_000_000],
+    ['a file of no size', run(), 'totals', undefined],
+  ])('refuses %s', async (_name, row, name, bytes) => {
     const { service, store } = setup(row);
     await expect(
-      service.stage(row as never, name, body, META),
+      service.stage(row as never, name, { ...STAGED, bytes }),
     ).rejects.toThrow();
-    expect(store.put).not.toHaveBeenCalled();
+    await expect(
+      service.outputTarget(row as never, name, { bytes }),
+    ).rejects.toThrow();
+    expect(store.accept).not.toHaveBeenCalled();
+    expect(store.uploadTarget).not.toHaveBeenCalled();
   });
 });
 
@@ -304,7 +467,11 @@ describe('the end of a run', () => {
       status: 'ERROR',
       error: { code: 'missing_output' },
     });
-    expect(store.deletePrefix).not.toHaveBeenCalled();
+    // The copies it was sent go at once; its results with the older runs.
+    expect(store.deletePrefix.mock.calls).toEqual([
+      ['ns/wf/run/reads'],
+      ['ns/wf/run/incoming'],
+    ]);
   });
 
   it('counts once: a late answer changes nothing', async () => {
@@ -387,6 +554,23 @@ describe('every minute', () => {
     working.cliRunner.isWorkflowExecutionActive.mockResolvedValue(true);
     await working.service.tick(later);
     expect(working.row.status).toBe('RUNNING');
+  });
+
+  it('deletes copies again once no upload link works any more', async () => {
+    const { service, prisma, store } = setup(run());
+    prisma.workflowRun.findMany.mockImplementation(({ where }) =>
+      Promise.resolve(
+        where.finishedAt ? [{ id: 'old', workflowId: 'wf' }] : [],
+      ),
+    );
+    await service.tick(later);
+    const { gte, lt } = prisma.workflowRun.findMany.mock.calls.find(
+      ([args]) => args.where.finishedAt,
+    )[0].where.finishedAt;
+    expect(later.getTime() - lt.getTime()).toBeGreaterThan(10 * 60_000);
+    expect(gte < lt).toBe(true);
+    expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/reads');
+    expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/incoming');
   });
 
   const scheduled = {

@@ -1603,7 +1603,24 @@
     },
     "editNoAccessTitle": "You can't edit this source",
     "editNoAccessDescription": "How a source is set up — its connection, sampling, detectors and code — is shown only to people who can change sources.",
-    "editNoAccessBack": "Back to the source"
+    "editNoAccessBack": "Back to the source",
+    "engine": {
+      "notScanned": "Runs code",
+      "connection": "Connection",
+      "address": "Address",
+      "version": "Spark version",
+      "tls": "Encrypted (TLS)",
+      "cluster": "Databricks cluster",
+      "withoutTls": "The connection is not encrypted: anyone on the network path can read the rows sent to Spark. A token is refused without TLS.",
+      "workflows": "Workflows that run on it",
+      "noWorkflows": "None yet. Choose this source under “Runs on” in a workflow.",
+      "accessTitle": "Who may run workflows on it",
+      "accessHint": "Their code can read the sign-in of this source and everything its account may read in Spark. Use a service account that may only compute.",
+      "workflowsHint": "The tables they build are under Assets. Detectors are chosen for each workflow.",
+      "detectors": "Detectors and scans",
+      "openWorkflow": "Open the workflow",
+      "runsOn": "Runs on {{name}}"
+    }
   },
   "findings": {
     "title": "Findings",
@@ -2885,6 +2902,7 @@
     "newRunStarted": "New run started",
     "failedToStop": "Failed to stop run",
     "failedToStart": "Failed to start new run",
+    "failedToLoadCharts": "The scan charts could not be loaded",
     "updatingCharts": "Updating charts...",
     "windowDays": {
       "7days": "7 days",
@@ -6519,6 +6537,7 @@
     "SANDBOX": "Sandbox",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -7511,6 +7530,9 @@
       "query-runs": {
         "read-table": "Table read"
       },
+      "sources": {
+        "run-workflow": "Used by a workflow"
+      },
       "data-access-requests": {
         "create": "Access requested",
         "approve": "Access request approved",
@@ -7822,6 +7844,7 @@
       "open": "Access",
       "description": {
         "source": "Groups that can query this source's tables: the Data reader role on the source, on one of its tables, or on the whole workspace.",
+        "engine": "Groups that may run workflows on this source: the Data reader role on the source or on the whole workspace.",
         "asset": "Groups that can query this table: the Data reader role on the table, on its source, or on the whole workspace."
       },
       "activity": "Activity",
@@ -7839,6 +7862,8 @@
       "maxRows": "Rows per result",
       "timeout": "Time limit (seconds)",
       "exportMaxRows": "Rows per export",
+      "workflowMaxRows": "Rows a workflow may read",
+      "workflowMaxRowsHint": "Per table. Empty: as many as an export.",
       "save": "Save limits",
       "saved": "Saved",
       "changedBy": "Last changed by"
@@ -10140,6 +10165,7 @@
       "notebook": "Notebook",
       "tables": "Inputs and outputs",
       "runs": "Runs",
+      "scans": "Scans",
       "versions": "Versions",
       "activity": "Activity",
       "settings": "Settings"
@@ -10182,6 +10208,8 @@
       "inputsHint": "The tables it reads",
       "outputs": "Outputs",
       "outputsHint": "The tables it builds",
+      "runsOn": "Runs on",
+      "runsOnHint": "Where the work is done",
       "schedule": "Schedule",
       "scheduleHint": "When it runs by itself",
       "needsName": "Give it a name first.",
@@ -10309,6 +10337,7 @@
         "package": "Package",
         "variable": "Variable",
         "secret": "Secret",
+        "engine": "Runs on",
         "schedule": "Schedule",
         "owner": "Owner"
       }
@@ -10380,6 +10409,32 @@
         "how": "First call get_workflow_guide and get_workflow. Save with update_workflow and a short note, then run test_workflow and correct the code until the test passes. Do not call run_workflow, which publishes the result, unless I ask for it."
       },
       "watch": "Leave this page open: changes and test results show up in the notebook as the agent works."
+    },
+    "runsOn": {
+      "title": "Runs on",
+      "description": "Where the heavy work of the code is done.",
+      "here": "Small and medium tables, nothing to set up",
+      "noAccess": "You have no access to it",
+      "unknown": "A Spark source",
+      "code": "The code works on Spark with"
+    },
+    "scans": {
+      "description": "Every run scans its tables before anyone can open them. Here you can scan the current ones again, for example with other detectors.",
+      "results": "Open the tables and what was found",
+      "nothing": "Run the workflow first: there are no tables yet.",
+      "now": "Scan now",
+      "started": "The scan has started.",
+      "startFailed": "Could not start the scan",
+      "settings": "Detectors",
+      "settingsHint": "They read the tables after every run and in every scan. Personal data and secrets are always looked for, because that decides who may read a column. If a detector fails, the run publishes nothing and readers keep the previous tables.",
+      "choose": "Choose detectors",
+      "custom": "Custom detectors: {{count}}",
+      "rows": "Rows per table, from a random place",
+      "everyRow": "Every row",
+      "everyRowHint": "Detectors read a row at a time: a large table can take hours or days, and a run publishes only after its scan.",
+      "rowsRange": "Between 10 and 10,000",
+      "saved": "Saved. The next scan uses it.",
+      "saveFailed": "Could not save the detectors"
     }
   }
 }

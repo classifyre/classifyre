@@ -56,6 +56,20 @@ describe("compareSnapshots", () => {
     expect(reordered).toBe(false);
   });
 
+  it("names the Spark source it moved to", () => {
+    expect(
+      compareSnapshots(base, next({ engineSourceId: "s-1" }), (id) =>
+        id === "s-1" ? "Analytics Spark" : id,
+      ).parts,
+    ).toEqual([
+      expect.objectContaining({
+        what: "engine",
+        change: "added",
+        after: "Analytics Spark",
+      }),
+    ]);
+  });
+
   it("tells a new order from a new cell", () => {
     const [a, b] = base.cells;
     expect(compareSnapshots(base, next({ cells: [b, a] })).reordered).toBe(

@@ -8,20 +8,18 @@ every call is tried again for a few minutes before it fails the run.
 
 from __future__ import annotations
 
-import base64
-import json
 import logging
 import time
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import requests
 
+from ..utils.file_transfer import TransferError, fetch_file, put_file
+
 logger = logging.getLogger(__name__)
 
 TOKEN_HEADER = "X-Workflow-Run-Token"
-META_HEADER = "X-Workflow-Output-Meta"
 
 #: How long a call is tried again while the API cannot be reached.
 RETRY_SECONDS = 300.0
@@ -30,6 +28,9 @@ CALL_TIMEOUT = (10, 90)
 TRANSFER_TIMEOUT = (10, 600)
 #: A read that waits for a free query slot is asked for again.
 BUSY_STATUS = 409
+#: How long a read waits for others to finish when every query job is taken.
+BUSY_SECONDS = 900.0
+BUSY_PAUSE = 5.0
 
 
 class WorkflowError(RuntimeError):
@@ -43,28 +44,50 @@ class WorkflowClient:
         self._session.headers[TOKEN_HEADER] = token
         self._retry_seconds = retry_seconds
 
-    def read(self, request: dict[str, Any]) -> bytes:
-        """Run one governed read and return its Arrow stream."""
-        read_id = str(self._json("POST", "/reads", json_body=request)["id"])
+    def read(self, request: dict[str, Any], into: Path) -> Path:
+        """Run one governed read and put its rows on disk.
+
+        A Parquet file, or an Arrow stream (``.arrows``) in a test run and
+        where Classifyre has no object storage.
+        """
+        deadline = time.monotonic() + BUSY_SECONDS
+        while True:
+            read_id = str(self._json("POST", "/reads", json_body=request)["id"])
+            state = self._settled(read_id)
+            if state.get("status") != "BUSY":
+                break
+            if time.monotonic() > deadline:
+                raise WorkflowError(str(state.get("message") or "Too many reads are running."))
+            time.sleep(BUSY_PAUSE)
+        if state.get("status") != "SUCCESS":
+            raise WorkflowError(str(state.get("message") or "The read failed."))
+        if state.get("file"):
+            try:
+                return fetch_file(str(state["file"]), into.with_suffix(".parquet"))
+            except TransferError as exc:
+                raise WorkflowError(str(exc)) from None
+        rows = into.with_suffix(".arrows")
+        response = self._call("GET", f"/reads/{read_id}/result", timeout=TRANSFER_TIMEOUT)
+        rows.write_bytes(response.content)
+        return rows
+
+    def _settled(self, read_id: str) -> dict[str, Any]:
         while True:
             state = self._json("GET", f"/reads/{read_id}")
-            status = state.get("status")
-            if status == "SUCCESS":
-                break
-            if status not in ("PENDING", "RUNNING"):
-                raise WorkflowError(str(state.get("message") or "The read failed."))
-        return self._call("GET", f"/reads/{read_id}/result", timeout=TRANSFER_TIMEOUT).content
+            if state.get("status") not in ("PENDING", "RUNNING"):
+                return state
 
     def stage(self, name: str, file: Path, meta: dict[str, Any]) -> None:
         """Store one output for the check that comes before it is published."""
-        encoded = base64.b64encode(json.dumps(meta).encode("utf-8")).decode("ascii")
-        self._call(
-            "POST",
-            f"/outputs/{name}",
-            open_body=lambda: file.open("rb"),
-            headers={"Content-Type": "application/octet-stream", META_HEADER: encoded},
-            timeout=TRANSFER_TIMEOUT,
-        )
+        size = {"bytes": file.stat().st_size}
+        try:
+            put_file(
+                lambda: self._json("POST", f"/outputs/{name}/upload", json_body=size),
+                file,
+            )
+        except TransferError as exc:
+            raise WorkflowError(f"{name}: {exc}") from None
+        self._call("POST", f"/outputs/{name}", json_body={**meta, **size})
 
     def finish(self, payload: dict[str, Any]) -> None:
         """Hand over how the run went. The API reads the job's log if this is lost."""
@@ -80,22 +103,17 @@ class WorkflowClient:
         path: str,
         *,
         json_body: dict[str, Any] | None = None,
-        open_body: Callable[[], Any] | None = None,
-        headers: dict[str, str] | None = None,
         timeout: tuple[int, int] = CALL_TIMEOUT,
     ) -> requests.Response:
         deadline = time.monotonic() + self._retry_seconds
         delay = 1.0
         while True:
             problem: str
-            body = open_body() if open_body else None
             try:
                 response = self._session.request(
                     method,
                     f"{self._base}{path}",
                     json=json_body,
-                    data=body,
-                    headers=headers,
                     timeout=timeout,
                 )
                 if response.status_code < 400:
@@ -105,9 +123,6 @@ class WorkflowClient:
                     raise WorkflowError(problem)
             except requests.RequestException as exc:
                 problem = f"The API could not be reached ({type(exc).__name__})."
-            finally:
-                if body is not None:
-                    body.close()
             if time.monotonic() + delay > deadline:
                 raise WorkflowError(problem)
             logger.info("Trying again in %.0f s: %s", delay, problem)

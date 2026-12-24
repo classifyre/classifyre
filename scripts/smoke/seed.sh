@@ -9,7 +9,7 @@
 #     `admins` group) and `smoke-viewer` (member of a new `smoke-viewers`
 #     group), with new random passwords;
 #   - the Playwright env file with their credentials (and, on the dev stack,
-#     where its sales database is, for the column lineage step).
+#     where its sales database and its Spark are, for the steps that need them).
 # Idempotent: existing smoke users are replaced.
 #
 #   NS=classifyre-dev RELEASE=classifyre BASE_URL=http://localhost:3000 scripts/smoke/seed.sh
@@ -114,5 +114,16 @@ ENV
 # the smoke test then scans it and checks column lineage on the canvas.
 if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service odbc-smoke-postgres >/dev/null 2>&1; then
   echo "SMOKE_LINEAGE_PG_HOST=odbc-smoke-postgres.$NS.svc" >> "$OUT"
+fi
+# The dev stack's Spark (development/spark-connect), when it is there: the smoke
+# test then runs a workflow on it, through its TLS and token.
+if [ "$TARGET" = k8s ] && kubectl -n "$NS" get secret spark-connect >/dev/null 2>&1; then
+  spark() { kubectl -n "$NS" get secret spark-connect -o jsonpath="{.data.$1}"; }
+  cat >> "$OUT" <<ENV
+SMOKE_SPARK_ADDRESS=spark-connect.$NS.svc:443
+SMOKE_SPARK_VERSION=$(kubectl -n "$NS" get deploy spark-connect -o jsonpath='{.spec.template.spec.containers[?(@.name=="spark")].image}' | sed -E 's/.*:([0-9.]+).*/\1/')
+SMOKE_SPARK_TOKEN=$(spark token | base64 -d)
+SMOKE_SPARK_CA_BASE64=$(spark 'ca\.crt')
+ENV
 fi
 echo "Seeded the $TARGET install; Playwright settings in $OUT"

@@ -175,7 +175,7 @@ describe('SchedulerService', () => {
       const cron = generateDefaultNightlyCron();
       expect(cron).toMatch(/^([0-9]|[1-5][0-9]) [01] \* \* \*$/);
 
-      const resolved = resolveCreateSchedule({});
+      const resolved = resolveCreateSchedule({ type: 'POSTGRESQL' });
       expect(resolved).toEqual({
         cron: expect.stringMatching(/^([0-9]|[1-5][0-9]) [01] \* \* \*$/),
         timezone: 'UTC',
@@ -183,12 +183,15 @@ describe('SchedulerService', () => {
     });
 
     it('returns null when scheduleEnabled is explicitly false', () => {
-      expect(resolveCreateSchedule({ scheduleEnabled: false })).toBeNull();
+      expect(
+        resolveCreateSchedule({ type: 'POSTGRESQL', scheduleEnabled: false }),
+      ).toBeNull();
     });
 
     it('uses the supplied cron and timezone when provided', () => {
       expect(
         resolveCreateSchedule({
+          type: 'POSTGRESQL',
           scheduleCron: '15 4 * * 1-5',
           scheduleTimezone: 'Europe/Berlin',
         }),
@@ -197,6 +200,16 @@ describe('SchedulerService', () => {
   });
 
   describe('upsertSchedule', () => {
+    it('refuses a source that only runs code', async () => {
+      mockPrisma.source.findUnique.mockResolvedValueOnce({
+        type: 'SPARK_CONNECT',
+      });
+      await expect(
+        service.upsertSchedule('spark-1', '0 6 * * *'),
+      ).rejects.toThrow('nothing to schedule');
+      expect(mockBoss.schedule).not.toHaveBeenCalled();
+    });
+
     it('creates queue, registers worker, calls boss.schedule, and prisma.source.update', async () => {
       const sourceId = 'source-3';
       const cron = '*/5 * * * *';

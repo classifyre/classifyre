@@ -84,6 +84,7 @@ import {
 import { FindingBulkOperationService } from './findings-bulk/finding-bulk-operation.service';
 // A value import: an @Optional() injection resolves from emitted metadata.
 import { CaseCleanupService } from './cases/case-cleanup.service';
+import { withSourcesShown } from './workflows/engine-results';
 
 /**
  * Findings a filter-mode bulk update processes per page.
@@ -693,7 +694,8 @@ export class FindingsService {
   }
 
   async searchFindings(params: SearchFindingsRequestDto) {
-    const filters = params?.filters ?? {};
+    const filters =
+      (await withSourcesShown(this.prisma, params?.filters)) ?? {};
     const page = params?.page ?? {};
 
     const rawSkip =
@@ -934,7 +936,8 @@ export class FindingsService {
   }
 
   async searchCustomDetectorOptions(params: SearchFindingsRequestDto) {
-    const filters = params?.filters ?? {};
+    const filters =
+      (await withSourcesShown(this.prisma, params?.filters)) ?? {};
     const where = await this.buildSearchFindingsWhere({
       ...filters,
       customDetectorKey: undefined,
@@ -2987,6 +2990,10 @@ export class FindingsService {
   async searchFindingsCharts(
     request: SearchFindingsChartsRequestDto,
   ): Promise<SearchFindingsChartsResponseDto> {
+    request = {
+      ...request,
+      filters: await withSourcesShown(this.prisma, request.filters),
+    };
     const windowDays = request.windowDays ?? 7;
     const topAssetsLimit = Math.min(
       50,

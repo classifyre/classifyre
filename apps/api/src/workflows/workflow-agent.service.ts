@@ -115,6 +115,9 @@ export class WorkflowAgentService {
       }),
       outputs: workflow.outputs,
       packages: workflow.packages,
+      runsOn: workflow.engineSourceId
+        ? `Spark: ${workflow.engineName ?? 'a source that is gone'}`
+        : 'Classifyre',
       variableNames: Object.keys(workflow.variables),
       secretNames: workflow.secretNames,
       schedule: workflow.scheduleEnabled
@@ -166,6 +169,7 @@ export class WorkflowAgentService {
       outputs: outputs ?? workflow.outputs,
       packages: packages ?? workflow.packages,
       variables: workflow.variables,
+      engineSourceId: workflow.engineSourceId,
     });
     // Without the tables that were not found every read of them would be
     // reported a second time.
@@ -261,7 +265,7 @@ export class WorkflowAgentService {
       workflowId,
       version,
       { revision },
-      { keepVariables: true },
+      { keepSettings: true },
     );
     const others = [
       ...new Set([

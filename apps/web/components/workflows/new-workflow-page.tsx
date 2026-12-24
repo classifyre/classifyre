@@ -36,19 +36,20 @@ import {
   updateOf,
   type WorkflowDraft,
 } from "@/lib/workflows";
+import { RunsOn, useWorkflowEngines } from "./runs-on";
 import { WorkflowInputs, WorkflowOutputs } from "./workflow-tables";
 
-const STEPS = ["name", "inputs", "outputs", "schedule"] as const;
+const STEPS = ["name", "inputs", "outputs", "runsOn", "schedule"] as const;
 type StepId = (typeof STEPS)[number];
 
 type NewWorkflow = Pick<
   WorkflowDraft,
-  "name" | "description" | "inputs" | "outputs" | "schedule"
+  "name" | "description" | "inputs" | "outputs" | "engineSourceId" | "schedule"
 >;
 
 /**
- * `/workflows/new`: what a workflow is called, reads and builds, and when it
- * runs. Only the name is needed; the code is written in the notebook that
+ * `/workflows/new`: what a workflow is called, reads and builds, and where and
+ * when it runs. Only the name is needed; the code is written in the notebook that
  * opens next, where everything here can be changed.
  */
 export function NewWorkflowPage() {
@@ -61,10 +62,12 @@ export function NewWorkflowPage() {
     description: "",
     inputs: [],
     outputs: [],
+    engineSourceId: null,
     schedule: { enabled: false, preset: "none", cron: "", timezone: "UTC" },
   });
   const patch = (change: Partial<NewWorkflow>) =>
     setDraft((current) => ({ ...current, ...change }));
+  const engines = useWorkflowEngines(canManage);
   const [catalog, setCatalog] = React.useState<QueryCatalog | null>(null);
   const [saving, setSaving] = React.useState(false);
   /** Made already, when only the rest could not be saved: never make it twice. */
@@ -107,9 +110,12 @@ export function NewWorkflowPage() {
     name: named,
     inputs: draft.inputs.length > 0,
     outputs: draft.outputs.length > 0,
+    runsOn: draft.engineSourceId !== null,
     schedule: draft.schedule.enabled,
   };
-  const steps: StepperNavItem<StepId>[] = STEPS.map((id) => ({
+  const steps: StepperNavItem<StepId>[] = STEPS.filter(
+    (id) => id !== "runsOn" || engines?.length,
+  ).map((id) => ({
     id,
     title: t(`workflows.steps.${id}`),
     description: t(`workflows.steps.${id}Hint`),
@@ -248,6 +254,21 @@ export function NewWorkflowPage() {
                   onChange={(outputs) => patch({ outputs })}
                 />
               </section>
+
+              {engines !== null && engines.length > 0 && (
+                <section
+                  ref={section("runsOn")}
+                  className="scroll-mt-20"
+                  onFocusCapture={() => setActive("runsOn")}
+                >
+                  <RunsOn
+                    value={draft.engineSourceId}
+                    engines={engines}
+                    disabled={saving}
+                    onChange={(engineSourceId) => patch({ engineSourceId })}
+                  />
+                </section>
+              )}
 
               <section
                 ref={section("schedule")}

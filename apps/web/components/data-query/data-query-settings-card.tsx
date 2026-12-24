@@ -29,6 +29,7 @@ export function DataQuerySettingsCard() {
   const [maxRows, setMaxRows] = React.useState("");
   const [timeout, setTimeoutValue] = React.useState("");
   const [exportRows, setExportRows] = React.useState("");
+  const [workflowRows, setWorkflowRows] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
   const apply = (next: DataQuerySettingsDto) => {
@@ -36,6 +37,7 @@ export function DataQuerySettingsCard() {
     setMaxRows(String(next.maxRows));
     setTimeoutValue(String(next.timeoutSeconds));
     setExportRows(String(next.exportMaxRows));
+    setWorkflowRows(String(next.workflowMaxRows ?? ""));
   };
 
   React.useEffect(() => {
@@ -49,6 +51,7 @@ export function DataQuerySettingsCard() {
     maxRows?: number;
     timeoutSeconds?: number;
     exportMaxRows?: number;
+    workflowMaxRows?: number | null;
   }) => {
     setBusy(true);
     try {
@@ -118,6 +121,23 @@ export function DataQuerySettingsCard() {
               onChange={(event) => setExportRows(event.target.value)}
             />
           </div>
+          <div className="space-y-1">
+            <Label htmlFor="data-query-workflow-rows" className="text-xs">
+              {t("dataQuery.settings.workflowMaxRows")}
+            </Label>
+            <Input
+              id="data-query-workflow-rows"
+              type="number"
+              min={1}
+              max={2000000000}
+              className="h-8 w-44"
+              value={workflowRows}
+              placeholder={exportRows}
+              aria-describedby="data-query-workflow-rows-hint"
+              disabled={!canChange}
+              onChange={(event) => setWorkflowRows(event.target.value)}
+            />
+          </div>
           <Button
             size="sm"
             variant="secondary"
@@ -127,12 +147,20 @@ export function DataQuerySettingsCard() {
                 maxRows: Number(maxRows),
                 timeoutSeconds: Number(timeout),
                 exportMaxRows: Number(exportRows),
+                workflowMaxRows: workflowRows ? Number(workflowRows) : null,
               })
             }
           >
             {t("dataQuery.settings.save")}
           </Button>
         </div>
+        <p
+          id="data-query-workflow-rows-hint"
+          className="text-xs text-muted-foreground"
+        >
+          {t("dataQuery.settings.workflowMaxRows")}:{" "}
+          {t("dataQuery.settings.workflowMaxRowsHint")}
+        </p>
         {settings?.updatedBy && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {t("dataQuery.settings.changedBy")}

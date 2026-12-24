@@ -18,7 +18,7 @@ A **workflow** is Python that reads tables its owner has access to, by name, and
 
 - Goal: from an empty page to a governed result table without leaving Classifyre, with a chat that writes and tests the code.
 - Goal: reuse the notebook, job, query, scan and Data Product machinery.
-- Non-goal: replacing Spark, Airflow or dbt; a visual graph; GPU clusters; streaming. A slow start is acceptable.
+- Non-goal: replacing Airflow or dbt, or being a Spark of our own (workflows can run on one you have, §5b); a visual graph; GPU clusters; streaming. A slow start is acceptable.
 - Later: packaging a workflow for another workspace (§9). Code never names a table, only an input, so this needs no change to existing workflows.
 
 **Words:** _workflow_, _run_, _input_, _output_. Not "pipeline" (a menu group and a detector type here) and not "job" (a Kubernetes job).
@@ -30,6 +30,7 @@ from classifyre import ctx
 
 orders = ctx.read("orders")                  # a declared input, already masked; an Arrow table
 eu = ctx.sql("SELECT * FROM orders WHERE region = 'EU'")   # SQL over declared inputs, run by the engine
+large = ctx.open("orders")                   # the same rows on disk, for tables larger than memory
 ctx.write("monthly_revenue", result)         # a declared output: Arrow, pandas, polars or a list of dicts
 ```
 
@@ -44,7 +45,7 @@ Inputs map a name to a table in the workflow's settings; outputs are declared by
 5. **Checked before readable:** staged, scanned, then published. The scan looks for personal data and secrets in 200 rows from a random place in each result: detectors read a row at a time, so all of a large result would take days. If the run or the scan fails, readers keep the previous version.
 6. **Private at first:** the owner, stewards, and people given access to that table. A workspace-wide reader role does not open a result, since its rows are what the _owner_ may see. The owner and stewards read it even without that role; for every other table stewardship still gives no access to rows (GOV R3). Wider sharing goes through a Data Product.
 7. **Stricter rules reach old results:** a new mask, restriction or row filter on an input closes the result until the next run.
-8. **No silent cuts:** a read over the export limits (1 million rows by default, 256 MB) fails the run and says to filter.
+8. **No silent cuts:** a read over the workspace's limit for workflows (as many rows as an export until an admin sets another number) or over 5 GB fails the run and says to filter.
 
 ## 5. Design
 
@@ -66,13 +67,63 @@ A workflow has a hidden built-in source of type `WORKFLOW`, as Data Products hav
 
 **Run token.** The job gets a random token and an address, nothing else. The token reads declared inputs and stages declared outputs of one run, while that run is active. It is stored as a hash.
 
-The code asks for a read, then waits for it: `POST reads`, `GET reads/:id` (held open up to 20 s), `GET reads/:id/result` as Arrow. Results go up as Parquet with `POST outputs/:name`, and `POST result` ends the run. The job repeats calls for 5 minutes, so an API restart costs nothing.
+The code asks for a read, then waits for it: `POST reads`, `GET reads/:id` (held open up to 20 s), which answers with where the rows are (§5a). A result goes up in three steps: `POST outputs/:name/upload` names the place, the job uploads, `POST outputs/:name` hands it in. `POST result` ends the run. The job repeats calls for 5 minutes, so an API restart costs nothing.
 
 **Limits of a test:** `ctx.read` delivers at most 1,000 rows. `ctx.sql` runs over whole tables, and its result is cut to 1,000 rows.
 
 **Taking over** removes the secrets, switches the schedule off, stops active runs, closes the published result until the next run, moves the owner role of the result and tells the former owner.
 
 **Lineage.** Every input read gets an edge to every output; columns with the same name get column lineage. Classifications are not carried over: a result's columns are classified by its scan and its steward.
+
+## 5a. Large tables
+
+Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.workflow.maxTableBytes` can lower it). Rows never pass through the API's memory or the database: jobs and object storage exchange files directly.
+
+**Reading.** The query job writes the masked rows to a Parquet file and asks `POST query-runs/:id/upload` where to put it, with its run token. The answer is a link signed for that one object and that exact size, good for 10 minutes. It then posts only what the file is. The API checks that the file is there, settles the read and audits it like any other. The workflow job gets a link to download it. A sum over whole numbers is cast before it is written, since Parquet would round it.
+
+**Writing.** `ctx.write` streams to disk and uploads to `incoming/`. The author's code can use that link again until it expires, also after the check for personal data. So the API copies the file away from there, bound to the ETag it checked, to a key of its own that no link for writing was ever made for. The key is recorded only while the run is active, so a copy that arrives late replaces nothing.
+
+**Their own jobs.** Reads of a run or a cell skip the shared query worker, so they never take a slot from people using Query data. They count against the workspace's limit of extra jobs; when all are taken, the job asks again for up to 15 minutes. A read may take 20 minutes (`readTimeoutSeconds`).
+
+**Clean-up.** The masked copies (`reads/`) and `incoming/` are deleted when the run ends, and once more when no upload link can work any more.
+
+**The check** reads the footer and the row groups it looks at, by byte range.
+
+Test runs, and installations without object storage, get their rows as Arrow through the API as before: they are small. In the all-in-one image a "link" is a path and the copy is a rename.
+
+## 5b. Running on Spark
+
+The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, over Spark Connect.
+
+**A source, not a new kind of setting.** `SPARK_CONNECT` keeps the address, version, token and TLS like every source: encrypted, tested, granted, audited. It runs code instead of holding data, so `packages/schemas/src/engine-sources.ts` lists it, and scans, schedules, sampling, bulk changes and the count of connected sources leave it out. A source in use cannot be deleted; the refusal names the workflows.
+
+**The sign-in of a data source is never reused for code.** With Query data our SQL check stands between the person and the sign-in. Code has no such check: with the token of a Databricks source it could read every raw table in clear. Spark therefore has a sign-in of its own, for an account that may only compute.
+
+**Who.** The owner needs query access to the Spark source, asked again on every run (`WorkflowEnginesService.connection`), and each sign-in handed out is an event on the source (`sources.run-workflow`). The choice is part of the definition, so versions carry it. Agents see it and cannot change it.
+
+**Rows.** An input is read and masked as ever, then sent through the connection: Spark needs no storage key, and any storage works. The client is `pyspark-client` in the server's version, installed at run time.
+
+- Sent in pieces of 48 MB or a million rows, one after the other, each put on Spark's disk (`localCheckpoint`). The server unpacks a piece to about ten times its size; three at once ran a 1.5 GB heap out of memory.
+- `spark.sql.session.localRelationCacheThreshold` is raised above a piece. By default Spark Connect keeps everything over 1 MB in memory until the session ends; without the change a 1 GB table stopped the server at the 15th piece.
+- At most 1 GB per input. Tried on 2026-12-24 against Spark 4.3.0 with a 1.5 GB heap: two round trips one after the other on the same server, 150 to 200 s to send, 8 to 15 s to aggregate, about 40 s back, with the same free memory after every piece. 5 GB was not tried.
+
+**The end.** The session is closed when the run ends, fails or is stopped (SIGTERM). Spark drops one that was left behind by itself after an hour. The masked pieces stay on Spark's disk until its next clean-up, by default every 30 minutes (`spark.cleaner.periodicGC.interval`).
+
+**Its page.** The source has no assets of its own, but people look there for what was built on it. Asked for a Spark source, the lists of assets, findings and scans and the connections answer for the results of the workflows on it (`apps/api/src/workflows/engine-results.ts`). Rights are those of the results: access to the Spark opens none of them.
+
+**Memory.** Spark's Java takes as much again outside its heap as inside unless told otherwise. A 1.5 GB heap in a 2.5 GB container was killed after a few large runs; with `-XX:MaxDirectMemorySize=512m` five in a row stayed at or below 2.3 GB. When the server restarts, the run says so (`spark.explain`).
+
+**Not covered:** Databricks (same protocol, never tried by us); servers older than 4.3 (their clients have the calls we use, but no such server was tried); Amazon EMR Serverless, whose tokens last an hour; starting Spark ourselves; inputs over 1 GB, which need Spark to read storage directly.
+
+## 5c. Scanning the results
+
+Results are scanned like any source: by every run before it publishes, and by hand (`POST workflows/:id/scan`) for what is published now. If a run ends during a scan by hand, its own scan waits for it.
+
+The owner chooses the detectors, custom ones included, and how many rows they read (`PUT workflows/:id/scan`, `WorkflowScanService`): 200 from a random place at first, up to 10,000, or every row. They are kept on the hidden source, validated like those of uploaded files, recorded in the audit log, and not part of the versions, so a restore cannot weaken them.
+
+Findings of earlier versions stay open until somebody closes them, as with every random sample. One that fits no column keeps the result closed; its owner sets it to false positive.
+
+PII and SECRETS cannot be switched off: rule 5 rests on them. Their settings can be changed, which gives the owner nothing new, as the owner may also reclassify a column of the result.
 
 ## 6. The chat in the editor
 
@@ -126,24 +177,29 @@ Learned from JupyterLab and Databricks: a cell is either written in or selected,
 
 - Notebook code runs as the same user as the process that starts it. Checked 2026-12-23: a child could read the callback key from its parent's `/proc/<pid>/environ`, and the request file from `/tmp`. Fixed for Kubernetes jobs in `src/utils/process_secrets.py`; workflow jobs do not hold the key at all.
 - **Open:** in the all-in-one image all processes share one user, so notebook code can still read what the API holds. It needs its own user there.
+- The code of a workflow on Spark can read that source's token and whatever its account may read. Access to the source means trust with it. Without TLS a token is refused.
+- Open-source Spark Connect does not isolate the users of one server from each other. Teams that must not see each other's rows need a server and a source each.
 - Network access is limited only by the cluster's network policy, which is off by default.
 
 ## 8. Known limits
 
 - Code hides how a column was made: a renamed column relies on the scan, which may sample. Its values are still masked.
+- Python functions on Spark need the job's Python version (3.12) on the server; the official Spark image has 3.10.
 - Results are copies. A row deleted upstream leaves them on the next run, and older versions keep it until they are removed.
 
 ## 9. Build order
 
-| Phase | What                                                                                                                                                                           | State                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| WF0   | This document; notebook code cannot read its parent's credentials                                                                                                              | built, checked in a live scan on Kubernetes; the all-in-one image is not covered (section 7)                            |
-| WF1   | Tables, API, run token, `ctx.read`, `ctx.sql`, runs                                                                                                                            | built, checked live on the skaffold stack (including an API restart in the middle of a run) and in the all-in-one image |
-| WF2   | `ctx.write`, stage, scan, publish; rules 6 and 7; lineage                                                                                                                      | built, checked live                                                                                                     |
-| WF3   | Pages, schedule, Data Products built by a workflow, user docs                                                                                                                  | built, checked live, including the approval of the input owners                                                         |
-| WF4   | The chat, with the SDK reference, static check and test run                                                                                                                    | built, checked live with a real model                                                                                   |
-| WF5   | Versions, agents over MCP, a page that follows both, the notebook's keys and outline                                                                                           | built, checked live with an MCP client: created, corrected after a failed test, published and restored a workflow       |
-| Later | Start after a scan or another workflow; export and import with input mapping, then templates; OAuth for the MCP server; writing to a customer's warehouse; incremental results |                                                                                                                         |
+| Phase | What                                                                                                                                                                           | State                                                                                                                                                                                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WF0   | This document; notebook code cannot read its parent's credentials                                                                                                              | built, checked in a live scan on Kubernetes; the all-in-one image is not covered (section 7)                                                                                                                                                               |
+| WF1   | Tables, API, run token, `ctx.read`, `ctx.sql`, runs                                                                                                                            | built, checked live on the skaffold stack (including an API restart in the middle of a run) and in the all-in-one image                                                                                                                                    |
+| WF2   | `ctx.write`, stage, scan, publish; rules 6 and 7; lineage                                                                                                                      | built, checked live                                                                                                                                                                                                                                        |
+| WF3   | Pages, schedule, Data Products built by a workflow, user docs                                                                                                                  | built, checked live, including the approval of the input owners                                                                                                                                                                                            |
+| WF4   | The chat, with the SDK reference, static check and test run                                                                                                                    | built, checked live with a real model                                                                                                                                                                                                                      |
+| WF5   | Versions, agents over MCP, a page that follows both, the notebook's keys and outline                                                                                           | built, checked live with an MCP client: created, corrected after a failed test, published and restored a workflow                                                                                                                                          |
+| WF6   | Large tables: files instead of rows through the API (§5a)                                                                                                                      | built, checked live on the skaffold stack: 8 million rows, a masked table of 487 MB with the API's memory unchanged; a cancel during a read and the all-in-one image are not checked yet                                                                   |
+| WF7   | Running on Spark (§5b)                                                                                                                                                         | built, checked live against Spark 4.3.0 behind TLS and a token: 8 million masked rows in 2 to 5 minutes, five such runs in a row, a client of 4.1.4, an API restart in the middle, a cancel, a Spark that restarted or is down. Databricks was never tried |
+| Later | Start after a scan or another workflow; export and import with input mapping, then templates; OAuth for the MCP server; writing to a customer's warehouse; incremental results |                                                                                                                                                                                                                                                            |
 
 ## 10. Acceptance
 
@@ -152,4 +208,5 @@ Learned from JupyterLab and Databricks: a cell is either written in or selected,
 - A failed scan keeps the old version. A stricter mask closes the result. A workspace-wide reader cannot see it.
 - The chat: given a question about data that exists, it finds the tables, proposes code whose test run passed, and applying and running it publishes a result. Given code that fails, it corrects it or says it is not tested.
 - An agent without the switch, or with somebody else's token, changes nothing. With it, its save shows on the open page, and never replaces unsaved changes by itself.
+- On Spark: a masked column arrives masked, a wrong token and another version are named, an owner without access to the source is refused, and the source cannot be scanned or deleted while in use.
 - Live on the skaffold stack with a real model, including an API restart in the middle of a run.

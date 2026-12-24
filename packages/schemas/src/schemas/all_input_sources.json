@@ -128,6 +128,9 @@
     },
     {
       "$ref": "#/definitions/AttioInput"
+    },
+    {
+      "$ref": "#/definitions/SparkConnectInput"
     }
   ],
   "x-query": {
@@ -4085,7 +4088,8 @@
         "SALESFORCE",
         "HUBSPOT",
         "DYNAMICS_365",
-        "ATTIO"
+        "ATTIO",
+        "SPARK_CONNECT"
       ],
       "description": "Type of the asset or source"
     },
@@ -9663,6 +9667,100 @@
           "additionalProperties": false
         }
       ]
+    },
+    "SparkConnectRequired": {
+      "title": "SparkConnectRequired",
+      "label": "Spark Settings",
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$",
+          "description": "Host and port of the Spark Connect server, e.g. spark.company.com:443. Without a port, 443 with TLS and 15002 without."
+        },
+        "spark_version": {
+          "type": "string",
+          "pattern": "^4\\.[0-9]{1,2}\\.[0-9]{1,2}$",
+          "description": "Spark version of the server, e.g. 4.3.0. Workflows use the client of this version. Spark 4.0 or newer."
+        }
+      },
+      "required": [
+        "address",
+        "spark_version"
+      ],
+      "additionalProperties": false
+    },
+    "SparkConnectMasked": {
+      "title": "SparkConnectMasked",
+      "label": "Spark Credentials",
+      "type": "object",
+      "description": "The sign-in of the Spark server. The code of every workflow that runs on this Spark can read it, so use a service account that may only compute: one that cannot read your raw tables.",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "Access token, sent as Authorization: Bearer. For Databricks a personal access token. Needs TLS."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SparkConnectOptionalConnection": {
+      "title": "SparkConnectOptionalConnection",
+      "label": "Spark Connection",
+      "type": "object",
+      "description": "How to reach the Spark server.",
+      "properties": {
+        "use_tls": {
+          "type": "boolean",
+          "default": true,
+          "description": "Encrypt the connection. Without it anyone on the network path can read the data sent to Spark, and a token is refused."
+        },
+        "ca_certificate": {
+          "type": "string",
+          "description": "PEM-encoded CA certificate that signed the server's certificate. Only for a private or self-signed CA."
+        },
+        "databricks_cluster_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,64}$",
+          "description": "Databricks only: the cluster to run on, e.g. 0123-456789-abcdefgh"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SparkConnectOptional": {
+      "title": "SparkConnectOptional",
+      "label": "Spark Options",
+      "type": "object",
+      "properties": {
+        "connection": {
+          "$ref": "#/definitions/SparkConnectOptionalConnection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SparkConnectInput": {
+      "title": "SparkConnectInput",
+      "label": "Spark",
+      "description": "A Spark server that runs the code of workflows (docs/prd/WF-workflows.md \u00a75b). It is never scanned, so it has no sampling, detectors or schedule.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SPARK_CONNECT"
+        },
+        "required": {
+          "$ref": "#/definitions/SparkConnectRequired"
+        },
+        "masked": {
+          "$ref": "#/definitions/SparkConnectMasked"
+        },
+        "optional": {
+          "$ref": "#/definitions/SparkConnectOptional"
+        }
+      },
+      "required": [
+        "type",
+        "required"
+      ],
+      "additionalProperties": false
     },
     "MeilisearchRequiredNone": {
       "title": "No Authentication",

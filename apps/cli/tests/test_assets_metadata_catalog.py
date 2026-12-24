@@ -56,7 +56,8 @@ def test_catalog_covers_every_asset_type() -> None:
     schema = _load_schema("all_input_sources.json")
     asset_types = set(schema["definitions"]["AssetType"]["enum"])
     catalog_sources = set(load_catalog()["sources"])
-    assert catalog_sources == asset_types
+    # It runs the code of workflows and has no assets.
+    assert catalog_sources == asset_types - {"SPARK_CONNECT"}
 
 
 def test_file_content_types_match_producer() -> None:

@@ -30,6 +30,8 @@ export interface WorkflowDefinition {
   outputs: WorkflowOutput[];
   packages: string[];
   variables: Record<string, string>;
+  /** The source whose Spark runs the code; null runs it here (§5b). */
+  engineSourceId: string | null;
 }
 
 export const MAX_CELLS = 200;
@@ -159,12 +161,19 @@ export function workflowDefinition(value: {
   outputs: unknown;
   packages: unknown;
   variables: unknown;
+  /** Missing in what was kept before a workflow could run elsewhere. */
+  engineSourceId?: unknown;
 }): WorkflowDefinition {
+  const { engineSourceId = null } = value;
+  if (engineSourceId !== null && typeof engineSourceId !== 'string') {
+    return fail('engineSourceId must name a source, or be null.');
+  }
   return {
     cells: workflowCells(value.cells),
     inputs: workflowInputs(value.inputs),
     outputs: workflowOutputs(value.outputs),
     packages: workflowPackages(value.packages),
     variables: workflowSettings(value.variables, 'variables'),
+    engineSourceId: engineSourceId || null,
   };
 }

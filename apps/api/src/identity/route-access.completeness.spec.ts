@@ -111,6 +111,7 @@ describe('route access completeness', () => {
     expect(publicRoutes).toEqual([
       // A query job's result: checked against the run's own token instead.
       'DataQueryController.receive',
+      'DataQueryController.upload',
       'HealthController.getHealth',
       'HealthController.ping',
       'SitemapController.getEntries',
@@ -118,6 +119,7 @@ describe('route access completeness', () => {
       'SqlGatewayHealthController.metrics',
       'SqlGatewayHealthController.readiness',
       // A workflow's job: checked against the token of its run.
+      'WorkflowRunCallbackController.outputTarget',
       'WorkflowRunCallbackController.read',
       'WorkflowRunCallbackController.readResult',
       'WorkflowRunCallbackController.readState',

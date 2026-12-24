@@ -91,6 +91,12 @@ export interface WorkflowSnapshotDto {
      */
     variables: object;
     /**
+     * The Spark source it ran on; missing or null: in Classifyre.
+     * @type {string}
+     * @memberof WorkflowSnapshotDto
+     */
+    engineSourceId?: string | null;
+    /**
      * 
      * @type {Array<string>}
      * @memberof WorkflowSnapshotDto
@@ -135,6 +141,7 @@ export function WorkflowSnapshotDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'packages': json['packages'],
         'variables': json['variables'],
+        'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
         'secretNames': json['secretNames'],
         'schedule': json['schedule'] == null ? undefined : WorkflowSnapshotScheduleDtoFromJSON(json['schedule']),
     };
@@ -158,6 +165,7 @@ export function WorkflowSnapshotDtoToJSONTyped(value?: WorkflowSnapshotDto | nul
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'packages': value['packages'],
         'variables': value['variables'],
+        'engineSourceId': value['engineSourceId'],
         'secretNames': value['secretNames'],
         'schedule': WorkflowSnapshotScheduleDtoToJSON(value['schedule']),
     };

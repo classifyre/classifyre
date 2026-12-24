@@ -3,7 +3,6 @@ refused (docs/prd/WF-workflows.md)."""
 
 from __future__ import annotations
 
-import base64
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -16,7 +15,7 @@ import pyarrow.parquet as pq  # noqa: E402
 
 from src.notebook.cli import run_request  # noqa: E402
 from src.workflow.client import WorkflowClient, WorkflowError  # noqa: E402
-from src.workflow.sdk import WorkflowContext, to_arrow  # noqa: E402
+from src.workflow.sdk import WorkflowContext, to_arrow, to_reader  # noqa: E402
 
 
 class Api:
@@ -26,6 +25,11 @@ class Api:
         self.table = pa.table({"region": ["EU", "US"], "amount": [1, 2]})
         self.reads: list[dict[str, Any]] = []
         self.staged: dict[str, tuple[dict[str, Any], bytes]] = {}
+        self.uploads: dict[str, bytes] = {}
+        #: The rows as a file in storage, as a real run gets them.
+        self.file: bytes | None = None
+        self.busy = 0
+        self.tokens_at_storage: list[str | None] = []
         self.results: list[dict[str, Any]] = []
         self.read_state: dict[str, Any] = {"status": "SUCCESS"}
         self.fail_first = 0
@@ -46,11 +50,23 @@ class Api:
                 if api.fail_first > 0:
                     api.fail_first -= 1
                     return self._send(503, b"")
+                if self.path.startswith("/storage/"):
+                    api.tokens_at_storage.append(self.headers.get("X-Workflow-Run-Token"))
+                    if self.command == "PUT":
+                        api.uploads[self.path] = body
+                        return self._send(200, b"")
+                    return self._send(200, api.file or b"")
                 if self.headers.get("X-Workflow-Run-Token") != "run-token":
                     return self._send(401, b'{"message": "This run has ended."}')
                 if self.command == "POST" and self.path == "/reads":
                     api.reads.append(json.loads(body))
                     return self._send(201, b'{"id": "r1"}')
+                if self.path == "/reads/r1" and api.busy:
+                    api.busy -= 1
+                    return self._send(200, b'{"status": "BUSY", "message": "All taken."}')
+                if self.path == "/reads/r1" and api.file is not None:
+                    state = {"status": "SUCCESS", "file": f"{api.url}/storage/rows?sig=1"}
+                    return self._send(200, json.dumps(state).encode())
                 if self.path == "/reads/r1":
                     return self._send(200, json.dumps(api.read_state).encode())
                 if self.path == "/reads/r1/result":
@@ -58,16 +74,22 @@ class Api:
                     with pa.ipc.new_stream(sink, api.table.schema) as writer:
                         writer.write_table(api.table)
                     return self._send(200, sink.getvalue().to_pybytes())
+                if self.path.startswith("/outputs/") and self.path.endswith("/upload"):
+                    place = f"/storage/{self.path.split('/')[2]}"
+                    return self._send(201, json.dumps({"url": api.url + place}).encode())
                 if self.path.startswith("/outputs/"):
-                    meta = json.loads(base64.b64decode(self.headers["X-Workflow-Output-Meta"]))
-                    api.staged[self.path.rsplit("/", 1)[1]] = (meta, body)
+                    name = self.path.rsplit("/", 1)[1]
+                    meta = json.loads(body)
+                    stored = api.uploads[f"/storage/{name}"]
+                    assert meta.pop("bytes") == len(stored)
+                    api.staged[name] = (meta, stored)
                     return self._send(204, b"")
                 if self.path == "/result":
                     api.results.append(json.loads(body))
                     return self._send(204, b"")
                 return self._send(404, b"")
 
-            do_GET = do_POST = _handle  # noqa: N815
+            do_GET = do_POST = do_PUT = _handle  # noqa: N815
 
         self.server = HTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_port}"
@@ -182,13 +204,70 @@ def test_secrets_and_the_run_token_stay_out_of_the_output(api: Api) -> None:
 
 
 def test_a_call_survives_an_api_restart_but_not_a_refusal(
-    api: Api, monkeypatch: pytest.MonkeyPatch
+    api: Api, monkeypatch: pytest.MonkeyPatch, tmp_path: Any
 ) -> None:
     monkeypatch.setattr("src.workflow.client.time.sleep", lambda _: None)
     api.fail_first = 3
-    assert WorkflowClient(api.url, "run-token").read({"input": "orders"})
+    assert WorkflowClient(api.url, "run-token").read({"input": "orders"}, tmp_path / "r").exists()
     with pytest.raises(WorkflowError, match="This run has ended"):
-        WorkflowClient(api.url, "other").read({"input": "orders"})
+        WorkflowClient(api.url, "other").read({"input": "orders"}, tmp_path / "r")
+
+
+def as_file(table: Any) -> bytes:
+    sink = pa.BufferOutputStream()
+    pq.write_table(table, sink)
+    return sink.getvalue().to_pybytes()
+
+
+def test_rows_in_storage_are_read_from_disk_without_the_run_token(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("src.workflow.client.time.sleep", lambda _: None)
+    api.file, api.busy = as_file(api.table), 2
+    context = WorkflowContext(inputs=["orders"], client=WorkflowClient(api.url, "run-token"))
+    assert context.read("orders").equals(api.table)
+    assert context.open("orders").to_table().equals(api.table)
+    # Asked again while every query job was taken, then once for both.
+    assert len(api.reads) == 3
+    assert api.tokens_at_storage == [None]
+
+
+def test_a_table_larger_than_memory_is_refused_by_read_and_open_to_open(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    api.file = as_file(pa.table({"n": list(range(200_000))}))
+    monkeypatch.setattr("src.workflow.sdk.get_effective_memory_mb", lambda: 1)
+    context = WorkflowContext(inputs=["orders"], client=WorkflowClient(api.url, "run-token"))
+    with pytest.raises(WorkflowError, match=r"ctx\.open"):
+        context.read("orders")
+    assert context.open("orders").count_rows() == 200_000
+
+
+def test_open_works_in_a_test_run(api: Api) -> None:
+    context = WorkflowContext(
+        inputs=["orders"], kind="test", client=WorkflowClient(api.url, "run-token")
+    )
+    assert context.open("orders").to_table().equals(api.table)
+
+
+def test_large_results_are_written_in_pieces(api: Api) -> None:
+    duckdb = pytest.importorskip("duckdb")
+    context = WorkflowContext(
+        outputs=["batches", "duck"], kind="run", client=WorkflowClient(api.url, "run-token")
+    )
+    schema = pa.schema([("n", pa.int64())])
+    batches = (
+        pa.RecordBatch.from_arrays([pa.array(range(at, at + 1000))], schema=schema)
+        for at in range(0, 300_000, 1000)
+    )
+    context.write("batches", pa.RecordBatchReader.from_batches(schema, batches))
+    context.write("duck", duckdb.connect().sql("SELECT range AS n FROM range(300000)"))
+    for name in ("batches", "duck"):
+        meta, body = api.staged[name]
+        file = pq.ParquetFile(pa.BufferReader(body))
+        assert meta["rowCount"] == file.metadata.num_rows == 300_000
+        assert file.metadata.num_row_groups == 3
+        assert sum(file.read().column("n").to_pylist()) == sum(range(300_000))
 
 
 def test_the_same_read_is_asked_for_once(api: Api) -> None:
@@ -197,11 +276,11 @@ def test_the_same_read_is_asked_for_once(api: Api) -> None:
     assert len(api.reads) == 1
 
 
-def test_what_write_accepts() -> None:
+def test_what_write_accepts(tmp_path: Any) -> None:
     rows = to_arrow([{"a": 1}, {"a": 2, "b": "x"}], "t")
     assert rows.to_pylist() == [{"a": 1, "b": None}, {"a": 2, "b": "x"}]
     with pytest.raises(WorkflowError, match="own name"):
-        to_arrow(pa.table([[1], [2]], names=["Id", "id"]), "t")
+        to_reader(pa.table([[1], [2]], names=["Id", "id"]), "t", tmp_path)
     with pytest.raises(WorkflowError, match="not str"):
         to_arrow("a,b", "t")
     with pytest.raises(WorkflowError, match="at least one row"):
@@ -231,6 +310,44 @@ def test_staged_results_are_scanned_as_tables(tmp_path: Any) -> None:
     )
     assert source._external_url(ref.key) == "workflow://s1/totals"
     assert source._download_object(ref)[0] == file.read_bytes()
+    assert b"".join(source._stream_object(ref)) == file.read_bytes()
+    with source._open_object_range_reader(ref) as handle:
+        assert pq.read_table(handle).to_pylist() == [{"email": "ann@example.com"}]
+
+
+def test_a_check_reads_only_parts_of_a_large_result(monkeypatch: Any) -> None:
+    from src.sources.workflow import WorkflowSource
+
+    body = as_file(pa.table({"email": [f"person{n}@example.com" for n in range(50_000)]}))
+    asked: list[str] = []
+
+    class Session:
+        def get(self, url: str, *, headers: dict[str, str], **_: Any) -> Any:
+            asked.append(headers["Range"])
+            start, end = (int(n) for n in headers["Range"].removeprefix("bytes=").split("-"))
+
+            class Response:
+                status_code = 206
+                content = body[start : end + 1]
+
+                def raise_for_status(self) -> None: ...
+
+            return Response()
+
+    monkeypatch.setattr("src.sources.workflow.source.requests.Session", Session)
+    monkeypatch.setattr(WorkflowSource, "_max_object_bytes", lambda _: 1000)
+    recipe = {
+        "type": "WORKFLOW",
+        "required": {
+            "files": [{"name": "t", "uri": "https://s3/t?sig=1", "size": len(body), "version": "1"}]
+        },
+        "sampling": {"strategy": "ALL"},
+    }
+    source = WorkflowSource(recipe, source_id="s1", runner_id="r1")
+    (ref,) = source._list_objects()
+    handle, _mime = source._open_object(ref)
+    assert pq.ParquetFile(handle).metadata.num_rows == 50_000
+    assert asked
 
 
 def test_a_query_opens_only_the_published_file(tmp_path: Any, monkeypatch: Any) -> None:
@@ -304,3 +421,72 @@ def test_a_result_in_classifyres_own_folder_is_read_by_a_query(
     )
     assert payload["status"] == "success", payload
     assert pa.ipc.open_stream(result.arrow).read_all().to_pylist() == [{"orders": 7}]
+
+
+def file_read(sql: str, upload: Any, **extra: Any) -> dict[str, Any]:
+    from src.query.runner import run_query
+
+    payload, result = run_query(
+        {
+            "runId": "run-1",
+            "sql": sql,
+            "maxRows": 10,
+            "timeoutSeconds": 60,
+            "sources": [],
+            "tables": [],
+            "callbackToken": "tok",
+            "delivery": "file",
+            "uploadUrl": upload,
+            **extra,
+        }
+    )
+    assert result is None, "rows go to storage only"
+    return payload
+
+
+@pytest.fixture
+def storage(monkeypatch: pytest.MonkeyPatch, tmp_path: Any):
+    """Where the API sends the rows: a path, as in the all-in-one image."""
+    pytest.importorskip("sqlglot")
+    asked: list[dict[str, Any]] = []
+
+    class Answer:
+        status_code = 201
+
+        def json(self) -> dict[str, str]:
+            return {"path": str(tmp_path / "rows.parquet")}
+
+    def post(url: str, **kwargs: Any) -> Any:
+        asked.append({"url": url, **kwargs})
+        return Answer()
+
+    monkeypatch.setattr("requests.post", post)
+    return asked, tmp_path / "rows.parquet"
+
+
+def test_a_query_delivers_its_rows_as_a_file(storage: Any) -> None:
+    asked, file = storage
+    payload = file_read(
+        "SELECT sum(x) AS total, INTERVAL 1 DAY AS span "
+        "FROM (VALUES (9007199254740993::BIGINT), (2)) t(x)",
+        "http://api/query-runs/run-1/upload",
+    )
+    assert (payload["status"], payload["format"], payload["rowCount"]) == ("success", "file", 1)
+    assert payload["bytes"] == file.stat().st_size == asked[0]["json"]["bytes"]
+    assert asked[0]["headers"] == {"X-Query-Run-Token": "tok"}
+    (row,) = pq.read_table(file).to_pylist()
+    # A sum of whole numbers stays exact; Parquet alone would round it.
+    assert (int(row["total"]), row["span"]) == (9007199254740995, "1 day")
+
+
+@pytest.mark.parametrize(
+    ("limits", "says"),
+    [({"maxRows": 10}, "more than 10 rows"), ({"maxRows": 99, "maxResultBytes": 50}, "MB")],
+)
+def test_a_read_over_a_limit_delivers_nothing(storage: Any, limits: Any, says: str) -> None:
+    asked, file = storage
+    rows = ", ".join(f"({n})" for n in range(20))
+    payload = file_read(f"SELECT * FROM (VALUES {rows}) t(n)", "http://api/up", **limits)
+    assert payload["error"]["code"] == "result_too_large"
+    assert says in payload["error"]["message"]
+    assert asked == [] and not file.exists()

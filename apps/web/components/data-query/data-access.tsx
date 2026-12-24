@@ -38,12 +38,16 @@ export type DataScope =
   | { kind: "source"; sourceId: string; name: string }
   | { kind: "asset"; assetId: string; sourceId: string; name: string };
 
+/** Also a source that runs the code of workflows: who may use it for that. */
+export type AccessScope =
+  DataScope | { kind: "engine"; sourceId: string; name: string };
+
 /**
  * Whether a grant opens this scope's rows:
  * - a table: Data reader on the table, on its source, or anything wider;
  * - a source: Data reader on the source, on one of its tables, or wider.
  */
-function reaches(scope: DataScope, workspaceId: string, grant: GrantDto) {
+function reaches(scope: AccessScope, workspaceId: string, grant: GrantDto) {
   if (!DATA_ROLE_KEYS.includes(grant.roleKey)) return false;
   const onResource = (id: string) => grant.scopeId === `${workspaceId}/${id}`;
   if (grant.scopeType === "asset") {
@@ -70,7 +74,7 @@ export interface DataAccessGrants {
  * the workspace's roles for giving new ones. Loads only for people who may
  * see who has access.
  */
-export function useDataAccessGrants(scope: DataScope): DataAccessGrants {
+export function useDataAccessGrants(scope: AccessScope): DataAccessGrants {
   const { t } = useTranslation();
   const { namespace } = useNamespace();
   const canView = useCan("access.view");
@@ -83,7 +87,7 @@ export function useDataAccessGrants(scope: DataScope): DataAccessGrants {
 
   const reload = React.useCallback(async () => {
     if (!workspaceId || !canView) return;
-    const current = JSON.parse(scopeKey) as DataScope;
+    const current = JSON.parse(scopeKey) as AccessScope;
     try {
       const [all, tenantGroups, workspaceRoles] = await Promise.all([
         api.access.workspaceAccessControllerGrants(),
@@ -127,7 +131,7 @@ function DataAccessOverview({
   access,
   canManage,
 }: {
-  scope: DataScope;
+  scope: AccessScope;
   access: DataAccessGrants;
   canManage: boolean;
 }) {
@@ -188,7 +192,7 @@ export function GiveDataAccessButton({
   access,
   onChanged,
 }: {
-  scope: DataScope;
+  scope: AccessScope;
   access: DataAccessGrants;
   onChanged?: () => void;
 }) {
@@ -216,7 +220,10 @@ export function GiveDataAccessButton({
         fixed={{
           roleKey: DATA_READER,
           // Or the same with masked columns in clear (DQ §5.8).
-          roleChoices: [DATA_READER, DATA_READER_UNMASKED],
+          roleChoices:
+            scope.kind === "engine"
+              ? [DATA_READER]
+              : [DATA_READER, DATA_READER_UNMASKED],
           target,
         }}
         onAdded={async () => {
@@ -238,7 +245,7 @@ export function DataAccessSection({
   scope,
   access,
 }: {
-  scope: DataScope;
+  scope: AccessScope;
   access: DataAccessGrants;
 }) {
   const { t } = useTranslation();

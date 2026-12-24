@@ -93,6 +93,15 @@ function setup(caller = 'ann', workflow = row()) {
   const notifications = { createFor: jest.fn(() => Promise.resolve()) };
   const worker = { startTicking: jest.fn(() => Promise.resolve()) };
   const audit = { describe: jest.fn() };
+  const engines = {
+    find: jest.fn(() => Promise.resolve(null)),
+    isUsable: jest.fn((id: string) => Promise.resolve(id === 'spark-open')),
+    assertUsable: jest.fn((id: string) =>
+      id === 'spark-open'
+        ? Promise.resolve()
+        : Promise.reject(new Error('no query access')),
+    ),
+  };
   const service = new WorkflowsService(
     prisma as never,
     {
@@ -116,6 +125,7 @@ function setup(caller = 'ann', workflow = row()) {
     notifications as never,
     worker as never,
     audit as never,
+    engines as never,
   );
   const kept = () =>
     (prisma.workflowVersion.create.mock.calls as unknown[][]).map(
@@ -128,6 +138,7 @@ function setup(caller = 'ann', workflow = row()) {
     };
   return {
     service,
+    engines,
     prisma,
     runs,
     sources,
@@ -378,12 +389,75 @@ describe('WorkflowsService', () => {
         'w-1',
         1,
         { revision: 3 },
-        { keepVariables: true },
+        { keepSettings: true },
       );
       expect(agent.update().data.variables).toEqual({ REGION: 'US' });
       expect(agent.kept()[0].changes).toEqual([
         { what: 'cell', change: 'changed', name: 'main' },
       ]);
+    });
+
+    it('checks a new place to run, and not one it already had', async () => {
+      const { service, update, kept } = setup();
+      await expect(
+        service.update('w-1', { revision: 3, engineSourceId: 'spark-closed' }),
+      ).rejects.toThrow('no query access');
+      await service.update('w-1', {
+        revision: 3,
+        engineSourceId: 'spark-open',
+      });
+      expect(update().data).toMatchObject({ engineSourceId: 'spark-open' });
+      expect(kept()[0].changes).toEqual([
+        { what: 'engine', change: 'changed' },
+      ]);
+
+      const had = setup('ann', row({ engineSourceId: 'spark-closed' }));
+      await had.service.update('w-1', { revision: 3, name: 'Other' });
+      expect(had.engines.assertUsable).not.toHaveBeenCalled();
+      expect(had.update().data.engineSourceId).toBe('spark-closed');
+    });
+
+    it('restores where it ran only while its owner may use that', async () => {
+      const restoring = (engineSourceId?: string) => {
+        const all = setup('ann', row({ engineSourceId: null }));
+        all.prisma.workflowVersion.findMany.mockResolvedValue([
+          {
+            revision: 1,
+            changes: [],
+            snapshot: {
+              name: 'Totals',
+              description: null,
+              cells: [{ id: 'main', type: 'code', source: 'print(0)' }],
+              inputs: [],
+              outputs: [{ name: 'totals' }],
+              packages: [],
+              variables: {},
+              secretNames: [],
+              schedule: null,
+              ...(engineSourceId ? { engineSourceId } : {}),
+            },
+          },
+        ]);
+        return all;
+      };
+      for (const [then, now] of [
+        ['spark-open', 'spark-open'],
+        ['spark-closed', null],
+        // From before the choice existed.
+        [undefined, null],
+      ] as const) {
+        const { service, update } = restoring(then);
+        await service.restore('w-1', 1, { revision: 3 });
+        expect(update().data.engineSourceId).toBe(now);
+      }
+      const agent = restoring('spark-open');
+      await agent.service.restore(
+        'w-1',
+        1,
+        { revision: 3 },
+        { keepSettings: true },
+      );
+      expect(agent.update().data.engineSourceId).toBeNull();
     });
 
     it('saves a new time for a schedule that is off', async () => {

@@ -18,6 +18,7 @@ from ..notebook.redact import Redactor
 from ..notebook.serialize import to_module_source
 from .client import WorkflowClient, WorkflowError
 from .sdk import WorkflowContext, workflow_namespace
+from .spark import SparkSettings, explain
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,23 @@ def workflow_client(workflow: dict[str, Any]) -> WorkflowClient | None:
     return WorkflowClient(str(url), str(token)) if url and token else None
 
 
+def workflow_spark(workflow: dict[str, Any]) -> SparkSettings | None:
+    value = workflow.get("spark")
+    return SparkSettings.from_dict(value) if isinstance(value, dict) else None
+
+
+def workflow_packages(workflow: dict[str, Any]) -> list[Any]:
+    """What to install first: the packages it declares, and the client of the
+    Spark it runs on. That one follows the source, whatever was declared."""
+    declared = workflow.get("packages")
+    declared = declared if isinstance(declared, list) else []
+    spark = workflow_spark(workflow)
+    if spark is None:
+        return declared
+    name = spark.package.partition("=")[0]
+    return [*(p for p in declared if not str(p).lower().startswith(name)), spark.package]
+
+
 def workflow_context(workflow: dict[str, Any], client: WorkflowClient | None) -> WorkflowContext:
     return WorkflowContext(
         inputs=_names(workflow.get("inputs")),
@@ -45,14 +63,18 @@ def workflow_context(workflow: dict[str, Any], client: WorkflowClient | None) ->
         secrets=_texts(workflow.get("secrets")),
         kind=str(workflow.get("kind") or "cell"),
         client=client,
+        spark=workflow_spark(workflow),
     )
 
 
 def workflow_redactor(workflow: dict[str, Any]) -> Redactor:
-    """The workflow's secrets, and the token its own code could print."""
+    """The workflow's secrets, and the tokens its own code could print."""
     secrets = [*_texts(workflow.get("secrets")).values()]
     if workflow.get("callbackToken"):
         secrets.append(str(workflow["callbackToken"]))
+    spark = workflow_spark(workflow)
+    if spark and spark.token:
+        secrets.append(spark.token)
     return Redactor(secrets)
 
 
@@ -93,6 +115,8 @@ def execute_workflow(
         contract_required=(),
     )
     response.result = {"outputs": context._written_outputs()}
+    if response.error is not None:
+        response.error.message = explain(workflow_spark(workflow), response.error.message)
     missing = context._missing_outputs()
     if response.status is ExecutionStatus.SUCCESS and request.mode is ExecutionMode.ALL and missing:
         # Publishing would otherwise drop a table people read, silently.

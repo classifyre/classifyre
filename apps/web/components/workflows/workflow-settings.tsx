@@ -4,7 +4,11 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { api, type WorkflowDetailDto } from "@workspace/api-client";
+import {
+  api,
+  type WorkflowDetailDto,
+  type WorkflowEngineDto,
+} from "@workspace/api-client";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,16 +36,19 @@ import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
 import type { WorkflowDraft } from "@/lib/workflows";
+import { RunsOn } from "./runs-on";
 
 /** Everything about a workflow besides its code and its tables. */
 export function WorkflowSettings({
   workflow,
   draft,
+  engines,
   disabled,
   onChange,
 }: {
   workflow: WorkflowDetailDto;
   draft: WorkflowDraft;
+  engines: WorkflowEngineDto[] | null;
   disabled: boolean;
   onChange: (change: Partial<WorkflowDraft>) => void;
 }) {
@@ -80,6 +87,14 @@ export function WorkflowSettings({
           </div>
         </CardContent>
       </Card>
+
+      <RunsOn
+        value={draft.engineSourceId}
+        name={workflow.engineName}
+        engines={engines}
+        disabled={disabled}
+        onChange={(engineSourceId) => onChange({ engineSourceId })}
+      />
 
       <ScheduleCard
         title={t("workflows.schedule.title")}

@@ -55,6 +55,14 @@ const EVALUATION_INPUT_MOUNT_PATH = '/evaluation-input';
 /** Where a notebook execution's uploaded files land; read by notebook/cli.py. */
 const NOTEBOOK_FILES_MOUNT_PATH = '/notebook-files';
 
+/**
+ * Room to upload the rows once the query is done: only a workflow's read
+ * delivers a file, of up to 5 GB (data-query/query-run.service.ts).
+ */
+export function uploadSeconds(request: Record<string, unknown>): number {
+  return request.delivery === 'file' ? 300 : 0;
+}
+
 @Injectable()
 export class KubernetesCliJobService {
   private readonly logger = new Logger(KubernetesCliJobService.name);
@@ -219,7 +227,7 @@ export class KubernetesCliJobService {
       sourceId: runId,
       mode: 'query',
       queryRequestB64: encoded,
-      queryTimeoutSeconds: timeoutSeconds,
+      queryTimeoutSeconds: timeoutSeconds + uploadSeconds(request),
       jobTrackingKey: runId,
       onJobCreated,
     });

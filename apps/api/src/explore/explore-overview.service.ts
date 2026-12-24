@@ -35,6 +35,7 @@ import {
   type OverviewResponse,
 } from './explore-overview';
 import type { ExploreOverviewRequestDto } from './explore.dto';
+import { sourcesShownFor } from '../workflows/engine-results';
 
 /** Asset filters the overview writes in SQL itself; any other one lists ids first. */
 const SQL_ASSET_FILTERS = new Set([
@@ -467,7 +468,10 @@ export class ExploreOverviewService {
       );
     }
     const sourceId = text(assetFilters.sourceId);
-    if (sourceId) conditions.push(Prisma.sql`a.source_id = ${sourceId}`);
+    if (sourceId) {
+      const shown = await sourcesShownFor(this.prisma, [sourceId]);
+      conditions.push(Prisma.sql`a.source_id = ANY(${shown}::text[])`);
+    }
     const runnerId = text(assetFilters.runnerId);
     if (runnerId) conditions.push(Prisma.sql`a.runner_id = ${runnerId}`);
 

@@ -68,6 +68,7 @@ import {
   type ExploreAsset,
   type MeaningPart,
 } from './explore-merge';
+import { sourcesShownFor } from '../workflows/engine-results';
 
 const MAX_SEEDS = 10;
 /** Duplicate groups offered as starting points: the largest. */
@@ -253,6 +254,9 @@ export class ExploreService {
     if (!asked && input.duplicates) {
       return this.duplicatesMap(input.duplicates, scope, kinds);
     }
+    const shown = input.sourceId
+      ? await sourcesShownFor(this.prisma, [input.sourceId])
+      : [];
     // A term is explored from the assets that carry it most; a source from
     // its most connected assets.
     const seeds = await this.resolveSeeds(
@@ -260,7 +264,7 @@ export class ExploreService {
         (input.termId
           ? await this.termSeeds(input.termId)
           : input.sourceId
-            ? await this.sourceSeeds(input.sourceId, kinds, scope)
+            ? await this.sourceSeeds(shown, kinds, scope)
             : []),
       !asked && input.sourceId && !input.termId
         ? EXPLORE_SOURCE_SEEDS
@@ -335,7 +339,7 @@ export class ExploreService {
     ]);
     // A term's carriers come from everywhere: no source is home to them.
     const home = input.sourceId
-      ? [input.sourceId]
+      ? shown
       : !asked && input.termId
         ? []
         : [...new Set(seeds.flatMap((s) => (s.sourceId ? [s.sourceId] : [])))];
@@ -355,7 +359,7 @@ export class ExploreService {
    * meaning and likeness to tie together.
    */
   private async sourceSeeds(
-    sourceId: string,
+    sourceIds: string[],
     kinds: ReadonlySet<ExploreKind>,
     scope: ExploreScope,
   ): Promise<string[]> {
@@ -363,9 +367,9 @@ export class ExploreService {
     const repeated = kinds.has('duplicates');
     const scoped =
       scope === 'internal'
-        ? Prisma.sql`AND o.source_id = ${sourceId}`
+        ? Prisma.sql`AND o.source_id = ANY(${sourceIds}::text[])`
         : scope === 'external'
-          ? Prisma.sql`AND o.source_id IS DISTINCT FROM ${sourceId}`
+          ? Prisma.sql`AND (o.source_id = ANY(${sourceIds}::text[])) IS NOT TRUE`
           : Prisma.empty;
     try {
       const rows = await this.prisma.$transaction(
@@ -374,7 +378,7 @@ export class ExploreService {
           return tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
             WITH src AS (
               SELECT id FROM assets
-              WHERE source_id = ${sourceId} AND status <> 'DELETED'::"AssetStatus"
+              WHERE source_id = ANY(${sourceIds}::text[]) AND status <> 'DELETED'::"AssetStatus"
             ),
             ends AS (
               SELECT e.from_id AS id, e.to_id AS other FROM edges e
@@ -411,7 +415,7 @@ export class ExploreService {
     }
     if (scope === 'external') return [];
     const recent = await this.prisma.asset.findMany({
-      where: { sourceId, status: { not: 'DELETED' } },
+      where: { sourceId: { in: sourceIds }, status: { not: 'DELETED' } },
       orderBy: { lastScannedAt: { sort: 'desc', nulls: 'last' } },
       take: EXPLORE_SOURCE_SEEDS,
       select: { id: true },

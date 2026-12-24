@@ -25,6 +25,8 @@ import {
   Requires,
   SignedInOnly,
 } from '../identity/access.decorators';
+import type { UploadTarget } from './workflow-result.store';
+import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { WorkflowRunsService } from './workflow-runs.service';
 import {
   CreateWorkflowDto,
@@ -34,13 +36,18 @@ import {
   WorkflowAgentAccessDto,
   WorkflowDetailDto,
   WorkflowDto,
+  WorkflowEngineDto,
   WorkflowRunDetailDto,
   WorkflowRunDto,
+  WorkflowScanDto,
+  WorkflowScanStartedDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
   WorkflowVersionDto,
   WorkflowVersionNoteDto,
 } from './workflows.dto';
+import { WorkflowEnginesService } from './workflow-engines.service';
+import { WorkflowScanService } from './workflow-scan.service';
 import { WorkflowsService } from './workflows.service';
 
 /** Code that reads governed tables and builds new ones (docs/prd/WF-workflows.md). */
@@ -48,7 +55,11 @@ import { WorkflowsService } from './workflows.service';
 @SignedInOnly()
 @Controller()
 export class WorkflowsController {
-  constructor(private readonly workflows: WorkflowsService) {}
+  constructor(
+    private readonly workflows: WorkflowsService,
+    private readonly engines: WorkflowEnginesService,
+    private readonly scans: WorkflowScanService,
+  ) {}
 
   @Get('workflows')
   @Requires('workflow.view')
@@ -56,6 +67,17 @@ export class WorkflowsController {
   @ApiOkResponse({ type: [WorkflowDto] })
   list(): Promise<WorkflowDto[]> {
     return this.workflows.list();
+  }
+
+  @Get('workflow-engines')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Spark sources you may run workflows on',
+    description: 'Those you have query access to.',
+  })
+  @ApiOkResponse({ type: [WorkflowEngineDto] })
+  listEngines(): Promise<WorkflowEngineDto[]> {
+    return this.engines.usable();
   }
 
   @Post('workflows')
@@ -177,6 +199,45 @@ export class WorkflowsController {
     return this.workflows.setAgentAccess(id, body.enabled);
   }
 
+  @Get('workflows/:id/scan')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'How the results of a workflow are scanned' })
+  @ApiOkResponse({ type: WorkflowScanDto })
+  scanSettings(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WorkflowScanDto> {
+    return this.scans.settings(id);
+  }
+
+  @Put('workflows/:id/scan')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Choose the detectors that read the results of your workflow',
+    description:
+      'Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.',
+  })
+  @ApiOkResponse({ type: WorkflowScanDto })
+  saveScanSettings(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: WorkflowScanDto,
+  ): Promise<WorkflowScanDto> {
+    return this.scans.save(id, body);
+  }
+
+  @Post('workflows/:id/scan')
+  @Requires('workflow.manage')
+  @BlockWhenPaused()
+  @ApiOperation({
+    summary: 'Scan the published results of your workflow again',
+    description: 'Without running it.',
+  })
+  @ApiOkResponse({ type: WorkflowScanStartedDto })
+  scanResults(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WorkflowScanStartedDto> {
+    return this.scans.scan(id);
+  }
+
   @Get('workflows/:id/runs')
   @Requires('workflow.view')
   @ApiOperation({ summary: 'Runs of a workflow, newest first' })
@@ -246,7 +307,7 @@ export class WorkflowRunCallbackController {
     @Param('runId', ParseUUIDPipe) runId: string,
     @Param('readId', ParseUUIDPipe) readId: string,
     @Headers(TOKEN) token: string | undefined,
-  ): Promise<{ status: string; message?: string }> {
+  ): Promise<{ status: string; message?: string; file?: string }> {
     return this.runs.readState(
       await this.runs.authenticate(runId, token),
       readId,
@@ -270,6 +331,21 @@ export class WorkflowRunCallbackController {
       .send(body);
   }
 
+  @Post('outputs/:name/upload')
+  @ApiExcludeEndpoint()
+  async outputTarget(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Param('name') name: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Body() body: { bytes?: unknown },
+  ): Promise<UploadTarget> {
+    return this.runs.outputTarget(
+      await this.runs.authenticate(runId, token),
+      name,
+      body,
+    );
+  }
+
   @Post('outputs/:name')
   @HttpCode(204)
   @ApiExcludeEndpoint()
@@ -277,14 +353,12 @@ export class WorkflowRunCallbackController {
     @Param('runId', ParseUUIDPipe) runId: string,
     @Param('name') name: string,
     @Headers(TOKEN) token: string | undefined,
-    @Headers('x-workflow-output-meta') meta: string | undefined,
-    @Body() body: unknown,
+    @Body() body: Record<string, unknown>,
   ): Promise<void> {
     await this.runs.stage(
       await this.runs.authenticate(runId, token),
       name,
       body,
-      meta,
     );
   }
 

@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkflowRunKind, WorkflowRunStatus } from '@prisma/client';
+import { ENGINE_SOURCE_TYPES } from '@workspace/schemas/engine-sources';
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -8,7 +10,10 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
+  ValidateIf,
 } from 'class-validator';
 import { WORKFLOW_PARTS, type WorkflowPart } from './workflow-versions';
 
@@ -161,6 +166,18 @@ export class WorkflowDto {
   @ApiProperty({ type: [WorkflowOutputDto] })
   outputs: WorkflowOutputDto[];
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Spark source it runs on; null: in Classifyre.',
+  })
+  engineSourceId: string | null;
+
+  @ApiProperty({
+    description: 'The source its results are kept in: their scans and assets.',
+  })
+  sourceId: string;
+
   @ApiProperty()
   scheduleEnabled: boolean;
 
@@ -204,9 +221,6 @@ export class WorkflowResultTableDto {
 
 export class WorkflowDetailDto extends WorkflowDto {
   @ApiProperty()
-  sourceId: string;
-
-  @ApiProperty()
   revision: number;
 
   @ApiProperty({ type: [WorkflowCellDto] })
@@ -237,6 +251,67 @@ export class WorkflowDetailDto extends WorkflowDto {
     description: 'Agents its owner connected over MCP may change and run it.',
   })
   agentAccess: boolean;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'What that source is called; null when it is gone.',
+  })
+  engineName: string | null;
+}
+
+/** How the results are scanned. */
+export class WorkflowScanDto {
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'object', additionalProperties: true },
+    description:
+      'Built-in detectors as `{ type, enabled, config }`. PII and SECRETS are always on.',
+  })
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsObject({ each: true })
+  detectors: Record<string, unknown>[];
+
+  @ApiProperty({ type: [String], description: 'Ids of custom detectors.' })
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  customDetectors: string[];
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    minimum: 10,
+    maximum: 10000,
+    description:
+      'Rows looked at in each result, from a random place. Null: every row.',
+  })
+  @ValidateIf((scan: WorkflowScanDto) => scan.rows !== null)
+  @IsInt()
+  @Min(10)
+  @Max(10000)
+  rows: number | null;
+}
+
+export class WorkflowScanStartedDto {
+  @ApiProperty({ description: 'The scan that was started.' })
+  runnerId: string;
+}
+
+/** A source that runs the code of workflows. */
+export class WorkflowEngineDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ enum: ENGINE_SOURCE_TYPES })
+  type: (typeof ENGINE_SOURCE_TYPES)[number];
+
+  @ApiProperty({ description: 'Host and port.' })
+  address: string;
 }
 
 export class WorkflowChangeDto {
@@ -308,6 +383,13 @@ export class WorkflowSnapshotDto {
 
   @ApiProperty({ type: Object })
   variables: Record<string, string>;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The Spark source it ran on; missing or null: in Classifyre.',
+  })
+  engineSourceId?: string | null;
 
   @ApiProperty({ type: [String] })
   secretNames: string[];
@@ -422,6 +504,16 @@ export class WorkflowDraftDto {
   @IsOptional()
   @IsObject()
   variables?: Record<string, string>;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre.',
+  })
+  @IsOptional()
+  @IsString()
+  engineSourceId?: string | null;
 }
 
 export class UpdateWorkflowDto extends WorkflowDraftDto {

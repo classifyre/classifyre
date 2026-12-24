@@ -141,6 +141,8 @@ export type {
   WorkflowRunDto,
   WorkflowRunDetailDto,
   WorkflowChangeDto,
+  WorkflowEngineDto,
+  WorkflowScanDto,
   WorkflowSnapshotDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -894,7 +896,8 @@ export type SearchRunnersStatus =
   | "RUNNING"
   | "COMPLETED"
   | "WARNING"
-  | "ERROR";
+  | "ERROR"
+  | "STOPPED";
 export type SearchRunnersTriggerType =
   | "MANUAL"
   | "SCHEDULED"

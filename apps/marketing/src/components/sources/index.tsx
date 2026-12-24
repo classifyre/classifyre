@@ -3,7 +3,6 @@ import {
   resolveSourceCatalogMeta,
   type SourceCatalogCategory,
 } from "@workspace/ui/lib/source-catalog";
-import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 
 import { getPosters } from "@site/src/content/posters";
 import { getSourcesCopy } from "@site/src/content/sources";
@@ -26,6 +25,7 @@ import { DrumsPoster } from "@site/src/components/poster/drums-poster";
 import { SlabButton } from "@site/src/components/poster/slab-button";
 import {
   SourceCatalogSection,
+  connectorDocs,
   sourceCatalogEntries,
   sourceCount,
 } from "@site/src/components/source-showcase";
@@ -47,7 +47,7 @@ function categoryBreakdown(): {
   count: number;
 }[] {
   const counts = new Map<SourceCatalogCategory, number>();
-  for (const source of getAllSourceDocs()) {
+  for (const source of connectorDocs) {
     const { category } = resolveSourceCatalogMeta(source.sourceType);
     counts.set(category, (counts.get(category) ?? 0) + 1);
   }

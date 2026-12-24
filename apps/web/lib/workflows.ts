@@ -28,6 +28,8 @@ export interface WorkflowDraft {
   packages: NotebookPackage[];
   variables: KeyValueEntry[];
   secrets: KeyValueEntry[];
+  /** The Spark source it runs on; null: in Classifyre. */
+  engineSourceId: string | null;
   schedule: ScheduleValue;
 }
 
@@ -92,6 +94,7 @@ export function draftOf(workflow: WorkflowDetailDto): WorkflowDraft {
       workflow.variables as Record<string, string>,
     ),
     secrets: secretKeysToEntries(workflow.secretNames),
+    engineSourceId: workflow.engineSourceId ?? null,
     schedule: {
       enabled: workflow.scheduleEnabled,
       preset: workflow.scheduleEnabled ? "custom" : "none",
@@ -114,6 +117,7 @@ export function runnableDraft(draft: WorkflowDraft): WorkflowDraftDto {
       .filter((entry) => entry.name.trim())
       .map(formatPackage),
     variables: entriesToRecord(draft.variables),
+    engineSourceId: draft.engineSourceId,
   };
 }
 

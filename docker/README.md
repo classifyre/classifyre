@@ -232,6 +232,8 @@ when the container is disposable or shared across hosts.
 | `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
 | `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Local directory for the results of workflows when `S3_BUCKET` is not set. |
 | `WORKFLOW_TIMEOUT_SECONDS` | `3600` | How long one run of a workflow may take. |
+| `WORKFLOW_MAX_TABLE_BYTES` | `5000000000` | The most bytes one table read or written by a workflow may have, as a Parquet file. Can only be lowered. |
+| `WORKFLOW_READ_TIMEOUT_SECONDS` | `1200` | How long one read of a workflow may take, at most 1380. |
 
 ```bash
 -e S3_BUCKET=classifyre-logs \

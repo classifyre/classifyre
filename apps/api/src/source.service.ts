@@ -36,7 +36,11 @@ import {
   SearchSourceItemDto,
   SearchSourcesResponseDto,
 } from './dto/search-sources-response.dto';
-import { CONNECTED_SOURCES, SOURCES_IN_FLIGHT } from './source-filters';
+import {
+  CONNECTED_SOURCES,
+  LISTED_SOURCES,
+  SOURCES_IN_FLIGHT,
+} from './source-filters';
 
 /**
  * Round-trip the config through JSON serialization to:
@@ -342,6 +346,17 @@ export class SourceService {
    */
   async assertSourceDeletable(sourceId: string): Promise<void> {
     await this.assertNotBuiltIn({ id: sourceId });
+    const running = await this.prisma.workflow.findMany({
+      where: { engineSourceId: sourceId },
+      select: { name: true },
+      orderBy: { name: 'asc' },
+      take: 5,
+    });
+    if (running.length) {
+      throw new ConflictException(
+        `Workflows run on this source: ${running.map(({ name }) => name).join(', ')}. Choose another place under "Runs on" in their settings first.`,
+      );
+    }
     const governed = await governedAssetWhere(this.prisma);
     if (!governed) return;
     const [sourceOwners, assets] = await Promise.all([
@@ -780,7 +795,7 @@ export class SourceService {
     // Built-in sources are listed on the Data Products (RFC-DP-001) and
     // Workflows pages, not among the sources people connect and scan. A type
     // filter below replaces this.
-    const where: Prisma.SourceWhereInput = { ...CONNECTED_SOURCES };
+    const where: Prisma.SourceWhereInput = { ...LISTED_SOURCES };
 
     if (filters?.search) {
       where.name = { contains: filters.search, mode: 'insensitive' };

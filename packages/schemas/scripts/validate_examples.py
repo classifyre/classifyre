@@ -51,6 +51,7 @@ TYPE_TO_DEFINITION = {
     "HUBSPOT": "HubSpotInput",
     "DYNAMICS_365": "Dynamics365Input",
     "ATTIO": "AttioInput",
+    "SPARK_CONNECT": "SparkConnectInput",
 }
 
 SCHEMAS_DIR = Path(__file__).parent.parent / "src" / "schemas"

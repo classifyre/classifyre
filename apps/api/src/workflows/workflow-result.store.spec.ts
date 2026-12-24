@@ -2,7 +2,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { WorkflowResultStore } from './workflow-result.store';
+import { UploadRefused, WorkflowResultStore } from './workflow-result.store';
 
 const ENV_KEYS = [
   'S3_BUCKET',
@@ -63,6 +63,64 @@ describe('WorkflowResultStore', () => {
     expect(
       fs.readFileSync(await store.link('ns/w/r2/t.parquet', 60), 'utf8'),
     ).toBe('two');
+  });
+
+  describe('taking in an uploaded file', () => {
+    const parquet = (text: string) => Buffer.from(`PAR1${text}PAR1`);
+    const uploaded = async (body: Buffer, bytes = body.length) => {
+      process.env.WORKFLOW_RESULTS_DIR = dir;
+      const store = await configured();
+      const target = await store.uploadTarget(
+        'ns/w/r/incoming/t.parquet',
+        bytes,
+        60,
+      );
+      if (!('path' in target)) throw new Error('expected a path');
+      fs.writeFileSync(target.path, body);
+      return { store, path: target.path };
+    };
+
+    it('moves it to where nothing can write to it any more', async () => {
+      const body = parquet('a table of rows');
+      const { store, path: incoming } = await uploaded(body);
+      await store.accept(
+        'ns/w/r/incoming/t.parquet',
+        'ns/w/r/t.parquet',
+        body.length,
+      );
+      const final = await store.link('ns/w/r/t.parquet', 60);
+      expect(fs.existsSync(incoming)).toBe(false);
+      // What a late upload through the same link does: nothing readers see.
+      fs.mkdirSync(path.dirname(incoming), { recursive: true });
+      fs.writeFileSync(incoming, parquet('something else'));
+      expect(fs.readFileSync(final).equals(body)).toBe(true);
+    });
+
+    it('refuses another size than was announced, and what is no Parquet file', async () => {
+      const body = parquet('a table of rows');
+      const { store } = await uploaded(body);
+      const take = (bytes: number) =>
+        store.accept('ns/w/r/incoming/t.parquet', 'ns/w/r/t.parquet', bytes);
+      await expect(take(body.length + 1)).rejects.toThrow(UploadRefused);
+      const csv = Buffer.from('id,name\n1,Ada\n2,Grace\n');
+      const other = await uploaded(csv);
+      await expect(
+        other.store.accept(
+          'ns/w/r/incoming/t.parquet',
+          'ns/w/r/t.parquet',
+          csv.length,
+        ),
+      ).rejects.toThrow('Parquet');
+      expect(fs.existsSync(path.join(dir, 'ns/w/r/t.parquet'))).toBe(false);
+    });
+
+    it('says when nothing was uploaded', async () => {
+      process.env.WORKFLOW_RESULTS_DIR = dir;
+      const store = await configured();
+      await expect(store.verify('ns/w/r/reads/x.parquet', 12)).rejects.toThrow(
+        'never arrived',
+      );
+    });
   });
 
   it('is off when the folder cannot be written', async () => {

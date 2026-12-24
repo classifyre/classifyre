@@ -1,0 +1,1 @@
+The tables a workflow builds can now be scanned with the detectors you choose, including your own, and scanned again at any time without running the workflow. Personal data and secrets are always looked for. The page of a Spark source shows everything that was built on it: the tables, their scans and findings, and the tables they came from.

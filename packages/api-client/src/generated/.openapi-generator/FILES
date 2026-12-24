@@ -779,6 +779,7 @@ docs/WorkflowChangeDto.md
 docs/WorkflowDetailDto.md
 docs/WorkflowDraftDto.md
 docs/WorkflowDto.md
+docs/WorkflowEngineDto.md
 docs/WorkflowInputDto.md
 docs/WorkflowLatestRunDto.md
 docs/WorkflowOutputDto.md
@@ -790,6 +791,8 @@ docs/WorkflowRunErrorDto.md
 docs/WorkflowRunKind.md
 docs/WorkflowRunOutputDto.md
 docs/WorkflowRunStatus.md
+docs/WorkflowScanDto.md
+docs/WorkflowScanStartedDto.md
 docs/WorkflowSnapshotDto.md
 docs/WorkflowSnapshotScheduleDto.md
 docs/WorkflowStateDto.md
@@ -1581,6 +1584,7 @@ src/models/WorkflowChangeDto.ts
 src/models/WorkflowDetailDto.ts
 src/models/WorkflowDraftDto.ts
 src/models/WorkflowDto.ts
+src/models/WorkflowEngineDto.ts
 src/models/WorkflowInputDto.ts
 src/models/WorkflowLatestRunDto.ts
 src/models/WorkflowOutputDto.ts
@@ -1592,6 +1596,8 @@ src/models/WorkflowRunErrorDto.ts
 src/models/WorkflowRunKind.ts
 src/models/WorkflowRunOutputDto.ts
 src/models/WorkflowRunStatus.ts
+src/models/WorkflowScanDto.ts
+src/models/WorkflowScanStartedDto.ts
 src/models/WorkflowSnapshotDto.ts
 src/models/WorkflowSnapshotScheduleDto.ts
 src/models/WorkflowStateDto.ts

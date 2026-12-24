@@ -15,7 +15,7 @@ import { Callout, Steps } from "@site/src/components/doc-components";
 
 A **workflow** is a Python notebook that reads tables you may query and writes new ones. Use it when SQL is not enough. It runs with **your** rights and reads masked columns masked, so building a table does not need an account that sees everything.
 
-Workflows are for tables of up to about a million rows. They do not replace Spark, Airflow or dbt: a table those build can be shared as an [External Data Product](../data-products/external-data-products.mdx).
+One run works on a single machine, with tables of up to 5 GB each ([large tables](#large-tables)). Heavier work can [run on your own Spark](#run-on-spark). Workflows do not replace Airflow or dbt: a table those build can be shared as an [External Data Product](../data-products/external-data-products.mdx).
 
 ---
 
@@ -29,7 +29,7 @@ Open **Workflows** and click **New workflow**. Only the name is needed. You need
 
 ### Name what it reads and writes
 
-Under **Inputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is. You can also set a schedule. Everything here can be changed later, under **Inputs and outputs** and **Settings**.
+Under **Inputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is. You can also set a schedule and, where your workspace has a Spark, what it **runs on**. Everything here can be changed later, under **Inputs and outputs** and **Settings**.
 
 ### Write the code
 
@@ -142,11 +142,55 @@ Running a cell runs the ones above it too, in a fresh process.
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ctx.read("orders")`                                       | An input as an Arrow table; `.to_pandas()` turns it into a pandas DataFrame.                                                   |
 | `ctx.sql("SELECT …")`                                      | SQL over your inputs, by their names. Join and filter here, so less data has to be loaded.                                     |
+| `ctx.open("orders")`                                       | An input on disk, for tables larger than memory. See [large tables](#large-tables).                                            |
 | `ctx.write("name", table)`                                 | Writes an output: an Arrow table, a pandas or polars DataFrame, or a list of dicts. Every output must be written once per run. |
 | `ctx.var("region")`, `ctx.secret("api_key")`               | Values from **Settings**. Secrets are removed from outputs and logs.                                                           |
+| `ctx.spark_read("orders")`, `ctx.spark`                    | An input as a Spark DataFrame, and the Spark session. See [run on Spark](#run-on-spark).                                       |
 | `ctx.log("…")`, `ctx.inputs`, `ctx.outputs`, `ctx.is_test` | A line in the run's output, the declared names, and whether this is a test.                                                    |
 
 Add other Python packages, pandas and polars included, under **Packages** in the notebook.
+
+---
+
+## Large tables
+
+`ctx.read` and `ctx.sql` load the whole result into memory. When it does not fit, the run stops and says so. You then have two ways:
+
+- **Let SQL do the work.** `ctx.sql` runs next to the data, and only its result is sent. For totals and joins this is the fastest way.
+- **Work from disk.** `ctx.open` gives you the same rows without loading them. DuckDB and polars read from it directly, and `ctx.write` writes their result piece by piece:
+
+```python
+import duckdb
+
+events = ctx.open("events")
+daily = duckdb.sql("""
+  SELECT date_trunc('day', created_at) AS day, count(*) AS events
+  FROM events GROUP BY 1
+""")
+ctx.write("events_per_day", daily)
+```
+
+How many rows a workflow may read from one table is set by an admin under **Settings**, in **SQL over tables**: **Rows a workflow may read**. Until then it is the limit for exports. One table can have up to 5 GB, counted as a compressed file.
+
+---
+
+## Run on Spark
+
+When a table is too much work for one machine, let your own Spark do it. Somebody who manages sources adds the [Spark source](../sources/spark-connect.mdx) once. Whoever has access to it then finds it under **Runs on**, when creating a workflow and in its **Settings**.
+
+```python
+orders = ctx.spark_read("orders")     # masked, as a Spark DataFrame
+revenue = orders.groupBy("region").sum("amount").withColumnRenamed("sum(amount)", "revenue")
+ctx.write("revenue_by_region", revenue)
+```
+
+- `ctx.spark_read` sends an input to Spark, already masked. It takes up to **1 GB** per input, measured in memory. Sending 1 GB took two and a half to three and a half minutes in our tests, so filter first with `ctx.sql` where you can.
+- `ctx.spark` is the Spark session itself, for `ctx.spark.sql(…)` and everything else PySpark offers.
+- `ctx.write` takes the Spark DataFrame. The result is checked and published like any other.
+- `ctx.read`, `ctx.sql` and `ctx.open` keep working and do not use Spark.
+- Your own Python functions on Spark (UDFs) need **Python 3.12** on the Spark server, the version workflows use. Spark's official image has an older one, so prefer Spark's built-in functions there.
+
+Access to the Spark source is checked on every run, with the rights of the workflow's owner. The code can read the sign-in of that source: [what Spark gets to see](../sources/spark-connect.mdx#what-spark-gets-to-see).
 
 ---
 
@@ -156,10 +200,26 @@ Add other Python packages, pandas and polars included, under **Packages** in the
 - **Only the owner edits and runs it.** Someone else who may manage workflows can **take it over**. It then runs with their rights: its secrets are removed, its schedule is switched off, and its results stay closed until they run it.
 - **Always masked.** Masked columns stay masked even if you may read them in clear, and restricted columns are left out.
 - **Results start private.** You, the stewards and people given access to that table can read them. A role that opens the whole workspace is not enough. To share more widely, create a Data Product.
-- **Checked before anyone can open them.** 200 rows from a random place in each result are searched for personal data and secrets. If the run or the check fails, readers keep the previous version.
+- **Checked before anyone can open them.** Each result is [scanned](#scan-the-results) for personal data and secrets, by default in 200 rows from a random place. If the run or the check fails, readers keep the previous version.
 - **Stricter rules reach old results.** If an input gets a new mask, restriction or row filter, the result closes until the next run.
 
 If the check takes a harmless column for personal data, such as a country, others see it masked. Its owner or a steward can set the right classification on the result's asset page.
+
+---
+
+## Scan the results
+
+Results are assets like any other, with findings, scans, quality checks and lineage. Every run scans them before it publishes. Under **Scans** you decide how:
+
+- **Choose detectors** adds built-in or your own [custom detectors](../detectors/index.mdx). Personal data and secrets are always looked for, because that decides who may read a column.
+- **Rows per table** is how many rows the detectors read, from a random place: 200 at first, up to 10,000, or **Every row**. Detectors read a row at a time, so every row of a large table can take hours or days, and a run publishes only after its scan.
+- **Scan now** scans the current tables again without running the workflow, for example after you added a detector.
+
+The same detectors are used by every run from then on. If one of them fails, the run publishes nothing and readers keep the previous tables. Only the owner of the workflow can change them, and **Activity** records it. They are not part of the versions: restoring an old version keeps the detectors of today.
+
+**When a finding is wrong.** A finding stays open until somebody closes it, even when a later scan does not see it: a scan of some rows cannot prove that a value is gone. So a wrong finding of an early version can keep a column masked, or the whole table closed when the finding fits no column. Open it under **Findings** on the page of the results and set it to false positive.
+
+**Where the results come from.** On the asset, and on the page of the results, **Connections** shows the tables the workflow read, whatever source they are in. Columns with the same name are linked one by one; for a renamed column only the tables are linked, because code does not say how it was made.
 
 ---
 
@@ -179,7 +239,8 @@ Switch on **Run schedule** under **Settings**. A run that is due while another i
 
 ## Limits
 
-- A read larger than the workspace's export limits (1 million rows by default) fails and tells you to filter. Nothing is cut off silently.
+- A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. Nothing is cut off silently.
+- `ctx.spark_read` takes up to 1 GB per input. Amazon EMR Serverless is not supported, and Databricks is untested.
 - Results are copies. A row deleted in the original leaves the result with the next run.
 - Results need [object storage](../deployment/storage.mdx) on Kubernetes. Without it, cells and tests work, and runs explain what is missing.
 - How far code can reach on the network depends on your cluster's network policy.

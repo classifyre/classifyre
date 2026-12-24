@@ -215,7 +215,7 @@ describe('WorkflowAgentService', () => {
       'w-1',
       1,
       { revision: 3 },
-      { keepVariables: true },
+      { keepSettings: true },
     );
     expect(restored).toMatchObject({
       revision: 4,

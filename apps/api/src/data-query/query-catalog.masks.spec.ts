@@ -143,6 +143,7 @@ function service(input: {
     maxRows: 10,
     timeoutSeconds: 10,
     exportMaxRows: 10,
+    workflowMaxRows: null,
     updatedBy: null,
     updatedAt: null,
   });
