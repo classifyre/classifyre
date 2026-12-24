@@ -42,22 +42,29 @@ function formatWhen(date: Date, locale: string): string {
  * the rest usable, so a change can be watched as it lands while the chat
  * stays open. It is not modal: Escape closes it and gives focus back to
  * whatever opened it. Docked or floating, and where it floated, is
- * remembered with the session.
+ * remembered with the session. A page with no room beside its content says
+ * `floatingOnly`: there it never takes part in the layout.
  */
 export function EmbeddedAssistantOverlay({
   session,
   placeholder,
   className,
+  floatingOnly = false,
+  notice,
 }: {
   session: EmbeddedAssistantSession;
   placeholder: string;
   className?: string;
+  /** Always over the page, with no way to dock it. */
+  floatingOnly?: boolean;
+  /** Something about this chat the person has to see or choose, above it. */
+  notice?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const { open, setOpen, dock, setDock, floatRect, setFloatRect } = session;
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
-  const floating = dock === "floating";
+  const floating = floatingOnly || dock === "floating";
 
   React.useEffect(() => {
     if (!open) return;
@@ -82,13 +89,17 @@ export function EmbeddedAssistantOverlay({
   }, [setOpen]);
 
   const rect = React.useMemo(
-    () => floatRect ?? (floating ? defaultFloatingRect() : null),
-    [floatRect, floating],
+    () =>
+      floatRect ??
+      (floating
+        ? defaultFloatingRect(undefined, floatingOnly ? "bottom" : "top")
+        : null),
+    [floatRect, floating, floatingOnly],
   );
 
   if (!open) return null;
   const title = t("embeddedAssistant.title");
-  const dockToggle = (
+  const dockToggle = floatingOnly ? undefined : (
     <Button
       type="button"
       variant="ghost"
@@ -134,8 +145,9 @@ export function EmbeddedAssistantOverlay({
           ),
       )}
       data-testid="embedded-assistant-overlay"
-      data-dock={dock}
+      data-dock={floating ? "floating" : "docked"}
     >
+      {notice}
       <EmbeddedAssistant
         session={session}
         placeholder={placeholder}

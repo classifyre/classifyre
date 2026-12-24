@@ -43,6 +43,7 @@ import { AgentsWorker } from './agents/agents.worker';
 import { WorkflowChatService } from './workflows/workflow-chat.service';
 import { WorkflowIdentityService } from './workflows/workflow-identity.service';
 import { WorkflowResultsModule } from './workflows/workflow-result.store';
+import { WorkflowPublisher } from './workflows/workflow-publisher.service';
 import { WorkflowRunsService } from './workflows/workflow-runs.service';
 import {
   WorkflowRunCallbackController,
@@ -255,6 +256,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AgentsService,
     WorkflowChatService,
     WorkflowIdentityService,
+    WorkflowPublisher,
     WorkflowRunsService,
     WorkflowsService,
     WorkflowsWorker,

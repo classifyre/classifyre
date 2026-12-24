@@ -6,6 +6,7 @@ import type { ValidRule } from './quality-rules';
 function service(existing: Partial<ValidRule & { id: string }>[] = []) {
   const all = {
     all: true,
+    resultSourceIds: new Set<string>(),
     sourceIds: new Set<string>(),
     assetIds: new Set<string>(),
   };

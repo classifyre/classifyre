@@ -166,12 +166,13 @@ export const CAPABILITIES = [
       'See workflows, their code, and their runs. Not the rows they produce.',
   },
   {
-    // Building one also needs `code.author`, `data.query` and `data.export`,
-    // checked when it runs; this alone turns a schedule off or removes one.
+    // Running one also needs `code.author`, `data.export` and query access to
+    // its inputs, checked on every run. Only the owner edits, runs or deletes
+    // a workflow; taking it over makes someone else the owner.
     id: 'workflow.manage',
     scope: 'workspace',
     description:
-      'Create workflows, and switch off or delete any workflow in the workspace.',
+      'Create workflows, change, run and delete your own, and take over somebody else’s.',
   },
   // Investigations
   {

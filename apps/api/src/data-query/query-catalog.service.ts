@@ -184,6 +184,34 @@ interface CachedUnmatched {
 const UNMASKABLE_REASON =
   'Personal data or secrets in this table cannot be matched to a column, so they cannot be masked. Scan the source again, or ask to read it in clear.';
 
+/** What a principal may query: {@link QueryCatalogService.scope}. */
+export interface QueryScope {
+  /** `data.query` on the workspace: every table but workflow results. */
+  all: boolean;
+  /** Sources that hold workflow results, which `all` does not open. */
+  resultSourceIds: ReadonlySet<string>;
+  sourceIds: ReadonlySet<string>;
+  assetIds: ReadonlySet<string>;
+  seeLocked: boolean;
+}
+
+/**
+ * Whether a scope opens one table, or a whole source (`assetId` null). A
+ * workflow's rows are what its owner may see, so reading the whole workspace
+ * does not open them: their owner, stewards, and people given the table do
+ * (docs/prd/WF-workflows.md rule 6).
+ */
+export function mayQuery(
+  scope: Omit<QueryScope, 'seeLocked'>,
+  target: { sourceId: string; assetId: string | null },
+): boolean {
+  return (
+    (scope.all && !scope.resultSourceIds.has(target.sourceId)) ||
+    scope.sourceIds.has(target.sourceId) ||
+    (target.assetId !== null && scope.assetIds.has(target.assetId))
+  );
+}
+
 /**
  * What a person can query in the current workspace (docs/prd/DQ-data-query.md §4).
  *
@@ -290,24 +318,45 @@ export class QueryCatalogService {
     };
   }
 
-  /** Who may query what: everything, or the sources and tables granted. */
-  async scope(principal?: DataPrincipal): Promise<{
-    all: boolean;
-    sourceIds: ReadonlySet<string>;
-    assetIds: ReadonlySet<string>;
-    seeLocked: boolean;
-  }> {
-    const p = principal ?? (await this.requestPrincipal());
+  /**
+   * Who may query what: everything, or the sources and tables granted. Ask it
+   * about one table with {@link mayQuery}.
+   */
+  async scope(
+    principal?: DataPrincipal,
+    known?: Pick<CachedTables, 'published' | 'tables'>,
+  ): Promise<QueryScope> {
+    const [p, { published, tables }] = await Promise.all([
+      principal ?? this.requestPrincipal(),
+      known ?? this.tables(),
+    ]);
     const grants = p.resourceGrants('data.query');
     const all = p.capabilities.has('data.query');
     // An owner reads the tables they own (GOV R3), without a grant.
     const owned = all
       ? { sourceIds: [], assetIds: [] }
       : await ownerDataScope(this.prisma, p.ownerRef);
+    // Workflow results open to their owner and stewards, with or without
+    // `data.query` on the workspace (docs/prd/WF-workflows.md rule 6).
+    // Stewarding any other table gives no access to its rows (GOV R3).
+    const governed = published.size
+      ? await governedDataScope(this.prisma, p.person)
+      : { sourceIds: [], assetIds: [] };
+    const results = tables.filter(
+      (table) =>
+        published.has(table.sourceId) &&
+        (governed.sourceIds.includes(table.sourceId) ||
+          governed.assetIds.includes(table.assetId)),
+    );
     return {
       all,
+      resultSourceIds: new Set(published.keys()),
       sourceIds: new Set([...grants.sourceIds, ...owned.sourceIds]),
-      assetIds: new Set([...grants.assetIds, ...owned.assetIds]),
+      assetIds: new Set([
+        ...grants.assetIds,
+        ...owned.assetIds,
+        ...results.map((table) => table.assetId),
+      ]),
       seeLocked: p.capabilities.has('asset.view'),
     };
   }
@@ -896,22 +945,21 @@ export class QueryCatalogService {
    */
   async catalog(principal?: DataPrincipal): Promise<QueryCatalog> {
     const p = principal ?? (await this.requestPrincipal());
-    const [settings, scope, cached, clear, masks, rows, governed] =
-      await Promise.all([
-        this.settings(),
-        this.scope(p),
-        this.tables(),
-        this.clearScope(p),
-        this.columnMasks(),
-        this.rowFilters(p),
-        // Owners and stewards also read restricted columns (DQ §5.8), but a
-        // Data Product's owning group never does: its readers would see them.
-        p.readsRestricted === false
-          ? Promise.resolve({ assetIds: [], sourceIds: [] })
-          : governedDataScope(this.prisma, p.person),
-      ]);
+    const cached = await this.tables();
+    const [settings, scope, clear, masks, rows, governed] = await Promise.all([
+      this.settings(),
+      this.scope(p, cached),
+      this.clearScope(p),
+      this.columnMasks(),
+      this.rowFilters(p),
+      // Owners and stewards also read restricted columns (DQ §5.8), but a
+      // Data Product's owning group never does: its readers would see them.
+      p.readsRestricted === false
+        ? Promise.resolve({ assetIds: [], sourceIds: [] })
+        : governedDataScope(this.prisma, p.person),
+    ]);
     const unmatched = await this.unmatchedSensitive(cached);
-    const results = await this.resultAccess(p, cached, masks);
+    const closedResults = await this.closedResults(cached, masks);
     const governs = (table: { sourceId: string; assetId: string }) =>
       governed.sourceIds.includes(table.sourceId) ||
       governed.assetIds.includes(table.assetId);
@@ -928,18 +976,11 @@ export class QueryCatalogService {
       // Through a SQL connection only what it opens shows at all: a BI tool
       // has no use for locked tables, and blocked ones are not its business.
       if (connection && !connectionAllows(connection, table)) continue;
-      // A workflow's rows are what its owner may see, so reading the whole
-      // workspace does not open them: their owner, stewards, and people
-      // given this table do (docs/prd/WF-workflows.md rule 6).
-      const result = cached.published.has(table.sourceId);
-      const granted =
-        (scope.all && (!result || results.governs(table))) ||
-        scope.sourceIds.has(table.sourceId) ||
-        scope.assetIds.has(table.assetId);
+      const granted = mayQuery(scope, table);
       if (!granted && (connection || !scope.seeLocked)) continue;
       const inClear = readsInClear(clear, table);
       const unmaskable = !inClear && unmatched.has(table.assetId);
-      const closed = results.closed.has(table.sourceId);
+      const closed = closedResults.has(table.sourceId);
       // R4: say why a visible table cannot be queried — unreadable by the
       // engine, locked for lack of a grant, or impossible to mask.
       const reason = table.queryable
@@ -998,32 +1039,18 @@ export class QueryCatalogService {
     };
   }
 
-  /** Who answers for workflow results, and which of them stricter rules closed. */
-  private async resultAccess(
-    principal: DataPrincipal,
+  /** The sources of the workflow results that stricter rules closed. */
+  private async closedResults(
     cached: Pick<CachedTables, 'published'>,
     masks: ReadonlyMap<string, readonly ColumnMask[]>,
-  ): Promise<{
-    governs: (table: { sourceId: string; assetId: string }) => boolean;
-    closed: ReadonlySet<string>;
-  }> {
-    if (!cached.published.size) {
-      return { governs: () => false, closed: new Set() };
-    }
-    const [governed, rows] = await Promise.all([
-      governedDataScope(this.prisma, principal.person),
-      this.rowRules(),
-    ]);
+  ): Promise<ReadonlySet<string>> {
     const closed = new Set<string>();
+    if (!cached.published.size) return closed;
+    const rows = await this.rowRules();
     for (const [sourceId, run] of cached.published) {
       if (stricterNow(run.rules, { masks, rows })) closed.add(sourceId);
     }
-    return {
-      governs: (table) =>
-        governed.sourceIds.includes(table.sourceId) ||
-        governed.assetIds.includes(table.assetId),
-      closed,
-    };
+    return closed;
   }
 
   /** asset id → what identifies its row filtering, for tables that have any. */

@@ -21,7 +21,12 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 from ..models.generated_single_asset_scan_results import DetectionResult
-from ..utils.process_secrets import internal_key, protect_process
+from ..utils.process_secrets import (
+    held_tokens,
+    internal_key,
+    protect_process,
+    tokens_out_of_environment,
+)
 from ..utils.resources import get_effective_cpu_count, get_effective_memory_mb
 
 __all__ = ["get_effective_cpu_count", "get_effective_memory_mb"]
@@ -36,10 +41,12 @@ _worker_init_errors: dict[str, str] = {}
 _worker_pid: int | None = None
 
 
-def _init_worker(threads_per_worker: int, key: str) -> None:
+def _init_worker(threads_per_worker: int, key: str, tokens: dict[str, str]) -> None:
     """Prepare a worker process: a code detector starts notebook code from it,
-    and it downloads that detector's files with the API's callback key."""
+    and it downloads that detector's files with the API's callback key and
+    models with the Hugging Face token."""
     protect_process(key)
+    os.environ.update(tokens)
     _init_worker_threads(threads_per_worker)
 
 
@@ -66,6 +73,21 @@ def _init_worker_threads(threads_per_worker: int) -> None:
         torch.set_num_threads(threads)
     except Exception:
         pass
+
+
+def _start_helpers(ctx: Any, start_method: str) -> None:
+    """Start multiprocessing's own helper processes now, without our tokens.
+
+    They are programs of their own that keep the environment they were started
+    with, and notebook code runs as the same user (utils/process_secrets.py).
+    """
+    if start_method != "forkserver":
+        return
+    from multiprocessing.forkserver import ensure_running
+
+    ctx.set_forkserver_preload(["src.utils.not_dumpable", "__main__"])
+    with tokens_out_of_environment():
+        ensure_running()  # and the resource tracker
 
 
 class _WorkerResult:
@@ -248,6 +270,7 @@ class DetectorWorkerPool:
             mp_start_method = "forkserver" if "forkserver" in available else "spawn"
 
         ctx = multiprocessing.get_context(mp_start_method)
+        _start_helpers(ctx, mp_start_method)
         # CLASSIFYRE_WORKER_THREADS caps BLAS/torch threads per worker; the
         # the all-in-one image sets it so workers*threads stays below the core count
         # instead of saturating the machine. Unset (K8s/dev) keeps the
@@ -261,7 +284,7 @@ class DetectorWorkerPool:
             max_workers=effective_workers,
             mp_context=ctx,
             initializer=_init_worker,
-            initargs=(threads_per_worker, internal_key()),
+            initargs=(threads_per_worker, internal_key(), held_tokens()),
         )
         self._max_workers = effective_workers
         self._mp_start_method = mp_start_method

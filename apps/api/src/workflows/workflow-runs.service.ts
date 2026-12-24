@@ -16,7 +16,6 @@ import {
   type Workflow,
   type WorkflowRun,
 } from '@prisma/client';
-import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { ClsService } from 'nestjs-cls';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
@@ -40,12 +39,19 @@ import {
   NotificationEvent,
   NotificationType,
 } from '../types/notification.types';
+import { CONSENT_GIVEN } from '../data-products/data-product-consent-rules';
+import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
 import { previousCronOccurrence } from '../scheduler/cron-window';
 import {
   TEST_ROWS,
   workflowDefinition,
   type WorkflowDefinition,
 } from './workflow-rules';
+import {
+  runPrefix,
+  WorkflowPublisher,
+  type RunError,
+} from './workflow-publisher.service';
 import {
   WorkflowIdentityService,
   WorkflowRefused,
@@ -56,11 +62,8 @@ import { WorkflowResultStore } from './workflow-result.store';
 const LIVE: WorkflowRunStatus[] = ['PENDING', 'RUNNING'];
 const ACTIVE: WorkflowRunStatus[] = [...LIVE, 'CHECKING'];
 
-/** Published versions whose files stay, for queries still reading them. */
-const KEEP_VERSIONS = 3;
 /** Runs of cells and tests say what happened while somebody edits, then go. */
 const KEEP_TRIES_MS = 7 * 24 * 60 * 60 * 1000;
-const KEEP_RUNS = 100;
 /** A run without a job this long after it was made never got one. */
 const START_GRACE_MS = 2 * 60 * 1000;
 /** How long one question about a read is held open. */
@@ -75,15 +78,6 @@ const RUNNER_DONE: RunnerStatus[] = [
   RunnerStatus.STOPPED,
 ];
 
-export interface RunError {
-  code: string;
-  message: string;
-  cellId?: string | null;
-  line?: number | null;
-}
-
-const hash = (token: string) =>
-  createHash('sha256').update(token, 'utf8').digest('hex');
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
@@ -95,7 +89,7 @@ export function timeoutSeconds(env: NodeJS.ProcessEnv = process.env): number {
 /**
  * Runs of workflows (docs/prd/WF-workflows.md §5): start the job, serve its
  * reads with the owner's rights, stage what it writes, have that scanned, and
- * only then let readers see it.
+ * only then let readers see it (workflow-publisher.service.ts).
  *
  * The job answers the API itself. Whatever this process was doing when it
  * restarted is picked up by {@link tick}, from the rows alone.
@@ -112,6 +106,7 @@ export class WorkflowRunsService {
     private readonly queries: QueryRunService,
     private readonly catalog: QueryCatalogService,
     private readonly store: WorkflowResultStore,
+    private readonly publisher: WorkflowPublisher,
     private readonly crypto: MaskedConfigCryptoService,
     private readonly notifications: NotificationsService,
     private readonly pause: NamespacePauseService,
@@ -162,7 +157,7 @@ export class WorkflowRunsService {
           : 'The last one is still going. Wait for it or stop it.',
       );
     }
-    const token = randomBytes(32).toString('base64url');
+    const { token, hash } = newCallbackToken();
     const run = await this.prisma.workflowRun.create({
       data: {
         workflowId: workflow.id,
@@ -172,7 +167,7 @@ export class WorkflowRunsService {
         targetCellId: kind === 'CELL' ? input.targetCellId : null,
         runAs: userRef(workflow.ownerSub),
         triggeredBy: input.triggeredBy,
-        tokenHash: hash(token),
+        tokenHash: hash,
       },
     });
     void this.execute(workflow, run, definition, token);
@@ -190,17 +185,30 @@ export class WorkflowRunsService {
     const products = await this.prisma.dataProduct.findMany({
       where: {
         inputPorts: { some: { sourceAsset: { sourceId: workflow.sourceId } } },
+        // Nobody reads a retired one any more.
+        lifecycleStatus: { not: 'retired' },
       },
       select: {
         name: true,
         inputPorts: { select: { sourceAssetId: true } },
-        inputConsents: { select: { assetId: true, status: true } },
+        inputConsents: {
+          select: { assetId: true, status: true, expiresAt: true },
+        },
       },
     });
+    const now = new Date();
     for (const product of products) {
       const open = new Set(
         product.inputConsents
-          .filter((c) => c.status === 'pending' || c.status === 'rejected')
+          .filter(
+            (c) =>
+              c.status === 'pending' ||
+              c.status === 'rejected' ||
+              // An approval that ended is asked for again.
+              (CONSENT_GIVEN.includes(c.status) &&
+                c.expiresAt !== null &&
+                c.expiresAt <= now),
+          )
           .map((c) => c.assetId),
       );
       const agreed = new Set(
@@ -323,13 +331,9 @@ export class WorkflowRunsService {
       where: { id: runId },
       include: { workflow: true },
     });
-    const expected = run?.tokenHash ?? '';
-    const given = token ? hash(token) : '';
     if (
       !run ||
-      !expected ||
-      !given ||
-      !timingSafeEqual(Buffer.from(expected), Buffer.from(given)) ||
+      !isCallbackToken(run.tokenHash, token) ||
       !LIVE.includes(run.status)
     ) {
       throw new UnauthorizedException('This run has ended.');
@@ -462,7 +466,7 @@ export class WorkflowRunsService {
     }
     const file: WorkflowOutputFile = {
       name,
-      key: `${this.runPrefix(run.workflowId, run.id)}/${name}.parquet`,
+      key: `${runPrefix(this.cls, run.workflowId, run.id)}/${name}.parquet`,
       bytes: body.length,
       ...outputShape(metaHeader),
     };
@@ -475,10 +479,6 @@ export class WorkflowRunsService {
                  WHERE o->>'name' <> ${name}), '[]'::jsonb)
                || ${JSON.stringify([file])}::jsonb
        WHERE id = ${run.id}`;
-  }
-
-  private runPrefix(workflowId: string, runId: string): string {
-    return `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}/${runId}`;
   }
 
   // -- settling --------------------------------------------------------------
@@ -549,7 +549,7 @@ export class WorkflowRunsService {
     await this.forgetReads(run);
     if (outputsOf(run).length) {
       await this.store
-        .deletePrefix(this.runPrefix(run.workflowId, run.id))
+        .deletePrefix(runPrefix(this.cls, run.workflowId, run.id))
         .catch((error: unknown) =>
           this.logger.warn(`Files of run ${runId}: ${String(error)}`),
         );
@@ -644,181 +644,9 @@ export class WorkflowRunsService {
       });
       return false;
     }
-    await this.publish(run);
+    const problem = await this.publisher.publish(run);
+    if (problem) await this.fail(runId, problem);
     return false;
-  }
-
-  private async publish(
-    run: WorkflowRun & { workflow: Workflow },
-  ): Promise<void> {
-    this.catalog.invalidate();
-    const assets = await this.prisma.asset.findMany({
-      where: {
-        sourceId: run.workflow.sourceId,
-        assetType: 'file',
-        status: { not: 'DELETED' },
-      },
-      select: { id: true, metadata: true },
-    });
-    const assetOf = new Map(
-      assets.map((asset) => [
-        (asset.metadata as { object_key?: string } | null)?.object_key,
-        asset.id,
-      ]),
-    );
-    const files = outputsOf(run);
-    const lost = files.filter((file) => !assetOf.has(file.name));
-    if (lost.length) {
-      return this.fail(run.id, {
-        code: 'check_failed',
-        message: `The check did not see ${lost.map((file) => file.name).join(', ')}, so nothing was published.`,
-      });
-    }
-    const classes = await this.catalog.classificationsOf([...assetOf.values()]);
-    const outputs = files.map((file) => ({
-      ...file,
-      classes: Object.fromEntries(classes.get(assetOf.get(file.name)!) ?? []),
-    }));
-    const now = new Date();
-    const published = await this.prisma.$transaction(async (tx) => {
-      const mine = await tx.workflowRun.updateMany({
-        where: { id: run.id, status: 'CHECKING' },
-        data: {
-          status: 'SUCCESS',
-          outputs: json(outputs),
-          publishedAt: now,
-          finishedAt: now,
-        },
-      });
-      if (!mine.count) return false;
-      // Taken over while it ran: these rows are the former owner's to see.
-      const same = await tx.workflow.updateMany({
-        where: {
-          id: run.workflowId,
-          ownerSub: run.runAs.slice('user:'.length),
-        },
-        data: { publishedRunId: run.id },
-      });
-      return same.count > 0;
-    });
-    this.catalog.invalidate();
-    if (!published) return;
-    await this.writeLineage(run, assetOf);
-    await this.describeOutputs(run, assetOf);
-    await this.prune(run.workflowId);
-  }
-
-  /** Every input read made every output: code does not say more than that. */
-  private async writeLineage(
-    run: WorkflowRun & { workflow: Workflow },
-    assetOf: Map<string | undefined, string>,
-  ): Promise<void> {
-    const { inputs } = run.snapshot as unknown as WorkflowDefinition;
-    const readIds = new Set(
-      readsOf(run).flatMap((read) => read.rules.map((rule) => rule.assetId)),
-    );
-    const columnsOf = new Map(
-      readsOf(run).flatMap((read) =>
-        read.rules.map((rule) => [rule.assetId, rule.columns] as const),
-      ),
-    );
-    const from = [
-      ...new Set(
-        inputs.map((entry) => entry.assetId).filter((id) => readIds.has(id)),
-      ),
-    ];
-    const edges = outputsOf(run).flatMap((file) =>
-      from.map((inputId) => {
-        const upstream = new Map(
-          (columnsOf.get(inputId) ?? []).map((name) => [
-            name.toLowerCase(),
-            name,
-          ]),
-        );
-        const fields = file.columns.flatMap(({ name }) => {
-          const same = upstream.get(name.toLowerCase());
-          return same
-            ? [{ downstream: name, upstreams: [same], type: 'IDENTITY' }]
-            : [];
-        });
-        return {
-          fromType: 'asset',
-          fromId: inputId,
-          toType: 'asset',
-          toId: assetOf.get(file.name)!,
-          relationType: 'TRANSFORM',
-          relationClass: 'FLOW' as const,
-          granularity: fields.length
-            ? ('FIELD' as const)
-            : ('DATASET' as const),
-          method: 'SYSTEM_CATALOG' as const,
-          origin: 'SOURCE_DERIVED' as const,
-          // Same name, most likely the same column: the code is not read.
-          confidence: fields.length ? 0.7 : 1,
-          ...(fields.length ? { fieldMappings: json(fields) } : {}),
-          viaType: 'workflow',
-          viaId: run.workflowId,
-          assertedBySourceId: run.workflow.sourceId,
-        };
-      }),
-    );
-    await this.prisma.$transaction([
-      this.prisma.edge.deleteMany({
-        where: {
-          assertedBySourceId: run.workflow.sourceId,
-          viaType: 'workflow',
-        },
-      }),
-      this.prisma.edge.createMany({ data: edges, skipDuplicates: true }),
-    ]);
-  }
-
-  /** What the author wrote about an output, where nobody wrote anything yet. */
-  private async describeOutputs(
-    run: WorkflowRun,
-    assetOf: Map<string | undefined, string>,
-  ): Promise<void> {
-    const { outputs } = run.snapshot as unknown as WorkflowDefinition;
-    await this.prisma.assetGovernance.createMany({
-      data: outputs.flatMap(({ name, description }) =>
-        description
-          ? [
-              {
-                assetId: assetOf.get(name)!,
-                description,
-                updatedBy: run.runAs,
-              },
-            ]
-          : [],
-      ),
-      skipDuplicates: true,
-    });
-  }
-
-  private async prune(workflowId: string): Promise<void> {
-    const old = await this.prisma.workflowRun.findMany({
-      where: { workflowId, publishedAt: { not: null } },
-      orderBy: { publishedAt: 'desc' },
-      skip: KEEP_VERSIONS,
-      select: { id: true },
-    });
-    for (const { id } of old) {
-      await this.store
-        .deletePrefix(this.runPrefix(workflowId, id))
-        .catch(() => undefined);
-    }
-    const rows = await this.prisma.workflowRun.findMany({
-      where: { workflowId, kind: 'RUN', status: { notIn: ACTIVE } },
-      orderBy: { createdAt: 'desc' },
-      skip: KEEP_RUNS,
-      select: { id: true },
-    });
-    await this.prisma.workflowRun.deleteMany({
-      where: {
-        id: { in: rows.map((row) => row.id) },
-        publishedAt: null,
-      },
-    });
   }
 
   // -- stopping --------------------------------------------------------------

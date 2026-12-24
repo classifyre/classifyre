@@ -4,13 +4,8 @@ import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { IDENTITY } from '../identity/identity.tokens';
 import type { IdentityService } from '../identity/identity.service';
 import type { Capability } from '../identity/capabilities';
-import { applyPrincipalContext } from '../identity/principal-context';
-import {
-  CLS_DATABASE_LANE,
-  CLS_NAMESPACE_ID,
-  CLS_SCHEMA,
-  CLS_SLUG,
-} from '../namespace/namespace.constants';
+import { runAsPrincipal } from '../identity/principal-context';
+import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 
 /** What the owner of a workflow needs, checked on every run (rule 4). */
 const OWNER_NEEDS: readonly [Capability, string][] = [
@@ -59,8 +54,6 @@ export class WorkflowIdentityService {
     work: () => Promise<T>,
   ): Promise<T> {
     const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
-    const schema = this.cls.get<string>(CLS_SCHEMA);
-    const slug = this.cls.get<string>(CLS_SLUG);
     const resolved = await this.identity.principalFor(
       workflow.ownerSub,
       namespaceId,
@@ -73,8 +66,9 @@ export class WorkflowIdentityService {
           : 'The workflow’s owner no longer has access to this workspace. Somebody else can take it over.',
       );
     }
-    const { principal, capabilities } = resolved;
-    const missing = OWNER_NEEDS.filter(([id]) => !capabilities.has(id));
+    const missing = OWNER_NEEDS.filter(
+      ([id]) => !resolved.capabilities.has(id),
+    );
     if (missing.length) {
       throw new WorkflowRefused(
         `The workflow’s owner may no longer ${missing
@@ -82,19 +76,6 @@ export class WorkflowIdentityService {
           .join(', ')}.`,
       );
     }
-    return this.cls.run(async () => {
-      this.cls.set(CLS_SCHEMA, schema);
-      this.cls.set(CLS_NAMESPACE_ID, namespaceId);
-      if (slug) this.cls.set(CLS_SLUG, slug);
-      this.cls.set(CLS_DATABASE_LANE, 'interactive');
-      await applyPrincipalContext(
-        this.cls,
-        this.identity,
-        principal,
-        capabilities,
-        namespaceId,
-      );
-      return work();
-    });
+    return runAsPrincipal(this.cls, this.identity, resolved, work);
   }
 }

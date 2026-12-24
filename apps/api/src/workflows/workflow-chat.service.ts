@@ -12,6 +12,7 @@ import type {
   AssistantWorkflowAction,
   AssistantWorkflowCheck,
 } from '@workspace/schemas/assistant';
+import { workflowPrincipal } from '../data-query/data-principal';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
 import { userRef } from '../identity/actor-ref';
 import { PrismaService } from '../prisma.service';
@@ -21,7 +22,8 @@ import {
   type WorkflowDefinition,
 } from './workflow-rules';
 import { WorkflowIdentityService } from './workflow-identity.service';
-import { WorkflowRunsService, type RunError } from './workflow-runs.service';
+import type { RunError } from './workflow-publisher.service';
+import { WorkflowRunsService } from './workflow-runs.service';
 
 /** How long the chat waits for its test before it says "not tested". */
 const TEST_WAIT_MS = 8 * 60 * 1000;
@@ -83,10 +85,15 @@ export interface ChatCheck {
   action?: AssistantWorkflowAction;
 }
 
-/** What code calls by name, from its text alone: `ctx.read("orders")`. */
+/**
+ * What code calls by name, from its text alone: `ctx.read("orders")`. A
+ * setting read with a default, `ctx.var("REGION", "EU")`, need not exist.
+ */
 function calls(cells: readonly WorkflowCell[], method: string): Set<string> {
+  const required =
+    method === 'var' || method === 'secret' ? '(?!\\s*,\\s*[^\\s)])' : '';
   const pattern = new RegExp(
-    `\\bctx\\.${method}\\(\\s*(?:name\\s*=\\s*)?(['"])([^'"\\n]+)\\1`,
+    `\\bctx\\.${method}\\(\\s*(?:name\\s*=\\s*)?(['"])([^'"\\n]+)\\1${required}`,
     'g',
   );
   return new Set(
@@ -358,8 +365,10 @@ export class WorkflowChatService {
       });
     }
     if (inputs) {
+      // As the workflow will read them: a table whose columns cannot be
+      // masked is closed to it, also when the person reads it in clear.
       const catalog = await this.catalog.catalog(
-        await this.catalog.requestPrincipal(),
+        workflowPrincipal(await this.catalog.requestPrincipal()),
       );
       const tables = catalog.sources.flatMap((source) => source.tables);
       resolved.inputs = inputs.map(({ name, table }) => {

@@ -1,4 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
+import {
+  CELL_ID_PATTERN,
+  CONFIG_KEY_PATTERN,
+} from '../notebook/dto/notebook.dto';
 
 /**
  * What a workflow may look like (docs/prd/WF-workflows.md §3). Pure
@@ -38,10 +42,8 @@ export const TEST_ROWS = 1000;
 
 /** A name code and SQL can both use without quoting. */
 export const TABLE_NAME = /^[a-z][a-z0-9_]{0,62}$/;
-const SETTING_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 /** As apps/cli/src/notebook/packages.py takes it: a name, then a version. */
 const PACKAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\s*((==|>=|<=|~=|!=|>|<).+)?$/;
-const CELL_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const fail = (message: string): never => {
   throw new BadRequestException(message);
@@ -68,7 +70,7 @@ export function workflowCells(value: unknown): WorkflowCell[] {
   let bytes = 0;
   return list(value, 'cells', MAX_CELLS).map((entry) => {
     const { id, type, source } = record(entry);
-    if (typeof id !== 'string' || !CELL_ID.test(id) || seen.has(id)) {
+    if (typeof id !== 'string' || !CELL_ID_PATTERN.test(id) || seen.has(id)) {
       return fail('Every cell needs an id of its own.');
     }
     seen.add(id);
@@ -139,7 +141,7 @@ export function workflowSettings(
   if (entries.length > MAX_SETTINGS) fail(`At most ${MAX_SETTINGS} ${what}.`);
   return Object.fromEntries(
     entries.map(([name, text]) => {
-      if (!SETTING_NAME.test(name)) {
+      if (!CONFIG_KEY_PATTERN.test(name)) {
         fail(`"${name}" cannot be the name of one of the ${what}.`);
       }
       if (typeof text !== 'string' || text.length > 32_000) {

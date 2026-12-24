@@ -85,7 +85,10 @@ import {
   type MaskKind,
 } from '../data-query/column-masks';
 import { clearScopeOf, readsInClear } from '../data-query/clear-scope';
-import { QueryCatalogService } from '../data-query/query-catalog.service';
+import {
+  mayQuery,
+  QueryCatalogService,
+} from '../data-query/query-catalog.service';
 import {
   inheritedPolicy,
   rankOf as rankOfClassification,
@@ -614,12 +617,8 @@ export class GovernanceService {
       this.catalog.clearScope(principal),
       this.catalog.rowFilters(principal),
     ]);
-    const queries =
-      scope.all ||
-      scope.sourceIds.has(target.sourceId) ||
-      scope.assetIds.has(target.assetId);
     if (
-      queries &&
+      mayQuery(scope, target) &&
       readsInClear(clear, target) &&
       !filters.has(target.assetId)
     ) {

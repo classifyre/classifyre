@@ -1302,6 +1302,7 @@ def run_evaluate_file_command(args: argparse.Namespace) -> None:
         try:
             with detectors_path.open("r", encoding="utf-8") as f:
                 detectors = json.load(f)
+            consume_request_file(detectors_path)
             if not isinstance(detectors, list):
                 logger.error("Detectors file must contain a JSON array")
                 sys.exit(1)

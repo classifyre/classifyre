@@ -15,17 +15,12 @@ import type { AiToolDefinition, AiToolMessage, AiUsage } from '../ai/types';
 import { McpServerFactoryService } from '../mcp-server.factory';
 import { IDENTITY } from '../identity/identity.tokens';
 import type { IdentityService } from '../identity/identity.service';
-import { applyPrincipalContext } from '../identity/principal-context';
+import { runAsPrincipal } from '../identity/principal-context';
 import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { AuditTrailService } from '../identity/audit-trail.service';
 import { agentDelegationRef, userRef } from '../identity/actor-ref';
 import { mcpToolCapability } from '../identity/mcp-tool-capabilities';
-import {
-  CLS_DATABASE_LANE,
-  CLS_NAMESPACE_ID,
-  CLS_SCHEMA,
-  CLS_SLUG,
-} from '../namespace/namespace.constants';
+import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
 import { NotificationsService } from '../notifications.service';
 import {
@@ -206,9 +201,7 @@ export class AgentExecutorService {
   ): Promise<AgentExecutionResult> {
     const startedAt = new Date();
     const dryRun = Boolean(options.dryRun);
-    const schemaName = this.cls.get<string>(CLS_SCHEMA);
     const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
-    const slug = this.cls.get<string>(CLS_SLUG);
 
     if (!options.isTest && (await this.pause?.isPaused())) {
       return this.blockedResult('Workspace is paused.');
@@ -254,7 +247,7 @@ export class AgentExecutorService {
       );
     }
 
-    const { principal, capabilities } = resolved;
+    const { capabilities } = resolved;
     if (!capabilities.has('agent.automate')) {
       return this.recordTerminal(
         agent.id,
@@ -279,19 +272,7 @@ export class AgentExecutorService {
     }
 
     // 2. Run inside the owner's live CLS principal context.
-    return this.cls.run(async () => {
-      if (schemaName) this.cls.set(CLS_SCHEMA, schemaName);
-      if (namespaceId) this.cls.set(CLS_NAMESPACE_ID, namespaceId);
-      if (slug) this.cls.set(CLS_SLUG, slug);
-      this.cls.set(CLS_DATABASE_LANE, 'interactive');
-      await applyPrincipalContext(
-        this.cls,
-        this.identity!,
-        principal,
-        capabilities,
-        namespaceId,
-      );
-
+    return runAsPrincipal(this.cls, this.identity, resolved, async () => {
       // 3. Live governance-scope check for GOVERNED agents (skip silently if
       //    the event targets a resource the owner does not currently govern).
       if (!options.isTest && agent.scopeType === AgentScopeType.GOVERNED) {

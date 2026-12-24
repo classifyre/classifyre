@@ -50,7 +50,8 @@ import {
 } from './workflow-rules';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import { WorkflowResultStore } from './workflow-result.store';
-import { WorkflowRunsService, type RunError } from './workflow-runs.service';
+import type { RunError } from './workflow-publisher.service';
+import { WorkflowRunsService } from './workflow-runs.service';
 import { WorkflowsWorker } from './workflows.worker';
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;
@@ -450,7 +451,11 @@ export class WorkflowsService {
   async remove(id: string): Promise<void> {
     const workflow = await this.owned(id);
     const used = await this.prisma.dataProductInputPort.findMany({
-      where: { sourceAsset: { sourceId: workflow.sourceId } },
+      where: {
+        sourceAsset: { sourceId: workflow.sourceId },
+        // Nobody reads a retired one any more.
+        dataProduct: { lifecycleStatus: { not: 'retired' } },
+      },
       select: { id: true },
       take: 1,
     });

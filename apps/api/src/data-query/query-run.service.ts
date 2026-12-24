@@ -8,7 +8,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Prisma, QueryRunStatus } from '@prisma/client';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { tableFromIPC } from 'apache-arrow';
 import { jsonValue } from '../sql-gateway/pg-types';
 import { workflowPrincipal } from './data-principal';
@@ -71,6 +70,7 @@ import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { Inject, Optional } from '@nestjs/common';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { DomainEventsService } from '../events/domain-events.service';
+import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
 
 /** Sources one query may attach: each is a connection the job opens. */
 export const MAX_SOURCES_PER_QUERY = 8;
@@ -301,10 +301,6 @@ function tableEntry(
     // DQ §5.10: the view shows only the rows these select.
     ...(table.rowFilter ? { rows: table.rowFilter } : {}),
   };
-}
-
-function tokenHash(token: string): string {
-  return createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
 /**
@@ -1023,7 +1019,7 @@ export class QueryRunService {
       });
     }
     const attached = [...attach.values()];
-    const token = randomBytes(32).toString('base64url');
+    const { token, hash } = newCallbackToken();
     // `assetIds` starts as the tables named in code and is replaced with the
     // job's authoritative table list on success (received in `receiveResult`);
     // per-table audit is recorded there, never here, so refusals and failures
@@ -1040,7 +1036,7 @@ export class QueryRunService {
         sourceIds: attached.map((source) => source.id),
         masks: runMasksOf(named),
         rowFilters: runRowFiltersOf(named),
-        callbackTokenHash: tokenHash(token),
+        callbackTokenHash: hash,
         resultFormat: input.describe
           ? 'describe'
           : (input.exportFormat ?? null),
@@ -1212,7 +1208,7 @@ export class QueryRunService {
         return { refused: 'This Data Product Output Port has no definition.' };
     }
     const settings = await this.catalog.settings();
-    const token = randomBytes(32).toString('base64url');
+    const { token, hash } = newCallbackToken();
     const run = await this.prisma.queryRun.create({
       data: {
         sql: input.sql,
@@ -1221,7 +1217,7 @@ export class QueryRunService {
         purpose: input.purpose,
         assetIds: [table.assetId],
         sourceIds: [source.id],
-        callbackTokenHash: tokenHash(token),
+        callbackTokenHash: hash,
         resultFormat: 'csv',
         expiresAt: new Date(Date.now() + RESULT_TTL_MS),
       },
@@ -1436,14 +1432,7 @@ export class QueryRunService {
         connectionId: true,
       },
     });
-    const expected = run?.callbackTokenHash;
-    const given = token ? tokenHash(token) : '';
-    if (
-      !run ||
-      !expected ||
-      expected.length !== given.length ||
-      !timingSafeEqual(Buffer.from(expected), Buffer.from(given))
-    ) {
+    if (!run || !isCallbackToken(run.callbackTokenHash, token)) {
       throw new UnauthorizedException('Unknown query run or token.');
     }
     // A run taken for lost whose result came after all is recorded (and its

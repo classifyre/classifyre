@@ -8,8 +8,6 @@ import {
   type WorkflowRunDto,
 } from "@workspace/api-client";
 import {
-  Alert,
-  AlertDescription,
   Badge,
   Skeleton,
   Table,
@@ -28,6 +26,7 @@ import { formatDate } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
 import { isRunOver } from "@/lib/workflows";
+import { LoadFailed } from "./load-failed";
 import { WorkflowRunBadge } from "./workflow-run-badge";
 
 const REFRESH_MS = 5000;
@@ -45,6 +44,7 @@ export function WorkflowRunList({
   const duration = useFormatDuration();
   const [runs, setRuns] = React.useState<WorkflowRunDto[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
     let alive = true;
@@ -73,13 +73,14 @@ export function WorkflowRunList({
       alive = false;
       clearTimeout(timer);
     };
-  }, [workflowId, refreshKey, t]);
+  }, [workflowId, refreshKey, attempt, t]);
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
+      <LoadFailed
+        message={error}
+        onRetry={() => setAttempt((count) => count + 1)}
+      />
     );
   }
   if (!runs) return <Skeleton className="h-40 w-full" />;

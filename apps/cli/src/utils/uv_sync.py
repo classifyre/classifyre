@@ -39,6 +39,8 @@ import time
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
+from .process_secrets import child_environment
+
 logger = logging.getLogger(__name__)
 
 _lock = threading.Lock()
@@ -193,6 +195,7 @@ def sync_group(group: str) -> tuple[bool, str | None]:
             try:
                 result = subprocess.run(
                     command,
+                    env=child_environment(),
                     check=False,
                     capture_output=True,
                     text=True,

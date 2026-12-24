@@ -1,7 +1,7 @@
 import { CLS_CONNECTION_SCOPE } from './connection-scope';
 import { CLS_PERSON } from '../identity/iam-access-policy';
 import { groupPrincipal } from './data-principal';
-import { QueryCatalogService } from './query-catalog.service';
+import { mayQuery, QueryCatalogService } from './query-catalog.service';
 
 /**
  * Column hide/mask in the catalog (docs/prd/DQ-data-query.md §5.8): who reads
@@ -23,6 +23,8 @@ const TABLE = {
   queryable: true,
   location: { kind: 'file' },
 };
+
+const PUBLISHED = { outputs: new Map(), rules: [] };
 
 function service(input: {
   capabilities?: string[];
@@ -47,6 +49,8 @@ function service(input: {
   table?: unknown;
   /** Its source's type, when not S3. */
   sourceType?: string;
+  /** s-1 holds the published results of a workflow. */
+  isResult?: boolean;
 }) {
   const about = input.wholeTable && {
     asset_id: 'a-1',
@@ -144,7 +148,7 @@ function service(input: {
   });
   jest.spyOn(svc, 'tables').mockResolvedValue({
     at: Date.now(),
-    published: new Map(),
+    published: new Map(input.isResult ? [['s-1', PUBLISHED]] : []) as never,
     sources: [
       {
         id: 's-1',
@@ -271,6 +275,44 @@ describe('QueryCatalogService column masks', () => {
       role: { in: ['OWNER', 'STEWARD'] },
       principalRef: { in: ['user:zephyr', 'group:g-1'] },
     });
+  });
+});
+
+describe('QueryCatalogService workflow results (WF rule 6)', () => {
+  const steward = [{ scopeType: 'SOURCE' as const, scopeId: 's-1' }];
+  const opens = async (input: Parameters<typeof service>[0]) => {
+    const { svc } = service(input);
+    const scope = await svc.scope();
+    return {
+      table: (await table(svc))?.canQuery ?? false,
+      // The same answer where a request or a quality rule asks for it.
+      asked: mayQuery(scope, { sourceId: 's-1', assetId: 'a-1' }),
+    };
+  };
+
+  it('stay closed to somebody who only reads the whole workspace', async () => {
+    expect(await opens({ isResult: true })).toEqual({
+      table: false,
+      asked: false,
+    });
+  });
+
+  it('open to their owner and stewards, with or without data.query', async () => {
+    const open = { table: true, asked: true };
+    expect(await opens({ isResult: true, governs: steward })).toEqual(open);
+    expect(
+      await opens({
+        isResult: true,
+        governs: steward,
+        capabilities: ['asset.view'],
+      }),
+    ).toEqual(open);
+  });
+
+  it('are no rule for other tables: a steward of one needs a grant', async () => {
+    expect(
+      await opens({ governs: steward, capabilities: ['asset.view'] }),
+    ).toEqual({ table: false, asked: false });
   });
 });
 

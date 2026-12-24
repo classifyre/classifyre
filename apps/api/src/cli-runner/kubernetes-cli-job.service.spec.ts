@@ -383,9 +383,16 @@ describe('KubernetesCliJobService', () => {
     expect(command).toContain('--managed-runner');
   });
 
-  it.each(['extract', 'notebook', 'query', 'test', 'evaluation'])(
+  it.each([
+    ['extract', 'RECIPE_GZ_B64'],
+    ['notebook', 'NOTEBOOK_REQUEST_B64'],
+    ['query', 'QUERY_REQUEST_GZ_B64'],
+    ['workflow', 'WORKFLOW_REQUEST_GZ_B64'],
+    ['test', 'RECIPE_GZ_B64'],
+    ['evaluation', 'EVALUATION_DETECTORS_B64'],
+  ])(
     'leaves no credentials for notebook code to read in a %s job',
-    (mode) => {
+    (mode, request) => {
       const service = new KubernetesCliJobService(
         mockInstanceSettings(),
         new InternalApiKeyService(),
@@ -399,6 +406,11 @@ describe('KubernetesCliJobService', () => {
       // whose environment holds the callback key.
       expect(command).toContain('export CLASSIFYRE_CONSUME_REQUEST_FILE=1');
       expect(command.split('; ').at(-1)).toMatch(/^exec "\$PYTHON_BIN" -m /);
+      // What the CLI starts (a fork server, an installer) would inherit it.
+      const steps = command.split('; ');
+      expect(steps.indexOf(`unset ${request}`)).toBe(
+        steps.findIndex((step) => step.includes(`"$${request}"`)) + 1,
+      );
     },
   );
 

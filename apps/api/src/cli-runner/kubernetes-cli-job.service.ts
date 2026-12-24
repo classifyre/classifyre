@@ -1060,7 +1060,9 @@ export class KubernetesCliJobService {
   private buildJobCommand(mode: CliJobMode, workDir: string): string {
     // Notebook code runs as this same user and can read what it leaves behind:
     // the CLI deletes the request file once read, and replaces this shell
-    // (`exec` below), whose environment would stay readable in /proc.
+    // (`exec` below), whose environment would stay readable in /proc. The
+    // request also leaves the environment (`unset`), or every process the CLI
+    // starts would inherit it and show it there.
     // See apps/cli/src/utils/process_secrets.py.
     const prelude = ['set -eu', 'export CLASSIFYRE_CONSUME_REQUEST_FILE=1'];
     let command: string;
@@ -1068,6 +1070,7 @@ export class KubernetesCliJobService {
     if (mode === 'extract') {
       prelude.push(
         'printf "%s" "$RECIPE_GZ_B64" | base64 -d | gzip -dc > /tmp/recipe.json',
+        'unset RECIPE_GZ_B64',
       );
       prelude.push('RUNNER_ID="${RUNNER_ID:-}"');
       prelude.push('SOURCE_ID="${SOURCE_ID:-}"');
@@ -1087,21 +1090,25 @@ export class KubernetesCliJobService {
     } else if (mode === 'notebook') {
       prelude.push(
         'printf "%s" "$NOTEBOOK_REQUEST_B64" | base64 -d > /tmp/notebook-request.json',
+        'unset NOTEBOOK_REQUEST_B64',
       );
       command = '"$PYTHON_BIN" -m src.main notebook /tmp/notebook-request.json';
     } else if (mode === 'query') {
       prelude.push(
         'printf "%s" "$QUERY_REQUEST_GZ_B64" | base64 -d | gzip -dc > /tmp/query-request.json',
+        'unset QUERY_REQUEST_GZ_B64',
       );
       command = '"$PYTHON_BIN" -m src.main query /tmp/query-request.json';
     } else if (mode === 'workflow') {
       prelude.push(
         'printf "%s" "$WORKFLOW_REQUEST_GZ_B64" | base64 -d | gzip -dc > /tmp/workflow-request.json',
+        'unset WORKFLOW_REQUEST_GZ_B64',
       );
       command = '"$PYTHON_BIN" -m src.main notebook /tmp/workflow-request.json';
     } else if (mode === 'test') {
       prelude.push(
         'printf "%s" "$RECIPE_GZ_B64" | base64 -d | gzip -dc > /tmp/recipe.json',
+        'unset RECIPE_GZ_B64',
       );
       prelude.push(
         'export CLASSIFYRE_OUTPUT_REST_URL="${CLASSIFYRE_OUTPUT_REST_URL:?API did not provide a namespaced callback URL}"',
@@ -1112,6 +1119,7 @@ export class KubernetesCliJobService {
       // the API into an emptyDir shared with the CLI container.
       prelude.push(
         'printf "%s" "$EVALUATION_DETECTORS_B64" | base64 -d > /tmp/evaluation-detectors.json',
+        'unset EVALUATION_DETECTORS_B64',
       );
       prelude.push(
         'if [ -n "${EVALUATION_INPUTS_B64:-}" ]; then EVALUATION_PATH=/evaluation-input; else EVALUATION_PATH="/evaluation-input/input${EVALUATION_FILE_EXT:-}"; fi',

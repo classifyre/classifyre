@@ -3,55 +3,60 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Plus, Workflow } from "lucide-react";
-import { toast } from "sonner";
+import { Plus, Workflow } from "lucide-react";
 import { api, type WorkflowDto } from "@workspace/api-client";
 import {
-  Alert,
-  AlertDescription,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   EmptyState,
-  Input,
-  Label,
+  MultiSelect,
+  MultiSelectContent,
+  MultiSelectGroup,
+  MultiSelectItem,
+  MultiSelectTrigger,
+  MultiSelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-  Textarea,
 } from "@workspace/ui/components";
-import {
-  DataTableHead,
-  DataTableHeader,
-  DataTableScroll,
-} from "@/components/data-table-parts";
+import { DataTableFooter } from "@/components/data-table-footer";
+import { PageHeading } from "@/components/page-title";
 import { SearchInput } from "@/components/search-input";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
-import { formatDate, formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
-import { scheduleText } from "@/lib/workflows";
-import { WorkflowRunBadge } from "./workflow-run-badge";
+import { useUrlParams } from "@/lib/url-filters";
+import {
+  defaultWorkflowOrder,
+  isWorkflowQueryNarrowed,
+  LAST_RUN_FILTERS,
+  listWorkflows,
+  readWorkflowQuery,
+  type WorkflowSort,
+} from "@/lib/workflow-list";
+import { LoadFailed } from "./load-failed";
+import { WorkflowsTable } from "./workflows-table";
+
+const PAGE_SIZES = [20, 50, 100];
+const ALL = "all";
+const CONTROL = "h-9 rounded-[4px] border-2 border-border";
 
 /** `/workflows`: code that builds tables from the tables you may read. */
 export function WorkflowsPage() {
   const { t } = useTranslation();
+  const router = useRouter();
   const href = useNsPath();
   const canManage = useCan("workflow.manage");
   const [workflows, setWorkflows] = React.useState<WorkflowDto[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [search, setSearch] = React.useState("");
-  const [creating, setCreating] = React.useState(false);
+  const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
     let alive = true;
+    setError(null);
     api.workflows
       .workflowsControllerList()
       .then((rows) => alive && setWorkflows(rows))
@@ -65,26 +70,7 @@ export function WorkflowsPage() {
     return () => {
       alive = false;
     };
-  }, [t]);
-
-  const wanted = search.trim().toLowerCase();
-  const shown = (workflows ?? []).filter((workflow) =>
-    [workflow.name, workflow.description ?? "", workflow.owner.displayName]
-      .join(" ")
-      .toLowerCase()
-      .includes(wanted),
-  );
-  const newButton = canManage && Boolean(workflows?.length) && (
-    <Button
-      size="sm"
-      className="rounded-[4px]"
-      onClick={() => setCreating(true)}
-      data-testid="workflow-new"
-    >
-      <Plus className="mr-1.5 size-4" aria-hidden />
-      {t("workflows.new")}
-    </Button>
-  );
+  }, [t, attempt]);
 
   return (
     <div className="space-y-5" data-testid="workflows-page">
@@ -92,21 +78,32 @@ export function WorkflowsPage() {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-3">
             <Workflow className="size-7 shrink-0" aria-hidden />
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
-              {t("workflows.title")}
-            </h1>
+            <PageHeading>{t("workflows.title")}</PageHeading>
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">
             {t("workflows.subtitle")}
           </p>
         </div>
-        {newButton}
+        {canManage && Boolean(workflows?.length) && (
+          <Button
+            size="sm"
+            className="rounded-[4px]"
+            asChild
+            data-testid="workflow-new"
+          >
+            <Link href={href("/workflows/new")}>
+              <Plus className="mr-1.5 size-4" aria-hidden />
+              {t("workflows.new")}
+            </Link>
+          </Button>
+        )}
       </div>
 
       {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <LoadFailed
+          message={error}
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       ) : !workflows ? (
         <Skeleton className="h-64 w-full" data-testid="workflows-loading" />
       ) : workflows.length === 0 ? (
@@ -118,189 +115,209 @@ export function WorkflowsPage() {
             canManage
               ? {
                   label: t("workflows.new"),
-                  onClick: () => setCreating(true),
+                  onClick: () => router.push(href("/workflows/new")),
                   testId: "workflow-new-empty",
                 }
               : undefined
           }
         />
       ) : (
-        <>
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t("workflows.search")}
-            className="max-w-sm"
-          />
-          <DataTableScroll>
-            <Table>
-              <DataTableHeader>
-                <TableRow>
-                  <DataTableHead>{t("workflows.list.name")}</DataTableHead>
-                  <DataTableHead>{t("workflows.list.builds")}</DataTableHead>
-                  <DataTableHead>{t("workflows.list.lastRun")}</DataTableHead>
-                  <DataTableHead>{t("workflows.list.schedule")}</DataTableHead>
-                  <DataTableHead>{t("workflows.list.owner")}</DataTableHead>
-                  <DataTableHead>{t("workflows.list.updated")}</DataTableHead>
-                </TableRow>
-              </DataTableHeader>
-              <TableBody>
-                {shown.map((workflow) => (
-                  <TableRow key={workflow.id} data-testid="workflow-row">
-                    <TableCell className="max-w-[360px] whitespace-normal">
-                      <Link
-                        href={href(`/workflows/${workflow.id}`)}
-                        className="font-semibold hover:underline"
-                      >
-                        {workflow.name}
-                      </Link>
-                      {workflow.description && (
-                        <p className="line-clamp-2 text-xs text-muted-foreground">
-                          {workflow.description}
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell className="max-w-[220px] whitespace-normal font-mono text-xs">
-                      {workflow.outputs.map((o) => o.name).join(", ") || "—"}
-                    </TableCell>
-                    <TableCell>
-                      {workflow.lastRun ? (
-                        <div className="flex flex-col items-start gap-1">
-                          <WorkflowRunBadge status={workflow.lastRun.status} />
-                          <span
-                            className="text-[11px] text-muted-foreground"
-                            title={formatDate(workflow.lastRun.createdAt)}
-                          >
-                            {formatRelative(workflow.lastRun.createdAt)}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          {t("workflows.never")}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {workflow.scheduleEnabled && workflow.scheduleCron ? (
-                        <span className="inline-flex items-center gap-1.5">
-                          <CalendarClock className="size-3.5" aria-hidden />
-                          {scheduleText(
-                            workflow.scheduleCron,
-                            workflow.scheduleTimezone,
-                          )}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          {t("workflows.manual")}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs">
-                      {workflow.mine
-                        ? t("workflows.you")
-                        : workflow.owner.displayName}
-                    </TableCell>
-                    <TableCell
-                      className="text-xs"
-                      title={formatDate(workflow.updatedAt)}
-                    >
-                      {formatRelative(workflow.updatedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {shown.length === 0 && (
-              <p className="p-6 text-center text-sm text-muted-foreground">
-                {t("workflows.noMatch")}
-              </p>
-            )}
-          </DataTableScroll>
-        </>
+        <WorkflowList workflows={workflows} />
       )}
-      <NewWorkflowDialog open={creating} onOpenChange={setCreating} />
     </div>
   );
 }
 
-function NewWorkflowDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+/** Search, filters and order are in the address, so a link opens the same list. */
+function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const href = useNsPath();
-  const [name, setName] = React.useState("");
-  const [description, setDescription] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
+  const { searchParams, setParams } = useUrlParams();
+  const query = React.useMemo(
+    () => readWorkflowQuery(searchParams),
+    [searchParams],
+  );
+  const [search, setSearch] = React.useState(query.search);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(String(PAGE_SIZES[0]));
 
-  const create = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      const created = await api.workflows.workflowsControllerCreate({
-        createWorkflowDto: {
-          name: name.trim(),
-          ...(description.trim() ? { description: description.trim() } : {}),
-        },
-      });
-      router.push(href(`/workflows/${created.id}`));
-    } catch (error) {
-      toast.error(
-        await extractApiErrorMessage(error, t("workflows.saveFailed")),
-      );
-      setSaving(false);
-    }
+  // Typing narrows at once; the address follows when it pauses.
+  React.useEffect(() => {
+    if (search === query.search) return;
+    const timer = setTimeout(() => setParams({ q: search || null }), 300);
+    return () => clearTimeout(timer);
+  }, [search, query.search, setParams]);
+
+  // Back and forward change the address without the box.
+  const asked = React.useRef(query.search);
+  React.useEffect(() => {
+    if (asked.current === query.search) return;
+    asked.current = query.search;
+    setSearch(query.search);
+  }, [query.search]);
+
+  const shown = React.useMemo(
+    () => listWorkflows(workflows, { ...query, search }),
+    [workflows, query, search],
+  );
+  // A new question starts on its first page.
+  React.useEffect(() => setPage(1), [query, search, pageSize]);
+
+  const owners = React.useMemo(
+    () =>
+      [
+        ...new Map(
+          workflows.map(({ owner, mine }) => [
+            owner.ref,
+            { ...owner, mine },
+          ]),
+        ).values(),
+      ].sort(
+        (a, b) =>
+          Number(b.mine) - Number(a.mine) ||
+          a.displayName.localeCompare(b.displayName),
+      ),
+    [workflows],
+  );
+
+  const size = Number(pageSize);
+  const totalPages = Math.max(1, Math.ceil(shown.length / size));
+  const current = Math.min(page, totalPages);
+
+  const onSort = (sort: WorkflowSort) => {
+    const order =
+      sort !== query.sort
+        ? defaultWorkflowOrder(sort)
+        : query.order === "asc"
+          ? "desc"
+          : "asc";
+    setParams({
+      sort: sort === "updated" ? null : sort,
+      order: order === defaultWorkflowOrder(sort) ? null : order,
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[6px] border-2 border-border">
-        <form onSubmit={(event) => void create(event)} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t("workflows.new")}</DialogTitle>
-            <DialogDescription>{t("workflows.newHint")}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="workflow-name">{t("workflows.fields.name")}</Label>
-            <Input
-              id="workflow-name"
-              value={name}
-              maxLength={100}
-              autoFocus
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("workflows.fields.namePlaceholder")}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="workflow-description">
-              {t("workflows.fields.description")}
-            </Label>
-            <Textarea
-              id="workflow-description"
-              value={description}
-              maxLength={2000}
-              rows={3}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" disabled={!name.trim() || saving}>
-              {t("workflows.create")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t("workflows.search")}
+          className="min-w-[240px] flex-[1.6]"
+        />
+        <MultiSelect
+          values={query.lastRun}
+          onValuesChange={(status) => setParams({ status })}
+        >
+          <MultiSelectTrigger
+            className={`${CONTROL} w-[180px]`}
+            data-testid="workflow-filter-status"
+          >
+            <MultiSelectValue placeholder={t("workflows.list.lastRun")} />
+          </MultiSelectTrigger>
+          <MultiSelectContent search={false}>
+            <MultiSelectGroup>
+              {LAST_RUN_FILTERS.map((status) => (
+                <MultiSelectItem key={status} value={status}>
+                  {status === "NEVER"
+                    ? t("workflows.never")
+                    : t(`workflows.status.${status}`)}
+                </MultiSelectItem>
+              ))}
+            </MultiSelectGroup>
+          </MultiSelectContent>
+        </MultiSelect>
+        <Select
+          value={query.schedule ?? ALL}
+          onValueChange={(next) =>
+            setParams({ schedule: next === ALL ? null : next })
+          }
+        >
+          <SelectTrigger
+            className={`${CONTROL} w-[170px]`}
+            aria-label={t("workflows.list.schedule")}
+            data-testid="workflow-filter-schedule"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>{t("workflows.filters.anySchedule")}</SelectItem>
+            <SelectItem value="scheduled">
+              {t("workflows.filters.scheduled")}
+            </SelectItem>
+            <SelectItem value="manual">{t("workflows.manual")}</SelectItem>
+          </SelectContent>
+        </Select>
+        <MultiSelect
+          values={query.owners}
+          onValuesChange={(owner) => setParams({ owner })}
+        >
+          <MultiSelectTrigger
+            className={`${CONTROL} w-[180px]`}
+            data-testid="workflow-filter-owner"
+          >
+            <MultiSelectValue placeholder={t("workflows.list.owner")} />
+          </MultiSelectTrigger>
+          <MultiSelectContent
+            search={{
+              placeholder: t("workflows.filters.searchOwners"),
+              emptyMessage: t("workflows.filters.noOwners"),
+            }}
+          >
+            <MultiSelectGroup>
+              {owners.map((owner) => (
+                <MultiSelectItem
+                  key={owner.ref}
+                  value={owner.ref}
+                  keywords={[owner.displayName]}
+                >
+                  {owner.mine ? t("workflows.you") : owner.displayName}
+                </MultiSelectItem>
+              ))}
+            </MultiSelectGroup>
+          </MultiSelectContent>
+        </MultiSelect>
+        {isWorkflowQueryNarrowed({ ...query, search }) && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-9"
+            onClick={() => {
+              setSearch("");
+              setParams({ q: null, status: null, schedule: null, owner: null });
+            }}
+            data-testid="workflow-filter-clear"
+          >
+            {t("workflows.filters.clear")}
+          </Button>
+        )}
+      </div>
+
+      {shown.length === 0 ? (
+        <EmptyState
+          icon={Workflow}
+          title={t("workflows.noMatch")}
+          description={t("workflows.noMatchHint")}
+        />
+      ) : (
+        <WorkflowsTable
+          workflows={shown.slice((current - 1) * size, current * size)}
+          sort={query.sort}
+          order={query.order}
+          onSort={onSort}
+        />
+      )}
+      <DataTableFooter
+        page={current}
+        totalPages={totalPages}
+        total={shown.length}
+        pageSize={pageSize}
+        pageSizeOptions={PAGE_SIZES}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+        totalLabel={shown.length.toLocaleString()}
+        emptyLabel="0"
+      />
+    </div>
   );
 }

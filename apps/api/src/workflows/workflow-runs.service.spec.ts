@@ -1,3 +1,4 @@
+import { WorkflowPublisher } from './workflow-publisher.service';
 import { ConflictException } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { errorOf, WorkflowRunsService } from './workflow-runs.service';
@@ -146,6 +147,12 @@ function setup(row: ReturnType<typeof run>) {
     queries as never,
     catalog as never,
     store as never,
+    new WorkflowPublisher(
+      prisma as never,
+      { get: () => 'ns' } as never,
+      catalog as never,
+      store as never,
+    ),
     { decryptString: (value: string) => value } as never,
     notifications as never,
     pause as never,
@@ -452,10 +459,10 @@ describe('starting', () => {
   });
 
   it('does not feed a Data Product from a table it was not approved for', async () => {
-    const product = (status: string) => ({
+    const product = (status: string, expiresAt: Date | null = null) => ({
       name: 'Totals',
       inputPorts: [{ sourceAssetId: 'a-orders' }],
-      inputConsents: [{ assetId: 'a-orders', status }],
+      inputConsents: [{ assetId: 'a-orders', status, expiresAt }],
     });
     const pending = setup(run());
     pending.prisma.dataProduct.findMany.mockResolvedValue([product('pending')]);
@@ -472,6 +479,18 @@ describe('starting', () => {
       },
     });
 
+    // An approval that ended gives nothing any more, as for the product itself.
+    const ended = setup(run());
+    ended.prisma.dataProduct.findMany.mockResolvedValue([
+      product('approved', new Date(Date.now() - 1000)),
+    ]);
+    await ended.service.start(workflow as never, {
+      kind: 'RUN',
+      triggeredBy: null,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(ended.cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+
     const agreed = setup(run());
     agreed.prisma.dataProduct.findMany.mockResolvedValue([product('approved')]);
     agreed.cliRunner.runWorkflowExecution.mockResolvedValue({
@@ -484,6 +503,14 @@ describe('starting', () => {
     });
     await new Promise((resolve) => setImmediate(resolve));
     expect(agreed.cliRunner.runWorkflowExecution).toHaveBeenCalled();
+    // A retired product has no readers, so nobody has to agree for it.
+    expect(agreed.prisma.dataProduct.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          lifecycleStatus: { not: 'retired' },
+        }),
+      }),
+    );
   });
 });
 

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import * as path from 'path';
 import {
+  isDirectoryWritable,
   LocalFileBinaryObjectStore,
   S3BinaryObjectStore,
   type BinaryObjectStore,
@@ -58,6 +59,7 @@ export class WorkflowResultStore implements OnModuleInit {
           credentials: await client.config.credentials(),
           expiresSeconds: seconds,
         });
+      // Once is enough: SourceFileStorageService waits for the same bucket.
       await ensureS3Bucket(client, bucket, this.logger, {
         label: 'workflow results',
         throwOnError: false,
@@ -69,6 +71,12 @@ export class WorkflowResultStore implements OnModuleInit {
       (process.env.CLASSIFYRE_ALLINONE === '1' ? DEFAULT_ALLINONE_DIR : '');
     if (dir) {
       const root = path.resolve(dir);
+      if (!(await isDirectoryWritable(root))) {
+        this.logger.error(
+          `The folder for workflow results, ${root}, is not writable: workflows cannot keep results.`,
+        );
+        return;
+      }
       this.store = new LocalFileBinaryObjectStore(root);
       this.linkTo = (key) => Promise.resolve(path.join(root, key));
     }

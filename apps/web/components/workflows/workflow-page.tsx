@@ -41,6 +41,7 @@ import {
   EmbeddedAssistantLauncher,
   EmbeddedAssistantOverlay,
 } from "@/components/embedded-assistant/embedded-assistant";
+import { DetailBackButton } from "@/components/detail-back-button";
 import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
 import type { CellOutputValue } from "@/components/notebook/cell-output";
 import { CellList, type CellRunState } from "@/components/notebook/cell-list";
@@ -59,12 +60,14 @@ import {
   updateOf,
   type WorkflowDraft,
 } from "@/lib/workflows";
+import { LoadFailed } from "./load-failed";
 import { useWorkflowAssistant } from "./use-workflow-assistant";
 import { useWorkflowRun } from "./use-workflow-run";
 import { WorkflowRunBadge } from "./workflow-run-badge";
 import { WorkflowRunList } from "./workflow-run-list";
 import { WorkflowSettings } from "./workflow-settings";
 import { WorkflowInputs, WorkflowOutputs } from "./workflow-tables";
+import { PageHeading } from "@/components/page-title";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 const TABS = ["notebook", "tables", "runs", "settings"] as const;
@@ -82,10 +85,10 @@ export function WorkflowPage({ id }: { id: string }) {
   const [generation, setGeneration] = React.useState(0);
 
   const load = React.useCallback(async () => {
+    setError(null);
     try {
       setWorkflow(await api.workflows.workflowsControllerGet({ id }));
       setGeneration((n) => n + 1);
-      setError(null);
     } catch (cause) {
       setError(await extractApiErrorMessage(cause, t("workflows.loadFailed")));
     }
@@ -94,9 +97,10 @@ export function WorkflowPage({ id }: { id: string }) {
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
+      <div className="space-y-4">
+        <DetailBackButton fallbackHref="/workflows" />
+        <LoadFailed message={error} onRetry={() => void load()} />
+      </div>
     );
   }
   if (!workflow) {
@@ -311,10 +315,11 @@ function WorkflowEditor({
   return (
     <div className="space-y-5" data-testid="workflow-page">
       <div className="flex flex-wrap items-start gap-3">
+        <DetailBackButton fallbackHref="/workflows" />
         <div className="min-w-0 flex-1 space-y-1.5">
-          <h1 className="font-serif text-3xl font-black tracking-[0.04em]">
+          <PageHeading record>
             {draft.name || workflow.name}
-          </h1>
+          </PageHeading>
           <p className="text-xs text-muted-foreground">
             {workflow.mine
               ? t("workflows.runsAsYou")
@@ -453,88 +458,84 @@ function WorkflowEditor({
         </div>
       )}
 
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-        <Tabs
-          className="min-w-0 flex-1"
-          value={tab}
-          onValueChange={(next) =>
-            setParams({ tab: next === "notebook" ? null : next })
-          }
-        >
-          <TabsList>
-            {TABS.map((one) => (
-              <TabsTrigger
-                key={one}
-                value={one}
-                data-testid={`workflow-tab-${one}`}
-              >
-                {t(`workflows.tabs.${one}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="notebook" className="mt-4">
-            <CellList
-              notebookId={`${WORKFLOW_NOTEBOOK}${workflow.id}`}
-              scope="workflow"
-              cells={draft.cells}
-              disabled={!canEdit}
-              onChange={(cells) => patch({ cells })}
-              onSave={() => void (changed && save())}
-              onRunCell={
-                canEdit
-                  ? (cellId) => {
-                      if (!busy) void start(WorkflowRunKind.Cell, cellId);
-                    }
-                  : undefined
-              }
-              runState={runState}
-            />
-          </TabsContent>
-          <TabsContent value="tables" className="mt-4 space-y-4">
-            <WorkflowInputs
-              inputs={draft.inputs}
-              catalog={catalog}
-              disabled={!canEdit}
-              onChange={(inputs) => patch({ inputs })}
-            />
-            <WorkflowOutputs
-              outputs={draft.outputs}
-              results={workflow.results}
-              canKeepResults={workflow.canKeepResults}
-              canShare={canShare}
-              disabled={!canEdit}
-              onChange={(outputs) => patch({ outputs })}
-            />
-          </TabsContent>
-          <TabsContent value="runs" className="mt-4">
-            <WorkflowRunList
-              workflowId={workflow.id}
-              refreshKey={
-                run?.kind === WorkflowRunKind.Run
-                  ? `${run.id}:${run.status}`
-                  : ""
-              }
-            />
-          </TabsContent>
-          <TabsContent value="settings" className="mt-4">
-            <WorkflowSettings
-              workflow={workflow}
-              draft={draft}
-              disabled={!canEdit}
-              onChange={patch}
-            />
-          </TabsContent>
-        </Tabs>
-        {canEdit && chat.open && (
-          <aside
-            className={
-              chat.dock === "floating"
-                ? "contents"
-                : "flex h-[min(80vh,820px)] w-full shrink-0 flex-col gap-2 xl:sticky xl:top-4 xl:w-[400px]"
+      <Tabs
+        value={tab}
+        onValueChange={(next) =>
+          setParams({ tab: next === "notebook" ? null : next })
+        }
+      >
+        <TabsList>
+          {TABS.map((one) => (
+            <TabsTrigger
+              key={one}
+              value={one}
+              data-testid={`workflow-tab-${one}`}
+            >
+              {t(`workflows.tabs.${one}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="notebook" className="mt-4">
+          <CellList
+            notebookId={`${WORKFLOW_NOTEBOOK}${workflow.id}`}
+            scope="workflow"
+            cells={draft.cells}
+            disabled={!canEdit}
+            onChange={(cells) => patch({ cells })}
+            onSave={() => void (changed && save())}
+            onRunCell={
+              canEdit
+                ? (cellId) => {
+                    if (!busy) void start(WorkflowRunKind.Cell, cellId);
+                  }
+                : undefined
             }
-          >
-            {holdsSettings && chat.dock !== "floating" && (
-              <div className="flex items-start gap-2 rounded-[4px] border p-2.5">
+            runState={runState}
+          />
+        </TabsContent>
+        <TabsContent value="tables" className="mt-4 space-y-4">
+          <WorkflowInputs
+            inputs={draft.inputs}
+            catalog={catalog}
+            disabled={!canEdit}
+            onChange={(inputs) => patch({ inputs })}
+          />
+          <WorkflowOutputs
+            outputs={draft.outputs}
+            results={workflow.results}
+            canKeepResults={workflow.canKeepResults}
+            canShare={canShare}
+            disabled={!canEdit}
+            onChange={(outputs) => patch({ outputs })}
+          />
+        </TabsContent>
+        <TabsContent value="runs" className="mt-4">
+          <WorkflowRunList
+            workflowId={workflow.id}
+            refreshKey={
+              run?.kind === WorkflowRunKind.Run
+                ? `${run.id}:${run.status}`
+                : ""
+            }
+          />
+        </TabsContent>
+        <TabsContent value="settings" className="mt-4">
+          <WorkflowSettings
+            workflow={workflow}
+            draft={draft}
+            disabled={!canEdit}
+            onChange={patch}
+          />
+        </TabsContent>
+      </Tabs>
+      {canEdit && (
+        <EmbeddedAssistantOverlay
+          session={chat}
+          placeholder={t("embeddedAssistant.workflow.placeholder")}
+          floatingOnly
+          notice={
+            holdsSettings && (
+              <div className="flex shrink-0 items-start gap-2 border-b border-border p-2.5">
                 <Switch
                   id="workflow-chat-secrets"
                   checked={mayUseSecrets}
@@ -548,17 +549,10 @@ function WorkflowEditor({
                   {t("embeddedAssistant.workflow.mayUseSecrets")}
                 </Label>
               </div>
-            )}
-            <div className="min-h-0 flex-1">
-              <EmbeddedAssistantOverlay
-                session={chat}
-                placeholder={t("embeddedAssistant.workflow.placeholder")}
-                className="w-full"
-              />
-            </div>
-          </aside>
-        )}
-      </div>
+            )
+          }
+        />
+      )}
     </div>
   );
 }

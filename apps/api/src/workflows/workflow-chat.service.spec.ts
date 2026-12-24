@@ -45,6 +45,20 @@ describe('staticProblems', () => {
     expect(problems).toContain('there is no such secret');
   });
 
+  it('accepts a setting that brings its own default', () => {
+    expect(
+      staticProblems(
+        definition(
+          'ctx.var("REGION", "EU")\nctx.var(\n  "LIMIT",\n  10,\n)\nctx.secret("TOKEN", None)',
+        ),
+        none,
+      ),
+    ).toEqual([]);
+    expect(staticProblems(definition('ctx.var("REGION", )'), none)).toEqual([
+      expect.stringContaining('REGION'),
+    ]);
+  });
+
   it('leaves comments alone', () => {
     expect(staticProblems(definition('# ctx.nope("x")'), none)).toEqual([]);
   });

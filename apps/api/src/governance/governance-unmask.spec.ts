@@ -120,6 +120,7 @@ function service(input: {
     requestPrincipal: jest.fn().mockResolvedValue({}),
     scope: jest.fn().mockResolvedValue({
       all: false,
+      resultSourceIds: new Set(),
       sourceIds: new Set(),
       assetIds: ids(reads.queries),
     }),

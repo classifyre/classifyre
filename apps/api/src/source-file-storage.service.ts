@@ -192,6 +192,23 @@ export class S3BinaryObjectStore implements BinaryObjectStore {
   }
 }
 
+/** Whether files can be kept in a folder, which is made when missing. */
+export async function isDirectoryWritable(dir: string): Promise<boolean> {
+  const probe = path.join(
+    dir,
+    `.classifyre-write-probe-${process.pid}-${randomUUID()}`,
+  );
+  try {
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.writeFile(probe, '');
+    await fsp.unlink(probe);
+    return true;
+  } catch {
+    await fsp.rm(probe, { force: true }).catch(() => undefined);
+    return false;
+  }
+}
+
 export class LocalFileBinaryObjectStore implements BinaryObjectStore {
   private readonly resolvedRoot: string;
 
@@ -337,7 +354,7 @@ export class SourceFileStorageService implements OnModuleInit {
 
     if (localDir) {
       const resolved = path.resolve(localDir);
-      const writable = await this.probeDirectoryWritable(resolved);
+      const writable = await isDirectoryWritable(resolved);
       if (!writable) {
         this.mode = 'disabled';
         this.disabledReason = 'local_dir_unwritable';
@@ -426,22 +443,6 @@ export class SourceFileStorageService implements OnModuleInit {
   async deletePrefix(prefix: string): Promise<void> {
     if (!this.store) return;
     await this.store.deletePrefix(prefix);
-  }
-
-  private async probeDirectoryWritable(dir: string): Promise<boolean> {
-    const probe = path.join(
-      dir,
-      `.classifyre-write-probe-${process.pid}-${randomUUID()}`,
-    );
-    try {
-      await fsp.mkdir(dir, { recursive: true });
-      await fsp.writeFile(probe, '');
-      await fsp.unlink(probe);
-      return true;
-    } catch {
-      await fsp.rm(probe, { force: true }).catch(() => undefined);
-      return false;
-    }
   }
 
   private async retryWithBackoff(

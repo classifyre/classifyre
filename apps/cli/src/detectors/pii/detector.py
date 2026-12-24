@@ -14,6 +14,7 @@ from typing import Any, ClassVar
 
 from ...models.generated_detectors import DetectorConfig, PIIDetectorConfig, Severity
 from ...models.generated_single_asset_scan_results import DetectionResult, DetectorType, Location
+from ...utils.process_secrets import child_environment
 from ..base import BaseDetector
 from ..dependencies import MissingDependencyError, require_module
 
@@ -358,6 +359,7 @@ class PIIDetector(BaseDetector):
                 )
                 subprocess.run(
                     [sys.executable, "-m", "pip", "install", cfg_model_url],
+                    env=child_environment(),
                     check=True,
                     capture_output=True,
                 )

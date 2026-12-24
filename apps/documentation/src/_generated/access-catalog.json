@@ -128,7 +128,7 @@
     {
       "id": "workflow.manage",
       "scope": "workspace",
-      "description": "Create workflows, and switch off or delete any workflow in the workspace."
+      "description": "Create workflows, change, run and delete your own, and take over somebody else’s."
     },
     {
       "id": "case.view",

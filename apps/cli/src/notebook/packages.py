@@ -23,6 +23,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..utils.process_secrets import child_environment
+
 logger = logging.getLogger(__name__)
 
 #: Mirrors NotebookPackage.name in all_input_sources.json.
@@ -148,6 +150,8 @@ def install(packages: Any) -> InstallReport:
     try:
         completed = subprocess.run(
             command,
+            # A package's build script is the author's code too.
+            env=child_environment(),
             capture_output=True,
             text=True,
             timeout=_timeout(),

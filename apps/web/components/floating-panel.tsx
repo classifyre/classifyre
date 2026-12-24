@@ -29,9 +29,27 @@ export function clampRect(
   };
 }
 
-/** Where a panel opens the first time: at the right, under the top bar. */
-export function defaultFloatingRect(size = { width: 400, height: 620 }) {
+/**
+ * Where a panel opens the first time: at the right, under the top bar, or in
+ * the bottom corner, clear of the buttons at the top of a record.
+ */
+export function defaultFloatingRect(
+  size = { width: 400, height: 620 },
+  corner: "top" | "bottom" = "top",
+) {
   if (typeof window === "undefined") return { x: 0, y: 0, ...size };
+  if (corner === "bottom") {
+    const height = Math.min(size.height, window.innerHeight - 200);
+    return clampRect(
+      {
+        width: size.width,
+        height,
+        x: window.innerWidth - size.width - 24,
+        y: window.innerHeight - height - 24,
+      },
+      { width: size.width, height: 0 },
+    );
+  }
   return clampRect(
     {
       ...size,
