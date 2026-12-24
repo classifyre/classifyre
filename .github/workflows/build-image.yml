@@ -214,7 +214,7 @@ jobs:
         if: inputs.push
         uses: actions/upload-artifact@v7
         with:
-          name: digest-${{ inputs.image }}-${{ matrix.arch }}
+          name: digest-${{ inputs.image }}--${{ matrix.arch }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -230,7 +230,7 @@ jobs:
       - name: Collect the digests
         uses: actions/download-artifact@v8
         with:
-          pattern: digest-${{ inputs.image }}-*
+          pattern: digest-${{ inputs.image }}--*
           path: digests
           merge-multiple: true
 
