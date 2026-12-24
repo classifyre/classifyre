@@ -190,7 +190,9 @@ def test_a_version_of_the_runtime_gets_a_folder_of_its_own(uv, tmp_path) -> None
 
 
 def test_nothing_is_downloaded_for_a_version_that_is_there(uv) -> None:
-    here = f"pytest=={pytest.__version__}"
+    import pydantic
+
+    here = f"pydantic=={pydantic.__version__}"
     assert install([], beside=here) == InstallReport()
     assert uv == []
 

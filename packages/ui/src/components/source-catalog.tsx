@@ -52,7 +52,7 @@ const DEFAULT_COPY: SourceCatalogCopy = {
     "Workflows run their code here. Classifyre neither scans nor queries it.",
 };
 
-function useOf(type: string, text: SourceCatalogCopy) {
+function sourceUsage(type: string, text: SourceCatalogCopy) {
   if (isEngineSourceType(type)) return [text.runsCode, text.runsCodeHint];
   return isQueryableSourceType(type)
     ? [text.queryable, text.queryableHint]
@@ -118,7 +118,7 @@ export function SourceCatalog({
         entry.type,
         categoryMeta.label,
         categoryMeta.description,
-        useOf(entry.type, text)[0],
+        sourceUsage(entry.type, text)[0],
         ...entry.keywords,
       ].join(" ");
 
@@ -213,7 +213,7 @@ export function SourceCatalog({
                   <CardContent className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-3">
                     {categoryEntries.map((entry) => {
                       const queryable = isQueryableSourceType(entry.type);
-                      const [use, useHint] = useOf(entry.type, text);
+                      const [use, useHint] = sourceUsage(entry.type, text);
                       const sharedClassName = cn(
                         "group text-left rounded-[6px]",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
