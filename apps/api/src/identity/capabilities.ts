@@ -156,7 +156,22 @@ export const CAPABILITIES = [
     id: 'code.author',
     scope: 'workspace',
     description:
-      'Write and run code: custom source notebooks and code detectors.',
+      'Write and run code: custom source notebooks, code detectors and workflows.',
+  },
+  // Workflows (docs/prd/WF-workflows.md)
+  {
+    id: 'workflow.view',
+    scope: 'workspace',
+    description:
+      'See workflows, their code, and their runs. Not the rows they produce.',
+  },
+  {
+    // Building one also needs `code.author`, `data.query` and `data.export`,
+    // checked when it runs; this alone turns a schedule off or removes one.
+    id: 'workflow.manage',
+    scope: 'workspace',
+    description:
+      'Create workflows, and switch off or delete any workflow in the workspace.',
   },
   // Investigations
   {

@@ -22,7 +22,8 @@ import { QUERY_COST_LIMITS } from './query-cost-limits';
 
 type KubernetesModule = typeof import('@kubernetes/client-node');
 
-type CliJobMode = 'extract' | 'test' | 'evaluation' | 'notebook' | 'query';
+type CliJobMode =
+  'extract' | 'test' | 'evaluation' | 'notebook' | 'query' | 'workflow';
 type JobCleanupPolicy = 'none' | 'failed' | 'always';
 
 interface CliJobResult {
@@ -224,6 +225,37 @@ export class KubernetesCliJobService {
     });
   }
 
+  /**
+   * One execution of a workflow (docs/prd/WF-workflows.md §5). Like a
+   * notebook it holds neither CLASSIFYRE_INTERNAL_KEY nor HF_TOKEN: the
+   * request carries the run's own token. Never retried by Kubernetes, since
+   * the code may have acted outside Classifyre before it failed.
+   */
+  async runWorkflowJob(
+    runId: string,
+    request: Record<string, unknown>,
+    timeoutSeconds: number,
+    onJobCreated?: CliJobCreatedHandler,
+  ): Promise<CliJobResult> {
+    const encoded = gzipSync(
+      Buffer.from(JSON.stringify(request), 'utf8'),
+    ).toString('base64');
+    if (encoded.length > MAX_ENV_VALUE_BYTES) {
+      throw new Error(
+        `The workflow is ${encoded.length} bytes compressed, over the ` +
+          `${MAX_ENV_VALUE_BYTES}-byte limit. Shorten its code.`,
+      );
+    }
+    return this.runJob({
+      sourceId: runId,
+      mode: 'workflow',
+      workflowRequestB64: encoded,
+      workflowTimeoutSeconds: timeoutSeconds,
+      jobTrackingKey: runId,
+      onJobCreated,
+    });
+  }
+
   /** Cancel a running query by deleting its Job. */
   async cancelQueryJob(runId: string): Promise<boolean> {
     const ref = this.runningJobsByRunnerId.get(runId);
@@ -381,6 +413,8 @@ export class KubernetesCliJobService {
     notebookFilesB64?: string;
     queryRequestB64?: string;
     queryTimeoutSeconds?: number;
+    workflowRequestB64?: string;
+    workflowTimeoutSeconds?: number;
     jobTrackingKey?: string;
     onLogChunk?: CliJobLogHandler;
     onJobCreated?: CliJobCreatedHandler;
@@ -576,6 +610,8 @@ export class KubernetesCliJobService {
       notebookFilesB64?: string;
       queryRequestB64?: string;
       queryTimeoutSeconds?: number;
+      workflowRequestB64?: string;
+      workflowTimeoutSeconds?: number;
     },
   ): Promise<V1Job> {
     const job = JSON.parse(JSON.stringify(template)) as V1Job;
@@ -729,6 +765,12 @@ export class KubernetesCliJobService {
         value: params.queryRequestB64,
       });
     }
+    if (params.workflowRequestB64) {
+      envMap.set('WORKFLOW_REQUEST_GZ_B64', {
+        name: 'WORKFLOW_REQUEST_GZ_B64',
+        value: params.workflowRequestB64,
+      });
+    }
     if (params.notebookFilesB64) {
       envMap.set('NOTEBOOK_FILES_B64', {
         name: 'NOTEBOOK_FILES_B64',
@@ -758,7 +800,10 @@ export class KubernetesCliJobService {
     // and a credential it has no use for is a credential worth withholding.
     // A query job is in the same position: it posts its result with the
     // run's own token and needs no other credential.
-    const isNotebook = params.mode === 'notebook' || params.mode === 'query';
+    const isNotebook =
+      params.mode === 'notebook' ||
+      params.mode === 'query' ||
+      params.mode === 'workflow';
 
     // Proves to the API that the callbacks this job makes (asset ingest,
     // runner status, graph edges) come from a job the API itself launched.
@@ -821,6 +866,23 @@ export class KubernetesCliJobService {
       container.resources = {
         requests: { memory, cpu: cpuRequest },
         limits: { memory, cpu },
+      };
+    }
+
+    if (params.mode === 'workflow') {
+      // The tables it reads are in its memory: more than a cell's worth. The
+      // CLI stops at the time limit and says so; the deadline is only for a
+      // job that no longer answers, and leaves room to start and install.
+      jobAny.spec.activeDeadlineSeconds =
+        (params.workflowTimeoutSeconds ?? 3600) + 900;
+      jobAny.spec.backoffLimit = 0;
+      const memory = process.env.K8S_CLI_WORKFLOW_JOB_MEMORY || '4Gi';
+      container.resources = {
+        requests: {
+          memory,
+          cpu: process.env.K8S_CLI_WORKFLOW_JOB_CPU_REQUEST || '250m',
+        },
+        limits: { memory, cpu: process.env.K8S_CLI_WORKFLOW_JOB_CPU || '2' },
       };
     }
 
@@ -1032,6 +1094,11 @@ export class KubernetesCliJobService {
         'printf "%s" "$QUERY_REQUEST_GZ_B64" | base64 -d | gzip -dc > /tmp/query-request.json',
       );
       command = '"$PYTHON_BIN" -m src.main query /tmp/query-request.json';
+    } else if (mode === 'workflow') {
+      prelude.push(
+        'printf "%s" "$WORKFLOW_REQUEST_GZ_B64" | base64 -d | gzip -dc > /tmp/workflow-request.json',
+      );
+      command = '"$PYTHON_BIN" -m src.main notebook /tmp/workflow-request.json';
     } else if (mode === 'test') {
       prelude.push(
         'printf "%s" "$RECIPE_GZ_B64" | base64 -d | gzip -dc > /tmp/recipe.json',

@@ -44,7 +44,9 @@ export function ActorChip({
               ? "actors.viaConnection"
               : actor.viaKind === "agent"
                 ? "actors.viaAgent"
-                : "actors.viaToken",
+                : actor.viaKind === "workflow"
+                  ? "actors.viaWorkflow"
+                  : "actors.viaToken",
             { token: actor.via },
           )
         : t(`actors.kinds.${actor.kind}`);

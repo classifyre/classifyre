@@ -38,6 +38,7 @@ import {
   ArrowLeft,
   Package,
   TerminalSquare,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -104,6 +105,12 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/sources",
         icon: Database,
         capability: "source.view",
+      },
+      {
+        titleKey: "nav.workflows",
+        href: "/workflows",
+        icon: Workflow,
+        capability: "workflow.view",
       },
       {
         titleKey: "nav.detectors",

@@ -475,7 +475,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
                      WHERE r.source_id = s.id
                      ORDER BY r.triggered_at DESC LIMIT 1) AS "latestRunnerStatus"
              FROM "${ns.schemaName}".sources s
-             WHERE s.type::text <> '${CONNECTED_SOURCES.type.not}'`,
+             WHERE s.type::text NOT IN (${CONNECTED_SOURCES.type.notIn.map((type) => `'${type}'`).join(', ')})`,
           );
           const counts = { ...zero };
           counts.totalSources = rows.length;

@@ -577,6 +577,16 @@ All URIs are relative to *http://localhost*
 *WorkerQueuesApi* | [**workerQueuesControllerOverview**](docs/WorkerQueuesApi.md#workerqueuescontrolleroverview) | **GET** /worker-queues | List background queues with live worker state and backlog
 *WorkerQueuesApi* | [**workerQueuesControllerPurgeQueued**](docs/WorkerQueuesApi.md#workerqueuescontrollerpurgequeued) | **POST** /worker-queues/{queue}/purge | Drop a queue’s waiting backlog
 *WorkerQueuesApi* | [**workerQueuesControllerSetPaused**](docs/WorkerQueuesApi.md#workerqueuescontrollersetpaused) | **PUT** /worker-queues/{queue}/paused | Pause or resume a background queue
+*WorkflowsApi* | [**workflowsControllerCancel**](docs/WorkflowsApi.md#workflowscontrollercancel) | **POST** /workflow-runs/{runId}/cancel | Stop a run
+*WorkflowsApi* | [**workflowsControllerCreate**](docs/WorkflowsApi.md#workflowscontrollercreate) | **POST** /workflows | Create a workflow
+*WorkflowsApi* | [**workflowsControllerGet**](docs/WorkflowsApi.md#workflowscontrollerget) | **GET** /workflows/{id} | One workflow with its code
+*WorkflowsApi* | [**workflowsControllerList**](docs/WorkflowsApi.md#workflowscontrollerlist) | **GET** /workflows | Workflows of this workspace
+*WorkflowsApi* | [**workflowsControllerRemove**](docs/WorkflowsApi.md#workflowscontrollerremove) | **DELETE** /workflows/{id} | Delete your workflow and its results
+*WorkflowsApi* | [**workflowsControllerRun**](docs/WorkflowsApi.md#workflowscontrollerrun) | **GET** /workflow-runs/{runId} | One run
+*WorkflowsApi* | [**workflowsControllerRuns**](docs/WorkflowsApi.md#workflowscontrollerruns) | **GET** /workflows/{id}/runs | Runs of a workflow, newest first
+*WorkflowsApi* | [**workflowsControllerStart**](docs/WorkflowsApi.md#workflowscontrollerstart) | **POST** /workflows/{id}/runs | Run your workflow, test it, or run one cell
+*WorkflowsApi* | [**workflowsControllerTakeOver**](docs/WorkflowsApi.md#workflowscontrollertakeover) | **POST** /workflows/{id}/take-over | Become the owner of a workflow
+*WorkflowsApi* | [**workflowsControllerUpdate**](docs/WorkflowsApi.md#workflowscontrollerupdate) | **PATCH** /workflows/{id} | Change your workflow
 
 
 ### Models
@@ -785,6 +795,7 @@ All URIs are relative to *http://localhost*
 - [CreateTenantMcpTokenDto](docs/CreateTenantMcpTokenDto.md)
 - [CreateTenantWebhookDto](docs/CreateTenantWebhookDto.md)
 - [CreateThreadDto](docs/CreateThreadDto.md)
+- [CreateWorkflowDto](docs/CreateWorkflowDto.md)
 - [CustomDetectorExampleDto](docs/CustomDetectorExampleDto.md)
 - [CustomDetectorFileDto](docs/CustomDetectorFileDto.md)
 - [CustomDetectorResponseDto](docs/CustomDetectorResponseDto.md)
@@ -1212,6 +1223,7 @@ All URIs are relative to *http://localhost*
 - [SourcesControllerGetSchedule200Response](docs/SourcesControllerGetSchedule200Response.md)
 - [SourcesControllerUpdateStatusRequest](docs/SourcesControllerUpdateStatusRequest.md)
 - [StartRunnerDto](docs/StartRunnerDto.md)
+- [StartWorkflowRunDto](docs/StartWorkflowRunDto.md)
 - [StopRunnerResponseDto](docs/StopRunnerResponseDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
@@ -1293,6 +1305,7 @@ All URIs are relative to *http://localhost*
 - [UpdateTenantMcpTokenDto](docs/UpdateTenantMcpTokenDto.md)
 - [UpdateTenantWebhookDto](docs/UpdateTenantWebhookDto.md)
 - [UpdateThreadDto](docs/UpdateThreadDto.md)
+- [UpdateWorkflowDto](docs/UpdateWorkflowDto.md)
 - [UploadedSourceFileDto](docs/UploadedSourceFileDto.md)
 - [UpsertGlossarySchemeDto](docs/UpsertGlossarySchemeDto.md)
 - [UpsertGlossaryTermDto](docs/UpsertGlossaryTermDto.md)
@@ -1307,6 +1320,20 @@ All URIs are relative to *http://localhost*
 - [WorkerOverviewDto](docs/WorkerOverviewDto.md)
 - [WorkerQueueDto](docs/WorkerQueueDto.md)
 - [WorkerQueueInstanceDto](docs/WorkerQueueInstanceDto.md)
+- [WorkflowCellDto](docs/WorkflowCellDto.md)
+- [WorkflowDetailDto](docs/WorkflowDetailDto.md)
+- [WorkflowDraftDto](docs/WorkflowDraftDto.md)
+- [WorkflowDto](docs/WorkflowDto.md)
+- [WorkflowInputDto](docs/WorkflowInputDto.md)
+- [WorkflowOutputDto](docs/WorkflowOutputDto.md)
+- [WorkflowOwnerDto](docs/WorkflowOwnerDto.md)
+- [WorkflowResultTableDto](docs/WorkflowResultTableDto.md)
+- [WorkflowRunDetailDto](docs/WorkflowRunDetailDto.md)
+- [WorkflowRunDto](docs/WorkflowRunDto.md)
+- [WorkflowRunErrorDto](docs/WorkflowRunErrorDto.md)
+- [WorkflowRunKind](docs/WorkflowRunKind.md)
+- [WorkflowRunOutputDto](docs/WorkflowRunOutputDto.md)
+- [WorkflowRunStatus](docs/WorkflowRunStatus.md)
 - [WorkspaceMcpConnectionDto](docs/WorkspaceMcpConnectionDto.md)
 - [WorkspaceMcpConnectionsDto](docs/WorkspaceMcpConnectionsDto.md)
 

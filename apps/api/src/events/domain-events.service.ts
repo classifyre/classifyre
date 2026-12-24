@@ -12,7 +12,8 @@ import {
   DOMAIN_EVENTS_DISPATCH_QUEUE,
 } from './domain-events.constants';
 
-export type DomainEventChannel = 'rest' | 'mcp' | 'sql' | 'agent' | 'system';
+export type DomainEventChannel =
+  'rest' | 'mcp' | 'sql' | 'agent' | 'workflow' | 'system';
 
 export interface DomainEventInput {
   type: DomainEventType;
@@ -77,6 +78,8 @@ function channelOf(actor: DomainEventInput['actor']): DomainEventChannel {
       return 'sql';
     case 'agent':
       return 'agent';
+    case 'workflow':
+      return 'workflow';
     case 'oidc':
       return 'rest';
     default:

@@ -118,7 +118,17 @@
     {
       "id": "code.author",
       "scope": "workspace",
-      "description": "Write and run code: custom source notebooks and code detectors."
+      "description": "Write and run code: custom source notebooks, code detectors and workflows."
+    },
+    {
+      "id": "workflow.view",
+      "scope": "workspace",
+      "description": "See workflows, their code, and their runs. Not the rows they produce."
+    },
+    {
+      "id": "workflow.manage",
+      "scope": "workspace",
+      "description": "Create workflows, and switch off or delete any workflow in the workspace."
     },
     {
       "id": "case.view",
@@ -301,6 +311,7 @@
         "finding.view",
         "asset.view",
         "detector.view",
+        "workflow.view",
         "case.view",
         "inquiry.view",
         "glossary.view",
@@ -323,6 +334,7 @@
         "finding.view",
         "asset.view",
         "detector.view",
+        "workflow.view",
         "case.view",
         "inquiry.view",
         "glossary.view",
@@ -352,6 +364,7 @@
         "finding.view",
         "asset.view",
         "detector.view",
+        "workflow.view",
         "case.view",
         "inquiry.view",
         "glossary.view",
@@ -415,6 +428,8 @@
         "detector.view",
         "detector.manage",
         "detector.train",
+        "workflow.view",
+        "workflow.manage",
         "case.view",
         "case.edit",
         "case.manage",
@@ -490,6 +505,8 @@
       "scope": "workspace",
       "capabilities": [
         "code.author",
+        "workflow.view",
+        "workflow.manage",
         "notification.view"
       ]
     },
@@ -533,6 +550,8 @@
         "detector.view",
         "detector.manage",
         "detector.train",
+        "workflow.view",
+        "workflow.manage",
         "case.view",
         "case.edit",
         "case.manage",
@@ -603,6 +622,8 @@
         "detector.manage",
         "detector.train",
         "code.author",
+        "workflow.view",
+        "workflow.manage",
         "case.view",
         "case.edit",
         "case.manage",

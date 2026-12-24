@@ -47,12 +47,13 @@ default() {
 : "${TEMP_DIR:=/var/lib/classifyre/tmp}"
 : "${RUNNER_LOG_DIR:=/var/lib/classifyre/runner-logs}"
 : "${UPLOADED_FILES_DIR:=/var/lib/classifyre/uploads}"
+: "${WORKFLOW_RESULTS_DIR:=/var/lib/classifyre/workflows}"
 : "${UV_CACHE_DIR:=/cache/uv}"
 : "${CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR:=/opt/duckdb-extensions}"
 : "${EMBEDDING_CACHE_DIR:=/opt/classifyre/models}"
 : "${PLAYWRIGHT_BROWSERS_PATH:=/var/lib/classifyre/playwright}"
 export PG_MAJOR PGDATA PGPORT POSTGRES_USER POSTGRES_DB PORT_HTTP API_PORT WEB_PORT
-export TEMP_DIR RUNNER_LOG_DIR UPLOADED_FILES_DIR UV_CACHE_DIR CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
+export TEMP_DIR RUNNER_LOG_DIR UPLOADED_FILES_DIR WORKFLOW_RESULTS_DIR UV_CACHE_DIR CLASSIFYRE_DUCKDB_BAKED_EXTENSION_DIR EMBEDDING_CACHE_DIR PLAYWRIGHT_BROWSERS_PATH
 # The folders a local-folder source may point at, for scans and queries
 # (apps/cli/src/utils/local_roots.py): the data mounted under /data, never
 # /var/lib/classifyre, whose masked-config.key decrypts every workspace's
@@ -418,7 +419,7 @@ fi
 # Recreate them here instead, after the mounts are in place and while this is
 # still root. Cheap, idempotent, and it makes bind mounts behave exactly like
 # named volumes.
-for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${UV_CACHE_DIR}" \
+for dir in "${TEMP_DIR}" "${RUNNER_LOG_DIR}" "${WORKFLOW_RESULTS_DIR}" "${UV_CACHE_DIR}" \
            "${PLAYWRIGHT_BROWSERS_PATH}" "${EMBEDDING_CACHE_DIR}"; do
   [ -n "${dir}" ] || continue
   mkdir -p "${dir}"

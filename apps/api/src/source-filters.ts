@@ -2,11 +2,11 @@ import { AssetType, Prisma, RunnerStatus } from '@prisma/client';
 
 /**
  * The sources people connect: everything but the built-in source of Data
- * Products, which every workspace has and nothing ever scans. Counts of "your
+ * Products and the ones workflows keep their results in. Counts of "your
  * sources" go through this.
  */
 export const CONNECTED_SOURCES = {
-  type: { not: AssetType.DATA_PRODUCT },
+  type: { notIn: [AssetType.DATA_PRODUCT, AssetType.WORKFLOW] },
 } satisfies Prisma.SourceWhereInput;
 
 /**

@@ -57,7 +57,8 @@
       "preview_data_product_port": "Probiert die Abfrage aus",
       "lookup_glossary": "Sucht im Glossar",
       "check_sql": "Prüft das SQL",
-      "other": "Arbeitet"
+      "other": "Arbeitet",
+      "test_run": "Code testen"
     },
     "dataProduct": {
       "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
@@ -101,7 +102,27 @@
     "suggestChange": "Änderung erbitten",
     "popOut": "Herauslösen: Chat über der Seite schweben lassen",
     "dock": "Chat wieder in die Seite andocken",
-    "move": "Chat verschieben. Pfeiltasten verschieben, Umschalt und Pfeiltasten ändern die Größe."
+    "move": "Chat verschieben. Pfeiltasten verschieben, Umschalt und Pfeiltasten ändern die Größe.",
+    "workflow": {
+      "placeholder": "Fragen Sie etwas zu diesem Workflow…",
+      "empty": "Sagen Sie, welche Tabelle Sie brauchen. Ich suche Daten, die Sie nutzen dürfen, schreibe den Code und teste ihn, bevor ich ihn zeige.",
+      "greeting": "Ich sehe das Notebook, die Tabellen und ihre Spalten. Code, den ich vorschlage, wird vorher getestet.",
+      "mayUseSecrets": "Der Chat darf seinen Code mit den Variablen und Secrets dieses Workflows testen. Tests sind echter Code und können externe Dienste aufrufen.",
+      "ask": {
+        "fix": "Den Fehler des letzten Laufs beheben",
+        "build": "Eine Tabelle für mich erstellen",
+        "buildPrefill": "Ich brauche eine Tabelle mit ",
+        "tables": "Welche Tabellen kann ich hier nutzen?",
+        "explain": "Was macht dieser Workflow?",
+        "check": "Nach Fehlern suchen und den Code vereinfachen"
+      }
+    },
+    "check": {
+      "passed": "Testlauf erfolgreich (höchstens 1.000 Zeilen je Eingabe).",
+      "output": "{{name}}: {{rows}} Zeilen — {{columns}}",
+      "failed": "Der Testlauf ist fehlgeschlagen: {{note}}",
+      "skipped": "Nicht getestet. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Arbeitsbereichsübersicht",
@@ -294,7 +315,8 @@
       "pipeline": "Pipeline"
     },
     "agents": "Agenten",
-    "dataProducts": "Datenprodukte"
+    "dataProducts": "Datenprodukte",
+    "workflows": "Workflows"
   },
   "glossary": {
     "title": "Entitäten & Glossar",
@@ -4278,7 +4300,8 @@
     "investigation": "Ermittlung",
     "showPath": "Ganzen Pfad zeigen",
     "dataProducts": "Datenprodukte",
-    "build": "Entwerfen"
+    "build": "Entwerfen",
+    "workflows": "Workflows"
   },
   "investigations": {
     "page": {
@@ -7019,6 +7042,10 @@
     "dataProducts": {
       "title": "Datenprodukte",
       "description": "Verwaltete Datenprodukte finden, abfragen und bauen."
+    },
+    "workflows": {
+      "title": "Workflows — Tabellen mit eigenem Code",
+      "description": "Kontrollierte Tabellen mit eigenem Python-Code erstellen."
     }
   },
   "cohorts": {
@@ -7346,7 +7373,8 @@
       "group": "Gruppe"
     },
     "group": "Eine Gruppe",
-    "viaAgent": "über Agent {{token}}"
+    "viaAgent": "über Agent {{token}}",
+    "viaWorkflow": "Vom Workflow {{token}} gelesen"
   },
   "audit": {
     "createdBy": "Erstellt von",
@@ -10040,5 +10068,128 @@
       "copied": "Kopiert"
     },
     "productAccess": "Auf dem Tab „Zugriff“ öffnen"
+  },
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Eigener Python-Code, der die Tabellen liest, die Sie abfragen dürfen, und daraus neue erstellt. Er läuft mit Ihren Rechten, liest maskierte Spalten maskiert, und die Ergebnisse werden auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann.",
+    "new": "Neuer Workflow",
+    "newHint": "Er gehört Ihnen und läuft mit Ihren Rechten. Den Namen können Sie später ändern.",
+    "create": "Workflow erstellen",
+    "search": "Workflows durchsuchen",
+    "noMatch": "Kein Workflow passt zu Ihrer Suche.",
+    "never": "Noch nicht gelaufen",
+    "manual": "Von Hand",
+    "you": "Sie",
+    "loadFailed": "Laden fehlgeschlagen",
+    "catalogFailed": "Tabellen konnten nicht geladen werden",
+    "saveFailed": "Workflow konnte nicht gespeichert werden",
+    "startFailed": "Lauf konnte nicht gestartet werden",
+    "cancelFailed": "Lauf konnte nicht gestoppt werden",
+    "reload": "Workflow neu laden",
+    "runsAsYou": "Läuft mit Ihren Rechten. Nur Sie können ihn bearbeiten und ausführen.",
+    "runsAs": "Läuft mit den Rechten von {{name}}. Nur diese Person kann ihn bearbeiten und ausführen.",
+    "run": "Ausführen",
+    "runHint": "Speichert, läuft über alle Zeilen, prüft die Ergebnisse und veröffentlicht sie.",
+    "test": "Testen",
+    "testHint": "Läuft mit höchstens 1.000 Zeilen je Tabelle und behält nichts.",
+    "starting": "Der Start dauert bis zu einer Minute.",
+    "checking": "Die Ergebnisse werden vor dem Veröffentlichen auf personenbezogene Daten geprüft.",
+    "noStorage": "Diese Installation hat keinen Objektspeicher, daher können Ergebnisse nicht aufbewahrt werden. Zellen und Tests funktionieren; für Läufe muss die Administration einen S3-Speicher einrichten.",
+    "openAsset": "Asset öffnen",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Ein- und Ausgaben",
+      "runs": "Läufe",
+      "settings": "Einstellungen"
+    },
+    "kind": {
+      "RUN": "Lauf",
+      "TEST": "Test",
+      "CELL": "Zelle"
+    },
+    "status": {
+      "PENDING": "Wartet",
+      "RUNNING": "Läuft",
+      "CHECKING": "Wird geprüft",
+      "SUCCESS": "Fertig",
+      "ERROR": "Fehlgeschlagen",
+      "CANCELLED": "Gestoppt"
+    },
+    "list": {
+      "name": "Workflow",
+      "builds": "Erstellt",
+      "lastRun": "Letzter Lauf",
+      "schedule": "Zeitplan",
+      "owner": "Besitz",
+      "updated": "Geändert"
+    },
+    "empty": {
+      "title": "Noch keine Workflows",
+      "description": "Nützlich, wenn SQL nicht reicht: Tabellen in Python bereinigen und verbinden und das Ergebnis als Data Product teilen."
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Monatsumsatz",
+      "nameHint": "Unter diesem Namen sind die Ergebnisse in SQL zu finden. Umbenennen bricht Abfragen, die den alten Namen verwenden.",
+      "description": "Beschreibung"
+    },
+    "nameProblem": {
+      "invalid": "Mit einem Buchstaben beginnen; nur Kleinbuchstaben, Ziffern und _ verwenden.",
+      "duplicate": "Dieser Name ist vergeben."
+    },
+    "inputs": {
+      "title": "Eingaben",
+      "description": "Die Tabellen, die der Code lesen darf. Er verwendet den Namen, den Sie hier vergeben, sodass Sie eine andere Tabelle wählen können, ohne den Code zu ändern.",
+      "empty": "Noch keine Eingaben.",
+      "add": "Tabelle hinzufügen",
+      "search": "Tabellen suchen, die Sie abfragen dürfen",
+      "none": "Keine Tabelle gefunden.",
+      "nameLabel": "Name im Code",
+      "columns": "Spalten: {{count}}",
+      "unavailable": "Sie können diese Tabelle nicht abfragen.",
+      "remove": "Eingabe {{name}} entfernen"
+    },
+    "outputs": {
+      "title": "Ausgaben",
+      "description": "Die Tabellen, die der Code schreibt. Zunächst können nur Sie, die Stewards und Personen mit Freigabe sie lesen.",
+      "empty": "Noch keine Ausgaben.",
+      "add": "Ausgabe hinzufügen",
+      "nameLabel": "Tabellenname",
+      "descriptionLabel": "Was die Tabelle enthält",
+      "descriptionPlaceholder": "Was die Tabelle enthält",
+      "remove": "Ausgabe {{name}} entfernen",
+      "share": "Als Data Product teilen"
+    },
+    "runs": {
+      "status": "Status",
+      "started": "Gestartet",
+      "duration": "Dauer",
+      "ranAs": "Lief als",
+      "results": "Ergebnis",
+      "empty": "Noch keine Läufe. Tests werden hier nicht aufgeführt.",
+      "live": "In Verwendung",
+      "rows": "{{name}}: {{count}} Zeilen",
+      "check": "Prüfung auf personenbezogene Daten"
+    },
+    "schedule": {
+      "title": "Zeitplan",
+      "off": "Einschalten, damit der Workflow von selbst läuft"
+    },
+    "settings": {
+      "configHint": "Im Code mit ctx.var(\"name\") und ctx.secret(\"name\") lesen."
+    },
+    "delete": {
+      "button": "Workflow löschen",
+      "title": "{{name}} löschen?",
+      "body": "Code, Läufe und Ergebnistabellen werden entfernt. Das lässt sich nicht rückgängig machen.",
+      "done": "{{name}} wurde gelöscht",
+      "failed": "Workflow konnte nicht gelöscht werden"
+    },
+    "takeOver": {
+      "button": "Übernehmen",
+      "title": "{{name}} übernehmen?",
+      "body": "Danach läuft er mit Ihren Rechten statt mit denen von {{owner}}. Die Secrets werden entfernt, der Zeitplan wird ausgeschaltet, und die Ergebnisse bleiben geschlossen, bis Sie ihn ausführen.",
+      "failed": "Workflow konnte nicht übernommen werden"
+    }
   }
 }

@@ -160,6 +160,11 @@ export class SourceService {
         'Data products is a built-in source of every workspace: it cannot be created.',
       );
     }
+    if (assetType === AssetType.WORKFLOW) {
+      throw new ConflictException(
+        'A workflow makes its own source: create the workflow instead.',
+      );
+    }
     const fallbackSuffix = crypto.randomUUID().split('-')[0];
     const name = providedName || `${type}_${fallbackSuffix}`;
     const normalizedConfigForStorage = normalizeSourceConfig(type, config);
@@ -322,6 +327,11 @@ export class SourceService {
         'Data products is a built-in source of every workspace: it cannot be changed or deleted.',
       );
     }
+    if (source?.type === AssetType.WORKFLOW) {
+      throw new ConflictException(
+        'This source holds the results of a workflow: change or delete the workflow instead.',
+      );
+    }
   }
 
   /**
@@ -364,12 +374,20 @@ export class SourceService {
       where,
       select: { id: true },
     });
+    if (existing) await this.assertSourceDeletable(existing.id);
+    return this.removeSource(where);
+  }
+
+  /** Deletes a source and all it left behind; the caller decided it may go. */
+  async removeSource(where: Prisma.SourceWhereUniqueInput): Promise<Source> {
+    const existing = await this.prisma.source.findUnique({
+      where,
+      select: { id: true },
+    });
     const sourceId = existing?.id;
     if (!sourceId) {
       return this.prisma.source.delete({ where });
     }
-    await this.assertSourceDeletable(sourceId);
-
     const sourceRunners = await this.prisma.runner.findMany({
       where: { sourceId },
       select: { id: true },
@@ -759,13 +777,10 @@ export class SourceService {
       page?.sortOrder ?? SearchSourcesSortOrder.DESC
     ).toLowerCase() as Prisma.SortOrder;
 
-    // The built-in source of Data Products is listed on the Data Products page
-    // (RFC-DP-001), not among the sources people connect and scan.
-    const where: Prisma.SourceWhereInput = filters?.type?.includes(
-      AssetType.DATA_PRODUCT,
-    )
-      ? {}
-      : { type: { not: AssetType.DATA_PRODUCT } };
+    // Built-in sources are listed on the Data Products (RFC-DP-001) and
+    // Workflows pages, not among the sources people connect and scan. A type
+    // filter below replaces this.
+    const where: Prisma.SourceWhereInput = { ...CONNECTED_SOURCES };
 
     if (filters?.search) {
       where.name = { contains: filters.search, mode: 'insensitive' };

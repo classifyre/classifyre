@@ -46,7 +46,7 @@ export interface CellListProps {
   onRunCell?: (cellId: string) => void;
   runState?: (cellId: string) => CellRunState;
   /** Which template library the footer's Templates button reads. */
-  scope?: "connector" | "augmentation" | "detector";
+  scope?: "connector" | "augmentation" | "detector" | "workflow";
 }
 
 const IDLE: CellRunState = { status: "idle", outputs: [] };
@@ -78,7 +78,11 @@ export function CellList({
     () =>
       protectedCellIds(
         cells,
-        scope === "detector" ? DETECTOR_REQUIRED_FUNCTIONS : REQUIRED_FUNCTIONS,
+        scope === "workflow"
+          ? []
+          : scope === "detector"
+            ? DETECTOR_REQUIRED_FUNCTIONS
+            : REQUIRED_FUNCTIONS,
       ),
     [cells, scope],
   );
@@ -163,11 +167,13 @@ export function CellList({
           <MarkdownIcon className="mr-1.5 h-3.5 w-3.5" />
           {t("notebook.addMarkdown")}
         </Button>
-        <TemplatePicker
-          disabled={disabled}
-          scope={scope}
-          onInsert={(incoming) => onChange(appendCells(cells, incoming))}
-        />
+        {scope !== "workflow" && (
+          <TemplatePicker
+            disabled={disabled}
+            scope={scope}
+            onInsert={(incoming) => onChange(appendCells(cells, incoming))}
+          />
+        )}
       </div>
     </div>
   );

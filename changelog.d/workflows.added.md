@@ -1,0 +1,1 @@
+Workflows are new: write Python in Classifyre that reads the tables you may query and builds new ones. A workflow runs with your rights and reads masked columns masked, on a schedule if you like, and its results are checked for personal data before anyone can open them. Results need object storage on Kubernetes.

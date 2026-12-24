@@ -75,6 +75,12 @@ export class AssistantController {
         reply.raw.write(`${JSON.stringify(event)}\n`);
     };
 
+    // A test run says nothing for minutes, and proxies close a silent
+    // connection: an empty line is no event and keeps it open.
+    const alive = setInterval(() => {
+      if (!reply.raw.writableEnded) reply.raw.write('\n');
+    }, 10_000);
+
     try {
       const response = await this.assistantService.respond(body, {
         emit: send,
@@ -95,6 +101,7 @@ export class AssistantController {
         });
       }
     } finally {
+      clearInterval(alive);
       if (!reply.raw.writableEnded) reply.raw.end();
     }
   }

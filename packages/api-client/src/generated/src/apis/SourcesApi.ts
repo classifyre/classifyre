@@ -1363,6 +1363,7 @@ export const SourceAssetsControllerListSourceAssetsSourceTypesEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    DataProduct: 'DATA_PRODUCT'
+    DataProduct: 'DATA_PRODUCT',
+    Workflow: 'WORKFLOW'
 } as const;
 export type SourceAssetsControllerListSourceAssetsSourceTypesEnum = typeof SourceAssetsControllerListSourceAssetsSourceTypesEnum[keyof typeof SourceAssetsControllerListSourceAssetsSourceTypesEnum];

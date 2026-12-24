@@ -10,7 +10,13 @@ import { parseActorRef } from './actor-ref';
 import type { Capability } from './capabilities';
 
 /** How an audited action came: the app or API, an MCP token, a SQL connection, or an automated agent. */
-export const AUDIT_CHANNELS = ['rest', 'mcp', 'sql', 'agent'] as const;
+export const AUDIT_CHANNELS = [
+  'rest',
+  'mcp',
+  'sql',
+  'agent',
+  'workflow',
+] as const;
 export type AuditChannel = (typeof AUDIT_CHANNELS)[number];
 
 /** A stored channel value as a known channel (`rest` for anything else). */
@@ -29,8 +35,8 @@ export function viaOfChannel(channel: AuditChannel): ActorVia {
     ? 'sql-connection'
     : channel === 'mcp'
       ? 'mcp-token'
-      : channel === 'agent'
-        ? 'agent'
+      : channel === 'agent' || channel === 'workflow'
+        ? channel
         : 'oidc';
 }
 

@@ -1,0 +1,995 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  PayloadTooLargeException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {
+  Prisma,
+  RunnerStatus,
+  TriggerType,
+  WorkflowRunKind,
+  WorkflowRunStatus,
+  type Workflow,
+  type WorkflowRun,
+} from '@prisma/client';
+import { createHash, randomBytes, timingSafeEqual } from 'crypto';
+import { ClsService } from 'nestjs-cls';
+import { CliRunnerService } from '../cli-runner/cli-runner.service';
+import { QueryCatalogService } from '../data-query/query-catalog.service';
+import {
+  MAX_EXPORT_BYTES,
+  QueryRunService,
+} from '../data-query/query-run.service';
+import {
+  outputsOf,
+  readsOf,
+  type WorkflowOutputFile,
+  type WorkflowRead,
+} from '../data-query/workflow-results';
+import { userRef } from '../identity/actor-ref';
+import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
+import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
+import { NamespacePauseService } from '../namespace/namespace-pause.service';
+import { NotificationsService } from '../notifications.service';
+import { PrismaService } from '../prisma.service';
+import {
+  NotificationEvent,
+  NotificationType,
+} from '../types/notification.types';
+import { previousCronOccurrence } from '../scheduler/cron-window';
+import {
+  TEST_ROWS,
+  workflowDefinition,
+  type WorkflowDefinition,
+} from './workflow-rules';
+import {
+  WorkflowIdentityService,
+  WorkflowRefused,
+} from './workflow-identity.service';
+import { WorkflowResultStore } from './workflow-result.store';
+
+/** Statuses in which the job may still read, stage and answer. */
+const LIVE: WorkflowRunStatus[] = ['PENDING', 'RUNNING'];
+const ACTIVE: WorkflowRunStatus[] = [...LIVE, 'CHECKING'];
+
+/** Published versions whose files stay, for queries still reading them. */
+const KEEP_VERSIONS = 3;
+/** Runs of cells and tests say what happened while somebody edits, then go. */
+const KEEP_TRIES_MS = 7 * 24 * 60 * 60 * 1000;
+const KEEP_RUNS = 100;
+/** A run without a job this long after it was made never got one. */
+const START_GRACE_MS = 2 * 60 * 1000;
+/** How long one question about a read is held open. */
+const READ_WAIT_MS = 20_000;
+const MAX_OUTPUT_BYTES = 1024 * 1024;
+const OUTPUT_META_COLUMNS = 2000;
+
+const RUNNER_DONE: RunnerStatus[] = [
+  RunnerStatus.COMPLETED,
+  RunnerStatus.WARNING,
+  RunnerStatus.ERROR,
+  RunnerStatus.STOPPED,
+];
+
+export interface RunError {
+  code: string;
+  message: string;
+  cellId?: string | null;
+  line?: number | null;
+}
+
+const hash = (token: string) =>
+  createHash('sha256').update(token, 'utf8').digest('hex');
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const json = (value: unknown) => value as Prisma.InputJsonValue;
+
+export function timeoutSeconds(env: NodeJS.ProcessEnv = process.env): number {
+  const value = Number(env.WORKFLOW_TIMEOUT_SECONDS);
+  return Number.isFinite(value) && value >= 60 ? Math.trunc(value) : 3600;
+}
+
+/**
+ * Runs of workflows (docs/prd/WF-workflows.md §5): start the job, serve its
+ * reads with the owner's rights, stage what it writes, have that scanned, and
+ * only then let readers see it.
+ *
+ * The job answers the API itself. Whatever this process was doing when it
+ * restarted is picked up by {@link tick}, from the rows alone.
+ */
+@Injectable()
+export class WorkflowRunsService {
+  private readonly logger = new Logger(WorkflowRunsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cls: ClsService,
+    private readonly who: WorkflowIdentityService,
+    private readonly cliRunner: CliRunnerService,
+    private readonly queries: QueryRunService,
+    private readonly catalog: QueryCatalogService,
+    private readonly store: WorkflowResultStore,
+    private readonly crypto: MaskedConfigCryptoService,
+    private readonly notifications: NotificationsService,
+    private readonly pause: NamespacePauseService,
+  ) {}
+
+  // -- starting --------------------------------------------------------------
+
+  /** Record a run and start its job. The caller has been checked. */
+  async start(
+    workflow: Workflow,
+    input: {
+      kind: WorkflowRunKind;
+      triggeredBy: string | null;
+      targetCellId?: string;
+      /** Code not saved yet, for cells and tests. */
+      draft?: WorkflowDefinition;
+    },
+  ): Promise<WorkflowRun> {
+    const { kind } = input;
+    const definition =
+      input.draft && kind !== 'RUN'
+        ? input.draft
+        : workflowDefinition(workflow);
+    if (kind === 'RUN' && !definition.outputs.length) {
+      throw new BadRequestException(
+        'Declare at least one output: a run publishes what the code writes to it.',
+      );
+    }
+    if (kind === 'RUN' && !this.store.enabled) {
+      throw new BadRequestException(
+        'Results need object storage, which is not configured here. Cells and test runs work without it.',
+      );
+    }
+    if (
+      kind === 'CELL' &&
+      !definition.cells.some((cell) => cell.id === input.targetCellId)
+    ) {
+      throw new BadRequestException('There is no such cell.');
+    }
+    const active = await this.prisma.workflowRun.findFirst({
+      where: { workflowId: workflow.id, kind, status: { in: ACTIVE } },
+      select: { id: true },
+    });
+    if (active) {
+      throw new ConflictException(
+        kind === 'RUN'
+          ? 'This workflow is running already.'
+          : 'The last one is still going. Wait for it or stop it.',
+      );
+    }
+    const token = randomBytes(32).toString('base64url');
+    const run = await this.prisma.workflowRun.create({
+      data: {
+        workflowId: workflow.id,
+        kind,
+        revision: workflow.revision,
+        snapshot: json(definition),
+        targetCellId: kind === 'CELL' ? input.targetCellId : null,
+        runAs: userRef(workflow.ownerSub),
+        triggeredBy: input.triggeredBy,
+        tokenHash: hash(token),
+      },
+    });
+    void this.execute(workflow, run, definition, token);
+    return run;
+  }
+
+  /**
+   * A Data Product built on a result shares the inputs with its readers, so
+   * their owners were asked. One that came later has to be asked for first.
+   */
+  private async assertAgreed(
+    workflow: Workflow,
+    definition: WorkflowDefinition,
+  ): Promise<void> {
+    const products = await this.prisma.dataProduct.findMany({
+      where: {
+        inputPorts: { some: { sourceAsset: { sourceId: workflow.sourceId } } },
+      },
+      select: {
+        name: true,
+        inputPorts: { select: { sourceAssetId: true } },
+        inputConsents: { select: { assetId: true, status: true } },
+      },
+    });
+    for (const product of products) {
+      const open = new Set(
+        product.inputConsents
+          .filter((c) => c.status === 'pending' || c.status === 'rejected')
+          .map((c) => c.assetId),
+      );
+      const agreed = new Set(
+        product.inputPorts
+          .map((port) => port.sourceAssetId)
+          .filter((id) => id !== null && !open.has(id)),
+      );
+      const missing = definition.inputs.filter(
+        (entry) => !agreed.has(entry.assetId),
+      );
+      if (missing.length) {
+        throw new WorkflowRefused(
+          `The Data Product "${product.name}" is built on a result of this workflow, and it was not approved for ${missing.map((entry) => entry.name).join(', ')}. Publish a new version of the Data Product first: it asks the owners.`,
+        );
+      }
+    }
+  }
+
+  private async execute(
+    workflow: Workflow,
+    run: WorkflowRun,
+    definition: WorkflowDefinition,
+    token: string,
+  ): Promise<void> {
+    try {
+      // Said now rather than by the first read: a run that may not start
+      // should not install packages first.
+      await this.who.asOwner(workflow, () => Promise.resolve());
+      if (run.kind === 'RUN') await this.assertAgreed(workflow, definition);
+      const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
+      const seconds = timeoutSeconds();
+      const request = {
+        recipe: {},
+        scope: 'workflow',
+        mode: run.kind === 'CELL' ? 'cell' : 'all',
+        executionId: run.id,
+        revision: run.revision,
+        targetCellId: run.targetCellId,
+        maxOutputBytes: MAX_OUTPUT_BYTES,
+        workflow: {
+          kind: run.kind.toLowerCase(),
+          cells: definition.cells,
+          inputs: definition.inputs.map((entry) => entry.name),
+          outputs: definition.outputs.map((entry) => entry.name),
+          variables: definition.variables,
+          secrets: this.secretsOf(workflow),
+          packages: definition.packages,
+          limits: { timeout_seconds: seconds },
+          callbackUrl: `${this.cliRunner.queryCallbackBaseUrl(namespaceId)}/workflow-runs/${run.id}`,
+          callbackToken: token,
+        },
+      };
+      const started = await this.prisma.workflowRun.updateMany({
+        where: { id: run.id, status: 'PENDING' },
+        data: { status: 'RUNNING', startedAt: new Date() },
+      });
+      if (!started.count) return;
+      const ended = await this.cliRunner.runWorkflowExecution({
+        runId: run.id,
+        request,
+        timeoutSeconds: seconds,
+        onJobCreated: async ({ jobName, namespace }) => {
+          await this.prisma.workflowRun.update({
+            where: { id: run.id },
+            data: { jobName, jobNamespace: namespace },
+          });
+        },
+      });
+      // Usually the job has answered by now and these find nothing to do.
+      if (ended.payload) {
+        await this.finish(run.id, ended.payload);
+      } else {
+        await this.fail(run.id, {
+          code: 'no_result',
+          message: /OOMKilled/.test(ended.output)
+            ? 'The workflow ran out of memory. Filter or aggregate in ctx.sql, so less data is loaded.'
+            : `The workflow stopped without a result (exit code ${ended.exitCode}).`,
+        });
+      }
+    } catch (error) {
+      if (!(error instanceof WorkflowRefused)) {
+        this.logger.warn(`Workflow run ${run.id}: ${String(error)}`);
+        // The job may be going on (a lost watch, a slow cluster): the tick
+        // tells, and until then its answer counts.
+        const now = await this.prisma.workflowRun.findUnique({
+          where: { id: run.id },
+          select: { id: true, jobName: true, jobNamespace: true },
+        });
+        if (
+          now?.jobName &&
+          (await this.cliRunner.isWorkflowExecutionActive(now))
+        )
+          return;
+      }
+      await this.fail(run.id, {
+        code: error instanceof WorkflowRefused ? 'refused' : 'not_started',
+        message: error instanceof Error ? error.message : String(error),
+      }).catch((inner: unknown) =>
+        this.logger.error(`Workflow run ${run.id}: ${String(inner)}`),
+      );
+    }
+  }
+
+  private secretsOf(workflow: Workflow): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries((workflow.secrets ?? {}) as Record<string, string>).map(
+        ([name, value]) => [name, this.crypto.decryptString(value)],
+      ),
+    );
+  }
+
+  // -- the job's side --------------------------------------------------------
+
+  /** The run a job's token opens, while it is going on. */
+  async authenticate(
+    runId: string,
+    token: string | undefined,
+  ): Promise<WorkflowRun & { workflow: Workflow }> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+      include: { workflow: true },
+    });
+    const expected = run?.tokenHash ?? '';
+    const given = token ? hash(token) : '';
+    if (
+      !run ||
+      !expected ||
+      !given ||
+      !timingSafeEqual(Buffer.from(expected), Buffer.from(given)) ||
+      !LIVE.includes(run.status)
+    ) {
+      throw new UnauthorizedException('This run has ended.');
+    }
+    return run;
+  }
+
+  async read(
+    run: WorkflowRun & { workflow: Workflow },
+    body: { input?: unknown; sql?: unknown },
+  ): Promise<{ id: string }> {
+    const { inputs } = run.snapshot as unknown as WorkflowDefinition;
+    const read =
+      typeof body?.sql === 'string'
+        ? { sql: body.sql }
+        : { input: typeof body?.input === 'string' ? body.input : '' };
+    if ('input' in read && !inputs.some(({ name }) => name === read.input)) {
+      throw new BadRequestException(
+        `"${read.input}" is not an input of this workflow.`,
+      );
+    }
+    const started = await this.refusable(() =>
+      this.who.asOwner(run.workflow, () =>
+        this.queries.createForWorkflow({
+          read,
+          inputs,
+          ...(run.kind === 'TEST' ? { limit: TEST_ROWS } : {}),
+        }),
+      ),
+    );
+    if ('refused' in started) {
+      if (started.refused.code === 'busy') {
+        throw new ConflictException(started.refused.message);
+      }
+      throw new BadRequestException(started.refused.message);
+    }
+    const entry: WorkflowRead = {
+      queryRunId: started.runId,
+      rules: started.rules,
+    };
+    // Appended in the database: code may read from several threads.
+    await this.prisma.$executeRaw`
+      UPDATE workflow_runs
+         SET reads = reads || ${JSON.stringify([entry])}::jsonb
+       WHERE id = ${run.id}`;
+    return { id: started.runId };
+  }
+
+  /** How a read is going; held open until it is done, or for a while. */
+  async readState(
+    run: WorkflowRun,
+    readId: string,
+  ): Promise<{ status: string; message?: string }> {
+    this.assertOwnRead(run, readId);
+    const until = Date.now() + READ_WAIT_MS;
+    for (;;) {
+      const read = await this.prisma.queryRun.findUnique({
+        where: { id: readId },
+        select: {
+          status: true,
+          error: true,
+          truncated: true,
+          truncatedReason: true,
+          rowCount: true,
+        },
+      });
+      if (!read) return { status: 'ERROR', message: 'The read is gone.' };
+      if (read.status === 'SUCCESS') {
+        // Never cut quietly (rule 8): a total over part of the rows is wrong
+        // and looks right.
+        return read.truncated && run.kind !== 'TEST'
+          ? {
+              status: 'ERROR',
+              message:
+                `This read is over the workspace's export limit (${(read.rowCount ?? 0).toLocaleString('en-US')} rows, ` +
+                `${MAX_EXPORT_BYTES / 1024 / 1024} MB). Filter or aggregate it with ctx.sql.`,
+            }
+          : { status: 'SUCCESS' };
+      }
+      if (read.status !== 'PENDING' && read.status !== 'RUNNING') {
+        const error = read.error as { message?: string } | null;
+        return {
+          status: 'ERROR',
+          message: error?.message ?? 'The read did not finish.',
+        };
+      }
+      if (Date.now() > until) return { status: read.status };
+      await sleep(400);
+    }
+  }
+
+  async readResult(run: WorkflowRun, readId: string): Promise<Buffer> {
+    this.assertOwnRead(run, readId);
+    const read = await this.prisma.queryRun.findUnique({
+      where: { id: readId },
+      select: { result: true, truncated: true },
+    });
+    if (!read?.result || (read.truncated && run.kind !== 'TEST')) {
+      throw new NotFoundException('This read has no result.');
+    }
+    return Buffer.from(read.result);
+  }
+
+  private assertOwnRead(run: WorkflowRun, readId: string): void {
+    if (!readsOf(run).some((read) => read.queryRunId === readId)) {
+      throw new NotFoundException('This run made no such read.');
+    }
+  }
+
+  /** Keep one output until it is checked. Nobody can read it yet. */
+  async stage(
+    run: WorkflowRun & { workflow: Workflow },
+    name: string,
+    body: unknown,
+    metaHeader: string | undefined,
+  ): Promise<void> {
+    const { outputs } = run.snapshot as unknown as WorkflowDefinition;
+    if (run.kind !== 'RUN' || !outputs.some((entry) => entry.name === name)) {
+      throw new BadRequestException(
+        `"${name}" is not an output of this workflow run.`,
+      );
+    }
+    if (!Buffer.isBuffer(body) || !isParquet(body)) {
+      throw new BadRequestException('A result must be a Parquet file.');
+    }
+    if (body.length > MAX_EXPORT_BYTES) {
+      throw new PayloadTooLargeException(
+        `${name} is ${Math.ceil(body.length / 1024 / 1024)} MB. A result can be at most ${MAX_EXPORT_BYTES / 1024 / 1024} MB.`,
+      );
+    }
+    const file: WorkflowOutputFile = {
+      name,
+      key: `${this.runPrefix(run.workflowId, run.id)}/${name}.parquet`,
+      bytes: body.length,
+      ...outputShape(metaHeader),
+    };
+    await this.store.put(file.key, body);
+    // Replaces what an earlier try of the same call stored.
+    await this.prisma.$executeRaw`
+      UPDATE workflow_runs
+         SET outputs = COALESCE(
+               (SELECT jsonb_agg(o) FROM jsonb_array_elements(outputs) o
+                 WHERE o->>'name' <> ${name}), '[]'::jsonb)
+               || ${JSON.stringify([file])}::jsonb
+       WHERE id = ${run.id}`;
+  }
+
+  private runPrefix(workflowId: string, runId: string): string {
+    return `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}/${runId}`;
+  }
+
+  // -- settling --------------------------------------------------------------
+
+  /** What the notebook answered. Only the first answer of a run counts. */
+  async finish(runId: string, payload: Record<string, unknown>): Promise<void> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+    });
+    if (!run || !LIVE.includes(run.status)) return;
+    const error = errorOf(payload);
+    if (error) return this.fail(runId, error, payload);
+    const { outputs } = run.snapshot as unknown as WorkflowDefinition;
+    if (run.kind === 'RUN') {
+      const staged = new Set(outputsOf(run).map((file) => file.name));
+      const missing = outputs.filter((entry) => !staged.has(entry.name));
+      if (missing.length) {
+        return this.fail(
+          runId,
+          {
+            code: 'missing_output',
+            message: `The workflow never wrote ${missing.map((entry) => entry.name).join(', ')}.`,
+          },
+          payload,
+        );
+      }
+    }
+    const settled = await this.prisma.workflowRun.updateMany({
+      where: { id: runId, status: { in: LIVE } },
+      data: {
+        status: run.kind === 'RUN' ? 'CHECKING' : 'SUCCESS',
+        result: json(payload),
+        tokenHash: null,
+        ...(run.kind === 'RUN' ? {} : { finishedAt: new Date() }),
+      },
+    });
+    if (!settled.count) return;
+    await this.forgetReads(run);
+    if (run.kind === 'RUN') void this.followCheck(runId);
+  }
+
+  async fail(
+    runId: string,
+    error: RunError,
+    payload?: Record<string, unknown>,
+  ): Promise<void> {
+    const settled = await this.prisma.workflowRun.updateMany({
+      where: { id: runId, status: { in: ACTIVE } },
+      data: {
+        status: 'ERROR',
+        error: json(error),
+        tokenHash: null,
+        finishedAt: new Date(),
+        ...(payload ? { result: json(payload) } : {}),
+      },
+    });
+    if (!settled.count) return;
+    await this.discard(runId);
+    await this.tellOwner(runId, error);
+  }
+
+  /** The rows it was sent, and files nobody will ever see. */
+  private async discard(runId: string): Promise<void> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+    });
+    if (!run) return;
+    await this.forgetReads(run);
+    if (outputsOf(run).length) {
+      await this.store
+        .deletePrefix(this.runPrefix(run.workflowId, run.id))
+        .catch((error: unknown) =>
+          this.logger.warn(`Files of run ${runId}: ${String(error)}`),
+        );
+    }
+  }
+
+  private async forgetReads(run: WorkflowRun): Promise<void> {
+    await this.queries
+      .dropWorkflowResults(readsOf(run).map((read) => read.queryRunId))
+      .catch(() => undefined);
+  }
+
+  /** Nobody watches a scheduled run: its owner hears when it fails. */
+  private async tellOwner(runId: string, error: RunError): Promise<void> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+      include: { workflow: true },
+    });
+    if (!run || run.triggeredBy !== SCHEDULER_REF) return;
+    await this.notifications
+      .createFor(
+        {
+          type: NotificationType.GOVERNANCE,
+          event: NotificationEvent.WORKFLOW_FAILED,
+          severity: 'MEDIUM',
+          title: `Workflow failed: ${run.workflow.name}`,
+          message: `${error.message}\n\nReaders keep the previous result.`,
+          actionUrl: `/workflows/${run.workflowId}`,
+          triggeredBy: SCHEDULER_REF,
+          metadata: { workflowId: run.workflowId, runId },
+        },
+        { personRefs: [run.runAs] },
+      )
+      .catch((problem: unknown) =>
+        this.logger.warn(`Telling the owner: ${String(problem)}`),
+      );
+  }
+
+  // -- checking and publishing -----------------------------------------------
+
+  private async followCheck(runId: string): Promise<void> {
+    try {
+      while (await this.advanceCheck(runId)) await sleep(3000);
+    } catch (error) {
+      this.logger.warn(`Checking run ${runId}: ${String(error)}`);
+    }
+  }
+
+  /** One step of a check; false once there is nothing left to wait for. */
+  async advanceCheck(runId: string): Promise<boolean> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+      include: { workflow: true },
+    });
+    if (run?.status !== 'CHECKING') return false;
+    if (!run.runnerId) {
+      try {
+        const runner = await this.cliRunner.startRun(
+          run.workflow.sourceId,
+          run.triggeredBy === SCHEDULER_REF
+            ? TriggerType.SCHEDULED
+            : TriggerType.MANUAL,
+          run.triggeredBy ?? undefined,
+        );
+        await this.prisma.workflowRun.update({
+          where: { id: runId },
+          data: { runnerId: runner.id },
+        });
+      } catch (error) {
+        // An earlier scan of the same results is going on, or the workspace
+        // is paused: the next step asks again.
+        if (error instanceof ConflictException) return true;
+        await this.fail(runId, {
+          code: 'check_failed',
+          message: `The result could not be checked for personal data: ${error instanceof Error ? error.message : String(error)}`,
+        });
+        return false;
+      }
+      return true;
+    }
+    const runner = await this.prisma.runner.findUnique({
+      where: { id: run.runnerId },
+      select: { status: true, errorMessage: true },
+    });
+    if (runner && !RUNNER_DONE.includes(runner.status)) return true;
+    if (runner?.status !== RunnerStatus.COMPLETED) {
+      await this.fail(runId, {
+        code: 'check_failed',
+        message:
+          `The result was not published: its check for personal data ${runner?.status === RunnerStatus.WARNING ? 'was incomplete' : 'did not finish'}.` +
+          (runner?.errorMessage ? ` ${runner.errorMessage}` : ''),
+      });
+      return false;
+    }
+    await this.publish(run);
+    return false;
+  }
+
+  private async publish(
+    run: WorkflowRun & { workflow: Workflow },
+  ): Promise<void> {
+    this.catalog.invalidate();
+    const assets = await this.prisma.asset.findMany({
+      where: {
+        sourceId: run.workflow.sourceId,
+        assetType: 'file',
+        status: { not: 'DELETED' },
+      },
+      select: { id: true, metadata: true },
+    });
+    const assetOf = new Map(
+      assets.map((asset) => [
+        (asset.metadata as { object_key?: string } | null)?.object_key,
+        asset.id,
+      ]),
+    );
+    const files = outputsOf(run);
+    const lost = files.filter((file) => !assetOf.has(file.name));
+    if (lost.length) {
+      return this.fail(run.id, {
+        code: 'check_failed',
+        message: `The check did not see ${lost.map((file) => file.name).join(', ')}, so nothing was published.`,
+      });
+    }
+    const classes = await this.catalog.classificationsOf([...assetOf.values()]);
+    const outputs = files.map((file) => ({
+      ...file,
+      classes: Object.fromEntries(classes.get(assetOf.get(file.name)!) ?? []),
+    }));
+    const now = new Date();
+    const published = await this.prisma.$transaction(async (tx) => {
+      const mine = await tx.workflowRun.updateMany({
+        where: { id: run.id, status: 'CHECKING' },
+        data: {
+          status: 'SUCCESS',
+          outputs: json(outputs),
+          publishedAt: now,
+          finishedAt: now,
+        },
+      });
+      if (!mine.count) return false;
+      // Taken over while it ran: these rows are the former owner's to see.
+      const same = await tx.workflow.updateMany({
+        where: {
+          id: run.workflowId,
+          ownerSub: run.runAs.slice('user:'.length),
+        },
+        data: { publishedRunId: run.id },
+      });
+      return same.count > 0;
+    });
+    this.catalog.invalidate();
+    if (!published) return;
+    await this.writeLineage(run, assetOf);
+    await this.describeOutputs(run, assetOf);
+    await this.prune(run.workflowId);
+  }
+
+  /** Every input read made every output: code does not say more than that. */
+  private async writeLineage(
+    run: WorkflowRun & { workflow: Workflow },
+    assetOf: Map<string | undefined, string>,
+  ): Promise<void> {
+    const { inputs } = run.snapshot as unknown as WorkflowDefinition;
+    const readIds = new Set(
+      readsOf(run).flatMap((read) => read.rules.map((rule) => rule.assetId)),
+    );
+    const columnsOf = new Map(
+      readsOf(run).flatMap((read) =>
+        read.rules.map((rule) => [rule.assetId, rule.columns] as const),
+      ),
+    );
+    const from = [
+      ...new Set(
+        inputs.map((entry) => entry.assetId).filter((id) => readIds.has(id)),
+      ),
+    ];
+    const edges = outputsOf(run).flatMap((file) =>
+      from.map((inputId) => {
+        const upstream = new Map(
+          (columnsOf.get(inputId) ?? []).map((name) => [
+            name.toLowerCase(),
+            name,
+          ]),
+        );
+        const fields = file.columns.flatMap(({ name }) => {
+          const same = upstream.get(name.toLowerCase());
+          return same
+            ? [{ downstream: name, upstreams: [same], type: 'IDENTITY' }]
+            : [];
+        });
+        return {
+          fromType: 'asset',
+          fromId: inputId,
+          toType: 'asset',
+          toId: assetOf.get(file.name)!,
+          relationType: 'TRANSFORM',
+          relationClass: 'FLOW' as const,
+          granularity: fields.length
+            ? ('FIELD' as const)
+            : ('DATASET' as const),
+          method: 'SYSTEM_CATALOG' as const,
+          origin: 'SOURCE_DERIVED' as const,
+          // Same name, most likely the same column: the code is not read.
+          confidence: fields.length ? 0.7 : 1,
+          ...(fields.length ? { fieldMappings: json(fields) } : {}),
+          viaType: 'workflow',
+          viaId: run.workflowId,
+          assertedBySourceId: run.workflow.sourceId,
+        };
+      }),
+    );
+    await this.prisma.$transaction([
+      this.prisma.edge.deleteMany({
+        where: {
+          assertedBySourceId: run.workflow.sourceId,
+          viaType: 'workflow',
+        },
+      }),
+      this.prisma.edge.createMany({ data: edges, skipDuplicates: true }),
+    ]);
+  }
+
+  /** What the author wrote about an output, where nobody wrote anything yet. */
+  private async describeOutputs(
+    run: WorkflowRun,
+    assetOf: Map<string | undefined, string>,
+  ): Promise<void> {
+    const { outputs } = run.snapshot as unknown as WorkflowDefinition;
+    await this.prisma.assetGovernance.createMany({
+      data: outputs.flatMap(({ name, description }) =>
+        description
+          ? [
+              {
+                assetId: assetOf.get(name)!,
+                description,
+                updatedBy: run.runAs,
+              },
+            ]
+          : [],
+      ),
+      skipDuplicates: true,
+    });
+  }
+
+  private async prune(workflowId: string): Promise<void> {
+    const old = await this.prisma.workflowRun.findMany({
+      where: { workflowId, publishedAt: { not: null } },
+      orderBy: { publishedAt: 'desc' },
+      skip: KEEP_VERSIONS,
+      select: { id: true },
+    });
+    for (const { id } of old) {
+      await this.store
+        .deletePrefix(this.runPrefix(workflowId, id))
+        .catch(() => undefined);
+    }
+    const rows = await this.prisma.workflowRun.findMany({
+      where: { workflowId, kind: 'RUN', status: { notIn: ACTIVE } },
+      orderBy: { createdAt: 'desc' },
+      skip: KEEP_RUNS,
+      select: { id: true },
+    });
+    await this.prisma.workflowRun.deleteMany({
+      where: {
+        id: { in: rows.map((row) => row.id) },
+        publishedAt: null,
+      },
+    });
+  }
+
+  // -- stopping --------------------------------------------------------------
+
+  async cancel(run: WorkflowRun): Promise<void> {
+    // Cancelled first: the job's end must not be recorded as a failure.
+    const settled = await this.prisma.workflowRun.updateMany({
+      where: { id: run.id, status: { in: ACTIVE } },
+      data: {
+        status: 'CANCELLED',
+        tokenHash: null,
+        finishedAt: new Date(),
+      },
+    });
+    if (!settled.count) return;
+    await this.cliRunner.cancelWorkflowExecution(run);
+    for (const read of readsOf(run)) {
+      await this.queries.cancelConnectionRun(read.queryRunId);
+    }
+    if (run.runnerId) {
+      await this.cliRunner.stopRunner(run.runnerId).catch(() => undefined);
+    }
+    await this.discard(run.id);
+  }
+
+  async cancelAll(workflowId: string): Promise<void> {
+    const runs = await this.prisma.workflowRun.findMany({
+      where: { workflowId, status: { in: ACTIVE } },
+    });
+    for (const run of runs) await this.cancel(run);
+  }
+
+  async deleteFiles(workflowId: string): Promise<void> {
+    await this.store.deletePrefix(
+      `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}`,
+    );
+  }
+
+  // -- every minute ----------------------------------------------------------
+
+  /**
+   * What no process may be watching any more: runs whose job ended without
+   * an answer, checks to move on, schedules that are due.
+   */
+  async tick(now: Date = new Date()): Promise<void> {
+    const active = await this.prisma.workflowRun.findMany({
+      where: { status: { in: ACTIVE } },
+    });
+    for (const run of active) {
+      if (run.status === 'CHECKING') {
+        await this.advanceCheck(run.id);
+        continue;
+      }
+      if (now.getTime() - run.createdAt.getTime() < START_GRACE_MS) continue;
+      if (await this.cliRunner.isWorkflowExecutionActive(run)) continue;
+      await this.fail(run.id, {
+        code: 'lost',
+        message: 'The workflow’s job ended without an answer. Run it again.',
+      });
+    }
+    await this.prisma.workflowRun.deleteMany({
+      where: {
+        kind: { not: 'RUN' },
+        status: { notIn: ACTIVE },
+        createdAt: { lt: new Date(now.getTime() - KEEP_TRIES_MS) },
+      },
+    });
+    if (!(await this.pause.isPaused())) await this.startDue(now);
+  }
+
+  /** One run per workflow whose last window passed, also one that was missed. */
+  private async startDue(now: Date): Promise<void> {
+    const scheduled = await this.prisma.workflow.findMany({
+      where: { scheduleEnabled: true, scheduleCron: { not: null } },
+    });
+    for (const workflow of scheduled) {
+      const due = previousCronOccurrence(
+        workflow.scheduleCron!,
+        workflow.scheduleTimezone ?? 'UTC',
+        now,
+      );
+      // Not for a window from before the schedule was set.
+      if (!due || due < (workflow.scheduleSetAt ?? workflow.createdAt))
+        continue;
+      const served = await this.prisma.workflowRun.findFirst({
+        where: {
+          workflowId: workflow.id,
+          triggeredBy: SCHEDULER_REF,
+          createdAt: { gte: due },
+        },
+        select: { id: true },
+      });
+      if (served) continue;
+      await this.start(workflow, {
+        kind: 'RUN',
+        triggeredBy: SCHEDULER_REF,
+      }).catch((error: unknown) => {
+        if (!(error instanceof ConflictException)) {
+          this.logger.warn(
+            `Scheduled workflow ${workflow.id} did not start: ${String(error)}`,
+          );
+        }
+      });
+    }
+  }
+
+  private async refusable<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof WorkflowRefused) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
+  }
+}
+
+export const SCHEDULER_REF = 'system:scheduler';
+
+/** Parquet files begin and end with the same four bytes. */
+function isParquet(body: Buffer): boolean {
+  return (
+    body.length > 12 &&
+    body.subarray(0, 4).toString('latin1') === 'PAR1' &&
+    body.subarray(-4).toString('latin1') === 'PAR1'
+  );
+}
+
+function outputShape(
+  header: string | undefined,
+): Pick<WorkflowOutputFile, 'rowCount' | 'columns'> {
+  let meta: { rowCount?: unknown; columns?: unknown } = {};
+  try {
+    meta = JSON.parse(
+      Buffer.from(header ?? '', 'base64').toString('utf8'),
+    ) as typeof meta;
+  } catch {
+    // Reported as missing below.
+  }
+  const columns = (Array.isArray(meta?.columns) ? meta.columns : []).flatMap(
+    (column: unknown) => {
+      const { name, type } = (column ?? {}) as Record<string, unknown>;
+      return typeof name === 'string' && name
+        ? [{ name, type: typeof type === 'string' ? type : '' }]
+        : [];
+    },
+  );
+  if (!columns.length || columns.length > OUTPUT_META_COLUMNS) {
+    throw new BadRequestException(
+      `A result needs between 1 and ${OUTPUT_META_COLUMNS} columns.`,
+    );
+  }
+  return {
+    columns,
+    rowCount:
+      typeof meta.rowCount === 'number' && Number.isFinite(meta.rowCount)
+        ? Math.max(0, Math.trunc(meta.rowCount))
+        : 0,
+  };
+}
+
+/** The error a notebook answered with, as runs keep it; null when it went well. */
+export function errorOf(payload: Record<string, unknown>): RunError | null {
+  if (payload.status === 'success') return null;
+  const error = (payload.error ?? {}) as Record<string, unknown>;
+  const text = (value: unknown) => (typeof value === 'string' ? value : null);
+  return {
+    code: text(error.type) ?? 'error',
+    message: text(error.message) ?? 'The workflow failed.',
+    cellId: text(error.cellId) ?? text(payload.failedCellId),
+    line: typeof error.line === 'number' ? error.line : null,
+  };
+}

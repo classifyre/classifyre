@@ -1,0 +1,162 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  api,
+  WorkflowRunKind,
+  type WorkflowRunDto,
+} from "@workspace/api-client";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@workspace/ui/components";
+import {
+  DataTableHead,
+  DataTableHeader,
+  DataTableScroll,
+} from "@/components/data-table-parts";
+import { useFormatDuration } from "@/hooks/use-format-duration";
+import { useTranslation } from "@/hooks/use-translation";
+import { formatDate } from "@/lib/date";
+import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import { useNsPath } from "@/lib/ns-path";
+import { isRunOver } from "@/lib/workflows";
+import { WorkflowRunBadge } from "./workflow-run-badge";
+
+const REFRESH_MS = 5000;
+
+/** The runs that publish; `refreshKey` changes when the page knows of news. */
+export function WorkflowRunList({
+  workflowId,
+  refreshKey,
+}: {
+  workflowId: string;
+  refreshKey: string;
+}) {
+  const { t } = useTranslation();
+  const href = useNsPath();
+  const duration = useFormatDuration();
+  const [runs, setRuns] = React.useState<WorkflowRunDto[] | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      try {
+        const next = await api.workflows.workflowsControllerRuns({
+          id: workflowId,
+        });
+        if (!alive) return;
+        setRuns(next);
+        setError(null);
+        if (next.some((run) => !isRunOver(run.status))) {
+          timer = setTimeout(() => void load(), REFRESH_MS);
+        }
+      } catch (cause) {
+        const why = await extractApiErrorMessage(
+          cause,
+          t("workflows.loadFailed"),
+        );
+        if (alive) setError(why);
+      }
+    };
+    void load();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [workflowId, refreshKey, t]);
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (!runs) return <Skeleton className="h-40 w-full" />;
+  if (!runs.length) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("workflows.runs.empty")}
+      </p>
+    );
+  }
+  return (
+    <DataTableScroll>
+      <Table data-testid="workflow-runs">
+        <DataTableHeader>
+          <TableRow>
+            <DataTableHead>{t("workflows.runs.status")}</DataTableHead>
+            <DataTableHead>{t("workflows.runs.started")}</DataTableHead>
+            <DataTableHead>{t("workflows.runs.duration")}</DataTableHead>
+            <DataTableHead>{t("workflows.runs.ranAs")}</DataTableHead>
+            <DataTableHead>{t("workflows.runs.results")}</DataTableHead>
+          </TableRow>
+        </DataTableHeader>
+        <TableBody>
+          {runs.map((run) => (
+            <TableRow key={run.id}>
+              <TableCell className="align-top">
+                <div className="flex items-center gap-2">
+                  <WorkflowRunBadge status={run.status} />
+                  {run.published && (
+                    <Badge variant="outline" className="rounded-[4px]">
+                      {t("workflows.runs.live")}
+                    </Badge>
+                  )}
+                </div>
+              </TableCell>
+              <TableCell className="align-top text-xs">
+                {formatDate(run.startedAt ?? run.createdAt)}
+              </TableCell>
+              <TableCell className="align-top text-xs">
+                {run.startedAt && run.finishedAt
+                  ? duration(
+                      new Date(run.finishedAt).getTime() -
+                        new Date(run.startedAt).getTime(),
+                    )
+                  : "—"}
+              </TableCell>
+              <TableCell className="align-top text-xs">
+                {run.runAs.displayName}
+              </TableCell>
+              <TableCell className="max-w-[460px] whitespace-normal align-top text-xs">
+                {run.error ? (
+                  <span className="text-destructive">{run.error.message}</span>
+                ) : (
+                  <span className="font-mono">
+                    {run.outputs
+                      .map((output) =>
+                        t("workflows.runs.rows", {
+                          name: output.name,
+                          count: output.rowCount.toLocaleString(),
+                        }),
+                      )
+                      .join(", ") || "—"}
+                  </span>
+                )}
+                {run.runnerId && run.kind === WorkflowRunKind.Run && (
+                  <Link
+                    href={href(`/scans/${run.runnerId}`)}
+                    className="ml-2 underline"
+                  >
+                    {t("workflows.runs.check")}
+                  </Link>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </DataTableScroll>
+  );
+}

@@ -38,13 +38,13 @@ export interface ResolvedActorDto {
      */
     displayName: string;
     /**
-     * For an action delegated through an MCP token, a SQL connection, or an automated agent: its name.
+     * For an action delegated through an MCP token, a SQL connection, an automated agent, or a workflow: its name.
      * @type {string}
      * @memberof ResolvedActorDto
      */
     viaDisplayName?: string;
     /**
-     * What `viaDisplayName` names: an MCP token, a SQL connection, or an automated agent.
+     * What `viaDisplayName` names: an MCP token, a SQL connection, an automated agent, or a workflow.
      * @type {string}
      * @memberof ResolvedActorDto
      */
@@ -77,7 +77,8 @@ export type ResolvedActorDtoKindEnum = typeof ResolvedActorDtoKindEnum[keyof typ
 export const ResolvedActorDtoViaKindEnum = {
     Mcp: 'mcp',
     Sql: 'sql',
-    Agent: 'agent'
+    Agent: 'agent',
+    Workflow: 'workflow'
 } as const;
 export type ResolvedActorDtoViaKindEnum = typeof ResolvedActorDtoViaKindEnum[keyof typeof ResolvedActorDtoViaKindEnum];
 

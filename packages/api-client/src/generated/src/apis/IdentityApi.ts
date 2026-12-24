@@ -226,7 +226,8 @@ export const AuditControllerListChannelEnum = {
     Rest: 'rest',
     Mcp: 'mcp',
     Sql: 'sql',
-    Agent: 'agent'
+    Agent: 'agent',
+    Workflow: 'workflow'
 } as const;
 export type AuditControllerListChannelEnum = typeof AuditControllerListChannelEnum[keyof typeof AuditControllerListChannelEnum];
 /**

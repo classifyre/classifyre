@@ -148,7 +148,11 @@ export function CreateDataProduct({
   const [owningGroupId, setOwningGroupId] = React.useState("");
   const [audience, setAudience] = React.useState<string[]>([]);
   const [externalDraft, setExternalDraft] =
-    React.useState<ExternalDraft>(EMPTY_EXTERNAL);
+    // `?table=`: a workflow's result, shared from its page.
+    React.useState<ExternalDraft>(() => ({
+      ...EMPTY_EXTERNAL,
+      targetAssetId: searchParams.get("table") ?? "",
+    }));
   const [groups, setGroups] = React.useState<DataProductGroupDto[]>([]);
   const [saving, setSaving] = React.useState<Intent | null>(null);
   const [submitError, setSubmitError] = React.useState<string | null>(null);

@@ -108,6 +108,13 @@ export class ActorDirectoryService {
         ]),
       ),
     ];
+    const workflowIds = [
+      ...new Set(
+        parsed.flatMap((actor) =>
+          actor.via?.kind === 'workflow' ? [actor.via.id] : [],
+        ),
+      ),
+    ];
     const inWorkspace = options.inWorkspace !== false;
     const named: Promise<{ id: string; name: string }[]>[] = [
       tokenIds.length && tenantId
@@ -129,13 +136,24 @@ export class ActorDirectoryService {
             })
             .catch(() => [])
         : Promise.resolve([]),
+      workflowIds.length && inWorkspace
+        ? this.prisma.workflow
+            .findMany({
+              where: { id: { in: workflowIds } },
+              select: { id: true, name: true },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ];
-    const [tokens, connections, agents] = await Promise.all(named);
+    const [tokens, connections, agents, workflows] = await Promise.all(named);
     const tokenName = new Map(tokens.map((token) => [token.id, token.name]));
     const connectionName = new Map(
       connections.map((connection) => [connection.id, connection.name]),
     );
     const agentName = new Map(agents.map((agent) => [agent.id, agent.name]));
+    const workflowName = new Map(
+      workflows.map((workflow) => [workflow.id, workflow.name]),
+    );
     const people = await this.tenancy.principalNames([
       ...new Set(
         parsed
@@ -174,7 +192,9 @@ export class ActorDirectoryService {
                 ? (connectionName.get(actor.via.id) ?? 'Deleted SQL connection')
                 : actor.via.kind === 'agent'
                   ? (agentName.get(actor.via.id) ?? 'Deleted agent')
-                  : nameOfToken(actor.via.id),
+                  : actor.via.kind === 'workflow'
+                    ? (workflowName.get(actor.via.id) ?? 'Deleted workflow')
+                    : nameOfToken(actor.via.id),
           }
         : {}),
       ...(actor.kind === 'group' && groups.get(actor.id)

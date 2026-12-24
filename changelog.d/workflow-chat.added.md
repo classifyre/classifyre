@@ -1,0 +1,1 @@
+A chat beside the workflow notebook finds tables you may query, writes the code and tests it before showing it to you. Each proposal says whether its test passed. It needs a provider for in-app AI in the settings.

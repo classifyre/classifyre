@@ -168,6 +168,7 @@
         "bucket": { "type": "string" },
         "logPrefix": { "type": "string" },
         "uploadsPrefix": { "type": "string" },
+        "workflowsPrefix": { "type": "string" },
         "region": { "type": "string" },
         "endpoint": { "type": "string" },
         "forcePathStyle": { "type": "boolean" },

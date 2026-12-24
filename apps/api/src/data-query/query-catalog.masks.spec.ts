@@ -144,6 +144,7 @@ function service(input: {
   });
   jest.spyOn(svc, 'tables').mockResolvedValue({
     at: Date.now(),
+    published: new Map(),
     sources: [
       {
         id: 's-1',
@@ -553,6 +554,7 @@ describe('QueryCatalogService visual schema metadata & governance-filtered relat
     }
     jest.spyOn(svc, 'tables').mockResolvedValue({
       at: Date.now(),
+      published: new Map(),
       sources: [
         {
           id: 's-1',
@@ -764,6 +766,7 @@ describe('QueryCatalogService visual schema metadata & governance-filtered relat
     // Feed unpacked relations through publicCatalog() governance filter
     jest.spyOn(svc, 'tables').mockResolvedValue({
       at: Date.now(),
+      published: new Map(),
       sources: [
         {
           id: 's-1',

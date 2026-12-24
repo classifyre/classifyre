@@ -1,0 +1,500 @@
+import { ConflictException } from '@nestjs/common';
+import { createHash } from 'crypto';
+import { errorOf, WorkflowRunsService } from './workflow-runs.service';
+import { WorkflowRefused } from './workflow-identity.service';
+
+const TOKEN = 'the-token';
+const PARQUET = Buffer.concat([
+  Buffer.from('PAR1'),
+  Buffer.alloc(16),
+  Buffer.from('PAR1'),
+]);
+const META = Buffer.from(
+  JSON.stringify({ rowCount: 2, columns: [{ name: 'id', type: 'BIGINT' }] }),
+).toString('base64');
+
+const workflow = {
+  id: 'wf',
+  name: 'Revenue',
+  ownerSub: 'ann',
+  sourceId: 'src',
+  revision: 3,
+  cells: [{ id: 'c1', type: 'code', source: '1' }],
+  inputs: [{ name: 'orders', assetId: 'a-orders' }],
+  outputs: [{ name: 'totals' }],
+  packages: [],
+  variables: {},
+  secrets: {},
+  publishedRunId: 'old',
+  createdAt: new Date('2026-12-01T00:00:00Z'),
+};
+
+function run(over: Record<string, unknown> = {}) {
+  return {
+    id: 'run',
+    workflowId: 'wf',
+    kind: 'RUN',
+    status: 'RUNNING',
+    runAs: 'user:ann',
+    triggeredBy: 'user:ann',
+    tokenHash: createHash('sha256').update(TOKEN).digest('hex'),
+    snapshot: workflow,
+    reads: [],
+    outputs: [],
+    runnerId: null,
+    jobName: null,
+    jobNamespace: null,
+    createdAt: new Date('2026-12-23T10:00:00Z'),
+    workflow,
+    ...over,
+  };
+}
+
+function setup(row: ReturnType<typeof run>) {
+  const updates: Record<string, unknown>[] = [];
+  const statuses = (where: { status?: unknown }): string[] =>
+    typeof where.status === 'string'
+      ? [where.status]
+      : ((where.status as { in?: string[] })?.in ?? [String(row.status)]);
+  const workflowRun = {
+    findUnique: jest.fn().mockImplementation(() => Promise.resolve(row)),
+    findFirst: jest.fn().mockResolvedValue(null),
+    findMany: jest.fn().mockResolvedValue([]),
+    create: jest.fn().mockImplementation(({ data }) => {
+      Object.assign(row, data, { status: 'PENDING' });
+      return Promise.resolve(row);
+    }),
+    update: jest.fn().mockImplementation(({ data }) => {
+      Object.assign(row, data);
+      return Promise.resolve(row);
+    }),
+    updateMany: jest.fn().mockImplementation(({ where, data }) => {
+      if (!statuses(where).includes(String(row.status))) {
+        return Promise.resolve({ count: 0 });
+      }
+      Object.assign(row, data);
+      updates.push(data);
+      return Promise.resolve({ count: 1 });
+    }),
+    deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+  };
+  const prisma = {
+    workflowRun,
+    workflow: {
+      findMany: jest.fn().mockResolvedValue([]),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
+    dataProduct: { findMany: jest.fn().mockResolvedValue([]) },
+    queryRun: { findUnique: jest.fn() },
+    runner: { findUnique: jest.fn() },
+    asset: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'a-totals', metadata: { object_key: 'totals' } },
+        ]),
+    },
+    assetGovernance: { createMany: jest.fn().mockResolvedValue({}) },
+    edge: { deleteMany: jest.fn(), createMany: jest.fn() },
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $transaction: jest
+      .fn()
+      .mockImplementation((work: unknown) =>
+        typeof work === 'function' ? work(prisma) : Promise.all(work as []),
+      ),
+  };
+  const who = {
+    asOwner: jest
+      .fn()
+      .mockImplementation((_w: unknown, work: () => unknown) =>
+        Promise.resolve(work()),
+      ),
+  };
+  const cliRunner = {
+    startRun: jest.fn().mockResolvedValue({ id: 'scan' }),
+    runWorkflowExecution: jest.fn(),
+    isWorkflowExecutionActive: jest.fn().mockResolvedValue(false),
+    cancelWorkflowExecution: jest.fn().mockResolvedValue(undefined),
+    queryCallbackBaseUrl: () => 'http://api/ns',
+    stopRunner: jest.fn().mockResolvedValue(undefined),
+  };
+  const queries = {
+    createForWorkflow: jest.fn(),
+    dropWorkflowResults: jest.fn().mockResolvedValue(undefined),
+    cancelConnectionRun: jest.fn().mockResolvedValue(undefined),
+  };
+  const catalog = {
+    invalidate: jest.fn(),
+    classificationsOf: jest
+      .fn()
+      .mockResolvedValue(
+        new Map([['a-totals', new Map([['id', 'INTERNAL']])]]),
+      ),
+  };
+  const store = {
+    enabled: true,
+    put: jest.fn().mockResolvedValue(undefined),
+    deletePrefix: jest.fn().mockResolvedValue(undefined),
+  };
+  const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
+  const pause = { isPaused: jest.fn().mockResolvedValue(false) };
+  const service = new WorkflowRunsService(
+    prisma as never,
+    { get: () => 'ns' } as never,
+    who as never,
+    cliRunner as never,
+    queries as never,
+    catalog as never,
+    store as never,
+    { decryptString: (value: string) => value } as never,
+    notifications as never,
+    pause as never,
+  );
+  return {
+    service,
+    row,
+    prisma,
+    who,
+    cliRunner,
+    queries,
+    store,
+    notifications,
+    updates,
+  };
+}
+
+describe('the token of a run', () => {
+  it('opens its own run while that goes on', async () => {
+    const { service } = setup(run());
+    await expect(service.authenticate('run', TOKEN)).resolves.toMatchObject({
+      id: 'run',
+    });
+  });
+
+  it.each([
+    ['another token', run(), 'other'],
+    ['no token', run(), undefined],
+    ['a run being checked', run({ status: 'CHECKING' }), TOKEN],
+    ['a finished run', run({ status: 'SUCCESS', tokenHash: null }), TOKEN],
+  ])('is refused for %s', async (_name, row, token) => {
+    const { service } = setup(row);
+    await expect(service.authenticate('run', token)).rejects.toThrow(/ended/);
+  });
+});
+
+describe('reads', () => {
+  it('refuses a table that is no input, without asking the catalog', async () => {
+    const { service, queries, row } = setup(run());
+    await expect(
+      service.read(row as never, { input: 'salaries' }),
+    ).rejects.toThrow(/not an input/);
+    expect(queries.createForWorkflow).not.toHaveBeenCalled();
+  });
+
+  it('reads as the owner, and records the rules in force', async () => {
+    const { service, queries, who, prisma, row } = setup(run());
+    const rules = [{ assetId: 'a-orders', columns: [], masks: [], rows: '' }];
+    queries.createForWorkflow.mockResolvedValue({ runId: 'q', rules });
+    await expect(
+      service.read(row as never, { input: 'orders' }),
+    ).resolves.toEqual({ id: 'q' });
+    expect(who.asOwner).toHaveBeenCalledWith(workflow, expect.any(Function));
+    expect(JSON.stringify(prisma.$executeRaw.mock.calls[0])).toContain(
+      'a-orders',
+    );
+  });
+
+  it('says why when the owner lost their access', async () => {
+    const { service, who, row } = setup(run());
+    who.asOwner.mockRejectedValue(new WorkflowRefused('no longer has access'));
+    await expect(
+      service.read(row as never, { input: 'orders' }),
+    ).rejects.toThrow(/no longer has access/);
+  });
+
+  it('answers a busy workspace with a conflict, which the job retries', async () => {
+    const { service, queries, row } = setup(run());
+    queries.createForWorkflow.mockResolvedValue({
+      refused: { code: 'busy', message: 'Too many queries.' },
+    });
+    await expect(
+      service.read(row as never, { input: 'orders' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('fails a read that was cut, except in a test run', async () => {
+    const reads = [{ queryRunId: 'q', rules: [] }];
+    const cut = { status: 'SUCCESS', truncated: true, rowCount: 1000000 };
+    const real = setup(run({ reads }));
+    real.prisma.queryRun.findUnique.mockResolvedValue(cut);
+    await expect(
+      real.service.readState(real.row as never, 'q'),
+    ).resolves.toMatchObject({
+      status: 'ERROR',
+      message: expect.stringContaining('Filter or aggregate'),
+    });
+    const test = setup(run({ reads, kind: 'TEST' }));
+    test.prisma.queryRun.findUnique.mockResolvedValue(cut);
+    await expect(
+      test.service.readState(test.row as never, 'q'),
+    ).resolves.toEqual({ status: 'SUCCESS' });
+  });
+
+  it('hands out no read of another run', async () => {
+    const { service, row } = setup(run());
+    await expect(service.readResult(row as never, 'q')).rejects.toThrow(
+      /no such read/,
+    );
+  });
+});
+
+describe('staging', () => {
+  it('keeps a declared output of a real run', async () => {
+    const { service, store, row } = setup(run());
+    await service.stage(row as never, 'totals', PARQUET, META);
+    expect(store.put).toHaveBeenCalledWith('ns/wf/run/totals.parquet', PARQUET);
+  });
+
+  it.each([
+    ['an undeclared output', run(), 'other', PARQUET],
+    ['an output of a test run', run({ kind: 'TEST' }), 'totals', PARQUET],
+    ['a file that is no Parquet', run(), 'totals', Buffer.from('id\n1\n2\n3')],
+  ])('refuses %s', async (_name, row, name, body) => {
+    const { service, store } = setup(row);
+    await expect(
+      service.stage(row as never, name, body, META),
+    ).rejects.toThrow();
+    expect(store.put).not.toHaveBeenCalled();
+  });
+});
+
+describe('the end of a run', () => {
+  const staged = [
+    {
+      name: 'totals',
+      key: 'k',
+      bytes: 9,
+      rowCount: 2,
+      columns: [{ name: 'id', type: '' }],
+    },
+  ];
+
+  it('is checked before anybody reads it', async () => {
+    const { service, row, cliRunner, prisma } = setup(run({ outputs: staged }));
+    prisma.runner.findUnique.mockResolvedValue({ status: 'RUNNING' });
+    jest.spyOn(service, 'advanceCheck').mockResolvedValue(false);
+    await service.finish('run', { status: 'success' });
+    expect(row.status).toBe('CHECKING');
+    expect(row.tokenHash).toBeNull();
+    expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+    expect(cliRunner.startRun).not.toHaveBeenCalled();
+  });
+
+  it('fails when an output was never written, and drops the files', async () => {
+    const { service, row, store } = setup(run());
+    await service.finish('run', { status: 'success' });
+    expect(row).toMatchObject({
+      status: 'ERROR',
+      error: { code: 'missing_output' },
+    });
+    expect(store.deletePrefix).not.toHaveBeenCalled();
+  });
+
+  it('counts once: a late answer changes nothing', async () => {
+    const { service, updates } = setup(run({ status: 'CANCELLED' }));
+    await service.finish('run', { status: 'success' });
+    expect(updates).toHaveLength(0);
+  });
+
+  it('publishes after a complete check', async () => {
+    const { service, row, prisma } = setup(
+      run({
+        status: 'CHECKING',
+        runnerId: 'scan',
+        outputs: staged,
+        reads: [
+          {
+            queryRunId: 'q',
+            rules: [
+              { assetId: 'a-orders', columns: ['ID'], masks: [], rows: '' },
+            ],
+          },
+        ],
+      }),
+    );
+    prisma.runner.findUnique.mockResolvedValue({ status: 'COMPLETED' });
+    await expect(service.advanceCheck('run')).resolves.toBe(false);
+    expect(row.status).toBe('SUCCESS');
+    expect(prisma.workflow.updateMany).toHaveBeenCalledWith({
+      where: { id: 'wf', ownerSub: 'ann' },
+      data: { publishedRunId: 'run' },
+    });
+    expect(row.outputs).toEqual([
+      { ...staged[0], classes: { id: 'INTERNAL' } },
+    ]);
+    expect(prisma.edge.createMany.mock.calls[0][0].data).toEqual([
+      expect.objectContaining({
+        fromId: 'a-orders',
+        toId: 'a-totals',
+        granularity: 'FIELD',
+      }),
+    ]);
+  });
+
+  it.each(['WARNING', 'ERROR', 'STOPPED'])(
+    'keeps the previous result when the check ends in %s',
+    async (status) => {
+      const { service, row, prisma, store } = setup(
+        run({ status: 'CHECKING', runnerId: 'scan', outputs: staged }),
+      );
+      prisma.runner.findUnique.mockResolvedValue({ status });
+      await service.advanceCheck('run');
+      expect(row.status).toBe('ERROR');
+      expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+      expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/run');
+    },
+  );
+
+  it('waits while an earlier check of the same results goes on', async () => {
+    const { service, row, cliRunner } = setup(run({ status: 'CHECKING' }));
+    cliRunner.startRun.mockRejectedValue(new ConflictException('running'));
+    await expect(service.advanceCheck('run')).resolves.toBe(true);
+    expect(row.status).toBe('CHECKING');
+  });
+});
+
+describe('every minute', () => {
+  const later = new Date('2026-12-23T10:10:00Z');
+
+  it('ends a run whose job is gone, and leaves one that still works', async () => {
+    const gone = setup(run());
+    gone.prisma.workflowRun.findMany.mockResolvedValue([gone.row]);
+    await gone.service.tick(later);
+    expect(gone.row).toMatchObject({
+      status: 'ERROR',
+      error: { code: 'lost' },
+    });
+
+    const working = setup(run());
+    working.prisma.workflowRun.findMany.mockResolvedValue([working.row]);
+    working.cliRunner.isWorkflowExecutionActive.mockResolvedValue(true);
+    await working.service.tick(later);
+    expect(working.row.status).toBe('RUNNING');
+  });
+
+  const scheduled = {
+    ...workflow,
+    scheduleEnabled: true,
+    scheduleCron: '0 10 * * *',
+    scheduleTimezone: 'UTC',
+    scheduleSetAt: new Date('2026-12-20T00:00:00Z'),
+  };
+
+  it('starts a due schedule once', async () => {
+    const { service, prisma } = setup(run());
+    const start = jest.spyOn(service, 'start').mockResolvedValue({} as never);
+    prisma.workflow.findMany.mockResolvedValue([scheduled]);
+    await service.tick(later);
+    expect(start).toHaveBeenCalledTimes(1);
+    prisma.workflowRun.findFirst.mockResolvedValue({ id: 'served' });
+    await service.tick(later);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start for a time before the schedule was set', async () => {
+    const { service, prisma } = setup(run());
+    const start = jest.spyOn(service, 'start').mockResolvedValue({} as never);
+    prisma.workflow.findMany.mockResolvedValue([
+      { ...scheduled, scheduleSetAt: new Date('2026-12-23T10:05:00Z') },
+    ]);
+    await service.tick(later);
+    expect(start).not.toHaveBeenCalled();
+  });
+});
+
+describe('starting', () => {
+  it('sends names of inputs, never table ids, and the token once', async () => {
+    const { service, cliRunner } = setup(run());
+    cliRunner.runWorkflowExecution.mockResolvedValue({
+      payload: { status: 'error', error: { type: 'X', message: 'no' } },
+      output: '',
+      exitCode: 1,
+    });
+    await service.start(workflow as never, {
+      kind: 'RUN',
+      triggeredBy: 'user:ann',
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    const { request } = cliRunner.runWorkflowExecution.mock.calls[0][0];
+    expect(request.workflow).toMatchObject({
+      inputs: ['orders'],
+      outputs: ['totals'],
+      callbackUrl: expect.stringMatching(/^http:\/\/api\/ns\/workflow-runs\//),
+    });
+    expect(JSON.stringify(request)).not.toContain('a-orders');
+  });
+
+  it('refuses a second run at the same time', async () => {
+    const { service, prisma } = setup(run());
+    prisma.workflowRun.findFirst.mockResolvedValue({ id: 'other' });
+    await expect(
+      service.start(workflow as never, { kind: 'RUN', triggeredBy: null }),
+    ).rejects.toThrow(/running already/);
+  });
+
+  it('does not start a job when the owner lost their rights', async () => {
+    const { service, who, cliRunner, row } = setup(run());
+    who.asOwner.mockRejectedValue(new WorkflowRefused('may no longer'));
+    await service.start(workflow as never, { kind: 'RUN', triggeredBy: null });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+    expect(row).toMatchObject({ status: 'ERROR', error: { code: 'refused' } });
+  });
+
+  it('does not feed a Data Product from a table it was not approved for', async () => {
+    const product = (status: string) => ({
+      name: 'Totals',
+      inputPorts: [{ sourceAssetId: 'a-orders' }],
+      inputConsents: [{ assetId: 'a-orders', status }],
+    });
+    const pending = setup(run());
+    pending.prisma.dataProduct.findMany.mockResolvedValue([product('pending')]);
+    await pending.service.start(workflow as never, {
+      kind: 'RUN',
+      triggeredBy: null,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(pending.cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+    expect(pending.row).toMatchObject({
+      error: {
+        code: 'refused',
+        message: expect.stringContaining('"Totals"'),
+      },
+    });
+
+    const agreed = setup(run());
+    agreed.prisma.dataProduct.findMany.mockResolvedValue([product('approved')]);
+    agreed.cliRunner.runWorkflowExecution.mockResolvedValue({
+      output: '',
+      exitCode: 1,
+    });
+    await agreed.service.start(workflow as never, {
+      kind: 'RUN',
+      triggeredBy: null,
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(agreed.cliRunner.runWorkflowExecution).toHaveBeenCalled();
+  });
+});
+
+describe('errorOf', () => {
+  it('keeps where the code failed', () => {
+    expect(
+      errorOf({
+        status: 'error',
+        error: { type: 'KeyError', message: 'x', cellId: 'c1', line: 4 },
+      }),
+    ).toEqual({ code: 'KeyError', message: 'x', cellId: 'c1', line: 4 });
+    expect(errorOf({ status: 'success' })).toBeNull();
+  });
+});

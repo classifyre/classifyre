@@ -57,7 +57,8 @@
       "preview_data_product_port": "Trying the query",
       "lookup_glossary": "Looking up the glossary",
       "check_sql": "Checking the SQL",
-      "other": "Working"
+      "other": "Working",
+      "test_run": "Testing the code"
     },
     "dataProduct": {
       "placeholder": "Ask about this canvas…",
@@ -101,7 +102,27 @@
     "suggestChange": "Ask for a change",
     "popOut": "Pop out: float the chat over the page",
     "dock": "Dock the chat back in the page",
-    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it."
+    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it.",
+    "workflow": {
+      "placeholder": "Ask about this workflow…",
+      "empty": "Say what table you need. I'll look for data you may use, write the code and test it before I show it to you.",
+      "greeting": "I can see the notebook, its tables and their columns. Code I propose is tested first.",
+      "mayUseSecrets": "Let the chat test its code with this workflow's variables and secrets. Tests are real code and can call outside services.",
+      "ask": {
+        "fix": "Fix the error of the last run",
+        "build": "Build a table for me",
+        "buildPrefill": "I need a table with ",
+        "tables": "Which tables can I use here?",
+        "explain": "What does this workflow do?",
+        "check": "Look for mistakes and simplify the code"
+      }
+    },
+    "check": {
+      "passed": "Test run passed (at most 1,000 rows per input).",
+      "output": "{{name}}: {{rows}} rows — {{columns}}",
+      "failed": "Its test run failed: {{note}}",
+      "skipped": "Not tested. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -294,7 +315,8 @@
       "pipeline": "Pipeline"
     },
     "agents": "Agents",
-    "dataProducts": "Data Products"
+    "dataProducts": "Data Products",
+    "workflows": "Workflows"
   },
   "glossary": {
     "title": "Entities & glossary",
@@ -4278,7 +4300,8 @@
     "investigation": "Investigation",
     "showPath": "Show the full path",
     "dataProducts": "Data Products",
-    "build": "Build"
+    "build": "Build",
+    "workflows": "Workflows"
   },
   "investigations": {
     "page": {
@@ -7019,6 +7042,10 @@
     "dataProducts": {
       "title": "Data Products",
       "description": "Find, query and build governed Data Products."
+    },
+    "workflows": {
+      "title": "Workflows — Build Tables with Code",
+      "description": "Build governed tables with your own Python code."
     }
   },
   "cohorts": {
@@ -7346,7 +7373,8 @@
       "group": "Group"
     },
     "group": "A group",
-    "viaAgent": "via agent {{token}}"
+    "viaAgent": "via agent {{token}}",
+    "viaWorkflow": "Read by the workflow {{token}}"
   },
   "audit": {
     "createdBy": "Created by",
@@ -10040,5 +10068,128 @@
       "copied": "Copied"
     },
     "productAccess": "Open it on the Access tab"
+  },
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Your own Python code that reads the tables you may query and builds new ones. It runs with your rights, reads masked columns masked, and its results are checked for personal data before anyone can open them.",
+    "new": "New workflow",
+    "newHint": "It belongs to you and runs with your rights. You can change the name later.",
+    "create": "Create workflow",
+    "search": "Search workflows",
+    "noMatch": "No workflow matches your search.",
+    "never": "Not run yet",
+    "manual": "By hand",
+    "you": "You",
+    "loadFailed": "Could not load this",
+    "catalogFailed": "Could not load the tables",
+    "saveFailed": "Could not save the workflow",
+    "startFailed": "Could not start the run",
+    "cancelFailed": "Could not stop the run",
+    "reload": "Reload the workflow",
+    "runsAsYou": "Runs with your rights. Only you can edit and run it.",
+    "runsAs": "Runs with the rights of {{name}}, who alone can edit and run it.",
+    "run": "Run",
+    "runHint": "Saves, runs on all rows, checks the results and publishes them.",
+    "test": "Test",
+    "testHint": "Runs with at most 1,000 rows per table and keeps nothing.",
+    "starting": "Starting takes up to a minute.",
+    "checking": "Checking the results for personal data before publishing.",
+    "noStorage": "This installation has no object storage, so results cannot be kept. Cells and tests work; for runs, ask an administrator to set up S3 storage.",
+    "openAsset": "Open the asset",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Inputs and outputs",
+      "runs": "Runs",
+      "settings": "Settings"
+    },
+    "kind": {
+      "RUN": "Run",
+      "TEST": "Test",
+      "CELL": "Cell"
+    },
+    "status": {
+      "PENDING": "Waiting",
+      "RUNNING": "Running",
+      "CHECKING": "Checking",
+      "SUCCESS": "Done",
+      "ERROR": "Failed",
+      "CANCELLED": "Stopped"
+    },
+    "list": {
+      "name": "Workflow",
+      "builds": "Builds",
+      "lastRun": "Last run",
+      "schedule": "Schedule",
+      "owner": "Owner",
+      "updated": "Changed"
+    },
+    "empty": {
+      "title": "No workflows yet",
+      "description": "Use one when SQL is not enough: clean up and combine tables in Python, and share the result as a Data Product."
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Monthly revenue",
+      "nameHint": "The results are found in SQL under this name. Renaming breaks queries that use the old one.",
+      "description": "Description"
+    },
+    "nameProblem": {
+      "invalid": "Start with a letter; use lower-case letters, digits and _.",
+      "duplicate": "This name is taken."
+    },
+    "inputs": {
+      "title": "Inputs",
+      "description": "The tables the code may read. It uses the name you give here, so you can point it at another table without touching the code.",
+      "empty": "No inputs yet.",
+      "add": "Add table",
+      "search": "Search tables you may query",
+      "none": "No table found.",
+      "nameLabel": "Name in the code",
+      "columns": "Columns: {{count}}",
+      "unavailable": "You cannot query this table.",
+      "remove": "Remove input {{name}}"
+    },
+    "outputs": {
+      "title": "Outputs",
+      "description": "The tables the code writes. At first only you, the stewards and people given access can read them.",
+      "empty": "No outputs yet.",
+      "add": "Add output",
+      "nameLabel": "Table name",
+      "descriptionLabel": "What the table holds",
+      "descriptionPlaceholder": "What the table holds",
+      "remove": "Remove output {{name}}",
+      "share": "Share as Data Product"
+    },
+    "runs": {
+      "status": "Status",
+      "started": "Started",
+      "duration": "Took",
+      "ranAs": "Ran as",
+      "results": "Result",
+      "empty": "No runs yet. Tests are not listed here.",
+      "live": "In use",
+      "rows": "{{name}}: {{count}} rows",
+      "check": "Check for personal data"
+    },
+    "schedule": {
+      "title": "Run schedule",
+      "off": "Turn it on to run the workflow by itself"
+    },
+    "settings": {
+      "configHint": "Read them in the code with ctx.var(\"name\") and ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Delete workflow",
+      "title": "Delete {{name}}?",
+      "body": "Its code, its runs and its result tables are removed. This cannot be undone.",
+      "done": "{{name}} was deleted",
+      "failed": "Could not delete the workflow"
+    },
+    "takeOver": {
+      "button": "Take over",
+      "title": "Take over {{name}}?",
+      "body": "From then on it runs with your rights instead of those of {{owner}}. Its secrets are removed, its schedule is turned off, and its results stay closed until you run it.",
+      "failed": "Could not take over the workflow"
+    }
   }
 }

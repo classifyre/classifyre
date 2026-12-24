@@ -6,6 +6,8 @@
  * - `mcp:<tokenId>`  an MCP token; `user:<sub>@mcp:<tokenId>` when it acts for its owner
  * - `user:<sub>@sql:<connectionId>` a person reading through a SQL connection
  *                    (docs/prd/DQ-data-query.md §5.7)
+ * - `user:<sub>@workflow:<workflowId>` a workflow running with its owner's
+ *                    rights (docs/prd/WF-workflows.md)
  * - `agent:<kind>`   an agent, e.g. `agent:autopilot`
  * - `system:<job>`   the platform itself, e.g. `system:scheduler`
  * - `group:<id>`     a Keycloak group of the tenant; never an actor, only a
@@ -15,19 +17,19 @@
 export type ActorRefKind =
   'user' | 'group' | 'mcp' | 'agent' | 'system' | 'name';
 
-/** What a person acts through: an MCP token, a SQL connection, or an automated agent. */
-export type DelegationKind = 'mcp' | 'sql' | 'agent';
+/** What a person acts through: an MCP token, a SQL connection, an automated agent, or a workflow. */
+export type DelegationKind = 'mcp' | 'sql' | 'agent' | 'workflow';
 
 export interface ParsedActorRef {
   kind: ActorRefKind;
   /** The id after the prefix; the name itself for a self-declared name. */
   id: string;
-  /** The channel a delegated action came through (`@mcp:<tokenId>`, `@sql:<connectionId>`, `@agent:<agentId>`). */
+  /** The channel a delegated action came through (`@mcp:<tokenId>`, `@sql:<connectionId>`, `@agent:<agentId>`, `@workflow:<workflowId>`). */
   via?: { kind: DelegationKind; id: string };
 }
 
 const TYPED_REF =
-  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(mcp|sql|agent):([A-Za-z0-9-]+))?$/;
+  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(mcp|sql|agent|workflow):([A-Za-z0-9-]+))?$/;
 
 export function isTypedActorRef(value: string): boolean {
   return TYPED_REF.test(value);

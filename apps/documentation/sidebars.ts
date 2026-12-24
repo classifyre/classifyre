@@ -162,6 +162,11 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "doc",
+      id: "workflows/index",
+      label: "Workflows",
+    },
+    {
+      type: "doc",
       id: "data-query/index",
       label: "SQL & Masking",
     },

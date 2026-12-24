@@ -63,7 +63,7 @@ export interface ActorDisplay {
   name: string;
   /** The MCP token, SQL connection, or automated agent a person's action came through. */
   via?: string;
-  viaKind?: "mcp" | "sql" | "agent";
+  viaKind?: "mcp" | "sql" | "agent" | "workflow";
 }
 
 /** What to show for an actor reference; null for no reference. */

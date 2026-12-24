@@ -62,6 +62,7 @@ model Source {
   assetChunks                AssetChunk[]
   uploadedFiles              UploadedSourceFile[]
   notebookExecutions         NotebookExecution[]
+  workflow                   Workflow?
 
   @@index([currentRunnerId])
   @@index([scheduleEnabled])
@@ -263,6 +264,102 @@ model DataQuerySettings {
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@map("data_query_settings")
+}
+
+/// Python that reads governed tables and builds new ones, run with its owner's
+/// rights and always masked (docs/prd/WF-workflows.md).
+model Workflow {
+  id               String    @id @default(uuid())
+  name             String
+  description      String?   @db.Text
+  /// Keycloak `sub` of the person it runs as; only they edit or run it.
+  ownerSub         String    @map("owner_sub")
+  /// The hidden built-in source (type WORKFLOW) whose tables the results are.
+  sourceId         String    @unique @map("source_id")
+  revision         Int       @default(1)
+  /// `[{ id, type, source }]`, as in a custom source's notebook.
+  cells            Json      @default("[]")
+  /// `[{ name, assetId }]`: what `ctx.read(name)` reads.
+  inputs           Json      @default("[]")
+  /// `[{ name, description? }]`: what `ctx.write(name, …)` may write.
+  outputs          Json      @default("[]")
+  packages         Json      @default("[]")
+  variables        Json      @default("{}")
+  /// `{ NAME: <encrypted> }`.
+  secrets          Json      @default("{}")
+  scheduleEnabled  Boolean   @default(false) @map("schedule_enabled")
+  scheduleCron     String?   @map("schedule_cron")
+  scheduleTimezone String?   @default("UTC") @map("schedule_timezone")
+  /// Windows from before this are not ones it missed.
+  scheduleSetAt    DateTime? @map("schedule_set_at")
+  /// The run whose results readers see.
+  publishedRunId   String?   @map("published_run_id")
+  createdBy        String?   @map("created_by")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  source Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  runs   WorkflowRun[]
+
+  @@index([ownerSub])
+  @@map("workflows")
+}
+
+model WorkflowRun {
+  id           String            @id @default(uuid())
+  workflowId   String            @map("workflow_id")
+  kind         WorkflowRunKind   @default(RUN)
+  status       WorkflowRunStatus @default(PENDING)
+  revision     Int
+  /// The code, inputs, outputs, packages and variables as they ran; no secrets.
+  snapshot     Json
+  targetCellId String?           @map("target_cell_id")
+  /// Whose rights it ran with (`user:<sub>`).
+  runAs        String            @map("run_as")
+  triggeredBy  String?           @map("triggered_by")
+  /// sha256 of the token the job reads and stages with; cleared when it ends.
+  tokenHash    String?           @map("token_hash")
+  /// `[{ queryRunId, rules: [{ assetId, columns, masks, rows }] }]`: what it
+  /// read and the rules then in force, so a stricter rule closes the result.
+  reads        Json              @default("[]")
+  /// `[{ name, key, bytes, rowCount, columns, classes? }]`: staged results.
+  outputs      Json              @default("[]")
+  /// Cell outputs, as a notebook execution returns them.
+  result       Json?
+  error        Json?
+  /// The scan that checked the staged results.
+  runnerId     String?           @map("runner_id")
+  jobName      String?           @map("job_name")
+  jobNamespace String?           @map("job_namespace")
+  startedAt    DateTime?         @map("started_at")
+  finishedAt   DateTime?         @map("finished_at")
+  publishedAt  DateTime?         @map("published_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("workflow_runs")
+}
+
+enum WorkflowRunKind {
+  /// Builds and publishes results.
+  RUN
+  /// Replays the notebook up to one cell for its author; stores nothing.
+  CELL
+  /// The whole notebook over a sample of each input; stores nothing.
+  TEST
+}
+
+enum WorkflowRunStatus {
+  PENDING
+  RUNNING
+  /// Results are staged and being scanned for personal data.
+  CHECKING
+  SUCCESS
+  ERROR
+  CANCELLED
 }
 
 model NotebookExecution {
@@ -1889,6 +1986,8 @@ enum AssetType {
   /// The built-in source of governed Data Products (RFC-DP-001):
   /// one per workspace, never scanned, never deleted.
   DATA_PRODUCT
+  /// The hidden source of one workflow: its results are this source's tables.
+  WORKFLOW
 }
 
 enum RunnerStatus {

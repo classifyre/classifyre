@@ -29,6 +29,10 @@ from src.notebook.packages import (
         ({"name": "pandas", "version": "!=2.1.0"}, "pandas!=2.1.0"),
         ({"name": "google-cloud-storage"}, "google-cloud-storage"),
         ({"name": "ruamel.yaml"}, "ruamel.yaml"),
+        # A workflow declares them as text.
+        ("humanize", "humanize"),
+        (" humanize == 4.9 ", "humanize== 4.9"),
+        ("pandas>=2,<3", "pandas>=2,<3"),
     ],
 )
 def test_valid_packages_become_requirements(package, expected) -> None:

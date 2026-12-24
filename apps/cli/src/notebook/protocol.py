@@ -50,6 +50,9 @@ class NotebookScope(StrEnum):
     #: variables, secrets and packages travel in the request's ``detector``
     #: object rather than in a source recipe.
     DETECTOR = "detector"
+    #: A workflow's notebook (docs/prd/WF-workflows.md). Everything it needs
+    #: travels in the request's ``workflow`` object.
+    WORKFLOW = "workflow"
 
 
 class ExecutionStatus(StrEnum):
@@ -86,6 +89,10 @@ class ExecutionRequest:
     #: Detector scope only: ``{key, name, pipeline_schema}`` with secrets
     #: already decrypted by the API.
     detector: dict[str, Any] | None = None
+    #: Workflow scope only: cells, the names of inputs and outputs, variables,
+    #: secrets, packages, limits, and where and with which token it reads and
+    #: writes its tables.
+    workflow: dict[str, Any] | None = None
     #: preview_detect only: the asset to judge (``hash``, ``externalUrl``,
     #: ``name``, ``assetKind``, ``metadata``). Absent means "sample the source".
     asset: dict[str, Any] | None = None
@@ -135,6 +142,7 @@ class ExecutionRequest:
             max_assets=int(raw.get("maxAssets") or raw.get("max_assets") or DEFAULT_PREVIEW_ASSETS),
             scope=scope,
             detector=raw.get("detector") if isinstance(raw.get("detector"), dict) else None,
+            workflow=raw.get("workflow") if isinstance(raw.get("workflow"), dict) else None,
             asset=raw.get("asset") if isinstance(raw.get("asset"), dict) else None,
             prior_findings=[
                 item

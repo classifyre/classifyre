@@ -36,7 +36,7 @@ export class OpenAiProvider implements IAiProvider {
     const client = new OpenAI({
       apiKey: config.apiKey || KEYLESS_API_KEY,
       baseURL: config.baseUrl ?? undefined,
-      timeout: REQUEST_TIMEOUT_MS,
+      timeout: options.timeoutMs ?? REQUEST_TIMEOUT_MS,
       maxRetries: 1,
     });
 

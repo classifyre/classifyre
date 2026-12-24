@@ -37,7 +37,7 @@ export interface StoredFileStream {
   contentLength?: number;
 }
 
-interface BinaryObjectStore {
+export interface BinaryObjectStore {
   put(key: string, data: Buffer, contentType?: string): Promise<void>;
   get(key: string): Promise<Buffer | null>;
   getStream(key: string): Promise<StoredFileStream | null>;
@@ -87,7 +87,7 @@ async function streamToBuffer(body: Readable): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-class S3BinaryObjectStore implements BinaryObjectStore {
+export class S3BinaryObjectStore implements BinaryObjectStore {
   constructor(
     private readonly client: S3Client,
     private readonly bucket: string,
@@ -192,7 +192,7 @@ class S3BinaryObjectStore implements BinaryObjectStore {
   }
 }
 
-class LocalFileBinaryObjectStore implements BinaryObjectStore {
+export class LocalFileBinaryObjectStore implements BinaryObjectStore {
   private readonly resolvedRoot: string;
 
   constructor(rootDir: string) {

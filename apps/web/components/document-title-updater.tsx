@@ -22,6 +22,7 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
   "/cases/new/investigation": "cases.page.newCase",
   "/cases/inquiries/new": "investigations.page.newInquiry",
   "/glossary": "glossary.title",
+  "/workflows": "workflows.title",
 };
 
 function getTitleKey(pathname: string): string | null {
@@ -49,6 +50,9 @@ function getTitleKey(pathname: string): string | null {
   }
   if (pathname.startsWith("/scans/")) {
     return "scans.detail.title";
+  }
+  if (pathname.startsWith("/workflows/")) {
+    return "workflows.title";
   }
   if (pathname.startsWith("/detectors/")) {
     return "detectors.detail.title";

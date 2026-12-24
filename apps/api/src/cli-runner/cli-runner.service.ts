@@ -75,6 +75,9 @@ import { RunnerLogStorageService } from './runner-log-storage.service';
 import { buildNotebookEnvironment } from './notebook-env';
 import { encodeSamplingCursor } from './sampling-cursor';
 import { parseNotebookResult } from './notebook-result';
+import { outputsOf } from '../data-query/workflow-results';
+// Value import: Nest injects it by this reference.
+import { WorkflowResultStore } from '../workflows/workflow-result.store';
 import { CustomDetectorsService } from '../custom-detectors.service';
 import {
   computeDetectionFingerprint,
@@ -256,6 +259,35 @@ const QUEUED_RUNNER_MAX_AGE_MS = 72 * 60 * 60 * 1000;
  */
 const PROCESS_STARTED_AT = new Date(Date.now() - process.uptime() * 1000);
 
+/** A scan may wait for its pod, and reads the files once it runs. */
+const WORKFLOW_SCAN_LINK_SECONDS = 6 * 60 * 60;
+
+/** The workflow run whose files a scan of its source reads, if any. */
+async function scannedWorkflowRun(
+  db: Pick<Prisma.TransactionClient, 'workflow' | 'workflowRun'>,
+  sourceId: string,
+) {
+  const workflow = await db.workflow.findUnique({
+    where: { sourceId },
+    select: { id: true, publishedRunId: true },
+  });
+  if (!workflow) return null;
+  const select = { id: true, outputs: true };
+  return (
+    (await db.workflowRun.findFirst({
+      where: { workflowId: workflow.id, status: 'CHECKING' },
+      orderBy: { createdAt: 'desc' },
+      select,
+    })) ??
+    (workflow.publishedRunId
+      ? db.workflowRun.findUnique({
+          where: { id: workflow.publishedRunId },
+          select,
+        })
+      : null)
+  );
+}
+
 @Injectable()
 export class CliRunnerService {
   private readonly logger = new Logger(CliRunnerService.name);
@@ -321,6 +353,8 @@ export class CliRunnerService {
     // Value import (see above): the event log for webhooks and other consumers.
     @Optional()
     private events?: DomainEventsService,
+    @Optional()
+    private workflowResults?: WorkflowResultStore,
   ) {}
 
   /** Current namespace UUID from CLS, if running within a namespace context. */
@@ -1281,6 +1315,13 @@ export class CliRunnerService {
             'Data Products are live governed outputs: there is nothing to scan.',
           );
         }
+        if (source.type === AssetType.WORKFLOW) {
+          if (!(await scannedWorkflowRun(tx, sourceId))) {
+            throw new BadRequestException(
+              'This workflow has no results to check yet: run it first.',
+            );
+          }
+        }
         if (source.type === AssetType.SANDBOX) {
           const uploadedFileCount = await tx.uploadedSourceFile.count({
             where: { sourceId },
@@ -1452,11 +1493,37 @@ export class CliRunnerService {
     return `${example.text.trim().toLowerCase()}::${example.label.trim()}::${example.accepted ? '1' : '0'}`;
   }
 
+  /**
+   * The files a scan of a workflow's results reads: those of the run being
+   * checked, else the published ones. Put in at launch, never stored: each
+   * link opens its file for whoever holds it.
+   */
+  private async withWorkflowFiles(
+    sourceId: string,
+    recipe: Record<string, any>,
+  ): Promise<Record<string, any>> {
+    const run = await scannedWorkflowRun(this.prisma, sourceId);
+    if (!run || !this.workflowResults) return recipe;
+    const store = this.workflowResults;
+    const files = await Promise.all(
+      outputsOf(run).map(async (file) => ({
+        name: file.name,
+        uri: await store.link(file.key, WORKFLOW_SCAN_LINK_SECONDS),
+        size: file.bytes,
+        version: run.id,
+      })),
+    );
+    return { ...recipe, required: { files } };
+  }
+
   private async hydrateCustomDetectorsForRun(
     sourceId: string,
     recipe: Record<string, any>,
     filesBaseUrl?: string,
   ): Promise<Record<string, any>> {
+    if (recipe.type === AssetType.WORKFLOW) {
+      recipe = await this.withWorkflowFiles(sourceId, recipe);
+    }
     const configuredDetectors = Array.isArray(recipe.detectors)
       ? recipe.detectors
       : [];
@@ -2612,6 +2679,101 @@ export class CliRunnerService {
     if (child) {
       this.terminateProcessTree(child, 'SIGTERM');
     }
+  }
+
+  /**
+   * One execution of a workflow (docs/prd/WF-workflows.md §5). It answers the
+   * API itself; the printed result is only read when that answer never came.
+   */
+  async runWorkflowExecution(params: {
+    runId: string;
+    request: Record<string, unknown>;
+    timeoutSeconds: number;
+    onJobCreated?: (job: {
+      jobName: string;
+      namespace: string;
+    }) => void | Promise<void>;
+  }): Promise<{
+    payload: Record<string, unknown> | null;
+    output: string;
+    exitCode: number;
+  }> {
+    const environment = process.env.ENVIRONMENT || 'development';
+    if (this.isKubernetesExecutionEnabled(environment)) {
+      if (!this.kubernetesCliJobService) {
+        throw new Error('The Kubernetes CLI job service is unavailable');
+      }
+      const result = await this.kubernetesCliJobService.runWorkflowJob(
+        params.runId,
+        params.request,
+        params.timeoutSeconds,
+        params.onJobCreated,
+      );
+      return {
+        payload: parseNotebookResult(result.output),
+        output: result.output,
+        exitCode: result.exitCode,
+      };
+    }
+    const cliPath = this.getCliPath(environment);
+    const venvPath = this.getVenvPath(environment);
+    const requestFile = await this.createTempJsonFile(
+      'workflow',
+      params.request,
+    );
+    try {
+      const command =
+        `cd ${this.shellEscape(cliPath)} && ` +
+        `uv run --frozen --no-dev --python ${this.shellEscape(this.getVenvPython(venvPath))} ` +
+        `python -m src.main notebook ${this.shellEscape(requestFile)}`;
+      const { stdout, stderr, exitCode } = await this.executeCli(
+        command,
+        () => undefined,
+        undefined,
+        `workflow:${params.runId}`,
+        { mode: 'head', maxBytes: 8 * 1024 * 1024, maxLines: 50_000 },
+        buildNotebookEnvironment(process.env, {}),
+      );
+      return { payload: parseNotebookResult(stdout), output: stderr, exitCode };
+    } finally {
+      await fs.unlink(requestFile).catch(() => undefined);
+    }
+  }
+
+  /**
+   * Whether a workflow's job may still answer. Without a job name it is a
+   * child of the process that started it, so only that process can tell.
+   */
+  async isWorkflowExecutionActive(run: {
+    id: string;
+    jobName: string | null;
+    jobNamespace: string | null;
+  }): Promise<boolean> {
+    if (this.runningProcessesByRunnerId.has(`workflow:${run.id}`)) return true;
+    if (!run.jobName || !this.kubernetesCliJobService?.isEnabled()) {
+      return false;
+    }
+    return this.kubernetesCliJobService
+      .isJobActive(run.jobName, run.jobNamespace ?? undefined)
+      .catch(() => true);
+  }
+
+  /** Stop a workflow: delete its Job, or end its local process. */
+  async cancelWorkflowExecution(run: {
+    id: string;
+    jobName: string | null;
+    jobNamespace: string | null;
+  }): Promise<void> {
+    await this.kubernetesCliJobService
+      ?.stopRunnerJob(run.id, {
+        jobName: run.jobName ?? undefined,
+        namespace: run.jobNamespace ?? undefined,
+      })
+      .catch((error: unknown) =>
+        this.logger.warn(`Stopping workflow run ${run.id}: ${String(error)}`),
+      );
+    const child = this.runningProcessesByRunnerId.get(`workflow:${run.id}`);
+    if (child) this.terminateProcessTree(child, 'SIGTERM');
   }
 
   /**

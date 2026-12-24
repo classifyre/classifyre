@@ -42,3 +42,4 @@ export { SourcesApi } from './SourcesApi';
 export { ThreadsApi } from './ThreadsApi';
 export { WebhooksApi } from './WebhooksApi';
 export { WorkerQueuesApi } from './WorkerQueuesApi';
+export { WorkflowsApi } from './WorkflowsApi';

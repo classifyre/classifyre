@@ -185,6 +185,55 @@ def warm_interactive_group() -> None:
         )
 
 
+def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
+    """A workflow's notebook: it answers to the API itself, with the run's own
+    token, so a restart of the API while it runs loses nothing."""
+    from ..workflow.run import (
+        deliver,
+        execute_workflow,
+        workflow_client,
+        workflow_context,
+        workflow_redactor,
+    )
+
+    workflow = request.workflow or {}
+    redactor = workflow_redactor(workflow)
+    sys.stderr = RedactingStream(sys.stderr, redactor)
+    client = workflow_client(workflow)
+    warm_interactive_group()
+    warm_declared_groups(workflow.get("cells") or [])
+    report = install_packages(workflow.get("packages"))
+    if report.error:
+        response = ExecutionResponse.failure(
+            request.mode,
+            ExecutionError(
+                type="PackageInstallFailed",
+                message=redactor.redact(
+                    f"Could not install the workflow's packages. {report.error}"
+                ),
+            ),
+            execution_id=request.execution_id,
+            target_cell_id=request.target_cell_id,
+        )
+    else:
+        _install_timeout(_timeout_from_limits(workflow.get("limits")))
+        try:
+            response = execute_workflow(
+                request, workflow, workflow_context(workflow, client), redactor
+            )
+        except _TimeoutError as exc:
+            response = ExecutionResponse.failure(
+                request.mode,
+                ExecutionError(type="ExecutionTimeout", message=str(exc)),
+                execution_id=request.execution_id,
+                target_cell_id=request.target_cell_id,
+            )
+        finally:
+            _clear_timeout()
+    deliver(client, response)
+    return response
+
+
 def run_request(raw_request: dict[str, Any]) -> ExecutionResponse:
     """Execute one notebook request."""
     request = ExecutionRequest.from_dict(raw_request)
@@ -234,6 +283,9 @@ def run_request(raw_request: dict[str, Any]) -> ExecutionResponse:
                 execution_id=request.execution_id,
                 revision=request.revision,
             )
+
+    if scope is NotebookScope.WORKFLOW:
+        return _run_workflow(request)
 
     redactor: Redactor | None = None
     context: Context

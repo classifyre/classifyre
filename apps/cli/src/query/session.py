@@ -597,6 +597,8 @@ class QuerySession:
             if path.startswith("/"):  # not a DuckLake's "ducklake:postgres:…"
                 check_local_root(path)
         conn.execute(f"SET allowed_directories = {_sql_list(sorted(set(allowed)))}")
+        for binding in self._bindings.values():
+            allowed_files += binding.local_files()
         allowed_files += ca_bundle_paths()
         if allowed_files:
             conn.execute(f"SET allowed_paths = {_sql_list(sorted(set(allowed_files)))}")

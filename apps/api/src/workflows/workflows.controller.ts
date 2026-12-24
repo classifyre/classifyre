@@ -1,0 +1,225 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Res,
+} from '@nestjs/common';
+import {
+  ApiExcludeEndpoint,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
+import {
+  PublicRoute,
+  Requires,
+  SignedInOnly,
+} from '../identity/access.decorators';
+import { WorkflowRunsService } from './workflow-runs.service';
+import {
+  CreateWorkflowDto,
+  StartWorkflowRunDto,
+  UpdateWorkflowDto,
+  WorkflowDetailDto,
+  WorkflowDto,
+  WorkflowRunDetailDto,
+  WorkflowRunDto,
+} from './workflows.dto';
+import { WorkflowsService } from './workflows.service';
+
+/** Code that reads governed tables and builds new ones (docs/prd/WF-workflows.md). */
+@ApiTags('Workflows')
+@SignedInOnly()
+@Controller()
+export class WorkflowsController {
+  constructor(private readonly workflows: WorkflowsService) {}
+
+  @Get('workflows')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'Workflows of this workspace' })
+  @ApiOkResponse({ type: [WorkflowDto] })
+  list(): Promise<WorkflowDto[]> {
+    return this.workflows.list();
+  }
+
+  @Post('workflows')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Create a workflow',
+    description: 'You own it: it runs with your rights, checked on every run.',
+  })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  create(@Body() body: CreateWorkflowDto): Promise<WorkflowDetailDto> {
+    return this.workflows.create(body);
+  }
+
+  @Get('workflows/:id')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'One workflow with its code' })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  get(@Param('id', ParseUUIDPipe) id: string): Promise<WorkflowDetailDto> {
+    return this.workflows.get(id);
+  }
+
+  @Patch('workflows/:id')
+  @Requires('workflow.manage')
+  @ApiOperation({ summary: 'Change your workflow' })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateWorkflowDto,
+  ): Promise<WorkflowDetailDto> {
+    return this.workflows.update(id, body);
+  }
+
+  @Delete('workflows/:id')
+  @Requires('workflow.manage')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete your workflow and its results' })
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.workflows.remove(id);
+  }
+
+  @Post('workflows/:id/take-over')
+  @Requires('workflow.manage')
+  @ApiOperation({
+    summary: 'Become the owner of a workflow',
+    description:
+      'It runs with your rights from then on. Its schedule is switched off, its secrets are removed and its result closes until the next run.',
+  })
+  @ApiOkResponse({ type: WorkflowDetailDto })
+  takeOver(@Param('id', ParseUUIDPipe) id: string): Promise<WorkflowDetailDto> {
+    return this.workflows.takeOver(id);
+  }
+
+  @Get('workflows/:id/runs')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'Runs of a workflow, newest first' })
+  @ApiOkResponse({ type: [WorkflowRunDto] })
+  runs(@Param('id', ParseUUIDPipe) id: string): Promise<WorkflowRunDto[]> {
+    return this.workflows.listRuns(id);
+  }
+
+  @Post('workflows/:id/runs')
+  @Requires('workflow.manage')
+  @ApiOperation({ summary: 'Run your workflow, test it, or run one cell' })
+  @ApiOkResponse({ type: WorkflowRunDto })
+  start(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: StartWorkflowRunDto,
+  ): Promise<WorkflowRunDto> {
+    return this.workflows.start(id, body);
+  }
+
+  @Get('workflow-runs/:runId')
+  @Requires('workflow.view')
+  @ApiOperation({ summary: 'One run' })
+  @ApiOkResponse({ type: WorkflowRunDetailDto })
+  run(
+    @Param('runId', ParseUUIDPipe) runId: string,
+  ): Promise<WorkflowRunDetailDto> {
+    return this.workflows.getRun(runId);
+  }
+
+  @Post('workflow-runs/:runId/cancel')
+  @Requires('workflow.manage')
+  @ApiOperation({ summary: 'Stop a run' })
+  @ApiOkResponse({ type: WorkflowRunDetailDto })
+  cancel(
+    @Param('runId', ParseUUIDPipe) runId: string,
+  ): Promise<WorkflowRunDetailDto> {
+    return this.workflows.cancel(runId);
+  }
+}
+
+const TOKEN = 'x-workflow-run-token';
+
+/**
+ * What a workflow's job calls. It has no sign-in and no platform key, only
+ * the token of its run: good while the run goes on, for its declared inputs
+ * and outputs (namespace-request.hook.ts lets exactly these routes through).
+ */
+@ApiTags('Workflows')
+@PublicRoute()
+@Controller('workflow-runs/:runId')
+export class WorkflowRunCallbackController {
+  constructor(private readonly runs: WorkflowRunsService) {}
+
+  @Post('reads')
+  @ApiExcludeEndpoint()
+  async read(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Body() body: { input?: unknown; sql?: unknown },
+  ): Promise<{ id: string }> {
+    return this.runs.read(await this.runs.authenticate(runId, token), body);
+  }
+
+  @Get('reads/:readId')
+  @ApiExcludeEndpoint()
+  async readState(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Param('readId', ParseUUIDPipe) readId: string,
+    @Headers(TOKEN) token: string | undefined,
+  ): Promise<{ status: string; message?: string }> {
+    return this.runs.readState(
+      await this.runs.authenticate(runId, token),
+      readId,
+    );
+  }
+
+  @Get('reads/:readId/result')
+  @ApiExcludeEndpoint()
+  async readResult(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Param('readId', ParseUUIDPipe) readId: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const body = await this.runs.readResult(
+      await this.runs.authenticate(runId, token),
+      readId,
+    );
+    await reply
+      .header('content-type', 'application/vnd.apache.arrow.stream')
+      .send(body);
+  }
+
+  @Post('outputs/:name')
+  @HttpCode(204)
+  @ApiExcludeEndpoint()
+  async stage(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Param('name') name: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Headers('x-workflow-output-meta') meta: string | undefined,
+    @Body() body: unknown,
+  ): Promise<void> {
+    await this.runs.stage(
+      await this.runs.authenticate(runId, token),
+      name,
+      body,
+      meta,
+    );
+  }
+
+  @Post('result')
+  @HttpCode(204)
+  @ApiExcludeEndpoint()
+  async result(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Body() body: Record<string, unknown>,
+  ): Promise<void> {
+    await this.runs.authenticate(runId, token);
+    await this.runs.finish(runId, body ?? {});
+  }
+}

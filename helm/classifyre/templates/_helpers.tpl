@@ -653,6 +653,16 @@ which each deployment sets on its own after including this block.
   value: {{ $queryPriority | quote }}
 {{- end }}
 {{- end }}
+{{- with .Values.api.cliJobs.workflow }}
+- name: K8S_CLI_WORKFLOW_JOB_MEMORY
+  value: {{ .memory | quote }}
+- name: K8S_CLI_WORKFLOW_JOB_CPU_REQUEST
+  value: {{ .cpuRequest | quote }}
+- name: K8S_CLI_WORKFLOW_JOB_CPU
+  value: {{ .cpu | quote }}
+- name: WORKFLOW_TIMEOUT_SECONDS
+  value: {{ .timeoutSeconds | quote }}
+{{- end }}
 {{- if .Values.api.cliJobs.huggingFace.existingSecret }}
 - name: HF_TOKEN_INSTANCE_SET
   value: "1"
@@ -668,6 +678,8 @@ which each deployment sets on its own after including this block.
   value: {{ .Values.objectStorage.logPrefix | quote }}
 - name: S3_UPLOADS_PREFIX
   value: {{ .Values.objectStorage.uploadsPrefix | quote }}
+- name: S3_WORKFLOWS_PREFIX
+  value: {{ .Values.objectStorage.workflowsPrefix | quote }}
 - name: S3_REGION
   value: {{ .Values.objectStorage.region | quote }}
 - name: S3_FORCE_PATH_STYLE

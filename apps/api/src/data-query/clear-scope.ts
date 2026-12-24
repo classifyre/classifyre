@@ -40,6 +40,9 @@ export async function clearScopeFor(
   db: Pick<PrismaClient, 'governanceRole'>,
   principal: DataPrincipal,
 ): Promise<ClearScope> {
+  if (principal.neverClear) {
+    return { all: false, sourceIds: new Set(), assetIds: new Set() };
+  }
   if (principal.capabilities.has('data.unmask')) {
     return { all: true, sourceIds: new Set(), assetIds: new Set() };
   }

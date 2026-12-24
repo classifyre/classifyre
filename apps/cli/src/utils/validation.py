@@ -29,6 +29,12 @@ class RecipeValidationError(ValueError):
     """A recipe failed input-schema validation. Safe to log and display."""
 
 
+#: Sources the platform makes itself. Nobody configures one, so the schema the
+#: source forms and docs are built from leaves them out; the API writes their
+#: recipes and their own input models check them.
+BUILT_IN_SOURCE_TYPES = frozenset({"WORKFLOW"})
+
+
 def _load_schema(schema_filename: str) -> dict[str, Any]:
     schema_dir = Path(schemas.__file__).parent
     schema_path = schema_dir / schema_filename
@@ -75,6 +81,8 @@ def validate_input(data: dict[str, Any], schema_name: str = "") -> None:  # noqa
         RecipeValidationError: with a log-safe message that never includes
             ``masked`` values.
     """
+    if str(data.get("type") or "").upper() in BUILT_IN_SOURCE_TYPES:
+        return
     schema = _load_schema("all_input_sources.json")
     validator_cls = validators.validator_for(schema)
     validator_cls.check_schema(schema)

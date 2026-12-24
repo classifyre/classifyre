@@ -23,6 +23,9 @@ export enum NotificationEvent {
   INQUIRY_NEW_MATCHES = 'inquiry.new_matches',
   // Automated agent flagged something for its owner to review.
   AGENT_REVIEW_REQUESTED = 'agent.review_requested',
+  // Workflows (docs/prd/WF-workflows.md): to the workflow's owner.
+  WORKFLOW_FAILED = 'workflow.failed',
+  WORKFLOW_TAKEN_OVER = 'workflow.taken_over',
   // Governance (GOV G-5): to the person or group named, or to an asset's
   // owner and stewards.
   GOVERNANCE_ROLE_ASSIGNED = 'governance.role_assigned',

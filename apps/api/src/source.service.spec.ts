@@ -494,7 +494,7 @@ describe('SourceService', () => {
 
       expect(groupBy).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { type: { not: 'DATA_PRODUCT' } },
+          where: { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] } },
         }),
       );
       expect(response.totals).toMatchObject({

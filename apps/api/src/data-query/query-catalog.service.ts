@@ -58,6 +58,7 @@ import { ActorContextService } from '../identity/actor-context.service';
 import { CLS_SCHEMA } from '../namespace/namespace.constants';
 import {
   DATA_PRODUCT_SOURCE_TYPE,
+  WORKFLOW_SOURCE_TYPE,
   QUERYABLE_SOURCE_TYPES,
   assignTableNames,
   isTableShaped,
@@ -68,6 +69,14 @@ import {
   uniqueSourceSqlName,
   type TableLocation,
 } from './sql-names';
+import {
+  publishedRuns,
+  rowRulesHash,
+  stricterNow,
+  STRICTER_REASON,
+  type PublishedRun,
+  type ReadRules,
+} from './workflow-results';
 import {
   CLS_CONNECTION_SCOPE,
   connectionAllows,
@@ -150,6 +159,8 @@ interface CachedTables {
   sources: Omit<CatalogSource, 'tables'>[];
   tables: Omit<CatalogTable, 'canQuery'>[];
   relations?: CatalogRelation[];
+  /** source id → what a workflow published there. */
+  published: Map<string, PublishedRun>;
 }
 
 /** How long the table list of one workspace is reused (it changes with scans). */
@@ -684,7 +695,7 @@ export class QueryCatalogService {
     Map<string, Map<string, Classification>>
   > {
     const key = this.schema() ?? '';
-    const { at: listedAt, tables } = await this.tables();
+    const { at: listedAt, tables, published } = await this.tables();
     const hit = this.classified.get(key);
     // Not with a newer table list: a finding about a whole table has to
     // cover the columns that list adds.
@@ -777,6 +788,24 @@ export class QueryCatalogService {
         put(asset.id, name, classification);
       }
     }
+    // A workflow's published result while a newer one is checked or was
+    // refused: the findings may be the newer file's, so what this one was
+    // classified as when it was published stays (docs/prd/WF-workflows.md).
+    for (const table of tables) {
+      const run = published.get(table.sourceId);
+      if (!run?.scannedAgain) continue;
+      for (const [column, value] of Object.entries(
+        (table.location?.kind === 'result'
+          ? [...run.outputs.values()].find(
+              (file) =>
+                table.location?.kind === 'result' &&
+                file.key === table.location.key,
+            )?.classes
+          : undefined) ?? {},
+      )) {
+        put(table.assetId, column, value);
+      }
+    }
     this.classified.set(key, { at: Date.now(), listedAt, byAsset });
     return byAsset;
   }
@@ -806,7 +835,7 @@ export class QueryCatalogService {
       return hit.assetIds;
     }
     const isFile = (t: CachedTables['tables'][number]) =>
-      t.location?.kind === 'file';
+      t.location?.kind === 'file' || t.location?.kind === 'result';
     const recordSources = new Set(
       cached.sources.filter((s) => readsRecords(s.type)).map((s) => s.id),
     );
@@ -882,6 +911,7 @@ export class QueryCatalogService {
           : governedDataScope(this.prisma, p.person),
       ]);
     const unmatched = await this.unmatchedSensitive(cached);
+    const results = await this.resultAccess(p, cached, masks);
     const governs = (table: { sourceId: string; assetId: string }) =>
       governed.sourceIds.includes(table.sourceId) ||
       governed.assetIds.includes(table.assetId);
@@ -898,24 +928,31 @@ export class QueryCatalogService {
       // Through a SQL connection only what it opens shows at all: a BI tool
       // has no use for locked tables, and blocked ones are not its business.
       if (connection && !connectionAllows(connection, table)) continue;
+      // A workflow's rows are what its owner may see, so reading the whole
+      // workspace does not open them: their owner, stewards, and people
+      // given this table do (docs/prd/WF-workflows.md rule 6).
+      const result = cached.published.has(table.sourceId);
       const granted =
-        scope.all ||
+        (scope.all && (!result || results.governs(table))) ||
         scope.sourceIds.has(table.sourceId) ||
         scope.assetIds.has(table.assetId);
       if (!granted && (connection || !scope.seeLocked)) continue;
       const inClear = readsInClear(clear, table);
       const unmaskable = !inClear && unmatched.has(table.assetId);
+      const closed = results.closed.has(table.sourceId);
       // R4: say why a visible table cannot be queried — unreadable by the
       // engine, locked for lack of a grant, or impossible to mask.
       const reason = table.queryable
         ? granted
           ? unmaskable
             ? UNMASKABLE_REASON
-            : undefined
+            : closed
+              ? STRICTER_REASON
+              : undefined
           : 'You need the Data reader role on this table or its source to query it.'
         : table.reason;
       // Through a SQL connection only what can be queried is listed.
-      if (connection && unmaskable) continue;
+      if (connection && (unmaskable || closed)) continue;
       // DQ §5.8: hidden columns leave the list, masked ones say so; the
       // job gets the same masks, so what the list shows is what runs.
       const tableMasks = masks.get(table.assetId) ?? [];
@@ -932,7 +969,7 @@ export class QueryCatalogService {
       const entry: CatalogTable = {
         ...tableBase,
         columns: seen.columns,
-        canQuery: table.queryable && granted && !unmaskable,
+        canQuery: table.queryable && granted && !unmaskable && !closed,
         // Never leak unfiltered total row counts when a row filter applies to this caller.
         ...(!hasRowFilter && rawRowCount !== undefined
           ? { rowCount: rawRowCount }
@@ -959,6 +996,82 @@ export class QueryCatalogService {
       sources: [...sources.values()].filter((source) => source.tables.length),
       relations,
     };
+  }
+
+  /** Who answers for workflow results, and which of them stricter rules closed. */
+  private async resultAccess(
+    principal: DataPrincipal,
+    cached: Pick<CachedTables, 'published'>,
+    masks: ReadonlyMap<string, readonly ColumnMask[]>,
+  ): Promise<{
+    governs: (table: { sourceId: string; assetId: string }) => boolean;
+    closed: ReadonlySet<string>;
+  }> {
+    if (!cached.published.size) {
+      return { governs: () => false, closed: new Set() };
+    }
+    const [governed, rows] = await Promise.all([
+      governedDataScope(this.prisma, principal.person),
+      this.rowRules(),
+    ]);
+    const closed = new Set<string>();
+    for (const [sourceId, run] of cached.published) {
+      if (stricterNow(run.rules, { masks, rows })) closed.add(sourceId);
+    }
+    return {
+      governs: (table) =>
+        governed.sourceIds.includes(table.sourceId) ||
+        governed.assetIds.includes(table.assetId),
+      closed,
+    };
+  }
+
+  /** asset id → what identifies its row filtering, for tables that have any. */
+  private async rowRules(): Promise<Map<string, string>> {
+    const policies = await this.prisma.assetRowPolicy.findMany({
+      select: {
+        assetId: true,
+        rules: { select: { principalRef: true, conditions: true } },
+      },
+    });
+    return new Map(policies.map((p) => [p.assetId, rowRulesHash(p.rules)]));
+  }
+
+  /**
+   * The rules on these tables now, and on the tables they are made from
+   * (a Data Product's inputs, what another workflow read): what a workflow
+   * run records for the results it builds.
+   */
+  async rulesOn(assetIds: readonly string[]): Promise<ReadRules[]> {
+    const [masks, rows, ports, cached] = await Promise.all([
+      this.columnMasks(),
+      this.rowRules(),
+      this.publishedPorts(),
+      this.tables(),
+    ]);
+    const tableOf = new Map(cached.tables.map((t) => [t.assetId, t]));
+    const inputsOf = new Map(ports.map((p) => [p.backingAssetId, p.inputs]));
+    const out = new Map<string, ReadRules>();
+    const queue = [...assetIds];
+    while (queue.length) {
+      const assetId = queue.shift()!;
+      if (out.has(assetId)) continue;
+      const table = tableOf.get(assetId);
+      out.set(assetId, {
+        assetId,
+        columns: (table?.columns ?? []).map((column) => column.name),
+        masks: masks.get(assetId) ?? [],
+        rows: rows.get(assetId) ?? '',
+      });
+      queue.push(...(inputsOf.get(assetId) ?? []));
+      // As they were when that workflow ran, not as they are now: its
+      // result holds what those rules let through.
+      for (const rule of cached.published.get(table?.sourceId ?? '')?.rules ??
+        []) {
+        if (!out.has(rule.assetId)) out.set(rule.assetId, rule);
+      }
+    }
+    return [...out.values()];
   }
 
   /**
@@ -1077,6 +1190,10 @@ export class QueryCatalogService {
       ? await this.retiredPortAssets()
       : new Set<string>();
 
+    const published = sourceRows.some((s) => s.type === WORKFLOW_SOURCE_TYPE)
+      ? await publishedRuns(this.prisma)
+      : new Map<string, PublishedRun>();
+
     const tables: Omit<CatalogTable, 'canQuery'>[] = [];
     for (const source of sourceRows) {
       const list = bySource.get(source.id) ?? [];
@@ -1085,6 +1202,14 @@ export class QueryCatalogService {
       // Catalog-per-database sources: PostgreSQL's databases, Databricks'
       // catalogs, an ODBC driver's catalogs. More than one and the database
       // joins the schema name.
+      const fileOf = (asset: { metadata: unknown }) =>
+        published
+          .get(source.id)
+          ?.outputs.get(
+            String(
+              (asset.metadata as Record<string, unknown> | null)?.object_key,
+            ),
+          );
       const databases = new Set(
         list
           .map((a) => (a.metadata as Record<string, unknown> | null)?.database)
@@ -1103,6 +1228,15 @@ export class QueryCatalogService {
           ...(retired.has(asset.id)
             ? { location: null, reason: 'This Data Product is retired.' }
             : {}),
+          ...(fileOf(asset)
+            ? {
+                location: {
+                  kind: 'result' as const,
+                  key: fileOf(asset)!.key,
+                },
+                reason: undefined,
+              }
+            : {}),
         },
       }));
       const names = assignTableNames(
@@ -1117,7 +1251,9 @@ export class QueryCatalogService {
         const name = names.get(asset.id)!;
         const metadata = (asset.metadata ?? {}) as Record<string, unknown>;
         const queryable = sourceQueryable && address.location !== null;
-        const rowCount = rowCountOf(metadata);
+        // The published file's shape: a scan may already have seen the next.
+        const file = fileOf(asset);
+        const rowCount = file?.rowCount ?? rowCountOf(metadata);
         tables.push({
           assetId: asset.id,
           sourceId: source.id,
@@ -1125,7 +1261,7 @@ export class QueryCatalogService {
           schema: name.schema,
           table: name.table,
           sqlName: `${source.sqlName}.${name.schema}.${name.table}`,
-          columns: columnsOf(metadata),
+          columns: columnsOf(file ? { columns: file.columns } : metadata),
           queryable,
           ...(rowCount !== undefined ? { rowCount } : {}),
           ...(queryable
@@ -1155,6 +1291,7 @@ export class QueryCatalogService {
       })),
       tables,
       relations,
+      published,
     };
     this.cache.set(key, entry);
     return entry;

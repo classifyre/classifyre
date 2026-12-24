@@ -65,6 +65,7 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     sources: t("breadcrumb.sources"),
     assets: t("breadcrumb.assets"),
     "data-products": t("breadcrumb.dataProducts"),
+    workflows: t("breadcrumb.workflows"),
     notifications: t("breadcrumb.notifications"),
     settings: t("breadcrumb.settings"),
     detectors: t("breadcrumb.detectors"),

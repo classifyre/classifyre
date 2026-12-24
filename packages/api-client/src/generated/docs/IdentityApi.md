@@ -38,7 +38,7 @@ async function example() {
     entityId: entityId_example,
     // string (optional)
     actor: actor_example,
-    // 'rest' | 'mcp' | 'sql' | 'agent' (optional)
+    // 'rest' | 'mcp' | 'sql' | 'agent' | 'workflow' (optional)
     channel: channel_example,
     // string (optional)
     capability: capability_example,
@@ -84,7 +84,7 @@ example().catch(console.error);
 | **entityType** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **entityId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **actor** | `string` |  | [Optional] [Defaults to `undefined`] |
-| **channel** | `rest`, `mcp`, `sql`, `agent` |  | [Optional] [Defaults to `undefined`] [Enum: rest, mcp, sql, agent] |
+| **channel** | `rest`, `mcp`, `sql`, `agent`, `workflow` |  | [Optional] [Defaults to `undefined`] [Enum: rest, mcp, sql, agent, workflow] |
 | **capability** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **operation** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **resource** | `string` | Only events that touched this: &#x60;data&#x60; (SQL reads and data-reader grants), &#x60;source:&lt;id&gt;&#x60;, &#x60;asset:&lt;id&gt;&#x60; or &#x60;data_product:&lt;id&gt;&#x60;. Several, separated by commas, return the events of any of them. | [Optional] [Defaults to `undefined`] |

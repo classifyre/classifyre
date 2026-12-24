@@ -47,6 +47,8 @@ export interface EmbeddedSurface {
   fingerprint: string;
   /** The SQL on the page now: a proposal's query is shown against it. */
   currentSql?: string;
+  /** The notebook on the page now, as `notebookText` writes it. */
+  currentCode?: string;
   /** What the model is told about the page. */
   getContext: () =>
     AssistantPageContextInput | Promise<AssistantPageContextInput>;

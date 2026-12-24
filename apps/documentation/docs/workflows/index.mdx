@@ -1,0 +1,123 @@
+---
+title: Workflows
+sidebar_label: Workflows
+description: Write Python in Classifyre that reads the tables you may query, always masked, and builds new tables that are checked for personal data before anyone can open them.
+keywords:
+  - governed ETL
+  - python data transformation
+  - masked data pipeline
+  - build a table with code
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Workflows
+
+A **workflow** is a Python notebook that reads tables you may query and writes new ones. Use it when SQL is not enough. It runs with **your** rights and reads masked columns masked, so building a table does not need an account that sees everything.
+
+Workflows are for tables of up to about a million rows. They do not replace Spark, Airflow or dbt: a table those build can be shared as an [External Data Product](../data-products/external-data-products.mdx).
+
+---
+
+## Build your first table
+
+<Steps>
+
+### Create the workflow
+
+Open **Workflows** and click **New workflow**. You need a role that lets you manage workflows, write code and export data.
+
+### Name what it reads and writes
+
+Under **Inputs and outputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is.
+
+### Write the code
+
+```python
+from classifyre import ctx
+
+totals = ctx.sql("""
+  SELECT c.country, count(*) AS orders, sum(o.total) AS revenue
+  FROM orders o JOIN customers c USING (customer_id)
+  GROUP BY c.country
+""")
+ctx.write("orders_by_country", totals)
+```
+
+### Test, then run
+
+**Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
+
+</Steps>
+
+The result is a table like any other: it has columns, lineage and quality checks, and its SQL name is `<workflow>.main.<output>`.
+
+---
+
+## Let the chat write it
+
+Click **Ask AI** and say which table you need. The chat looks for tables you may query, reads their real columns and masks, and writes the code together with its inputs and outputs. Before it shows you anything, it runs the code as a test and corrects it when the test fails.
+
+Every proposal says what came of that:
+
+- **Test run passed**, with the columns and row counts of the result.
+- **Its test run failed**, with the last error, when it could not fix it.
+- **Not tested**, with the reason.
+
+Nothing changes until you click **Apply**, and you can undo it. Saving and running stay with you. The model sees your code, table and column names, query results it looked up as you, and errors; it does not get rows from test runs, nor the values of variables and secrets.
+
+<Callout type="warning">
+  Tests are real code. In a workflow with variables or secrets the chat tests
+  nothing until you switch that on above it, because the code could call an
+  outside service. Use `ctx.is_test` to skip such calls in a test.
+</Callout>
+
+---
+
+## What the code can use
+
+| Call                                                       | What it does                                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ctx.read("orders")`                                       | An input as an Arrow table; `.to_pandas()` turns it into a pandas DataFrame.                                                   |
+| `ctx.sql("SELECT …")`                                      | SQL over your inputs, by their names. Join and filter here, so less data has to be loaded.                                     |
+| `ctx.write("name", table)`                                 | Writes an output: an Arrow table, a pandas or polars DataFrame, or a list of dicts. Every output must be written once per run. |
+| `ctx.var("region")`, `ctx.secret("api_key")`               | Values from **Settings**. Secrets are removed from outputs and logs.                                                           |
+| `ctx.log("…")`, `ctx.inputs`, `ctx.outputs`, `ctx.is_test` | A line in the run's output, the declared names, and whether this is a test.                                                    |
+
+Add other Python packages, pandas and polars included, under **Packages** in the notebook.
+
+---
+
+## Who sees what
+
+- **It runs as its owner.** Rights are checked again on every run. If you lose access to an input, the run stops and says so.
+- **Only the owner edits and runs it.** Someone else who may manage workflows can **take it over**. It then runs with their rights: its secrets are removed, its schedule is switched off, and its results stay closed until they run it.
+- **Always masked.** Masked columns stay masked even if you may read them in clear, and restricted columns are left out.
+- **Results start private.** You, the stewards and people given access to that table can read them. A role that opens the whole workspace is not enough. To share more widely, create a Data Product.
+- **Checked before anyone can open them.** 200 rows from a random place in each result are searched for personal data and secrets. If the run or the check fails, readers keep the previous version.
+- **Stricter rules reach old results.** If an input gets a new mask, restriction or row filter, the result closes until the next run.
+
+If the check takes a harmless column for personal data, such as a country, others see it masked. Its owner or a steward can set the right classification on the result's asset page.
+
+---
+
+## Share a result
+
+Click **Share as Data Product** next to an output. The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
+
+If you later give the workflow another input, its runs are refused until the Data Product was published again and the owner of that table agreed.
+
+---
+
+## Schedule
+
+Switch on **Run schedule** under **Settings**. A run that is due while another is still going starts when that one has finished.
+
+---
+
+## Limits
+
+- A read larger than the workspace's export limits (1 million rows by default) fails and tells you to filter. Nothing is cut off silently.
+- Results are copies. A row deleted in the original leaves the result with the next run.
+- Results need [object storage](../deployment/storage.mdx) on Kubernetes. Without it, cells and tests work, and runs explain what is missing.
+- How far code can reach on the network depends on your cluster's network policy.

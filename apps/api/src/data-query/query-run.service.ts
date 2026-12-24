@@ -11,6 +11,9 @@ import { Prisma, QueryRunStatus } from '@prisma/client';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { tableFromIPC } from 'apache-arrow';
 import { jsonValue } from '../sql-gateway/pg-types';
+import { workflowPrincipal } from './data-principal';
+import type { ReadRules } from './workflow-results';
+import { WorkflowResultStore } from '../workflows/workflow-result.store';
 import { PrismaService } from '../prisma.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QUERY_RESULT_MARKER } from '../cli-runner/query-worker.client';
@@ -33,6 +36,7 @@ import {
 import { scanStatsOf, type ScanStat } from './scan-stats';
 import {
   QueryCatalogService,
+  type CatalogSource,
   type CatalogTable,
 } from './query-catalog.service';
 import type { DataPrincipal } from './data-principal';
@@ -313,6 +317,9 @@ function tokenHash(token: string): string {
  * name. The caller polls the run; the job posts its result with a token that
  * is good for that one run.
  */
+/** How long the link to a workflow's result file works: a query starts at once. */
+const RESULT_LINK_SECONDS = 60 * 60;
+
 @Injectable()
 export class QueryRunService {
   private readonly logger = new Logger(QueryRunService.name);
@@ -330,6 +337,7 @@ export class QueryRunService {
     private readonly datasets: DataProductResolver,
     // Last and optional: specs construct this class positionally.
     @Optional() private readonly events?: DomainEventsService,
+    @Optional() private readonly results?: WorkflowResultStore,
   ) {}
 
   async create(sql: string, format?: string): Promise<QueryRunView> {
@@ -682,6 +690,148 @@ export class QueryRunService {
     };
   }
 
+  /**
+   * One read of a workflow (docs/prd/WF-workflows.md §5): a declared input, or
+   * SQL naming them, in the context of the workflow's owner. Always masked,
+   * whatever the owner reads in clear; tables that are no input are refused by
+   * the job's gate, which is told only of these. `rules` is what the run
+   * records, so a stricter rule closes its results later.
+   */
+  async createForWorkflow(input: {
+    read: { input: string } | { sql: string };
+    inputs: readonly { name: string; assetId: string }[];
+    /** A test run reads no more rows than this. */
+    limit?: number;
+  }): Promise<
+    | { runId: string; done: Promise<void>; rules: ReadRules[] }
+    | { refused: { code: string; message: string } }
+  > {
+    const text =
+      'sql' in input.read
+        ? input.read.sql.trim().replace(/[;\s]+$/, '')
+        : `SELECT * FROM "${input.read.input}"`;
+    if (!text) {
+      return { refused: { code: 'no_sql', message: 'ctx.sql() is empty.' } };
+    }
+    if (text.length > 100_000) {
+      return {
+        refused: {
+          code: 'too_long',
+          message: 'The SQL is longer than 100,000 characters.',
+        },
+      };
+    }
+    const code = stripLiteralsAndComments(text).toLowerCase();
+    // Quoted names are blanked with the literals, so they are looked for apart.
+    const named = input.inputs.filter(
+      ({ name }) =>
+        new RegExp(`(^|[^a-z0-9_])${name}([^a-z0-9_]|$)`).test(code) ||
+        text.toLowerCase().includes(`"${name}"`),
+    );
+    if (!named.length) {
+      return {
+        refused: {
+          code: 'no_input',
+          message: `The SQL names no input. Declared inputs: ${input.inputs.map((i) => i.name).join(', ') || '(none)'}.`,
+        },
+      };
+    }
+    const actor = this.actors.current();
+    const origin = runOrigin(actor);
+    const atCap = await this.capRefusal(origin);
+    if (atCap) return { refused: { code: 'busy', message: atCap } };
+
+    const settings = await this.catalog.settings();
+    const catalog = await this.catalog.catalog(
+      workflowPrincipal(await this.catalog.requestPrincipal()),
+    );
+    const used = new Map<string, CatalogSource>();
+    const tables: { entrySourceSqlName: string; table: CatalogTable }[] = [];
+    const views: string[] = [];
+    for (const { name, assetId } of named) {
+      const source = catalog.sources.find((s) =>
+        s.tables.some((t) => t.assetId === assetId),
+      );
+      const table = source?.tables.find((t) => t.assetId === assetId);
+      if (!source || !table?.canQuery || !table.location) {
+        return {
+          refused: {
+            code: 'input_not_available',
+            message: `The input "${name}" cannot be read. ${table?.reason ?? 'The table is gone, or the workflow’s owner has no access to it.'}`,
+          },
+        };
+      }
+      used.set(source.id, source);
+      if (!tables.some((entry) => entry.table.assetId === assetId)) {
+        tables.push({ entrySourceSqlName: source.sqlName, table });
+      }
+      views.push(`"${name}" AS (SELECT * FROM ${table.sqlName})`);
+    }
+    const rules = await this.catalog.rulesOn(named.map((i) => i.assetId));
+    try {
+      const launched = await this.launch({
+        actor,
+        origin,
+        // On lines of its own, so a trailing comment ends with the author's SQL.
+        sql: `WITH ${views.join(',\n')}\nSELECT * FROM (\n${text}\n) AS q${input.limit ? `\nLIMIT ${input.limit}` : ''}`,
+        used: [...used.values()],
+        tables,
+        namedAssetIds: tables.map(({ table }) => table.assetId),
+        maxRows: input.limit ?? settings.exportMaxRows,
+        maxResultBytes: MAX_EXPORT_BYTES,
+        timeoutSeconds: settings.timeoutSeconds,
+      });
+      return { runId: launched.run.id, done: launched.done, rules };
+    } catch (error) {
+      if (error instanceof ConflictException) {
+        return {
+          refused: {
+            code: 'busy',
+            message: (error.getResponse() as { message: string }).message,
+          },
+        };
+      }
+      throw error;
+    }
+  }
+
+  /** Forget the rows a finished workflow run was sent. */
+  async dropWorkflowResults(runIds: readonly string[]): Promise<void> {
+    if (!runIds.length) return;
+    await this.prisma.queryRun.updateMany({
+      where: { id: { in: [...runIds] } },
+      data: { result: null },
+    });
+  }
+
+  /**
+   * A workflow's results in a job request, wherever they are (a Data
+   * Product's inputs too): the key becomes a link to that one file, made here
+   * so that no catalog, cache or browser ever holds one.
+   */
+  private async withResultLinks<T>(value: T): Promise<T> {
+    if (Array.isArray(value)) {
+      return (await Promise.all(
+        value.map((entry: unknown) => this.withResultLinks(entry)),
+      )) as T;
+    }
+    if (!value || typeof value !== 'object') return value;
+    const entry = value as Record<string, unknown>;
+    if (entry.kind === 'result' && typeof entry.key === 'string') {
+      if (!this.results) throw new Error('No workflow result store.');
+      return {
+        kind: 'file',
+        format: 'parquet',
+        objectKey: await this.results.link(entry.key, RESULT_LINK_SECONDS),
+      } as T;
+    }
+    const out: Record<string, unknown> = {};
+    for (const [key, inner] of Object.entries(entry)) {
+      out[key] = await this.withResultLinks(inner);
+    }
+    return out as T;
+  }
+
   /** Stops a connection's run (a client's CancelRequest, a closed session). */
   async cancelConnectionRun(runId: string): Promise<void> {
     // Cancelled first, then the job stopped: the job's exit must not be
@@ -953,19 +1103,21 @@ export class QueryRunService {
         sourceId: source.id,
         recipe: recipes.get(source.id),
       })),
-      tables: input.tables
-        .map(({ entrySourceSqlName, table }) => {
-          const port = resolved.find((d) => d.assetId === table.assetId);
-          if (port) {
-            return buildOutputPortTableEntry(entrySourceSqlName, table, port);
-          }
-          if (table.location?.kind === 'dataset') {
-            // Not named in the SQL: nothing to expand, nothing to read.
-            return null;
-          }
-          return tableEntry(entrySourceSqlName, table);
-        })
-        .filter((entry) => entry !== null),
+      tables: await this.withResultLinks(
+        input.tables
+          .map(({ entrySourceSqlName, table }) => {
+            const port = resolved.find((d) => d.assetId === table.assetId);
+            if (port) {
+              return buildOutputPortTableEntry(entrySourceSqlName, table, port);
+            }
+            if (table.location?.kind === 'dataset') {
+              // Not named in the SQL: nothing to expand, nothing to read.
+              return null;
+            }
+            return tableEntry(entrySourceSqlName, table);
+          })
+          .filter((entry) => entry !== null),
+      ),
       ...(input.tables.some(({ table }) => table.masks?.length) ||
       resolvedHasMasks(resolved)
         ? {
@@ -1104,7 +1256,7 @@ export class QueryRunService {
         sourceId: a.id,
         recipe: recipeOf(a.id),
       })),
-      tables: [
+      tables: await this.withResultLinks([
         port
           ? {
               source: source.sqlName,
@@ -1122,7 +1274,7 @@ export class QueryRunService {
               assetId: table.assetId,
               location: table.location,
             },
-      ],
+      ]),
       ...(port && resolvedHasMasks([port])
         ? { maskSalt: this.maskSalt() }
         : {}),

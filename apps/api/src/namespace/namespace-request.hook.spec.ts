@@ -1,6 +1,7 @@
 import {
   authorizeWorkspaceRequest,
   databaseLaneForRequest,
+  isWorkflowRunCallback,
   namespaceRewriteUrl,
 } from './namespace-request.hook';
 
@@ -127,5 +128,33 @@ describe('databaseLaneForRequest', () => {
     };
 
     expect(databaseLaneForRequest(headers, internalApiKey)).toBe('background');
+  });
+});
+
+describe('isWorkflowRunCallback', () => {
+  const id = '6f1a2b3c-0000-4000-8000-000000000001';
+  const headers = { 'x-workflow-run-token': 't' };
+
+  it.each([
+    'reads',
+    `reads/${id}`,
+    `reads/${id}/result`,
+    'outputs/a',
+    'result',
+  ])('lets a job with a token reach %s', (path) => {
+    const url = `/workflow-runs/${id}/${path}`;
+    expect(isWorkflowRunCallback({ url, headers })).toBe(true);
+    expect(isWorkflowRunCallback({ url, headers: {} })).toBe(false);
+  });
+
+  it.each([
+    `/workflow-runs/${id}`,
+    `/workflow-runs/${id}/cancel`,
+    `/workflow-runs/${id}/results`,
+    `/workflows/${id}/runs`,
+    `/workflow-runs/x/result`,
+    `/query-runs/${id}/result`,
+  ])('keeps %s behind sign-in, token or not', (url) => {
+    expect(isWorkflowRunCallback({ url, headers })).toBe(false);
   });
 });

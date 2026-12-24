@@ -86,11 +86,13 @@ async function bootstrap() {
 
   // A query job posts its result as an Arrow IPC stream (docs/prd/DQ §5);
   // the route stores the bytes as they came.
+  // A workflow does the same with a Parquet file, as octet-stream
+  // (workflows/workflows.controller.ts).
   app
     .getHttpAdapter()
     .getInstance()
     .addContentTypeParser(
-      'application/vnd.apache.arrow.stream',
+      ['application/vnd.apache.arrow.stream', 'application/octet-stream'],
       { parseAs: 'buffer' },
       (_request, body, done) => done(null, body),
     );

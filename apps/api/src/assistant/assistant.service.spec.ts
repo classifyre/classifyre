@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import type { AssistantStreamEvent } from '@workspace/schemas/assistant';
 import { AiClientService } from '../ai';
+import { WorkflowChatService } from '../workflows/workflow-chat.service';
 import { AssistantMcpService } from './assistant-mcp.service';
 import {
   AssistantService,
@@ -80,6 +81,7 @@ describe('AssistantService', () => {
   let service: AssistantService;
   let completeJson: jest.Mock;
   let callTool: jest.Mock;
+  let checkCode: jest.Mock;
   let events: AssistantStreamEvent[];
 
   const draft = {
@@ -104,11 +106,13 @@ describe('AssistantService', () => {
   beforeEach(async () => {
     completeJson = jest.fn();
     callTool = jest.fn();
+    checkCode = jest.fn();
     events = [];
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AssistantService,
         { provide: AiClientService, useValue: { completeJson } },
+        { provide: WorkflowChatService, useValue: { check: checkCode } },
         {
           provide: AssistantMcpService,
           useValue: {
@@ -158,6 +162,122 @@ describe('AssistantService', () => {
           status: 'success',
         }),
       ],
+    });
+  });
+
+  describe('beside a workflow', () => {
+    const cells = [{ type: 'code' as const, source: 'ctx.read("x")' }];
+    const propose = (source = 'ctx.read("x")') => ({
+      content: {
+        reply: 'Here it is.',
+        uiActions: [
+          {
+            type: 'set_workflow',
+            cells: [{ type: 'code', source }],
+            check: { status: 'passed' },
+          },
+        ],
+      },
+      raw: '{}',
+    });
+    const askWorkflow = () =>
+      service.respond(
+        {
+          messages: [{ role: 'user', content: 'count them' }],
+          context: {
+            ...draft,
+            surface: 'workflow',
+            entityId: 'w1',
+            values: { cells, inputs: [], outputs: [], packages: [] },
+          },
+        },
+        { emit: (event) => events.push(event) },
+      );
+
+    it('sends the model its mistake and shows only the corrected code', async () => {
+      completeJson
+        .mockResolvedValueOnce(propose())
+        .mockResolvedValueOnce(propose('ctx.read("orders")'));
+      checkCode
+        .mockResolvedValueOnce({ problems: ['no input has that name'] })
+        .mockImplementationOnce((_page, action: object) =>
+          Promise.resolve({
+            problems: [],
+            action: { ...action, check: { status: 'passed', outputs: [] } },
+          }),
+        );
+
+      const response = await askWorkflow();
+
+      expect(said()).toContain('no input has that name');
+      expect(response.actions).toEqual([
+        {
+          type: 'set_workflow',
+          cells: [{ type: 'code', source: 'ctx.read("orders")' }],
+          check: { status: 'passed', outputs: [] },
+        },
+      ]);
+    });
+
+    it('asks for the words that belong to a change without any', async () => {
+      const silent = propose();
+      silent.content.reply = '';
+      completeJson.mockResolvedValueOnce(silent).mockResolvedValueOnce({
+        content: { reply: 'Only completed orders.' },
+        raw: '{}',
+      });
+      checkCode.mockImplementation((_page, action: object) =>
+        Promise.resolve({ problems: [], action }),
+      );
+
+      const response = await askWorkflow();
+      expect(response.reply).toBe('Only completed orders.');
+      expect(response.actions).toHaveLength(1);
+      expect(checkCode).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the tested proposal when the words for it cannot be had', async () => {
+      completeJson
+        .mockReset()
+        .mockResolvedValueOnce({
+          content: { uiActions: propose().content.uiActions },
+          raw: '{}',
+        })
+        .mockRejectedValueOnce(new Error('timeout'));
+      checkCode.mockImplementation((_page, action: object) =>
+        Promise.resolve({ problems: [], action }),
+      );
+
+      const response = await askWorkflow();
+      expect(response.actions).toHaveLength(1);
+      expect(response.reply).toContain('change the workflow');
+    });
+
+    it('never takes the word of the model for a test that passed', async () => {
+      completeJson.mockResolvedValue(propose());
+      checkCode.mockImplementation((_page, action: object) =>
+        Promise.resolve({ problems: ['KeyError'], action }),
+      );
+
+      const response = await askWorkflow();
+
+      expect(checkCode.mock.calls[0][1]).not.toHaveProperty('check');
+      expect(completeJson).toHaveBeenCalledTimes(4);
+      expect(response.actions).toEqual([
+        expect.objectContaining({
+          check: { status: 'failed', note: 'KeyError' },
+        }),
+      ]);
+    });
+
+    it('proposes nothing when its tables do not exist, and says so', async () => {
+      completeJson.mockResolvedValue(propose());
+      checkCode.mockResolvedValue({ problems: ['there is no table "x"'] });
+
+      const response = await askWorkflow();
+
+      expect(response.actions).toEqual([]);
+      expect(response.reply).toContain('there is no table "x"');
     });
   });
 

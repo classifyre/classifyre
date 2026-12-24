@@ -157,6 +157,12 @@ class QueryBinding(ABC):
         remote URLs stay open, scoped by the source's own credentials."""
         return []
 
+    def local_files(self) -> list[str]:
+        """Single files of Classifyre's own, named by the API, that DuckDB
+        reads for this source's tables. The reader has checked each: they lie
+        where ``local_paths`` may not point."""
+        return []
+
     def remote_prefixes(self) -> list[str]:
         """HTTP(S) directories DuckDB reads this source's tables from that its
         recipe does not name (``scheme://host/path/``): files a server signed

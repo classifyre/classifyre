@@ -46,6 +46,8 @@ export { InquiriesApi } from "./generated/src/apis/InquiriesApi";
 export { GraphApi } from "./generated/src/apis/GraphApi";
 export { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 export { AgentsApi } from "./generated/src/apis/AgentsApi";
+export { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
+export { WorkflowRunKind } from "./generated/src/models/WorkflowRunKind";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 export { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
 export { GlossaryApi } from "./generated/src/apis/GlossaryApi";
@@ -129,6 +131,17 @@ export {
   FindingBulkOperationDtoStatusEnum,
 } from "./generated/src/models";
 export type {
+  WorkflowDto,
+  WorkflowDetailDto,
+  WorkflowDraftDto,
+  WorkflowInputDto,
+  WorkflowOutputDto,
+  WorkflowOwnerDto,
+  WorkflowResultTableDto,
+  WorkflowRunDto,
+  WorkflowRunDetailDto,
+  WorkflowRunErrorDto,
+  UpdateWorkflowDto,
   AgentDto,
   AgentDetailDto,
   AgentOwnerDto,
@@ -1345,6 +1358,7 @@ import { GraphApi } from "./generated/src/apis/GraphApi";
 import { ExploreApi } from "./generated/src/apis/ExploreApi";
 import { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 import { AgentsApi } from "./generated/src/apis/AgentsApi";
+import { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
 import { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 import { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
 import { GlossaryApi } from "./generated/src/apis/GlossaryApi";
@@ -2000,6 +2014,7 @@ class ApiClient {
   public explore: ExploreApi;
   public threads: ThreadsApi;
   public agents: AgentsApi;
+  public workflows: WorkflowsApi;
   public correlation: CorrelationApi;
   public embeddings: EmbeddingsApi;
   public glossary: GlossaryApi;
@@ -2042,6 +2057,7 @@ class ApiClient {
     this.explore = new ExploreApi(this.config);
     this.threads = new ThreadsApi(this.config);
     this.agents = new AgentsApi(this.config);
+    this.workflows = new WorkflowsApi(this.config);
     this.correlation = new CorrelationApi(this.config);
     this.embeddings = new EmbeddingsApi(this.config);
     this.glossary = new GlossaryApi(this.config);

@@ -23,6 +23,8 @@ describe('NamespaceWorkerManager cold mode', () => {
     runnersInFlight: 0,
     sourcesInFlight: 0,
     planned: 0,
+    workflowRunsActive: 0,
+    workflowsPlanned: 0,
     latest: null as Date | null,
   };
 
@@ -41,6 +43,8 @@ describe('NamespaceWorkerManager cold mode', () => {
     activity.runnersInFlight = 0;
     activity.sourcesInFlight = 0;
     activity.planned = 0;
+    activity.workflowRunsActive = 0;
+    activity.workflowsPlanned = 0;
     activity.latest = null;
     stopForNamespace = jest.fn().mockResolvedValue(undefined);
     startForNamespace = jest.fn().mockResolvedValue(undefined);
@@ -98,6 +102,12 @@ describe('NamespaceWorkerManager cold mode', () => {
             return Promise.resolve(activity.sourcesInFlight);
           return Promise.resolve(activity.planned);
         },
+      },
+      workflowRun: {
+        count: () => Promise.resolve(activity.workflowRunsActive),
+      },
+      workflow: {
+        count: () => Promise.resolve(activity.workflowsPlanned),
       },
     },
   });
@@ -179,6 +189,8 @@ describe('NamespaceWorkerManager cold mode', () => {
       { runnersInFlight: 1 },
       { sourcesInFlight: 1 },
       { planned: 1 },
+      { workflowRunsActive: 1 },
+      { workflowsPlanned: 1 },
     ]) {
       const manager = build();
       const p = priv(manager);
@@ -187,6 +199,8 @@ describe('NamespaceWorkerManager cold mode', () => {
         runnersInFlight: 0,
         sourcesInFlight: 0,
         planned: 0,
+        workflowRunsActive: 0,
+        workflowsPlanned: 0,
         latest: new Date('2020-01-01T00:00:00Z'),
       });
       Object.assign(activity, state);
@@ -242,6 +256,12 @@ describe('NamespaceWorkerManager cold mode', () => {
         findFirst: () => Promise.reject(new Error('relation does not exist')),
       },
       source: {
+        count: () => Promise.reject(new Error('relation does not exist')),
+      },
+      workflowRun: {
+        count: () => Promise.reject(new Error('relation does not exist')),
+      },
+      workflow: {
         count: () => Promise.reject(new Error('relation does not exist')),
       },
     };

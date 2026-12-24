@@ -63,7 +63,12 @@ def to_requirement(package: Any) -> str:
     an installer's argv, and the schema that produced it is not the thing
     running here.
     """
-    if isinstance(package, dict):
+    if isinstance(package, str):
+        # How a workflow declares one: "humanize", "humanize==4.9", "pandas>=2,<3".
+        name, _, version = re.sub(r"\s*([=<>~!])", r"\0\1", package.strip(), count=1).partition(
+            "\0"
+        )
+    elif isinstance(package, dict):
         name = str(package.get("name", "")).strip()
         version = str(package.get("version") or "").strip()
     else:

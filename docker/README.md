@@ -228,7 +228,10 @@ when the container is disposable or shared across hosts.
 | `S3_FORCE_PATH_STYLE` | `true` | Required by MinIO and most self-hosted providers. Set `false` for AWS. |
 | `S3_LOG_PREFIX` | `runner-logs/` | Key prefix for scan logs. |
 | `S3_UPLOADS_PREFIX` | `source-files/` | Key prefix for uploaded source files. |
+| `S3_WORKFLOWS_PREFIX` | `workflows/` | Key prefix for the results of workflows. |
 | `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
+| `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Local directory for the results of workflows when `S3_BUCKET` is not set. |
+| `WORKFLOW_TIMEOUT_SECONDS` | `3600` | How long one run of a workflow may take. |
 
 ```bash
 -e S3_BUCKET=classifyre-logs \
