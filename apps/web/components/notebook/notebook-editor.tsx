@@ -17,7 +17,7 @@ import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { CellList } from "./cell-list";
 import type { CellStatus } from "./code-cell";
 import type { CellOutputValue } from "./cell-output";
-import type { NotebookCell } from "@/lib/notebook-cells";
+import { isStale, type NotebookCell } from "@/lib/notebook-cells";
 import {
   PreviewAssetsDialog,
   type PreviewAsset,
@@ -32,11 +32,7 @@ import {
 export type { NotebookCell } from "@/lib/notebook-cells";
 
 export type NotebookRunMode =
-  | "cell"
-  | "all"
-  | "test_connection"
-  | "preview_extract"
-  | "preview_augment";
+  "cell" | "all" | "test_connection" | "preview_extract" | "preview_augment";
 
 /**
  * What a run produced, for callers that need to react to the result — the
@@ -153,8 +149,6 @@ export function NotebookEditor({
     },
     [onCellsChange],
   );
-
-
 
   /**
    * Persist the notebook.
@@ -533,12 +527,7 @@ export function NotebookEditor({
           blamed:
             execution?.failedCellId === cellId &&
             execution.targetCellId !== cellId,
-          stale: ranCells.some(
-            (ran) =>
-              ran.id === cellId &&
-              ran.source !==
-                cells.find((cell) => cell.id === cellId)?.source,
-          ),
+          stale: isStale(ranCells, cells, cellId),
         })}
       />
     </div>

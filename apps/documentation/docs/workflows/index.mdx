@@ -82,15 +82,17 @@ You do not have to write code. If you already work with an AI agent such as Clau
 
 ### Let agents in
 
-Open the workflow, click **Connect an agent** and switch on **Agents may edit and run this workflow**. It is off until you do that.
+Open the workflow, click **Connect an agent**. **Agents may edit and run this workflow** is switched on there, and saved when you create a token, choose a connection or copy the prompt. Until then no agent can change the workflow. Switch it off to keep agents out.
 
 ### Connect it, once
 
-Choose your agent and click **Create token and show the setup**. Paste what is shown into your agent. The token is yours alone, reaches only this workspace, and is shown once.
+Choose your agent and click **Create token**. Copy the token or the ready-made setup below it into your agent. The token is yours alone, reaches only this workspace, and is shown once.
+
+If you have connected an agent before, choose **Use an existing one** and pick it. There is nothing to paste again.
 
 ### Tell it what to do
 
-Describe the table you need, copy the prompt and paste it into your agent. Leave the page open: every change and every test result shows up in the notebook as the agent works.
+Describe the table you need, click **Copy prompt** and paste it into your agent. Leave the page open: every change and every test result shows up in the notebook as the agent works.
 
 </Steps>
 
@@ -102,7 +104,7 @@ Describe the table you need, copy the prompt and paste it into your agent. Leave
 | Claude app, Copilot Studio | As a custom connector or tool. Classifyre must be reachable from the internet.                        |
 | Other agents               | Any that speak MCP over HTTP and can send a header. ChatGPT in the browser cannot, so it is left out. |
 
-**What the agent may do.** It works with your rights and sees masked columns masked. It can write code, name inputs and outputs, test, run and restore versions, and it sees what cells print. It cannot set secrets, variables or the schedule, and it cannot delete the workflow. Its code can use the workflow's secrets, so leave the switch off where that is not acceptable.
+**What the agent may do.** It works with your rights and sees masked columns masked. It can write code, name inputs and outputs, test, run and restore versions, and it sees what cells print. It cannot set secrets, variables or the schedule, and it cannot delete the workflow. When it restores a version, the variables stay as they are now. Its code can use the workflow's secrets, so leave the switch off where that is not acceptable.
 
 If you are typing while the agent saves, nothing is overwritten: the page tells you, and you decide whether to load its version.
 

@@ -49,6 +49,7 @@ import {
 } from './identity/source-config-access';
 import type { Capability } from './identity/capabilities';
 import {
+  isMcpToolRecorded,
   mcpToolCapability,
   mcpToolEntity,
 } from './identity/mcp-tool-capabilities';
@@ -574,15 +575,16 @@ export class McpServerFactoryService {
       }
     }
     if (this.auditTrail) {
-      this.recordChanges(server, this.auditTrail);
+      this.recordCalls(server, this.auditTrail);
     }
 
     return server;
   }
 
-  /** Record every successful call of a tool that changes something in the
-   * workspace audit trail, like the REST audit interceptor does for routes. */
-  private recordChanges(server: McpServer, audit: AuditTrailService): void {
+  /** Record every successful call of a tool that changes something, and of
+   * the groups whose reads count too, in the workspace audit trail, like the
+   * REST audit interceptor does for routes. */
+  private recordCalls(server: McpServer, audit: AuditTrailService): void {
     const registered = (
       server as unknown as {
         _registeredTools: Record<
@@ -600,7 +602,7 @@ export class McpServerFactoryService {
         name,
         tool.annotations?.readOnlyHint,
       );
-      if (!capability || capability.endsWith('.view')) continue;
+      if (!capability || !isMcpToolRecorded(name, capability)) continue;
       const handler = tool.handler;
       tool.handler = async (...params: unknown[]) => {
         const result = await handler(...params);

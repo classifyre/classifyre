@@ -323,6 +323,14 @@ export function CellList({
     >
       <div className="min-w-0" data-testid="notebook-cells">
         <div className="mb-2 flex flex-wrap items-center justify-end gap-1">
+          {onRunCell && (
+            <p
+              className="mr-auto text-xs text-muted-foreground"
+              data-testid="notebook-replay-note"
+            >
+              {t("notebook.replayNote")}
+            </p>
+          )}
           {codeIds.length > 0 && (
             <Button
               type="button"

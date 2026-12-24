@@ -289,7 +289,7 @@
         {
           "name": "restore_workflow_version",
           "title": "Restore Workflow Version",
-          "description": "Put an earlier version back, saved as a new version, so nothing is lost. Its schedule and secrets stay as they are now.",
+          "description": "Put an earlier version back, saved as a new version, so nothing is lost. Its variables, secrets and schedule stay as they are now.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,

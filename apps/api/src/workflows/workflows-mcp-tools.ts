@@ -40,7 +40,7 @@ export function workflowGuide(): string {
     '- You cannot set variables, secrets or the schedule. Ask the person to do it under Settings. Never write a password or key into the code.',
     '- Filter, join and aggregate in ctx.sql, next to the data; use Python for what SQL cannot do. One step per cell, a markdown cell where the reason is not obvious.',
     '- Give outputs short snake_case names and a description that says what one row is.',
-    '- Every update is kept as a version with your note. restore_workflow_version puts an earlier one back.',
+    '- Every update is kept as a version with your note. restore_workflow_version puts an earlier one back, without its variables.',
     '',
     sdkReference(),
   ].join('\n');
@@ -301,7 +301,7 @@ export function registerWorkflowMcpTools(
     {
       title: 'Restore Workflow Version',
       description:
-        'Put an earlier version back, saved as a new version, so nothing is lost. Its schedule and secrets stay as they are now.',
+        'Put an earlier version back, saved as a new version, so nothing is lost. Its variables, secrets and schedule stay as they are now.',
       input: z.strictObject({
         workflowId,
         version: z.number().int().min(1).describe('The version to put back'),

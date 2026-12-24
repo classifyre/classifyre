@@ -1,8 +1,8 @@
 import {
   AGENT_CLIENTS,
   isLocalAddress,
-  masked,
   setupSteps,
+  usableConnections,
 } from "./agent-clients";
 
 const at = { url: "https://data.example.com/mcp/", token: "clfy_1234567.abc" };
@@ -15,10 +15,6 @@ describe("setupSteps", () => {
         steps.filter((step) => step.text.includes(part)).length;
       expect(count(at.url)).toBe(1);
       expect(count(at.token)).toBe(1);
-      // What holds the token is marked, so the screen can mask it.
-      for (const step of steps) {
-        expect(Boolean(step.secret)).toBe(step.text.includes(at.token));
-      }
     }
   });
 
@@ -36,8 +32,42 @@ describe("setupSteps", () => {
   });
 });
 
-it("masks the token on screen", () => {
-  expect(masked(`Bearer ${at.token}`, at.token)).toBe("Bearer clfy_123…");
+it("offers one's own working connections, the ready and last used first", () => {
+  const token = (
+    name: string,
+    over: Partial<Parameters<typeof usableConnections>[0][number]> = {},
+  ) => ({
+    name,
+    mine: true,
+    isActive: true,
+    workspaceIds: null as string[] | null,
+    lastUsedAt: null as Date | null,
+    createdAt: new Date("2026-12-01"),
+    ...over,
+  });
+  const offered = usableConnections(
+    [
+      token("elsewhere", {
+        workspaceIds: ["w-2"],
+        lastUsedAt: new Date("2026-12-24"),
+      }),
+      token("never used", { createdAt: new Date("2026-12-23") }),
+      token("used", {
+        workspaceIds: ["w-1"],
+        lastUsedAt: new Date("2026-12-02"),
+      }),
+      token("used today", { lastUsedAt: new Date("2026-12-24") }),
+      token("revoked", { isActive: false }),
+      token("somebody else's", { mine: false }),
+    ],
+    "w-1",
+  );
+  expect(offered.map(({ name }) => name)).toEqual([
+    "used today",
+    "used",
+    "never used",
+    "elsewhere",
+  ]);
 });
 
 it("knows an address the internet cannot reach", () => {

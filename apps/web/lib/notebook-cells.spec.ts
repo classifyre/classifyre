@@ -3,6 +3,7 @@ import {
   definesFunction,
   deleteCell,
   duplicateCell,
+  isStale,
   missingFunctions,
   moveCell,
   newCellId,
@@ -162,3 +163,14 @@ describe("newCellId", () => {
   });
 });
 
+describe("isStale", () => {
+  it("compares a cell with what it said when it ran", () => {
+    const ran = [cell("a", "x = 1"), cell("b", "y = 2")];
+    const now = [cell("b", "y = 2"), cell("a", "x = 3"), cell("c", "new")];
+    expect(isStale(ran, now, "a")).toBe(true);
+    expect(isStale(ran, now, "b")).toBe(false);
+    // It never ran, so nothing on screen came from it.
+    expect(isStale(ran, now, "c")).toBe(false);
+    expect(isStale(null, now, "a")).toBe(false);
+  });
+});

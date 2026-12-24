@@ -3,6 +3,7 @@ import { Prisma, type Workflow, type WorkflowRun } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
 import { outputsOf, readsOf } from '../data-query/workflow-results';
+import { subOf } from '../identity/actor-ref';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
 import type { WorkflowDefinition } from './workflow-rules';
@@ -77,6 +78,7 @@ export class WorkflowPublisher {
       classes: Object.fromEntries(classes.get(assetOf.get(file.name)!) ?? []),
     }));
     const now = new Date();
+    const ranAs = subOf(run.runAs);
     const published = await this.prisma.$transaction(async (tx) => {
       const mine = await tx.workflowRun.updateMany({
         where: { id: run.id, status: 'CHECKING' },
@@ -89,11 +91,9 @@ export class WorkflowPublisher {
       });
       if (!mine.count) return false;
       // Taken over while it ran: these rows are the former owner's to see.
+      if (!ranAs) return false;
       const same = await tx.workflow.updateMany({
-        where: {
-          id: run.workflowId,
-          ownerSub: run.runAs.slice('user:'.length),
-        },
+        where: { id: run.workflowId, ownerSub: ranAs },
         data: { publishedRunId: run.id },
       });
       return same.count > 0;

@@ -6570,7 +6570,7 @@
       "enrichment": "Anreicherung"
     },
     "exportPython": "workflow.py herunterladen",
-    "replayNote": "Beim Ausführen einer Zelle werden alle darüberliegenden Zellen erneut ausgeführt, da es keinen dauerhaften Kernel gibt.",
+    "replayNote": "Beim Ausführen einer Zelle laufen auch die darüber, in einem neuen Prozess. Zwischen zwei Läufen bleibt nichts im Speicher.",
     "sideEffectWarning": "Zellen oberhalb der ausgeführten Zelle werden erneut ausgeführt. Alles, was sendet, schreibt oder löscht, gehört nicht in ein Notebook.",
     "contract": {
       "title": "Dieses Notebook ist noch kein vollständiger Konnektor",
@@ -10102,7 +10102,8 @@
       "token": "Persönliches Token holen",
       "docs": "So verbinden Sie einen Agenten",
       "copy": "Kopieren: {{label}}",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren nicht möglich"
     },
     "productAccess": "Auf dem Tab „Zugriff“ öffnen"
   },
@@ -10319,9 +10320,9 @@
       "allow": "Agenten zulassen",
       "allowLabel": "Agenten dürfen diesen Workflow bearbeiten und ausführen",
       "allowHint": "Nur Agenten mit Ihrem eigenen Token. Sie arbeiten mit Ihren Rechten: Ihr Code kann die Secrets dieses Workflows nutzen, und sie sehen, was Zellen ausgeben. Secrets, Variablen und Zeitplan können sie nicht ändern. Jede Änderung bleibt als Version erhalten und steht unter Aktivität.",
+      "allowPending": "Wird gespeichert, sobald Sie ein Token erstellen, eine Verbindung wählen oder den Prompt kopieren.",
       "allowFailed": "Das konnte nicht geändert werden",
       "connect": "Einmalig verbinden",
-      "connected": "Verbunden: {{name}}, letzter Aufruf {{when}}",
       "which": "Ihr Agent",
       "clients": {
         "claudeCode": "Claude Code",
@@ -10341,9 +10342,20 @@
       },
       "notReachable": "Dieser Agent ruft von den Servern seines Anbieters aus an. Sie erreichen diese Adresse nicht, denn es gibt sie nur in Ihrem eigenen Netz.",
       "mcpOff": "MCP ist in diesem Arbeitsbereich aus, daher kann sich kein Agent verbinden. Eine Administratorin oder ein Administrator schaltet es ein unter",
-      "createToken": "Token erstellen und Einrichtung zeigen",
-      "tokenHint": "Schon verbunden? Weiter mit dem nächsten Schritt. Das Token gehört nur Ihnen und erreicht nur diesen Arbeitsbereich.",
-      "tokenOnce": "Kopieren Sie es jetzt: Das Token wird nicht noch einmal gezeigt. Sie können es jederzeit in Ihrem Konto unter MCP-Verbindungen widerrufen.",
+      "createToken": "Token erstellen",
+      "connection": "Verbindung",
+      "new": "Neue Verbindung",
+      "existing": "Vorhandene nutzen",
+      "noneExisting": "Sie haben noch keine Verbindung",
+      "token": "Ihr Token",
+      "called": "Verbunden: Ihr Agent hat zum ersten Mal aufgerufen",
+      "lastCall": "Letzter Aufruf {{when}}",
+      "elsewhere": "erreicht diesen Arbeitsbereich noch nicht",
+      "ready": "Nichts einzurichten: Dieser Agent kann hier arbeiten. Weiter mit dem nächsten Schritt.",
+      "letIn": "{{name}} für diesen Arbeitsbereich zulassen",
+      "existingHint": "Das Token kann nicht noch einmal gezeigt werden. Für einen anderen Agenten oder Computer legen Sie eine neue Verbindung an.",
+      "tokenHint": "Das Token gehört nur Ihnen und erreicht nur diesen Arbeitsbereich.",
+      "tokenOnce": "Kopieren Sie es jetzt: Es wird nicht noch einmal gezeigt. Sie können es jederzeit in Ihrem Konto unter MCP-Verbindungen widerrufen.",
       "waiting": "Warten auf den ersten Aufruf Ihres Agenten",
       "setup": {
         "terminal": "In einem Terminal ausführen",
@@ -10361,14 +10373,13 @@
       "wish": "Was soll der Workflow tun?",
       "wishPlaceholder": "Eine Zeile pro Kunde mit der Zahl der Bestellungen und dem Umsatz der letzten 12 Monate.",
       "prompt": {
-        "label": "In Ihren Agenten einfügen",
+        "copy": "Prompt kopieren",
+        "show": "Zeigen, was kopiert wird",
         "intro": "Arbeite über den MCP-Server classifyre am Classifyre-Workflow „{{name}}“ (workflowId {{id}}, Workspace „{{workspace}}“).",
         "wish": "Sieh dir an, was er heute tut, und schlage Verbesserungen vor. Frag mich, bevor du etwas änderst.",
         "how": "Rufe zuerst get_workflow_guide und get_workflow auf. Speichere mit update_workflow und einer kurzen Notiz, führe dann test_workflow aus und korrigiere den Code, bis der Test besteht. Rufe run_workflow, das das Ergebnis veröffentlicht, nur auf, wenn ich darum bitte."
       },
-      "watch": "Lassen Sie diese Seite offen: Änderungen und Testergebnisse erscheinen im Notebook, während der Agent arbeitet.",
-      "copy": "Kopieren",
-      "copyFailed": "Kopieren nicht möglich"
+      "watch": "Lassen Sie diese Seite offen: Änderungen und Testergebnisse erscheinen im Notebook, während der Agent arbeitet."
     }
   }
 }

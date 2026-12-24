@@ -1,0 +1,208 @@
+import { runPrefix, WorkflowPublisher } from './workflow-publisher.service';
+
+const file = (name: string, columns = ['id']) => ({
+  name,
+  key: `k/${name}`,
+  bytes: 10,
+  rowCount: 2,
+  columns: columns.map((column) => ({ name: column, type: 'BIGINT' })),
+});
+
+const run = (over: Record<string, unknown> = {}) =>
+  ({
+    id: 'run',
+    workflowId: 'wf',
+    status: 'CHECKING',
+    runAs: 'user:ann',
+    snapshot: {
+      inputs: [
+        { name: 'orders', assetId: 'a-orders' },
+        { name: 'unread', assetId: 'a-unread' },
+      ],
+      outputs: [{ name: 'totals', description: 'One per day' }],
+    },
+    reads: [
+      {
+        queryRunId: 'q',
+        rules: [{ assetId: 'a-orders', columns: ['ID'], masks: [], rows: '' }],
+      },
+    ],
+    outputs: [file('totals')],
+    workflow: { id: 'wf', sourceId: 'src', ownerSub: 'ann' },
+    ...over,
+  }) as never;
+
+function setup({ checking = 1, owned = 1, assets = ['totals'] } = {}) {
+  const prisma = {
+    asset: {
+      findMany: jest.fn().mockResolvedValue(
+        assets.map((name) => ({
+          id: `a-${name}`,
+          metadata: { object_key: name },
+        })),
+      ),
+    },
+    workflowRun: {
+      updateMany: jest.fn().mockResolvedValue({ count: checking }),
+      findMany: jest.fn().mockResolvedValue([]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+    workflow: { updateMany: jest.fn().mockResolvedValue({ count: owned }) },
+    edge: { deleteMany: jest.fn(), createMany: jest.fn() },
+    assetGovernance: { createMany: jest.fn().mockResolvedValue({}) },
+    $transaction: jest.fn((work: unknown): unknown =>
+      typeof work === 'function' ? work(prisma) : Promise.all(work as []),
+    ),
+  };
+  const cls = { get: () => 'ns' };
+  const catalog = {
+    invalidate: jest.fn(),
+    classificationsOf: jest
+      .fn()
+      .mockResolvedValue(
+        new Map([['a-totals', new Map([['id', 'INTERNAL']])]]),
+      ),
+  };
+  const store = { deletePrefix: jest.fn().mockResolvedValue(undefined) };
+  const publisher = new WorkflowPublisher(
+    prisma as never,
+    cls as never,
+    catalog as never,
+    store as never,
+  );
+  return { publisher, prisma, catalog, store, cls };
+}
+
+describe('WorkflowPublisher', () => {
+  it('shows readers the run with the classes its check found', async () => {
+    const { publisher, prisma, catalog } = setup();
+    await expect(publisher.publish(run())).resolves.toBeNull();
+    expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
+      where: { id: 'run', status: 'CHECKING' },
+      data: expect.objectContaining({
+        status: 'SUCCESS',
+        outputs: [{ ...file('totals'), classes: { id: 'INTERNAL' } }],
+      }),
+    });
+    expect(prisma.workflow.updateMany).toHaveBeenCalledWith({
+      where: { id: 'wf', ownerSub: 'ann' },
+      data: { publishedRunId: 'run' },
+    });
+    // Before, for the assets the check just made; after, for the readers.
+    expect(catalog.invalidate).toHaveBeenCalledTimes(2);
+  });
+
+  it('publishes nothing the check did not see', async () => {
+    const { publisher, prisma } = setup({ assets: [] });
+    await expect(publisher.publish(run())).resolves.toMatchObject({
+      code: 'check_failed',
+      message: expect.stringContaining('totals'),
+    });
+    expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['it was cancelled meanwhile', { checking: 0 }],
+    ['somebody else took the workflow over', { owned: 0 }],
+  ])('leaves no trace when %s', async (_why, state) => {
+    const { publisher, prisma } = setup(state);
+    await expect(publisher.publish(run())).resolves.toBeNull();
+    expect(prisma.edge.createMany).not.toHaveBeenCalled();
+    expect(prisma.assetGovernance.createMany).not.toHaveBeenCalled();
+    expect(prisma.workflowRun.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('publishes for nobody when it did not run as a person', async () => {
+    const { publisher, prisma } = setup();
+    await publisher.publish(run({ runAs: 'system:scheduler' }));
+    expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('draws lineage from what was read, by column where names agree', async () => {
+    const { publisher, prisma } = setup();
+    await publisher.publish(run({ outputs: [file('totals', ['id', 'sum'])] }));
+    // `unread` is declared, but the code never read it.
+    expect(prisma.edge.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          fromId: 'a-orders',
+          toId: 'a-totals',
+          granularity: 'FIELD',
+          fieldMappings: [
+            { downstream: 'id', upstreams: ['ID'], type: 'IDENTITY' },
+          ],
+        }),
+      ],
+      skipDuplicates: true,
+    });
+    expect(prisma.edge.deleteMany).toHaveBeenCalledWith({
+      where: { assertedBySourceId: 'src', viaType: 'workflow' },
+    });
+  });
+
+  it('keeps to the table when no column has the same name', async () => {
+    const { publisher, prisma } = setup();
+    await publisher.publish(run({ outputs: [file('totals', ['sum'])] }));
+    const [{ data }] = prisma.edge.createMany.mock.calls[0];
+    expect(data).toEqual([
+      expect.objectContaining({ granularity: 'DATASET', confidence: 1 }),
+    ]);
+    expect(data[0]).not.toHaveProperty('fieldMappings');
+  });
+
+  it('describes an output, without replacing what somebody wrote', async () => {
+    const { publisher, prisma } = setup({ assets: ['totals', 'plain'] });
+    await publisher.publish(
+      run({
+        outputs: [file('totals'), file('plain')],
+        snapshot: {
+          inputs: [],
+          outputs: [
+            { name: 'totals', description: 'One per day' },
+            { name: 'plain' },
+          ],
+        },
+      }),
+    );
+    expect(prisma.assetGovernance.createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          assetId: 'a-totals',
+          description: 'One per day',
+          updatedBy: 'user:ann',
+        },
+      ],
+      skipDuplicates: true,
+    });
+  });
+
+  it('removes old files and old runs, and goes on when a file stays', async () => {
+    const { publisher, prisma, store, cls } = setup();
+    prisma.workflowRun.findMany
+      .mockResolvedValueOnce([{ id: 'old-1' }, { id: 'old-2' }])
+      .mockResolvedValueOnce([{ id: 'row-1' }]);
+    store.deletePrefix.mockRejectedValueOnce(new Error('storage is down'));
+    await expect(publisher.publish(run())).resolves.toBeNull();
+
+    const [files, rows] = prisma.workflowRun.findMany.mock.calls.map(
+      ([query]) => query,
+    );
+    // The latest three stay for queries still reading them.
+    expect(files).toMatchObject({
+      where: { workflowId: 'wf', publishedAt: { not: null } },
+      skip: 3,
+    });
+    expect(store.deletePrefix.mock.calls).toEqual([
+      [runPrefix(cls as never, 'wf', 'old-1')],
+      [runPrefix(cls as never, 'wf', 'old-2')],
+    ]);
+    expect(rows).toMatchObject({
+      where: { kind: 'RUN', finishedAt: { not: null } },
+      skip: 100,
+    });
+    // A published run is named by what was made from it, so it stays.
+    expect(prisma.workflowRun.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ['row-1'] }, publishedAt: null },
+    });
+  });
+});

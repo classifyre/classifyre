@@ -94,6 +94,23 @@ export function mcpToolCapability(
 }
 
 /**
+ * Groups whose reads are recorded too, not only their changes: a workflow's
+ * owner sees every call an agent made (docs/prd/WF-workflows.md §6b, rule 5).
+ */
+const RECORDED_READS = new Set(['workflows']);
+
+/** Whether a call of this tool goes into the workspace's activity log. */
+export function isMcpToolRecorded(
+  toolName: string,
+  capability: Capability,
+): boolean {
+  return (
+    !capability.endsWith('.view') ||
+    RECORDED_READS.has(GROUP_OF_TOOL.get(toolName) ?? '')
+  );
+}
+
+/**
  * The REST entity a tool group's changes belong to (see `routeEntity` in
  * `audit.interceptor.ts`), and the argument names that carry its id, so a
  * case's history shows its MCP changes next to its REST ones.

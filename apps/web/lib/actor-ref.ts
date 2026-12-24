@@ -7,11 +7,16 @@
 export type ActorKind = "user" | "group" | "mcp" | "agent" | "system" | "name";
 
 const TYPED_REF =
-  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(?:mcp|sql|agent|workflow):([A-Za-z0-9-]+))?$/;
+  /^(user|group|mcp|agent|system):([A-Za-z0-9._:-]+?)(?:@(mcp|sql|agent|workflow):([A-Za-z0-9-]+))?$/;
 
 export function actorKind(ref: string): ActorKind {
   const match = TYPED_REF.exec(ref);
   return match ? (match[1] as ActorKind) : "name";
+}
+
+/** Whether somebody's own agent did it, connected with an MCP token of theirs. */
+export function isThroughMcp(ref: string | null | undefined): boolean {
+  return Boolean(ref) && TYPED_REF.exec(ref!)?.[3] === "mcp";
 }
 
 /** True when the reference needs the API to be named (tokens, people, groups, agents). */

@@ -4,7 +4,7 @@ import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { IDENTITY } from '../identity/identity.tokens';
 import type { IdentityService } from '../identity/identity.service';
 import { currentActorRef } from '../identity/actor-context.service';
-import { personOf, userRef } from '../identity/actor-ref';
+import { personOf, subOf, userRef } from '../identity/actor-ref';
 import type { Capability } from '../identity/capabilities';
 import { runAsPrincipal } from '../identity/principal-context';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
@@ -31,9 +31,7 @@ export class WorkflowIdentityService {
     const person = this.cls.isActive()
       ? this.cls.get<ClsPerson | undefined>(CLS_PERSON)
       : undefined;
-    return person?.actorRef.startsWith('user:')
-      ? person.actorRef.slice('user:'.length)
-      : null;
+    return subOf(person?.actorRef);
   }
 
   /** The person with what they act through: `user:<sub>@mcp:<token>`. */

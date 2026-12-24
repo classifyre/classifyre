@@ -33,8 +33,10 @@ import { cn } from "@workspace/ui/lib/utils";
 import { ActorChip } from "@/components/actor-chip";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatDate, formatRelative } from "@/lib/date";
+import { useAttempt } from "@/hooks/use-attempt";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import {
+  afterRestoring,
   compareSnapshots,
   snapshotOfWorkflow,
   summarize,
@@ -249,7 +251,7 @@ function VersionDetail({
   const [error, setError] = React.useState<string | null>(null);
   const [against, setAgainst] = React.useState<"before" | "now">("before");
   const [note, setNote] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
+  const { busy, attempt } = useAttempt(toast.error);
   const isCurrent = revision === workflow.revision;
 
   React.useEffect(() => {
@@ -269,33 +271,16 @@ function VersionDetail({
     };
   }, [workflow.id, revision, t]);
 
-  const diff = React.useMemo(
-    () =>
-      version &&
-      (against === "before"
-        ? compareSnapshots(
-            version.previous ?? null,
-            version.snapshot,
-            tableName,
-          )
-        : compareSnapshots(
-            snapshotOfWorkflow(workflow),
-            version.snapshot,
-            tableName,
-          )),
-    [version, against, workflow, tableName],
-  );
-
-  const attempt = async (work: () => Promise<void>, fallback: string) => {
-    setBusy(true);
-    try {
-      await work();
-    } catch (cause) {
-      toast.error(await extractApiErrorMessage(cause, fallback));
-    } finally {
-      setBusy(false);
+  const diff = React.useMemo(() => {
+    if (!version) return null;
+    const { snapshot, previous } = version;
+    if (against === "before") {
+      return compareSnapshots(previous ?? null, snapshot, tableName);
     }
-  };
+    const now = snapshotOfWorkflow(workflow);
+    return compareSnapshots(now, afterRestoring(snapshot, now), tableName);
+  }, [version, against, workflow, tableName]);
+
   const restore = () =>
     attempt(async () => {
       onRestored(

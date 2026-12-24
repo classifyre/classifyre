@@ -349,6 +349,75 @@ describe('WorkflowsService', () => {
       );
     });
 
+    it('puts variables back for a person, and leaves them for an agent', async () => {
+      const snapshot = {
+        name: 'Totals',
+        description: null,
+        cells: [{ id: 'main', type: 'code', source: 'print(0)' }],
+        inputs: [],
+        outputs: [{ name: 'totals' }],
+        packages: [],
+        // TOKEN is a secret by now.
+        variables: { REGION: 'EU', TOKEN: 'was one' },
+        secretNames: [],
+        schedule: null,
+      };
+      const restoring = (variables: object) => {
+        const all = setup('ann', row({ variables: { REGION: 'US' } }));
+        all.prisma.workflowVersion.findMany.mockResolvedValue([
+          { revision: 1, changes: [], snapshot: { ...snapshot, variables } },
+        ]);
+        return all;
+      };
+      const person = restoring({ REGION: 'EU' });
+      await person.service.restore('w-1', 1, { revision: 3 });
+      expect(person.update().data.variables).toEqual({ REGION: 'EU' });
+
+      const agent = restoring(snapshot.variables);
+      await agent.service.restore(
+        'w-1',
+        1,
+        { revision: 3 },
+        { keepVariables: true },
+      );
+      expect(agent.update().data.variables).toEqual({ REGION: 'US' });
+      expect(agent.kept()[0].changes).toEqual([
+        { what: 'cell', change: 'changed', name: 'main' },
+      ]);
+    });
+
+    it('saves a new time for a schedule that is off', async () => {
+      const off = {
+        scheduleEnabled: false,
+        scheduleCron: '0 6 * * *',
+        scheduleTimezone: 'UTC',
+      };
+      const { service, update, kept } = setup('ann', row(off));
+      await service.update('w-1', { revision: 3, scheduleCron: '0 7 * * *' });
+      expect(update().data).toMatchObject({ scheduleCron: '0 7 * * *' });
+      expect(kept()[0].changes).toEqual([
+        { what: 'schedule', change: 'changed' },
+      ]);
+
+      // Off as before, with nothing planned: that is no change.
+      const never = setup();
+      await never.service.update('w-1', {
+        revision: 3,
+        ...off,
+        scheduleCron: null,
+      });
+      expect(never.kept()).toEqual([]);
+
+      const turnedOff = setup('ann', row({ ...off, scheduleEnabled: true }));
+      await turnedOff.service.update('w-1', {
+        revision: 3,
+        scheduleEnabled: false,
+      });
+      expect(turnedOff.kept()[0].changes).toEqual([
+        { what: 'schedule', change: 'removed' },
+      ]);
+    });
+
     it('lets only the owner restore, annotate or let agents in', async () => {
       const { service, prisma } = setup('ben');
       for (const attempt of [

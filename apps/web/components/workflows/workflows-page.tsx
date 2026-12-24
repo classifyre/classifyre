@@ -35,12 +35,12 @@ import {
   LAST_RUN_FILTERS,
   listWorkflows,
   readWorkflowQuery,
+  WORKFLOW_PAGE_SIZES,
   type WorkflowSort,
 } from "@/lib/workflow-list";
 import { LoadFailed } from "./load-failed";
 import { WorkflowsTable } from "./workflows-table";
 
-const PAGE_SIZES = [20, 50, 100];
 const ALL = "all";
 const CONTROL = "h-9 rounded-[4px] border-2 border-border";
 
@@ -128,24 +128,28 @@ export function WorkflowsPage() {
   );
 }
 
-/** Search, filters and order are in the address, so a link opens the same list. */
+/** Search, filters, order and page are in the address, so a link opens the same list. */
 function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
   const { t } = useTranslation();
   const { searchParams, setParams } = useUrlParams();
+  /** Another question, or another order of its answer, starts on page one. */
+  const ask = React.useCallback(
+    (updates: Parameters<typeof setParams>[0]) =>
+      setParams({ ...updates, page: null }),
+    [setParams],
+  );
   const query = React.useMemo(
     () => readWorkflowQuery(searchParams),
     [searchParams],
   );
   const [search, setSearch] = React.useState(query.search);
-  const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(String(PAGE_SIZES[0]));
 
   // Typing narrows at once; the address follows when it pauses.
   React.useEffect(() => {
     if (search === query.search) return;
-    const timer = setTimeout(() => setParams({ q: search || null }), 300);
+    const timer = setTimeout(() => ask({ q: search || null }), 300);
     return () => clearTimeout(timer);
-  }, [search, query.search, setParams]);
+  }, [search, query.search, ask]);
 
   // Back and forward change the address without the box.
   const asked = React.useRef(query.search);
@@ -159,17 +163,11 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
     () => listWorkflows(workflows, { ...query, search }),
     [workflows, query, search],
   );
-  // A new question starts on its first page.
-  React.useEffect(() => setPage(1), [query, search, pageSize]);
-
   const owners = React.useMemo(
     () =>
       [
         ...new Map(
-          workflows.map(({ owner, mine }) => [
-            owner.ref,
-            { ...owner, mine },
-          ]),
+          workflows.map(({ owner, mine }) => [owner.ref, { ...owner, mine }]),
         ).values(),
       ].sort(
         (a, b) =>
@@ -179,8 +177,10 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
     [workflows],
   );
 
-  const size = Number(pageSize);
-  const totalPages = Math.max(1, Math.ceil(shown.length / size));
+  const { pageSize } = query;
+  const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+  // What was just typed is not in the address yet.
+  const page = search === query.search ? query.page : 1;
   const current = Math.min(page, totalPages);
 
   const onSort = (sort: WorkflowSort) => {
@@ -190,7 +190,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         : query.order === "asc"
           ? "desc"
           : "asc";
-    setParams({
+    ask({
       sort: sort === "updated" ? null : sort,
       order: order === defaultWorkflowOrder(sort) ? null : order,
     });
@@ -207,7 +207,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         />
         <MultiSelect
           values={query.lastRun}
-          onValuesChange={(status) => setParams({ status })}
+          onValuesChange={(status) => ask({ status })}
         >
           <MultiSelectTrigger
             className={`${CONTROL} w-[180px]`}
@@ -230,7 +230,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         <Select
           value={query.schedule ?? ALL}
           onValueChange={(next) =>
-            setParams({ schedule: next === ALL ? null : next })
+            ask({ schedule: next === ALL ? null : next })
           }
         >
           <SelectTrigger
@@ -241,7 +241,9 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{t("workflows.filters.anySchedule")}</SelectItem>
+            <SelectItem value={ALL}>
+              {t("workflows.filters.anySchedule")}
+            </SelectItem>
             <SelectItem value="scheduled">
               {t("workflows.filters.scheduled")}
             </SelectItem>
@@ -250,7 +252,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         </Select>
         <MultiSelect
           values={query.owners}
-          onValuesChange={(owner) => setParams({ owner })}
+          onValuesChange={(owner) => ask({ owner })}
         >
           <MultiSelectTrigger
             className={`${CONTROL} w-[180px]`}
@@ -284,7 +286,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
             className="h-9"
             onClick={() => {
               setSearch("");
-              setParams({ q: null, status: null, schedule: null, owner: null });
+              ask({ q: null, status: null, schedule: null, owner: null });
             }}
             data-testid="workflow-filter-clear"
           >
@@ -301,7 +303,7 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         />
       ) : (
         <WorkflowsTable
-          workflows={shown.slice((current - 1) * size, current * size)}
+          workflows={shown.slice((current - 1) * pageSize, current * pageSize)}
           sort={query.sort}
           order={query.order}
           onSort={onSort}
@@ -311,10 +313,16 @@ function WorkflowList({ workflows }: { workflows: WorkflowDto[] }) {
         page={current}
         totalPages={totalPages}
         total={shown.length}
-        pageSize={pageSize}
-        pageSizeOptions={PAGE_SIZES}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        pageSize={String(pageSize)}
+        pageSizeOptions={WORKFLOW_PAGE_SIZES}
+        onPageChange={(next) =>
+          setParams({ page: next === 1 ? null : String(next) })
+        }
+        onPageSizeChange={(next) =>
+          ask({
+            pageSize: next === String(WORKFLOW_PAGE_SIZES[0]) ? null : next,
+          })
+        }
         totalLabel={shown.length.toLocaleString()}
         emptyLabel="0"
       />

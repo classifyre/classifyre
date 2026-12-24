@@ -1,3 +1,4 @@
+import type { TenantMcpTokenDto } from "@workspace/api-client";
 import type { TranslationKey } from "@/i18n";
 
 /** The agents people connect, the ones that need least explaining first. */
@@ -15,8 +16,6 @@ export interface SetupStep {
   /** What to do with the text below. */
   label: TranslationKey;
   text: string;
-  /** Holds the token, so it is masked on screen. */
-  secret?: boolean;
 }
 
 /** Where a client keeps the token when it reads it from the environment. */
@@ -37,7 +36,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.terminal",
           text: `claude mcp add --transport http ${SERVER} ${url} --header "Authorization: Bearer ${token}"`,
-          secret: true,
         },
       ];
     case "codex":
@@ -49,7 +47,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.environment",
           text: `export ${TOKEN_VAR}="${token}"`,
-          secret: true,
         },
       ];
     case "copilot":
@@ -73,7 +70,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.environment",
           text: `export ${TOKEN_VAR}="${token}"`,
-          secret: true,
         },
       ];
     case "claude":
@@ -82,7 +78,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.claudeKey",
           text: token,
-          secret: true,
         },
       ];
     case "copilotStudio":
@@ -91,7 +86,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.studioKey",
           text: `Bearer ${token}`,
-          secret: true,
         },
       ];
     case "other":
@@ -100,7 +94,6 @@ export function setupSteps(
         {
           label: "workflows.agent.setup.otherHeader",
           text: `Authorization: Bearer ${token}`,
-          secret: true,
         },
       ];
   }
@@ -121,7 +114,33 @@ export function isLocalAddress(url: string): boolean {
   );
 }
 
-/** The text with the token's middle left out, for the screen. */
-export function masked(text: string, token: string): string {
-  return token ? text.replace(token, `${token.slice(0, 8)}…`) : text;
+type Connection = Pick<
+  TenantMcpTokenDto,
+  "mine" | "isActive" | "workspaceIds" | "lastUsedAt" | "createdAt"
+>;
+
+/** Whether a token opens a workspace; one without a list opens them all. */
+export const reachesWorkspace = (
+  token: Pick<Connection, "workspaceIds">,
+  workspaceId: string,
+): boolean => !token.workspaceIds || token.workspaceIds.includes(workspaceId);
+
+/**
+ * The connections somebody can go on using for a workspace: their own working
+ * ones, those that reach it first, then the last used.
+ */
+export function usableConnections<T extends Connection>(
+  tokens: readonly T[],
+  workspaceId: string,
+): T[] {
+  const time = (token: T) => (token.lastUsedAt ?? token.createdAt).getTime();
+  return tokens
+    .filter((token) => token.mine && token.isActive)
+    .sort(
+      (a, b) =>
+        Number(reachesWorkspace(b, workspaceId)) -
+          Number(reachesWorkspace(a, workspaceId)) ||
+        Number(Boolean(b.lastUsedAt)) - Number(Boolean(a.lastUsedAt)) ||
+        time(b) - time(a),
+    );
 }

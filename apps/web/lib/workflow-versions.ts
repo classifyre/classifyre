@@ -3,6 +3,7 @@ import type {
   WorkflowDetailDto,
   WorkflowSnapshotDto,
 } from "@workspace/api-client";
+import { isReordered, packageName } from "@workspace/schemas/workflow-versions";
 import type { NotebookCell } from "@/lib/notebook-cells";
 import { diffCount, diffLines, type DiffLine } from "@/lib/line-diff";
 import { cellTitle } from "@/lib/notebook-outline";
@@ -65,8 +66,13 @@ export function snapshotOfWorkflow(workflow: WorkflowDetailDto): Snapshot {
   } as Snapshot;
 }
 
-const packageName = (text: string) =>
-  /^[A-Za-z0-9._-]+/.exec(text)?.[0] ?? text;
+/**
+ * What restoring a version would leave: the version, with the secrets and the
+ * schedule of today, which a restore does not touch.
+ */
+export function afterRestoring(version: Snapshot, now: Snapshot): Snapshot {
+  return { ...version, secretNames: now.secretNames, schedule: now.schedule };
+}
 
 /** Everything of a snapshot beside its cells, as text by name. */
 function partsOf(
@@ -150,12 +156,6 @@ export function compareSnapshots(
     if (!now.has(cell.id)) add(cell, "removed", cell.source, "");
   }
 
-  const kept = (list: Snapshot["cells"], other: Map<string, unknown>) =>
-    list
-      .filter((cell) => other.has(cell.id))
-      .map((cell) => cell.id)
-      .join("\n");
-
   const was = partsOf(before, tableName);
   const is = partsOf(after, tableName);
   const parts: PartDiff[] = [];
@@ -176,8 +176,7 @@ export function compareSnapshots(
 
   return {
     cells,
-    reordered:
-      before !== null && kept(before.cells, now) !== kept(after.cells, old),
+    reordered: before !== null && isReordered(before.cells, after.cells),
     parts,
   };
 }

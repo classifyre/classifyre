@@ -1,4 +1,5 @@
 import type { Workflow } from '@prisma/client';
+import { isReordered, packageName } from '@workspace/schemas/workflow-versions';
 import type {
   WorkflowCell,
   WorkflowDefinition,
@@ -99,9 +100,6 @@ const by = <T>(
   key: (entry: T) => string,
   value: (entry: T) => string,
 ) => new Map(entries.map((entry) => [key(entry), value(entry)]));
-/** `humanize==4.9` is the package `humanize`, asking for `==4.9`. */
-const packageName = (text: string) =>
-  /^[A-Za-z0-9._-]+/.exec(text)?.[0].toLowerCase() ?? text;
 
 export function changesBetween(
   before: WorkflowSnapshot,
@@ -121,14 +119,7 @@ export function changesBetween(
       (cell) => `${cell.type}\n${cell.source}`,
     );
   changes.push(...named('cell', cells(before), cells(after)));
-  const kept = (own: WorkflowSnapshot, other: WorkflowSnapshot) => {
-    const there = new Set(other.cells.map((cell) => cell.id));
-    return own.cells
-      .map((cell) => cell.id)
-      .filter((id) => there.has(id))
-      .join('\n');
-  };
-  if (kept(before, after) !== kept(after, before)) {
+  if (isReordered(before.cells, after.cells)) {
     changes.push({ what: 'order', change: 'changed' });
   }
   const inputs = (snapshot: WorkflowSnapshot) =>

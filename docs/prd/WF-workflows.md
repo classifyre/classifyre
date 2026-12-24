@@ -92,12 +92,12 @@ The proposal says what was checked: **test run passed** with the result's column
 
 ## 6a. Versions
 
-Every save is kept in `workflow_versions`: the workflow as it was, who saved it and through what (`user:<id>@mcp:<token>` for an agent), when, what changed in words, and an optional note. The code asks for no commit: saving is enough. A save that changes nothing makes no version.
+Every save is kept in `workflow_versions`: the workflow as it was, who saved it and through what (`user:<id>@mcp:<token>` for an agent), when, what changed in words, and an optional note, which its owner can also write or correct later. The code asks for no commit: saving is enough. A save that changes nothing makes no version.
 
 - A version holds everything but secret values. A secret is named when it was added, changed or removed.
-- **Comparing** happens in the browser, line by line per cell, with the version before or with what is stored now ("what restoring would change").
-- **Restoring** saves the old state as a new version, so nothing is lost. The schedule and the secrets stay as they are now, because both act by themselves.
-- A run names its version. Taking over is a version too.
+- **Comparing** happens in the browser, line by line per cell, with the version before or with what is stored now ("what restoring would change"). The second leaves out what restoring leaves alone. What counts as the same package or the same order is shared with the API (`packages/schemas/src/workflow-versions.ts`).
+- **Restoring** saves the old state as a new version, so nothing is lost. The schedule and the secrets stay as they are now, because both act by themselves. An agent that restores leaves the variables too (§6b, rule 3) and is told which ones differ.
+- A run names its version. Taking over is a version too, and so is a new time for a schedule that is off.
 - Workflows from before this got one version without a person when the table was created.
 
 ## 6b. Agents over MCP
@@ -109,18 +109,18 @@ Many people do not write code any more; they have an agent that does. Beside the
 **The rules:**
 
 1. The agent acts as the person whose token it uses, through the same service as the page. Only the owner's agent changes or runs anything.
-2. Even then only in a workflow where the owner switched on **Agents may edit and run this workflow**. It is off at first, on in a workflow the agent created itself, and off again after a take-over. Without it an agent only reads the definition, not what cells printed. The reason: the agent's code runs with the owner's rights, secrets and schedule.
-3. An agent cannot set variables, secrets or the schedule, delete, take over, or flip that switch.
+2. Even then only in a workflow where the owner switched on **Agents may edit and run this workflow**. It is off until the owner connects an agent: the panel shows it switched on and saves that with the first step (create a token, choose a connection, copy the prompt), so opening the panel alone lets nobody in. It is on in a workflow the agent created itself, and off again after a take-over. Without it an agent only reads the definition, not what cells printed. The reason: the agent's code runs with the owner's rights, secrets and schedule.
+3. An agent cannot set variables, secrets or the schedule, not even by restoring a version, delete, take over, or flip that switch.
 4. Automated agents, which nobody watches, never get the changing tools (`AGENT_HARD_BLOCKED_TOOLS`).
-5. Every call is in the activity log with the person and the token; a change also with the versions, what changed and the agent's note.
+5. Every call that went through is in the activity log with the person and the token, reads included; a change also with the versions, what changed and the agent's note. The workflow's **Activity** tab shows its own.
 
 **The page** asks every 4 seconds, while it is visible, whether something happened (`GET /workflows/:id/state`). A new version is shown at once, with the changed cells marked; when the person has unsaved changes it waits for their decision instead. An agent's test or run is followed like the person's own.
 
-**Connecting:** the panel creates a token that reaches this workspace only, shows the setup for the chosen client, and gives a prompt with the workflow's id to paste. Checked against the clients' documentation on 2026-12-24: [Claude Code](https://code.claude.com/docs/en/mcp), [Codex](https://learn.chatgpt.com/docs/extend/mcp), [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), [Claude connectors](https://support.claude.com/en/articles/11175166), [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-existing-server-to-agent). ChatGPT in the browser has no way to send a token, so it cannot connect until Classifyre's MCP server supports OAuth. Copilot Studio was not tried: whether it adds "Bearer" itself is not documented.
+**Connecting:** the panel starts with a new connection: it creates a token that reaches this workspace only, shows it once, in full, and the setup for the chosen client with the token filled in. Somebody who has connected an agent before can choose that connection instead: there is nothing to paste again, and one that does not reach this workspace yet is let in with one click. Tokens are stored as hashes, so an old one cannot be shown. Then the panel gives a prompt with the workflow's id to paste. Checked against the clients' documentation on 2026-12-24: [Claude Code](https://code.claude.com/docs/en/mcp), [Codex](https://learn.chatgpt.com/docs/extend/mcp), [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), [Claude connectors](https://support.claude.com/en/articles/11175166), [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-existing-server-to-agent). ChatGPT in the browser has no way to send a token, so it cannot connect until Classifyre's MCP server supports OAuth. Copilot Studio was not tried: whether it adds "Bearer" itself is not documented.
 
 ## 6c. The notebook
 
-Learned from JupyterLab and Databricks: a cell is either written in or selected, and the same keys work (Shift+Enter, Ctrl/Cmd+Enter, A, B, D D, M, Y). Beyond that: how each cell went and how long it took, a table of contents with those states, a jump to the failed cell, folding of code and output, undo of a deleted cell, and a note when an output is older than its code. There is no kernel: running a cell runs the ones above it in a fresh process, and the notebook says so. The same cells are used for custom sources and code detectors.
+Learned from JupyterLab and Databricks: a cell is either written in or selected, and the same keys work (Shift+Enter, Ctrl/Cmd+Enter, A, B, D D, M, Y). Beyond that: how each cell went and how long it took, a table of contents with those states, a jump to the failed cell, folding of code and output, undo of a deleted cell, and a note when an output is older than its code. There is no kernel: running a cell runs the ones above it in a fresh process, and the notebook says so above its cells. The same cells are used for custom sources and code detectors.
 
 ## 7. Security
 

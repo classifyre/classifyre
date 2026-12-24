@@ -386,16 +386,21 @@ export class WorkflowsService {
   /**
    * Put back an earlier version, as a new one: nothing in between is lost.
    * Its schedule and secrets are left as they are now, since both act on
-   * their own (a schedule runs, a secret opens something).
+   * their own (a schedule runs, a secret opens something). So are the
+   * variables with `keepVariables`: for an agent, which may not set them.
    */
   async restore(
     id: string,
     revision: number,
     dto: { revision: number },
+    { keepVariables = false } = {},
   ): Promise<WorkflowDetailDto> {
     const workflow = await this.owned(id);
     const { snapshot } = await this.getVersion(id, revision);
-    const definition = workflowDefinition(snapshot);
+    const definition = workflowDefinition({
+      ...snapshot,
+      ...(keepVariables ? { variables: workflow.variables } : {}),
+    });
     const secrets = workflow.secrets as Record<string, string>;
     const both = Object.keys(definition.variables).filter(
       (name) => name in secrets,
@@ -441,10 +446,12 @@ export class WorkflowsService {
   ): Promise<WorkflowDetailDto> {
     const { id } = workflow;
     const after = { ...workflow, ...data } as Workflow;
-    const changes = [
-      ...changesBetween(snapshotOf(workflow), snapshotOf(after)),
-      ...alsoChanged,
-    ];
+    const [was, is] = [snapshotOf(workflow), snapshotOf(after)];
+    const changes = [...changesBetween(was, is), ...alsoChanged];
+    // A schedule that is off is in neither, but its new time is a change.
+    if ('scheduleSetAt' in data && !was.schedule && !is.schedule) {
+      changes.push({ what: 'schedule', change: 'changed' });
+    }
     if (revision === workflow.revision && !changes.length) return this.get(id);
     await this.prisma.$transaction(async (tx) => {
       const saved = await tx.workflow.updateMany({
@@ -595,7 +602,7 @@ export class WorkflowsService {
     const same =
       enabled === workflow.scheduleEnabled &&
       cron === workflow.scheduleCron &&
-      zone === workflow.scheduleTimezone;
+      zone === (workflow.scheduleTimezone ?? DEFAULT_SCHEDULE_TIMEZONE);
     return same
       ? {}
       : {

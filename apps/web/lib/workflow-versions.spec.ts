@@ -1,5 +1,9 @@
 import type { WorkflowSnapshotDto } from "@workspace/api-client";
-import { compareSnapshots, summarize } from "./workflow-versions";
+import {
+  afterRestoring,
+  compareSnapshots,
+  summarize,
+} from "./workflow-versions";
 
 const base = {
   name: "Totals",
@@ -86,6 +90,37 @@ describe("compareSnapshots", () => {
       },
       { what: "secret", name: "KEY", change: "added" },
       { what: "schedule", change: "added", after: "0 6 * * * (UTC)" },
+    ]);
+  });
+
+  it("takes a package for the same one however it is written, as the API does", () => {
+    expect(
+      compareSnapshots(base, next({ packages: ["Humanize==5.0"] })).parts,
+    ).toEqual([
+      {
+        what: "package",
+        name: "humanize",
+        change: "changed",
+        before: "humanize==4.9",
+        after: "Humanize==5.0",
+      },
+    ]);
+  });
+
+  it("shows what restoring changes: not the secrets, nor the schedule", () => {
+    const now = next({
+      variables: { REGION: "US" },
+      secretNames: ["KEY"],
+      schedule: { cron: "0 6 * * *", timezone: "UTC" },
+    });
+    expect(compareSnapshots(now, afterRestoring(base, now)).parts).toEqual([
+      {
+        what: "variable",
+        name: "REGION",
+        change: "changed",
+        before: "US",
+        after: "EU",
+      },
     ]);
   });
 

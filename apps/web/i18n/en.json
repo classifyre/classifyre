@@ -6570,7 +6570,7 @@
       "enrichment": "Enrichment"
     },
     "exportPython": "Download workflow.py",
-    "replayNote": "Running a cell re-runs every cell above it, because there is no persistent kernel.",
+    "replayNote": "Running a cell runs the ones above it too, in a fresh process. Nothing stays in memory between runs.",
     "sideEffectWarning": "Cells above the one you run are re-executed. Keep anything that sends, writes or deletes out of a notebook.",
     "contract": {
       "title": "This notebook is not a complete connector yet",
@@ -10102,7 +10102,8 @@
       "token": "Get a personal token",
       "docs": "How to connect an agent",
       "copy": "Copy: {{label}}",
-      "copied": "Copied"
+      "copied": "Copied",
+      "copyFailed": "Could not copy"
     },
     "productAccess": "Open it on the Access tab"
   },
@@ -10319,9 +10320,9 @@
       "allow": "Let agents in",
       "allowLabel": "Agents may edit and run this workflow",
       "allowHint": "Only agents using your own token. They work with your rights: their code can use this workflow's secrets, and they see what cells print. They cannot change secrets, variables or the schedule. Every change is kept as a version and listed under Activity.",
+      "allowPending": "Saved when you create a token, choose a connection or copy the prompt.",
       "allowFailed": "Could not change it",
       "connect": "Connect it, once",
-      "connected": "Connected: {{name}}, last call {{when}}",
       "which": "Your agent",
       "clients": {
         "claudeCode": "Claude Code",
@@ -10341,9 +10342,20 @@
       },
       "notReachable": "This agent calls from its maker's servers. They cannot reach this address, which only exists in your own network.",
       "mcpOff": "MCP is off in this workspace, so no agent can connect. An administrator switches it on under",
-      "createToken": "Create token and show the setup",
-      "tokenHint": "Already connected? Go on with the next step. The token is yours alone and only reaches this workspace.",
-      "tokenOnce": "Copy it now: the token is not shown again. You can revoke it any time under MCP connections in your account.",
+      "createToken": "Create token",
+      "connection": "Connection",
+      "new": "New connection",
+      "existing": "Use an existing one",
+      "noneExisting": "You have no connection yet",
+      "token": "Your token",
+      "called": "Connected: your agent made its first call",
+      "lastCall": "Last call {{when}}",
+      "elsewhere": "does not reach this workspace yet",
+      "ready": "Nothing to set up: this agent can work here. Go on with the next step.",
+      "letIn": "Let {{name}} reach this workspace",
+      "existingHint": "Its token cannot be shown again. For another agent or computer, make a new connection.",
+      "tokenHint": "The token is yours alone and only reaches this workspace.",
+      "tokenOnce": "Copy it now: it is not shown again. You can revoke it any time under MCP connections in your account.",
       "waiting": "Waiting for the first call from your agent",
       "setup": {
         "terminal": "Run in a terminal",
@@ -10361,14 +10373,13 @@
       "wish": "What should the workflow do?",
       "wishPlaceholder": "One row per customer with their number of orders and total revenue in the last 12 months.",
       "prompt": {
-        "label": "Paste this into your agent",
+        "copy": "Copy prompt",
+        "show": "Show what is copied",
         "intro": "Work on the Classifyre workflow \"{{name}}\" (workflowId {{id}}, workspace \"{{workspace}}\") through the classifyre MCP server.",
         "wish": "Look at what it does today and suggest what to improve. Ask me before you change anything.",
         "how": "First call get_workflow_guide and get_workflow. Save with update_workflow and a short note, then run test_workflow and correct the code until the test passes. Do not call run_workflow, which publishes the result, unless I ask for it."
       },
-      "watch": "Leave this page open: changes and test results show up in the notebook as the agent works.",
-      "copy": "Copy",
-      "copyFailed": "Could not copy"
+      "watch": "Leave this page open: changes and test results show up in the notebook as the agent works."
     }
   }
 }

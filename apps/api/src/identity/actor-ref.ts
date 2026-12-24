@@ -55,6 +55,13 @@ export function personOf(ref: string | null | undefined): string | null {
   return parsed.kind === 'user' ? `user:${parsed.id}` : ref;
 }
 
+/** The Keycloak id in a person's reference, whatever they act through; null for anyone else. */
+export function subOf(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  const { kind, id } = parseActorRef(ref);
+  return kind === 'user' ? id : null;
+}
+
 export const mcpTokenRef = (tokenId: string) => `mcp:${tokenId}`;
 export const sqlConnectionRef = (sub: string, connectionId: string) =>
   `user:${sub}@sql:${connectionId}`;

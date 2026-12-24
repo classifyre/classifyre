@@ -24,6 +24,8 @@ export const LAST_RUN_FILTERS = [
 ] as const;
 export type LastRunFilter = (typeof LAST_RUN_FILTERS)[number];
 
+export const WORKFLOW_PAGE_SIZES = [20, 50, 100];
+
 export type ScheduleFilter = "scheduled" | "manual";
 
 export interface WorkflowListQuery {
@@ -34,6 +36,9 @@ export interface WorkflowListQuery {
   owners: string[];
   sort: WorkflowSort;
   order: SortOrder;
+  /** From 1; it may be past the end when the list got shorter. */
+  page: number;
+  pageSize: number;
 }
 
 type Listed = Pick<
@@ -62,6 +67,8 @@ export function readWorkflowQuery(
   const order = params.get("order");
   const schedule = params.get("schedule");
   const wanted = params.getAll("status");
+  const page = Number(params.get("page"));
+  const pageSize = Number(params.get("pageSize"));
   return {
     search: params.get("q") ?? "",
     lastRun: LAST_RUN_FILTERS.filter((one) => wanted.includes(one)),
@@ -71,6 +78,10 @@ export function readWorkflowQuery(
     sort,
     order:
       order === "asc" || order === "desc" ? order : defaultWorkflowOrder(sort),
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+    pageSize: WORKFLOW_PAGE_SIZES.includes(pageSize)
+      ? pageSize
+      : WORKFLOW_PAGE_SIZES[0]!,
   };
 }
 

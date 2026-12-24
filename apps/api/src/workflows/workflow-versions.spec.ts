@@ -39,6 +39,10 @@ describe('changesBetween', () => {
     expect(change({ packages: ['humanize==5.0', 'polars'] })).toBe(
       'package humanize changed, package polars added',
     );
+    // pip takes both for the same package.
+    expect(change({ packages: ['Humanize==4.9'] })).toBe(
+      'package humanize changed',
+    );
     expect(change({ variables: {} })).toBe('variable REGION removed');
     expect(change({ secretNames: ['KEY'] })).toBe(
       'secret KEY added, secret TOKEN removed',

@@ -87,6 +87,23 @@ describe("the list of workflows", () => {
     expect(names(address)).toEqual(expected);
   });
 
+  it("opens the page an address names, and the first for nonsense", () => {
+    const paging = (address: string) => {
+      const { page, pageSize } = readWorkflowQuery(
+        new URLSearchParams(address),
+      );
+      return [page, pageSize];
+    };
+    expect(paging("")).toEqual([1, 20]);
+    expect(paging("page=3&pageSize=50")).toEqual([3, 50]);
+    expect(paging("page=0&pageSize=7")).toEqual([1, 20]);
+    expect(paging("page=1.5&pageSize=x")).toEqual([1, 20]);
+    // Another page is no filter to clear.
+    expect(
+      isWorkflowQueryNarrowed(readWorkflowQuery(new URLSearchParams("page=2"))),
+    ).toBe(false);
+  });
+
   it("ignores what an address makes up", () => {
     expect(names("sort=price&order=up&status=LATE&schedule=x")).toEqual(
       names(""),

@@ -201,6 +201,36 @@ describe('WorkflowAgentService', () => {
     expect(workflows.update).not.toHaveBeenCalled();
   });
 
+  it('restores without the variables, and names those that differ', async () => {
+    const { agent, workflows } = setup(
+      detail({ variables: { REGION: 'US', NEW: 'x', SAME: '1' } }),
+    );
+    workflows.getVersion.mockResolvedValue({
+      revision: 1,
+      snapshot: { cells: [], variables: { REGION: 'EU', SAME: '1' } },
+      previous: null,
+    } as never);
+    const restored = await agent.restore('w-1', 1, 3);
+    expect(workflows.restore).toHaveBeenCalledWith(
+      'w-1',
+      1,
+      { revision: 3 },
+      { keepVariables: true },
+    );
+    expect(restored).toMatchObject({
+      revision: 4,
+      variablesNotRestored: ['REGION', 'NEW'],
+    });
+    expect(JSON.stringify(restored)).not.toMatch(/"(EU|US)"/);
+
+    const same = setup();
+    expect(await same.agent.restore('w-1', 3, 3)).toEqual({
+      workflowId: 'w-1',
+      revision: 4,
+      restoredFrom: 3,
+    });
+  });
+
   it('answers a test with what was written and printed', async () => {
     const { agent } = setup();
     expect(await agent.start('w-1', 'TEST', {})).toMatchObject({

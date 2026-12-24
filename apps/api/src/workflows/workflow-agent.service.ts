@@ -255,13 +255,31 @@ export class WorkflowAgentService {
   }
 
   async restore(workflowId: string, version: number, revision: number) {
-    await this.editable(workflowId);
+    const workflow = await this.editable(workflowId);
+    const { snapshot } = await this.workflows.getVersion(workflowId, version);
     const { id, revision: now } = await this.workflows.restore(
       workflowId,
       version,
       { revision },
+      { keepVariables: true },
     );
-    return { workflowId: id, revision: now, restoredFrom: version };
+    const others = [
+      ...new Set([
+        ...Object.keys(snapshot.variables),
+        ...Object.keys(workflow.variables),
+      ]),
+    ].filter((name) => snapshot.variables[name] !== workflow.variables[name]);
+    return {
+      workflowId: id,
+      revision: now,
+      restoredFrom: version,
+      ...(others.length
+        ? {
+            variablesNotRestored: others,
+            next: 'These variables were different in that version and stay as they are now. Ask the person to set them under Settings if the code needs the old ones.',
+          }
+        : {}),
+    };
   }
 
   // -- helpers ---------------------------------------------------------------
