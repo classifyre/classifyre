@@ -1,1 +1,0 @@
-The sign-in pages have a new, calmer look that matches classifyre.com: a plain white card with larger fields and buttons, in front of a dimmed production line. If you belong to several organizations, they are now listed one below the other.

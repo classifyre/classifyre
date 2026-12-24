@@ -1,1 +1,0 @@
-Workflows can now run their heavy work on your own Spark. Add the Spark once as a source, with its address and token, and choose it in a workflow under "Runs on". Spark only receives masked rows, and only people with access to that source can use it. One input can have up to 1 GB. Spark 4.0 or newer is needed; Databricks uses the same protocol but has not been tested yet.

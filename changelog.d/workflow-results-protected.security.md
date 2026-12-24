@@ -1,1 +1,0 @@
-The tables of a workflow can now only be scanned from the workflow, by its owner. Changing many sources at once no longer reaches them. A Spark source with a token but without TLS is refused when you save it, and a new network policy for jobs (`networkPolicy.cliJobs`) can block addresses such as the metadata service of your cloud.

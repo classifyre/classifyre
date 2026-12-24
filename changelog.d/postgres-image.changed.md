@@ -1,1 +1,0 @@
-The Helm chart now uses Classifyre's own signed `classifyre/postgres` image (PostgreSQL 18 + pgvector 1.0) for both the embedded database and the SQL catalog sidecar, and automatically updates existing pgvector extensions on startup. Custom `postgres.embedded.image` overrides continue to work unchanged, and external databases on pgvector 0.8 remain supported.

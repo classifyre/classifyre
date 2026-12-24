@@ -5,6 +5,43 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.1.0] - 2026-12-24
+
+### Added
+
+- Added opt-in automated PostgreSQL major-version upgrades using `pg_upgrade` (copy and `--link` modes, preserving the old data directory) for both the Helm chart (`postgres.embedded.majorUpgrade.enabled=true`) and the all-in-one `upgrade` command.
+- Let the AI agent you already use write your workflows. Connect Claude Code, ChatGPT Codex, GitHub Copilot or another MCP client from the workflow page, or go on with a connection you already have: it edits the notebook, tests it and corrects itself, with your rights and masks. You watch every change live, and all of it is in the activity log.
+- A chat beside the workflow notebook finds tables you may query, writes the code and tests it before showing it to you. Each proposal says whether its test passed. It needs a provider for in-app AI in the settings.
+- Workflows can now read and write tables of up to 5 GB, far beyond the earlier limit of 256 MB. An admin decides how many rows a workflow may read, under Settings, in "SQL over tables"; until then the limit for exports applies. `ctx.open` gives code a table on disk, so it can be larger than memory, and `ctx.write` takes results from DuckDB or polars piece by piece. Data stays masked on the way, and the copies are deleted when the run ends.
+- Workflows now wait for a free place instead of all starting at once, so many schedules at the same hour no longer take the memory of the whole installation. Set how many may run with `MAX_CONCURRENT_WORKFLOWS`, and per workspace with `MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE`. Tests are counted apart, runs you start yourself go before scheduled ones, and the page says when a run is waiting.
+- The tables a workflow builds can now be scanned with the detectors you choose, including your own, and scanned again at any time without running the workflow. Personal data and secrets are always looked for. The page of a Spark source shows everything that was built on it: the tables, their scans and findings, and the tables they came from.
+- Workflows can now run their heavy work on your own Spark. Add the Spark once as a source, with its address and token, and choose it in a workflow under "Runs on". Spark only receives masked rows, and only people with access to that source can use it. One input can have up to 1 GB. Spark 4.0 or newer is needed; Databricks uses the same protocol but has not been tested yet.
+- Every save of a workflow is now kept as a version. You see who changed what and when, compare the code line by line, and restore an earlier version with one click.
+- Workflows are new: write Python in Classifyre that reads the tables you may query and builds new ones. A workflow runs with your rights and reads masked columns masked, on a schedule if you like, and its results are checked for personal data before anyone can open them. Results need object storage on Kubernetes.
+
+### Changed
+
+- Notebooks work with the keyboard shortcuts known from Jupyter and Databricks. They show how each cell went and how long it took, take you to the failed cell, fold code and output, and bring back a deleted cell.
+- The app now uses one name for each thing, in English and German. "Discover Assets" is "Assets". Inquiries and inquiry watches are "Watches" ("Beobachtungen"). A scan of a source is always a "Scan", no longer a run or runner. "Severity" is "Priority" everywhere. Addresses, the API, event names and tool names for AI assistants stay the same, so links and integrations keep working.
+- The Helm chart now uses Classifyre's own signed `classifyre/postgres` image (PostgreSQL 18 + pgvector 1.0) for both the embedded database and the SQL catalog sidecar, and automatically updates existing pgvector extensions on startup. Custom `postgres.embedded.image` overrides continue to work unchanged, and external databases on pgvector 0.8 remain supported.
+- Scans are now part of Sources instead of a separate entry in the sidebar. The Sources page has two cards to switch between your sources and all their scans, and every source has its own Scans tab with a trend and its scan history. You start a scan from its source; "Full rescan" moved to the menu on the source's page. Scan lists can be filtered by status and shared by link, and old links to the Scans page still work.
+- The sign-in pages have a new, calmer look that matches classifyre.com: a plain white card with larger fields and buttons, in front of a dimmed production line. If you belong to several organizations, they are now listed one below the other.
+- The page of a workflow now says what it runs on and links to the assets, findings and connections of the tables it built. The list of sources shows the address and version of a Spark source to people who can change it.
+
+### Fixed
+
+- Breadcrumbs of agents, AI providers and glossary terms now lead to pages that exist. Browser tabs name the Data Product, workflow, detector, agent, term or inquiry watch you have open. Names you give are shown as you wrote them in page headings, no longer in capitals.
+- The in-app AI chat no longer waits up to half an hour when the AI provider stops answering. It asks again after two minutes, then says what went wrong.
+- Installations with many workspaces no longer run out of database connections at regular moments. Scans, queries and workflow runs could fail with "An unexpected database error occurred".
+- Pages show the progress of scans and other news on their own again, without a reload.
+- Deleting a workspace or a tenant now also deletes the tables its workflows built and its scan logs in object storage. Before, only uploaded files were removed.
+
+### Security
+
+- Eliminated fixable high and critical vulnerabilities across Classifyre's database, API, CLI, and all-in-one container images by switching to a hardened `classifyre/postgres` image without `gosu`, updating transitive JavaScript and Python packages, removing `pip` in favor of `uv`, and expanding nightly vulnerability tracking to cover high-severity findings and Keycloak.
+- Code in custom sources, detectors and source augmentations can no longer read the credentials of the scan that runs it, on Kubernetes. Redeploy to apply it. The all-in-one Docker image is not covered yet: there, only let people you trust write notebook code.
+- The tables of a workflow can now only be scanned from the workflow, by its owner. Changing many sources at once no longer reaches them. A Spark source with a token but without TLS is refused when you save it, and a new network policy for jobs (`networkPolicy.cliJobs`) can block addresses such as the metadata service of your cloud.
+
 ## [1.0.3] - 2026-12-23
 
 ### Added

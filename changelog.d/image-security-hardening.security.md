@@ -1,1 +1,0 @@
-Eliminated fixable high and critical vulnerabilities across Classifyre's database, API, CLI, and all-in-one container images by switching to a hardened `classifyre/postgres` image without `gosu`, updating transitive JavaScript and Python packages, removing `pip` in favor of `uv`, and expanding nightly vulnerability tracking to cover high-severity findings and Keycloak.
