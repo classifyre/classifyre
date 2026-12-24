@@ -7,6 +7,9 @@ are written for authors.
 
 from __future__ import annotations
 
+import os
+import re
+import shutil
 import sys
 import tempfile
 import types
@@ -29,6 +32,8 @@ GROUP_BYTES = 128 * 1024 * 1024
 #: Of the job's memory, for tables held as Arrow. The rest is for the work on
 #: them: a pandas copy alone is often as large.
 MEMORY_SHARE = 0.5
+#: Folders of a run carry its process, to tell the ones nobody uses any more.
+FOLDER = "workflow-{pid}-"
 
 
 @dataclass
@@ -62,6 +67,7 @@ class WorkflowContext:
         client: WorkflowClient | None = None,
         spark: on_spark.SparkSettings | None = None,
         logger: Callable[[str], None] | None = None,
+        max_table_bytes: int | None = None,
     ) -> None:
         self._inputs = list(inputs)
         self._outputs = list(outputs)
@@ -76,8 +82,11 @@ class WorkflowContext:
         self._logger = logger or print
         self._cache: dict[str, Any] = {}
         self._files: dict[str, Path] = {}
+        self._max_table_bytes = max_table_bytes
         #: Rows read so far; deleted with the context.
         self._folder: tempfile.TemporaryDirectory[str] | None = None
+        #: Of the output being written, for a run that is stopped meanwhile.
+        self._writing: tempfile.TemporaryDirectory[str] | None = None
         #: Bytes of the tables ``ctx.read`` and ``ctx.sql`` hold in memory.
         self._held = 0
         self._written: dict[str, WrittenOutput] = {}
@@ -188,7 +197,8 @@ class WorkflowContext:
         self._require(name, self._outputs, "output")
         if name in self._written:
             raise WorkflowError(f"The output {name!r} was already written in this run.")
-        with tempfile.TemporaryDirectory(prefix="workflow-") as folder:
+        self._writing = _new_folder()
+        with self._writing as folder:
             count: int | None = None
             if on_spark.is_spark_frame(table):
                 if self._kind == "run":
@@ -252,7 +262,15 @@ class WorkflowContext:
     # -- runtime -------------------------------------------------------------
 
     def _close(self) -> None:
-        """End what the run opened elsewhere. Safe to call twice."""
+        """End what the run opened elsewhere, and delete its rows from the disk.
+        Safe to call twice."""
+        folders = (self._folder, self._writing)
+        self._folder = self._writing = None
+        self._files.clear()
+        for folder in folders:
+            if folder is not None:
+                shutil.rmtree(folder.name, ignore_errors=True)
+                folder.cleanup()
         session, self._session = self._session, None
         if session is not None:
             on_spark.close(session)
@@ -276,7 +294,7 @@ class WorkflowContext:
             if self._client is None:
                 raise WorkflowError("Tables can only be read while the workflow runs.")
             if self._folder is None:
-                self._folder = tempfile.TemporaryDirectory(prefix="workflow-")
+                self._folder = _new_folder()
             into = Path(self._folder.name) / f"read-{len(self._files)}"
             self._files[key] = self._client.read(request, into)
         return self._files[key]
@@ -317,7 +335,7 @@ class WorkflowContext:
         if self._client is None:
             raise WorkflowError("Results can only be written while the workflow runs.")
         file = folder / f"{name}.parquet"
-        written.row_count = write_parquet(rows, file)
+        written.row_count = write_parquet(rows, file, self._max_table_bytes)
         self._client.stage(name, file, written.to_dict())
 
 
@@ -331,8 +349,31 @@ def _lookup(values: dict[str, str], what: str, name: str, default: str | None) -
     )
 
 
-def write_parquet(rows: Any, file: Path) -> int:
-    """Write batches as they come, in row groups a reader can skip; count them."""
+def _new_folder() -> tempfile.TemporaryDirectory[str]:
+    return tempfile.TemporaryDirectory(
+        prefix=FOLDER.format(pid=os.getpid()), ignore_cleanup_errors=True
+    )
+
+
+def sweep_folders() -> None:
+    """Delete what runs left that were killed without a chance to clean up. In
+    the all-in-one image they share a disk, which would fill up."""
+    for folder in Path(tempfile.gettempdir()).glob(FOLDER.format(pid="*") + "*"):
+        owner = re.match(FOLDER.format(pid=r"(\d+)"), folder.name)
+        if not owner:
+            continue
+        try:
+            os.kill(int(owner[1]), 0)
+        except ProcessLookupError:
+            shutil.rmtree(folder, ignore_errors=True)
+        except OSError:
+            continue  # Alive, and somebody else's.
+
+
+def write_parquet(rows: Any, file: Path, most: int | None = None) -> int:
+    """Write batches as they come, in row groups a reader can skip; count them.
+    Stops at ``most`` bytes: storage would refuse the file, after it had filled
+    the disk."""
     import pyarrow as pa
     import pyarrow.parquet as pq
 
@@ -348,6 +389,11 @@ def write_parquet(rows: Any, file: Path) -> int:
                     row_group_size=2 * GROUP_ROWS,
                 )
                 waiting.clear()
+                if most is not None and file.stat().st_size > most:
+                    raise WorkflowError(
+                        f"This table is larger than {most // 1_000_000:,} MB as a file, the most "
+                        "one output may be. Write fewer rows or columns, or split it."
+                    )
 
         for batch in rows:
             count += batch.num_rows
@@ -367,8 +413,10 @@ def to_reader(table: Any, name: str, folder: Path) -> Any:
     import pyarrow as pa
     import pyarrow.dataset as ds
 
-    if type(table).__name__ == "LazyFrame" and hasattr(table, "sink_parquet"):
-        # polars writes its own streaming result to disk.
+    if type(table).__name__ == "LazyFrame" and hasattr(table, "collect_batches"):
+        table = _lazy_reader(table)
+    elif type(table).__name__ == "LazyFrame" and hasattr(table, "sink_parquet"):
+        # An older polars streams only to disk, where the rows then lie twice.
         lazy = folder / "lazy.parquet"
         table.sink_parquet(lazy)
         table = ds.dataset(lazy, format="parquet")
@@ -388,6 +436,22 @@ def to_reader(table: Any, name: str, folder: Path) -> Any:
     return pa.RecordBatchReader.from_batches(
         schema,
         (pa.RecordBatch.from_arrays(batch.columns, schema=schema) for batch in reader),
+    )
+
+
+def _lazy_reader(table: Any) -> Any:
+    """The streaming result of a polars LazyFrame, piece by piece."""
+    import pyarrow as pa
+
+    # Of a frame without rows: every piece then has the same types.
+    schema = table.limit(0).collect().to_arrow().schema
+    return pa.RecordBatchReader.from_batches(
+        schema,
+        (
+            batch
+            for piece in table.collect_batches(chunk_size=GROUP_ROWS)
+            for batch in piece.to_arrow().cast(schema).to_batches()
+        ),
     )
 
 

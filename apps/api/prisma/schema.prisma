@@ -368,10 +368,17 @@ model WorkflowRun {
   startedAt    DateTime?         @map("started_at")
   finishedAt   DateTime?         @map("finished_at")
   publishedAt  DateTime?         @map("published_at")
+  /// When its copies of masked rows were deleted for good: after the last
+  /// link for an upload stopped working.
+  copiesDeletedAt DateTime?      @map("copies_deleted_at")
+  /// When its result files were deleted, as a version nobody reads any more.
+  filesDeletedAt  DateTime?      @map("files_deleted_at")
   createdAt    DateTime          @default(now()) @map("created_at")
 
   workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
+  // One active run per workflow and kind: a partial unique index, which Prisma
+  // cannot say (migration 20261224200000_workflow_run_limits).
   @@index([workflowId, createdAt(sort: Desc)])
   @@index([status])
   @@map("workflow_runs")

@@ -234,6 +234,7 @@ when the container is disposable or shared across hosts.
 | `WORKFLOW_TIMEOUT_SECONDS` | `3600` | How long one run of a workflow may take. |
 | `WORKFLOW_MAX_TABLE_BYTES` | `5000000000` | The most bytes one table read or written by a workflow may have, as a Parquet file. Can only be lowered. |
 | `WORKFLOW_READ_TIMEOUT_SECONDS` | `1200` | How long one read of a workflow may take, at most 1380. |
+| `MAX_CONCURRENT_WORKFLOWS` | `2` | Runs of workflows going on at once; further ones wait. Tests and single cells are counted on their own, with the same limit. `0`: no limit. |
 
 ```bash
 -e S3_BUCKET=classifyre-logs \

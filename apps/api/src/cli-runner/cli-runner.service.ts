@@ -11,6 +11,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Optional,
   Inject,
 } from '@nestjs/common';
@@ -264,10 +265,20 @@ const PROCESS_STARTED_AT = new Date(Date.now() - process.uptime() * 1000);
 /** A scan may wait for its pod, and reads the files once it runs. */
 const WORKFLOW_SCAN_LINK_SECONDS = 6 * 60 * 60;
 
-/** The workflow run whose files a scan of its source reads, if any. */
+/** A scan of a workflow's results, which only its workflow may start. */
+export interface WorkflowResultsScan {
+  /** The run it checks before it is published; none scans what is published. */
+  checksRunId?: string;
+}
+
+/**
+ * The workflow run whose files a scan of its source reads, if any: the one
+ * that waits for this very scan, else what readers see now.
+ */
 async function scannedWorkflowRun(
   db: Pick<Prisma.TransactionClient, 'workflow' | 'workflowRun'>,
   sourceId: string,
+  runnerId: string | null,
 ) {
   const workflow = await db.workflow.findUnique({
     where: { sourceId },
@@ -276,11 +287,12 @@ async function scannedWorkflowRun(
   if (!workflow) return null;
   const select = { id: true, outputs: true };
   return (
-    (await db.workflowRun.findFirst({
-      where: { workflowId: workflow.id, status: 'CHECKING' },
-      orderBy: { createdAt: 'desc' },
-      select,
-    })) ??
+    (runnerId
+      ? await db.workflowRun.findFirst({
+          where: { workflowId: workflow.id, status: 'CHECKING', runnerId },
+          select,
+        })
+      : null) ??
     (workflow.publishedRunId
       ? db.workflowRun.findUnique({
           where: { id: workflow.publishedRunId },
@@ -1290,6 +1302,7 @@ export class CliRunnerService {
     triggerType: TriggerType = TriggerType.MANUAL,
     triggeredBy?: string,
     forceFullRescan = false,
+    results?: WorkflowResultsScan,
   ) {
     // Non-HTTP triggers (schedulers, supervisor) bypass the pause guard, so
     // the service refuses itself. Throws ConflictException, which the cron
@@ -1323,11 +1336,7 @@ export class CliRunnerService {
           );
         }
         if (source.type === AssetType.WORKFLOW) {
-          if (!(await scannedWorkflowRun(tx, sourceId))) {
-            throw new BadRequestException(
-              'This workflow has no results to check yet: run it first.',
-            );
-          }
+          await this.assertResultsScan(tx, sourceId, results);
         }
         if (source.type === AssetType.SANDBOX) {
           const uploadedFileCount = await tx.uploadedSourceFile.count({
@@ -1360,6 +1369,16 @@ export class CliRunnerService {
             ),
           },
         });
+
+        if (results?.checksRunId) {
+          // Together with the scan: it reads the files of the run that names
+          // it, now or when it leaves the queue.
+          const { count } = await tx.workflowRun.updateMany({
+            where: { id: results.checksRunId, status: 'CHECKING' },
+            data: { runnerId: runner.id },
+          });
+          if (!count) throw new ConflictException('This run has ended.');
+        }
 
         await tx.source.update({
           where: { id: sourceId },
@@ -1395,6 +1414,7 @@ export class CliRunnerService {
         sourceId,
         decryptedConfig,
         filesBaseUrl,
+        runner.id,
       );
       sourceWithDecryptedConfig = {
         ...source,
@@ -1501,6 +1521,41 @@ export class CliRunnerService {
   }
 
   /**
+   * Whether a scan of a workflow's results may start. Only the workflow asks
+   * for one, after it checked who does (workflow-scan.service.ts): everybody
+   * who may scan sources could otherwise read somebody's results with it.
+   */
+  private async assertResultsScan(
+    tx: Prisma.TransactionClient,
+    sourceId: string,
+    results: WorkflowResultsScan | undefined,
+  ): Promise<void> {
+    if (!results) {
+      throw new ForbiddenException(
+        'These are the results of a workflow. Its owner scans them, in the workflow under Scans.',
+      );
+    }
+    if (results.checksRunId) return;
+    const workflow = await tx.workflow.findUnique({
+      where: { sourceId },
+      select: { id: true, publishedRunId: true },
+    });
+    if (!workflow?.publishedRunId) {
+      throw new BadRequestException(
+        'This workflow has no results to check yet: run it first.',
+      );
+    }
+    const checked = await tx.workflowRun.count({
+      where: { workflowId: workflow.id, status: 'CHECKING' },
+    });
+    if (checked) {
+      throw new ConflictException(
+        'A run of this workflow has just ended and its results are being scanned. Wait for that scan.',
+      );
+    }
+  }
+
+  /**
    * The files a scan of a workflow's results reads: those of the run being
    * checked, else the published ones. Put in at launch, never stored: each
    * link opens its file for whoever holds it.
@@ -1508,8 +1563,9 @@ export class CliRunnerService {
   private async withWorkflowFiles(
     sourceId: string,
     recipe: Record<string, any>,
+    runnerId: string | null,
   ): Promise<Record<string, any>> {
-    const run = await scannedWorkflowRun(this.prisma, sourceId);
+    const run = await scannedWorkflowRun(this.prisma, sourceId, runnerId);
     if (!run || !this.workflowResults) return recipe;
     const store = this.workflowResults;
     const files = await Promise.all(
@@ -1527,9 +1583,10 @@ export class CliRunnerService {
     sourceId: string,
     recipe: Record<string, any>,
     filesBaseUrl?: string,
+    runnerId: string | null = null,
   ): Promise<Record<string, any>> {
     if (recipe.type === AssetType.WORKFLOW) {
-      recipe = await this.withWorkflowFiles(sourceId, recipe);
+      recipe = await this.withWorkflowFiles(sourceId, recipe, runnerId);
     }
     const configuredDetectors = Array.isArray(recipe.detectors)
       ? recipe.detectors
@@ -6618,6 +6675,7 @@ export class CliRunnerService {
         source.id,
         decryptedConfig,
         filesBaseUrl,
+        pending.id,
       );
       const sourceWithDecryptedConfig = {
         ...source,

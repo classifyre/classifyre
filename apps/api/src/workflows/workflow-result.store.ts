@@ -4,13 +4,16 @@ import {
   Logger,
   Module,
   OnModuleInit,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import * as path from 'path';
+import { WorkspaceFilesService } from '../registry/workspace-files.service';
 import {
   isDirectoryWritable,
   LocalFileBinaryObjectStore,
   S3BinaryObjectStore,
+  StoredFileChanged,
   type BinaryObjectStore,
   type StoredFileStat,
 } from '../source-file-storage.service';
@@ -29,6 +32,15 @@ export type UploadTarget = { url: string } | { path: string };
 /** An uploaded file that is not what was announced. */
 export class UploadRefused extends Error {}
 
+/** The job is told once; anything else it would try again for minutes. */
+function refuseChanged(error: unknown): never {
+  throw error instanceof StoredFileChanged
+    ? new UploadRefused(
+        'The file was replaced or removed while it was taken in.',
+      )
+    : error;
+}
+
 const PARQUET_MARK = Buffer.from('PAR1');
 
 /**
@@ -40,6 +52,11 @@ const PARQUET_MARK = Buffer.from('PAR1');
 @Injectable()
 export class WorkflowResultStore implements OnModuleInit {
   private readonly logger = new Logger(WorkflowResultStore.name);
+
+  constructor(
+    @Optional() private readonly workspaceFiles?: WorkspaceFilesService,
+  ) {}
+
   private store: BinaryObjectStore | null = null;
   private linkTo: ((key: string, seconds: number) => Promise<string>) | null =
     null;
@@ -48,6 +65,9 @@ export class WorkflowResultStore implements OnModuleInit {
     | null = null;
 
   async onModuleInit(): Promise<void> {
+    this.workspaceFiles?.register('workflow results', ({ id }) =>
+      this.deletePrefix(id),
+    );
     await this.configureFromEnv();
   }
 
@@ -126,6 +146,10 @@ export class WorkflowResultStore implements OnModuleInit {
     await this.store?.deletePrefix(prefix);
   }
 
+  async delete(key: string): Promise<void> {
+    await this.store?.delete(key);
+  }
+
   /**
    * Where a job puts one file of `bytes` bytes. The link stays good for
    * `seconds`, also after the upload: a file code may have put there is only
@@ -143,17 +167,17 @@ export class WorkflowResultStore implements OnModuleInit {
   /** Throws {@link UploadRefused} unless a Parquet file of this size is there. */
   async verify(key: string, bytes: number): Promise<StoredFileStat> {
     const store = this.open();
-    const stat = await store.stat(key);
+    const stat = await store.stat(key).catch(refuseChanged);
     if (!stat) throw new UploadRefused('The file never arrived in storage.');
     if (stat.bytes !== bytes) {
       throw new UploadRefused(
         `The file has ${stat.bytes} bytes, not the ${bytes} it was announced with.`,
       );
     }
-    const marked =
-      bytes > 12 &&
+    const marks = async () =>
       (await store.slice(key, 0, 4)).equals(PARQUET_MARK) &&
       (await store.slice(key, -4, 4)).equals(PARQUET_MARK);
+    const marked = bytes > 12 && (await marks().catch(refuseChanged));
     if (!marked) throw new UploadRefused('A result must be a Parquet file.');
     return stat;
   }
@@ -164,7 +188,7 @@ export class WorkflowResultStore implements OnModuleInit {
    */
   async accept(from: string, to: string, bytes: number): Promise<void> {
     const stat = await this.verify(from, bytes);
-    await this.open().move(from, to, stat);
+    await this.open().move(from, to, stat).catch(refuseChanged);
     try {
       // Once more where nobody can change it: some S3-compatible stores
       // ignore the condition on the copy.

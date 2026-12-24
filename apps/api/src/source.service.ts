@@ -41,6 +41,8 @@ import {
   LISTED_SOURCES,
   SOURCES_IN_FLIGHT,
 } from './source-filters';
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
+import type { SparkConfig } from './utils/spark-connection';
 
 /**
  * Round-trip the config through JSON serialization to:
@@ -809,6 +811,8 @@ export class SourceService {
       where.runnerStatus = { in: filters.status };
     }
 
+    if (filters?.scanned) where.AND = [CONNECTED_SOURCES];
+
     const orderBy: Prisma.SourceOrderByWithRelationInput = {};
     switch (sortBy) {
       case SearchSourcesSortBy.NAME:
@@ -833,26 +837,30 @@ export class SourceService {
         orderBy.createdAt = 'desc';
     }
 
-    const [sources, filteredTotal, allStatusGroups] = await Promise.all([
-      this.prisma.source.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy,
-        include: {
-          runners: {
-            orderBy: { triggeredAt: 'desc' },
-            take: 1,
+    const [sources, filteredTotal, scannedTotal, allStatusGroups] =
+      await Promise.all([
+        this.prisma.source.findMany({
+          where,
+          skip,
+          take: limit,
+          orderBy,
+          include: {
+            runners: {
+              orderBy: { triggeredAt: 'desc' },
+              take: 1,
+            },
           },
-        },
-      }),
-      this.prisma.source.count({ where }),
-      this.prisma.source.groupBy({
-        by: ['runnerStatus'],
-        where: CONNECTED_SOURCES,
-        _count: { id: true },
-      }),
-    ]);
+        }),
+        this.prisma.source.count({ where }),
+        this.prisma.source.count({
+          where: { AND: [where, CONNECTED_SOURCES] },
+        }),
+        this.prisma.source.groupBy({
+          by: ['runnerStatus'],
+          where: CONNECTED_SOURCES,
+          _count: { id: true },
+        }),
+      ]);
 
     let healthy = 0;
     let errors = 0;
@@ -906,6 +914,7 @@ export class SourceService {
         type: source.type,
         runnerStatus,
         latestRunner,
+        engineConnection: engineConnection(source),
         createdAt: source.createdAt,
         updatedAt: source.updatedAt,
         scheduleEnabled: source.scheduleEnabled,
@@ -917,6 +926,7 @@ export class SourceService {
     return {
       items,
       total: filteredTotal,
+      scannedTotal,
       skip,
       limit,
       totals: {
@@ -934,4 +944,14 @@ export class SourceService {
     }
     throw new BadRequestException(`Unsupported source type: ${type}`);
   }
+}
+
+/** Address and version of a source that runs code; neither is encrypted. */
+function engineConnection(source: { type: AssetType; config: unknown }) {
+  if (!isEngineSourceType(source.type)) return null;
+  const required = (source.config as SparkConfig | null)?.required;
+  return {
+    address: required?.address ?? '',
+    version: required?.spark_version ?? null,
+  };
 }

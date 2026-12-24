@@ -57,7 +57,7 @@ export class SourceConfigAccess {
 
 /**
  * A copy with every source's `config` cut down to its type and every run's
- * `recipe` dropped, wherever they sit in the value (one source, a list, a
+ * `recipe` and every Spark source's address dropped, wherever they sit in the value (one source, a list, a
  * search page, a run).
  */
 export function withoutConfig<T>(value: T): T {
@@ -80,7 +80,7 @@ export function withoutConfig<T>(value: T): T {
     if (key === 'config' && item && typeof item === 'object') {
       const type = (item as { type?: unknown }).type;
       out[key] = type === undefined ? {} : { type };
-    } else if (key === 'recipe') {
+    } else if (key === 'recipe' || key === 'engineConnection') {
       out[key] = null;
     } else {
       out[key] = withoutConfig(item);

@@ -27,7 +27,7 @@ import { formatDate } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
 import { isRunOver } from "@/lib/workflows";
-import { LoadFailed } from "./load-failed";
+import { LoadFailed } from "@/components/load-failed";
 import { WorkflowRunBadge } from "./workflow-run-badge";
 
 const REFRESH_MS = 5000;

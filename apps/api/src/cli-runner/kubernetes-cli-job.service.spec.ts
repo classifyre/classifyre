@@ -779,6 +779,47 @@ describe('KubernetesCliJobService', () => {
     },
   );
 
+  it.each([
+    ['query', 'K8S_CLI_QUERY_JOB'],
+    ['workflow', 'K8S_CLI_WORKFLOW_JOB'],
+  ])('limits the disk a %s Job may fill', async (mode, prefix) => {
+    const names = [`${prefix}_DISK_REQUEST`, `${prefix}_DISK`];
+    const before = names.map((name) => process.env[name]);
+    const build = async () => {
+      const service = new KubernetesCliJobService(
+        mockInstanceSettings(),
+        new InternalApiKeyService(),
+      );
+      const job = await (service as any).buildJobFromTemplate(
+        {
+          apiVersion: 'batch/v1',
+          kind: 'Job',
+          spec: {
+            template: {
+              spec: { containers: [{ name: 'cli', image: 'cli:latest' }] },
+            },
+          },
+        },
+        { sourceId: 'some-run', mode },
+      );
+      const { requests, limits } =
+        job.spec.template.spec.containers[0].resources;
+      return [requests['ephemeral-storage'], limits['ephemeral-storage']];
+    };
+    try {
+      [process.env[names[0]], process.env[names[1]]] = ['1Gi', '20Gi'];
+      expect(await build()).toEqual(['1Gi', '20Gi']);
+      // Kubernetes would take the limit as the request.
+      delete process.env[names[0]];
+      expect(await build()).toEqual([undefined, undefined]);
+    } finally {
+      names.forEach((name, i) => {
+        if (before[i] === undefined) delete process.env[name];
+        else process.env[name] = before[i];
+      });
+    }
+  });
+
   it('strips server-generated identity fields from a captured-job template', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),

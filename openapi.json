@@ -5206,7 +5206,26 @@
     "/workflows": {
       "get": {
         "operationId": "WorkflowsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "engineSourceId",
+            "required": false,
+            "in": "query",
+            "description": "Only those that run on this Spark source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "description": "Only the one whose results this source holds",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -20226,6 +20245,10 @@
                 "STOPPED"
               ]
             }
+          },
+          "scanned": {
+            "type": "boolean",
+            "description": "Only sources that are scanned: the ones a bulk update or a bulk run applies to. Leaves out sources that only run code (Spark)."
           }
         }
       },
@@ -20969,6 +20992,23 @@
           "triggeredAt"
         ]
       },
+      "EngineConnectionDto": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "spark.company.com:443"
+          },
+          "version": {
+            "type": "string",
+            "nullable": true,
+            "example": "4.0"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
       "SearchSourceItemDto": {
         "type": "object",
         "properties": {
@@ -20995,6 +21035,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/LatestRunnerSummaryDto"
+              }
+            ]
+          },
+          "engineConnection": {
+            "nullable": true,
+            "description": "Where a source that runs code (Spark) is reached. Null for other sources, and for callers who may not see how sources are set up.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngineConnectionDto"
               }
             ]
           },
@@ -21070,6 +21120,10 @@
             "type": "number",
             "description": "Total sources matching the current filter"
           },
+          "scannedTotal": {
+            "type": "number",
+            "description": "Those of them that are scanned: what a bulk update or a bulk run of the same filter applies to"
+          },
           "skip": {
             "type": "number"
           },
@@ -21083,6 +21137,7 @@
         "required": [
           "items",
           "total",
+          "scannedTotal",
           "skip",
           "limit",
           "totals"

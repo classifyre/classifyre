@@ -55,7 +55,7 @@ test("a detector is added, every row is asked for, and the results are scanned",
   const component = await mount(<WorkflowScansHarness />, IN_WORKSPACE);
   await expect(component.getByTestId("workflow-active-detector")).toHaveText([
     "PII",
-    "SECRETS",
+    "Secrets",
   ]);
   await expect(component.getByTestId("workflow-results-link")).toHaveAttribute(
     "href",
@@ -69,13 +69,13 @@ test("a detector is added, every row is asked for, and the results are scanned",
   await component.getByTestId("workflow-save-scan").click();
   await expect(component.getByTestId("workflow-active-detector")).toHaveText([
     // The API puts PII first; the answer here is what was sent.
-    "SECRETS",
+    "Secrets",
     "PII",
-    "BROKEN LINKS",
+    "Broken links",
   ]);
   expect(sent[0]).toMatchObject({ method: "PUT", body: { rows: null } });
 
-  await component.getByTestId("workflow-scan-now").click();
+  await component.getByRole("button", { name: "Run scan" }).click();
   await expect.poll(() => sent.at(-1)?.method).toBe("POST");
 });
 

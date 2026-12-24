@@ -21,6 +21,7 @@ from src.workflow.client import WorkflowError  # noqa: E402
 from src.workflow.run import (  # noqa: E402
     workflow_context,
     workflow_packages,
+    workflow_problem,
     workflow_redactor,
 )
 from src.workflow.sdk import WorkflowContext  # noqa: E402
@@ -92,8 +93,8 @@ def test_one_session_and_one_transfer_per_run(monkeypatch: pytest.MonkeyPatch) -
 
 def test_the_client_follows_the_source_and_the_token_is_hidden() -> None:
     workflow = {"spark": SPARK, "packages": ["humanize==4.9", "pyspark-client==3.9"]}
-    assert workflow_packages(workflow) == ["humanize==4.9", "pyspark-client==4.3.0"]
-    assert workflow_packages({"packages": ["humanize"]}) == ["humanize"]
+    assert workflow_packages(workflow) == (["humanize==4.9"], "pyspark-client==4.3.0")
+    assert workflow_packages({"packages": ["humanize"]}) == (["humanize"], None)
     assert "spark-token-1" not in workflow_redactor(workflow).redact("Bearer spark-token-1")
 
 
@@ -216,6 +217,49 @@ def test_why_a_server_cannot_be_used() -> None:
         assert "expect TLS" in spark._why_unreachable(plain)
 
 
+@pytest.mark.parametrize(
+    ("over", "says"),
+    [
+        ({"address": "spark:443/;token=x"}, "not a host and port"),
+        ({"version": "4.3.0 --index-url"}, "must look like"),
+        ({"databricksClusterId": "a;user_id=b"}, "not a cluster ID"),
+        ({"useTls": False}, "in clear"),
+    ],
+)
+def test_settings_that_cannot_be_used_reach_no_server(over: dict[str, Any], says: str) -> None:
+    workflow = {"spark": {**SPARK, **over}}
+    assert says in str(workflow_problem(workflow))
+    with pytest.raises(WorkflowError, match=says):
+        spark.connect(spark.SparkSettings.from_dict(workflow["spark"]))
+    assert workflow_problem({"spark": SPARK}) is None
+    assert workflow_problem({}) is None
+
+
+@pytest.mark.parametrize(
+    ("address", "refused"),
+    [
+        ("169.254.169.254", True),
+        ("::ffff:169.254.169.254", True),
+        ("fe80::1%eth0", True),
+        ("100.100.100.200", True),
+        ("0.0.0.0", True),
+        ("10.0.0.7", False),
+        ("127.0.0.1", False),
+        ("93.184.215.14", False),
+    ],
+)
+def test_a_name_that_leads_to_a_metadata_service_is_refused(
+    address: str, refused: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = [(0, 0, 0, "", ("10.0.0.1", 0)), (0, 0, 0, "", (address, 0))]
+    monkeypatch.setattr(spark.socket, "getaddrinfo", lambda *_a, **_k: found)
+    if refused:
+        with pytest.raises(WorkflowError, match="cannot be the address"):
+            spark._assert_a_server("spark.company.com")
+    else:
+        spark._assert_a_server("spark.company.com")
+
+
 def test_a_server_that_restarted_is_named() -> None:
     settings = spark.SparkSettings.from_dict(SPARK)
     lost = "[NO_ACTIVE_SESSION] No active Spark session found. Please create a new Spark session"
@@ -241,7 +285,9 @@ def test_the_source_is_tested_but_never_scanned(monkeypatch: pytest.MonkeyPatch)
     class Report:
         error = skipped_reason = None
 
-    monkeypatch.setattr(spark_source, "install", lambda p: installed.extend(p) or Report)
+    monkeypatch.setattr(
+        spark_source, "install", lambda _p, beside: installed.append(beside) or Report
+    )
     monkeypatch.setattr(spark_source, "connect", lambda _s: Session())
     source = get_source(RECIPE)
     result = source.test_connection()

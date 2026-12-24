@@ -176,11 +176,12 @@ describe('WorkflowPublisher', () => {
     });
   });
 
-  it('removes old files and old runs, and goes on when a file stays', async () => {
+  it('removes old files and old runs once, and asks again for a file that stays', async () => {
     const { publisher, prisma, store, cls } = setup();
+    const long = new Date('2026-01-01T00:00:00Z');
     prisma.workflowRun.findMany
       .mockResolvedValueOnce([{ id: 'old-1' }, { id: 'old-2' }])
-      .mockResolvedValueOnce([{ id: 'row-1' }]);
+      .mockResolvedValueOnce([{ createdAt: long }]);
     store.deletePrefix.mockRejectedValueOnce(new Error('storage is down'));
     await expect(publisher.publish(run())).resolves.toBeNull();
 
@@ -189,7 +190,11 @@ describe('WorkflowPublisher', () => {
     );
     // The latest three stay for queries still reading them.
     expect(files).toMatchObject({
-      where: { workflowId: 'wf', publishedAt: { not: null } },
+      where: {
+        workflowId: 'wf',
+        publishedAt: { not: null },
+        filesDeletedAt: null,
+      },
       skip: 3,
     });
     expect(store.deletePrefix.mock.calls).toEqual([
@@ -202,7 +207,21 @@ describe('WorkflowPublisher', () => {
     });
     // A published run is named by what was made from it, so it stays.
     expect(prisma.workflowRun.deleteMany).toHaveBeenCalledWith({
-      where: { id: { in: ['row-1'] }, publishedAt: null },
+      where: expect.objectContaining({
+        workflowId: 'wf',
+        kind: 'RUN',
+        createdAt: { lte: long },
+        publishedAt: null,
+      }),
+    });
+    expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['old-2'] } },
+      data: { filesDeletedAt: expect.any(Date) },
+    });
+    // What its cells printed goes; that it ran and was published stays.
+    expect(prisma.workflowRun.updateMany).toHaveBeenLastCalledWith({
+      where: expect.objectContaining({ createdAt: { lte: long } }),
+      data: { result: expect.anything() },
     });
   });
 });

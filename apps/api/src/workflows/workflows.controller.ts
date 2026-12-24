@@ -11,12 +11,14 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Res,
 } from '@nestjs/common';
 import {
   ApiExcludeEndpoint,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
@@ -64,9 +66,24 @@ export class WorkflowsController {
   @Get('workflows')
   @Requires('workflow.view')
   @ApiOperation({ summary: 'Workflows of this workspace' })
+  @ApiQuery({
+    name: 'engineSourceId',
+    required: false,
+    description: 'Only those that run on this Spark source',
+  })
+  @ApiQuery({
+    name: 'sourceId',
+    required: false,
+    description: 'Only the one whose results this source holds',
+  })
   @ApiOkResponse({ type: [WorkflowDto] })
-  list(): Promise<WorkflowDto[]> {
-    return this.workflows.list();
+  list(
+    @Query('engineSourceId', new ParseUUIDPipe({ optional: true }))
+    engineSourceId?: string,
+    @Query('sourceId', new ParseUUIDPipe({ optional: true }))
+    sourceId?: string,
+  ): Promise<WorkflowDto[]> {
+    return this.workflows.list({ engineSourceId, sourceId });
   }
 
   @Get('workflow-engines')

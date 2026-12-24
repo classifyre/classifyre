@@ -1,0 +1,1 @@
+The page of a workflow now says what it runs on and links to the assets, findings and connections of the tables it built. The list of sources shows the address and version of a Spark source to people who can change it.

@@ -152,7 +152,9 @@ export function CurrentRun({
           {t(
             run.status === "CHECKING"
               ? "workflows.checking"
-              : "workflows.starting",
+              : run.status === "PENDING"
+                ? "workflows.waiting"
+                : "workflows.starting",
           )}
         </span>
       )}

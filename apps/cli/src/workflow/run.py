@@ -43,16 +43,28 @@ def workflow_spark(workflow: dict[str, Any]) -> SparkSettings | None:
     return SparkSettings.from_dict(value) if isinstance(value, dict) else None
 
 
-def workflow_packages(workflow: dict[str, Any]) -> list[Any]:
+def workflow_packages(workflow: dict[str, Any]) -> tuple[list[Any], str | None]:
     """What to install first: the packages it declares, and the client of the
     Spark it runs on. That one follows the source, whatever was declared."""
     declared = workflow.get("packages")
     declared = declared if isinstance(declared, list) else []
     spark = workflow_spark(workflow)
     if spark is None:
-        return declared
+        return declared, None
     name = spark.package.partition("=")[0]
-    return [*(p for p in declared if not str(p).lower().startswith(name)), spark.package]
+    return [p for p in declared if not str(p).lower().startswith(name)], spark.package
+
+
+def workflow_problem(workflow: dict[str, Any]) -> str | None:
+    """Why this run cannot start, before anything is installed for it."""
+    spark = workflow_spark(workflow)
+    return spark.problem if spark else None
+
+
+def _table_bytes(workflow: dict[str, Any]) -> int | None:
+    limits = workflow.get("limits")
+    value = limits.get("max_table_bytes") if isinstance(limits, dict) else None
+    return value if isinstance(value, int) and value > 0 else None
 
 
 def workflow_context(workflow: dict[str, Any], client: WorkflowClient | None) -> WorkflowContext:
@@ -64,6 +76,7 @@ def workflow_context(workflow: dict[str, Any], client: WorkflowClient | None) ->
         kind=str(workflow.get("kind") or "cell"),
         client=client,
         spark=workflow_spark(workflow),
+        max_table_bytes=_table_bytes(workflow),
     )
 
 

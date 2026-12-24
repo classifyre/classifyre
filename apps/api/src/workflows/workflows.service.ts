@@ -102,8 +102,15 @@ export class WorkflowsService {
 
   // -- reading ---------------------------------------------------------------
 
-  async list(): Promise<WorkflowDto[]> {
+  /** All of them, or those on one Spark source, or the one behind a source. */
+  async list(
+    on: { engineSourceId?: string; sourceId?: string } = {},
+  ): Promise<WorkflowDto[]> {
     const workflows = await this.prisma.workflow.findMany({
+      where: {
+        ...(on.engineSourceId ? { engineSourceId: on.engineSourceId } : {}),
+        ...(on.sourceId ? { sourceId: on.sourceId } : {}),
+      },
       orderBy: { updatedAt: 'desc' },
     });
     const ids = workflows.map((workflow) => workflow.id);

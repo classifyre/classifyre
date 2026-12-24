@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useMemo } from "react";
 import {
   Badge,
   Tooltip,
@@ -30,15 +31,27 @@ const DETECTOR_DOT_COLOR_BY_KEY: Record<string, string> = {
 
 function useDetectorLabelMap(): Record<string, string> {
   const { t } = useTranslation();
-  return {
-    SECRETS: t("findings.categories.secrets"),
-    PII: t("findings.categories.pii"),
-    YARA: t("findings.categories.yara"),
-    BROKEN_LINKS: t("findings.categories.brokenLinks"),
-    SPAM: t("findings.categories.spam"),
-    CODE_SECURITY: t("findings.categories.codeSecurity"),
-    CUSTOM: t("findings.categories.custom"),
-  };
+  return useMemo(
+    () => ({
+      SECRETS: t("findings.categories.secrets"),
+      PII: t("findings.categories.pii"),
+      YARA: t("findings.categories.yara"),
+      BROKEN_LINKS: t("findings.categories.brokenLinks"),
+      SPAM: t("findings.categories.spam"),
+      CODE_SECURITY: t("findings.categories.codeSecurity"),
+      CUSTOM: t("findings.categories.custom"),
+    }),
+    [t],
+  );
+}
+
+/** What a built-in detector is called: "PII", "Broken links". */
+export function useDetectorLabel(): (type: string) => string {
+  const labels = useDetectorLabelMap();
+  return useCallback(
+    (type) => labels[type.toUpperCase()] ?? formatEnumLabel(type),
+    [labels],
+  );
 }
 
 function formatEnumLabel(value: string) {

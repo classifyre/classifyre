@@ -42,6 +42,8 @@ logger = logging.getLogger(__name__)
 DEFAULT_MAX_ROWS = 10_000
 DEFAULT_MAX_RESULT_BYTES = 32 * 1024 * 1024
 DEFAULT_TIMEOUT_SECONDS = 120
+#: How often a file is measured while it is written.
+WATCH_SECONDS = 0.25
 
 
 #: URL schemes a query's views may read once the session is locked down
@@ -808,6 +810,42 @@ class QuerySession:
 
     # ── run ────────────────────────────────────────────────────────────
 
+    @contextmanager
+    def _no_larger(self, conn: Any, path: Path, refusal: str) -> Iterator[None]:
+        """Stop a file that grows past the limit while it is written, rather
+        than look at it once the disk is full. The COPY needs ``USE_TMP_FILE
+        false``: DuckDB otherwise writes under another name first."""
+        most = self.request.max_result_bytes
+        done = threading.Event()
+        over = threading.Event()
+
+        def size() -> int:
+            try:
+                return path.stat().st_size
+            except OSError:
+                return 0
+
+        def watch() -> None:
+            while not done.wait(WATCH_SECONDS):
+                if size() > most:
+                    over.set()
+                    conn.interrupt()
+                    return
+
+        watcher = threading.Thread(target=watch, daemon=True)
+        watcher.start()
+        try:
+            yield
+        except Exception:
+            if not over.is_set():
+                raise
+        finally:
+            done.set()
+            watcher.join()
+        if over.is_set() or size() > most:
+            path.unlink(missing_ok=True)
+            raise QueryRefusedError(refusal, "result_too_large")
+
     def _export(self, conn: Any, sql: str) -> QueryResult:
         """Write the whole result (up to the export row limit) as a file."""
         fmt = self.request.export_format or "csv"
@@ -826,17 +864,18 @@ class QuerySession:
             f"SELECT count(*) FROM (SELECT 1 FROM ({sql}) AS __result LIMIT {cap + 1})"
         ).fetchone()
         total = int(count[0]) if count else 0
-        conn.execute(
-            f"COPY (SELECT {projection} FROM ({sql}) AS __result LIMIT {cap}) "
-            f"TO '{path}' ({options})"
-        )
-        size = path.stat().st_size
-        if size > self.request.max_result_bytes:
-            raise QueryRefusedError(
-                f"The export is {size // (1024 * 1024)} MB, more than the "
-                f"{self.request.max_result_bytes // (1024 * 1024)} MB an export may be: "
-                "select fewer rows or columns.",
-                "result_too_large",
+        most = self.request.max_result_bytes // (1024 * 1024)
+        with self._no_larger(
+            conn,
+            path,
+            (
+                f"The export is larger than the {most} MB an export may be: "
+                "select fewer rows or columns."
+            ),
+        ):
+            conn.execute(
+                f"COPY (SELECT {projection} FROM ({sql}) AS __result LIMIT {cap}) "
+                f"TO '{path}' ({options}, USE_TMP_FILE false)"
             )
         data = path.read_bytes()
         described = conn.execute(f"DESCRIBE SELECT * FROM ({sql}) AS __result").fetchall()
@@ -915,23 +954,26 @@ class QuerySession:
         cap = int(self.request.max_rows)
         # One row more than the limit says whether there are more; the footer
         # knows how many there are, so the query runs once.
-        conn.execute(
-            f"COPY (SELECT {_file_columns(conn, sql)} FROM ({sql}) AS __result "
-            f"LIMIT {cap + 1}) TO '{path}' (FORMAT parquet, COMPRESSION zstd)"
-        )
+        most = self.request.max_result_bytes // 1_000_000
+        projection = _file_columns(conn, sql)
+        with self._no_larger(
+            conn,
+            path,
+            (
+                f"This read is larger as a file than the {most:,} MB a workflow may read at "
+                "once: select fewer rows or columns."
+            ),
+        ):
+            conn.execute(
+                f"COPY (SELECT {projection} FROM ({sql}) AS __result "
+                f"LIMIT {cap + 1}) TO '{path}' "
+                "(FORMAT parquet, COMPRESSION zstd, USE_TMP_FILE false)"
+            )
         footer = pq.read_metadata(path)
         if footer.num_rows > cap:
             raise QueryRefusedError(
                 f"This read has more than {cap:,} rows, the most a workflow may read here. "
                 "Filter or aggregate it with ctx.sql, or ask an administrator to raise the limit.",
-                "result_too_large",
-            )
-        size, most = path.stat().st_size, self.request.max_result_bytes
-        if size > most:
-            raise QueryRefusedError(
-                f"This read is {size // 1_000_000:,} MB as a file, more than the "
-                f"{most // 1_000_000:,} MB a workflow may read at once: "
-                "select fewer rows or columns.",
                 "result_too_large",
             )
         return QueryResult(

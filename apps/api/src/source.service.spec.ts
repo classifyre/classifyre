@@ -522,6 +522,55 @@ describe('SourceService', () => {
     });
   });
 
+  describe('searchSources with a source that runs code', () => {
+    it('lists it with its address, and counts what can be scanned apart', async () => {
+      const count = jest.fn().mockResolvedValue(0);
+      const { service } = createService({
+        source: {
+          findMany: jest.fn().mockResolvedValue([
+            {
+              id: 'src-2',
+              name: 'Analytics',
+              type: 'SPARK_CONNECT',
+              runners: [],
+              config: {
+                required: {
+                  address: 'spark.example.test:443',
+                  spark_version: '4.0',
+                },
+                masked: { token: 'enc:1' },
+              },
+            },
+          ]),
+          count,
+          groupBy: jest.fn().mockResolvedValue([]),
+        },
+      });
+
+      const response = await service.searchSources({
+        filters: { scanned: true },
+      });
+
+      expect(response.items[0].engineConnection).toEqual({
+        address: 'spark.example.test:443',
+        version: '4.0',
+      });
+      expect(JSON.stringify(response)).not.toContain('enc:1');
+      const scanned = {
+        type: { notIn: ['DATA_PRODUCT', 'WORKFLOW', 'SPARK_CONNECT'] },
+      };
+      expect(count.mock.calls.map(([args]) => args.where)).toEqual([
+        { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] }, AND: [scanned] },
+        {
+          AND: [
+            { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] }, AND: [scanned] },
+            scanned,
+          ],
+        },
+      ]);
+    });
+  });
+
   describe('purgeFindings', () => {
     it('deletes every finding of the source and schedules a correlation recompute', async () => {
       const deleteMany = jest.fn().mockResolvedValue({ count: 42 });

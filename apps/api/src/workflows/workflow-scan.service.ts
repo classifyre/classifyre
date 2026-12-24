@@ -138,6 +138,8 @@ export class WorkflowScanService {
       workflow.sourceId,
       TriggerType.MANUAL,
       this.who.callerRef(),
+      false,
+      {},
     );
     this.audit.describe(id, { entityName: workflow.name });
     return { runnerId: runner.id };

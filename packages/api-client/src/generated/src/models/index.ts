@@ -295,6 +295,7 @@ export * from './EmbeddingSettingsResponseDto';
 export * from './EmbeddingSpaceStatsDto';
 export * from './EmbeddingStatsDto';
 export * from './EmbeddingStatusResponseDto';
+export * from './EngineConnectionDto';
 export * from './EvidenceEntityDto';
 export * from './EvidenceStance';
 export * from './ExclusionRuleDto';

@@ -101,7 +101,13 @@ describe('how results are scanned', () => {
   it('scans the results again', async () => {
     const { service, startRun } = build();
     expect(await service.scan('w1')).toEqual({ runnerId: 'scan-1' });
-    expect(startRun).toHaveBeenCalledWith('s1', 'MANUAL', 'user:ada');
+    expect(startRun).toHaveBeenCalledWith(
+      's1',
+      'MANUAL',
+      'user:ada',
+      false,
+      {},
+    );
   });
 
   it('is up to the owner: a detector reads rows others may not see', async () => {

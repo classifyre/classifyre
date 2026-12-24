@@ -4,8 +4,14 @@ refused (docs/prd/WF-workflows.md)."""
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import threading
+import time
+import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -14,8 +20,14 @@ pa = pytest.importorskip("pyarrow")
 import pyarrow.parquet as pq  # noqa: E402
 
 from src.notebook.cli import run_request  # noqa: E402
+from src.workflow import sdk  # noqa: E402
 from src.workflow.client import WorkflowClient, WorkflowError  # noqa: E402
-from src.workflow.sdk import WorkflowContext, to_arrow, to_reader  # noqa: E402
+from src.workflow.sdk import (  # noqa: E402
+    WorkflowContext,
+    to_arrow,
+    to_reader,
+    write_parquet,
+)
 
 
 class Api:
@@ -464,6 +476,39 @@ def storage(monkeypatch: pytest.MonkeyPatch, tmp_path: Any):
     return asked, tmp_path / "rows.parquet"
 
 
+def test_a_file_that_grows_too_large_is_stopped_while_it_is_written(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    pytest.importorskip("sqlglot")
+    import duckdb
+
+    from src.query import session
+
+    monkeypatch.setattr(session, "WATCH_SECONDS", 0.01)
+    query = types.SimpleNamespace(request=types.SimpleNamespace(max_result_bytes=1_000_000))
+    path = tmp_path / "rows.parquet"
+    conn = duckdb.connect()
+    conn.execute("SET preserve_insertion_order = false")
+    started = time.monotonic()
+    with (
+        pytest.raises(session.QueryRefusedError, match="too large"),
+        session.QuerySession._no_larger(query, conn, path, "too large"),  # type: ignore[arg-type]
+    ):
+        # Hours of random numbers, which do not compress.
+        conn.execute(
+            "COPY (SELECT random() AS n FROM range(100000000000)) "
+            f"TO '{path}' (FORMAT parquet, USE_TMP_FILE false)"
+        )
+    assert time.monotonic() - started < 15
+    assert list(tmp_path.iterdir()) == []
+    # The connection still works, and other errors stay what they are.
+    with (
+        pytest.raises(duckdb.CatalogException),
+        session.QuerySession._no_larger(query, conn, path, "too large"),  # type: ignore[arg-type]
+    ):
+        conn.execute("SELECT * FROM nothing")
+
+
 def test_a_query_delivers_its_rows_as_a_file(storage: Any) -> None:
     asked, file = storage
     payload = file_read(
@@ -490,3 +535,79 @@ def test_a_read_over_a_limit_delivers_nothing(storage: Any, limits: Any, says: s
     assert payload["error"]["code"] == "result_too_large"
     assert says in payload["error"]["message"]
     assert asked == [] and not file.exists()
+
+
+def test_an_output_stops_at_the_most_a_table_may_be(tmp_path: Any) -> None:
+    rows = pa.table({"n": range(300_000)})
+    with pytest.raises(WorkflowError, match="split it"):
+        write_parquet(rows.to_reader(100_000), tmp_path / "t.parquet", 1000)
+    assert write_parquet(rows.to_reader(100_000), tmp_path / "t.parquet", 10**9) == 300_000
+
+
+def test_closing_a_run_leaves_nothing_on_the_disk() -> None:
+    ctx = WorkflowContext(inputs=["orders"])
+    ctx._folder, ctx._writing = sdk._new_folder(), sdk._new_folder()
+    folders = [Path(ctx._folder.name), Path(ctx._writing.name)]
+    (folders[1] / "half.parquet").write_bytes(b"x")
+    ctx._close()
+    ctx._close()
+    assert not any(folder.exists() for folder in folders)
+
+
+def test_what_a_killed_run_left_is_swept_and_a_running_one_kept(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sdk.tempfile, "gettempdir", lambda: str(tmp_path))
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait()
+    names = [f"workflow-{ended.pid}-a", f"workflow-{os.getpid()}-b", "workflow-other"]
+    for name in names:
+        (tmp_path / name).mkdir()
+    sdk.sweep_folders()
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(names[1:])
+
+
+def test_a_lazy_frame_is_streamed_without_a_second_copy(tmp_path: Any) -> None:
+    class Piece:
+        def __init__(self, table: Any) -> None:
+            self.table = table
+
+        def to_arrow(self) -> Any:
+            return self.table
+
+    class LazyFrame:
+        table = pa.table({"n": [1, 2, 3], "t": ["a", None, "c"]})
+
+        def limit(self, rows: int) -> Any:
+            return types.SimpleNamespace(collect=lambda: Piece(self.table.slice(0, rows)))
+
+        def collect_batches(self, chunk_size: int) -> Any:
+            assert chunk_size > 0
+            yield from (Piece(self.table.slice(n, 1)) for n in range(3))
+
+    assert to_reader(LazyFrame(), "t", tmp_path).read_all().equals(LazyFrame.table)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_run_is_closed_before_the_api_hears_that_it_ended(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.notebook import cli
+    from src.workflow import run
+
+    order: list[str] = []
+    monkeypatch.setattr(cli, "warm_interactive_group", lambda: None)
+    monkeypatch.setattr(cli, "_end_on_stop", lambda _context: None)
+    monkeypatch.setattr(run, "deliver", lambda _client, _response: order.append("answered"))
+    monkeypatch.setattr(WorkflowContext, "_close", lambda _self: order.append("closed"))
+
+    def broken(*_args: Any) -> Any:
+        raise RuntimeError("the runtime itself failed")
+
+    request = {"recipe": {}, "scope": "workflow", "mode": "all", "workflow": {"cells": []}}
+    cli.run_request(request)
+    assert order == ["closed", "answered"]
+    monkeypatch.setattr(run, "execute_workflow", broken)
+    with pytest.raises(RuntimeError):
+        cli.run_request(request)
+    assert order == ["closed", "answered", "closed"]

@@ -195,27 +195,46 @@ export class WorkflowPublisher {
 
   private async prune(workflowId: string): Promise<void> {
     const old = await this.prisma.workflowRun.findMany({
-      where: { workflowId, publishedAt: { not: null } },
+      where: { workflowId, publishedAt: { not: null }, filesDeletedAt: null },
       orderBy: { publishedAt: 'desc' },
       skip: KEEP_VERSIONS,
       select: { id: true },
     });
+    const gone: string[] = [];
     for (const { id } of old) {
       await this.store
         .deletePrefix(runPrefix(this.cls, workflowId, id))
+        .then(() => gone.push(id))
+        // Asked again after the next run.
         .catch(() => undefined);
     }
-    const rows = await this.prisma.workflowRun.findMany({
+    if (gone.length) {
+      await this.prisma.workflowRun.updateMany({
+        where: { id: { in: gone } },
+        data: { filesDeletedAt: new Date() },
+      });
+    }
+    const [last] = await this.prisma.workflowRun.findMany({
       where: { workflowId, kind: 'RUN', finishedAt: { not: null } },
       orderBy: { createdAt: 'desc' },
       skip: KEEP_RUNS,
-      select: { id: true },
+      take: 1,
+      select: { createdAt: true },
     });
+    if (!last) return;
+    const older = {
+      workflowId,
+      kind: 'RUN' as const,
+      finishedAt: { not: null },
+      createdAt: { lte: last.createdAt },
+    };
     await this.prisma.workflowRun.deleteMany({
-      where: {
-        id: { in: rows.map((row) => row.id) },
-        publishedAt: null,
-      },
+      where: { ...older, publishedAt: null },
+    });
+    // What was published stays on record, without what its cells printed.
+    await this.prisma.workflowRun.updateMany({
+      where: { ...older, result: { not: Prisma.DbNull } },
+      data: { result: Prisma.DbNull },
     });
   }
 }

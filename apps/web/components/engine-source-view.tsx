@@ -19,6 +19,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
@@ -34,12 +35,15 @@ import {
 } from "@/components/data-query/data-access";
 import { ExploreWorkspace } from "@/components/explore/explore-workspace";
 import { FindingsTable } from "@/components/findings-table";
+import { LoadFailed } from "@/components/load-failed";
 import { ScansView } from "@/components/scans-view";
 import { TestConnectionDialog } from "@/components/test-connection-dialog";
 import { WorkflowRunBadge } from "@/components/workflows/workflow-run-badge";
 import { useCan } from "@/hooks/use-me";
 import { useSourceConnectionTest } from "@/hooks/use-source-connection-test";
 import { useTranslation } from "@/hooks/use-translation";
+import { formatDate } from "@/lib/date";
+import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
 
 interface EngineConfig {
@@ -55,13 +59,7 @@ interface EngineConfig {
  * itself. Its assets, findings and scans are those of the tables the workflows
  * built on it; the API answers for them under this source.
  */
-export function EngineSourceView({
-  source,
-  canManage,
-}: {
-  source: SourceResponseDto;
-  canManage: boolean;
-}) {
+export function EngineSourceView({ source }: { source: SourceResponseDto }) {
   const { t } = useTranslation();
   const canManageAccess = useCan("access.manage");
   const canViewActivity = useCan("activity.view");
@@ -102,7 +100,7 @@ export function EngineSourceView({
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          {canManage && <Settings config={source.config as EngineConfig} />}
+          <Settings source={source} />
           {canViewWorkflows && <UsedBy sourceId={source.id} />}
         </div>
         <Card>
@@ -159,17 +157,25 @@ export function EngineSourceView({
   );
 }
 
-function Settings({ config }: { config: EngineConfig | undefined }) {
+function Settings({ source }: { source: SourceResponseDto }) {
   const { t } = useTranslation();
+  const config = source.config as EngineConfig | undefined;
+  // The API sends it only to the people who can change the source.
+  const address = config?.required?.address;
   const connection = config?.optional?.connection;
   const rows: [string, string | undefined][] = [
-    [t("sources.engine.address"), config?.required?.address],
-    [t("sources.engine.version"), config?.required?.spark_version],
-    [
-      t("sources.engine.tls"),
-      connection?.use_tls === false ? t("common.off") : t("common.on"),
-    ],
-    [t("sources.engine.cluster"), connection?.databricks_cluster_id],
+    ...(address
+      ? ([
+          [t("sources.engine.address"), address],
+          [t("sources.engine.version"), config?.required?.spark_version],
+          [
+            t("sources.engine.tls"),
+            connection?.use_tls === false ? t("common.off") : t("common.on"),
+          ],
+          [t("sources.engine.cluster"), connection?.databricks_cluster_id],
+        ] satisfies [string, string | undefined][])
+      : []),
+    [t("common.created"), formatDate(source.createdAt)],
   ];
   return (
     <Card data-testid="source-configuration">
@@ -195,6 +201,11 @@ function Settings({ config }: { config: EngineConfig | undefined }) {
               ),
           )}
         </dl>
+        {!address && (
+          <p className="text-sm text-muted-foreground">
+            {t("sources.engine.connectionHidden")}
+          </p>
+        )}
         {connection?.use_tls === false && <PlainWarning />}
       </CardContent>
     </Card>
@@ -205,21 +216,25 @@ function UsedBy({ sourceId }: { sourceId: string }) {
   const { t } = useTranslation();
   const href = useNsPath();
   const [workflows, setWorkflows] = React.useState<WorkflowDto[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
   React.useEffect(() => {
     let alive = true;
+    setFailed(null);
     api.workflows
-      .workflowsControllerList()
-      .then(
-        (all) =>
-          alive &&
-          setWorkflows(all.filter((one) => one.engineSourceId === sourceId)),
-      )
-      .catch(() => alive && setFailed(true));
+      .workflowsControllerList({ engineSourceId: sourceId })
+      .then((next) => alive && setWorkflows(next))
+      .catch(async (error: unknown) => {
+        const message = await extractApiErrorMessage(
+          error,
+          t("workflows.loadFailed"),
+        );
+        if (alive) setFailed(message);
+      });
     return () => {
       alive = false;
     };
-  }, [sourceId]);
+  }, [sourceId, attempt, t]);
   return (
     <Card data-testid="engine-workflows">
       <CardHeader>
@@ -230,16 +245,22 @@ function UsedBy({ sourceId }: { sourceId: string }) {
       </CardHeader>
       <CardContent>
         {failed ? (
-          <p className="text-sm text-destructive">
-            {t("workflows.loadFailed")}
-          </p>
-        ) : workflows?.length === 0 ? (
+          <LoadFailed
+            message={failed}
+            onRetry={() => setAttempt((count) => count + 1)}
+          />
+        ) : !workflows ? (
+          <div className="space-y-2" data-testid="engine-workflows-loading">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : workflows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("sources.engine.noWorkflows")}
           </p>
         ) : (
           <ul className="divide-y">
-            {workflows?.map((workflow) => (
+            {workflows.map((workflow) => (
               <li
                 key={workflow.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0"
@@ -288,8 +309,9 @@ export function ResultsOfWorkflow({ sourceId }: { sourceId: string }) {
     let alive = true;
     void (async () => {
       try {
-        const all = await api.workflows.workflowsControllerList();
-        const mine = all.find((one) => one.sourceId === sourceId);
+        const [mine] = await api.workflows.workflowsControllerList({
+          sourceId,
+        });
         if (!mine) return;
         const detail = await api.workflows.workflowsControllerGet({
           id: mine.id,

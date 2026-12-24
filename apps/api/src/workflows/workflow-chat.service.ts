@@ -74,6 +74,11 @@ export interface ChatPage {
   inputs: { name: string; assetId: string }[];
   outputs: unknown;
   packages: unknown;
+  /**
+   * The Spark source chosen on the page, saved or not; missing leaves the
+   * saved one. Only the person sets it, and a run asks again if they may.
+   */
+  engineSourceId?: string | null;
   /** The person let the chat run code that holds their variables and secrets. */
   mayUseSecrets: boolean;
 }
@@ -230,7 +235,10 @@ export class WorkflowChatService {
         outputs: resolved.outputs ?? page.outputs,
         packages: resolved.packages ?? page.packages,
         variables,
-        engineSourceId: workflow.engineSourceId,
+        engineSourceId:
+          page.engineSourceId === undefined
+            ? workflow.engineSourceId
+            : page.engineSourceId,
       });
     } catch (error) {
       if (!(error instanceof BadRequestException)) throw error;
@@ -297,7 +305,7 @@ export class WorkflowChatService {
     if (!ended.last) {
       return answer({
         status: 'skipped',
-        note: 'The test took longer than 8 minutes and was stopped.',
+        note: 'The test did not end within 8 minutes and was stopped.',
       });
     }
     const { status, result } = ended.last;

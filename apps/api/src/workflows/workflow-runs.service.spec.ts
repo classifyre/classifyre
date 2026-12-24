@@ -59,6 +59,7 @@ function setup(row: ReturnType<typeof run>) {
     findUnique: jest.fn().mockImplementation(() => Promise.resolve(row)),
     findFirst: jest.fn().mockResolvedValue(null),
     findMany: jest.fn().mockResolvedValue([]),
+    count: jest.fn().mockResolvedValue(0),
     create: jest.fn().mockImplementation(({ data }) => {
       Object.assign(row, data, { status: 'PENDING' });
       return Promise.resolve(row);
@@ -96,6 +97,7 @@ function setup(row: ReturnType<typeof run>) {
     assetGovernance: { createMany: jest.fn().mockResolvedValue({}) },
     edge: { deleteMany: jest.fn(), createMany: jest.fn() },
     $executeRaw: jest.fn().mockResolvedValue(1),
+    $queryRaw: jest.fn().mockResolvedValue([{ before: [] }]),
     $transaction: jest
       .fn()
       .mockImplementation((work: unknown) =>
@@ -136,10 +138,15 @@ function setup(row: ReturnType<typeof run>) {
     uploadTarget: jest.fn().mockResolvedValue({ url: 'https://s3/put' }),
     link: jest.fn().mockResolvedValue('https://s3/get'),
     deletePrefix: jest.fn().mockResolvedValue(undefined),
+    delete: jest.fn().mockResolvedValue(undefined),
   };
   const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
   const pause = { isPaused: jest.fn().mockResolvedValue(false) };
   const engines = { connection: jest.fn() };
+  const registry = {
+    exclusively: jest.fn((_name: string, work: () => unknown) => work()),
+    countRowsAcrossNamespaces: jest.fn().mockResolvedValue(0),
+  };
   const service = new WorkflowRunsService(
     prisma as never,
     { get: () => 'ns' } as never,
@@ -158,10 +165,13 @@ function setup(row: ReturnType<typeof run>) {
     notifications as never,
     pause as never,
     engines as never,
+    registry as never,
   );
   return {
     service,
     engines,
+    registry,
+    pause,
     row,
     prisma,
     who,
@@ -396,11 +406,27 @@ describe('staging', () => {
   });
 
   it('counts for nothing once the run has ended', async () => {
-    const { service, prisma, row } = setup(run());
-    prisma.$executeRaw.mockResolvedValue(0);
+    const { service, prisma, row, store } = setup(run());
+    prisma.$queryRaw.mockResolvedValue([]);
     await expect(service.stage(row as never, 'totals', STAGED)).rejects.toThrow(
       'has ended',
     );
+    // Nor does its file stay.
+    expect(store.delete).toHaveBeenCalledWith(store.accept.mock.calls[0][1]);
+  });
+
+  it('deletes the file a second one replaces', async () => {
+    const { service, prisma, store, row } = setup(run());
+    prisma.$queryRaw.mockResolvedValue([
+      {
+        before: [
+          { name: 'totals', key: 'first' },
+          { name: 'x', key: 'x' },
+        ],
+      },
+    ]);
+    await service.stage(row as never, 'totals', STAGED);
+    expect(store.delete.mock.calls).toEqual([['first']]);
   });
 
   it('answers the same call again when its first answer got lost', async () => {
@@ -467,10 +493,11 @@ describe('the end of a run', () => {
       status: 'ERROR',
       error: { code: 'missing_output' },
     });
-    // The copies it was sent go at once; its results with the older runs.
     expect(store.deletePrefix.mock.calls).toEqual([
       ['ns/wf/run/reads'],
       ['ns/wf/run/incoming'],
+      // Also a file that was on its way and never recorded.
+      ['ns/wf/run'],
     ]);
   });
 
@@ -529,6 +556,19 @@ describe('the end of a run', () => {
     },
   );
 
+  it('names the scan together with starting it', async () => {
+    const { service, cliRunner, prisma } = setup(run({ status: 'CHECKING' }));
+    await service.advanceCheck('run');
+    expect(cliRunner.startRun).toHaveBeenCalledWith(
+      'src',
+      'MANUAL',
+      'user:ann',
+      false,
+      { checksRunId: 'run' },
+    );
+    expect(prisma.workflowRun.update).not.toHaveBeenCalled();
+  });
+
   it('waits while an earlier check of the same results goes on', async () => {
     const { service, row, cliRunner } = setup(run({ status: 'CHECKING' }));
     cliRunner.startRun.mockRejectedValue(new ConflictException('running'));
@@ -560,17 +600,35 @@ describe('every minute', () => {
     const { service, prisma, store } = setup(run());
     prisma.workflowRun.findMany.mockImplementation(({ where }) =>
       Promise.resolve(
-        where.finishedAt ? [{ id: 'old', workflowId: 'wf' }] : [],
+        where.finishedAt
+          ? [
+              { id: 'old', workflowId: 'wf' },
+              { id: 'stuck', workflowId: 'wf' },
+            ]
+          : [],
       ),
     );
+    store.deletePrefix.mockImplementation((prefix: string) =>
+      prefix.includes('stuck')
+        ? Promise.reject(new Error('storage is down'))
+        : Promise.resolve(),
+    );
     await service.tick(later);
-    const { gte, lt } = prisma.workflowRun.findMany.mock.calls.find(
+    const { where } = prisma.workflowRun.findMany.mock.calls.find(
       ([args]) => args.where.finishedAt,
-    )[0].where.finishedAt;
-    expect(later.getTime() - lt.getTime()).toBeGreaterThan(10 * 60_000);
-    expect(gte < lt).toBe(true);
+    )[0];
+    expect(later.getTime() - where.finishedAt.lt.getTime()).toBeGreaterThan(
+      10 * 60_000,
+    );
+    // However long the API was away: until it is done, not in a window.
+    expect(where.finishedAt).not.toHaveProperty('gte');
+    expect(where.copiesDeletedAt).toBeNull();
     expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/reads');
     expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/incoming');
+    expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['old'] } },
+      data: { copiesDeletedAt: later },
+    });
   });
 
   const scheduled = {
@@ -628,9 +686,71 @@ describe('starting', () => {
   it('refuses a second run at the same time', async () => {
     const { service, prisma } = setup(run());
     prisma.workflowRun.findFirst.mockResolvedValue({ id: 'other' });
-    await expect(
-      service.start(workflow as never, { kind: 'RUN', triggeredBy: null }),
-    ).rejects.toThrow(/running already/);
+    const start = () =>
+      service.start(workflow as never, { kind: 'RUN', triggeredBy: null });
+    await expect(start()).rejects.toThrow(/running already/);
+    // Two that both saw none: the database lets one through.
+    prisma.workflowRun.findFirst.mockResolvedValue(null);
+    prisma.workflowRun.create.mockRejectedValue({ code: 'P2002' });
+    await expect(start()).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('waits for a free place, without a token, and starts when there is one', async () => {
+    const { service, registry, prisma, cliRunner, row } = setup(run());
+    cliRunner.runWorkflowExecution.mockResolvedValue({
+      output: '',
+      exitCode: 1,
+    });
+    registry.countRowsAcrossNamespaces.mockResolvedValue(2);
+    row.tokenHash = null as never;
+    await service.start(workflow as never, { kind: 'RUN', triggeredBy: null });
+    expect(row.status).toBe('PENDING');
+    expect(row.tokenHash).toBeNull();
+    expect(cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+
+    prisma.workflowRun.findMany.mockImplementation(({ where }) =>
+      Promise.resolve(
+        where.status === 'PENDING' && where.kind.in.includes('RUN')
+          ? [row]
+          : [],
+      ),
+    );
+    // Waiting is no failure, however long it takes.
+    await service.tick(new Date('2026-12-24T10:10:00Z'));
+    expect(row.status).toBe('PENDING');
+
+    registry.countRowsAcrossNamespaces.mockResolvedValue(1);
+    await service.tick(new Date('2026-12-24T10:11:00Z'));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(cliRunner.runWorkflowExecution).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts nothing that waits in a paused workspace', async () => {
+    const { service, pause, prisma, cliRunner, row } = setup(
+      run({ status: 'PENDING' }),
+    );
+    pause.isPaused.mockResolvedValue(true);
+    prisma.workflowRun.findMany.mockResolvedValue([row]);
+    await service.tick(new Date('2026-12-24T10:10:00Z'));
+    expect(row.status).toBe('PENDING');
+    expect(cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+  });
+
+  it('does not count somebody trying a cell against the runs', async () => {
+    const { service, registry, cliRunner } = setup(run());
+    cliRunner.runWorkflowExecution.mockResolvedValue({
+      output: '',
+      exitCode: 1,
+    });
+    await service.start(workflow as never, {
+      kind: 'CELL',
+      targetCellId: 'c1',
+      triggeredBy: null,
+    });
+    expect(registry.countRowsAcrossNamespaces).toHaveBeenCalledWith(
+      'workflow_runs',
+      expect.stringContaining("'CELL', 'TEST'"),
+    );
   });
 
   it('does not start a job when the owner lost their rights', async () => {

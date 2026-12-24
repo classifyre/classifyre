@@ -314,6 +314,7 @@ startup. Override only with reason.
 | `CLASSIFYRE_NODE_HEAP_MB` | Node heap ceiling. Bigger is usually worse — a larger ceiling means more garbage accrues before a major GC. |
 | `PG_SHARED_BUFFERS`, `PG_WORK_MEM`, `PG_EFFECTIVE_CACHE_SIZE` | PostgreSQL memory. |
 | `MAX_CONCURRENT_RUNNERS` | Scans running at once. |
+| `MAX_CONCURRENT_WORKFLOWS` | Workflows running at once (2 by default, `0` for no limit). The others wait. Tests are counted apart, with the same limit. |
 | `MAX_RUNNERS_PER_SOURCE` | Finished runs kept per source. |
 | `CLASSIFYRE_MAX_POOL_WORKERS` | Detector worker processes per scan. |
 | `QUERY_WORKER_ENABLED`, `QUERY_WORKER_SLOTS`, `QUERY_WORKER_MEMORY_MB` | The warm SQL query worker (on by default), how many queries it runs at once, and the memory it plans them in (a quarter of the container by default; DuckDB gets a share of it per query). |

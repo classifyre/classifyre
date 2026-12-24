@@ -7,6 +7,7 @@ import {
   api,
   type WorkflowChangeDto,
   type WorkflowDetailDto,
+  type WorkflowEngineDto,
   type WorkflowVersionDetailDto,
   type WorkflowVersionDto,
 } from "@workspace/api-client";
@@ -38,11 +39,12 @@ import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import {
   afterRestoring,
   compareSnapshots,
+  type SnapshotNames,
   snapshotOfWorkflow,
   summarize,
   type Change,
 } from "@/lib/workflow-versions";
-import { LoadFailed } from "./load-failed";
+import { LoadFailed } from "@/components/load-failed";
 import { WorkflowDiff } from "./workflow-diff";
 
 const CHANGES: Change[] = ["added", "changed", "removed"];
@@ -89,7 +91,8 @@ export function WorkflowVersions({
   onOpen,
   canEdit,
   changed,
-  tableName,
+  names,
+  engines,
   onRestored,
 }: {
   workflow: WorkflowDetailDto;
@@ -99,7 +102,9 @@ export function WorkflowVersions({
   canEdit: boolean;
   /** The page holds changes that restoring would throw away. */
   changed: boolean;
-  tableName: (assetId: string) => string;
+  names: SnapshotNames;
+  /** The Spark sources the person may use; null while unknown. */
+  engines: WorkflowEngineDto[] | null;
   onRestored: (workflow: WorkflowDetailDto) => void;
 }) {
   const { t } = useTranslation();
@@ -205,7 +210,8 @@ export function WorkflowVersions({
                   revision={revision}
                   canEdit={canEdit}
                   changed={changed}
-                  tableName={tableName}
+                  names={names}
+                  engines={engines}
                   onRestored={onRestored}
                   onNoted={(next) =>
                     setVersions(
@@ -232,7 +238,8 @@ function VersionDetail({
   revision,
   canEdit,
   changed,
-  tableName,
+  names,
+  engines,
   onRestored,
   onNoted,
 }: {
@@ -240,7 +247,9 @@ function VersionDetail({
   revision: number;
   canEdit: boolean;
   changed: boolean;
-  tableName: (assetId: string) => string;
+  names: SnapshotNames;
+  /** The Spark sources the person may use; null while unknown. */
+  engines: WorkflowEngineDto[] | null;
   onRestored: (workflow: WorkflowDetailDto) => void;
   onNoted: (version: WorkflowVersionDto) => void;
 }) {
@@ -275,11 +284,17 @@ function VersionDetail({
     if (!version) return null;
     const { snapshot, previous } = version;
     if (against === "before") {
-      return compareSnapshots(previous ?? null, snapshot, tableName);
+      return compareSnapshots(previous ?? null, snapshot, names);
     }
     const now = snapshotOfWorkflow(workflow);
-    return compareSnapshots(now, afterRestoring(snapshot, now), tableName);
-  }, [version, against, workflow, tableName]);
+    const mayUseEngine = (id: string) =>
+      !engines || engines.some((engine) => engine.id === id);
+    return compareSnapshots(
+      now,
+      afterRestoring(snapshot, now, mayUseEngine),
+      names,
+    );
+  }, [version, against, workflow, names, engines]);
 
   const restore = () =>
     attempt(async () => {

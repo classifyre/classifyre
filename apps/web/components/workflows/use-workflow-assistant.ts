@@ -138,6 +138,8 @@ export function useWorkflowAssistant({
             packages: draft.packages
               .filter((entry) => entry.name.trim())
               .map(formatPackage),
+            // The chat's checks run where the page says, saved or not.
+            engineSourceId: draft.engineSourceId,
           },
           metadata: {
             inputColumns: Object.fromEntries(
@@ -236,6 +238,7 @@ export function useWorkflowAssistant({
       draft.inputs,
       draft.outputs,
       draft.packages,
+      draft.engineSourceId,
     ]),
     currentCode: code,
   };

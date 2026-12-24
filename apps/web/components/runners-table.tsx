@@ -315,6 +315,8 @@ export function RunnersTable({
   }, [draft.sourceIds, draft.triggerTypes, statuses, pageSize]);
 
   useEffect(() => {
+    // The choices of the source filter, which a locked table does not have.
+    if (lockedSourceId) return;
     let active = true;
 
     const fetchSources = async () => {
@@ -334,7 +336,7 @@ export function RunnersTable({
     return () => {
       active = false;
     };
-  }, []);
+  }, [lockedSourceId]);
 
   const effectiveFilters = useMemo<
     SearchRunnersFiltersInputDto | undefined
@@ -807,6 +809,7 @@ export function RunnersTable({
           />
         </div>
 
+        {!lockedSourceId && (
         <MultiSelect
           values={draft.sourceIds}
           onValuesChange={(values) =>
@@ -839,6 +842,7 @@ export function RunnersTable({
             </MultiSelectGroup>
           </MultiSelectContent>
         </MultiSelect>
+        )}
 
         <MultiSelect
           values={draft.triggerTypes}

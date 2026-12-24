@@ -3,6 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
@@ -59,6 +60,14 @@ export class SearchSourcesFiltersDto {
   @ArrayMaxSize(10)
   @IsEnum(RunnerStatus, { each: true })
   status?: RunnerStatus[];
+
+  @ApiPropertyOptional({
+    description:
+      'Only sources that are scanned: the ones a bulk update or a bulk run applies to. Leaves out sources that only run code (Spark).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  scanned?: boolean;
 }
 
 export enum SearchSourcesSortBy {

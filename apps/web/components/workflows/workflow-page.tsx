@@ -53,10 +53,11 @@ import {
   type WorkflowDraft,
 } from "@/lib/workflows";
 import { ConnectAgent } from "./connect-agent";
-import { LoadFailed } from "./load-failed";
+import { LoadFailed } from "@/components/load-failed";
 import { useWorkflowAssistant } from "./use-workflow-assistant";
 import { useWorkflowRun } from "./use-workflow-run";
 import { WorkflowRunList } from "./workflow-run-list";
+import { WorkflowFacts } from "./workflow-facts";
 import { WorkflowScans } from "./workflow-scans";
 import { WorkflowSettings } from "./workflow-settings";
 import { useWorkflowEngines } from "./runs-on";
@@ -65,6 +66,7 @@ import {
   WorkflowInputs,
   WorkflowOutputs,
 } from "./workflow-tables";
+import type { SnapshotNames } from "@/lib/workflow-versions";
 import { useCellRuns } from "./use-cell-runs";
 import { useWorkflowNews } from "./use-workflow-news";
 import { CurrentRun, WorkflowToolbar } from "./workflow-toolbar";
@@ -335,17 +337,18 @@ function WorkflowEditor({
     }),
   );
 
-  const tableName = React.useMemo(() => {
+  // Versions know what they refer to by its id only.
+  const names = React.useMemo<SnapshotNames>(() => {
     const tables = catalogTables(catalog);
-    // Versions name what they refer to by its id: tables, and a Spark source.
     const places = new Map((engines ?? []).map(({ id, name }) => [id, name]));
     if (workflow.engineSourceId && workflow.engineName) {
       places.set(workflow.engineSourceId, workflow.engineName);
     }
-    return (id: string) =>
-      tables.get(id)?.sqlName ??
-      places.get(id) ??
-      t("workflows.versions.unknownTable");
+    return {
+      table: (id) =>
+        tables.get(id)?.sqlName ?? t("workflows.versions.unknownTable"),
+      engine: (id) => places.get(id) ?? t("workflows.versions.unknownEngine"),
+    };
   }, [catalog, engines, workflow.engineSourceId, workflow.engineName, t]);
 
   return (
@@ -359,6 +362,7 @@ function WorkflowEditor({
               ? t("workflows.runsAsYou")
               : t("workflows.runsAs", { name: workflow.owner.displayName })}
           </p>
+          <WorkflowFacts workflow={workflow} />
         </div>
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -515,7 +519,8 @@ function WorkflowEditor({
             onOpen={showVersion}
             canEdit={canEdit}
             changed={changed}
-            tableName={tableName}
+            names={names}
+            engines={engines}
             onRestored={(stored) => {
               show(stored);
               setNews(null);

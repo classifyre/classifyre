@@ -24,6 +24,7 @@ import {
 } from "@workspace/ui/components";
 import { cn } from "@workspace/ui/lib/utils";
 import { EChartBox } from "@/components/echart-box";
+import { LoadFailed } from "@/components/load-failed";
 import { RunnersTable } from "@/components/runners-table";
 import { useTranslation } from "@/hooks/use-translation";
 
@@ -89,6 +90,7 @@ export function ScansView({ sourceId }: { sourceId?: string }) {
     useState<SearchRunnersChartsResponseDto>(EMPTY_CHARTS);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (tableFilters === null) return;
@@ -122,7 +124,7 @@ export function ScansView({ sourceId }: { sourceId?: string }) {
     return () => {
       active = false;
     };
-  }, [tableFilters, t, windowDays]);
+  }, [attempt, tableFilters, t, windowDays]);
 
   const textStyle = useMemo(
     () => ({ color: themeColors.mutedForeground, fontSize: 11 }),
@@ -252,9 +254,10 @@ export function ScansView({ sourceId }: { sourceId?: string }) {
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-          {error}
-        </div>
+        <LoadFailed
+          message={error}
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       )}
 
       {isLoading && charts === EMPTY_CHARTS && (

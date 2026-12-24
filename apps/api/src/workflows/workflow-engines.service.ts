@@ -11,6 +11,10 @@ import {
 } from '../identity/audit-trail.service';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { PrismaService } from '../prisma.service';
+import {
+  sparkConnectionRefusal,
+  type SparkConfig,
+} from '../utils/spark-connection';
 import { WorkflowRefused } from './workflow-identity.service';
 
 export interface WorkflowEngine {
@@ -28,18 +32,6 @@ export interface SparkConnection {
   useTls: boolean;
   caCertificate: string | null;
   databricksClusterId: string | null;
-}
-
-interface SparkConfig {
-  required?: { address?: string; spark_version?: string };
-  masked?: { token?: string };
-  optional?: {
-    connection?: {
-      use_tls?: boolean;
-      ca_certificate?: string;
-      databricks_cluster_id?: string;
-    };
-  };
 }
 
 /**
@@ -117,6 +109,10 @@ export class WorkflowEnginesService {
       source.config as Record<string, unknown>,
     ) as SparkConfig;
     const connection = config.optional?.connection ?? {};
+    // Before the sign-in is written down as given out, and before a job has
+    // it. Sources saved before this was checked on saving still come here.
+    const refusal = sparkConnectionRefusal(config);
+    if (refusal) throw new WorkflowRefused(`"${source.name}": ${refusal}`);
     const actor = this.actors.current();
     await this.audit.record({
       actor,

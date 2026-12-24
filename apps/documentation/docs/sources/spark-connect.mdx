@@ -87,6 +87,7 @@ Databricks speaks the same protocol. Use the workspace's host as the address, a 
 | Another Spark version                  | Enter the version the message names.                                                                   |
 | Spark no longer has this run's session | The server restarted during the run, often for lack of memory. Run again; if it repeats, give it more. |
 | A token needs TLS                      | Switch TLS on. Without it, a token would travel in clear text.                                         |
+| It cannot be the address of a server   | Enter the address of Spark itself. Special addresses, such as your cloud's metadata service, are refused. |
 
 ## Settings
 

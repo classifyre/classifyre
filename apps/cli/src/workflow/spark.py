@@ -7,7 +7,9 @@ gets no storage key and nothing of Classifyre's but the rows.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
+import re
 import socket
 import ssl
 import threading
@@ -41,6 +43,15 @@ CLOSE_SECONDS = 20
 #: What the client says once the server does not know the session any more.
 LOST_SESSION = ("NO_ACTIVE_SESSION", "SESSION_CHANGED", "SESSION_NOT_FOUND", "SESSION_CLOSED")
 
+#: As the schema has them (all_input_sources.json). Checked again here, since
+#: each of them becomes part of an address or of an installer's arguments.
+ADDRESS = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?")
+VERSION = re.compile(r"4\.[0-9]{1,2}\.[0-9]{1,2}")
+CLUSTER_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+#: Metadata services outside link-local: AWS over IPv6, Alibaba Cloud. The same
+#: as in apps/api/src/utils/network-guard.ts.
+METADATA_ADDRESSES = {"fd00:ec2::254", "100.100.100.200"}
+
 
 @dataclass(frozen=True)
 class SparkSettings:
@@ -65,6 +76,22 @@ class SparkSettings:
         )
 
     @property
+    def problem(self) -> str | None:
+        """Why these settings cannot be used, whatever server is behind them."""
+        if not ADDRESS.fullmatch(self.address):
+            return "The address of the Spark source is not a host and port."
+        if not VERSION.fullmatch(self.version):
+            return "The Spark version of the source must look like 4.3.0."
+        if self.databricks_cluster_id and not CLUSTER_ID.fullmatch(self.databricks_cluster_id):
+            return "The Databricks cluster of the Spark source is not a cluster ID."
+        if self.token and not self.use_tls:
+            return (
+                "This Spark source has a token but no TLS, so the token would travel in clear. "
+                "Switch TLS on, or remove the token."
+            )
+        return None
+
+    @property
     def package(self) -> str:
         """The client that speaks to this server. It is not part of the image:
         few workflows need it, and it follows the server's version."""
@@ -78,16 +105,14 @@ class SparkSettings:
 
 def connect(settings: SparkSettings) -> Any:
     """A session of its own on the server. Fails with what to correct."""
+    if settings.problem:
+        raise WorkflowError(settings.problem)
+    host, port = settings.host_and_port
+    _assert_a_server(host)
+
     import grpc
     from pyspark.sql.connect.client import DefaultChannelBuilder
     from pyspark.sql.connect.session import SparkSession
-
-    if settings.token and not settings.use_tls:
-        raise WorkflowError(
-            "This Spark source has a token but no TLS, so the token would travel in clear. "
-            "Switch TLS on, or remove the token."
-        )
-    host, port = settings.host_and_port
 
     class Channel(DefaultChannelBuilder):  # type: ignore[misc]
         """The stock builder trusts public certificates only."""
@@ -127,6 +152,25 @@ def connect(settings: SparkSettings) -> Any:
             ) from None
         raise
     return session
+
+
+def _assert_a_server(host: str) -> None:
+    """Refuse the addresses no Spark has, above all a cloud's metadata service.
+    One in a private network is fine: that is where most Spark servers are."""
+    try:
+        found = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return  # Connecting says better what is wrong with the name.
+    for *_, address in found:
+        ip = ipaddress.ip_address(str(address[0]).partition("%")[0])
+        ip = getattr(ip, "ipv4_mapped", None) or ip
+        if (
+            ip.is_link_local
+            or ip.is_multicast
+            or ip.is_unspecified
+            or str(ip) in METADATA_ADDRESSES
+        ):
+            raise WorkflowError(f"{host} ({ip}) cannot be the address of a Spark server.")
 
 
 def _why_unreachable(settings: SparkSettings) -> str:

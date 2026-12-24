@@ -25,3 +25,43 @@ describe('ValidationService, Mounted Folder sources', () => {
     ).not.toThrow(/cannot be a source/);
   });
 });
+
+describe('ValidationService, Spark sources', () => {
+  const service = new ValidationService();
+  const spark = (over: Record<string, unknown> = {}) => ({
+    type: 'SPARK_CONNECT',
+    required: { address: 'spark.internal:443', spark_version: '4.1.3' },
+    ...over,
+  });
+  const tls = (on: boolean) => ({ optional: { connection: { use_tls: on } } });
+  const token = { masked: { token: 'secret' } };
+
+  it('refuses a token that would travel in clear', () => {
+    expect(() =>
+      service.validate('SPARK_CONNECT', spark({ ...token, ...tls(false) })),
+    ).toThrow(/token needs TLS/);
+  });
+
+  it('refuses the address of a metadata service', () => {
+    expect(() =>
+      service.validate(
+        'SPARK_CONNECT',
+        spark({
+          required: { address: '169.254.169.254:80', spark_version: '4.1.3' },
+        }),
+      ),
+    ).toThrow(/cannot be the address/);
+  });
+
+  it.each([
+    ['a token with TLS', { ...token, ...tls(true) }],
+    ['TLS left alone', token],
+    ['a cluster inside without a sign-in', tls(false)],
+    [
+      'a private address',
+      { required: { address: '10.0.0.7:15002', spark_version: '4.1.3' } },
+    ],
+  ])('takes %s', (_what, over) => {
+    expect(() => service.validate('SPARK_CONNECT', spark(over))).not.toThrow();
+  });
+});

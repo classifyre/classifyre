@@ -365,7 +365,7 @@ No authorization required
 
 ## workflowsControllerList
 
-> Array&lt;WorkflowDto&gt; workflowsControllerList()
+> Array&lt;WorkflowDto&gt; workflowsControllerList(engineSourceId, sourceId)
 
 Workflows of this workspace
 
@@ -382,8 +382,15 @@ async function example() {
   console.log("🚀 Testing @workspace/api-client SDK...");
   const api = new WorkflowsApi();
 
+  const body = {
+    // string | Only those that run on this Spark source (optional)
+    engineSourceId: engineSourceId_example,
+    // string | Only the one whose results this source holds (optional)
+    sourceId: sourceId_example,
+  } satisfies WorkflowsControllerListRequest;
+
   try {
-    const data = await api.workflowsControllerList();
+    const data = await api.workflowsControllerList(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -396,7 +403,11 @@ example().catch(console.error);
 
 ### Parameters
 
-This endpoint does not need any parameter.
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **engineSourceId** | `string` | Only those that run on this Spark source | [Optional] [Defaults to `undefined`] |
+| **sourceId** | `string` | Only the one whose results this source holds | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

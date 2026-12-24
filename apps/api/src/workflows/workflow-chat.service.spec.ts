@@ -222,6 +222,21 @@ describe('WorkflowChatService', () => {
     expect(runs.start).not.toHaveBeenCalled();
   });
 
+  it('checks against the Spark source chosen on the page, saved or not', async () => {
+    const onSpark = {
+      ...proposal,
+      cells: [{ id: 'one', type: 'code', source: 'ctx.spark.range(3)' }],
+    } as typeof proposal;
+    const here = await check(onSpark);
+    expect(here.problems[0]).toContain('need a Spark source');
+    expect(runs.start).not.toHaveBeenCalled();
+    const there = await check(onSpark, { engineSourceId: 'spark-1' });
+    expect(there.problems).toEqual([]);
+    expect(runs.start.mock.calls[0][1]).toMatchObject({
+      draft: { engineSourceId: 'spark-1' },
+    });
+  });
+
   it('gives the error of the code back, with its place', async () => {
     ended = {
       status: 'ERROR',

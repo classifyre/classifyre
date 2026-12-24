@@ -86,6 +86,7 @@ import {
   ResultsOfWorkflow,
   TestEngineButton,
 } from "@/components/engine-source-view";
+import { useDetectorLabel } from "@/components/finding-summary-badges";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 const EMPTY_CHARTS: SearchAssetsChartsResponseDto = {
@@ -107,14 +108,6 @@ const detectorDotClass: Partial<Record<DetectorType, string>> = {
   YARA: "bg-emerald-500",
   BROKEN_LINKS: "bg-orange-500",
   CUSTOM: "bg-indigo-600",
-};
-
-const detectorLabelKeys: Partial<Record<DetectorType, string>> = {
-  SECRETS: "findings.categories.secrets",
-  PII: "findings.categories.pii",
-  YARA: "findings.categories.yara",
-  BROKEN_LINKS: "findings.categories.brokenLinks",
-  CUSTOM: "findings.categories.custom",
 };
 
 const getApiBase = () => getNamespacedApiBaseUrl();
@@ -139,6 +132,7 @@ const ExploreWorkspace = dynamic(
 
 export default function SourceViewPage() {
   const { t } = useTranslation();
+  const detectorLabel = useDetectorLabel();
   const formatDuration = useFormatDuration();
   const router = useRouter();
   const sourceId = useRouteId();
@@ -158,6 +152,8 @@ export default function SourceViewPage() {
   const isEngine = isEngineSourceType(source?.type);
   // The results of a workflow: changed and deleted with it, never here.
   const isResults = source?.type === "WORKFLOW";
+  // Spark is never scanned, and a workflow's results from the workflow only.
+  const canScan = canRun && !isEngine && !isResults;
   // SQL catalog for the Data tab (the Data tab is always visible so users see
   // why querying is unavailable and can enable/scan/grant access inline).
   const [queryCatalog, setQueryCatalog] = useState<QueryCatalog | null>(null);
@@ -399,12 +395,7 @@ export default function SourceViewPage() {
           (d as { type?: unknown }).type !== "CUSTOM",
       )
       .map((d) => {
-        const labelKey = detectorLabelKeys[d.type];
-        return {
-          id: d.type,
-          type: d.type,
-          label: labelKey ? t(labelKey as Parameters<typeof t>[0]) : d.type,
-        };
+        return { id: d.type, type: d.type, label: detectorLabel(d.type) };
       });
 
     const custom = selectedCustomDetectors.map((id) => {
@@ -417,7 +408,7 @@ export default function SourceViewPage() {
     });
 
     return [...builtIn, ...custom];
-  }, [customDetectorsById, source?.config, t]);
+  }, [customDetectorsById, detectorLabel, source?.config, t]);
 
   const formatFieldValue = (value: unknown): string => {
     if (value === null || value === undefined) return "—";
@@ -533,7 +524,13 @@ export default function SourceViewPage() {
                 {source.name}
               </h1>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>{getSourceLabel(source.type)} source</span>
+                <span>
+                  {isResults
+                    ? t("sources.detail.workflowResults")
+                    : t("sources.detail.kind", {
+                        type: getSourceLabel(source.type),
+                      })}
+                </span>
               </div>
               {source.description && (
                 <p className="mt-1 max-w-prose text-sm text-muted-foreground">
@@ -569,7 +566,9 @@ export default function SourceViewPage() {
                       {t("sources.editSource")}
                     </DropdownMenuItem>
                   )}
-                  {canPurge && !isEngine && <DropdownMenuSeparator />}
+                  {canPurge && !isEngine && !isResults && (
+                    <DropdownMenuSeparator />
+                  )}
                   {canPurge && !isEngine && (
                     <DropdownMenuItem
                       variant="destructive"
@@ -602,7 +601,7 @@ export default function SourceViewPage() {
               </DropdownMenu>
             )}
             {isEngine && canManage && <TestEngineButton sourceId={sourceId} />}
-            {canRun && !isEngine && (
+            {canScan && (
               <Button
                 size="sm"
                 onClick={handleStartScan}
@@ -645,7 +644,7 @@ export default function SourceViewPage() {
       />
 
       {isEngine ? (
-        <EngineSourceView source={source} canManage={canManage} />
+        <EngineSourceView source={source} />
       ) : (
       <Tabs
         value={tab}

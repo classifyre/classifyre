@@ -11,6 +11,7 @@ import type {
   V1Job,
   V1Pod,
   V1PodList,
+  V1ResourceRequirements,
 } from '@kubernetes/client-node';
 import { InstanceSettingsService } from '../instance-settings.service';
 import {
@@ -892,6 +893,11 @@ export class KubernetesCliJobService {
         },
         limits: { memory, cpu: process.env.K8S_CLI_WORKFLOW_JOB_CPU || '2' },
       };
+      this.setDisk(
+        container.resources,
+        process.env.K8S_CLI_WORKFLOW_JOB_DISK_REQUEST,
+        process.env.K8S_CLI_WORKFLOW_JOB_DISK,
+      );
     }
 
     if (params.mode === 'query') {
@@ -923,6 +929,11 @@ export class KubernetesCliJobService {
           cpu,
         };
       }
+      this.setDisk(
+        container.resources,
+        process.env.K8S_CLI_QUERY_JOB_DISK_REQUEST,
+        process.env.K8S_CLI_QUERY_JOB_DISK,
+      );
       // DuckDB sizes itself from the node, not the pod: told nothing it plans
       // for the node's memory and cores and the pod is OOM-killed on a large
       // sort or join. Give it the pod's budget, with headroom for Python and
@@ -1770,6 +1781,27 @@ export class KubernetesCliJobService {
       this.logger.warn(
         `Failed to clean up CLI Job ${namespace}/${jobName}: ${error?.message || error}`,
       );
+    }
+  }
+
+  /**
+   * How much of the node's disk a job may fill. The request is always set too:
+   * without one Kubernetes takes the limit for it, and a job would wait for a
+   * node with that much free.
+   */
+  private setDisk(
+    resources: V1ResourceRequirements,
+    request: string | undefined,
+    limit: string | undefined,
+  ): void {
+    if (request) {
+      resources.requests = {
+        ...resources.requests,
+        'ephemeral-storage': request,
+      };
+    }
+    if (request && limit) {
+      resources.limits = { ...resources.limits, 'ephemeral-storage': limit };
     }
   }
 

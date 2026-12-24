@@ -85,11 +85,19 @@ Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.w
 
 **Their own jobs.** Reads of a run or a cell skip the shared query worker, so they never take a slot from people using Query data. They count against the workspace's limit of extra jobs; when all are taken, the job asks again for up to 15 minutes. A read may take 20 minutes (`readTimeoutSeconds`).
 
-**Clean-up.** The masked copies (`reads/`) and `incoming/` are deleted when the run ends, and once more when no upload link can work any more.
+**Clean-up.** The masked copies (`reads/`) and `incoming/` are deleted when the run ends, and once more when no upload link can work any more. The second time is repeated by the tick until it has worked, however long the worker was down (`copiesDeletedAt`). A table that is handed in again, because a call was repeated, replaces the file before it. After a new version is published, the files of older ones are deleted, each run once (`filesDeletedAt`), and with them what its cells printed. With a workspace or a tenant go all its files: uploads, results and scan logs (`WorkspaceFilesService`).
+
+**Disk.** A job writes to its own disk. In a cluster it asks for 6 GB and may fill 40 GB, a query job 1 and 20 (`api.cliJobs.workflow` and `query`, `ephemeralStorageLimit`), so that one job cannot fill a node. A result is refused while it is written, not when it is complete. Folders of a job that was killed are swept by the next one.
 
 **The check** reads the footer and the row groups it looks at, by byte range.
 
-Test runs, and installations without object storage, get their rows as Arrow through the API as before: they are small. In the all-in-one image a "link" is a path and the copy is a rename.
+Test runs, and installations without object storage, get their rows as Arrow through the API as before: they are small. In the all-in-one image a "link" is a path. There too the API copies the file, from the one it has opened and checked, and does not follow links.
+
+## 5d. Waiting for a place
+
+A workflow job reserves 4 GB, so not all of them may start at once. `MAX_CONCURRENT_WORKFLOWS` holds for the installation (2; the chart sets 4), `MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE` for one workspace (no limit; the chart sets 2); 0 means no limit. Tests and single cells are counted apart, with the same limits, so that people who edit do not wait for schedules: at most twice the limit runs at once. A place is taken while the job runs; the scan after it counts against the limit for scans. The others stay `PENDING` and the page says they wait: first what a person started, then what a schedule did, each in the order they came. They start when a job of the same workspace ends, or at the next tick. A paused workspace starts nothing.
+
+A run gets its token when it starts, not while it waits. The database allows one active run per workflow and kind (run, test, cell).
 
 ## 5b. Running on Spark
 
@@ -101,13 +109,13 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 
 **Who.** The owner needs query access to the Spark source, asked again on every run (`WorkflowEnginesService.connection`), and each sign-in handed out is an event on the source (`sources.run-workflow`). The choice is part of the definition, so versions carry it. Agents see it and cannot change it.
 
-**Rows.** An input is read and masked as ever, then sent through the connection: Spark needs no storage key, and any storage works. The client is `pyspark-client` in the server's version, installed at run time.
+**Rows.** An input is read and masked as ever, then sent through the connection: Spark needs no storage key, and any storage works. The client is `pyspark-client` in the server's version, installed at run time into a folder of its own, once per version.
 
 - Sent in pieces of 48 MB or a million rows, one after the other, each put on Spark's disk (`localCheckpoint`). The server unpacks a piece to about ten times its size; three at once ran a 1.5 GB heap out of memory.
 - `spark.sql.session.localRelationCacheThreshold` is raised above a piece. By default Spark Connect keeps everything over 1 MB in memory until the session ends; without the change a 1 GB table stopped the server at the 15th piece.
 - At most 1 GB per input. Tried on 2026-12-24 against Spark 4.3.0 with a 1.5 GB heap: two round trips one after the other on the same server, 150 to 200 s to send, 8 to 15 s to aggregate, about 40 s back, with the same free memory after every piece. 5 GB was not tried.
 
-**The end.** The session is closed when the run ends, fails or is stopped (SIGTERM). Spark drops one that was left behind by itself after an hour. The masked pieces stay on Spark's disk until its next clean-up, by default every 30 minutes (`spark.cleaner.periodicGC.interval`).
+**The end.** The session is closed before the result is handed in, and when the run fails or is stopped (SIGTERM). Spark drops one that was left behind by itself after an hour. The masked pieces stay on Spark's disk until its next clean-up, by default every 30 minutes (`spark.cleaner.periodicGC.interval`).
 
 **Its page.** The source has no assets of its own, but people look there for what was built on it. Asked for a Spark source, the lists of assets, findings and scans and the connections answer for the results of the workflows on it (`apps/api/src/workflows/engine-results.ts`). Rights are those of the results: access to the Spark opens none of them.
 
@@ -117,7 +125,7 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 
 ## 5c. Scanning the results
 
-Results are scanned like any source: by every run before it publishes, and by hand (`POST workflows/:id/scan`) for what is published now. If a run ends during a scan by hand, its own scan waits for it.
+Results are scanned like any source: by every run before it publishes, and by hand (`POST workflows/:id/scan`) for what is published now, never for tables of a run that is still being checked. There is no other way: starting a scan on the hidden source itself is refused, since that would go past the owner. If a run ends during a scan by hand, its own scan waits for it.
 
 The owner chooses the detectors, custom ones included, and how many rows they read (`PUT workflows/:id/scan`, `WorkflowScanService`): 200 from a random place at first, up to 10,000, or every row. They are kept on the hidden source, validated like those of uploaded files, recorded in the audit log, and not part of the versions, so a restore cannot weaken them.
 
@@ -135,7 +143,7 @@ It has to know three things, and none of them from memory:
 2. **The SDK.** The prompt contains a reference generated from the code that runs (`src/workflow/sdk.py`), not a hand-written copy. A test fails when the two differ.
 3. **Whether its code works.** Before it proposes code, the API checks it, feeds any problem back, and lets it correct itself, up to 3 times:
    - _names_: its tables exist and the person may query them; every `ctx.` call exists; inputs, outputs, variables and secrets named in the code are declared or part of the same proposal;
-   - _test run_: the whole notebook in the same isolated job, as the person. Syntax, imports and packages show here. `ctx.write` returns the columns and row count and stores nothing.
+   - _test run_: the whole notebook in the same isolated job, as the person, on what the page shows under "Runs on", saved or not. Syntax, imports and packages show here. `ctx.write` returns the columns and row count and stores nothing.
 
 The proposal says what was checked: **test run passed** with the result's columns and row counts, **test run failed** with the last error, or **not tested** with the reason. The API writes that line, never the model. Code, inputs, outputs and packages that belong together come as one change (`set_workflow`), so they are tested, applied and undone together; `patch_fields` sets name and description. Running for real and saving stay the person's.
 
@@ -146,7 +154,7 @@ The proposal says what was checked: **test run passed** with the result's column
 Every save is kept in `workflow_versions`: the workflow as it was, who saved it and through what (`user:<id>@mcp:<token>` for an agent), when, what changed in words, and an optional note, which its owner can also write or correct later. The code asks for no commit: saving is enough. A save that changes nothing makes no version.
 
 - A version holds everything but secret values. A secret is named when it was added, changed or removed.
-- **Comparing** happens in the browser, line by line per cell, with the version before or with what is stored now ("what restoring would change"). The second leaves out what restoring leaves alone. What counts as the same package or the same order is shared with the API (`packages/schemas/src/workflow-versions.ts`).
+- **Comparing** happens in the browser, line by line per cell, with the version before or with what is stored now ("what restoring would change"). The second leaves out what restoring leaves alone, also where the workflow runs when the Spark source of then is gone or closed to the person. What counts as the same package or the same order is shared with the API (`packages/schemas/src/workflow-versions.ts`).
 - **Restoring** saves the old state as a new version, so nothing is lost. The schedule and the secrets stay as they are now, because both act by themselves. An agent that restores leaves the variables too (§6b, rule 3) and is told which ones differ.
 - A run names its version. Taking over is a version too, and so is a new time for a schedule that is off.
 - Workflows from before this got one version without a person when the table was created.
@@ -177,9 +185,10 @@ Learned from JupyterLab and Databricks: a cell is either written in or selected,
 
 - Notebook code runs as the same user as the process that starts it. Checked 2026-12-23: a child could read the callback key from its parent's `/proc/<pid>/environ`, and the request file from `/tmp`. Fixed for Kubernetes jobs in `src/utils/process_secrets.py`; workflow jobs do not hold the key at all.
 - **Open:** in the all-in-one image all processes share one user, so notebook code can still read what the API holds. It needs its own user there.
-- The code of a workflow on Spark can read that source's token and whatever its account may read. Access to the source means trust with it. Without TLS a token is refused.
+- The code of a workflow on Spark can read that source's token and whatever its account may read. Access to the source means trust with it. Without TLS a token is refused, by the API when the source is saved and by the job.
+- Addresses that are never a Spark server, such as a cloud's metadata service, are refused in both places. `networkPolicy.cliJobs` in the chart blocks them in the network, for every job; it is off by default because workload identity needs the metadata service.
 - Open-source Spark Connect does not isolate the users of one server from each other. Teams that must not see each other's rows need a server and a source each.
-- Network access is limited only by the cluster's network policy, which is off by default.
+- Everything else a job may reach is limited only by the cluster's network policy, which is off by default.
 
 ## 8. Known limits
 

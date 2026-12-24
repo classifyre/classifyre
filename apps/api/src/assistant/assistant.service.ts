@@ -461,6 +461,10 @@ export class AssistantService {
           inputs: (values.inputs ?? []) as { name: string; assetId: string }[],
           outputs: values.outputs,
           packages: values.packages,
+          ...(values.engineSourceId === null ||
+          typeof values.engineSourceId === 'string'
+            ? { engineSourceId: values.engineSourceId }
+            : {}),
           mayUseSecrets: metadata.mayUseSecrets === true,
         },
         proposal,

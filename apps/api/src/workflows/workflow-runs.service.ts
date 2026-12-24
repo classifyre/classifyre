@@ -24,6 +24,7 @@ import {
   MAX_EXPORT_BYTES,
   QueryRunService,
   UPLOAD_LINK_SECONDS,
+  workflowTableBytes,
 } from '../data-query/query-run.service';
 import {
   outputsOf,
@@ -35,6 +36,7 @@ import { userRef } from '../identity/actor-ref';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
+import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { NotificationsService } from '../notifications.service';
 import { PrismaService } from '../prisma.service';
 import {
@@ -71,7 +73,7 @@ const ACTIVE: WorkflowRunStatus[] = [...LIVE, 'CHECKING'];
 
 /** Runs of cells and tests say what happened while somebody edits, then go. */
 const KEEP_TRIES_MS = 7 * 24 * 60 * 60 * 1000;
-/** A run without a job this long after it was made never got one. */
+/** A run without a job this long after its start never got one. */
 const START_GRACE_MS = 2 * 60 * 1000;
 /** How long one question about a read is held open. */
 const READ_WAIT_MS = 20_000;
@@ -79,9 +81,12 @@ const READ_WAIT_MS = 20_000;
 const READ_LINK_SECONDS = 60 * 60;
 /**
  * An upload that began before a run ended may arrive after its files were
- * deleted. They are deleted again in this window, when no link works any more.
+ * deleted. They are deleted once more this long after, when no link works any
+ * more, and again every minute until that succeeded.
  */
-const LATE_FILES_MS = [UPLOAD_LINK_SECONDS * 1500, UPLOAD_LINK_SECONDS * 2000];
+const LATE_FILES_MS = UPLOAD_LINK_SECONDS * 1500;
+/** Runs cleaned per tick: after an upgrade there can be many. */
+const CLEAN_AT_ONCE = 100;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 const OUTPUT_META_COLUMNS = 2000;
 
@@ -92,12 +97,33 @@ const RUNNER_DONE: RunnerStatus[] = [
   RunnerStatus.STOPPED,
 ];
 
+/** Runs that build results, and those of somebody editing, wait separately. */
+const KIND_GROUPS: WorkflowRunKind[][] = [['RUN'], ['CELL', 'TEST']];
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
 export function timeoutSeconds(env: NodeJS.ProcessEnv = process.env): number {
   const value = Number(env.WORKFLOW_TIMEOUT_SECONDS);
   return Number.isFinite(value) && value >= 60 ? Math.trunc(value) : 3600;
+}
+
+/**
+ * How many workflow jobs go on at once, for each of {@link KIND_GROUPS}: in
+ * the whole installation, and in one workspace. 0 is no limit.
+ */
+export function workflowLimits(env: NodeJS.ProcessEnv = process.env): {
+  installation: number;
+  workspace: number;
+} {
+  const read = (name: string, otherwise: number) => {
+    const value = Number(env[name]?.trim() || otherwise);
+    return Number.isInteger(value) && value >= 0 ? value : otherwise;
+  };
+  return {
+    installation: read('MAX_CONCURRENT_WORKFLOWS', 2),
+    workspace: read('MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE', 0),
+  };
 }
 
 /**
@@ -125,11 +151,15 @@ export class WorkflowRunsService {
     private readonly notifications: NotificationsService,
     private readonly pause: NamespacePauseService,
     private readonly engines: WorkflowEnginesService,
+    private readonly registry: NamespaceRegistryService,
   ) {}
 
   // -- starting --------------------------------------------------------------
 
-  /** Record a run and start its job. The caller has been checked. */
+  /**
+   * Record a run and start its job, or leave it `PENDING` until there is a
+   * free place. The caller has been checked.
+   */
   async start(
     workflow: Workflow,
     input: {
@@ -165,28 +195,97 @@ export class WorkflowRunsService {
       where: { workflowId: workflow.id, kind, status: { in: ACTIVE } },
       select: { id: true },
     });
-    if (active) {
-      throw new ConflictException(
+    const taken = () =>
+      new ConflictException(
         kind === 'RUN'
           ? 'This workflow is running already.'
           : 'The last one is still going. Wait for it or stop it.',
       );
-    }
-    const { token, hash } = newCallbackToken();
-    const run = await this.prisma.workflowRun.create({
-      data: {
-        workflowId: workflow.id,
-        kind,
-        revision: workflow.revision,
-        snapshot: json(definition),
-        targetCellId: kind === 'CELL' ? input.targetCellId : null,
-        runAs: userRef(workflow.ownerSub),
-        triggeredBy: input.triggeredBy,
-        tokenHash: hash,
-      },
-    });
-    void this.execute(workflow, run, definition, token);
+    if (active) throw taken();
+    const run = await this.prisma.workflowRun
+      .create({
+        data: {
+          workflowId: workflow.id,
+          kind,
+          revision: workflow.revision,
+          snapshot: json(definition),
+          targetCellId: kind === 'CELL' ? input.targetCellId : null,
+          runAs: userRef(workflow.ownerSub),
+          triggeredBy: input.triggeredBy,
+        },
+      })
+      .catch((error: unknown) => {
+        // Two at the same moment: the index on active runs lets one through.
+        throw (error as { code?: string }).code === 'P2002' ? taken() : error;
+      });
+    await this.launch(workflow, run).catch((error: unknown) =>
+      // It waits, and the tick asks again.
+      this.logger.warn(`Workflow run ${run.id}: ${String(error)}`),
+    );
     return run;
+  }
+
+  /** Start a waiting run's job; false when every place is taken. */
+  private async launch(workflow: Workflow, run: WorkflowRun): Promise<boolean> {
+    const { token, hash } = newCallbackToken();
+    // Counted and taken in one go: at 6:00 every workspace asks at once.
+    const mine = await this.registry.exclusively('workflow-slots', async () => {
+      if (!(await this.hasRoom(run.kind))) return false;
+      const { count } = await this.prisma.workflowRun.updateMany({
+        where: { id: run.id, status: 'PENDING' },
+        data: { status: 'RUNNING', startedAt: new Date(), tokenHash: hash },
+      });
+      return count > 0;
+    });
+    if (mine) void this.execute(workflow, run, token);
+    return mine;
+  }
+
+  private async hasRoom(kind: WorkflowRunKind): Promise<boolean> {
+    const kinds = KIND_GROUPS.find((group) => group.includes(kind))!;
+    const { installation, workspace } = workflowLimits();
+    if (
+      workspace &&
+      (await this.prisma.workflowRun.count({
+        where: { status: 'RUNNING', kind: { in: kinds } },
+      })) >= workspace
+    ) {
+      return false;
+    }
+    return (
+      !installation ||
+      (await this.registry.countRowsAcrossNamespaces(
+        'workflow_runs',
+        `status = 'RUNNING' AND kind IN (${kinds.map((one) => `'${one}'`).join(', ')})`,
+      )) < installation
+    );
+  }
+
+  /** Start what waits in this workspace, as far as there is room. */
+  private async launchWaiting(): Promise<void> {
+    if (await this.pause.isPaused()) return;
+    for (const kinds of KIND_GROUPS) {
+      const waiting = await this.prisma.workflowRun.findMany({
+        where: { status: 'PENDING', kind: { in: kinds } },
+        orderBy: { createdAt: 'asc' },
+        include: { workflow: true },
+      });
+      const scheduled = (run: WorkflowRun) => run.triggeredBy === SCHEDULER_REF;
+      // Somebody looks at the ones started by hand.
+      for (const { workflow, ...run } of [
+        ...waiting.filter((one) => !scheduled(one)),
+        ...waiting.filter(scheduled),
+      ]) {
+        if (!(await this.launch(workflow, run))) break;
+      }
+    }
+  }
+
+  /** A job ended, so another one may start. */
+  private freed(): void {
+    void this.launchWaiting().catch((error: unknown) =>
+      this.logger.warn(`Waiting workflow runs: ${String(error)}`),
+    );
   }
 
   /**
@@ -245,19 +344,20 @@ export class WorkflowRunsService {
   private async execute(
     workflow: Workflow,
     run: WorkflowRun,
-    definition: WorkflowDefinition,
     token: string,
   ): Promise<void> {
+    const definition = run.snapshot as unknown as WorkflowDefinition;
     try {
+      if (run.kind === 'RUN') await this.assertAgreed(workflow, definition);
       // Said now rather than by the first read: a run that may not start
-      // should not install packages first.
+      // should not install packages first. Last of the checks, since it
+      // records that the sign-in was handed out.
       const { engineSourceId } = definition;
       const spark = await this.who.asOwner(workflow, async () =>
         engineSourceId
           ? this.engines.connection(engineSourceId, workflow)
           : null,
       );
-      if (run.kind === 'RUN') await this.assertAgreed(workflow, definition);
       const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
       const seconds = timeoutSeconds();
       const request = {
@@ -277,16 +377,20 @@ export class WorkflowRunsService {
           secrets: this.secretsOf(workflow),
           packages: definition.packages,
           ...(spark ? { spark } : {}),
-          limits: { timeout_seconds: seconds },
+          limits: {
+            timeout_seconds: seconds,
+            max_table_bytes: workflowTableBytes(),
+          },
           callbackUrl: `${this.cliRunner.queryCallbackBaseUrl(namespaceId)}/workflow-runs/${run.id}`,
           callbackToken: token,
         },
       };
-      const started = await this.prisma.workflowRun.updateMany({
-        where: { id: run.id, status: 'PENDING' },
-        data: { status: 'RUNNING', startedAt: new Date() },
+      // Stopped while this was prepared.
+      const still = await this.prisma.workflowRun.findUnique({
+        where: { id: run.id },
+        select: { status: true },
       });
-      if (!started.count) return;
+      if (still?.status !== 'RUNNING') return;
       const ended = await this.cliRunner.runWorkflowExecution({
         runId: run.id,
         request,
@@ -541,13 +645,32 @@ export class WorkflowRunsService {
     }
     // Replaces what an earlier try of the same call stored; nothing counts
     // once the run has ended.
-    const recorded = await this.prisma.$executeRaw`
-      UPDATE workflow_runs
+    const [recorded] = await this.prisma.$queryRaw<{ before: unknown }[]>`
+      WITH old AS (
+        SELECT id, outputs FROM workflow_runs WHERE id = ${run.id} FOR UPDATE
+      )
+      UPDATE workflow_runs r
          SET outputs = COALESCE(
-               (SELECT jsonb_agg(o) FROM jsonb_array_elements(outputs) o
+               (SELECT jsonb_agg(o) FROM jsonb_array_elements(old.outputs) o
                  WHERE o->>'name' <> ${name}), '[]'::jsonb)
                || ${JSON.stringify([file])}::jsonb
-       WHERE id = ${run.id} AND status::text IN ('PENDING', 'RUNNING')`;
+        FROM old
+       WHERE r.id = old.id AND r.status::text IN ('PENDING', 'RUNNING')
+      RETURNING old.outputs AS before`;
+    // Nothing names these files any more. Code could otherwise fill the
+    // storage by handing in the same output again and again.
+    const unused = recorded
+      ? outputsOf({ outputs: recorded.before as Prisma.JsonValue })
+          .filter((output) => output.name === name)
+          .map((output) => output.key)
+      : [file.key];
+    for (const key of unused) {
+      await this.store
+        .delete(key)
+        .catch((error: unknown) =>
+          this.logger.warn(`Replaced file of run ${run.id}: ${String(error)}`),
+        );
+    }
     if (!recorded) throw new BadRequestException('This run has ended.');
   }
 
@@ -586,6 +709,7 @@ export class WorkflowRunsService {
       },
     });
     if (!settled.count) return;
+    this.freed();
     await this.forgetReads(run);
     if (run.kind === 'RUN') void this.followCheck(runId);
   }
@@ -606,6 +730,7 @@ export class WorkflowRunsService {
       },
     });
     if (!settled.count) return;
+    this.freed();
     await this.discard(runId);
     await this.tellOwner(runId, error);
   }
@@ -617,7 +742,8 @@ export class WorkflowRunsService {
     });
     if (!run) return;
     await this.forgetReads(run);
-    if (outputsOf(run).length) {
+    // Also without a recorded output: one may have been on its way.
+    if (run.kind === 'RUN' && this.store.enabled) {
       await this.store
         .deletePrefix(runPrefix(this.cls, run.workflowId, run.id))
         .catch((error: unknown) =>
@@ -636,15 +762,18 @@ export class WorkflowRunsService {
   /** The masked rows it was sent, and uploads nobody took in. */
   private async deleteCopies(
     run: Pick<WorkflowRun, 'id' | 'workflowId'>,
-  ): Promise<void> {
-    if (!this.store.enabled) return;
+  ): Promise<boolean> {
+    if (!this.store.enabled) return false;
+    let gone = true;
     for (const folder of ['reads', 'incoming']) {
       await this.store
         .deletePrefix(`${this.prefixOf(run)}/${folder}`)
-        .catch((error: unknown) =>
-          this.logger.warn(`Copies of run ${run.id}: ${String(error)}`),
-        );
+        .catch((error: unknown) => {
+          gone = false;
+          this.logger.warn(`Copies of run ${run.id}: ${String(error)}`);
+        });
     }
+    return gone;
   }
 
   /** Nobody watches a scheduled run: its owner hears when it fails. */
@@ -692,17 +821,16 @@ export class WorkflowRunsService {
     if (run?.status !== 'CHECKING') return false;
     if (!run.runnerId) {
       try {
-        const runner = await this.cliRunner.startRun(
+        // Writes the scan's id on this run, together with the scan.
+        await this.cliRunner.startRun(
           run.workflow.sourceId,
           run.triggeredBy === SCHEDULER_REF
             ? TriggerType.SCHEDULED
             : TriggerType.MANUAL,
           run.triggeredBy ?? undefined,
+          false,
+          { checksRunId: runId },
         );
-        await this.prisma.workflowRun.update({
-          where: { id: runId },
-          data: { runnerId: runner.id },
-        });
       } catch (error) {
         // An earlier scan of the same results is going on, or the workspace
         // is paused: the next step asks again.
@@ -747,6 +875,7 @@ export class WorkflowRunsService {
       },
     });
     if (!settled.count) return;
+    this.freed();
     await this.cliRunner.cancelWorkflowExecution(run);
     for (const read of readsOf(run)) {
       await this.queries.cancelConnectionRun(read.queryRunId);
@@ -785,32 +914,49 @@ export class WorkflowRunsService {
         await this.advanceCheck(run.id);
         continue;
       }
-      if (now.getTime() - run.createdAt.getTime() < START_GRACE_MS) continue;
+      // Waits for a free place, below.
+      if (run.status === 'PENDING') continue;
+      const begun = run.startedAt ?? run.createdAt;
+      if (now.getTime() - begun.getTime() < START_GRACE_MS) continue;
       if (await this.cliRunner.isWorkflowExecutionActive(run)) continue;
       await this.fail(run.id, {
         code: 'lost',
         message: 'The workflow’s job ended without an answer. Run it again.',
       });
     }
-    const [from, to] = LATE_FILES_MS;
-    const ended = await this.prisma.workflowRun.findMany({
-      where: {
-        finishedAt: {
-          gte: new Date(now.getTime() - to),
-          lt: new Date(now.getTime() - from),
-        },
-      },
-      select: { id: true, workflowId: true },
-    });
-    for (const run of ended) await this.deleteCopies(run);
+    if (this.store.enabled) await this.deleteLateCopies(now);
     await this.prisma.workflowRun.deleteMany({
       where: {
         kind: { not: 'RUN' },
         status: { notIn: ACTIVE },
         createdAt: { lt: new Date(now.getTime() - KEEP_TRIES_MS) },
+        ...(this.store.enabled ? { copiesDeletedAt: { not: null } } : {}),
       },
     });
+    await this.launchWaiting();
     if (!(await this.pause.isPaused())) await this.startDue(now);
+  }
+
+  private async deleteLateCopies(now: Date): Promise<void> {
+    const ended = await this.prisma.workflowRun.findMany({
+      where: {
+        finishedAt: { lt: new Date(now.getTime() - LATE_FILES_MS) },
+        copiesDeletedAt: null,
+      },
+      orderBy: { finishedAt: 'desc' },
+      take: CLEAN_AT_ONCE,
+      select: { id: true, workflowId: true },
+    });
+    const gone: string[] = [];
+    for (const run of ended) {
+      if (await this.deleteCopies(run)) gone.push(run.id);
+    }
+    if (gone.length) {
+      await this.prisma.workflowRun.updateMany({
+        where: { id: { in: gone } },
+        data: { copiesDeletedAt: now },
+      });
+    }
   }
 
   /** One run per workflow whose last window passed, also one that was missed. */

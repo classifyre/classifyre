@@ -313,6 +313,7 @@ docs/EmbeddingSpaceStatsDto.md
 docs/EmbeddingStatsDto.md
 docs/EmbeddingStatusResponseDto.md
 docs/EmbeddingsApi.md
+docs/EngineConnectionDto.md
 docs/EntitiesApi.md
 docs/EvidenceEntityDto.md
 docs/EvidenceStance.md
@@ -1143,6 +1144,7 @@ src/models/EmbeddingSettingsResponseDto.ts
 src/models/EmbeddingSpaceStatsDto.ts
 src/models/EmbeddingStatsDto.ts
 src/models/EmbeddingStatusResponseDto.ts
+src/models/EngineConnectionDto.ts
 src/models/EvidenceEntityDto.ts
 src/models/EvidenceStance.ts
 src/models/ExclusionRuleDto.ts

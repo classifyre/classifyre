@@ -647,6 +647,10 @@ which each deployment sets on its own after including this block.
   value: {{ .cpu | quote }}
 - name: K8S_CLI_QUERY_JOB_MAX_SPILL
   value: {{ .maxSpill | quote }}
+- name: K8S_CLI_QUERY_JOB_DISK_REQUEST
+  value: {{ .ephemeralStorageRequest | quote }}
+- name: K8S_CLI_QUERY_JOB_DISK
+  value: {{ .ephemeralStorageLimit | quote }}
 {{- $queryPriority := include "classifyre.priorityClassName" (dict "name" .priorityClassName "root" $.root) }}
 {{- if $queryPriority }}
 - name: K8S_CLI_QUERY_JOB_PRIORITY_CLASS
@@ -660,6 +664,10 @@ which each deployment sets on its own after including this block.
   value: {{ .cpuRequest | quote }}
 - name: K8S_CLI_WORKFLOW_JOB_CPU
   value: {{ .cpu | quote }}
+- name: K8S_CLI_WORKFLOW_JOB_DISK_REQUEST
+  value: {{ .ephemeralStorageRequest | quote }}
+- name: K8S_CLI_WORKFLOW_JOB_DISK
+  value: {{ .ephemeralStorageLimit | quote }}
 - name: WORKFLOW_TIMEOUT_SECONDS
   value: {{ .timeoutSeconds | quote }}
 - name: WORKFLOW_MAX_TABLE_BYTES

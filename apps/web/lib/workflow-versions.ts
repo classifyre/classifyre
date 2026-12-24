@@ -70,19 +70,34 @@ export function snapshotOfWorkflow(workflow: WorkflowDetailDto): Snapshot {
 
 /**
  * What restoring a version would leave: the version, with the secrets and the
- * schedule of today, which a restore does not touch.
+ * schedule of today, which a restore does not touch. It also stays where it
+ * runs now when the Spark source of then is gone or closed to the person.
  */
-export function afterRestoring(version: Snapshot, now: Snapshot): Snapshot {
-  return { ...version, secretNames: now.secretNames, schedule: now.schedule };
+export function afterRestoring(
+  version: Snapshot,
+  now: Snapshot,
+  mayUseEngine: (sourceId: string) => boolean,
+): Snapshot {
+  const engine = version.engineSourceId ?? null;
+  return {
+    ...version,
+    secretNames: now.secretNames,
+    schedule: now.schedule,
+    engineSourceId:
+      engine && !mayUseEngine(engine) ? now.engineSourceId : engine,
+  };
 }
 
-/**
- * Everything of a snapshot beside its cells, as text by name. `tableName` is
- * asked for the Spark source it runs on as well.
- */
+/** What a version refers to by its id only. */
+export interface SnapshotNames {
+  table: (assetId: string) => string;
+  engine: (sourceId: string) => string;
+}
+
+/** Everything of a snapshot beside its cells, as text by name. */
 function partsOf(
   snapshot: Snapshot | null,
-  tableName: (assetId: string) => string,
+  names: SnapshotNames,
 ): Map<string, { what: VersionPart; name?: string; text: string }> {
   const parts = new Map<
     string,
@@ -94,7 +109,7 @@ function partsOf(
   put("name", snapshot.name);
   if (snapshot.description) put("description", snapshot.description);
   for (const input of snapshot.inputs) {
-    put("input", tableName(input.assetId), input.name);
+    put("input", names.table(input.assetId), input.name);
   }
   for (const output of snapshot.outputs) {
     put("output", output.description ?? "", output.name);
@@ -108,7 +123,7 @@ function partsOf(
   // Only that there is one: its value is never kept with a version.
   for (const name of snapshot.secretNames) put("secret", "", name);
   if (snapshot.engineSourceId) {
-    put("engine", tableName(snapshot.engineSourceId));
+    put("engine", names.engine(snapshot.engineSourceId));
   }
   if (snapshot.schedule) {
     const { cron, timezone } = snapshot.schedule;
@@ -133,7 +148,7 @@ const ORDER: VersionPart[] = [
 export function compareSnapshots(
   before: Snapshot | null,
   after: Snapshot,
-  tableName: (assetId: string) => string = (id) => id,
+  names: SnapshotNames = { table: (id) => id, engine: (id) => id },
 ): VersionDiff {
   const old = new Map((before?.cells ?? []).map((cell) => [cell.id, cell]));
   const now = new Map(after.cells.map((cell) => [cell.id, cell]));
@@ -165,8 +180,8 @@ export function compareSnapshots(
     if (!now.has(cell.id)) add(cell, "removed", cell.source, "");
   }
 
-  const was = partsOf(before, tableName);
-  const is = partsOf(after, tableName);
+  const was = partsOf(before, names);
+  const is = partsOf(after, names);
   const parts: PartDiff[] = [];
   for (const key of new Set([...was.keys(), ...is.keys()])) {
     const a = was.get(key);

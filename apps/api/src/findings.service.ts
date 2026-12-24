@@ -1378,7 +1378,7 @@ export class FindingsService {
     dto: BulkUpdateFindingsDto,
     userId?: string,
   ): Promise<BulkUpdateFindingsResponseDto> {
-    const { filters, status, severity, comment } = dto;
+    const { filters: requested, status, severity, comment } = dto;
     // No global ValidationPipe runs here, and the MCP tool passes raw JSON, so
     // none of these can be trusted to have their declared types.
     const ids = Array.isArray(dto.ids)
@@ -1397,7 +1397,7 @@ export class FindingsService {
     // ids and filters together select nothing coherent: the id list is an
     // explicit set while the filters are a query. Refuse rather than guess
     // which one the caller meant. No REST, MCP or UI caller sends both.
-    if (ids.length > 0 && filters !== undefined) {
+    if (ids.length > 0 && requested !== undefined) {
       throw new BadRequestException('Use either ids or filters, not both.');
     }
     // The MCP path bypasses class-validator, so an unknown status or severity
@@ -1435,7 +1435,9 @@ export class FindingsService {
     }
 
     // ── Filter-based mode (select-all): use updateMany for efficiency ──────────
-    if (filters && !ids.length) {
+    if (requested && !ids.length) {
+      // The same rows as the list these filters were chosen on.
+      const filters = (await withSourcesShown(this.prisma, requested))!;
       // Rejects unknown filter keys before anything is counted or written.
       const where = await this.buildSearchFindingsWhere(filters);
       const narrowed = findingFiltersNarrow(filters);

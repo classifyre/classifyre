@@ -114,6 +114,49 @@ describe('WorkflowResultStore', () => {
       expect(fs.existsSync(path.join(dir, 'ns/w/r/t.parquet'))).toBe(false);
     });
 
+    it('takes a copy, which a file still open or named twice does not change', async () => {
+      const body = parquet('a table of rows');
+      const { store, path: incoming } = await uploaded(body);
+      const open = fs.openSync(incoming, 'r+');
+      fs.linkSync(incoming, path.join(dir, 'second-name'));
+      await store.accept(
+        'ns/w/r/incoming/t.parquet',
+        'ns/w/r/t.parquet',
+        body.length,
+      );
+      fs.writeSync(open, 'XXXXXXXXXX', 4);
+      fs.closeSync(open);
+      fs.appendFileSync(path.join(dir, 'second-name'), 'more');
+      const final = await store.link('ns/w/r/t.parquet', 60);
+      expect(fs.readFileSync(final).equals(body)).toBe(true);
+    });
+
+    it.each(['file', 'folder'])(
+      'follows no link in place of the %s',
+      async (what) => {
+        const body = parquet('a table of rows');
+        const { store, path: incoming } = await uploaded(body);
+        const elsewhere = path.join(dir, 'elsewhere');
+        fs.mkdirSync(elsewhere);
+        fs.writeFileSync(path.join(elsewhere, 't.parquet'), body);
+        if (what === 'file') {
+          fs.rmSync(incoming);
+          fs.symlinkSync(path.join(elsewhere, 't.parquet'), incoming);
+        } else {
+          fs.rmSync(path.dirname(incoming), { recursive: true });
+          fs.symlinkSync(elsewhere, path.dirname(incoming));
+        }
+        await expect(
+          store.accept(
+            'ns/w/r/incoming/t.parquet',
+            'ns/w/r/t.parquet',
+            body.length,
+          ),
+        ).rejects.toThrow(UploadRefused);
+        expect(fs.existsSync(path.join(dir, 'ns/w/r/t.parquet'))).toBe(false);
+      },
+    );
+
     it('says when nothing was uploaded', async () => {
       process.env.WORKFLOW_RESULTS_DIR = dir;
       const store = await configured();

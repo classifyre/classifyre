@@ -9,7 +9,7 @@ import {
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { SourceFileStorageService } from '../source-file-storage.service';
+import { WorkspaceFilesService } from './workspace-files.service';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import {
@@ -206,9 +206,12 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     { paused: boolean; expiresAt: number }
   >();
 
+  /** Ends when the last caller of {@link exclusively} is done. */
+  private exclusive: Promise<void> = Promise.resolve();
+
   constructor(
     @Optional()
-    private readonly sourceFileStorage?: SourceFileStorageService,
+    private readonly workspaceFiles?: WorkspaceFilesService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -509,7 +512,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
    * registry hiccup should not read as "the deployment is idle".
    */
   async countRowsAcrossNamespaces(
-    table: 'runners',
+    table: 'runners' | 'workflow_runs',
     where: string,
   ): Promise<number> {
     const namespaces = await this.list();
@@ -532,6 +535,43 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
       }),
     );
     return counts.reduce((sum, n) => sum + n, 0);
+  }
+
+  /**
+   * Run `work` while no other process of the installation runs any under the
+   * same name: to count something across workspaces and act on the answer. The
+   * lock belongs to a transaction, so it also holds behind a pooler. Keep the
+   * work short, and do not nest it.
+   */
+  async exclusively<T>(name: string, work: () => Promise<T>): Promise<T> {
+    // One after the other in this process, before a connection is taken: the
+    // pool is small, `work` needs one of its own, and everybody waiting for
+    // the lock on the last connections would wait for ever.
+    const before = this.exclusive;
+    let done: () => void = () => undefined;
+    this.exclusive = new Promise<void>((resolve) => (done = resolve));
+    await before;
+    try {
+      return await this.locked(name, work);
+    } finally {
+      done();
+    }
+  }
+
+  private async locked<T>(name: string, work: () => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [name]);
+      return await work();
+    } finally {
+      // Nothing was written here: the end of the transaction is the unlock.
+      const failed = await client.query('ROLLBACK').then(
+        () => undefined,
+        (error: Error) => error,
+      );
+      client.release(failed);
+    }
   }
 
   /**
@@ -1016,6 +1056,15 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     rememberWorkspace(row.schema_name, row.tenant_id);
     const workspaceDb = this.poolFor(row.schema_name);
 
+    // Files first: they are found through the workspace, so with it gone
+    // nobody would. When one cannot be deleted this throws, and the next
+    // sweep tries again.
+    await this.workspaceFiles?.deleteAll({
+      id,
+      schemaName: row.schema_name,
+      sourceIds: await this.sourceIdsOf(row.schema_name),
+    });
+
     // CASCADE because the schema owns its own tables and nothing outside it
     // references them; the registry row is the only external pointer and it
     // goes below.
@@ -1032,15 +1081,6 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
     );
     if (deleted.rowCount === 0) return false;
 
-    if (this.sourceFileStorage) {
-      await this.sourceFileStorage
-        .deletePrefix(this.sourceFileStorage.namespacePrefix(row.schema_name))
-        .catch((error) => {
-          this.logger.warn(
-            `Failed to delete uploaded source files for purged workspace '${row.slug}' (${row.schema_name}): ${String(error)}`,
-          );
-        });
-    }
     // A deleted tenant keeps its database for its soft-deleted workspaces;
     // it goes with the last of them.
     const left = await this.pool.query(
@@ -1057,6 +1097,24 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
       `Purged soft-deleted workspace '${row.slug}' — schema "${row.schema_name}" and all its data are gone.`,
     );
     return true;
+  }
+
+  /** The sources of a workspace; none when its schema is gone already. */
+  async sourceIdsOf(schemaName: string): Promise<string[]> {
+    try {
+      const { rows } = await this.poolFor(schemaName).query<{ id: string }>(
+        `SELECT id FROM "${schemaName}"."sources"`,
+      );
+      return rows.map((row) => row.id);
+    } catch (error) {
+      // undefined_table, invalid_schema_name, invalid_catalog_name
+      if (
+        ['42P01', '3F000', '3D000'].includes((error as { code?: string }).code!)
+      ) {
+        return [];
+      }
+      throw error;
+    }
   }
 
   // ---------------------------------------------------------------------

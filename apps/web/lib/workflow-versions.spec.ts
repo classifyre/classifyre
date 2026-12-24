@@ -58,9 +58,10 @@ describe("compareSnapshots", () => {
 
   it("names the Spark source it moved to", () => {
     expect(
-      compareSnapshots(base, next({ engineSourceId: "s-1" }), (id) =>
-        id === "s-1" ? "Analytics Spark" : id,
-      ).parts,
+      compareSnapshots(base, next({ engineSourceId: "s-1" }), {
+        table: () => "a table",
+        engine: () => "Analytics Spark",
+      }).parts,
     ).toEqual([
       expect.objectContaining({
         what: "engine",
@@ -86,7 +87,11 @@ describe("compareSnapshots", () => {
         secretNames: ["TOKEN", "KEY"],
         schedule: { cron: "0 6 * * *", timezone: "UTC" },
       }),
-      (id) => ({ "t-1": "shop.orders", "t-2": "shop.orders_v2" })[id] ?? id,
+      {
+        table: (id) =>
+          ({ "t-1": "shop.orders", "t-2": "shop.orders_v2" })[id] ?? id,
+        engine: (id) => id,
+      },
     );
     expect(parts).toEqual([
       {
@@ -127,7 +132,7 @@ describe("compareSnapshots", () => {
       secretNames: ["KEY"],
       schedule: { cron: "0 6 * * *", timezone: "UTC" },
     });
-    expect(compareSnapshots(now, afterRestoring(base, now)).parts).toEqual([
+    expect(compareSnapshots(now, afterRestoring(base, now, () => true)).parts).toEqual([
       {
         what: "variable",
         name: "REGION",
@@ -136,6 +141,16 @@ describe("compareSnapshots", () => {
         after: "EU",
       },
     ]);
+  });
+
+  it("previews where a restored version runs, as the server decides it", () => {
+    const now = next({ engineSourceId: "spark-now" });
+    const engineAfter = (engineSourceId: string | null, mayUse: boolean) =>
+      afterRestoring(next({ engineSourceId }), now, () => mayUse)
+        .engineSourceId;
+    expect(engineAfter("spark-then", true)).toBe("spark-then");
+    expect(engineAfter("spark-then", false)).toBe("spark-now");
+    expect(engineAfter(null, false)).toBeNull();
   });
 
   it("takes a first version as all new", () => {

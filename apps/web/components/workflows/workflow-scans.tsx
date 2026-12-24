@@ -20,6 +20,8 @@ import {
   Label,
   Skeleton,
 } from "@workspace/ui/components";
+import { useDetectorLabel } from "@/components/finding-summary-badges";
+import { LoadFailed } from "@/components/load-failed";
 import { ScansView } from "@/components/scans-view";
 import {
   SourceScanConfig,
@@ -51,11 +53,13 @@ export function WorkflowScans({
   const href = useNsPath();
   const [scan, setScan] = React.useState<WorkflowScanDto | null>(null);
   const [failed, setFailed] = React.useState<string | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
   const [starting, setStarting] = React.useState(false);
   const [scans, setScans] = React.useState(0);
 
   React.useEffect(() => {
     let alive = true;
+    setFailed(null);
     api.workflows
       .workflowsControllerScanSettings({ id: workflow.id })
       .then((next) => alive && setScan(next))
@@ -69,7 +73,7 @@ export function WorkflowScans({
     return () => {
       alive = false;
     };
-  }, [workflow.id, t]);
+  }, [workflow.id, attempt, t]);
 
   const start = async () => {
     setStarting(true);
@@ -117,14 +121,17 @@ export function WorkflowScans({
               ) : (
                 <Play className="size-4" aria-hidden />
               )}
-              {t("workflows.scans.now")}
+              {t("workflows.scans.run")}
             </Button>
           )}
         </CardContent>
       </Card>
 
       {failed ? (
-        <p className="text-sm text-destructive">{failed}</p>
+        <LoadFailed
+          message={failed}
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
       ) : scan ? (
         <ScanSettings
           workflowId={workflow.id}
@@ -143,8 +150,6 @@ export function WorkflowScans({
   );
 }
 
-const nameOf = (type: string) => type.replaceAll("_", " ");
-
 function ScanSettings({
   workflowId,
   scan,
@@ -157,6 +162,7 @@ function ScanSettings({
   onSaved: (scan: WorkflowScanDto) => void;
 }) {
   const { t } = useTranslation();
+  const nameOf = useDetectorLabel();
   const editor = React.useRef<SourceScanConfigHandle>(null);
   const [choosing, setChoosing] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -235,7 +241,7 @@ function ScanSettings({
           {active.map((name) => (
             <span
               key={name}
-              className="rounded-[4px] border px-2 py-0.5 font-mono text-xs"
+              className="rounded-[4px] border px-2 py-0.5 text-xs"
               data-testid="workflow-active-detector"
             >
               {name}

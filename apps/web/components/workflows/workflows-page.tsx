@@ -38,7 +38,7 @@ import {
   WORKFLOW_PAGE_SIZES,
   type WorkflowSort,
 } from "@/lib/workflow-list";
-import { LoadFailed } from "./load-failed";
+import { LoadFailed } from "@/components/load-failed";
 import { WorkflowsTable } from "./workflows-table";
 
 const ALL = "all";

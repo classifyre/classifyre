@@ -40,6 +40,9 @@ export class NamespacePausedGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    // A message on a socket subscribes to news: it has no method, and starts
+    // nothing.
+    if (context.getType() !== 'http') return true;
     const request = context.switchToHttp().getRequest<{
       method: string;
       url?: string;

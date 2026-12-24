@@ -90,6 +90,11 @@ export interface WorkflowsControllerGetRequest {
     id: string;
 }
 
+export interface WorkflowsControllerListRequest {
+    engineSourceId?: string;
+    sourceId?: string;
+}
+
 export interface WorkflowsControllerRemoveRequest {
     id: string;
 }
@@ -373,8 +378,16 @@ export class WorkflowsApi extends runtime.BaseAPI {
     /**
      * Workflows of this workspace
      */
-    async workflowsControllerListRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkflowDto>>> {
+    async workflowsControllerListRaw(requestParameters: WorkflowsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<WorkflowDto>>> {
         const queryParameters: any = {};
+
+        if (requestParameters['engineSourceId'] != null) {
+            queryParameters['engineSourceId'] = requestParameters['engineSourceId'];
+        }
+
+        if (requestParameters['sourceId'] != null) {
+            queryParameters['sourceId'] = requestParameters['sourceId'];
+        }
 
         const headerParameters: runtime.HTTPHeaders = {};
 
@@ -394,8 +407,8 @@ export class WorkflowsApi extends runtime.BaseAPI {
     /**
      * Workflows of this workspace
      */
-    async workflowsControllerList(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkflowDto>> {
-        const response = await this.workflowsControllerListRaw(initOverrides);
+    async workflowsControllerList(requestParameters: WorkflowsControllerListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<WorkflowDto>> {
+        const response = await this.workflowsControllerListRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

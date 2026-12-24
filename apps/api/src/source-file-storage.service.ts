@@ -2,6 +2,7 @@ import {
   Injectable,
   Logger,
   OnModuleInit,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
@@ -15,9 +16,16 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
-import { createReadStream, promises as fsp } from 'fs';
+import {
+  constants,
+  createReadStream,
+  createWriteStream,
+  promises as fsp,
+} from 'fs';
 import * as path from 'path';
 import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
+import { WorkspaceFilesService } from './registry/workspace-files.service';
 import {
   createS3ClientFromEnv,
   ensureS3Bucket,
@@ -49,13 +57,23 @@ export interface BinaryObjectStore {
   stat(key: string): Promise<StoredFileStat | null>;
   /** Some bytes of a file; negative `from`: that many from its end. */
   slice(key: string, from: number, length: number): Promise<Buffer>;
-  /** Move a file, without its bytes passing through this process. */
+  /**
+   * Give a file another key, where who wrote it cannot change it. Throws
+   * {@link StoredFileChanged} when it is not the file `stat` describes.
+   */
   move(from: string, to: string, stat: StoredFileStat): Promise<void>;
 }
 
 export interface StoredFileStat {
   bytes: number;
   etag?: string;
+}
+
+/** Not the plain file that was looked at: gone, replaced, or a link. */
+export class StoredFileChanged extends Error {
+  constructor() {
+    super('The stored file was replaced or removed.');
+  }
 }
 
 const DEFAULT_S3_UPLOADS_PREFIX = 'source-files/';
@@ -182,7 +200,7 @@ export class S3BinaryObjectStore implements BinaryObjectStore {
         .filter((k): k is string => Boolean(k));
       for (let i = 0; i < keys.length; i += 1000) {
         const batch = keys.slice(i, i + 1000);
-        await this.client.send(
+        const answer = await this.client.send(
           new DeleteObjectsCommand({
             Bucket: this.bucket,
             Delete: {
@@ -191,6 +209,13 @@ export class S3BinaryObjectStore implements BinaryObjectStore {
             },
           }),
         );
+        // A file that could not be deleted is no failed request.
+        const failed = answer.Errors?.[0];
+        if (failed) {
+          throw new Error(
+            `${answer.Errors!.length} files under ${fullPrefix} were not deleted: ${failed.Code ?? ''} ${failed.Message ?? ''}`,
+          );
+        }
       }
       continuationToken = page.IsTruncated
         ? page.NextContinuationToken
@@ -214,30 +239,43 @@ export class S3BinaryObjectStore implements BinaryObjectStore {
   }
 
   async slice(key: string, from: number, length: number): Promise<Buffer> {
-    const part = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: this.objectKey(key),
-        Range:
-          from < 0 ? `bytes=${from}` : `bytes=${from}-${from + length - 1}`,
-      }),
-    );
+    const part = await this.client
+      .send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: this.objectKey(key),
+          Range:
+            from < 0 ? `bytes=${from}` : `bytes=${from}-${from + length - 1}`,
+        }),
+      )
+      .catch((err: unknown) => {
+        throw isNotFoundS3Error(err) ? new StoredFileChanged() : err;
+      });
     return part.Body ? streamToBuffer(part.Body as Readable) : Buffer.alloc(0);
   }
 
   async move(from: string, to: string, stat: StoredFileStat): Promise<void> {
-    await this.client.send(
-      new CopyObjectCommand({
-        Bucket: this.bucket,
-        Key: this.objectKey(to),
-        CopySource: `${this.bucket}/${this.objectKey(from)
-          .split('/')
-          .map(encodeURIComponent)
-          .join('/')}`,
-        // Not a file that took its place since it was looked at.
-        ...(stat.etag ? { CopySourceIfMatch: stat.etag } : {}),
-      }),
-    );
+    try {
+      await this.client.send(
+        new CopyObjectCommand({
+          Bucket: this.bucket,
+          Key: this.objectKey(to),
+          CopySource: `${this.bucket}/${this.objectKey(from)
+            .split('/')
+            .map(encodeURIComponent)
+            .join('/')}`,
+          // Not a file that took its place since it was looked at.
+          ...(stat.etag ? { CopySourceIfMatch: stat.etag } : {}),
+        }),
+      );
+    } catch (err) {
+      const status = (err as { $metadata?: { httpStatusCode?: number } })
+        ?.$metadata?.httpStatusCode;
+      if (status === 412 || isNotFoundS3Error(err)) {
+        throw new StoredFileChanged();
+      }
+      throw err;
+    }
     await this.delete(from);
   }
 
@@ -334,7 +372,9 @@ export class LocalFileBinaryObjectStore implements BinaryObjectStore {
 
   async stat(key: string): Promise<StoredFileStat | null> {
     try {
-      return { bytes: (await fsp.stat(this.resolvePath(key))).size };
+      const stat = await fsp.lstat(this.resolvePath(key));
+      if (!stat.isFile()) throw new StoredFileChanged();
+      return { bytes: stat.size };
     } catch (err: unknown) {
       if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
       throw err;
@@ -342,7 +382,7 @@ export class LocalFileBinaryObjectStore implements BinaryObjectStore {
   }
 
   async slice(key: string, from: number, length: number): Promise<Buffer> {
-    const file = await fsp.open(this.resolvePath(key), 'r');
+    const file = await this.openPlain(this.resolvePath(key));
     try {
       const start = from < 0 ? (await file.stat()).size + from : from;
       const { buffer, bytesRead } = await file.read(
@@ -357,11 +397,57 @@ export class LocalFileBinaryObjectStore implements BinaryObjectStore {
     }
   }
 
-  async move(from: string, to: string): Promise<void> {
+  /**
+   * A copy, not a rename: whoever wrote the file may still have it open, or a
+   * second name for it, and would go on changing what was renamed.
+   */
+  async move(from: string, to: string, stat: StoredFileStat): Promise<void> {
+    const source = this.resolvePath(from);
     const target = this.resolvePath(to);
     await fsp.mkdir(path.dirname(target), { recursive: true });
-    await fsp.rename(this.resolvePath(from), target);
-    await this.pruneEmptyParents(path.dirname(this.resolvePath(from)));
+    const tmp = `${target}.${randomUUID()}.tmp`;
+    try {
+      const file = await this.openPlain(source);
+      try {
+        // `end`: a file that grows meanwhile must not fill the disk.
+        await pipeline(
+          file.createReadStream({ end: stat.bytes, autoClose: false }),
+          createWriteStream(tmp, { flags: 'wx', mode: 0o600 }),
+        );
+      } finally {
+        await file.close();
+      }
+      await fsp.rename(tmp, target);
+    } catch (err) {
+      await fsp.rm(tmp, { force: true });
+      if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+        throw new StoredFileChanged();
+      }
+      throw err;
+    }
+    await fsp.rm(source, { force: true });
+    await this.pruneEmptyParents(path.dirname(source));
+  }
+
+  /** Opens a file that lies where its name says, never what a link leads to. */
+  private async openPlain(file: string): Promise<fsp.FileHandle> {
+    const folder = path.dirname(file);
+    const root = await fsp.realpath(this.resolvedRoot);
+    const expected = path.join(root, path.relative(this.resolvedRoot, folder));
+    if ((await fsp.realpath(folder)) !== expected) {
+      throw new StoredFileChanged();
+    }
+    try {
+      const handle = await fsp.open(
+        file,
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+      );
+      if ((await handle.stat()).isFile()) return handle;
+      await handle.close();
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code !== 'ELOOP') throw err;
+    }
+    throw new StoredFileChanged();
   }
 
   /** Where a process on this machine writes the file itself. */
@@ -408,7 +494,14 @@ export class SourceFileStorageService implements OnModuleInit {
   private disabledReason: FileUploadsDisabledReason | null =
     's3_not_configured';
 
+  constructor(
+    @Optional() private readonly workspaceFiles?: WorkspaceFilesService,
+  ) {}
+
   async onModuleInit(): Promise<void> {
+    this.workspaceFiles?.register('uploads', ({ schemaName }) =>
+      this.deletePrefix(this.namespacePrefix(schemaName)),
+    );
     await this.configureFromEnv();
   }
 

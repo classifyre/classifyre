@@ -65,7 +65,9 @@ class SparkConnectSource(BaseSource):
         def failure(message: str) -> dict[str, Any]:
             return answer("FAILURE", message)
 
-        report = install([settings.package])
+        if settings.problem:
+            return failure(settings.problem)
+        report = install([], beside=settings.package)
         if report.error or report.skipped_reason:
             return failure(
                 f"Could not install the client for Spark {settings.version}. Is that a "

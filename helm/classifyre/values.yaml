@@ -256,6 +256,14 @@ api:
     # workspace together); each workspace can set a lower limit of its own
     # in Settings.
     MAX_CONCURRENT_RUNNERS: "3"
+    # -- Runs of workflows going on at once across the whole installation;
+    # further ones wait. Each takes a job of `api.cliJobs.workflow.memory`.
+    # Tests and single cells of people writing one are counted on their own,
+    # with the same limit. Set "0" for no limit. Code default when unset: 2.
+    MAX_CONCURRENT_WORKFLOWS: "4"
+    # -- The same for one workspace, so that none takes every place. "0": only
+    # the limit of the installation counts.
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "2"
     # -- Days of scan history kept. The nightly cleanup deletes runs older than
     # this along with their logs. Code default when unset: 14.
     RUNNER_RETENTION_DAYS: "14"
@@ -535,6 +543,11 @@ api:
       priorityClassName: interactive
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
+      # -- Disk one query Job asks for.
+      ephemeralStorageRequest: 1Gi
+      # -- The most disk one query Job may use: `maxSpill` and the file with its
+      # result. Above it the kubelet stops the pod, instead of the node filling up.
+      ephemeralStorageLimit: 20Gi
       # -- Refuse a Snowflake read that Snowflake itself estimates
       # (`EXPLAIN`) to be larger than this many bytes, or cannot estimate. 0:
       # no check. An estimate, not a cap on the bill: set a resource monitor on
@@ -556,6 +569,11 @@ api:
       cpuRequest: 250m
       # -- CPU limit of one workflow Job.
       cpu: "2"
+      # -- Disk one workflow Job asks for.
+      ephemeralStorageRequest: 6Gi
+      # -- The most disk one workflow Job may use: the tables it opened, the one
+      # it is writing, and what its packages take.
+      ephemeralStorageLimit: 40Gi
       # -- How long one run may take, at least 60.
       timeoutSeconds: 3600
       # -- The most bytes one table read or written by a workflow may have, as
@@ -1808,6 +1826,24 @@ networkPolicy:
   databaseCidrs: []
   # -- Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination.
   kubeApiCidrs: []
+  # Jobs run code of people (workflows, notebooks, code detectors) and connect to
+  # the addresses in sources, so their policy says where they may not go.
+  cliJobs:
+    # -- Also create a policy for CLI Jobs (scans, connection tests, notebooks,
+    # queries, workflows): nothing may connect to them, and they reach every
+    # address but `blockedCidrs`. Needs `networkPolicy.enabled`. Off by default:
+    # with a cloud identity (IRSA through the node, GKE workload identity) the
+    # jobs sign in through the metadata service that this blocks.
+    enabled: false
+    # -- IPv4 networks CLI Jobs must not reach. The default is where clouds serve
+    # credentials of the node.
+    blockedCidrs:
+      - 169.254.0.0/16
+      - 100.100.100.200/32
+    # -- The same for IPv6.
+    blockedCidrsV6:
+      - fe80::/10
+      - fd00:ec2::254/128
 
 priorityClasses:
   # -- Create service and batch priority classes. On by default: without them

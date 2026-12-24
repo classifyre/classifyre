@@ -194,27 +194,38 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
         workflow_client,
         workflow_context,
         workflow_packages,
+        workflow_problem,
         workflow_redactor,
     )
+    from ..workflow.sdk import sweep_folders
 
     workflow = request.workflow or {}
     redactor = workflow_redactor(workflow)
     sys.stderr = RedactingStream(sys.stderr, redactor)
     client = workflow_client(workflow)
-    warm_interactive_group()
-    warm_declared_groups(workflow.get("cells") or [])
-    report = install_packages(workflow_packages(workflow))
-    if report.error:
-        response = ExecutionResponse.failure(
+    sweep_folders()
+
+    def failure(kind: str, message: str) -> ExecutionResponse:
+        return ExecutionResponse.failure(
             request.mode,
-            ExecutionError(
-                type="PackageInstallFailed",
-                message=redactor.redact(
-                    f"Could not install the workflow's packages. {report.error}"
-                ),
-            ),
+            ExecutionError(type=kind, message=redactor.redact(message)),
             execution_id=request.execution_id,
             target_cell_id=request.target_cell_id,
+        )
+
+    problem = workflow_problem(workflow)
+    if problem:
+        response = failure("WorkflowError", problem)
+        deliver(client, response)
+        return response
+    warm_interactive_group()
+    warm_declared_groups(workflow.get("cells") or [])
+    declared, beside = workflow_packages(workflow)
+    report = install_packages(declared, beside=beside)
+    if report.error:
+        response = failure(
+            "PackageInstallFailed",
+            f"Could not install the workflow's packages. {report.error}",
         )
     else:
         context = workflow_context(workflow, client)
@@ -223,17 +234,13 @@ def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
         try:
             response = execute_workflow(request, workflow, context, redactor)
         except _TimeoutError as exc:
-            response = ExecutionResponse.failure(
-                request.mode,
-                ExecutionError(type="ExecutionTimeout", message=str(exc)),
-                execution_id=request.execution_id,
-                target_cell_id=request.target_cell_id,
-            )
+            response = failure("ExecutionTimeout", str(exc))
         finally:
             _clear_timeout()
+            # Before the answer: with that the API counts the run as over, and
+            # it may stop this job at once.
+            context._close()
     deliver(client, response)
-    if not report.error:
-        context._close()
     return response
 
 

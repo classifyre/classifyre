@@ -79,6 +79,7 @@ describe('WorkflowEnginesService', () => {
       [
         spark('a'),
         spark('b', {
+          masked: {},
           optional: {
             connection: { use_tls: false, databricks_cluster_id: '0123-x' },
           },
@@ -98,6 +99,23 @@ describe('WorkflowEnginesService', () => {
       useTls: false,
       databricksClusterId: '0123-x',
     });
+  });
+
+  it.each([
+    [
+      'a token without TLS',
+      { optional: { connection: { use_tls: false } } },
+      'A token needs TLS',
+    ],
+    [
+      'an address no server has',
+      { required: { address: '169.254.1.1:80', spark_version: '4.3.0' } },
+      'cannot be the address',
+    ],
+  ])('gives nothing out for %s', async (_what, config, message) => {
+    const service = setup([spark('a', config)], { all: true });
+    await expect(service.connection('a', w1)).rejects.toThrow(message);
+    expect(service.recorded).not.toHaveBeenCalled();
   });
 
   it('leaves an entry on the source for every sign-in given out', async () => {

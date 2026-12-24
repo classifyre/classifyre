@@ -20,6 +20,9 @@ api:
 
   env:
     MAX_CONCURRENT_RUNNERS: "1"
+    # One 4Gi workflow job at a time, for the same reason.
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
 
   # Single-node VPS: minimal footprint.
   autoscaling:

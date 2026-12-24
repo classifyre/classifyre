@@ -896,6 +896,7 @@ All URIs are relative to *http://localhost*
 - [EmbeddingSpaceStatsDto](docs/EmbeddingSpaceStatsDto.md)
 - [EmbeddingStatsDto](docs/EmbeddingStatsDto.md)
 - [EmbeddingStatusResponseDto](docs/EmbeddingStatusResponseDto.md)
+- [EngineConnectionDto](docs/EngineConnectionDto.md)
 - [EvidenceEntityDto](docs/EvidenceEntityDto.md)
 - [EvidenceStance](docs/EvidenceStance.md)
 - [ExclusionRuleDto](docs/ExclusionRuleDto.md)

@@ -14,13 +14,17 @@ is what makes an interactive notebook feel broken.
 
 from __future__ import annotations
 
+import importlib
+import importlib.metadata
 import logging
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from ..utils.process_secrets import child_environment
@@ -122,31 +126,11 @@ def _timeout() -> int:
         return DEFAULT_TIMEOUT_SECONDS
 
 
-def install(packages: Any) -> InstallReport:
-    """Install the declared packages into the running interpreter's environment."""
-    try:
-        requirements = requirements_from(packages)
-    except PackageSpecError as exc:
-        return InstallReport(error=str(exc))
-
-    report = InstallReport(requirements=requirements)
-    if not requirements:
-        return report
-
-    uv = shutil.which("uv")
-    if not uv:
-        report.skipped_reason = (
-            "uv is not on PATH, so declared packages were not installed. "
-            "They must already be present in the image."
-        )
-        logger.warning(report.skipped_reason)
-        return report
-
+def _uv_install(uv: str, arguments: list[str]) -> str | None:
+    """Run the installer; what went wrong, or None."""
     # --python pins the target: uv would otherwise resolve an environment of its
     # own choosing, and the packages have to land where the cells will look.
-    command = [uv, "pip", "install", "--python", sys.executable, *requirements]
-    logger.info("Installing notebook packages: %s", ", ".join(requirements))
-
+    command = [uv, "pip", "install", "--python", sys.executable, *arguments]
     try:
         completed = subprocess.run(
             command,
@@ -158,18 +142,92 @@ def install(packages: Any) -> InstallReport:
             check=False,
         )
     except subprocess.TimeoutExpired:
-        report.error = f"Installing packages took longer than {_timeout()}s."
-        return report
+        return f"Installing packages took longer than {_timeout()}s."
     except OSError as exc:
-        report.error = f"Could not run uv: {exc}"
-        return report
-
+        return f"Could not run uv: {exc}"
     if completed.returncode != 0:
         # The installer's own message names the package that failed, which is
         # the only useful thing to show the author.
         detail = (completed.stderr or completed.stdout or "").strip()
-        report.error = detail[-2000:] or f"uv exited with code {completed.returncode}"
+        return detail[-2000:] or f"uv exited with code {completed.returncode}"
+    return None
+
+
+def _is_installed(requirement: str) -> bool:
+    name, _, version = requirement.partition("==")
+    try:
+        return importlib.metadata.version(name) == version
+    except importlib.metadata.PackageNotFoundError:
+        return False
+
+
+def _beside(uv: str, requirement: str) -> list[str]:
+    """Put one exact version into a folder of its own and first on the path.
+
+    Runs of the all-in-one image share one environment: a run that needs
+    another version must not replace the one a second run is using. Returns
+    what the package itself needs, which goes into the environment.
+    """
+    folder = Path(sys.prefix) / "beside" / requirement.replace("==", "-")
+    if not folder.is_dir():
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder.parent, prefix=".new-") as made:
+            new = Path(made) / "package"
+            error = _uv_install(uv, ["--target", str(new), "--no-deps", requirement])
+            if error:
+                raise PackageSpecError(error)
+            try:
+                new.rename(folder)
+            except OSError:
+                # Another run was faster; its folder is the same.
+                if not folder.is_dir():
+                    raise
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+        importlib.invalidate_caches()
+    return [
+        needed
+        for found in importlib.metadata.distributions(path=[str(folder)])
+        for needed in found.requires or []
+        if "extra" not in needed.partition(";")[2]
+    ]
+
+
+def install(packages: Any, *, beside: str | None = None) -> InstallReport:
+    """Install the declared packages into the running interpreter's environment.
+
+    ``beside`` is one exact version (``name==1.2.3``) the runtime itself needs.
+    Nothing is downloaded for it when the environment already has it, which is
+    how an image without internet access brings its own.
+    """
+    try:
+        requirements = requirements_from(packages)
+    except PackageSpecError as exc:
+        return InstallReport(error=str(exc))
+
+    if beside and _is_installed(beside):
+        beside = None
+    report = InstallReport(requirements=[*requirements, *([beside] if beside else [])])
+    if not report.requirements:
         return report
 
-    report.installed = True
+    uv = shutil.which("uv")
+    if not uv:
+        report.skipped_reason = (
+            "uv is not on PATH, so declared packages were not installed. "
+            "They must already be present in the image."
+        )
+        logger.warning(report.skipped_reason)
+        return report
+
+    logger.info("Installing notebook packages: %s", ", ".join(report.requirements))
+    try:
+        # In one go with the declared ones, so that neither breaks the other.
+        needed = _beside(uv, beside) if beside else []
+    except (PackageSpecError, OSError) as exc:
+        report.error = str(exc)
+        return report
+    if requirements or needed:
+        report.error = _uv_install(uv, [*requirements, *needed])
+    report.installed = report.error is None
     return report
