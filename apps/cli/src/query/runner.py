@@ -18,6 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..utils.process_secrets import consume_request_file
 from ..utils.redaction import (
     ENCRYPTED_CONFIG_PATHS,
     Redactor,
@@ -201,6 +202,7 @@ def run_query_command(path: str | None) -> int:
         return 2
     try:
         request_data = json.loads(Path(path).read_text(encoding="utf-8"))
+        consume_request_file(path)
     except Exception as exc:
         print(f"{RESULT_MARKER} {json.dumps(error_payload('invalid_request', str(exc)[:300]))}")
         return 2

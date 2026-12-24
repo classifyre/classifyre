@@ -16,6 +16,7 @@ import signal
 import sys
 from typing import Any
 
+from ..utils.process_secrets import consume_request_file
 from .execute import execute_notebook
 from .files import local_folders
 from .groups import warm_declared_groups
@@ -366,6 +367,7 @@ def run_notebook_command(args: Any) -> int:
     try:
         with open(args.recipe, encoding="utf-8") as handle:
             raw_request = json.load(handle)
+        consume_request_file(args.recipe)
     except (OSError, json.JSONDecodeError) as exc:
         emit(
             ExecutionResponse.failure(

@@ -1,0 +1,1 @@
+Code in custom sources, detectors and source augmentations can no longer read the credentials of the scan that runs it, on Kubernetes. Redeploy to apply it. The all-in-one Docker image is not covered yet: there, only let people you trust write notebook code.

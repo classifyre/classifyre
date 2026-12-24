@@ -383,6 +383,25 @@ describe('KubernetesCliJobService', () => {
     expect(command).toContain('--managed-runner');
   });
 
+  it.each(['extract', 'notebook', 'query', 'test', 'evaluation'])(
+    'leaves no credentials for notebook code to read in a %s job',
+    (mode) => {
+      const service = new KubernetesCliJobService(
+        mockInstanceSettings(),
+        new InternalApiKeyService(),
+      );
+      const command: string = (service as any).buildJobCommand(
+        mode,
+        '/app/apps/cli',
+      );
+
+      // The CLI deletes the request file once read, and replaces the shell,
+      // whose environment holds the callback key.
+      expect(command).toContain('export CLASSIFYRE_CONSUME_REQUEST_FILE=1');
+      expect(command.split('; ').at(-1)).toMatch(/^exec "\$PYTHON_BIN" -m /);
+    },
+  );
+
   it('injects the complete namespaced callback URL into each extract job', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),

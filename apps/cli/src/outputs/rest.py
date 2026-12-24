@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import os
 import random
 from typing import Any, Literal, cast
 from urllib.parse import urljoin
@@ -12,6 +11,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry  # type: ignore[import-untyped]
 
 from ..pipeline.text_artifact import TextArtifact
+from ..utils.process_secrets import internal_key
 from .base import OutputRuntimeContext, OutputType, RelationshipReport
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ INTERNAL_KEY_HEADER = "X-Classifyre-Internal-Key"
 
 
 def internal_key_headers() -> dict[str, str]:
-    key = os.environ.get("CLASSIFYRE_INTERNAL_KEY", "").strip()
+    key = internal_key()
     return {INTERNAL_KEY_HEADER: key} if key else {}
 
 

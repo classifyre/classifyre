@@ -22,6 +22,7 @@ import requests
 
 from ...outputs.base import DEFAULT_REST_TIMEOUT_SEC
 from ...outputs.rest import INTERNAL_KEY_HEADER
+from ...utils.process_secrets import internal_key
 from ...utils.source_files import CHUNK_BYTES, api_base_url
 
 logger = logging.getLogger(__name__)
@@ -63,7 +64,7 @@ def materialize_detector_files(
         return None
     destination = Path(tempfile.mkdtemp(prefix="classifyre-detector-files-"))
     headers = {"Connection": "close"}
-    key = os.environ.get("CLASSIFYRE_INTERNAL_KEY", "").strip()
+    key = internal_key()
     if key:
         headers[INTERNAL_KEY_HEADER] = key
     written = 0

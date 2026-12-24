@@ -996,7 +996,11 @@ export class KubernetesCliJobService {
   }
 
   private buildJobCommand(mode: CliJobMode, workDir: string): string {
-    const prelude = ['set -eu'];
+    // Notebook code runs as this same user and can read what it leaves behind:
+    // the CLI deletes the request file once read, and replaces this shell
+    // (`exec` below), whose environment would stay readable in /proc.
+    // See apps/cli/src/utils/process_secrets.py.
+    const prelude = ['set -eu', 'export CLASSIFYRE_CONSUME_REQUEST_FILE=1'];
     let command: string;
 
     if (mode === 'extract') {
@@ -1053,7 +1057,7 @@ export class KubernetesCliJobService {
       ...prelude,
       `cd ${workDir}`,
       'if [ -x ".venv/bin/python" ]; then PYTHON_BIN=".venv/bin/python"; else PYTHON_BIN="$(command -v python3 || command -v python)"; fi',
-      command,
+      `exec ${command}`,
     ].join('; ');
   }
 

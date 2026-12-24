@@ -116,7 +116,7 @@ def warm_up() -> dict[str, float]:
         return timings
     # exec reset the main process's setting: this process is not dumpable
     # either, and every query process forked from it starts that way.
-    from .worker import set_not_dumpable
+    from ..utils.process_secrets import set_not_dumpable
 
     set_not_dumpable()
     with _step("dependencies"):

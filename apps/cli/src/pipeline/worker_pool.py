@@ -21,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 from ..models.generated_single_asset_scan_results import DetectionResult
+from ..utils.process_secrets import internal_key, protect_process
 from ..utils.resources import get_effective_cpu_count, get_effective_memory_mb
 
 __all__ = ["get_effective_cpu_count", "get_effective_memory_mb"]
@@ -33,6 +34,13 @@ logger = logging.getLogger(__name__)
 _worker_detector_cache: dict[str, Any] = {}
 _worker_init_errors: dict[str, str] = {}
 _worker_pid: int | None = None
+
+
+def _init_worker(threads_per_worker: int, key: str) -> None:
+    """Prepare a worker process: a code detector starts notebook code from it,
+    and it downloads that detector's files with the API's callback key."""
+    protect_process(key)
+    _init_worker_threads(threads_per_worker)
 
 
 def _init_worker_threads(threads_per_worker: int) -> None:
@@ -252,8 +260,8 @@ class DetectorWorkerPool:
         self._pool = ProcessPoolExecutor(
             max_workers=effective_workers,
             mp_context=ctx,
-            initializer=_init_worker_threads,
-            initargs=(threads_per_worker,),
+            initializer=_init_worker,
+            initargs=(threads_per_worker, internal_key()),
         )
         self._max_workers = effective_workers
         self._mp_start_method = mp_start_method
