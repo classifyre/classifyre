@@ -56,18 +56,21 @@ async function assertSemanticSearchFindsDeployNotes(api: Api): Promise<void> {
         const res = await api.call<{
           items?: Array<{ asset?: { name?: string } }>;
           ranking?: { mode?: string };
-        }>("POST", `/${SLUG}/assets`, {
+        }>("POST", `/${SLUG}/search/assets`, {
           semantic: { query: SEMANTIC_QUERY, mode: "vector" },
           options: { includeAssetsWithoutFindings: true },
         });
-        if (res.status >= 300 || res.body?.ranking?.mode !== "vector") return false;
-        return (res.body.items ?? []).some((item) =>
-          (item.asset?.name ?? "").includes("deploy-notes"),
-        );
+        const names = (res.body?.items ?? []).map((item) => item.asset?.name ?? "");
+        return {
+          status: res.status,
+          mode: res.body?.ranking?.mode ?? null,
+          found: names.some((name) => name.includes("deploy-notes")),
+          names,
+        };
       },
       { timeout: 3 * 60_000, intervals: [5_000] },
     )
-    .toBe(true);
+    .toMatchObject({ status: 200, mode: "vector", found: true });
 }
 
 /** Calls the API through the web app, signed in by the page's cookies. */
