@@ -467,34 +467,30 @@ export class NamespaceWorkerManager
    * them would only keep workers warm with no work to do.
    */
   private async gatherActivitySnapshot(): Promise<NamespaceActivitySnapshot> {
-    const [
-      inFlightRunners,
-      inFlightSources,
-      plannedSources,
-      latestRunner,
-      activeWorkflowRuns,
-      plannedWorkflows,
-    ] = await Promise.all([
-      this.prisma.runner.count({
-        where: {
-          status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] },
-        },
-      }),
-      this.prisma.source.count({ where: SOURCES_IN_FLIGHT }),
-      // A namespace with scheduled sources must never sleep: sleeping would
-      // silently cancel its cron schedules.
-      this.prisma.source.count({
-        where: { scheduleEnabled: true },
-      }),
-      this.prisma.runner.findFirst({
-        orderBy: { triggeredAt: 'desc' },
-        select: { triggeredAt: true },
-      }),
-      this.prisma.workflowRun.count({
-        where: { status: { in: ['PENDING', 'RUNNING', 'CHECKING'] } },
-      }),
-      this.prisma.workflow.count({ where: { scheduleEnabled: true } }),
-    ]);
+    // One after the other: every workspace is asked at the same moment, and
+    // side by side each held six connections. With 17 awake workspaces that
+    // was a hundred, which ran PostgreSQL out of them for everybody else.
+    const inFlightRunners = await this.prisma.runner.count({
+      where: { status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] } },
+    });
+    const inFlightSources = await this.prisma.source.count({
+      where: SOURCES_IN_FLIGHT,
+    });
+    // A namespace with scheduled sources must never sleep: sleeping would
+    // silently cancel its cron schedules.
+    const plannedSources = await this.prisma.source.count({
+      where: { scheduleEnabled: true },
+    });
+    const latestRunner = await this.prisma.runner.findFirst({
+      orderBy: { triggeredAt: 'desc' },
+      select: { triggeredAt: true },
+    });
+    const activeWorkflowRuns = await this.prisma.workflowRun.count({
+      where: { status: { in: ['PENDING', 'RUNNING', 'CHECKING'] } },
+    });
+    const plannedWorkflows = await this.prisma.workflow.count({
+      where: { scheduleEnabled: true },
+    });
     return {
       inFlightRunners: inFlightRunners + activeWorkflowRuns,
       inFlightSources,

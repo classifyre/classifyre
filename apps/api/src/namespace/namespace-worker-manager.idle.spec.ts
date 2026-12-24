@@ -112,8 +112,7 @@ describe('NamespaceWorkerManager cold mode', () => {
     },
   });
 
-  const build = () => {
-    const d = deps();
+  const build = (d = deps()) => {
     const values = [
       d.registry,
       d.pgBoss,
@@ -166,6 +165,30 @@ describe('NamespaceWorkerManager cold mode', () => {
     await p.evaluateIdle();
     expect(stopForNamespace).toHaveBeenCalledTimes(1);
     expect(startForNamespace).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds one connection per namespace while it looks', async () => {
+    const d = deps();
+    let open = 0;
+    let most = 0;
+    for (const table of Object.values(d.prisma) as Record<
+      string,
+      (args: never) => Promise<unknown>
+    >[]) {
+      for (const [name, query] of Object.entries(table)) {
+        table[name] = async (args) => {
+          most = Math.max(most, ++open);
+          await new Promise((resolve) => setImmediate(resolve));
+          open -= 1;
+          return query(args);
+        };
+      }
+    }
+    const p = priv(build(d));
+    await p.start(event);
+    await p.evaluateIdle();
+    expect(stopForNamespace).toHaveBeenCalledWith('ns_abc');
+    expect(most).toBe(1);
   });
 
   it('wakes a sleeping namespace when a scan appears', async () => {
