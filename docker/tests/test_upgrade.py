@@ -191,6 +191,7 @@ class FakeEngine:
         self.fail: dict[str, str] = {}
         self.new_version_starts = True
         self.version = "0.9.8"
+        self.pg_version = "18"
         self.created = 0
 
     def _name(self, ident: str) -> str:
@@ -213,9 +214,12 @@ class FakeEngine:
     def image_config(self, image: str) -> dict[str, Any]:
         return OLD_IMAGE
 
+    def ensure_image(self, image: str) -> None:
+        self._record(f"pull {image}")
+
     def read_file(self, ident: str, path: str) -> bytes | None:
         if path.endswith("PG_VERSION"):
-            return b"18\n"
+            return f"{self.pg_version}\n".encode()
         return json.dumps({"version": self.version}).encode()
 
     def create(self, name: str | None, body: dict[str, Any]) -> str:
@@ -224,7 +228,10 @@ class FakeEngine:
         label = name or "helper"
         script = (body.get("Cmd") or [""])[0]
         if not name:
-            label = "backup" if "mv " in script else "restore" if "-delete" in script else "prune"
+            if any(e.startswith("PG_TARGET_MAJOR=") for e in (body.get("Env") or [])):
+                label = "pg-upgrade"
+            else:
+                label = "backup" if "mv " in script else "restore" if "-delete" in script else "prune"
         self._record(f"create {label}")
         self.by_id[ident] = {
             "Id": ident,
@@ -477,6 +484,45 @@ class Upgrade(unittest.TestCase):
         with self.assertRaises(upgrade.UpgradeError):
             upgrader.find(None, dry_run=True)
         self.assertEqual(engine.calls, [])
+
+    def test_postgres_major_upgrade_runs_helper_after_stopping(self) -> None:
+        engine = FakeEngine(container())
+        engine.pg_version = "18"
+        with mock.patch.dict(upgrade.os.environ, {"PG_MAJOR": "19"}):
+            out = self.run_upgrade(engine, pg_upgrade_mode="link")
+        self.assertEqual(
+            engine.calls,
+            [
+                "stop classifyre",
+                "pull classifyre/postgres-upgrade:0.9.10",
+                "create pg-upgrade",
+                "start pg-upgrade",
+                "rename classifyre classifyre-previous",
+                "create classifyre",
+                "start classifyre",
+                "remove classifyre-previous",
+            ],
+        )
+        self.assertIn("Upgrading PostgreSQL 18 -> 19 (link mode)", out)
+
+    def test_postgres_major_downgrade_is_refused(self) -> None:
+        engine = FakeEngine(container())
+        engine.pg_version = "19"
+        with self.assertRaisesRegex(upgrade.UpgradeError, "Downgrading is not supported"):
+            self.run_upgrade(engine)
+        self.assertEqual(engine.calls, [])
+
+    def test_failed_postgres_major_upgrade_restarts_old_container(self) -> None:
+        engine = FakeEngine(container())
+        engine.pg_version = "18"
+        engine.fail["run pg-upgrade"] = "Not enough free disk space"
+        with (
+            mock.patch.dict(upgrade.os.environ, {"PG_MAJOR": "19"}),
+            self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"),
+        ):
+            self.run_upgrade(engine)
+        self.assertNotIn("rename classifyre classifyre-previous", engine.calls)
+        self.assertEqual(engine.calls[-1], "start classifyre")
 
 
 if __name__ == "__main__":

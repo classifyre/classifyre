@@ -39,10 +39,8 @@ annotations:
       image: docker.io/classifyre/cli:1.0.4-SNAPSHOT
     - name: identity-server
       image: quay.io/keycloak/keycloak:26.8.4-2
-    - name: postgres-embedded
-      image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie
-    - name: sql-catalog
-      image: docker.io/library/postgres:18.7-alpine
+    - name: postgres
+      image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
   artifacthub.io/links: |
     - name: Documentation
       url: https://docs.classifyre.com/deployment/kubernetes/

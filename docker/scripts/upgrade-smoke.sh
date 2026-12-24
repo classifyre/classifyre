@@ -29,6 +29,11 @@ step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 ok()   { printf '    \033[32mok\033[0m  %s\n' "$*"; }
 fail() { printf '    \033[31mFAIL\033[0m %s\n' "$*" >&2; exit 1; }
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOCKER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+ROOT="$(cd "${DOCKER_DIR}/.." && pwd)"
+BASE="http://localhost:${PORT}"
+
 TMP_DIR="$(mktemp -d)"
 cleanup() {
   local code=$?
@@ -37,6 +42,7 @@ cleanup() {
   docker rm -f -v "${NAME}" "${NAME}-previous" >/dev/null 2>&1 || true
   docker volume rm "${VOLUME}" >/dev/null 2>&1 || true
   docker rmi "${BROKEN}" >/dev/null 2>&1 || true
+  rm -f "${ROOT}/apps/e2e/.env"
   rm -rf "${TMP_DIR}"
   exit "$code"
 }
@@ -50,7 +56,8 @@ upgrade() { # upgrade <image> [args...]
 wait_ready() {
   for _ in $(seq 1 "$((BOOT_WAIT / 3))"); do
     docker exec "${NAME}" test -f /run/classifyre/bootstrap.ready 2>/dev/null \
-      && curl -fsS -o /dev/null "http://localhost:${PORT}/api/ping" 2>/dev/null && return 0
+      && curl -fsS -o /dev/null "${BASE}/api/ping" 2>/dev/null \
+      && curl -fsS -o /dev/null "${BASE}/auth/ready/" 2>/dev/null && return 0
     sleep 3
   done
   fail "Classifyre was not ready in ${BOOT_WAIT}s"
@@ -71,14 +78,23 @@ step "Starting ${FROM}"
 docker rm -f -v "${NAME}" >/dev/null 2>&1 || true
 docker run -d --name "${NAME}" --restart unless-stopped \
   -p "${PORT}:3000" --shm-size=1g \
-  -e CLASSIFYRE_URL="http://localhost:${PORT}" \
+  -e CLASSIFYRE_URL="${BASE}" \
   -e SMOKE_NOTE="two words = kept" \
   -v "${VOLUME}:/var/lib/classifyre" \
+  -v "${DOCKER_DIR}/fixtures/smoke:/data/smoke:ro" \
   "${FROM}" >/dev/null
 wait_ready
 query "CREATE TABLE upgrade_smoke(v text); INSERT INTO upgrade_smoke VALUES ('before the update')" >/dev/null
 before="$(settings)"
 ok "old install is ready, started without -v for its database"
+
+RUN="updocker$(date +%s)"
+step "Seeding real workspace, scan findings and embeddings on ${FROM}"
+SMOKE_TARGET=docker CONTAINER="${NAME}" BASE_URL="${BASE}" \
+  bash "${ROOT}/scripts/smoke/seed.sh"
+(cd "${ROOT}/apps/e2e" && SMOKE_TARGET=docker SMOKE_RUN="${RUN}" SMOKE_BEFORE_UPGRADE=1 SMOKE_KEEP_WORKSPACE=1 \
+  bunx playwright test --grep @before-upgrade)
+ok "workspace, findings and vector embeddings verified before upgrade"
 
 step "Updating to ${IMAGE} (in place, no database copy by default)"
 upgrade "${IMAGE}"
@@ -90,7 +106,9 @@ docker inspect "${NAME}-previous" >/dev/null 2>&1 && fail "the old container was
 if docker exec "${NAME}" sh -c 'ls /var/lib/classifyre/backups/pgdata-*.tar.gz' >/dev/null 2>&1; then
   fail "default upgrade unexpectedly created a database copy"
 fi
-ok "new version runs in place with the same data and settings"
+(cd "${ROOT}/apps/e2e" && SMOKE_RUN="${RUN}" SMOKE_AFTER_RESTART=1 SMOKE_EXPECT_PGVECTOR=1.0.0 \
+  bunx playwright test --grep @after-restart)
+ok "new version runs in place with workspace, findings, semantic search and pgvector 1.0.0 intact"
 
 step "An update with --backup that wrecks the database is undone"
 # A "new version" that damages the database and dies, as a bad migration would.

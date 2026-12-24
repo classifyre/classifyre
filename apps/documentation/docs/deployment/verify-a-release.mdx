@@ -8,7 +8,7 @@ import { Callout } from "@site/src/components/doc-components";
 
 # Verify a release
 
-From version 0.10.5 on, the four container images and the Helm chart are signed with [Cosign](https://docs.sigstore.dev/cosign/). The signature proves that our release workflow on GitHub published exactly this image or chart, and that nobody has replaced it since.
+From version 0.10.5 on, our container images and the Helm chart are signed with [Cosign](https://docs.sigstore.dev/cosign/). The signature proves that our release workflow on GitHub published exactly this image or chart, and that nobody has replaced it since.
 
 ## Check a signature
 
@@ -27,13 +27,15 @@ It prints the signature when everything is right, and fails with `no signatures 
 | API | `docker.io/classifyre/api` |
 | Web app | `docker.io/classifyre/web` |
 | Scanner | `docker.io/classifyre/cli` |
+| PostgreSQL + pgvector | `docker.io/classifyre/postgres` |
+| PostgreSQL major-upgrade helper | `docker.io/classifyre/postgres-upgrade` |
 | All-in-one image | `docker.io/classifyre/all-in-one` |
 | Helm chart | `docker.io/classifyre/classifyre-core` |
 
 There is no key to download: the certificate names the GitHub workflow that signed and the branch it ran on, and the signature is recorded in Sigstore's public log. Keep the whole `--certificate-identity`, with the branch: releases are only made from `develop`, and a signature from any other branch is not ours.
 
 <Callout type="info">
-  The chart also runs images that other projects publish: Keycloak, PostgreSQL and pgvector. They are not covered by our signature.
+  The chart also runs Keycloak, which is published by the Keycloak project and is not covered by our signature.
 </Callout>
 
 ## See what is inside an image

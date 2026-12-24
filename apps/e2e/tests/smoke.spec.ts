@@ -42,9 +42,33 @@ const PSQL = process.env.SMOKE_PSQL;
 
 const RUN = process.env.SMOKE_RUN || Date.now().toString(36);
 const AFTER_RESTART = process.env.SMOKE_AFTER_RESTART === "1";
+const BEFORE_UPGRADE = process.env.SMOKE_BEFORE_UPGRADE === "1";
+const EXPECT_PGVECTOR = process.env.SMOKE_EXPECT_PGVECTOR?.trim() || "";
 const WORKSPACE_NAME = `Smoke ${RUN}`;
 const SLUG = `smoke-${RUN}`;
 const SOURCE_NAME = `Smoke folder ${RUN}`;
+const SEMANTIC_QUERY = "staging bucket static credentials migration";
+
+async function assertSemanticSearchFindsDeployNotes(api: Api): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const res = await api.call<{
+          items?: Array<{ asset?: { name?: string } }>;
+          ranking?: { mode?: string };
+        }>("POST", `/${SLUG}/assets`, {
+          semantic: { query: SEMANTIC_QUERY, mode: "vector" },
+          options: { includeAssetsWithoutFindings: true },
+        });
+        if (res.status >= 300 || res.body?.ranking?.mode !== "vector") return false;
+        return (res.body.items ?? []).some((item) =>
+          (item.asset?.name ?? "").includes("deploy-notes"),
+        );
+      },
+      { timeout: 3 * 60_000, intervals: [5_000] },
+    )
+    .toBe(true);
+}
 
 /** Calls the API through the web app, signed in by the page's cookies. */
 class Api {
@@ -143,11 +167,58 @@ test.describe.serial("smoke with sign-in", () => {
   });
 
   test.afterAll(async () => {
-    if (workspaceId && process.env.SMOKE_KEEP_WORKSPACE !== "1") {
+    if (workspaceId && process.env.SMOKE_KEEP_WORKSPACE !== "1" && !BEFORE_UPGRADE) {
       await admin.api.call("DELETE", `/namespaces/${workspaceId}`);
     }
     await viewer?.context.close();
     await admin?.context.close();
+  });
+
+  test("prepare a workspace with scan findings and embeddings @before-upgrade", async () => {
+    test.skip(!BEFORE_UPGRADE, "runs before an upgrade test (SMOKE_BEFORE_UPGRADE=1)");
+    const { api } = admin;
+    const groups = await api.ok<Array<{ id: string; path: string }>>("GET", "/namespaces/owning-groups");
+    const admins = groups.find((g) => g.path === "/admins") ?? groups[0];
+    expect(admins, "at least one owning group for smoke admin").toBeTruthy();
+    const created = await api.ok<{ id: string }>("POST", "/namespaces", {
+      name: WORKSPACE_NAME,
+      slug: SLUG,
+      ownerGroupId: admins!.id,
+    });
+    workspaceId = created.id;
+
+    const source = await api.ok<{ id: string }>("POST", `/${SLUG}/sources`, {
+      type: "LOCAL_FOLDER",
+      name: SOURCE_NAME,
+      config: {
+        type: "LOCAL_FOLDER",
+        required: { path: FOLDER },
+        optional: { traversal: { follow_symlinks: true } },
+        sampling: { strategy: "ALL" },
+        detectors: [{ type: "SECRETS", enabled: true }],
+      },
+    });
+    sourceId = source.id;
+    await api.ok("POST", `/${SLUG}/sources/${sourceId}/runs`);
+
+    await expect
+      .poll(
+        async () => (await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${sourceId}`)).runnerStatus,
+        { timeout: 12 * 60_000, intervals: [5_000] },
+      )
+      .toMatch(/^(COMPLETED|FAILED|ERROR|CANCELLED)$/);
+    const finished = await api.ok<{ runnerStatus?: string }>("GET", `/${SLUG}/sources/${sourceId}`);
+    expect(finished.runnerStatus).toBe("COMPLETED");
+
+    await expect
+      .poll(
+        async () =>
+          (await api.ok<{ total: number }>("GET", `/${SLUG}/findings/stats?sourceId=${sourceId}`)).total,
+        { timeout: 2 * 60_000, intervals: [5_000] },
+      )
+      .toBeGreaterThanOrEqual(1);
+
+    await assertSemanticSearchFindsDeployNotes(api);
   });
 
   test("after a restart the workspace and its findings are still there @after-restart", async () => {
@@ -162,6 +233,15 @@ test.describe.serial("smoke with sign-in", () => {
         { timeout: 2 * 60_000, intervals: [5_000] },
       )
       .toBeGreaterThanOrEqual(1);
+    await assertSemanticSearchFindsDeployNotes(admin.api);
+    if (EXPECT_PGVECTOR) {
+      const embStatus = await admin.api.ok<{ pgvector?: boolean; pgvectorVersion?: string | null }>(
+        "GET",
+        `/${SLUG}/embeddings/status`,
+      );
+      expect(embStatus.pgvector).toBe(true);
+      expect(embStatus.pgvectorVersion).toBe(EXPECT_PGVECTOR);
+    }
     await admin.page.goto(`/${SLUG}/sources`);
     await expect(admin.page.getByText(SOURCE_NAME, { exact: true }).first()).toBeVisible();
   });
@@ -218,6 +298,8 @@ test.describe.serial("smoke with sign-in", () => {
 
     await page.goto(`/${SLUG}/sources`);
     await expect(page.getByText(SOURCE_NAME, { exact: true }).first()).toBeVisible();
+
+    await assertSemanticSearchFindsDeployNotes(api);
 
     // "First scan complete" went to the workspace's owning group, which the
     // admin is in (notifications go to groups).

@@ -98,6 +98,9 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "develop"
+      pullPolicy: Always
     persistence:
       accessModes:
         - ReadWriteOnce
@@ -162,6 +165,9 @@ sqlGateway:
       cpu: 50m
       memory: 128Mi
   catalog:
+    image:
+      tag: "develop"
+      pullPolicy: Always
     resources:
       requests:
         cpu: 50m

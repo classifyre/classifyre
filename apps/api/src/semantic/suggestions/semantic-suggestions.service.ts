@@ -694,15 +694,20 @@ export class SemanticSuggestionsService {
     const space = await this.space();
     const dim = Prisma.raw(String(space.dim));
     const vecType = Prisma.raw(vectorCast(space.dim).type);
-    const rows = await this.prisma.$queryRaw<
-      Array<{ id: string; score: number }>
-    >(Prisma.sql`
-      SELECT gt.id, 1 - (ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})) AS score
-        FROM glossary_terms gt
-        JOIN content_embeddings ce ON ce.content_hash = gt.embed_content_hash AND ce.space_id = ${space.id}
-       WHERE gt.kind = 'CONCEPT' AND gt.status = 'APPROVED'
-       ORDER BY ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})
-       LIMIT ${limit}`);
+    // pgvector 1.0 turns `hnsw.iterative_scan` on as `strict_order` by default,
+    // which can traverse the whole HNSW graph when a join/filter sits above
+    // ORDER BY ... LIMIT. Pin `relaxed_order` explicitly so latency stays flat
+    // regardless of the server's pgvector version or default setting.
+    const rows = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;
+      return tx.$queryRaw<Array<{ id: string; score: number }>>(Prisma.sql`
+        SELECT gt.id, 1 - (ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})) AS score
+          FROM glossary_terms gt
+          JOIN content_embeddings ce ON ce.content_hash = gt.embed_content_hash AND ce.space_id = ${space.id}
+         WHERE gt.kind = 'CONCEPT' AND gt.status = 'APPROVED'
+         ORDER BY ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})
+         LIMIT ${limit}`);
+    });
     return rows.map((row) => ({
       termId: row.id,
       score: Math.round(Number(row.score) * 1000) / 1000,
@@ -835,14 +840,18 @@ export class SemanticSuggestionsService {
   ): Promise<{ text: string; page: number | null; hash: string } | null> {
     const dim = Prisma.raw(String(space.dim));
     const vecType = Prisma.raw(vectorCast(space.dim).type);
-    const [row] = await this.prisma.$queryRaw<
-      Array<{ text: string; page: number | null; content_hash: string }>
-    >(Prisma.sql`
-      SELECT ac.text, ac.page, ac.content_hash FROM asset_chunks ac
-        JOIN content_embeddings ce ON ce.content_hash = ac.content_hash AND ce.space_id = ${space.id}
-       WHERE ac.asset_id = ${assetId}
-       ORDER BY ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})
-       LIMIT 1`);
+    // Explicit scan mode: see nearestConcepts above.
+    const [row] = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;
+      return tx.$queryRaw<
+        Array<{ text: string; page: number | null; content_hash: string }>
+      >(Prisma.sql`
+        SELECT ac.text, ac.page, ac.content_hash FROM asset_chunks ac
+          JOIN content_embeddings ce ON ce.content_hash = ac.content_hash AND ce.space_id = ${space.id}
+         WHERE ac.asset_id = ${assetId}
+         ORDER BY ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})
+         LIMIT 1`);
+    });
     return row
       ? { text: row.text, page: row.page, hash: row.content_hash }
       : null;

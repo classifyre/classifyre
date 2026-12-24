@@ -90,6 +90,28 @@ jobs:
           format: table
           exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
 
+      - name: Gate postgres image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/postgres:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
+      - name: Gate postgres-upgrade image (fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/postgres-upgrade:develop
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: table
+          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+
       - name: Gate all-in-one image (fixable CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -511,6 +533,7 @@ jobs:
               --metadata-file "${RUNNER_TEMP}/published-${repository}.json" \
               --tag "${DOCKER_NAMESPACE}/${repository}:${VERSION}" \
               --tag "${DOCKER_NAMESPACE}/${repository}:latest" \
+              --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
               --build-context "api-dist=${RUNNER_TEMP}/release-artifacts/api-dist" \
               --build-context "codegen=${RUNNER_TEMP}/release-artifacts/codegen" \
               --build-context "web-dist=${RUNNER_TEMP}/release-artifacts/web-dist" \
@@ -519,9 +542,26 @@ jobs:
               .
           }
 
+          build_and_push_sub() {
+            local repository="$1"
+
+            docker buildx build "docker/${repository}" \
+              --file "docker/${repository}/Dockerfile" \
+              --platform "${DOCKER_PLATFORMS}" \
+              --push \
+              --metadata-file "${RUNNER_TEMP}/published-${repository}.json" \
+              --tag "${DOCKER_NAMESPACE}/${repository}:${VERSION}" \
+              --tag "${DOCKER_NAMESPACE}/${repository}:latest" \
+              --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
+              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache" \
+              --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache,mode=max,image-manifest=true"
+          }
+
           build_and_push "web" "web-final"
           build_and_push "api" "api-final"
           build_and_push "cli" "cli-final"
+          build_and_push_sub "postgres"
+          build_and_push_sub "postgres-upgrade"
 
       # The all-in-one image, composed from the three just pushed. Separate step
       # because it has a different Dockerfile, context and build arguments — and
@@ -541,6 +581,7 @@ jobs:
             --tag "${DOCKER_NAMESPACE}/all-in-one:latest" \
             --build-arg "BASE_TAG=${VERSION}" \
             --build-arg "IMAGE_NS=${DOCKER_NAMESPACE}" \
+            --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
             --build-context "models=${RUNNER_TEMP}/release-artifacts/models" \
             --build-context "iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam" \
             --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache" \
@@ -571,7 +612,7 @@ jobs:
           set -euo pipefail
           cd "${RUNNER_TEMP}"
           images="$(
-            for image in web api cli all-in-one; do
+            for image in web api cli postgres postgres-upgrade all-in-one; do
               jq -c --arg name "${image}" '{name: $name, digest: ."containerimage.digest"}' "published-${image}.json"
             done | jq -cs .
           )"
@@ -769,6 +810,8 @@ jobs:
             --set api.image.tag="${VERSION}" \
             --set api.cliJobs.image.tag="${VERSION}" \
             --set frontend.image.tag="${VERSION}" \
+            --set postgres.embedded.image.tag="${VERSION}" \
+            --set sqlGateway.catalog.image.tag="${VERSION}" \
             --wait \
             --timeout 15m
 

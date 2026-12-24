@@ -21,6 +21,7 @@ import {
   provisionTenantDatabase,
   rememberWorkspace,
   tenantDatabaseUrl,
+  updateVectorExtensionIfNeeded,
 } from './tenant-databases';
 
 const logger = new Logger('DatabaseMigrations');
@@ -410,6 +411,7 @@ export async function applyAllPendingMigrations(): Promise<void> {
   await ensureControlDatabase();
   await withDatabaseMigrationLock(async (client) => {
     await prepareRegistry(client);
+    await updateVectorExtensionIfNeeded(client, 'control database');
     // Namespace deletion is a soft-delete (status = 'deleted'): the tenant
     // schema and its data are retained, so there is nothing to drop on boot.
     const { rows } = await client.query<{

@@ -568,6 +568,8 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "develop"
     database: classifyre
     username: postgres
     password: postgres
@@ -651,7 +653,11 @@ objectStorage:
   accessKeyId: dev-access-key
   secretAccessKey: dev-secret-key-0123456789
 
-# Sign-in on the k3d dev stack, as everywhere (it is always on).
+sqlGateway:
+  catalog:
+    image:
+      tag: "develop"
+  # Sign-in on the k3d dev stack, as everywhere (it is always on).
 # The web app is not deployed in-cluster for local dev (`frontend.enabled:
 # false`), so the browser cannot use the ingress for sign-in: no ingress
 # routes `/iam` without the web service behind it. Instead the browser opens

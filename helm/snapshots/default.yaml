@@ -2036,7 +2036,7 @@ spec:
               - ALL
             readOnlyRootFilesystem: false
         - name: catalog-postgres
-          image: docker.io/library/postgres:18.7-alpine
+          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
           imagePullPolicy: IfNotPresent
           args:
             - -c
@@ -2117,9 +2117,9 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: true
-            runAsGroup: 70
+            runAsGroup: 999
             runAsNonRoot: true
-            runAsUser: 70
+            runAsUser: 999
       volumes:
         - name: sql-tls
           secret:
@@ -2796,7 +2796,7 @@ spec:
         # runs on every start and keeps the role's password in step with the
         # Secret.
         - name: iam-database
-          image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie
+          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -3052,7 +3052,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie
+          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
           imagePullPolicy: IfNotPresent
           args:
             - -c

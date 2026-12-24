@@ -111,6 +111,9 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "main"
+      pullPolicy: Always
     existingSecret: classifyre-postgres-password
     persistence:
       accessModes:
@@ -190,6 +193,9 @@ sqlGateway:
       cpu: 50m
       memory: 256Mi
   catalog:
+    image:
+      tag: "main"
+      pullPolicy: Always
     resources:
       requests:
         cpu: 50m

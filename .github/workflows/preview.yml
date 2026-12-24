@@ -87,12 +87,12 @@ jobs:
           echo "namespace=${namespace}" >> "${GITHUB_OUTPUT}"
 
   smoke:
-    name: Install and test
+    name: Install, upgrade and test
     needs: claim
     if: needs.claim.outputs.namespace != ''
     # Pinned: Playwright has no Chromium for ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       BASE_URL: http://localhost:3100
       NS: ${{ needs.claim.outputs.namespace }}
@@ -115,15 +115,16 @@ jobs:
           IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
         run: IMAGE_TAG="${IMAGE_TAG_INPUT:-$(scripts/preview.sh tag "${BRANCH}")}" scripts/preview.sh claim "${NS}"
 
-      # Installing takes minutes on the cluster and needs nothing from this
-      # machine, so the browser is set up meanwhile.
-      - name: Install with Helm
-        run: scripts/preview.sh install "${NS}"
+      # Phase 1 upgrade test: start from the latest published Helm release,
+      # create real workspace data, findings and vector embeddings, then
+      # `helm upgrade` to the branch chart and images.
+      - name: Install the latest released chart
+        run: scripts/preview.sh install-release "${NS}"
 
       - name: Set up the smoke test
         uses: ./.github/actions/e2e-smoke
 
-      - name: Wait for the release
+      - name: Wait for the released chart
         run: |
           set -euo pipefail
           for deployment in postgres iam api worker query-worker sql-gateway web; do
@@ -131,7 +132,7 @@ jobs:
           done
 
       # A forward ends with the pod it is connected to: start it again, also
-      # across the restart below.
+      # across the upgrade and restart below.
       - name: Open the release on this machine
         run: |
           set -euo pipefail
@@ -165,6 +166,39 @@ jobs:
         env:
           SMOKE_TARGET: k8s
         run: bash scripts/smoke/seed.sh
+
+      - name: Create workspace, findings and embeddings on the released chart
+        working-directory: apps/e2e
+        env:
+          SMOKE_RUN: up${{ github.run_id }}
+          SMOKE_BEFORE_UPGRADE: "1"
+          SMOKE_KEEP_WORKSPACE: "1"
+        run: bunx playwright test --grep @before-upgrade
+
+      - name: Upgrade to the branch chart and images
+        run: |
+          set -euo pipefail
+          old_web="$(kubectl -n "${NS}" get pods -o name | grep "/${RELEASE}-web-" || true)"
+          scripts/preview.sh install "${NS}"
+          for deployment in postgres iam api worker query-worker sql-gateway web; do
+            kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=15m
+          done
+          for pod in ${old_web}; do kubectl -n "${NS}" wait --for=delete "${pod}" --timeout=3m || true; done
+          pkill -f "port-forward svc/${RELEASE}-web" || true
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null -m 10 "${BASE_URL}/auth/ready/" \
+              && curl -fsS -o /dev/null -m 10 "${BASE_URL}/api/ping"; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::The upgraded release did not answer"; exit 1
+
+      - name: Verify data, semantic search and pgvector 1.0.0 survived the chart upgrade
+        working-directory: apps/e2e
+        env:
+          SMOKE_RUN: up${{ github.run_id }}
+          SMOKE_AFTER_RESTART: "1"
+          SMOKE_EXPECT_PGVECTOR: "1.0.0"
+        run: bunx playwright test --grep @after-restart
 
       # The same Playwright smoke test as the all-in-one image's (ci.yml).
       - name: Run the smoke test

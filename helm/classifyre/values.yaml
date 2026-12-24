@@ -1046,9 +1046,9 @@ sqlGateway:
     # tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service.
     image:
       # -- Catalog sidecar Postgres image repository.
-      repository: docker.io/library/postgres
-      # -- Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls).
-      tag: "18.7-alpine"
+      repository: docker.io/classifyre/postgres
+      # -- Catalog sidecar Postgres image tag. Defaults to the chart's appVersion when empty.
+      tag: ""
       # -- Catalog sidecar image pull policy.
       pullPolicy: IfNotPresent
     # -- PostgreSQL `shared_buffers` for the catalog sidecar.
@@ -1071,11 +1071,11 @@ sqlGateway:
       limits:
         cpu: "1"
         memory: 1Gi
-    # -- Container security context for `catalog-postgres` (uid 70 is alpine's `postgres` user).
+    # -- Container security context for `catalog-postgres` (uid 999 is Debian's `postgres` user).
     securityContext:
       runAsNonRoot: true
-      runAsUser: 70
-      runAsGroup: 70
+      runAsUser: 999
+      runAsGroup: 999
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
       capabilities:
@@ -1612,11 +1612,25 @@ postgres:
       annotations: {}
     image:
       # -- Embedded Postgres image repository.
-      repository: docker.io/pgvector/pgvector
-      # -- Embedded Postgres image tag.
-      tag: "0.8.7-pg18-trixie"
+      repository: docker.io/classifyre/postgres
+      # -- Embedded Postgres image tag. Defaults to the chart's appVersion when empty.
+      tag: ""
       # -- Embedded Postgres image pull policy.
       pullPolicy: IfNotPresent
+    majorUpgrade:
+      # -- Opt into an automated PostgreSQL major-version upgrade (`pg_upgrade`) when upgrading across PostgreSQL majors. Never runs unless explicitly enabled.
+      enabled: false
+      # -- Major upgrade mode: `copy` (default, keeps old cluster intact for rollback) or `link` (`pg_upgrade --link`, fast with minimal extra disk space).
+      mode: copy
+      # -- Target PostgreSQL major version for the major-upgrade init container.
+      targetMajor: "18"
+      image:
+        # -- Image carrying both PostgreSQL majors and matching pgvector binaries for `pg_upgrade`.
+        repository: docker.io/classifyre/postgres-upgrade
+        # -- Major-upgrade image tag. Defaults to the chart's appVersion when empty.
+        tag: ""
+        # -- Major-upgrade image pull policy.
+        pullPolicy: IfNotPresent
     # -- Embedded Postgres service and container port.
     port: 5432
     # -- Embedded Postgres database name.

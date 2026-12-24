@@ -1,8 +1,55 @@
 import { createHmac } from 'node:crypto';
+import { Logger } from '@nestjs/common';
 import { Client, type Pool } from 'pg';
 import { assertDatabaseKind, databaseKindDdl } from './database-kind';
 import { isDatabaseAlreadyExists, withDatabase } from './database-mode';
 import { publicConnectionString } from './registry/namespace-registry.sql';
+
+const tenantDbLogger = new Logger('TenantDatabases');
+
+/**
+ * Updates the pgvector extension in `database` when the server ships a newer
+ * version than what is currently installed (e.g. 0.8.x -> 1.0.0).
+ *
+ * Managed or external databases often deny `ALTER EXTENSION` to the
+ * application role; in that case we log the exact SQL command for the database
+ * administrator and continue, since pgvector 0.8+ remains supported.
+ */
+export async function updateVectorExtensionIfNeeded(
+  client: Pick<Pool, 'query'>,
+  databaseLabel: string,
+): Promise<void> {
+  const { rows } = await client.query<{
+    installed_version: string | null;
+    default_version: string | null;
+  }>(
+    `SELECT installed_version, default_version
+       FROM pg_available_extensions
+      WHERE name = 'vector'`,
+  );
+  const ext = rows[0];
+  if (
+    !ext?.installed_version ||
+    !ext.default_version ||
+    ext.installed_version === ext.default_version
+  ) {
+    return;
+  }
+
+  try {
+    await client.query('ALTER EXTENSION vector UPDATE');
+    tenantDbLogger.log(
+      `Updated pgvector in ${databaseLabel} from ${ext.installed_version} to ${ext.default_version}`,
+    );
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    tenantDbLogger.warn(
+      `pgvector in ${databaseLabel} is ${ext.installed_version} (server provides ${ext.default_version}), ` +
+        `but could not be updated automatically (${detail}). ` +
+        `Connect as a database administrator and run: ALTER EXTENSION vector UPDATE;`,
+    );
+  }
+}
 
 /**
  * With sign-in, each tenant's workspace data is in its own database
@@ -164,6 +211,7 @@ export async function provisionTenantDatabase(
     await admin.query(
       'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public',
     );
+    await updateVectorExtensionIfNeeded(admin, name);
     await admin.query(databaseKindDdl('tenant', tenantId));
     await assertDatabaseKind(admin, 'tenant', tenantId);
   } finally {

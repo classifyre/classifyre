@@ -1,4 +1,6 @@
 import { EmbeddingService } from './embedding.service';
+import { GlossaryService } from '../glossary/glossary.service';
+import { SemanticSuggestionsService } from '../semantic/suggestions/semantic-suggestions.service';
 
 /**
  * The HNSW scan must be bounded by the ORDER BY ... LIMIT, not by a filter
@@ -193,6 +195,89 @@ describe('semantic search candidate bounds', () => {
       await expect(h.service.lexicalAssetIds('revenue', 200)).resolves.toEqual(
         [],
       );
+    });
+  });
+
+  describe('explicit hnsw.iterative_scan on joined vector queries', () => {
+    const formatRawSql = (sql: unknown): string => {
+      if (Array.isArray(sql)) return sql.join('?');
+      const obj = sql as { sql?: string; strings?: string[] } | undefined;
+      return obj?.sql ?? (obj?.strings ?? []).join('?');
+    };
+
+    it('sets hnsw.iterative_scan = relaxed_order in GlossaryService.semanticLookup', async () => {
+      const executed: string[] = [];
+      const prisma = {
+        $transaction: jest.fn((callback: (tx: unknown) => unknown) =>
+          callback(prisma),
+        ),
+        $executeRaw: jest.fn((sql: unknown) => {
+          executed.push(formatRawSql(sql));
+          return Promise.resolve(0);
+        }),
+        $queryRaw: jest.fn().mockResolvedValue([]),
+        glossaryTerm: { findMany: jest.fn().mockResolvedValue([]) },
+      };
+      const service = new GlossaryService(
+        prisma as never,
+        { enqueue: jest.fn() } as never,
+        { configuredSpace: jest.fn().mockResolvedValue(activeSpace) } as never,
+        { embed: jest.fn().mockResolvedValue([0.1, 0.2, 0.3]) } as never,
+      );
+
+      await (
+        service as unknown as {
+          semanticLookup(
+            q: string,
+            limit: number,
+            exclude: Set<string>,
+          ): Promise<unknown[]>;
+        }
+      ).semanticLookup('revenue', 10, new Set());
+
+      expect(executed.join('\n')).toContain(
+        'SET LOCAL hnsw.iterative_scan = relaxed_order',
+      );
+    });
+
+    it('sets hnsw.iterative_scan = relaxed_order in SemanticSuggestionsService.nearestConcepts and bestChunk', async () => {
+      const executed: string[] = [];
+      const prisma = {
+        $transaction: jest.fn((callback: (tx: unknown) => unknown) =>
+          callback(prisma),
+        ),
+        $executeRaw: jest.fn((sql: unknown) => {
+          executed.push(formatRawSql(sql));
+          return Promise.resolve(0);
+        }),
+        $queryRaw: jest.fn().mockResolvedValue([]),
+      };
+      const service = new SemanticSuggestionsService(
+        prisma as never,
+        { emit: jest.fn() } as never,
+        { configuredSpace: jest.fn().mockResolvedValue(activeSpace) } as never,
+      );
+
+      await (
+        service as unknown as {
+          nearestConcepts(vector: number[], limit: number): Promise<unknown[]>;
+        }
+      ).nearestConcepts([0.1, 0.2, 0.3], 5);
+
+      await (
+        service as unknown as {
+          bestChunk(
+            assetId: string,
+            vector: number[],
+            space: { id: string; dim: number },
+          ): Promise<unknown>;
+        }
+      ).bestChunk('asset-1', [0.1, 0.2, 0.3], activeSpace);
+
+      const matches = executed.filter((sql) =>
+        sql.includes('SET LOCAL hnsw.iterative_scan = relaxed_order'),
+      );
+      expect(matches).toHaveLength(2);
     });
   });
 });

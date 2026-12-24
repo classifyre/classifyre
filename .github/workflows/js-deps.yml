@@ -1,0 +1,86 @@
+name: JS lockfile dependencies
+
+# Weekly transitive dependency refresh for `bun.lock`.
+# Dependabot bumps direct dependencies in package.json, but leaves transitive
+# packages pinned in bun.lock even after upstream publishes security fixes.
+# Running `bun update` with the repo's pinned bun version refreshes transitive
+# resolutions within existing semver ranges and opens a PR for CI to verify.
+
+on:
+  schedule:
+    - cron: '30 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: js-deps
+  cancel-in-progress: false
+
+env:
+  BRANCH: deps/js-lock
+  BASE: develop
+
+jobs:
+  upgrade:
+    name: Refresh bun.lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Refresh transitive resolutions in bun.lock
+        run: |
+          set -euo pipefail
+          bun update --lockfile-only 2>&1 | tee "$RUNNER_TEMP/bun-update.log" || bun update 2>&1 | tee "$RUNNER_TEMP/bun-update.log"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- bun.lock; then
+            echo "bun.lock is current — nothing to do."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -q -m "chore(deps): refresh transitive JS dependencies in bun.lock" -- bun.lock
+          git push --force origin "$BRANCH"
+
+          gh workflow run ci.yml --ref "$BRANCH"
+
+          summary="$(git diff --stat -- bun.lock)"
+          body="$(cat <<EOF
+          Weekly \`bun update\` refresh of \`bun.lock\` within existing semver ranges, to pick up transitive security fixes Dependabot does not bump.
+
+          \`\`\`
+          ${summary}
+          \`\`\`
+
+          CI was dispatched on this branch by \`.github/workflows/js-deps.yml\`.
+          EOF
+          )"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body "$body"
+            echo "Updated the open pull request for $BRANCH."
+          elif ! gh pr create --base "$BASE" --head "$BRANCH" \
+                 --title "chore(deps): refresh transitive JS dependencies in bun.lock" \
+                 --label skip-changelog --label dependencies --body "$body"; then
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...${BRANCH}?expand=1"
+            echo "::error::Could not open the pull request: ${url}"
+            exit 1
+          fi

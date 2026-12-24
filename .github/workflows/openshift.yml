@@ -100,7 +100,9 @@ jobs:
             --set sqlGateway.publicPort=443 \
             --set api.image.tag="${IMAGE_TAG}" \
             --set api.cliJobs.image.tag="${IMAGE_TAG}" \
-            --set frontend.image.tag="${IMAGE_TAG}"
+            --set frontend.image.tag="${IMAGE_TAG}" \
+            --set postgres.embedded.image.tag="${IMAGE_TAG}" \
+            --set sqlGateway.catalog.image.tag="${IMAGE_TAG}"
           # `oc create route edge` and `passthrough`, for a machine without oc.
           kubectl -n "${NAMESPACE}" apply -f - <<ROUTE
           apiVersion: route.openshift.io/v1

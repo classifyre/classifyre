@@ -4,8 +4,9 @@
 #
 #   scripts/preview.sh name <branch>       the namespace of a branch
 #   scripts/preview.sh tag <branch>        the image tag CI gives a branch
-#   scripts/preview.sh claim <namespace>   make it, once the node has room (75: it has none)
-#   scripts/preview.sh install <namespace> install the chart there (does not wait)
+#   scripts/preview.sh claim <namespace>           make it, once the node has room (75: it has none)
+#   scripts/preview.sh install-release <namespace> install the latest released chart there
+#   scripts/preview.sh install <namespace>         install or upgrade to the branch's chart there
 #   scripts/preview.sh keep <namespace>    leave it up for KEEP_HOURS
 #   scripts/preview.sh destroy <namespace> remove it and all it left on the node
 #   scripts/preview.sh sweep [--all]       remove the expired ones (or every one)
@@ -146,6 +147,16 @@ EOF
   log "Claimed ${ns}"
 }
 
+install_release() {
+  local ns="$1"
+  require_preview "${ns}"
+  cd "$(dirname "${BASH_SOURCE[0]}")/.."
+  helm upgrade --install "${ns}" oci://registry-1.docker.io/classifyre/classifyre-core \
+    --namespace "${ns}" \
+    -f ./helm/develop/values-vps-preview-release.yaml \
+    --set fullnameOverride="${ns}"
+}
+
 install() {
   local ns="$1" tag
   require_preview "${ns}"
@@ -157,7 +168,9 @@ install() {
     --set fullnameOverride="${ns}" \
     --set-string api.image.tag="${tag}" \
     --set-string api.cliJobs.image.tag="${tag}" \
-    --set-string frontend.image.tag="${tag}"
+    --set-string frontend.image.tag="${tag}" \
+    --set-string postgres.embedded.image.tag="${tag}" \
+    --set-string sqlGateway.catalog.image.tag="${tag}"
 }
 
 keep() {
@@ -175,8 +188,8 @@ unused_images() { # unused_images <tags in use, json> <images json> <containers 
     ([$containers.containers[] | select(.state == "CONTAINER_RUNNING" or .state == "CONTAINER_CREATED") | .imageRef, .image.image]) as $active
     | .images[]
     | select(.id as $id | $active | index($id) | not)
-    | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli)@")))
-    | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli):")
+    | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli|postgres)@")))
+    | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli|postgres):")
         and (sub("^.*:"; "") as $tag
           | ($tag | test("^([0-9]+\\.[0-9]+\\.[0-9]+|main|latest)$") | not) and ($used | index($tag) | not))))
     | .id' <<< "$2"
@@ -186,7 +199,7 @@ tags_in_use() {
   # `&&`: half an answer would make images look unused.
   { previews | jq -c --arg key "${TAG_KEY}" '[.items[].metadata.annotations[$key] // empty]' \
     && kubectl get pods -A -o json | jq -c '[.items[].spec | (.containers + (.initContainers // []))[].image
-      | select(test("(^|/)classifyre/(api|web|cli):")) | sub("^.*:"; "")]'
+      | select(test("(^|/)classifyre/(api|web|cli|postgres):")) | sub("^.*:"; "")]'
   } | jq -sc 'add | unique'
 }
 
@@ -290,6 +303,7 @@ case "${command}" in
   name) preview_name "${2:?usage: preview.sh name <branch>}" ;;
   tag) image_tag "${2:?usage: preview.sh tag <branch>}" ;;
   claim | install | keep | destroy) "${command}" "${2:?usage: preview.sh ${command} <namespace>}" ;;
+  install-release) install_release "${2:?usage: preview.sh install-release <namespace>}" ;;
   sweep) sweep "${2:-}"; clean_node ;;
   list) list ;;
   *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

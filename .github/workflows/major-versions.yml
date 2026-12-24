@@ -1,0 +1,124 @@
+name: Upstream Major Versions
+
+# Dependabot ignores major bumps of PostgreSQL, Keycloak, Node, Java and Python
+# because each needs a planned migration. This monthly check asks endoflife.date
+# so new majors (and approaching end-of-support dates) are surfaced in one
+# pinned issue rather than forgotten silently.
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: major-versions
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check upstream major versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - name: Compare pinned majors against endoflife.date
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="[Maintenance] Upstream major versions available"
+
+          pg_ver="$(sed -n 's|^FROM postgres:\([0-9][0-9]*\)\..*|\1|p' docker/postgres/Dockerfile | head -n 1)"
+          kc_ver="$(awk '/^iam:/ {on=1; next} on && /^[^ #]/ {on=0} on && /^    tag:/ {gsub(/["'\'' ]/, "", $2); print $2; exit}' helm/classifyre/values.yaml | cut -d. -f1)"
+          node_ver="$(sed -n 's|^FROM node:\([0-9][0-9]*\)\..*|\1|p' Dockerfile | head -n 1)"
+          java_ver="$(sed -n 's|^FROM eclipse-temurin:\([0-9][0-9]*\)\..*|\1|p' docker/Dockerfile | head -n 1)"
+          py_ver="$(sed -n 's|^FROM python:\([0-9][0-9]*\.[0-9][0-9]*\)\..*|\1|p' Dockerfile | head -n 1)"
+
+          report="$(
+            PG_VER="${pg_ver}" KC_VER="${kc_ver}" NODE_VER="${node_ver}" JAVA_VER="${java_ver}" PY_VER="${py_ver}" \
+            python3 - <<'PY'
+          import json, os, urllib.request
+
+          checks = [
+              ("PostgreSQL", "postgresql", os.environ["PG_VER"], False),
+              ("Keycloak", "keycloak", os.environ["KC_VER"], False),
+              ("Node.js", "nodejs", os.environ["NODE_VER"], True),
+              ("Java (Temurin LTS)", "eclipse-temurin", os.environ["JAVA_VER"], True),
+              ("Python", "python", os.environ["PY_VER"], False),
+          ]
+
+          def ver_key(cycle: str) -> tuple[int, ...]:
+              return tuple(int(p) for p in cycle.split(".") if p.isdigit())
+
+          rows = []
+          for label, slug, current, lts_only in checks:
+              if not current:
+                  continue
+              req = urllib.request.Request(
+                  f"https://endoflife.date/api/{slug}.json",
+                  headers={"User-Agent": "classifyre-major-version-check"},
+              )
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  cycles = json.loads(resp.read().decode())
+
+              cur_entry = next((c for c in cycles if str(c.get("cycle")) == current), None)
+              candidates = [c for c in cycles if (not lts_only or bool(c.get("lts")))]
+              if not candidates:
+                  candidates = cycles
+              latest = max(candidates, key=lambda c: ver_key(str(c.get("cycle", "0"))))
+              latest_cycle = str(latest.get("cycle", ""))
+
+              if ver_key(latest_cycle) > ver_key(current):
+                  cur_eol = (cur_entry or {}).get("eol", "unknown")
+                  if isinstance(cur_eol, bool):
+                      cur_eol = "EOL" if cur_eol else "supported"
+                  rel_date = latest.get("releaseDate", "unknown")
+                  rows.append(
+                      f"| {label} | `{current}` | {cur_eol} | `{latest_cycle}` ({latest.get('latest', latest_cycle)}) | {rel_date} |"
+                  )
+
+          print("\n".join(rows))
+          PY
+          )"
+
+          existing="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number,title --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)"
+
+          if [[ -z "${report}" ]]; then
+            echo "All pinned runtime majors are current." >> "${GITHUB_STEP_SUMMARY}"
+            if [[ -n "${existing}" ]]; then
+              gh issue close "${existing}" --comment "All pinned runtime majors are now current (checked in [run](${RUN_URL}))."
+            fi
+            exit 0
+          fi
+
+          body="$(cat <<EOF
+          New upstream major versions are available for runtimes whose major bumps Dependabot intentionally ignores (checked in [Upstream Major Versions](${RUN_URL})).
+
+          | Component | Pinned | Current EOL | Newest Available | Release Date |
+          | :--- | :---: | :---: | :---: | :---: |
+          ${report}
+
+          _This issue is updated monthly by \`.github/workflows/major-versions.yml\` and closes automatically when all pinned majors are current._
+          EOF
+          )"
+
+          printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
+          gh label create "dependencies" --color "0366d6" --description "Dependency updates" 2>/dev/null || true
+
+          if [[ -n "${existing}" ]]; then
+            gh issue edit "${existing}" --body "${body}"
+          else
+            gh issue create --title "${TITLE}" --label "dependencies" --body "${body}"
+          fi

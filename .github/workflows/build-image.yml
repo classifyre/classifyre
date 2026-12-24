@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: "web, api, cli or all-in-one"
+        description: "web, api, cli, postgres, postgres-upgrade or all-in-one"
         type: string
         required: true
       tag:
@@ -43,21 +43,21 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Download the api build
-        if: inputs.image != 'all-in-one'
+        if: inputs.image == 'web' || inputs.image == 'api' || inputs.image == 'cli'
         uses: actions/download-artifact@v8
         with:
           name: api-build
           path: api-dist
 
       - name: Download codegen
-        if: inputs.image != 'all-in-one'
+        if: inputs.image == 'web' || inputs.image == 'api' || inputs.image == 'cli'
         uses: actions/download-artifact@v8
         with:
           name: codegen
           path: codegen
 
       - name: Download web dist
-        if: inputs.image != 'all-in-one'
+        if: inputs.image == 'web' || inputs.image == 'api' || inputs.image == 'cli'
         uses: actions/download-artifact@v8
         with:
           name: web-dist
@@ -113,6 +113,15 @@ jobs:
           iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam
           END
           EOF
+          elif [[ "${IMAGE}" == "postgres" || "${IMAGE}" == "postgres-upgrade" ]]; then
+            cat >> "${GITHUB_OUTPUT}" <<EOF
+          context=docker/${IMAGE}
+          file=docker/${IMAGE}/Dockerfile
+          target=
+          cache_mode=max
+          args=SECURITY_REFRESH=$(date -u +%F)
+          contexts=
+          EOF
           else
             cat >> "${GITHUB_OUTPUT}" <<EOF
           context=.
@@ -167,7 +176,7 @@ jobs:
           cache-to: ${{ inputs.push && format('type=gha,scope={0}-{1},mode={2}', inputs.image, matrix.arch, steps.what.outputs.cache_mode) || '' }}
 
       - name: Run it as OpenShift does, as any user ID
-        if: inputs.image != 'all-in-one'
+        if: inputs.image != 'all-in-one' && inputs.image != 'postgres-upgrade'
         env:
           IMAGE: ${{ inputs.image }}
           REF: ${{ env.REPOSITORY }}:local-check

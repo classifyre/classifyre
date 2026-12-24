@@ -56,6 +56,10 @@ FROM node:24.24.0-trixie-slim AS node-bin
 # runs on this trixie base unchanged.
 FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
+# pgvector: copied from the official image, matching docker/postgres/Dockerfile
+# (scripts/check-pgvector-version.sh keeps them equal) so Dependabot tracks it
+# and the all-in-one image never drifts silently to an unpinned apt version.
+FROM pgvector/pgvector:1.0.0-pg18-trixie AS pgvector-bin
 
 # ── The application, already built ────────────────────────────────────────────
 FROM ${IMAGE_NS}/api:${BASE_TAG} AS api-image
@@ -98,7 +102,11 @@ RUN set -eux; \
     apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
     apt-get $apt_opts update; \
     apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
+    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+           /usr/local/lib/python3.12/ensurepip \
+           /usr/local/bin/pip*
 
 # ── System packages ───────────────────────────────────────────────────────────
 # One third-party apt repository, not three: Node and Caddy are copied as
@@ -141,7 +149,6 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       postgresql-${PG_MAJOR} \
       postgresql-client-${PG_MAJOR} \
-      postgresql-${PG_MAJOR}-pgvector \
       git openssh-client \
       libstdc++6 libgcc-s1 libatomic1 \
       libgl1 libglib2.0-0 \
@@ -154,8 +161,11 @@ RUN set -eux; \
       libreoffice-calc-nogui libreoffice-impress-nogui \
       unixodbc odbc-postgresql; \
     rm -rf /var/lib/apt/lists/*; \
-    ls /usr/share/postgresql/${PG_MAJOR}/extension/vector.control; \
     HOME=/tmp/soffice-check soffice --version; rm -rf /tmp/soffice-check
+
+COPY --from=pgvector-bin /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/
+COPY --from=pgvector-bin /usr/share/postgresql/18/extension/vector* /usr/share/postgresql/18/extension/
+RUN ls /usr/share/postgresql/${PG_MAJOR}/extension/vector.control
 
 # Node and Caddy as single binaries from their official images. Node needs
 # nothing but the C++ runtime installed above; Caddy is a static Go binary.

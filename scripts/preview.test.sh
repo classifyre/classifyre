@@ -37,16 +37,17 @@ images="$({
   image ours-running docker.io/classifyre/web feat-x
   image other docker.io/classifyre/cli feat-x-2
   image replaced docker.io/classifyre/cli
-  image postgres docker.io/pgvector/pgvector 0.8.7-pg18-trixie
+  image postgres-showcase docker.io/classifyre/postgres 1.1.0
+  image postgres-branch docker.io/classifyre/postgres feat-x
   image untagged docker.io/library/busybox
 } | jq -sc '{images: .}')"
 containers='{"containers":[
   {"state":"CONTAINER_RUNNING","imageRef":"ours-running","image":{"image":"ours-running"}},
   {"state":"CONTAINER_EXITED","imageRef":"ours","image":{"image":"ours"}}]}'
 remove() { unused_images "$1" "${images}" "${containers}" | paste -sd, -; }
-check "removes unused branch images, also another branch's" "ours,other,replaced" "$(remove '["0.10.6"]')"
-check "keeps the tag of a preview that is still there" "ours,replaced" "$(remove '["0.10.6","feat-x-2"]')"
-check "never removes a version, whatever is in use" "ours,other,replaced" "$(remove '[]')"
+check "removes unused branch images, also another branch's" "ours,other,replaced,postgres-branch" "$(remove '["0.10.6"]')"
+check "keeps the tag of a preview that is still there" "ours,replaced,postgres-branch" "$(remove '["0.10.6","feat-x-2"]')"
+check "never removes a version, whatever is in use" "ours,other,replaced,postgres-branch" "$(remove '[]')"
 
 for branch in 0.10.6 v0.10.6 latest build-cache-amd64; do
   check "keeps the branch '${branch}' off that tag" "branch-${branch}" "$(image_tag "${branch}")"

@@ -198,7 +198,7 @@ spec:
             {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
           {{- end }}
         - name: catalog-postgres
-          image: {{ .Values.sqlGateway.catalog.image.repository }}:{{ .Values.sqlGateway.catalog.image.tag }}
+          image: {{ .Values.sqlGateway.catalog.image.repository }}:{{ .Values.sqlGateway.catalog.image.tag | default .Chart.AppVersion }}
           imagePullPolicy: {{ .Values.sqlGateway.catalog.image.pullPolicy }}
           args:
             - -c

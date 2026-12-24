@@ -130,19 +130,19 @@ updates:
         update-types: [minor, patch]
 
   # ── Docker ──────────────────────────────────────────────────────────────────
-  # Both Dockerfiles in one update config, so their base-image bumps arrive as a
-  # single PR rather than two that have to be reviewed against each other:
-  #   /         the three service images (api, web, cli) built for Kubernetes
-  #   /docker   the all-in-one image, which is composed from those three
-  # The all-in-one pins Node, Caddy, uv, Python, the identity server (Keycloak)
-  # and its Java runtime (Temurin) as literal `FROM` tags for exactly this
-  # reason. Its s6-overlay and PostgreSQL versions are ARGs
-  # Dependabot cannot reach (a release tarball and an apt repository) — those
-  # are tracked by hand, and called out in docker/Dockerfile.
+  # All Dockerfiles in one update config, so their base-image bumps arrive as a
+  # single PR rather than split PRs that have to be reviewed against each other:
+  #   /                        the three service images (api, web, cli)
+  #   /docker                  the all-in-one image, composed from those three
+  #   /docker/postgres         the embedded & SQL catalog PostgreSQL + pgvector image
+  #   /docker/postgres-upgrade the opt-in multi-major pg_upgrade helper image
+  # pgvector majors are NOT ignored: CI upgrade tests judge them directly.
   - package-ecosystem: docker
     directories:
       - /
       - /docker
+      - /docker/postgres
+      - /docker/postgres-upgrade
     target-branch: develop
     schedule:
       interval: weekly
@@ -168,6 +168,10 @@ updates:
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # PostgreSQL majors change the on-disk format and require pg_upgrade
+      # (tracked monthly by .github/workflows/major-versions.yml).
+      - dependency-name: postgres
         update-types: ["version-update:semver-major"]
       # The identity server's majors change the realm setup and its database
       # schema (same rule as the Helm entry below); Keycloak 26 runs on Java
@@ -196,16 +200,9 @@ updates:
     # values.yaml image tags are tracked here too (repository + quoted tag),
     # including the identity server under `iam.image`. Its majors change the
     # realm setup (files/iam/setup-realm.sh) and the database schema, so they
-    # are upgraded on purpose, not by a weekly PR.
+    # are upgraded on purpose (tracked monthly by major-versions.yml).
     ignore:
       - dependency-name: quay.io/keycloak/keycloak
-        update-types: ["version-update:semver-major"]
-      # PostgreSQL majors change the on-disk format (pg_upgrade), and the
-      # catalog sidecar's major must equal PG_MAJOR in docker/Dockerfile.
-      # pgvector's major changes the extension (ALTER EXTENSION vector UPDATE).
-      - dependency-name: postgres
-        update-types: ["version-update:semver-major"]
-      - dependency-name: pgvector/pgvector
         update-types: ["version-update:semver-major"]
 
   # ── Helm: otel-receiver ─────────────────────────────────────────────────────

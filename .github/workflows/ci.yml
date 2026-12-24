@@ -175,6 +175,9 @@ jobs:
       - name: The identity server is the same version in Docker and Helm
         run: bash scripts/check-keycloak-version.sh
 
+      - name: pgvector is the same version in classifyre/postgres and the all-in-one image
+        run: bash scripts/check-pgvector-version.sh
+
       - name: Setup Helm
         uses: azure/setup-helm@v5
 
@@ -445,7 +448,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [web, api, cli]
+        image: [web, api, cli, postgres, postgres-upgrade]
     uses: ./.github/workflows/build-image.yml
     with:
       image: ${{ matrix.image }}
@@ -525,8 +528,17 @@ jobs:
           username: classifyre
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
       - name: Update from the latest release
         run: bash docker/scripts/upgrade-smoke.sh
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-all-in-one-upgrade
 
   # ── OpenShift ───────────────────────────────────────────────────────────────
   # The same smoke test on an OpenShift that runs inside the runner. It pulls

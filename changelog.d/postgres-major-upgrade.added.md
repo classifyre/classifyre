@@ -1,0 +1,1 @@
+Added opt-in automated PostgreSQL major-version upgrades using `pg_upgrade` (copy and `--link` modes, preserving the old data directory) for both the Helm chart (`postgres.embedded.majorUpgrade.enabled=true`) and the all-in-one `upgrade` command.

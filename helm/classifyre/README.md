@@ -594,9 +594,15 @@ helm upgrade --install classifyre ./helm/classifyre \
 | postgres.embedded.existingSecret | string | `""` | Existing secret name holding embedded Postgres password. |
 | postgres.embedded.existingSecretPasswordKey | string | `"password"` | Secret key name for embedded Postgres password. |
 | postgres.embedded.image.pullPolicy | string | `"IfNotPresent"` | Embedded Postgres image pull policy. |
-| postgres.embedded.image.repository | string | `"docker.io/pgvector/pgvector"` | Embedded Postgres image repository. |
-| postgres.embedded.image.tag | string | `"0.8.7-pg18-trixie"` | Embedded Postgres image tag. |
+| postgres.embedded.image.repository | string | `"docker.io/classifyre/postgres"` | Embedded Postgres image repository. |
+| postgres.embedded.image.tag | string | `""` | Embedded Postgres image tag. Defaults to the chart's appVersion when empty. |
 | postgres.embedded.livenessProbe | object | `{"enabled":false,"failureThreshold":10,"initialDelaySeconds":10,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe for embedded Postgres. Disabled by default: this is a single instance with no failover, so a restart can only lose in-flight work, never repair anything. `pg_isready` also measures the node's ability to fork under load, so a busy node (a heavy scan, an embedding batch) reads as a dead database and the kubelet kills it. Readiness already parks traffic on a wedged instance without that risk. |
+| postgres.embedded.majorUpgrade.enabled | bool | `false` | Opt into an automated PostgreSQL major-version upgrade (`pg_upgrade`) when upgrading across PostgreSQL majors. Never runs unless explicitly enabled. |
+| postgres.embedded.majorUpgrade.image.pullPolicy | string | `"IfNotPresent"` | Major-upgrade image pull policy. |
+| postgres.embedded.majorUpgrade.image.repository | string | `"docker.io/classifyre/postgres-upgrade"` | Image carrying both PostgreSQL majors and matching pgvector binaries for `pg_upgrade`. |
+| postgres.embedded.majorUpgrade.image.tag | string | `""` | Major-upgrade image tag. Defaults to the chart's appVersion when empty. |
+| postgres.embedded.majorUpgrade.mode | string | `"copy"` | Major upgrade mode: `copy` (default, keeps old cluster intact for rollback) or `link` (`pg_upgrade --link`, fast with minimal extra disk space). |
+| postgres.embedded.majorUpgrade.targetMajor | string | `"18"` | Target PostgreSQL major version for the major-upgrade init container. |
 | postgres.embedded.nodeSelector | object | `{}` | Embedded Postgres scheduling: node selector. |
 | postgres.embedded.parameters | object | `{"shared_buffers":"512MB","work_mem":"16MB"}` | postgresql.conf parameters passed to the server as `-c key=value` container args. Tune these for the workload rather than raising Postgres resource limits (see postgres.embedded.resources) — shared_buffers/work_mem control how Postgres itself uses the memory already granted to it. |
 | postgres.embedded.password | string | `""` | Embedded Postgres password. Empty: the first install generates one and upgrades keep it. Set it yourself (or use `existingSecret`) with tools that only render the chart, such as Argo CD. |
@@ -688,13 +694,13 @@ helm upgrade --install classifyre ./helm/classifyre \
 | sqlGateway.autoscaling.targetCPUUtilizationPercentage | int | `70` | Target average CPU utilization for SQL gateway HPA. |
 | sqlGateway.autoscaling.targetMemoryUtilizationPercentage | int | `75` | Target average memory utilization for SQL gateway HPA. |
 | sqlGateway.catalog.dbTtlMinutes | int | `30` | Minutes an idle catalog database stays before the sweeper drops it. |
-| sqlGateway.catalog.image | object | `{"pullPolicy":"IfNotPresent","repository":"docker.io/library/postgres","tag":"18.7-alpine"}` | Pod-local stateless native PostgreSQL catalog-only sidecar (docs/prd/SG-sql-gateway-native-catalog.md §4). Stores empty catalog tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service. |
+| sqlGateway.catalog.image | object | `{"pullPolicy":"IfNotPresent","repository":"docker.io/classifyre/postgres","tag":""}` | Pod-local stateless native PostgreSQL catalog-only sidecar (docs/prd/SG-sql-gateway-native-catalog.md §4). Stores empty catalog tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service. |
 | sqlGateway.catalog.image.pullPolicy | string | `"IfNotPresent"` | Catalog sidecar image pull policy. |
-| sqlGateway.catalog.image.repository | string | `"docker.io/library/postgres"` | Catalog sidecar Postgres image repository. |
-| sqlGateway.catalog.image.tag | string | `"18.7-alpine"` | Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls). |
+| sqlGateway.catalog.image.repository | string | `"docker.io/classifyre/postgres"` | Catalog sidecar Postgres image repository. |
+| sqlGateway.catalog.image.tag | string | `""` | Catalog sidecar Postgres image tag. Defaults to the chart's appVersion when empty. |
 | sqlGateway.catalog.maxCatalogDbs | int | `256` | Upper cap on live catalog databases per gateway pod (LRU evicted when idle). |
 | sqlGateway.catalog.resources | object | `{"limits":{"cpu":"1","memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | Resource requests and limits for the `catalog-postgres` sidecar container. |
-| sqlGateway.catalog.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":70,"runAsNonRoot":true,"runAsUser":70}` | Container security context for `catalog-postgres` (uid 70 is alpine's `postgres` user). |
+| sqlGateway.catalog.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":999,"runAsNonRoot":true,"runAsUser":999}` | Container security context for `catalog-postgres` (uid 999 is Debian's `postgres` user). |
 | sqlGateway.catalog.sharedBuffers | string | `"128MB"` | PostgreSQL `shared_buffers` for the catalog sidecar. |
 | sqlGateway.catalog.statementTimeoutSeconds | int | `15` | Per-role `statement_timeout` (seconds) on the catalog sidecar. |
 | sqlGateway.catalog.tmpfsSizeLimit | string | `"512Mi"` | Size limit of the tmpfs (`emptyDir` with `medium: Memory`) backing the catalog data directory. |

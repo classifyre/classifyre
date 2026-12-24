@@ -1448,22 +1448,26 @@ export class GlossaryService {
       const dim = Prisma.raw(String(space.dim));
       // Must match the expression ensureHnswIndex built, or the planner
       // silently ignores the index and falls back to a sequential scan.
+      // Pin `hnsw.iterative_scan = relaxed_order` explicitly: pgvector 1.0
+      // defaults to `strict_order`, which can traverse the whole HNSW graph
+      // when a join sits above ORDER BY ... LIMIT.
       const vecType = Prisma.raw(vectorCast(space.dim).type);
-      const rows = await this.prisma.$queryRaw<
-        Array<{ id: string; score: number }>
-      >(Prisma.sql`
-        SELECT gt.id, 1 - (
-          ce.vec::public.${vecType}(${dim}) <=>
-          ${JSON.stringify(vector)}::public.${vecType}(${dim})
-        ) AS score
-        FROM glossary_terms gt
-        JOIN content_embeddings ce
-          ON ce.content_hash = gt.embed_content_hash
-         AND ce.space_id = ${space.id}
-        ORDER BY ce.vec::public.${vecType}(${dim}) <=>
-          ${JSON.stringify(vector)}::public.${vecType}(${dim})
-        LIMIT ${limit + excludeIds.size}
-      `);
+      const rows = await this.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;
+        return tx.$queryRaw<Array<{ id: string; score: number }>>(Prisma.sql`
+          SELECT gt.id, 1 - (
+            ce.vec::public.${vecType}(${dim}) <=>
+            ${JSON.stringify(vector)}::public.${vecType}(${dim})
+          ) AS score
+          FROM glossary_terms gt
+          JOIN content_embeddings ce
+            ON ce.content_hash = gt.embed_content_hash
+           AND ce.space_id = ${space.id}
+          ORDER BY ce.vec::public.${vecType}(${dim}) <=>
+            ${JSON.stringify(vector)}::public.${vecType}(${dim})
+          LIMIT ${limit + excludeIds.size}
+        `);
+      });
       const candidates = rows.filter((row) => !excludeIds.has(row.id));
       const terms = await this.prisma.glossaryTerm.findMany({
         where: { id: { in: candidates.map((row) => row.id) } },

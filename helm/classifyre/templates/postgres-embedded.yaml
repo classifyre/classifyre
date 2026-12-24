@@ -88,9 +88,39 @@ spec:
       securityContext:
         {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
+      {{- if .Values.postgres.embedded.majorUpgrade.enabled }}
+      {{- $upgradeMode := .Values.postgres.embedded.majorUpgrade.mode | default "copy" }}
+      {{- if not (has $upgradeMode (list "copy" "link")) }}
+      {{- fail (printf "postgres.embedded.majorUpgrade.mode must be 'copy' or 'link', got %q" $upgradeMode) }}
+      {{- end }}
+      initContainers:
+        - name: pg-major-upgrade
+          image: {{ .Values.postgres.embedded.majorUpgrade.image.repository }}:{{ .Values.postgres.embedded.majorUpgrade.image.tag | default .Chart.AppVersion }}
+          imagePullPolicy: {{ .Values.postgres.embedded.majorUpgrade.image.pullPolicy }}
+          env:
+            - name: PG_TARGET_MAJOR
+              value: {{ .Values.postgres.embedded.majorUpgrade.targetMajor | default "18" | quote }}
+            - name: PG_UPGRADE_MODE
+              value: {{ $upgradeMode | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.postgres.embedded.username | quote }}
+          resources:
+            {{- toYaml .Values.postgres.embedded.resources | nindent 12 }}
+          {{- with .Values.postgres.embedded.containerSecurityContext }}
+          securityContext:
+            {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql
+            {{- if .Values.postgres.embedded.shmSize }}
+            - name: dshm
+              mountPath: /dev/shm
+            {{- end }}
+      {{- end }}
       containers:
         - name: postgres
-          image: {{ .Values.postgres.embedded.image.repository }}:{{ .Values.postgres.embedded.image.tag }}
+          image: {{ .Values.postgres.embedded.image.repository }}:{{ .Values.postgres.embedded.image.tag | default .Chart.AppVersion }}
           imagePullPolicy: {{ .Values.postgres.embedded.image.pullPolicy }}
           {{- with .Values.postgres.embedded.parameters }}
           args:

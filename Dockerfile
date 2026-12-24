@@ -265,7 +265,11 @@ RUN set -eux; \
     apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
     apt-get $apt_opts update; \
     apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
+    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+           /usr/local/lib/python3.12/ensurepip \
+           /usr/local/bin/pip*
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 # Runtime user, created before anything can write into $HOME. Matches uid 10001
 # from the helm podSecurityContext so uv sync can modify the venv at runtime.

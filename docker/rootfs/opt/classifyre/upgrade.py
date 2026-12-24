@@ -138,6 +138,15 @@ class Engine:
             )
         return json.loads(data).get("Config") or {}
 
+    def ensure_image(self, image: str) -> None:
+        """Pulls an image if not already present locally."""
+        status, _ = self.request(
+            "GET", f"/images/{urllib.parse.quote(image, safe='')}/json", ok=(200, 404)
+        )
+        if status == 200:
+            return
+        self.request("POST", "/images/create", query={"fromImage": image}, ok=(200,))
+
     def create(self, name: str | None, body: dict[str, Any]) -> str:
         query = {"name": name} if name else None
         return self.json("POST", "/containers/create", body=body, query=query)["Id"]
@@ -411,6 +420,17 @@ def app_url(container: dict[str, Any]) -> str:
     return f"http://localhost:{bindings[0]['HostPort']}" if bindings else "http://localhost:3000"
 
 
+def default_pg_upgrade_image(all_in_one_image: str) -> str:
+    """Derives `<repo-prefix>/postgres-upgrade:<tag>` from the all-in-one image ref."""
+    ref = all_in_one_image.split("@", 1)[0]
+    if ":" in ref.rsplit("/", 1)[-1]:
+        name, tag = ref.rsplit(":", 1)
+    else:
+        name, tag = ref, "latest"
+    prefix = name.rsplit("/", 1)[0] if "/" in name else "classifyre"
+    return f"{prefix}/postgres-upgrade:{tag}"
+
+
 # ── The upgrade ───────────────────────────────────────────────────────────────
 
 
@@ -422,6 +442,8 @@ class Upgrader:
         version: str,
         *,
         backup: bool = False,
+        pg_upgrade_mode: str = "copy",
+        pg_upgrade_image: str | None = None,
         timeout_minutes: float = 30,
         poll_seconds: float = 3,
     ) -> None:
@@ -431,6 +453,9 @@ class Upgrader:
         self.image_id = own["Image"]
         self.version = version
         self.backup = backup
+        self.pg_upgrade_mode = pg_upgrade_mode
+        self.pg_upgrade_image = pg_upgrade_image or default_pg_upgrade_image(self.image)
+        self.pg_major_upgrade: tuple[int, int] | None = None
         self.timeout = timeout_minutes * 60
         self.poll = poll_seconds
 
@@ -521,15 +546,26 @@ class Upgrader:
                 "from here. Back it up with your own PostgreSQL tools, then run the same "
                 "command without --backup."
             )
+        self.pg_major_upgrade = None
         if not external:
             marker = (env.get("PGDATA") or DEFAULT_PGDATA) + "/PG_VERSION"
             data = self.engine.read_file(old["Id"], marker)
             mine = os.environ.get("PG_MAJOR")
-            if data and mine and data.decode().strip() != mine:
-                raise UpgradeError(
-                    f"The database was made by PostgreSQL {data.decode().strip()} and this "
-                    f"image has {mine}. It cannot be updated in place; see the release notes."
-                )
+            if data and mine:
+                found_str = data.decode().strip()
+                if found_str != mine:
+                    if not (found_str.isdigit() and mine.isdigit()):
+                        raise UpgradeError(
+                            f"The database reports PostgreSQL version '{found_str}' and this "
+                            f"image has '{mine}'. It cannot be updated automatically."
+                        )
+                    old_major, new_major = int(found_str), int(mine)
+                    if old_major > new_major:
+                        raise UpgradeError(
+                            f"The database was made by PostgreSQL {old_major}, newer than this "
+                            f"image's PostgreSQL {new_major}. Downgrading is not supported."
+                        )
+                    self.pg_major_upgrade = (old_major, new_major)
         return current
 
     def helper(self, old: dict[str, Any], script: str) -> None:
@@ -586,6 +622,42 @@ find "$PGDATA" -mindepth 1 -delete
 tar -C "$PGDATA" -xzf {path}""",
         )
 
+    def run_pg_major_upgrade(self, old: dict[str, Any], old_major: int, new_major: int) -> None:
+        """Converts the bundled PGDATA volume in place via classifyre/postgres-upgrade."""
+        env = env_of(old)
+        pgdata = env.get("PGDATA") or DEFAULT_PGDATA
+        pg_user = env.get("POSTGRES_USER") or "postgres"
+        say(
+            f"Upgrading PostgreSQL {old_major} -> {new_major} ({self.pg_upgrade_mode} mode) "
+            f"using {self.pg_upgrade_image}…"
+        )
+        self.engine.ensure_image(self.pg_upgrade_image)
+        helper = self.engine.create(
+            None,
+            {
+                "Image": self.pg_upgrade_image,
+                "User": "postgres",
+                "Env": [
+                    f"PG_TARGET_MAJOR={new_major}",
+                    f"PG_UPGRADE_MODE={self.pg_upgrade_mode}",
+                    f"PG_INPLACE_DATA={pgdata}",
+                    f"POSTGRES_USER={pg_user}",
+                ],
+                "Labels": {HELPER_LABEL: "1"},
+                "Healthcheck": {"Test": ["NONE"]},
+                "HostConfig": {"VolumesFrom": [old["Id"]], "NetworkMode": "none"},
+            },
+        )
+        try:
+            self.engine.start(helper)
+            if self.engine.wait(helper) != 0:
+                raise UpgradeError(
+                    self.engine.logs(helper).strip()
+                    or f"PostgreSQL {old_major} -> {new_major} upgrade failed"
+                )
+        finally:
+            self.engine.remove(helper)
+
     def prune_backups(self, container: dict[str, Any]) -> None:
         self.helper(
             container,
@@ -641,6 +713,8 @@ tar -C "$PGDATA" -xzf {path}""",
                 say("Copying the database, so this can be undone…")
                 backup_path = self.take_backup(old, current)
                 say(f"  saved as {backup_path}")
+            if self.pg_major_upgrade:
+                self.run_pg_major_upgrade(old, *self.pg_major_upgrade)
             say(f"Starting {self.version} with your settings…")
             self.engine.rename(old_id, previous)
             new_id = self.engine.create(name, body)
@@ -743,6 +817,18 @@ def main(argv: list[str] | None = None) -> int:
         "undone automatically (slow and needs free disk space on large instances; off by default)",
     )
     parser.add_argument(
+        "--pg-upgrade-mode",
+        choices=("copy", "link"),
+        default="copy",
+        help="mode for PostgreSQL major upgrades when PG_MAJOR increases: 'copy' (default, keeps "
+        "old cluster intact for rollback) or 'link' (pg_upgrade --link, fast with minimal extra space)",
+    )
+    parser.add_argument(
+        "--pg-upgrade-image",
+        default=None,
+        help="override the classifyre/postgres-upgrade image used for PostgreSQL major upgrades",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=30,
@@ -773,7 +859,15 @@ def main(argv: list[str] | None = None) -> int:
         with open(OWN_PACKAGE_JSON, encoding="utf-8") as handle:
             version = json.load(handle)["version"]
 
-        upgrader = Upgrader(engine, own, version, backup=args.backup, timeout_minutes=args.timeout)
+        upgrader = Upgrader(
+            engine,
+            own,
+            version,
+            backup=args.backup,
+            pg_upgrade_mode=args.pg_upgrade_mode,
+            pg_upgrade_image=args.pg_upgrade_image,
+            timeout_minutes=args.timeout,
+        )
         old = upgrader.find(args.container, dry_run=args.dry_run)
         current = upgrader.check(old)
         if current is None:
@@ -789,6 +883,13 @@ def main(argv: list[str] | None = None) -> int:
             say("Database backup: on (--backup; will copy before starting).")
         else:
             say("Database backup: off (in-place update; pass --backup to copy first).")
+        if upgrader.pg_major_upgrade:
+            old_major, new_major = upgrader.pg_major_upgrade
+            say(
+                f"PostgreSQL major upgrade: {old_major} -> {new_major} "
+                f"({upgrader.pg_upgrade_mode} mode via {upgrader.pg_upgrade_image}; "
+                f"old cluster kept as pgdata-pg{old_major}.bak)."
+            )
         if args.dry_run:
             say("Dry run: nothing was changed.")
             return 0

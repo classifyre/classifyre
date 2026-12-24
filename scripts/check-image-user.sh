@@ -3,11 +3,11 @@
 # group 0. What the app writes to has to belong to that group. Each check does
 # the first thing that failed for real before the images allowed it.
 #
-# Usage: scripts/check-image-user.sh <web|api|cli> <image>
+# Usage: scripts/check-image-user.sh <web|api|cli|postgres> <image>
 set -euo pipefail
 
-SERVICE="${1:?usage: check-image-user.sh <web|api|cli> <image>}"
-IMAGE="${2:?usage: check-image-user.sh <web|api|cli> <image>}"
+SERVICE="${1:?usage: check-image-user.sh <web|api|cli|postgres> <image>}"
+IMAGE="${2:?usage: check-image-user.sh <web|api|cli|postgres> <image>}"
 
 case "${SERVICE}" in
   web) # Next.js writes its cache there.
@@ -19,16 +19,21 @@ case "${SERVICE}" in
   cli) # Detectors take a lock in the Python environment, to add packages to it.
     SCRIPT='cd /app/apps/cli && python -c "from src.detectors.secrets.detector import SecretsDetector; SecretsDetector(); print(\"detector is ready\")"'
     EXPECTED='detector is ready' ;;
+  postgres) # Official entrypoint uses libnss_wrapper to initdb under an arbitrary UID.
+    SCRIPT='test -f /usr/share/postgresql/18/extension/vector.control && test ! -e /usr/local/bin/gosu && PGDATA=/tmp/pgtest POSTGRES_PASSWORD=test timeout 30 classifyre-postgres-entrypoint.sh postgres --version && echo "postgres is ready"'
+    EXPECTED='postgres is ready' ;;
   *) echo "Unknown service: ${SERVICE}" >&2; exit 2 ;;
 esac
 
-# Whatever the app's own user may write, the group may too.
-closed="$(docker run --rm --user 0 --entrypoint sh "${IMAGE}" -c \
-  'find /app ! -type l -perm -u=w ! -perm -g=w | head -n 5; find /app ! -group 0 | head -n 5')"
-if [[ -n "${closed}" ]]; then
-  echo "  ✗ ${SERVICE}: group 0 may not write to:" >&2
-  echo "${closed}" >&2
-  exit 1
+if [[ "${SERVICE}" != "postgres" ]]; then
+  # Whatever the app's own user may write, the group may too.
+  closed="$(docker run --rm --user 0 --entrypoint sh "${IMAGE}" -c \
+    'find /app ! -type l -perm -u=w ! -perm -g=w | head -n 5; find /app ! -group 0 | head -n 5')"
+  if [[ -n "${closed}" ]]; then
+    echo "  ✗ ${SERVICE}: group 0 may not write to:" >&2
+    echo "${closed}" >&2
+    exit 1
+  fi
 fi
 
 # /cache is a volume in the chart, which the pod may write to.
