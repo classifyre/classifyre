@@ -5,6 +5,8 @@ import { enableTailwind } from "@remotion/tailwind-v4";
 Config.setEntryPoint("./src/index.ts");
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
+// Steel (src/borrow/steel.tsx) is WebGL; without this a headless render has none.
+Config.setChromiumOpenGlRenderer("angle");
 
 // Every script that reaches this file runs from apps/studio.
 const apps = path.resolve(process.cwd(), "..");
@@ -35,6 +37,15 @@ Config.overrideBundlerConfig((config) => {
   const styled = enableTailwind(config);
   return {
     ...styled,
+    resolve: {
+      ...styled.resolve,
+      alias: {
+        ...styled.resolve?.alias,
+        // The steel scenes of the website (src/borrow/steel.tsx).
+        "@site/src/components/poster/machine$": shim("steel-machine.ts"),
+        "@site": path.join(apps, "marketing"),
+      },
+    },
     module: {
       ...styled.module,
       rules: [...(styled.module?.rules ?? []), ...borrowed],

@@ -55,6 +55,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components";
+import { PageHeading } from "@/components/page-title";
 
 const EMPTY_ASSETS_CHARTS: SearchAssetsChartsResponseDto = {
   totals: {
@@ -164,7 +165,7 @@ export default function RunnerDetailPage() {
         return nextRunner;
       } catch (err) {
         console.error("Failed to fetch runner:", err);
-        setError(err instanceof Error ? err.message : "Failed to load run");
+        setError(err instanceof Error ? err.message : "Failed to load scan");
         return null;
       } finally {
         if (showLoading) {
@@ -325,7 +326,7 @@ export default function RunnerDetailPage() {
   if (loading && !runner) {
     return (
       <div className="space-y-6">
-        <DetailBackButton fallbackHref="/scans" />
+        <DetailBackButton fallbackHref="/sources?tab=scans" />
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
@@ -336,18 +337,18 @@ export default function RunnerDetailPage() {
   if (error && !runner) {
     return (
       <div className="space-y-6">
-        <DetailBackButton fallbackHref="/scans" />
+        <DetailBackButton fallbackHref="/sources?tab=scans" />
         <Card className="border-2 border-border rounded-[6px]">
           <CardContent className="py-12 text-center">
             <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold mb-2">Run Not Found</h3>
+            <h3 className="text-lg font-semibold mb-2">{t("scans.runNotFound")}</h3>
             <p className="text-muted-foreground mb-4">{error}</p>
             <Button
               variant="outline"
               className="rounded-[4px] border-2 border-black"
-              onClick={() => router.push(nsPath("/scans"))}
+              onClick={() => router.push(nsPath("/sources?tab=scans"))}
             >
-              View All Scans
+              {t("scans.viewAllScans")}
             </Button>
           </CardContent>
         </Card>
@@ -404,15 +405,15 @@ export default function RunnerDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4 min-w-0">
-          <DetailBackButton fallbackHref="/scans" />
+          <DetailBackButton fallbackHref="/sources?tab=scans" />
           <div className="min-w-0">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-border bg-background">
                 <SourceTypeIcon className="h-5 w-5 text-muted-foreground" />
               </div>
-              <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em] truncate">
+              <PageHeading className="truncate">
                 {t("scans.sourceRun", { source: sourceName })}
-              </h1>
+              </PageHeading>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <RunnerStatusBadge

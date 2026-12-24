@@ -9,8 +9,14 @@ Some useful components live only inside `apps/web` (for example, source setup ca
 Files inside `apps/web` use their own `@/` path alias and `tsconfig.json`. Here we load them with `require.context` (which the bundler resolves while keeping Studio's TypeScript check clean) and export typed wrappers:
 
 ```ts
-const cards = require.context("../../../web/components", false, /sampling-card\.tsx$/);
-export const { SamplingCard } = cards<{ SamplingCard: ComponentType<SamplingCardProps> }>("./sampling-card.tsx");
+const cards = require.context(
+  "../../../web/components",
+  false,
+  /sampling-card\.tsx$/,
+);
+export const { SamplingCard } = cards<{
+  SamplingCard: ComponentType<SamplingCardProps>;
+}>("./sampling-card.tsx");
 ```
 
 `remotion.config.ts` scopes the `@/` alias to files inside `apps/web`, and `src/studio.css` tells Tailwind to scan those components so their classes are compiled.
@@ -27,9 +33,14 @@ Add new borrowed components here rather than directly inside a single video fold
 
 A few app modules depend on Next.js runtime hooks or build-time values that do not exist in Remotion. They are swapped via alias overrides:
 
-| File | Replaces | Why |
-| --- | --- | --- |
-| `web-translation.ts` | `apps/web/hooks/use-translation.ts` | Reads English strings directly from the web app's dictionary (`webText`) instead of fetching locale settings from the API. |
+| File                 | Replaces                                          | Why                                                                                                                        |
+| -------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `web-translation.ts` | `apps/web/hooks/use-translation.ts`               | Reads English strings directly from the web app's dictionary (`webText`) instead of fetching locale settings from the API. |
+| `steel-machine.ts`   | `apps/marketing/src/components/poster/machine.ts` | The website runs its steel machines on the clock; the stand-in asks a machine what it looks like at a given frame.         |
+
+## The marketing site's steel
+
+`steel.tsx` draws the three.js factory of classifyre.com inside a scene. `machine()` borrows one of the site's finished machines, `scene()` builds a new one from the same hall (belt, tins, containers, boards), and `<Steel make={…} />` renders either from the current frame. It needs WebGL, which `remotion.config.ts` switches on.
 
 ## What can be borrowed (and what cannot)
 

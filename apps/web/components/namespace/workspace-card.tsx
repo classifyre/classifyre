@@ -230,7 +230,7 @@ export function WorkspaceCard({
               )}
               {runningCount > 0 && (
                 <Link
-                  href={localePath(`/${ns.slug}/scans?status=RUNNING`)}
+                  href={localePath(`/${ns.slug}/sources?tab=scans&status=RUNNING`)}
                   onClick={(event) => event.stopPropagation()}
                   className="flex items-center gap-1 rounded-sm border border-sky-600/35 bg-sky-50 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-sky-700 transition-opacity hover:opacity-70 dark:border-sky-400/30 dark:bg-sky-950/40 dark:text-sky-300"
                 >
@@ -245,7 +245,7 @@ export function WorkspaceCard({
               )}
               {pendingCount > 0 && (
                 <Link
-                  href={localePath(`/${ns.slug}/scans?status=PENDING`)}
+                  href={localePath(`/${ns.slug}/sources?tab=scans&status=PENDING`)}
                   onClick={(event) => event.stopPropagation()}
                   className="flex items-center gap-1 rounded-sm border border-border/60 bg-muted px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground transition-opacity hover:opacity-70"
                 >

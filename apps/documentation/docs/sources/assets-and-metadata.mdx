@@ -12,7 +12,7 @@ and the input to every detector.
 
 ```mermaid
 graph LR
-    Source["Source"] --> Scan["Scan run"]
+    Source["Source"] --> Scan["Scan"]
     Scan --> A1["Asset · a page"]
     Scan --> A2["Asset · a file"]
     Scan --> A3["Asset · a table"]
@@ -48,7 +48,7 @@ run to the next.
 
 ## Asset change status
 
-Because Classifyre remembers what it saw last time, every asset in a run is
+Because Classifyre remembers what it saw last time, every asset in a scan is
 marked with how it changed. This is what powers incremental scanning and the
 automatic resolution of issues that have gone away:
 

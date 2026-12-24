@@ -20,7 +20,7 @@ import {
   type CaseEvidenceDto,
   type CaseFindingDto,
 } from "@workspace/api-client";
-import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
+import { findingSeverityColor } from "@workspace/ui/lib/finding-severity";
 import {
   Badge,
   Button,
@@ -79,11 +79,6 @@ function getPageItems(current: number, total: number) {
   if (current > 2) pages.add(current - 1);
   if (current < total - 1) pages.add(current + 1);
   return Array.from(pages).sort((a, b) => a - b);
-}
-
-function severityColor(severity: string) {
-  const key = severity.toUpperCase() as keyof typeof FINDING_SEVERITY_COLOR_BY_ENUM;
-  return FINDING_SEVERITY_COLOR_BY_ENUM[key] ?? FINDING_SEVERITY_COLOR_BY_ENUM.INFO;
 }
 
 function formatEnumLabel(value: string) {
@@ -322,7 +317,7 @@ function FindingsSubTable({
             : f.detectorType
               ? formatEnumLabel(f.detectorType)
               : null;
-          const detectorColor = f.severity ? severityColor(f.severity) : "var(--muted-foreground)";
+          const detectorColor = f.severity ? findingSeverityColor(f.severity) : "var(--muted-foreground)";
 
           return (
             <TableRow key={f.id} className="group">

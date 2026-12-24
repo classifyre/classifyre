@@ -134,7 +134,7 @@ test("the confirm dialog names the destructive damage, not live-work", async ({
   // The dialog renders in a portal outside the mount root, so assert on
   // the page, not the component locator.
   await expect(
-    page.getByText("Finished run history is removed permanently", {
+    page.getByText("Finished scans are removed permanently", {
       exact: false,
     }),
   ).toBeVisible();

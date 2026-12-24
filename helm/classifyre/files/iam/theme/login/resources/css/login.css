@@ -1,174 +1,846 @@
-/* Classifyre's sign-in pages, on top of Keycloak's keycloak.v2 login theme.
-   The look is the landing's hero: the black signal panel with the string
-   board drifting behind (img/board.svg), a sharp-edged case-file card,
-   mono uppercase microtype and the lime accent for the one thing to press. */
+/* Classifyre's sign-in pages, on top of Keycloak's keycloak.v2 login theme: a
+   plain white card, and far behind it, dimmed, the production line of
+   classifyre.com. Tables ride in on the left as they are, pass behind the
+   card, and leave on the right masked and sealed.
+   The line is rendered by apps/marketing/scripts/signin; its measures (430
+   from tin to tin, 43 from slat to slat) are the ones used here. */
 
-:root {
-  --keycloak-bg-logo-url: url("../img/board.svg");
-  --keycloak-card-top-color: var(--cl-accent);
+@font-face {
+  font-family: "Classifyre Poster";
+  src: url("../fonts/league-gothic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
 
-html.login-pf,
-.login-pf body {
-  background-color: var(--cl-black);
+:root {
+  --cl-font-poster:
+    "Classifyre Poster", "League Gothic", "Arial Narrow", Impact, sans-serif;
+  --cl-red: #c8141e;
+  --side: clamp(1.25rem, 6vw, 2.25rem);
+}
+
+html.login-pf {
+  color-scheme: light;
+  background: var(--cl-black);
 }
 
 .login-pf {
   --pf-v5-global--FontFamily--text: var(--cl-font-sans);
-  --pf-v5-global--FontFamily--heading: var(--cl-font-display);
+  --pf-v5-global--FontFamily--heading: var(--cl-font-sans);
   --pf-v5-global--FontFamily--monospace: var(--cl-font-mono);
-  --pf-v5-global--link--Color: var(--cl-accent);
-  --pf-v5-global--link--Color--hover: #ffffff;
-  --pf-v5-global--primary-color--100: var(--cl-accent);
-  --pf-v5-global--active-color--100: var(--cl-accent);
-  --pf-v5-global--BorderRadius--sm: 2px;
-  --pf-v5-global--BorderRadius--lg: 0;
+  --pf-v5-global--Color--100: var(--cl-black);
+  --pf-v5-global--Color--200: #4a4a4a;
+  --pf-v5-global--BorderColor--100: var(--cl-black);
+  --pf-v5-global--link--Color: var(--cl-black);
+  --pf-v5-global--link--Color--hover: var(--cl-black);
+  --pf-v5-global--primary-color--100: var(--cl-black);
+  --pf-v5-global--active-color--100: var(--cl-black);
+  --pf-v5-global--danger-color--100: var(--cl-red);
+  --pf-v5-global--BorderRadius--sm: 4px;
+  --pf-v5-global--BorderRadius--lg: 4px;
 }
 
 .login-pf body {
+  height: auto;
+  margin: 0;
+  background: var(--cl-black);
+  color: var(--cl-black);
   font-family: var(--cl-font-sans);
-  color: var(--cl-paper);
 }
 
-/* The wordmark: the badge and the name, as in the app's header. */
-#kc-header-wrapper {
+/* ── The hall ───────────────────────────────────────────────────── */
+
+.pf-v5-c-login {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5rem 0.75rem 5rem;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1d1d1c, var(--cl-black) 70%);
+}
+
+.pf-v5-c-login__container {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(28rem, 100%);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The line, left and right of the middle; the card hides where they meet.
+   The slats and the tins move together: one place on, a rest, and on. */
+.pf-v5-c-login__container::before,
+.pf-v5-c-login__container::after {
+  --on: 0px;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -4.5rem;
+  width: 50vw;
+  height: 328px;
+  pointer-events: none;
+  opacity: 0.32;
+  filter: blur(1.5px);
+  background-repeat: repeat-x;
+  background-size:
+    1290px 264px,
+    140px 70px,
+    43px 54px;
+  animation: cl-ride 24s infinite;
+}
+
+.pf-v5-c-login__container::before {
+  right: 50%;
+  background-image:
+    url("../img/belt-open.webp"), url("../img/belt-frame.webp"),
+    url("../img/belt-slats.webp");
+  background-position:
+    right calc(-215px - var(--on)) top 0,
+    right 0 bottom 0,
+    right calc(0px - var(--on)) bottom 68px;
+}
+
+.pf-v5-c-login__container::after {
+  left: 50%;
+  background-image:
+    url("../img/belt-sealed.webp"), url("../img/belt-frame.webp"),
+    url("../img/belt-slats.webp");
+  background-position:
+    left calc(-1075px + var(--on)) top 0,
+    left 0 bottom 0,
+    left var(--on) bottom 68px;
+}
+
+@property --on {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes cl-ride {
+  0%,
+  22% {
+    --on: 0px;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  33.333%,
+  55.333% {
+    --on: 430px;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  66.666%,
+  88.666% {
+    --on: 860px;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  100% {
+    --on: 1290px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-login__container::before,
+  .pf-v5-c-login__container::after {
+    animation: none;
+  }
+}
+
+/* ── The card ───────────────────────────────────────────────────── */
+
+.pf-v5-c-login__header {
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: #fff !important;
   font-family: var(--cl-font-display);
-  font-size: 1.6rem;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  color: #ffffff !important;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-align: left;
+  text-transform: none;
 }
 
 #kc-header-wrapper::before {
   content: "";
-  display: block;
-  width: 4.5rem;
-  height: 4.5rem;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
   background: url("../img/logo.png") center / contain no-repeat;
-  filter: drop-shadow(0 0 40px rgb(183 255 0 / 0.3));
 }
 
-/* The case file. */
+/* Never lower than the tins that pass behind it. */
 .pf-v5-c-login__main {
-  background: rgb(10 10 10 / 0.86);
-  border: 2px solid rgb(255 255 255 / 0.25);
-  border-radius: 0;
+  min-height: 16rem;
+  margin: 0;
+  padding: 1.75rem var(--side) 1rem;
+  background: #fff;
+  border: 0;
+  border-radius: 4px;
   box-shadow: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
-.pf-v5-c-login__main-header {
-  border-top-width: 3px;
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-header:has(.pf-v5-c-login__main-header-utilities) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
 }
 
 #kc-page-title {
-  font-family: var(--cl-font-display);
-  font-size: 1.5rem;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--cl-black);
+  font-family: var(--cl-font-poster);
+  font-size: 2.25rem;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  color: #ffffff;
+  text-wrap: balance;
 }
 
-/* Labels as case-file microtype. */
-.pf-v5-c-form__label-text,
-.pf-v5-c-check__label {
-  font-family: var(--cl-font-mono);
-  font-size: 11px;
+#kc-page-title p {
+  margin: 0;
+  font: inherit;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 1.1rem 0 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.pf-v5-c-login__main-body h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: rgb(255 255 255 / 0.7);
 }
 
-.pf-v5-c-check__label {
-  text-transform: none;
-  letter-spacing: 0.04em;
+.instruction {
+  margin: 0 0 1rem;
+}
+
+/* ── Links and focus ────────────────────────────────────────────── */
+
+.pf-v5-c-login__main a:not(.pf-v5-c-button) {
+  color: var(--cl-black);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.pf-v5-c-login__main a:not(.pf-v5-c-button):hover {
+  background: var(--cl-accent);
+}
+
+:where(a, button, input, select, [role="button"]):focus-visible {
+  outline: 3px solid var(--cl-black);
+  outline-offset: 3px;
+}
+
+/* ── Fields ─────────────────────────────────────────────────────── */
+
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 1.1rem;
+}
+
+.pf-v5-c-form__group-label {
+  padding-bottom: 0.35rem !important;
+}
+
+#kc-totp-settings-form .pf-v5-c-form__label {
+  padding-bottom: 0.35rem;
+}
+
+.pf-v5-c-form__label-text,
+.pf-v5-c-form__label {
+  color: var(--cl-black);
+  font-family: var(--cl-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .pf-v5-c-form-control {
-  --pf-v5-c-form-control--BackgroundColor: rgb(255 255 255 / 0.04);
-  --pf-v5-c-form-control--before--BorderColor: rgb(255 255 255 / 0.25);
-  --pf-v5-c-form-control--before--BorderRadius: 2px;
-  --pf-v5-c-form-control--after--BorderColor: rgb(255 255 255 / 0.25);
-  --pf-v5-c-form-control--hover--after--BorderColor: rgb(255 255 255 / 0.6);
-  --pf-v5-c-form-control--focus--after--BorderColor: var(--cl-accent);
-  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--cl-accent);
-  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 2px;
+  --pf-v5-c-form-control--BackgroundColor: #fff;
+  --pf-v5-c-form-control--Color: var(--cl-black);
+  min-height: 48px;
+  align-items: center;
+  background: #fff;
+  border: 2px solid var(--cl-black);
+  border-radius: 4px;
   font-family: var(--cl-font-sans);
+  font-size: 1rem;
 }
 
-/* The one thing to press: lime, square, mono caps. */
-.pf-v5-c-button {
-  --pf-v5-c-button--BorderRadius: 0;
-  font-family: var(--cl-font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none;
 }
 
-.pf-v5-c-button.pf-m-primary {
-  --pf-v5-c-button--m-primary--BackgroundColor: var(--cl-accent);
-  --pf-v5-c-button--m-primary--Color: var(--cl-black);
-  --pf-v5-c-button--m-primary--hover--BackgroundColor: #ffffff;
-  --pf-v5-c-button--m-primary--hover--Color: var(--cl-black);
-  --pf-v5-c-button--m-primary--focus--BackgroundColor: #ffffff;
-  --pf-v5-c-button--m-primary--focus--Color: var(--cl-black);
-  --pf-v5-c-button--m-primary--active--BackgroundColor: #ffffff;
-  --pf-v5-c-button--m-primary--active--Color: var(--cl-black);
-  padding-block: 0.8rem;
+.pf-v5-c-form-control > input {
+  height: 44px;
+  padding-inline: 0.8rem;
+  background: transparent;
+  color: var(--cl-black);
+  outline: 0;
 }
 
-.pf-v5-c-button.pf-m-secondary,
-.pf-v5-c-button.pf-m-tertiary {
-  --pf-v5-c-button--m-secondary--Color: #ffffff;
-  --pf-v5-c-button--m-secondary--after--BorderColor: rgb(255 255 255 / 0.25);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--cl-accent);
-  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--cl-accent);
-  --pf-v5-c-button--m-tertiary--Color: #ffffff;
-  --pf-v5-c-button--m-tertiary--after--BorderColor: rgb(255 255 255 / 0.25);
+/* The browser's own fill colour would hide the white. */
+.pf-v5-c-form-control > input:autofill {
+  -webkit-text-fill-color: var(--cl-black);
+  box-shadow: inset 0 0 0 100px #fff;
 }
 
-/* The password field's eye and the "restart" button keep the input's frame. */
+.pf-v5-c-form-control:has(> input) {
+  height: 48px;
+}
+
+.pf-v5-c-form-control:focus-within {
+  outline: 4px solid var(--cl-accent);
+  outline-offset: 0;
+}
+
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--cl-red);
+}
+
+.pf-v5-c-form-control.pf-m-readonly {
+  background: #ececea;
+}
+
+.pf-v5-c-input-group {
+  align-items: stretch;
+}
+
+.pf-v5-c-input-group__item:not(:last-child) > * {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.pf-v5-c-input-group__item:not(:first-child) > * {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* Over its neighbours, or they would cover the ring. */
+.pf-v5-c-input-group__item:focus-within {
+  position: relative;
+  z-index: 1;
+}
+
 .pf-v5-c-button.pf-m-control {
-  --pf-v5-c-button--m-control--BackgroundColor: rgb(255 255 255 / 0.04);
-  --pf-v5-c-button--m-control--after--BorderColor: rgb(255 255 255 / 0.25);
-  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  min-height: 48px;
+  margin-left: -2px;
+  padding: 0;
+  background: #fff;
+  border: 2px solid var(--cl-black);
+  color: var(--cl-black);
+  font-size: 1rem;
 }
 
-:where(a, button, input, select):focus-visible {
-  outline: 3px solid var(--cl-accent);
-  outline-offset: 2px;
+.pf-v5-c-button.pf-m-control::after {
+  display: none;
 }
 
-.pf-v5-c-login__main-footer-band {
-  border-top: 1px solid rgb(255 255 255 / 0.15);
-  color: rgb(255 255 255 / 0.6);
+.pf-v5-c-button.pf-m-control:hover {
+  background: var(--cl-accent);
 }
 
-/* The language switch in the card's corner: case-file microtype, like the labels. */
+.pf-v5-c-helper-text__item-text.pf-m-error,
+.pf-v5-c-form__label-required,
+.pf-v5-c-check__label-required {
+  color: var(--cl-red);
+  font-weight: 600;
+}
+
+.kc-login-tooltip .kc-tooltip-text {
+  z-index: 2;
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: auto;
+  width: max-content;
+  padding: 0.4rem 0.6rem;
+  background: var(--cl-black);
+  border-radius: 0;
+  box-shadow: none;
+  font: 500 0.875rem/1.3 var(--cl-font-sans);
+}
+
+.kc-login-tooltip:hover .kc-tooltip-text,
+.kc-login-tooltip:focus-visible .kc-tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+.kc-login-tooltip .kc-tooltip-text::after {
+  display: none;
+}
+
+/* The language, in the card's corner. */
+.pf-v5-c-login__main-header-utilities {
+  flex: none;
+  width: fit-content;
+  margin: 0;
+}
+
 .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
-  --pf-v5-c-form-control--BackgroundColor: transparent;
-  --pf-v5-c-form-control--before--BorderColor: rgb(255 255 255 / 0.25);
-  --pf-v5-c-form-control--after--BorderColor: transparent;
+  display: block;
+  position: relative;
+  width: fit-content;
+  min-height: 36px;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__utilities {
+  position: absolute;
+  inset: 0 0.6rem 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  pointer-events: none;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__toggle-icon {
+  display: flex;
+  padding: 0;
+  color: var(--cl-black);
 }
 
 #login-select-toggle {
-  font-family: var(--cl-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: rgb(255 255 255 / 0.8);
+  display: block;
+  width: 6.75rem;
+  height: 32px;
+  padding: 0 1.9rem 0 0.6rem;
+  background: transparent;
+  color: var(--cl-black);
+  cursor: pointer;
+  font: 600 0.875rem var(--cl-font-sans);
+  outline: 0;
 }
 
-#login-select-toggle option {
+/* ── Check boxes ────────────────────────────────────────────────── */
+
+.pf-v5-c-check {
+  display: block;
+}
+
+label.pf-v5-c-check,
+div:has(> #kcRecoveryCodesConfirmationCheck) {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: fit-content;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.pf-v5-c-check__label,
+label[for="kcRecoveryCodesConfirmationCheck"] {
+  color: var(--cl-black);
+  font-family: var(--cl-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.login-pf input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  align-self: center;
+  transform: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #fff center / 100% no-repeat;
+  border: 2px solid var(--cl-black);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.login-pf input[type="checkbox"]:checked {
+  background-color: var(--cl-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4L16 5.5' fill='none' stroke='%230a0a0a' stroke-width='3'/%3E%3C/svg%3E");
+}
+
+label.pf-v5-c-check:hover input:not(:checked) {
+  background-color: #e6ffab;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────── */
+
+.pf-v5-c-form__actions {
+  gap: 0.75rem;
+}
+
+.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.35rem 1.25rem 0.25rem;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--cl-black);
-  color: #ffffff;
+  border-radius: 4px;
+  color: #fff;
+  font-family: var(--cl-font-poster);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: normal;
+  transition: color 0.18s 0.05s;
+}
+
+.pf-v5-c-button.pf-m-block {
+  width: 100%;
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  background: #fff;
+  border: 3px solid var(--cl-black);
+  color: var(--cl-black);
+}
+
+.pf-v5-c-button.pf-m-primary::after,
+.pf-v5-c-button.pf-m-secondary::after {
+  display: none;
+}
+
+/* Green slides in from the left, as on the site. */
+.pf-v5-c-button.pf-m-primary::before,
+.pf-v5-c-button.pf-m-secondary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cl-accent);
+  transform: translateX(-101%);
+  transition: transform 0.28s cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary):is(:hover, :active) {
+  color: var(--cl-black);
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary):is(:hover, :active)::before {
+  transform: none;
+}
+
+/* These have no ::before. */
+input.pf-v5-c-button.pf-m-primary:hover {
+  background: var(--cl-accent);
+}
+
+.pf-v5-c-button.pf-m-primary:disabled {
+  background: #cfcfcc;
+  color: #5c5c5c;
+}
+
+.pf-v5-c-button.pf-m-primary:disabled::before {
+  display: none;
+}
+
+.pf-v5-c-button.pf-m-link {
+  padding: 0.4rem 0;
+  margin-right: 1.25rem;
+  color: var(--cl-black);
+  font-family: var(--cl-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* ── Lists to choose from: organizations, providers, ways to sign in ── */
+
+#kc-user-organizations h2 {
+  margin: 0 0 1rem;
+  font-family: var(--cl-font-poster);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* This page has no title of its own: its heading takes the place, beside the
+   language, and who is signing in comes after the list. */
+.pf-v5-c-login__main:has(#kc-user-organizations) {
+  position: relative;
+}
+
+.pf-v5-c-login__main:has(#kc-user-organizations) .pf-v5-c-login__main-header {
+  position: absolute;
+  top: 1.75rem;
+  right: var(--side);
+}
+
+.pf-v5-c-login__main:has(#kc-user-organizations) #kc-page-title {
+  display: none;
+}
+
+.pf-v5-c-login__main:has(#kc-user-organizations) > .pf-v5-c-login__main-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 0;
+}
+
+form:has(> #kc-user-organizations) {
+  order: -1;
+}
+
+#kc-user-organizations h2 {
+  min-height: 36px;
+  padding-right: 7.5rem;
+}
+
+/* Somebody in very many of them scrolls the list, not the page. */
+#kc-user-organizations ul {
+  max-height: max(23.5rem, 100dvh - 30rem);
+  overflow-y: auto;
+}
+
+/* One under the other, however many there are. */
+#kc-user-organizations ul,
+#kc-social-providers ul {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 !important;
+  list-style: none;
+}
+
+#kc-user-organizations li,
+#kc-social-providers li {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.pf-v5-c-button.pf-m-tertiary {
+  position: relative;
+  display: flex !important;
+  gap: 0.75rem;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100%;
+  min-height: 54px;
+  padding: 0.6rem 0.9rem;
+  background: #fff;
+  border: 2px solid var(--cl-black);
+  border-radius: 4px;
+  color: var(--cl-black);
+  font-family: var(--cl-font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.pf-v5-c-button.pf-m-tertiary > span {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+/* An arrow, not PatternFly's border. */
+.pf-v5-c-button.pf-m-tertiary::after {
+  content: "";
+  position: static;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 10h14M10 4l6 6-6 6' fill='none' stroke='%230a0a0a' stroke-width='2.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  border: 0;
+  transition: transform 0.18s;
+}
+
+.pf-v5-c-button.pf-m-tertiary:hover,
+.pf-v5-c-button.pf-m-tertiary:focus-visible {
+  z-index: 1;
+  background: var(--cl-accent);
+}
+
+.pf-v5-c-button.pf-m-tertiary:hover::after {
+  transform: translateX(4px);
+}
+
+.pf-v5-c-button.pf-m-tertiary:focus-visible {
+  outline-offset: -5px;
+}
+
+.kc-login-divider {
+  gap: 0.75rem;
+  margin: 1.25rem 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.kc-login-divider::before,
+.kc-login-divider::after {
+  border-bottom: 2px solid var(--cl-black);
+}
+
+.pf-v5-c-data-list {
+  border: 2px solid var(--cl-black);
+  border-bottom: 0;
+}
+
+.pf-v5-c-data-list__item {
+  background: #fff;
+  border-bottom: 2px solid var(--cl-black);
+}
+
+.pf-v5-c-data-list__item::before {
+  display: none;
+}
+
+.pf-v5-c-data-list__item:hover {
+  background: var(--cl-accent);
+}
+
+.select-auth-box-headline {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.pf-v5-c-tile {
+  border: 2px solid var(--cl-black);
+}
+
+.pf-v5-c-tile::before {
+  display: none;
+}
+
+.pf-v5-c-tile.pf-m-selected {
+  background: var(--cl-accent);
+}
+
+.pf-v5-c-tile__title,
+.pf-v5-c-tile__icon {
+  color: var(--cl-black) !important;
+}
+
+/* ── Messages, codes, lists ─────────────────────────────────────── */
+
+.pf-v5-c-alert.pf-m-inline {
+  background: #fff;
+  border: 2px solid var(--cl-black);
+  border-left-width: 10px;
+  box-shadow: none;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  border-color: var(--cl-red);
+}
+
+.pf-v5-c-alert.pf-m-success,
+.pf-v5-c-alert.pf-m-info {
+  border-left-color: var(--cl-accent);
+}
+
+.pf-v5-c-alert__title,
+.pf-v5-c-alert__icon {
+  color: var(--cl-black);
+  font-family: var(--cl-font-sans);
+}
+
+.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: var(--cl-red);
+}
+
+.pf-v5-c-panel {
+  border: 2px solid var(--cl-black);
+  box-shadow: none;
+}
+
+#kc-recovery-codes-list,
+#kc-totp-secret-key {
+  font-family: var(--cl-font-mono);
+  font-weight: 600;
+}
+
+#kc-totp-secret-key {
+  overflow-wrap: anywhere;
+}
+
+.kc-qr-code img {
+  border: 2px solid var(--cl-black);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* ── The foot of the card ───────────────────────────────────────── */
+
+.pf-v5-c-login__main-footer {
+  padding: 0;
+}
+
+.pf-v5-c-login__main-footer-band,
+.pf-v5-c-login__main-footer-band:first-child {
+  margin: 0;
+  padding: 0.8rem 0;
+  background: none;
+  border-top: 2px solid var(--cl-black);
+  color: var(--cl-black);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.pf-v5-c-login__main-body > form + .pf-v5-c-login__main-footer > #kc-info,
+#kc-form + .pf-v5-c-login__main-footer > #kc-info:first-child {
+  margin-top: 1.1rem;
+}
+
+#kc-social-providers {
+  padding-bottom: 1.1rem;
+}
+
+@media (max-height: 700px) {
+  .pf-v5-c-login {
+    padding-block: 1rem 2rem;
+  }
+  .pf-v5-c-login__header {
+    margin-bottom: 0.75rem;
+  }
 }

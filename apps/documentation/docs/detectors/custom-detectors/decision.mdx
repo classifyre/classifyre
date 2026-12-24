@@ -17,7 +17,7 @@ content, and gets **numbers back instead of text**.
 
 You write questions such as *"Is the customer asking for a refund?"*. The model
 answers *"yes, 97% sure"*. Classifyre turns that answer into a finding, with the
-name and the severity you chose.
+name and the priority you chose.
 
 <Separator className="my-6" />
 
@@ -108,7 +108,7 @@ The model picks exactly one answer from your list.
 - The finding is called `<name>:<answer>`, for example `urgency:today`.
 - `"report": false` means *this answer is fine, do not record it*. Use it for
   the normal case and for a catch-all such as `other`.
-- Each answer can have its own severity.
+- Each answer can have its own priority.
 - A question takes 2 to 255 answers.
 
 ### Score
@@ -221,12 +221,12 @@ then checked on its own.
 | --- | --- |
 | Detector | Your Decision Detector. |
 | Type | The question name, or `<name>:<answer>` for Pick one and Score. |
-| Severity | The answer's severity, else the question's, else the detector's. |
+| Priority | The answer's priority, else the question's, else the detector's. |
 | Confidence | The probability of *yes*, or the model's confidence in the answer it picked. |
 | Matched content | The first 320 characters of the text that was judged. |
 | Extracted data | Every answer from the same call, with its confidence. |
 
-The editor labels severity as **Priority**. It is the same field.
+In JSON the priority is the `severity` field.
 
 **Thresholds.** A threshold is the lowest confidence that still records a
 finding.

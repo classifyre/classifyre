@@ -27,7 +27,7 @@ The Regex detector matches content against one or more regular expression patter
 
 The `patterns` map defines one or more named rules. Each rule specifies a `pattern` (a regular expression string) and optional metadata. Classifyre applies every pattern to the scanned asset content and creates a finding for each match.
 
-Matches include the matched span, the pattern name, and the source position. You can map pattern names to severity levels using a `severity_map` if some patterns represent higher-risk matches than others.
+Matches include the matched span, the pattern name, and the source position. You can map pattern names to priority levels using a `severity_map` if some patterns represent higher-risk matches than others.
 
 <Separator className="my-6" />
 
@@ -64,7 +64,7 @@ finds a match in. A match in one row protects the whole column.
 }
 ```
 
-### Prohibited terms with severity mapping
+### Prohibited terms with priority mapping
 
 ```json
 {

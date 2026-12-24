@@ -115,7 +115,7 @@ export const CAPABILITIES = [
   {
     id: 'finding.triage',
     scope: 'workspace',
-    description: 'Change finding status and severity, alone or in bulk.',
+    description: 'Change finding status and priority, alone or in bulk.',
   },
   {
     id: 'asset.view',
@@ -193,12 +193,12 @@ export const CAPABILITIES = [
   {
     id: 'inquiry.view',
     scope: 'workspace',
-    description: 'Read inquiries and their matches.',
+    description: 'Read watches and their matches.',
   },
   {
     id: 'inquiry.edit',
     scope: 'workspace',
-    description: 'Create, change and delete inquiries.',
+    description: 'Create, change and delete watches.',
   },
   {
     id: 'lead.review',

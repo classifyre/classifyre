@@ -18,7 +18,7 @@ description: Decide which storage-heavy engines run in a workspace, see how much
   only history.
 
 Neither part ever touches the investigation itself: sources, findings,
-assets, cases, inquiries and the glossary.
+assets, cases, watches and the glossary.
 
 ---
 
@@ -60,7 +60,7 @@ Either way:
   would run work the workspace switched off. Turning the feature back on
   releases them.
 - **The investigation is never touched**, and neither is anything a person
-  decided: cases, inquiries, links drawn by hand.
+  decided: cases, watches, links drawn by hand.
 
 #### Embeddings
 
@@ -151,7 +151,7 @@ suggests turning the feature off instead if the goal is to keep it empty.
 | Settings → Duplicates | The switch reads *Off*; changed settings wait. While embeddings are off, *Repeated text* says it has no effect |
 | Finding detail → Similar findings | Says embeddings are off instead of silently hiding the card |
 | Findings and Assets search | *Semantic* ranking notes that results match exact text only |
-| Case → Leads | Semantic neighbours are not suggested; leads come from linked inquiries |
+| Case → Leads | Semantic neighbours are not suggested; leads come from linked watches |
 | Finding detail → Where else found | Notes that shared-value lookups come from duplicate detection |
 | Settings → AI & Models → Semantic index | Reindex and recalibrate are disabled |
 | Settings → AI & Models | Shows the state (on, off with the corpus kept, off with it deleted) and links here |
@@ -189,7 +189,7 @@ recomputes until it is turned back on.
 The dataset tables list every storage dataset of the workspace. Two groups, two
 rules:
 
-- **Measured, never deleted.** Sources, findings, assets, cases, inquiries
+- **Measured, never deleted.** Sources, findings, assets, cases, watches
   and glossary carry a Kept badge and have no action — the API has no cleanup
   path for them at all, so a misclick cannot destroy the investigation.
 - **Cleanable.** Scan history, duplicate artefacts, embeddings,
@@ -227,7 +227,7 @@ all of it previously counted as protected assets.
 
 | Dataset             | Removes                                                              | Keeps                                                                            | Rebuilds itself                         |
 | ------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------- |
-| Scan history        | Finished runs, per-run asset snapshots, log files                    | Pending/running scans; asset “last seen by” pointers are cleared, not the assets | No — history is history                 |
+| Scan history        | Finished scans, per-scan asset snapshots, log files                  | Pending/running scans; asset “last seen by” pointers are cleared, not the assets | No — history is history                 |
 | Duplicate artefacts | Match candidates, signatures, correlation values, clusters, patterns, profiles, scored duplicate links in the asset graph | Review decisions and batches (human triage), lineage, config | Yes, on the next duplicate check (while duplicate detection is on) |
 | Embeddings          | Vectors, importance rankings (scores reset to 0), document text chunks, stored pictures and sound clips, vector spaces and their indexes | Embedding settings | Findings: yes, while embeddings are on. Document text, pictures and sound: only by a full rescan |
 | Finished queue jobs | Completed/failed/cancelled jobs and archived history                 | Pending, scheduled and running jobs; the schedules themselves                    | N/A (history)                           |
@@ -236,12 +236,12 @@ all of it previously counted as protected assets.
 
 ### Side effects
 
-Case and inquiry rows are never touched by any cleanup: no case or inquiry
+Case and watch rows are never touched by any cleanup: no case or watch
 table references cleanable storage, so triage work always survives whatever
 you wipe. What each wipe does change, besides freeing space:
 
-- **Scan history (destructive, no rebuild).** Finished runs vanish from the
-  scans list and their detail pages stop resolving; pending and running scans
+- **Scan history (destructive, no rebuild).** Finished scans vanish from the
+  **Scans** tabs and their detail pages stop resolving; pending and running scans
   are skipped, schedules and future scans are unaffected. Assets lose their
   “last seen by” run link (the assets themselves stay); notifications keep
   their text but lose the run link; findings keep the deleted run id as plain
@@ -257,7 +257,7 @@ you wipe. What each wipe does change, besides freeing space:
   findings and near-duplicate text groups return nothing until re-embedding
   finishes. While embeddings are on, findings are re-embedded automatically;
   document text chunks only come back when sources are rescanned with
-  **Full rescan** (in the scan wizard), because the scan cache skips files that did not
+  **Full rescan** (in the ⋯ menu of the source's page), because the scan cache skips files that did not
   change. Embedding settings stay.
 - **Finished queue jobs (history only).** The worker-queues history loses
   finished entries; pending, scheduled and running jobs keep running and the

@@ -56,7 +56,7 @@ so the findings list never shows what a query would mask.
 | Visitors of a published workspace | every value: publishing a workspace is the decision to show what it found |
 
 The same applies everywhere findings appear — the findings list and page,
-search, cases and inquiries, the graph, CSV exports (the value columns are left
+search, cases and watches, the graph, CSV exports (the value columns are left
 out) and [AI agents](/settings/mcp-server). Searching findings by their value
 (the search box, quick search, *where else does this value appear*) needs
 `finding.content` too: otherwise the results would tell you whether a value you
@@ -114,7 +114,7 @@ one is worth acting on.
 
 ## The finding lifecycle
 
-Findings persist across scans. Rather than creating duplicates each run,
+Findings persist across scans. Rather than creating duplicates each scan,
 Classifyre tracks the **same** finding over time and updates its **status** and
 **history** — giving you a complete audit trail.
 
@@ -161,10 +161,10 @@ Findings are evidence. On their own they're a list; their real value comes from
 working them:
 
 - **[Investigations](/investigations/)** — group related findings into
-  inquiries and cases with hypotheses and evidence.
+  watches and cases with hypotheses and evidence.
 - **[Duplicates](/duplicates/)** — assets that share the same values, found by
   themselves after every scan.
-- **[Autopilot](/agents/)** — let AI agents open inquiries,
+- **[Autopilot](/agents/)** — let AI agents open watches,
   build cases, and draft hypotheses from new findings automatically.
 - **[Scans](/flow/)** — the full mechanics of how findings are detected, tracked,
   and auto-resolved across scans.

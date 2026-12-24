@@ -36,7 +36,7 @@ Classifyre keeps the boundary between your upstream catalog and your consumer st
 | **Governed Asset** | A scanned catalog table with an assigned Owner or Steward, masks, row filters, quality rules, and an ODCS contract | Data owners, stewards, and authorized internal teams | `<source>.<schema>.<table>`; using it inside a Data Product requires **Owner approval** |
 | **Data Product** | A consumer-ready package of one or more **Output Ports**, domains, usage guidance, versions, and health/trust signals | Analysts, BI dashboards, downstream Data Products, and AI agents | `products.<slug>.<port>`; enforces strict-floor masks, hard-blocked **Restricted** columns, and product-level **Reader groups** |
 
-For example, `austria_erp.erp.erp_orders` and `crm.contacts` live in **Discover Assets** as Governed Assets owned by domain teams. The **Regional Revenue** Data Product joins them into a single Output Port (`products.regional_revenue.main`) where `email` stays masked as a strict floor and Finance analysts query the port without touching either raw database.
+For example, `austria_erp.erp.erp_orders` and `crm.contacts` live in **Assets** as Governed Assets owned by domain teams. The **Regional Revenue** Data Product joins them into a single Output Port (`products.regional_revenue.main`) where `email` stays masked as a strict floor and Finance analysts query the port without touching either raw database.
 
 ---
 
@@ -122,7 +122,7 @@ Opening any Data Product displays five URL-synced tabs:
 
 ### On the map of all assets
 
-On **Discover Assets**, **Colour by → Data products** shows which tables each product reads and publishes, and narrows the map to one product ([Colour by data products](/how-it-works/explore/#colour-by-data-products)).
+On **Assets**, **Colour by → Data products** shows which tables each product reads and publishes, and narrows the map to one product ([Colour by data products](/how-it-works/explore/#colour-by-data-products)).
 
 ### Dashboard surfaces
 

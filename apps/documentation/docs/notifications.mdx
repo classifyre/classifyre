@@ -32,7 +32,7 @@ The notification bell lives in the top-right corner of the app. A red badge show
     </div>
     <div>
       <p className="font-semibold">Coloured background</p>
-      <p className="text-muted-foreground">Unread items are highlighted based on severity — red for high, yellow for medium, and so on.</p>
+      <p className="text-muted-foreground">Unread items are highlighted based on priority — red for high, yellow for medium, and so on.</p>
     </div>
     <div>
       <p className="font-semibold">Mark all read</p>
@@ -73,9 +73,9 @@ Alongside scan and finding alerts, Classifyre sends **Governance** notifications
 - **[Data Products](/data-products/)** — notifies a table's owner and stewards when a Data Product asks to use it, the product team when they decide, publishing teams when someone proposes a Data Product, and the person who proposed it when a team claims it.
 - **Access requests** — notifies table owners, stewards, and requesters when access is requested, approved, declined, or when a Data Product declares or is blocked from an underlying Input Port.
 
-## Severity Levels
+## Priority Levels
 
-Each notification has a severity that reflects how urgently it needs your attention.
+Each notification has a priority that reflects how urgently it needs your attention.
 
 | Level | Colour | What it signals | Events |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Each notification has a severity that reflects how urgently it needs your attent
 | **Medium** | Yellow | Worth investigating | Large Drop in Findings |
 | **Info** | Grey | Good news or FYI | Scan Recovered, First Scan Complete |
 
-High-severity notifications are also marked as **Important** automatically, so they stay visible even after you read them. You can toggle the Important flag on any notification manually.
+High-priority notifications are also marked as **Important** automatically, so they stay visible even after you read them. You can toggle the Important flag on any notification manually.
 
 ## Who Gets Them
 
@@ -99,11 +99,11 @@ marked read or dismissed.
 
 ## The Notifications Page
 
-The bell shows your most recent alerts. For the full history — with filtering by severity, type, and read status — open the **Notifications** page from the sidebar.
+The bell shows your most recent alerts. For the full history — with filtering by priority, type, and read status — open the **Notifications** page from the sidebar.
 
 From there you can:
 
-- Filter by severity, type, or source
+- Filter by priority, type, or source
 - Mark a subset as read (for you) using the active filters
 - Dismiss notifications you no longer need (for you)
 - Pin notifications as Important to keep them accessible (for you)

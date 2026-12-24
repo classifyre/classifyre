@@ -156,7 +156,7 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
   {
     name: "Investigations (Add-on)",
     blurb:
-      "Optional incident response module: inquiries, cases, hypotheses, and supervised autopilot.",
+      "Optional incident response module: watches, cases, hypotheses, and supervised autopilot.",
     href: "/investigations/",
   },
   {

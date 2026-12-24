@@ -99,6 +99,7 @@ import { ProductCanvas } from "./product-canvas";
 import { ProductVersionsTab } from "./product-versions-tab";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
+import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 /** The open tab, port and view, kept in the URL so each can be linked to. */
 function useProductPage() {
@@ -147,6 +148,7 @@ export function DataProductDetail({ id }: { id: string }) {
 
   const { data, loading, error, reload, setData } = useDataProduct(id);
   const product = data;
+  useEntityDocumentTitle(product?.name);
   const { page, go } = useProductPage();
   const canViewActivity = useCan("activity.view");
   /** Connecting, asking for access and exporting need an account. */
@@ -253,7 +255,7 @@ export function DataProductDetail({ id }: { id: string }) {
             className="shrink-0"
           />
           <div className="min-w-0 space-y-2">
-            <PageTitle title={product.name} description={product.description} />
+            <PageTitle record title={product.name} description={product.description} />
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
                 products.{product.slug}

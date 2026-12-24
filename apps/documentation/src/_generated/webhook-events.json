@@ -164,7 +164,7 @@
         },
         {
           "type": "findings.triaged",
-          "description": "Findings changed status or severity, one or in bulk (one event per change, not per finding).",
+          "description": "Findings changed status or priority, one or in bulk (one event per change, not per finding).",
           "viewCapability": "finding.view",
           "subjectType": "finding",
           "example": {
@@ -319,12 +319,12 @@
     },
     {
       "id": "inquiries",
-      "title": "Inquiries",
-      "description": "Saved questions changed, and new matches they found.",
+      "title": "Watches",
+      "description": "Watches changed, and new matches they found.",
       "events": [
         {
           "type": "inquiry.created",
-          "description": "A saved question (inquiry) was added.",
+          "description": "A watch was added.",
           "viewCapability": "inquiry.view",
           "subjectType": "inquiry",
           "example": {
@@ -337,7 +337,7 @@
         },
         {
           "type": "inquiry.updated",
-          "description": "A saved question was changed.",
+          "description": "A watch was changed.",
           "viewCapability": "inquiry.view",
           "subjectType": "inquiry",
           "example": {
@@ -349,7 +349,7 @@
         },
         {
           "type": "inquiry.deleted",
-          "description": "A saved question was deleted.",
+          "description": "A watch was deleted.",
           "viewCapability": "inquiry.view",
           "subjectType": "inquiry",
           "example": {
@@ -359,7 +359,7 @@
         },
         {
           "type": "inquiry.new_matches",
-          "description": "A standing saved question found new matches after a scan.",
+          "description": "A watch found new matches after a scan.",
           "viewCapability": "inquiry.view",
           "subjectType": "inquiry",
           "example": {

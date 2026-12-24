@@ -111,12 +111,12 @@ the topics of a support message. Switch on **Judge from the opening only** when
 the task is about what the whole document *is*, such as its type: the title and
 first paragraphs say it, and the rest of a long document only adds noise.
 
-**4. Set the threshold, rules and severity.** The threshold (default `0.7`) is
+**4. Set the threshold, rules and priority.** The threshold (default `0.7`) is
 the lowest confidence that still becomes a finding. A validation rule can
 require a value to match a pattern, which removes near misses cheaply. On 200
 contracts, rules such as *a governing law contains no digits and is not an
 Act* and *a term mentions years, months or days* removed a third of the
-governing-law values and half of the term values, and no correct one. Severity rules say which labels
+governing-law values and half of the term values, and no correct one. Priority rules say which labels
 matter; everything else is `info`.
 
 **5. Pick the model.** The default is right for English text. Choose the
@@ -177,7 +177,7 @@ accuracy on specialised text; a vague one lets in near misses.
 | Matched content | The exact words | The first 320 characters of the text |
 | Location | Character start and end in the text | None: it is about the whole text |
 | Confidence | The model's confidence in the span | The model's confidence in the label |
-| Severity | The first matching severity rule, else `info` | The first rule matching the task or the label, else `info` |
+| Priority | The first matching priority rule, else `info` | The first rule matching the task or the label, else `info` |
 | Extracted data | Every entity and answer from the same pass | The same |
 
 - **One finding per value.** A contract names its parties dozens of times. Each
@@ -266,7 +266,7 @@ only need this section when you create detectors through the API or the
 
 <PipelineSchemaTable definition="PipelineModelConfig" />
 
-### Severity rule
+### Priority rule
 
 <PipelineSchemaTable definition="PipelineSeverityRule" />
 

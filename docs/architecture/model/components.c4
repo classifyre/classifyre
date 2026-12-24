@@ -1,0 +1,169 @@
+// Level 3, high level. `code` maps every folder of apps/api/src and
+// apps/cli/src to exactly one component; `queues` lists the pg-boss queues.
+// scripts/check-architecture.mjs fails when either is behind the code.
+model {
+  extend classifyre.api {
+    edge = component 'Request edge' {
+      description 'Routes, request and response shapes, error handling, live updates over Socket.IO.'
+      metadata { code 'apps/api/src/controllers, apps/api/src/dto, apps/api/src/guards, apps/api/src/interceptors, apps/api/src/filters, apps/api/src/websocket, apps/api/src/i18n, apps/api/src/sitemap, apps/api/src/deployment-settings, apps/api/src/types, apps/api/src/utils' }
+    }
+    identity = component 'Identity and access' {
+      #sensitive
+      description 'Who acts, and whether the route\'s capability is granted. A route without a declared capability is refused. Writes the audit trail.'
+      metadata { code 'apps/api/src/identity, apps/api/src/access-requests' }
+    }
+    tenancy = component 'Tenancy and data access' {
+      #sensitive
+      description 'Finds tenant and workspace of a request, opens the right database and schema, applies migrations, creates tenants.'
+      metadata { code 'apps/api/src/namespace, apps/api/src/registry, apps/api/src/prisma, apps/api/src/db' }
+    }
+    mcp = component 'Integrations: MCP and webhooks' {
+      description 'The MCP address of a tenant with its tokens, and the webhook settings.'
+      metadata { code 'apps/api/src/tenant-integrations' }
+    }
+    runs = component 'Run orchestration' {
+      #sensitive
+      description 'Decrypts a source\'s settings, starts the CLI process, follows it, takes in its results, cleans up after lost runs.'
+      metadata { code 'apps/api/src/cli-runner, apps/api/src/notebook' }
+    }
+    catalogue = component 'Assets and findings' {
+      description 'Assets, findings, lineage, search, exports, counts, and who may see what a finding found.'
+      metadata { code 'apps/api/src/assets, apps/api/src/explore, apps/api/src/search, apps/api/src/export, apps/api/src/finding-content, apps/api/src/findings-bulk, apps/api/src/stats, apps/api/src/graph, apps/api/src/cohort' }
+    }
+    governance = component 'Governance and Data Products' {
+      description 'Owners, stewards, column classes, quality rules, contracts and Data Products.'
+      metadata { code 'apps/api/src/governance, apps/api/src/data-products, apps/api/src/standards' }
+    }
+    dataQuery = component 'Data query' {
+      #sensitive
+      description 'Works out which tables, masks and row filters apply to a person, checks the SQL, sends it to the engine and records the read.'
+      metadata { code 'apps/api/src/data-query, apps/api/src/sql-connections' }
+    }
+    workflows = component 'Workflows' {
+      description 'Python that builds governed tables: versions, runs, run tokens, publishing.'
+      metadata { code 'apps/api/src/workflows' }
+    }
+    meaning = component 'Glossary and entities' {
+      description 'Business terms, their bindings to columns, semantic links, people and things behind values.'
+      metadata { code 'apps/api/src/glossary, apps/api/src/semantic, apps/api/src/entities' }
+    }
+    investigation = component 'Investigation' {
+      description 'Inquiries, matching, cases, evidence and the case board.'
+      metadata { code 'apps/api/src/cases, apps/api/src/case-board, apps/api/src/matching' }
+    }
+    ai = component 'AI and agents' {
+      description 'One client for all AI providers, the assistant in the app, and the definitions of automated agents.'
+      metadata { code 'apps/api/src/ai, apps/api/src/assistant, apps/api/src/agents' }
+    }
+
+    edge -> identity 'Every request: who, and may they?'
+    identity -> tenancy 'Reads tenants and grants'
+    mcp -> identity 'Checks the token and each tool\'s capability'
+    mcp -> catalogue 'Tools'
+    mcp -> dataQuery 'query_data'
+    edge -> runs 'Start, stop, ingest results'
+    edge -> catalogue
+    edge -> governance
+    edge -> dataQuery
+    edge -> workflows
+    edge -> meaning
+    edge -> investigation
+    edge -> ai
+    runs -> catalogue 'Stores what a scan found'
+    runs -> tenancy 'Reads source settings'
+    catalogue -> dataQuery 'Asks what somebody reads in clear'
+    dataQuery -> governance 'Masks, row filters, owners'
+    dataQuery -> runs 'Runs a query as a job'
+    governance -> dataQuery 'Measures quality, serves Data Products'
+    workflows -> dataQuery 'Governed reads as the owner'
+    workflows -> runs 'Starts the job and the check of its result'
+    ai -> workflows 'Writes and tests workflow code'
+    // These three are the coupling of G-19: they go when result tables have a component of their own.
+    dataQuery -> workflows 'Finds result files'
+    runs -> workflows 'Finds the files to scan'
+    catalogue -> workflows 'Finds what ran on a Spark source'
+    meaning -> catalogue 'Suggests from findings'
+    investigation -> catalogue 'Matches findings'
+    catalogue -> tenancy
+    governance -> tenancy
+    dataQuery -> tenancy
+    meaning -> tenancy
+    investigation -> tenancy
+    workflows -> tenancy
+  }
+
+  extend classifyre.worker {
+    queues = component 'Queues and schedules' {
+      description 'One pg-boss instance per workspace. A limit shared by all workers keeps one workspace from taking everything; idle workspaces are put to sleep. Runs the queue handlers of every API module.'
+      metadata {
+        code 'apps/api/src/scheduler'
+        queues 'agents.execute, case-leads.refresh, cleanup-old-runners, cron-catchup, data-products-sunset-tick, entities.recount, entities.resolve, finding-stats-refresh, findings.bulk-operation, governance-quality-tick, inquiry.match.source, reap-orphaned-cli-jobs, semantic-links, semantic-links-reconcile, semantic-map-rebuild, semantic-suggestions, semantic-suggestions-nightly, vocabulary-refresh, workflows-tick'
+      }
+    }
+    analysis = component 'Embeddings and duplicates' {
+      description 'Computes embeddings in a separate child process, finds duplicates, indexes values.'
+      metadata {
+        code 'apps/api/src/embedding, apps/api/src/correlation'
+        queues 'semantic-embeddings, semantic-recalibrate, correlation.scan, values.index'
+      }
+    }
+    delivery = component 'Events and webhooks' {
+      description 'Hands domain events to agents and webhooks. Delivery wakes up on a PostgreSQL notification and polls as a fallback.'
+      metadata {
+        code 'apps/api/src/events'
+        queues 'domain-events.dispatch'
+      }
+    }
+    maintenance = component 'Maintenance' {
+      description 'Clean-up, storage limits, repairs.'
+      metadata { code 'apps/api/src/maintenance' }
+    }
+    queues -> analysis 'Runs'
+    queues -> delivery 'Runs'
+    queues -> maintenance 'Runs'
+  }
+
+  extend classifyre.sqlGateway {
+    protocol = component 'Protocol and sessions' {
+      description 'Wire protocol, TLS, sign-in, memory limits per session. Uses the API\'s data query module for rights, masks and execution.'
+      metadata { code 'apps/api/src/sql-gateway' }
+    }
+  }
+
+  extend classifyre.cliJob {
+    sources = component 'Connectors' {
+      #sensitive
+      description '''One package per source type: lists assets, samples content, reports lineage. `custom` runs a user's notebook as a connector.'''
+      metadata { code 'apps/cli/src/sources, apps/cli/src/models, apps/cli/src/utils' }
+    }
+    pipeline = component 'Scan pipeline' {
+      description 'Samples, reads text out of files, and runs detectors over it in a pool of processes.'
+      metadata { code 'apps/cli/src/pipeline, apps/cli/src/file_evaluation' }
+    }
+    detectors = component 'Detectors' {
+      description 'Personal data, secrets, threats, content, broken links, and custom detectors.'
+      metadata { code 'apps/cli/src/detectors' }
+    }
+    report = component 'Results' {
+      description 'Sends assets, findings and lineage edges to the API in batches, with retries.'
+      metadata { code 'apps/cli/src/outputs, apps/cli/src/graph' }
+    }
+    engine = component 'Query engine' {
+      #sensitive
+      description 'Checks the SQL again, attaches sources to an isolated DuckDB, applies masks and row filters. The same code the query worker runs.'
+      metadata { code 'apps/cli/src/query' }
+    }
+    userCode = component 'User code runner' {
+      #user-code
+      description 'Notebooks, workflows and augmentations: a child process with a short list of allowed environment variables.'
+      metadata { code 'apps/cli/src/notebook, apps/cli/src/workflow, apps/cli/src/augmentation' }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0011-user-code-is-separated-by-process-and-job.md 'ADR 0011'
+    }
+
+    sources -> pipeline 'Assets and content'
+    sources -> userCode 'Custom source'
+    pipeline -> detectors 'Text and tables'
+    detectors -> userCode 'Python detectors'
+    pipeline -> report 'Findings'
+  }
+}

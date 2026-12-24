@@ -79,7 +79,7 @@ const docSections = [
     title: "Scans",
     badge: "RUN",
     description:
-      "What happens between pressing “scan” and seeing findings — the phases of a run, the statuses you'll see, and how repeat scans stay accurate.",
+      "What happens between pressing “scan” and seeing findings — the phases of a scan, the statuses you'll see, and how repeat scans stay accurate.",
     href: "/docs/flow/",
     items: [
       { label: "The journey of a scan", href: "/docs/flow/" },
@@ -98,7 +98,7 @@ const docSections = [
     href: "/docs/investigations/",
     items: [
       { label: "Overview", href: "/docs/investigations/" },
-      { label: "Inquiries", href: "/docs/investigations/inquiry/" },
+      { label: "Watches", href: "/docs/investigations/inquiry/" },
       { label: "Duplicates", href: "/docs/duplicates/" },
       { label: "Cases & hypotheses", href: "/docs/investigations/cases/" },
     ],

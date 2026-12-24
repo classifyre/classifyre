@@ -1,0 +1,188 @@
+# Gaps, debt and next steps
+
+What we know is weak, with evidence. Found by reading the code on 2026-12-24, unless an entry says it was tried. Security findings are not listed here: see [README](README.md#security-findings).
+
+**Impact:** high = blocks growth, safe operation or due diligence; medium = costs time or trust regularly; low = tidy up.
+**Status:** `open`, `decide` (a person has to choose), `accepted` (chosen, with its price), `planned`, `done`.
+
+| | Gap | Impact | Effort | Status |
+| --- | --- | --- | --- | --- |
+| [G-01](#g-01) | API modules all depend on each other | high | L | decide |
+| [G-02](#g-02) | Live updates do not cross processes | medium | S | decide |
+| [G-03](#g-03) | The encryption key cannot be changed | high | M | decide |
+| [G-04](#g-04) | Three parts run once by default | high | M | open |
+| [G-05](#g-05) | Health checks do not notice a lost database | medium | S | open |
+| [G-06](#g-06) | No tested way to restore an installation | high | M | open |
+| [G-07](#g-07) | Following a scan costs more the longer it runs | medium | M | open |
+| [G-08](#g-08) | Upgrades slow down with every workspace | medium | M | open |
+| [G-09](#g-09) | The package cache blocks scans on several nodes | medium | S | decide |
+| [G-10](#g-10) | Kubernetes warnings never reach a failed scan | low | XS | open |
+| [G-11](#g-11) | No service levels, alerts or load figures | high | M | open |
+| [G-12](#g-12) | The build has no code scanning or code owners | medium | S | open |
+| [G-13](#g-13) | Telemetry in the all-in-one image contradicts its documentation | medium | XS | open |
+| [G-14](#g-14) | Documents that contradict the code | medium | S | open |
+| [G-15](#g-15) | Two files name the wrong licence | medium | XS | open |
+| [G-16](#g-16) | Deleting a workspace leaves files behind | high | S | done |
+| [G-17](#g-17) | Nothing limits how many workflows run at once | high | S | done |
+| [G-18](#g-18) | Workflow runs can start twice, and their clean-up grows | medium | S | done |
+| [G-19](#g-19) | Result tables belong to workflows | medium | M | accepted |
+| [G-20](#g-20) | Two ways to run user code from the API | medium | M | open |
+| [G-21](#g-21) | Every subscription to live updates is refused | medium | XS | done |
+
+## Order
+
+1. **This week:** G-10, G-13, G-15, and the easy part of G-14. Small, certain, and the first things an examiner finds.
+2. **Before the next larger customer:** G-05, G-06, G-11, G-12, then G-03.
+3. **Before more teams work on the API:** G-01, G-20.
+4. **When an installation needs it:** G-02, G-04, G-07, G-08, G-09.
+
+## Details
+
+### G-01
+
+**API modules all depend on each other.** 41 of the 50 folders in `apps/api/src`, and the services that lie loose beside them, form one import cycle. `data-products.service.ts` has 8,544 lines, `cli-runner.service.ts` 6,864 and `mcp-server.factory.ts` 5,700.
+
+- **Effect:** no part can be changed, tested or moved out alone. Start-up order problems show up as a hanging boot; `app.module.ts` works around them with tokens.
+- **Direction:** do not split into services. Freeze first: a CI rule (for example dependency-cruiser) that allows today's dependencies and refuses new ones. Then move loose services into their component, and cut the cycle at the component boundaries of the model. Split the three largest files when they are next changed.
+- **Decide:** the allowed dependencies between components, as a decision record.
+
+### G-02
+
+**Live updates do not cross processes.** The three WebSocket gateways send to clients of their own process only, and no Socket.IO adapter is configured. The comment in `case-board.gateway.ts` says so. With two API pods and a separate worker, a browser misses what happens in the others, such as every update of a scheduled scan.
+
+- **Effect:** progress and notifications arrive late or after a reload. Nothing is lost: state is in the database, the case board refetches every minute, and the log view polls. Logs of a running scan are visible from other pods only with object storage.
+- **Direction:** a Socket.IO adapter over PostgreSQL, which fits [ADR 0003](../adr/0003-postgresql-is-the-only-state-store.md), or drop the sockets and poll everywhere.
+
+### G-03
+
+**The encryption key cannot be changed.** All credentials are encrypted with one key, and the stored value does not say which. The production guide says to keep the key unchanged.
+
+- **Effect:** after a suspected leak, or for a yearly key change that a customer's policy asks for, every credential has to be entered again. One key covers all tenants.
+- **Direction:** put a key id into the stored value and accept several keys, one of them for writing. Add a command that encrypts again. Then a key per tenant, wrapped by the installation's key, which also makes a customer's own key service possible.
+
+### G-04
+
+**Three parts run once by default:** the worker, the SQL gateway and the identity server, which is also stopped before its successor starts.
+
+- **Effect:** a lost node means no background work, no BI access or no sign-in until the pod is back.
+- **Direction:** the chart can already run two of each. Test it, and ship a values file for high availability with disruption budgets and spreading over nodes.
+
+### G-05
+
+**Health checks do not notice a lost database.** Liveness and readiness of the API both ask `/ping`.
+
+- **Effect:** a pod that cannot reach PostgreSQL still gets requests and answers with errors.
+- **Direction:** a readiness address that checks the control database with a short time limit. Liveness stays as it is, or an outage of the database would restart every pod.
+
+### G-06
+
+**No tested way to restore an installation.** The guides say to back up before an upgrade and show `pg_dumpall`. A complete restore needs four things from the same moment: all databases, the identity database, the encryption key and object storage. No document covers them together, and no test restores them.
+
+- **Effect:** recovery time and possible data loss are unknown. Both are standard questions in due diligence.
+- **Direction:** one page on backup and restore for both deployments, a restore test in CI on the all-in-one image, and measured figures.
+
+### G-07
+
+**Following a scan costs more the longer it runs.** The launcher reads a Job's whole log every two seconds (`syncJobLogs`), in the process that started it.
+
+- **Effect:** load on the Kubernetes API grows with the length of the log and the number of scans.
+- **Direction:** follow the log as a stream or read only what is new, and watch Jobs instead of polling them.
+
+### G-08
+
+**Upgrades slow down with every workspace.** Before the API answers, every workspace schema gets the new migrations: four tenants at a time (`TENANT_MIGRATION_CONCURRENCY`), the workspaces of one tenant one after the other, all under one lock. Schemas that are up to date are skipped, and a tenant that fails does not stop the others. There are about 300 migrations, and a new workspace runs them all.
+
+- **Effect:** upgrade time grows with the number of workspaces, most for one tenant with many. Not measured.
+- **Direction:** measure with 100 workspaces in one tenant. Then a combined starting point for new schemas, and migrations as a separate step before the rollout.
+
+### G-09
+
+**The package cache blocks scans on several nodes.** It is a `ReadWriteOnce` volume that every CLI job mounts. `values.yaml` warns that Jobs on a second node hang.
+
+- **Effect:** the default chart does not run scans in parallel on a cluster with several nodes.
+- **Direction:** no shared volume by default. Put the common packages into the image, or let each Job have its own cache, filled from a mirror.
+
+### G-10
+
+**Kubernetes warnings never reach a failed scan.** The API asks for the events of a failed pod, but its role in `rbac.yaml` does not allow `events`, and the refusal is swallowed (`fetchPodWarningEvents`).
+
+- **Effect:** "image not found" or "no node has room" is missing from the error a user sees.
+- **Direction:** allow `list` on `events`, and log a refusal once.
+
+### G-11
+
+**No service levels, alerts or load figures.** Traces, metrics and logs can be exported, and `helm/otel-receiver` brings dashboards and an alert manager, but no alert rules, and the targets in `CLAUDE.md` (answers under a second, 100 documents a minute) are not measured anywhere we found.
+
+- **Direction:** five signals to begin with: request errors and time, queue age, failed scans, query time, and database connections. Alert rules in `helm/otel-receiver`. A load test before each minor release, with its results kept.
+
+### G-12
+
+**The build has no code scanning or code owners.** Images are scanned, signed and shipped with a bill of materials, and new dependencies are reviewed. Missing in the workflows: static analysis of our own code, a search for committed secrets, and `CODEOWNERS`. Some actions are pinned to a tag instead of a commit. What is switched on in GitHub's settings was not checked.
+
+- **Direction:** CodeQL for TypeScript and Python, secret scanning, commit pins kept current by Dependabot, and owners for `identity`, `data-query`, `helm` and `docs/adr`.
+
+### G-13
+
+**Telemetry in the all-in-one image contradicts its documentation.** `docker/README.md` says there is no telemetry you have not opted into, and its table calls `TELEMETRY_DISABLED` a switch to turn telemetry *off*. The API starts exporting unless a variable says no (`tracing.ts`); the chart sets that variable, the image does not.
+
+- **Effect:** no address is configured, so the exporter should fall back to its default on the same host, where nothing listens. That was not observed on the network. For a product that promises sovereignty, "should" is not enough.
+- **Direction:** export only when an address is set.
+
+### G-14
+
+**Documents that contradict the code.**
+
+- `CLAUDE.md`: `pgcrypto` for credentials (it is AES-GCM in the application), `base-plan.md` and the plugin interfaces under `core/api` (do not exist), a static frontend and Python 3.11 in the Docker section.
+- `README.md` links to `docs/architecture/PLUGIN_SYSTEM.md`, which does not exist.
+- Comments in the API, the CLI and the chart say "the API has no user authentication". It always has.
+- `docs/prd/00` and `S1` plan an enterprise edition; IAM §9.1 draws the all-in-one image without sign-in; WF §9 contains an unfilled `@@WF7@@`.
+- `docker/README.md` leaves the query worker and the catalogue database out of its process table.
+
+### G-15
+
+**Two files name the wrong licence.** The OpenAPI document (`apps/api/src/main.ts`) and `apps/cli/pyproject.toml` say MIT. The product is Apache-2.0. Licence scanners read both.
+
+### G-16
+
+**Deleting a workspace left files behind.** Only its uploads were removed; workflow tables and scan logs stayed in object storage.
+
+- **Done 2026-12-24:** every part that stores objects registers how it deletes those of a workspace (`WorkspaceFilesService`). Deleting a workspace or a tenant goes through all of them before it drops the schemas, and a failure keeps the deletion open for the next try. A test fails for a new user of object storage that does not register.
+
+### G-17
+
+**Nothing limited how many workflows run at once.** Thirty workflows scheduled for 6:00 asked for 120 GB.
+
+- **Done 2026-12-24:** a limit per installation and per workspace; the rest waits as `PENDING` ([WF §5d](../prd/WF-workflows.md)). Test runs and cells have a share of their own, with the same limits.
+
+### G-18
+
+**Workflow runs could start twice, and their clean-up grew.**
+
+- **Done 2026-12-24:** a unique partial index on active runs, clean-up that marks what is gone and touches it once, cell output dropped with the files, and copies deleted until it has worked.
+
+### G-19
+
+**Result tables belong to workflows.** Data query, scans, assets, findings and explore import from `apps/api/src/workflows` to find result files. Nothing else can produce such a table, and `workflows` is part of the import cycle (G-01).
+
+- **Accepted by the maintainer on 2026-12-24:** a workflow is the only producer. See [ADR 0013](../adr/0013-workflows-build-governed-tables.md).
+- **Again when:** a second producer is wanted, such as a scheduled SQL statement. Then managed tables become a component of their own.
+
+### G-20
+
+**Two ways to run user code from the API.** Custom sources and code detectors use `NotebookExecutionService`, workflows use `WorkflowRunsService`. The first reads its result from the job's log and does not notice when the API restarted: the run stays "running" until somebody cancels it.
+
+- **Direction:** move the first to the protocol of the second (a token per run, the job answers itself, the tick picks up lost runs), with one launcher instead of three.
+
+### G-21
+
+**Every subscription to live updates was refused.** `NamespacePausedGuard` read the method of a request, which a WebSocket message does not have.
+
+- **Done 2026-12-24:** the guard passes what is not HTTP; subscribing changes nothing in a workspace. G-02 is now the limit of live updates.
+
+## Checked, and fine
+
+- **Deleted workspaces** lose their database schemas and queues after the retention period and, since 2026-12-24, their files (G-16).
+
+- **Findings used to show what a column mask hides.** Fixed on 2026-11-23 (`a7db06af1`): the code hides them in REST, MCP and exports. The commit reports 13 of 13 live checks; we did not repeat them.
+- **Routes without a declared capability** are refused, and a test fails for each.
+- **One tenant reaching another's database** is prevented by the database login, not only by code.

@@ -1,6 +1,6 @@
 ---
 title: Image Classification
-description: Classify images with any HuggingFace vision model and map labels to severity findings.
+description: Classify images with any HuggingFace vision model and map labels to priorities.
 ---
 
 import { PipelineSchemaTable } from "@/components/pipeline-schema-table"
@@ -11,7 +11,7 @@ import { Separator } from "@workspace/ui/components/separator";
 
 <Badge>Image · HuggingFace · Visual</Badge>
 
-The Image Classification detector runs any HuggingFace `image-classification` pipeline on image assets. It returns labels and confidence scores, optionally maps specific labels to severity levels, and stores findings alongside the source image reference.
+The Image Classification detector runs any HuggingFace `image-classification` pipeline on image assets. It returns labels and confidence scores, optionally maps specific labels to priority levels, and stores findings alongside the source image reference.
 
 <Separator className="my-6" />
 
@@ -20,7 +20,7 @@ The Image Classification detector runs any HuggingFace `image-classification` pi
 - **NSFW detection** — classify uploaded or scanned images for adult or explicit content before they reach storage or downstream systems.
 - **Harmful content filtering** — flag images containing violence, self-harm indicators, or other policy-violating categories.
 - **Custom image category labelling** — deploy a model fine-tuned on your own image dataset to tag product photos, document scans, or media assets.
-- **Automated content moderation** — route high-severity predictions to a human review queue using `severity_map`.
+- **Automated content moderation** — route high-priority predictions to a human review queue using `severity_map`.
 - **Compliance and data governance** — detect sensitive image types (e.g. ID documents, medical imagery) in data lake scans.
 
 ## How it works

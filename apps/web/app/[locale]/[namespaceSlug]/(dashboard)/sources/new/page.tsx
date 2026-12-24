@@ -53,6 +53,7 @@ import {
 } from "@/components/uploaded-files";
 import { deleteSourceFile, uploadSourceFile } from "@/lib/source-files-api";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
+import { PageHeading } from "@/components/page-title";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 /**
@@ -487,7 +488,7 @@ export default function NewSourcePage() {
       if (runner?.id) {
         router.push(nsPath(`/scans/${runner.id}`));
       } else {
-        router.push(nsPath("/scans"));
+        router.push(nsPath(`/sources/${sourceToRun}?tab=scans`));
       }
     } catch (error) {
       console.error("Failed to save and run source:", error);
@@ -544,13 +545,13 @@ export default function NewSourcePage() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           {backLabel}
         </Button>
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+        <PageHeading>
           {selectedSourceType
             ? t("sources.new.titleForSource", {
                 source: getSourceLabel(selectedSourceType),
               })
             : t("sources.new.title")}
-        </h1>
+        </PageHeading>
       </div>
 
       {!selectedSourceType ? (

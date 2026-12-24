@@ -11,7 +11,7 @@ results accurate as the same source is scanned again and again.
 
 ```mermaid
 graph LR
-    Source["Source"] --> Scan["Scan run"]
+    Source["Source"] --> Scan["Scan"]
     Scan --> Assets["Assets<br/>items + metadata"]
     Assets --> Detect["Detectors"]
     Detect --> Findings["Findings"]
@@ -26,8 +26,10 @@ It's the connective tissue between [Sources](/sources/),
 ## A source and its scans
 
 A **source** is a connection you've configured; a **scan** is one run against it.
-A source can be scanned many times — manually or on a schedule — and each run is
-recorded so you can see its progress and history.
+A source can be scanned many times — manually or on a schedule — and each scan is
+recorded so you can see its progress and history: in the **Scans** tab on the
+source's page, or for all sources in the **Scans** tab of
+[Sources](/how-it-works/in-the-app/#scans).
 
 At any moment a source shows a simple status reflecting its most recent run:
 
@@ -46,7 +48,7 @@ stateDiagram-v2
 
 | Status | What it means |
 |---|---|
-| **Pending** | The source exists but isn't scanning right now (never scanned, or its last run finished). |
+| **Pending** | The source exists but isn't scanning right now (never scanned, or its last scan finished). |
 | **Running** | A scan is in progress. Only one scan runs per source at a time. |
 | **Completed** | The last scan finished and every item processed cleanly. |
 | **Warning** | The last scan finished, but some items couldn't be processed (check the run logs). |
@@ -108,14 +110,14 @@ not re-reported, and issues that genuinely go away are closed automatically.
 
 ## Findings stay up to date
 
-Because items are reconciled each run, **findings persist and update** rather than
+Because items are reconciled each scan, **findings persist and update** rather than
 duplicate. A finding that's still there is kept; one that's been fixed at the
 source is automatically resolved; one that comes back is reopened.
 
 > Your own decisions are always respected. If you've marked a finding as a false
 > positive, ignored, or resolved, a later scan won't silently overturn that.
 
-The full anatomy of a finding — its fields, severity, confidence, and lifecycle —
+The full anatomy of a finding — its fields, priority, confidence, and lifecycle —
 lives in **[Findings & Results](/detectors/findings/)**.
 
 ---
@@ -126,8 +128,8 @@ Producing findings is where this lifecycle ends and the **investigation** layer
 begins. From here, findings are watched, connected, and worked:
 
 - **[Investigations](/investigations/)** — the full picture of how findings
-  become inquiries, duplicates, cases, and hypotheses.
-- **[Inquiries](/investigations/inquiry/)** — standing questions that keep
+  become watches, duplicates, cases, and hypotheses.
+- **[Watches](/investigations/inquiry/)** — standing questions that keep
   surfacing matching findings.
 - **[Duplicates](/duplicates/)** — the same thing in more than one place,
   found after every scan.

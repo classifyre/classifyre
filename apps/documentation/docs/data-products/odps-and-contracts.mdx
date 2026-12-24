@@ -168,7 +168,7 @@ On an asset's **Governance** tab, or with `PUT /<workspace>/assets/:id/contract`
 Good to know:
 
 - `mustBeBetween` includes both numbers: `[1, 5]` accepts 1 and 5.
-- Severity `error` becomes **High** and `warning` becomes **Medium**.
+- The contract's `severity` sets the priority: `error` becomes **High** and `warning` becomes **Medium**.
 - `{object}` and `{table}` stand for the table in a query, `{property}` and `{column}` for the column, with or without a `$` before them.
 - Times without a time zone are read as UTC.
 - Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Lookahead, lookbehind and back-references such as `(?!…)` or `\1` are not part of it: such a pattern is listed as skipped.

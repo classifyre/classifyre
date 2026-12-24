@@ -1,0 +1,1 @@
+Breadcrumbs of agents, AI providers and glossary terms now lead to pages that exist. Browser tabs name the Data Product, workflow, detector, agent, term or inquiry watch you have open. Names you give are shown as you wrote them in page headings, no longer in capitals.

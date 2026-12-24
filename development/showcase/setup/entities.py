@@ -11,7 +11,8 @@ ws = Workspace(
     "multi-entity-reporting", "Group Revenue Reporting",
     "One revenue report from five systems in three countries, without moving data. Each controller sees only their own country.",
     ["Reporting & Sharing", "DACH & EU Compliance"],
-    [("Guide: Sovereign Data Access Governance", "https://www.classifyre.com/data-access-governance"),
+    [("Case study: One revenue figure across three countries", "https://www.classifyre.com/blog/cases/multi-entity-reporting/"),
+     ("Guide: Sovereign Data Access Governance", "https://www.classifyre.com/data-access-governance"),
      ("Comparison: Classifyre vs. Immuta", "https://www.classifyre.com/immuta-alternative"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

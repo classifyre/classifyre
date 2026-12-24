@@ -52,7 +52,7 @@ needs **workspace.settings** and takes effect within seconds, with no restart.
 | Setting               | What it limits                                                                                      | Helm chart value                 | All-in-one image variable |
 | --------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------- |
 | Scans running at once | Scans this workspace runs at once; further scans wait in the queue. `0` means no workspace limit.   | `api.env.MAX_CONCURRENT_RUNNERS` | `MAX_CONCURRENT_RUNNERS`  |
-| Runs kept per source  | Finished runs kept for each source of this workspace; older ones are removed. `0` keeps everything. | `api.env.MAX_RUNNERS_PER_SOURCE` | `MAX_RUNNERS_PER_SOURCE`  |
+| Scans kept per source | Finished scans kept for each source of this workspace; older ones are removed. `0` keeps everything. | `api.env.MAX_RUNNERS_PER_SOURCE` | `MAX_RUNNERS_PER_SOURCE`  |
 
 The limits are **per workspace**: each workspace saves its own values, and the
 settings of one never change another.

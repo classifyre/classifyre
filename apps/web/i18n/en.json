@@ -297,18 +297,14 @@
     "dashboard": "Dashboard",
     "explore": "Explore",
     "findings": "Findings",
-    "assets": "Discover Assets",
+    "assets": "Assets",
     "query": "Query data",
     "sources": "Sources",
     "detectors": "Custom Detectors",
     "cases": "Cases",
     "investigations": "Investigations",
     "glossary": "Entities & glossary",
-    "scans": "Scans",
-    "operations": "Operations",
-    "settings": "Settings",
     "documentation": "Documentation",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Intelligence",
       "casework": "Casework",
@@ -661,7 +657,7 @@
       "method": "Method",
       "via": "Via",
       "support": "Support",
-      "severity": "Severity",
+      "severity": "Priority",
       "page": "{{from}}–{{to}} of {{total}}"
     },
     "bindings": {
@@ -692,7 +688,7 @@
       "pattern": "Pattern",
       "tests": "{{count}} generated tests",
       "existing": "Already generated: {{names}}",
-      "severity": "Severity",
+      "severity": "Priority",
       "create": "Create detector",
       "created": "Detector created and bound",
       "failed": "Could not create the detector",
@@ -873,7 +869,7 @@
     },
     "cleanup": {
       "title": "Storage & cleanup",
-      "description": "How much space this workspace uses, and a safe way to reclaim it. The investigation itself — sources, findings, assets, cases, inquiry watches, glossary — is measured but never deleted here.",
+      "description": "How much space this workspace uses, and a safe way to reclaim it. The investigation itself — sources, findings, assets, cases, watches, glossary — is measured but never deleted here.",
       "totalData": "{{size}} of workspace data",
       "totalQueues": "{{size}} of finished queue jobs",
       "colDataset": "Dataset",
@@ -925,7 +921,7 @@
           "desc": "Case files with leads, threads, evidence links and hypotheses."
         },
         "inquiries": {
-          "name": "Inquiry Watches",
+          "name": "Watches",
           "desc": "Saved investigation questions."
         },
         "glossary": {
@@ -934,8 +930,8 @@
         },
         "scans": {
           "name": "Scan history",
-          "desc": "Finished scan runs, per-run asset snapshots and log files. Pending and running scans are skipped.",
-          "destructive": "Finished run history is removed permanently and cannot be rebuilt. Assets lose their “last seen by” run link; findings keep the deleted run id as plain text."
+          "desc": "Finished scans, per-scan asset snapshots and log files. Pending and running scans are skipped.",
+          "destructive": "Finished scans are removed permanently and cannot be rebuilt. Assets lose their “last seen by” scan link; findings keep the deleted scan id as plain text."
         },
         "duplicates": {
           "name": "Duplicate artefacts",
@@ -1059,17 +1055,17 @@
     "autopilot": {
       "subtitle": "Investigation Autopilot",
       "title": "Autopilot",
-      "description": "Autonomous AI agents that manage inquiry watches and investigation cases after every scan. All actions are attributed to the AI and fully audited.",
-      "inquiryEnable": "Automatic inquiry management",
-      "inquiryEnableDesc": "After each scan, the AI reviews new findings, creates or enriches inquiries, avoids duplicates and flags when a case is warranted.",
+      "description": "Autonomous AI agents that manage watches and investigation cases after every scan. All actions are attributed to the AI and fully audited.",
+      "inquiryEnable": "Automatic watch management",
+      "inquiryEnableDesc": "After each scan, the AI reviews new findings, creates or enriches watches, avoids duplicates and flags when a case is warranted.",
       "inquiryDesired": "What is desired",
       "inquiryDesiredPlaceholder": "Describe what the AI should focus on investigating, e.g. leaked credentials in customer-facing spaces, PII in public docs…",
       "inquirySearchable": "What is searchable",
       "inquirySearchablePlaceholder": "Describe what data exists and is worth matching, e.g. Confluence spaces with API docs, Jira projects with support tickets…",
       "caseEnable": "Full case management",
-      "caseEnableDesc": "The AI builds and advances investigation cases from inquiry watches: hypotheses, evidence, findings, notes, edges and status changes.",
+      "caseEnableDesc": "The AI builds and advances investigation cases from watches: hypotheses, evidence, findings, notes, edges and status changes.",
       "caseGuidance": "Case guidance",
-      "caseGuidancePlaceholder": "Extra instructions for case management, e.g. severity conventions, when to close a case, naming rules…",
+      "caseGuidancePlaceholder": "Extra instructions for case management, e.g. priority conventions, when to close a case, naming rules…",
       "enabledToast": "Autopilot setting saved",
       "guidanceSaved": "Guidance saved",
       "requiresAi": "Assign a Harness provider to use the autopilot.",
@@ -1153,7 +1149,7 @@
   "features": {
     "title": "Features",
     "titleOne": "On or off",
-    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, inquiry watches, glossary — is never touched.",
+    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, watches, glossary — is never touched.",
     "loading": "Reading feature switches…",
     "loadFailed": "Could not load the feature switches",
     "retry": "Retry",
@@ -1301,17 +1297,10 @@
       "disabledNoS3": "File uploads are disabled because S3-compatible object storage is not configured. Configure objectStorage in your deployment to enable uploads.",
       "disabledLocalUnwritable": "File uploads are disabled because the upload storage directory is not writable. Check container volume permissions or configure S3-compatible object storage."
     },
-    "totalSources": "Total Sources",
-    "connectedSources": "Connected sources",
-    "healthy": "Healthy",
-    "healthyDesc": "Sources with completed status",
-    "errors": "Errors",
-    "errorsDesc": "Sources with error status",
     "running": "Running",
-    "runningDesc": "Sources currently running or pending",
     "searchPlaceholder": "Search sources…",
     "sourceType": "Source type",
-    "runnerStatus": "Runner status",
+    "runnerStatus": "Scan status",
     "noSources": "No sources found",
     "noSourcesHint": "Adjust the filters or add a new source.",
     "loading": "Loading sources…",
@@ -1333,10 +1322,10 @@
     "columns": {
       "source": "Source",
       "type": "Type",
-      "runner": "Runner",
-      "lastRunStats": "Last Run Stats",
-      "lastRunStatsDesc": "Assets created / updated · Findings from latest run",
-      "lastRun": "Last Run",
+      "runner": "Scan",
+      "lastRunStats": "Last scan results",
+      "lastRunStatsDesc": "Assets created / updated · Findings from latest scan",
+      "lastRun": "Last scan",
       "created": "Created",
       "actions": "Actions"
     },
@@ -1350,7 +1339,7 @@
     "statusError": "Error",
     "statusStopped": "Stopped",
     "scheduleEnabled": "Schedule enabled",
-    "findingsLatestRun": "Findings from latest run",
+    "findingsLatestRun": "Findings from latest scan",
     "noChanges": "No changes",
     "never": "Never",
     "updating": "Updating sources…",
@@ -1402,18 +1391,18 @@
       "lastScan": "Last Scan",
       "notScannedYet": "Not scanned yet",
       "lastScanStatus": "Last Scan Status",
-      "lastRunDuration": "Last Run Duration",
-      "currentRun": "Current Run",
-      "viewRun": "View Run",
-      "lastRunSummary": "Last Run Summary",
+      "lastRunDuration": "Last scan duration",
+      "currentRun": "Current scan",
+      "viewRun": "View scan",
+      "lastRunSummary": "Last scan summary",
       "scheduleSection": "Schedule",
       "manualOnly": "Manual only",
       "requiredDetails": "Required Details",
       "requiredDetailsDesc": "Core required configuration for this source.",
       "noRequiredDetails": "No required details available.",
       "activeDetectors": "Active Detectors",
-      "recentRunners": "Recent Runners",
-      "recentRunnersDesc": "Last 3 runs for this source.",
+      "recentRunners": "Recent scans",
+      "recentRunnersDesc": "Last 3 scans of this source.",
       "notScannedMessage": "This source has not been scanned yet.",
       "assetsLabel": "assets",
       "lastScanTime": "Last scan: {{relative}}",
@@ -1486,7 +1475,7 @@
       "files": "Files & folders",
       "filesDesc": "What the connector reads from disk",
       "packages": "Packages",
-      "packagesDesc": "Python dependencies installed before the run",
+      "packagesDesc": "Python dependencies installed before the scan",
       "variables": "Variables & secrets",
       "variablesDesc": "Configuration the notebook reads by name",
       "notebook": "Notebook",
@@ -1558,23 +1547,17 @@
       "orderByDesc": "Column for date ordering (auto-detected if blank)",
       "rowsPerPage": "Rows per page",
       "rowsPerPageDesc": "Databases: sample size (RANDOM/LATEST) or batch size (ALL). Files: rows/lines per detector page.",
-      "hintRandom2": "Picks a random subset of items each run",
+      "hintRandom2": "Picks a random subset of items each scan",
       "hintLatest2": "Fetches the most recently modified items first",
       "hintAll2": "Scans every item — use with care on large sources"
     },
-    "scanWizard": {
-      "title": "Create New Scan",
-      "description": "Choose a source and run a real scan",
-      "instruction": "Select one source to run. Running sources are locked.",
-      "loading": "Loading sources...",
-      "noSources": "No sources available.",
-      "noSourcesHint": "Add a source first before creating a scan.",
-      "starting": "Starting...",
-      "runScan": "Run Scan",
-      "selectSource": "Select {{name}}",
-      "fullRescan": "Full rescan",
-      "fullRescanHint": "Ignore the scan cache and re-process every asset with every detector. Slower and more expensive — use when you want results rebuilt from scratch."
+    "tabs": {
+      "label": "Sources and scans",
+      "sourcesSub": "{{healthy}} healthy · {{errors}} with errors · {{running}} running",
+      "scansSub": "{{running}} running · {{queued}} queued · {{failed}} failed"
     },
+    "fullRescan": "Full rescan",
+    "fullRescanHint": "Ignore the scan cache and re-process every asset with every detector. Slower and more expensive — use when you want results rebuilt from scratch.",
     "purgeFindings": {
       "button": "Purge findings",
       "title": "Purge all findings?",
@@ -1700,7 +1683,7 @@
       "firstDetected": "First detected",
       "lastSeen": "Last seen {{relative}}",
       "historyEntries": "History entries",
-      "trackedAcrossRuns": "Tracked across runs",
+      "trackedAcrossRuns": "Tracked across scans",
       "title": "Finding Details",
       "detectedIssue": "Detected issue",
       "uncategorized": "Uncategorized",
@@ -1738,7 +1721,7 @@
       "couldntLoad": "We couldn't load this finding.",
       "couldntFetch": "We couldn't fetch this finding",
       "tryAgain": "Check the finding and try again.",
-      "backToDiscovery": "Back to Discovery",
+      "backToDiscovery": "Go to the dashboard",
       "goBack": "Go back",
       "loading": "Loading finding details...",
       "similarFindings": {
@@ -1771,7 +1754,7 @@
     },
     "drawer": {
       "title": "Details",
-      "description": "Review and adjust finding status, severity, and notes.",
+      "description": "Review and adjust finding status, priority, and notes.",
       "closeAriaLabel": "Close details",
       "statusSectionLabel": "Status",
       "severitySectionLabel": "Priority",
@@ -1909,7 +1892,7 @@
       "statusMixDesc": "Breakdown of finding statuses on this asset"
     },
     "searchSeverity": "Search priority...",
-    "noSeveritiesFound": "No severities found",
+    "noSeveritiesFound": "No priorities found",
     "searchDetectorTypes": "Search detector types...",
     "noDetectorTypesFound": "No detector types found",
     "searchStatuses": "Search statuses...",
@@ -2014,7 +1997,7 @@
       "notFound": "Asset not found",
       "couldntLoad": "We couldn't load this asset",
       "tryAgain": "Check the asset and try again.",
-      "backToDiscovery": "Back to Discovery",
+      "backToDiscovery": "Go to the dashboard",
       "goBack": "Go back",
       "loading": "Loading asset details...",
       "openSource": "Open Source"
@@ -2276,7 +2259,7 @@
       "stepIdentity": "Identity",
       "stepIdentityDesc": "Name, key, and description",
       "stepPatterns": "Patterns",
-      "stepPatternsDesc": "Regex patterns and severity",
+      "stepPatternsDesc": "Regex patterns and priority",
       "stepTest": "Test",
       "stepTestDesc": "Try patterns on sample text",
       "identityTitle": "Detector identity",
@@ -2292,7 +2275,7 @@
       "patternsTitle": "Regex patterns",
       "patternsCount": "{{count}} pattern(s)",
       "noPatternsYet": "No patterns defined yet",
-      "patternsHint": "Define named regex patterns. Each pattern is matched independently and produces findings with the configured severity. Uses RE2 syntax in production.",
+      "patternsHint": "Define named regex patterns. Each pattern is matched independently and produces findings with the configured priority. Uses RE2 syntax in production.",
       "patternName": "Pattern name",
       "patternNamePlaceholder": "e.g. order_id",
       "patternLabel": "Pattern",
@@ -2443,12 +2426,12 @@
       "removeField": "Remove field",
       "saving": "Saving…",
       "validationProviderRequired": "Select an AI provider",
-      "budgetTitle": "Run budget",
-      "budgetHint": "How much of a run this detector may spend failing. Every run already stops it after a refusal that retrying cannot fix (quota, invalid key, billing) or 10 consecutive failures. Skipped assets keep their findings and are evaluated again once the detector works. Changing the budget does not re-scan anything.",
+      "budgetTitle": "Scan budget",
+      "budgetHint": "How much of a scan this detector may spend failing. Every scan already stops it after a refusal that retrying cannot fix (quota, invalid key, billing) or 10 consecutive failures. Skipped assets keep their findings and are evaluated again once the detector works. Changing the budget does not re-scan anything.",
       "budgetMaxAttempts": "Attempts per asset",
       "budgetMaxAttemptsPlaceholder": "deployment default",
       "budgetMaxConsecutiveFailures": "Stop after consecutive failures",
-      "budgetMaxWallClockSeconds": "Time budget per run (seconds)",
+      "budgetMaxWallClockSeconds": "Time budget per scan (seconds)",
       "budgetMaxWallClockSecondsPlaceholder": "no limit"
     },
     "decision": {
@@ -2656,8 +2639,8 @@
       "text_classification": {
         "title": "Text Classification",
         "tagline": "Fine-tuned HuggingFace classifier",
-        "description": "Run any HuggingFace text-classification model. Map predicted labels to severity levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
-        "tags": "Classification, Confidence threshold, Severity map"
+        "description": "Run any HuggingFace text-classification model. Map predicted labels to priority levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
+        "tags": "Classification, Confidence threshold, Priority map"
       },
       "image_classification": {
         "title": "Image Classification",
@@ -2668,8 +2651,8 @@
       "object_detection": {
         "title": "Object Detection",
         "tagline": "Locate and label objects in images",
-        "description": "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based severity mapping.",
-        "tags": "Bounding boxes, Object labels, Severity map"
+        "description": "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based priority mapping.",
+        "tags": "Bounding boxes, Object labels, Priority map"
       },
       "tag": {
         "title": "Tag",
@@ -2726,9 +2709,9 @@
       "reasonAssetKind": "Asset kind \"{{value}}\" is outside the scope",
       "reasonPatternRemoved": "Pattern \"{{value}}\" was removed",
       "keptCited": "Kept — cited by a case: {{count}}",
-      "keptWatched": "Kept — watched by an active inquiry watch: {{count}}",
-      "includeWatched": "Also retire the {{count}} findings that active inquiry watches are watching",
-      "includeWatchedHint": "Those inquiry watches lose these matches. Findings a case cites are never retired.",
+      "keptWatched": "Kept — followed by an active watch: {{count}}",
+      "includeWatched": "Also retire the {{count}} findings that active watches follow",
+      "includeWatchedHint": "Those watches lose these matches. Findings a case cites are never retired.",
       "willRetire": "{{count}} findings will be resolved. No detector feedback is recorded, and they reopen automatically if the scope is widened again.",
       "notProvable": "What this check cannot judge",
       "retireButton": "Retire {{count}} findings",
@@ -2750,11 +2733,11 @@
       "description": "Description",
       "active": "Active",
       "ruleTitle": "Findings",
-      "severity": "Severity ceiling",
+      "severity": "Highest priority",
       "severityHint": "A finding may ask for less; a request for more is lowered to this and recorded on the finding.",
       "category": "Category",
       "needsFindings": "Read other detectors' findings",
-      "needsFindingsHint": "Exposes asset.findings: what the other detectors on the source found on this asset in this run. Code detectors never see each other's findings.",
+      "needsFindingsHint": "Exposes asset.findings: what the other detectors on the source found on this asset in this scan. Code detectors never see each other's findings.",
       "nonDeterministic": "Result depends on more than the asset",
       "nonDeterministicHint": "Turn on when the rule reads a live list, the clock or the network. The scan cache then never skips it.",
       "scopeKinds": "Run on asset kinds",
@@ -2791,7 +2774,7 @@
       "previewLogs": "Logs",
       "colLabel": "Label",
       "colValue": "Value",
-      "colSeverity": "Severity",
+      "colSeverity": "Priority",
       "colLocation": "Location",
       "colFields": "Fields",
       "filesTitle": "Files",
@@ -2833,12 +2816,10 @@
     "detail": {
       "title": "Scan Details"
     },
-    "loading": "Loading scans visualizations...",
-    "runTrend": "Run Trend",
+    "runTrend": "Scan trend",
     "runTrendDescription": "Status distribution over the selected timeline.",
-    "topSourcesByVolume": "Top Sources by Run Volume",
-    "createScan": "Create Scan",
-    "runNotFound": "Run Not Found",
+    "topSourcesByVolume": "Top sources by number of scans",
+    "runNotFound": "Scan not found",
     "viewAllScans": "View All Scans",
     "tabOverview": "Overview",
     "tabFindings": "Findings",
@@ -2853,12 +2834,12 @@
       "findingStatus": "Finding status",
       "findingDetectorType": "Detector type",
       "searchSeverity": "Search priority…",
-      "noSeveritiesFound": "No severities found",
+      "noSeveritiesFound": "No priorities found",
       "searchFindingStatus": "Search status…",
       "noFindingStatusesFound": "No statuses found",
       "searchDetectorType": "Search detector type…",
       "noDetectorTypesFound": "No detector types found",
-      "noAssets": "No assets processed in this run",
+      "noAssets": "No assets processed in this scan",
       "noAssetsHint": "Adjust the filters or wait for processing to begin.",
       "loading": "Loading assets…",
       "updating": "Updating…",
@@ -2876,35 +2857,32 @@
         "type": "Type",
         "processingStatus": "Processing Status",
         "findingsTotal": "Total",
-        "findings": "Findings by Severity",
+        "findings": "Findings by priority",
         "byDetector": "By Detector",
         "completed": "Completed"
       }
     },
-    "runFailed": "Run failed",
-    "runWarning": "Run completed with incomplete coverage",
+    "runFailed": "Scan failed",
+    "runWarning": "Scan completed with incomplete coverage",
     "showJobOutput": "Show job output",
     "updatingOverview": "Updating overview...",
-    "totalRuns": "Total Runs",
     "running": "Running",
     "queued": "Queued",
     "completed": "Completed",
     "warning": "Warning",
     "failed": "Failed",
-    "noRuns": "No runs for visualization",
-    "noRunsHint": "Use filters below to find runs, or start a new scan.",
     "loadingAssets": "Loading asset details...",
     "loadingFindings": "Loading finding details...",
     "starting": "Starting...",
     "runningLabel": "Running...",
-    "runAgain": "Run Again",
+    "runAgain": "Scan again",
     "stopping": "Stopping...",
     "stop": "Stop",
-    "stopSuccess": "Run stopped successfully",
-    "sourceUnavailable": "Source is not available for this run",
-    "newRunStarted": "New run started",
-    "failedToStop": "Failed to stop run",
-    "failedToStart": "Failed to start new run",
+    "stopSuccess": "Scan stopped",
+    "sourceUnavailable": "Source is not available for this scan",
+    "newRunStarted": "New scan started",
+    "failedToStop": "Failed to stop scan",
+    "failedToStart": "Failed to start new scan",
     "failedToLoadCharts": "The scan charts could not be loaded",
     "updatingCharts": "Updating charts...",
     "windowDays": {
@@ -2920,8 +2898,8 @@
       "resolved": "Resolved"
     },
     "runProgress": {
-      "title": "Run Progress",
-      "description": "Asset processing status for this run",
+      "title": "Scan progress",
+      "description": "Asset processing status for this scan",
       "progress": "Progress",
       "durationSoFar": "Duration so far: {{duration}}",
       "processed": "Processed",
@@ -2934,7 +2912,7 @@
       "complete": "{{percent}}% complete"
     },
     "runTimeline": {
-      "title": "Run Timeline",
+      "title": "Scan timeline",
       "description": "Execution timestamps",
       "triggered": "Triggered",
       "started": "Started",
@@ -2945,7 +2923,7 @@
     },
     "assetDelta": {
       "title": "Asset Delta",
-      "description": "Changes produced by this run",
+      "description": "Changes produced by this scan",
       "created": "Created",
       "updated": "Updated",
       "unchanged": "Unchanged",
@@ -2963,18 +2941,18 @@
       "zeroFrames": "{{count}} videos decoded zero frames, so visual OCR inspected no content.",
       "failed": "{{count}} assets had another text extraction failure.",
       "outOfScope": "{{count}} assets were retained because the scan scope changed; absence was not treated as deletion.",
-      "relationshipsFailed": "{{count}} relationship pass(es) failed inside the connector, so this run's lineage is incomplete.",
+      "relationshipsFailed": "{{count}} relationship pass(es) failed inside the connector, so this scan's lineage is incomplete.",
       "relationshipsLost": "{{count}} relationship edges were assembled but could not be sent."
     },
     "sourceContext": {
       "title": "Source Context",
       "openSource": "Open Source"
     },
-    "sourceRun": "{{source}} Run",
+    "sourceRun": "{{source}} scan",
     "degraded": {
-      "title": "Detectors switched off during this run",
+      "title": "Detectors switched off during this scan",
       "item": "skipped {{skipped}} assets because {{cause}}.",
-      "retryNote": "Skipped assets keep their existing findings and are evaluated again on the next run.",
+      "retryNote": "Skipped assets keep their existing findings and are evaluated again on the next scan.",
       "cause": {
         "provider_refused": "the AI provider refused the request (quota, key or billing)",
         "consecutive_failures": "it failed too many times in a row",
@@ -2993,7 +2971,7 @@
     "markAllRead": "Mark all read",
     "markRead": "Read",
     "allTypes": "All types",
-    "allSeverities": "All severities",
+    "allSeverities": "All priorities",
     "perPage": "{{count}} / page",
     "syncing": "Syncing…",
     "signal": "Signal",
@@ -3042,11 +3020,11 @@
     "AGENT": "Agent"
   },
   "runners": {
-    "search": "Search runs, sources, trigger, status",
+    "search": "Search scans, sources, trigger, status",
     "triggerType": "Trigger type",
-    "noRuns": "No runs found",
-    "noRunsHint": "Adjust filters to broaden the run search.",
-    "loading": "Loading runs...",
+    "noRuns": "No scans found",
+    "noRunsHint": "Adjust filters to broaden the search.",
+    "loading": "Loading scans…",
     "scheduler": "Scheduler",
     "columns": {
       "triggered": "Triggered",
@@ -3067,7 +3045,7 @@
       "selectAllAria": "Select all scans matching the current filters",
       "selectRowAria": "Select scan {{id}}",
       "stopSelected": "Stop selected",
-      "rerunSelected": "Re-run selected",
+      "rerunSelected": "Scan selected again",
       "deleteSelected": "Delete selected",
       "skipped": "{{count}} scan(s) could not be processed"
     },
@@ -3077,7 +3055,7 @@
     },
     "bulkRerun": {
       "started": "Queued {{count}} new scan(s)",
-      "failed": "Failed to re-run scans"
+      "failed": "Failed to start the scans again"
     },
     "bulkDelete": {
       "title": "Delete scans?",
@@ -3085,14 +3063,14 @@
       "cannotUndo": "This action cannot be undone.",
       "matchingFilters": "This deletes all {{count}} scans matching the current filters.",
       "permanentTitle": "Permanent removal",
-      "permanentBody": "Deleting scans removes their run records and stored logs. Assets and findings they produced stay untouched.",
+      "permanentBody": "Deleting scans removes their records and stored logs. Assets and findings they produced stay untouched.",
       "deleted": "Deleted {{count}} scan(s)",
       "failed": "Failed to delete scans"
     },
     "rowActions": {
       "open": "Scan {{id}} actions",
       "stop": "Stop scan",
-      "rerun": "Re-run scan",
+      "rerun": "Scan again",
       "delete": "Delete scan",
       "runningNoDelete": "Stop the scan before deleting it",
       "rerunFailed": "Failed to start a new scan",
@@ -3126,7 +3104,7 @@
     },
     "logs": {
       "title": "Logs",
-      "description": "Parsed runner logs with level extraction",
+      "description": "Parsed scan logs with level extraction",
       "search": "Search message",
       "allLevels": "All levels",
       "searchLevels": "Search levels…",
@@ -3146,7 +3124,7 @@
       "streamingLive": "Streaming live…",
       "autoRefreshEnabled": "Polling for new logs…",
       "autoRefreshPaused": "Auto refresh paused",
-      "runnerCompleted": "Runner completed",
+      "runnerCompleted": "Scan completed",
       "copyRow": "Copy row",
       "copied": "Copied",
       "downloaded": "Visible logs downloaded",
@@ -3156,7 +3134,7 @@
       "noRowsToCopy": "Select at least one row to copy",
       "loadedEntries": "loaded",
       "noStorageWarningTitle": "Log Persistence Unavailable",
-      "noStorageWarningBody": "This instance has no object storage (S3) configured. Scan logs are visible in real time during a run, but are not retained once the run completes — refreshing this page will show an empty log. To enable persistent log storage, configure an S3-compatible provider for your deployment.",
+      "noStorageWarningBody": "This instance has no object storage (S3) configured. Scan logs are visible in real time during a scan, but are not retained once the scan completes — refreshing this page will show an empty log. To enable persistent log storage, configure an S3-compatible provider for your deployment.",
       "columns": {
         "time": "Time",
         "level": "Level",
@@ -3171,18 +3149,11 @@
     "loading": "Loading cases…",
     "page": {
       "newCase": "New case",
-      "tabInquiries": "Inquiries"
+      "tabInquiries": "Watches"
     },
     "detail": {
       "notFound": "Case not found or you do not have access to view it.",
       "backToCases": "Back to cases"
-    },
-    "columns": {
-      "title": "Title",
-      "status": "Status",
-      "severity": "Priority",
-      "inquiries": "Inquiry Watches",
-      "updated": "Updated"
     },
     "statusLabels": {
       "OPEN": "Open",
@@ -3200,7 +3171,7 @@
     "evidence": {
       "search": "Search evidence…",
       "noEvidence": "No evidence yet",
-      "noEvidenceHint": "Pull from a linked inquiry watch or add assets manually.",
+      "noEvidenceHint": "Pull from a linked watch or add assets manually.",
       "addEvidence": "Add evidence",
       "columns": {
         "entity": "Entity",
@@ -3257,7 +3228,7 @@
       "unassigned": "Unassigned",
       "updatedAt": "Updated {{when}}",
       "newMatches": "New matches: {{count}}",
-      "newMatchesHint": "New matches in the linked inquiry watches, waiting to be pulled into the case",
+      "newMatchesHint": "New matches in the linked watches, waiting to be pulled into the case",
       "stats": {
         "assets": "Assets",
         "findings": "Findings",
@@ -3271,7 +3242,7 @@
       "results": "Matching cases",
       "perPage": "Per page",
       "range": "{{from}}–{{to}} of {{total}}",
-      "emptyHint": "Start one with New case, or let an inquiry watch open one."
+      "emptyHint": "Start one with New case, or let a watch open one."
     }
   },
   "forms": {
@@ -4298,7 +4269,7 @@
   },
   "breadcrumb": {
     "home": "Home",
-    "run": "Run {{id}}",
+    "run": "Scan {{id}}",
     "source": "Source {{id}}",
     "asset": "Asset {{id}}",
     "finding": "Finding {{id}}",
@@ -4307,18 +4278,16 @@
     "findings": "Findings",
     "scans": "Scans",
     "sources": "Sources",
-    "assets": "Discover Assets",
+    "assets": "Assets",
     "notifications": "Notifications",
     "settings": "Settings",
     "detectors": "Custom Detectors",
-    "aiProviders": "AI Providers",
     "newProvider": "New Provider",
     "edit": "Edit",
     "evidence": "Evidence",
     "add": "Add",
     "new": "New",
     "cases": "Cases",
-    "investigation": "Investigation",
     "showPath": "Show the full path",
     "dataProducts": "Data Products",
     "build": "Build",
@@ -4326,10 +4295,10 @@
   },
   "investigations": {
     "page": {
-      "newInquiry": "New inquiry watch",
+      "newInquiry": "New watch",
       "newCase": "New case",
       "tabCases": "Cases",
-      "tabInquiries": "Inquiry Watches",
+      "tabInquiries": "Watches",
       "tabAutopilot": "Autopilot",
       "tabFingerprints": "Fingerprints"
     },
@@ -4337,26 +4306,26 @@
       "conclusion": "Conclusion",
       "caseClosed": "Case closed",
       "noConclusion": "No conclusion recorded.",
-      "conclusionDesc": "Summarize what the evidence shows, which hypothesis it supports, and how strongly. Closing the case archives its inquiry watch.",
+      "conclusionDesc": "Summarize what the evidence shows, which hypothesis it supports, and how strongly. Closing the case archives its watch.",
       "closeCase": "Close case",
       "closeCaseTitle": "Close this case?",
-      "closeCaseDesc": "The conclusion is recorded, the case is marked closed and its linked inquiry watch is archived (it stops surfacing new matches). You can reopen later.",
+      "closeCaseDesc": "The conclusion is recorded, the case is marked closed and its linked watch is archived (it stops surfacing new matches). You can reopen later.",
       "conclusionRequired": "a conclusion is required to close",
-      "noInquiryLinked": "No inquiry watch linked — evidence is added manually. Link one below to pull its matches as evidence.",
+      "noInquiryLinked": "No watch linked — evidence is added manually. Link one below to pull its matches as evidence.",
       "archived": "archived",
-      "editInquiryQuery": "Edit inquiry watch query",
-      "unlinkInquiry": "Unlink inquiry watch",
+      "editInquiryQuery": "Edit watch",
+      "unlinkInquiry": "Unlink watch",
       "unlinkInquiryTitle": "Unlink \"{{title}}\"?",
-      "unlinkInquiryDesc": "The inquiry watch and the evidence already pulled from it are kept — only the link to this case is removed.",
+      "unlinkInquiryDesc": "The watch and the evidence already pulled from it are kept — only the link to this case is removed.",
       "unlink": "Unlink",
       "selectMatchesToPull": "Select matches to pull",
       "pullAllMatches": "Pull all current matches",
       "all": "All",
       "link": "Link",
-      "inquiryLinked": "Inquiry Watch linked",
-      "failedToLinkInquiry": "Failed to link inquiry watch",
-      "inquiryUnlinked": "Inquiry Watch unlinked",
-      "failedToUnlinkInquiry": "Failed to unlink inquiry watch",
+      "inquiryLinked": "Watch linked",
+      "failedToLinkInquiry": "Failed to link watch",
+      "inquiryUnlinked": "Watch unlinked",
+      "failedToUnlinkInquiry": "Failed to unlink watch",
       "pulled": "Pulled {{count}} finding(s) into evidence",
       "failedToPull": "Failed to pull matches",
       "runAI": "Run AI",
@@ -4383,16 +4352,16 @@
       "failedToAttach": "Failed to attach findings"
     },
     "inquiryDetail": {
-      "loading": "Loading inquiry watch…",
-      "editQuery": "Edit query",
+      "loading": "Loading watch…",
+      "editQuery": "Edit watch",
       "rescan": "Re-scan",
       "archive": "Archive",
-      "deleteTitle": "Delete this inquiry watch?",
-      "deleteDesc": "The saved query and its match history are removed. Evidence already pulled into cases is kept.",
-      "casesDriven": "Cases driven by this inquiry watch",
+      "deleteTitle": "Delete this watch?",
+      "deleteDesc": "The watch and its match history are removed. Evidence already pulled into cases is kept.",
+      "casesDriven": "Cases driven by this watch",
       "openNewCase": "Open new case",
       "matchesLiveDesc": "Matches are computed live — they are not evidence yet. Open a case to start an investigation and keep a snapshot of what you select.",
-      "thisQueryLands": "This query lands findings from",
+      "thisQueryLands": "This watch lands findings from",
       "allSources": "all sources",
       "anyFindingType": "any finding type",
       "valueIs": "whose value is",
@@ -4408,28 +4377,28 @@
       "addedToCase": "Added {{count}} finding(s) to the case",
       "failedToAddToCase": "Failed to add to case",
       "aiModeUpdated": "AI mode updated",
-      "archived": "Inquiry Watch archived",
-      "deleted": "Inquiry Watch deleted",
-      "failedToLoadInquiries": "Failed to load inquiry watches",
-      "failedToLoadMatches": "Failed to load inquiry watch matches"
+      "archived": "Watch archived",
+      "deleted": "Watch deleted",
+      "failedToLoadInquiries": "Failed to load watches",
+      "failedToLoadMatches": "Failed to load the matches of the watch"
     },
     "matchState": {
       "new": "New",
       "ongoing": "Ongoing",
       "gone": "Gone",
-      "newTooltip": "Created by the latest scan of its source. Clears when that source runs again, not when you read it.",
+      "newTooltip": "Created by the latest scan of its source. Clears when that source is scanned again, not when you read it.",
       "ongoingTooltip": "Already there before the latest scan.",
       "goneTooltip": "The latest scan no longer finds it. It still answers the question, but the evidence is gone.",
       "filterPlaceholder": "State",
       "goneReason": "Why it left: {{reason}}",
-      "lastRun": "Measured against the run that started {{when}}",
+      "lastRun": "Measured against the scan that started {{when}}",
       "neverRun": "No source in scope has completed a scan yet"
     },
     "matchesPanel": {
       "search": "Search matches — finding, asset, content…",
-      "severity": "Severity",
-      "searchSeverities": "Search severities…",
-      "noSeverities": "No severities found",
+      "severity": "Priority",
+      "searchSeverities": "Search priorities…",
+      "noSeverities": "No priorities found",
       "loading": "Loading matches…",
       "updating": "Updating…",
       "rowsPerPage": "Rows per page",
@@ -4447,7 +4416,7 @@
     },
     "inquiryTimeline": {
       "title": "History",
-      "desc": "What this watch has done and what each scan brought it. The live New and Gone flags expire when the source runs again — this does not.",
+      "desc": "What this watch has done and what each scan brought it. The live New and Gone flags expire when the source is scanned again — this does not.",
       "empty": "Nothing has happened to this watch yet.",
       "loadMore": "Load more",
       "loading": "Loading history…",
@@ -4493,15 +4462,15 @@
       "severityLabel": "Priority",
       "assigneeLabel": "Assignee",
       "assigneePlaceholder": "Who leads this case? (optional)",
-      "drivingInquiries": "Driving inquiry watches",
-      "selectInquiries": "Select inquiry watches (optional)",
-      "searchInquiries": "Search inquiry watches…",
-      "noInquiriesFound": "No inquiry watches found",
+      "drivingInquiries": "Driving watches",
+      "selectInquiries": "Select watches (optional)",
+      "searchInquiries": "Search watches…",
+      "noInquiriesFound": "No watches found",
       "matchCount": "({{count}} match(es))",
-      "inquiryDrivesMany": "An inquiry watch can drive several cases at once.",
+      "inquiryDrivesMany": "A watch can drive several cases at once.",
       "openCaseWithFindings": "Open case with {{count}} finding(s)",
       "openCase": "Open case",
-      "emptyStartDesc": "This case starts empty. Select inquiry watches on the left to bring their matches in as initial evidence — or add evidence directly from the case workspace later.",
+      "emptyStartDesc": "This case starts empty. Select watches on the left to bring their matches in as initial evidence — or add evidence directly from the case workspace later.",
       "loadingMatches": "Loading matches…",
       "selectionCount": "{{selected}}/{{total}} selected",
       "selectionDesc": "Selected matches are copied into the case as evidence — the case keeps its own snapshot, and you can pull newer matches at any time.",
@@ -4510,8 +4479,8 @@
       "pullFailed": "Case opened, but some evidence could not be pulled — pull again from the case.",
       "failedToOpenCase": "Failed to open case",
       "titleRequired": "Give the case a title",
-      "failedToLoadInquiries": "Failed to load inquiry watches",
-      "failedToLoadMatches": "Failed to load inquiry watch matches"
+      "failedToLoadInquiries": "Failed to load watches",
+      "failedToLoadMatches": "Failed to load watch matches"
     },
     "autopilot": {
       "toggleActivity": "Activity",
@@ -4534,7 +4503,7 @@
         "editTitle": "Edit",
         "forgetTitle": "Forget",
         "openCase": "Open case",
-        "openInquiry": "Open inquiry watch",
+        "openInquiry": "Open watch",
         "labelTags": "Tags",
         "labelWeight": "Weight",
         "placeholders": {
@@ -4583,7 +4552,7 @@
         "labelAttempt": "attempt {{count}}",
         "labelObserveOnly": "observe only",
         "labelRefresh": "Refresh",
-        "agentInquiry": "Inquiry agent",
+        "agentInquiry": "Watch agent",
         "agentCase": "Case agent",
         "agentDream": "Dream agent",
         "agentDuplicates": "Duplicates finder",
@@ -4599,9 +4568,9 @@
         "outcomeSkippedObserveOnly": "observe only",
         "outcomeFailed": "failed",
         "actions": {
-          "CREATE_INQUIRY": "Create inquiry",
-          "UPDATE_INQUIRY": "Update inquiry",
-          "ENRICH_INQUIRY_MATCHERS": "Enrich inquiry matchers",
+          "CREATE_INQUIRY": "Create watch",
+          "UPDATE_INQUIRY": "Update watch",
+          "ENRICH_INQUIRY_MATCHERS": "Widen watch filters",
           "SIGNAL_CASE_READY": "Signal case ready",
           "CREATE_CASE": "Create case",
           "UPDATE_CASE": "Update case",
@@ -4615,7 +4584,7 @@
           "REMOVE_EDGE": "Remove edge",
           "LINK_SUPPORT": "Link support",
           "CHANGE_STATUS": "Change status",
-          "LINK_INQUIRY": "Link inquiry",
+          "LINK_INQUIRY": "Link watch",
           "CONSOLIDATE_MEMORY": "Consolidate memory",
           "LINK_DUPLICATE": "Link duplicate",
           "UPDATE_CLUSTER": "Update cluster",
@@ -4630,18 +4599,18 @@
       "runDialog": {
         "titleGeneral": "Run autopilot now",
         "titleCase": "Run AI on this case",
-        "descGeneral": "Reviews all existing open findings — not just new ones — and manages inquiry watches and cases. Items set to “Observe only” are never touched.",
+        "descGeneral": "Reviews all existing open findings — not just new ones — and manages watches and cases. Items set to “Observe only” are never touched.",
         "descCase": "The case agent works on {{title}} with its full detail: it can connect or disconnect edges, build evidence paths, and create or update hypotheses with supporting evidence. Describe what you want in plain language — the AI resolves the targets itself.",
         "instructionLabelGeneral": "What should it pay attention to?",
         "instructionLabelCase": "What should it do on this case?",
         "instructionOptionalGeneral": "Optional — without an instruction the agents do a general review.",
         "instructionOptionalCase": "Optional — without an instruction the agent does whatever most advances the investigation.",
-        "placeholderGeneral": "e.g. Create an inquiry watch for exposed database credentials if any exist…",
+        "placeholderGeneral": "e.g. Create a watch for exposed database credentials if any exist…",
         "placeholderCase": "e.g. Connect the findings that share the same credential value with edges…",
         "agentLabel": "Agent",
         "scopeLabel": "Scope",
         "agentBoth": "Both agents",
-        "agentInquiryOnly": "Inquiry agent only",
+        "agentInquiryOnly": "Watch agent only",
         "agentCaseOnly": "Case agent only",
         "scopeAllSources": "All sources",
         "cancel": "Cancel",
@@ -4657,12 +4626,12 @@
         "duplicatesHint": "Fingerprint consolidation is deterministic — the instruction above does not apply to it.",
         "agents": {
           "inquiry": {
-            "label": "Inquiry",
-            "desc": "Reviews open findings and keeps saved monitors (inquiry watches) healthy."
+            "label": "Watch",
+            "desc": "Reviews open findings and keeps watches up to date."
           },
           "case": {
             "label": "Case",
-            "desc": "Builds and enriches investigation cases from inquiry watches with new matches."
+            "desc": "Builds and enriches investigation cases from watches with new matches."
           },
           "config": {
             "label": "Config",
@@ -4696,10 +4665,10 @@
       }
     },
     "inquiryForm": {
-      "navLabel": "Inquiry Watch steps",
-      "createTitle": "New inquiry watch",
-      "editTitle": "Edit inquiry watch",
-      "createDescription": "An inquiry watch is a saved query. Findings that match it are tracked so you can pull them into a case. Tune the filters and preview what currently matches before saving.",
+      "navLabel": "Watch steps",
+      "createTitle": "New watch",
+      "editTitle": "Edit watch",
+      "createDescription": "A watch is a saved question. Findings that match it are tracked so you can pull them into a case. Tune the filters and preview what currently matches before saving.",
       "editDescription": "Update the saved query. Changing filters will recompute matches.",
       "stepDefine": "Define",
       "stepDefineDesc": "Name the question you are asking.",
@@ -4709,13 +4678,13 @@
       "stepPreviewDesc": "Check what matches right now.",
       "stepCases": "Cases",
       "stepCasesDesc": "Where this watch is used.",
-      "defineCardTitle": "Define the inquiry watch",
-      "defineCardDesc": "The question this inquiry watch keeps answering",
+      "defineCardTitle": "Define the watch",
+      "defineCardDesc": "The question this watch keeps answering",
       "filtersCardTitle": "What should land here?",
       "filtersCardDesc": "Sources, detectors and finding types to match",
       "previewCardTitle": "Preview matches",
       "previewCardDesc": "Live result of the current filters",
-      "titleLabel": "Inquiry Watch",
+      "titleLabel": "Watch",
       "titlePlaceholder": "Was sensitive data sent externally?",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What signal are you monitoring for?",
@@ -4740,14 +4709,14 @@
       "findingsMatchNow": "findings match right now",
       "showingOf": "Showing {{shown}} of {{total}}.",
       "currentMatches": "{{count}} current matches",
-      "create": "Create inquiry watch",
-      "update": "Update inquiry watch",
-      "titleRequired": "Give the inquiry watch a name",
-      "created": "Inquiry Watch created",
-      "updated": "Inquiry Watch updated",
-      "createFailed": "Failed to create inquiry watch",
-      "updateFailed": "Failed to update inquiry watch",
-      "loading": "Loading inquiry watch…",
+      "create": "Create watch",
+      "update": "Update watch",
+      "titleRequired": "Give the watch a name",
+      "created": "Watch created",
+      "updated": "Watch updated",
+      "createFailed": "Failed to create watch",
+      "updateFailed": "Failed to update watch",
+      "loading": "Loading watch…",
       "optionsLoading": "Loading options…",
       "sourcesMultiselectPlaceholder": "Choose sources…",
       "sourcesSearchPlaceholder": "Search sources…",
@@ -4767,22 +4736,22 @@
       "casesDescCreate": "The cases this watch should drive. They are linked once you create it."
     },
     "inquiries": {
-      "searchPlaceholder": "Search inquiry watches…",
+      "searchPlaceholder": "Search watches…",
       "statusPlaceholder": "Status",
       "searchStatuses": "Search statuses…",
       "noStatusesFound": "No statuses found",
       "updating": "Updating…",
-      "loading": "Loading inquiry watches…",
-      "loadFailed": "Failed to load inquiry watches",
-      "emptyTitle": "No inquiry watches found",
-      "emptyFiltered": "No inquiry watches match the current filters.",
-      "emptyDescription": "Create an inquiry watch to start monitoring findings across your sources.",
-      "colInquiry": "Inquiry Watch",
+      "loading": "Loading watches…",
+      "loadFailed": "Failed to load watches",
+      "emptyTitle": "No watches found",
+      "emptyFiltered": "No watches match the current filters.",
+      "emptyDescription": "Create a watch to start monitoring findings across your sources.",
+      "colInquiry": "Watch",
       "colInquiryHint": "The saved question and its scope",
       "colMatches": "Matches",
-      "colMatchesHint": "Findings currently matching this inquiry watch",
+      "colMatchesHint": "Findings currently matching this watch",
       "colCases": "Cases",
-      "colCasesHint": "Cases driven by this inquiry watch",
+      "colCasesHint": "Cases driven by this watch",
       "scopeAllSources": "all sources",
       "scopeSources": "{{count}} sources",
       "scopeAnyFinding": "any finding",
@@ -4791,10 +4760,10 @@
       "statusActive": "active",
       "statusArchived": "archived",
       "openCase": "Open case",
-      "openCaseFromInquiry": "Open case from inquiry watch",
-      "editInquiry": "Edit inquiry watch",
+      "openCaseFromInquiry": "Open case from watch",
+      "editInquiry": "Edit watch",
       "editQuery": "Edit query",
-      "noInquiries": "0 inquiry watches"
+      "noInquiries": "0 watches"
     }
   },
   "caseBoard": {
@@ -5201,7 +5170,7 @@
         "donut": "Ring of colours: the asset's findings are folded away; ▸n shows them",
         "inCase": "Lime ring: the asset is in the case",
         "neighbour": "No ring: connected to the evidence, not in the case; + adds it",
-        "finding": "Small circle: a finding; colour is severity, letters name the detector",
+        "finding": "Small circle: a finding; colour is priority, letters name the detector",
         "more": "+n: findings of the asset that are not in the case yet",
         "relation": "Every line says how two things relate, written along it"
       }
@@ -5981,7 +5950,7 @@
         "unchained": "runs alone, on its own schedule.",
         "providerHalt": "A provider failure — rate limit, bad key, missing model — stops the rest of that chain, because the next agent would hit the same wall. Any other failure affects only the agent it happened to.",
         "why": {
-          "case": "Case reads the inquiries Inquiry just created or widened.",
+          "case": "The case agent reads the watches the watch agent just created or widened.",
           "escalation": "Escalation alerts on the final state of the cases Case mutated.",
           "detectorAuthor": "Detector author reacts to what Config left unaddressed, and both write the same source configuration."
         }
@@ -6003,7 +5972,7 @@
         "scans": "Scans finished",
         "scansHint": "Wait until no source is mid-scan.",
         "matching": "Matching drained",
-        "matchingHint": "Wait for the inquiry-matching queue to empty.",
+        "matchingHint": "Wait for the watch-matching queue to empty.",
         "evidence": "Evidence scored",
         "evidenceHint": "Wait until enough findings carry an importance score."
       },
@@ -6084,8 +6053,8 @@
       "master": "Capabilities",
       "agents": {
         "inquiry": {
-          "name": "Inquiry agent",
-          "desc": "Creates and enriches inquiries from new findings."
+          "name": "Watch agent",
+          "desc": "Creates and enriches watches from new findings."
         },
         "case": {
           "name": "Case agent",
@@ -6256,7 +6225,7 @@
       "disabledNotice": "Embedding is off for this workspace, so importance ranking, near-duplicate text groups and semantic search are unavailable. Turn it back on in Settings → Cleanup."
     },
     "kinds": {
-      "INQUIRY": "Inquiry",
+      "INQUIRY": "Watch",
       "CASE": "Case",
       "CONFIG": "Config",
       "DETECTOR_AUTHOR": "Detector",
@@ -6423,7 +6392,7 @@
         "readsNote": "Reads are never withheld. A group controls what it may change, not what it may see.",
         "readCorpus": "Read the corpus",
         "controlAgents": "Command the other agents",
-        "investigations": "Inquiries and cases",
+        "investigations": "Watches and cases",
         "detectionConfig": "Detection configuration",
         "detectorAuthoring": "Detector authoring",
         "knowledge": "Memory and glossary",
@@ -6861,22 +6830,22 @@
       "ogDescription": "Standard SQL over the tables you may read, joined across sources."
     },
     "findings": {
-      "title": "Findings — Triage Every Detection by Severity, Source & Detector",
-      "description": "Triage every detection in one place — filter by severity, status, confidence, source and detector. Track PII, secrets, security issues and custom detections from open to resolved across every scan.",
+      "title": "Findings — Triage Every Detection by Priority, Source & Detector",
+      "description": "Triage every detection in one place — filter by priority, status, confidence, source and detector. Track PII, secrets, security issues and custom detections from open to resolved across every scan.",
       "ogTitle": "Findings — Triage Every Detection | Classifyre",
-      "ogDescription": "Filter by severity, status and source — review matched content, signals and history for every PII, secrets and security finding."
+      "ogDescription": "Filter by priority, status and source — review matched content, signals and history for every PII, secrets and security finding."
     },
     "findingDetail": {
       "title": "Finding Details — Evidence, Risk & Review History",
-      "description": "Inspect a single finding with its matched content, signals, location, confidence and status history. Adjust severity, add triage notes and follow every touchpoint from detection to resolution.",
+      "description": "Inspect a single finding with its matched content, signals, location, confidence and status history. Adjust priority, add triage notes and follow every touchpoint from detection to resolution.",
       "ogTitle": "Finding Details — Evidence & Review History | Classifyre",
-      "ogDescription": "Matched content, signals, location and full status history for one detection — triage severity and track every review.",
+      "ogDescription": "Matched content, signals, location and full status history for one detection — adjust priority and track every review.",
       "titleWithEntity": "{{name}} — Finding Details",
       "descriptionWithEntity": "{{name}} — review the matched content, signals and full triage history for this detection."
     },
     "assets": {
       "title": "Assets — All Ingested Documents & Source Content",
-      "description": "Browse every ingested asset across all connected sources. Search by source, detector and severity, see top findings per asset and expand text coverage and status mix.",
+      "description": "Browse every ingested asset across all connected sources. Search by source, detector and priority, see top findings per asset and expand text coverage and status mix.",
       "ogTitle": "Assets — All Ingested Documents | Classifyre",
       "ogDescription": "Every document, page and row ingested from Confluence, Jira, SharePoint and more — with detector coverage and finding breakdowns."
     },
@@ -6890,7 +6859,7 @@
     },
     "sources": {
       "title": "Sources — Connected Data Connectors & Health",
-      "description": "Manage every connected source — Confluence, Jira, SharePoint, databases, file shares and sandboxes. Track health, last run stats, schedule and sampling at a glance.",
+      "description": "Manage every connected source — Confluence, Jira, SharePoint, databases, file shares and sandboxes. Track health, last scan results, schedule and sampling at a glance.",
       "ogTitle": "Sources — Connected Data Connectors | Classifyre",
       "ogDescription": "Connect and monitor Confluence, Jira, SharePoint, databases and more — health, last scan and schedule for every source."
     },
@@ -6901,12 +6870,12 @@
       "ogDescription": "Step-by-step source setup: credentials, sampling, detectors and a live connection test."
     },
     "sourceDetail": {
-      "title": "Source Details — Health, Schedule & Recent Runs",
-      "description": "Operational overview for one source: last scan status and duration, schedule, required configuration, active detectors and the last three runs with findings and asset delta.",
-      "ogTitle": "Source Details — Health & Recent Runs | Classifyre",
-      "ogDescription": "Health, schedule, detector coverage and recent run outcomes for one connected source.",
+      "title": "Source Details — Health, Schedule & Recent Scans",
+      "description": "Operational overview for one source: last scan status and duration, schedule, required configuration, active detectors and the last three scans with findings and asset delta.",
+      "ogTitle": "Source Details — Health & Recent Scans | Classifyre",
+      "ogDescription": "Health, schedule, detector coverage and recent scan outcomes for one connected source.",
       "titleWithEntity": "{{name}} — Source Details",
-      "descriptionWithEntity": "{{name}} — health, schedule, detector coverage and the most recent runs."
+      "descriptionWithEntity": "{{name}} — health, schedule, detector coverage and the most recent scans."
     },
     "sourceEdit": {
       "title": "Edit Source — Update Connection & Detector Settings",
@@ -6914,19 +6883,13 @@
       "ogTitle": "Edit Source — Update Connection & Detectors | Classifyre",
       "ogDescription": "Modify credentials, sampling and detector configuration for an existing source."
     },
-    "scans": {
-      "title": "Scans — Run History, Status & Duration",
-      "description": "See every scan run across all sources — by trigger, status and duration. Track pending, running, completed and failed runs and open any run for logs, assets and findings.",
-      "ogTitle": "Scans — Run History & Status | Classifyre",
-      "ogDescription": "All scan runs by trigger and status — duration, asset counts and findings for every source."
-    },
     "scanDetail": {
       "title": "Scan Details — Timeline, Progress & Asset Changes",
-      "description": "Track a single scan run from trigger to completion: progress, run timeline, asset delta, coverage gaps and per-asset outcomes with logs, findings and source context.",
+      "description": "Track a single scan from trigger to completion: progress, timeline, asset delta, coverage gaps and per-asset outcomes with logs, findings and source context.",
       "ogTitle": "Scan Details — Timeline & Asset Changes | Classifyre",
-      "ogDescription": "Progress, timeline and asset delta for one scan run — with logs, coverage and every finding it produced.",
+      "ogDescription": "Progress, timeline and asset delta for one scan — with logs, coverage and every finding it produced.",
       "titleWithEntity": "{{name}} — Scan Details",
-      "descriptionWithEntity": "Scan run for {{name}} — progress, timeline, asset delta and coverage."
+      "descriptionWithEntity": "Scan for {{name}} — progress, timeline, asset delta and coverage."
     },
     "detectors": {
       "title": "Custom Detectors — Build, Train & Manage Detection Logic",
@@ -6936,9 +6899,9 @@
     },
     "detectorNew": {
       "title": "New Detector — Create a Custom Ruleset, Classifier or Entity Detector",
-      "description": "Create a reusable custom detector from regex patterns, text classification or entity extraction. Define patterns, labels, severity and tests without code and deploy to any source.",
+      "description": "Create a reusable custom detector from regex patterns, text classification or entity extraction. Define patterns, labels, priority and tests without code and deploy to any source.",
       "ogTitle": "New Detector — Build Custom Detection | Classifyre",
-      "ogDescription": "Start from a template or from scratch — regex, classifier or GLiNER entity detector with tests and severity mapping."
+      "ogDescription": "Start from a template or from scratch — regex, classifier or GLiNER entity detector with tests and priority mapping."
     },
     "detectorDetail": {
       "title": "Detector Details — Configuration, Training & Test Results",
@@ -6949,44 +6912,44 @@
       "descriptionWithEntity": "{{name}} — configuration, training history and test scenarios."
     },
     "investigations": {
-      "title": "Investigations — Cases, Inquiry Watches & AI Autopilot",
-      "description": "Run investigations where findings become answers: inquiry watches are watching for matches, fingerprints link duplicates across systems, and cases collect evidence, hypotheses and a conclusion — with or without the AI autopilot.",
-      "ogTitle": "Investigations — Cases & Inquiry Watches | Classifyre",
-      "ogDescription": "Inquiry Watches that watch for matches, duplicate fingerprints and evidence-backed cases — autopilot or manual."
+      "title": "Investigations — Cases, Watches & AI Autopilot",
+      "description": "Run investigations where findings become answers: watches look for matches, fingerprints link duplicates across systems, and cases collect evidence, hypotheses and a conclusion — with or without the AI autopilot.",
+      "ogTitle": "Investigations — Cases & Watches | Classifyre",
+      "ogDescription": "Watches that look for matches, duplicate fingerprints and evidence-backed cases — autopilot or manual."
     },
     "caseDetail": {
       "title": "Case Details — Evidence Graph, Hypotheses & Timeline",
-      "description": "Investigate a case with its evidence graph, threads, chronology and case file. Link inquiry watches, pull matches, add hypotheses and capture a conclusion — or let the AI harness run on the case.",
+      "description": "Investigate a case with its evidence graph, threads, chronology and case file. Link watches, pull matches, add hypotheses and capture a conclusion — or let the AI harness run on the case.",
       "ogTitle": "Case Details — Evidence & Hypotheses | Classifyre",
-      "ogDescription": "Evidence graph, linked inquiry watches, hypotheses and activity timeline for one investigation case.",
+      "ogDescription": "Evidence graph, linked watches, hypotheses and activity timeline for one investigation case.",
       "titleWithEntity": "{{name}} — Case Details",
-      "descriptionWithEntity": "{{name}} — evidence graph, hypotheses, linked inquiry watches and activity timeline."
+      "descriptionWithEntity": "{{name}} — evidence graph, hypotheses, linked watches and activity timeline."
     },
     "inquiryDetail": {
-      "title": "Inquiry Watch Details — Saved Query, Matches & Linked Cases",
-      "description": "A saved inquiry watch that watches all findings matching its filters. Review live matches, see cases it drives, rescan for new hits and pull findings into a case as evidence.",
-      "ogTitle": "Inquiry Watch Details — Matches & Cases | Classifyre",
+      "title": "Watch Details — Saved Question, Matches & Linked Cases",
+      "description": "A saved question that follows all findings matching its filters. Review live matches, see cases it drives, rescan for new hits and pull findings into a case as evidence.",
+      "ogTitle": "Watch Details — Matches & Cases | Classifyre",
       "ogDescription": "Live matches for a saved finding query — plus cases it drives and one-click evidence pull.",
-      "titleWithEntity": "{{name}} — Inquiry Watch Details",
+      "titleWithEntity": "{{name}} — Watch Details",
       "descriptionWithEntity": "{{name}} — live matches for this saved query and the cases it drives."
     },
     "inquiryNew": {
-      "title": "New Inquiry Watch — Create a Saved Finding Query",
-      "description": "Create a saved inquiry watch that watches all future findings matching its filters — by source, detector, type and value. Preview live matches before saving.",
-      "ogTitle": "New Inquiry Watch — Saved Finding Query | Classifyre",
+      "title": "New Watch — Save a Question over Your Findings",
+      "description": "Create a watch that follows all future findings matching its filters — by source, detector, type and value. Preview live matches before saving.",
+      "ogTitle": "New Watch — a Saved Question | Classifyre",
       "ogDescription": "Define a question that keeps answering — filters, preview and one-click case creation."
     },
     "caseNew": {
       "title": "Open a Case — Collect Evidence & Hypotheses",
-      "description": "Open a new investigation case. Add a title, description, severity and driving inquiry watches — pull their live matches as initial evidence or start empty and attach findings later.",
+      "description": "Open a new investigation case. Add a title, description, priority and driving watches — pull their live matches as initial evidence or start empty and attach findings later.",
       "ogTitle": "Open a Case — New Investigation | Classifyre",
-      "ogDescription": "Title, severity, inquiry watches and evidence — start a new investigation case."
+      "ogDescription": "Title, priority, watches and evidence — start a new investigation case."
     },
     "cases": {
-      "title": "Cases — Investigations & Inquiry Watches",
-      "description": "Manage investigations in one place: collect evidence on the case board and let inquiry watches bring new findings to you.",
+      "title": "Cases — Investigations & Watches",
+      "description": "Manage investigations in one place: collect evidence on the case board and let watches bring new findings to you.",
       "ogTitle": "Cases — Investigations | Classifyre",
-      "ogDescription": "Investigations with evidence on a case board, and inquiry watches."
+      "ogDescription": "Investigations with evidence on a case board, and watches."
     },
     "settings": {
       "title": "Settings — Workspace, Agents & AI Configuration",
@@ -6996,7 +6959,7 @@
     },
     "notifications": {
       "title": "Notifications — Alerts & System Signals",
-      "description": "All notifications for scans, findings, sources and system events — filtered by type and severity. Mark important, mark read and stay on top of critical signals.",
+      "description": "All notifications for scans, findings, sources and system events — filtered by type and priority. Mark important, mark read and stay on top of critical signals.",
       "ogTitle": "Notifications — Alerts & Signals | Classifyre",
       "ogDescription": "Scan, finding, source and system notifications — importance and read state at a glance."
     },
@@ -7108,8 +7071,8 @@
     }
   },
   "cohorts": {
-    "runTitle": "Cohort selection in this run",
-    "runDescription": "What each band of the connector's ctx.cohort() visited, and how many of those keys produced a new HIGH or CRITICAL finding. The platform shifts the next runs' split toward the productive bands.",
+    "runTitle": "Cohort selection in this scan",
+    "runDescription": "What each band of the connector's ctx.cohort() visited, and how many of those keys produced a new HIGH or CRITICAL finding. The platform shifts the next scans' split toward the productive bands.",
     "universe": "{{count}} keys in the universe",
     "bandColumn": "Band",
     "visited": "Visited",
@@ -7118,8 +7081,8 @@
     "weightUsed": "Share used",
     "exhausted": "pass complete",
     "sourceTitle": "Cohort selection",
-    "sourceDescription": "How the next run of this source splits its budget across the bands of each cohort it walks.",
-    "lastRun": "Last run: {{bands}}",
+    "sourceDescription": "How the next scan of this source splits its budget across the bands of each cohort it walks.",
+    "lastRun": "Last scan: {{bands}}",
     "band": {
       "newest": "Newest",
       "oldest": "Oldest",
@@ -7130,9 +7093,9 @@
       "fixed": "Fixed"
     },
     "reason": {
-      "no_history": "No runs measured yet: the connector's declared split is used.",
+      "no_history": "No scans measured yet: the connector's declared split is used.",
       "cold_start": "Collecting evidence: the declared split stands until every band has 200 visits.",
-      "measured": "Shifted toward the bands with the higher hit rate, at most 15 points a run, never below 10% per band.",
+      "measured": "Shifted toward the bands with the higher hit rate, at most 15 points a scan, never below 10% per band.",
       "fixed": "A fixed split set on the source."
     }
   },
@@ -7240,7 +7203,7 @@
       "lineRelated": "Related",
       "lineTogether": "Found on the same assets",
       "cards": "Cards",
-      "cardsHint": "The number is how many assets are about the concept. The bar's length compares it with the biggest concept; its colours are the severity of the findings behind it. An amber number is proposals waiting for review.",
+      "cardsHint": "The number is how many assets are about the concept. The bar's length compares it with the biggest concept; its colours are the priority of the findings behind it. An amber number is proposals waiting for review.",
       "freshness": "Coverage",
       "coverage": "{{share}} of {{findings}} open findings carry a meaning.",
       "built": "Built {{when}}",
@@ -7986,11 +7949,11 @@
   },
   "runnerLimits": {
     "title": "Scan limits",
-    "description": "How many scans this workspace runs and how many runs it keeps. A value saved here replaces the one set by the Helm chart or the all-in-one image, for this workspace only. Leave a field empty to follow the chart or image again.",
+    "description": "How many scans this workspace runs and how many scans it keeps. A value saved here replaces the one set by the Helm chart or the all-in-one image, for this workspace only. Leave a field empty to follow the chart or image again.",
     "maxConcurrentRunners": "Scans running at once",
     "maxConcurrentRunnersHint": "Most scans this workspace runs at once; further scans wait in the queue. It can only hold the workspace below the limit of the whole installation, never above it. 0 means no workspace limit.",
-    "maxRunnersPerSource": "Runs kept per source",
-    "maxRunnersPerSourceHint": "Finished runs kept for each source of this workspace; older ones are removed. 0 keeps everything.",
+    "maxRunnersPerSource": "Scans kept per source",
+    "maxRunnersPerSourceHint": "Finished scans kept for each source of this workspace; older ones are removed. 0 keeps everything.",
     "followsDeployment": "Following the chart or image: {{value}}",
     "overridden": "Set here (chart or image: {{value}})",
     "cappedByInstallation": "The installation-wide limit is lower, so {{value}} applies.",
@@ -8330,7 +8293,7 @@
         "timeliness": "Timeliness",
         "uniqueness": "Uniqueness"
       },
-      "severity": "Severity when failing",
+      "severity": "Priority when failing",
       "name": "Name",
       "suggest": {
         "rowCount": "Table is not empty",
@@ -8416,11 +8379,11 @@
       },
       "fail": {
         "title": "Fails: a finding",
-        "body": "A failing check opens one QUALITY finding at its severity and tells the owner and stewards. A check that could not be measured changes nothing."
+        "body": "A failing check opens one QUALITY finding at its priority and tells the owner and stewards. A check that could not be measured changes nothing."
       },
       "recover": {
         "title": "Passes: resolved",
-        "body": "When it passes again its finding resolves by itself. The score is the checks passing, weighted by severity."
+        "body": "When it passes again its finding resolves by itself. The score is the checks passing, weighted by priority."
       }
     },
     "qualityBuilder": {

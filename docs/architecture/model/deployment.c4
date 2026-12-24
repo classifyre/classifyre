@@ -1,0 +1,109 @@
+// Two supported deployments of the same images (ADR 0009).
+// `helm` names chart templates, `s6` names services of the all-in-one image;
+// scripts/check-architecture.mjs compares both with the files.
+deployment {
+  cluster kubernetes 'Kubernetes (Helm chart)' {
+    description '''The production deployment. Chart: `helm/classifyre`. Defaults are in brackets.'''
+
+    platform ingress 'Ingress' {
+      description '''`/` and `/socket.io` go to web, `/api` and `/mcp` straight to the API. SQL has its own TCP entry.'''
+      technology 'Ingress controller'
+    }
+    workload webPods 'Web (2-10 pods)' {
+      metadata { helm 'deployment-web.yaml' }
+      instanceOf classifyre.web
+    }
+    workload apiPods 'API (2-10 pods)' {
+      metadata { helm 'deployment-api.yaml' }
+      instanceOf classifyre.api
+    }
+    workload workerPods 'Worker (1 pod, scaling off)' {
+      metadata { helm 'deployment-worker.yaml' }
+      instanceOf classifyre.worker
+    }
+    workload sqlPods 'SQL gateway (1 pod, scaling off)' {
+      metadata { helm 'deployment-sql-gateway.yaml' }
+      instanceOf classifyre.sqlGateway
+      instanceOf classifyre.catalogPg
+    }
+    workload queryPods 'Query worker (1-5 pods)' {
+      metadata { helm 'deployment-query-worker.yaml' }
+      instanceOf classifyre.queryWorker
+    }
+    workload jobs 'CLI jobs (one pod each)' {
+      description 'Built by the API from a template in a ConfigMap and deleted when done.'
+      technology 'Kubernetes Job'
+      instanceOf classifyre.cliJob
+    }
+    workload cache 'Package cache' {
+      description 'A volume, and a nightly CronJob that keeps it small.'
+      metadata { helm 'api-cli-cache-prune-cronjob.yaml' }
+      instanceOf classifyre.packageCache
+    }
+    workload iamPod 'Identity server (1 pod)' {
+      metadata { helm 'iam-deployment.yaml' }
+      instanceOf classifyre.iam
+    }
+    workload iamSetup 'Identity setup' {
+      description 'Runs on install and upgrade: realm, clients, theme.'
+      technology 'Kubernetes Job'
+      metadata { helm 'iam-setup-job.yaml' }
+    }
+    workload database 'PostgreSQL (one of three)' {
+      description 'External or CloudNativePG for production. Embedded: one pod, no replication, for trials.'
+      metadata { helm 'cnpg-cluster.yaml, postgres-embedded.yaml' }
+      instanceOf classifyre.postgres
+    }
+
+    ingress -> webPods.web 'HTTP'
+    ingress -> apiPods.api 'HTTP'
+    iamSetup -> iamPod.iam 'Configures'
+  }
+
+  host allInOne 'All-in-one container (Docker)' {
+    description '''Everything in one container for trials and small installations. Image: `docker/`. Processes are run by s6; one volume holds all data.'''
+
+    process caddy 'Caddy :3000' {
+      description '''The only HTTP port. Same routes as the ingresses, but `/socket.io` goes straight to the API.'''
+      metadata { s6 'caddy' }
+    }
+    process webProcess 'Web :3100' {
+      metadata { s6 'web' }
+      instanceOf classifyre.web
+    }
+    process apiProcess 'API process :8000, SQL :5433' {
+      description '''`SERVICE_ROLE=all`: API, worker and SQL gateway in one process. CLI jobs are its subprocesses.'''
+      metadata { s6 'api' }
+      instanceOf classifyre.api
+      instanceOf classifyre.worker
+      instanceOf classifyre.sqlGateway
+      process subprocesses 'Subprocesses' {
+        instanceOf classifyre.cliJob
+      }
+    }
+    process queryProcess 'Query worker :8090' {
+      metadata { s6 'query-worker' }
+      instanceOf classifyre.queryWorker
+    }
+    process catalogProcess 'Catalogue PostgreSQL' {
+      metadata { s6 'sql-catalog-pg' }
+      instanceOf classifyre.catalogPg
+    }
+    process iamProcess 'Identity server :8180' {
+      metadata { s6 'iam' }
+      instanceOf classifyre.iam
+    }
+    process setup 'One-time setup' {
+      description 'Realm setup and the first tenant and workspace.'
+      metadata { s6 'iam-setup, bootstrap' }
+    }
+    process postgresProcess 'PostgreSQL :5432' {
+      description '''Listens inside the container only. An external `DATABASE_URL` replaces it.'''
+      metadata { s6 'postgres' }
+      instanceOf classifyre.postgres
+    }
+
+    caddy -> webProcess.web 'HTTP'
+    caddy -> apiProcess.api 'HTTP'
+  }
+}

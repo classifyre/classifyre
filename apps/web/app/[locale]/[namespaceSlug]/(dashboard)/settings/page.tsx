@@ -64,6 +64,7 @@ import { NotificationAudiencesCard } from "@/components/access/notification-audi
 import { PublicWorkspaceCard } from "@/components/access/public-workspace-card";
 import { useCan, useMe } from "@/hooks/use-me";
 import { WorkspaceDetailsCard } from "@/components/namespace/workspace-details-card";
+import { PageHeading } from "@/components/page-title";
 
 type SettingsDraft = {
   language: InstanceSettingsResponseDtoLanguageEnum;
@@ -234,9 +235,9 @@ function WorkspaceSettings() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Settings className="size-7" />
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("settings.title")}
-            </h1>
+            </PageHeading>
           </div>
           <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
             {saving

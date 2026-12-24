@@ -11,7 +11,7 @@ takes from "a finding somewhere in a scan" to "part of a case conclusion."
 
 ```mermaid
 graph LR
-    Findings["Ranked findings"] --> Inquiries["Inquiries<br/>standing questions"]
+    Findings["Ranked findings"] --> Inquiries["Watches<br/>standing questions"]
     Inquiries --> Case["Case"]
     Findings --> Case
     Case --> Leads["Leads<br/>triage queue"]
@@ -22,19 +22,19 @@ graph LR
 
 ---
 
-## Inquiries: standing questions
+## Watches: standing questions
 
-An **inquiry** is a saved question over findings — for example, *"are
+A **watch** is a saved question over findings — for example, *"are
 credentials leaking through build logs?"* Once created, it keeps watching:
 every new scan is checked against it, and it surfaces new matches as they
-appear, so you never have to re-ask the same question by hand. An inquiry can
+appear, so you never have to re-ask the same question by hand. A watch can
 feed one or more cases, pulling its current matches in as a starting point.
 
 ## Cases: where the work happens
 
 A **case** is the investigation case file. It holds the **evidence** you've
 gathered, the discussion around it, and ultimately a written **conclusion**.
-Cases can start from an inquiry, from a confirmed duplicate (see
+Cases can start from a watch, from a confirmed duplicate (see
 [Connections & Duplicates](/how-it-works/duplicates-and-similarity/)), or
 from scratch.
 
@@ -43,9 +43,9 @@ from scratch.
 A **lead** is a *candidate* — something that might belong in the case, but
 hasn't been confirmed. Leads come from a few places: documents the duplicates
 engine pairs with evidence you already have (copies, or files sharing its key
-values), high-importance answers of a linked inquiry, findings that look like
+values), high-importance answers of a linked watch, findings that look like
 close neighbours of your evidence, or a suggestion from an AI agent. The case
-refreshes its own leads whenever its evidence or inquiries change. A lead is
+refreshes its own leads whenever its evidence or watches change. A lead is
 never treated as evidence on its own — it sits in a queue until a person makes
 a call. On the case board they live in the
 [Leads panel](/investigations/cases/leads/).
@@ -53,7 +53,7 @@ a call. On the case board they live in the
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Proposed: Suggested by the case,<br/>an inquiry, or an agent
+    [*] --> Proposed: Suggested by the case,<br/>a watch, or an agent
     Proposed --> Accepted: You confirm it belongs
     Proposed --> Dismissed: You rule it out
     Accepted --> [*]
@@ -92,7 +92,7 @@ can explain.
 ## Conclusion: closing the loop
 
 When the picture is clear, you close the case with a written **conclusion** —
-the answer the investigation reached. Closing archives the inquiries that were
+the answer the investigation reached. Closing archives the watches that were
 feeding it, and the conclusion is recorded permanently. A closed case can
 always be reopened if new evidence surfaces later.
 

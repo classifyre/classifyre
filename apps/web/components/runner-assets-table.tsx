@@ -15,7 +15,7 @@ import {
   SearchRunnerAssetsSortByEnum,
   SearchRunnerAssetsSortOrderEnum,
 } from "@workspace/api-client";
-import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
+import { findingSeverityColor } from "@workspace/ui/lib/finding-severity";
 import {
   Button,
   EmptyState,
@@ -132,14 +132,6 @@ function formatEnumLabel(value: string) {
     .join(" ");
 }
 
-function severityColor(severity: string) {
-  const key =
-    severity.toUpperCase() as keyof typeof FINDING_SEVERITY_COLOR_BY_ENUM;
-  return (
-    FINDING_SEVERITY_COLOR_BY_ENUM[key] ?? FINDING_SEVERITY_COLOR_BY_ENUM.INFO
-  );
-}
-
 function getHighestSeverityFromMap(
   bySeverity: Record<string, number> | null | undefined,
 ): string | null {
@@ -177,14 +169,14 @@ function SeverityBreakdown({
           key={sev}
           className="inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.06em]"
           style={{
-            color: severityColor(sev),
-            borderColor: `${severityColor(sev)}55`,
-            backgroundColor: `${severityColor(sev)}10`,
+            color: findingSeverityColor(sev),
+            borderColor: `${findingSeverityColor(sev)}55`,
+            backgroundColor: `${findingSeverityColor(sev)}10`,
           }}
         >
           <span
             className="h-1.5 w-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: severityColor(sev) }}
+            style={{ backgroundColor: findingSeverityColor(sev) }}
           />
           {count} {sev.toLowerCase()}
         </span>
@@ -271,7 +263,7 @@ function DetectorBreakdown({
               <span
                 key={sev}
                 className="tabular-nums text-[10px]"
-                style={{ color: severityColor(sev) }}
+                style={{ color: findingSeverityColor(sev) }}
               >
                 {count} {sev.toLowerCase().slice(0, 3)}
               </span>
@@ -368,7 +360,7 @@ export function RunnerAssetsTable({
       } catch (err) {
         if (!active) return;
         setError(
-          err instanceof Error ? err.message : "Failed to load runner assets",
+          err instanceof Error ? err.message : "Failed to load the assets of this scan",
         );
         setData({ items: [], total: 0, skip: 0, limit: resolvedPageSize });
       } finally {
@@ -721,7 +713,7 @@ function RunnerAssetRow({
               totalFindings > 0
                 ? {
                     color: highestSeverity
-                      ? severityColor(highestSeverity)
+                      ? findingSeverityColor(highestSeverity)
                       : undefined,
                   }
                 : { color: "var(--muted-foreground)" }

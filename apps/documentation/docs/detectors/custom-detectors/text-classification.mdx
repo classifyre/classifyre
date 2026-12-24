@@ -11,7 +11,7 @@ import { Separator } from "@workspace/ui/components/separator";
 
 <Badge>Text · HuggingFace · Fine-tuned</Badge>
 
-The Text Classification detector runs any HuggingFace `text-classification` pipeline model on asset content. You control the model checkpoint, confidence threshold, and a severity map that translates predicted labels into finding severity levels.
+The Text Classification detector runs any HuggingFace `text-classification` pipeline model on asset content. You control the model checkpoint, confidence threshold, and a priority map that translates predicted labels into finding priority levels.
 
 <Separator className="my-6" />
 
@@ -25,7 +25,7 @@ The Text Classification detector runs any HuggingFace `text-classification` pipe
 
 ## How it works
 
-At scan time, Classifyre loads the specified HuggingFace model (either from the Hub or a local path) and runs the `text-classification` pipeline on the asset content. The top-k predicted labels above the `confidence_threshold` become findings. The `severity_map` translates specific label names to severity levels; unmatched labels fall back to the `severity` default.
+At scan time, Classifyre loads the specified HuggingFace model (either from the Hub or a local path) and runs the `text-classification` pipeline on the asset content. The top-k predicted labels above the `confidence_threshold` become findings. The `severity_map` translates specific label names to priority levels; unmatched labels fall back to the `severity` default.
 
 For long documents, set `chunk_size` to split the text before classification. Each chunk is scored independently; findings reference the originating chunk position.
 

@@ -38,7 +38,7 @@ Each custom detector runs one of seven detection engines, or your own Python as 
 | **Decision Detector**    | Text     | Decision model (via provider) | Yes/no, pick-one and scale questions, answered with a probability |
 | **Text Classification**  | Text     | Fine-tuned HF model       | Spam, toxicity, sentiment, topic labels           |
 | **Image Classification** | Image    | Fine-tuned HF model       | NSFW, content moderation, custom image categories |
-| **Object Detection**     | Image    | Object-detection HF model | Bounding-box localisation, label-based severity   |
+| **Object Detection**     | Image    | Object-detection HF model | Bounding-box localisation, label-based priority   |
 | **Code detector**        | Any      | No (bring your own)       | Checks and rules: totals, lists, co-occurrence    |
 | **Tag**                  | —        | No                        | Recording a fact the source system already holds  |
 
@@ -54,7 +54,7 @@ Each custom detector runs one of seven detection engines, or your own Python as 
 
 **Use Text or Image Classification** when you have a specific HuggingFace model already suited to your task. You get full control over the model checkpoint, device, and confidence threshold.
 
-**Use Object Detection** when you need to locate objects in images with bounding boxes and map specific labels to severity levels.
+**Use Object Detection** when you need to locate objects in images with bounding boxes and map specific labels to priority levels.
 
 **Use a [code detector](/detectors/custom-detectors/code/)** when the rule is a *check* no pattern or model expresses: a total that must equal the sum of its parts, a name on a sanctions list, an IBAN next to a diagnosis, a metadata value past a threshold, a checksummed national ID, or scores from a model you trained yourself. You write `detect(asset, ctx)` in Python; it reads rows, text, bytes and metadata, and every finding carries a location and a stable identity.
 
@@ -157,7 +157,7 @@ means every column). They are fields of the detector, not of its pipeline schema
 
 ### Before you turn it on
 
-- **Any open finding counts, whatever its label or severity.** A classifier that
+- **Any open finding counts, whatever its label or priority.** A classifier that
   labels everything (*positive* or *negative*) would protect every table it reads.
   Report only what needs protecting: let an AI detector return no label, set a
   decision answer to *No finding*, or raise the confidence threshold.

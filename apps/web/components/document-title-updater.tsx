@@ -5,67 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslation } from "@/hooks/use-translation";
 import { useOptionalNamespace } from "@/components/namespace-provider";
 import { stripLocalePrefix } from "@/lib/locale-detection";
-
-const ROUTE_TITLE_KEYS: Record<string, string> = {
-  "/dashboard": "dashboard.title",
-  "/findings": "findings.title",
-  "/assets": "nav.assets",
-  "/sources": "sources.title",
-  "/sources/new": "sources.new.title",
-  "/detectors": "detectors.title",
-  "/detectors/new": "detectors.new.title",
-  "/scans": "scans.title",
-  "/notifications": "notifications.title",
-  "/settings": "settings.title",
-  "/cases": "nav.cases",
-  "/cases/new": "cases.page.newCase",
-  "/cases/new/investigation": "cases.page.newCase",
-  "/cases/inquiries/new": "investigations.page.newInquiry",
-  "/glossary": "glossary.title",
-  "/workflows": "workflows.title",
-};
-
-function getTitleKey(pathname: string): string | null {
-  // Exact match first
-  if (ROUTE_TITLE_KEYS[pathname]) {
-    return ROUTE_TITLE_KEYS[pathname];
-  }
-
-  // Dynamic routes
-  if (pathname.startsWith("/sources/") && pathname.endsWith("/edit")) {
-    return "sources.editSource";
-  }
-  if (
-    pathname.startsWith("/sources/") &&
-    !pathname.endsWith("/new") &&
-    !pathname.endsWith("/edit")
-  ) {
-    return "sources.detail.title";
-  }
-  if (pathname.startsWith("/assets/")) {
-    return "assets.detail.title";
-  }
-  if (pathname.startsWith("/findings/")) {
-    return "findings.detail.title";
-  }
-  if (pathname.startsWith("/scans/")) {
-    return "scans.detail.title";
-  }
-  if (pathname.startsWith("/workflows/")) {
-    return "workflows.title";
-  }
-  if (pathname.startsWith("/detectors/")) {
-    return "detectors.detail.title";
-  }
-  if (pathname.startsWith("/settings/agents")) {
-    return "nav.agents";
-  }
-  if (pathname.startsWith("/cases/")) {
-    return "nav.cases";
-  }
-
-  return null;
-}
+import { routeTitleKey } from "@/lib/route-titles";
 
 const EntityTitleContext = React.createContext<
   ((name: string | null) => void) | null
@@ -167,13 +107,13 @@ export function DocumentTitleUpdater({
       ? "/" + rest.split("/").filter(Boolean).slice(1).join("/")
       : rest;
 
-    const key = getTitleKey(appPath);
+    const key = routeTitleKey(appPath);
     if (!key) {
       return;
     }
 
     const pageTitle =
-      view?.title ?? entityName ?? t(key as Parameters<typeof t>[0]);
+      view?.title ?? entityName ?? t(key);
     const appName = t("app.name");
     const desired = workspaceName
       ? `${pageTitle} - ${workspaceName} | ${appName}`

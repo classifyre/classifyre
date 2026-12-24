@@ -36,7 +36,7 @@ step, and a pink frame groups the exfiltration path.
 | On the board | What it is | Learn more |
 |---|---|---|
 | **Evidence** | An asset you added to the case (a file, an email, a table, a page), drawn as a square with its kind icon and a lime frame | [Evidence & findings](/investigations/cases/evidence/) |
-| **Findings** | What the detectors found in that asset, as small squares in their severity colour | [Evidence & findings](/investigations/cases/evidence/) |
+| **Findings** | What the detectors found in that asset, as small squares in their priority colour | [Evidence & findings](/investigations/cases/evidence/) |
 | **Lines** | How two things relate: lineage and references the platform found, links you drew, and the stance of a hypothesis | [Lines & links](/investigations/cases/links/) |
 | **Hypotheses** | Cards stating what you think happened, with a verdict, a confidence and the evidence for and against | [Hypotheses & threads](/investigations/cases/hypothesis/) |
 | **Hypothesis rules** | A watch's answers handed to a hypothesis as supporting, contradicting or neutral, landing next to it on the board | [Hypothesis rules](/investigations/cases/hypothesis-rules/) |
@@ -55,14 +55,14 @@ which tool to reach for when, see [Use cases](/investigations/cases/use-cases/).
 
 A case can start in three places, depending on where the work begins:
 
-1. **From an inquiry.** Open a case straight from an
-   [inquiry](/investigations/inquiry/). The inquiry becomes a *watch* that
+1. **From a watch.** Open a case straight from a
+   [watch](/investigations/inquiry/). The watch then
    feeds the case, and its current matches arrive as starting evidence.
 2. **From an asset and its [duplicates](/duplicates/).** Right-click it in
    [Explore](/how-it-works/explore/) and add it to a new case; the case then
    suggests the documents that look like it.
 3. **From scratch.** Start a blank case, then add evidence from the board, or
-   link one or more inquiries to seed it with their matches.
+   link one or more watches to seed it with their matches.
 
 An empty board offers the three quickest ways in: **Link a watch**, **Add
 evidence** and **Add a note**.
@@ -73,7 +73,7 @@ evidence** and **Add a note**.
 
 The case list marks every case holding [escalated](/investigations/cases/escalation/)
 findings with a **▲ n escalated** badge next to its title, in the colour of
-high severity. Hover the badge for when the last escalation happened. An
+high priority. Hover the badge for when the last escalation happened. An
 escalation also counts as a change to its case, so it moves up the list.
 
 ---
@@ -99,7 +99,7 @@ stateDiagram-v2
 | **Closed** | A conclusion is written and the investigation is complete |
 | **Archived** | No longer active, kept for the record |
 
-The status and the case's severity are shown next to its name at the top of
+The status and the case's priority are shown next to its name at the top of
 the board.
 
 ---
@@ -129,7 +129,7 @@ Close a case from the **Case file** panel or the board's **More** menu
 (**Close case…**). Closing asks for a written **conclusion**: the answer the
 investigation reached. When you close it:
 
-- its linked inquiries are archived, so they stop feeding it new matches;
+- its linked watches are archived, so they stop feeding it new matches;
 - the conclusion is recorded in the [timeline](/investigations/cases/timeline/);
 - a **snapshot** of the board is taken, so the picture at the moment of closing
   is kept exactly as it was;

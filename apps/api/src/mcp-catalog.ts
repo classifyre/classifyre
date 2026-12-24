@@ -162,9 +162,9 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
   },
   {
     id: 'inquiries',
-    title: 'Inquiries',
+    title: 'Watches',
     description:
-      'Create and manage saved questions — standing finding queries that surface new matches over time.',
+      'Create and manage watches — standing finding queries that surface new matches over time.',
     toolNames: [
       'list_inquiries',
       'get_inquiry',

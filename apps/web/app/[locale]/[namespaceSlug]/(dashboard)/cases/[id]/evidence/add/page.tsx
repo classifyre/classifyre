@@ -10,6 +10,7 @@ import { api, type CaseResponseDto } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components/button";
 import { FindingsTable, type FindingSelection } from "@/components/findings-table";
 import { useTranslation } from "@/hooks/use-translation";
+import { PageHeading } from "@/components/page-title";
 
 /**
  * Dedicated page for attaching findings to a case as evidence. Reuses the full
@@ -92,9 +93,9 @@ function AddCaseEvidencePageInner() {
         </Button>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-serif text-2xl font-black uppercase tracking-[0.03em]">
+            <PageHeading>
               {t("investigations.addEvidence.title")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
               {caseData ? (
                 <>

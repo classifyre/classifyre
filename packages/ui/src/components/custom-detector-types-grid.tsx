@@ -89,8 +89,8 @@ const DETECTOR_DATA: Record<
     title: "Text Classification",
     tagline: "Fine-tuned HuggingFace classifier",
     description:
-      "Run any HuggingFace text-classification model. Map predicted labels to severity levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
-    tags: ["Classification", "Confidence threshold", "Severity map"],
+      "Run any HuggingFace text-classification model. Map predicted labels to priority levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
+    tags: ["Classification", "Confidence threshold", "Priority map"],
     slug: "text-classification",
   },
   image_classification: {
@@ -105,8 +105,8 @@ const DETECTOR_DATA: Record<
     title: "Object Detection",
     tagline: "Locate and label objects in images",
     description:
-      "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based severity mapping.",
-    tags: ["Bounding boxes", "Object labels", "Severity map"],
+      "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based priority mapping.",
+    tags: ["Bounding boxes", "Object labels", "Priority map"],
     slug: "object-detection",
   },
   custom_detector: {

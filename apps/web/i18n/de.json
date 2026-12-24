@@ -297,18 +297,14 @@
     "dashboard": "Dashboard",
     "explore": "Erkunden",
     "findings": "Befunde",
-    "assets": "Assets entdecken",
+    "assets": "Assets",
     "query": "Daten abfragen",
     "sources": "Quellen",
     "detectors": "Custom-Detektoren",
     "cases": "Fälle",
     "investigations": "Ermittlungen",
     "glossary": "Entitäten & Glossar",
-    "scans": "Scans",
-    "operations": "Operationen",
-    "settings": "Einstellungen",
     "documentation": "Dokumentation",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Erkenntnisse",
       "casework": "Fallarbeit",
@@ -610,7 +606,7 @@
         "evidence": "Belege",
         "bindings": "Bindungen",
         "activity": "Verlauf",
-        "usage": "Fälle & Watches",
+        "usage": "Fälle & Beobachtungen",
         "entity": "Erwähnungen"
       },
       "noDefinition": "Noch keine Definition.",
@@ -661,7 +657,7 @@
       "method": "Methode",
       "via": "Über",
       "support": "Stützung",
-      "severity": "Schweregrad",
+      "severity": "Priorität",
       "page": "{{from}}–{{to}} von {{total}}"
     },
     "bindings": {
@@ -692,7 +688,7 @@
       "pattern": "Muster",
       "tests": "{{count}} erzeugte Tests",
       "existing": "Bereits erzeugt: {{names}}",
-      "severity": "Schweregrad",
+      "severity": "Priorität",
       "create": "Detektor erstellen",
       "created": "Detektor erstellt und gebunden",
       "failed": "Detektor konnte nicht erstellt werden",
@@ -734,7 +730,7 @@
         "findings": "Funde",
         "bindings": "Bindungen",
         "cases": "Fälle",
-        "watches": "Watches"
+        "watches": "Beobachtungen"
       },
       "unusedHint": "Noch ist nichts mit diesem Begriff verknüpft. Binden Sie unter „Bindungen“ eine Detektor-Ausgabe oder ein Metadatenfeld daran, oder nutzen Sie „Im Text finden“ — die Verknüpfungen entstehen ohne erneuten Scan.",
       "cases": "Fälle",
@@ -742,10 +738,10 @@
       "noCasesHint": "Ein Fall erscheint hier, wenn seine Belege mit dem Begriff verknüpft sind oder der Fall selbst auf dem Board damit verknüpft wurde.",
       "about": "handelt von diesem Begriff",
       "caseAssets": "{{count}} Beleg-Asset(s)",
-      "watches": "Watches",
+      "watches": "Beobachtungen",
       "watchThis": "Diesen Begriff beobachten",
-      "noWatches": "Kein Watch folgt diesem Begriff",
-      "noWatchesHint": "Ein Watch auf diesen Begriff meldet nach jedem Scan neue Funde, die ihn belegen.",
+      "noWatches": "Keine Beobachtung folgt diesem Begriff",
+      "noWatchesHint": "Eine Beobachtung zu diesem Begriff meldet nach jedem Scan neue Funde, die ihn belegen.",
       "watchMatches": "{{count}} Treffer"
     }
   },
@@ -873,7 +869,7 @@
     },
     "cleanup": {
       "title": "Speicher & Bereinigung",
-      "description": "Wie viel Speicher dieser Arbeitsbereich belegt, und ein sicherer Weg, ihn zurückzugewinnen. Die Untersuchung selbst — Quellen, Befunde, Assets, Fälle, Anfrage-Beobachtungen, Glossar — wird gemessen, aber hier nie gelöscht.",
+      "description": "Wie viel Speicher dieser Arbeitsbereich belegt, und ein sicherer Weg, ihn zurückzugewinnen. Die Untersuchung selbst — Quellen, Befunde, Assets, Fälle, Beobachtungen, Glossar — wird gemessen, aber hier nie gelöscht.",
       "totalData": "{{size}} Arbeitsbereichsdaten",
       "totalQueues": "{{size}} abgeschlossene Queue-Jobs",
       "colDataset": "Datensatz",
@@ -925,7 +921,7 @@
           "desc": "Fallakten mit Spuren, Threads, Nachweislinks und Hypothesen."
         },
         "inquiries": {
-          "name": "Anfrage-Beobachtungen",
+          "name": "Beobachtungen",
           "desc": "Gespeicherte Untersuchungsfragen."
         },
         "glossary": {
@@ -934,8 +930,8 @@
         },
         "scans": {
           "name": "Scan-Verlauf",
-          "desc": "Abgeschlossene Scan-Läufe, Asset-Snapshots pro Lauf und Logdateien. Ausstehende und laufende Scans werden übersprungen.",
-          "destructive": "Abgeschlossene Läufe werden endgültig entfernt und können nicht wiederhergestellt werden. Assets verlieren ihre „Zuletzt-gesehen-von“-Verknüpfung; Fundstellen behalten die Lauf-ID als reinen Text."
+          "desc": "Abgeschlossene Scans, Asset-Snapshots pro Scan und Logdateien. Ausstehende und laufende Scans werden übersprungen.",
+          "destructive": "Abgeschlossene Scans werden endgültig entfernt und können nicht wiederhergestellt werden. Assets verlieren ihre „Zuletzt-gesehen-von“-Verknüpfung; Fundstellen behalten die Scan-ID als reinen Text."
         },
         "duplicates": {
           "name": "Duplikat-Artefakte",
@@ -1059,17 +1055,17 @@
     "autopilot": {
       "subtitle": "Ermittlungs-Autopilot",
       "title": "Autopilot",
-      "description": "Autonome KI-Agenten, die nach jedem Scan Anfrage-Beobachtungen und Ermittlungsfälle verwalten. Alle Aktionen werden der KI zugeordnet und vollständig protokolliert.",
-      "inquiryEnable": "Automatische Anfragenverwaltung",
-      "inquiryEnableDesc": "Nach jedem Scan prüft die KI neue Funde, erstellt oder erweitert Anfragen, vermeidet Duplikate und signalisiert, wenn ein Fall angebracht ist.",
+      "description": "Autonome KI-Agenten, die nach jedem Scan Beobachtungen und Ermittlungsfälle verwalten. Alle Aktionen werden der KI zugeordnet und vollständig protokolliert.",
+      "inquiryEnable": "Automatische Verwaltung der Beobachtungen",
+      "inquiryEnableDesc": "Nach jedem Scan prüft die KI neue Funde, erstellt oder erweitert Beobachtungen, vermeidet Duplikate und signalisiert, wenn ein Fall angebracht ist.",
       "inquiryDesired": "Was gewünscht ist",
       "inquiryDesiredPlaceholder": "Beschreiben Sie, worauf sich die KI konzentrieren soll, z. B. geleakte Zugangsdaten in Kundenbereichen, PII in öffentlichen Dokumenten…",
       "inquirySearchable": "Was durchsuchbar ist",
       "inquirySearchablePlaceholder": "Beschreiben Sie, welche Daten vorhanden und relevant sind, z. B. Confluence-Bereiche mit API-Doku, Jira-Projekte mit Support-Tickets…",
       "caseEnable": "Vollständige Fallverwaltung",
-      "caseEnableDesc": "Die KI erstellt und entwickelt Ermittlungsfälle aus Anfrage-Beobachtungen: Hypothesen, Beweise, Funde, Notizen, Kanten und Statusänderungen.",
+      "caseEnableDesc": "Die KI erstellt und entwickelt Ermittlungsfälle aus Beobachtungen: Hypothesen, Beweise, Funde, Notizen, Kanten und Statusänderungen.",
       "caseGuidance": "Fall-Leitlinien",
-      "caseGuidancePlaceholder": "Zusätzliche Anweisungen für die Fallverwaltung, z. B. Schweregrad-Konventionen, wann ein Fall geschlossen wird, Namensregeln…",
+      "caseGuidancePlaceholder": "Zusätzliche Anweisungen für die Fallverwaltung, z. B. Konventionen für Prioritäten, wann ein Fall geschlossen wird, Namensregeln…",
       "enabledToast": "Autopilot-Einstellung gespeichert",
       "guidanceSaved": "Leitlinien gespeichert",
       "requiresAi": "Weisen Sie einen Harness-Anbieter zu, um den Autopiloten zu nutzen.",
@@ -1301,17 +1297,10 @@
       "disabledNoS3": "Datei-Uploads sind deaktiviert, da kein S3-kompatibler Objektspeicher konfiguriert ist. Konfigurieren Sie objectStorage in Ihrem Deployment, um Uploads zu aktivieren.",
       "disabledLocalUnwritable": "Datei-Uploads sind deaktiviert, da das Upload-Speicherverzeichnis nicht beschreibbar ist. Prüfen Sie die Volume-Berechtigungen des Containers oder konfigurieren Sie einen S3-kompatiblen Objektspeicher."
     },
-    "totalSources": "Quellen gesamt",
-    "connectedSources": "Verbundene Quellen",
-    "healthy": "Fehlerfrei",
-    "healthyDesc": "Quellen mit abgeschlossenem Status",
-    "errors": "Fehler",
-    "errorsDesc": "Quellen mit Fehlerstatus",
     "running": "Aktiv",
-    "runningDesc": "Aktuell laufende oder wartende Quellen",
     "searchPlaceholder": "Quellen suchen…",
     "sourceType": "Quellentyp",
-    "runnerStatus": "Ausführungsstatus",
+    "runnerStatus": "Scan-Status",
     "noSources": "Keine Quellen gefunden",
     "noSourcesHint": "Filter anpassen oder eine neue Quelle hinzufügen.",
     "loading": "Quellen werden geladen…",
@@ -1333,10 +1322,10 @@
     "columns": {
       "source": "Quelle",
       "type": "Typ",
-      "runner": "Ausführung",
-      "lastRunStats": "Letzte Ausführungsstatistik",
-      "lastRunStatsDesc": "Assets erstellt / aktualisiert · Befunde aus letztem Lauf",
-      "lastRun": "Letzter Lauf",
+      "runner": "Scan",
+      "lastRunStats": "Ergebnis des letzten Scans",
+      "lastRunStatsDesc": "Assets erstellt / aktualisiert · Befunde aus letztem Scan",
+      "lastRun": "Letzter Scan",
       "created": "Erstellt",
       "actions": "Aktionen"
     },
@@ -1350,7 +1339,7 @@
     "statusError": "Fehler",
     "statusStopped": "Gestoppt",
     "scheduleEnabled": "Zeitplan aktiv",
-    "findingsLatestRun": "Befunde aus letztem Lauf",
+    "findingsLatestRun": "Befunde aus letztem Scan",
     "noChanges": "Keine Änderungen",
     "never": "Nie",
     "updating": "Quellen werden aktualisiert…",
@@ -1402,18 +1391,18 @@
       "lastScan": "Letzter Scan",
       "notScannedYet": "Noch nicht gescannt",
       "lastScanStatus": "Letzter Scan-Status",
-      "lastRunDuration": "Dauer der letzten Ausführung",
-      "currentRun": "Aktueller Lauf",
-      "viewRun": "Lauf anzeigen",
-      "lastRunSummary": "Zusammenfassung letzter Lauf",
+      "lastRunDuration": "Dauer des letzten Scans",
+      "currentRun": "Aktueller Scan",
+      "viewRun": "Scan anzeigen",
+      "lastRunSummary": "Zusammenfassung des letzten Scans",
       "scheduleSection": "Zeitplan",
       "manualOnly": "Nur manuell",
       "requiredDetails": "Erforderliche Details",
       "requiredDetailsDesc": "Grundlegende Pflichtfelder für diese Quelle.",
       "noRequiredDetails": "Keine erforderlichen Details verfügbar.",
       "activeDetectors": "Aktive Detektoren",
-      "recentRunners": "Letzte Läufe",
-      "recentRunnersDesc": "Die letzten 3 Läufe für diese Quelle.",
+      "recentRunners": "Letzte Scans",
+      "recentRunnersDesc": "Die letzten 3 Scans dieser Quelle.",
       "notScannedMessage": "Diese Quelle wurde noch nicht gescannt.",
       "assetsLabel": "Assets",
       "lastScanTime": "Letzter Scan: {{relative}}",
@@ -1486,7 +1475,7 @@
       "files": "Dateien & Ordner",
       "filesDesc": "Was der Konnektor von der Festplatte liest",
       "packages": "Pakete",
-      "packagesDesc": "Python-Abhängigkeiten, vor dem Lauf installiert",
+      "packagesDesc": "Python-Abhängigkeiten, vor dem Scan installiert",
       "variables": "Variablen & Secrets",
       "variablesDesc": "Konfiguration, die das Notebook per Name liest",
       "notebook": "Notebook",
@@ -1558,23 +1547,17 @@
       "orderByDesc": "Spalte für Datumsreihenfolge (automatisch erkannt, wenn leer)",
       "rowsPerPage": "Zeilen pro Seite",
       "rowsPerPageDesc": "Datenbanken: Stichprobengröße (RANDOM/LATEST) oder Batchgröße (ALL). Dateien: Zeilen/Rows pro Detektorseite.",
-      "hintRandom2": "Wählt bei jedem Lauf eine zufällige Teilmenge aus",
+      "hintRandom2": "Wählt bei jedem Scan eine zufällige Teilmenge aus",
       "hintLatest2": "Ruft die zuletzt geänderten Elemente zuerst ab",
       "hintAll2": "Scannt jedes Element — bei großen Quellen mit Bedacht verwenden"
     },
-    "scanWizard": {
-      "title": "Neuen Scan erstellen",
-      "description": "Quelle auswählen und echten Scan starten",
-      "instruction": "Eine Quelle für den Lauf auswählen. Laufende Quellen sind gesperrt.",
-      "loading": "Quellen werden geladen...",
-      "noSources": "Keine Quellen verfügbar.",
-      "noSourcesHint": "Zuerst eine Quelle hinzufügen, bevor ein Scan erstellt wird.",
-      "starting": "Wird gestartet...",
-      "runScan": "Scan starten",
-      "selectSource": "{{name}} auswählen",
-      "fullRescan": "Vollständiger Neuscan",
-      "fullRescanHint": "Den Scan-Cache ignorieren und jedes Asset mit jedem Detektor erneut verarbeiten. Langsamer und teurer — sinnvoll, wenn die Ergebnisse von Grund auf neu aufgebaut werden sollen."
+    "tabs": {
+      "label": "Quellen und Scans",
+      "sourcesSub": "{{healthy}} fehlerfrei · {{errors}} mit Fehler · {{running}} aktiv",
+      "scansSub": "{{running}} aktiv · {{queued}} in Warteschlange · {{failed}} fehlgeschlagen"
     },
+    "fullRescan": "Vollständiger Neuscan",
+    "fullRescanHint": "Den Scan-Cache ignorieren und jedes Asset mit jedem Detektor erneut verarbeiten. Langsamer und teurer — sinnvoll, wenn die Ergebnisse von Grund auf neu aufgebaut werden sollen.",
     "purgeFindings": {
       "button": "Findings bereinigen",
       "title": "Alle Findings endgültig löschen?",
@@ -1700,7 +1683,7 @@
       "firstDetected": "Erstmals erkannt",
       "lastSeen": "Zuletzt gesehen {{relative}}",
       "historyEntries": "Verlaufseinträge",
-      "trackedAcrossRuns": "Über Läufe verfolgt",
+      "trackedAcrossRuns": "Über Scans verfolgt",
       "title": "Befunddetails",
       "detectedIssue": "Erkanntes Problem",
       "uncategorized": "Nicht kategorisiert",
@@ -1738,7 +1721,7 @@
       "couldntLoad": "Befund konnte nicht geladen werden.",
       "couldntFetch": "Befund konnte nicht abgerufen werden",
       "tryAgain": "Befund prüfen und erneut versuchen.",
-      "backToDiscovery": "Zurück zur Übersicht",
+      "backToDiscovery": "Zum Dashboard",
       "goBack": "Zurück",
       "loading": "Befunddetails werden geladen...",
       "similarFindings": {
@@ -1771,7 +1754,7 @@
     },
     "drawer": {
       "title": "Details",
-      "description": "Befundstatus, Schweregrad und Notizen prüfen und anpassen.",
+      "description": "Befundstatus, Priorität und Notizen prüfen und anpassen.",
       "closeAriaLabel": "Details schließen",
       "statusSectionLabel": "Status",
       "severitySectionLabel": "Priorität",
@@ -1909,7 +1892,7 @@
       "statusMixDesc": "Aufschlüsselung der Befundstatus für dieses Asset"
     },
     "searchSeverity": "Priorität suchen...",
-    "noSeveritiesFound": "Keine Schweregrade gefunden",
+    "noSeveritiesFound": "Keine Prioritäten gefunden",
     "searchDetectorTypes": "Erkennungstypen suchen...",
     "noDetectorTypesFound": "Keine Erkennungstypen gefunden",
     "searchStatuses": "Status suchen...",
@@ -2014,7 +1997,7 @@
       "notFound": "Asset nicht gefunden",
       "couldntLoad": "Asset konnte nicht geladen werden",
       "tryAgain": "Asset prüfen und erneut versuchen.",
-      "backToDiscovery": "Zurück zur Übersicht",
+      "backToDiscovery": "Zum Dashboard",
       "goBack": "Zurück",
       "loading": "Asset-Details werden geladen...",
       "openSource": "Quelle öffnen"
@@ -2276,7 +2259,7 @@
       "stepIdentity": "Identität",
       "stepIdentityDesc": "Name, Schlüssel und Beschreibung",
       "stepPatterns": "Muster",
-      "stepPatternsDesc": "Regex-Muster und Schweregrad",
+      "stepPatternsDesc": "Regex-Muster und Priorität",
       "stepTest": "Test",
       "stepTestDesc": "Muster an Beispieltext testen",
       "identityTitle": "Detektor-Identität",
@@ -2292,7 +2275,7 @@
       "patternsTitle": "Regex-Muster",
       "patternsCount": "{{count}} Muster",
       "noPatternsYet": "Noch keine Muster definiert",
-      "patternsHint": "Definieren Sie benannte Regex-Muster. Jedes Muster wird unabhängig abgeglichen und erzeugt Ergebnisse mit dem konfigurierten Schweregrad. Verwendet RE2-Syntax in Produktion.",
+      "patternsHint": "Definieren Sie benannte Regex-Muster. Jedes Muster wird unabhängig abgeglichen und erzeugt Ergebnisse mit der konfigurierten Priorität. Verwendet RE2-Syntax in Produktion.",
       "patternName": "Mustername",
       "patternNamePlaceholder": "z.B. bestell_id",
       "patternLabel": "Muster",
@@ -2443,12 +2426,12 @@
       "removeField": "Feld entfernen",
       "saving": "Wird gespeichert…",
       "validationProviderRequired": "KI-Anbieter auswählen",
-      "budgetTitle": "Laufbudget",
-      "budgetHint": "Wie viel eines Laufs dieser Detektor mit Fehlschlägen verbringen darf. Jeder Lauf stoppt ihn bereits nach einer Ablehnung, die kein Wiederholen behebt (Kontingent, ungültiger Schlüssel, Abrechnung), oder nach 10 Fehlschlägen in Folge. Übersprungene Assets behalten ihre Befunde und werden erneut geprüft, sobald der Detektor wieder funktioniert. Eine Budgetänderung löst keinen erneuten Scan aus.",
+      "budgetTitle": "Scan-Budget",
+      "budgetHint": "Wie viel eines Scans dieser Detektor mit Fehlschlägen verbringen darf. Jeder Scan stoppt ihn bereits nach einer Ablehnung, die kein Wiederholen behebt (Kontingent, ungültiger Schlüssel, Abrechnung), oder nach 10 Fehlschlägen in Folge. Übersprungene Assets behalten ihre Befunde und werden erneut geprüft, sobald der Detektor wieder funktioniert. Eine Budgetänderung löst keinen erneuten Scan aus.",
       "budgetMaxAttempts": "Versuche pro Asset",
       "budgetMaxAttemptsPlaceholder": "Standard der Installation",
       "budgetMaxConsecutiveFailures": "Stopp nach Fehlschlägen in Folge",
-      "budgetMaxWallClockSeconds": "Zeitbudget pro Lauf (Sekunden)",
+      "budgetMaxWallClockSeconds": "Zeitbudget pro Scan (Sekunden)",
       "budgetMaxWallClockSecondsPlaceholder": "kein Limit"
     },
     "decision": {
@@ -2656,8 +2639,8 @@
       "text_classification": {
         "title": "Text-Klassifizierung",
         "tagline": "Feinabgestimmter HuggingFace-Klassifikator",
-        "description": "Führe jedes HuggingFace Text-Klassifizierungsmodell aus. Ordne vorhergesagte Labels Schweregraden zu. Ideal für Spam-Erkennung, Toxizität, Sentiment und benutzerdefinierte Themenklassifikatoren.",
-        "tags": "Klassifizierung, Konfidenzschwelle, Schweregrad-Zuordnung"
+        "description": "Führe jedes HuggingFace Text-Klassifizierungsmodell aus. Ordne vorhergesagte Labels Prioritäten zu. Ideal für Spam-Erkennung, Toxizität, Sentiment und benutzerdefinierte Themenklassifikatoren.",
+        "tags": "Klassifizierung, Konfidenzschwelle, Prioritäts-Zuordnung"
       },
       "image_classification": {
         "title": "Bild-Klassifizierung",
@@ -2668,8 +2651,8 @@
       "object_detection": {
         "title": "Objekterkennung",
         "tagline": "Objekte in Bildern lokalisieren und labeln",
-        "description": "Führe jedes HuggingFace Objekterkennungsmodell auf Bildern aus. Befunde enthalten Begrenzungsrahmen, Konfidenzwerte und label-basierte Schweregrad-Zuordnung.",
-        "tags": "Begrenzungsrahmen, Objekt-Labels, Schweregrad-Zuordnung"
+        "description": "Führe jedes HuggingFace Objekterkennungsmodell auf Bildern aus. Befunde enthalten Begrenzungsrahmen, Konfidenzwerte und label-basierte Prioritäts-Zuordnung.",
+        "tags": "Begrenzungsrahmen, Objekt-Labels, Prioritäts-Zuordnung"
       },
       "tag": {
         "title": "Tag",
@@ -2726,9 +2709,9 @@
       "reasonAssetKind": "Asset-Art \"{{value}}\" liegt außerhalb des Geltungsbereichs",
       "reasonPatternRemoved": "Muster \"{{value}}\" wurde entfernt",
       "keptCited": "Behalten — in einem Fall zitiert: {{count}}",
-      "keptWatched": "Behalten — von einer aktiven Anfrage-Beobachtung beobachtet: {{count}}",
-      "includeWatched": "Auch die {{count}} Befunde zurückziehen, die aktive Anfrage-Beobachtungen beobachten",
-      "includeWatchedHint": "Diese Anfrage-Beobachtungen verlieren diese Treffer. In einem Fall zitierte Befunde werden nie zurückgezogen.",
+      "keptWatched": "Behalten — von einer aktiven Beobachtung verfolgt: {{count}}",
+      "includeWatched": "Auch die {{count}} Befunde zurückziehen, die aktive Beobachtungen verfolgen",
+      "includeWatchedHint": "Diese Beobachtungen verlieren diese Treffer. In einem Fall zitierte Befunde werden nie zurückgezogen.",
       "willRetire": "{{count}} Befunde werden als erledigt markiert. Es wird kein Detektor-Feedback gespeichert, und sie öffnen sich automatisch wieder, wenn der Geltungsbereich erneut erweitert wird.",
       "notProvable": "Was diese Prüfung nicht beurteilen kann",
       "retireButton": "{{count}} Befunde zurückziehen",
@@ -2750,11 +2733,11 @@
       "description": "Beschreibung",
       "active": "Aktiv",
       "ruleTitle": "Funde",
-      "severity": "Schweregrad-Obergrenze",
+      "severity": "Höchste Priorität",
       "severityHint": "Ein Fund darf weniger verlangen; eine höhere Anforderung wird auf diesen Wert gesenkt und am Fund vermerkt.",
       "category": "Kategorie",
       "needsFindings": "Funde anderer Detektoren lesen",
-      "needsFindingsHint": "Stellt asset.findings bereit: was die anderen Detektoren der Quelle in diesem Lauf auf diesem Asset gefunden haben. Code-Detektoren sehen die Funde der jeweils anderen nie.",
+      "needsFindingsHint": "Stellt asset.findings bereit: was die anderen Detektoren der Quelle in diesem Scan auf diesem Asset gefunden haben. Code-Detektoren sehen die Funde der jeweils anderen nie.",
       "nonDeterministic": "Ergebnis hängt von mehr als dem Asset ab",
       "nonDeterministicHint": "Einschalten, wenn die Regel eine Live-Liste, die Uhrzeit oder das Netzwerk liest. Der Scan-Cache überspringt sie dann nie.",
       "scopeKinds": "Auf Asset-Arten ausführen",
@@ -2791,7 +2774,7 @@
       "previewLogs": "Logs",
       "colLabel": "Label",
       "colValue": "Wert",
-      "colSeverity": "Schweregrad",
+      "colSeverity": "Priorität",
       "colLocation": "Fundstelle",
       "colFields": "Felder",
       "filesTitle": "Dateien",
@@ -2833,12 +2816,10 @@
     "detail": {
       "title": "Scan-Details"
     },
-    "loading": "Scan-Visualisierungen werden geladen...",
-    "runTrend": "Ausführungstrend",
+    "runTrend": "Scan-Trend",
     "runTrendDescription": "Statusverteilung über den gewählten Zeitraum.",
-    "topSourcesByVolume": "Top-Quellen nach Ausführungsvolumen",
-    "createScan": "Scan erstellen",
-    "runNotFound": "Ausführung nicht gefunden",
+    "topSourcesByVolume": "Top-Quellen nach Anzahl der Scans",
+    "runNotFound": "Scan nicht gefunden",
     "viewAllScans": "Alle Scans anzeigen",
     "tabOverview": "Übersicht",
     "tabFindings": "Befunde",
@@ -2853,12 +2834,12 @@
       "findingStatus": "Befundstatus",
       "findingDetectorType": "Erkennungstyp",
       "searchSeverity": "Priorität suchen…",
-      "noSeveritiesFound": "Keine Schweregrade gefunden",
+      "noSeveritiesFound": "Keine Prioritäten gefunden",
       "searchFindingStatus": "Status suchen…",
       "noFindingStatusesFound": "Keine Status gefunden",
       "searchDetectorType": "Erkennungstyp suchen…",
       "noDetectorTypesFound": "Keine Erkennungstypen gefunden",
-      "noAssets": "Keine Assets in dieser Ausführung verarbeitet",
+      "noAssets": "Keine Assets in diesem Scan verarbeitet",
       "noAssetsHint": "Filter anpassen oder auf den Beginn der Verarbeitung warten.",
       "loading": "Assets werden geladen…",
       "updating": "Wird aktualisiert…",
@@ -2876,35 +2857,32 @@
         "type": "Typ",
         "processingStatus": "Verarbeitungsstatus",
         "findingsTotal": "Gesamt",
-        "findings": "Befunde nach Schweregrad",
+        "findings": "Befunde nach Priorität",
         "byDetector": "Nach Erkennungstyp",
         "completed": "Abgeschlossen"
       }
     },
-    "runFailed": "Ausführung fehlgeschlagen",
-    "runWarning": "Ausführung mit unvollständiger Abdeckung abgeschlossen",
+    "runFailed": "Scan fehlgeschlagen",
+    "runWarning": "Scan mit unvollständiger Abdeckung abgeschlossen",
     "showJobOutput": "Jobausgabe anzeigen",
     "updatingOverview": "Übersicht wird aktualisiert...",
-    "totalRuns": "Ausführungen gesamt",
     "running": "Aktiv",
     "queued": "In Warteschlange",
     "completed": "Abgeschlossen",
     "warning": "Warnung",
     "failed": "Fehlgeschlagen",
-    "noRuns": "Keine Ausführungen zur Visualisierung",
-    "noRunsHint": "Filter unten verwenden, um Ausführungen zu finden, oder einen neuen Scan starten.",
     "loadingAssets": "Asset-Details werden geladen...",
     "loadingFindings": "Befunddetails werden geladen...",
     "starting": "Wird gestartet...",
     "runningLabel": "Läuft...",
-    "runAgain": "Erneut ausführen",
+    "runAgain": "Erneut scannen",
     "stopping": "Wird gestoppt...",
     "stop": "Stoppen",
-    "stopSuccess": "Ausführung erfolgreich gestoppt",
-    "sourceUnavailable": "Quelle ist für diese Ausführung nicht verfügbar",
-    "newRunStarted": "Neue Ausführung gestartet",
-    "failedToStop": "Ausführung konnte nicht gestoppt werden",
-    "failedToStart": "Neue Ausführung konnte nicht gestartet werden",
+    "stopSuccess": "Scan gestoppt",
+    "sourceUnavailable": "Quelle ist für diesen Scan nicht verfügbar",
+    "newRunStarted": "Neuer Scan gestartet",
+    "failedToStop": "Scan konnte nicht gestoppt werden",
+    "failedToStart": "Neuer Scan konnte nicht gestartet werden",
     "failedToLoadCharts": "Die Scan-Diagramme konnten nicht geladen werden",
     "updatingCharts": "Diagramme werden aktualisiert...",
     "windowDays": {
@@ -2920,8 +2898,8 @@
       "resolved": "Behoben"
     },
     "runProgress": {
-      "title": "Ausführungsfortschritt",
-      "description": "Asset-Verarbeitungsstatus für diese Ausführung",
+      "title": "Scan-Fortschritt",
+      "description": "Asset-Verarbeitungsstatus für diesen Scan",
       "progress": "Fortschritt",
       "durationSoFar": "Bisherige Dauer: {{duration}}",
       "processed": "Verarbeitet",
@@ -2934,7 +2912,7 @@
       "complete": "{{percent}}% abgeschlossen"
     },
     "runTimeline": {
-      "title": "Ausführungszeitachse",
+      "title": "Scan-Zeitachse",
       "description": "Ausführungszeitstempel",
       "triggered": "Ausgelöst",
       "started": "Gestartet",
@@ -2945,7 +2923,7 @@
     },
     "assetDelta": {
       "title": "Asset-Delta",
-      "description": "Von dieser Ausführung erzeugte Änderungen",
+      "description": "Von diesem Scan erzeugte Änderungen",
       "created": "Erstellt",
       "updated": "Aktualisiert",
       "unchanged": "Unverändert",
@@ -2963,20 +2941,20 @@
       "zeroFrames": "Bei {{count}} Videos wurden null Frames dekodiert; die visuelle OCR prüfte daher keinen Inhalt.",
       "failed": "Bei {{count}} Assets trat ein anderer Fehler bei der Textextraktion auf.",
       "outOfScope": "{{count}} Assets wurden wegen eines geänderten Scan-Umfangs beibehalten; ihr Fehlen wurde nicht als Löschung behandelt.",
-      "relationshipsFailed": "{{count}} Beziehungsdurchlauf/-durchläufe im Konnektor sind fehlgeschlagen; die Lineage dieses Laufs ist unvollständig.",
+      "relationshipsFailed": "{{count}} Beziehungsdurchlauf/-durchläufe im Konnektor sind fehlgeschlagen; die Lineage dieses Scans ist unvollständig.",
       "relationshipsLost": "{{count}} Beziehungskanten wurden erstellt, konnten aber nicht gesendet werden."
     },
     "sourceContext": {
       "title": "Quellkontext",
       "openSource": "Quelle öffnen"
     },
-    "sourceRun": "{{source}}-Ausführung",
+    "sourceRun": "{{source}}-Scan",
     "degraded": {
-      "title": "In diesem Lauf abgeschaltete Detektoren",
+      "title": "In diesem Scan abgeschaltete Detektoren",
       "item": "hat {{skipped}} Assets übersprungen, weil {{cause}}.",
-      "retryNote": "Übersprungene Assets behalten ihre bisherigen Befunde und werden im nächsten Lauf erneut geprüft.",
+      "retryNote": "Übersprungene Assets behalten ihre bisherigen Befunde und werden im nächsten Scan erneut geprüft.",
       "cause": {
-        "provider_refused": "der KI-Anbieter die Anfrage-Beobachtung abgelehnt hat (Kontingent, Schlüssel oder Abrechnung)",
+        "provider_refused": "der KI-Anbieter die Anfrage abgelehnt hat (Kontingent, Schlüssel oder Abrechnung)",
         "consecutive_failures": "er zu oft hintereinander fehlgeschlagen ist",
         "wall_clock_budget": "sein Zeitbudget aufgebraucht war",
         "other": "ein nicht behebbares Problem aufgetreten ist"
@@ -2993,7 +2971,7 @@
     "markAllRead": "Alle als gelesen markieren",
     "markRead": "Lesen",
     "allTypes": "Alle Typen",
-    "allSeverities": "Alle Schweregrade",
+    "allSeverities": "Alle Prioritäten",
     "perPage": "{{count}} / Seite",
     "syncing": "Wird synchronisiert…",
     "signal": "Signal",
@@ -3042,11 +3020,11 @@
     "AGENT": "Agent"
   },
   "runners": {
-    "search": "Ausführungen, Quellen, Auslöser, Status suchen",
+    "search": "Scans, Quellen, Auslöser, Status suchen",
     "triggerType": "Auslösertyp",
-    "noRuns": "Keine Ausführungen gefunden",
+    "noRuns": "Keine Scans gefunden",
     "noRunsHint": "Filter anpassen, um die Suche zu erweitern.",
-    "loading": "Ausführungen werden geladen...",
+    "loading": "Scans werden geladen…",
     "scheduler": "Planer",
     "columns": {
       "triggered": "Ausgelöst",
@@ -3059,45 +3037,45 @@
       "actions": "Aktionen"
     },
     "bulk": {
-      "selected": "{{count}} Ausführung ausgewählt",
-      "selectedPlural": "{{count}} Ausführungen ausgewählt",
-      "allSelected": "Alle {{count}} passenden Ausführungen ausgewählt",
-      "selectAll": "Alle {{count}} Ausführungen auswählen, die den aktuellen Filtern entsprechen",
-      "deselectAll": "Alle Ausführungen abwählen",
-      "selectAllAria": "Alle Ausführungen auswählen, die den aktuellen Filtern entsprechen",
-      "selectRowAria": "Ausführung {{id}} auswählen",
+      "selected": "{{count}} Scan ausgewählt",
+      "selectedPlural": "{{count}} Scans ausgewählt",
+      "allSelected": "Alle {{count}} passenden Scans ausgewählt",
+      "selectAll": "Alle {{count}} Scans auswählen, die den aktuellen Filtern entsprechen",
+      "deselectAll": "Alle Scans abwählen",
+      "selectAllAria": "Alle Scans auswählen, die den aktuellen Filtern entsprechen",
+      "selectRowAria": "Scan {{id}} auswählen",
       "stopSelected": "Ausgewählte stoppen",
-      "rerunSelected": "Ausgewählte erneut starten",
+      "rerunSelected": "Ausgewählte erneut scannen",
       "deleteSelected": "Ausgewählte löschen",
-      "skipped": "{{count}} Ausführung(en) konnten nicht verarbeitet werden"
+      "skipped": "{{count}} Scan(s) konnten nicht verarbeitet werden"
     },
     "bulkStop": {
-      "stopped": "{{count}} Ausführung(en) gestoppt",
-      "failed": "Ausführungen konnten nicht gestoppt werden"
+      "stopped": "{{count}} Scan(s) gestoppt",
+      "failed": "Scans konnten nicht gestoppt werden"
     },
     "bulkRerun": {
-      "started": "{{count}} neue Ausführung(en) eingereiht",
-      "failed": "Ausführungen konnten nicht erneut gestartet werden"
+      "started": "{{count}} neue Scan(s) eingereiht",
+      "failed": "Scans konnten nicht erneut gestartet werden"
     },
     "bulkDelete": {
-      "title": "Ausführungen löschen?",
-      "deleteScans": "Ausführungen löschen",
+      "title": "Scans löschen?",
+      "deleteScans": "Scans löschen",
       "cannotUndo": "Diese Aktion kann nicht rückgängig gemacht werden.",
-      "matchingFilters": "Dies löscht alle {{count}} Ausführungen, die den aktuellen Filtern entsprechen.",
+      "matchingFilters": "Dies löscht alle {{count}} Scans, die den aktuellen Filtern entsprechen.",
       "permanentTitle": "Dauerhafte Entfernung",
-      "permanentBody": "Durch das Löschen werden Ausführungsdatensätze und gespeicherte Logs entfernt. Erzeugte Assets und Befunde bleiben erhalten.",
-      "deleted": "{{count}} Ausführung(en) gelöscht",
-      "failed": "Ausführungen konnten nicht gelöscht werden"
+      "permanentBody": "Durch das Löschen werden die Scans und ihre gespeicherten Logs entfernt. Erzeugte Assets und Befunde bleiben erhalten.",
+      "deleted": "{{count}} Scan(s) gelöscht",
+      "failed": "Scans konnten nicht gelöscht werden"
     },
     "rowActions": {
-      "open": "Aktionen für Ausführung {{id}}",
-      "stop": "Ausführung stoppen",
-      "rerun": "Ausführung erneut starten",
-      "delete": "Ausführung löschen",
-      "runningNoDelete": "Stoppen Sie die Ausführung vor dem Löschen",
-      "rerunFailed": "Neue Ausführung konnte nicht gestartet werden",
-      "deleted": "Ausführung gelöscht",
-      "deleteFailed": "Ausführung konnte nicht gelöscht werden"
+      "open": "Aktionen für Scan {{id}}",
+      "stop": "Scan stoppen",
+      "rerun": "Erneut scannen",
+      "delete": "Scan löschen",
+      "runningNoDelete": "Stoppen Sie den Scan vor dem Löschen",
+      "rerunFailed": "Neuer Scan konnte nicht gestartet werden",
+      "deleted": "Scan gelöscht",
+      "deleteFailed": "Scan konnte nicht gelöscht werden"
     },
     "searchSources": "Quellen suchen...",
     "noSourcesFound": "Keine Quellen gefunden",
@@ -3126,7 +3104,7 @@
     },
     "logs": {
       "title": "Protokolle",
-      "description": "Geparste Runner-Protokolle mit Level-Erkennung",
+      "description": "Geparste Scan-Protokolle mit Level-Erkennung",
       "search": "Nachricht suchen",
       "allLevels": "Alle Level",
       "searchLevels": "Level suchen…",
@@ -3146,7 +3124,7 @@
       "streamingLive": "Live-Streaming…",
       "autoRefreshEnabled": "Pollt nach neuen Protokollen…",
       "autoRefreshPaused": "Automatische Aktualisierung pausiert",
-      "runnerCompleted": "Runner abgeschlossen",
+      "runnerCompleted": "Scan abgeschlossen",
       "copyRow": "Zeile kopieren",
       "copied": "Kopiert",
       "downloaded": "Sichtbare Protokolle heruntergeladen",
@@ -3156,7 +3134,7 @@
       "noRowsToCopy": "Mindestens eine Zeile zum Kopieren auswählen",
       "loadedEntries": "geladen",
       "noStorageWarningTitle": "Protokollspeicherung nicht verfügbar",
-      "noStorageWarningBody": "Diese Instanz hat keinen Objektspeicher (S3) konfiguriert. Scan-Protokolle sind während eines Laufs in Echtzeit sichtbar, werden aber nach Abschluss nicht gespeichert — beim Neu-Laden dieser Seite wird ein leeres Protokoll angezeigt. Konfigurieren Sie einen S3-kompatiblen Anbieter, um die Protokollspeicherung zu aktivieren.",
+      "noStorageWarningBody": "Diese Instanz hat keinen Objektspeicher (S3) konfiguriert. Scan-Protokolle sind während eines Scans in Echtzeit sichtbar, werden aber nach Abschluss nicht gespeichert — beim Neu-Laden dieser Seite wird ein leeres Protokoll angezeigt. Konfigurieren Sie einen S3-kompatiblen Anbieter, um die Protokollspeicherung zu aktivieren.",
       "columns": {
         "time": "Zeit",
         "level": "Level",
@@ -3171,18 +3149,11 @@
     "loading": "Fälle werden geladen…",
     "page": {
       "newCase": "Neuer Fall",
-      "tabInquiries": "Anfragen"
+      "tabInquiries": "Beobachtungen"
     },
     "detail": {
       "notFound": "Fall nicht gefunden oder keine Berechtigung zur Ansicht.",
       "backToCases": "Zurück zu Fällen"
-    },
-    "columns": {
-      "title": "Titel",
-      "status": "Status",
-      "severity": "Priorität",
-      "inquiries": "Anfrage-Beobachtungen",
-      "updated": "Aktualisiert"
     },
     "statusLabels": {
       "OPEN": "Offen",
@@ -3200,7 +3171,7 @@
     "evidence": {
       "search": "Beweise suchen…",
       "noEvidence": "Noch keine Beweise",
-      "noEvidenceHint": "Aus einer verknüpften Frage übernehmen oder Assets manuell hinzufügen.",
+      "noEvidenceHint": "Aus einer verknüpften Beobachtung übernehmen oder Assets manuell hinzufügen.",
       "addEvidence": "Beweis hinzufügen",
       "columns": {
         "entity": "Entität",
@@ -3262,7 +3233,7 @@
         "assets": "Assets",
         "findings": "Befunde",
         "hypotheses": "Hypothesen",
-        "watches": "Anfragen"
+        "watches": "Beobachtungen"
       }
     },
     "grid": {
@@ -3271,7 +3242,7 @@
       "results": "Passende Fälle",
       "perPage": "Pro Seite",
       "range": "{{from}}–{{to}} von {{total}}",
-      "emptyHint": "Lege mit „Neuer Fall“ einen an oder lass eine Anfrage-Beobachtung einen eröffnen."
+      "emptyHint": "Lege mit „Neuer Fall“ einen an oder lass eine Beobachtung einen eröffnen."
     }
   },
   "forms": {
@@ -4298,7 +4269,7 @@
   },
   "breadcrumb": {
     "home": "Startseite",
-    "run": "Lauf {{id}}",
+    "run": "Scan {{id}}",
     "source": "Quelle {{id}}",
     "asset": "Asset {{id}}",
     "finding": "Befund {{id}}",
@@ -4307,18 +4278,16 @@
     "findings": "Befunde",
     "scans": "Scans",
     "sources": "Quellen",
-    "assets": "Assets entdecken",
+    "assets": "Assets",
     "notifications": "Benachrichtigungen",
     "settings": "Einstellungen",
     "detectors": "Custom-Detektoren",
-    "aiProviders": "KI-Anbieter",
     "newProvider": "Neuer Anbieter",
     "edit": "Bearbeiten",
     "evidence": "Beweismittel",
     "add": "Hinzufügen",
     "new": "Neu",
     "cases": "Fälle",
-    "investigation": "Ermittlung",
     "showPath": "Ganzen Pfad zeigen",
     "dataProducts": "Datenprodukte",
     "build": "Entwerfen",
@@ -4326,10 +4295,10 @@
   },
   "investigations": {
     "page": {
-      "newInquiry": "Neue Anfrage-Beobachtung",
+      "newInquiry": "Neue Beobachtung",
       "newCase": "Neuer Fall",
       "tabCases": "Fälle",
-      "tabInquiries": "Anfrage-Beobachtungen",
+      "tabInquiries": "Beobachtungen",
       "tabAutopilot": "Autopilot",
       "tabFingerprints": "Fingerabdrücke"
     },
@@ -4337,26 +4306,26 @@
       "conclusion": "Schlussfolgerung",
       "caseClosed": "Fall geschlossen",
       "noConclusion": "Keine Schlussfolgerung erfasst.",
-      "conclusionDesc": "Fassen Sie zusammen, was die Beweise zeigen, welche Hypothese sie stützen und wie stark. Das Schließen des Falls archiviert die zugehörige Anfrage-Beobachtung.",
+      "conclusionDesc": "Fassen Sie zusammen, was die Beweise zeigen, welche Hypothese sie stützen und wie stark. Das Schließen des Falls archiviert die zugehörige Beobachtung.",
       "closeCase": "Fall schließen",
       "closeCaseTitle": "Diesen Fall schließen?",
-      "closeCaseDesc": "Die Schlussfolgerung wird festgehalten, der Fall als geschlossen markiert und die verknüpfte Anfrage-Beobachtung archiviert (sie zeigt keine neuen Treffer mehr). Sie können ihn später wieder öffnen.",
+      "closeCaseDesc": "Die Schlussfolgerung wird festgehalten, der Fall als geschlossen markiert und die verknüpfte Beobachtung archiviert (sie zeigt keine neuen Treffer mehr). Sie können ihn später wieder öffnen.",
       "conclusionRequired": "Eine Schlussfolgerung ist zum Schließen erforderlich",
-      "noInquiryLinked": "Keine Anfrage-Beobachtung verknüpft – Beweise werden manuell hinzugefügt. Verknüpfen Sie eine, um deren Treffer als Beweise zu ziehen.",
+      "noInquiryLinked": "Keine Beobachtung verknüpft – Beweise werden manuell hinzugefügt. Verknüpfen Sie eine, um deren Treffer als Beweise zu ziehen.",
       "archived": "archiviert",
-      "editInquiryQuery": "Anfrage-Beobachtung bearbeiten",
-      "unlinkInquiry": "Anfrage-Beobachtung trennen",
+      "editInquiryQuery": "Beobachtung bearbeiten",
+      "unlinkInquiry": "Beobachtung trennen",
       "unlinkInquiryTitle": "\"{{title}}\" trennen?",
-      "unlinkInquiryDesc": "Die Anfrage-Beobachtung und die bereits daraus gezogenen Beweise bleiben erhalten – nur die Verknüpfung mit diesem Fall wird entfernt.",
+      "unlinkInquiryDesc": "Die Beobachtung und die bereits daraus gezogenen Beweise bleiben erhalten – nur die Verknüpfung mit diesem Fall wird entfernt.",
       "unlink": "Trennen",
       "selectMatchesToPull": "Zu übernehmende Treffer auswählen",
       "pullAllMatches": "Alle aktuellen Treffer übernehmen",
       "all": "Alle",
       "link": "Verknüpfen",
-      "inquiryLinked": "Anfrage-Beobachtung verknüpft",
-      "failedToLinkInquiry": "Anfrage-Beobachtung konnte nicht verknüpft werden",
-      "inquiryUnlinked": "Anfrage-Beobachtung getrennt",
-      "failedToUnlinkInquiry": "Anfrage-Beobachtung konnte nicht getrennt werden",
+      "inquiryLinked": "Beobachtung verknüpft",
+      "failedToLinkInquiry": "Beobachtung konnte nicht verknüpft werden",
+      "inquiryUnlinked": "Beobachtung getrennt",
+      "failedToUnlinkInquiry": "Beobachtung konnte nicht getrennt werden",
       "pulled": "{{count}} Fund/Funde als Beweise übernommen",
       "failedToPull": "Treffer konnten nicht übernommen werden",
       "runAI": "KI ausführen",
@@ -4383,16 +4352,16 @@
       "failedToAttach": "Funde konnten nicht angehängt werden"
     },
     "inquiryDetail": {
-      "loading": "Anfrage-Beobachtung wird geladen…",
-      "editQuery": "Anfrage-Beobachtung bearbeiten",
+      "loading": "Beobachtung wird geladen…",
+      "editQuery": "Beobachtung bearbeiten",
       "rescan": "Erneut scannen",
       "archive": "Archivieren",
-      "deleteTitle": "Diese Anfrage-Beobachtung löschen?",
-      "deleteDesc": "Die gespeicherte Anfrage-Beobachtung und ihr Trefferprotokoll werden entfernt. Bereits in Fälle übernommene Beweise bleiben erhalten.",
-      "casesDriven": "Von dieser Anfrage-Beobachtung getriebene Fälle",
+      "deleteTitle": "Diese Beobachtung löschen?",
+      "deleteDesc": "Die Beobachtung und ihr Trefferprotokoll werden entfernt. Bereits in Fälle übernommene Beweise bleiben erhalten.",
+      "casesDriven": "Von dieser Beobachtung getriebene Fälle",
       "openNewCase": "Neuen Fall öffnen",
       "matchesLiveDesc": "Treffer werden live berechnet – sie sind noch keine Beweise. Öffnen Sie einen Fall für eine Untersuchung und behalten Sie einen Snapshot der ausgewählten Treffer.",
-      "thisQueryLands": "Diese Anfrage-Beobachtung liefert Funde aus",
+      "thisQueryLands": "Diese Beobachtung liefert Funde aus",
       "allSources": "allen Quellen",
       "anyFindingType": "jedem Befundtyp",
       "valueIs": "mit dem Wert",
@@ -4408,28 +4377,28 @@
       "addedToCase": "{{count}} Fund/Funde zum Fall hinzugefügt",
       "failedToAddToCase": "Konnte nicht zum Fall hinzugefügt werden",
       "aiModeUpdated": "KI-Modus aktualisiert",
-      "archived": "Anfrage-Beobachtung archiviert",
-      "deleted": "Anfrage-Beobachtung gelöscht",
-      "failedToLoadInquiries": "Anfrage-Beobachtungen konnten nicht geladen werden",
-      "failedToLoadMatches": "Anfrage-Beobachtung-Treffer konnten nicht geladen werden"
+      "archived": "Beobachtung archiviert",
+      "deleted": "Beobachtung gelöscht",
+      "failedToLoadInquiries": "Beobachtungen konnten nicht geladen werden",
+      "failedToLoadMatches": "Treffer der Beobachtung konnten nicht geladen werden"
     },
     "matchState": {
       "new": "Neu",
       "ongoing": "Laufend",
       "gone": "Verschwunden",
-      "newTooltip": "Vom letzten Scan der Quelle erzeugt. Wird zurückgesetzt, wenn die Quelle erneut läuft — nicht, wenn Sie es lesen.",
+      "newTooltip": "Vom letzten Scan der Quelle erzeugt. Wird zurückgesetzt, wenn die Quelle erneut gescannt wird — nicht, wenn Sie es lesen.",
       "ongoingTooltip": "Bereits vor dem letzten Scan vorhanden.",
       "goneTooltip": "Der letzte Scan findet es nicht mehr. Es beantwortet die Frage weiterhin, aber der Beleg ist weg.",
       "filterPlaceholder": "Status",
       "goneReason": "Grund: {{reason}}",
-      "lastRun": "Gemessen am Lauf, der {{when}} begann",
+      "lastRun": "Gemessen am Scan, der {{when}} begann",
       "neverRun": "Noch keine Quelle im Geltungsbereich hat einen Scan abgeschlossen"
     },
     "matchesPanel": {
       "search": "Treffer durchsuchen — Fund, Asset, Inhalt…",
-      "severity": "Schweregrad",
-      "searchSeverities": "Schweregrade suchen…",
-      "noSeverities": "Keine Schweregrade gefunden",
+      "severity": "Priorität",
+      "searchSeverities": "Prioritäten suchen…",
+      "noSeverities": "Keine Prioritäten gefunden",
       "loading": "Treffer werden geladen…",
       "updating": "Wird aktualisiert…",
       "rowsPerPage": "Zeilen pro Seite",
@@ -4447,7 +4416,7 @@
     },
     "inquiryTimeline": {
       "title": "Verlauf",
-      "desc": "Was mit dieser Beobachtung geschehen ist und was jeder Scan gebracht hat. Die Kennzeichen Neu und Verschwunden verfallen beim nächsten Lauf — dieser Verlauf nicht.",
+      "desc": "Was mit dieser Beobachtung geschehen ist und was jeder Scan gebracht hat. Die Kennzeichen Neu und Verschwunden verfallen beim nächsten Scan — dieser Verlauf nicht.",
       "empty": "Mit dieser Beobachtung ist noch nichts geschehen.",
       "loadMore": "Mehr laden",
       "loading": "Verlauf wird geladen…",
@@ -4493,15 +4462,15 @@
       "severityLabel": "Priorität",
       "assigneeLabel": "Zugewiesen an",
       "assigneePlaceholder": "Wer leitet diesen Fall? (optional)",
-      "drivingInquiries": "Treibende Anfrage-Beobachtungen",
-      "selectInquiries": "Anfrage-Beobachtungen auswählen (optional)",
-      "searchInquiries": "Anfrage-Beobachtungen suchen…",
-      "noInquiriesFound": "Keine Anfrage-Beobachtungen gefunden",
+      "drivingInquiries": "Treibende Beobachtungen",
+      "selectInquiries": "Beobachtungen auswählen (optional)",
+      "searchInquiries": "Beobachtungen suchen…",
+      "noInquiriesFound": "Keine Beobachtungen gefunden",
       "matchCount": "({{count}} Treffer)",
-      "inquiryDrivesMany": "Eine Anfrage-Beobachtung kann mehrere Fälle gleichzeitig treiben.",
+      "inquiryDrivesMany": "Eine Beobachtung kann mehrere Fälle gleichzeitig treiben.",
       "openCaseWithFindings": "Fall mit {{count}} Fund/Funden öffnen",
       "openCase": "Fall öffnen",
-      "emptyStartDesc": "Dieser Fall startet leer. Wählen Sie links Anfrage-Beobachtungen aus, um deren Treffer als erste Beweise einzubringen – oder fügen Sie Beweise später direkt aus dem Fallarbeitsbereich hinzu.",
+      "emptyStartDesc": "Dieser Fall startet leer. Wählen Sie links Beobachtungen aus, um deren Treffer als erste Beweise einzubringen – oder fügen Sie Beweise später direkt aus dem Fallarbeitsbereich hinzu.",
       "loadingMatches": "Treffer werden geladen…",
       "selectionCount": "{{selected}}/{{total}} ausgewählt",
       "selectionDesc": "Ausgewählte Treffer werden als Beweise in den Fall kopiert – der Fall behält seinen eigenen Snapshot und Sie können jederzeit neuere Treffer ziehen.",
@@ -4510,8 +4479,8 @@
       "pullFailed": "Fall geöffnet, aber einige Beweise konnten nicht übernommen werden – erneut aus dem Fall ziehen.",
       "failedToOpenCase": "Fall konnte nicht geöffnet werden",
       "titleRequired": "Geben Sie dem Fall einen Titel",
-      "failedToLoadInquiries": "Anfrage-Beobachtungen konnten nicht geladen werden",
-      "failedToLoadMatches": "Anfrage-Beobachtung-Treffer konnten nicht geladen werden"
+      "failedToLoadInquiries": "Beobachtungen konnten nicht geladen werden",
+      "failedToLoadMatches": "Treffer der Beobachtung konnten nicht geladen werden"
     },
     "autopilot": {
       "toggleActivity": "Aktivität",
@@ -4534,7 +4503,7 @@
         "editTitle": "Bearbeiten",
         "forgetTitle": "Vergessen",
         "openCase": "Fall öffnen",
-        "openInquiry": "Anfrage-Beobachtung öffnen",
+        "openInquiry": "Beobachtung öffnen",
         "labelTags": "Tags",
         "labelWeight": "Gewichtung",
         "placeholders": {
@@ -4583,7 +4552,7 @@
         "labelAttempt": "Versuch {{count}}",
         "labelObserveOnly": "nur beobachten",
         "labelRefresh": "Aktualisieren",
-        "agentInquiry": "Anfragen-Agent",
+        "agentInquiry": "Beobachtungs-Agent",
         "agentCase": "Fall-Agent",
         "agentDream": "Traum-Agent",
         "agentDuplicates": "Duplikatsuche",
@@ -4599,9 +4568,9 @@
         "outcomeSkippedObserveOnly": "nur beobachten",
         "outcomeFailed": "fehlgeschlagen",
         "actions": {
-          "CREATE_INQUIRY": "Anfrage erstellen",
-          "UPDATE_INQUIRY": "Anfrage aktualisieren",
-          "ENRICH_INQUIRY_MATCHERS": "Anfrage-Matcher anreichern",
+          "CREATE_INQUIRY": "Beobachtung erstellen",
+          "UPDATE_INQUIRY": "Beobachtung aktualisieren",
+          "ENRICH_INQUIRY_MATCHERS": "Filter der Beobachtung erweitern",
           "SIGNAL_CASE_READY": "Fall bereit signalisieren",
           "CREATE_CASE": "Fall erstellen",
           "UPDATE_CASE": "Fall aktualisieren",
@@ -4615,7 +4584,7 @@
           "REMOVE_EDGE": "Kante entfernen",
           "LINK_SUPPORT": "Unterstützung verknüpfen",
           "CHANGE_STATUS": "Status ändern",
-          "LINK_INQUIRY": "Anfrage verknüpfen",
+          "LINK_INQUIRY": "Beobachtung verknüpfen",
           "CONSOLIDATE_MEMORY": "Speicher konsolidieren",
           "LINK_DUPLICATE": "Duplikat verknüpfen",
           "UPDATE_CLUSTER": "Cluster aktualisieren",
@@ -4630,18 +4599,18 @@
       "runDialog": {
         "titleGeneral": "Autopilot jetzt starten",
         "titleCase": "KI auf diesen Fall anwenden",
-        "descGeneral": "Überprüft alle vorhandenen offenen Befunde — nicht nur neue — und verwaltet Anfrage-Beobachtungen und Fälle. Auf „Nur beobachten” gesetzte Elemente werden nie berührt.",
+        "descGeneral": "Überprüft alle vorhandenen offenen Befunde — nicht nur neue — und verwaltet Beobachtungen und Fälle. Auf „Nur beobachten” gesetzte Elemente werden nie berührt.",
         "descCase": "Der Fall-Agent arbeitet an {{title}} mit vollständigen Details: Er kann Kanten verbinden oder trennen, Beweispfade erstellen und Hypothesen mit unterstützenden Beweisen erstellen oder aktualisieren. Beschreiben Sie in einfacher Sprache, was Sie wollen — die KI löst die Ziele selbst.",
         "instructionLabelGeneral": "Worauf soll geachtet werden?",
         "instructionLabelCase": "Was soll in diesem Fall getan werden?",
         "instructionOptionalGeneral": "Optional — ohne Anweisung führen die Agenten eine allgemeine Überprüfung durch.",
         "instructionOptionalCase": "Optional — ohne Anweisung tut der Agent alles, was die Ermittlung am meisten voranbringt.",
-        "placeholderGeneral": "z.B. Eine Anfrage-Beobachtung für exponierte Datenbankzugangsdaten erstellen, falls vorhanden…",
+        "placeholderGeneral": "z.B. Eine Beobachtung für exponierte Datenbankzugangsdaten erstellen, falls vorhanden…",
         "placeholderCase": "z.B. Befunde mit demselben Credential-Wert mit Kanten verbinden…",
         "agentLabel": "Agent",
         "scopeLabel": "Bereich",
         "agentBoth": "Beide Agenten",
-        "agentInquiryOnly": "Nur Anfragen-Agent",
+        "agentInquiryOnly": "Nur Beobachtungs-Agent",
         "agentCaseOnly": "Nur Fall-Agent",
         "scopeAllSources": "Alle Quellen",
         "cancel": "Abbrechen",
@@ -4657,12 +4626,12 @@
         "duplicatesHint": "Die Fingerprint-Konsolidierung ist deterministisch — die Anweisung oben gilt dafür nicht.",
         "agents": {
           "inquiry": {
-            "label": "Anfrage",
-            "desc": "Prüft offene Funde und hält gespeicherte Monitore (Anfrage-Beobachtungen) aktuell."
+            "label": "Beobachtung",
+            "desc": "Prüft offene Funde und hält Beobachtungen aktuell."
           },
           "case": {
             "label": "Fall",
-            "desc": "Erstellt und erweitert Ermittlungsfälle aus Anfrage-Beobachtungen mit neuen Treffern."
+            "desc": "Erstellt und erweitert Ermittlungsfälle aus Beobachtungen mit neuen Treffern."
           },
           "config": {
             "label": "Konfiguration",
@@ -4696,10 +4665,10 @@
       }
     },
     "inquiryForm": {
-      "navLabel": "Anfrage-Beobachtung-Schritte",
-      "createTitle": "Neue Anfrage-Beobachtung",
-      "editTitle": "Anfrage-Beobachtung bearbeiten",
-      "createDescription": "Eine Anfrage-Beobachtung ist eine gespeicherte Abfrage. Passende Funde werden verfolgt, sodass Sie sie in einen Fall übernehmen können. Passen Sie die Filter an und prüfen Sie die aktuelle Vorschau, bevor Sie speichern.",
+      "navLabel": "Schritte der Beobachtung",
+      "createTitle": "Neue Beobachtung",
+      "editTitle": "Beobachtung bearbeiten",
+      "createDescription": "Eine Beobachtung ist eine gespeicherte Frage. Passende Funde werden verfolgt, sodass Sie sie in einen Fall übernehmen können. Passen Sie die Filter an und prüfen Sie die aktuelle Vorschau, bevor Sie speichern.",
       "editDescription": "Aktualisieren Sie die gespeicherte Abfrage. Geänderte Filter berechnen die Treffer neu.",
       "stepDefine": "Definieren",
       "stepDefineDesc": "Benennen Sie die Frage, die Sie stellen.",
@@ -4709,13 +4678,13 @@
       "stepPreviewDesc": "Prüfen Sie, was aktuell passt.",
       "stepCases": "Fälle",
       "stepCasesDesc": "Wo diese Beobachtung genutzt wird.",
-      "defineCardTitle": "Anfrage-Beobachtung definieren",
-      "defineCardDesc": "Die Frage, die diese Anfrage-Beobachtung laufend beantwortet",
+      "defineCardTitle": "Beobachtung definieren",
+      "defineCardDesc": "Die Frage, die diese Beobachtung laufend beantwortet",
       "filtersCardTitle": "Was soll hier landen?",
       "filtersCardDesc": "Quellen, Detektoren und Fundtypen zum Abgleich",
       "previewCardTitle": "Treffer-Vorschau",
       "previewCardDesc": "Live-Ergebnis der aktuellen Filter",
-      "titleLabel": "Anfrage-Beobachtung",
+      "titleLabel": "Beobachtung",
       "titlePlaceholder": "Wurden sensible Daten nach außen gesendet?",
       "descriptionLabel": "Beschreibung",
       "descriptionPlaceholder": "Auf welches Signal achten Sie?",
@@ -4740,14 +4709,14 @@
       "findingsMatchNow": "Funde passen aktuell",
       "showingOf": "{{shown}} von {{total}} werden angezeigt.",
       "currentMatches": "{{count}} aktuelle Treffer",
-      "create": "Anfrage-Beobachtung erstellen",
-      "update": "Anfrage-Beobachtung aktualisieren",
-      "titleRequired": "Geben Sie der Anfrage-Beobachtung einen Namen",
-      "created": "Anfrage-Beobachtung erstellt",
-      "updated": "Anfrage-Beobachtung aktualisiert",
-      "createFailed": "Anfrage-Beobachtung konnte nicht erstellt werden",
-      "updateFailed": "Anfrage-Beobachtung konnte nicht aktualisiert werden",
-      "loading": "Anfrage-Beobachtung wird geladen…",
+      "create": "Beobachtung erstellen",
+      "update": "Beobachtung aktualisieren",
+      "titleRequired": "Geben Sie der Beobachtung einen Namen",
+      "created": "Beobachtung erstellt",
+      "updated": "Beobachtung aktualisiert",
+      "createFailed": "Beobachtung konnte nicht erstellt werden",
+      "updateFailed": "Beobachtung konnte nicht aktualisiert werden",
+      "loading": "Beobachtung wird geladen…",
       "optionsLoading": "Optionen werden geladen…",
       "sourcesMultiselectPlaceholder": "Quellen wählen…",
       "sourcesSearchPlaceholder": "Quellen suchen…",
@@ -4767,22 +4736,22 @@
       "casesDescCreate": "Die Fälle, die diese Beobachtung treiben soll. Sie werden verknüpft, sobald Sie sie anlegen."
     },
     "inquiries": {
-      "searchPlaceholder": "Anfrage-Beobachtungen suchen…",
+      "searchPlaceholder": "Beobachtungen suchen…",
       "statusPlaceholder": "Status",
       "searchStatuses": "Status suchen…",
       "noStatusesFound": "Kein Status gefunden",
       "updating": "Wird aktualisiert…",
-      "loading": "Anfrage-Beobachtungen werden geladen…",
-      "loadFailed": "Anfrage-Beobachtungen konnten nicht geladen werden",
-      "emptyTitle": "Keine Anfrage-Beobachtungen gefunden",
-      "emptyFiltered": "Keine Anfrage-Beobachtungen entsprechen den aktuellen Filtern.",
-      "emptyDescription": "Erstellen Sie eine Anfrage-Beobachtung, um Funde über Ihre Quellen hinweg zu überwachen.",
-      "colInquiry": "Anfrage-Beobachtung",
+      "loading": "Beobachtungen werden geladen…",
+      "loadFailed": "Beobachtungen konnten nicht geladen werden",
+      "emptyTitle": "Keine Beobachtungen gefunden",
+      "emptyFiltered": "Keine Beobachtungen entsprechen den aktuellen Filtern.",
+      "emptyDescription": "Erstellen Sie eine Beobachtung, um Funde über Ihre Quellen hinweg zu überwachen.",
+      "colInquiry": "Beobachtung",
       "colInquiryHint": "Die gespeicherte Frage und ihr Umfang",
       "colMatches": "Treffer",
-      "colMatchesHint": "Funde, die aktuell zu dieser Anfrage-Beobachtung passen",
+      "colMatchesHint": "Funde, die aktuell zu dieser Beobachtung passen",
       "colCases": "Fälle",
-      "colCasesHint": "Fälle, die von dieser Anfrage-Beobachtung getrieben werden",
+      "colCasesHint": "Fälle, die von dieser Beobachtung getrieben werden",
       "scopeAllSources": "alle Quellen",
       "scopeSources": "{{count}} Quellen",
       "scopeAnyFinding": "beliebiger Fund",
@@ -4791,10 +4760,10 @@
       "statusActive": "aktiv",
       "statusArchived": "archiviert",
       "openCase": "Fall öffnen",
-      "openCaseFromInquiry": "Fall aus Anfrage-Beobachtung öffnen",
-      "editInquiry": "Anfrage-Beobachtung bearbeiten",
+      "openCaseFromInquiry": "Fall aus Beobachtung öffnen",
+      "editInquiry": "Beobachtung bearbeiten",
       "editQuery": "Abfrage bearbeiten",
-      "noInquiries": "0 Anfrage-Beobachtungen"
+      "noInquiries": "0 Beobachtungen"
     }
   },
   "caseBoard": {
@@ -5201,7 +5170,7 @@
         "donut": "Farbring: die Befunde des Assets sind eingeklappt; ▸n zeigt sie",
         "inCase": "Hellgrüner Ring: das Asset ist im Fall",
         "neighbour": "Kein Ring: mit den Beweisen verbunden, nicht im Fall; + fügt es hinzu",
-        "finding": "Kleiner Kreis: ein Befund; Farbe = Schweregrad, Buchstaben = Detektor",
+        "finding": "Kleiner Kreis: ein Befund; Farbe = Priorität, Buchstaben = Detektor",
         "more": "+n: Befunde des Assets, die noch nicht im Fall sind",
         "relation": "Jede Linie sagt, wie zwei Dinge zusammenhängen, entlang der Linie geschrieben"
       }
@@ -5327,7 +5296,7 @@
       "deleteBody": "Notizen, Verlauf und Verknüpfungen werden entfernt. Die Beweismittel selbst bleiben im Fall.",
       "delete": "Löschen",
       "deletedWithEvidence": "Hypothese gelöscht. {{findings}} Fund(e) und {{assets}} Objekt(e) wurden mit entfernt.",
-      "deleteRules": "{{count}} Hypothesen-Regel(n) von Überwachungen werden mit gelöscht.",
+      "deleteRules": "{{count}} Hypothesen-Regel(n) von Beobachtungen werden mit gelöscht.",
       "deleteKeep": "Beweismittel im Fall behalten",
       "deleteKeepHint": "{{findings}} Fund(e) und {{assets}} Objekt(e) sind damit verknüpft. Sie bleiben im Fall und auf dem Board, ohne Haltung.",
       "deleteRemove": "Auch ihre Beweismittel entfernen: {{findings}} Fund(e), {{assets}} Objekt(e)",
@@ -5626,19 +5595,19 @@
   },
   "caseHypothesisRules": {
     "title": "Mit Hypothese verknüpfen",
-    "none": "Noch keine – die Treffer dieser Überwachung werden nur dem Fall hinzugefügt.",
+    "none": "Noch keine – die Treffer dieser Beobachtung werden nur dem Fall hinzugefügt.",
     "noHypotheses": "Legen Sie zuerst eine Hypothese im Fall an, dann können Treffer damit verknüpft werden.",
     "add": "Hypothesen-Regel hinzufügen",
     "edit": "Regel bearbeiten",
     "remove": "Regel entfernen",
-    "hint": "Kommen Treffer dieser Überwachung in den Fall, werden sie mit der Hypothese als stützend, widersprechend oder neutral verknüpft und landen auf dem Board neben ihr – in ihrem Rahmen, falls sie einen hat.",
+    "hint": "Kommen Treffer dieser Beobachtung in den Fall, werden sie mit der Hypothese als stützend, widersprechend oder neutral verknüpft und landen auf dem Board neben ihr – in ihrem Rahmen, falls sie einen hat.",
     "everyAnswer": "jeder Treffer",
     "linkCount": "{{count}} Verknüpfung(en) durch diese Regel",
     "removed": "Regel entfernt. Die Verknüpfungen bleiben bestehen.",
     "removedUnlinked": "Regel entfernt, und {{count}} von ihr erstellte Verknüpfung(en) wurden gelöst.",
     "failedToRemove": "Regel konnte nicht entfernt werden",
     "removeTitle": "Diese Regel entfernen?",
-    "removeBody": "Neue Treffer dieser Überwachung werden nicht mehr mit „{{hypothesis}}“ verknüpft. Die bisher erstellten {{count}} Verknüpfung(en) bleiben bestehen; Beweismittel werden nie aus dem Fall entfernt.",
+    "removeBody": "Neue Treffer dieser Beobachtung werden nicht mehr mit „{{hypothesis}}“ verknüpft. Die bisher erstellten {{count}} Verknüpfung(en) bleiben bestehen; Beweismittel werden nie aus dem Fall entfernt.",
     "removeLinks": "Auch die {{count}} von dieser Regel erstellte(n) Verknüpfung(en) lösen",
     "removeLinksHint": "Die Funde und Objekte bleiben im Fall und auf dem Board; nur ihre Haltung zur Hypothese entfällt.",
     "removeConfirm": "Regel entfernen",
@@ -5655,7 +5624,7 @@
     "dialog": {
       "title": "Treffer mit einer Hypothese verknüpfen",
       "editTitle": "Hypothesen-Regel bearbeiten",
-      "description": "Treffer von „{{watch}}“, die in diesen Fall kommen, werden mit der gewählten Hypothese und Haltung verknüpft und landen auf dem Board neben ihr. Andere Fälle behandeln dieselbe Überwachung weiterhin eigenständig.",
+      "description": "Treffer von „{{watch}}“, die in diesen Fall kommen, werden mit der gewählten Hypothese und Haltung verknüpft und landen auf dem Board neben ihr. Andere Fälle behandeln dieselbe Beobachtung weiterhin eigenständig.",
       "noHypotheses": "Dieser Fall hat noch keine Hypothese. Legen Sie auf dem Board eine an und kommen Sie dann zurück.",
       "hypothesis": "Hypothese",
       "pickHypothesis": "Hypothese wählen",
@@ -5667,7 +5636,7 @@
       "pickType": "Fundtyp wählen",
       "why": "Warum (optional)",
       "whyPlaceholder": "z. B. negatives Eigenkapital deutet auf eine Scheinfirma",
-      "applyExisting": "Auch verknüpfen, was der Fall von dieser Überwachung schon enthält",
+      "applyExisting": "Auch verknüpfen, was der Fall von dieser Beobachtung schon enthält",
       "applyExistingHint": "Von Hand gesetzte Verknüpfungen werden nie geändert.",
       "editHint": "Eine neue Haltung oder Hypothese übernimmt die bereits erstellten Verknüpfungen. Ein neuer Filter auf die Treffer gilt ab jetzt.",
       "submit": "Regel hinzufügen",
@@ -5981,7 +5950,7 @@
         "unchained": "läuft allein, nach eigenem Zeitplan.",
         "providerHalt": "Ein Anbieterfehler – Ratenbegrenzung, ungültiger Schlüssel, fehlendes Modell – stoppt den Rest dieser Kette, da der nächste Agent auf dieselbe Hürde träfe. Jeder andere Fehler betrifft nur den Agenten, bei dem er auftrat.",
         "why": {
-          "case": "Case liest die Anfragen, die Inquiry gerade erstellt oder erweitert hat.",
+          "case": "Der Fall-Agent liest die Beobachtungen, die der Beobachtungs-Agent gerade erstellt oder erweitert hat.",
           "escalation": "Escalation meldet den Endzustand der von Case geänderten Fälle.",
           "detectorAuthor": "Detector Author reagiert auf das, was Config offen ließ; beide schreiben dieselbe Quellkonfiguration."
         }
@@ -6003,7 +5972,7 @@
         "scans": "Scans beendet",
         "scansHint": "Warten, bis keine Quelle mehr gescannt wird.",
         "matching": "Abgleich geleert",
-        "matchingHint": "Warten, bis die Warteschlange des Anfragen-Abgleichs leer ist.",
+        "matchingHint": "Warten, bis die Warteschlange des Beobachtungs-Abgleichs leer ist.",
         "evidence": "Belege bewertet",
         "evidenceHint": "Warten, bis genügend Funde eine Wichtigkeitsbewertung haben."
       },
@@ -6084,8 +6053,8 @@
       "master": "Capabilities",
       "agents": {
         "inquiry": {
-          "name": "Anfrage-Agent",
-          "desc": "Erstellt und erweitert Anfragen aus neuen Funden."
+          "name": "Beobachtungs-Agent",
+          "desc": "Erstellt und erweitert Beobachtungen aus neuen Funden."
         },
         "case": {
           "name": "Fall-Agent",
@@ -6256,7 +6225,7 @@
       "disabledNotice": "Das Einbetten ist für diesen Arbeitsbereich ausgeschaltet; Wichtigkeits-Ranking, Gruppen nahezu identischer Texte und semantische Suche sind nicht verfügbar. Schalten Sie es unter Einstellungen → Bereinigung wieder ein."
     },
     "kinds": {
-      "INQUIRY": "Inquiry",
+      "INQUIRY": "Beobachtung",
       "CASE": "Case",
       "CONFIG": "Config",
       "DETECTOR_AUTHOR": "Detector",
@@ -6423,7 +6392,7 @@
         "readsNote": "Lesezugriffe werden nie entzogen. Eine Gruppe steuert, was er ändern darf, nicht was er sehen darf.",
         "readCorpus": "Korpus lesen",
         "controlAgents": "Die anderen Agenten steuern",
-        "investigations": "Fragen und Fälle",
+        "investigations": "Beobachtungen und Fälle",
         "detectionConfig": "Erkennungs-Konfiguration",
         "detectorAuthoring": "Detektoren erstellen",
         "knowledge": "Gedächtnis und Glossar",
@@ -6861,22 +6830,22 @@
       "ogDescription": "Standard-SQL über die Tabellen, die Sie lesen dürfen, quellenübergreifend verknüpft."
     },
     "findings": {
-      "title": "Funde — jede Erkennung nach Schweregrad, Quelle & Detektor triagieren",
-      "description": "Triagieren Sie jede Erkennung an einem Ort — filtern Sie nach Schweregrad, Status, Konfidenz, Quelle und Detektor. Verfolgen Sie personenbezogene Daten, Geheimnisse, Sicherheitsprobleme und eigene Erkennungen von offen bis erledigt über alle Scans hinweg.",
+      "title": "Funde — jede Erkennung nach Priorität, Quelle & Detektor triagieren",
+      "description": "Triagieren Sie jede Erkennung an einem Ort — filtern Sie nach Priorität, Status, Konfidenz, Quelle und Detektor. Verfolgen Sie personenbezogene Daten, Geheimnisse, Sicherheitsprobleme und eigene Erkennungen von offen bis erledigt über alle Scans hinweg.",
       "ogTitle": "Funde — jede Erkennung triagieren | Classifyre",
-      "ogDescription": "Nach Schweregrad, Status und Quelle filtern — Trefferinhalt, Signale und Verlauf zu jedem Fund prüfen."
+      "ogDescription": "Nach Priorität, Status und Quelle filtern — Trefferinhalt, Signale und Verlauf zu jedem Fund prüfen."
     },
     "findingDetail": {
       "title": "Fund-Details — Belege, Risiko & Prüfverlauf",
-      "description": "Untersuchen Sie einen einzelnen Fund mit Trefferinhalt, Signalen, Fundort, Konfidenz und Statusverlauf. Passen Sie den Schweregrad an, ergänzen Sie Triage-Notizen und verfolgen Sie jeden Schritt von der Erkennung bis zur Erledigung.",
+      "description": "Untersuchen Sie einen einzelnen Fund mit Trefferinhalt, Signalen, Fundort, Konfidenz und Statusverlauf. Passen Sie die Priorität an, ergänzen Sie Triage-Notizen und verfolgen Sie jeden Schritt von der Erkennung bis zur Erledigung.",
       "ogTitle": "Fund-Details — Belege & Prüfverlauf | Classifyre",
-      "ogDescription": "Trefferinhalt, Signale, Fundort und vollständiger Statusverlauf einer Erkennung — Schweregrad triagieren und jede Prüfung nachvollziehen.",
+      "ogDescription": "Trefferinhalt, Signale, Fundort und vollständiger Statusverlauf einer Erkennung — Priorität anpassen und jede Prüfung nachvollziehen.",
       "titleWithEntity": "{{name}} — Fund-Details",
       "descriptionWithEntity": "{{name}} — Trefferinhalt, Signale und vollständiger Triage-Verlauf dieser Erkennung."
     },
     "assets": {
       "title": "Assets — alle erfassten Dokumente & Quellinhalte",
-      "description": "Durchsuchen Sie jedes erfasste Asset aus allen angebundenen Quellen. Suchen Sie nach Quelle, Detektor und Schweregrad, sehen Sie die wichtigsten Funde je Asset sowie Textabdeckung und Statusverteilung.",
+      "description": "Durchsuchen Sie jedes erfasste Asset aus allen angebundenen Quellen. Suchen Sie nach Quelle, Detektor und Priorität, sehen Sie die wichtigsten Funde je Asset sowie Textabdeckung und Statusverteilung.",
       "ogTitle": "Assets — alle erfassten Dokumente | Classifyre",
       "ogDescription": "Jedes Dokument, jede Seite und jede Zeile aus Confluence, Jira, SharePoint und mehr — mit Detektorabdeckung und Fundverteilung."
     },
@@ -6890,7 +6859,7 @@
     },
     "sources": {
       "title": "Quellen — angebundene Konnektoren & Zustand",
-      "description": "Verwalten Sie jede angebundene Quelle — Confluence, Jira, SharePoint, Datenbanken, Dateifreigaben und Sandboxes. Zustand, Kennzahlen des letzten Laufs, Zeitplan und Stichprobenumfang auf einen Blick.",
+      "description": "Verwalten Sie jede angebundene Quelle — Confluence, Jira, SharePoint, Datenbanken, Dateifreigaben und Sandboxes. Zustand, Kennzahlen des letzten Scans, Zeitplan und Stichprobenumfang auf einen Blick.",
       "ogTitle": "Quellen — angebundene Konnektoren | Classifyre",
       "ogDescription": "Confluence, Jira, SharePoint, Datenbanken und mehr anbinden und überwachen — Zustand, letzter Scan und Zeitplan jeder Quelle."
     },
@@ -6901,12 +6870,12 @@
       "ogDescription": "Quelleinrichtung Schritt für Schritt: Zugangsdaten, Stichproben, Detektoren und ein Live-Verbindungstest."
     },
     "sourceDetail": {
-      "title": "Quellendetails — Zustand, Zeitplan & jüngste Läufe",
-      "description": "Betriebsübersicht einer Quelle: Status und Dauer des letzten Scans, Zeitplan, erforderliche Konfiguration, aktive Detektoren und die letzten drei Läufe mit Funden und Asset-Differenz.",
-      "ogTitle": "Quellendetails — Zustand & jüngste Läufe | Classifyre",
-      "ogDescription": "Zustand, Zeitplan, Detektorabdeckung und Ergebnisse der letzten Läufe einer angebundenen Quelle.",
+      "title": "Quellendetails — Zustand, Zeitplan & jüngste Scans",
+      "description": "Betriebsübersicht einer Quelle: Status und Dauer des letzten Scans, Zeitplan, erforderliche Konfiguration, aktive Detektoren und die letzten drei Scans mit Funden und Asset-Differenz.",
+      "ogTitle": "Quellendetails — Zustand & jüngste Scans | Classifyre",
+      "ogDescription": "Zustand, Zeitplan, Detektorabdeckung und Ergebnisse der letzten Scans einer angebundenen Quelle.",
       "titleWithEntity": "{{name}} — Quellendetails",
-      "descriptionWithEntity": "{{name}} — Zustand, Zeitplan, Detektorabdeckung und die jüngsten Läufe."
+      "descriptionWithEntity": "{{name}} — Zustand, Zeitplan, Detektorabdeckung und die jüngsten Scans."
     },
     "sourceEdit": {
       "title": "Quelle bearbeiten — Verbindung & Detektoreinstellungen ändern",
@@ -6914,19 +6883,13 @@
       "ogTitle": "Quelle bearbeiten — Verbindung & Detektoren ändern | Classifyre",
       "ogDescription": "Zugangsdaten, Stichproben und Detektorkonfiguration einer bestehenden Quelle anpassen."
     },
-    "scans": {
-      "title": "Scans — Laufhistorie, Status & Dauer",
-      "description": "Sehen Sie jeden Scanlauf über alle Quellen hinweg — nach Auslöser, Status und Dauer. Verfolgen Sie ausstehende, laufende, abgeschlossene und fehlgeschlagene Läufe und öffnen Sie jeden Lauf für Protokolle, Assets und Funde.",
-      "ogTitle": "Scans — Laufhistorie & Status | Classifyre",
-      "ogDescription": "Alle Scanläufe nach Auslöser und Status — Dauer, Asset-Zahlen und Funde jeder Quelle."
-    },
     "scanDetail": {
       "title": "Scan-Details — Zeitachse, Fortschritt & Asset-Änderungen",
-      "description": "Verfolgen Sie einen einzelnen Scanlauf vom Auslöser bis zum Abschluss: Fortschritt, Zeitachse, Asset-Differenz, Abdeckungslücken und Ergebnisse je Asset mit Protokollen, Funden und Quellkontext.",
+      "description": "Verfolgen Sie einen einzelnen Scan vom Auslöser bis zum Abschluss: Fortschritt, Zeitachse, Asset-Differenz, Abdeckungslücken und Ergebnisse je Asset mit Protokollen, Funden und Quellkontext.",
       "ogTitle": "Scan-Details — Zeitachse & Asset-Änderungen | Classifyre",
-      "ogDescription": "Fortschritt, Zeitachse und Asset-Differenz eines Scanlaufs — mit Protokollen, Abdeckung und jedem erzeugten Fund.",
+      "ogDescription": "Fortschritt, Zeitachse und Asset-Differenz eines Scans — mit Protokollen, Abdeckung und jedem erzeugten Fund.",
       "titleWithEntity": "{{name}} — Scan-Details",
-      "descriptionWithEntity": "Scanlauf für {{name}} — Fortschritt, Zeitachse, Asset-Differenz und Abdeckung."
+      "descriptionWithEntity": "Scan für {{name}} — Fortschritt, Zeitachse, Asset-Differenz und Abdeckung."
     },
     "detectors": {
       "title": "Eigene Detektoren — Erkennungslogik bauen, trainieren & verwalten",
@@ -6936,9 +6899,9 @@
     },
     "detectorNew": {
       "title": "Neuer Detektor — eigenes Regelwerk, Klassifikator oder Entitätsdetektor anlegen",
-      "description": "Erstellen Sie einen wiederverwendbaren eigenen Detektor aus Regex-Mustern, Textklassifikation oder Entitätsextraktion. Definieren Sie Muster, Labels, Schweregrad und Tests ohne Code und setzen Sie ihn für jede Quelle ein.",
+      "description": "Erstellen Sie einen wiederverwendbaren eigenen Detektor aus Regex-Mustern, Textklassifikation oder Entitätsextraktion. Definieren Sie Muster, Labels, Priorität und Tests ohne Code und setzen Sie ihn für jede Quelle ein.",
       "ogTitle": "Neuer Detektor — eigene Erkennung bauen | Classifyre",
-      "ogDescription": "Aus einer Vorlage oder von Grund auf — Regex-, Klassifikator- oder GLiNER-Entitätsdetektor mit Tests und Schweregradzuordnung."
+      "ogDescription": "Aus einer Vorlage oder von Grund auf — Regex-, Klassifikator- oder GLiNER-Entitätsdetektor mit Tests und Prioritätszuordnung."
     },
     "detectorDetail": {
       "title": "Detektordetails — Konfiguration, Training & Testergebnisse",
@@ -6949,44 +6912,44 @@
       "descriptionWithEntity": "{{name}} — Konfiguration, Trainingsverlauf und Testszenarien."
     },
     "investigations": {
-      "title": "Ermittlungen — Fälle, Anfrage-Beobachtungen & KI-Autopilot",
-      "description": "Führen Sie Ermittlungen, in denen aus Funden Antworten werden: Anfrage-Beobachtungen wachen über Treffer, Fingerabdrücke verknüpfen Duplikate systemübergreifend, und Fälle sammeln Belege, Hypothesen und ein Fazit — mit oder ohne KI-Autopilot.",
-      "ogTitle": "Ermittlungen — Fälle & Anfrage-Beobachtungen | Classifyre",
-      "ogDescription": "Anfrage-Beobachtungen, die auf Treffer achten, Duplikat-Fingerabdrücke und belegte Fälle — automatisch oder manuell."
+      "title": "Ermittlungen — Fälle, Beobachtungen & KI-Autopilot",
+      "description": "Führen Sie Ermittlungen, in denen aus Funden Antworten werden: Beobachtungen wachen über Treffer, Fingerabdrücke verknüpfen Duplikate systemübergreifend, und Fälle sammeln Belege, Hypothesen und ein Fazit — mit oder ohne KI-Autopilot.",
+      "ogTitle": "Ermittlungen — Fälle & Beobachtungen | Classifyre",
+      "ogDescription": "Beobachtungen, die auf Treffer achten, Duplikat-Fingerabdrücke und belegte Fälle — automatisch oder manuell."
     },
     "caseDetail": {
       "title": "Falldetails — Belegdiagramm, Hypothesen & Zeitachse",
-      "description": "Untersuchen Sie einen Fall mit Belegdiagramm, Diskussionssträngen, Chronologie und Fallakte. Verknüpfen Sie Anfrage-Beobachtungen, ziehen Sie Treffer heran, ergänzen Sie Hypothesen und halten Sie ein Fazit fest — oder lassen Sie das KI-Harness auf dem Fall laufen.",
+      "description": "Untersuchen Sie einen Fall mit Belegdiagramm, Diskussionssträngen, Chronologie und Fallakte. Verknüpfen Sie Beobachtungen, ziehen Sie Treffer heran, ergänzen Sie Hypothesen und halten Sie ein Fazit fest — oder lassen Sie das KI-Harness auf dem Fall laufen.",
       "ogTitle": "Falldetails — Belege & Hypothesen | Classifyre",
-      "ogDescription": "Belegdiagramm, verknüpfte Anfrage-Beobachtungen, Hypothesen und Aktivitätsverlauf eines Ermittlungsfalls.",
+      "ogDescription": "Belegdiagramm, verknüpfte Beobachtungen, Hypothesen und Aktivitätsverlauf eines Ermittlungsfalls.",
       "titleWithEntity": "{{name}} — Falldetails",
-      "descriptionWithEntity": "{{name}} — Belegdiagramm, Hypothesen, verknüpfte Anfrage-Beobachtungen und Zeitachse."
+      "descriptionWithEntity": "{{name}} — Belegdiagramm, Hypothesen, verknüpfte Beobachtungen und Zeitachse."
     },
     "inquiryDetail": {
-      "title": "Anfragedetails — gespeicherte Abfrage, Treffer & verknüpfte Fälle",
-      "description": "Eine gespeicherte Anfrage-Beobachtung, die alle Funde beobachtet, die ihren Filtern entsprechen. Prüfen Sie laufende Treffer, sehen Sie die getriebenen Fälle, suchen Sie erneut nach neuen Treffern und übernehmen Sie Funde als Belege in einen Fall.",
-      "ogTitle": "Anfragedetails — Treffer & Fälle | Classifyre",
+      "title": "Beobachtungsdetails — gespeicherte Frage, Treffer & verknüpfte Fälle",
+      "description": "Eine gespeicherte Frage, die alle Funde verfolgt, die ihren Filtern entsprechen. Prüfen Sie laufende Treffer, sehen Sie die getriebenen Fälle, suchen Sie erneut nach neuen Treffern und übernehmen Sie Funde als Belege in einen Fall.",
+      "ogTitle": "Beobachtungsdetails — Treffer & Fälle | Classifyre",
       "ogDescription": "Laufende Treffer einer gespeicherten Fundabfrage — samt getriebener Fälle und Belegübernahme mit einem Klick.",
-      "titleWithEntity": "{{name}} — Anfragedetails",
+      "titleWithEntity": "{{name}} — Beobachtungsdetails",
       "descriptionWithEntity": "{{name}} — laufende Treffer dieser gespeicherten Abfrage und die Fälle, die sie treibt."
     },
     "inquiryNew": {
-      "title": "Neue Anfrage-Beobachtung — gespeicherte Fundabfrage anlegen",
-      "description": "Legen Sie eine gespeicherte Anfrage-Beobachtung an, die alle künftigen Funde beobachtet, die ihren Filtern entsprechen — nach Quelle, Detektor, Typ und Wert. Sehen Sie laufende Treffer schon vor dem Speichern.",
-      "ogTitle": "Neue Anfrage-Beobachtung — gespeicherte Fundabfrage | Classifyre",
+      "title": "Neue Beobachtung — eine Frage an Ihre Funde speichern",
+      "description": "Legen Sie eine Beobachtung an, die alle künftigen Funde verfolgt, die ihren Filtern entsprechen — nach Quelle, Detektor, Typ und Wert. Sehen Sie laufende Treffer schon vor dem Speichern.",
+      "ogTitle": "Neue Beobachtung — eine gespeicherte Frage | Classifyre",
       "ogDescription": "Formulieren Sie eine Frage, die weiter antwortet — Filter, Vorschau und Fallanlage mit einem Klick."
     },
     "caseNew": {
       "title": "Fall eröffnen — Belege & Hypothesen sammeln",
-      "description": "Eröffnen Sie einen neuen Ermittlungsfall. Ergänzen Sie Titel, Beschreibung, Schweregrad und treibende Anfrage-Beobachtungen — übernehmen Sie deren laufende Treffer als erste Belege oder beginnen Sie leer und hängen Sie Funde später an.",
+      "description": "Eröffnen Sie einen neuen Ermittlungsfall. Ergänzen Sie Titel, Beschreibung, Priorität und treibende Beobachtungen — übernehmen Sie deren laufende Treffer als erste Belege oder beginnen Sie leer und hängen Sie Funde später an.",
       "ogTitle": "Fall eröffnen — neue Ermittlung | Classifyre",
-      "ogDescription": "Titel, Schweregrad, Anfrage-Beobachtungen und Belege — starten Sie einen neuen Ermittlungsfall."
+      "ogDescription": "Titel, Priorität, Beobachtungen und Belege — starten Sie einen neuen Ermittlungsfall."
     },
     "cases": {
-      "title": "Fälle — Ermittlungen & Anfrage-Beobachtungen",
-      "description": "Verwalten Sie Ermittlungen an einem Ort: sammeln Sie Belege auf dem Fall-Board und lassen Sie sich neue Funde durch Anfrage-Beobachtungen bringen.",
+      "title": "Fälle — Ermittlungen & Beobachtungen",
+      "description": "Verwalten Sie Ermittlungen an einem Ort: sammeln Sie Belege auf dem Fall-Board und lassen Sie sich neue Funde durch Beobachtungen bringen.",
       "ogTitle": "Fälle — Ermittlungen | Classifyre",
-      "ogDescription": "Ermittlungen mit Belegen auf dem Fall-Board und Anfrage-Beobachtungen."
+      "ogDescription": "Ermittlungen mit Belegen auf dem Fall-Board und Beobachtungen."
     },
     "settings": {
       "title": "Einstellungen — Arbeitsbereich, Agenten & KI-Konfiguration",
@@ -6996,7 +6959,7 @@
     },
     "notifications": {
       "title": "Benachrichtigungen — Warnungen & Systemsignale",
-      "description": "Alle Benachrichtigungen zu Scans, Funden, Quellen und Systemereignissen — gefiltert nach Typ und Schweregrad. Als wichtig oder gelesen markieren und kritische Signale im Blick behalten.",
+      "description": "Alle Benachrichtigungen zu Scans, Funden, Quellen und Systemereignissen — gefiltert nach Typ und Priorität. Als wichtig oder gelesen markieren und kritische Signale im Blick behalten.",
       "ogTitle": "Benachrichtigungen — Warnungen & Signale | Classifyre",
       "ogDescription": "Benachrichtigungen zu Scans, Funden, Quellen und System — Wichtigkeit und Lesestatus auf einen Blick."
     },
@@ -7046,11 +7009,11 @@
     },
     "glossaryTerm": {
       "title": "Glossarbegriff — Definition, Belege & Bindungen",
-      "description": "Ein Glossarbegriff: Definition, Aliasse und Codes, die Dokumente, die ihn belegen, sowie die Detektoren, Fälle und Watches, die sich darauf stützen.",
+      "description": "Ein Glossarbegriff: Definition, Aliasse und Codes, die Dokumente, die ihn belegen, sowie die Detektoren, Fälle und Beobachtungen, die sich darauf stützen.",
       "ogTitle": "Glossarbegriff — Definition & Belege | Classifyre",
       "ogDescription": "Ein Glossarbegriff mit Definition, Aliassen, Belegen in Ihren Daten und den Fällen, die sich darauf stützen.",
       "titleWithEntity": "{{name}} — Glossarbegriff",
-      "descriptionWithEntity": "{{name}} — Definition, Aliasse, Belege in Ihren Daten sowie die Fälle und Watches, die sich auf diesen Glossarbegriff stützen.",
+      "descriptionWithEntity": "{{name}} — Definition, Aliasse, Belege in Ihren Daten sowie die Fälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen.",
       "tabs": {
         "overview": {
           "titleWithEntity": "{{name}} — Glossarbegriff",
@@ -7069,8 +7032,8 @@
           "descriptionWithEntity": "{{name}} — die Detektoren, Felder und Lookups, die Daten an diesen Glossarbegriff binden."
         },
         "usage": {
-          "titleWithEntity": "{{name}} — Fälle & Watches",
-          "descriptionWithEntity": "{{name}} — die Fälle und Watches, die sich auf diesen Glossarbegriff stützen."
+          "titleWithEntity": "{{name}} — Fälle & Beobachtungen",
+          "descriptionWithEntity": "{{name}} — die Fälle und Beobachtungen, die sich auf diesen Glossarbegriff stützen."
         },
         "activity": {
           "titleWithEntity": "{{name}} — Verlauf",
@@ -7108,8 +7071,8 @@
     }
   },
   "cohorts": {
-    "runTitle": "Kohortenauswahl in diesem Lauf",
-    "runDescription": "Was jedes Band von ctx.cohort() des Connectors besucht hat und wie viele dieser Schlüssel einen neuen HIGH- oder CRITICAL-Befund ergeben haben. Die Plattform verschiebt die Aufteilung der nächsten Läufe zu den ergiebigen Bändern.",
+    "runTitle": "Kohortenauswahl in diesem Scan",
+    "runDescription": "Was jedes Band von ctx.cohort() des Connectors besucht hat und wie viele dieser Schlüssel einen neuen HIGH- oder CRITICAL-Befund ergeben haben. Die Plattform verschiebt die Aufteilung der nächsten Scans zu den ergiebigen Bändern.",
     "universe": "{{count}} Schlüssel im Universum",
     "bandColumn": "Band",
     "visited": "Besucht",
@@ -7118,8 +7081,8 @@
     "weightUsed": "Verwendeter Anteil",
     "exhausted": "Durchlauf abgeschlossen",
     "sourceTitle": "Kohortenauswahl",
-    "sourceDescription": "Wie der nächste Lauf dieser Quelle sein Budget auf die Bänder jeder Kohorte aufteilt.",
-    "lastRun": "Letzter Lauf: {{bands}}",
+    "sourceDescription": "Wie der nächste Scan dieser Quelle sein Budget auf die Bänder jeder Kohorte aufteilt.",
+    "lastRun": "Letzter Scan: {{bands}}",
     "band": {
       "newest": "Neueste",
       "oldest": "Älteste",
@@ -7130,9 +7093,9 @@
       "fixed": "Fest"
     },
     "reason": {
-      "no_history": "Noch keine gemessenen Läufe: Die vom Connector deklarierte Aufteilung gilt.",
+      "no_history": "Noch keine gemessenen Scans: Die vom Connector deklarierte Aufteilung gilt.",
       "cold_start": "Belege werden gesammelt: Die deklarierte Aufteilung gilt, bis jedes Band 200 Besuche hat.",
-      "measured": "Zu den Bändern mit höherer Trefferquote verschoben, höchstens 15 Punkte pro Lauf, nie unter 10 % pro Band.",
+      "measured": "Zu den Bändern mit höherer Trefferquote verschoben, höchstens 15 Punkte pro Scan, nie unter 10 % pro Band.",
       "fixed": "Eine an der Quelle festgelegte Aufteilung."
     }
   },
@@ -7240,7 +7203,7 @@
       "lineRelated": "Verwandt",
       "lineTogether": "Auf denselben Assets gefunden",
       "cards": "Karten",
-      "cardsHint": "Die Zahl gibt an, wie viele Assets von dem Konzept handeln. Die Länge des Balkens vergleicht sie mit dem größten Konzept; seine Farben zeigen die Schwere der Funde dahinter. Eine bernsteinfarbene Zahl steht für Vorschläge, die auf Prüfung warten.",
+      "cardsHint": "Die Zahl gibt an, wie viele Assets von dem Konzept handeln. Die Länge des Balkens vergleicht sie mit dem größten Konzept; seine Farben zeigen die Priorität der Funde dahinter. Eine bernsteinfarbene Zahl steht für Vorschläge, die auf Prüfung warten.",
       "freshness": "Abdeckung",
       "coverage": "{{share}} von {{findings}} offenen Funden tragen eine Bedeutung.",
       "built": "Aufgebaut {{when}}",
@@ -7986,11 +7949,11 @@
   },
   "runnerLimits": {
     "title": "Scan-Limits",
-    "description": "Wie viele Scans dieser Arbeitsbereich ausführt und wie viele Läufe er aufbewahrt. Ein hier gespeicherter Wert ersetzt die Vorgabe des Helm-Charts oder des All-in-one-Images, nur für diesen Arbeitsbereich. Ein leeres Feld folgt wieder Chart bzw. Image.",
+    "description": "Wie viele Scans dieser Arbeitsbereich ausführt und wie viele Scans er aufbewahrt. Ein hier gespeicherter Wert ersetzt die Vorgabe des Helm-Charts oder des All-in-one-Images, nur für diesen Arbeitsbereich. Ein leeres Feld folgt wieder Chart bzw. Image.",
     "maxConcurrentRunners": "Gleichzeitige Scans",
     "maxConcurrentRunnersHint": "Höchstzahl gleichzeitiger Scans dieses Arbeitsbereichs; weitere warten in der Warteschlange. Er kann den Arbeitsbereich nur unter das Limit der gesamten Installation setzen, nie darüber. 0 bedeutet kein Arbeitsbereichs-Limit.",
-    "maxRunnersPerSource": "Aufbewahrte Läufe pro Quelle",
-    "maxRunnersPerSourceHint": "Abgeschlossene Läufe, die je Quelle dieses Arbeitsbereichs aufbewahrt werden; ältere werden entfernt. 0 behält alles.",
+    "maxRunnersPerSource": "Aufbewahrte Scans pro Quelle",
+    "maxRunnersPerSourceHint": "Abgeschlossene Scans, die je Quelle dieses Arbeitsbereichs aufbewahrt werden; ältere werden entfernt. 0 behält alles.",
     "followsDeployment": "Folgt Chart bzw. Image: {{value}}",
     "overridden": "Hier festgelegt (Chart bzw. Image: {{value}})",
     "cappedByInstallation": "Das Limit der gesamten Installation ist niedriger, daher gilt {{value}}.",
@@ -8330,7 +8293,7 @@
         "timeliness": "Aktualität",
         "uniqueness": "Eindeutigkeit"
       },
-      "severity": "Schweregrad bei Verletzung",
+      "severity": "Priorität bei Verletzung",
       "name": "Name",
       "suggest": {
         "rowCount": "Tabelle ist nicht leer",
@@ -8416,11 +8379,11 @@
       },
       "fail": {
         "title": "Fehlschlag: ein Fund",
-        "body": "Eine fehlschlagende Prüfung öffnet einen QUALITY-Fund mit ihrer Schwere und benachrichtigt Eigentümer und Stewards. Was nicht gemessen werden konnte, ändert nichts."
+        "body": "Eine fehlschlagende Prüfung öffnet einen QUALITY-Fund mit ihrer Priorität und benachrichtigt Eigentümer und Stewards. Was nicht gemessen werden konnte, ändert nichts."
       },
       "recover": {
         "title": "Bestanden: erledigt",
-        "body": "Besteht sie wieder, wird ihr Fund von selbst erledigt. Die Bewertung ist der Anteil bestandener Prüfungen, nach Schwere gewichtet."
+        "body": "Besteht sie wieder, wird ihr Fund von selbst erledigt. Die Bewertung ist der Anteil bestandener Prüfungen, nach Priorität gewichtet."
       }
     },
     "qualityBuilder": {

@@ -21,9 +21,9 @@ Explore starts from **one asset**, a few, or a source's most connected ones, and
 shows what is connected to them, one view at a time. You meet it where you
 already are: the **Connections** tab of every source and every asset, the
 overview of every glossary term, and the **Explore** section of duplicate
-review. When you want the whole workspace, **Discover Assets** is a
+review. When you want the whole workspace, **Assets** is a
 map you read one level at a time, from sources down to a single asset, and takes
-you from any of them to this canvas ([below](#discover-assets-the-map-of-every-asset)).
+you from any of them to this canvas ([below](#assets-the-map-of-every-asset)).
 
 <ExploreDemo
   scene="complaint"
@@ -80,9 +80,9 @@ every view, so switching to *Lineage* shows how the documents about it feed
 each other without losing why they are there. Double-click a document to dive
 in; the trail leads back to the term.
 
-## Discover Assets: the map of every asset
+## Assets: the map of every asset
 
-**Discover Assets** in the sidebar opens the [Assets](/how-it-works/in-the-app/#discover-assets)
+**Assets** in the sidebar opens the [Assets](/how-it-works/in-the-app/#assets)
 page on its **Explore** tab: a map of the workspace that fills the page, with
 everything of the level you are on listed beside it. The search and filters
 above (findings, status, governance and the rest) narrow both. For the full
@@ -252,7 +252,7 @@ On the canvas, lineage reads left to right: what feeds your starting points stan
 to their left, one column per step, what they feed stands to their right. A small
 ↑2 or ↓1 says how many steps away it is. When your starting points feed one
 another, as on a source's **Connections** tab or with several tables explored
-together from Discover Assets, they are set out the same way: a column per step
+together from Assets, they are set out the same way: a column per step
 of the flow, so a line never runs through a table between its two ends. A reference, such as a foreign
 key, does not move data and does not decide the columns.
 
@@ -269,7 +269,7 @@ downstream of it) every table and view is drawn as a card with its columns,
 and anything else (a file, a page, a report) as a card with its name. Where
 there is [column-level lineage](/sources/lineage/column-level/), it runs **from
 column to column**. This is the default, at every level: an asset, a source,
-and the whole workspace; double-clicking an asset on the Discover Assets map
+and the whole workspace; double-clicking an asset on the Assets map
 opens it this way.
 
 <ExploreDemo
@@ -294,7 +294,7 @@ opens it this way.
 ## Reading the canvas
 
 The canvas works as the case board's does: the **wheel zooms**, a drag pans, and
-the row in the bottom left goes back up to the map (on Discover Assets), zooms out
+the row in the bottom left goes back up to the map (on Assets), zooms out
 and in, fits everything, fits what is selected, and shows a mini-map. **Right-click**
 anything for all it offers: an asset (details, open it in a new tab, dive in, add
 it to a case), a term (what carries it, open it in the glossary), a
@@ -348,7 +348,7 @@ Click an asset in a tab's list and its details open in that tab, with an arrow b
 to the list, so you never lose your place.
 
 On a source's or an asset's page, double-click an asset to dive in (see above).
-On Discover Assets, a double click or **Add as a starting point** walks on
+On Assets, a double click or **Add as a starting point** walks on
 instead: its own connections come in around it, next to what is there, and
 **Explore from here** makes it the only starting point.
 
@@ -383,7 +383,7 @@ Deleting a source removes the links of its documents with it.
 
 ## Built to stay fast
 
-The Discover Assets map is counted in the database: only the level shown travels
+The Assets map is counted in the database: only the level shown travels
 to your browser, never more than a few dozen cards, with the lineage between them
 already summed. The list beside it loads as you page through it.
 

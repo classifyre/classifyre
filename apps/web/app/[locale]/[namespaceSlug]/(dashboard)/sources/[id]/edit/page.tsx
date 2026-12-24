@@ -75,6 +75,7 @@ import {
   PreviewAssetsDialog,
   type PreviewAsset,
 } from "@/components/notebook/preview-assets-dialog";
+import { PageHeading } from "@/components/page-title";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 const normalizeDetectors = (detectors: DetectorConfigInput[]) =>
@@ -438,7 +439,7 @@ function EditSourceForm() {
     if (runner?.id) {
       router.push(nsPath(`/scans/${runner.id}`));
     } else {
-      router.push(nsPath("/scans"));
+      router.push(nsPath(`/sources/${sourceId}?tab=scans`));
     }
   };
 
@@ -514,9 +515,9 @@ function EditSourceForm() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/sources" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("sources.editSource")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground">{t("sources.edit.loading")}</p>
           </div>
         </div>
@@ -533,9 +534,9 @@ function EditSourceForm() {
       <div className="flex items-center gap-4">
         <DetailBackButton fallbackHref="/sources" />
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("sources.editSource")}
-          </h1>
+          </PageHeading>
           <p className="text-muted-foreground">
             {t("sources.edit.configure", { name: source.name })}
           </p>

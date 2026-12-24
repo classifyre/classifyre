@@ -1,0 +1,74 @@
+name: Architecture
+
+# docs/architecture and docs/adr: is the model valid, does it match the code,
+# and on develop, publish it. How to change it: docs/architecture/README.md
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: architecture-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned: releases come often. The same version is in docs/architecture/README.md.
+  LIKEC4: likec4@1.62.0
+
+jobs:
+  check:
+    name: Check
+    # Branches of this repository are checked on push; this is for forks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: The description matches the code
+        run: node scripts/check-architecture.mjs
+
+      - name: The model is valid
+        run: npx --yes "${LIKEC4}" validate docs/architecture/model
+
+      # Publishing is off until somebody turns GitHub Pages on (Settings,
+      # Pages, Source: GitHub Actions) and sets the repository variable
+      # ARCHITECTURE_PAGES to `true`.
+      - name: Build the site
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request' && vars.ARCHITECTURE_PAGES == 'true'
+        run: npx --yes "${LIKEC4}" build docs/architecture/model --output site --base "/${GITHUB_REPOSITORY#*/}/"
+
+      - name: Upload the site
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request' && vars.ARCHITECTURE_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish:
+    name: Publish
+    needs: check
+    if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request' && vars.ARCHITECTURE_PAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: architecture
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5

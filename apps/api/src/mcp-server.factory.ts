@@ -3933,7 +3933,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_inquiries',
       {
-        title: 'List Inquiries',
+        title: 'List Watches',
         description:
           'List saved questions (standing finding queries) with pagination and filters.',
         inputSchema: {
@@ -3957,7 +3957,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry',
       {
-        title: 'Get Inquiry',
+        title: 'Get Watch',
         description: 'Fetch a single saved question by ID.',
         inputSchema: {
           id: z.string().uuid(),
@@ -3979,7 +3979,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'create_inquiry',
       {
-        title: 'Create Inquiry',
+        title: 'Create Watch',
         description:
           'Create a saved question (a standing finding query). Matches are computed immediately.',
         inputSchema: {
@@ -4004,7 +4004,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'update_inquiry',
       {
-        title: 'Update Inquiry',
+        title: 'Update Watch',
         description:
           'Update a saved question. Matches are recomputed if any matcher field is provided.',
         inputSchema: {
@@ -4027,7 +4027,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'delete_inquiry',
       {
-        title: 'Delete Inquiry',
+        title: 'Delete Watch',
         description: 'Delete a saved question.',
         inputSchema: z.strictObject({
           id: z.string().uuid(),
@@ -4046,7 +4046,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_inquiry_matches',
       {
-        title: 'List Inquiry Matches',
+        title: 'List Watch Matches',
         description:
           'Findings currently matching a saved question (live query, never ' +
           "persisted). NEW means the latest completed run of the finding's " +
@@ -4076,7 +4076,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'rematch_inquiry',
       {
-        title: 'Rematch Inquiry',
+        title: 'Rematch Watch',
         description:
           'Recompute the persisted match count for a saved question on demand.',
         inputSchema: {
@@ -4095,7 +4095,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'preview_inquiry_matchers',
       {
-        title: 'Preview Inquiry Matchers',
+        title: 'Preview Watch Matchers',
         description:
           'Preview what a matcher configuration currently selects, before saving a question.',
         inputSchema: {
@@ -4112,7 +4112,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry_match_options',
       {
-        title: 'Get Inquiry Match Options',
+        title: 'Get Watch Match Options',
         description:
           'Filter options for building a question: sources, custom detectors, and distinct finding types.',
         inputSchema: {
@@ -4425,7 +4425,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'pull_case_from_inquiry',
       {
-        title: 'Pull Case From Inquiry',
+        title: 'Pull Case From Watch',
         description:
           "Pull a linked question's current matches into the case as evidence and findings.",
         inputSchema: {
@@ -4449,7 +4449,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'link_case_inquiries',
       {
-        title: 'Link Case Inquiries',
+        title: 'Link Case Watches',
         description:
           'Link additional questions to a case. Already-linked ones are ' +
           'ignored. Ids also named in autoPullInquiryIds will pull their new ' +
@@ -4891,7 +4891,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry_timeline',
       {
-        title: 'Get Inquiry Timeline',
+        title: 'Get Watch Timeline',
         description:
           "A saved question's own history: matcher changes, and what each run " +
           "landed or retired. The durable record — a match's NEW state is " +

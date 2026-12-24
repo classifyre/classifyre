@@ -813,7 +813,7 @@ function Editor({
       <div className="mb-6 flex items-start gap-4">
         <DetailBackButton fallbackHref={productHref} />
         <div className="min-w-0 space-y-2">
-          <PageTitle title={product.name} />
+          <PageTitle record title={product.name} />
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">
               v{product.currentVersion}

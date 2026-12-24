@@ -12,8 +12,7 @@ ws = Workspace(
     "mcp-for-every-team", "MCP Access for Every Team",
     "IT uses Claude Code, Sales uses ChatGPT, data owners use Copilot. One MCP server, and each person gets only the data they may read.",
     ["AI & Automation"],
-    [("Article: Governed MCP Across Claude, ChatGPT & Copilot",
-      "https://www.classifyre.com/blog/articles/governed-mcp-across-claude-chatgpt-copilot"),
+    [("Case study: Three assistants on one governed server", "https://www.classifyre.com/blog/cases/mcp-for-every-team/"),
      ("Docs: Connect an assistant", "https://docs.classifyre.com/settings/mcp-server/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

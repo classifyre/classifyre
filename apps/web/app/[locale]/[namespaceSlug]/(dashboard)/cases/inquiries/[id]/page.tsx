@@ -65,6 +65,8 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useGoBack } from "@/hooks/use-go-back";
 import { InquiryCasesPanel } from "@/components/inquiry-cases";
 import { ChangedBy } from "@/components/audit-history";
+import { PageHeading } from "@/components/page-title";
+import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 export default function InquiryDetailPage() {
   return (
@@ -83,6 +85,7 @@ function InquiryDetailInner() {
   const preferredCaseId = searchParams.get("caseId");
 
   const [inquiry, setInquiry] = React.useState<InquiryResponseDto | null>(null);
+  useEntityDocumentTitle(inquiry?.title);
   const [matchStats, setMatchStats] = React.useState<InquiryMatchesStats>({
     total: 0,
     newCount: 0,
@@ -259,9 +262,9 @@ function InquiryDetailInner() {
           <span className="flex h-9 w-9 items-center justify-center rounded-[4px] border-2 border-border bg-card">
             <Sparkles className="h-4 w-4 text-[color:var(--color-amber-600,#d97706)]" />
           </span>
-          <h1 className="font-serif text-2xl font-black uppercase tracking-[0.03em]">
+          <PageHeading record>
             {inquiry.title}
-          </h1>
+          </PageHeading>
           {isAiActor(inquiry.createdBy) && <AiActorBadge />}
           <ChangedBy
             entityType="inquiries"

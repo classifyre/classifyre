@@ -130,7 +130,9 @@ const RUNNER_STATUS_OPTIONS: RunnerStatusFilter[] = [
   "PENDING",
   "RUNNING",
   "COMPLETED",
+  "WARNING",
   "ERROR",
+  "STOPPED",
 ];
 
 const CHECKBOX_CLASS =
@@ -1086,7 +1088,9 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 onClick={() =>
                                   runner?.id
                                     ? router.push(nsPath(`/scans/${runner.id}`))
-                                    : router.push(nsPath("/scans"))
+                                    : router.push(
+                                        nsPath(`/sources/${source.id}?tab=scans`),
+                                      )
                                 }
                               >
                                 <ScanSearch className="h-3.5 w-3.5" />

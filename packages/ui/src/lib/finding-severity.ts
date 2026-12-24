@@ -14,6 +14,14 @@ export const FINDING_SEVERITY_COLOR_BY_ENUM = {
   INFO: FINDING_SEVERITY_COLOR_BY_LEVEL.info,
 } as const;
 
+/** The fill of a severity however it is spelled; one we do not know counts as info. */
+export function findingSeverityColor(severity: string | null | undefined): string {
+  const level = severity?.toLowerCase() ?? "";
+  return level in FINDING_SEVERITY_COLOR_BY_LEVEL
+    ? FINDING_SEVERITY_COLOR_BY_LEVEL[level as keyof typeof FINDING_SEVERITY_COLOR_BY_LEVEL]
+    : FINDING_SEVERITY_COLOR_BY_LEVEL.info;
+}
+
 /**
  * Each severity as text on a card. The colours above are fills and too light
  * to read on white, so each has a darker ink in light mode and a lifted one in

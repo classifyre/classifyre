@@ -1,0 +1,1 @@
+The app now uses one name for each thing, in English and German. "Discover Assets" is "Assets". Inquiries and inquiry watches are "Watches" ("Beobachtungen"). A scan of a source is always a "Scan", no longer a run or runner. "Severity" is "Priority" everywhere. Addresses, the API, event names and tool names for AI assistants stay the same, so links and integrations keep working.

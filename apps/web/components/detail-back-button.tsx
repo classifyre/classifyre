@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
+import { useTranslation } from "@/hooks/use-translation";
 import { nsPath } from "@/lib/ns-path";
 
 type DetailBackButtonProps = {
@@ -17,6 +18,7 @@ export function DetailBackButton({
   className,
 }: DetailBackButtonProps) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleClick = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -30,6 +32,7 @@ export function DetailBackButton({
     <Button
       variant="outline"
       size="icon"
+      aria-label={t("common.back")}
       className={cn(
         "rounded-[4px] border-2 border-border ",
         className,

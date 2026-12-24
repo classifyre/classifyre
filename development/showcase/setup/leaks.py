@@ -10,7 +10,8 @@ ws = Workspace(
     "sensitive-data-leak-triage", "Personal Data & Secrets Discovery",
     "Find customer lists, passwords and keys left in shared folders and wikis, then collect the evidence in a case and follow up.",
     ["Risk & Compliance"],
-    [("Use case: Data Leak & Incident Response", "https://www.classifyre.com/use-cases/incident-response"),
+    [("Case study: Stray exports, leaked keys and contracts", "https://www.classifyre.com/blog/cases/sensitive-data-leak-triage/"),
+     ("Use case: Data Leak & Incident Response", "https://www.classifyre.com/use-cases/incident-response"),
      ("Comparison: DataHub vs. OpenMetadata vs. Classifyre", "https://www.classifyre.com/datahub-openmetadata-comparison"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

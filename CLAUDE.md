@@ -222,6 +222,7 @@ One Playwright smoke test (`apps/e2e`) covers the chart and the image
 
 ### Frontend (Next.js/React)
 
+- Before changing anything people see in `apps/web`, read `apps/web/ia/README.md`: objects, map, patterns, vocabulary and known gaps. Update it in the same change and report the IA impact
 - Use React 19 features (no legacy patterns)
 - Turbopack for fast dev builds
 - Standalone build for production (`next build` with `output: "standalone"`); new top-level route prefixes go into the negative lookahead in `next.config.mjs`
@@ -290,6 +291,7 @@ When building Docker images:
 - `README.md` - shadcn/ui monorepo template usage
 - `docs/prd/README.md` - Index of the design PRDs (IAM, tenants, data query, …)
 - `docs/prd/DQ-data-query.md` - SQL over asset tables: CLI query jobs (`apps/cli/src/query/`), API (`apps/api/src/data-query/`), grants on single sources and tables
+- `apps/web/ia/` - Information architecture of the web app; `lib/ia-map.spec.ts` checks its map against the code
 - `apps/documentation/` - User-facing documentation (Docusaurus); its production build defaults to the `/docs/` base path the web app serves it under, docs.classifyre.com builds it with `NEXT_PUBLIC_DOCS_BASE_PATH=""`
 - `apps/marketing/` - classifyre.com (Docusaurus, EN + DE)
 

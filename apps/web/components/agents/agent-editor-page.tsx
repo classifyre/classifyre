@@ -41,6 +41,7 @@ import {
 } from "./agent-editor-steps";
 import type { AgentCategoryValue } from "./agent-helpers";
 import { AgentTemplateSelector } from "./agent-template-selector";
+import { PageHeading } from "@/components/page-title";
 
 type StepId = "basics" | "triggers" | "scope" | "instructions" | "actions";
 
@@ -419,11 +420,11 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
             <Bot className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <PageHeading>
               {mode === "edit"
                 ? t("agents.editor.editTitle")
                 : t("agents.editor.newTitle")}
-            </h1>
+            </PageHeading>
             <p className="text-sm text-muted-foreground">
               {t("agents.editor.subtitle")}
             </p>

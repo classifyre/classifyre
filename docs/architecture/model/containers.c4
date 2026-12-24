@@ -1,0 +1,172 @@
+// Level 2: everything that runs. The api, worker and SQL gateway are one image
+// with a role each (ADR 0002); the CLI job and the query worker are another.
+model {
+  extend classifyre {
+    web = container 'Web' {
+      technology 'Next.js'
+      description '''
+        Pages, the browser session, and a proxy to the API, Socket.IO, MCP and the identity server.
+
+        One box on purpose: how the interface is organised is described in `apps/web/ia`.
+      '''
+      metadata { code 'apps/web' }
+      link https://github.com/classifyre/classifyre/blob/develop/apps/web/ia/README.md 'Information architecture'
+    }
+
+    api = container 'API' {
+      #sensitive
+      technology 'NestJS on Fastify'
+      description '''
+        The orchestrator. Decides who may do what, holds the catalogue, starts every CLI process and takes its results back. Serves REST, WebSockets and MCP.
+
+        `SERVICE_ROLE=api`: it may put work on a queue, it never runs one.
+      '''
+      metadata { code 'apps/api' role 'api' }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0002-one-api-image-with-process-roles.md 'ADR 0002'
+    }
+
+    worker = container 'Background worker' {
+      #sensitive
+      technology 'NestJS, pg-boss, ONNX Runtime'
+      description '''
+        Runs the queues of every workspace, schedules, embeddings, matching, agents and webhook delivery.
+
+        The API image with `SERVICE_ROLE=worker`.
+      '''
+      metadata { code 'apps/api' role 'worker' }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0003-postgresql-is-the-only-state-store.md 'ADR 0003'
+    }
+
+    sqlGateway = container 'SQL gateway' {
+      #sensitive
+      technology 'NestJS, PostgreSQL wire protocol'
+      description '''
+        Lets BI tools and drivers query governed tables. Signs connections in with SCRAM, answers catalogue questions from its sidecar, and sends data queries down the same path as the app.
+
+        The API image with `SERVICE_ROLE=sql`.
+      '''
+      metadata { code 'apps/api' role 'sql' }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0008-sql-gateway-with-a-stateless-catalog-sidecar.md 'ADR 0008'
+    }
+
+    catalogPg = container 'Catalogue sidecar' {
+      technology 'PostgreSQL, in memory'
+      description 'Empty tables that let drivers explore names, types and mask notes. No rows, no state; rebuilt on start.'
+      style { shape storage }
+    }
+
+    cliJob = container 'CLI job' {
+      #sensitive #user-code
+      technology 'Python, uv'
+      description '''
+        One short-lived process per piece of work: a scan, a connection test, a detector evaluation, a notebook, a query or a workflow.
+
+        A Kubernetes Job in a cluster, a local subprocess in the all-in-one image.
+      '''
+      metadata {
+        code 'apps/cli'
+        jobModes 'extract, test, evaluation, notebook, query, workflow'
+      }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0006-scans-and-user-code-run-in-short-lived-cli-processes.md 'ADR 0006'
+    }
+
+    queryWorker = container 'Query worker' {
+      #sensitive
+      technology 'Python, DuckDB, SQLGlot'
+      description 'The CLI image kept warm. Forks one process per query, applies masks and row filters inside the query, and posts the result back. ODBC and custom sources, and overflow, run as CLI jobs instead.'
+      metadata { code 'apps/cli/src/query' }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0007-governed-reads-run-in-duckdb-with-a-warm-worker.md 'ADR 0007'
+    }
+
+    iam = container 'Identity server' {
+      #sensitive
+      technology 'Keycloak'
+      description 'Who somebody is: people, tenants (organizations) and groups. It never decides what they may do in Classifyre.'
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0005-keycloak-says-who-classifyre-says-what.md 'ADR 0005'
+    }
+
+    postgres = container 'PostgreSQL' {
+      #sensitive
+      technology 'PostgreSQL 18, pgvector'
+      description 'All durable state: catalogue, findings, vectors, queues, audit trail, encrypted credentials.'
+      style { shape storage }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0004-a-database-per-tenant-a-schema-per-workspace.md 'ADR 0004'
+
+      controlDb = component 'Control database' {
+        description 'Tenants, workspaces and where each tenant\'s database is, grants, people, platform events.'
+        style { shape storage }
+      }
+      tenantDb = component 'Tenant database (one each)' {
+        description 'One schema per workspace with its data and vectors, and one pg-boss schema per workspace with its queues.'
+        style { shape storage multiple true }
+      }
+      iamDb = component 'Identity database' {
+        description 'State of the identity server.'
+        style { shape storage }
+      }
+    }
+
+    packageCache = container 'Package and model cache' {
+      technology 'Volume'
+      description 'Python packages and models that CLI jobs downloaded, so the next job starts faster.'
+      style { shape storage }
+    }
+  }
+
+  // People and tools
+  person -> classifyre.web 'Uses' { technology 'HTTPS' }
+  operator -> classifyre.web 'Uses the Platform page' { technology 'HTTPS' }
+  biTool -> classifyre.sqlGateway 'Queries tables' { technology 'PostgreSQL protocol, SCRAM' }
+  aiClient -> classifyre.api.mcp 'Calls tools' { technology 'MCP over HTTPS' }
+
+  // Web
+  classifyre.web -> classifyre.api.edge 'Proxies API, Socket.IO and MCP' { technology 'HTTP, WebSocket' }
+  classifyre.web -> classifyre.iam 'Signs people in and proxies /iam' { technology 'OIDC' }
+
+  // Identity
+  classifyre.api.identity -> classifyre.iam 'Checks tokens, reads people and groups' { technology 'OIDC, admin REST' }
+  classifyre.iam -> classifyre.postgres.iamDb 'Stores its state' { technology 'SQL' }
+  classifyre.iam -> companyDirectory 'Signs in against'
+
+  // State
+  classifyre.api.tenancy -> classifyre.postgres.controlDb 'Finds tenant, workspace and grants' { technology 'SQL' }
+  classifyre.api.tenancy -> classifyre.postgres.tenantDb 'Reads and writes one workspace schema' { technology 'SQL, Prisma' }
+  classifyre.worker.queues -> classifyre.postgres.tenantDb 'Takes jobs, workspace by workspace' { technology 'pg-boss, SQL' }
+  classifyre.worker.analysis -> classifyre.postgres.tenantDb 'Reads findings, writes vectors and links' { technology 'SQL' }
+  classifyre.sqlGateway -> classifyre.postgres 'Reads connections and grants, records queries' { technology 'SQL' }
+  classifyre.sqlGateway -> classifyre.catalogPg 'Answers catalogue questions' { technology 'Unix socket' }
+
+  // Starting CLI work
+  classifyre.api.runs -> classifyre.cliJob 'Starts, follows its log, stops' { technology 'Kubernetes API or subprocess' }
+  classifyre.worker.queues -> classifyre.cliJob 'Starts scheduled and queued runs' { technology 'Kubernetes API or subprocess' }
+  classifyre.api.dataQuery -> classifyre.queryWorker 'Sends a checked query' { technology 'HTTP, bearer token' }
+  classifyre.sqlGateway -> classifyre.queryWorker 'Sends a checked query' { technology 'HTTP, bearer token' }
+  classifyre.sqlGateway -> classifyre.cliJob 'Runs what the query worker cannot take' { technology 'Kubernetes API or subprocess' }
+
+  // Results come back over REST, never by writing to the database
+  classifyre.cliJob.report -> classifyre.api.edge 'Posts assets, findings, edges and status' { technology 'HTTP, internal key' }
+  classifyre.cliJob.engine -> classifyre.api.edge 'Posts the query result' { technology 'HTTP, run token' }
+  classifyre.cliJob.userCode -> classifyre.api.edge 'Workflow: asks for reads, hands in tables' { technology 'HTTP, run token' }
+  classifyre.queryWorker -> classifyre.api.edge 'Posts the query result' { technology 'HTTP, run token' }
+
+  // Outside
+  classifyre.cliJob.sources -> dataSources 'Reads samples and metadata'
+  classifyre.cliJob.engine -> dataSources 'Reads rows for a query'
+  classifyre.queryWorker -> dataSources 'Reads rows for a query'
+  classifyre.cliJob.userCode -> dataSources 'Custom sources: whatever the code calls'
+  classifyre.cliJob.userCode -> sparkServer 'Workflows: computes' { technology 'Spark Connect' }
+  classifyre.cliJob.userCode -> objectStorage 'Workflows: exchanges table files' { technology 'signed links' }
+  classifyre.cliJob.engine -> objectStorage 'Workflows: writes masked input files' { technology 'signed links' }
+  classifyre.cliJob -> packageHubs 'Installs packages, downloads models' { technology 'HTTPS' }
+  classifyre.cliJob -> classifyre.packageCache 'Reuses packages and models'
+  classifyre.api.runs -> objectStorage 'Keeps scan logs and uploads' { technology 'S3' }
+  classifyre.api.workflows -> objectStorage 'Publishes result tables' { technology 'S3' }
+  classifyre.api.ai -> aiProvider 'Asks a model' { technology 'HTTPS' }
+  classifyre.worker.queues -> aiProvider 'Agents ask a model' { technology 'HTTPS' }
+  classifyre.worker.analysis -> aiProvider 'Embeddings, if not computed locally' { technology 'HTTPS' }
+  classifyre.worker.analysis -> packageHubs 'Downloads the embedding model' { technology 'HTTPS' }
+  classifyre.worker.delivery -> webhookReceiver 'Delivers domain events' { technology 'HTTPS, signed' }
+  classifyre.api -> telemetryBackend 'Traces, metrics, logs' { technology 'OTLP' }
+  classifyre.worker -> telemetryBackend 'Traces, metrics, logs' { technology 'OTLP' }
+  classifyre.cliJob -> telemetryBackend 'Traces' { technology 'OTLP' }
+}

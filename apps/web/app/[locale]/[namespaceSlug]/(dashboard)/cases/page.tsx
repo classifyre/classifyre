@@ -10,6 +10,7 @@ import { CasesGrid } from "@/components/cases/cases-grid";
 import { InquiriesTable } from "@/components/inquiries-table";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
+import { PageHeading } from "@/components/page-title";
 
 export default function CasesPage() {
   return (
@@ -28,9 +29,9 @@ function CasesPageInner() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.04em]">
+          <PageHeading>
             {t("nav.cases")}
-          </h1>
+          </PageHeading>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {canEditCase && (

@@ -1,6 +1,6 @@
 ---
 title: A Tour of the App
-description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources, Scans, Assets, Query data, Findings, Investigations, Glossary, and beyond.
+description: Every screen in the Classifyre app, what it is for, and where to learn more — Dashboard, Sources and their scans, Assets, Query data, Findings, Investigations, Glossary, and beyond.
 ---
 
 # A Tour of the App
@@ -24,7 +24,7 @@ happens inside the workspace you opened.
 
 Use *New workspace* to add one, the gear on a card for its settings (**Settings → General** inside the workspace), categories,
 links and URL slug, *Categories* to manage the shelves themselves, and *All
-workspaces* at the top of the sidebar to come back and switch. Inside a
+workspaces* at the foot of the sidebar to come back and switch. Inside a
 workspace, the line under its name in the sidebar names the category it is filed
 under and links to everything filed alongside it.
 
@@ -55,13 +55,13 @@ most; what waits on you (access requests to approve or decline in place,
 failing quality, unfinished governance, and the unowned assets read most, each
 shown only when there is something in it); and quality results per day.
 
-Every count of assets opens those assets on the Discover Assets page, with the same
+Every count of assets opens those assets on the Assets page, with the same
 filter: each part of the governance bar, the failing assets, the assets to
 govern first. Every count of Data Products opens the filtered list.
 
 Findings and scans have their own summaries: the **Findings** page opens on
-counts by priority and a trend over time, the **Scans** page on counts by
-status. Both are in the sidebar.
+counts by priority and a trend over time, and the **Scans** tab of
+[Sources](#sources) shows scans over time by status.
 
 ## Explore
 
@@ -75,7 +75,7 @@ downstream or both, as far as it goes; badges show what is already in a case or
 answers a watch. Open any asset's page in a new tab, draw the links the data does
 not know about (they survive every re-scan), and send what you found to a case.
 
-[Discover Assets](#discover-assets) opens on a map read one level at a time:
+[Assets](#assets) opens on a map read one level at a time:
 sources, their schemas, their assets, with the lineage between them counted. Any
 asset on it opens on this canvas, and a view there can be saved with a name and
 the layout you gave it.
@@ -84,11 +84,16 @@ Learn more: **[Explore: Following Connections](/how-it-works/explore/)**.
 
 ## Sources
 
-**The systems you've connected.** Each source is a connection to something you
+**The systems you've connected, and their scans.** The page has two cards that
+are also its tabs: **Sources**, with how many are healthy, failing or running,
+and **[Scans](#scans)**, with how many are running, queued or failed. Your
+search and status filter stay when you switch.
+
+**The systems.** Each source is a connection to something you
 already run — SharePoint, Confluence, Jira, a database, a file share, a local
 folder. Here you add new sources, test their connection, choose which detectors
-run on them, and set scan schedules. A source's page has its findings, its
-assets, and its **Connections**: what its assets are connected to, inside the
+run on them, set scan schedules and start scans. A source's page has its scans,
+its findings, its assets, and its **Connections**: what its assets are connected to, inside the
 source and in others ([Explore](/how-it-works/explore/#on-a-sources-page)).
 
 Learn more: **[Sources](/sources/)** — including the full
@@ -97,19 +102,24 @@ Learn more: **[Sources](/sources/)** — including the full
 
 ## Scans
 
-**Every run, past and present.** A scan is one pass over a source. This screen
-shows run history and live progress, counts by status (running, queued,
-completed, failed), and trends over time. You can also start a scan manually
-with the scan wizard.
+**Every scan, past and present.** A scan is one pass over a source. The **Scans**
+tab on the Sources page lists the scans of all sources with their live progress,
+a trend over time and the sources scanned most. Filter by status, source or
+trigger; the filters are in the address, so you can share the list. The **Scans**
+tab on a source's page shows the same for that source only.
+
+Start a scan from the list of sources, for one source or for all you select, or
+with **Run Scan** on a source's page. **Full rescan**, in the ⋯ menu there,
+ignores the scan cache and processes every asset again.
 
 Learn more: **[Scans](/flow/)** — the journey of a scan, its phases, and what
 repeat scans do.
 
-## Discover Assets
+## Assets
 
 **Everything your scans have found.** Every document, page, file, or record a
 scan registers becomes an asset with metadata — owner, location, when it last
-changed. **Discover Assets** in the sidebar has three tabs, each a card. It opens on the
+changed. **Assets** in the sidebar has three tabs, each a card. It opens on the
 first, **Explore**; the other two are tables of the same assets, each with the
 columns and filters that matter there:
 
@@ -120,7 +130,7 @@ columns and filters that matter there:
   shows what the data is about, which products are built from it, or where the
   copies are. Open any asset up close, with its column lineage.
   See
-  [Discover Assets: the map of every asset](/how-it-works/explore/#discover-assets-the-map-of-every-asset).
+  [Assets: the map of every asset](/how-it-works/explore/#assets-the-map-of-every-asset).
 
 - **Raw assets** — everything your scans registered: filter by status, source,
   detector or governance, and see which assets carry the most findings and
@@ -175,12 +185,12 @@ Learn more: **[Duplicates](/duplicates/)** and the plain-English
 ## Investigations (optional add-on)
 
 **Optional incident response when sensitive data leaks.** Two tools live here:
-**inquiries** — saved questions that keep watching for matching findings — and
+**watches** — saved questions that keep watching for matching findings — and
 **cases** — structured case files where you collect evidence, weigh hypotheses,
 build a timeline, and write a conclusion.
 
 Learn more: **[Investigations](/investigations/)**,
-**[Inquiry](/investigations/inquiry/)**, and
+**[Watch](/investigations/inquiry/)**, and
 **[Cases](/investigations/cases/)**.
 
 ## Glossary

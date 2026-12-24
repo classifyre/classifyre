@@ -12,6 +12,7 @@ import {
   CardTitle,
   EmptyState,
 } from "@workspace/ui/components";
+import { findingSeverityColor } from "@workspace/ui/lib/finding-severity";
 import { nsPath } from "@/lib/ns-path";
 import { AssetsTable } from "@/components/assets-table";
 import { EChartBox } from "@/components/echart-box";
@@ -30,11 +31,8 @@ const EMPTY: SearchAssetsChartsResponseDto = {
   topSourcesByAssetVolume: [],
 };
 
-function severityColor(score: number): string {
-  if (score >= 4) return "#FD665F";
-  if (score >= 3) return "#FFCE34";
-  return "#65B581";
-}
+/** `severityScore` counts from 1 (info) to 5 (critical). */
+const SEVERITY_BY_SCORE = ["info", "low", "medium", "high", "critical"];
 
 /**
  * The Raw assets tab: everything scanned from sources (shared datasets have
@@ -115,7 +113,7 @@ export function RawAssetsView({ statsToken }: { statsToken: number }) {
           cursor: "pointer",
           data: rows.map((row) => ({
             value: row.findingsCount,
-            itemStyle: { color: severityColor(row.severityScore) },
+            itemStyle: { color: findingSeverityColor(SEVERITY_BY_SCORE[row.severityScore - 1]) },
           })),
           itemStyle: { borderRadius: [0, 4, 4, 0] },
           label: {

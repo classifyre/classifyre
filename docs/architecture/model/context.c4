@@ -1,0 +1,58 @@
+// Level 1: people, neighbouring systems, and Classifyre as one box.
+model {
+  person = actor 'Person in a tenant' {
+    description 'Investigator, steward, data consumer or workspace admin, in a browser.'
+  }
+  operator = actor 'Operator' {
+    description 'Runs the installation. Manages tenants on the Platform page; belongs to no tenant.'
+  }
+  biTool = actor 'BI tool or SQL client' {
+    description 'Metabase, Power BI, Excel, psql or any driver that speaks the PostgreSQL protocol.'
+  }
+  aiClient = actor 'AI agent (MCP client)' {
+    description 'An assistant outside Classifyre that signs in with an MCP token and acts with its owner\'s rights.'
+  }
+
+  dataSources = external 'Data sources' {
+    description '''Databases, lakehouses, warehouses, object storage, Confluence, Jira, CRM, git and more. One connector each in `apps/cli/src/sources`.'''
+  }
+  companyDirectory = external 'Company directory' {
+    description 'Optional. The identity server signs people in against it.'
+    technology 'OIDC, SAML, LDAP'
+  }
+  aiProvider = external 'AI provider' {
+    description 'Optional, configured by an admin. Claude, OpenAI, Gemini or any OpenAI-compatible address, which can be inside the customer\'s network.'
+    technology 'HTTPS'
+  }
+  objectStorage = external 'Object storage' {
+    #sensitive
+    description 'Optional but needed for uploads, kept scan logs and large workflow tables. The all-in-one image uses a local folder.'
+    technology 'S3 API'
+    link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0012-object-storage-is-optional-and-s3-compatible.md 'ADR 0012'
+  }
+  sparkServer = external 'Spark server' {
+    description 'Optional. Workflows may compute on it over Spark Connect.'
+    technology 'Spark Connect (gRPC)'
+  }
+  webhookReceiver = external 'Webhook receivers' {
+    description 'Customer endpoints and chat tools that receive domain events.'
+    technology 'HTTPS'
+  }
+  packageHubs = external 'Package and model hubs' {
+    description 'PyPI and Hugging Face, or mirrors of them. Python packages of connectors and notebooks, detector and embedding models.'
+    technology 'HTTPS'
+  }
+  telemetryBackend = external 'Telemetry collector' {
+    description 'Optional, run by the operator. Off by default in the Helm chart.'
+    technology 'OTLP over HTTP'
+  }
+
+  classifyre = system 'Classifyre' {
+    description 'Scans data sources for personal data and secrets, masks classified columns inside the query, serves governed reads, and logs every read.'
+  }
+
+  person -> classifyre 'Governs, queries and investigates data'
+  operator -> classifyre 'Manages tenants'
+  biTool -> classifyre 'Queries governed tables' { technology 'PostgreSQL protocol' }
+  aiClient -> classifyre 'Uses tools' { technology 'MCP over HTTPS' }
+}
