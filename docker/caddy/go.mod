@@ -99,7 +99,7 @@ require (
 	github.com/smallstep/android-attestation v0.0.0-20260729200017-218596f95e0d // indirect
 	github.com/smallstep/certificates v0.31.0 // indirect
 	github.com/smallstep/cli-utils v0.13.0 // indirect
-	github.com/smallstep/go-attestation v0.4.4-0.20260814222900-a849f4e2cd68 // indirect
+	github.com/smallstep/go-attestation v0.4.9 // indirect
 	github.com/smallstep/linkedca v0.26.0 // indirect
 	github.com/smallstep/nosql v0.8.0 // indirect
 	github.com/smallstep/pkcs7 v0.3.0 // indirect
