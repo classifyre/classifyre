@@ -300,6 +300,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -633,6 +634,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock

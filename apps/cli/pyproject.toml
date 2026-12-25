@@ -275,7 +275,7 @@ hugging-face = [
     # Hub client for listing repository trees and resolving file URLs. File bytes
     # are streamed with `requests` (a base dependency) rather than
     # `hf_hub_download`, so nothing is ever written to the HF cache directory.
-    "huggingface-hub>=1.25.1,<2.0.0",
+    "huggingface-hub>=2.4.0,<3.0.0",
 ]
 odbc = [
     # ODBC driver manager binding. Discovery and the scan's row reads go
@@ -511,7 +511,9 @@ exclude-dependencies = ["opencv-python"]
 # than a known break: its reader works on the pyarrow the rest of the CLI uses
 # (the Databricks group needs >=24), which tests/utils/test_lakehouse_tables.py
 # exercises. Without the override no environment can hold both groups.
-override-dependencies = ["pyarrow>=24.0.0"]
+# Its fsspec<2026 keeps CVE-2026-104851 (code execution through a reference
+# file) in the lock; reading and writing Paimon tables works on newer ones.
+override-dependencies = ["pyarrow>=24.0.0", "fsspec>=2026.6.0"]
 # Two transitive dependencies whose latest release breaks the package that
 # pulls it in, while that package's own requirement still allows it. Both
 # failures were silent in a scan: images and scans came back with no text, and
