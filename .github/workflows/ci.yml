@@ -121,22 +121,23 @@ jobs:
 
       # openapi-generator-cli downloads its jar from Maven Central at first use, and
       # Central rate-limits shared runner IPs (HTTP 429), which fails codegen and then
-      # everything that depends on it. Cache the jar so most runs never hit Central.
+      # everything that depends on it. Cache the jar so most runs never hit Central
+      # (its folder is storageDir in packages/api-client/openapitools.json).
       - name: Restore the OpenAPI generator jar
         id: openapi-jar
         uses: actions/cache/restore@v6
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
 
       - name: Generate code
         run: bun run codegen
 
       - name: Save the OpenAPI generator jar
-        if: always() && steps.openapi-jar.outputs.cache-hit != 'true' && hashFiles('node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions/*.jar') != ''
+        if: steps.openapi-jar.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: ${{ steps.openapi-jar.outputs.cache-primary-key }}
 
       - name: Generate docs artifacts
@@ -177,6 +178,9 @@ jobs:
 
       - name: PostgreSQL and pgvector are the same versions in every image and the chart
         run: bash scripts/check-postgres-versions.sh
+
+      - name: The patched libxml2 is the same in every image
+        run: bash scripts/check-libxml2.sh
 
       - name: Setup Helm
         uses: azure/setup-helm@v5

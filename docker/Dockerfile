@@ -115,6 +115,9 @@ RUN set -eux; \
            /usr/local/lib/python3.12/ensurepip \
            /usr/local/bin/pip*
 
+# libxml2 with a fix Debian lacks, built for the cli image (root Dockerfile).
+COPY --from=cli-image /usr/share/classifyre/libxml2.deb /usr/share/classifyre/libxml2.deb
+
 # ── System packages ───────────────────────────────────────────────────────────
 # One third-party apt repository, not three: Node and Caddy are copied as
 # binaries from their official images above, which both removes two repos and
@@ -156,7 +159,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       postgresql-${PG_MAJOR} \
       postgresql-client-${PG_MAJOR} \
-      git openssh-client \
+      git \
       libstdc++6 libgcc-s1 libatomic1 \
       libgl1 libglib2.0-0 \
       fonts-dejavu-core fonts-liberation \
@@ -167,7 +170,17 @@ RUN set -eux; \
       libreoffice-core-nogui libreoffice-writer-nogui \
       libreoffice-calc-nogui libreoffice-impress-nogui \
       unixodbc odbc-postgresql; \
+    # OpenSSH from Debian's backports: 13's own has CVE-2026-60002. It needs a
+    # sysusers tool; the standalone one spares the image all of systemd.
+    printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie-backports\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
+      > /etc/apt/sources.list.d/backports.sources; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends -t trixie-backports \
+      openssh-client systemd-standalone-sysusers; \
+    rm /etc/apt/sources.list.d/backports.sources; \
+    dpkg -i /usr/share/classifyre/libxml2.deb; \
     rm -rf /var/lib/apt/lists/*; \
+    ssh -V; \
     HOME=/tmp/soffice-check soffice --version; rm -rf /tmp/soffice-check
 
 COPY --from=pgvector-bin /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/

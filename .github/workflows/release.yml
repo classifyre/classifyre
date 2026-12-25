@@ -451,7 +451,7 @@ jobs:
         id: openapi-jar
         uses: actions/cache/restore@v6
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
 
       - name: Generate code

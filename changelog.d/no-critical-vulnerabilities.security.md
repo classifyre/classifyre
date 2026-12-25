@@ -1,0 +1,1 @@
+Classifyre's images no longer contain the two remaining critical vulnerabilities, for which Debian offers no fix yet: SSH connections of the Git source use a newer OpenSSH, and Office documents and database XML are read with a patched library.

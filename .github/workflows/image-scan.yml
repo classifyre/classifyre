@@ -3,7 +3,7 @@ name: Image Scan
 # Looks for known vulnerabilities, every night: in the images built from develop,
 # in the pinned Keycloak image from the Helm chart, and in what the latest
 # release ships (read from its published SPDX SBOMs). Results are uploaded to the
-# repository's Security tab under Code scanning, and any fixable CRITICAL or HIGH
+# repository's Security tab under Code scanning, and any CRITICAL and any fixable HIGH
 # finding opens or updates a tracking GitHub issue so nothing sits silently.
 #
 # Trivy is pinned to a commit: its action was compromised once (GHSA-69fq-xp46-6x23).
@@ -57,13 +57,13 @@ jobs:
           sarif_file: trivy-${{ matrix.repository }}.sarif
           category: image-${{ matrix.repository }}
 
-      - name: Scan fixable high/criticals (JSON summary)
+      - name: Scan high/criticals (JSON summary)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: docker.io/classifyre/${{ matrix.repository }}:${{ inputs.tag || 'develop' }}
           scanners: vuln
           severity: HIGH,CRITICAL
-          ignore-unfixed: true
+          ignore-unfixed: false
           trivy-config: trivy.yaml
           format: json
           output: findings-image-${{ matrix.repository }}.json
@@ -115,13 +115,13 @@ jobs:
           sarif_file: trivy-keycloak.sarif
           category: image-keycloak
 
-      - name: Scan fixable high/criticals (JSON summary)
+      - name: Scan high/criticals (JSON summary)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.kc.outputs.ref }}
           scanners: vuln
           severity: HIGH,CRITICAL
-          ignore-unfixed: true
+          ignore-unfixed: false
           trivy-config: trivy.yaml
           format: json
           output: findings-image-keycloak.json
@@ -188,14 +188,14 @@ jobs:
           sarif_file: release-${{ matrix.image }}.sarif
           category: release-${{ matrix.image }}
 
-      - name: Scan fixable high/criticals (JSON summary)
+      - name: Scan high/criticals (JSON summary)
         if: steps.sbom.outputs.found == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: sbom
           scan-ref: sbom.spdx.json
           severity: HIGH,CRITICAL
-          ignore-unfixed: true
+          ignore-unfixed: false
           trivy-config: trivy.yaml
           format: json
           output: findings-release-${{ matrix.image }}.json
@@ -209,11 +209,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
-  # Opens or updates one pinned issue whenever a nightly scan finds fixable
-  # CRITICAL or HIGH vulnerabilities in develop images, Keycloak, or the latest
+  # Opens or updates one pinned issue whenever a nightly scan finds any
+  # CRITICAL or fixable HIGH vulnerability in develop images, Keycloak, or the latest
   # release SBOMs, and closes it automatically once the count returns to zero.
   notify:
-    name: Track fixable high/criticals
+    name: Track criticals and fixable highs
     needs: [scan, keycloak, released]
     if: always() && (needs.scan.result == 'success' || needs.keycloak.result == 'success' || needs.released.result == 'success')
     runs-on: ubuntu-latest
@@ -238,7 +238,7 @@ jobs:
           SECURITY_URL: ${{ github.server_url }}/${{ github.repository }}/security/code-scanning
         run: |
           set -euo pipefail
-          TITLE="[Security] Fixable CRITICAL/HIGH vulnerabilities in images / SBOM"
+          TITLE="[Security] CRITICAL or fixable HIGH vulnerabilities in images / SBOM"
 
           rows="$(
             for f in reports/findings-*.json; do
@@ -246,8 +246,8 @@ jobs:
               source_name="$(basename "$f" .json | sed 's/^findings-//')"
               jq -r --arg src "$source_name" '
                 .Results[]? | .Vulnerabilities[]? |
-                select((.Severity == "CRITICAL" or .Severity == "HIGH") and (.FixedVersion // "") != "") |
-                "\(if .Severity == "CRITICAL" then "0" else "1" end)\t| **\(.Severity)** | `\($src)` | `\(.PkgName)` | `\(.InstalledVersion)` | `\(.FixedVersion)` | [\(.VulnerabilityID)](\(.PrimaryURL // "https://avd.aquasec.com")) |"
+                select(.Severity == "CRITICAL" or (.Severity == "HIGH" and (.FixedVersion // "") != "")) |
+                "\(if .Severity == "CRITICAL" then "0" else "1" end)\t| **\(.Severity)** | `\($src)` | `\(.PkgName)` | `\(.InstalledVersion)` | `\(.FixedVersion // "none yet")` | [\(.VulnerabilityID)](\(.PrimaryURL // "https://avd.aquasec.com")) |"
               ' "$f"
             done | sort -u | cut -f2-
           )"
@@ -255,9 +255,9 @@ jobs:
           existing="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number,title --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)"
 
           if [[ -z "${rows}" ]]; then
-            echo "No fixable CRITICAL or HIGH vulnerabilities found." >> "${GITHUB_STEP_SUMMARY}"
+            echo "No CRITICAL and no fixable HIGH vulnerabilities found." >> "${GITHUB_STEP_SUMMARY}"
             if [[ -n "${existing}" ]]; then
-              gh issue close "${existing}" --comment "All fixable CRITICAL and HIGH vulnerabilities in \`develop\` images, Keycloak, and the latest release SBOMs are now resolved (verified in [Image Scan run](${RUN_URL}))."
+              gh issue close "${existing}" --comment "All CRITICAL and all fixable HIGH vulnerabilities in \`develop\` images, Keycloak, and the latest release SBOMs are now resolved (verified in [Image Scan run](${RUN_URL}))."
             fi
             exit 0
           fi
@@ -265,7 +265,7 @@ jobs:
           crit_count="$(printf '%s\n' "${rows}" | grep -c '\*\*CRITICAL\*\*' || true)"
           high_count="$(printf '%s\n' "${rows}" | grep -c '\*\*HIGH\*\*' || true)"
           body="$(cat <<EOF
-          The nightly [Image Scan](${RUN_URL}) detected **${crit_count}** fixable \`CRITICAL\` and **${high_count}** fixable \`HIGH\` vulnerability entries across \`develop\` images, Keycloak, and/or the latest release SPDX SBOMs.
+          The nightly [Image Scan](${RUN_URL}) detected **${crit_count}** \`CRITICAL\` and **${high_count}** fixable \`HIGH\` vulnerability entries across \`develop\` images, Keycloak, and/or the latest release SPDX SBOMs.
 
           | Severity | Source | Package | Installed | Fixed In | Advisory |
           | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -276,7 +276,7 @@ jobs:
           2. If a finding is demonstrably not exploitable in Classifyre's runtime, document it as \`not_affected\` in \`.vex/openvex.json\`.
           3. Full SARIF details are in [Security → Code scanning](${SECURITY_URL}).
 
-          _This issue is updated automatically by \`.github/workflows/image-scan.yml\` and closes automatically when fixable CRITICAL and HIGH counts reach 0._
+          _This issue is updated automatically by \`.github/workflows/image-scan.yml\` and closes automatically when both counts reach 0._
           EOF
           )"
 
