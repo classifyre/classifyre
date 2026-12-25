@@ -105,7 +105,8 @@
     "kinds": {
       "0": {
         "name": "Jawne",
-        "say": "Bez maski. W porządku dla miasta, nie dla numeru konta."
+        "say": "Bez maski. W porządku dla miasta, nie dla numeru konta.",
+        "clear": "Każdy, kto może odpytywać tabelę."
       },
       "1": {
         "name": "Ostatnie cztery",
@@ -161,7 +162,8 @@
           "0": "W Classifyre utwórz połączenie SQL i nazwij je Excel.",
           "1": "Zainstaluj sterownik ODBC dla PostgreSQL.",
           "2": "W Excelu: Dane, Pobierz dane, Z innych źródeł, Z ODBC. Wklej ten wiersz."
-        }
+        },
+        "code": "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;"
       },
       "2": {
         "name": "SQL",
@@ -169,7 +171,8 @@
           "0": "W Classifyre utwórz połączenie SQL. Czyta to, do czego masz dostęp, i nic więcej.",
           "1": "Wklej ten wiersz do terminala. W DBeaver, Tableau i Metabase podaj ten sam host, użytkownika i hasło.",
           "2": "Pisz zapytania jak zwykle. Zamaskowane kolumny pozostają zamaskowane."
-        }
+        },
+        "code": "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\""
       },
       "3": {
         "name": "Agent AI",
@@ -177,7 +180,8 @@
           "0": "W Classifyre otwórz menu konta, Połączenia MCP, i utwórz token. Działa w twoim imieniu.",
           "1": "Dodaj adres i token w Claude, ChatGPT, Copilocie lub Cursorze.",
           "2": "Pytaj zwykłymi słowami. Agent dostaje twoje uprawnienia, twoje wiersze i twoje maski."
-        }
+        },
+        "code": "https://twoj-host/mcp/\nAuthorization: Bearer cfmcp_…"
       }
     },
     "guide": "Pełny poradnik",
@@ -310,6 +314,7 @@
     "note": "Te granice są w kodzie, a nie w prompcie. Agent może zatwierdzić albo przekazać dalej. Nigdy nie może odrzucić."
   },
   "scrub": {
+    "label": "Wybierz, gdzie czytasz zgłoszenie",
     "sceneLabel": "Zgłoszenie na stalowym stojaku. Pas światła przesuwa się po tekście, a płytki zasłaniają numer karty, IBAN, numer telefonu, adres e-mail i hasło.",
     "views": {
       "0": {
@@ -321,6 +326,7 @@
         "say": "Tekst pozostaje czytelny, więc nadal policzysz powody kontaktu. Imiona i nazwiska też zostają: ta maska usuwa identyfikatory, ale nie anonimizuje."
       }
     },
+    "field": "Zgłoszenie 00184, opis",
     "parts": {
       "0": "Emma dzwoni w sprawie podwójnej płatności. Karta ",
       "1": {
@@ -328,6 +334,7 @@
       },
       "2": ", zwrot na ",
       "3": {
+        "value": "NL91 ABNA 0417 1643 00",
         "tag": "iban"
       },
       "4": ". Oddzwonić: ",
@@ -337,7 +344,8 @@
       },
       "6": " lub napisać: ",
       "7": {
-        "value": "emma@example.com"
+        "value": "emma@example.com",
+        "tag": "email"
       },
       "8": ". Hasło do portalu: ",
       "9": {
@@ -444,6 +452,9 @@
           },
           "3": {
             "name": "Dropbox"
+          },
+          "4": {
+            "name": "Folder"
           }
         }
       },
@@ -493,6 +504,7 @@
     "sceneLabel": "Plik z wycieku wpada do stalowego regału. Lampa przesuwa się wzdłuż szuflady i wyciąga trzy kopie, które razem z nim tworzą jedną sprawę, a na wierzchu ląduje robocza wersja raportu.",
     "short": "Wyciekła lista klientów albo klucz trafił w publiczne miejsce. Classifyre znajduje kopie i zbiera dowody, a ty decydujesz, co to znaczy.",
     "steps": {
+      "0": "Alert",
       "1": "Kopie",
       "2": "Sprawa",
       "3": "Raport"
@@ -575,6 +587,17 @@
       "1": "Napełniony i uzgodniony",
       "2": "Zapieczętowany",
       "3": "Otwarty dla wszystkich uprawnionych"
+    },
+    "marks": {
+      "full": "Tak",
+      "partial": "Częściowo",
+      "missing": "Nie"
     }
-  }
+  },
+  "try": "Wypróbuj",
+  "practice": "Więcej na ten temat",
+  "table": "Każdy punkt w szczegółach",
+  "sourcesLabel": "Źródła",
+  "notDo": "Czego nie robi",
+  "next": "Czytaj dalej"
 }

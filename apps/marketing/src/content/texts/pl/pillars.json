@@ -1,1 +1,43 @@
-{}
+{
+  "marker": "Co robi Classifyre",
+  "title": "Pełne data governance w twojej infrastrukturze",
+  "lede": "Sześć połączonych możliwości, które współpracują z używanymi już systemami i narzędziami.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Podłącz i wykrywaj",
+      "title": "Ponad 40 źródeł i elastyczne detektory",
+      "body": "Podłącz bazy danych, Iceberg, Delta, Parquet, magazyny obiektowe i platformy do współpracy albo dodaj własne źródła. Wykrywaj dane osobowe, sekrety i sygnały ważne dla twojej firmy: wyrażeniami regularnymi, regułami w Pythonie, lokalnymi modelami AI na CPU lub prywatnymi modelami LLM.",
+      "hrefLabel": "Poznaj detektory"
+    },
+    "1": {
+      "marker": "02 · Dostęp dla grup",
+      "title": "Uprawnienia z twojego katalogu użytkowników",
+      "body": "Podłącz Entra ID, Active Directory, Okta lub dowolny katalog OIDC/SAML. Uprawnienia dostają grupy, w razie potrzeby z datą wygaśnięcia, wnioski o dostęp zatwierdza właściciel, a filtry wierszy działają według działu lub regionu.",
+      "hrefLabel": "Jak działa kontrola dostępu"
+    },
+    "2": {
+      "marker": "03 · Maskowanie na wielu poziomach",
+      "title": "Ochrona kolumn i wierszy dla każdej grupy",
+      "body": "Maskuj wrażliwe kolumny: zaczernij, pokaż ostatnie cztery znaki, zamień na deterministyczny hash (pseudonimizacja), opróżnij lub ukryj, a pola Zastrzeżone zablokuj całkowicie. Pilnuje tego silnik zapytań, w tabelach źródłowych i w produktach danych. Administratorzy domyślnie też nie widzą wartości bez maski.",
+      "hrefLabel": "Jak działa maskowanie"
+    },
+    "3": {
+      "marker": "04 · Dostęp przez SQL, BI i MCP",
+      "title": "Power BI, Excel, Tableau, ODBC i agenci AI",
+      "body": "Udostępniaj kontrolowane tabele i produkty danych przez endpoint TLS zgodny z PostgreSQL, z osobistymi, wygasającymi połączeniami. Claude, ChatGPT i Copilot dostają kontrakty kontekstu przez MCP. Bez wspólnych haseł.",
+      "hrefLabel": "Połączenia SQL i BI"
+    },
+    "4": {
+      "marker": "05 · Produkty danych pod kontrolą reguł",
+      "title": "Produkty danych z Live SQL i zewnętrznych pipeline’ów",
+      "body": "Proponuj, przejmuj i publikuj produkty danych z SQL na żywo na wielu źródłach albo z tabel dbt, Databricks i Spark. Ze zgodą właściciela na czas określony, maskami, których nie da się osłabić, wersją v2 bez przestoju oraz standardami Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Poznaj produkty danych"
+    },
+    "5": {
+      "marker": "06 · Zaufanie, audyt i kontrakty",
+      "title": "Certyfikacja, która sama się pilnuje, i otwarte kontrakty",
+      "body": "Każdy odczyt tabeli przez SQL, eksport, zmiana uprawnień i zgoda właściciela trafia do logu z osobą i narzędziem. Wskazani z nazwiska właściciele, kontrole jakości według harmonogramu, certyfikaty, które same się zawieszają, i kontrakty Bitol ODCS v3.2 + ODPS v1.1 ułatwiają każdy audyt.",
+      "hrefLabel": "Data governance i audyt"
+    }
+  }
+}

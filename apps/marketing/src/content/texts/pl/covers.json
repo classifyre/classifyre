@@ -1,1 +1,220 @@
-{}
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Odnowienia",
+      "1": "zagrożone"
+    },
+    "days": "90 DNI"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Tak. Tak.",
+      "1": "Zapytaj."
+    },
+    "orders": "Zamówienia",
+    "deliveries": "Dostawy",
+    "accounts": "Konta bankowe",
+    "until": "do 31 marca",
+    "ask": "decyduje człowiek"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Trzy",
+      "1": "kraje,",
+      "2": "jedna suma"
+    },
+    "countries": {
+      "0": "Austria",
+      "1": "Niemcy",
+      "2": "Wlk. Brytania"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Wiersze",
+      "1": "na żywo,",
+      "2": "nie pliki"
+    },
+    "columns": {
+      "0": "Przesyłka",
+      "1": "Klient",
+      "2": "Miasto"
+    },
+    "notice": "Tylko twoje wiersze, do 31 marca",
+    "ended": "Dostęp wygasł"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Co AI",
+      "1": "może czytać"
+    },
+    "rows": {
+      "0": {
+        "0": "Zgłoszenie"
+      },
+      "1": {
+        "0": "Klient",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "E-mail",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "AT61 1904 3002"
+      },
+      "4": {
+        "0": "Problem",
+        "1": "Zaginęła paczka"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Jedno",
+      "1": "gniazdko",
+      "2": "dla wszystkich"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "Dokąd",
+      "1": "się to",
+      "2": "rozeszło?"
+    },
+    "files": {
+      "0": "Klienci",
+      "1": "Oferta",
+      "2": "Kopia 2",
+      "3": "Notatki",
+      "4": "Plan",
+      "5": "Eksport",
+      "6": "Zdjęcia",
+      "7": "Stara lista",
+      "8": "Budżet",
+      "9": "Menu",
+      "10": "Logo",
+      "11": "Protokół"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "Raporty HR.",
+      "1": "Bez nazwisk."
+    },
+    "teams": {
+      "0": "Sklepy",
+      "1": "IT",
+      "2": "Biuro",
+      "3": "Sprzedaż"
+    },
+    "salary": "Pensja"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "Kto upadnie",
+      "1": "następny?"
+    },
+    "checked": "Sprawdzono"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Każdy",
+      "1": "format,",
+      "2": "jedna reguła"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 typów plików.",
+      "1": "Jeden skan."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Dane",
+      "1": "z etykietą"
+    },
+    "product": "Zamówienia",
+    "sides": {
+      "0": {
+        "title": "Kontrakt",
+        "rows": {
+          "0": {
+            "key": "Właściciel",
+            "value": "Sprzedaż"
+          },
+          "1": {
+            "key": "Wersja",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Świeżość",
+            "value": "codziennie"
+          },
+          "3": {
+            "key": "Stan",
+            "value": "sprawny"
+          }
+        }
+      },
+      "1": {
+        "title": "W środku",
+        "rows": {
+          "0": {
+            "key": "klient",
+            "value": "hash"
+          },
+          "1": {
+            "key": "e-mail",
+            "value": "z maską"
+          },
+          "2": {
+            "key": "suma",
+            "value": "jawna"
+          }
+        }
+      },
+      "2": {
+        "title": "Dostęp",
+        "rows": {
+          "0": {
+            "key": "Finanse",
+            "value": "do czerwca"
+          },
+          "1": {
+            "key": "Obsługa klienta",
+            "value": "tylko UK"
+          },
+          "2": {
+            "key": "AI",
+            "value": "z maskami"
+          }
+        }
+      },
+      "3": {
+        "title": "Jak czytać",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "tak"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "tak"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "tak"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "tak"
+          }
+        }
+      }
+    },
+    "checked": "Sprawdzono"
+  }
+}

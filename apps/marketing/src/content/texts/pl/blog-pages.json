@@ -1,1 +1,42 @@
-{}
+{
+  "overview": {
+    "title": "Blog",
+    "lede": "Jak dostęp do danych według reguł działa w praktyce: poradniki do czytania i działające obszary robocze do obejrzenia.",
+    "articles": "Artykuły",
+    "cases": "Wersja pokazowa na żywo",
+    "newest": "Najnowsze poradniki.",
+    "allArticles": "Wszystkie artykuły ({{count}})",
+    "showcaseTitle": "Zobacz, zanim zainstalujesz.",
+    "showcaseLede": "Działające obszary robocze: {{count}}. Prawdziwe serwery, prawdziwe zapytania. Przeczytaj, jak każdy jest skonfigurowany, albo go otwórz. Bez zakładania konta.",
+    "allCases": "Wszystkie obszary robocze",
+    "older": "Z archiwum.",
+    "olderLede": "Starsze przykłady. Ich obszary robocze nie są już online, ale opisy zostały."
+  },
+  "articles": {
+    "title": "Artykuły",
+    "back": "Blog"
+  },
+  "cases": {
+    "title": "Zobacz, zanim zainstalujesz.",
+    "lede": "Działające obszary robocze: {{count}}. Każdy to typowa konfiguracja od początku do końca. Prawdziwe serwery, prawdziwe zapytania, prawdziwe maski. Bez zakładania konta.",
+    "open": "Otwórz wersję pokazową",
+    "self": "Uruchom u siebie",
+    "gridTitle": "Co chcesz zobaczyć?",
+    "all": "Wszystkie",
+    "topics": "Tematy",
+    "search": "Szukaj",
+    "searchHint": "Salesforce, MCP, NIS2, Iceberg",
+    "none": "Nic nie pasuje. Spróbuj innego słowa albo pokaż wszystkie.",
+    "reset": "Pokaż wszystkie",
+    "shown": "Obszary robocze: {{count}} z {{all}}",
+    "audience": "Dla kogo",
+    "systems": "Systemy",
+    "live": "Otwórz obszar roboczy",
+    "older": "Z archiwum.",
+    "olderLede": "Te obszary robocze nie są już online, ale je zachowaliśmy. Napisz do nas, jeśli chcesz zajrzeć do któregoś z nich.",
+    "ask": "Poproś o dostęp",
+    "askSubject": "Classifyre: sprawa z archiwum",
+    "endTitle": "Wypróbuj na własnych danych.",
+    "endSay": "Jedno polecenie Dockera na twoim komputerze."
+  }
+}

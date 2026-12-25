@@ -95,7 +95,7 @@
     "requestAriaLabel": "Poproś o dostęp do {{caseName}}: napisz na contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed inquiries and duplicates, and both converge into cases — with the autopilot working the investigation half",
+    "ariaLabel": "Schemat działania Classifyre: źródła zamieniają się w zasoby, detektory zgłaszają wykrycia, wykrycia zasilają obserwacje i duplikaty, a jedne i drugie trafiają do spraw. Autopilot przejmuje część związaną z analizą",
     "autopilotSide": "TU PRACUJE AUTOPILOT",
     "nodes": {
       "sources": {
@@ -115,7 +115,7 @@
         "sub": "od najważniejszych"
       },
       "inquiries": {
-        "label": "INQUIRIES",
+        "label": "OBSERWACJE",
         "sub": "stałe pytania"
       },
       "duplicates": {
@@ -169,7 +169,7 @@
     "upadłość",
     "niezapłacona faktura",
     "wygasła umowa",
-    "sanctioned entity",
+    "podmiot na liście sankcji",
     "nieaktualny eksport",
     "osierocone konto",
     "brak zgody",

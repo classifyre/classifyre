@@ -109,6 +109,8 @@
     "replay": "Powtórz"
   },
   "spotlight": {
+    "marker": "Katalog produktów danych",
+    "title": "Zajrzyj do prawdziwego katalogu produktów danych.",
     "lede": "Jeden katalog z wyszukiwarką, w którym analitycy, inżynierowie danych i asystenci AI znajdują certyfikowane metryki, zbudowane na żywo w SQL albo zmaterializowane w dbt, Databricks lub Spark.",
     "points": {
       "0": "Jeden adres SQL pod kontrolą reguł (products.<slug>.<port>) dla tabel z Live SQL i tabel zbudowanych poza Classifyre.",
@@ -117,6 +119,7 @@
     },
     "ctaPrimary": "Poznaj produkty danych",
     "ctaDocs": "Czytaj dokumentację",
+    "frameLabel": "Classifyre · Katalog produktów danych",
     "badges": {
       "0": "Certyfikowany",
       "1": "Spoza Classifyre",
@@ -261,6 +264,7 @@
     "link": "Jak działa maskowanie"
   },
   "faq": {
+    "marker": "FAQ",
     "title": "Najczęstsze pytania od IT i od biznesu.",
     "items": {
       "0": {
@@ -312,7 +316,8 @@
       },
       "11": {
         "q": "Czy data governance nadąży, gdy mamy setki produktów danych i wniosków od AI?",
-        "a": "Classifyre zastępuje ręczne kolejki zgłoszeń prostym podziałem: agent zatwierdza rutynę, człowiek decyduje o wyjątkach. Osobiste automatyczne agenty działają wyłącznie w granicach bieżących uprawnień swojego właściciela. Mogą zatwierdzać rutynowe wnioski o dostęp z maskami i bezpieczne wnioski o zgodę właściciela na użycie zamaskowanych danych w produkcie danych, bo maski i filtry wierszy egzekwuje silnik DuckDB. Wnioski o dane jawne lub Zastrzeżone trafiają do człowieka, który jest właścicielem. Gdy ktoś proponuje produkt danych, agenci najpierw sprawdzają istniejące certyfikowane produkty, żeby zespoły korzystały z działających portów zamiast mnożyć kopie. Gdy źródło przestaje działać lub reguła jakości ODCS nie jest spełniona, agenci robią triage, który niczego nie zmienia: ustalają zależne produkty danych i umieszczają podsumowanie na dashboardzie. Zaczynają w trybie próbnym tylko do odczytu, każde działanie zapisują w logu w kanale Agent i nigdy nie zapisują do źródłowych baz danych."
+        "a": "Classifyre zastępuje ręczne kolejki zgłoszeń prostym podziałem: agent zatwierdza rutynę, człowiek decyduje o wyjątkach. Osobiste automatyczne agenty działają wyłącznie w granicach bieżących uprawnień swojego właściciela. Mogą zatwierdzać rutynowe wnioski o dostęp z maskami i bezpieczne wnioski o zgodę właściciela na użycie zamaskowanych danych w produkcie danych, bo maski i filtry wierszy egzekwuje silnik DuckDB. Wnioski o dane jawne lub Zastrzeżone trafiają do człowieka, który jest właścicielem. Gdy ktoś proponuje produkt danych, agenci najpierw sprawdzają istniejące certyfikowane produkty, żeby zespoły korzystały z działających portów zamiast mnożyć kopie. Gdy źródło przestaje działać lub reguła jakości ODCS nie jest spełniona, agenci robią triage, który niczego nie zmienia: ustalają zależne produkty danych i umieszczają podsumowanie na dashboardzie. Zaczynają w trybie próbnym tylko do odczytu, każde działanie zapisują w logu w kanale Agent i nigdy nie zapisują do źródłowych baz danych.",
+        "linkLabel": "Zobacz, jak agent zatwierdza rutynę"
       }
     }
   },
@@ -331,6 +336,7 @@
       "title": "Od pierwszego alertu do wniosku, który się obroni.",
       "items": {
         "0": {
+          "title": "Stałe obserwacje",
           "body": "Zapisane zapytania (np. „dane osobowe poza organizacją”), które po każdym skanie same pokazują pasujące wykrycia."
         },
         "1": {

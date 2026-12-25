@@ -28,7 +28,8 @@
       },
       "1": {
         "name": "Ustala, kto co widzi",
-        "say": "Wiersze i kolumny dla każdej grupy. Grupy pochodzą z katalogu użytkowników, który już masz."
+        "say": "Wiersze i kolumny dla każdej grupy. Grupy pochodzą z katalogu użytkowników, który już masz.",
+        "link": "Kontrola dostępu do danych"
       },
       "2": {
         "name": "Pakuje produkty danych",
@@ -37,7 +38,8 @@
       },
       "3": {
         "name": "Daje pracę agentom",
-        "say": "Odpowiadają na proste wnioski i naprawiają nieudane skany. Reszta trafia do ciebie."
+        "say": "Odpowiadają na proste wnioski i naprawiają nieudane skany. Reszta trafia do ciebie.",
+        "link": "Rutyna dla agenta, wyjątki dla człowieka"
       },
       "4": {
         "name": "Pamięta, kto co czytał",
@@ -77,6 +79,7 @@
             "seen": "zaczernione"
           },
           "1": {
+            "key": "email",
             "found": "e-mail",
             "seen": "hash"
           },
@@ -90,6 +93,7 @@
             "seen": "jawne"
           },
           "4": {
+            "key": "status",
             "seen": "jawne"
           }
         },
@@ -137,6 +141,7 @@
             "seen": "jawne"
           },
           "4": {
+            "key": "status",
             "seen": "jawne"
           }
         },
@@ -247,6 +252,7 @@
             "seen": "jawne"
           },
           "1": {
+            "key": "operator",
             "found": "osoba",
             "seen": "zaczernione"
           },
@@ -475,6 +481,9 @@
         },
         "3": {
           "name": "Klienci 2"
+        },
+        "4": {
+          "name": "Menu"
         },
         "5": {
           "name": "Klienci kopia"

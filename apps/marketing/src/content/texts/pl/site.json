@@ -5,10 +5,13 @@
       "description": "Data governance open source na twoich serwerach: znajdź dane osobowe w bazach i plikach i maskuj je na żywo w SQL, Power BI, Excelu i agentach AI przez MCP.",
       "keywords": {
         "0": "suwerenne data governance",
+        "1": "platforma produktów danych open source",
         "2": "produkty danych data governance",
         "3": "Bitol ODPS v1.1",
         "4": "ODCS v3.2 kontrakty danych",
+        "5": "kontrola dostępu do danych",
         "6": "data governance self-hosted",
+        "7": "zabezpieczenia na poziomie wierszy",
         "8": "dynamiczne maskowanie danych"
       },
       "howTo": "Jak tabela staje się produktem danych"
@@ -57,6 +60,8 @@
   "menu": {
     "product": "Produkt",
     "dataProducts": "Produkty danych",
+    "access": "Kontrola dostępu do danych",
+    "automated": "Rutyna dla agenta, wyjątki dla człowieka",
     "crm": "Data governance w CRM",
     "salesforce": "Data governance w Salesforce",
     "sources": "Obsługiwane źródła",
@@ -68,8 +73,10 @@
   "tagline": "Suwerenna platforma data governance",
   "llmsTitle": "Classifyre – suwerenna platforma data governance",
   "feeds": {
+    "journal": "Classifyre Journal RSS",
     "articles": "Artykuły Classifyre",
     "cases": "Akta spraw Classifyre",
+    "combined": "Classifyre Journal",
     "combinedDescription": "Praktyczne poradniki o suwerennym data governance, kontroli dostępu i maskowaniu oraz akta spraw z praktyki."
   },
   "blog": {

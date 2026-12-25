@@ -1,1 +1,389 @@
-{}
+{
+  "microsoft-purview-alternative": {
+    "label": "Przed 12 listopada 2027 i po nim",
+    "sceneLabel": "Suwnica z lampą nad pięcioma systemami. Microsoft Purview oświetla wszystkie do 12 listopada 2027. Potem świeci się tylko Microsoft 365. Classifyre znów oświetla cztery bazy danych i systemy CRM.",
+    "systems": {
+      "0": {
+        "name": "Microsoft 365"
+      },
+      "1": {
+        "name": "SQL Server"
+      },
+      "2": {
+        "name": "Dynamics"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview",
+        "short": "Purview dziś",
+        "reach": {
+          "0": {
+            "say": "Zgodność"
+          },
+          "1": {
+            "say": "Katalog"
+          },
+          "2": {
+            "say": "Katalog"
+          },
+          "3": {
+            "say": "Katalog"
+          },
+          "4": {
+            "say": "Katalog"
+          }
+        },
+        "say": "Dziś Purview pokazuje twoje bazy danych w Unified Catalog i Data Map, a w Microsoft 365 chroni pocztę i dokumenty."
+      },
+      "1": {
+        "name": "Po 12 listopada 2027",
+        "reach": {
+          "0": {
+            "say": "Zostaje"
+          }
+        },
+        "say": "Data Governance się kończy. Security i Compliance dla Microsoft 365 zostają. Dla całej reszty Microsoft wskazuje Fabric."
+      },
+      "2": {
+        "name": "Classifyre",
+        "short": "Z Classifyre",
+        "reach": {
+          "0": {
+            "say": "Skan"
+          },
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Classifyre przejmuje bazy danych i systemy CRM tam, gdzie są, i maskuje je w każdym zapytaniu. Purview zostaw do poczty i dokumentów."
+      }
+    }
+  },
+  "datahub-openmetadata-comparison": {
+    "label": "Co daje każde z narzędzi?",
+    "sceneLabel": "Suwnica z lampą nad pięcioma systemami. DataHub daje metadane i lineage dla wszystkich, OpenMetadata dodaje testy jakości danych, a Classifyre daje wiersze z maskami.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "PostgreSQL"
+      },
+      "2": {
+        "name": "Databricks"
+      },
+      "3": {
+        "name": "SQL Server"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "DataHub",
+        "reach": {
+          "0": {
+            "say": "Metadane"
+          },
+          "1": {
+            "say": "Metadane"
+          },
+          "2": {
+            "say": "Metadane"
+          },
+          "3": {
+            "say": "Metadane"
+          },
+          "4": {
+            "say": "Metadane"
+          }
+        },
+        "say": "Mapa twoich danych: co istnieje, do kogo należy i dokąd płynie. Ma najwięcej konektorów z całej trójki. Same wiersze pozostają poza nią."
+      },
+      "1": {
+        "name": "OpenMetadata",
+        "reach": {
+          "0": {
+            "say": "Metadane, testy"
+          },
+          "1": {
+            "say": "Metadane, testy"
+          },
+          "2": {
+            "say": "Metadane, testy"
+          },
+          "3": {
+            "say": "Metadane, testy"
+          },
+          "4": {
+            "say": "Metadane, testy"
+          }
+        },
+        "say": "Też mapa, z wbudowanymi testami jakości danych i tagami danych osobowych. Zapytania nadal ją omijają."
+      },
+      "2": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Wiersze z maskami"
+          },
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Dostajesz same wiersze, z zamaskowanymi danymi osobowymi, w SQL, narzędziach BI i asystentach AI. Konektorów ma mniej niż oba katalogi."
+      }
+    }
+  },
+  "delta-sharing-alternative": {
+    "label": "Co trafia na drugą stronę?",
+    "sceneLabel": "Suwnica z lampą nad pięcioma systemami. Delta Sharing wydaje całe pliki z tabel Delta. Classifyre wydaje zamaskowane wiersze ze wszystkich pięciu. Razem: Classifyre czyta udział jako źródło.",
+    "systems": {
+      "0": {
+        "name": "Tabele Delta"
+      },
+      "1": {
+        "name": "Iceberg"
+      },
+      "2": {
+        "name": "Parquet w S3"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Delta Sharing",
+        "reach": {
+          "0": {
+            "say": "Całe pliki"
+          },
+          "1": {
+            "say": "Tylko Unity"
+          }
+        },
+        "say": "Partner pobiera pliki tabeli wprost z magazynu. Mocne przy terabajtach i w Spark. Protokół nie zna masek ani filtrów wierszy."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Wiersze z maskami"
+          },
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Partner pyta w SQL lub narzędziu BI i dostaje odpowiedź: tylko swoje wiersze, z zamaskowanymi nazwiskami. To nie jest narzędzie do przenoszenia terabajtów."
+      },
+      "2": {
+        "name": "Oba razem",
+        "reach": {
+          "0": {
+            "say": "Udział z maskami"
+          },
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Ktoś udostępnia ci tabele Delta? Classifyre czyta udział jako źródło, znajduje w nim dane osobowe i maskuje je dla twoich zespołów."
+      }
+    }
+  },
+  "immuta-alternative": {
+    "label": "Gdzie działają reguły?",
+    "sceneLabel": "Suwnica z lampą nad pięcioma systemami. Immuta działa wewnątrz Snowflake i Databricks, a gdzie indziej częściowo. Classifyre działa przed wszystkimi pięcioma.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "Databricks"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Oracle"
+      },
+      "4": {
+        "name": "Pliki w S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Immuta",
+        "reach": {
+          "0": {
+            "say": "Reguły natywne"
+          },
+          "1": {
+            "say": "Reguły natywne"
+          },
+          "2": {
+            "say": "Częściowo"
+          },
+          "3": {
+            "say": "Częściowo"
+          },
+          "4": {
+            "say": "Częściowo"
+          }
+        },
+        "say": "Immuta zapisuje twoje reguły w samej hurtowni, więc obowiązują też w jej notebookach i konsolach. To produkt komercyjny."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Wiersze z maskami"
+          },
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Classifyre stoi przed wszystkimi i maskuje to, co przez niego przechodzi. Kto loguje się bezpośrednio do Snowflake, podlega regułom Snowflake."
+      }
+    }
+  },
+  "unity-catalog-alternative": {
+    "label": "Która część twoich danych?",
+    "sceneLabel": "Suwnica z lampą nad pięcioma obiektami. Unity Catalog oświetla tabele i notebooki Databricks, a systemy na zewnątrz częściowo. Classifyre oświetla tabele, bazy danych, CRM i pliki, ale nie notebooki. Razem świeci się wszystkie pięć.",
+    "systems": {
+      "0": {
+        "name": "Notebooki"
+      },
+      "1": {
+        "name": "Tabele Delta"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Salesforce"
+      },
+      "4": {
+        "name": "Pliki w S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Unity Catalog",
+        "reach": {
+          "0": {
+            "say": "Natywnie"
+          },
+          "1": {
+            "say": "Natywnie"
+          },
+          "2": {
+            "say": "Przez federację"
+          },
+          "3": {
+            "say": "Częściowo"
+          },
+          "4": {
+            "say": "Wolumeny"
+          }
+        },
+        "say": "W samym Databricks nic nie jest bliżej pracy: tabele, notebooki, Spark i modele podlegają jego regułom."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "1": {
+            "say": "Wiersze z maskami"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Classifyre obejmuje też to, co jest obok Databricks, i działa na twoich serwerach. Nie kontroluje notebooków ani zadań Spark."
+      },
+      "2": {
+        "name": "Obok siebie",
+        "reach": {
+          "0": {
+            "say": "Unity Catalog"
+          },
+          "1": {
+            "say": "Jeden lub drugi"
+          },
+          "2": {
+            "say": "Wiersze z maskami"
+          },
+          "3": {
+            "say": "Wiersze z maskami"
+          },
+          "4": {
+            "say": "Wiersze z maskami"
+          }
+        },
+        "say": "Wiele zespołów potrzebuje obu: Unity Catalog dla tych, którzy budują w Databricks, a Classifyre dla wszystkich, którzy czytają dane z wielu systemów."
+      }
+    }
+  }
+}
