@@ -19,6 +19,22 @@ describe('ValidationService, Mounted Folder sources', () => {
     );
   });
 
+  it('does not collect every mistake of a request made of them', () => {
+    const config = {
+      required: Object.fromEntries(
+        Array.from({ length: 100_000 }, (_, i) => [`k${i}`, 1]),
+      ),
+    };
+    let message = '';
+    try {
+      service.validate('POSTGRESQL', config);
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).not.toBe('');
+    expect(message.length).toBeLessThan(20_000);
+  });
+
   it('takes a folder mounted for data', () => {
     expect(() =>
       service.validate('LOCAL_FOLDER', folder('/data/case-files')),

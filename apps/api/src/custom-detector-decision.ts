@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { trimEndOf } from './utils/trim-ends';
 
 /**
  * Decision detectors: the custom-detector pipeline type `DECISION`.
@@ -94,7 +95,7 @@ export function decisionEndpointKey(schema: unknown): string {
   const model = typeof record.model === 'string' ? record.model : '';
   const base = typeof record.api_base === 'string' ? record.api_base : '';
   const provider = model.trim().split('/', 1)[0]?.toLowerCase() ?? '';
-  return `${provider}|${base.trim().replace(/\/+$/, '').toLowerCase()}`;
+  return `${provider}|${trimEndOf(base.trim(), /\//).toLowerCase()}`;
 }
 
 function fail(message: string): never {

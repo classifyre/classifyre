@@ -107,12 +107,14 @@ function contextOf(
 /** `support` needs an address; a channel without one stays a custom property. */
 function supportUrl(channel: string): { url: string; tool: string } | null {
   if (/^https?:\/\/\S+$/i.test(channel)) {
-    const host = channel.toLowerCase();
+    const host = URL.canParse(channel) ? new URL(channel).hostname : '';
+    const on = (domain: string) =>
+      host === domain || host.endsWith(`.${domain}`);
     return {
       url: channel,
-      tool: host.includes('slack.com')
+      tool: on('slack.com')
         ? 'slack'
-        : host.includes('teams.microsoft.com')
+        : on('teams.microsoft.com')
           ? 'teams'
           : 'other',
     };

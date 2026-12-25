@@ -376,6 +376,8 @@ class GitSource(ObjectStorageSourceBase):
 
     def _write_secret(self, name: str, content: str) -> Path:
         path = self._workspace_dir() / name
+        # Nobody else's from the start, not only once it is written.
+        path.touch(mode=stat.S_IRUSR | stat.S_IWUSR)
         path.write_text(content if content.endswith("\n") else f"{content}\n")
         path.chmod(stat.S_IRUSR | stat.S_IWUSR)
         return path

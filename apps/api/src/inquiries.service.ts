@@ -27,6 +27,7 @@ import {
   InquiryResponseDto,
   UpdateInquiryDto,
 } from './dto/inquiry.dto';
+import { userPatternProblem } from './utils/user-pattern';
 
 /** True when any matcher field was provided (→ matches must be recomputed). */
 function touchesMatchers(dto: InquiryMatchersDto): boolean {
@@ -49,11 +50,8 @@ function assertValidRegex(patterns: string[] | undefined): void {
       throw new BadRequestException(
         `Regex pattern too long: ${p.slice(0, 30)}…`,
       );
-    try {
-      new RegExp(p);
-    } catch {
+    if (userPatternProblem(p) !== null)
       throw new BadRequestException(`Invalid regex pattern: ${p}`);
-    }
   }
 }
 

@@ -1,3 +1,5 @@
+import { trimBothOf, trimEndOf } from '../utils/trim-ends';
+
 /**
  * Namespace (tenant) identity primitives shared across the request pipeline,
  * the registry, and the worker manager.
@@ -122,13 +124,11 @@ export function pgBossSchemaForId(id: string): string {
  * validate with {@link SLUG_RE} and resolve collisions).
  */
 export function slugifyName(name: string): string {
-  return name
+  const slug = name
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 50)
-    .replace(/-+$/g, '');
+    .replace(/[^a-z0-9]+/g, '-');
+  return trimEndOf(trimBothOf(slug, /-/).slice(0, 50), /-/);
 }
 
 /** Shape stored in CLS and decorated onto the Fastify request. */

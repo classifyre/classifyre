@@ -1,7 +1,7 @@
 import type { SourceDocModel } from "@workspace/schemas/source-docs";
 
 function tableCell(value: string): string {
-  return value.replace(/\|/g, "\\|").replace(/\n+/g, " ").trim() || "—";
+  return value.replace(/[\\|]/g, "\\$&").replace(/\n+/g, " ").trim() || "—";
 }
 
 export function buildSourcesOverviewCopy(sourceDocs: SourceDocModel[]): string {

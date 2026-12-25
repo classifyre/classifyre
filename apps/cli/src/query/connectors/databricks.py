@@ -33,7 +33,8 @@ class DatabricksBinding(QueryBinding):
             source = self.source.instance()
             endpoint = str(self.source.section("required").get("workspace_url") or "").rstrip("/")
             # Delta files sit in S3 on AWS (httpfs) and in ADLS on Azure (azure).
-            storage = "azure" if "azuredatabricks.net" in endpoint else "httpfs"
+            host = urlparse(endpoint if "://" in endpoint else f"https://{endpoint}").hostname or ""
+            storage = "azure" if host.endswith(".azuredatabricks.net") else "httpfs"
             for extension in ("unity_catalog", "delta", storage):
                 self.load(conn, extension)
             alias = f"{self.source.hidden}_{len(self._attached)}"

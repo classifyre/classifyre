@@ -9,7 +9,7 @@ function json(value: unknown): string {
 }
 
 function tableCell(value: string): string {
-  return value.replace(/\|/g, "\\|").replace(/\n+/g, " ").trim() || "—";
+  return value.replace(/[\\|]/g, "\\$&").replace(/\n+/g, " ").trim() || "—";
 }
 
 function renderFieldsTable(rows: DetectorDocFieldRow[]): string {

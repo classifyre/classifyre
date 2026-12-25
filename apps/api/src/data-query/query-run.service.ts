@@ -77,6 +77,7 @@ import { Inject, Optional } from '@nestjs/common';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { DomainEventsService } from '../events/domain-events.service';
 import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
+import { trimEndOf } from '../utils/trim-ends';
 
 /** Sources one query may attach: each is a connection the job opens. */
 export const MAX_SOURCES_PER_QUERY = 8;
@@ -759,7 +760,7 @@ export class QueryRunService {
   > {
     const text =
       'sql' in input.read
-        ? input.read.sql.trim().replace(/[;\s]+$/, '')
+        ? trimEndOf(input.read.sql.trim(), /[;\s]/)
         : `SELECT * FROM "${input.read.input}"`;
     if (!text) {
       return { refused: { code: 'no_sql', message: 'ctx.sql() is empty.' } };

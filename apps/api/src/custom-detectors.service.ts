@@ -70,6 +70,7 @@ import {
   TrainingExampleDto,
   TrainingExamplesStatsDto,
 } from './dto/training-example.dto';
+import { trimBothOf } from './utils/trim-ends';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -710,11 +711,13 @@ export class CustomDetectorsService {
   }
 
   private normalizeKey(value: string): string {
-    const normalized = value
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, '_')
-      .replace(/^_+|_+$/g, '');
+    const normalized = trimBothOf(
+      value
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '_'),
+      /_/,
+    );
     return normalized.length > 0
       ? normalized
       : `cust_${randomUUID().slice(0, 8)}`;

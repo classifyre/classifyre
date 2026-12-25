@@ -370,6 +370,10 @@ export class GlossaryController {
     if (format !== 'csv' && format !== 'skos') {
       throw new BadRequestException('format is csv or skos');
     }
+    // Given twice, it arrives as a list.
+    if (baseUrl !== undefined && typeof baseUrl !== 'string') {
+      throw new BadRequestException('baseUrl is a single address');
+    }
     const parsedKinds = kinds
       ?.split(',')
       .map((kind) => kind.trim().toUpperCase())

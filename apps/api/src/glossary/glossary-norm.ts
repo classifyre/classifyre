@@ -1,3 +1,5 @@
+import { trimEndOf } from '../utils/trim-ends';
+
 /**
  * The value normaliser and key rules of the semantic layer.
  *
@@ -116,7 +118,7 @@ export function termUrn(key: string): string {
 export function keyFromTermUrn(urn: string): string | null {
   const lowered = urn.trim().toLowerCase();
   if (!lowered.startsWith(TERM_URN_PREFIX)) return null;
-  const key = lowered.slice(TERM_URN_PREFIX.length).replace(/\/+$/, '');
+  const key = trimEndOf(lowered.slice(TERM_URN_PREFIX.length), /\//);
   return isValidKey(key) ? key : null;
 }
 

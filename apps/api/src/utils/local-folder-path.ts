@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { posix } from 'node:path';
 import { resolveSchemaFile } from './schema-path';
+import { trimEndOf } from './trim-ends';
 
 /**
  * Folders a Mounted Folder source may never point at: the one list in
@@ -30,7 +31,7 @@ function loadDenylist(): Denylist {
 }
 
 function normal(raw: string): string {
-  return posix.normalize(raw.trim()).replace(/\/+$/, '') || '/';
+  return trimEndOf(posix.normalize(raw.trim()), /\//) || '/';
 }
 
 function within(path: string, root: string): boolean {
