@@ -13,9 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 concurrency:
   group: js-deps
@@ -31,6 +29,10 @@ jobs:
     name: Refresh bun.lock
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      actions: write # start CI on the branch
+      contents: write # push the branch
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

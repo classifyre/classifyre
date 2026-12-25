@@ -18,7 +18,7 @@ The others:
 | `dependency-review.yml` | pull requests | stops new dependencies with critical advisories |
 | `changelog.yml` | pull requests | asks for a release note, or the `skip-changelog` label |
 | `architecture.yml` | every push | is `docs/architecture` valid, does it match the code |
-| `js-deps.yml`, `python-deps.yml` | Mondays | pull requests for what Dependabot does not reach: indirect JS packages, the CLI's `uv.lock` |
+| `js-deps.yml`, `python-deps.yml`, `chart-deps.yml` | Mondays | pull requests for what Dependabot does not reach: indirect JS packages, the CLI's `uv.lock`, the charts of `helm/otel-receiver` |
 | `dependabot-codegen.yml` | Dependabot's branches | adds the regenerated files and starts CI on them |
 | `major-versions.yml` | monthly | an issue about new majors that need a migration |
 | `dockerhub-cleanup.yml` | every night | removes branch tags, never a release |

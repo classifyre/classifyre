@@ -1,10 +1,8 @@
 version: 2
 
-# No `registries:` block. A public Helm repository declared without credentials
-# (grafana-community.github.io) made Dependabot reject this whole file as
-# invalid, and an invalid file means none of the groups below apply. The
-# otel-receiver chart's Grafana/Tempo dependencies are therefore not tracked
-# here (the host is not on Dependabot's egress allowlist); bump them by hand.
+# No `registries:` block: a public Helm repository declared without credentials
+# made Dependabot reject this whole file as invalid, and an invalid file means
+# none of the updates below happen.
 
 # `cooldown`: a new version is offered when it is a week old. Hijacked packages
 # are mostly found within days. Security updates come at once all the same.
@@ -263,18 +261,5 @@ updates:
         update-types: ["version-update:semver-major"]
 
   # ── Helm: otel-receiver ─────────────────────────────────────────────────────
-  - package-ecosystem: helm
-    directory: /helm/otel-receiver
-    target-branch: develop
-    cooldown:
-      default-days: 7
-    schedule:
-      interval: weekly
-      day: monday
-      time: "08:00"
-    labels: [dependencies, helm]
-    commit-message:
-      prefix: "chore(helm)"
-    groups:
-      helm-non-major:
-        update-types: [minor, patch]
+  # Not here: Dependabot's proxy refuses grafana-community.github.io, which
+  # failed the whole run. .github/workflows/chart-deps.yml does it instead.
