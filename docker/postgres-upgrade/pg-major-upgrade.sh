@@ -401,6 +401,22 @@ mkdir -p "${STAGING_DIR}"
 chmod 0700 "${STAGING_DIR}"
 "${NEW_BIN}/initdb" -D "${STAGING_DIR}" "${initdb_args[@]}" >/dev/null
 
+# initdb writes what it finds in this image into postgresql.conf. The server runs
+# in another one, which may not have these locales: keep what the database had.
+{
+  echo
+  echo "# As in the PostgreSQL ${OLD_MAJOR} database this one was made from"
+  for name in lc_messages lc_monetary lc_numeric lc_time default_text_search_config datestyle timezone log_timezone; do
+    value="$("${OLD_BIN}/postgres" -D "${OLD_DATA}" -C "${name}")" \
+      || die "PostgreSQL ${OLD_MAJOR} does not accept its settings here (above). Nothing was changed."
+    printf "%s = '%s'\n" "${name}" "${value//\'/\'\'}"
+  done
+} >> "${STAGING_DIR}/postgresql.conf"
+for name in lc_messages lc_monetary lc_numeric lc_time; do
+  # The last line counts, but every line is checked.
+  sed -i "0,/^${name} = /{/^${name} = /d}" "${STAGING_DIR}/postgresql.conf"
+done
+
 # ALTER SYSTEM settings, tried on the new version while nothing depends on it: one
 # it no longer knows would keep it from starting.
 if [[ -f "${OLD_DATA}/postgresql.auto.conf" ]]; then

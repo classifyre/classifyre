@@ -146,6 +146,22 @@ case_inplace_copy() {
   check_data "${OLD_BIN}" "${ROOT}/pgdata-pg${OLD}.bak" "${OLD}"
 }
 
+# The all-in-one image has no locale but C.UTF-8 and would not start with the one
+# of this image.
+case_inplace_keeps_what_initdb_chose() {
+  local name value
+  local -A chosen=([lc_messages]=C.UTF-8 [lc_monetary]=C.UTF-8 [lc_numeric]=C.UTF-8 [lc_time]=C.UTF-8
+    [default_text_search_config]=pg_catalog.german [TimeZone]=Europe/Vienna [log_timezone]=Europe/Vienna)
+  TZ=Europe/Vienna make_old "${ROOT}" --locale=C.UTF-8 --text-search-config=german
+  inplace_upgrade copy || fail "the upgrade failed"
+  for name in "${!chosen[@]}"; do
+    value="$("${NEW_BIN}/postgres" -D "${ROOT}" -C "${name}" 2>>"${LOG}")"
+    [[ "${value}" == "${chosen[${name}]}" ]] || fail "${name} is ${value}, not ${chosen[${name}]}"
+  done
+  ! grep -E "^[^#]*en_US" "${ROOT}/postgresql.conf" >>"${LOG}" || fail "postgresql.conf still names en_US"
+  check_data "${NEW_BIN}" "${ROOT}" "${NEW}"
+}
+
 case_inplace_link() {
   make_old "${ROOT}"
   inplace_upgrade link || fail "the upgrade failed"

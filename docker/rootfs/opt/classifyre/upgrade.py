@@ -791,12 +791,13 @@ tar -C "$PGDATA" -xzf {path}""",
                 say("Last lines of the new version's log:")
                 say(self.engine.logs(new_id).rstrip())
                 # A major upgrade in copy mode kept the older database complete,
-                # which is as good as a copy.
+                # which is as good as a backup: also a version that runs and never
+                # gets ready can go.
                 kept = pg_changed and self.pg_upgrade_mode == "copy"
                 # Docker says "running" too of a version that dies and is started
                 # again by its restart policy.
                 running = bool(state.get("Running")) and not found.get("RestartCount")
-                if not backup_path and (running or not kept):
+                if not backup_path and not kept:
                     if running:
                         raise UpgradeError(
                             f"{name} is still starting {self.version} and was left running so "

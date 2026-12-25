@@ -565,6 +565,14 @@ class Upgrade(unittest.TestCase):
                     ],
                 )
 
+    def test_a_new_version_that_hangs_after_a_copy_goes_back_too(self) -> None:
+        engine = FakeEngine(container())
+        engine.exec_ok = lambda _ident, _script: False  # type: ignore[method-assign]
+        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+            self.run_upgrade(engine)
+        self.assertIn("start pg-undo", engine.calls)
+        self.assertEqual(engine.calls[-1], "start classifyre")
+
     def test_a_new_version_that_dies_after_a_link_is_left_in_place(self) -> None:
         engine = FakeEngine(container())
         engine.new_version_starts = False
