@@ -61,7 +61,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@workspace/schemas": "workspace:*",
-    "ai": "^7.1.14",
+    "ai": "^7.1.17",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "apache-arrow": "21.2.0",
