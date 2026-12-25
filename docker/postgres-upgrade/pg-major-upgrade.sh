@@ -360,6 +360,20 @@ server() { # server <bindir> <datadir> start|stop
   fi
 }
 
+# PostgreSQL does not start on a data folder its group can write to, and a volume
+# with `fsGroup` gets that right from Kubernetes at every mount.
+# docker-entrypoint.sh takes it away again before each start; here nobody has.
+chmod 0700 "${OLD_DATA}" || log "Cannot take the group's rights from ${OLD_DATA}."
+
+# The reason pg_upgrade gives is in files that go with the unfinished cluster.
+show_upgrade_logs() {
+  local file
+  while IFS= read -r file; do
+    printf -- '--- %s\n' "${file##*/}" >&2
+    tail -n 20 "${file}" >&2 || true
+  done < <(find "${STAGING_DIR}/pg_upgrade_output.d" -type f \( -name '*.log' -o -name '*.txt' \) -size +0 2>/dev/null)
+}
+
 # 2. pg_upgrade takes only a cluster that was shut down cleanly. After a kill,
 #    let its own version replay the log first, as a normal start would.
 cluster_state="$(control_value "${OLD_BIN}" "${OLD_DATA}" "Database cluster state")"
@@ -412,13 +426,13 @@ upgrade_flags=(
 # 4. A check that changes nothing, then the conversion.
 log "Checking the database (pg_upgrade --check)…"
 "${NEW_BIN}/pg_upgrade" "${upgrade_flags[@]}" --check \
-  || die "The check failed (above). Your PostgreSQL ${OLD_MAJOR} database was not changed."
+  || { show_upgrade_logs; die "The check failed (above). Your PostgreSQL ${OLD_MAJOR} database was not changed."; }
 
 details=("MODE=${MODE}" "OLD_DATA=${OLD_DATA}" "OLD_MAJOR=${OLD_MAJOR}")
 log "Converting PostgreSQL ${OLD_MAJOR} to ${TARGET_MAJOR} (${MODE} mode)…"
 write_state PHASE=transfer "${details[@]}"
 "${NEW_BIN}/pg_upgrade" "${upgrade_flags[@]}" \
-  || die "The conversion failed (above). Your PostgreSQL ${OLD_MAJOR} database is still there."
+  || { show_upgrade_logs; die "The conversion failed (above). Your PostgreSQL ${OLD_MAJOR} database is still there."; }
 
 # 5. Access rules and ALTER SYSTEM settings go along. A changed postgresql.conf
 #    is only kept for reading: its lines belong to the old version.

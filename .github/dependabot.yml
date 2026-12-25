@@ -206,6 +206,14 @@ updates:
     groups:
       caddy:
         update-types: [minor, patch]
+      caddy-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    # HTTP/3. Its minor versions change the API Caddy is written against, so it
+    # moves when Caddy does.
+    ignore:
+      - dependency-name: github.com/quic-go/quic-go
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   # ── Helm: classifyre ────────────────────────────────────────────────────────
   - package-ecosystem: helm

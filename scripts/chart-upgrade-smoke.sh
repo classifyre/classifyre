@@ -44,6 +44,8 @@ diagnose() {
   echo "--- warning events"
   kubectl -n "${NS}" get events --field-selector type=Warning --sort-by=.lastTimestamp | tail -n 30 || true
   local name
+  echo "--- pg-major-upgrade"
+  kubectl -n "${NS}" logs "deploy/${RELEASE}-postgres" -c pg-major-upgrade --tail=60 2>/dev/null || true
   for name in postgres api worker web iam; do
     echo "--- ${name}"
     kubectl -n "${NS}" logs "deploy/${RELEASE}-${name}" --all-containers --tail=80 || true

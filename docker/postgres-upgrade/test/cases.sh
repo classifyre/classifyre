@@ -28,6 +28,7 @@ fail() { printf '    FAIL %s\n' "$*"; sed 's/^/      | /' "${LOG}" | tail -25; e
 # ── A cluster with data ───────────────────────────────────────────────────────
 
 start() { # start <bin> <datadir>
+  chmod 0700 "$2"  # as docker-entrypoint.sh does
   "$1/pg_ctl" -D "$2" -l "${WORK}/server.log" -w -t 60 \
     -o "-c listen_addresses= -c unix_socket_directories=${SOCK}" start >>"${LOG}" 2>&1
 }
@@ -69,8 +70,15 @@ check_data() { # check_data <bin> <datadir> <major>: starts it, asks for everyth
 
 # ── Running the upgrade ───────────────────────────────────────────────────────
 
+# What the kubelet does to a volume with `fsGroup` before every start of a pod.
+as_kubelet_mounts() {
+  chmod -R ug+rwX "${ROOT}"
+  find "${ROOT}" -type d -exec chmod g+s {} +
+}
+
 helm_upgrade() { # helm_upgrade <mode> [VAR=value...]
   local mode="$1"; shift
+  as_kubelet_mounts
   env PG_TARGET_MAJOR="${NEW}" PG_UPGRADE_MODE="${mode}" PG_PARENT_DIR="${ROOT}" "$@" bash "${UPGRADE}" >>"${LOG}" 2>&1
 }
 inplace_upgrade() { # inplace_upgrade <mode> [VAR=value...]

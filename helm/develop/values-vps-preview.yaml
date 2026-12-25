@@ -20,7 +20,7 @@ api:
 
   env:
     MAX_CONCURRENT_RUNNERS: "1"
-    # One 4Gi workflow job at a time, for the same reason.
+    # One workflow job at a time, for the same reason.
     MAX_CONCURRENT_WORKFLOWS: "1"
     MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
 
@@ -72,6 +72,10 @@ api:
         cpu: "1"
         memory: 2Gi
         ephemeral-storage: 6Gi
+    # The smoke workflow builds a table of a few rows. A job of the chart's 4Gi
+    # (request = limit) never fits next to the showcase and stays Pending.
+    workflow:
+      memory: 1Gi
 
 
 frontend:

@@ -190,6 +190,9 @@ class FakeEngine:
         self.calls: list[str] = []
         self.fail: dict[str, str] = {}
         self.new_version_starts = True
+        # With a restart policy, Docker starts a version that dies again and
+        # again, and calls it running meanwhile.
+        self.restarts_dead_version = False
         self.version = "0.9.8"
         self.pg_version: str | None = "18"
         self.pg_state: str | None = None
@@ -259,6 +262,9 @@ class FakeEngine:
         found = self.by_id[ident]
         alive = found["Image"] == "sha256:old" or found.get("helper") or self.new_version_starts
         found["State"] = {"Running": alive, "Status": "running" if alive else "exited"}
+        if not alive and self.restarts_dead_version:
+            found["State"] = {"Running": True, "Restarting": True, "Status": "restarting"}
+            found["RestartCount"] = 2
 
     def stop(self, ident: str, seconds: int = 120) -> None:
         self._record(f"stop {self._name(ident)}")
@@ -540,21 +546,24 @@ class Upgrade(unittest.TestCase):
             self.assertEqual(engine.calls[-1], "start classifyre")
 
     def test_a_new_version_that_dies_after_a_copy_goes_back_without_a_backup(self) -> None:
-        engine = FakeEngine(container())
-        engine.new_version_starts = False
-        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
-            self.run_upgrade(engine)
-        self.assertEqual(
-            engine.calls[-6:],
-            [
-                "stop classifyre",
-                "remove classifyre",
-                "create pg-undo",
-                "start pg-undo",
-                "rename classifyre-previous classifyre",
-                "start classifyre",
-            ],
-        )
+        for restarts in (False, True):
+            with self.subTest(restarts=restarts):
+                engine = FakeEngine(container())
+                engine.new_version_starts = False
+                engine.restarts_dead_version = restarts
+                with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+                    self.run_upgrade(engine)
+                self.assertEqual(
+                    engine.calls[-6:],
+                    [
+                        "stop classifyre",
+                        "remove classifyre",
+                        "create pg-undo",
+                        "start pg-undo",
+                        "rename classifyre-previous classifyre",
+                        "start classifyre",
+                    ],
+                )
 
     def test_a_new_version_that_dies_after_a_link_is_left_in_place(self) -> None:
         engine = FakeEngine(container())

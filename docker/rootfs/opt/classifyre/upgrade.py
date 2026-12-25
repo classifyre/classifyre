@@ -784,7 +784,8 @@ tar -C "$PGDATA" -xzf {path}""",
             # Asked of Docker, not remembered: an interrupt can land between the
             # start and the next line, and only a started version can have
             # changed the database.
-            state = (self.engine.inspect(new_id) or {}).get("State") if new_id else None
+            found = (self.engine.inspect(new_id) or {}) if new_id else {}
+            state = found.get("State")
             started = bool(state) and state.get("Status") != "created"
             if started:
                 say("Last lines of the new version's log:")
@@ -792,7 +793,9 @@ tar -C "$PGDATA" -xzf {path}""",
                 # A major upgrade in copy mode kept the older database complete,
                 # which is as good as a copy.
                 kept = pg_changed and self.pg_upgrade_mode == "copy"
-                running = bool(state) and bool(state.get("Running"))
+                # Docker says "running" too of a version that dies and is started
+                # again by its restart policy.
+                running = bool(state.get("Running")) and not found.get("RestartCount")
                 if not backup_path and (running or not kept):
                     if running:
                         raise UpgradeError(

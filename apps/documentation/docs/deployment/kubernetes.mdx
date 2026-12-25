@@ -613,7 +613,9 @@ may stay in your values.
 | `copy` (default) | A little more than the size of the database | Copying all files | The older database stays complete |
 | `link` | A small part of it | Seconds to a few minutes, whatever the size | Your backup only |
 
-Classifyre is not available meanwhile.
+Classifyre is not available meanwhile. As a guide: 10 GB with 12,000 tables and
+indexes took four minutes with `copy` and one and a half with `link` on a busy
+workstation.
 
 **Go back** after an upgrade in `copy` mode: install the chart version you had
 before, with this setting. What was written since the upgrade is not in the older
