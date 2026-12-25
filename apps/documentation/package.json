@@ -35,7 +35,7 @@
     "@xyflow/react": "^13.1.0",
     "clsx": "^2.1.1",
     "docusaurus-markdown-source-plugin": "^2.4.0",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.95.0",
     "posthog-js": "^1.467.0",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
