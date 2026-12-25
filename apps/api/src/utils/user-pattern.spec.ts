@@ -54,6 +54,13 @@ describe('patterns people write', () => {
         for (let i = 0; i < 1000; i += 1) pattern.test(text);
       }),
     ).toBeLessThan(2000);
+    // None when this machine was done in time after all.
+    expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
+  });
+
+  it('says so when it gives up on a pattern', () => {
+    const pattern = compileUserPattern('^(a+)+$')!;
+    expect(pattern.test(`${'a'.repeat(60)}!`)).toBe(false);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 });
