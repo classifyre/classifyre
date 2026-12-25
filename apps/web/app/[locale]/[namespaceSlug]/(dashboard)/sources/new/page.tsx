@@ -1,6 +1,7 @@
 "use client";
 
 import { nsPath } from "@/lib/ns-path";
+import { scanPath } from "@/lib/scan-path";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -514,7 +515,7 @@ export default function NewSourcePage() {
         startRunnerDto,
       });
       if (runner?.id) {
-        router.push(nsPath(`/scans/${runner.id}`));
+        router.push(nsPath(scanPath(runner.sourceId, runner.id)));
       } else {
         router.push(nsPath(`/sources/${sourceToRun}?tab=scans`));
       }

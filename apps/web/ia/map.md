@@ -68,16 +68,18 @@ Types are explained in [patterns.md](patterns.md).
 | `/sources/new` | form | connect a source |
 | `/sources/[id]` | record | a source: overview, scans, findings, governance, assets, connections, data; an S3 source also shows results of workflows kept in it; one that runs code (Spark): overview, activity |
 | `/sources/[id]/edit` | form | a source's settings |
+| `/sources/[id]/scans/[scanId]` | record | a scan, inside its source: overview, assets, logs; to the older and newer scan |
 | `/workflows` | list | workflows |
 | `/workflows/new` | form | name a workflow, its inputs, outputs, what it runs on and its schedule |
 | `/workflows/[id]` | record | a workflow: notebook, inputs and outputs, runs, scans, versions, activity, settings |
+| `/workflows/[id]/scans/[scanId]` | record | a scan of the workflow's results, inside the workflow |
 | `/detectors` | list | custom detectors |
 | `/detectors/new` | form | create a custom detector |
 | `/detectors/[id]` | record | a custom detector: overview, results |
 | `/glossary` | list | terms: map, concepts, entities, schemes, unbound vocabulary, proposals |
 | `/glossary/terms/[key]` | record | a term: overview, mentions, evidence, bindings, cases and watches, activity |
 | `/scans` | redirect | the Scans tab of sources (old address), filters kept |
-| `/scans/[id]` | record | a scan: overview, assets, logs |
+| `/scans/[id]` | redirect | the scan inside its source or workflow; the address in notifications and webhooks |
 | `/notifications` | list | notifications |
 | `/settings` | settings | the workspace's settings, one tab each |
 | `/settings/agents/new` | form | create an automated agent |

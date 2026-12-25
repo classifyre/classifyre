@@ -1,6 +1,7 @@
 "use client";
 
 import { nsPath } from "@/lib/ns-path";
+import { scanPath } from "@/lib/scan-path";
 import {
   useEffect,
   useMemo,
@@ -437,7 +438,7 @@ function EditSourceForm() {
     });
     toast.success(t("sources.updated", { name: sourceName }));
     if (runner?.id) {
-      router.push(nsPath(`/scans/${runner.id}`));
+      router.push(nsPath(scanPath(runner.sourceId, runner.id)));
     } else {
       router.push(nsPath(`/sources/${sourceId}?tab=scans`));
     }

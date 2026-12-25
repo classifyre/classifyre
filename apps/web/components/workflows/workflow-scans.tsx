@@ -31,6 +31,7 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
+import { workflowScanPath } from "@/lib/scan-path";
 
 const DEFAULT_ROWS = 200;
 
@@ -144,7 +145,11 @@ export function WorkflowScans({
       )}
 
       <React.Suspense>
-        <ScansView key={scans} sourceId={workflow.sourceId} />
+        <ScansView
+          key={scans}
+          sourceId={workflow.sourceId}
+          scanHref={(one) => workflowScanPath(workflow.id, one.id)}
+        />
       </React.Suspense>
     </div>
   );

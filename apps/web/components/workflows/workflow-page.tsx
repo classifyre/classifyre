@@ -60,6 +60,7 @@ import { WorkflowRunList } from "./workflow-run-list";
 import { WorkflowFacts } from "./workflow-facts";
 import { WorkflowScans } from "./workflow-scans";
 import { WorkflowSettings } from "./workflow-settings";
+import { useWorkflowTabs, type WorkflowTab } from "./workflow-tabs";
 import { useWorkflowEngines } from "./runs-on";
 import {
   catalogTables,
@@ -73,17 +74,6 @@ import { CurrentRun, WorkflowToolbar } from "./workflow-toolbar";
 import { WorkflowNews, WorkflowVersions } from "./workflow-versions";
 import { PageHeading } from "@/components/page-title";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
-
-const TABS = [
-  "notebook",
-  "tables",
-  "runs",
-  "scans",
-  "versions",
-  "activity",
-  "settings",
-] as const;
-type Tab = (typeof TABS)[number];
 
 /** `/workflows/:id`: loads the workflow and the tables the person may use. */
 export function WorkflowPage({ id }: { id: string }) {
@@ -148,10 +138,10 @@ function WorkflowEditor({
   const canShare = useCan("data_product.view");
   const canEdit = workflow.mine && canManage;
   const { searchParams, setParams } = useUrlParams();
-  const asked = searchParams.get("tab") as Tab;
+  const asked = searchParams.get("tab") as WorkflowTab;
   const canViewActivity = useCan("activity.view");
   const engines = useWorkflowEngines(useCan("workflow.manage"));
-  const tabs = TABS.filter((one) => one !== "activity" || canViewActivity);
+  const tabs = useWorkflowTabs();
   const tab = tabs.includes(asked) ? asked : "notebook";
   const openVersion = Number(searchParams.get("version")) || null;
   const showVersion = (revision: number | null) =>

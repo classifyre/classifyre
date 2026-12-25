@@ -48,10 +48,11 @@ One pass over a source. The code calls it a `runner`.
 - **Belongs to:** a source. **Has:** assets, findings, a log
 - **Fields:** started · source · status · trigger · duration · assets · findings
 - **Status:** pending → running → completed / warning / error / stopped
-- **Actions:** scan again · stop · open the source
-- **Exception to "name first":** a scan has no name; its start time stands in for one, with the source next to it
+- **Actions:** stop · go to the older or newer one. The next scan is started from the source above it
+- **Page:** inside its source (`/sources/[id]/scans/[scanId]`), or inside the workflow whose results it read: header and tabs of the owner stay, Scans is the open tab. Link with `scanPath` or `workflowScanPath`; `/scans/[id]` is for links that know only the scan
+- **Exception to "name first":** a scan has no name; its start time stands in for one, below the name of its source
 - **Lists:** the Scans tab of `/sources` (all) and of `/sources/[id]` (that source only, without the source column and filter); the Scans tab of `/workflows/[id]` (its results). A scan is started from its source, one of a workflow's results from the workflow
-- **Code:** `scans-view.tsx`, `runners-table.tsx`, `runner-status-badge.tsx`
+- **Code:** `scans-view.tsx`, `runners-table.tsx`, `runner-status-badge.tsx`, `scans/`, `sources/source-header.tsx`
 
 ## Asset
 

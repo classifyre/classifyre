@@ -43,6 +43,7 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 - Filters, search and the page live in the address, so a filtered list can be shared (`lib/url-filters.ts`). A new filter or order starts on page one. The toolbar follows `asset-filter-bar.tsx`.
 - A count anywhere links to the list with the same filter.
 - A list page with two or three views shows them as cards that are tabs (`tab-card.tsx`): name, count, one line of detail. Assets and Sources do. A switch between views keeps filters that mean the same in both.
+- A record that only makes sense inside another (a scan in its source) opens inside it: the owner's header and tabs stay, its list is the open tab, and the breadcrumb runs owner › list › record.
 - Beside other lists on a record, a list prefixes its filters in the address (`scan_status`), so that they do not end up in the next tab.
 - A list inside a record is held to that record: its filter is applied, not offered (`lockedFilters`, `lockedSourceId`).
 - Row actions come last. More than two go in a menu.

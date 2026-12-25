@@ -39,6 +39,7 @@ What is known to be wrong with the structure. Add a row when you find something 
 | --- | --- | --- | --- |
 | IA-32 | The tables a workflow built could not be reached from its page, except under Scans | 2026-12-24, `workflow-facts.tsx` | fixed |
 | IA-33 | "Run scan" was offered on the results of a workflow, and failed; Spark sources could be selected for changes they do not have | 2026-12-24, `/sources/[id]`, `sources-table.tsx` | fixed |
+| IA-34 | A scan's page did not name or lead to its source: no breadcrumb, a header and tabs of its own, English labels | 2026-12-25, `/sources/[id]/scans/[scanId]`, `components/scans` | fixed |
 | IA-30 | Scans had a sidebar entry and a second way to start one, away from the source they belong to | 2026-12-24, Scans tab on `/sources` and `/sources/[id]` | fixed |
 | IA-19 | "Updated" was called "Changed" in the list of workflows | 2026-12-24, `workflows.list.updated` | fixed |
 | IA-20 | Crumbs of agents, AI providers and glossary terms led to missing pages | 2026-12-24, `lib/breadcrumbs.ts` | fixed |

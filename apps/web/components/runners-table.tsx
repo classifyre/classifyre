@@ -2,6 +2,7 @@
 
 import { ActorChip } from "@/components/actor-chip";
 import { nsPath } from "@/lib/ns-path";
+import { scanPath } from "@/lib/scan-path";
 import {
   Fragment,
   useCallback,
@@ -108,6 +109,8 @@ type RunnersTableProps = {
   /** Only this source's scans: nobody can change or widen it. */
   lockedSourceId?: string;
   onFiltersChange?: (filters: SearchRunnersFiltersInputDto | undefined) => void;
+  /** The page of a scan in the workspace; without it, the one in its source. */
+  scanHref?: (scan: { id: string; sourceId: string }) => string;
 };
 
 type RunnerRow = SearchRunnersResponseDto["items"][number];
@@ -276,6 +279,7 @@ function nextSort(current: SortDraft, field: SearchRunnersSortBy): SortDraft {
 export function RunnersTable({
   lockedSourceId,
   onFiltersChange,
+  scanHref = (scan) => scanPath(scan.sourceId, scan.id),
 }: RunnersTableProps = {}) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -1133,7 +1137,7 @@ export function RunnersTable({
                     <TableRow
                       key={runner.id}
                       className="align-top cursor-pointer hover:bg-muted/40"
-                      onClick={() => router.push(nsPath(`/scans/${runner.id}`))}
+                      onClick={() => router.push(nsPath(scanHref(runner)))}
                     >
                       <TableCell
                         className="w-10 py-2"

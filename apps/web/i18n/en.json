@@ -2819,7 +2819,6 @@
     "runTrendDescription": "Status distribution over the selected timeline.",
     "topSourcesByVolume": "Top sources by number of scans",
     "runNotFound": "Scan not found",
-    "viewAllScans": "View All Scans",
     "tabOverview": "Overview",
     "tabFindings": "Findings",
     "tabAssets": "Assets",
@@ -2874,11 +2873,9 @@
     "loadingFindings": "Loading finding details...",
     "starting": "Starting...",
     "runningLabel": "Running...",
-    "runAgain": "Scan again",
     "stopping": "Stopping...",
     "stop": "Stop",
     "stopSuccess": "Scan stopped",
-    "sourceUnavailable": "Source is not available for this scan",
     "newRunStarted": "New scan started",
     "failedToStop": "Failed to stop scan",
     "failedToStart": "Failed to start new scan",
@@ -2943,10 +2940,6 @@
       "relationshipsFailed": "{{count}} relationship pass(es) failed inside the connector, so this scan's lineage is incomplete.",
       "relationshipsLost": "{{count}} relationship edges were assembled but could not be sent."
     },
-    "sourceContext": {
-      "title": "Source Context",
-      "openSource": "Open Source"
-    },
     "sourceRun": "{{source}} scan",
     "degraded": {
       "title": "Detectors switched off during this scan",
@@ -2958,7 +2951,10 @@
         "wall_clock_budget": "it used up its time budget",
         "other": "it ran into a problem it could not recover from"
       }
-    }
+    },
+    "older": "Older",
+    "newer": "Newer",
+    "failedToLoad": "Could not load the scan"
   },
   "notifications": {
     "title": "Notifications",

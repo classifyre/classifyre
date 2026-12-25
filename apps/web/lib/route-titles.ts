@@ -20,6 +20,7 @@ const TITLES: [RegExp, TranslationKey][] = [
   [/^\/sources$/, "sources.title"],
   [/^\/sources\/new$/, "sources.new.title"],
   [/^\/sources\/[^/]+\/edit$/, "sources.editSource"],
+  [/^\/(sources|workflows)\/[^/]+\/scans\//, "scans.detail.title"],
   [/^\/sources\//, "sources.detail.title"],
   [/^\/workflows\/new$/, "workflows.new"],
   [/^\/workflows(\/|$)/, "workflows.title"],

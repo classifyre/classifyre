@@ -2819,7 +2819,6 @@
     "runTrendDescription": "Statusverteilung über den gewählten Zeitraum.",
     "topSourcesByVolume": "Top-Quellen nach Anzahl der Scans",
     "runNotFound": "Scan nicht gefunden",
-    "viewAllScans": "Alle Scans anzeigen",
     "tabOverview": "Übersicht",
     "tabFindings": "Befunde",
     "tabAssets": "Assets",
@@ -2874,11 +2873,9 @@
     "loadingFindings": "Befunddetails werden geladen...",
     "starting": "Wird gestartet...",
     "runningLabel": "Läuft...",
-    "runAgain": "Erneut scannen",
     "stopping": "Wird gestoppt...",
     "stop": "Stoppen",
     "stopSuccess": "Scan gestoppt",
-    "sourceUnavailable": "Quelle ist für diesen Scan nicht verfügbar",
     "newRunStarted": "Neuer Scan gestartet",
     "failedToStop": "Scan konnte nicht gestoppt werden",
     "failedToStart": "Neuer Scan konnte nicht gestartet werden",
@@ -2943,10 +2940,6 @@
       "relationshipsFailed": "{{count}} Beziehungsdurchlauf/-durchläufe im Konnektor sind fehlgeschlagen; die Lineage dieses Scans ist unvollständig.",
       "relationshipsLost": "{{count}} Beziehungskanten wurden erstellt, konnten aber nicht gesendet werden."
     },
-    "sourceContext": {
-      "title": "Quellkontext",
-      "openSource": "Quelle öffnen"
-    },
     "sourceRun": "{{source}}-Scan",
     "degraded": {
       "title": "In diesem Scan abgeschaltete Detektoren",
@@ -2958,7 +2951,10 @@
         "wall_clock_budget": "sein Zeitbudget aufgebraucht war",
         "other": "ein nicht behebbares Problem aufgetreten ist"
       }
-    }
+    },
+    "older": "Älter",
+    "newer": "Neuer",
+    "failedToLoad": "Der Scan konnte nicht geladen werden"
   },
   "notifications": {
     "title": "Benachrichtigungen",

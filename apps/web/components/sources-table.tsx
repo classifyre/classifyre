@@ -1,6 +1,7 @@
 "use client";
 
 import { nsPath } from "@/lib/ns-path";
+import { scanPath } from "@/lib/scan-path";
 import {
   Fragment,
   useCallback,
@@ -912,7 +913,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                             size="sm"
                             className="h-auto justify-start p-0 hover:bg-transparent"
                             onClick={() =>
-                              router.push(nsPath(`/scans/${runner.id}`))
+                              router.push(nsPath(scanPath(source.id, runner.id)))
                             }
                           >
                             <RunnerStatusBadge status={source.runnerStatus} />
@@ -1087,7 +1088,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 className="h-8 rounded-[4px] border-2 border-border bg-black text-white hover:bg-black/90"
                                 onClick={() =>
                                   runner?.id
-                                    ? router.push(nsPath(`/scans/${runner.id}`))
+                                    ? router.push(nsPath(scanPath(source.id, runner.id)))
                                     : router.push(
                                         nsPath(`/sources/${source.id}?tab=scans`),
                                       )
