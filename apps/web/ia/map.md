@@ -66,7 +66,7 @@ Types are explained in [patterns.md](patterns.md).
 | `/findings/[id]` | record | a finding |
 | `/sources` | list | connected systems; the scans of all of them as a tab |
 | `/sources/new` | form | connect a source |
-| `/sources/[id]` | record | a source: overview, scans, findings, governance, assets, connections, data; one that runs code (Spark): overview, scans, findings, assets, connections, activity, all of the tables built on it |
+| `/sources/[id]` | record | a source: overview, scans, findings, governance, assets, connections, data; an S3 source also shows results of workflows kept in it; one that runs code (Spark): overview, activity |
 | `/sources/[id]/edit` | form | a source's settings |
 | `/workflows` | list | workflows |
 | `/workflows/new` | form | name a workflow, its inputs, outputs, what it runs on and its schedule |

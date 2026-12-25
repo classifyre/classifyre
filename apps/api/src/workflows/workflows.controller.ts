@@ -42,6 +42,7 @@ import {
   WorkflowRunDetailDto,
   WorkflowRunDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
   WorkflowScanStartedDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -219,10 +220,10 @@ export class WorkflowsController {
   @Get('workflows/:id/scan')
   @Requires('workflow.view')
   @ApiOperation({ summary: 'How the results of a workflow are scanned' })
-  @ApiOkResponse({ type: WorkflowScanDto })
+  @ApiOkResponse({ type: WorkflowScanSettingsDto })
   scanSettings(
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<WorkflowScanDto> {
+  ): Promise<WorkflowScanSettingsDto> {
     return this.scans.settings(id);
   }
 
@@ -233,11 +234,11 @@ export class WorkflowsController {
     description:
       'Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.',
   })
-  @ApiOkResponse({ type: WorkflowScanDto })
+  @ApiOkResponse({ type: WorkflowScanSettingsDto })
   saveScanSettings(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: WorkflowScanDto,
-  ): Promise<WorkflowScanDto> {
+  ): Promise<WorkflowScanSettingsDto> {
     return this.scans.save(id, body);
   }
 

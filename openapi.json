@@ -5663,7 +5663,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkflowScanDto"
+                  "$ref": "#/components/schemas/WorkflowScanSettingsDto"
                 }
               }
             }
@@ -5703,7 +5703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkflowScanDto"
+                  "$ref": "#/components/schemas/WorkflowScanSettingsDto"
                 }
               }
             }
@@ -29028,6 +29028,76 @@
         },
         "required": [
           "enabled"
+        ]
+      },
+      "WorkflowStorageDetectorsDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "detectors": {
+            "description": "Types of built-in detectors.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "customDetectors": {
+            "type": "number",
+            "description": "How many custom detectors."
+          }
+        },
+        "required": [
+          "sourceId",
+          "sourceName",
+          "detectors",
+          "customDetectors"
+        ]
+      },
+      "WorkflowScanSettingsDto": {
+        "type": "object",
+        "properties": {
+          "detectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Built-in detectors as `{ type, enabled, config }`. PII and SECRETS are always on."
+          },
+          "customDetectors": {
+            "description": "Ids of custom detectors.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "Rows looked at in each result, from a random place. Null: every row."
+          },
+          "storage": {
+            "nullable": true,
+            "description": "What the S3 source the results are kept in adds, with its own settings. Only changed there. Null: they stay on this server, or nothing was chosen.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowStorageDetectorsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "detectors",
+          "customDetectors",
+          "rows"
         ]
       },
       "WorkflowScanDto": {

@@ -92,7 +92,7 @@ import {
   stableMetadataEqual,
 } from './assets/keep-file-columns';
 import { tabularColumnsOf, withTabularColumns } from './utils/tabular-columns';
-import { sourceIdFilter, sourcesShownFor } from './workflows/engine-results';
+import { sourceIdFilter, sourcesShownFor } from './workflows/stored-results';
 
 /**
  * Maps a run's per-asset change_type onto the asset-level status enum so a

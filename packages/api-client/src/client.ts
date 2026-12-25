@@ -150,6 +150,8 @@ export type {
   StorageUserDto,
   WorkflowEngineDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
+  WorkflowStorageDetectorsDto,
   WorkflowSnapshotDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,

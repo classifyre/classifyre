@@ -311,6 +311,31 @@ export class WorkflowScanDto {
   rows: number | null;
 }
 
+/** Detectors of the S3 source the results are kept in. */
+export class WorkflowStorageDetectorsDto {
+  @ApiProperty()
+  sourceId: string;
+
+  @ApiProperty()
+  sourceName: string;
+
+  @ApiProperty({ type: [String], description: 'Types of built-in detectors.' })
+  detectors: string[];
+
+  @ApiProperty({ description: 'How many custom detectors.' })
+  customDetectors: number;
+}
+
+export class WorkflowScanSettingsDto extends WorkflowScanDto {
+  @ApiPropertyOptional({
+    type: WorkflowStorageDetectorsDto,
+    nullable: true,
+    description:
+      'What the S3 source the results are kept in adds, with its own settings. Only changed there. Null: they stay on this server, or nothing was chosen.',
+  })
+  storage: WorkflowStorageDetectorsDto | null;
+}
+
 export class WorkflowScanStartedDto {
   @ApiProperty({ description: 'The scan that was started.' })
   runnerId: string;

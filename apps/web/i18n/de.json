@@ -1601,7 +1601,7 @@
       "noWorkflows": "Noch keine. Wählen Sie diese Quelle in einem Workflow unter „Läuft auf“.",
       "accessTitle": "Wer Workflows darauf laufen lassen darf",
       "accessHint": "Ihr Code kann die Zugangsdaten dieser Quelle lesen und alles, was deren Konto in Spark lesen darf. Verwenden Sie ein Dienstkonto, das nur rechnen darf.",
-      "workflowsHint": "Die Tabellen, die sie bauen, stehen unter Assets. Detektoren wählen Sie je Workflow.",
+      "workflowsHint": "Spark rechnet nur. Die Tabellen liegen dort, wo der jeweilige Workflow seine Ergebnisse aufbewahrt, und werden dort gescannt und gezeigt.",
       "detectors": "Detektoren und Scans",
       "openWorkflow": "Workflow öffnen",
       "runsOn": "Läuft auf {{name}}"
@@ -10406,7 +10406,8 @@
       "everyRowHint": "Detektoren lesen Zeile für Zeile: Eine große Tabelle kann Stunden oder Tage dauern, und ein Lauf veröffentlicht erst nach seinem Scan.",
       "rowsRange": "Zwischen 10 und 10.000",
       "saved": "Gespeichert. Der nächste Scan verwendet es.",
-      "saveFailed": "Die Detektoren konnten nicht gespeichert werden"
+      "saveFailed": "Die Detektoren konnten nicht gespeichert werden",
+      "fromStorage": "Diese kommen vom Speicher der Ergebnisse und lesen alles, was dort liegt. Geändert werden sie in"
     },
     "chooseStorage": "Speicherort wählen"
   },
@@ -10432,6 +10433,16 @@
     "addSource": "S3-Quelle hinzufügen",
     "loadFailed": "S3-Quellen konnten nicht geladen werden",
     "saveFailed": "Der Speicherort konnte nicht gespeichert werden",
-    "needed": "Wählen Sie zuerst, wo die Ergebnisse aufbewahrt werden."
+    "needed": "Wählen Sie zuerst, wo die Ergebnisse aufbewahrt werden.",
+    "keptIn": "Aufbewahrt in {{name}}",
+    "ofSource": "Speicher",
+    "ofSourceHint": "Was Classifyre in dieser Quelle aufbewahrt, im Ordner classifyre/. Scans überspringen ihn.",
+    "usesFailed": "Was hier liegt, konnte nicht geladen werden",
+    "unused": "Noch nichts. Wählen Sie diese Quelle unter „Dateien aufbewahren in“ in einem Workflow oder beim Hochladen von Dateien.",
+    "usedForResults": "Workflow-Ergebnisse",
+    "usedForUploads": "Hochgeladene Dateien",
+    "earlierOnly": "nur frühere Dateien",
+    "allowWorkflows": "Workflows dürfen Ergebnisse hier aufbewahren",
+    "allowWorkflowsHint": "Wer diese Quelle abfragen darf, kann dann in jeden Bucket schreiben, den ihre Schlüssel öffnen. Wer Quellen verwaltet, darf das immer."
   }
 }

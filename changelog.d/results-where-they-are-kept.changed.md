@@ -1,0 +1,1 @@
+Results of workflows now show on the S3 source they are kept in, with their assets, findings and connections. A Spark source only computes, so its page is down to the connection, the workflows on it and who may use it. The detectors of an S3 source also read every result kept in it; owners of workflows can add to them.

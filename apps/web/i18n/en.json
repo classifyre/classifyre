@@ -1601,7 +1601,7 @@
       "noWorkflows": "None yet. Choose this source under “Runs on” in a workflow.",
       "accessTitle": "Who may run workflows on it",
       "accessHint": "Their code can read the sign-in of this source and everything its account may read in Spark. Use a service account that may only compute.",
-      "workflowsHint": "The tables they build are under Assets. Detectors are chosen for each workflow.",
+      "workflowsHint": "Spark only computes. The tables they build are kept, scanned and shown where each workflow keeps its results.",
       "detectors": "Detectors and scans",
       "openWorkflow": "Open the workflow",
       "runsOn": "Runs on {{name}}"
@@ -10406,7 +10406,8 @@
       "everyRowHint": "Detectors read a row at a time: a large table can take hours or days, and a run publishes only after its scan.",
       "rowsRange": "Between 10 and 10,000",
       "saved": "Saved. The next scan uses it.",
-      "saveFailed": "Could not save the detectors"
+      "saveFailed": "Could not save the detectors",
+      "fromStorage": "These come from the storage of the results and read everything kept there. They are changed in"
     },
     "chooseStorage": "Choose storage"
   },
@@ -10432,6 +10433,16 @@
     "addSource": "Add an S3 source",
     "loadFailed": "Could not load the S3 sources",
     "saveFailed": "Could not save the storage",
-    "needed": "Choose where the results are kept first."
+    "needed": "Choose where the results are kept first.",
+    "keptIn": "Kept in {{name}}",
+    "ofSource": "Storage",
+    "ofSourceHint": "What Classifyre keeps in this source, in the folder classifyre/. Scans skip it.",
+    "usesFailed": "Could not load what is kept here",
+    "unused": "Nothing yet. Choose this source under “Keep files in” in a workflow or where you upload files.",
+    "usedForResults": "Workflow results",
+    "usedForUploads": "Uploaded files",
+    "earlierOnly": "earlier files only",
+    "allowWorkflows": "Workflows may keep results here",
+    "allowWorkflowsHint": "People who may query this source can then write to every bucket its keys open. People who manage sources always can."
   }
 }

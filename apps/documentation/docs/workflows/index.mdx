@@ -212,6 +212,7 @@ If the check takes a harmless column for personal data, such as a country, other
 Results are assets like any other, with findings, scans, quality checks and lineage. Every run scans them before it publishes. Under **Scans** you decide how:
 
 - **Choose detectors** adds built-in or your own [custom detectors](../detectors/index.mdx). Personal data and secrets are always looked for, because that decides who may read a column.
+- **Detectors of the storage** are shown with a lock. If the results are kept in an [S3 source](../sources/s3-compatible-storage.mdx), the detectors of that source read them as well, and only that source can change them.
 - **Rows per table** is how many rows the detectors read, from a random place: 200 at first, up to 10,000, or **Every row**. Detectors read a row at a time, so every row of a large table can take hours or days, and a run publishes only after its scan.
 - **Run scan** scans the current tables again without running the workflow, for example after you added a detector.
 

@@ -801,10 +801,12 @@ docs/WorkflowRunKind.md
 docs/WorkflowRunOutputDto.md
 docs/WorkflowRunStatus.md
 docs/WorkflowScanDto.md
+docs/WorkflowScanSettingsDto.md
 docs/WorkflowScanStartedDto.md
 docs/WorkflowSnapshotDto.md
 docs/WorkflowSnapshotScheduleDto.md
 docs/WorkflowStateDto.md
+docs/WorkflowStorageDetectorsDto.md
 docs/WorkflowVersionDetailDto.md
 docs/WorkflowVersionDto.md
 docs/WorkflowVersionNoteDto.md
@@ -1615,10 +1617,12 @@ src/models/WorkflowRunKind.ts
 src/models/WorkflowRunOutputDto.ts
 src/models/WorkflowRunStatus.ts
 src/models/WorkflowScanDto.ts
+src/models/WorkflowScanSettingsDto.ts
 src/models/WorkflowScanStartedDto.ts
 src/models/WorkflowSnapshotDto.ts
 src/models/WorkflowSnapshotScheduleDto.ts
 src/models/WorkflowStateDto.ts
+src/models/WorkflowStorageDetectorsDto.ts
 src/models/WorkflowVersionDetailDto.ts
 src/models/WorkflowVersionDto.ts
 src/models/WorkflowVersionNoteDto.ts

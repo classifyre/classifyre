@@ -128,7 +128,7 @@ import {
   resolveUploadedFileBytes,
   SourceFileStorageService,
 } from '../source-file-storage.service';
-import { withSourcesShown } from '../workflows/engine-results';
+import { storageOf, withStorageDetectors } from '../storage/storage-detectors';
 
 /** Narrow a JSONB column to a plain object, or null when it is anything else. */
 function asJsonRecord(value: unknown): Record<string, unknown> | null {
@@ -302,7 +302,7 @@ async function scannedWorkflowRun(
     select: { id: true, publishedRunId: true },
   });
   if (!workflow) return null;
-  const select = { id: true, outputs: true };
+  const select = { id: true, outputs: true, storagePlaceId: true };
   return (
     (runnerId
       ? await db.workflowRun.findFirst({
@@ -1574,7 +1574,7 @@ export class CliRunnerService {
 
   /**
    * The files a scan of a workflow's results reads: those of the run being
-   * checked, else the published ones. Put in at launch, never stored: each
+   * checked, else the published ones; and the detectors of where they are kept. Put in at launch, never stored: each
    * link opens its file for whoever holds it.
    */
   private async withWorkflowFiles(
@@ -1593,7 +1593,11 @@ export class CliRunnerService {
         version: run.id,
       })),
     );
-    return { ...recipe, required: { files } };
+    const storage = await storageOf(this.prisma, run.storagePlaceId);
+    return withStorageDetectors(
+      { ...recipe, required: { files } },
+      storage?.config,
+    );
   }
 
   private async hydrateCustomDetectorsForRun(
@@ -6258,9 +6262,7 @@ export class CliRunnerService {
       ? Math.min(200, Math.max(1, limit))
       : 50;
 
-    const where = this.buildSearchRunnersWhere(
-      await withSourcesShown(this.prisma, request?.filters),
-    );
+    const where = this.buildSearchRunnersWhere(request?.filters);
     const orderBy = this.buildSearchRunnersOrderBy({
       sortBy: page.sortBy,
       sortOrder: page.sortOrder,
@@ -6324,9 +6326,7 @@ export class CliRunnerService {
     windowStart.setUTCDate(windowStart.getUTCDate() - (windowDays - 1));
     windowStart.setUTCHours(0, 0, 0, 0);
 
-    const conditions = this.buildSearchRunnerSqlConditions(
-      await withSourcesShown(this.prisma, request.filters),
-    );
+    const conditions = this.buildSearchRunnerSqlConditions(request.filters);
     const whereClause =
       conditions.length > 0
         ? Prisma.sql`${Prisma.join(conditions, ' AND ')}`

@@ -52,6 +52,8 @@ async function mockApi(page: CtPage, { failures = 0 } = {}) {
           inputs: [],
           outputs: [{ name: "totals" }],
           owner: {},
+          sourceId: "r-1",
+          publishedAt: "2026-12-24T10:00:00Z",
           updatedAt: "2026-12-24T10:00:00Z",
         },
       ]);
@@ -89,6 +91,11 @@ test("asks the server for the workflows on this Spark, and again after a failure
   await expect(workflows.getByTestId("load-failed")).toBeVisible();
   await workflows.getByRole("button", { name: "Retry" }).click();
   await expect(workflows.getByRole("link", { name: "Totals" })).toBeVisible();
+  // It holds nothing itself: the way to the tables leads to where they are.
+  await expect(
+    workflows.getByRole("link", { name: "Results" }),
+  ).toHaveAttribute("href", "/shop/sources/r-1?tab=assets");
+  await expect(component.getByRole("tab")).toHaveText(["Overview"]);
   expect(new Set(lists)).toEqual(new Set(["?engineSourceId=spark-1"]));
   await expect(component.getByTestId("source-configuration")).toContainText(
     "spark.company.com:443",

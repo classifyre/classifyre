@@ -117,7 +117,7 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 
 **The end.** The session is closed before the result is handed in, and when the run fails or is stopped (SIGTERM). Spark drops one that was left behind by itself after an hour. The masked pieces stay on Spark's disk until its next clean-up, by default every 30 minutes (`spark.cleaner.periodicGC.interval`).
 
-**Its page.** The source has no assets of its own, but people look there for what was built on it. Asked for a Spark source, the lists of assets, findings and scans and the connections answer for the results of the workflows on it (`apps/api/src/workflows/engine-results.ts`). Rights are those of the results: access to the Spark opens none of them.
+**Its page.** The source holds no data, so its page has the connection, the workflows that run on it and who may use it, with a link from each workflow to its results. What was built is shown where it is kept: asked for an S3 source, the lists of assets and findings, the export and the connections also answer for the results whose published run is in one of its buckets (`apps/api/src/workflows/stored-results.ts`). Scans stay with the workflow. Rights are those of the results: access to the S3 source or the Spark opens none of them.
 
 **Memory.** Spark's Java takes as much again outside its heap as inside unless told otherwise. A 1.5 GB heap in a 2.5 GB container was killed after a few large runs; with `-XX:MaxDirectMemorySize=512m` five in a row stayed at or below 2.3 GB. When the server restarts, the run says so (`spark.explain`).
 
@@ -128,6 +128,8 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 Results are scanned like any source: by every run before it publishes, and by hand (`POST workflows/:id/scan`) for what is published now, never for tables of a run that is still being checked. There is no other way: starting a scan on the hidden source itself is refused, since that would go past the owner. If a run ends during a scan by hand, its own scan waits for it.
 
 The owner chooses the detectors, custom ones included, and how many rows they read (`PUT workflows/:id/scan`, `WorkflowScanService`): 200 from a random place at first, up to 10,000, or every row. They are kept on the hidden source, validated like those of uploaded files, recorded in the audit log, and not part of the versions, so a restore cannot weaken them.
+
+The detectors of the S3 source the results are kept in are added when a scan starts (`apps/api/src/storage/storage-detectors.ts`), with that source's settings where both name one. The owner sees them and cannot take them away. Results on this server have no such source.
 
 Findings of earlier versions stay open until somebody closes them, as with every random sample. One that fits no column keeps the result closed; its owner sets it to false positive.
 

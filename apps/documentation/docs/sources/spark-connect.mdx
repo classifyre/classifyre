@@ -46,14 +46,7 @@ This source is different from the others: it holds no data of its own, so Classi
 
 ## What was built on it
 
-The page of the source shows everything the workflows on it have built, together:
-
-| Tab                     | What it shows                                                    |
-| ----------------------- | ---------------------------------------------------------------- |
-| **Overview**            | The connection, the workflows that run on it, and who may use it |
-| **Scans**, **Findings** | The scans of the tables they built, and what was found           |
-| **Assets**              | Those tables                                                     |
-| **Connections**         | Which tables, in any source, they were built from                |
+Spark only computes, so its page has no assets, findings or scans. The **Overview** shows the connection, who may use it and the workflows that run on it, each with a link to its **Results**. The tables themselves are kept where the workflow says under [**Keep files in**](../deployment/storage.mdx), and the page of that S3 source lists them too.
 
 You see the tables you may see anyway: access to the Spark source alone opens none. Which detectors read a table is chosen for each workflow, under [**Scans**](../workflows/index.mdx#scan-the-results).
 

@@ -68,7 +68,7 @@ import {
   type ExploreAsset,
   type MeaningPart,
 } from './explore-merge';
-import { sourcesShownFor } from '../workflows/engine-results';
+import { sourcesShownFor } from '../workflows/stored-results';
 
 const MAX_SEEDS = 10;
 /** Duplicate groups offered as starting points: the largest. */

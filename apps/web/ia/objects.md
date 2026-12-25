@@ -35,10 +35,10 @@ A connected system: a database, a bucket, Confluence.
 - **Has:** assets, scans, findings, detectors, a schedule, owners
 - **Fields:** name · type · status of the last scan · its numbers (new, updated, findings) · last scan · created
 - **Status:** that of its latest scan
-- **An S3 source can also keep files:** results of workflows and uploaded files, in a folder of their own that scans skip. It cannot be deleted while it holds any
+- **An S3 source can also keep files:** results of workflows and uploaded files, in a folder of their own that scans skip. Its Overview names what is kept there and lets managers open it for workflows; its assets, findings and connections include the results, its scans do not. Its detectors read them too. It cannot be deleted while it holds any
 - **Actions:** run scan · edit · full rescan · purge findings · purge assets · delete
-- **A source that runs code (Spark)** holds no data itself and is never scanned: no detectors, no schedule. **Has:** the workflows that run on it, and through them the assets, scans, findings and connections of the tables they built. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
-- **The results of a workflow** are a source of their own, found from the workflow, its Spark or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
+- **A source that runs code (Spark)** holds no data itself and is never scanned: no detectors, no schedule. **Has:** the workflows that run on it, each with a link to its results, which are shown where they are kept. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
+- **The results of a workflow** are a source of their own, found from the workflow, the S3 source they are kept in or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
 - **Code:** `sources-table.tsx`, `/sources/[id]`, `engine-source-view.tsx`
 
 ## Scan
