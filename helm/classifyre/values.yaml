@@ -1618,12 +1618,14 @@ postgres:
       # -- Embedded Postgres image pull policy.
       pullPolicy: IfNotPresent
     majorUpgrade:
-      # -- Opt into an automated PostgreSQL major-version upgrade (`pg_upgrade`) when upgrading across PostgreSQL majors. Never runs unless explicitly enabled.
+      # -- Upgrade the embedded database when this chart brings a new PostgreSQL major version. Without it the pod refuses to start on the older database and leaves it as it is. Take a backup first.
       enabled: false
-      # -- Major upgrade mode: `copy` (default, keeps old cluster intact for rollback) or `link` (`pg_upgrade --link`, fast with minimal extra disk space).
+      # -- `copy` keeps the older database complete, to go back to; needs free space of its size. `link` takes seconds and little space, but only your backup brings the older database back.
       mode: copy
-      # -- Target PostgreSQL major version for the major-upgrade init container.
+      # -- PostgreSQL major version to upgrade to. Must be the major version of `postgres.embedded.image`; change it only together with an image of your own.
       targetMajor: "18"
+      # -- Go back to the older database after an upgrade in `copy` mode, together with a chart version that has the older PostgreSQL. What was written since the upgrade is not in it; the newer database is renamed, not deleted. Turn it off again afterwards.
+      rollback: false
       image:
         # -- Image carrying both PostgreSQL majors and matching pgvector binaries for `pg_upgrade`.
         repository: docker.io/classifyre/postgres-upgrade

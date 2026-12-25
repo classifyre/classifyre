@@ -343,6 +343,20 @@ assert_template_fails \
   "Rejects unsupported postgres.embedded.majorUpgrade.mode" \
   --set postgres.embedded.majorUpgrade.enabled=true \
   --set postgres.embedded.majorUpgrade.mode=overwrite
+assert_not_contains \
+  "Default render does not go back to an older database" \
+  "CLASSIFYRE_PG_ROLLBACK" \
+  "${rendered_pg_upgrade}"
+assert_contains \
+  "majorUpgrade.rollback reaches the database image" \
+  "name: CLASSIFYRE_PG_ROLLBACK" \
+  "$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+    --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+    --set postgres.embedded.majorUpgrade.rollback=true)"
+assert_template_fails \
+  "Rejects an upgrade and a rollback at the same time" \
+  --set postgres.embedded.majorUpgrade.enabled=true \
+  --set postgres.embedded.majorUpgrade.rollback=true
 
 echo ""
 echo "── OpenShift ──"

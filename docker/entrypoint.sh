@@ -237,6 +237,15 @@ fi
 if [ -z "${DATABASE_URL:-}" ]; then
   export CLASSIFYRE_BUNDLED_POSTGRES=1
   export DATABASE_URL="postgresql://${POSTGRES_USER}@127.0.0.1:${PGPORT}/${POSTGRES_DB}"
+  # Said here, once, rather than by a server that s6 restarts for ever. An
+  # interrupted upgrade may have left no PG_VERSION, which would look like a new
+  # install.
+  found_major="$(tr -d '[:space:]' < "${PGDATA}/PG_VERSION" 2>/dev/null || true)"
+  if [ -e "${PGDATA}/.pg-upgrade-state" ]; then
+    die "A PostgreSQL major upgrade of ${PGDATA} was interrupted. Your data is there. Run the same \`upgrade\` command again, and it will be finished: https://docs.classifyre.com/deployment/docker/#postgresql-major-upgrades"
+  elif [ -n "${found_major}" ] && [ "${found_major}" != "${PG_MAJOR}" ]; then
+    die "The database in ${PGDATA} was made by PostgreSQL ${found_major}; this image has PostgreSQL ${PG_MAJOR}. Nothing was changed. Update with the \`upgrade\` command, which converts it: https://docs.classifyre.com/deployment/docker/#postgresql-major-upgrades"
+  fi
   log "Using the bundled PostgreSQL ${PG_MAJOR} server (data in ${PGDATA})."
 else
   export CLASSIFYRE_BUNDLED_POSTGRES=0

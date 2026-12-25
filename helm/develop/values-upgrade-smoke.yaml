@@ -1,9 +1,8 @@
-# VPS branch preview — baseline values for installing the latest *released*
-# chart before testing `helm upgrade` to the branch's chart.
+# The upgrade test of the chart (scripts/chart-upgrade-smoke.sh): one set of
+# values for the released chart and for the one that replaces it, as a customer
+# has. No image is named here, each chart brings its own.
 #
-# Identical shared-node diet to values-vps-preview.yaml, but with ZERO image
-# repository/tag overrides so the released chart installs its own exact images
-# (including whatever database/sidecar images that release shipped).
+# Small requests: everything runs on one CI machine.
 
 api:
   env:

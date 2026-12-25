@@ -100,8 +100,17 @@ export class EmbeddingCapabilityService {
     return this.vectorVersions.has(this.schemaKey());
   }
 
-  version(): string | undefined {
-    return this.vectorVersions.get(this.schemaKey());
+  /**
+   * The pgvector version in this workspace's database right now, null when the
+   * extension is missing. Asked of the database every time: a pod that only
+   * serves the API never probes, and `ALTER EXTENSION vector UPDATE` may run
+   * in another process.
+   */
+  async installedVersion(): Promise<string | null> {
+    const rows = await this.prisma.$queryRaw<Array<{ version: string }>>`
+      SELECT extversion AS version FROM pg_extension WHERE extname = 'vector'
+    `;
+    return rows[0]?.version ?? null;
   }
 
   clearForSchema(schema: string): void {

@@ -44,7 +44,7 @@ describe('EmbeddingService', () => {
   const capability = {
     ensureReady: jest.fn(),
     hasVector: jest.fn(),
-    version: jest.fn(),
+    installedVersion: jest.fn(),
   };
   const analysis = {
     // Resolves the rows-analyzed count the refresh phase budgets on.
@@ -61,7 +61,7 @@ describe('EmbeddingService', () => {
     jest.clearAllMocks();
     capability.ensureReady.mockResolvedValue(undefined);
     capability.hasVector.mockReturnValue(false);
-    capability.version.mockReturnValue('0.8.2');
+    capability.installedVersion.mockResolvedValue('0.8.2');
     prisma.embeddingSpace.findUnique.mockResolvedValue(activeSpace);
     prisma.embeddingSpace.findUniqueOrThrow.mockResolvedValue(activeSpace);
     prisma.findingEvidenceAnalysis.findMany.mockResolvedValue([]);
@@ -150,8 +150,16 @@ describe('EmbeddingService', () => {
     ).rejects.toThrow('is not normalized');
   });
 
-  it('reports mandatory pgvector and the configured provider', () => {
-    expect(service.status()).toEqual({
+  it('says so when pgvector is not installed', async () => {
+    capability.installedVersion.mockResolvedValue(null);
+    await expect(service.status()).resolves.toMatchObject({
+      pgvector: false,
+      pgvectorVersion: null,
+    });
+  });
+
+  it('reports mandatory pgvector and the configured provider', async () => {
+    await expect(service.status()).resolves.toEqual({
       enabled: true,
       pgvector: true,
       pgvectorVersion: '0.8.2',

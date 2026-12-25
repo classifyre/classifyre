@@ -62,6 +62,12 @@ jobs:
           def ver_key(cycle: str) -> tuple[int, ...]:
               return tuple(int(p) for p in cycle.split(".") if p.isdigit())
 
+          def newer(cycle: str, current: str) -> bool:
+              # As deep as the pin says: 26 is the Keycloak major, and 26.8 is
+              # no other one; Python's 3.12 is followed by 3.13.
+              depth = len(ver_key(current))
+              return ver_key(cycle)[:depth] > ver_key(current)
+
           rows = []
           for label, slug, current, lts_only in checks:
               if not current:
@@ -73,14 +79,18 @@ jobs:
               with urllib.request.urlopen(req, timeout=20) as resp:
                   cycles = json.loads(resp.read().decode())
 
-              cur_entry = next((c for c in cycles if str(c.get("cycle")) == current), None)
+              # Newest first: for a pin that is less precise than the cycles, its
+              # newest one.
+              cur_entry = next(
+                  (c for c in cycles if (str(c.get("cycle")) + ".").startswith(current + ".")), None
+              )
               candidates = [c for c in cycles if (not lts_only or bool(c.get("lts")))]
               if not candidates:
                   candidates = cycles
               latest = max(candidates, key=lambda c: ver_key(str(c.get("cycle", "0"))))
               latest_cycle = str(latest.get("cycle", ""))
 
-              if ver_key(latest_cycle) > ver_key(current):
+              if newer(latest_cycle, current):
                   cur_eol = (cur_entry or {}).get("eol", "unknown")
                   if isinstance(cur_eol, bool):
                       cur_eol = "EOL" if cur_eol else "supported"

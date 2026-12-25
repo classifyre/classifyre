@@ -152,6 +152,10 @@ updates:
     commit-message:
       prefix: "chore(docker)"
     groups:
+      # In three Dockerfiles, and CI fails unless all say the same version
+      # (scripts/check-postgres-versions.sh): one PR, majors included.
+      pgvector:
+        patterns: ["pgvector/pgvector"]
       docker-non-major:
         update-types: [minor, patch]
     ignore:
@@ -182,6 +186,26 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
+
+  # ── Go: the all-in-one image's Caddy ────────────────────────────────────────
+  # docker/caddy/go.mod is all there is: Caddy itself and the libraries it is
+  # compiled with. Those too, not only the direct one: they are where the
+  # vulnerabilities are found.
+  - package-ecosystem: gomod
+    directory: /docker/caddy
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+    labels: [dependencies, docker]
+    commit-message:
+      prefix: "chore(docker)"
+    allow:
+      - dependency-type: all
+    groups:
+      caddy:
+        update-types: [minor, patch]
 
   # ── Helm: classifyre ────────────────────────────────────────────────────────
   - package-ecosystem: helm

@@ -694,10 +694,11 @@ export class SemanticSuggestionsService {
     const space = await this.space();
     const dim = Prisma.raw(String(space.dim));
     const vecType = Prisma.raw(vectorCast(space.dim).type);
-    // pgvector 1.0 turns `hnsw.iterative_scan` on as `strict_order` by default,
-    // which can traverse the whole HNSW graph when a join/filter sits above
-    // ORDER BY ... LIMIT. Pin `relaxed_order` explicitly so latency stays flat
-    // regardless of the server's pgvector version or default setting.
+    // The scan mode is set because its default is not the same everywhere: off
+    // in pgvector 0.8, `strict_order` in 1.0. Off, the search stops after
+    // `ef_search` vectors, whatever they belong to: with 400 approved concepts
+    // among 60,000 vectors it found 0.4 of 5 (3 ms). Both other modes found all
+    // 5 (about 25 ms); `relaxed_order` has the lower peaks.
     const rows = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;
       return tx.$queryRaw<Array<{ id: string; score: number }>>(Prisma.sql`
@@ -840,18 +841,18 @@ export class SemanticSuggestionsService {
   ): Promise<{ text: string; page: number | null; hash: string } | null> {
     const dim = Prisma.raw(String(space.dim));
     const vecType = Prisma.raw(vectorCast(space.dim).type);
-    // Explicit scan mode: see nearestConcepts above.
-    const [row] = await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;
-      return tx.$queryRaw<
-        Array<{ text: string; page: number | null; content_hash: string }>
-      >(Prisma.sql`
-        SELECT ac.text, ac.page, ac.content_hash FROM asset_chunks ac
-          JOIN content_embeddings ce ON ce.content_hash = ac.content_hash AND ce.space_id = ${space.id}
-         WHERE ac.asset_id = ${assetId}
-         ORDER BY ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})
-         LIMIT 1`);
-    });
+    // `+ 0` keeps the vector index out of it. The index ranks the whole space,
+    // so finding the few passages of one asset means walking past everyone
+    // else's: pgvector stops after `hnsw.max_scan_tuples` and answers with no
+    // row at all. Comparing the asset's own passages is as fast, and exact.
+    const [row] = await this.prisma.$queryRaw<
+      Array<{ text: string; page: number | null; content_hash: string }>
+    >(Prisma.sql`
+      SELECT ac.text, ac.page, ac.content_hash FROM asset_chunks ac
+        JOIN content_embeddings ce ON ce.content_hash = ac.content_hash AND ce.space_id = ${space.id}
+       WHERE ac.asset_id = ${assetId}
+       ORDER BY (ce.vec::public.${vecType}(${dim}) <=> ${JSON.stringify(vector)}::public.${vecType}(${dim})) + 0
+       LIMIT 1`);
     return row
       ? { text: row.text, page: row.page, hash: row.content_hash }
       : null;

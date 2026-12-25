@@ -182,6 +182,14 @@ jobs:
           REF: ${{ env.REPOSITORY }}:local-check
         run: bash scripts/check-image-user.sh "${IMAGE}" "${REF}"
 
+      # Before anybody can get it, also for a base image update (Dependabot).
+      - name: Upgrade databases with it
+        if: inputs.image == 'postgres-upgrade'
+        env:
+          IMAGE: ${{ env.REPOSITORY }}:local-check
+          LIVE_SCRIPTS: "0"
+        run: bash docker/scripts/pg-upgrade-smoke.sh
+
       # Block PRs and branch pushes that introduce any fixable CRITICAL CVE into
       # a shipped image. Runs on amd64 only (same packages on both architectures),
       # scans the local image without pulling from Docker Hub, and honors

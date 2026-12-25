@@ -4,9 +4,8 @@
 #
 #   scripts/preview.sh name <branch>       the namespace of a branch
 #   scripts/preview.sh tag <branch>        the image tag CI gives a branch
-#   scripts/preview.sh claim <namespace>           make it, once the node has room (75: it has none)
-#   scripts/preview.sh install-release <namespace> install the latest released chart there
-#   scripts/preview.sh install <namespace>         install or upgrade to the branch's chart there
+#   scripts/preview.sh claim <namespace>   make it, once the node has room (75: it has none)
+#   scripts/preview.sh install <namespace> install the chart there (does not wait)
 #   scripts/preview.sh keep <namespace>    leave it up for KEEP_HOURS
 #   scripts/preview.sh destroy <namespace> remove it and all it left on the node
 #   scripts/preview.sh sweep [--all]       remove the expired ones (or every one)
@@ -145,16 +144,6 @@ metadata:
     ${EXPIRES_KEY}: "$(( $(date +%s) + RUN_HOURS * 3600 ))"
 EOF
   log "Claimed ${ns}"
-}
-
-install_release() {
-  local ns="$1"
-  require_preview "${ns}"
-  cd "$(dirname "${BASH_SOURCE[0]}")/.."
-  helm upgrade --install "${ns}" oci://registry-1.docker.io/classifyre/classifyre-core \
-    --namespace "${ns}" \
-    -f ./helm/develop/values-vps-preview-release.yaml \
-    --set fullnameOverride="${ns}"
 }
 
 install() {
@@ -303,7 +292,6 @@ case "${command}" in
   name) preview_name "${2:?usage: preview.sh name <branch>}" ;;
   tag) image_tag "${2:?usage: preview.sh tag <branch>}" ;;
   claim | install | keep | destroy) "${command}" "${2:?usage: preview.sh ${command} <namespace>}" ;;
-  install-release) install_release "${2:?usage: preview.sh install-release <namespace>}" ;;
   sweep) sweep "${2:-}"; clean_node ;;
   list) list ;;
   *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

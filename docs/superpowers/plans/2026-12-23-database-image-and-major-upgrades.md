@@ -1,6 +1,23 @@
 # Database image, major upgrades and image security
 
-Status: **implemented** (2026-12-24)
+Status: **implemented** (2026-12-24 in 1.1.0, finished 2026-12-25)
+
+What the second pass changed or found, where it differs from the text below:
+
+- The chart upgrade test runs on a k3d cluster inside the CI runner
+  (`scripts/chart-upgrade-smoke.sh`), not in the preview namespace: a preview is
+  left out when the VPS is full, and with it went the test.
+- Major upgrades survive a kill at any moment
+  (`docker/postgres-upgrade/test/cases.sh`, 32 cases, run on every image build).
+- Phase 3, item 2, measured with 400 approved terms among 60,000 vectors: on 0.8.7
+  with its default (off) `nearestConcepts` took 3 ms but found 0.4 of 5 terms, and
+  the best-passage query found nothing. With `relaxed_order` it is about 20 ms on
+  0.8.7 and 25 ms on 1.0.0, with all rows. The best-passage query now ranks the
+  asset's own passages without the index (about 5 ms, exact).
+- CloudNativePG 18 to 19 tested with operator 1.31 and two instances: about two and
+  a half minutes, data and vector index intact.
+- Caddy is compiled in the all-in-one image (`docker/caddy`): its release still
+  had 16 fixable high findings from Go.
 
 ## Goal
 

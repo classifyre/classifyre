@@ -89,6 +89,9 @@ spec:
         {{- include "classifyre.securityContext" (dict "context" . "root" $) | nindent 8 }}
       {{- end }}
       {{- if .Values.postgres.embedded.majorUpgrade.enabled }}
+      {{- if .Values.postgres.embedded.majorUpgrade.rollback }}
+      {{- fail "postgres.embedded.majorUpgrade: set either enabled or rollback, not both" }}
+      {{- end }}
       {{- $upgradeMode := .Values.postgres.embedded.majorUpgrade.mode | default "copy" }}
       {{- if not (has $upgradeMode (list "copy" "link")) }}
       {{- fail (printf "postgres.embedded.majorUpgrade.mode must be 'copy' or 'link', got %q" $upgradeMode) }}
@@ -143,6 +146,10 @@ spec:
                 secretKeyRef:
                   name: {{ include "classifyre.databaseSecretName" . }}
                   key: {{ include "classifyre.databasePasswordKey" . }}
+            {{- if .Values.postgres.embedded.majorUpgrade.rollback }}
+            - name: CLASSIFYRE_PG_ROLLBACK
+              value: "true"
+            {{- end }}
           {{- if .Values.postgres.embedded.livenessProbe.enabled }}
           # Off by default, and think hard before switching it on. This is a
           # single Postgres with no failover: a liveness probe cannot repair

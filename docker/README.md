@@ -298,8 +298,9 @@ The bundled server then never starts, and its volume is unused.
 
 The server must have **pgvector** available, and the user must be able to
 `CREATE SCHEMA` and `CREATE EXTENSION` — Classifyre gives every workspace its
-own schema and creates them on demand. `pgvector/pgvector:0.8.5-pg18-bookworm`
-is the image the Helm chart uses and the one this is tested against.
+own schema and creates them on demand. `classifyre/postgres` (PostgreSQL 18 with
+pgvector 1.0) is the image the Helm chart uses and the one this is tested
+against.
 
 Migrations run automatically on startup, against a database-wide advisory lock,
 so it is safe to point more than one container at the same database.
@@ -337,6 +338,8 @@ large instances). Back up first if you need to roll back, or add `--backup` on
 small instances to copy the database and revert automatically if the new
 version does not start. `upgrade --dry-run` shows what it would keep. Docker
 Compose users: change the image tag, then `docker compose pull && docker compose up -d`.
+When a version brings a newer PostgreSQL major version, the same command converts
+the database and keeps the older one.
 Never remove the volumes: they are your data. Large instances, going back later,
 updating by hand and rootless Docker:
 <https://docs.classifyre.com/deployment/docker/#update>.
@@ -408,7 +411,7 @@ from.
 
 ## Building it yourself
 
-`docker/Dockerfile` builds nothing. It assembles an image out of artifacts
+`docker/Dockerfile` builds nothing of Classifyre. It assembles an image out of artifacts
 produced beforehand, which is why CI can build it in a minute and why it is
 guaranteed to contain the same bytes as the Kubernetes images:
 

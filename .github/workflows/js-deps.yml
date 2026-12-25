@@ -1,10 +1,11 @@
 name: JS lockfile dependencies
 
-# Weekly transitive dependency refresh for `bun.lock`.
-# Dependabot bumps direct dependencies in package.json, but leaves transitive
-# packages pinned in bun.lock even after upstream publishes security fixes.
-# Running `bun update` with the repo's pinned bun version refreshes transitive
-# resolutions within existing semver ranges and opens a PR for CI to verify.
+# Weekly refresh of the indirect dependencies in `bun.lock`. Dependabot raises
+# what the package.json files name; what those pull in stays at the version it
+# was first locked at, also after a security fix.
+#
+# A push made with GITHUB_TOKEN starts no workflow, so this dispatches CI on the
+# branch itself; CI's runs then show on the pull request's head commit.
 
 on:
   schedule:
@@ -14,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
   actions: write
 
 concurrency:
@@ -23,6 +25,7 @@ concurrency:
 env:
   BRANCH: deps/js-lock
   BASE: develop
+  TITLE: "chore(deps): refresh transitive JS dependencies in bun.lock"
 
 jobs:
   upgrade:
@@ -40,47 +43,56 @@ jobs:
         with:
           bun-version-file: package.json
 
-      - name: Refresh transitive resolutions in bun.lock
+      # From an empty lockfile: `bun update` moves only what package.json names,
+      # and what it names pulls in stays at the version it was first locked at.
+      # Every version still has to fit the ranges in the package.json files, which
+      # stay as they are.
+      - name: Resolve bun.lock again
         run: |
           set -euo pipefail
-          bun update --lockfile-only 2>&1 | tee "$RUNNER_TEMP/bun-update.log" || bun update 2>&1 | tee "$RUNNER_TEMP/bun-update.log"
+          cp bun.lock "$RUNNER_TEMP/before.lock"
+          rm bun.lock
+          bun install --lockfile-only
+          bun install --lockfile-only --frozen-lockfile
+          git diff --exit-code -- package.json '*/package.json'
 
       - name: Open or update the pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if git diff --quiet -- bun.lock; then
             echo "bun.lock is current — nothing to do."
+            bash scripts/open-deps-pr.sh --none "$TITLE"
             exit 0
           fi
+
+          # One line per package that now has other versions than before.
+          changes="$(python3 scripts/bun-lock-changes.py "$RUNNER_TEMP/before.lock" bun.lock)"
+          count="$(printf '%s\n' "$changes" | grep -c . || true)"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git commit -q -m "chore(deps): refresh transitive JS dependencies in bun.lock" -- bun.lock
+          git commit -q -m "$TITLE" -- bun.lock
           git push --force origin "$BRANCH"
 
           gh workflow run ci.yml --ref "$BRANCH"
 
-          summary="$(git diff --stat -- bun.lock)"
+          # A pull request's body has a limit of 65,536 characters.
           body="$(cat <<EOF
-          Weekly \`bun update\` refresh of \`bun.lock\` within existing semver ranges, to pick up transitive security fixes Dependabot does not bump.
+          Weekly new resolution of \`bun.lock\` within the ranges in the package.json files, for the fixes in indirect dependencies, which Dependabot does not bring. ${count} packages change.
+
+          <details><summary>Packages</summary>
 
           \`\`\`
-          ${summary}
+          $(printf '%s\n' "$changes" | head -n 800)
           \`\`\`
 
-          CI was dispatched on this branch by \`.github/workflows/js-deps.yml\`.
+          </details>
+
+          CI was dispatched on this branch by .github/workflows/js-deps.yml.
           EOF
           )"
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr edit "$BRANCH" --body "$body"
-            echo "Updated the open pull request for $BRANCH."
-          elif ! gh pr create --base "$BASE" --head "$BRANCH" \
-                 --title "chore(deps): refresh transitive JS dependencies in bun.lock" \
-                 --label skip-changelog --label dependencies --body "$body"; then
-            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...${BRANCH}?expand=1"
-            echo "::error::Could not open the pull request: ${url}"
-            exit 1
-          fi
+          bash scripts/open-deps-pr.sh "$BRANCH" "$TITLE" "$body"

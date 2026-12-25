@@ -175,8 +175,8 @@ jobs:
       - name: The identity server is the same version in Docker and Helm
         run: bash scripts/check-keycloak-version.sh
 
-      - name: pgvector is the same version in classifyre/postgres and the all-in-one image
-        run: bash scripts/check-pgvector-version.sh
+      - name: PostgreSQL and pgvector are the same versions in every image and the chart
+        run: bash scripts/check-postgres-versions.sh
 
       - name: Setup Helm
         uses: azure/setup-helm@v5
@@ -511,12 +511,20 @@ jobs:
           name: smoke-report-all-in-one
 
   smoke-upgrade:
-    name: All-in-one upgrade
+    name: All-in-one upgrade from ${{ matrix.from }}
     needs: [validate, all-in-one]
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.0.3 is the last release with pgvector 0.8.
+        from: [latest, 1.0.3]
     env:
       IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
+      FROM: classifyre/all-in-one:${{ matrix.from }}
+      PG_UPGRADE_IMAGE: classifyre/postgres-upgrade:${{ needs.validate.outputs.tag }}
+      ONLY_UPDATE: ${{ matrix.from != 'latest' && '1' || '0' }}
 
     steps:
       - name: Checkout
@@ -531,14 +539,66 @@ jobs:
       - name: Set up the smoke test
         uses: ./.github/actions/e2e-smoke
 
-      - name: Update from the latest release
+      - name: Update the release, then its PostgreSQL
         run: bash docker/scripts/upgrade-smoke.sh
 
       - name: Upload the smoke report
         if: always()
         uses: ./.github/actions/e2e-smoke/report
         with:
-          name: smoke-report-all-in-one-upgrade
+          name: smoke-report-all-in-one-upgrade-${{ matrix.from }}
+
+  # ── Chart upgrade ───────────────────────────────────────────────────────────
+  # `helm upgrade` of a release with data in it, on a cluster inside the runner:
+  # always there, unlike the VPS, whose preview is left out when it is full.
+  chart-upgrade:
+    name: Chart upgrade from ${{ matrix.from }}
+    needs: [validate, docker]
+    if: needs.validate.outputs.push == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.0.3 is the last release with pgvector 0.8.
+        from: [latest, 1.0.3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5
+
+      - name: Set up k3d
+        env:
+          K3D_VERSION: v5.9.0
+          K3D_SHA256: 06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o "${RUNNER_TEMP}/k3d" \
+            "https://github.com/k3d-io/k3d/releases/download/${K3D_VERSION}/k3d-linux-amd64"
+          echo "${K3D_SHA256}  ${RUNNER_TEMP}/k3d" | sha256sum --check
+          sudo install -m 0755 "${RUNNER_TEMP}/k3d" /usr/local/bin/k3d
+
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
+      - name: Upgrade the release, then its PostgreSQL
+        env:
+          IMAGE_TAG: ${{ needs.validate.outputs.tag }}
+          FROM_VERSION: ${{ matrix.from != 'latest' && matrix.from || '' }}
+          ONLY_CHART: ${{ matrix.from != 'latest' && '1' || '0' }}
+        run: scripts/chart-upgrade-smoke.sh
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-chart-upgrade-${{ matrix.from }}
 
   # ── OpenShift ───────────────────────────────────────────────────────────────
   # The same smoke test on an OpenShift that runs inside the runner. It pulls

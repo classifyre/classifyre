@@ -240,8 +240,9 @@ describe('semantic search candidate bounds', () => {
       );
     });
 
-    it('sets hnsw.iterative_scan = relaxed_order in SemanticSuggestionsService.nearestConcepts and bestChunk', async () => {
+    it('sets hnsw.iterative_scan = relaxed_order in SemanticSuggestionsService.nearestConcepts, and ranks bestChunk without the index', async () => {
       const executed: string[] = [];
+      const queried: string[] = [];
       const prisma = {
         $transaction: jest.fn((callback: (tx: unknown) => unknown) =>
           callback(prisma),
@@ -250,7 +251,10 @@ describe('semantic search candidate bounds', () => {
           executed.push(formatRawSql(sql));
           return Promise.resolve(0);
         }),
-        $queryRaw: jest.fn().mockResolvedValue([]),
+        $queryRaw: jest.fn((sql: unknown) => {
+          queried.push(formatRawSql(sql));
+          return Promise.resolve([]);
+        }),
       };
       const service = new SemanticSuggestionsService(
         prisma as never,
@@ -277,7 +281,10 @@ describe('semantic search candidate bounds', () => {
       const matches = executed.filter((sql) =>
         sql.includes('SET LOCAL hnsw.iterative_scan = relaxed_order'),
       );
-      expect(matches).toHaveLength(2);
+      expect(matches).toHaveLength(1);
+      // An expression the vector index cannot serve: it would stop before it
+      // reached the asset's few passages, and find nothing.
+      expect(queried.at(-1)).toMatch(/ORDER BY \(ce\.vec.*\) \+ 0\s+LIMIT 1/s);
     });
   });
 });

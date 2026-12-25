@@ -1448,9 +1448,7 @@ export class GlossaryService {
       const dim = Prisma.raw(String(space.dim));
       // Must match the expression ensureHnswIndex built, or the planner
       // silently ignores the index and falls back to a sequential scan.
-      // Pin `hnsw.iterative_scan = relaxed_order` explicitly: pgvector 1.0
-      // defaults to `strict_order`, which can traverse the whole HNSW graph
-      // when a join sits above ORDER BY ... LIMIT.
+      // The scan mode: see `nearestConcepts` in semantic-suggestions.service.ts.
       const vecType = Prisma.raw(vectorCast(space.dim).type);
       const rows = await this.prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SET LOCAL hnsw.iterative_scan = relaxed_order`;

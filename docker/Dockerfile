@@ -6,7 +6,7 @@
 # installs. It is NOT the production path: for that, use the Helm chart, which
 # runs this same code as separate api / worker / web / CLI-Job workloads.
 #
-# ── Nothing is built here ─────────────────────────────────────────────────────
+# ── Nothing of Classifyre is built here ─────────────────────────────────────────────────────
 # This file only assembles. Every artifact it needs is produced outside it, by
 # the GitHub Actions workflow (or by hand — see docker/README.md):
 #
@@ -48,7 +48,14 @@ ARG PG_MAJOR=18
 
 # ── Sources of binaries (Dependabot keeps these current) ──────────────────────
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv-bin
-FROM caddy:2.11.9 AS caddy-bin
+# Caddy, compiled from its released version (docker/caddy/go.mod): its own
+# binaries keep the Go they were built with, and every later fix in Go shows up
+# as a vulnerability of this image until Caddy's next release.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS caddy-bin
+ARG TARGETARCH
+WORKDIR /src
+COPY caddy/ ./
+RUN CGO_ENABLED=0 GOARCH="${TARGETARCH}" go build -mod=readonly -trimpath -ldflags="-s -w" -o /usr/bin/caddy .
 FROM node:24.24.0-trixie-slim AS node-bin
 # The identity server: the stock distribution, the same version as the Helm
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
@@ -57,7 +64,7 @@ FROM node:24.24.0-trixie-slim AS node-bin
 FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
 # pgvector: copied from the official image, matching docker/postgres/Dockerfile
-# (scripts/check-pgvector-version.sh keeps them equal) so Dependabot tracks it
+# (scripts/check-postgres-versions.sh keeps them equal) so Dependabot tracks it
 # and the all-in-one image never drifts silently to an unpinned apt version.
 FROM pgvector/pgvector:1.0.0-pg18-trixie AS pgvector-bin
 

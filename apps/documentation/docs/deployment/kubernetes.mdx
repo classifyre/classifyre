@@ -572,6 +572,83 @@ a failed migration. To go back, restore the database backup **and** run
 A release that still sets a removed value (for example `iam.enabled`) fails
 with a message naming it: delete it from your values and run the upgrade again.
 
+### PostgreSQL major upgrades
+
+This version of Classifyre comes with **PostgreSQL 18**. Release notes say when a
+version brings a newer major version. PostgreSQL cannot open a database of
+another major version, so it has to be converted once.
+
+| Your database | Who upgrades it |
+| --- | --- |
+| Embedded (`postgres.mode: embedded`) | The chart, when you ask for it: below |
+| [CloudNativePG](/deployment/database/#major-upgrades) | The operator, when you change its image |
+| [External](/deployment/database/#major-upgrades) | You or your provider |
+
+With the embedded database, a chart that brings a newer PostgreSQL does **not**
+start on the older database. It changes nothing, and the log of the PostgreSQL
+pod says what to do: [back up](#back-up), then run the upgrade with one more
+setting.
+
+<Sh>{`helm upgrade classifyre \\
+  oci://registry-1.docker.io/classifyre/classifyre-core \\
+  --namespace classifyre \\
+  --version $version \\
+  -f values-prod.yaml \\
+  --set postgres.embedded.majorUpgrade.enabled=true`}</Sh>
+
+Before PostgreSQL starts, an init container checks that everything can be
+converted and that there is room, then converts it with `pg_upgrade`:
+
+```bash
+kubectl -n classifyre logs deploy/classifyre-postgres -c pg-major-upgrade
+```
+
+If something is missing, it stops before it changes anything and says why. If it is
+interrupted, for example because the node restarts, it goes on by itself when the
+pod starts again. The setting does nothing once the database is upgraded, so it
+may stay in your values.
+
+| `postgres.embedded.majorUpgrade.mode` | Free space needed on the volume | Time | Way back |
+| --- | --- | --- | --- |
+| `copy` (default) | A little more than the size of the database | Copying all files | The older database stays complete |
+| `link` | A small part of it | Seconds to a few minutes, whatever the size | Your backup only |
+
+Classifyre is not available meanwhile.
+
+**Go back** after an upgrade in `copy` mode: install the chart version you had
+before, with this setting. What was written since the upgrade is not in the older
+database. The newer one is renamed, not deleted.
+
+```bash
+helm upgrade classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre \
+  --version <the version before> \
+  -f values-prod.yaml \
+  --set postgres.embedded.majorUpgrade.rollback=true
+```
+
+**Free the space** when you are sure. The older database is never deleted for you:
+
+```bash
+kubectl -n classifyre exec deploy/classifyre-postgres -c postgres -- sh -c 'ls -d /var/lib/postgresql/*/docker; du -sh /var/lib/postgresql/*'
+```
+
+The folder of the version in use is the one with the higher number. Delete the other
+one, for PostgreSQL 18:
+
+```bash
+kubectl -n classifyre exec deploy/classifyre-postgres -c postgres -- rm -rf /var/lib/postgresql/18
+```
+
+<Callout type="info">
+  **An image of your own** in `postgres.embedded.image`: when you move it to
+  another major version, set `postgres.embedded.majorUpgrade.targetMajor` to the
+  same one. The converting image has PostgreSQL 18 and 19 and the extension
+  pgvector; a database with other extensions needs an image that has them too
+  (`postgres.embedded.majorUpgrade.image`).
+</Callout>
+
 ---
 
 ## Scaling

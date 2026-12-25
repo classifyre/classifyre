@@ -1,0 +1,1 @@
+After a PostgreSQL major upgrade you can go back: set `postgres.embedded.majorUpgrade.rollback=true` in the Helm chart; the all-in-one `upgrade` command does it by itself when the new version does not start. The documentation now describes major upgrades for every kind of database, CloudNativePG and external ones included.
