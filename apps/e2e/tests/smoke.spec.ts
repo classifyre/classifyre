@@ -6,6 +6,7 @@ import {
   test,
   type APIRequestContext,
   type Browser,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -110,6 +111,14 @@ class Api {
     expect(result.status, `${method} ${path}: ${JSON.stringify(result.body)}`).toBeLessThan(300);
     return result.body;
   }
+}
+
+/**
+ * The Run button people see. While React streams the page, a second copy sits
+ * for a moment in a hidden element and would match too.
+ */
+function runButton(page: Page): Locator {
+  return page.getByTestId("run-query").filter({ visible: true });
 }
 
 async function signIn(page: Page, who: { user: string; password: string }): Promise<void> {
@@ -433,7 +442,7 @@ test.describe.serial("smoke with sign-in", () => {
     expect(table.canQuery).toBe(true);
     const sql = `SELECT region, sum(amount) AS total FROM ${table.sqlName} GROUP BY region ORDER BY region`;
     await page.goto(`/${SLUG}/query/?sql=${encodeURIComponent(sql)}`);
-    await page.getByTestId("run-query").click();
+    await runButton(page).click();
     // north, south, west
     await expect(page.getByTestId("query-row-count")).toContainText("3", { timeout: 5 * 60_000 });
     await expect(page.getByTestId("query-results")).toContainText("north");
@@ -798,7 +807,7 @@ test.describe.serial("smoke with sign-in", () => {
     await expect(page.getByTestId("source-edit-no-access")).toBeVisible({ timeout: 60_000 });
     await page.goto(`/${SLUG}/assets/${before.assetId}/?tab=data`);
     await expect(page.getByTestId("asset-data-tab")).toBeVisible();
-    await page.getByTestId("run-query").click();
+    await runButton(page).click();
     await expect(page.getByTestId("query-row-count")).toContainText("6", { timeout: 5 * 60_000 });
     // Reading is not taking out: no export without data.export.
     await expect(page.getByTestId("export-query")).toHaveCount(0);
@@ -949,7 +958,7 @@ test.describe.serial("smoke with sign-in", () => {
       // SQL shows what it can do, and runs nothing for them.
       await visitorPage.goto(`/${SLUG}/query/`);
       await expect(visitorPage.getByTestId("query-teaser")).toBeVisible({ timeout: 60_000 });
-      await expect(visitorPage.getByTestId("run-query")).toBeDisabled();
+      await expect(runButton(visitorPage)).toBeDisabled();
       await expect(visitorPage.getByTestId("query-teaser-sign-in")).toBeVisible();
       await visitorPage.goto(`/${SLUG}/settings/`);
       await expect(visitorPage.getByTestId("settings-no-access")).toBeVisible();

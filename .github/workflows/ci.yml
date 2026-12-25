@@ -570,6 +570,12 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
 
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: classifyre
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Set up Helm
         uses: azure/setup-helm@v5
 

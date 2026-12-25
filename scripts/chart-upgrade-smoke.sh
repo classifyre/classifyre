@@ -146,7 +146,16 @@ next="$(major_of "${ROOT}/docker/postgres-upgrade/Dockerfile")"
 
 step "A cluster of its own"
 k3d cluster delete "${CLUSTER}" >/dev/null 2>&1 || true
+# With the Docker Hub login of this machine, if its config file holds one (as in
+# CI): without, a shared address soon meets the limit for anonymous pulls.
+login="$(jq -r '.auths["https://index.docker.io/v1/"].auth // empty' "${DOCKER_CONFIG:-${HOME}/.docker}/config.json" 2>/dev/null || true)"
+(umask 077; if [[ -n "${login}" ]]; then
+  printf 'configs:\n  registry-1.docker.io:\n    auth:\n      auth: %s\n' "${login}"
+else
+  echo '{}'
+fi > "${TMP_DIR}/registries.yaml")
 k3d cluster create "${CLUSTER}" --no-lb --wait --timeout 5m \
+  --registry-config "${TMP_DIR}/registries.yaml" \
   --kubeconfig-update-default=false --k3s-arg '--disable=traefik@server:0' >/dev/null
 k3d kubeconfig get "${CLUSTER}" > "${KUBECONFIG}"
 chmod 600 "${KUBECONFIG}"
