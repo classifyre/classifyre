@@ -34,6 +34,9 @@ import {
 } from './storage.service';
 import { storageUse } from './storage-use';
 
+/** The API has no global ValidationPipe, so names are checked here. */
+const BUCKET_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{1,254}$/;
+
 const PROBE_TEXT = 'A Classifyre job checks that it can store files here.';
 
 const PLACE = {
@@ -201,6 +204,11 @@ export class StorageAccessService {
 
   /** Tests a bucket of an S3 source, and remembers it to be chosen. */
   async test(sourceId: string, bucket: string): Promise<StoragePlaceDetailDto> {
+    if (typeof bucket !== 'string' || !BUCKET_NAME.test(bucket)) {
+      throw new BadRequestException(
+        'A bucket name has at least two characters: letters, digits, dots, hyphens and underscores only.',
+      );
+    }
     await this.assertSource(sourceId);
     const actor = this.actors.current();
     const place = await this.prisma.storagePlace.upsert({

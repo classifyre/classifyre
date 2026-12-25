@@ -201,6 +201,17 @@ describe('testing a bucket', () => {
     });
   });
 
+  it.each(['', 'x', '../x', 'a/b', 'a..b', undefined])(
+    'takes no bucket named %p',
+    async (bucket) => {
+      const { service, cli } = setup([s3('a')], { can: ['source.manage'] });
+      await expect(service.test('a', bucket as string)).rejects.toThrow(
+        'A bucket name has',
+      );
+      expect(cli.startRecordedTest).not.toHaveBeenCalled();
+    },
+  );
+
   it('has a job list this bucket, all of it, and store a file', async () => {
     const { test, cli, store } = await started();
     await expect(test.run({})).resolves.toMatchObject({

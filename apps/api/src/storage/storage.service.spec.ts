@@ -22,10 +22,14 @@ const source = (over: Record<string, unknown> = {}) => ({
 const connection = (value: Record<string, unknown>) =>
   source({ optional: { connection: value } });
 
-/** Just enough of an S3 server: buckets with files, and a list of requests. */
+/**
+ * Just enough of an S3 server: buckets with files, and a list of requests.
+ * Like SeaweedFS it makes a missing bucket when something is written to it.
+ */
 function s3Server({ denyWrites = false } = {}) {
   const files = new Map<string, Buffer>();
   const seen: string[] = [];
+  const buckets = new Set(['lake']);
   const server = http.createServer((request, response) => {
     const url = new URL(request.url!, 'http://s3');
     const key = decodeURIComponent(url.pathname.slice(1));
@@ -42,7 +46,8 @@ function s3Server({ denyWrites = false } = {}) {
             : `<Error><Code>${code}</Code><Message>${code}</Message></Error>`,
         );
       };
-      if (bucket !== 'lake') return fail(404, 'NoSuchBucket');
+      if (request.method === 'PUT') buckets.add(bucket);
+      if (!buckets.has(bucket)) return fail(404, 'NoSuchBucket');
       const body = Buffer.concat(chunks);
       if (request.method === 'PUT') {
         if (denyWrites) return fail(403, 'AccessDenied');

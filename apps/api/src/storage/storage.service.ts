@@ -346,6 +346,8 @@ export class StorageService implements OnModuleInit {
     const folder = `check/${randomUUID()}`;
     const body = Buffer.from('Classifyre checks that it can keep files here.');
     try {
+      // Lists the bucket first: SeaweedFS makes a missing one on the first write.
+      await store.deletePrefix(folder);
       await store.put(`${folder}/in`, body, 'text/plain');
       const stat = await store.stat(`${folder}/in`);
       if (stat?.bytes !== body.length) {
