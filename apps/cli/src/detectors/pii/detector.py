@@ -5,6 +5,7 @@ import bisect
 import importlib
 import logging
 import re
+import shutil
 import subprocess
 import sys
 import warnings
@@ -14,6 +15,7 @@ from typing import Any, ClassVar
 
 from ...models.generated_detectors import DetectorConfig, PIIDetectorConfig, Severity
 from ...models.generated_single_asset_scan_results import DetectionResult, DetectorType, Location
+from ...utils.process_secrets import child_environment
 from ..base import BaseDetector
 from ..dependencies import MissingDependencyError, require_module
 
@@ -353,11 +355,20 @@ class PIIDetector(BaseDetector):
             try:
                 spacy.load(cfg_model)
             except OSError:
+                uv = shutil.which("uv")
+                if not uv:
+                    raise RuntimeError(
+                        f"Cannot install spaCy model '{cfg_model}' from {cfg_model_url}: "
+                        "`uv` is not on PATH."
+                    ) from None
                 logger.info(
-                    "spaCy model '%s' not found; installing from %s", cfg_model, cfg_model_url
+                    "spaCy model '%s' not found; installing from %s via uv",
+                    cfg_model,
+                    cfg_model_url,
                 )
                 subprocess.run(
-                    [sys.executable, "-m", "pip", "install", cfg_model_url],
+                    [uv, "pip", "install", "--python", sys.executable, cfg_model_url],
+                    env=child_environment(),
                     check=True,
                     capture_output=True,
                 )

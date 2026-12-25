@@ -12,6 +12,7 @@ Name | Type
 `type` | string
 `runnerStatus` | string
 `latestRunner` | [LatestRunnerSummaryDto](LatestRunnerSummaryDto.md)
+`engineConnection` | [EngineConnectionDto](EngineConnectionDto.md)
 `createdAt` | Date
 `updatedAt` | Date
 `scheduleEnabled` | boolean
@@ -31,6 +32,7 @@ const example = {
   "type": null,
   "runnerStatus": null,
   "latestRunner": null,
+  "engineConnection": null,
   "createdAt": null,
   "updatedAt": null,
   "scheduleEnabled": false,

@@ -5,12 +5,20 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  PayloadTooLargeException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { Prisma, QueryRunStatus } from '@prisma/client';
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { tableFromIPC } from 'apache-arrow';
 import { jsonValue } from '../sql-gateway/pg-types';
+import { workflowPrincipal } from './data-principal';
+import type { ReadRules } from './workflow-results';
+import {
+  UploadRefused,
+  WorkflowResultStore,
+  type UploadTarget,
+} from '../workflows/workflow-result.store';
 import { PrismaService } from '../prisma.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QUERY_RESULT_MARKER } from '../cli-runner/query-worker.client';
@@ -33,6 +41,7 @@ import {
 import { scanStatsOf, type ScanStat } from './scan-stats';
 import {
   QueryCatalogService,
+  type CatalogSource,
   type CatalogTable,
 } from './query-catalog.service';
 import type { DataPrincipal } from './data-principal';
@@ -67,6 +76,7 @@ import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { Inject, Optional } from '@nestjs/common';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { DomainEventsService } from '../events/domain-events.service';
+import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
 
 /** Sources one query may attach: each is a connection the job opens. */
 export const MAX_SOURCES_PER_QUERY = 8;
@@ -74,6 +84,35 @@ export const MAX_SOURCES_PER_QUERY = 8;
 export const MAX_RESULT_BYTES = 32 * 1024 * 1024;
 /** Bytes an exported file may be; larger exports are refused, not cut. */
 export const MAX_EXPORT_BYTES = 256 * 1024 * 1024;
+
+/**
+ * Bytes one table of a workflow may have, as a Parquet file: what one upload
+ * and one copy of S3 can hold. `WORKFLOW_MAX_TABLE_BYTES` can only lower it.
+ */
+export const MAX_WORKFLOW_TABLE_BYTES = 5_000_000_000;
+
+export function workflowTableBytes(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  return Math.min(
+    positiveInt(env.WORKFLOW_MAX_TABLE_BYTES, MAX_WORKFLOW_TABLE_BYTES),
+    MAX_WORKFLOW_TABLE_BYTES,
+  );
+}
+
+/**
+ * How long one read of a workflow may take. Never near {@link LOST_AFTER_MS}:
+ * a run that old is taken for lost. `WORKFLOW_READ_TIMEOUT_SECONDS`.
+ */
+export function workflowReadSeconds(
+  env: NodeJS.ProcessEnv = process.env,
+): number {
+  // Its job then has five minutes to upload and one to start.
+  return Math.min(positiveInt(env.WORKFLOW_READ_TIMEOUT_SECONDS, 1200), 1380);
+}
+
+/** A link to upload one file lasts this long; the upload may take longer. */
+export const UPLOAD_LINK_SECONDS = 10 * 60;
 
 export const EXPORT_FORMATS = ['xlsx', 'csv', 'parquet'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
@@ -219,6 +258,21 @@ export interface QueryDescription {
   tables: string[];
 }
 
+/** The size a job says its file has, within what a table may have. */
+export function announcedBytes(value: unknown): number {
+  const bytes = typeof value === 'number' ? Math.trunc(value) : NaN;
+  if (!(bytes > 0)) {
+    throw new BadRequestException('Say how many bytes the file has.');
+  }
+  const most = workflowTableBytes();
+  if (bytes > most) {
+    throw new PayloadTooLargeException(
+      `The table is ${Math.ceil(bytes / 1e6)} MB as a file. A workflow can read or write at most ${Math.floor(most / 1e6)} MB at once.`,
+    );
+  }
+  return bytes;
+}
+
 /** Who a run is for and how it came: the cap counts people, the audit names the channel. */
 interface RunOrigin {
   actorRef: string | null;
@@ -299,10 +353,6 @@ function tableEntry(
   };
 }
 
-function tokenHash(token: string): string {
-  return createHash('sha256').update(token, 'utf8').digest('hex');
-}
-
 /**
  * Runs SQL as short-lived CLI jobs and keeps their results for a day
  * (docs/prd/DQ-data-query.md §5).
@@ -313,6 +363,9 @@ function tokenHash(token: string): string {
  * name. The caller polls the run; the job posts its result with a token that
  * is good for that one run.
  */
+/** How long the link to a workflow's result file works: a query starts at once. */
+const RESULT_LINK_SECONDS = 60 * 60;
+
 @Injectable()
 export class QueryRunService {
   private readonly logger = new Logger(QueryRunService.name);
@@ -330,6 +383,7 @@ export class QueryRunService {
     private readonly datasets: DataProductResolver,
     // Last and optional: specs construct this class positionally.
     @Optional() private readonly events?: DomainEventsService,
+    @Optional() private readonly results?: WorkflowResultStore,
   ) {}
 
   async create(sql: string, format?: string): Promise<QueryRunView> {
@@ -682,6 +736,165 @@ export class QueryRunService {
     };
   }
 
+  /**
+   * One read of a workflow (docs/prd/WF-workflows.md §5): a declared input, or
+   * SQL naming them, in the context of the workflow's owner. Always masked,
+   * whatever the owner reads in clear; tables that are no input are refused by
+   * the job's gate, which is told only of these. `rules` is what the run
+   * records, so a stricter rule closes its results later.
+   */
+  async createForWorkflow(input: {
+    read: { input: string } | { sql: string };
+    inputs: readonly { name: string; assetId: string }[];
+    /** A test run reads no more rows than this. */
+    limit?: number;
+    /**
+     * Folder in the result store the rows go to, as a Parquet file. Without
+     * it they come back as Arrow, kept with the run and small.
+     */
+    deliverTo?: string;
+  }): Promise<
+    | { runId: string; done: Promise<void>; rules: ReadRules[] }
+    | { refused: { code: string; message: string } }
+  > {
+    const text =
+      'sql' in input.read
+        ? input.read.sql.trim().replace(/[;\s]+$/, '')
+        : `SELECT * FROM "${input.read.input}"`;
+    if (!text) {
+      return { refused: { code: 'no_sql', message: 'ctx.sql() is empty.' } };
+    }
+    if (text.length > 100_000) {
+      return {
+        refused: {
+          code: 'too_long',
+          message: 'The SQL is longer than 100,000 characters.',
+        },
+      };
+    }
+    const code = stripLiteralsAndComments(text).toLowerCase();
+    // Quoted names are blanked with the literals, so they are looked for apart.
+    const named = input.inputs.filter(
+      ({ name }) =>
+        new RegExp(`(^|[^a-z0-9_])${name}([^a-z0-9_]|$)`).test(code) ||
+        text.toLowerCase().includes(`"${name}"`),
+    );
+    if (!named.length) {
+      return {
+        refused: {
+          code: 'no_input',
+          message: `The SQL names no input. Declared inputs: ${input.inputs.map((i) => i.name).join(', ') || '(none)'}.`,
+        },
+      };
+    }
+    const actor = this.actors.current();
+    const origin = runOrigin(actor);
+    const atCap = await this.capRefusal(origin);
+    if (atCap) return { refused: { code: 'busy', message: atCap } };
+
+    const settings = await this.catalog.settings();
+    const catalog = await this.catalog.catalog(
+      workflowPrincipal(await this.catalog.requestPrincipal()),
+    );
+    const used = new Map<string, CatalogSource>();
+    const tables: { entrySourceSqlName: string; table: CatalogTable }[] = [];
+    const views: string[] = [];
+    for (const { name, assetId } of named) {
+      const source = catalog.sources.find((s) =>
+        s.tables.some((t) => t.assetId === assetId),
+      );
+      const table = source?.tables.find((t) => t.assetId === assetId);
+      if (!source || !table?.canQuery || !table.location) {
+        return {
+          refused: {
+            code: 'input_not_available',
+            message: `The input "${name}" cannot be read. ${table?.reason ?? 'The table is gone, or the workflow’s owner has no access to it.'}`,
+          },
+        };
+      }
+      used.set(source.id, source);
+      if (!tables.some((entry) => entry.table.assetId === assetId)) {
+        tables.push({ entrySourceSqlName: source.sqlName, table });
+      }
+      views.push(`"${name}" AS (SELECT * FROM ${table.sqlName})`);
+    }
+    const rules = await this.catalog.rulesOn(named.map((i) => i.assetId));
+    try {
+      const launched = await this.launch({
+        actor,
+        origin,
+        // On lines of its own, so a trailing comment ends with the author's SQL.
+        sql: `WITH ${views.join(',\n')}\nSELECT * FROM (\n${text}\n) AS q${input.limit ? `\nLIMIT ${input.limit}` : ''}`,
+        used: [...used.values()],
+        tables,
+        namedAssetIds: tables.map(({ table }) => table.assetId),
+        maxRows:
+          input.limit ?? settings.workflowMaxRows ?? settings.exportMaxRows,
+        ...(input.deliverTo
+          ? {
+              deliverTo: input.deliverTo,
+              maxResultBytes: workflowTableBytes(),
+              timeoutSeconds: Math.max(
+                settings.timeoutSeconds,
+                workflowReadSeconds(),
+              ),
+            }
+          : {
+              maxResultBytes: MAX_EXPORT_BYTES,
+              timeoutSeconds: settings.timeoutSeconds,
+            }),
+      });
+      return { runId: launched.run.id, done: launched.done, rules };
+    } catch (error) {
+      if (error instanceof ConflictException) {
+        return {
+          refused: {
+            code: 'busy',
+            message: (error.getResponse() as { message: string }).message,
+          },
+        };
+      }
+      throw error;
+    }
+  }
+
+  /** Forget the rows a finished workflow run was sent. */
+  async dropWorkflowResults(runIds: readonly string[]): Promise<void> {
+    if (!runIds.length) return;
+    await this.prisma.queryRun.updateMany({
+      where: { id: { in: [...runIds] } },
+      data: { result: null },
+    });
+  }
+
+  /**
+   * A workflow's results in a job request, wherever they are (a Data
+   * Product's inputs too): the key becomes a link to that one file, made here
+   * so that no catalog, cache or browser ever holds one.
+   */
+  private async withResultLinks<T>(value: T): Promise<T> {
+    if (Array.isArray(value)) {
+      return (await Promise.all(
+        value.map((entry: unknown) => this.withResultLinks(entry)),
+      )) as T;
+    }
+    if (!value || typeof value !== 'object') return value;
+    const entry = value as Record<string, unknown>;
+    if (entry.kind === 'result' && typeof entry.key === 'string') {
+      if (!this.results) throw new Error('No workflow result store.');
+      return {
+        kind: 'file',
+        format: 'parquet',
+        objectKey: await this.results.link(entry.key, RESULT_LINK_SECONDS),
+      } as T;
+    }
+    const out: Record<string, unknown> = {};
+    for (const [key, inner] of Object.entries(entry)) {
+      out[key] = await this.withResultLinks(inner);
+    }
+    return out as T;
+  }
+
   /** Stops a connection's run (a client's CancelRequest, a closed session). */
   async cancelConnectionRun(runId: string): Promise<void> {
     // Cancelled first, then the job stopped: the job's exit must not be
@@ -839,6 +1052,8 @@ export class QueryRunService {
     /** Describe the SQL (columns and lineage) instead of running it. */
     describe?: boolean;
     extra?: Record<string, unknown>;
+    /** Folder in the result store for the rows, instead of a posted result. */
+    deliverTo?: string;
   }) {
     void this.purgeExpired().catch(() => undefined);
     const named = input.tables
@@ -873,13 +1088,18 @@ export class QueryRunService {
       });
     }
     const attached = [...attach.values()];
-    const token = randomBytes(32).toString('base64url');
+    const { token, hash } = newCallbackToken();
+    const id = randomUUID();
     // `assetIds` starts as the tables named in code and is replaced with the
     // job's authoritative table list on success (received in `receiveResult`);
     // per-table audit is recorded there, never here, so refusals and failures
     // audit nothing and successes audit exactly what was read.
     const run = await this.prisma.queryRun.create({
       data: {
+        id,
+        ...(input.deliverTo
+          ? { resultKey: `${input.deliverTo}/${id}.parquet` }
+          : {}),
         sql: input.sql,
         status: QueryRunStatus.PENDING,
         actorRef: input.actor.ref ?? null,
@@ -890,7 +1110,7 @@ export class QueryRunService {
         sourceIds: attached.map((source) => source.id),
         masks: runMasksOf(named),
         rowFilters: runRowFiltersOf(named),
-        callbackTokenHash: tokenHash(token),
+        callbackTokenHash: hash,
         resultFormat: input.describe
           ? 'describe'
           : (input.exportFormat ?? null),
@@ -953,19 +1173,21 @@ export class QueryRunService {
         sourceId: source.id,
         recipe: recipes.get(source.id),
       })),
-      tables: input.tables
-        .map(({ entrySourceSqlName, table }) => {
-          const port = resolved.find((d) => d.assetId === table.assetId);
-          if (port) {
-            return buildOutputPortTableEntry(entrySourceSqlName, table, port);
-          }
-          if (table.location?.kind === 'dataset') {
-            // Not named in the SQL: nothing to expand, nothing to read.
-            return null;
-          }
-          return tableEntry(entrySourceSqlName, table);
-        })
-        .filter((entry) => entry !== null),
+      tables: await this.withResultLinks(
+        input.tables
+          .map(({ entrySourceSqlName, table }) => {
+            const port = resolved.find((d) => d.assetId === table.assetId);
+            if (port) {
+              return buildOutputPortTableEntry(entrySourceSqlName, table, port);
+            }
+            if (table.location?.kind === 'dataset') {
+              // Not named in the SQL: nothing to expand, nothing to read.
+              return null;
+            }
+            return tableEntry(entrySourceSqlName, table);
+          })
+          .filter((entry) => entry !== null),
+      ),
       ...(input.tables.some(({ table }) => table.masks?.length) ||
       resolvedHasMasks(resolved)
         ? {
@@ -974,8 +1196,20 @@ export class QueryRunService {
         : {}),
     };
 
+    if (input.deliverTo) {
+      Object.assign(request, {
+        delivery: 'file',
+        uploadUrl: request.callbackUrl.replace(/result$/, 'upload'),
+      });
+    }
+
     // Settles once the job has ended: its result arrived, or it failed.
-    const done = this.execute(run.id, request, input.timeoutSeconds);
+    const done = this.execute(
+      run.id,
+      request,
+      input.timeoutSeconds,
+      Boolean(input.deliverTo),
+    );
     return { run, done };
   }
 
@@ -1060,7 +1294,7 @@ export class QueryRunService {
         return { refused: 'This Data Product Output Port has no definition.' };
     }
     const settings = await this.catalog.settings();
-    const token = randomBytes(32).toString('base64url');
+    const { token, hash } = newCallbackToken();
     const run = await this.prisma.queryRun.create({
       data: {
         sql: input.sql,
@@ -1069,7 +1303,7 @@ export class QueryRunService {
         purpose: input.purpose,
         assetIds: [table.assetId],
         sourceIds: [source.id],
-        callbackTokenHash: tokenHash(token),
+        callbackTokenHash: hash,
         resultFormat: 'csv',
         expiresAt: new Date(Date.now() + RESULT_TTL_MS),
       },
@@ -1104,7 +1338,7 @@ export class QueryRunService {
         sourceId: a.id,
         recipe: recipeOf(a.id),
       })),
-      tables: [
+      tables: await this.withResultLinks([
         port
           ? {
               source: source.sqlName,
@@ -1122,7 +1356,7 @@ export class QueryRunService {
               assetId: table.assetId,
               location: table.location,
             },
-      ],
+      ]),
       ...(port && resolvedHasMasks([port])
         ? { maskSalt: this.maskSalt() }
         : {}),
@@ -1174,6 +1408,7 @@ export class QueryRunService {
     runId: string,
     request: Record<string, unknown>,
     timeoutSeconds: number,
+    ownJob = false,
   ): Promise<void> {
     try {
       // Only a run still waiting starts: one cancelled meanwhile stays so.
@@ -1186,6 +1421,7 @@ export class QueryRunService {
         runId,
         request,
         timeoutSeconds,
+        ownJob,
         mayStartJob: () => this.overflowRefusal(runId),
         isCancelled: () => this.isCancelled(runId),
         onJobCreated: async ({ jobName, namespace }) => {
@@ -1263,6 +1499,31 @@ export class QueryRunService {
       .catch(() => undefined);
   }
 
+  /** Where the job of a workflow's read puts its rows, by the run's token. */
+  async uploadTarget(
+    runId: string,
+    token: string | undefined,
+    bytes: unknown,
+  ): Promise<UploadTarget> {
+    const run = await this.prisma.queryRun.findUnique({
+      where: { id: runId },
+      select: { callbackTokenHash: true, status: true, resultKey: true },
+    });
+    if (
+      !run?.resultKey ||
+      !this.results ||
+      TERMINAL.includes(run.status) ||
+      !isCallbackToken(run.callbackTokenHash, token)
+    ) {
+      throw new UnauthorizedException('Unknown query run or token.');
+    }
+    return this.results.uploadTarget(
+      run.resultKey,
+      announcedBytes(bytes),
+      UPLOAD_LINK_SECONDS,
+    );
+  }
+
   /** The job's callback: an Arrow stream on success, JSON on failure. */
   async receiveResult(
     runId: string,
@@ -1282,16 +1543,10 @@ export class QueryRunService {
         purpose: true,
         channel: true,
         connectionId: true,
+        resultKey: true,
       },
     });
-    const expected = run?.callbackTokenHash;
-    const given = token ? tokenHash(token) : '';
-    if (
-      !run ||
-      !expected ||
-      expected.length !== given.length ||
-      !timingSafeEqual(Buffer.from(expected), Buffer.from(given))
-    ) {
+    if (!run || !isCallbackToken(run.callbackTokenHash, token)) {
       throw new UnauthorizedException('Unknown query run or token.');
     }
     // A run taken for lost whose result came after all is recorded (and its
@@ -1338,12 +1593,37 @@ export class QueryRunService {
       return;
     }
 
-    if (Buffer.isBuffer(body)) {
+    const inStorage =
+      !Buffer.isBuffer(body) &&
+      body?.status === 'success' &&
+      body.format === 'file';
+    if (inStorage) {
+      try {
+        if (!run.resultKey || !this.results) {
+          throw new UploadRefused('This query was not asked for a file.');
+        }
+        await this.results.verify(run.resultKey, announcedBytes(body.bytes));
+      } catch (error) {
+        this.logger.warn(`Rows of query run ${runId}: ${String(error)}`);
+        await this.fail(
+          runId,
+          'no_result',
+          error instanceof UploadRefused
+            ? error.message
+            : 'The rows could not be read back from storage.',
+        );
+        return;
+      }
+    }
+
+    if (Buffer.isBuffer(body) || inStorage) {
       let meta: QueryCallbackMeta;
       try {
-        meta = metaHeader
-          ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
-          : {};
+        meta = inStorage
+          ? body
+          : metaHeader
+            ? JSON.parse(Buffer.from(metaHeader, 'base64').toString('utf8'))
+            : {};
       } catch {
         meta = {};
       }
@@ -1356,8 +1636,9 @@ export class QueryRunService {
         where: settleable,
         data: {
           status: QueryRunStatus.SUCCESS,
-          result: new Uint8Array(body),
-          resultBytes: body.length,
+          ...(Buffer.isBuffer(body)
+            ? { result: new Uint8Array(body), resultBytes: body.length }
+            : {}),
           rowCount: meta.rowCount ?? null,
           truncated: Boolean(meta.truncated),
           truncatedReason: meta.truncatedReason ?? null,

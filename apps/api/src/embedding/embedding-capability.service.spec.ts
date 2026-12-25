@@ -43,6 +43,20 @@ describe('EmbeddingCapabilityService', () => {
     await service.ensureReady();
 
     expect(service.hasVector()).toBe(true);
-    expect(service.version()).toBe('0.8.2');
+  });
+
+  // On Kubernetes the pods that answer /embeddings/status never run the
+  // embedding worker, which is what calls ensureReady().
+  it('reads the installed version from the database without a probe', async () => {
+    const fresh = new EmbeddingCapabilityService(prisma as never);
+    prisma.$queryRaw.mockResolvedValueOnce([{ version: '0.8.7' }]);
+    await expect(fresh.installedVersion()).resolves.toBe('0.8.7');
+
+    // ALTER EXTENSION by another process or an administrator.
+    prisma.$queryRaw.mockResolvedValueOnce([{ version: '1.0.0' }]);
+    await expect(fresh.installedVersion()).resolves.toBe('1.0.0');
+
+    prisma.$queryRaw.mockResolvedValueOnce([]);
+    await expect(fresh.installedVersion()).resolves.toBeNull();
   });
 });

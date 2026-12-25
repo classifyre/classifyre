@@ -79,7 +79,7 @@ def _interactive_shell() -> Any | None:
 
 def _prepare_namespace(
     shell: Any | None,
-    context: Context,
+    context: Any,
     namespace_builder: Callable[[Any], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The globals every cell shares.
@@ -414,7 +414,7 @@ def execute_notebook(
     *,
     mode: ExecutionMode = ExecutionMode.ALL,
     target_cell_id: str | None = None,
-    context: Context | None = None,
+    context: Any | None = None,
     redactor: Redactor | None = None,
     max_output_bytes: int = 0,
     max_assets: int = 10,
@@ -445,7 +445,10 @@ def execute_notebook(
 
     if mode is ExecutionMode.VALIDATE:
         report = validate_module(
-            module, required=contract_required or ("test_connection", "extract")
+            module,
+            required=("test_connection", "extract")
+            if contract_required is None
+            else contract_required,
         )
         response.status = ExecutionStatus.SUCCESS if report.ok else ExecutionStatus.ERROR
         response.contract = report.to_dict()
@@ -465,7 +468,10 @@ def execute_notebook(
     # actually call those functions do check.
     if mode in CONTRACT_MODES:
         report = validate_module(
-            module, required=contract_required or ("test_connection", "extract")
+            module,
+            required=("test_connection", "extract")
+            if contract_required is None
+            else contract_required,
         )
         if not report.ok:
             response.status = ExecutionStatus.ERROR

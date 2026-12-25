@@ -16,9 +16,8 @@ ws = Workspace(
     "open-lakehouse-multi-source", "Lakehouse & Database Governance",
     "One catalog and one set of access rules for Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure and more, without copying data.",
     ["Lakehouses & Sources"],
-    [("All Supported Sources & Connectors", "https://www.classifyre.com/sources"),
-     ("Article: Tables Made of Files — Governing Open Lakehouses",
-      "https://www.classifyre.com/blog/articles/tables-made-of-files-lakehouse"),
+    [("Case study: One catalog and one set of rules", "https://www.classifyre.com/blog/cases/open-lakehouse-multi-source/"),
+     ("All Supported Sources & Connectors", "https://www.classifyre.com/sources"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
 BRICKS = "bakery_samples_databricks.bakehouse"

@@ -11,6 +11,7 @@ export type SourceCatalogCategory =
   | "COLLABORATION"
   | "CRM"
   | "ANALYTICS_BI"
+  | "CODE_ENGINES"
   | "OTHER";
 
 export type SourceCatalogMeta = {
@@ -69,6 +70,10 @@ export const SOURCE_CATEGORY_META: Record<
     label: "Analytics & BI",
     description: "Dashboards, reports, and business intelligence assets.",
   },
+  CODE_ENGINES: {
+    label: "Code engines",
+    description: "Where the code of workflows can run. They are not scanned.",
+  },
   OTHER: {
     label: "Other",
     description:
@@ -85,6 +90,7 @@ export const SOURCE_CATEGORY_ORDER: SourceCatalogCategory[] = [
   "COLLABORATION",
   "CRM",
   "ANALYTICS_BI",
+  "CODE_ENGINES",
   "OTHER",
 ];
 
@@ -464,6 +470,13 @@ export const SOURCE_TYPE_CATALOG_META: Record<string, SourceCatalogMetaBase> = {
       "lists",
       "sales",
     ],
+  },
+  SPARK_CONNECT: {
+    description:
+      "Run the heavy work of workflows on your own Spark or Databricks. It is not scanned.",
+    icon: CreateSourceDtoTypeEnum.SparkConnect,
+    category: "CODE_ENGINES",
+    keywords: ["spark", "pyspark", "spark connect", "databricks", "workflow", "engine", "etl"],
   },
 };
 

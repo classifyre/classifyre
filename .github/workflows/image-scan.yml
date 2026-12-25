@@ -1,11 +1,10 @@
 name: Image Scan
 
 # Looks for known vulnerabilities, every night: in the images built from develop,
-# so a fix lands in the next release, and in what the latest release ships, read
-# from the lists of contents (SBOMs) it published. Results are uploaded to the
-# repository's Security tab under Code scanning (`image-…` and `release-…`), and
-# any fixable CRITICAL finding opens or updates a tracking GitHub issue so it
-# never sits silently in the Security tab.
+# in the pinned Keycloak image from the Helm chart, and in what the latest
+# release ships (read from its published SPDX SBOMs). Results are uploaded to the
+# repository's Security tab under Code scanning, and any CRITICAL and any fixable HIGH
+# finding opens or updates a tracking GitHub issue so nothing sits silently.
 #
 # Trivy is pinned to a commit: its action was compromised once (GHSA-69fq-xp46-6x23).
 
@@ -26,17 +25,18 @@ jobs:
   scan:
     name: Scan ${{ matrix.repository }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
     strategy:
       fail-fast: false
       matrix:
-        repository: [web, api, cli, all-in-one]
+        repository: [web, api, cli, postgres, postgres-upgrade, all-in-one]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -58,22 +58,81 @@ jobs:
           sarif_file: trivy-${{ matrix.repository }}.sarif
           category: image-${{ matrix.repository }}
 
-      - name: Scan fixable criticals (JSON summary)
+      - name: Scan high/criticals (JSON summary)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: docker.io/classifyre/${{ matrix.repository }}:${{ inputs.tag || 'develop' }}
           scanners: vuln
-          severity: CRITICAL
-          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
           trivy-config: trivy.yaml
           format: json
-          output: critical-image-${{ matrix.repository }}.json
+          output: findings-image-${{ matrix.repository }}.json
 
-      - name: Upload critical summary
-        uses: actions/upload-artifact@v7
+      - name: Upload findings summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: critical-scan-image-${{ matrix.repository }}
-          path: critical-image-${{ matrix.repository }}.json
+          name: vuln-scan-image-${{ matrix.repository }}
+          path: findings-image-${{ matrix.repository }}.json
+          if-no-files-found: warn
+          retention-days: 1
+
+  keycloak:
+    name: Scan keycloak
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve pinned Keycloak image
+        id: kc
+        run: |
+          set -euo pipefail
+          repo="$(awk '/^iam:/ {on=1; next} on && /^[^ #]/ {on=0} on && /^    repository:/ {gsub(/["'\'' ]/, "", $2); print $2; exit}' helm/classifyre/values.yaml)"
+          tag="$(awk '/^iam:/ {on=1; next} on && /^[^ #]/ {on=0} on && /^    tag:/ {gsub(/["'\'' ]/, "", $2); print $2; exit}' helm/classifyre/values.yaml)"
+          echo "ref=${repo}:${tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Scan (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.kc.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
+          ignore-unfixed: true
+          trivy-config: trivy.yaml
+          format: sarif
+          output: trivy-keycloak.sarif
+
+      - name: Upload the results
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: trivy-keycloak.sarif
+          category: image-keycloak
+
+      - name: Scan high/criticals (JSON summary)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.kc.outputs.ref }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          trivy-config: trivy.yaml
+          format: json
+          output: findings-image-keycloak.json
+
+      - name: Upload findings summary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vuln-scan-image-keycloak
+          path: findings-image-keycloak.json
           if-no-files-found: warn
           retention-days: 1
 
@@ -81,31 +140,39 @@ jobs:
   released:
     name: Scan released ${{ matrix.image }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
     strategy:
       fail-fast: false
       matrix:
-        image: [web, api, cli, all-in-one]
+        image: [web, api, cli, postgres, postgres-upgrade, all-in-one]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Get the SBOM of the latest release
+        id: sbom
         env:
           GH_TOKEN: ${{ github.token }}
           IMAGE: ${{ matrix.image }}
         run: |
           set -euo pipefail
           version="$(gh release view --json tagName --jq '.tagName | ltrimstr("v")')"
-          gh release download "v${version}" --pattern "classifyre-${IMAGE}-${version}.spdx.json" --output sbom.spdx.json
-          echo "Scanning what ${IMAGE} ${version} ships" >> "${GITHUB_STEP_SUMMARY}"
+          if gh release download "v${version}" --pattern "classifyre-${IMAGE}-${version}.spdx.json" --output sbom.spdx.json 2>/dev/null; then
+            echo "found=true" >> "${GITHUB_OUTPUT}"
+            echo "Scanning what ${IMAGE} ${version} ships" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "found=false" >> "${GITHUB_OUTPUT}"
+            echo "No SBOM for ${IMAGE} in v${version} yet; skipping until the next release." >> "${GITHUB_STEP_SUMMARY}"
+          fi
 
       - name: Scan (SARIF)
+        if: steps.sbom.outputs.found == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: sbom
@@ -118,47 +185,51 @@ jobs:
           output: release-${{ matrix.image }}.sarif
 
       - name: Upload the results
+        if: steps.sbom.outputs.found == 'true'
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: release-${{ matrix.image }}.sarif
           category: release-${{ matrix.image }}
 
-      - name: Scan fixable criticals (JSON summary)
+      - name: Scan high/criticals (JSON summary)
+        if: steps.sbom.outputs.found == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: sbom
           scan-ref: sbom.spdx.json
-          severity: CRITICAL
-          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
           trivy-config: trivy.yaml
           format: json
-          output: critical-release-${{ matrix.image }}.json
+          output: findings-release-${{ matrix.image }}.json
 
-      - name: Upload critical summary
-        uses: actions/upload-artifact@v7
+      - name: Upload findings summary
+        if: steps.sbom.outputs.found == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: critical-scan-release-${{ matrix.image }}
-          path: critical-release-${{ matrix.image }}.json
+          name: vuln-scan-release-${{ matrix.image }}
+          path: findings-release-${{ matrix.image }}.json
           if-no-files-found: warn
           retention-days: 1
 
-  # Opens or updates one pinned issue whenever a nightly scan finds fixable
-  # CRITICAL vulnerabilities in develop images or the latest release SBOMs, and
-  # closes it automatically once the count returns to zero.
+  # Opens or updates one pinned issue whenever a nightly scan finds any
+  # CRITICAL or fixable HIGH vulnerability in develop images, Keycloak, or the latest
+  # release SBOMs, and closes it automatically once the count returns to zero.
   notify:
-    name: Track fixable criticals
-    needs: [scan, released]
-    if: always() && (needs.scan.result == 'success' || needs.released.result == 'success')
+    name: Track criticals and fixable highs
+    needs: [scan, keycloak, released]
+    if: always() && (needs.scan.result == 'success' || needs.keycloak.result == 'success' || needs.released.result == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: write
 
     steps:
-      - name: Download critical summaries
-        uses: actions/download-artifact@v8
+      - name: Download vulnerability summaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: critical-scan-*
+          pattern: vuln-scan-*
           path: reports
           merge-multiple: true
 
@@ -171,36 +242,37 @@ jobs:
           SECURITY_URL: ${{ github.server_url }}/${{ github.repository }}/security/code-scanning
         run: |
           set -euo pipefail
-          TITLE="[Security] Fixable CRITICAL vulnerabilities in images / SBOM"
+          TITLE="[Security] CRITICAL or fixable HIGH vulnerabilities in images / SBOM"
 
           rows="$(
-            for f in reports/critical-*.json; do
+            for f in reports/findings-*.json; do
               [ -f "$f" ] || continue
-              source_name="$(basename "$f" .json | sed 's/^critical-//')"
+              source_name="$(basename "$f" .json | sed 's/^findings-//')"
               jq -r --arg src "$source_name" '
                 .Results[]? | .Vulnerabilities[]? |
-                select(.Severity == "CRITICAL" and (.FixedVersion // "") != "") |
-                "| `\($src)` | `\(.PkgName)` | `\(.InstalledVersion)` | `\(.FixedVersion)` | [\(.VulnerabilityID)](\(.PrimaryURL // "https://avd.aquasec.com")) |"
+                select(.Severity == "CRITICAL" or (.Severity == "HIGH" and (.FixedVersion // "") != "")) |
+                "\(if .Severity == "CRITICAL" then "0" else "1" end)\t| **\(.Severity)** | `\($src)` | `\(.PkgName)` | `\(.InstalledVersion)` | `\(.FixedVersion // "none yet")` | [\(.VulnerabilityID)](\(.PrimaryURL // "https://avd.aquasec.com")) |"
               ' "$f"
-            done | sort -u
+            done | sort -u | cut -f2-
           )"
 
           existing="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number,title --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)"
 
           if [[ -z "${rows}" ]]; then
-            echo "No fixable CRITICAL vulnerabilities found." >> "${GITHUB_STEP_SUMMARY}"
+            echo "No CRITICAL and no fixable HIGH vulnerabilities found." >> "${GITHUB_STEP_SUMMARY}"
             if [[ -n "${existing}" ]]; then
-              gh issue close "${existing}" --comment "All fixable CRITICAL vulnerabilities in \`develop\` images and the latest release SBOMs are now resolved (verified in [Image Scan run](${RUN_URL}))."
+              gh issue close "${existing}" --comment "All CRITICAL and all fixable HIGH vulnerabilities in \`develop\` images, Keycloak, and the latest release SBOMs are now resolved (verified in [Image Scan run](${RUN_URL}))."
             fi
             exit 0
           fi
 
-          count="$(printf '%s\n' "${rows}" | wc -l | tr -d ' ')"
+          crit_count="$(printf '%s\n' "${rows}" | grep -c '\*\*CRITICAL\*\*' || true)"
+          high_count="$(printf '%s\n' "${rows}" | grep -c '\*\*HIGH\*\*' || true)"
           body="$(cat <<EOF
-          The nightly [Image Scan](${RUN_URL}) detected **${count}** fixable \`CRITICAL\` vulnerability entries across \`develop\` images and/or the latest release SPDX SBOMs.
+          The nightly [Image Scan](${RUN_URL}) detected **${crit_count}** \`CRITICAL\` and **${high_count}** fixable \`HIGH\` vulnerability entries across \`develop\` images, Keycloak, and/or the latest release SPDX SBOMs.
 
-          | Source | Package | Installed | Fixed In | Advisory |
-          | :--- | :--- | :--- | :--- | :--- |
+          | Severity | Source | Package | Installed | Fixed In | Advisory |
+          | :---: | :--- | :--- | :--- | :--- | :--- |
           ${rows}
 
           ### How to resolve
@@ -208,7 +280,7 @@ jobs:
           2. If a finding is demonstrably not exploitable in Classifyre's runtime, document it as \`not_affected\` in \`.vex/openvex.json\`.
           3. Full SARIF details are in [Security → Code scanning](${SECURITY_URL}).
 
-          _This issue is updated automatically by \`.github/workflows/image-scan.yml\` and closes automatically when fixable CRITICALs reach 0._
+          _This issue is updated automatically by \`.github/workflows/image-scan.yml\` and closes automatically when both counts reach 0._
           EOF
           )"
 

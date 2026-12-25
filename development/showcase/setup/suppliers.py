@@ -10,10 +10,7 @@ ws = Workspace(
     "dach-supplier-insolvency-nis2", "Supplier Risk & NIS2",
     "Which suppliers are at risk, and how much money is open? Payments, contracts and company-register notices in one list.",
     ["DACH & EU Compliance"],
-    [("Case study: Austrian Company Register Watch (Firmenbuch)",
-      "https://www.classifyre.com/de/blog/cases/austrian-firmenbuch-counterparty-due-diligence"),
-     ("Custom Python Connectors for Local ERPs & Registers",
-      "https://www.classifyre.com/blog/articles/custom-python-connectors-source-augmentation"),
+    [("Case study: Payables, register warnings and contracts", "https://www.classifyre.com/blog/cases/dach-supplier-insolvency-nis2/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
 AP, REG = "erp_payables.ap", "company_register.main"

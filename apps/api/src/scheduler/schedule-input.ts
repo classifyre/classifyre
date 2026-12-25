@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
 
 export const DEFAULT_SCHEDULE_TIMEZONE = 'UTC';
 
@@ -51,12 +52,16 @@ export function requireEnabledCron(
 /**
  * Resolves the schedule to apply when creating a new source.
  * New sources default to an enabled randomized nightly schedule unless
- * `scheduleEnabled: false` is explicitly passed.
+ * `scheduleEnabled: false` is explicitly passed. One that runs code has nothing
+ * to scan, so it gets none by itself.
  */
 export function resolveCreateSchedule(
-  input: ScheduleInput,
+  input: ScheduleInput & { type: string },
 ): { cron: string; timezone: string } | null {
-  if (input.scheduleEnabled === false) {
+  if (
+    input.scheduleEnabled === false ||
+    (!input.scheduleEnabled && isEngineSourceType(input.type))
+  ) {
     return null;
   }
   const cron = input.scheduleCron?.trim() || generateDefaultNightlyCron();
@@ -84,7 +89,7 @@ export async function createScheduledSource<TSource extends { id: string }>(
       timezone: string,
     ) => Promise<void>;
   },
-  scheduleInput: ScheduleInput,
+  scheduleInput: ScheduleInput & { type: string },
 ): Promise<TSource> {
   const schedule = resolveCreateSchedule(scheduleInput);
   const source = await deps.createSource();

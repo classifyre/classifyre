@@ -18,9 +18,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 concurrency:
   group: python-deps
@@ -29,20 +27,26 @@ concurrency:
 env:
   BRANCH: deps/python-cli
   BASE: develop
+  TITLE: "chore(deps): upgrade apps/cli Python dependencies"
 
 jobs:
   upgrade:
     name: Upgrade apps/cli/uv.lock
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: write # start CI on the branch
+      contents: write # push the branch
+      pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.BASE }}
+          persist-credentials: true # it pushes
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Upgrade the lock
         working-directory: apps/cli
@@ -55,6 +59,7 @@ jobs:
       - name: Open or update the pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           files=(apps/cli/uv.lock packages/schemas/src/schemas/notebook_runtime_packages.json)
@@ -84,13 +89,4 @@ jobs:
           CI was dispatched on this branch by .github/workflows/python-deps.yml.
           EOF
           )"
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr edit "$BRANCH" --body "$body"
-            echo "Updated the open pull request for $BRANCH."
-          elif ! gh pr create --base "$BASE" --head "$BRANCH" \
-                 --title "chore(deps): upgrade apps/cli Python dependencies" \
-                 --label skip-changelog --body "$body"; then
-            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BASE}...${BRANCH}?expand=1"
-            echo "::error::Could not open the pull request. Enable Settings → Actions → General → 'Allow GitHub Actions to create and approve pull requests', or open it by hand: ${url}"
-            exit 1
-          fi
+          bash scripts/open-deps-pr.sh "$BRANCH" "$TITLE" "$body"

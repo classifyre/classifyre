@@ -1,0 +1,12 @@
+# Settings of the workflow audit in ci.yml (`uvx zizmor .github`).
+rules:
+  # The release builds from develop only, and GitHub lets no other branch write
+  # the caches develop reads.
+  cache-poisoning:
+    ignore:
+      - release.yml
+  # Only runs on pushes to `dependabot/**`; the check is there to skip this
+  # workflow's own push, not to keep anybody out.
+  bot-conditions:
+    ignore:
+      - dependabot-codegen.yml

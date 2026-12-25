@@ -20,7 +20,7 @@ import {
   type SearchFindingsResponseDto,
   type SourceListItem,
 } from "@workspace/api-client";
-import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
+import { FINDING_SEVERITY_COLOR_BY_ENUM, findingSeverityColor } from "@workspace/ui/lib/finding-severity";
 import {
   Badge,
   Button,
@@ -164,14 +164,6 @@ function formatEnumLabel(value: string) {
     .join(" ");
 }
 
-function severityColor(severity: string) {
-  const key =
-    severity.toUpperCase() as keyof typeof FINDING_SEVERITY_COLOR_BY_ENUM;
-  return (
-    FINDING_SEVERITY_COLOR_BY_ENUM[key] ?? FINDING_SEVERITY_COLOR_BY_ENUM.INFO
-  );
-}
-
 function buildRequest({
   draft,
   skip,
@@ -307,7 +299,10 @@ export function FindingsTable({
       : (searchParams.getAll("detector") as FilterDraft["detectorTypes"]),
     statuses: disableUrlSync
       ? DEFAULT_DRAFT.statuses
-      : (searchParams.getAll("status") as FilterDraft["statuses"]),
+      : // A source's Scans tab keeps scan statuses under the same key.
+        Object.values(SearchFindingsFiltersInputDtoStatusEnum).filter(
+          (status) => searchParams.getAll("status").includes(status),
+        ),
     sourceIds: disableUrlSync
       ? DEFAULT_DRAFT.sourceIds
       : searchParams.getAll("source"),
@@ -703,7 +698,7 @@ export function FindingsTable({
           <SelectContent>
             <SelectItem value="importance">Importance</SelectItem>
             <SelectItem value="newest">Newest</SelectItem>
-            <SelectItem value="severity">Severity</SelectItem>
+            <SelectItem value="severity">Priority</SelectItem>
           </SelectContent>
         </Select>
 
@@ -720,7 +715,7 @@ export function FindingsTable({
           </MultiSelectTrigger>
           <MultiSelectContent
             search={{
-              placeholder: "Search severities…",
+              placeholder: "Search priorities…",
               emptyMessage: "No severities found",
             }}
           >
@@ -989,7 +984,7 @@ export function FindingsTable({
                   <TableHead className={dataTableHeadClass}>
                     <HintHead
                       label={"Importance"}
-                      hint={"Evidence rank, separate from detector severity"}
+                      hint={"Evidence rank, separate from the priority the detector set"}
                     />
                   </TableHead>
                   <TableHead className={dataTableHeadClass}>
@@ -1148,15 +1143,15 @@ export function FindingsTable({
                               variant="outline"
                               className="gap-1.5 border px-2 py-0.5 text-[11px] uppercase tracking-[0.04em]"
                               style={{
-                                color: severityColor(finding.severity),
-                                borderColor: `${severityColor(finding.severity)}55`,
-                                backgroundColor: `${severityColor(finding.severity)}14`,
+                                color: findingSeverityColor(finding.severity),
+                                borderColor: `${findingSeverityColor(finding.severity)}55`,
+                                backgroundColor: `${findingSeverityColor(finding.severity)}14`,
                               }}
                             >
                               <span
                                 className="h-2 w-2 rounded-[2px]"
                                 style={{
-                                  backgroundColor: severityColor(
+                                  backgroundColor: findingSeverityColor(
                                     finding.severity,
                                   ),
                                 }}

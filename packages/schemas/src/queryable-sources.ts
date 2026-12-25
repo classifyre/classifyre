@@ -13,6 +13,8 @@ const declared = (
 const QUERYABLE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   // Data Products (RFC-DP-001): views over other sources' tables.
   "DATA_PRODUCT",
+  // The results of workflows (docs/prd/WF-workflows.md).
+  "WORKFLOW",
   ...Object.keys(declared ?? {}).map((type) => type.toUpperCase()),
 ]);
 

@@ -121,11 +121,8 @@ describe('NamespaceRegistryService stats', () => {
     await expect(service.stats()).resolves.toEqual([]);
   });
 
-  it('cleans up stored uploaded source files when a deleted workspace is purged', async () => {
-    const sourceFileStorage = {
-      namespacePrefix: jest.fn((schemaName: string) => `${schemaName}/`),
-      deletePrefix: jest.fn().mockResolvedValue(undefined),
-    };
+  it('deletes the files of a purged workspace before its data, and keeps both when that fails', async () => {
+    const files = { deleteAll: jest.fn() };
     const poolQuery = jest.fn((sql: string) => {
       if (sql.includes('SELECT slug, schema_name, tenant_id')) {
         return Promise.resolve({
@@ -147,11 +144,16 @@ describe('NamespaceRegistryService stats', () => {
       }
       return Promise.resolve({ rows: [], rowCount: 0 });
     });
-    const workspaceQuery = jest
-      .fn()
-      .mockResolvedValue({ rows: [], rowCount: 0 });
+    const workspaceQuery = jest.fn((sql: string) =>
+      Promise.resolve({
+        rows: sql.includes('"sources"') ? [{ id: 's1' }] : [],
+        rowCount: 0,
+      }),
+    );
+    const dropped = () =>
+      workspaceQuery.mock.calls.filter(([sql]) => sql.includes('DROP SCHEMA'));
 
-    const service = new NamespaceRegistryService(sourceFileStorage as never);
+    const service = new NamespaceRegistryService(files as never);
     (service as unknown as { pool: unknown }).pool = {
       query: poolQuery,
       end: jest.fn(),
@@ -160,8 +162,52 @@ describe('NamespaceRegistryService stats', () => {
       query: workspaceQuery,
     });
 
+    files.deleteAll.mockRejectedValueOnce(new Error('storage is down'));
+    await expect(service.purgeDeleted('ns-1')).rejects.toThrow('storage');
+    expect(dropped()).toHaveLength(0);
+
+    files.deleteAll.mockResolvedValue(undefined);
     await expect(service.purgeDeleted('ns-1')).resolves.toBe(true);
-    expect(sourceFileStorage.namespacePrefix).toHaveBeenCalledWith('ns_acme');
-    expect(sourceFileStorage.deletePrefix).toHaveBeenCalledWith('ns_acme/');
+    expect(files.deleteAll).toHaveBeenLastCalledWith({
+      id: 'ns-1',
+      schemaName: 'ns_acme',
+      sourceIds: ['s1'],
+    });
+    expect(dropped()).toHaveLength(2);
+  });
+
+  it('runs exclusive work one after the other, on one connection', async () => {
+    const service = new NamespaceRegistryService();
+    const client = {
+      query: jest.fn().mockResolvedValue({ rows: [] }),
+      release: jest.fn(),
+    };
+    let open = 0;
+    let most = 0;
+    (service as unknown as { pool: unknown }).pool = {
+      connect: () => {
+        most = Math.max(most, ++open);
+        return Promise.resolve(client);
+      },
+    };
+    client.release.mockImplementation(() => void open--);
+    const work = (fails: boolean) => async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+      if (fails) throw new Error('no');
+      return 'done';
+    };
+    const results = await Promise.allSettled(
+      [false, true, false].map((fails) =>
+        service.exclusively('slots', work(fails)),
+      ),
+    );
+    // One that fails does not hold up the next.
+    expect(results.map(({ status }) => status)).toEqual([
+      'fulfilled',
+      'rejected',
+      'fulfilled',
+    ]);
+    expect(most).toBe(1);
+    expect(open).toBe(0);
   });
 });

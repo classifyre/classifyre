@@ -1,6 +1,6 @@
 ---
 title: Object Detection
-description: Locate and label objects in images with bounding boxes and confidence-based severity mapping.
+description: Locate and label objects in images with bounding boxes and confidence-based priority mapping.
 ---
 
 import { PipelineSchemaTable } from "@/components/pipeline-schema-table"
@@ -11,7 +11,7 @@ import { Separator } from "@workspace/ui/components/separator";
 
 <Badge>Image · HuggingFace · Visual</Badge>
 
-The Object Detection detector runs any HuggingFace `object-detection` pipeline on image assets. Each detected object becomes a finding with bounding box coordinates, confidence score, and the object label. A `severity_map` maps specific labels to severity levels for downstream routing.
+The Object Detection detector runs any HuggingFace `object-detection` pipeline on image assets. Each detected object becomes a finding with bounding box coordinates, confidence score, and the object label. A `severity_map` maps specific labels to priority levels for downstream routing.
 
 <Separator className="my-6" />
 

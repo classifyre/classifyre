@@ -14,7 +14,7 @@ import { Callout } from "@site/src/components/doc-components"
 
 A Tag detector runs nothing. It loads no model, reads no content, and can never
 find anything on its own. It exists to give a fact you already know a stable
-identity — a key, a label, a severity — so that a notebook can record it and
+identity — a key, a label, a priority — so that a notebook can record it and
 have it behave like any other finding. Two notebooks can apply one: a
 [Custom connector](/sources/custom-connectors/) in `extract()`, and an
 [augmentation notebook](/sources/augmentation/) on any source in `augment()`.
@@ -58,7 +58,7 @@ is what the other engines are for.
 Three steps, and no scan configuration in between.
 
 **1. Create the detector.** *Detectors → New → Tag*. Give it a name, a **key**, a
-**label** and a **severity**. The key is the only part your notebook has to know.
+**label** and a **priority**. The key is the only part your notebook has to know.
 
 **2. Apply it in a notebook.** Each key in `Asset.tags` is a Tag detector's key;
 the value is what you are asserting.
@@ -88,7 +88,7 @@ def extract():
 | --- | --- |
 | Detector | The Tag detector the key names. |
 | Type | `tag:<label>` |
-| Severity | The detector's severity. |
+| Priority | The detector's priority. |
 | Matched content | The value your notebook passed. |
 | Confidence | Always `1.0` — a tag is asserted, not inferred. |
 
@@ -149,7 +149,7 @@ yield Asset(
 )
 ```
 
-### Legal hold, where severity is informational
+### Legal hold, where priority is informational
 
 ```json
 {

@@ -36,7 +36,13 @@ import {
   SearchSourceItemDto,
   SearchSourcesResponseDto,
 } from './dto/search-sources-response.dto';
-import { CONNECTED_SOURCES, SOURCES_IN_FLIGHT } from './source-filters';
+import {
+  CONNECTED_SOURCES,
+  LISTED_SOURCES,
+  SOURCES_IN_FLIGHT,
+} from './source-filters';
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
+import type { SparkConfig } from './utils/spark-connection';
 
 /**
  * Round-trip the config through JSON serialization to:
@@ -158,6 +164,11 @@ export class SourceService {
       // Built in, one per workspace (docs/prd/DP-data-products.md).
       throw new ConflictException(
         'Data products is a built-in source of every workspace: it cannot be created.',
+      );
+    }
+    if (assetType === AssetType.WORKFLOW) {
+      throw new ConflictException(
+        'A workflow makes its own source: create the workflow instead.',
       );
     }
     const fallbackSuffix = crypto.randomUUID().split('-')[0];
@@ -322,6 +333,11 @@ export class SourceService {
         'Data products is a built-in source of every workspace: it cannot be changed or deleted.',
       );
     }
+    if (source?.type === AssetType.WORKFLOW) {
+      throw new ConflictException(
+        'This source holds the results of a workflow: change or delete the workflow instead.',
+      );
+    }
   }
 
   /**
@@ -332,6 +348,17 @@ export class SourceService {
    */
   async assertSourceDeletable(sourceId: string): Promise<void> {
     await this.assertNotBuiltIn({ id: sourceId });
+    const running = await this.prisma.workflow.findMany({
+      where: { engineSourceId: sourceId },
+      select: { name: true },
+      orderBy: { name: 'asc' },
+      take: 5,
+    });
+    if (running.length) {
+      throw new ConflictException(
+        `Workflows run on this source: ${running.map(({ name }) => name).join(', ')}. Choose another place under "Runs on" in their settings first.`,
+      );
+    }
     const governed = await governedAssetWhere(this.prisma);
     if (!governed) return;
     const [sourceOwners, assets] = await Promise.all([
@@ -364,12 +391,20 @@ export class SourceService {
       where,
       select: { id: true },
     });
+    if (existing) await this.assertSourceDeletable(existing.id);
+    return this.removeSource(where);
+  }
+
+  /** Deletes a source and all it left behind; the caller decided it may go. */
+  async removeSource(where: Prisma.SourceWhereUniqueInput): Promise<Source> {
+    const existing = await this.prisma.source.findUnique({
+      where,
+      select: { id: true },
+    });
     const sourceId = existing?.id;
     if (!sourceId) {
       return this.prisma.source.delete({ where });
     }
-    await this.assertSourceDeletable(sourceId);
-
     const sourceRunners = await this.prisma.runner.findMany({
       where: { sourceId },
       select: { id: true },
@@ -759,13 +794,10 @@ export class SourceService {
       page?.sortOrder ?? SearchSourcesSortOrder.DESC
     ).toLowerCase() as Prisma.SortOrder;
 
-    // The built-in source of Data Products is listed on the Data Products page
-    // (RFC-DP-001), not among the sources people connect and scan.
-    const where: Prisma.SourceWhereInput = filters?.type?.includes(
-      AssetType.DATA_PRODUCT,
-    )
-      ? {}
-      : { type: { not: AssetType.DATA_PRODUCT } };
+    // Built-in sources are listed on the Data Products (RFC-DP-001) and
+    // Workflows pages, not among the sources people connect and scan. A type
+    // filter below replaces this.
+    const where: Prisma.SourceWhereInput = { ...LISTED_SOURCES };
 
     if (filters?.search) {
       where.name = { contains: filters.search, mode: 'insensitive' };
@@ -778,6 +810,8 @@ export class SourceService {
     if (filters?.status?.length) {
       where.runnerStatus = { in: filters.status };
     }
+
+    if (filters?.scanned) where.AND = [CONNECTED_SOURCES];
 
     const orderBy: Prisma.SourceOrderByWithRelationInput = {};
     switch (sortBy) {
@@ -803,26 +837,30 @@ export class SourceService {
         orderBy.createdAt = 'desc';
     }
 
-    const [sources, filteredTotal, allStatusGroups] = await Promise.all([
-      this.prisma.source.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy,
-        include: {
-          runners: {
-            orderBy: { triggeredAt: 'desc' },
-            take: 1,
+    const [sources, filteredTotal, scannedTotal, allStatusGroups] =
+      await Promise.all([
+        this.prisma.source.findMany({
+          where,
+          skip,
+          take: limit,
+          orderBy,
+          include: {
+            runners: {
+              orderBy: { triggeredAt: 'desc' },
+              take: 1,
+            },
           },
-        },
-      }),
-      this.prisma.source.count({ where }),
-      this.prisma.source.groupBy({
-        by: ['runnerStatus'],
-        where: CONNECTED_SOURCES,
-        _count: { id: true },
-      }),
-    ]);
+        }),
+        this.prisma.source.count({ where }),
+        this.prisma.source.count({
+          where: { AND: [where, CONNECTED_SOURCES] },
+        }),
+        this.prisma.source.groupBy({
+          by: ['runnerStatus'],
+          where: CONNECTED_SOURCES,
+          _count: { id: true },
+        }),
+      ]);
 
     let healthy = 0;
     let errors = 0;
@@ -876,6 +914,7 @@ export class SourceService {
         type: source.type,
         runnerStatus,
         latestRunner,
+        engineConnection: engineConnection(source),
         createdAt: source.createdAt,
         updatedAt: source.updatedAt,
         scheduleEnabled: source.scheduleEnabled,
@@ -887,6 +926,7 @@ export class SourceService {
     return {
       items,
       total: filteredTotal,
+      scannedTotal,
       skip,
       limit,
       totals: {
@@ -904,4 +944,14 @@ export class SourceService {
     }
     throw new BadRequestException(`Unsupported source type: ${type}`);
   }
+}
+
+/** Address and version of a source that runs code; neither is encrypted. */
+function engineConnection(source: { type: AssetType; config: unknown }) {
+  if (!isEngineSourceType(source.type)) return null;
+  const required = (source.config as SparkConfig | null)?.required;
+  return {
+    address: required?.address ?? '',
+    version: required?.spark_version ?? null,
+  };
 }

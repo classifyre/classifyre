@@ -43,6 +43,7 @@ import { signOut } from "@/lib/iam/sign-out";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import { PageHeading } from "@/components/page-title";
 
 /**
  * The operator's page (docs/prd/TEN §4.7): every tenant with its admins and
@@ -102,9 +103,9 @@ export function PlatformAdmin() {
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <Server className="h-6 w-6" />
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+          <PageHeading>
             {t("platform.title")}
-          </h1>
+          </PageHeading>
         </div>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("platform.description")}</p>
         {consoleOn && !denied && (

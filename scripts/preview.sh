@@ -107,7 +107,7 @@ room() {
 
 claim() {
   local ns="$1" deadline schedulable free disk
-  # The release asks the scheduler for about 1.6 GiB and its scan for 512 MiB.
+  # The release asks the scheduler for about 1.6 GiB and its workflow for 1 GiB.
   # Together they really use 2.5 GiB at most (measured on 2026-12-13).
   local need_memory="${NEED_MEMORY_MI:-3072}" need_disk="${NEED_DISK_GI:-12}"
   require_name "${ns}"
@@ -121,8 +121,8 @@ claim() {
   deadline=$(( $(date +%s) + wait * 60 ))
   while :; do
     read -r schedulable free disk <<< "$(room)"
-    log "Node: ${schedulable} Mi schedulable, ${free} Mi free, ${disk} GiB disk (need 2200, ${need_memory}, ${need_disk})"
-    if (( schedulable >= 2200 && free >= need_memory && disk >= need_disk )); then break; fi
+    log "Node: ${schedulable} Mi schedulable, ${free} Mi free, ${disk} GiB disk (need 2700, ${need_memory}, ${need_disk})"
+    if (( schedulable >= 2700 && free >= need_memory && disk >= need_disk )); then break; fi
     if (( $(date +%s) >= deadline )); then
       list
       echo "No room on the node next to the showcase" >&2
@@ -157,7 +157,9 @@ install() {
     --set fullnameOverride="${ns}" \
     --set-string api.image.tag="${tag}" \
     --set-string api.cliJobs.image.tag="${tag}" \
-    --set-string frontend.image.tag="${tag}"
+    --set-string frontend.image.tag="${tag}" \
+    --set-string postgres.embedded.image.tag="${tag}" \
+    --set-string sqlGateway.catalog.image.tag="${tag}"
 }
 
 keep() {
@@ -175,8 +177,8 @@ unused_images() { # unused_images <tags in use, json> <images json> <containers 
     ([$containers.containers[] | select(.state == "CONTAINER_RUNNING" or .state == "CONTAINER_CREATED") | .imageRef, .image.image]) as $active
     | .images[]
     | select(.id as $id | $active | index($id) | not)
-    | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli)@")))
-    | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli):")
+    | select((.repoDigests | length > 0) and all(.repoDigests[]; test("^docker\\.io/classifyre/(api|web|cli|postgres)@")))
+    | select(all((.repoTags // [])[]; test("^docker\\.io/classifyre/(api|web|cli|postgres):")
         and (sub("^.*:"; "") as $tag
           | ($tag | test("^([0-9]+\\.[0-9]+\\.[0-9]+|main|latest)$") | not) and ($used | index($tag) | not))))
     | .id' <<< "$2"
@@ -186,7 +188,7 @@ tags_in_use() {
   # `&&`: half an answer would make images look unused.
   { previews | jq -c --arg key "${TAG_KEY}" '[.items[].metadata.annotations[$key] // empty]' \
     && kubectl get pods -A -o json | jq -c '[.items[].spec | (.containers + (.initContainers // []))[].image
-      | select(test("(^|/)classifyre/(api|web|cli):")) | sub("^.*:"; "")]'
+      | select(test("(^|/)classifyre/(api|web|cli|postgres):")) | sub("^.*:"; "")]'
   } | jq -sc 'add | unique'
 }
 

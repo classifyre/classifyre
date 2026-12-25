@@ -25,7 +25,7 @@ describe('chatMessageOf', () => {
     });
     expect(message.facts).toEqual([
       { label: 'Workspace', value: 'Finance' },
-      { label: 'Severity', value: 'High' },
+      { label: 'Priority', value: 'High' },
     ]);
   });
 
@@ -168,7 +168,7 @@ describe('chat messages in German', () => {
     expect(message.language).toBe('de');
     expect(message.facts).toEqual([
       { label: 'Arbeitsbereich', value: 'Finance' },
-      { label: 'Schweregrad', value: 'Mittel' },
+      { label: 'Priorität', value: 'Mittel' },
       { label: 'Von', value: 'Ein KI-Agent' },
       { label: 'Zeilen', value: '1.204' },
       { label: 'Geändert', value: 'config' },
@@ -227,7 +227,7 @@ describe('eventTitle and toneOf', () => {
   it.each([
     ['scan.failed', 'Scan failed'],
     ['access_request.created', 'Access request created'],
-    ['inquiry.new_matches', 'New inquiry matches'],
+    ['inquiry.new_matches', 'New watch matches'],
     ['source.first_scan', 'First scan finished'],
   ])('titles %s', (type, title) => {
     expect(eventTitle(type)).toBe(title);

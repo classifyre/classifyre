@@ -57,6 +57,18 @@ interface CompletionManifest {
 
 const manifest = completions as unknown as CompletionManifest;
 
+/** A workflow's `ctx` has other members, and no connector contract. */
+const workflowObjects = (
+  completions as unknown as {
+    objects: { workflow: CompletionManifest["objects"] };
+  }
+).objects.workflow;
+
+/** What the notebook id of a workflow's cells starts with (`CodeCell`). */
+export const WORKFLOW_NOTEBOOK = "workflow-";
+const isWorkflow = (model: editor.ITextModel) =>
+  model.uri.authority.startsWith(WORKFLOW_NOTEBOOK);
+
 const PYTHON_KEYWORDS = [
   "and",
   "as",
@@ -166,7 +178,8 @@ const CONTRACT_SNIPPETS = [
   },
   {
     label: "def relationships",
-    detail: "Optional: how the assets relate (lineage, containment, references)",
+    detail:
+      "Optional: how the assets relate (lineage, containment, references)",
     insertText: [
       "def relationships():",
       SNIPPET_DOC,
@@ -247,6 +260,8 @@ export function registerPythonCompletions(monaco: Monaco): void {
     triggerCharacters: [".", "(", ","],
 
     provideCompletionItems(model: editor.ITextModel, position: Position) {
+      const workflow = isWorkflow(model);
+      const objects = workflow ? workflowObjects : manifest.objects;
       const word = model.getWordUntilPosition(position);
       const range = {
         startLineNumber: position.lineNumber,
@@ -301,7 +316,7 @@ export function registerPythonCompletions(monaco: Monaco): void {
         linePrefix,
       );
       if (member) {
-        const target = manifest.objects[member[1]!];
+        const target = objects[member[1]!];
         if (!target)
           return { incomplete: RE_ASK_EVERY_KEYSTROKE, suggestions: [] };
         return {
@@ -319,7 +334,7 @@ export function registerPythonCompletions(monaco: Monaco): void {
       }
 
       // Constructor keywords: inside `Asset(` offer its fields, required first.
-      if (/\bAsset\s*\([^)]*$/.test(linePrefix)) {
+      if (!workflow && /\bAsset\s*\([^)]*$/.test(linePrefix)) {
         const fields = manifest.classes.Asset?.fields ?? [];
         return {
           incomplete: RE_ASK_EVERY_KEYSTROKE,
@@ -340,15 +355,17 @@ export function registerPythonCompletions(monaco: Monaco): void {
       return {
         incomplete: RE_ASK_EVERY_KEYSTROKE,
         suggestions: [
-          ...manifest.globals.map((entry) => ({
-            label: entry.label,
-            kind: monacoKind(monaco, entry.kind),
-            detail: entry.detail,
-            documentation: entry.documentation,
-            insertText: entry.insertText,
-            range,
-          })),
-          ...CONTRACT_SNIPPETS.map((snippet) => ({
+          ...manifest.globals
+            .filter((entry) => !workflow || entry.label === "ctx")
+            .map((entry) => ({
+              label: entry.label,
+              kind: monacoKind(monaco, entry.kind),
+              detail: entry.detail,
+              documentation: entry.documentation,
+              insertText: entry.insertText,
+              range,
+            })),
+          ...(workflow ? [] : CONTRACT_SNIPPETS).map((snippet) => ({
             label: snippet.label,
             kind: monaco.languages.CompletionItemKind.Snippet,
             detail: snippet.detail,
@@ -394,7 +411,10 @@ export function registerPythonCompletions(monaco: Monaco): void {
       }
 
       const entry =
-        manifest.objects.ctx?.members.find((m) => m.label === word.word) ??
+        (isWorkflow(model)
+          ? workflowObjects
+          : manifest.objects
+        ).ctx?.members.find((m) => m.label === word.word) ??
         manifest.globals.find((g) => g.label === word.word);
       if (!entry?.documentation) return null;
       return {

@@ -45,7 +45,7 @@
       "inquiry.created": "Monitoraggio creato",
       "inquiry.updated": "Monitoraggio aggiornato",
       "inquiry.deleted": "Monitoraggio eliminato",
-      "inquiry.new_matches": "Nuove risposte di un monitoraggio",
+      "inquiry.new_matches": "Nuove corrispondenze di un monitoraggio",
       "agent.review_requested": "Un agente chiede una verifica",
       "agent.run_completed": "Esecuzione dell’agente completata",
       "agent.run_failed": "Esecuzione dell’agente non riuscita",
@@ -151,7 +151,7 @@
       "integration": "Un’integrazione"
     },
     "workspace": "Workspace",
-    "severity": "Gravità",
+    "severity": "Priorità",
     "by": "Da",
     "yes": "Sì",
     "no": "No",

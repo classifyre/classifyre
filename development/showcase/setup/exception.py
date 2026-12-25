@@ -21,7 +21,8 @@ ws = Workspace(
     "approve-by-exception", "Data Access Requests",
     "Who may read which data, and for how long? Requests for masked data follow clear rules. Requests for clear data go to a person.",
     ["AI & Automation"],
-    [("Guide: Approve-by-Exception Data Governance", "https://www.classifyre.com/automated-data-governance"),
+    [("Case study: Automate routine requests, escalate the rest", "https://www.classifyre.com/blog/cases/approve-by-exception/"),
+     ("Guide: Approve-by-Exception Data Governance", "https://www.classifyre.com/automated-data-governance"),
      ("Docs: Automated Agents & Safety Guardrails", "https://docs.classifyre.com/agents/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

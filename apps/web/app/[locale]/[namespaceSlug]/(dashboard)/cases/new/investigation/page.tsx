@@ -43,6 +43,7 @@ import {
   NO_CLEANUP,
   type CleanupValues,
 } from "@/components/case-cleanup/cleanup-rules";
+import { PageHeading } from "@/components/page-title";
 
 const STEP_IDS = ["details", "inquiries", "evidence", "cleanup"] as const;
 type StepId = (typeof STEP_IDS)[number];
@@ -291,9 +292,9 @@ function NewCasePageInner() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t("investigations.newCase.back")}
         </Button>
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+        <PageHeading>
           {t("investigations.newCase.title")}
-        </h1>
+        </PageHeading>
         <p className="text-muted-foreground mt-2 max-w-2xl">
           {t("investigations.newCase.description")}
         </p>

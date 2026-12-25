@@ -91,6 +91,9 @@ api:
     # cap wait in the application queue rather than creating Pending k8s Jobs on
     # the single 16Gi k3d node.
     MAX_CONCURRENT_RUNNERS: "1"
+    # One 4Gi workflow job at a time, for the same reason.
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
     # Politeness on a shared node, NOT a memory fix. This was halved from 4 as
     # an OOM mitigation on the theory that each namespace forks its own
     # onnxruntime and four of them were stacking up. That theory was wrong on
@@ -565,6 +568,8 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "develop"
     database: classifyre
     username: postgres
     password: postgres
@@ -648,7 +653,11 @@ objectStorage:
   accessKeyId: dev-access-key
   secretAccessKey: dev-secret-key-0123456789
 
-# Sign-in on the k3d dev stack, as everywhere (it is always on).
+sqlGateway:
+  catalog:
+    image:
+      tag: "develop"
+  # Sign-in on the k3d dev stack, as everywhere (it is always on).
 # The web app is not deployed in-cluster for local dev (`frontend.enabled:
 # false`), so the browser cannot use the ingress for sign-in: no ingress
 # routes `/iam` without the web service behind it. Instead the browser opens

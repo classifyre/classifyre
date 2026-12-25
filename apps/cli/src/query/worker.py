@@ -70,6 +70,7 @@ from multiprocessing.connection import Connection, wait
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
+from ..utils.process_secrets import set_not_dumpable
 from ..utils.resources import get_effective_cpu_count, get_effective_memory_mb
 
 if TYPE_CHECKING:
@@ -395,22 +396,6 @@ def engine_budget(slots: int, memory_mb: int, cpus: int) -> tuple[str, int]:
 
 
 # ── the query process ──────────────────────────────────────────────────
-
-
-def set_not_dumpable() -> None:
-    """``prctl(PR_SET_DUMPABLE, 0)``: other processes of this user can no
-    longer read this one's memory, environment or open files through /proc
-    (or attach to it). Linux only; a no-op elsewhere. ``exec`` resets it, so
-    the main process, the fork server and each query process set it."""
-    if not sys.platform.startswith("linux"):
-        return
-    try:
-        import ctypes
-
-        pr_set_dumpable = 4
-        ctypes.CDLL(None, use_errno=True).prctl(pr_set_dumpable, 0, 0, 0, 0)
-    except Exception as exc:  # pragma: no cover - libc without prctl
-        logger.warning("prctl(PR_SET_DUMPABLE) failed: %s", exc)
 
 
 def _harden(workdir: str) -> None:

@@ -70,6 +70,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useRouteId } from "@/lib/use-route-id";
+import { PageHeading } from "@/components/page-title";
 
 /** The event types a webhook takes, its categories spelled out. */
 function expand(
@@ -199,9 +200,9 @@ export function WebhookDetailPage() {
           <Webhook className="mt-1 h-6 w-6" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+              <PageHeading record>
                 {webhook.name}
-              </h1>
+              </PageHeading>
               <WebhookStatusBadge status={webhook.status} />
             </div>
             <DestinationLine

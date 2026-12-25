@@ -109,7 +109,8 @@ export const CreateSourceDtoTypeEnum = {
     Salesforce: 'SALESFORCE',
     Hubspot: 'HUBSPOT',
     Dynamics365: 'DYNAMICS_365',
-    Attio: 'ATTIO'
+    Attio: 'ATTIO',
+    SparkConnect: 'SPARK_CONNECT'
 } as const;
 export type CreateSourceDtoTypeEnum = typeof CreateSourceDtoTypeEnum[keyof typeof CreateSourceDtoTypeEnum];
 

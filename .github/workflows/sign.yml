@@ -35,6 +35,7 @@ jobs:
   sign:
     name: Sign
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write # the identity that signs
@@ -77,6 +78,7 @@ jobs:
     name: SBOM of ${{ matrix.image.name }}
     if: ${{ inputs.images != '[]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions: {}
     strategy:
       fail-fast: false
@@ -109,6 +111,7 @@ jobs:
     needs: sbom
     if: ${{ inputs.images != '[]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write # upload to the GitHub release
     strategy:
@@ -136,6 +139,7 @@ jobs:
   vex-release:
     name: Publish OpenVEX document
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write # upload to the GitHub release
 
@@ -164,6 +168,7 @@ jobs:
     needs: sbom
     if: ${{ inputs.images != '[]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write # the identity that signs

@@ -67,6 +67,7 @@ export const MeActorDtoViaEnum = {
     SqlConnection: 'sql-connection',
     InternalKey: 'internal-key',
     Agent: 'agent',
+    Workflow: 'workflow',
     None: 'none'
 } as const;
 export type MeActorDtoViaEnum = typeof MeActorDtoViaEnum[keyof typeof MeActorDtoViaEnum];

@@ -44,8 +44,8 @@ export const DOMAIN_EVENT_CATEGORIES = [
   },
   {
     id: 'inquiries',
-    title: 'Inquiries',
-    description: 'Saved questions changed, and new matches they found.',
+    title: 'Watches',
+    description: 'Watches changed, and new matches they found.',
   },
   {
     id: 'agents',
@@ -250,7 +250,7 @@ export const DOMAIN_EVENTS = [
     viewCapability: 'finding.view',
     subjectType: 'finding',
     description:
-      'Findings changed status or severity, one or in bulk (one event per change, not per finding).',
+      'Findings changed status or priority, one or in bulk (one event per change, not per finding).',
     example: {
       operation: 'POST /findings/bulk-update',
       fields: ['status', 'filters'],
@@ -356,7 +356,7 @@ export const DOMAIN_EVENTS = [
     category: 'inquiries',
     viewCapability: 'inquiry.view',
     subjectType: 'inquiry',
-    description: 'A saved question (inquiry) was added.',
+    description: 'A watch was added.',
     example: { operation: 'POST /inquiries', fields: ['name', 'query'] },
   },
   {
@@ -364,7 +364,7 @@ export const DOMAIN_EVENTS = [
     category: 'inquiries',
     viewCapability: 'inquiry.view',
     subjectType: 'inquiry',
-    description: 'A saved question was changed.',
+    description: 'A watch was changed.',
     example: { operation: 'PATCH /inquiries/:id', fields: ['query'] },
   },
   {
@@ -372,7 +372,7 @@ export const DOMAIN_EVENTS = [
     category: 'inquiries',
     viewCapability: 'inquiry.view',
     subjectType: 'inquiry',
-    description: 'A saved question was deleted.',
+    description: 'A watch was deleted.',
     example: { operation: 'DELETE /inquiries/:id', fields: [] },
   },
   {
@@ -380,7 +380,7 @@ export const DOMAIN_EVENTS = [
     category: 'inquiries',
     viewCapability: 'inquiry.view',
     subjectType: 'inquiry',
-    description: 'A standing saved question found new matches after a scan.',
+    description: 'A watch found new matches after a scan.',
     example: {
       severity: 'MEDIUM',
       title: 'New matches: Insolvency signals',

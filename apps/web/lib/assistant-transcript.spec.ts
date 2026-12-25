@@ -4,6 +4,7 @@ import {
   lineDiff,
   modelContent,
   modelHistory,
+  notebookText,
   threadTitle,
   undoRedoTargets,
   type AssistantChangeStatus,
@@ -42,6 +43,7 @@ describe("describeChange", () => {
       ],
       save: null,
       result: null,
+      workflow: null,
     });
   });
 
@@ -196,5 +198,42 @@ describe("sameState", () => {
         { fields: [{ path: "description", value: "y" }] },
       ),
     ).toBe(false);
+  });
+});
+
+describe("a workflow change", () => {
+  const change = (check: object, status: "applied" | "declined") => ({
+    id: "m1",
+    role: "assistant" as const,
+    content: "Here.",
+    change: {
+      actions: [
+        {
+          type: "set_workflow" as const,
+          cells: [{ id: "a", type: "code" as const, source: "ctx.inputs" }],
+          check,
+        },
+      ],
+      status,
+    },
+  });
+
+  it("tells the model how its test went, and shows it declined code", () => {
+    const [history] = modelHistory([
+      change({ status: "failed", note: "KeyError" }, "declined"),
+    ] as never);
+    expect(history?.content).toContain("Its test run failed: KeyError");
+    expect(history?.content).toContain("ctx.inputs");
+  });
+});
+
+describe("notebookText", () => {
+  it("reads a notebook as one text, words as comments", () => {
+    expect(
+      notebookText([
+        { type: "markdown", source: "Load\nit" },
+        { type: "code", source: "x = 1\n" },
+      ]),
+    ).toBe("# Load\n# it\n\nx = 1");
   });
 });

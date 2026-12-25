@@ -1,0 +1,366 @@
+{
+  "hero": {
+    "chips": {
+      "0": "Suwerenna platforma data governance"
+    },
+    "titleA": "Znajdź. Ustal reguły.",
+    "titleBLead": "Korzystaj",
+    "titleBHighlight": "bezpiecznie.",
+    "lede": "Classifyre łączy się bezpośrednio z twoimi bazami danych, lakehouse’ami, magazynami plików i katalogiem użytkowników. Zapytania SQL na żywo do wielu źródeł oraz tabele Gold z dbt, Databricks lub Spark zamienia w wersjonowane produkty danych z egzekwowanym kontraktem (Linux Foundation / Bitol ODPS v1.1 i ODCS v3.2) dla Power BI, Excela, SQL i agentów AI z osobistym tokenem przez MCP. Bez przepisywania pipeline’ów i bez kopiowania danych.",
+    "longer": "Dłuższa odpowiedź",
+    "ctaPrimary": "Wdróż, to open source",
+    "ctaSecondary": "Zadaj pytanie",
+    "ctaShowcase": "Zobacz demo na żywo",
+    "proofBar": {
+      "0": {
+        "label": "Licencja",
+        "value": "100% open source, Apache-2.0"
+      },
+      "1": {
+        "label": "Infrastruktura",
+        "value": "Docker, Kubernetes i OpenShift"
+      },
+      "2": {
+        "label": "Środowisko danych",
+        "value": "41 konektorów + SDK Python · Bez kopiowania"
+      },
+      "3": {
+        "label": "Otwarte standardy",
+        "value": "LF / Bitol ODPS v1.1 · ODCS v3.2"
+      }
+    }
+  },
+  "opening": {
+    "what": "Data governance open source.",
+    "where": "Na twoich serwerach.",
+    "find": {
+      "head": "Znajdź.",
+      "say": "Dane osobowe i sekrety, wykryte w systemach, w których naprawdę są.",
+      "label": "Niektóre systemy skanowane przez Classifyre",
+      "flags": {
+        "iban": "IBAN",
+        "email": "E-mail",
+        "secret": "Klucz API"
+      }
+    },
+    "govern": {
+      "head": "Ustal reguły.",
+      "say": "Właściciele, kontrakty i maski, zapakowane w produkty danych.",
+      "tinAlt": "Puszka z etykietą „Produkt danych”, ze wskazanym właścicielem, kontraktem i pieczęcią „Certyfikowany”",
+      "fyreAlt": "Mr. Fyre, śledczy Classifyre, pilnuje puszki"
+    },
+    "use": {
+      "head": "Korzystaj bezpiecznie.",
+      "say": "SQL, narzędzia BI i agenci AI. Każdy widzi tylko swoją część.",
+      "label": "Wybierz, kto czyta dane klientów",
+      "columns": {
+        "0": "Nazwisko",
+        "1": "IBAN",
+        "2": "Przychód"
+      },
+      "readers": {
+        "analyst": {
+          "tool": "Power BI",
+          "who": "Lena, analityka",
+          "ask": "Najwięksi klienci",
+          "log": "W logu: Lena, odczyt klientów w Power BI."
+        },
+        "finance": {
+          "tool": "SQL",
+          "who": "Tom, finanse",
+          "ask": "SELECT nazwisko, iban, przychod\nFROM products.sprzedaz.klienci;",
+          "log": "W logu: Tom, odczyt klientów w SQL."
+        },
+        "agent": {
+          "tool": "AI przez MCP",
+          "who": "Claude, dla Leny",
+          "ask": "Kim są nasi trzej najwięksi klienci?",
+          "log": "W logu: Claude, odczyt klientów dla Leny."
+        }
+      }
+    }
+  },
+  "sheet": {
+    "readAs": "Zobacz jako",
+    "personas": {
+      "analyst": "Analityk regionalny",
+      "steward": "Data steward, finanse",
+      "admin": "Administrator platformy"
+    },
+    "notes": {
+      "analyst": "Filtr wierszy ogranicza wyniki do Krakowa. Kolumny z danymi osobowymi są maskowane w chwili zapytania, a kolumna z tokenem jest ukryta.",
+      "steward": "Czasowe uprawnienie do odczytu bez masek, ważne do 30 czerwca. Każde zapytanie trafia do logu audytowego.",
+      "admin": "Pełny dostęp do infrastruktury i wszystkich wierszy, ale dane osobowe domyślnie pozostają zamaskowane."
+    },
+    "rowFilter": "filtr wierszy · city = 'Kraków'",
+    "hidden": "1 ukryta kolumna",
+    "tags": {
+      "name": "Osoba · 0,97",
+      "iban": "IBAN · 0,99",
+      "email": "E-mail · 0,98",
+      "token": "Sekret · 0,96"
+    },
+    "masks": {
+      "redact": "zaczernione",
+      "partial": "ostatnie cztery",
+      "hash": "hash",
+      "hidden": "ukryte"
+    },
+    "replay": "Powtórz"
+  },
+  "spotlight": {
+    "lede": "Jeden katalog z wyszukiwarką, w którym analitycy, inżynierowie danych i asystenci AI znajdują certyfikowane metryki, zbudowane na żywo w SQL albo zmaterializowane w dbt, Databricks lub Spark.",
+    "points": {
+      "0": "Jeden adres SQL pod kontrolą reguł (products.<slug>.<port>) dla tabel z Live SQL i tabel zbudowanych poza Classifyre.",
+      "1": "Stan na żywo, wykresy użycia z 30 dni, ostrzeżenia o wycofaniu i znaczki „Certyfikowany”, które same pilnują swojej ważności.",
+      "2": "Natywne manifesty Bitol ODPS v1.1 + ODCS v3.2 i kontekst czytelny dla AI, gotowy na MCP."
+    },
+    "ctaPrimary": "Poznaj produkty danych",
+    "ctaDocs": "Czytaj dokumentację",
+    "badges": {
+      "0": "Certyfikowany",
+      "1": "Spoza Classifyre",
+      "2": "Sprawny",
+      "3": "ODPS v1.1"
+    },
+    "imageAlt": "Katalog produktów danych Classifyre: Regional Revenue (certyfikowany, sprawny, v2.0.0), Daily Revenue Mart (zbudowany poza Classifyre, promowany), EU Retention Cohort (zaproponowany) i Legacy Regional Pipeline z ostrzeżeniem o wycofaniu",
+    "caption": "Produkty danych z Live SQL i zbudowane poza Classifyre obok siebie, pod tymi samymi regułami: ze znaczkami zaufania, stanem na żywo, trendami użycia i informacją o wycofaniu."
+  },
+  "tin": {
+    "title": "Każdy zbiór danych ma swoją etykietę.",
+    "lede": "Produkt danych to zbiór danych z właścicielem, kontraktem i regułami, które naprawdę działają. Obróć puszkę i przeczytaj.",
+    "canvasLabel": "Puszka z etykietą na wszystkich czterech stronach. Przeciągnij, aby ją obrócić.",
+    "hint": "Przeciągnij, aby obrócić",
+    "seal": "Certyfikowany",
+    "sides": {
+      "0": {
+        "choose": "Co jest w środku?",
+        "say": "Maski idą razem z kolumnami. Nikt dalej nie może ich poluzować.",
+        "rows": {
+          "0": {
+            "key": "Nazwisko",
+            "value": "zaczernione"
+          },
+          "1": {
+            "key": "IBAN",
+            "value": "ostatnie cztery"
+          },
+          "2": {
+            "key": "E-mail",
+            "value": "hash"
+          },
+          "3": {
+            "key": "Przychód",
+            "value": "jawne"
+          },
+          "4": {
+            "key": "PESEL",
+            "value": "zablokowane"
+          }
+        }
+      },
+      "1": {
+        "choose": "Kto za niego odpowiada?",
+        "say": "Konkretna osoba, a testy działają według harmonogramu. Gdy dane przestają być aktualne, pieczęć znika sama.",
+        "rows": {
+          "0": {
+            "key": "Właściciel",
+            "value": "Anna Müller"
+          },
+          "1": {
+            "key": "Kontrakt",
+            "value": "ODCS v3.2"
+          }
+        }
+      },
+      "2": {
+        "choose": "Kto może go otworzyć?",
+        "say": "Uprawnienia mają grupy z twojego katalogu użytkowników. Dostęp może wygasać z konkretną datą.",
+        "rows": {
+          "0": {
+            "key": "Analitycy",
+            "value": "z maskami"
+          },
+          "1": {
+            "key": "Finanse",
+            "value": "jawnie"
+          },
+          "2": {
+            "key": "Agenci AI",
+            "value": "jak osoba, która pyta"
+          },
+          "3": {
+            "key": "Pozostali",
+            "value": "najpierw wniosek"
+          }
+        }
+      },
+      "3": {
+        "choose": "Dokąd trafia?",
+        "say": "Jeden adres dla każdego narzędzia. Każdy odczyt przez SQL lub AI jest w logu.",
+        "rows": {
+          "0": {
+            "key": "Power BI",
+            "value": "na żywo"
+          },
+          "1": {
+            "key": "Excel",
+            "value": "na żywo"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "na żywo"
+          },
+          "3": {
+            "key": "Claude, ChatGPT",
+            "value": "MCP"
+          }
+        }
+      }
+    },
+    "stale": "Niech dane się zestarzeją",
+    "fresh": "Wczytaj świeże dane",
+    "staleSay": "Pieczęć zdjęta. Wróci, gdy dane znów będą aktualne.",
+    "more": "Zobacz prawdziwy katalog",
+    "fyreAlt": "Mr. Fyre pochyla się i wskazuje etykietę"
+  },
+  "readers": {
+    "readers": {
+      "masked": {
+        "name": "Lena · analityka BI (UE)",
+        "role": "Z maskami · wszystkie regiony"
+      },
+      "clear": {
+        "name": "Tom · data steward, finanse",
+        "role": "Dostęp bez masek"
+      }
+    },
+    "rowsLabel": {
+      "one": "1 wiersz",
+      "other": "Wiersze: {{n}}"
+    },
+    "variants": {
+      "0": {
+        "label": "SELECT",
+        "note": "To samo zapytanie, inne uprawnienia. Lena widzi zaczernione nazwiska i ostatnie cztery znaki numeru IBAN, a Tom pełne wartości dzięki uprawnieniu na czas określony."
+      },
+      "1": {
+        "label": "WHERE",
+        "note": "Filtr na pełnym numerze IBAN zwraca Lenie zero wierszy. Maskowanie działa wewnątrz zapytania, więc wartości nie da się odgadnąć filtrami."
+      },
+      "2": {
+        "label": "JOIN",
+        "note": "Ten sam e-mail daje zawsze ten sam hash, więc tabele nadal łączą się poprawnie. Lena analizuje liczbę zgłoszeń, nie widząc adresów klientów."
+      },
+      "3": {
+        "label": "GROUP BY",
+        "note": "Agregacje i zliczanie unikalnych wartości działają na zamaskowanych kolumnach. Analizy pozostają dokładne, a tożsamość chroniona."
+      }
+    },
+    "caption": "Administratorzy domyślnie nie widzą niezamaskowanych wartości. Dostęp bez masek może mieć datę końcową, a każdy odczyt tabeli przez SQL trafia do logu.",
+    "link": "Jak działa maskowanie"
+  },
+  "faq": {
+    "title": "Najczęstsze pytania od IT i od biznesu.",
+    "items": {
+      "0": {
+        "q": "Czym jest Classifyre?",
+        "a": "Classifyre to oprogramowanie open source do data governance (Apache-2.0), które uruchamiasz na własnych serwerach z Dockerem, Kubernetes lub OpenShift. Skanuje bazy danych, lakehouse’y, magazyny plików i aplikacje biznesowe w poszukiwaniu danych osobowych i sekretów, maskuje wrażliwe kolumny w trakcie zapytania, pakuje tabele w produkty danych z właścicielem i kontraktem oraz zapisuje każdy odczyt w logu. Ludzie nadal używają Power BI, Excela lub SQL, a asystenci AI łączą się przez MCP."
+      },
+      "1": {
+        "q": "Czy możemy podłączyć do danych Claude, ChatGPT lub własnego agenta AI?",
+        "a": "Tak. Classifyre ma serwer MCP, więc Claude, ChatGPT, Copilot, Cursor i inne klienty MCP łączą się osobistym tokenem. Asystent ma wtedy uprawnienia osoby, która utworzyła token: te same tabele, te same wiersze, te same maski, a jego odczyty są w logu. Możesz też budować w Classifyre własnych agentów, opisać im zadanie zwykłym językiem i dla każdego obszaru zdecydować, czy mogą działać, czy tylko proponować. Działają na Claude, Gemini, OpenAI lub modelu, który utrzymujesz u siebie.",
+        "linkLabel": "Jak agenci zatwierdzają rutynowe wnioski"
+      },
+      "2": {
+        "q": "Czym Classifyre różni się od zamkniętych narzędzi, takich jak Microsoft Purview, Immuta czy Unity Catalog?",
+        "a": "Zamknięte platformy wiążą data governance z jedną chmurą (jak Unity Catalog z Databricks czy Microsoft Fabric z OneLake) albo wymagają drogich licencji i zależności od SaaS. Co ważne, Microsoft Purview Data Governance (Unified Catalog i Data Map) kończy działanie 12 listopada 2027, a nowe konta są już zablokowane (Microsoft 365 Security/Compliance pozostaje bez zmian). Firmy z hybrydowym SQL Server i Power BI szukają więc wyjścia bez Fabric. Classifyre jest w 100% open source na licencji Apache-2.0, działa w twojej infrastrukturze z 41 wbudowanymi konektorami i SDK Python do własnych (42 typy źródeł) i łączy w jednej przejrzystej platformie wykrywanie, maskowanie w chwili zapytania, dostęp przez SQL i BI, produkty danych Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2, MCP z osobistym tokenem i log audytowy.",
+        "linkLabel": "Porównaj z Microsoft Purview"
+      },
+      "3": {
+        "q": "Czy Classifyre zastępuje nasze pipeline’y ETL, IAM lub narzędzia BI?",
+        "a": "Nie. Classifyre integruje się z tym, co już masz. Zostają zadania ETL, modele dbt, dostawca tożsamości (Entra ID, Active Directory, Okta, OIDC/SAML) i narzędzia BI (Power BI, Excel, Tableau). Classifyre jest wspólną warstwą data governance i dostępu ponad nimi."
+      },
+      "4": {
+        "q": "Jak działa maskowanie kolumn i zabezpieczenia na poziomie wierszy dla różnych grup?",
+        "a": "Uprawnienia zawsze wynikają z grup w twoim katalogu użytkowników. W każdej tabeli źródłowej i w każdym produkcie danych możesz ograniczyć wiersze widoczne dla grupy (np. do jednego regionu lub działu), maskować wrażliwe kolumny (zaczernienie, ostatnie cztery znaki, pseudonimizacja hashem, puste, ukryte) i całkowicie zablokować pola Zastrzeżone w SQL i lineage. Różne grupy, które odpytują tę samą tabelę lub produkt danych, automatycznie dostają różne wiersze i poziomy maskowania, a administratorzy obszaru roboczego domyślnie nie widzą jawnych danych osobowych."
+      },
+      "5": {
+        "q": "Jak zespoły proponują, budują i publikują produkty danych?",
+        "a": "Produkt danych może zaproponować każdy: na wizualnej kanwie (widać nazwy kolumn, ale nie surowe wiersze) lub przez MCP. Zespół publikujący przejmuje propozycję i łączy do 8 źródeł na żywo w SQL, z pomocą czatu AI na kanwie, albo podpina istniejącą tabelę Gold zbudowaną w dbt, Databricks, Spark lub Airflow, z jawną listą kolumn i automatycznym lineage na 5 kroków. Właściciele tabel źródłowych zatwierdzają użycie na czas określony (albo zostawiają bezpieczne użycie z maskami agentowi, który zatwierdza rutynę). Maski ze źródła przechodzą dalej jako minimum, którego nie da się obniżyć, niezgodne zmiany w v2 działają równolegle aż do promocji, a każdy produkt danych można wyeksportować jako Bitol ODPS v1.1 + ODCS v3.2.",
+        "linkLabel": "Poznaj produkty danych"
+      },
+      "6": {
+        "q": "Jakie detektory są w zestawie i czy wykryjemy dane specyficzne dla naszej firmy?",
+        "a": "Classifyre ma gotowe detektory danych osobowych (w tym identyfikatorów z UE, USA i międzynarodowych) oraz sekretów. Oprócz nich możesz tworzyć własne detektory biznesowe: od szybkich wyrażeń regularnych i testów w Pythonie, przez lekkie modele AI zero-shot do ekstrakcji i klasyfikacji działające na CPU, po modele decyzyjne i prywatne LLM."
+      },
+      "7": {
+        "q": "Jak zespoły podłączają Power BI, Excela, SQL i narzędzia ODBC?",
+        "a": "Classifyre udostępnia endpoint zgodny z PostgreSQL, z szyfrowaniem TLS. Każdy tworzy własne, wygasające i odwoływalne połączenie dla Power BI, Excela, Tableau, DBeaver lub dowolnego narzędzia ODBC/JDBC, więc wspólne hasła do bazy znikają. Każde zapytanie stosuje filtry wierszy i maski kolumn tej osoby, a odczyt trafia do logu z nazwą narzędzia."
+      },
+      "8": {
+        "q": "Czy jest osobna edycja Enterprise, czy naprawdę wszystko jest open source?",
+        "a": "Wszystko jest open source na licencji Apache-2.0: SSO, role, filtry wierszy, dynamiczne maskowanie, brama SQL/BI, produkty danych z Live SQL i zewnętrzne, eksport i import Bitol ODPS v1.1 i ODCS v3.2, log audytowy i chart Helm. Nie chowamy funkcji bezpieczeństwa w edycji enterprise i nie oferujemy SaaS dla wielu tenantów. Uruchamiasz całość samodzielnie, z własnym zespołem lub integratorem, z którym już pracujesz."
+      },
+      "9": {
+        "q": "Gdzie działa Classifyre? Czy dane opuszczają nasze środowisko?",
+        "a": "Classifyre działa w całości w twojej infrastrukturze: lokalnie w Dockerze do testów, a produkcyjnie na Kubernetes i OpenShift, on-premises, w prywatnym centrum danych albo na twoim koncie AWS, Azure lub Google Cloud. Jeśli podłączysz opcjonalną zewnętrzną usługę AI, to, co do niej wyślesz, opuści twoje środowisko. Możliwe są też wdrożenia offline i całkowicie odcięte od sieci."
+      },
+      "10": {
+        "q": "Jak Classifyre wypada na tle Delta Sharing lub OpenSharing?",
+        "a": "Delta Sharing i OpenSharing wydają podpisane adresy URL lub tymczasowe dane dostępowe do magazynu, aby zewnętrzne zadania Spark lub Python pobierały pliki Parquet bezpośrednio z magazynu obiektowego, a za obliczenia płaci odbiorca. Sprawdza się to przy transferach wielu terabajtów, ale protokół nie zna filtrów wierszy ani maskowania kolumn (Databricks odmawia bezpośredniego udostępniania tabel z maskami lub filtrami wierszy), a self-hosted serwer referencyjny OpenSharing jest na wczesnym etapie i obsługuje tylko Delta. Classifyre stoi na drodze zapytania: czyta na miejscu, bez kopiowania, Delta, Iceberg, Parquet, tabele Delta z Databricks, PostgreSQL, MySQL, SQL Server i systemy CRM, w każdym zapytaniu i produkcie danych automatycznie maskuje dane osobowe i stosuje filtry wierszy, które w razie błędu blokują dostęp, obsługuje przez TLS Power BI, Excela, Tableau, ODBC i agentów AI przez MCP oraz zapisuje każdy odczyt tabeli przez SQL. W 100% Apache-2.0 i self-hosted. Oba rozwiązania mogą też działać razem: od wersji 0.9.23 Classifyre czyta udziały Delta Sharing jako źródło, więc odbiorca może je przeskanować pod kątem danych osobowych, zamaskować i odpytywać według własnych reguł."
+      },
+      "11": {
+        "q": "Czy data governance nadąży, gdy mamy setki produktów danych i wniosków od AI?",
+        "a": "Classifyre zastępuje ręczne kolejki zgłoszeń prostym podziałem: agent zatwierdza rutynę, człowiek decyduje o wyjątkach. Osobiste automatyczne agenty działają wyłącznie w granicach bieżących uprawnień swojego właściciela. Mogą zatwierdzać rutynowe wnioski o dostęp z maskami i bezpieczne wnioski o zgodę właściciela na użycie zamaskowanych danych w produkcie danych, bo maski i filtry wierszy egzekwuje silnik DuckDB. Wnioski o dane jawne lub Zastrzeżone trafiają do człowieka, który jest właścicielem. Gdy ktoś proponuje produkt danych, agenci najpierw sprawdzają istniejące certyfikowane produkty, żeby zespoły korzystały z działających portów zamiast mnożyć kopie. Gdy źródło przestaje działać lub reguła jakości ODCS nie jest spełniona, agenci robią triage, który niczego nie zmienia: ustalają zależne produkty danych i umieszczają podsumowanie na dashboardzie. Zaczynają w trybie próbnym tylko do odczytu, każde działanie zapisują w logu w kanale Agent i nigdy nie zapisują do źródłowych baz danych."
+      }
+    }
+  },
+  "incident": {
+    "metaTitle": "Reakcja na wyciek danych, open source",
+    "metaDescription": "Gdy wyciekną dane osobowe lub dane logowania: wykrycia od najważniejszych, odciski plików w wielu systemach, sprawy z dowodami i przejrzysty automatyczny triage.",
+    "breadcrumb": "Reakcja na incydenty",
+    "chip": "Zastosowanie · Reakcja na incydenty",
+    "titleLead": "Wyciek danych wrażliwych?",
+    "titleHighlight": "Szybko ustal źródło.",
+    "lede": "Codzienne data governance zapobiega większości wycieków. Gdy jednak eksport klientów wyjdzie e-mailem albo klucz API trafi do wspólnego repozytorium, silnik wykrywania Classifyre wspiera uporządkowaną reakcję: stałe obserwacje, odciski duplikatów w wielu systemach, sprawy oparte na dowodach i przejrzysty triage.",
+    "ctaPrimary": "Zobacz sprawę na żywo",
+    "ctaSecondary": "Czytaj akta spraw",
+    "points": {
+      "marker": "Możliwości",
+      "title": "Od pierwszego alertu do wniosku, który się obroni.",
+      "items": {
+        "0": {
+          "body": "Zapisane zapytania (np. „dane osobowe poza organizacją”), które po każdym skanie same pokazują pasujące wykrycia."
+        },
+        "1": {
+          "title": "Odciski w wielu systemach",
+          "body": "Deterministyczne wyszukiwanie duplikatów i prawie identycznych plików, które łączy plik z wycieku z jego wewnętrznym źródłem."
+        },
+        "2": {
+          "title": "Sprawy i dowody",
+          "body": "Uporządkowane miejsce, w którym zbierasz dowody, porównujesz możliwe wyjaśnienia i dokumentujesz drogę do wniosku."
+        },
+        "3": {
+          "title": "Autopilot pod nadzorem",
+          "body": "Automatyczni agenci, którzy między skanami aktualizują odciski i piszą robocze podsumowania spraw. Zapisują każdy krok, a kontrola zostaje po stronie człowieka."
+        }
+      },
+      "linkLabel": "Czytaj dokumentację"
+    },
+    "faq": {
+      "0": {
+        "q": "Jak reakcja na incydenty ma się do platformy data governance Classifyre?",
+        "a": "Działa na tych samych konektorach open source i tym samym silniku wykrywania. Data governance na co dzień kontroluje, kto ma dostęp do danych, a reakcja na incydenty czeka na moment, gdy detektor zgłosi nieoczekiwany wyciek lub ujawniony sekret."
+      },
+      "1": {
+        "q": "Czy Autopilot działa bez zgody człowieka?",
+        "a": "Nie. W trybie obserwacji każde działanie pozostaje propozycją, którą człowiek przyjmuje lub odrzuca, każdy krok jest w logu, a agenci w tle nigdy nie odpytują bezpośrednio wierszy tabel."
+      },
+      "2": {
+        "q": "Czy zespół bezpieczeństwa może wdrożyć samo to rozwiązanie?",
+        "a": "Tak. Podłącz repozytoria, buckety, bramy pocztowe lub wiki, włącz detektory sekretów i danych osobowych i od razu zacznij triage wykryć. Kontrolowany dostęp przez SQL i maskowanie dodasz, kiedy zechcesz."
+      }
+    }
+  }
+}

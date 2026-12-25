@@ -9,7 +9,7 @@ import { Callout, Steps } from "@site/src/components/doc-components";
 
 A [custom connector](/sources/custom-connectors/) usually reads one external
 system. But sometimes the interesting question is about what Classifyre
-**already knows**: which documents carry a high-severity finding, which sources
+**already knows**: which documents carry a high-priority finding, which sources
 hold the same invoice, which assets deserve a human look *because of what is
 next to them*. A notebook can ask those questions, and write the answers back
 onto the assets they are about — tags, links, glossary meanings — without
@@ -147,8 +147,8 @@ an augmentation owns no cohort — only your own `set_partial_coverage` does.
 
 <Callout type="warning">
   Tags are findings. A tag you write shows in findings lists, counts toward
-  severity filters and can be cited in a case, like any other finding. Pick the
-  Tag detector's severity with that in mind: you can ask for a lower severity
+  priority filters and can be cited in a case, like any other finding. Pick the
+  Tag detector's priority with that in mind: you can ask for a lower priority
   than the detector's, never a higher one.
 </Callout>
 
@@ -162,7 +162,7 @@ In the source form, **Templates** offers two starters:
 
 ### Query other sources
 
-Lists sources, detectors and assets with high-severity findings, and logs a
+Lists sources, detectors and assets with high-priority findings, and logs a
 summary. Read-only — a safe first run.
 
 ### Augment other sources

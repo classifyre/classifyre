@@ -6,6 +6,7 @@
  */
 import {
   DATA_PRODUCT_SOURCE_TYPE,
+  WORKFLOW_SOURCE_TYPE,
   QUERYABLE_SOURCE_TYPES,
   TABLE_SHAPED_ASSET_KINDS,
   isTableShaped,
@@ -80,9 +81,13 @@ describe('x-query declaration', () => {
     );
   });
 
-  it('makes exactly the declared types queryable, plus Data Products', () => {
+  it('makes exactly the declared types queryable, plus the built-in ones', () => {
     expect(new Set(QUERYABLE_SOURCE_TYPES)).toEqual(
-      new Set([...declared.keys(), DATA_PRODUCT_SOURCE_TYPE]),
+      new Set([
+        ...declared.keys(),
+        DATA_PRODUCT_SOURCE_TYPE,
+        WORKFLOW_SOURCE_TYPE,
+      ]),
     );
   });
 

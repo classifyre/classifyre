@@ -340,6 +340,49 @@ spec:
     - to:
         - podSelector: {}
 {{- end }}
+{{- if .Values.networkPolicy.cliJobs.enabled }}
+---
+# CLI Job NetworkPolicy
+# Ingress: none, nothing connects to a job.
+# Egress: everywhere (a source may be anywhere) but the blocked networks.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "%s-cli-job" (include "classifyre.fullname" . | trunc 55 | trimSuffix "-") }}
+  namespace: {{ default .Release.Namespace .Values.api.cliJobs.namespace }}
+  labels:
+    {{- include "classifyre.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: cli-job
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: cli-job
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+    # DNS, also where the cluster answers it on a blocked address
+    # (NodeLocal DNSCache listens on 169.254.20.10).
+    - ports:
+        {{- include "classifyre.networkPolicy.dnsPorts" . | nindent 8 }}
+    # Pods of this cluster: the API, and sources that run here.
+    - to:
+        - namespaceSelector: {}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            {{- with .Values.networkPolicy.cliJobs.blockedCidrs }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+        - ipBlock:
+            cidr: ::/0
+            {{- with .Values.networkPolicy.cliJobs.blockedCidrsV6 }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+{{- end }}
 {{- if eq .Values.postgres.mode "embedded" }}
 ---
 # Embedded PostgreSQL NetworkPolicy

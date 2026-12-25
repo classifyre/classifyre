@@ -118,7 +118,7 @@
         "0": {
           "title": "Basta approvazioni a raffica, grazie al mascheramento deterministico",
           "body": "Se i data steward devono esaminare a mano ogni richiesta di routine, finiscono per approvare senza guardare, mentre gli analisti aspettano giorni ed esportano CSV di nascosto. Classifyre applica le maschere di colonna (hash, ultime quattro, contenuto rimosso, nascosto) e i filtri di riga dentro il motore di query DuckDB: le richieste mascherate di routine si possono quindi approvare in automatico senza rischi, e le persone esaminano solo le eccezioni non mascherate o Restricted.",
-          "linkLabel": "Documentazione sugli agenti automatici"
+          "linkLabel": "Documentazione sugli agenti automatizzati"
         },
         "1": {
           "title": "Prima cerca, poi crea: basta dataset che si moltiplicano",
@@ -150,8 +150,8 @@
             "caption": "Procedi per gradi: verifica le regole in simulazione (nessuna modifica), poi passa a un’esecuzione in modalità Leggi e segnala, con i casi raccolti in Dashboard → In attesa di te, e infine consenti l’azione solo nelle aree che scegli tu."
           }
         },
-        "note": "Verificato live su Classifyre v0.10.x con le tabelle PostgreSQL e S3 di Lakehouse Lab, con esecuzioni reali di agenti automatici: approvazione degli accessi, triage per il riuso dei data product, errori di qualità ODCS e ripristino di scansioni fallite.",
-        "linkLabel": "Leggi la guida agli agenti automatici"
+        "note": "Verificato live su Classifyre v0.10.x con le tabelle PostgreSQL e S3 di Lakehouse Lab, con esecuzioni reali di agenti automatizzati: approvazione degli accessi, triage per il riuso dei data product, errori di qualità ODCS e ripristino di scansioni fallite.",
+        "linkLabel": "Leggi la guida agli agenti automatizzati"
       },
       "detail": {
         "title": "Come funziona in pratica l’introduzione per gradi",
@@ -164,7 +164,7 @@
       },
       "notDo": {
         "title": "Cosa non fanno gli agenti di governance di Classifyre",
-        "body": "Limiti dichiarati contano più dell’entusiasmo per l’AI. Gli agenti automatici non scrivono mai nei tuoi database sorgente, non ne modificano le righe e non le «riparano»: lavorano solo dentro il livello di governance, dataset e scansioni di Classifyre. Non possono approvare in automatico l’accesso non mascherato alle colonne Restricted (i valori Restricted in chiaro li vedono solo gli owner e i data steward di una tabella o di una sorgente; owner e data steward vedono sempre i valori in chiaro degli asset che governano). Classifyre registra nel log ogni lettura di tabella via SQL, non ogni pagina aperta nell’interfaccia. Se colleghi un provider LLM esterno per gli agenti, i prompt e i risultati degli strumenti inviati a quel provider escono dalla tua rete: se ogni token deve restare on-premise, collega un modello compatibile con OpenAI in locale o nel tuo VPC. Al momento Classifyre non ha certificazioni SOC 2 o ISO 27001."
+        "body": "Limiti dichiarati contano più dell’entusiasmo per l’AI. Gli agenti automatizzati non scrivono mai nei tuoi database sorgente, non ne modificano le righe e non le «riparano»: lavorano solo dentro il livello di governance, dataset e scansioni di Classifyre. Non possono approvare in automatico l’accesso non mascherato alle colonne Restricted (i valori Restricted in chiaro li vedono solo gli owner e i data steward di una tabella o di una sorgente; owner e data steward vedono sempre i valori in chiaro degli asset che governano). Classifyre registra nel log ogni lettura di tabella via SQL, non ogni pagina aperta nell’interfaccia. Se colleghi un provider LLM esterno per gli agenti, i prompt e i risultati degli strumenti inviati a quel provider escono dalla tua rete: se ogni token deve restare on-premise, collega un modello compatibile con OpenAI in locale o nel tuo VPC. Al momento Classifyre non ha certificazioni SOC 2 o ISO 27001."
       },
       "faq": {
         "0": {
@@ -172,7 +172,7 @@
           "a": "I cataloghi di metadati passivi non stanno nel percorso della query: approvare un ticket lì dipende comunque da script separati o da autorizzazioni date a mano nel database. Classifyre applica le maschere di colonna (contenuto rimosso, ultime quattro, hash, vuoto, nascosto) e i filtri di riga, che in caso di errore bloccano l’accesso, dentro il suo motore di query DuckDB: nel workbench SQL, nelle connessioni BI, nei data product e via MCP. Così nemmeno un’autorizzazione mascherata approvata in automatico può rivelare dati personali grezzi o valori Restricted."
         },
         "1": {
-          "q": "Un agente automatico può ottenere più privilegi o continuare ad agire quando qualcuno lascia il team?",
+          "q": "Un agente automatizzato può ottenere più privilegi o continuare ad agire quando qualcuno lascia il team?",
           "a": "No. Ogni agente appartiene solo alla persona che ha eseguito l’accesso e lo ha creato (nemmeno un admin del workspace può creare o modificare un agente che agisce al posto di altri). A ogni esecuzione Classifyre verifica i ruoli IAM attuali dell’owner e gli asset di cui è responsabile: se perde il ruolo Agent author, lascia un gruppo o non è più owner di una tabella, il suo agente si ferma subito. Le operazioni distruttive, come eliminare sorgenti o svuotare i rilevamenti, sono bloccate del tutto."
         },
         "2": {

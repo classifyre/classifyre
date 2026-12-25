@@ -1,3 +1,5 @@
+import { WORKFLOW_CHANGE_TOOLS } from '../workflows/workflow-mcp-names';
+
 /** Per-namespace pg-boss queue executing event-triggered automated agents. */
 export const AGENTS_EXECUTE_QUEUE = 'agents.execute';
 
@@ -26,4 +28,6 @@ export const AGENT_HARD_BLOCKED_TOOLS = new Set<string>([
   'purge_source_assets',
   'delete_custom_detector',
   'delete_inquiry',
+  // Code that runs with the owner's rights, with nobody there to look at it.
+  ...WORKFLOW_CHANGE_TOOLS,
 ]);

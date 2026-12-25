@@ -576,6 +576,9 @@ def test_lockdown_opens_only_http_directories_a_binding_names() -> None:
         def local_paths(self) -> list[str]:
             return []
 
+        def local_files(self) -> list[str]:
+            return []
+
         def close(self) -> None:
             return None
 

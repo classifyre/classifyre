@@ -6,6 +6,9 @@ import { QueryRunService } from './data-query/query-run.service';
 import { DataProductsService } from './data-products/data-products.service';
 import { InputSuggestionsService } from './data-products/input-suggestions.service';
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
+// Value import: the @Optional() injection resolves from emitted metadata.
+import { WorkflowAgentService } from './workflows/workflow-agent.service';
+import { registerWorkflowMcpTools } from './workflows/workflows-mcp-tools';
 import { describeCondition, rowFilterAsSeen } from './data-query/row-filters';
 import {
   CLS_CAPABILITIES,
@@ -46,6 +49,7 @@ import {
 } from './identity/source-config-access';
 import type { Capability } from './identity/capabilities';
 import {
+  isMcpToolRecorded,
   mcpToolCapability,
   mcpToolEntity,
 } from './identity/mcp-tool-capabilities';
@@ -510,6 +514,7 @@ export class McpServerFactoryService {
     @Optional() private readonly accessRequests?: AccessRequestsService,
     @Optional() private readonly dataProducts?: DataProductsService,
     @Optional() private readonly inputSuggestions?: InputSuggestionsService,
+    @Optional() private readonly workflowAgent?: WorkflowAgentService,
   ) {}
 
   /**
@@ -570,15 +575,16 @@ export class McpServerFactoryService {
       }
     }
     if (this.auditTrail) {
-      this.recordChanges(server, this.auditTrail);
+      this.recordCalls(server, this.auditTrail);
     }
 
     return server;
   }
 
-  /** Record every successful call of a tool that changes something in the
-   * workspace audit trail, like the REST audit interceptor does for routes. */
-  private recordChanges(server: McpServer, audit: AuditTrailService): void {
+  /** Record every successful call of a tool that changes something, and of
+   * the groups whose reads count too, in the workspace audit trail, like the
+   * REST audit interceptor does for routes. */
+  private recordCalls(server: McpServer, audit: AuditTrailService): void {
     const registered = (
       server as unknown as {
         _registeredTools: Record<
@@ -596,7 +602,7 @@ export class McpServerFactoryService {
         name,
         tool.annotations?.readOnlyHint,
       );
-      if (!capability || capability.endsWith('.view')) continue;
+      if (!capability || !isMcpToolRecorded(name, capability)) continue;
       const handler = tool.handler;
       tool.handler = async (...params: unknown[]) => {
         const result = await handler(...params);
@@ -916,6 +922,12 @@ export class McpServerFactoryService {
       suggestions: this.inputSuggestions,
       catalog: this.queryCatalog,
     });
+
+    registerWorkflowMcpTools(
+      server as unknown as Parameters<typeof registerWorkflowMcpTools>[0],
+      this.workflowAgent,
+      requirePerson,
+    );
   }
 
   private registerAccessRequestTools(server: McpServerCompat) {
@@ -3921,7 +3933,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_inquiries',
       {
-        title: 'List Inquiries',
+        title: 'List Watches',
         description:
           'List saved questions (standing finding queries) with pagination and filters.',
         inputSchema: {
@@ -3945,7 +3957,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry',
       {
-        title: 'Get Inquiry',
+        title: 'Get Watch',
         description: 'Fetch a single saved question by ID.',
         inputSchema: {
           id: z.string().uuid(),
@@ -3967,7 +3979,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'create_inquiry',
       {
-        title: 'Create Inquiry',
+        title: 'Create Watch',
         description:
           'Create a saved question (a standing finding query). Matches are computed immediately.',
         inputSchema: {
@@ -3992,7 +4004,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'update_inquiry',
       {
-        title: 'Update Inquiry',
+        title: 'Update Watch',
         description:
           'Update a saved question. Matches are recomputed if any matcher field is provided.',
         inputSchema: {
@@ -4015,7 +4027,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'delete_inquiry',
       {
-        title: 'Delete Inquiry',
+        title: 'Delete Watch',
         description: 'Delete a saved question.',
         inputSchema: z.strictObject({
           id: z.string().uuid(),
@@ -4034,7 +4046,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'list_inquiry_matches',
       {
-        title: 'List Inquiry Matches',
+        title: 'List Watch Matches',
         description:
           'Findings currently matching a saved question (live query, never ' +
           "persisted). NEW means the latest completed run of the finding's " +
@@ -4064,7 +4076,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'rematch_inquiry',
       {
-        title: 'Rematch Inquiry',
+        title: 'Rematch Watch',
         description:
           'Recompute the persisted match count for a saved question on demand.',
         inputSchema: {
@@ -4083,7 +4095,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'preview_inquiry_matchers',
       {
-        title: 'Preview Inquiry Matchers',
+        title: 'Preview Watch Matchers',
         description:
           'Preview what a matcher configuration currently selects, before saving a question.',
         inputSchema: {
@@ -4100,7 +4112,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry_match_options',
       {
-        title: 'Get Inquiry Match Options',
+        title: 'Get Watch Match Options',
         description:
           'Filter options for building a question: sources, custom detectors, and distinct finding types.',
         inputSchema: {
@@ -4413,7 +4425,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'pull_case_from_inquiry',
       {
-        title: 'Pull Case From Inquiry',
+        title: 'Pull Case From Watch',
         description:
           "Pull a linked question's current matches into the case as evidence and findings.",
         inputSchema: {
@@ -4437,7 +4449,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'link_case_inquiries',
       {
-        title: 'Link Case Inquiries',
+        title: 'Link Case Watches',
         description:
           'Link additional questions to a case. Already-linked ones are ' +
           'ignored. Ids also named in autoPullInquiryIds will pull their new ' +
@@ -4879,7 +4891,7 @@ export class McpServerFactoryService {
     server.registerTool(
       'get_inquiry_timeline',
       {
-        title: 'Get Inquiry Timeline',
+        title: 'Get Watch Timeline',
         description:
           "A saved question's own history: matcher changes, and what each run " +
           "landed or retired. The durable record — a match's NEW state is " +

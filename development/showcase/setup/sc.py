@@ -27,6 +27,7 @@ KC = os.environ.get("KC_URL", "http://localhost:8280/iam")
 ORG = os.environ.get("ORG_ALIAS", "default")
 PASSWORD = os.environ.get("SHOWCASE_PASSWORD", "Showcase-Local-2026")
 KIT = Path(__file__).resolve().parent.parent
+LOOPS = KIT.parents[1] / "apps/marketing/static/blog/assets/showcase/covers"
 
 ADMIN, PLATFORM, STEWARD, SECURITY = "helena.brandt", "jakob.lindner", "miriam.adler", "stefan.reiter"
 PEOPLE = (ADMIN, PLATFORM, STEWARD, SECURITY, "clara.hofer", "nina.vogel", "oliver.grant", "markus.ebner",
@@ -304,10 +305,13 @@ class Workspace:
             "name": self.name, "description": self.description,
             "categoryIds": [ids[c] for c in self.categories],
             "externalLinks": [{"title": label, "url": url} for label, url in self.links]}
-        cover = KIT / "covers" / f"{self.slug}.png"
-        if cover.exists():
+        # The animated cover of the case page; a workspace without one gets the drawn still.
+        covers = (LOOPS / f"{self.slug}-en-loop.webp", KIT / "covers" / f"{self.slug}.png")
+        cover = next((c for c in covers if c.exists()), None)
+        if cover:
             import base64
-            body["thumbnail"] = "data:image/png;base64," + base64.b64encode(cover.read_bytes()).decode()
+            image = base64.b64encode(cover.read_bytes()).decode()
+            body["thumbnail"] = f"data:image/{cover.suffix[1:]};base64,{image}"
         found = next((n for n in root.get("namespaces") if n["slug"] == self.slug), None)
         if found:
             root.call("PATCH", f"namespaces/{found['id']}", body)

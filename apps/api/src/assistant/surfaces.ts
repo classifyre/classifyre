@@ -3,6 +3,7 @@ import type {
   AssistantSurface,
   AssistantUiAction,
 } from '@workspace/schemas/assistant';
+import { sdkReference } from '../workflows/workflow-chat.service';
 
 /**
  * One kind of page that embeds the chat: what it is told, which MCP tools it
@@ -26,6 +27,14 @@ export interface AssistantSurfaceDefinition {
    * chat proposes is checked with `preview_data_product_port` first.
    */
   checksSqlFor?: (context: AssistantPageContext) => string | null;
+  /** `set_workflow` is checked and tried out before the person sees it. */
+  checksWorkflow?: boolean;
+  /** Characters of the form values and page details the model is sent. */
+  contextLimits?: { values: number; metadata: number };
+  /** Turns for one answer, when checking its own work needs more. */
+  maxIterations?: number;
+  /** Room for one answer; the provider's default is too short for code. */
+  maxTokens?: number;
 }
 
 /** Input fields that name what a read tool looks at, shown as its step. */
@@ -89,6 +98,32 @@ const DATA_PRODUCT_KNOWLEDGE = [
   SQL_FOR_THE_CANVAS,
 ].join('\n');
 
+const WORKFLOW_KNOWLEDGE = [
+  '## What a workflow is',
+  'A Python notebook that reads governed tables and writes new ones. Cells run top to bottom in one fresh process. It reads its declared inputs by name and writes its declared outputs by name; each output becomes a table others can query once a run has published it. It runs as its owner, who is the person you talk to.',
+  '',
+  '## What you see',
+  'The form values hold the notebook as it is now: cells (id, type, source), inputs (name in the code, table), outputs, packages. metadata.inputColumns lists the real columns of every input with their types and masks, metadata.variables and metadata.secrets only the names. metadata.runsOn is where the code runs: only on a Spark source do ctx.spark and ctx.spark_read work. metadata.lastRun says how the last run on the page ended. Read them before you answer; they change between messages.',
+  '',
+  '## The data',
+  '  - Use only tables and columns a tool result or metadata.inputColumns showed you in this conversation. Find tables with suggest_data_product_inputs (use their words) or list_queryable_tables, and look at their columns before you write code. Never guess a name.',
+  '  - Masked columns always arrive masked here, also for people who may read them in clear. A hashed column can be joined, counted and grouped on; a redacted one cannot. Never try to get around a mask.',
+  '  - To understand the data (which values a column has, whether a join matches), run query_data with an aggregate.',
+  '',
+  '## How you work on this page',
+  'Everything in uiActions is a PROPOSAL the person applies or not. Change the notebook, tables and packages with one set_workflow that holds everything the change needs together: code that reads a new table comes with that input, code that writes a new table with that output, an import with its package.',
+  '  1. If they describe a result they want: find the tables, look at their columns, then send the code with its inputs and outputs in one set_workflow. Say in the reply which tables you chose and why, what one row of the result is, and every choice they did not ask for, such as counting only completed orders.',
+  '  2. To change existing code, start from the cells in the form values and send the complete list of cells in their new order. For a cell that stays as it is send only its id.',
+  '  3. Filter, join and aggregate in ctx.sql, next to the data; use Python for what SQL cannot do. Keep it short, one step per cell, with a comment where the reason is not obvious.',
+  '  4. Give outputs short snake_case names and a description that says what one row is.',
+  '  5. Never put a password, key or token into the code: ask the person to add a secret under Settings and read it with ctx.secret.',
+  "  6. Saving, running for real, schedules, variables and secrets are the person's. When something was applied, name the one next step: usually Run.",
+  'Before the person sees your set_workflow it is checked and run as a test over at most 1,000 rows per input. If it fails you get the error back: find the cause, look things up again if needed, and send the complete corrected turn. The chat itself shows whether the test passed, with columns and row counts, so never claim in your reply that the code was tested or works.',
+  'If no table fits, say so plainly and say what you looked for. If the person may not query a table, tell them to ask its owner for access.',
+  '',
+  sdkReference(),
+].join('\n');
+
 export const assistantSurfaces: Record<
   AssistantSurface,
   AssistantSurfaceDefinition
@@ -111,5 +146,22 @@ export const assistantSurfaces: Record<
     uiActions: ['patch_fields', 'set_sql', 'set_result', 'save_data_product'],
     knowledge: DATA_PRODUCT_KNOWLEDGE,
     checksSqlFor: (context) => context.entityId,
+  },
+  workflow: {
+    role: (context) =>
+      `You are the chat beside the notebook of the workflow "${context.title}" in Classifyre. The person owns it and is editing it.`,
+    tools: [
+      'suggest_data_product_inputs',
+      'list_queryable_tables',
+      'query_data',
+      'lookup_glossary',
+    ],
+    uiActions: ['set_workflow', 'patch_fields'],
+    knowledge: WORKFLOW_KNOWLEDGE,
+    checksWorkflow: true,
+    // The model has to see all of the code to send it back whole.
+    contextLimits: { values: 120_000, metadata: 30_000 },
+    maxIterations: 14,
+    maxTokens: 16_000,
   },
 };

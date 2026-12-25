@@ -726,7 +726,7 @@
             "items": {
               "0": "Ihre Daten über On-Premises-Datenbanken, Iceberg-/Delta-/Parquet-Lakes, Object Storage und SaaS-Systeme verteilt sind.",
               "1": "Sie 100 % Open Source (Apache-2.0), keine Nutzerlizenzen sowie volle Datensouveränität auf Kubernetes, OpenShift oder On-Premises verlangen.",
-              "2": "Sie Erkennung, eigene Detektoren, mehrstufige Maskierung, persönlichen Power-BI-/Excel-/ODBC-Zugriff und Datenprodukte in einer Plattform suchen."
+              "2": "Sie Erkennung, Custom-Detektoren, mehrstufige Maskierung, persönlichen Power-BI-/Excel-/ODBC-Zugriff und Datenprodukte in einer Plattform suchen."
             }
           }
         },
@@ -804,7 +804,7 @@
         },
         "1": {
           "q": "Was, wenn wir Snowflake oder Databricks intensiv für Notebooks nutzen?",
-          "a": "Wenn Richtlinien direkt innerhalb von Snowflake-Worksheets oder Databricks-Spark-Notebooks greifen müssen, ist Immutas nativer Pushdown genau dafür ausgelegt. Classifyre passt besser, wenn Open-Source-Governance über heterogene Quellen, On-Premises-Daten, eigene Detektoren und BI-/Datenprodukt-Zugriff benötigt wird."
+          "a": "Wenn Richtlinien direkt innerhalb von Snowflake-Worksheets oder Databricks-Spark-Notebooks greifen müssen, ist Immutas nativer Pushdown genau dafür ausgelegt. Classifyre passt besser, wenn Open-Source-Governance über heterogene Quellen, On-Premises-Daten, Custom-Detektoren und BI-/Datenprodukt-Zugriff benötigt wird."
         },
         "2": {
           "q": "Lassen sich bestehende Richtlinien aus Immuta übernehmen?",
@@ -2151,7 +2151,7 @@
         "paragraphs": {
           "0": "Jedes CRM hat eigene Feldnamen, Berechtigungen und Zugangsdaten. Verwalten Sie alle getrennt, treffen Sie dieselben Entscheidungen in jedem System neu: Ist das eine E-Mail-Adresse, wer braucht sie und für welche Region? In Classifyre halten Sie das überall auf dieselbe Weise fest: Spalte kennzeichnen, Maske wählen und einer Gruppe aus Ihrem Firmenverzeichnis Zugriff geben.",
           "1": "Maskieren Sie E-Mail-Adressen als Hash, erhält dieselbe Adresse im gesamten Arbeitsbereich denselben Hash, auch bei anderer Groß- und Kleinschreibung. So lassen sich ein Kontakt aus einem CRM und ein Kunde aus einem anderen abgleichen oder Personen nur einmal zählen, ohne dass jemand eine Adresse sieht. Abgeglichen werden Adressen, nicht Personen: Wer zwei Adressen nutzt, wird doppelt gezählt.",
-          "2": "Die Regeln legen Sie trotzdem für jede Tabelle fest, weil die Feldnamen unterschiedlich sind. Eine Zeilenregel kann in einem CRM die Region und in einem anderen die Marke verwenden. Integrierte Detektoren schlagen Kennzeichnungen vor, und für interne Codes können Sie eigene Detektoren ergänzen. Ein Steward prüft die Kennzeichnungen und ergänzt, was die Detektoren übersehen haben.",
+          "2": "Die Regeln legen Sie trotzdem für jede Tabelle fest, weil die Feldnamen unterschiedlich sind. Eine Zeilenregel kann in einem CRM die Region und in einem anderen die Marke verwenden. Integrierte Detektoren schlagen Kennzeichnungen vor, und für interne Codes können Sie Custom-Detektoren ergänzen. Ein Steward prüft die Kennzeichnungen und ergänzt, was die Detektoren übersehen haben.",
           "3": "Jedes CRM hat eigene API-Grenzen und unterstützt andere Filter. Wenn es sicher ist, gibt Classifyre einen Filter an das CRM weiter, aber nie für eine Spalte, die für die abfragende Person maskiert ist. Sonst liest es die Datensätze und filtert selbst, muss dafür aber mehr Daten lesen. Eine Abfrage kann bis zu acht Quellen nutzen, also auch eine Datenbank oder ein Lakehouse."
         }
       },

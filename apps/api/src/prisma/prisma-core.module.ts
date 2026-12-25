@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { PrismaClientManager } from './prisma-client-manager';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { NamespacePurgeService } from '../registry/namespace-purge.service';
+import { WorkspaceFilesService } from '../registry/workspace-files.service';
 import { SourceFileStorageService } from '../source-file-storage.service';
 
 /**
@@ -14,12 +15,14 @@ import { SourceFileStorageService } from '../source-file-storage.service';
 @Global()
 @Module({
   providers: [
+    WorkspaceFilesService,
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,
     SourceFileStorageService,
   ],
   exports: [
+    WorkspaceFilesService,
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,

@@ -6,6 +6,8 @@ import { JsonSchemaForm, type JsonSchemaFormHandle } from "./json-schema-form";
 import type { AugmentationEditorHandle } from "./notebook/augmentation-config";
 import { getSourceSchema, type SourceType } from "@/lib/schema-loader";
 import type { DetectorConfigInput } from "./source-scan-config";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
+import { EngineFormNotice } from "./engine-source-view";
 import type { ScheduleValue } from "./schedule-card";
 import { useTranslation } from "@/hooks/use-translation";
 import {
@@ -363,6 +365,8 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
               onRunCell={onRunCell}
               sectionRef={customSectionRef}
             />
+          ) : isEngineSourceType(sourceType) ? (
+            <EngineFormNotice />
           ) : (
             afterNameContent
           )

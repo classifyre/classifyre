@@ -357,6 +357,7 @@ describe('DataProductsService', () => {
               canQuery: true,
             },
           ],
+          published: new Map(),
         }),
       ),
     };
@@ -957,6 +958,30 @@ describe('DataProductsService', () => {
           currentVersion: '1.0.0',
         }),
       });
+    });
+
+    it('asks the owners behind a workflow result, for every column', async () => {
+      const h = createHarness({ consents: { 'asset-invoices': 'pending' } });
+      open(h, productRow());
+      const cached = await h.catalog.tables();
+      h.catalog.tables.mockResolvedValue({
+        ...cached,
+        tables: cached.tables.map((table) =>
+          table.assetId === 'asset-orders'
+            ? { ...table, sourceId: 'src-workflow' }
+            : table,
+        ),
+        published: new Map([
+          ['src-workflow', { inputs: ['asset-invoices'], rules: [] }],
+        ]),
+      });
+      const result = await h.service.publishPort(principal, 'dp-1', 'port-1');
+      expect(result).toMatchObject({
+        published: false,
+        waitingFor: ['erp.public.invoices'],
+      });
+      const usage = h.consents.evaluate.mock.calls.at(-1)?.at(-1);
+      expect((usage as Map<string, null>).get('asset-invoices')).toBe(null);
     });
 
     it('asks the owners instead, and leaves the port a draft', async () => {
@@ -2781,6 +2806,7 @@ describe('DataProductsService', () => {
     const external = (h: ReturnType<typeof createHarness>) => {
       // The target table, readable by Classifyre.
       (h.catalog.tables as jest.Mock).mockResolvedValue({
+        published: new Map(),
         sources: [{ id: 'src-erp', name: 'ERP' }],
         tables: [
           {

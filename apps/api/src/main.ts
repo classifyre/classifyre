@@ -90,7 +90,7 @@ async function bootstrap() {
     .getHttpAdapter()
     .getInstance()
     .addContentTypeParser(
-      'application/vnd.apache.arrow.stream',
+      ['application/vnd.apache.arrow.stream', 'application/octet-stream'],
       { parseAs: 'buffer' },
       (_request, body, done) => done(null, body),
     );

@@ -15,6 +15,7 @@ import {
   Res,
 } from '@nestjs/common';
 import {
+  ApiExcludeEndpoint,
   ApiExtraModels,
   ApiOkResponse,
   ApiOperation,
@@ -41,6 +42,7 @@ import {
 } from './data-query.dto';
 import { QueryCatalogService } from './query-catalog.service';
 import { SavedQueriesService } from './saved-queries.service';
+import type { UploadTarget } from '../workflows/workflow-result.store';
 import {
   EXPORT_MEDIA_TYPES,
   QueryRunService,
@@ -210,6 +212,22 @@ export class DataQueryController {
   @ApiOkResponse({ type: QueryRunDto })
   cancel(@Param('id', ParseUUIDPipe) id: string): Promise<QueryRunDto> {
     return this.runs.cancel(id);
+  }
+
+  /**
+   * Where a workflow's read puts its rows: a link for one file of the size
+   * the job names, instead of the rows themselves. Same token as the result.
+   */
+  @Post('query-runs/:id/upload')
+  @PublicRoute()
+  @ReadsOnly()
+  @ApiExcludeEndpoint()
+  upload(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Headers('x-query-run-token') token: string | undefined,
+    @Body() body: { bytes?: unknown },
+  ): Promise<UploadTarget> {
+    return this.runs.uploadTarget(id, token, body?.bytes);
   }
 
   /**

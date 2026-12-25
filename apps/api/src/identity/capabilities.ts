@@ -115,7 +115,7 @@ export const CAPABILITIES = [
   {
     id: 'finding.triage',
     scope: 'workspace',
-    description: 'Change finding status and severity, alone or in bulk.',
+    description: 'Change finding status and priority, alone or in bulk.',
   },
   {
     id: 'asset.view',
@@ -156,7 +156,23 @@ export const CAPABILITIES = [
     id: 'code.author',
     scope: 'workspace',
     description:
-      'Write and run code: custom source notebooks and code detectors.',
+      'Write and run code: custom source notebooks, code detectors and workflows.',
+  },
+  // Workflows (docs/prd/WF-workflows.md)
+  {
+    id: 'workflow.view',
+    scope: 'workspace',
+    description:
+      'See workflows, their code, and their runs. Not the rows they produce.',
+  },
+  {
+    // Running one also needs `code.author`, `data.export` and query access to
+    // its inputs, checked on every run. Only the owner edits, runs or deletes
+    // a workflow; taking it over makes someone else the owner.
+    id: 'workflow.manage',
+    scope: 'workspace',
+    description:
+      'Create workflows, change, run and delete your own, and take over somebody else’s.',
   },
   // Investigations
   {
@@ -177,12 +193,12 @@ export const CAPABILITIES = [
   {
     id: 'inquiry.view',
     scope: 'workspace',
-    description: 'Read inquiries and their matches.',
+    description: 'Read watches and their matches.',
   },
   {
     id: 'inquiry.edit',
     scope: 'workspace',
-    description: 'Create, change and delete inquiries.',
+    description: 'Create, change and delete watches.',
   },
   {
     id: 'lead.review',

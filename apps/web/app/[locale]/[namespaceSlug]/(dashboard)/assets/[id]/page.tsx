@@ -54,6 +54,7 @@ import { QualityChip } from "@/components/governance/quality-chip";
 import { ActorChip } from "@/components/actor-chip";
 import { useDataProductByPortAsset } from "@/lib/data-products";
 import { pathForPortAsset, versionPath } from "@/lib/data-product-paths";
+import { PageHeading } from "@/components/page-title";
 
 // Monaco and the results grid: client-only, loaded when the Data tab opens.
 const AssetDataTab = dynamic(
@@ -240,9 +241,9 @@ export default function AssetDetailPage() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/dashboard" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("assets.detail.notAvailable")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground">
               {error || t("assets.detail.notFound")}
             </p>
@@ -272,9 +273,9 @@ export default function AssetDetailPage() {
           <DetailBackButton fallbackHref="/dashboard" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+              <PageHeading>
                 {t("assets.detail.title")}
-              </h1>
+              </PageHeading>
               <AssetKindBadge kind={assetDetails.assetType} />
               <Badge variant="outline">{assetDetails.sourceType}</Badge>
               {governance.data && (

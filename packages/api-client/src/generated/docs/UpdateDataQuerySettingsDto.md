@@ -9,6 +9,7 @@ Name | Type
 `maxRows` | number
 `timeoutSeconds` | number
 `exportMaxRows` | number
+`workflowMaxRows` | number
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "maxRows": null,
   "timeoutSeconds": null,
   "exportMaxRows": null,
+  "workflowMaxRows": null,
 } satisfies UpdateDataQuerySettingsDto
 
 console.log(example)

@@ -523,7 +523,7 @@ def test_set_not_dumpable_closes_the_process_to_others() -> None:
     import subprocess
 
     probe = (
-        "import ctypes; from src.query.worker import set_not_dumpable; "
+        "import ctypes; from src.utils.process_secrets import set_not_dumpable; "
         "set_not_dumpable(); print(ctypes.CDLL(None).prctl(3, 0, 0, 0, 0))"  # PR_GET_DUMPABLE
     )
     out = subprocess.run(

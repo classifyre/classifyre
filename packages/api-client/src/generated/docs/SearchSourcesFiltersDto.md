@@ -9,6 +9,7 @@ Name | Type
 `search` | string
 `type` | Array&lt;string&gt;
 `status` | Array&lt;string&gt;
+`scanned` | boolean
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "search": null,
   "type": null,
   "status": null,
+  "scanned": null,
 } satisfies SearchSourcesFiltersDto
 
 console.log(example)

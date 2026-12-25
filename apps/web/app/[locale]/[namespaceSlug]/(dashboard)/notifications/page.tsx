@@ -64,6 +64,7 @@ import {
 } from "@/components/panel-card";
 import { useMe } from "@/hooks/use-me";
 import { ActorName } from "@/components/actor-chip";
+import { PageHeading } from "@/components/page-title";
 
 type ListNotificationsRequest = NonNullable<
   Parameters<
@@ -386,9 +387,9 @@ function NotificationsInbox() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <Bell className="size-7" />
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("notifications.title")}
-          </h1>
+          </PageHeading>
         </div>
       </div>
 

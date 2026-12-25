@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import DOMPurify from "dompurify";
-import {
-  Eye,
-  Pencil,
-} from "lucide-react";
-import { Button } from "@workspace/ui/components/button";
+import { Eye, Pencil } from "lucide-react";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { cn } from "@workspace/ui/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
-import { CellToolbar } from "./cell-toolbar";
+import { cellTitle } from "@/lib/notebook-outline";
+import { ToneBadge } from "@workspace/ui/components/tone-badge";
+import { CellFrame, type CellControl } from "./cell-frame";
+import { CellButton, CellToolbar } from "./cell-toolbar";
 
 export interface MarkdownCellProps {
   cellId: string;
@@ -25,9 +24,10 @@ export interface MarkdownCellProps {
   onDuplicate: () => void;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
-  onAddCodeBelow?: () => void;
-  onAddMarkdownBelow?: () => void;
   onSave: () => void;
+  /** Done writing, on to the next cell (Shift+Enter). */
+  onNext?: () => void;
+  control?: CellControl;
 }
 
 /**
@@ -158,26 +158,37 @@ export function MarkdownCell({
   onDuplicate,
   onMoveUp,
   onMoveDown,
-  onAddCodeBelow,
-  onAddMarkdownBelow,
   onSave,
+  onNext,
+  control,
 }: MarkdownCellProps) {
   const { t } = useTranslation();
   // A new, empty cell opens in edit mode -- nobody adds a markdown cell in
   // order to look at nothing.
   const [editing, setEditing] = React.useState(!source.trim());
   const rendered = React.useMemo(() => renderMarkdown(source), [source]);
+  const register = control?.registerEditor;
+  React.useEffect(() => {
+    register?.(cellId, () => setEditing(true));
+    return () => register?.(cellId, null);
+  }, [cellId, register]);
 
   return (
-    <div
-      className="rounded-md border bg-muted/20 transition-colors"
-      data-testid={`cell-${cellId}`}
+    <CellFrame
+      cellId={cellId}
+      label={t("notebook.cellLabel", {
+        index: (index ?? 0) + 1,
+        title:
+          cellTitle({ type: "markdown", source }) ?? t("notebook.addMarkdown"),
+      })}
+      control={control}
+      quiet={!editing}
     >
-      <div className="flex items-start gap-2 p-2">
+      <div className="flex items-start gap-2 p-1">
         {index != null && (
           // Prose is not executed, so this is a position, not a run counter --
           // but without it a markdown cell has no visible place in the order.
-          <span className="shrink-0 pt-2 font-mono text-[10px] text-muted-foreground">
+          <span className="shrink-0 pl-1 pt-1.5 font-mono text-[11px] text-muted-foreground">
             [{index + 1}]
           </span>
         )}
@@ -192,14 +203,24 @@ export function MarkdownCell({
                   event.preventDefault();
                   onSave();
                 }
-                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                if (event.key === "Escape") {
                   event.preventDefault();
                   setEditing(false);
+                  control?.onLeaveEditor();
+                }
+                if (
+                  (event.metaKey || event.ctrlKey || event.shiftKey) &&
+                  event.key === "Enter"
+                ) {
+                  event.preventDefault();
+                  setEditing(false);
+                  if (event.shiftKey) onNext?.();
+                  else control?.onLeaveEditor();
                 }
               }}
               autoFocus
               disabled={disabled}
-              className="min-h-24 resize-y border-0 bg-background font-mono text-sm"
+              className="field-sizing-content min-h-20 resize-y rounded-[4px] border-0 bg-background font-mono text-sm"
               data-testid={`markdown-editor-${cellId}`}
             />
           ) : (
@@ -207,9 +228,9 @@ export function MarkdownCell({
               type="button"
               onClick={() => !disabled && setEditing(true)}
               className={cn(
-                "w-full cursor-text rounded px-2 py-1 text-left text-sm",
-                "[&_h1]:mb-2 [&_h1]:text-lg [&_h1]:font-semibold",
-                "[&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold",
+                "w-full max-w-[80ch] cursor-text rounded-[4px] px-2 py-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring",
+                "[&_h1]:mb-1 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:leading-tight",
+                "[&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold",
                 "[&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold",
                 "[&_p]:mb-2 [&_p]:leading-relaxed",
                 "[&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5",
@@ -230,42 +251,35 @@ export function MarkdownCell({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-col items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6"
-            onClick={() => setEditing((value) => !value)}
-            disabled={disabled}
-            aria-label={
+        {control?.changedBy && (
+          <ToneBadge tone="changed" className="mt-1.5 shrink-0 normal-case">
+            {t("notebook.changedBy", { name: control.changedBy })}
+          </ToneBadge>
+        )}
+        <CellToolbar
+          cellId={cellId}
+          disabled={disabled}
+          deletable={deletable}
+          undeletableReason={undeletableReason}
+          onDelete={onDelete}
+          onDuplicate={onDuplicate}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
+        >
+          <CellButton
+            icon={editing ? Eye : Pencil}
+            label={
               editing
                 ? t("notebook.markdownPreview")
                 : t("notebook.markdownEdit")
             }
-            data-testid={`toggle-markdown-${cellId}`}
-          >
-            {editing ? (
-              <Eye className="h-3.5 w-3.5" />
-            ) : (
-              <Pencil className="h-3.5 w-3.5" />
-            )}
-          </Button>
-          <CellToolbar
-            cellId={cellId}
+            onClick={() => setEditing((value) => !value)}
             disabled={disabled}
-            deletable={deletable}
-            undeletableReason={undeletableReason}
-            onDelete={onDelete}
-            onDuplicate={onDuplicate}
-            onMoveUp={onMoveUp}
-            onMoveDown={onMoveDown}
-            onAddCodeBelow={onAddCodeBelow}
-            onAddMarkdownBelow={onAddMarkdownBelow}
+            data-testid={`toggle-markdown-${cellId}`}
           />
-        </div>
+        </CellToolbar>
       </div>
-    </div>
+    </CellFrame>
   );
 }
 

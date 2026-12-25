@@ -21,6 +21,7 @@ from .sources.dropbox.auth import (  # noqa: E402
     add_dropbox_auth_arguments,
     run_dropbox_auth_command,
 )
+from .utils.process_secrets import consume_request_file, protect_process  # noqa: E402
 from .utils.redaction import Redactor, redact_generic, sanitize_for_logging  # noqa: E402
 from .utils.validation import (  # noqa: E402
     RecipeValidationError,
@@ -1301,6 +1302,7 @@ def run_evaluate_file_command(args: argparse.Namespace) -> None:
         try:
             with detectors_path.open("r", encoding="utf-8") as f:
                 detectors = json.load(f)
+            consume_request_file(detectors_path)
             if not isinstance(detectors, list):
                 logger.error("Detectors file must contain a JSON array")
                 sys.exit(1)
@@ -1346,6 +1348,8 @@ def run_evaluate_file_command(args: argparse.Namespace) -> None:
 def main() -> None:
     setup_logging()
     load_local_env()
+    # Before anything can start notebook code (src/utils/process_secrets.py).
+    protect_process()
     if len(sys.argv) > 1 and sys.argv[1] == "query":
         # A query answers a person waiting in the browser: skip importing every
         # connector (list_available_sources) and telemetry start-up.
@@ -1511,6 +1515,7 @@ def main() -> None:
         sys.exit(1)
 
     recipe = load_recipe(args.recipe)
+    consume_request_file(args.recipe)
 
     # Resolve resource overrides from recipe when CLI args / env vars are not set
     recipe_resources = recipe.get("resources") or {}

@@ -3,7 +3,35 @@
   "@id": "https://github.com/classifyre/classifyre/.vex/openvex.json",
   "author": "Classifyre Team <contact@classifyre.com>",
   "role": "Maintainer",
-  "timestamp": "2026-12-15T00:00:00Z",
-  "version": 1,
-  "statements": []
+  "timestamp": "2026-12-25T17:00:00Z",
+  "version": 2,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-6653"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libxml2@2.12.7%2Bdfsg%2Breally2.9.14-2.1%2Bdeb13u3%2Bclassifyre1"
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Debian 13 has no fix. Classifyre's images ship Debian's package rebuilt with Ubuntu's patch for the same libxml2 version (stage `libxml2` in the Dockerfiles)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-60002"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/openssh-client@10.6p2-1~bpo13%2B1?epoch=1"
+        },
+        {
+          "@id": "pkg:deb/debian/openssh-common@10.6p2-1~bpo13%2B1?epoch=1"
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed upstream in OpenSSH 10.4. Classifyre's images install 10.6 from Debian's backports; Debian lists no fixed version for Debian 13 itself."
+    }
+  ]
 }

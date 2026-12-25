@@ -6,6 +6,10 @@ not a convenience: everything else in the module assumes it already ran.
 
 from __future__ import annotations
 
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from src.notebook.packages import (
@@ -29,6 +33,10 @@ from src.notebook.packages import (
         ({"name": "pandas", "version": "!=2.1.0"}, "pandas!=2.1.0"),
         ({"name": "google-cloud-storage"}, "google-cloud-storage"),
         ({"name": "ruamel.yaml"}, "ruamel.yaml"),
+        # A workflow declares them as text.
+        ("humanize", "humanize"),
+        (" humanize == 4.9 ", "humanize== 4.9"),
+        ("pandas>=2,<3", "pandas>=2,<3"),
     ],
 )
 def test_valid_packages_become_requirements(package, expected) -> None:
@@ -140,3 +148,61 @@ def test_a_missing_uv_is_a_warning_not_a_failure(monkeypatch) -> None:
     assert report.error is None
     assert report.installed is False
     assert "uv is not on PATH" in (report.skipped_reason or "")
+
+
+@pytest.fixture
+def uv(monkeypatch, tmp_path):
+    """uv, making the folder it is told to, as a package with needs of its own."""
+    calls: list[list[str]] = []
+
+    def run(command, **_kwargs):
+        calls.append(command[5:])
+        if "--target" in command:
+            info = Path(command[command.index("--target") + 1]) / "client-1.2.dist-info"
+            info.mkdir(parents=True)
+            (info / "METADATA").write_text(
+                "Metadata-Version: 2.1\nName: client\nVersion: 1.2\n"
+                "Requires-Dist: grpcio>=1.67\n"
+                "Requires-Dist: pytest; extra == 'test'\n"
+            )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr("src.notebook.packages.shutil.which", lambda _: "uv")
+    monkeypatch.setattr("src.notebook.packages.subprocess.run", run)
+    monkeypatch.setattr("src.notebook.packages.sys.prefix", str(tmp_path))
+    monkeypatch.setattr("src.notebook.packages.sys.path", list(sys.path))
+    return calls
+
+
+def test_a_version_of_the_runtime_gets_a_folder_of_its_own(uv, tmp_path) -> None:
+    folder = tmp_path / "beside" / "client-1.2"
+    report = install(["humanize"], beside="client==1.2")
+    assert report.installed and report.error is None
+    assert uv[0][0] == "--target" and uv[0][2:] == ["--no-deps", "client==1.2"]
+    # What it needs, and what the author asked for, are resolved together.
+    assert uv[1] == ["humanize", "grpcio>=1.67"]
+    assert sys.path[0] == str(folder)
+    # The next run of the same machine finds it there.
+    sys.path.remove(str(folder))
+    install([], beside="client==1.2")
+    assert uv[2:] == [["grpcio>=1.67"]]
+    assert [p.name for p in folder.parent.iterdir()] == ["client-1.2"]
+
+
+def test_nothing_is_downloaded_for_a_version_that_is_there(uv) -> None:
+    import pydantic
+
+    here = f"pydantic=={pydantic.__version__}"
+    assert install([], beside=here) == InstallReport()
+    assert uv == []
+
+
+@pytest.mark.usefixtures("uv")
+def test_a_version_that_cannot_be_had_leaves_no_folder(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(
+        "src.notebook.packages.subprocess.run",
+        lambda command, **_k: subprocess.CompletedProcess(command, 1, "", "no such version"),
+    )
+    report = install([], beside="client==9")
+    assert report.error == "no such version" and not report.installed
+    assert list((tmp_path / "beside").iterdir()) == []

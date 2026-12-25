@@ -42,6 +42,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
 import { formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import { PageHeading } from "@/components/page-title";
 
 /**
  * `/tenant/webhooks`: the tenant's webhooks the person can see, and making
@@ -111,9 +112,9 @@ export function TenantWebhooksPage() {
         <div className="flex items-center gap-3">
           <Webhook className="h-6 w-6" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+            <PageHeading>
               {t("webhooks.title")}
-            </h1>
+            </PageHeading>
             {tenant ? (
               <p className="text-sm text-muted-foreground">
                 {t("account.tenant", { name: tenant.name })}

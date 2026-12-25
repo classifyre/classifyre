@@ -785,7 +785,7 @@ function SeveritySection({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Severity is set by what was found, not by how sure the model is. Each
+        Priority is set by what was found, not by how sure the model is. Each
         rule matches an entity label, a classification task or a chosen label
         (case insensitive); the first match wins. Findings that match no rule
         are <code className="font-mono text-xs">info</code>.
@@ -821,7 +821,7 @@ function SeveritySection({
             variant="ghost"
             size="sm"
             onClick={() => onChange(rules.filter((r) => r.id !== rule.id))}
-            aria-label="Remove severity rule"
+            aria-label="Remove priority rule"
             className="h-8 w-8 p-0 text-destructive"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -1710,7 +1710,7 @@ export const PipelineDetectorEditor = React.forwardRef<
             </AiAssistedCard>
             <div className="mt-4">
               <AiAssistedCard
-                title="Severity"
+                title="Priority"
                 description={
                   badge(pipeline.severity_map.length, "rule") ??
                   "Everything is info"

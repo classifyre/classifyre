@@ -23,6 +23,8 @@ describe('NamespaceWorkerManager cold mode', () => {
     runnersInFlight: 0,
     sourcesInFlight: 0,
     planned: 0,
+    workflowRunsActive: 0,
+    workflowsPlanned: 0,
     latest: null as Date | null,
   };
 
@@ -41,6 +43,8 @@ describe('NamespaceWorkerManager cold mode', () => {
     activity.runnersInFlight = 0;
     activity.sourcesInFlight = 0;
     activity.planned = 0;
+    activity.workflowRunsActive = 0;
+    activity.workflowsPlanned = 0;
     activity.latest = null;
     stopForNamespace = jest.fn().mockResolvedValue(undefined);
     startForNamespace = jest.fn().mockResolvedValue(undefined);
@@ -99,11 +103,16 @@ describe('NamespaceWorkerManager cold mode', () => {
           return Promise.resolve(activity.planned);
         },
       },
+      workflowRun: {
+        count: () => Promise.resolve(activity.workflowRunsActive),
+      },
+      workflow: {
+        count: () => Promise.resolve(activity.workflowsPlanned),
+      },
     },
   });
 
-  const build = () => {
-    const d = deps();
+  const build = (d = deps()) => {
     const values = [
       d.registry,
       d.pgBoss,
@@ -158,6 +167,30 @@ describe('NamespaceWorkerManager cold mode', () => {
     expect(startForNamespace).toHaveBeenCalledTimes(1);
   });
 
+  it('holds one connection per namespace while it looks', async () => {
+    const d = deps();
+    let open = 0;
+    let most = 0;
+    for (const table of Object.values(d.prisma) as Record<
+      string,
+      (args: never) => Promise<unknown>
+    >[]) {
+      for (const [name, query] of Object.entries(table)) {
+        table[name] = async (args) => {
+          most = Math.max(most, ++open);
+          await new Promise((resolve) => setImmediate(resolve));
+          open -= 1;
+          return query(args);
+        };
+      }
+    }
+    const p = priv(build(d));
+    await p.start(event);
+    await p.evaluateIdle();
+    expect(stopForNamespace).toHaveBeenCalledWith('ns_abc');
+    expect(most).toBe(1);
+  });
+
   it('wakes a sleeping namespace when a scan appears', async () => {
     const manager = build();
     const p = priv(manager);
@@ -179,6 +212,8 @@ describe('NamespaceWorkerManager cold mode', () => {
       { runnersInFlight: 1 },
       { sourcesInFlight: 1 },
       { planned: 1 },
+      { workflowRunsActive: 1 },
+      { workflowsPlanned: 1 },
     ]) {
       const manager = build();
       const p = priv(manager);
@@ -187,6 +222,8 @@ describe('NamespaceWorkerManager cold mode', () => {
         runnersInFlight: 0,
         sourcesInFlight: 0,
         planned: 0,
+        workflowRunsActive: 0,
+        workflowsPlanned: 0,
         latest: new Date('2020-01-01T00:00:00Z'),
       });
       Object.assign(activity, state);
@@ -242,6 +279,12 @@ describe('NamespaceWorkerManager cold mode', () => {
         findFirst: () => Promise.reject(new Error('relation does not exist')),
       },
       source: {
+        count: () => Promise.reject(new Error('relation does not exist')),
+      },
+      workflowRun: {
+        count: () => Promise.reject(new Error('relation does not exist')),
+      },
+      workflow: {
         count: () => Promise.reject(new Error('relation does not exist')),
       },
     };

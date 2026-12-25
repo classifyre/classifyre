@@ -502,7 +502,7 @@
   "rack": {
     "label": "Einen Schritt wählen",
     "sceneLabel": "Eine abgeflossene Datei fällt in ein Stahlregal. Eine Lampe fährt eine Schublade entlang und hebt drei Kopien heraus, sie kommen als ein Fall zur abgeflossenen Datei, und ein Berichtsentwurf landet darauf.",
-    "short": "Eine Kundenliste ist draußen, oder ein Schlüssel liegt offen herum. Classifyre findet die Kopien und sammelt die Belege, und Sie entscheiden, was es bedeutet.",
+    "short": "Eine Kundenliste ist draußen, oder ein Schlüssel liegt offen herum. Classifyre findet die Kopien und sammelt die Beweismittel, und Sie entscheiden, was es bedeutet.",
     "steps": {
       "0": "Hinweis",
       "1": "Kopien",

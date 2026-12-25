@@ -151,7 +151,7 @@
       "integration": "Una integración"
     },
     "workspace": "Espacio de trabajo",
-    "severity": "Gravedad",
+    "severity": "Prioridad",
     "by": "Por",
     "yes": "Sí",
     "no": "No",

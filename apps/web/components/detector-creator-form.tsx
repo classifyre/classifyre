@@ -31,6 +31,7 @@ import {
   type DetectorKind,
 } from "@/components/detector-type-selector";
 import { TransformerExampleSelector } from "@/components/detector-example-selector";
+import { PageHeading } from "@/components/page-title";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -206,7 +207,7 @@ export function DetectorCreatorForm({
               ? (() => {
                   const labels: Record<TransformerDetectorKind, string> = {
                     text_classification:
-                      "Run a HuggingFace text-classification model. Map predicted labels to severity levels.",
+                      "Run a HuggingFace text-classification model. Map predicted labels to priority levels.",
                     image_classification:
                       "Classify images with any HuggingFace vision model. Useful for NSFW, harmful content, and custom labelling.",
                     object_detection:
@@ -233,9 +234,9 @@ export function DetectorCreatorForm({
           <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-0.5">
             {t("detectors.title")}
           </div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("detectors.addNew")}
-          </h1>
+          </PageHeading>
           <p className="text-muted-foreground mt-2 max-w-xl">{subtitle}</p>
         </div>
       )}

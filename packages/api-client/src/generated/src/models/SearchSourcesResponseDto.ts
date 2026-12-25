@@ -47,6 +47,12 @@ export interface SearchSourcesResponseDto {
      */
     total: number;
     /**
+     * Those of them that are scanned: what a bulk update or a bulk run of the same filter applies to
+     * @type {number}
+     * @memberof SearchSourcesResponseDto
+     */
+    scannedTotal: number;
+    /**
      * 
      * @type {number}
      * @memberof SearchSourcesResponseDto
@@ -72,6 +78,7 @@ export interface SearchSourcesResponseDto {
 export function instanceOfSearchSourcesResponseDto(value: object): value is SearchSourcesResponseDto {
     if (!('items' in value) || value['items'] === undefined) return false;
     if (!('total' in value) || value['total'] === undefined) return false;
+    if (!('scannedTotal' in value) || value['scannedTotal'] === undefined) return false;
     if (!('skip' in value) || value['skip'] === undefined) return false;
     if (!('limit' in value) || value['limit'] === undefined) return false;
     if (!('totals' in value) || value['totals'] === undefined) return false;
@@ -90,6 +97,7 @@ export function SearchSourcesResponseDtoFromJSONTyped(json: any, ignoreDiscrimin
         
         'items': ((json['items'] as Array<any>).map(SearchSourceItemDtoFromJSON)),
         'total': json['total'],
+        'scannedTotal': json['scannedTotal'],
         'skip': json['skip'],
         'limit': json['limit'],
         'totals': SearchSourcesTotalsDtoFromJSON(json['totals']),
@@ -109,6 +117,7 @@ export function SearchSourcesResponseDtoToJSONTyped(value?: SearchSourcesRespons
         
         'items': ((value['items'] as Array<any>).map(SearchSourceItemDtoToJSON)),
         'total': value['total'],
+        'scannedTotal': value['scannedTotal'],
         'skip': value['skip'],
         'limit': value['limit'],
         'totals': SearchSourcesTotalsDtoToJSON(value['totals']),

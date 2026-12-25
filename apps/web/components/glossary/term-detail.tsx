@@ -74,6 +74,7 @@ import { useStaticRouteParam } from "@/lib/use-route-id";
 import { ActorChip } from "@/components/actor-chip";
 import { ChangedBy } from "@/components/audit-history";
 import { useDataProducts } from "@/lib/data-products";
+import { PageHeading } from "@/components/page-title";
 
 // The canvas measures the DOM: client-only, loaded when the overview opens.
 const ExploreWorkspace = dynamic(
@@ -303,7 +304,7 @@ export default function GlossaryTermDetail() {
               ))}
             </nav>
           ) : null}
-          <h1 className="font-serif text-3xl font-black tracking-[0.02em]">{term.term}</h1>
+          <PageHeading record>{term.term}</PageHeading>
           <ChangedBy entityType="glossary" entityId={term.id} />
           <div className="flex flex-wrap items-center gap-2">
             <TermKindBadge kind={term.kind} />

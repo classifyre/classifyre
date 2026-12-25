@@ -56,7 +56,8 @@
       "preview_data_product_port": "Provar frågan",
       "lookup_glossary": "Slår upp i ordlistan",
       "check_sql": "Kontrollerar SQL-koden",
-      "other": "Arbetar"
+      "other": "Arbetar",
+      "test_run": "Testar koden"
     },
     "dataProduct": {
       "placeholder": "Fråga om den här ritytan…",
@@ -100,7 +101,27 @@
     "suggestChange": "Be om en ändring",
     "popOut": "Lossa chatten så att den flyter ovanpå sidan",
     "dock": "Docka chatten i sidan igen",
-    "move": "Flytta chatten. Piltangenterna flyttar den, Skift och piltangenterna ändrar storleken."
+    "move": "Flytta chatten. Piltangenterna flyttar den, Skift och piltangenterna ändrar storleken.",
+    "workflow": {
+      "placeholder": "Fråga om det här arbetsflödet…",
+      "empty": "Skriv vilken tabell du behöver. Jag letar upp data som du får använda, skriver koden och testar den innan jag visar den.",
+      "greeting": "Jag ser den här notebooken, tabellerna och deras kolumner. Kod som jag föreslår har alltid testats först.",
+      "mayUseSecrets": "Låt chatten testa sin kod med arbetsflödets variabler och hemligheter. Testerna kör riktig kod och kan anropa externa tjänster.",
+      "ask": {
+        "fix": "Åtgärda felet i den senaste körningen",
+        "build": "Bygg en tabell åt mig",
+        "buildPrefill": "Jag behöver en tabell med ",
+        "tables": "Vilka tabeller kan jag använda här?",
+        "explain": "Vad gör det här arbetsflödet?",
+        "check": "Leta efter fel och förenkla koden"
+      }
+    },
+    "check": {
+      "passed": "Testkörningen gick bra (högst 1 000 rader per indatatabell).",
+      "output": "{{name}}: {{rows}} rader – {{columns}}",
+      "failed": "Testkörningen misslyckades: {{note}}",
+      "skipped": "Inte testad. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Katalog över arbetsytor",
@@ -174,7 +195,7 @@
     "pausedBadge": "Pausad",
     "pausedBadgeAria": "{{name}} är pausad",
     "pauseSectionTitle": "Pausa arbetsytan",
-    "pauseSectionDescription": "En paus fryser allt i arbetsytan: inga skanningar eller körningar, inga schemalagda eller automatiska aktiviteter, inga automatiska agenter och inga dubblettkontroller. Det går fortfarande att läsa. När du återupptar fortsätter allt där det stannade.",
+    "pauseSectionDescription": "En paus fryser allt i arbetsytan: inga skanningar eller körningar, inga schemalagda eller automatiska aktiviteter, inga automatiserade agenter och inga dubblettkontroller. Det går fortfarande att läsa. När du återupptar fortsätter allt där det stannade.",
     "pauseReasonLabel": "Orsak (valfritt)",
     "pauseReasonPlaceholder": "Varför är arbetsytan pausad?",
     "pauseAction": "Pausa arbetsytan",
@@ -191,7 +212,7 @@
     "searchNoResultsTitle": "Inga arbetsytor matchar sökningen",
     "searchNoResultsDescription": "Prova ett annat namn eller rensa sökningen för att se alla arbetsytor.",
     "pausedBannerTitle": "Den här arbetsytan är pausad",
-    "pausedBannerDescription": "Skanningar, tidsscheman, automatiska agenter och dubblettkontroller är stoppade. Allt är skrivskyddat tills arbetsytan återupptas.",
+    "pausedBannerDescription": "Skanningar, tidsscheman, automatiserade agenter och dubblettkontroller är stoppade. Allt är skrivskyddat tills arbetsytan återupptas.",
     "pausedBannerReason": "Orsak: {{reason}}",
     "pausedBannerAction": "Återuppta i inställningarna",
     "allWorkspaces": "Alla arbetsytor",
@@ -270,23 +291,22 @@
     "dashboard": "Översikt",
     "explore": "Utforska",
     "findings": "Träffar",
-    "assets": "Upptäck tillgångar",
+    "assets": "Tillgångar",
     "query": "Kör frågor",
     "sources": "Källor",
     "detectors": "Egna detektorer",
     "cases": "Ärenden",
     "investigations": "Utredningar",
     "glossary": "Entiteter och ordlista",
-    "scans": "Skanningar",
     "documentation": "Dokumentation",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Insikter",
       "casework": "Utredning",
       "pipeline": "Dataflöde"
     },
     "agents": "Agenter",
-    "dataProducts": "Dataprodukter"
+    "dataProducts": "Dataprodukter",
+    "workflows": "Arbetsflöden"
   },
   "glossary": {
     "title": "Entiteter och ordlista",
@@ -631,7 +651,7 @@
       "method": "Metod",
       "via": "Via",
       "support": "Underlag",
-      "severity": "Allvarlighetsgrad",
+      "severity": "Prioritet",
       "page": "{{from}}–{{to}} av {{total}}"
     },
     "bindings": {
@@ -662,7 +682,7 @@
       "pattern": "Mönster",
       "tests": "{{count}} genererade tester",
       "existing": "Redan genererade: {{names}}",
-      "severity": "Allvarlighetsgrad",
+      "severity": "Prioritet",
       "create": "Skapa detektor",
       "created": "Detektorn har skapats och kopplats",
       "failed": "Det gick inte att skapa detektorn",
@@ -879,8 +899,8 @@
         },
         "scans": {
           "name": "Skanningshistorik",
-          "desc": "Slutförda skanningar, ögonblicksbilder av tillgångar per körning och loggfiler. Väntande och pågående skanningar hoppas över.",
-          "destructive": "Historiken över slutförda körningar tas bort permanent och går inte att återskapa. Tillgångarna förlorar länken ”senast sedd av” till körningen. Träffarna behåller den borttagna körningens ID som vanlig text."
+          "desc": "Slutförda skanningar, ögonblicksbilder av tillgångar per skanning och loggfiler. Väntande och pågående skanningar hoppas över.",
+          "destructive": "Slutförda skanningar tas bort permanent och går inte att återskapa. Tillgångarna förlorar länken ”senast sedd av” till skanningen. Träffarna behåller den borttagna skanningens ID som vanlig text."
         },
         "duplicates": {
           "name": "Dubblettdata",
@@ -927,7 +947,7 @@
         },
         "agents": {
           "label": "Agenthistorik",
-          "description": "Tidigare användningsposter och granskningsposter för automatiska agenter. Agenterna du har konfigurerat behålls.",
+          "description": "Tidigare användningsposter och granskningsposter för automatiserade agenter. Agenterna du har konfigurerat behålls.",
           "destructive": "Rensar agenternas tidigare användningsposter och granskningsposter. Konfigurerade agenter förblir aktiva."
         }
       }
@@ -966,6 +986,11 @@
     "regionHeading": "Region och format",
     "regionDesc": "Språk, klocka och tidszon för hela instansen.",
     "autopilot": {
+      "description": "Autonoma AI-agenter som sköter bevakningar och utredningsärenden efter varje skanning. Allt de gör tillskrivs AI:n och loggas fullständigt.",
+      "inquiryEnable": "Automatisk hantering av bevakningar",
+      "inquiryEnableDesc": "Efter varje skanning går AI:n igenom nya träffar, skapar eller utökar bevakningar, undviker dubbletter och säger till när det finns skäl att öppna ett ärende.",
+      "caseEnableDesc": "AI:n skapar ärenden utifrån bevakningar och driver utredningarna framåt: hypoteser, bevis, träffar, anteckningar, kopplingar och statusändringar.",
+      "caseGuidancePlaceholder": "Extra instruktioner för ärendehanteringen, t.ex. principer för prioritet, när ett ärende ska stängas, namnregler…",
       "aiBadge": "AI",
       "aiBadgeTooltip": "Utfört av Autopilot för utredningar"
     },
@@ -1187,17 +1212,10 @@
       "disabledNoS3": "Filuppladdning är avstängd eftersom ingen S3-kompatibel objektlagring är konfigurerad. Konfigurera objectStorage i din driftsättning för att slå på uppladdning.",
       "disabledLocalUnwritable": "Filuppladdning är avstängd eftersom det inte går att skriva till uppladdningskatalogen. Kontrollera behörigheterna för containerns volym eller konfigurera S3-kompatibel objektlagring."
     },
-    "totalSources": "Källor totalt",
-    "connectedSources": "Anslutna källor",
-    "healthy": "Utan fel",
-    "healthyDesc": "Källor med statusen Slutförd",
-    "errors": "Fel",
-    "errorsDesc": "Källor med statusen Fel",
     "running": "Körs",
-    "runningDesc": "Källor som körs eller väntar just nu",
     "searchPlaceholder": "Sök källor…",
     "sourceType": "Typ av källa",
-    "runnerStatus": "Körningsstatus",
+    "runnerStatus": "Skanningsstatus",
     "noSources": "Inga källor hittades",
     "noSourcesHint": "Justera filtren eller lägg till en ny källa.",
     "loading": "Läser in källor…",
@@ -1218,10 +1236,10 @@
     "columns": {
       "source": "Källa",
       "type": "Typ",
-      "runner": "Körning",
-      "lastRunStats": "Senaste körningen i siffror",
-      "lastRunStatsDesc": "Tillgångar skapade / uppdaterade · Träffar från senaste körningen",
-      "lastRun": "Senaste körning",
+      "runner": "Skanning",
+      "lastRunStats": "Senaste skanningen i siffror",
+      "lastRunStatsDesc": "Tillgångar skapade / uppdaterade · Träffar från senaste skanningen",
+      "lastRun": "Senaste skanning",
       "created": "Skapad",
       "actions": "Åtgärder"
     },
@@ -1235,7 +1253,7 @@
     "statusError": "Fel",
     "statusStopped": "Stoppad",
     "scheduleEnabled": "Tidsschema på",
-    "findingsLatestRun": "Träffar från senaste körningen",
+    "findingsLatestRun": "Träffar från senaste skanningen",
     "noChanges": "Inga ändringar",
     "never": "Aldrig",
     "updating": "Uppdaterar källor…",
@@ -1281,22 +1299,24 @@
       "sourceDetails": "Källdetaljer",
       "title": "Källdetaljer",
       "sourceDetailsDesc": "Översikt över källans drift och aktivitet.",
+      "kind": "Källa: {{type}}",
+      "workflowResults": "Resultat från ett arbetsflöde",
       "lastUpdated": "Senast uppdaterad",
       "lastScan": "Senaste skanning",
       "notScannedYet": "Inte skannad än",
       "lastScanStatus": "Status för senaste skanningen",
-      "lastRunDuration": "Senaste körningens längd",
-      "currentRun": "Aktuell körning",
-      "viewRun": "Visa körning",
-      "lastRunSummary": "Sammanfattning av senaste körningen",
+      "lastRunDuration": "Senaste skanningens längd",
+      "currentRun": "Aktuell skanning",
+      "viewRun": "Visa skanning",
+      "lastRunSummary": "Sammanfattning av senaste skanningen",
       "scheduleSection": "Tidsschema",
       "manualOnly": "Bara manuellt",
       "requiredDetails": "Obligatoriska uppgifter",
       "requiredDetailsDesc": "Grundläggande konfiguration som källan kräver.",
       "noRequiredDetails": "Det finns inga obligatoriska uppgifter.",
       "activeDetectors": "Aktiva detektorer",
-      "recentRunners": "Senaste körningar",
-      "recentRunnersDesc": "Källans tre senaste körningar.",
+      "recentRunners": "Senaste skanningar",
+      "recentRunnersDesc": "Källans tre senaste skanningar.",
       "notScannedMessage": "Källan har inte skannats än.",
       "tabOverview": "Översikt",
       "tabFindings": "Träffar",
@@ -1362,7 +1382,7 @@
       "files": "Filer och mappar",
       "filesDesc": "Vad konnektorn läser från disk",
       "packages": "Paket",
-      "packagesDesc": "Python-beroenden som installeras före körningen",
+      "packagesDesc": "Python-beroenden som installeras före skanningen",
       "variables": "Variabler och hemligheter",
       "variablesDesc": "Konfiguration som din notebook läser via namn",
       "notebook": "Notebook",
@@ -1406,23 +1426,17 @@
       "orderByDesc": "Kolumn för datumordning (identifieras automatiskt om fältet är tomt)",
       "rowsPerPage": "Rader per sida",
       "rowsPerPageDesc": "Databaser: urvalets storlek (RANDOM/LATEST) eller batchstorlek (ALL). Filer: rader per detektorsida.",
-      "hintRandom2": "Väljer slumpmässigt ut en del av objekten vid varje körning",
+      "hintRandom2": "Väljer slumpmässigt ut en del av objekten vid varje skanning",
       "hintLatest2": "Hämtar de senast ändrade objekten först",
       "hintAll2": "Skannar alla objekt – använd med försiktighet på stora källor"
     },
-    "scanWizard": {
-      "title": "Skapa ny skanning",
-      "description": "Välj en källa och kör en riktig skanning",
-      "instruction": "Välj en källa att köra. Källor som redan körs är låsta.",
-      "loading": "Läser in källor…",
-      "noSources": "Det finns inga källor.",
-      "noSourcesHint": "Lägg till en källa innan du skapar en skanning.",
-      "starting": "Startar…",
-      "runScan": "Starta skanning",
-      "selectSource": "Välj {{name}}",
-      "fullRescan": "Skanna om allt",
-      "fullRescanHint": "Bortse från skanningscachen och bearbeta alla tillgångar på nytt med alla detektorer. Långsammare och dyrare. Använd det när resultaten ska byggas om från grunden."
+    "tabs": {
+      "label": "Källor och skanningar",
+      "sourcesSub": "{{healthy}} utan fel · {{errors}} med fel · {{running}} pågår",
+      "scansSub": "{{running}} pågår · {{queued}} i kö · {{failed}} misslyckades"
     },
+    "fullRescan": "Skanna om allt",
+    "fullRescanHint": "Bortse från skanningscachen och bearbeta alla tillgångar på nytt med alla detektorer. Det är långsammare och dyrare – använd det när resultaten ska byggas upp från grunden.",
     "purgeFindings": {
       "button": "Rensa bort träffar",
       "title": "Rensa bort alla träffar?",
@@ -1453,7 +1467,25 @@
     },
     "editNoAccessTitle": "Du kan inte redigera den här källan",
     "editNoAccessDescription": "Hur en källa är konfigurerad – anslutning, urval, detektorer och kod – visas bara för personer som får ändra källor.",
-    "editNoAccessBack": "Tillbaka till källan"
+    "editNoAccessBack": "Tillbaka till källan",
+    "engine": {
+      "notScanned": "Kör kod",
+      "connection": "Anslutning",
+      "address": "Adress",
+      "version": "Spark-version",
+      "tls": "Krypterad (TLS)",
+      "cluster": "Databricks-kluster",
+      "connectionHidden": "Adressen visas för dem som får ändra källan.",
+      "withoutTls": "Anslutningen är inte krypterad: den som kommer åt nätverkstrafiken kan läsa raderna som skickas till Spark. Utan TLS nekas token.",
+      "workflows": "Arbetsflöden som körs på den",
+      "noWorkflows": "Inga än. Välj den här källan under ”Körs på” i ett arbetsflöde.",
+      "accessTitle": "Vem som får köra arbetsflöden på den",
+      "accessHint": "Koden i arbetsflödena kan läsa källans inloggningsuppgifter och allt som dess konto får läsa i Spark. Använd ett tjänstkonto som bara får köra beräkningar.",
+      "workflowsHint": "Tabellerna de bygger finns under Tillgångar. Detektorer väljs för varje arbetsflöde.",
+      "detectors": "Detektorer och skanningar",
+      "openWorkflow": "Öppna arbetsflödet",
+      "runsOn": "Körs på {{name}}"
+    }
   },
   "findings": {
     "title": "Träffar",
@@ -1524,7 +1556,7 @@
       "firstDetected": "Först upptäckt",
       "lastSeen": "Senast sedd {{relative}}",
       "historyEntries": "Händelser i historiken",
-      "trackedAcrossRuns": "Följs mellan körningar",
+      "trackedAcrossRuns": "Följs mellan skanningar",
       "title": "Träffdetaljer",
       "detectedIssue": "Upptäckt problem",
       "uncategorized": "Utan kategori",
@@ -1560,7 +1592,7 @@
       "couldntLoad": "Det gick inte att läsa in träffen.",
       "couldntFetch": "Det gick inte att hämta träffen",
       "tryAgain": "Kontrollera träffen och försök igen.",
-      "backToDiscovery": "Tillbaka till översikten",
+      "backToDiscovery": "Till översikten",
       "goBack": "Tillbaka",
       "loading": "Läser in träffdetaljer…",
       "similarFindings": {
@@ -1712,7 +1744,7 @@
       "statusMixDesc": "Så fördelar sig tillgångens träffar på status"
     },
     "searchSeverity": "Sök prioritet…",
-    "noSeveritiesFound": "Inga allvarlighetsgrader hittades",
+    "noSeveritiesFound": "Inga prioriteter hittades",
     "searchDetectorTypes": "Sök detektortyper…",
     "noDetectorTypesFound": "Inga detektortyper hittades",
     "searchStatuses": "Sök statusar…",
@@ -1815,7 +1847,7 @@
       "notFound": "Tillgången hittades inte",
       "couldntLoad": "Det gick inte att läsa in tillgången",
       "tryAgain": "Kontrollera tillgången och försök igen.",
-      "backToDiscovery": "Tillbaka till översikten",
+      "backToDiscovery": "Till översikten",
       "goBack": "Tillbaka",
       "loading": "Läser in tillgångsdetaljer…",
       "openSource": "Öppna källan"
@@ -2018,7 +2050,7 @@
       "stepIdentity": "Identitet",
       "stepIdentityDesc": "Namn, nyckel och beskrivning",
       "stepPatterns": "Mönster",
-      "stepPatternsDesc": "Regex-mönster och allvarlighetsgrad",
+      "stepPatternsDesc": "Regex-mönster och prioritet",
       "stepTest": "Testa",
       "stepTestDesc": "Prova mönstren på en exempeltext",
       "identityTitle": "Detektorns identitet",
@@ -2034,7 +2066,7 @@
       "patternsTitle": "Regex-mönster",
       "patternsCount": "{{count}} mönster",
       "noPatternsYet": "Inga mönster har definierats än",
-      "patternsHint": "Definiera namngivna regex-mönster. Varje mönster matchas för sig och ger träffar med den konfigurerade allvarlighetsgraden. I produktion används RE2-syntax.",
+      "patternsHint": "Definiera namngivna regex-mönster. Varje mönster matchas för sig och ger träffar med den prioritet du har valt. I produktion används RE2-syntax.",
       "patternName": "Mönstrets namn",
       "patternNamePlaceholder": "t.ex. order_id",
       "patternLabel": "Mönster",
@@ -2175,12 +2207,12 @@
       "removeField": "Ta bort fält",
       "saving": "Sparar…",
       "validationProviderRequired": "Välj en AI-leverantör",
-      "budgetTitle": "Budget per körning",
-      "budgetHint": "Hur stor del av en körning som detektorn får lägga på misslyckade försök. Varje körning stoppar den redan efter ett nekande som inte går att lösa med nya försök (kvot, ogiltig nyckel, fakturering) eller efter 10 misslyckanden i rad. Tillgångar som hoppas över behåller sina träffar och bedöms igen när detektorn fungerar. Att ändra budgeten startar ingen ny skanning.",
+      "budgetTitle": "Budget per skanning",
+      "budgetHint": "Hur stor del av en skanning som detektorn får lägga på misslyckade försök. Varje skanning stoppar den redan efter ett nekande som inte går att lösa med nya försök (kvot, ogiltig nyckel, fakturering) eller efter 10 misslyckanden i rad. Tillgångar som hoppas över behåller sina träffar och bedöms igen när detektorn fungerar. Att ändra budgeten startar ingen ny skanning.",
       "budgetMaxAttempts": "Försök per tillgång",
       "budgetMaxAttemptsPlaceholder": "installationens standard",
       "budgetMaxConsecutiveFailures": "Stoppa efter antal misslyckanden i rad",
-      "budgetMaxWallClockSeconds": "Tidsbudget per körning (sekunder)",
+      "budgetMaxWallClockSeconds": "Tidsbudget per skanning (sekunder)",
       "budgetMaxWallClockSecondsPlaceholder": "ingen gräns"
     },
     "decision": {
@@ -2386,8 +2418,8 @@
       "text_classification": {
         "title": "Textklassificering",
         "tagline": "Finjusterad klassificerare från HuggingFace",
-        "description": "Kör valfri HuggingFace-modell för textklassificering. Mappa predikterade etiketter till allvarlighetsgrader. Passar skräppost, toxicitet, sentiment och egna ämnesklassificerare.",
-        "tags": "Klassificering, Tröskelvärde för konfidens, Mappning av allvarlighetsgrad"
+        "description": "Kör valfri HuggingFace-modell för textklassificering. Mappa predikterade etiketter till prioriteter. Passar skräppost, toxicitet, sentiment och egna ämnesklassificerare.",
+        "tags": "Klassificering, Tröskelvärde för konfidens, Mappning av prioritet"
       },
       "image_classification": {
         "title": "Bildklassificering",
@@ -2398,8 +2430,8 @@
       "object_detection": {
         "title": "Objektdetektering",
         "tagline": "Hitta och märk objekt i bilder",
-        "description": "Kör valfri HuggingFace-modell för objektdetektering på bilder. Träffarna innehåller avgränsningsrutor, konfidenspoäng och en allvarlighetsgrad som bygger på etiketten.",
-        "tags": "Avgränsningsrutor, Objektetiketter, Mappning av allvarlighetsgrad"
+        "description": "Kör valfri HuggingFace-modell för objektdetektering på bilder. Träffarna innehåller avgränsningsrutor, konfidenspoäng och en prioritet som bygger på etiketten.",
+        "tags": "Avgränsningsrutor, Objektetiketter, Mappning av prioritet"
       },
       "tag": {
         "title": "Tagg",
@@ -2478,11 +2510,11 @@
       "description": "Beskrivning",
       "active": "Aktiv",
       "ruleTitle": "Träffar",
-      "severity": "Högsta allvarlighetsgrad",
+      "severity": "Högsta prioritet",
       "severityHint": "En träff får begära en lägre grad. Begär den en högre sänks den till den här, och det noteras på träffen.",
       "category": "Kategori",
       "needsFindings": "Läs andra detektorers träffar",
-      "needsFindingsHint": "Ger tillgång till asset.findings: det som källans andra detektorer hittade på tillgången i samma körning. Koddetektorer ser aldrig varandras träffar.",
+      "needsFindingsHint": "Ger tillgång till asset.findings: det som källans andra detektorer hittade på tillgången i samma skanning. Koddetektorer ser aldrig varandras träffar.",
       "nonDeterministic": "Resultatet beror på mer än tillgången",
       "nonDeterministicHint": "Slå på när regeln läser en levande lista, klockan eller nätverket. Då hoppar skanningscachen aldrig över den.",
       "scopeKinds": "Kör på typer av tillgångar",
@@ -2519,7 +2551,7 @@
       "previewLogs": "Loggar",
       "colLabel": "Etikett",
       "colValue": "Värde",
-      "colSeverity": "Allvarlighetsgrad",
+      "colSeverity": "Prioritet",
       "colLocation": "Plats",
       "colFields": "Fält",
       "filesTitle": "Filer",
@@ -2561,17 +2593,18 @@
     "detail": {
       "title": "Skanningsdetaljer"
     },
-    "loading": "Läser in visualiseringar av skanningar…",
-    "runTrend": "Körningar över tid",
+    "runTrend": "Skanningar över tid",
     "runTrendDescription": "Statusfördelning under den valda perioden.",
-    "topSourcesByVolume": "Källor med flest körningar",
-    "createScan": "Skapa skanning",
+    "topSourcesByVolume": "Källor med flest skanningar",
+    "runNotFound": "Skanningen hittades inte",
+    "viewAllScans": "Visa alla skanningar",
     "runnerAssets": {
       "searchPlaceholder": "Sök på tillgångens namn eller hash…",
       "processingStatus": "Bearbetningsstatus",
       "searchStatus": "Sök status…",
       "noStatusesFound": "Inga statusar hittades",
-      "noAssets": "Inga tillgångar har bearbetats i körningen",
+      "noSeveritiesFound": "Inga prioriteter hittades",
+      "noAssets": "Inga tillgångar har bearbetats i skanningen",
       "noAssetsHint": "Justera filtren eller vänta tills bearbetningen börjar.",
       "loading": "Läser in tillgångar…",
       "updating": "Uppdaterar…",
@@ -2589,31 +2622,29 @@
         "type": "Typ",
         "processingStatus": "Bearbetningsstatus",
         "findingsTotal": "Totalt",
-        "findings": "Träffar per allvarlighetsgrad",
+        "findings": "Träffar per prioritet",
         "byDetector": "Per detektor",
         "completed": "Slutförd"
       }
     },
-    "runFailed": "Körningen misslyckades",
-    "runWarning": "Körningen är slutförd med ofullständig täckning",
-    "totalRuns": "Körningar totalt",
+    "runFailed": "Skanningen misslyckades",
+    "runWarning": "Skanningen är slutförd med ofullständig täckning",
     "running": "Körs",
     "queued": "I kö",
     "completed": "Slutförda",
     "warning": "Varning",
     "failed": "Misslyckade",
-    "noRuns": "Inga körningar att visualisera",
-    "noRunsHint": "Använd filtren nedan för att hitta körningar, eller starta en ny skanning.",
     "starting": "Startar…",
     "runningLabel": "Körs…",
-    "runAgain": "Kör igen",
+    "runAgain": "Skanna igen",
     "stopping": "Stoppar…",
     "stop": "Stoppa",
-    "stopSuccess": "Körningen har stoppats",
-    "sourceUnavailable": "Källan är inte tillgänglig för den här körningen",
-    "newRunStarted": "En ny körning har startat",
-    "failedToStop": "Det gick inte att stoppa körningen",
-    "failedToStart": "Det gick inte att starta en ny körning",
+    "stopSuccess": "Skanningen har stoppats",
+    "sourceUnavailable": "Källan är inte tillgänglig för den här skanningen",
+    "newRunStarted": "En ny skanning har startat",
+    "failedToStop": "Det gick inte att stoppa skanningen",
+    "failedToStart": "Det gick inte att starta en ny skanning",
+    "failedToLoadCharts": "Det gick inte att läsa in diagrammen över skanningar",
     "updatingCharts": "Uppdaterar diagrammen…",
     "windowDays": {
       "7days": "7 dagar",
@@ -2628,8 +2659,8 @@
       "resolved": "Lösta"
     },
     "runProgress": {
-      "title": "Körningens förlopp",
-      "description": "Bearbetningsstatus för tillgångarna i körningen",
+      "title": "Skanningens förlopp",
+      "description": "Bearbetningsstatus för tillgångarna i skanningen",
       "durationSoFar": "Tid hittills: {{duration}}",
       "processed": "Bearbetade",
       "processing": "Bearbetas",
@@ -2641,7 +2672,7 @@
       "complete": "{{percent}} % klart"
     },
     "runTimeline": {
-      "title": "Körningens tidslinje",
+      "title": "Skanningens tidslinje",
       "description": "Tidpunkter för körningen",
       "triggered": "Utlöst",
       "started": "Startad",
@@ -2652,7 +2683,7 @@
     },
     "assetDelta": {
       "title": "Ändrade tillgångar",
-      "description": "Ändringar som körningen gav",
+      "description": "Ändringar som skanningen gav",
       "created": "Skapade",
       "updated": "Uppdaterade",
       "unchanged": "Oförändrade",
@@ -2670,18 +2701,18 @@
       "zeroFrames": "{{count}} videor gav inga bildrutor vid avkodningen, så visuell OCR har inte granskat något innehåll.",
       "failed": "För {{count}} tillgångar misslyckades textextraktionen av annan orsak.",
       "outOfScope": "{{count}} tillgångar behölls eftersom skanningens omfattning ändrades. Att de saknades tolkades inte som att de tagits bort.",
-      "relationshipsFailed": "{{count}} genomgångar av relationer misslyckades i konnektorn, så körningens lineage är ofullständig.",
+      "relationshipsFailed": "{{count}} genomgångar av relationer misslyckades i konnektorn, så skanningens lineage är ofullständig.",
       "relationshipsLost": "{{count}} relationer sattes samman men kunde inte skickas."
     },
     "sourceContext": {
       "title": "Om källan",
       "openSource": "Öppna källan"
     },
-    "sourceRun": "Körning: {{source}}",
+    "sourceRun": "Skanning: {{source}}",
     "degraded": {
-      "title": "Detektorer som stängdes av under körningen",
+      "title": "Detektorer som stängdes av under skanningen",
       "item": "hoppade över {{skipped}} tillgångar eftersom {{cause}}.",
-      "retryNote": "Tillgångar som hoppades över behåller sina träffar och bedöms igen vid nästa körning.",
+      "retryNote": "Tillgångar som hoppades över behåller sina träffar och bedöms igen vid nästa skanning.",
       "cause": {
         "provider_refused": "AI-leverantören nekade begäran (kvot, nyckel eller fakturering)",
         "consecutive_failures": "den misslyckades för många gånger i rad",
@@ -2700,7 +2731,7 @@
     "markAllRead": "Markera alla som lästa",
     "markRead": "Läst",
     "allTypes": "Alla typer",
-    "allSeverities": "Alla allvarlighetsgrader",
+    "allSeverities": "Alla prioriteter",
     "perPage": "{{count}} / sida",
     "syncing": "Synkar…",
     "signal": "Signal",
@@ -2749,11 +2780,11 @@
     "AGENT": "Agent"
   },
   "runners": {
-    "search": "Sök körningar, källor, utlösare, status",
+    "search": "Sök skanningar, källor, utlösare, status",
     "triggerType": "Typ av utlösare",
-    "noRuns": "Inga körningar hittades",
-    "noRunsHint": "Justera filtren för att hitta fler körningar.",
-    "loading": "Läser in körningar…",
+    "noRuns": "Inga skanningar hittades",
+    "noRunsHint": "Justera filtren för att bredda sökningen.",
+    "loading": "Läser in skanningar…",
     "scheduler": "Schemaläggaren",
     "columns": {
       "triggered": "Utlöst",
@@ -2774,7 +2805,7 @@
       "selectAllAria": "Markera alla skanningar som matchar de aktuella filtren",
       "selectRowAria": "Markera skanningen {{id}}",
       "stopSelected": "Stoppa markerade",
-      "rerunSelected": "Kör markerade igen",
+      "rerunSelected": "Skanna markerade igen",
       "deleteSelected": "Ta bort markerade",
       "skipped": "{{count}} skanningar kunde inte hanteras"
     },
@@ -2784,7 +2815,7 @@
     },
     "bulkRerun": {
       "started": "{{count}} nya skanningar har lagts i kö",
-      "failed": "Det gick inte att köra skanningarna igen"
+      "failed": "Det gick inte att starta skanningarna igen"
     },
     "bulkDelete": {
       "title": "Ta bort skanningarna?",
@@ -2792,14 +2823,14 @@
       "cannotUndo": "Det går inte att ångra.",
       "matchingFilters": "Alla {{count}} skanningar som matchar de aktuella filtren tas bort.",
       "permanentTitle": "Permanent borttagning",
-      "permanentBody": "Skanningarnas körningsposter och sparade loggar tas bort. Tillgångarna och träffarna de har gett påverkas inte.",
+      "permanentBody": "När du tar bort skanningar försvinner deras poster och sparade loggar. Tillgångarna och träffarna de har gett påverkas inte.",
       "deleted": "{{count}} skanningar har tagits bort",
       "failed": "Det gick inte att ta bort skanningarna"
     },
     "rowActions": {
       "open": "Åtgärder för skanningen {{id}}",
       "stop": "Stoppa skanning",
-      "rerun": "Kör skanningen igen",
+      "rerun": "Skanna igen",
       "delete": "Ta bort skanning",
       "runningNoDelete": "Stoppa skanningen innan du tar bort den",
       "rerunFailed": "Det gick inte att starta en ny skanning",
@@ -2833,7 +2864,7 @@
     },
     "logs": {
       "title": "Loggar",
-      "description": "Tolkade loggar från körningen med loggnivå",
+      "description": "Tolkade loggar från skanningen med loggnivå",
       "search": "Sök i meddelanden",
       "allLevels": "Alla nivåer",
       "searchLevels": "Sök nivåer…",
@@ -2849,14 +2880,14 @@
       "loadMore": "Läs in fler",
       "streamingLive": "Strömmar direkt…",
       "autoRefreshEnabled": "Hämtar nya loggar…",
-      "runnerCompleted": "Körningen är slutförd",
+      "runnerCompleted": "Skanningen är slutförd",
       "copyRow": "Kopiera rad",
       "downloaded": "Synliga loggar har laddats ned",
       "downloadedCount": "{{count}} loggposter har laddats ned",
       "noLogsDownload": "Det finns inga loggar att ladda ned",
       "loadedEntries": "inlästa",
       "noStorageWarningTitle": "Loggar kan inte sparas",
-      "noStorageWarningBody": "Instansen har ingen konfigurerad objektlagring (S3). Skanningens loggar syns i realtid under en körning men sparas inte när den är klar. Om du läser in sidan igen är loggen tom. Konfigurera en S3-kompatibel leverantör i din driftsättning för att spara loggar permanent."
+      "noStorageWarningBody": "Instansen har ingen konfigurerad objektlagring (S3). Skanningens loggar syns i realtid medan den pågår men sparas inte när den är klar. Om du läser in sidan igen är loggen tom. Konfigurera en S3-kompatibel leverantör i din driftsättning för att spara loggar permanent."
     }
   },
   "cases": {
@@ -2871,13 +2902,6 @@
     "detail": {
       "notFound": "Ärendet hittades inte, eller så har du inte åtkomst till det.",
       "backToCases": "Tillbaka till ärenden"
-    },
-    "columns": {
-      "title": "Rubrik",
-      "status": "Status",
-      "severity": "Prioritet",
-      "inquiries": "Bevakningar",
-      "updated": "Uppdaterad"
     },
     "statusLabels": {
       "OPEN": "Öppet",
@@ -3463,8 +3487,8 @@
     "assignmentSaved": "Tilldelningen av AI-leverantör har sparats",
     "useForAssistant": "Använd för AI i appen",
     "useForAssistantDesc": "Använd leverantören för chatten på ritytan och för AI-förslag i appen.",
-    "useForHarness": "Standard för automatiska agenter",
-    "useForHarnessDesc": "Används av automatiska agenter om agenten inte har en egen vald modell.",
+    "useForHarness": "Standard för automatiserade agenter",
+    "useForHarnessDesc": "Används av automatiserade agenter om agenten inte har en egen vald modell.",
     "assistantRole": "AI i appen",
     "harnessRole": "Agenter",
     "assistantBadge": "AI i appen",
@@ -3499,7 +3523,7 @@
     "cachedInputCost": "USD per 1 mn cachade indatatoken",
     "cachedInputCostPlaceholder": "t.ex. 0.30",
     "cachedInputCostDesc": "Rabatterat pris som leverantörens endpoint tar för indatatoken från sin promptcache. Lämna tomt för att räkna cachade token till fullt pris.",
-    "tokenCostsDesc": "Används för att uppskatta kostnaden för automatiska agentkörningar och för förbrukningsöversikten."
+    "tokenCostsDesc": "Används för att uppskatta kostnaden för automatiserade agentkörningar och för förbrukningsöversikten."
   },
   "csvExport": {
     "title": "Exportera till CSV",
@@ -3942,7 +3966,7 @@
   },
   "breadcrumb": {
     "home": "Hem",
-    "run": "Körning {{id}}",
+    "run": "Skanning {{id}}",
     "source": "Källa {{id}}",
     "asset": "Tillgång {{id}}",
     "finding": "Träff {{id}}",
@@ -3951,21 +3975,20 @@
     "findings": "Träffar",
     "scans": "Skanningar",
     "sources": "Källor",
-    "assets": "Upptäck tillgångar",
+    "assets": "Tillgångar",
     "notifications": "Aviseringar",
     "settings": "Inställningar",
     "detectors": "Egna detektorer",
-    "aiProviders": "AI-leverantörer",
     "newProvider": "Ny leverantör",
     "edit": "Redigera",
     "evidence": "Bevis",
     "add": "Lägg till",
     "new": "Ny",
     "cases": "Ärenden",
-    "investigation": "Utredning",
     "showPath": "Visa hela sökvägen",
     "dataProducts": "Dataprodukter",
-    "build": "Bygg"
+    "build": "Bygg",
+    "workflows": "Arbetsflöden"
   },
   "investigations": {
     "page": {
@@ -3983,7 +4006,7 @@
       "conclusionRequired": "en slutsats krävs för att stänga",
       "noInquiryLinked": "Ingen bevakning är länkad, så bevis läggs till manuellt. Länka en nedan för att hämta dess matchningar som bevis.",
       "archived": "arkiverad",
-      "editInquiryQuery": "Redigera bevakningens fråga",
+      "editInquiryQuery": "Redigera bevakning",
       "unlinkInquiry": "Ta bort länken till bevakningen",
       "unlinkInquiryTitle": "Ta bort länken till ”{{title}}”?",
       "unlinkInquiryDesc": "Bevakningen och de bevis som redan har hämtats från den finns kvar. Bara länken till ärendet tas bort.",
@@ -4022,15 +4045,15 @@
     },
     "inquiryDetail": {
       "loading": "Läser in bevakningen…",
-      "editQuery": "Redigera frågan",
+      "editQuery": "Redigera bevakning",
       "rescan": "Skanna om",
       "archive": "Arkivera",
       "deleteTitle": "Ta bort bevakningen?",
-      "deleteDesc": "Den sparade frågan och historiken över matchningar tas bort. Bevis som redan har hämtats till ärenden finns kvar.",
+      "deleteDesc": "Bevakningen och dess historik över matchningar tas bort. Bevis som redan har hämtats till ärenden finns kvar.",
       "casesDriven": "Ärenden som drivs av bevakningen",
       "openNewCase": "Öppna nytt ärende",
       "matchesLiveDesc": "Matchningarna beräknas i realtid och är inte bevis än. Öppna ett ärende för att börja en utredning och spara en ögonblicksbild av det du väljer.",
-      "thisQueryLands": "Frågan ger träffar från",
+      "thisQueryLands": "Bevakningen ger träffar från",
       "allSources": "alla källor",
       "anyFindingType": "alla typer av träffar",
       "valueIs": "vars värde är",
@@ -4044,24 +4067,26 @@
       "addedToCase": "{{count}} träffar har lagts till i ärendet",
       "failedToAddToCase": "Det gick inte att lägga till i ärendet",
       "archived": "Bevakningen har arkiverats",
-      "deleted": "Bevakningen har tagits bort"
+      "deleted": "Bevakningen har tagits bort",
+      "failedToLoadInquiries": "Det gick inte att läsa in bevakningarna",
+      "failedToLoadMatches": "Det gick inte att läsa in bevakningens matchningar"
     },
     "matchState": {
       "new": "Ny",
       "ongoing": "Pågående",
       "gone": "Borta",
-      "newTooltip": "Skapad av den senaste skanningen av källan. Nollställs när källan körs igen, inte när du läser den.",
+      "newTooltip": "Skapad av den senaste skanningen av källan. Nollställs när källan skannas igen, inte när du läser den.",
       "ongoingTooltip": "Fanns redan före den senaste skanningen.",
       "goneTooltip": "Den senaste skanningen hittar den inte längre. Den besvarar fortfarande frågan, men beviset är borta.",
       "goneReason": "Orsak: {{reason}}",
-      "lastRun": "Jämfört med körningen som startade {{when}}",
+      "lastRun": "Jämfört med skanningen som startade {{when}}",
       "neverRun": "Ingen av de källor som ingår har slutfört en skanning än"
     },
     "matchesPanel": {
       "search": "Sök matchningar – träff, tillgång, innehåll…",
-      "severity": "Allvarlighetsgrad",
-      "searchSeverities": "Sök allvarlighetsgrader…",
-      "noSeverities": "Inga allvarlighetsgrader hittades",
+      "severity": "Prioritet",
+      "searchSeverities": "Sök prioriteter…",
+      "noSeverities": "Inga prioriteter hittades",
       "loading": "Läser in matchningar…",
       "updating": "Uppdaterar…",
       "empty": "0 matchningar",
@@ -4073,7 +4098,7 @@
     },
     "inquiryTimeline": {
       "title": "Historik",
-      "desc": "Vad bevakningen har gjort och vad varje skanning har gett den. Märkningarna Ny och Borta försvinner när källan körs igen. Det gör inte historiken.",
+      "desc": "Vad bevakningen har gjort och vad varje skanning har gett den. Märkningarna Ny och Borta försvinner när källan skannas igen. Det gör inte historiken.",
       "empty": "Inget har hänt med bevakningen än.",
       "loadMore": "Läs in fler",
       "loading": "Läser in historik…",
@@ -4125,13 +4150,43 @@
       "matchCount": "({{count}} matchningar)",
       "inquiryDrivesMany": "En bevakning kan driva flera ärenden samtidigt.",
       "openCase": "Öppna ärende",
+      "emptyStartDesc": "Ärendet är tomt från början. Välj bevakningar till vänster för att hämta in deras matchningar som första bevis, eller lägg till bevis direkt i ärendet senare.",
       "selectionDesc": "De valda matchningarna kopieras till ärendet som bevis. Ärendet har sin egen ögonblicksbild, och du kan hämta nyare matchningar när som helst.",
       "caseOpened": "Ärendet har öppnats",
       "caseOpenedWithFindings": "Ärendet har öppnats – {{count}} träffar har lagts till som bevis",
       "pullFailed": "Ärendet har öppnats, men vissa bevis kunde inte hämtas. Hämta dem igen från ärendet.",
       "failedToOpenCase": "Det gick inte att öppna ärendet",
       "titleRequired": "Ge ärendet en rubrik",
-      "failedToLoadInquiries": "Det gick inte att läsa in bevakningarna"
+      "failedToLoadInquiries": "Det gick inte att läsa in bevakningarna",
+      "failedToLoadMatches": "Det gick inte att läsa in bevakningarnas matchningar"
+    },
+    "autopilot": {
+      "memory": {
+        "openInquiry": "Öppna bevakningen"
+      },
+      "activity": {
+        "agentInquiry": "Bevakningsagent",
+        "actions": {
+          "CREATE_INQUIRY": "Skapa bevakning",
+          "UPDATE_INQUIRY": "Uppdatera bevakning",
+          "ENRICH_INQUIRY_MATCHERS": "Bredda bevakningens filter",
+          "LINK_INQUIRY": "Länka bevakning"
+        }
+      },
+      "runDialog": {
+        "descGeneral": "Går igenom alla öppna träffar, inte bara nya, och sköter bevakningar och ärenden. Det som är satt till ”Endast observera” rörs aldrig.",
+        "placeholderGeneral": "t.ex. Skapa en bevakning för exponerade inloggningsuppgifter till databaser om det finns några…",
+        "agentInquiryOnly": "Endast bevakningsagenten",
+        "agents": {
+          "inquiry": {
+            "label": "Bevakning",
+            "desc": "Går igenom öppna träffar och håller bevakningarna uppdaterade."
+          },
+          "case": {
+            "desc": "Skapar och kompletterar utredningsärenden utifrån bevakningar med nya matchningar."
+          }
+        }
+      }
     },
     "inquiryForm": {
       "navLabel": "Steg för bevakningen",
@@ -4580,7 +4635,7 @@
         "donut": "Färgad ring: tillgångens träffar är hopfällda. ▸n visar dem",
         "inCase": "Limegrön ring: tillgången är med i ärendet",
         "neighbour": "Ingen ring: kopplad till bevisen men inte med i ärendet. + lägger till den",
-        "finding": "Liten cirkel: en träff. Färgen är allvarlighetsgraden, bokstäverna anger detektorn",
+        "finding": "Liten cirkel: en träff. Färgen är prioriteten, bokstäverna anger detektorn",
         "more": "+n: träffar på tillgången som inte är med i ärendet än",
         "relation": "Längs varje linje står hur två saker hänger ihop"
       }
@@ -5277,6 +5332,24 @@
     }
   },
   "harness": {
+    "agents": {
+      "chain": {
+        "why": {
+          "case": "Ärendeagenten läser de bevakningar som bevakningsagenten nyss har skapat eller breddat."
+        }
+      },
+      "gate": {
+        "matchingHint": "Vänta tills kön för bevakningarnas matchning är tom."
+      }
+    },
+    "config": {
+      "agents": {
+        "inquiry": {
+          "name": "Bevakningsagent",
+          "desc": "Skapar och kompletterar bevakningar utifrån nya träffar."
+        }
+      }
+    },
     "embedding": {
       "heading": "Embedding",
       "desc": "Embeddings gör om bevistext till vektorer så att Classifyre kan hitta nära dubbletter, rangordna efter viktighet och svara på semantiska sökningar. Allt här gäller bara den här arbetsytan.",
@@ -5391,6 +5464,14 @@
       "confirmProceed": "Ta bort och skapa på nytt",
       "confirmCancel": "Avbryt",
       "disabledNotice": "Embeddings är avslagna för arbetsytan, så rangordning efter viktighet, grupper av nära dubbletter och semantisk sökning är inte tillgängliga. Slå på dem igen under Inställningar → Rensning."
+    },
+    "kinds": {
+      "INQUIRY": "Bevakning"
+    },
+    "supervisor": {
+      "capabilities": {
+        "investigations": "Bevakningar och ärenden"
+      }
     }
   },
   "graphExplorer": {
@@ -5459,6 +5540,7 @@
     "SANDBOX": "Sandlåda",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -5475,8 +5557,13 @@
     "duplicateCell": "Duplicera cellen",
     "moveUp": "Flytta upp",
     "moveDown": "Flytta ned",
+    "running": "Körs",
+    "queued": "I kö",
+    "idle": "Inte körd än",
     "succeeded": "Klar på {{duration}}",
     "failed": "Misslyckades",
+    "cancelled": "Stoppad",
+    "timedOut": "Tidsgränsen nådd",
     "saving": "Sparar…",
     "saved": "Sparat",
     "unsaved": "Osparade ändringar",
@@ -5504,6 +5591,7 @@
       "enrichment": "Berikning"
     },
     "exportPython": "Ladda ned workflow.py",
+    "replayNote": "När du kör en cell körs även cellerna ovanför, i en ny process. Inget ligger kvar i minnet mellan körningarna.",
     "sideEffectWarning": "Cellerna ovanför den du kör körs om. Lägg inte kod som skickar, skriver eller tar bort något i en notebook.",
     "contract": {
       "title": "Notebooken är inte en komplett konnektor än",
@@ -5576,6 +5664,43 @@
       "button": "Mallar",
       "hint": "Lägger till mallens celler under dina egna. Inget ersätts.",
       "failed": "Det gick inte att läsa in mallarna."
+    },
+    "output": "Utdata",
+    "done": "Klar",
+    "stale": "från före cellens senaste ändring",
+    "emptyCell": "Tom cell",
+    "cellLabel": "Cell {{index}}: {{title}}",
+    "changedBy": "Ändrad av {{name}}",
+    "runCellHint": "Kör cellen och cellerna ovanför (Skift+Enter)",
+    "showCode": "Visa kod",
+    "hideCode": "Dölj kod",
+    "showAllCode": "Visa all kod",
+    "hideAllCode": "Dölj all kod",
+    "deleted": "Cellen har tagits bort",
+    "undo": "Ångra",
+    "outline": "I den här notebooken",
+    "keys": {
+      "button": "Kortkommandon",
+      "title": "Kortkommandon",
+      "hint": "Bokstäverna gäller när en cell är markerad. Tryck på Esc för att sluta skriva och markera cellen.",
+      "always": "När du skriver",
+      "selected": "När en cell är markerad",
+      "run": "Kör",
+      "runNext": "Kör och gå till nästa cell",
+      "runInsert": "Kör och lägg till en cell under",
+      "save": "Spara",
+      "leave": "Markera cellen",
+      "edit": "Skriv i cellen",
+      "move": "Gå till cellen ovanför eller under",
+      "moveCell": "Flytta cellen uppåt eller nedåt",
+      "above": "Lägg till en cell ovanför",
+      "below": "Lägg till en cell under",
+      "delete": "Ta bort cellen",
+      "undo": "Ångra borttagningen",
+      "markdown": "Gör om till Markdown",
+      "code": "Gör om till kod",
+      "output": "Visa eller dölj utdata",
+      "help": "Visa den här listan"
     }
   },
   "augmentation": {
@@ -5730,22 +5855,22 @@
       "ogDescription": "Vanlig SQL mot tabellerna du får läsa, även över flera källor."
     },
     "findings": {
-      "title": "Träffar – triage efter allvarlighetsgrad, källa och detektor",
-      "description": "Gå igenom alla träffar på ett ställe. Filtrera på allvarlighetsgrad, status, konfidens, källa och detektor. Följ personuppgifter, hemligheter, säkerhetsproblem och egna detektorer från öppen till löst, i alla skanningar.",
+      "title": "Träffar – triage efter prioritet, källa och detektor",
+      "description": "Gå igenom alla träffar på ett ställe. Filtrera på prioritet, status, konfidens, källa och detektor. Följ personuppgifter, hemligheter, säkerhetsproblem och egna detektorer från öppen till löst, i alla skanningar.",
       "ogTitle": "Träffar – triage på ett ställe | Classifyre",
-      "ogDescription": "Filtrera på allvarlighetsgrad, status och källa. Granska matchat innehåll, signaler och historik för varje träff med personuppgifter, hemligheter eller säkerhetsproblem."
+      "ogDescription": "Filtrera på prioritet, status och källa. Granska matchat innehåll, signaler och historik för varje träff med personuppgifter, hemligheter eller säkerhetsproblem."
     },
     "findingDetail": {
       "title": "Träffdetaljer – bevis, risk och granskningshistorik",
-      "description": "Granska en enskild träff med matchat innehåll, signaler, plats, konfidens och statushistorik. Ändra allvarlighetsgrad, lägg till anteckningar och följ varje steg från upptäckt till lösning.",
+      "description": "Granska en enskild träff med matchat innehåll, signaler, plats, konfidens och statushistorik. Ändra prioritet, lägg till anteckningar och följ varje steg från upptäckt till lösning.",
       "ogTitle": "Träffdetaljer – bevis och granskningshistorik | Classifyre",
-      "ogDescription": "Matchat innehåll, signaler, plats och hela statushistoriken för en träff. Bedöm allvarlighetsgraden och följ varje granskning.",
+      "ogDescription": "Matchat innehåll, signaler, plats och hela statushistoriken för en träff. Ändra prioriteten och följ varje granskning.",
       "titleWithEntity": "{{name}} – träffdetaljer",
       "descriptionWithEntity": "{{name}} – granska träffens matchade innehåll, signaler och hela triagehistorik."
     },
     "assets": {
       "title": "Tillgångar – alla inlästa dokument och allt källinnehåll",
-      "description": "Bläddra bland alla inlästa tillgångar från dina anslutna källor. Sök på källa, detektor och allvarlighetsgrad och se viktigaste träffar, texttäckning och statusfördelning per tillgång.",
+      "description": "Bläddra bland alla inlästa tillgångar från dina anslutna källor. Sök på källa, detektor och prioritet och se viktigaste träffar, texttäckning och statusfördelning per tillgång.",
       "ogTitle": "Tillgångar – alla inlästa dokument | Classifyre",
       "ogDescription": "Alla dokument, sidor och rader som har lästs in från Confluence, Jira, SharePoint med flera, med detektortäckning och träffar per typ."
     },
@@ -5759,7 +5884,7 @@
     },
     "sources": {
       "title": "Källor – anslutna konnektorer och hälsa",
-      "description": "Hantera alla anslutna källor: Confluence, Jira, SharePoint, databaser, filservrar och sandlådor. Se hälsa, senaste körning, tidsschema och urval på en gång.",
+      "description": "Hantera alla anslutna källor: Confluence, Jira, SharePoint, databaser, filservrar och sandlådor. Se hälsa, senaste skanning, tidsschema och urval på en gång.",
       "ogTitle": "Källor – anslutna konnektorer | Classifyre",
       "ogDescription": "Anslut och övervaka Confluence, Jira, SharePoint, databaser med mera. Se hälsa, senaste skanning och tidsschema för varje källa."
     },
@@ -5770,24 +5895,18 @@
       "ogDescription": "Lägg till en källa steg för steg: inloggningsuppgifter, urval, detektorer och ett test av anslutningen."
     },
     "sourceDetail": {
-      "title": "Källdetaljer – hälsa, tidsschema och senaste körningar",
-      "description": "Driftöversikt för en källa: status och längd för senaste skanningen, tidsschema, obligatorisk konfiguration, aktiva detektorer och de tre senaste körningarna med träffar och ändrade tillgångar.",
-      "ogTitle": "Källdetaljer – hälsa och senaste körningar | Classifyre",
-      "ogDescription": "Hälsa, tidsschema, detektortäckning och resultat av de senaste körningarna för en ansluten källa.",
+      "title": "Källdetaljer – hälsa, tidsschema och senaste skanningar",
+      "description": "Driftöversikt för en källa: status och längd för senaste skanningen, tidsschema, obligatorisk konfiguration, aktiva detektorer och de tre senaste skanningarna med träffar och ändrade tillgångar.",
+      "ogTitle": "Källdetaljer – hälsa och senaste skanningar | Classifyre",
+      "ogDescription": "Hälsa, tidsschema, detektortäckning och resultat av de senaste skanningarna för en ansluten källa.",
       "titleWithEntity": "{{name}} – källdetaljer",
-      "descriptionWithEntity": "{{name}} – hälsa, tidsschema, detektortäckning och de senaste körningarna."
+      "descriptionWithEntity": "{{name}} – hälsa, tidsschema, detektortäckning och de senaste skanningarna."
     },
     "sourceEdit": {
       "title": "Redigera källa – ändra anslutning och detektorer",
       "description": "Ändra källans anslutning, urval, tidsschema och tröskelvärden för detektorer. Testa, spara och skanna igen utan att bygga om källan.",
       "ogTitle": "Redigera källa – anslutning och detektorer | Classifyre",
       "ogDescription": "Ändra inloggningsuppgifter, urval och detektorinställningar för en befintlig källa."
-    },
-    "scans": {
-      "title": "Skanningar – körningshistorik, status och längd",
-      "description": "Se alla skanningar för alla källor efter utlösare, status och längd. Följ väntande, pågående, slutförda och misslyckade körningar och öppna en körning för att se loggar, tillgångar och träffar.",
-      "ogTitle": "Skanningar – historik och status | Classifyre",
-      "ogDescription": "Alla skanningar efter utlösare och status, med längd, antal tillgångar och träffar för varje källa."
     },
     "scanDetail": {
       "title": "Skanningsdetaljer – tidslinje, förlopp och ändringar",
@@ -5805,9 +5924,9 @@
     },
     "detectorNew": {
       "title": "Ny detektor – egna regler, klassificerare eller entiteter",
-      "description": "Skapa en återanvändbar egen detektor med regex-mönster, textklassificering eller entitetsextraktion. Ange mönster, etiketter, allvarlighetsgrad och tester utan kod och använd den för valfri källa.",
+      "description": "Skapa en återanvändbar egen detektor med regex-mönster, textklassificering eller entitetsextraktion. Ange mönster, etiketter, prioritet och tester utan kod och använd den för valfri källa.",
       "ogTitle": "Ny detektor – bygg din egen | Classifyre",
-      "ogDescription": "Utgå från en mall eller börja från noll: regex, klassificerare eller GLiNER-detektor för entiteter, med tester och allvarlighetsgrader."
+      "ogDescription": "Utgå från en mall eller börja från noll: regex, klassificerare eller GLiNER-detektor för entiteter, med tester och mappning av prioritet."
     },
     "detectorDetail": {
       "title": "Detektordetaljer – konfiguration, träning och testresultat",
@@ -5816,6 +5935,12 @@
       "ogDescription": "Identitet, validering, modellinställningar och träningshistorik för en egen detektor.",
       "titleWithEntity": "{{name}} – detektordetaljer",
       "descriptionWithEntity": "{{name}} – konfiguration, träningshistorik och testscenarier."
+    },
+    "investigations": {
+      "title": "Utredningar – ärenden, bevakningar och Autopilot",
+      "description": "Gör utredningar där träffar blir svar: bevakningar letar efter matchningar, fingeravtryck kopplar ihop dubbletter mellan system och ärenden samlar bevis, hypoteser och en slutsats – med eller utan Autopilot.",
+      "ogTitle": "Utredningar – ärenden och bevakningar | Classifyre",
+      "ogDescription": "Bevakningar som letar efter matchningar, fingeravtryck som hittar dubbletter och ärenden med bevis – med Autopilot eller för hand."
     },
     "caseDetail": {
       "title": "Ärendedetaljer – bevisgraf, hypoteser och tidslinje",
@@ -5827,7 +5952,7 @@
     },
     "inquiryDetail": {
       "title": "Bevakningsdetaljer – sparad fråga, matchningar och ärenden",
-      "description": "En sparad bevakning håller koll på alla träffar som matchar dess filter. Granska aktuella matchningar, se kopplade ärenden, sök igen och hämta in träffar i ett ärende som bevis.",
+      "description": "En sparad fråga som följer alla träffar som matchar dess filter. Granska aktuella matchningar, se ärendena den driver, skanna om för att hitta nya och hämta in träffar i ett ärende som bevis.",
       "ogTitle": "Bevakningsdetaljer – matchningar och ärenden | Classifyre",
       "ogDescription": "Aktuella matchningar för en sparad fråga, ärendena den är kopplad till och bevis som hämtas in med ett klick.",
       "titleWithEntity": "{{name}} – bevakningsdetaljer",
@@ -5835,15 +5960,15 @@
     },
     "inquiryNew": {
       "title": "Ny bevakning – spara en fråga om träffar",
-      "description": "Skapa en bevakning som håller koll på alla framtida träffar som matchar dess filter för källa, detektor, typ och värde. Förhandsgranska aktuella matchningar innan du sparar.",
-      "ogTitle": "Ny bevakning – sparad fråga om träffar | Classifyre",
+      "description": "Skapa en bevakning som följer alla framtida träffar som matchar dess filter för källa, detektor, typ och värde. Förhandsvisa aktuella matchningar innan du sparar.",
+      "ogTitle": "Ny bevakning – en sparad fråga | Classifyre",
       "ogDescription": "Ställ en fråga som fortsätter att ge svar: filter, förhandsgranskning och nytt ärende med ett klick."
     },
     "caseNew": {
       "title": "Öppna ett ärende – samla bevis och hypoteser",
-      "description": "Öppna ett nytt utredningsärende. Ange rubrik, beskrivning, allvarlighetsgrad och bevakningar. Hämta in deras aktuella matchningar som första bevis, eller börja tomt och lägg till träffar senare.",
+      "description": "Öppna ett nytt utredningsärende. Ange rubrik, beskrivning, prioritet och bevakningar. Hämta in deras aktuella matchningar som första bevis, eller börja tomt och lägg till träffar senare.",
       "ogTitle": "Öppna ett ärende – ny utredning | Classifyre",
-      "ogDescription": "Rubrik, allvarlighetsgrad, bevakningar och bevis: starta ett nytt utredningsärende."
+      "ogDescription": "Rubrik, prioritet, bevakningar och bevis: starta ett nytt utredningsärende."
     },
     "cases": {
       "title": "Ärenden – utredningar och bevakningar",
@@ -5859,7 +5984,7 @@
     },
     "notifications": {
       "title": "Aviseringar – varningar och systemsignaler",
-      "description": "Alla aviseringar om skanningar, träffar, källor och systemhändelser, filtrerade på typ och allvarlighetsgrad. Markera som viktiga eller lästa och ha koll på kritiska signaler.",
+      "description": "Alla aviseringar om skanningar, träffar, källor och systemhändelser, filtrerade på typ och prioritet. Markera som viktiga eller lästa och ha koll på kritiska signaler.",
       "ogTitle": "Aviseringar – varningar och signaler | Classifyre",
       "ogDescription": "Aviseringar om skanningar, träffar, källor och systemet. Se direkt vad som är viktigt och oläst."
     },
@@ -5950,11 +6075,15 @@
     "dataProducts": {
       "title": "Dataprodukter",
       "description": "Hitta, ställ frågor mot och bygg styrda dataprodukter."
+    },
+    "workflows": {
+      "title": "Arbetsflöden – bygg tabeller med kod",
+      "description": "Bygg styrda tabeller med din egen Python-kod."
     }
   },
   "cohorts": {
-    "runTitle": "Kohorturval i den här körningen",
-    "runDescription": "Vad varje segment i konnektorns ctx.cohort() gick igenom och hur många av nycklarna som gav en ny träff med HIGH eller CRITICAL. Plattformen flyttar fördelningen i nästa körningar mot de segment som ger mest.",
+    "runTitle": "Kohorturval i den här skanningen",
+    "runDescription": "Vad varje segment i konnektorns ctx.cohort() gick igenom och hur många av nycklarna som gav en ny träff med HIGH eller CRITICAL. Plattformen flyttar fördelningen i nästa skanningar mot de segment som ger mest.",
     "universe": "{{count}} nycklar totalt",
     "bandColumn": "Segment",
     "visited": "Genomgångna",
@@ -5963,8 +6092,8 @@
     "weightUsed": "Använd andel",
     "exhausted": "hela genomgången klar",
     "sourceTitle": "Kohorturval",
-    "sourceDescription": "Så fördelar nästa körning av källan sin budget mellan segmenten i varje kohort som den går igenom.",
-    "lastRun": "Senaste körning: {{bands}}",
+    "sourceDescription": "Så fördelar nästa skanning av källan sin budget mellan segmenten i varje kohort som den går igenom.",
+    "lastRun": "Senaste skanning: {{bands}}",
     "band": {
       "newest": "Nyaste",
       "oldest": "Äldsta",
@@ -5975,9 +6104,9 @@
       "fixed": "Fast"
     },
     "reason": {
-      "no_history": "Inga körningar uppmätta än: konnektorns angivna fördelning används.",
+      "no_history": "Inga skanningar uppmätta än: konnektorns angivna fördelning används.",
       "cold_start": "Samlar bevis: den angivna fördelningen gäller tills varje segment har 200 genomgångar.",
-      "measured": "Flyttad mot segmenten med högre träffandel, högst 15 procentenheter per körning och aldrig under 10 % per segment.",
+      "measured": "Flyttad mot segmenten med högre träffandel, högst 15 procentenheter per skanning och aldrig under 10 % per segment.",
       "fixed": "En fast fördelning som är angiven för källan."
     }
   },
@@ -6085,7 +6214,7 @@
       "lineRelated": "Relaterat",
       "lineTogether": "Finns i samma tillgångar",
       "cards": "Kort",
-      "cardsHint": "Siffran visar hur många tillgångar som handlar om begreppet. Stapelns längd jämför med det största begreppet, och färgerna visar allvarlighetsgraden för träffarna bakom. En bärnstensfärgad siffra är förslag som väntar på granskning.",
+      "cardsHint": "Siffran visar hur många tillgångar som handlar om begreppet. Stapelns längd jämför med det största begreppet, och färgerna visar prioriteten för träffarna bakom. En bärnstensfärgad siffra är förslag som väntar på granskning.",
       "freshness": "Täckning",
       "coverage": "{{share}} av {{findings}} öppna träffar har en betydelse.",
       "built": "Byggd {{when}}",
@@ -6275,7 +6404,8 @@
       "group": "Grupp"
     },
     "group": "En grupp",
-    "viaAgent": "via agenten {{token}}"
+    "viaAgent": "via agenten {{token}}",
+    "viaWorkflow": "Läst av arbetsflödet {{token}}"
   },
   "audit": {
     "createdBy": "Skapad av",
@@ -6372,6 +6502,9 @@
       },
       "query-runs": {
         "read-table": "Tabell läst"
+      },
+      "sources": {
+        "run-workflow": "Används av ett arbetsflöde"
       },
       "data-access-requests": {
         "create": "Åtkomst begärd",
@@ -6676,6 +6809,7 @@
       "open": "Åtkomst",
       "description": {
         "source": "Grupper som kan ställa frågor mot källans tabeller: rollen Data reader för källan, för någon av dess tabeller eller för hela arbetsytan.",
+        "engine": "Grupper som får köra arbetsflöden på den här källan: rollen Data reader för källan eller för hela arbetsytan.",
         "asset": "Grupper som kan ställa frågor mot tabellen: rollen Data reader för tabellen, för dess källa eller för hela arbetsytan."
       },
       "activity": "Aktivitet",
@@ -6692,6 +6826,8 @@
       "maxRows": "Rader per resultat",
       "timeout": "Tidsgräns (sekunder)",
       "exportMaxRows": "Rader per export",
+      "workflowMaxRows": "Rader som ett arbetsflöde får läsa",
+      "workflowMaxRowsHint": "Per tabell. Tomt: lika många som för en export.",
       "save": "Spara gränser",
       "saved": "Sparat",
       "changedBy": "Senast ändrad av"
@@ -6809,11 +6945,11 @@
   },
   "runnerLimits": {
     "title": "Gränser för skanningar",
-    "description": "Hur många skanningar arbetsytan kör och hur många körningar den sparar. Ett värde som sparas här ersätter det som är satt i Helm-chartet eller allt-i-ett-avbildningen, men bara för den här arbetsytan. Lämna ett fält tomt för att följa chartet eller avbildningen igen.",
+    "description": "Hur många skanningar arbetsytan kör och hur många den sparar. Ett värde som sparas här ersätter det som är satt i Helm-chartet eller allt-i-ett-avbildningen, men bara för den här arbetsytan. Lämna ett fält tomt för att följa chartet eller avbildningen igen.",
     "maxConcurrentRunners": "Samtidiga skanningar",
     "maxConcurrentRunnersHint": "Högsta antal skanningar som arbetsytan kör samtidigt. Fler skanningar väntar i kö. Värdet kan bara sänka gränsen jämfört med hela installationens, aldrig höja den. 0 betyder ingen egen gräns för arbetsytan.",
-    "maxRunnersPerSource": "Sparade körningar per källa",
-    "maxRunnersPerSourceHint": "Antal avslutade körningar som sparas för varje källa i arbetsytan. Äldre tas bort. 0 sparar allt.",
+    "maxRunnersPerSource": "Sparade skanningar per källa",
+    "maxRunnersPerSourceHint": "Antal avslutade skanningar som sparas för varje källa i arbetsytan. Äldre tas bort. 0 sparar allt.",
     "followsDeployment": "Följer chartet eller avbildningen: {{value}}",
     "overridden": "Angivet här (chart eller avbildning: {{value}})",
     "cappedByInstallation": "Gränsen för hela installationen är lägre, så {{value}} gäller.",
@@ -7139,7 +7275,7 @@
         "timeliness": "Aktualitet",
         "uniqueness": "Unikhet"
       },
-      "severity": "Allvarlighetsgrad när regeln inte uppfylls",
+      "severity": "Prioritet när regeln inte uppfylls",
       "name": "Namn",
       "suggest": {
         "rowCount": "Tabellen är inte tom",
@@ -7217,11 +7353,11 @@
       },
       "fail": {
         "title": "Uppfylls inte: en träff",
-        "body": "En kontroll som inte uppfylls öppnar en QUALITY-träff med kontrollens allvarlighetsgrad och meddelar ägaren och stewards. En kontroll som inte gick att mäta ändrar ingenting."
+        "body": "En kontroll som inte uppfylls öppnar en QUALITY-träff med kontrollens prioritet och meddelar ägaren och stewards. En kontroll som inte gick att mäta ändrar ingenting."
       },
       "recover": {
         "title": "Uppfylls: löst",
-        "body": "När kontrollen uppfylls igen blir träffen löst av sig själv. Poängen är andelen kontroller som uppfylls, viktade efter allvarlighetsgrad."
+        "body": "När kontrollen uppfylls igen blir träffen löst av sig själv. Poängen är andelen kontroller som uppfylls, viktade efter prioritet."
       }
     },
     "qualityBuilder": {
@@ -7945,15 +8081,15 @@
     }
   },
   "agents": {
-    "eyebrow": "AUTOMATISKA AGENTER",
-    "title": "Automatiska agenter",
+    "eyebrow": "AUTOMATISERADE AGENTER",
+    "title": "Automatiserade agenter",
     "description": "Personliga agenter som reagerar på händelser i arbetsytan och bara agerar åt personen som skapade dem. Alla här kan se vilka som finns, så att team slipper skapa samma agent två gånger.",
     "createButton": "Skapa agent",
     "createFirstButton": "Skapa din första agent",
     "roleRequiredHint": "Be en administratör om rollen Agent author för att skapa agenter",
-    "emptyTitle": "Inga automatiska agenter än",
+    "emptyTitle": "Inga automatiserade agenter än",
     "emptyDescription": "Börja med en mall för att granska åtkomstbegäranden, ta reda på varför skanningar misslyckas eller bevaka datakvalitet automatiskt.",
-    "failedToLoad": "Det gick inte att läsa in de automatiska agenterna.",
+    "failedToLoad": "Det gick inte att läsa in de automatiserade agenterna.",
     "actionFailed": "Åtgärden misslyckades.",
     "pausedToast": "”{{name}}” har pausats.",
     "resumedToast": "”{{name}}” har återupptagits.",
@@ -7966,7 +8102,7 @@
     "testButton": "Testa",
     "pause": "Pausa",
     "resume": "Återuppta",
-    "deleteTitle": "Ta bort den automatiska agenten?",
+    "deleteTitle": "Ta bort den automatiserade agenten?",
     "deleteConfirm": "Ta bort ”{{name}}”? Den slutar genast att reagera på händelser. Tidigare åtgärder syns fortfarande under Inställningar → Aktivitet.",
     "filters": {
       "all": "Alla",
@@ -8008,16 +8144,16 @@
       "blankHint": "Passar bäst när du har ett eget arbetsflöde i åtanke."
     },
     "editor": {
-      "newTitle": "Skapa automatisk agent",
-      "editTitle": "Redigera automatisk agent",
+      "newTitle": "Skapa automatiserad agent",
+      "editTitle": "Redigera automatiserad agent",
       "subtitle": "Agenten agerar bara åt dig, med dina aktuella rättigheter. Om din åtkomst ändras följer agenten med automatiskt.",
       "backToAgents": "Tillbaka till agenter",
       "backToTemplates": "Tillbaka till mallar",
       "stepperLabel": "Steg för att konfigurera agenten",
       "saveChanges": "Spara ändringar",
       "createAgent": "Skapa agent",
-      "createdToast": "Den automatiska agenten har skapats.",
-      "updatedToast": "Den automatiska agenten har uppdaterats.",
+      "createdToast": "Den automatiserade agenten har skapats.",
+      "updatedToast": "Den automatiserade agenten har uppdaterats.",
       "saveFailed": "Det gick inte att spara agenten.",
       "steps": {
         "basics": "Grunder",
@@ -8072,7 +8208,7 @@
     },
     "aiProviderMissing": {
       "title": "Konfigurera först en AI-leverantör",
-      "description": "Automatiska agenter behöver en AI-leverantör i arbetsytan för att kunna reagera på händelser eller köra tester.",
+      "description": "Automatiserade agenter behöver en AI-leverantör i arbetsytan för att kunna reagera på händelser eller köra tester.",
       "action": "Konfigurera AI-leverantörer"
     },
     "usage": {
@@ -8084,10 +8220,10 @@
       "dailyRuns": "Körningar per dag"
     },
     "governance": {
-      "title": "Automatiska agenter",
+      "title": "Automatiserade agenter",
       "description": "Agenter som bevakar {{target}} och reagerar automatiskt åt sin ägare.",
       "createForTarget": "Skapa agent",
-      "noneCovering": "Inga automatiska agenter omfattar det här objektet just nu.",
+      "noneCovering": "Inga automatiserade agenter omfattar det här objektet just nu.",
       "allowMyAgents": "Låt dina agenter för utvalda objekt agera här",
       "attached": "”{{name}}” får nu agera här.",
       "detached": "”{{name}}” har tagits bort från objektet.",
@@ -8924,8 +9060,317 @@
       "token": "Hämta en personlig token",
       "docs": "Så ansluter du en agent",
       "copy": "Kopiera: {{label}}",
-      "copied": "Kopierat"
+      "copied": "Kopierat",
+      "copyFailed": "Det gick inte att kopiera"
     },
     "productAccess": "Öppna den på fliken Åtkomst"
+  },
+  "workflows": {
+    "title": "Arbetsflöden",
+    "subtitle": "Din egen Python-kod som läser tabeller du får ställa frågor mot och bygger nya. Koden körs med dina rättigheter och maskerade kolumner förblir maskerade. Resultaten kontrolleras för personuppgifter innan någon kan öppna dem.",
+    "new": "Nytt arbetsflöde",
+    "newHint": "Bara namnet behövs. Koden skriver du sedan i notebooken, och där kan du ändra allt det här. Arbetsflödet tillhör dig och körs med dina rättigheter.",
+    "mayNotCreate": "Du får inte skapa arbetsflöden i den här arbetsytan. Be en administratör om en roll som får hantera dem.",
+    "create": "Skapa arbetsflöde",
+    "search": "Sök arbetsflöden",
+    "noMatch": "Inget arbetsflöde matchar din sökning och dina filter.",
+    "noMatchHint": "Ändra dem, eller rensa dem för att se alla arbetsflöden.",
+    "never": "Inte kört än",
+    "manual": "Bara manuellt",
+    "you": "Du",
+    "loadFailed": "Det gick inte att läsa in det här",
+    "catalogFailed": "Det gick inte att läsa in tabellerna",
+    "saveFailed": "Det gick inte att spara arbetsflödet",
+    "startFailed": "Det gick inte att starta körningen",
+    "cancelFailed": "Det gick inte att stoppa körningen",
+    "reload": "Läs in arbetsflödet igen",
+    "runsAsYou": "Körs med dina rättigheter. Bara du kan redigera och köra det.",
+    "runsAs": "Körs med rättigheterna för {{name}}, som är den enda som kan redigera och köra det.",
+    "run": "Kör",
+    "runHint": "Sparar, kör på alla rader, kontrollerar resultaten och publicerar dem.",
+    "test": "Testa",
+    "testHint": "Kör på högst 1 000 rader per tabell och sparar inget.",
+    "starting": "Det tar upp till en minut att starta.",
+    "waiting": "Väntar på att andra arbetsflöden ska bli klara.",
+    "results": "Resultat",
+    "checking": "Kontrollerar om resultaten innehåller personuppgifter innan de publiceras.",
+    "noStorage": "Installationen har ingen objektlagring, så resultat kan inte sparas. Celler och tester fungerar. För att kunna göra körningar behöver du be en administratör att konfigurera S3-lagring.",
+    "openAsset": "Öppna tillgången",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Indata och utdata",
+      "runs": "Körningar",
+      "scans": "Skanningar",
+      "versions": "Versioner",
+      "activity": "Aktivitet",
+      "settings": "Inställningar"
+    },
+    "kind": {
+      "RUN": "Körning",
+      "TEST": "Test",
+      "CELL": "Cell"
+    },
+    "status": {
+      "PENDING": "Väntar",
+      "RUNNING": "Körs",
+      "CHECKING": "Kontrolleras",
+      "SUCCESS": "Klar",
+      "ERROR": "Misslyckades",
+      "CANCELLED": "Stoppad"
+    },
+    "list": {
+      "name": "Arbetsflöde",
+      "builds": "Bygger",
+      "lastRun": "Senaste körning",
+      "schedule": "Tidsschema",
+      "owner": "Ägare",
+      "updated": "Uppdaterat",
+      "reads": "Tabeller som läses: {{count}}"
+    },
+    "filters": {
+      "anySchedule": "Alla tidsscheman",
+      "scheduled": "Schemalagt",
+      "searchOwners": "Sök ägare",
+      "noOwners": "Ingen ägare hittades.",
+      "clear": "Rensa filter"
+    },
+    "steps": {
+      "label": "Steg till ett nytt arbetsflöde",
+      "name": "Namn",
+      "nameHint": "Vad det heter",
+      "nameTitle": "Namn och beskrivning",
+      "inputs": "Indata",
+      "inputsHint": "Tabellerna det läser",
+      "outputs": "Utdata",
+      "outputsHint": "Tabellerna det bygger",
+      "runsOn": "Körs på",
+      "runsOnHint": "Var arbetet utförs",
+      "schedule": "Tidsschema",
+      "scheduleHint": "När det körs av sig självt",
+      "needsName": "Ge det ett namn först.",
+      "needsTableNames": "Kontrollera namnen på indata och utdata.",
+      "next": "Nästa steg: skriv koden."
+    },
+    "empty": {
+      "title": "Inga arbetsflöden än",
+      "description": "Använd ett när SQL inte räcker: städa och kombinera tabeller i Python och dela resultatet som en dataprodukt."
+    },
+    "fields": {
+      "name": "Namn",
+      "namePlaceholder": "Månadens intäkter",
+      "nameHint": "Under det här namnet hittar du resultaten i SQL. Om du byter namn slutar frågor som använder det gamla namnet att fungera.",
+      "description": "Beskrivning"
+    },
+    "nameProblem": {
+      "invalid": "Börja med en bokstav. Använd små bokstäver, siffror och _.",
+      "duplicate": "Namnet är upptaget."
+    },
+    "inputs": {
+      "title": "Indata",
+      "description": "Tabellerna som koden får läsa. Koden använder namnet du anger här, så du kan byta till en annan tabell utan att röra koden.",
+      "empty": "Inga indata än.",
+      "add": "Lägg till tabell",
+      "search": "Sök tabeller som du får ställa frågor mot",
+      "none": "Ingen tabell hittades.",
+      "nameLabel": "Namn i koden",
+      "columns": "Kolumner: {{count}}",
+      "unavailable": "Du kan inte ställa frågor mot den här tabellen.",
+      "remove": "Ta bort {{name}} från indata"
+    },
+    "outputs": {
+      "title": "Utdata",
+      "description": "Tabellerna som koden skriver. Till att börja med kan bara du, stewards och de som har fått åtkomst läsa dem.",
+      "empty": "Inga utdata än.",
+      "add": "Lägg till utdatatabell",
+      "nameLabel": "Tabellnamn",
+      "descriptionLabel": "Vad tabellen innehåller",
+      "descriptionPlaceholder": "Vad tabellen innehåller",
+      "remove": "Ta bort {{name}} från utdata",
+      "share": "Dela som dataprodukt"
+    },
+    "runs": {
+      "status": "Status",
+      "started": "Startad",
+      "duration": "Tidsåtgång",
+      "ranAs": "Kördes som",
+      "results": "Resultat",
+      "empty": "Inga körningar än. Tester visas inte här.",
+      "live": "Används nu",
+      "rows": "{{name}}: {{count}} rader",
+      "check": "Kontroll av personuppgifter",
+      "version": "Version"
+    },
+    "schedule": {
+      "title": "Tidsschema för körningar",
+      "off": "Slå på det för att köra arbetsflödet automatiskt"
+    },
+    "settings": {
+      "configHint": "Läs dem i koden med ctx.var(\"name\") och ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Ta bort arbetsflöde",
+      "title": "Ta bort {{name}}?",
+      "body": "Koden, körningarna och resultattabellerna tas bort. Det går inte att ångra.",
+      "done": "{{name}} har tagits bort",
+      "failed": "Det gick inte att ta bort arbetsflödet"
+    },
+    "takeOver": {
+      "button": "Ta över",
+      "title": "Ta över {{name}}?",
+      "body": "Därefter körs det med dina rättigheter i stället för rättigheterna för {{owner}}. Hemligheterna tas bort, tidsschemat stängs av och ingen kommer åt resultaten förrän du har kört det.",
+      "failed": "Det gick inte att ta över arbetsflödet"
+    },
+    "goToFailed": "Gå till cellen",
+    "news": {
+      "saved": "sparade version {{version}}",
+      "waiting": "Dina egna ändringar finns kvar här men är inte sparade. Om du läser in den versionen ersätts de.",
+      "see": "Visa vad som har ändrats",
+      "load": "Läs in den",
+      "dismiss": "Uppfattat"
+    },
+    "versions": {
+      "description": "Varje gång någon sparar behålls versionen: vem som ändrade vad och när. Du kan återställa en tidigare version när som helst.",
+      "number": "Version {{version}}",
+      "current": "Nuvarande",
+      "first": "Skapat",
+      "restoredFrom": "Återställde version {{version}}",
+      "compare": "Jämför med",
+      "whatChanged": "Vad den ändrade",
+      "againstNow": "Vad en återställning skulle ändra",
+      "restore": "Återställ",
+      "restoreTitle": "Återställa version {{version}}?",
+      "restoreBody": "Den sparas som version {{version}}, så inget går förlorat. Tidsschemat och hemligheterna förblir som de är nu. Om versionens Spark-källa är borta, eller om du saknar åtkomst till den, ändras inte heller var arbetsflödet körs.",
+      "restored": "Version {{version}} har återställts",
+      "restoreFailed": "Det gick inte att återställa versionen",
+      "saveFirst": "Spara dina ändringar först, annars ersätts de av återställningen.",
+      "note": "Anteckning",
+      "addNote": "Lägg till anteckning",
+      "editNote": "Redigera anteckning",
+      "notePlaceholder": "Vad som ändrades och varför",
+      "noteFailed": "Det gick inte att spara anteckningen",
+      "same": "Ingen skillnad.",
+      "gap": "{{count}} oförändrade rader",
+      "lineAdded": "Tillagd rad",
+      "lineRemoved": "Borttagen rad",
+      "reordered": "Cellernas ordning ändrades",
+      "unknownTable": "en tabell som du inte kan se",
+      "unknownEngine": "en Spark-källa som är borta eller som du inte har åtkomst till",
+      "cells": {
+        "added": "Tillagda celler: {{count}}",
+        "changed": "Ändrade celler: {{count}}",
+        "removed": "Borttagna celler: {{count}}"
+      },
+      "change": {
+        "added": "lades till",
+        "changed": "ändrades",
+        "removed": "togs bort"
+      },
+      "what": {
+        "name": "Namn",
+        "description": "Beskrivning",
+        "input": "Indata",
+        "output": "Utdata",
+        "package": "Paket",
+        "variable": "Variabel",
+        "secret": "Hemlighet",
+        "engine": "Körs på",
+        "schedule": "Tidsschema",
+        "owner": "Ägare"
+      }
+    },
+    "agent": {
+      "button": "Anslut en agent",
+      "title": "Anslut en agent",
+      "description": "Låt AI-agenten du redan använder skriva arbetsflödet. Den läser tabellerna du får ställa frågor mot, redigerar notebooken, testar den och rättar sig själv. Du ser varje ändring här.",
+      "allow": "Släpp in agenter",
+      "allowLabel": "Agenter får redigera och köra det här arbetsflödet",
+      "allowHint": "Bara agenter som använder din egen token. De arbetar med dina rättigheter: deras kod kan använda arbetsflödets hemligheter, och de ser vad cellerna skriver ut. De kan inte ändra hemligheter, variabler eller tidsschemat. Varje ändring sparas som en version och visas under Aktivitet.",
+      "allowPending": "Sparas när du skapar en token, väljer en anslutning eller kopierar prompten.",
+      "allowFailed": "Det gick inte att ändra",
+      "connect": "Anslut den, en gång",
+      "which": "Din agent",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "Claude-appen",
+        "copilotStudio": "Copilot Studio",
+        "other": "En annan agent"
+      },
+      "hint": {
+        "claudeCode": "Klistra in ett kommando i en terminal och starta sedan Claude Code.",
+        "codex": "Codex-appen, kommandoraden och tillägget för kodredigerare delar en inställningsfil och loggar in med ditt ChatGPT-konto. ChatGPT i webbläsaren kan inte använda en token och därför inte ansluta hit.",
+        "copilot": "För Copilot i VS Code och på kommandoraden. Filen innehåller inte token.",
+        "claude": "Öppna ”Settings” och sedan ”Connectors” i Claude och lägg till en egen konnektor. I Team- och Enterprise-planer är det en ägare som gör det.",
+        "copilotStudio": "Öppna din agent i Microsoft Copilot Studio och välj ”Tools”, ”Add a tool”, ”New tool” och ”Model Context Protocol”. Välj API-nyckel, typen Header och namnet Authorization.",
+        "other": "Alla agenter som använder MCP över HTTP och kan skicka en header, till exempel Cursor."
+      },
+      "notReachable": "Den här agenten anropar från tillverkarens servrar. De når inte den här adressen, som bara finns i ditt eget nätverk.",
+      "mcpOff": "MCP är avstängt i arbetsytan, så ingen agent kan ansluta. En administratör slår på det under",
+      "createToken": "Skapa token",
+      "connection": "Anslutning",
+      "new": "Ny anslutning",
+      "existing": "Använd en befintlig",
+      "noneExisting": "Du har ingen anslutning än",
+      "token": "Din token",
+      "called": "Ansluten: din agent har gjort sitt första anrop",
+      "lastCall": "Senaste anrop {{when}}",
+      "elsewhere": "når inte den här arbetsytan än",
+      "ready": "Inget att konfigurera: agenten kan redan arbeta här. Fortsätt med nästa steg.",
+      "letIn": "Låt {{name}} nå arbetsytan",
+      "existingHint": "Dess token kan inte visas igen. Skapa en ny anslutning för en annan agent eller dator.",
+      "tokenHint": "Token är bara din och når bara den här arbetsytan.",
+      "tokenOnce": "Kopiera den nu, för den visas inte igen. Du kan återkalla den när som helst under MCP-anslutningar i ditt konto.",
+      "waiting": "Väntar på det första anropet från din agent",
+      "setup": {
+        "terminal": "Kör i en terminal",
+        "codexFile": "Lägg till i ~/.codex/config.toml",
+        "copilotFile": "Spara som .mcp.json i ditt projekt eller i ~/.copilot/mcp-config.json",
+        "environment": "Ange i terminalen som du startar den från",
+        "claudeUrl": "Konnektorns adress",
+        "claudeKey": "API-nyckel, skickas som Authorization: Bearer",
+        "studioUrl": "Serverns URL",
+        "studioKey": "Värde för headern Authorization",
+        "otherUrl": "Serveradress (streamable HTTP)",
+        "otherHeader": "HTTP-header"
+      },
+      "ask": "Säg vad den ska göra",
+      "wish": "Vad ska arbetsflödet göra?",
+      "wishPlaceholder": "En rad per kund med antal beställningar och total intäkt de senaste 12 månaderna.",
+      "prompt": {
+        "copy": "Kopiera prompt",
+        "show": "Visa det som kopieras",
+        "intro": "Arbeta med arbetsflödet ”{{name}}” i Classifyre (workflowId {{id}}, arbetsytan ”{{workspace}}”) via MCP-servern classifyre.",
+        "wish": "Titta på vad det gör i dag och föreslå förbättringar. Fråga mig innan du ändrar något.",
+        "how": "Anropa först get_workflow_guide och get_workflow. Spara med update_workflow och en kort anteckning, kör sedan test_workflow och rätta koden tills testet går igenom. Anropa inte run_workflow, som publicerar resultatet, om jag inte ber om det."
+      },
+      "watch": "Låt sidan vara öppen: ändringar och testresultat dyker upp i notebooken medan agenten arbetar."
+    },
+    "runsOn": {
+      "title": "Körs på",
+      "description": "Var kodens tunga arbete utförs.",
+      "here": "Små och medelstora tabeller, inget att konfigurera",
+      "noAccess": "Du har ingen åtkomst till den",
+      "unknown": "En Spark-källa",
+      "code": "Koden arbetar i Spark med"
+    },
+    "scans": {
+      "description": "Varje körning skannar sina tabeller innan någon kan öppna dem. Här kan du skanna de nuvarande tabellerna igen, till exempel med andra detektorer.",
+      "results": "Öppna tabellerna och träffarna i dem",
+      "nothing": "Kör arbetsflödet först: det finns inga tabeller än.",
+      "run": "Starta skanning",
+      "started": "Skanningen har startat.",
+      "startFailed": "Det gick inte att starta skanningen",
+      "settings": "Detektorer",
+      "settingsHint": "De läser tabellerna efter varje körning och vid varje skanning. Personuppgifter och hemligheter söks det alltid efter, eftersom det avgör vem som får läsa en kolumn. Om en detektor misslyckas publicerar körningen inget och läsarna behåller de tidigare tabellerna.",
+      "choose": "Välj detektorer",
+      "custom": "Egna detektorer: {{count}}",
+      "rows": "Rader per tabell, från en slumpvis plats",
+      "everyRow": "Alla rader",
+      "everyRowHint": "Detektorerna läser en rad i taget. En stor tabell kan ta timmar eller dagar, och en körning publiceras först när skanningen är klar.",
+      "rowsRange": "Mellan 10 och 10 000",
+      "saved": "Sparat. Nästa skanning använder valet.",
+      "saveFailed": "Det gick inte att spara detektorerna"
+    }
   }
 }

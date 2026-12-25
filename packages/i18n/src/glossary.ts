@@ -33,6 +33,10 @@ export type Glossary = {
   never: Partial<Record<TargetLanguage, { find: string; say: string }[]>>;
   /** Keys where a rule does not fit, with the reason. */
   exceptions: Partial<Record<TargetLanguage, Record<string, string>>>;
+  /** English words `apps/web/ia/vocabulary.md` replaced; no English text may bring one back. */
+  replaced: { find: string; say: string }[];
+  /** English texts and posts (key or document id) where such a word is right, with the reason. */
+  replacedExceptions: Record<string, string>;
 };
 
 export const GLOSSARY = raw as unknown as Glossary;
@@ -101,6 +105,16 @@ export function neverIn(
     const found = words(target).match(regex(find, "u"));
     return found ? [`"${found[0]}"; ${say}`] : [];
   });
+}
+
+/** Words in an English text that the vocabulary has replaced. */
+export function replacedIn(id: string, text: string, glossary: Glossary = GLOSSARY): string[] {
+  if (glossary.replacedExceptions[id]) return [];
+  // An address keeps the old word: `/investigations/inquiry/`, `inquiry-watch.webp`.
+  const prose = text.replace(/`[^`]*`/g, "…").replace(/\]\([^)]*\)|https?:\/\/\S+|\/[\w./-]+/g, "…");
+  return glossary.replaced.flatMap(({ find, say }) =>
+    [...prose.matchAll(regex(find, "gu"))].map((hit) => `"${hit[0]}"; say "${say}"`),
+  );
 }
 
 function excepted(key: string, language: TargetLanguage, glossary: Glossary): boolean {

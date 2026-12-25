@@ -31,7 +31,7 @@ export class GeminiProvider implements IAiProvider {
     const client = new GoogleGenAI({
       apiKey: config.apiKey,
       apiVersion: GEMINI_API_VERSION,
-      httpOptions: { timeout: 30 * 60 * 1000 },
+      httpOptions: { timeout: options.timeoutMs ?? 30 * 60 * 1000 },
     });
 
     const systemParts = messages.filter((m) => m.role === 'system');
@@ -86,7 +86,7 @@ export class GeminiProvider implements IAiProvider {
     const client = new GoogleGenAI({
       apiKey: config.apiKey,
       apiVersion: GEMINI_API_VERSION,
-      httpOptions: { timeout: 30 * 60 * 1000 },
+      httpOptions: { timeout: options.timeoutMs ?? 30 * 60 * 1000 },
     });
 
     const systemInstruction =

@@ -250,6 +250,42 @@ ENV NODE_ENV=production \
     PORT=8000
 CMD ["node", "dist/src/main.js"]
 
+# ── libxml2 with the fix for CVE-2026-6653 ────────────────────────────────────
+# A use after free in the DTD parser that Debian 13 leaves open ("minor issue"),
+# while LibreOffice and PostgreSQL read XML of strangers with it. This is
+# Debian's own source package plus Ubuntu's patch for the same libxml2 version,
+# and just Debian's once that has the fix: then remove this stage, together with
+# the statement in .vex/openvex.json. The same text in every Dockerfile that has
+# it (scripts/check-libxml2.sh), so a build of several compiles it once.
+FROM debian:trixie-slim AS libxml2
+ARG SECURITY_REFRESH=0
+ADD --checksum=sha256:f0f8de7efd6370a8fe39a5c88e9a2ee9350ee2882ccc8aaf8ae8f30fbde34ff4 \
+    https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libxml2/2.9.14+dfsg-1.3ubuntu3.8/libxml2_2.9.14+dfsg-1.3ubuntu3.8.debian.tar.xz \
+    /src/ubuntu.tar.xz
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive DEB_BUILD_PROFILES="nopython nocheck" DEB_BUILD_OPTIONS=nocheck; \
+    sed 's/^Types: deb$/Types: deb-src/' /etc/apt/sources.list.d/debian.sources \
+      > /etc/apt/sources.list.d/source.sources; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends build-essential dpkg-dev fakeroot; \
+    apt-get build-dep -y --no-install-recommends --arch-only libxml2; \
+    cd /src; \
+    apt-get source libxml2; \
+    cd libxml2-*/; \
+    if ! grep -q CVE-2026-6653 debian/changelog; then \
+      tar -xJf ../ubuntu.tar.xz -O debian/patches/CVE-2026-6653.patch > debian/patches/CVE-2026-6653.patch; \
+      patch -p1 --fuzz=0 < debian/patches/CVE-2026-6653.patch; \
+      echo CVE-2026-6653.patch >> debian/patches/series; \
+      version="$(dpkg-parsechangelog -S Version)+classifyre1"; \
+      { printf 'libxml2 (%s) trixie; urgency=high\n\n  * CVE-2026-6653: use after free in xmlParseInternalSubset (patch of Ubuntu).\n\n -- Classifyre Team <contact@classifyre.com>  %s\n\n' "${version}" "$(date -R)"; \
+        cat debian/changelog; } > /src/changelog; \
+      mv /src/changelog debian/changelog; \
+      sed -i 's/^Maintainer: \(.*\)/Maintainer: Classifyre Team <contact@classifyre.com>\nXSBC-Original-Maintainer: \1/' debian/control; \
+    fi; \
+    dpkg-buildpackage --no-sign --build=any; \
+    mkdir /deb; \
+    mv ../libxml2_*.deb /deb/libxml2.deb
+
 # ── cli-final: Python CLI ─────────────────────────────────────────────────────
 FROM python:3.12.16-slim-trixie AS cli-final
 ARG TARGETARCH
@@ -265,7 +301,11 @@ RUN set -eux; \
     apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
     apt-get $apt_opts update; \
     apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
+    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+           /usr/local/lib/python3.12/ensurepip \
+           /usr/local/bin/pip*
 COPY --from=uv-bin /uv /uvx /usr/local/bin/
 # Runtime user, created before anything can write into $HOME. Matches uid 10001
 # from the helm podSecurityContext so uv sync can modify the venv at runtime.
@@ -305,15 +345,26 @@ ENV UV_LINK_MODE=copy \
 #     nothing is shared between jobs and the pod carries no clone cache.
 #     Deliberately unpinned: no dependency bot tracks apt packages, so these
 #     refresh to the current Debian security build on every image rebuild.
+# The package stays in the image: the all-in-one takes it from here.
+COPY --from=libxml2 /deb/libxml2.deb /usr/share/classifyre/libxml2.deb
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 ca-certificates \
-        git openssh-client \
+        git \
         unixodbc odbc-postgresql \
         libreoffice-core-nogui libreoffice-writer-nogui \
         libreoffice-calc-nogui libreoffice-impress-nogui \
         fonts-dejavu-core; \
+    # OpenSSH from Debian's backports: 13's own has CVE-2026-60002. It needs a
+    # sysusers tool; the standalone one spares the image all of systemd.
+    printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie-backports\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
+      > /etc/apt/sources.list.d/backports.sources; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends -t trixie-backports \
+      openssh-client systemd-standalone-sysusers; \
+    rm /etc/apt/sources.list.d/backports.sources; \
+    dpkg -i /usr/share/classifyre/libxml2.deb; \
     rm -rf /var/lib/apt/lists/*; \
     # Throwaway HOME for the gate so this root-run check cannot leave
     # root-owned cache directories behind in the real one.

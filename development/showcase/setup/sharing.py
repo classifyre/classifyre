@@ -10,7 +10,8 @@ ws = Workspace(
     "zero-copy-data-sharing", "Data Sharing with Partners",
     "Give a logistics partner and an auditor live data instead of files. Each sees only the rows meant for them, with names masked.",
     ["Reporting & Sharing"],
-    [("Guide: Classifyre vs. Delta Sharing", "https://www.classifyre.com/delta-sharing-alternative"),
+    [("Case study: Live tables instead of e-mailed CSV files", "https://www.classifyre.com/blog/cases/zero-copy-data-sharing/"),
+     ("Guide: Classifyre vs. Delta Sharing", "https://www.classifyre.com/delta-sharing-alternative"),
      ("Comparison: Classifyre vs. Unity Catalog", "https://www.classifyre.com/unity-catalog-alternative"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

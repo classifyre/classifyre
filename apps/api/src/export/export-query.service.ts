@@ -56,7 +56,7 @@ export class ExportQueryService {
     );
     pushEnumArray(where, b, 'f.severity', 'Severity', filters.severity);
     pushEnumArray(where, b, 'f.status', 'FindingStatus', filters.status);
-    pushTextArray(where, b, 'f.source_id', filters.sourceId);
+    pushSources(where, b, 'f.source_id', filters.sourceId);
     pushTextArray(where, b, 'f.custom_detector_key', filters.customDetectorKey);
     pushTextArray(where, b, 'f.finding_type', filters.findingType);
     pushTextArray(where, b, 'f.category', filters.category);
@@ -116,7 +116,7 @@ export class ExportQueryService {
       filters.asset_sourceType,
     );
     if (filters.asset_sourceId) {
-      assetWhere.push(`a.source_id = ${b.add(filters.asset_sourceId)}`);
+      pushSources(assetWhere, b, 'a.source_id', filters.asset_sourceId);
     }
     const assetSearch =
       typeof filters.asset_search === 'string'
@@ -412,6 +412,25 @@ function pushEnumArray(
     const placeholders = arr.map((v) => `${b.add(v)}::"${enumType}"`);
     where.push(`${column} IN (${placeholders.join(', ')})`);
   }
+}
+
+/**
+ * Assets and findings of a source, with those it shows for others: the rows of
+ * `sourcesShownFor` (workflows/engine-results.ts), so the file holds what the
+ * page listed.
+ */
+function pushSources(
+  where: string[],
+  b: SqlParams,
+  column: string,
+  values?: unknown,
+): void {
+  const arr = normalizeArray(values, false);
+  if (!arr.length) return;
+  const ids = arr.map((v) => b.add(v)).join(', ');
+  where.push(
+    `(${column} IN (${ids}) OR ${column} IN (SELECT source_id FROM workflows WHERE engine_source_id IN (${ids})))`,
+  );
 }
 
 function pushTextArray(

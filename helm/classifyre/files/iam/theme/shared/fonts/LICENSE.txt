@@ -1,5 +1,6 @@
 IBM Plex Sans, IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
 Archivo Black: Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack).
+League Gothic (login/resources/fonts): Copyright 2020 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic).
 
 The latin subsets in this folder are unchanged copies of the files Google Fonts
 serves for these families.

@@ -17,7 +17,7 @@ describe('discordEmbed', () => {
       color: 0xd92d20,
       fields: [
         { name: 'Workspace', value: 'Finance', inline: true },
-        { name: 'Severity', value: 'High', inline: true },
+        { name: 'Priority', value: 'High', inline: true },
       ],
       footer: { text: 'Finance · scan.failed' },
       timestamp: '2026-12-09T14:03:27.512Z',

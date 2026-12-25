@@ -59,6 +59,7 @@ import { SchemesPanel } from "./schemes-panel";
 import { TermEditorDialog } from "./term-editor-dialog";
 import { TermsPanel } from "./terms-panel";
 import { VocabularyPanel } from "./vocabulary-panel";
+import { PageHeading } from "@/components/page-title";
 
 type Tab = GlossaryTab;
 
@@ -462,9 +463,9 @@ export function GlossaryWorkspace({
         {!embedded ? (
           <div className="flex items-center gap-3">
             <BookOpen className="size-7" />
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("glossary.title")}
-            </h1>
+            </PageHeading>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">

@@ -1,4 +1,10 @@
 import type { ClsService } from 'nestjs-cls';
+import {
+  CLS_DATABASE_LANE,
+  CLS_NAMESPACE_ID,
+  CLS_SCHEMA,
+  CLS_SLUG,
+} from '../namespace/namespace.constants';
 import { CLS_ACTOR } from './actor-context.service';
 import {
   CLS_CAPABILITIES,
@@ -48,4 +54,34 @@ export async function applyPrincipalContext(
       ]),
     ),
   );
+}
+
+/**
+ * Runs `work` in the current workspace with somebody's rights: what an
+ * automated agent or a workflow does as its owner. The rights are the ones
+ * given, so resolve them right before (`IdentityService.principalFor`).
+ */
+export function runAsPrincipal<T>(
+  cls: ClsService,
+  identity: Pick<IdentityService, 'groupLineage'>,
+  as: { principal: Principal; capabilities: Set<Capability> },
+  work: () => Promise<T>,
+): Promise<T> {
+  const namespaceId = cls.get<string>(CLS_NAMESPACE_ID);
+  const schema = cls.get<string | undefined>(CLS_SCHEMA);
+  const slug = cls.get<string | undefined>(CLS_SLUG);
+  return cls.run(async () => {
+    if (schema) cls.set(CLS_SCHEMA, schema);
+    if (namespaceId) cls.set(CLS_NAMESPACE_ID, namespaceId);
+    if (slug) cls.set(CLS_SLUG, slug);
+    cls.set(CLS_DATABASE_LANE, 'interactive');
+    await applyPrincipalContext(
+      cls,
+      identity,
+      as.principal,
+      as.capabilities,
+      namespaceId,
+    );
+    return work();
+  });
 }

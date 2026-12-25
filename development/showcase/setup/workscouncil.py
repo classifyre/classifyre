@@ -10,7 +10,8 @@ ws = Workspace(
     "dach-betriebsrat-dsgvo-bi", "HR Data Governance (DSGVO)",
     "HR reports made for DSGVO and works council rules: salaries locked, employee numbers hashed, Excel lists with staff data found.",
     ["DACH & EU Compliance"],
-    [("Leitfaden: Berechtigungskonzept technisch umsetzen (DE)", "https://www.classifyre.com/de/berechtigungskonzept-umsetzen"),
+    [("Case study: Works-council-ready Power BI reports", "https://www.classifyre.com/blog/cases/dach-betriebsrat-dsgvo-bi/"),
+     ("Leitfaden: Berechtigungskonzept technisch umsetzen (DE)", "https://www.classifyre.com/de/berechtigungskonzept-umsetzen"),
      ("Made in Europe & Self-Hosted Security", "https://www.classifyre.com/de/made-in-europe"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

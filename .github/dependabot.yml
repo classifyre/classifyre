@@ -1,16 +1,26 @@
 version: 2
 
-# No `registries:` block. A public Helm repository declared without credentials
-# (grafana-community.github.io) made Dependabot reject this whole file as
-# invalid, and an invalid file means none of the groups below apply. The
-# otel-receiver chart's Grafana/Tempo dependencies are therefore not tracked
-# here (the host is not on Dependabot's egress allowlist); bump them by hand.
+# No `registries:` block: a public Helm repository declared without credentials
+# made Dependabot reject this whole file as invalid, and an invalid file means
+# none of the updates below happen.
+
+# `cooldown`: a new version is offered when it is a week old. Hijacked packages
+# are mostly found within days. Security updates come at once all the same.
 
 updates:
   # ── GitHub Actions ─────────────────────────────────────────────────────────
+  # Every action is pinned to a commit: a tag can be moved to other code. The
+  # composite actions are not found through `/`.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/docker-hub-login
+      - /.github/actions/e2e-smoke
+      - /.github/actions/e2e-smoke/report
+      - /.github/actions/vps-access
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -30,6 +40,8 @@ updates:
   - package-ecosystem: bun
     directory: /
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -118,6 +130,8 @@ updates:
   - package-ecosystem: uv
     directory: /packages/schemas
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -130,20 +144,22 @@ updates:
         update-types: [minor, patch]
 
   # ── Docker ──────────────────────────────────────────────────────────────────
-  # Both Dockerfiles in one update config, so their base-image bumps arrive as a
-  # single PR rather than two that have to be reviewed against each other:
-  #   /         the three service images (api, web, cli) built for Kubernetes
-  #   /docker   the all-in-one image, which is composed from those three
-  # The all-in-one pins Node, Caddy, uv, Python, the identity server (Keycloak)
-  # and its Java runtime (Temurin) as literal `FROM` tags for exactly this
-  # reason. Its s6-overlay and PostgreSQL versions are ARGs
-  # Dependabot cannot reach (a release tarball and an apt repository) — those
-  # are tracked by hand, and called out in docker/Dockerfile.
+  # All Dockerfiles in one update config, so their base-image bumps arrive as a
+  # single PR rather than split PRs that have to be reviewed against each other:
+  #   /                        the three service images (api, web, cli)
+  #   /docker                  the all-in-one image, composed from those three
+  #   /docker/postgres         the embedded & SQL catalog PostgreSQL + pgvector image
+  #   /docker/postgres-upgrade the opt-in multi-major pg_upgrade helper image
+  # pgvector majors are NOT ignored: CI upgrade tests judge them directly.
   - package-ecosystem: docker
     directories:
       - /
       - /docker
+      - /docker/postgres
+      - /docker/postgres-upgrade
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -152,6 +168,10 @@ updates:
     commit-message:
       prefix: "chore(docker)"
     groups:
+      # In three Dockerfiles, and CI fails unless all say the same version
+      # (scripts/check-postgres-versions.sh): one PR, majors included.
+      pgvector:
+        patterns: ["pgvector/pgvector"]
       docker-non-major:
         update-types: [minor, patch]
     ignore:
@@ -169,6 +189,10 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+      # PostgreSQL majors change the on-disk format and require pg_upgrade
+      # (tracked monthly by .github/workflows/major-versions.yml).
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
       # The identity server's majors change the realm setup and its database
       # schema (same rule as the Helm entry below); Keycloak 26 runs on Java
       # 21. Its version must equal helm/classifyre/values.yaml iam.image.tag
@@ -179,10 +203,45 @@ updates:
       - dependency-name: eclipse-temurin
         update-types: ["version-update:semver-major"]
 
+  # ── Go: the all-in-one image's Caddy ────────────────────────────────────────
+  # docker/caddy/go.mod is all there is: Caddy itself and the libraries it is
+  # compiled with. Those too, not only the direct one: they are where the
+  # vulnerabilities are found.
+  - package-ecosystem: gomod
+    directory: /docker/caddy
+    target-branch: develop
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+    labels: [dependencies, docker]
+    commit-message:
+      prefix: "chore(docker)"
+    allow:
+      - dependency-type: all
+    groups:
+      caddy:
+        update-types: [minor, patch]
+      caddy-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    # HTTP/3. Its minor versions change the API Caddy is written against, so it
+    # moves when Caddy does.
+    ignore:
+      - dependency-name: github.com/quic-go/quic-go
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # A module inside golang.org/x/crypto that Dependabot cannot resolve; its
+      # run ended in an error each time.
+      - dependency-name: golang.org/x/crypto/x509roots/fallback
+
   # ── Helm: classifyre ────────────────────────────────────────────────────────
   - package-ecosystem: helm
     directory: /helm/classifyre
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -196,29 +255,11 @@ updates:
     # values.yaml image tags are tracked here too (repository + quoted tag),
     # including the identity server under `iam.image`. Its majors change the
     # realm setup (files/iam/setup-realm.sh) and the database schema, so they
-    # are upgraded on purpose, not by a weekly PR.
+    # are upgraded on purpose (tracked monthly by major-versions.yml).
     ignore:
       - dependency-name: quay.io/keycloak/keycloak
         update-types: ["version-update:semver-major"]
-      # PostgreSQL majors change the on-disk format (pg_upgrade), and the
-      # catalog sidecar's major must equal PG_MAJOR in docker/Dockerfile.
-      # pgvector's major changes the extension (ALTER EXTENSION vector UPDATE).
-      - dependency-name: postgres
-        update-types: ["version-update:semver-major"]
-      - dependency-name: pgvector/pgvector
-        update-types: ["version-update:semver-major"]
 
   # ── Helm: otel-receiver ─────────────────────────────────────────────────────
-  - package-ecosystem: helm
-    directory: /helm/otel-receiver
-    target-branch: develop
-    schedule:
-      interval: weekly
-      day: monday
-      time: "08:00"
-    labels: [dependencies, helm]
-    commit-message:
-      prefix: "chore(helm)"
-    groups:
-      helm-non-major:
-        update-types: [minor, patch]
+  # Not here: Dependabot's proxy refuses grafana-community.github.io, which
+  # failed the whole run. .github/workflows/chart-deps.yml does it instead.

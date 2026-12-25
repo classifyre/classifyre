@@ -11,6 +11,7 @@ import { PgBossService } from '../scheduler/pg-boss.service';
 import { PrismaClientManager } from '../prisma/prisma-client-manager';
 import { QualityWorker } from '../governance/quality.worker';
 import { DataProductsWorker } from '../data-products/data-products.worker';
+import { WorkflowsWorker } from '../workflows/workflows.worker';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
 import { RunnerCleanupService } from '../scheduler/runner-cleanup.service';
@@ -112,6 +113,7 @@ export class NamespaceWorkerManager
     @Optional() private readonly domainEvents?: DomainEventsWorker,
     @Optional() private readonly agents?: AgentsWorker,
     @Optional() private readonly dataProducts?: DataProductsWorker,
+    @Optional() private readonly workflows?: WorkflowsWorker,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -280,6 +282,7 @@ export class NamespaceWorkerManager
         await this.domainEvents?.registerForNamespace();
         await this.agents?.registerForNamespace();
         await this.dataProducts?.registerForNamespace();
+        await this.workflows?.registerForNamespace();
         // Orphaned-runner recovery (non-pg-boss).
         if (typeof this.cliRunner.reconcileOnStartup === 'function') {
           await this.cliRunner
@@ -464,28 +467,34 @@ export class NamespaceWorkerManager
    * them would only keep workers warm with no work to do.
    */
   private async gatherActivitySnapshot(): Promise<NamespaceActivitySnapshot> {
-    const [inFlightRunners, inFlightSources, plannedSources, latestRunner] =
-      await Promise.all([
-        this.prisma.runner.count({
-          where: {
-            status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] },
-          },
-        }),
-        this.prisma.source.count({ where: SOURCES_IN_FLIGHT }),
-        // A namespace with scheduled sources must never sleep: sleeping would
-        // silently cancel its cron schedules.
-        this.prisma.source.count({
-          where: { scheduleEnabled: true },
-        }),
-        this.prisma.runner.findFirst({
-          orderBy: { triggeredAt: 'desc' },
-          select: { triggeredAt: true },
-        }),
-      ]);
+    // One after the other: every workspace is asked at the same moment, and
+    // side by side each held six connections. With 17 awake workspaces that
+    // was a hundred, which ran PostgreSQL out of them for everybody else.
+    const inFlightRunners = await this.prisma.runner.count({
+      where: { status: { in: [RunnerStatus.PENDING, RunnerStatus.RUNNING] } },
+    });
+    const inFlightSources = await this.prisma.source.count({
+      where: SOURCES_IN_FLIGHT,
+    });
+    // A namespace with scheduled sources must never sleep: sleeping would
+    // silently cancel its cron schedules.
+    const plannedSources = await this.prisma.source.count({
+      where: { scheduleEnabled: true },
+    });
+    const latestRunner = await this.prisma.runner.findFirst({
+      orderBy: { triggeredAt: 'desc' },
+      select: { triggeredAt: true },
+    });
+    const activeWorkflowRuns = await this.prisma.workflowRun.count({
+      where: { status: { in: ['PENDING', 'RUNNING', 'CHECKING'] } },
+    });
+    const plannedWorkflows = await this.prisma.workflow.count({
+      where: { scheduleEnabled: true },
+    });
     return {
-      inFlightRunners,
+      inFlightRunners: inFlightRunners + activeWorkflowRuns,
       inFlightSources,
-      plannedSources,
+      plannedSources: plannedSources + plannedWorkflows,
       latestRunnerAt: latestRunner?.triggeredAt ?? null,
     };
   }

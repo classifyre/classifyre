@@ -56,7 +56,8 @@
       "preview_data_product_port": "Probando la consulta",
       "lookup_glossary": "Consultando el glosario",
       "check_sql": "Comprobando el SQL",
-      "other": "Trabajando"
+      "other": "Trabajando",
+      "test_run": "Probando el código"
     },
     "dataProduct": {
       "placeholder": "Pregunta sobre este lienzo…",
@@ -93,14 +94,34 @@
         "aboutTable": "¿Qué contiene la tabla {{table}} y cómo podría ayudar a este producto de datos?"
       }
     },
-    "title": "Chat con IA",
+    "title": "Chat de IA",
     "open": "Preguntar a la IA",
     "close": "Cerrar el chat",
     "askNext": "Siguientes preguntas",
     "suggestChange": "Pedir un cambio",
     "popOut": "Desacoplar: el chat flota sobre la página",
     "dock": "Volver a acoplar el chat a la página",
-    "move": "Mover el chat. Las flechas lo mueven; Mayús y las flechas cambian su tamaño."
+    "move": "Mover el chat. Las flechas lo mueven; Mayús y las flechas cambian su tamaño.",
+    "workflow": {
+      "placeholder": "Pregunta sobre este flujo de trabajo…",
+      "empty": "Di qué tabla necesitas. Buscaré datos que puedas usar, escribiré el código y lo probaré antes de enseñártelo.",
+      "greeting": "Veo el notebook, sus tablas y sus columnas. El código que proponga se prueba antes.",
+      "mayUseSecrets": "Permitir que el chat pruebe su código con las variables y los secretos de este flujo de trabajo. Las pruebas ejecutan código real y pueden llamar a servicios externos.",
+      "ask": {
+        "fix": "Corregir el error de la última ejecución",
+        "build": "Crear una tabla",
+        "buildPrefill": "Necesito una tabla con ",
+        "tables": "¿Qué tablas puedo usar aquí?",
+        "explain": "¿Qué hace este flujo de trabajo?",
+        "check": "Buscar errores y simplificar el código"
+      }
+    },
+    "check": {
+      "passed": "Ejecución de prueba superada (como máximo 1000 filas por entrada).",
+      "output": "{{name}}: {{rows}} filas ({{columns}})",
+      "failed": "La ejecución de prueba ha fallado: {{note}}",
+      "skipped": "Sin probar. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Directorio de espacios de trabajo",
@@ -174,7 +195,7 @@
     "pausedBadge": "En pausa",
     "pausedBadgeAria": "{{name}} está en pausa",
     "pauseSectionTitle": "Pausar el espacio de trabajo",
-    "pauseSectionDescription": "La pausa detiene todo en este espacio de trabajo: ni escaneos ni ejecuciones, ni actividad programada o automática, ni agentes automáticos, ni comprobaciones de duplicados. Las lecturas siguen funcionando. Al reanudarlo, todo continúa donde se quedó.",
+    "pauseSectionDescription": "La pausa detiene todo en este espacio de trabajo: ni escaneos ni ejecuciones, ni actividad programada o automática, ni agentes automatizados, ni comprobaciones de duplicados. Las lecturas siguen funcionando. Al reanudarlo, todo continúa donde se quedó.",
     "pauseReasonLabel": "Motivo (opcional)",
     "pauseReasonPlaceholder": "¿Por qué está en pausa este espacio de trabajo?",
     "pauseAction": "Pausar espacio de trabajo",
@@ -191,7 +212,7 @@
     "searchNoResultsTitle": "Ningún espacio de trabajo coincide con la búsqueda",
     "searchNoResultsDescription": "Prueba con otro nombre o limpia la búsqueda para ver todos los espacios de trabajo.",
     "pausedBannerTitle": "Este espacio de trabajo está en pausa",
-    "pausedBannerDescription": "Los escaneos, las programaciones, los agentes automáticos y las comprobaciones de duplicados están detenidos. Todo es de solo lectura hasta que se reanude.",
+    "pausedBannerDescription": "Los escaneos, las programaciones, los agentes automatizados y las comprobaciones de duplicados están detenidos. Todo es de solo lectura hasta que se reanude.",
     "pausedBannerReason": "Motivo: {{reason}}",
     "pausedBannerAction": "Reanudar en la configuración",
     "allWorkspaces": "Todos los espacios de trabajo",
@@ -270,23 +291,22 @@
     "dashboard": "Panel",
     "explore": "Explorar",
     "findings": "Hallazgos",
-    "assets": "Explorar activos",
+    "assets": "Activos",
     "query": "Consultar datos",
     "sources": "Fuentes",
     "detectors": "Detectores personalizados",
     "cases": "Casos",
     "investigations": "Investigaciones",
     "glossary": "Entidades y glosario",
-    "scans": "Escaneos",
     "documentation": "Documentación",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Análisis",
       "casework": "Gestión de casos",
       "pipeline": "Pipeline"
     },
     "agents": "Agentes",
-    "dataProducts": "Productos de datos"
+    "dataProducts": "Productos de datos",
+    "workflows": "Flujos de trabajo"
   },
   "glossary": {
     "title": "Entidades y glosario",
@@ -631,7 +651,7 @@
       "method": "Método",
       "via": "A través de",
       "support": "Respaldo",
-      "severity": "Gravedad",
+      "severity": "Prioridad",
       "page": "{{from}}–{{to}} de {{total}}"
     },
     "bindings": {
@@ -662,7 +682,7 @@
       "pattern": "Patrón",
       "tests": "{{count}} pruebas generadas",
       "existing": "Ya generados: {{names}}",
-      "severity": "Gravedad",
+      "severity": "Prioridad",
       "create": "Crear detector",
       "created": "Detector creado y vinculado",
       "failed": "No se ha podido crear el detector",
@@ -879,8 +899,8 @@
         },
         "scans": {
           "name": "Historial de escaneos",
-          "desc": "Ejecuciones de escaneo terminadas, instantáneas de activos de cada ejecución y archivos de registro. Se omiten los escaneos pendientes y en ejecución.",
-          "destructive": "El historial de ejecuciones terminadas se elimina de forma permanente y no se puede regenerar. Los activos pierden el enlace a la ejecución que los vio por última vez; los hallazgos conservan el ID de la ejecución eliminada como texto."
+          "desc": "Escaneos terminados, instantáneas de activos de cada escaneo y archivos de registro. Se omiten los escaneos pendientes y en curso.",
+          "destructive": "Los escaneos terminados se eliminan de forma permanente y no se pueden regenerar. Los activos pierden el enlace al escaneo que los vio por última vez; los hallazgos conservan el ID del escaneo eliminado como texto."
         },
         "duplicates": {
           "name": "Artefactos de duplicados",
@@ -927,7 +947,7 @@
         },
         "agents": {
           "label": "Historial de agentes",
-          "description": "Registros de uso y elementos de revisión anteriores de los agentes automáticos. Los agentes que has configurado se conservan.",
+          "description": "Registros de uso y elementos de revisión anteriores de los agentes automatizados. Los agentes que has configurado se conservan.",
           "destructive": "Elimina los registros de uso y los elementos de revisión anteriores de los agentes. Los agentes configurados siguen activos."
         }
       }
@@ -966,6 +986,11 @@
     "regionHeading": "Región y formato",
     "regionDesc": "Idioma, formato de hora y zona horaria de toda la instancia.",
     "autopilot": {
+      "description": "Agentes de IA autónomos que gestionan los seguimientos y los casos de investigación después de cada escaneo. Todas las acciones se atribuyen a la IA y quedan registradas.",
+      "inquiryEnable": "Gestión automática de seguimientos",
+      "inquiryEnableDesc": "Después de cada escaneo, la IA revisa los hallazgos nuevos, crea o amplía seguimientos, evita duplicados y avisa cuando conviene abrir un caso.",
+      "caseEnableDesc": "A partir de los seguimientos, la IA crea casos de investigación y los hace avanzar: hipótesis, evidencia, hallazgos, notas, relaciones y cambios de estado.",
+      "caseGuidancePlaceholder": "Instrucciones adicionales para gestionar los casos; p. ej., criterios de prioridad, cuándo cerrar un caso o reglas para los nombres…",
       "aiBadge": "IA",
       "aiBadgeTooltip": "Hecho por el Autopilot de investigación"
     },
@@ -1187,17 +1212,10 @@
       "disabledNoS3": "La subida de archivos está desactivada porque no hay almacenamiento de objetos compatible con S3. Configura objectStorage en tu despliegue para activarla.",
       "disabledLocalUnwritable": "La subida de archivos está desactivada porque no se puede escribir en el directorio de almacenamiento. Revisa los permisos del volumen del contenedor o configura un almacenamiento de objetos compatible con S3."
     },
-    "totalSources": "Total de fuentes",
-    "connectedSources": "Fuentes conectadas",
-    "healthy": "Correctas",
-    "healthyDesc": "Fuentes con estado completado",
-    "errors": "Errores",
-    "errorsDesc": "Fuentes con estado de error",
     "running": "En ejecución",
-    "runningDesc": "Fuentes en ejecución o pendientes",
     "searchPlaceholder": "Buscar fuentes…",
     "sourceType": "Tipo de fuente",
-    "runnerStatus": "Estado de la ejecución",
+    "runnerStatus": "Estado del escaneo",
     "noSources": "No se han encontrado fuentes",
     "noSourcesHint": "Ajusta los filtros o añade una fuente nueva.",
     "loading": "Cargando fuentes…",
@@ -1218,10 +1236,10 @@
     "columns": {
       "source": "Fuente",
       "type": "Tipo",
-      "runner": "Ejecución",
-      "lastRunStats": "Datos de la última ejecución",
-      "lastRunStatsDesc": "Activos creados / actualizados · Hallazgos de la última ejecución",
-      "lastRun": "Última ejecución",
+      "runner": "Escaneo",
+      "lastRunStats": "Resultados del último escaneo",
+      "lastRunStatsDesc": "Activos creados / actualizados · Hallazgos del último escaneo",
+      "lastRun": "Último escaneo",
       "created": "Creado",
       "actions": "Acciones"
     },
@@ -1235,7 +1253,7 @@
     "statusError": "Error",
     "statusStopped": "Detenido",
     "scheduleEnabled": "Programación activada",
-    "findingsLatestRun": "Hallazgos de la última ejecución",
+    "findingsLatestRun": "Hallazgos del último escaneo",
     "noChanges": "Sin cambios",
     "never": "Nunca",
     "updating": "Actualizando fuentes…",
@@ -1281,22 +1299,24 @@
       "sourceDetails": "Detalles de la fuente",
       "title": "Detalles de la fuente",
       "sourceDetailsDesc": "Resumen del funcionamiento y la actividad de esta fuente.",
+      "kind": "Fuente {{type}}",
+      "workflowResults": "Resultados de un flujo de trabajo",
       "lastUpdated": "Última actualización",
       "lastScan": "Último escaneo",
       "notScannedYet": "Todavía sin escanear",
       "lastScanStatus": "Estado del último escaneo",
-      "lastRunDuration": "Duración de la última ejecución",
-      "currentRun": "Ejecución actual",
-      "viewRun": "Ver ejecución",
-      "lastRunSummary": "Resumen de la última ejecución",
+      "lastRunDuration": "Duración del último escaneo",
+      "currentRun": "Escaneo actual",
+      "viewRun": "Ver escaneo",
+      "lastRunSummary": "Resumen del último escaneo",
       "scheduleSection": "Programación",
       "manualOnly": "Solo manual",
       "requiredDetails": "Datos obligatorios",
       "requiredDetailsDesc": "Configuración básica obligatoria de esta fuente.",
       "noRequiredDetails": "No hay datos obligatorios disponibles.",
       "activeDetectors": "Detectores activos",
-      "recentRunners": "Ejecuciones recientes",
-      "recentRunnersDesc": "Las 3 últimas ejecuciones de esta fuente.",
+      "recentRunners": "Escaneos recientes",
+      "recentRunnersDesc": "Los 3 últimos escaneos de esta fuente.",
       "notScannedMessage": "Esta fuente todavía no se ha escaneado.",
       "tabOverview": "Resumen",
       "tabFindings": "Hallazgos",
@@ -1362,7 +1382,7 @@
       "files": "Archivos y carpetas",
       "filesDesc": "Lo que el conector lee del disco",
       "packages": "Paquetes",
-      "packagesDesc": "Dependencias de Python que se instalan antes de la ejecución",
+      "packagesDesc": "Dependencias de Python que se instalan antes del escaneo",
       "variables": "Variables y secretos",
       "variablesDesc": "Configuración que el notebook lee por su nombre",
       "notebook": "Notebook",
@@ -1406,23 +1426,17 @@
       "orderByDesc": "Columna para ordenar por fecha (se detecta sola si se deja vacía)",
       "rowsPerPage": "Filas por página",
       "rowsPerPageDesc": "Bases de datos: tamaño de la muestra (RANDOM/LATEST) o del lote (ALL). Archivos: filas o líneas por página del detector.",
-      "hintRandom2": "Elige un subconjunto aleatorio de elementos en cada ejecución",
+      "hintRandom2": "Elige un subconjunto aleatorio de elementos en cada escaneo",
       "hintLatest2": "Obtiene primero los elementos modificados más recientemente",
       "hintAll2": "Escanea todos los elementos; úsalo con cuidado en fuentes grandes"
     },
-    "scanWizard": {
-      "title": "Crear escaneo nuevo",
-      "description": "Elige una fuente e inicia un escaneo real",
-      "instruction": "Selecciona la fuente que quieres escanear. Las que están en ejecución están bloqueadas.",
-      "loading": "Cargando fuentes…",
-      "noSources": "No hay fuentes disponibles.",
-      "noSourcesHint": "Añade una fuente antes de crear un escaneo.",
-      "starting": "Iniciando…",
-      "runScan": "Iniciar escaneo",
-      "selectSource": "Seleccionar {{name}}",
-      "fullRescan": "Reescaneo completo",
-      "fullRescanHint": "Ignora la caché de escaneo y vuelve a procesar todos los activos con todos los detectores. Es más lento y más costoso; úsalo cuando quieras rehacer los resultados desde cero."
+    "tabs": {
+      "label": "Fuentes y escaneos",
+      "sourcesSub": "{{healthy}} en buen estado · {{errors}} con errores · {{running}} en curso",
+      "scansSub": "{{running}} en curso · {{queued}} en cola · {{failed}} fallidos"
     },
+    "fullRescan": "Reescaneo completo",
+    "fullRescanHint": "Ignora la caché de escaneo y vuelve a procesar todos los activos con todos los detectores. Es más lento y más caro: úsalo cuando quieras rehacer los resultados desde cero.",
     "purgeFindings": {
       "button": "Purgar hallazgos",
       "title": "¿Purgar todos los hallazgos?",
@@ -1453,7 +1467,25 @@
     },
     "editNoAccessTitle": "No puedes editar esta fuente",
     "editNoAccessDescription": "La configuración de una fuente (conexión, muestreo, detectores y código) solo la ven quienes pueden modificar fuentes.",
-    "editNoAccessBack": "Volver a la fuente"
+    "editNoAccessBack": "Volver a la fuente",
+    "engine": {
+      "notScanned": "Ejecuta código",
+      "connection": "Conexión",
+      "address": "Dirección",
+      "version": "Versión de Spark",
+      "tls": "Cifrada (TLS)",
+      "cluster": "Clúster de Databricks",
+      "connectionHidden": "Su dirección solo la ven quienes pueden modificar esta fuente.",
+      "withoutTls": "La conexión no está cifrada: cualquiera en la ruta de red puede leer las filas que se envían a Spark. Sin TLS no se aceptan tokens.",
+      "workflows": "Flujos de trabajo que se ejecutan aquí",
+      "noWorkflows": "Todavía ninguno. Elige esta fuente en «Se ejecuta en» dentro de un flujo de trabajo.",
+      "accessTitle": "Quién puede ejecutar aquí flujos de trabajo",
+      "accessHint": "Su código puede leer las credenciales de esta fuente y todo lo que su cuenta pueda leer en Spark. Usa una cuenta de servicio que solo tenga permiso para calcular.",
+      "workflowsHint": "Las tablas que crean están en Activos. Los detectores se eligen en cada flujo de trabajo.",
+      "detectors": "Detectores y escaneos",
+      "openWorkflow": "Abrir el flujo de trabajo",
+      "runsOn": "Se ejecuta en {{name}}"
+    }
   },
   "findings": {
     "title": "Hallazgos",
@@ -1524,7 +1556,7 @@
       "firstDetected": "Primera detección",
       "lastSeen": "Visto por última vez {{relative}}",
       "historyEntries": "Entradas del historial",
-      "trackedAcrossRuns": "A lo largo de varias ejecuciones",
+      "trackedAcrossRuns": "Presente en varios escaneos",
       "title": "Detalles del hallazgo",
       "detectedIssue": "Problema detectado",
       "uncategorized": "Sin categoría",
@@ -1560,7 +1592,7 @@
       "couldntLoad": "No se ha podido cargar este hallazgo.",
       "couldntFetch": "No se ha podido obtener este hallazgo",
       "tryAgain": "Comprueba el hallazgo y vuelve a intentarlo.",
-      "backToDiscovery": "Volver a la exploración",
+      "backToDiscovery": "Ir al panel",
       "goBack": "Volver",
       "loading": "Cargando detalles del hallazgo…",
       "similarFindings": {
@@ -1712,7 +1744,7 @@
       "statusMixDesc": "Reparto de los hallazgos de este activo por estado"
     },
     "searchSeverity": "Buscar prioridad…",
-    "noSeveritiesFound": "No se han encontrado niveles de gravedad",
+    "noSeveritiesFound": "No se han encontrado prioridades",
     "searchDetectorTypes": "Buscar tipos de detector…",
     "noDetectorTypesFound": "No se han encontrado tipos de detector",
     "searchStatuses": "Buscar estados…",
@@ -1815,7 +1847,7 @@
       "notFound": "Activo no encontrado",
       "couldntLoad": "No se ha podido cargar este activo",
       "tryAgain": "Comprueba el activo y vuelve a intentarlo.",
-      "backToDiscovery": "Volver a la exploración",
+      "backToDiscovery": "Ir al panel",
       "goBack": "Volver",
       "loading": "Cargando detalles del activo…",
       "openSource": "Abrir fuente"
@@ -2018,7 +2050,7 @@
       "stepIdentity": "Identidad",
       "stepIdentityDesc": "Nombre, clave y descripción",
       "stepPatterns": "Patrones",
-      "stepPatternsDesc": "Patrones regex y gravedad",
+      "stepPatternsDesc": "Patrones regex y prioridad",
       "stepTest": "Prueba",
       "stepTestDesc": "Prueba los patrones con un texto de ejemplo",
       "identityTitle": "Identidad del detector",
@@ -2034,7 +2066,7 @@
       "patternsTitle": "Patrones regex",
       "patternsCount": "{{count}} patrón(es)",
       "noPatternsYet": "Todavía no hay patrones definidos",
-      "patternsHint": "Define patrones regex con nombre. Cada patrón se comprueba por separado y genera hallazgos con la gravedad configurada. En producción se usa la sintaxis RE2.",
+      "patternsHint": "Define patrones regex con nombre. Cada patrón se comprueba por separado y genera hallazgos con la prioridad configurada. En producción se usa la sintaxis RE2.",
       "patternName": "Nombre del patrón",
       "patternNamePlaceholder": "p. ej., id_pedido",
       "patternLabel": "Patrón",
@@ -2175,12 +2207,12 @@
       "removeField": "Quitar campo",
       "saving": "Guardando…",
       "validationProviderRequired": "Selecciona un proveedor de IA",
-      "budgetTitle": "Límites por ejecución",
-      "budgetHint": "Cuánto puede fallar este detector en una ejecución. Todas las ejecuciones lo detienen ya tras un rechazo que no se arregla reintentando (cuota, clave no válida, facturación) o tras 10 fallos seguidos. Los activos omitidos conservan sus hallazgos y se vuelven a evaluar cuando el detector funciona. Cambiar estos límites no provoca ningún reescaneo.",
+      "budgetTitle": "Límites por escaneo",
+      "budgetHint": "Cuánto puede fallar este detector en un escaneo. Todos los escaneos lo detienen ya tras un rechazo que no se arregla reintentando (cuota, clave no válida, facturación) o tras 10 fallos seguidos. Los activos omitidos conservan sus hallazgos y se vuelven a evaluar cuando el detector funciona. Cambiar estos límites no provoca ningún reescaneo.",
       "budgetMaxAttempts": "Intentos por activo",
       "budgetMaxAttemptsPlaceholder": "valor de la instalación",
       "budgetMaxConsecutiveFailures": "Detener tras varios fallos seguidos",
-      "budgetMaxWallClockSeconds": "Tiempo máximo por ejecución (segundos)",
+      "budgetMaxWallClockSeconds": "Tiempo máximo por escaneo (segundos)",
       "budgetMaxWallClockSecondsPlaceholder": "sin límite"
     },
     "decision": {
@@ -2386,8 +2418,8 @@
       "text_classification": {
         "title": "Clasificación de texto",
         "tagline": "Clasificador de HuggingFace ajustado",
-        "description": "Ejecuta cualquier modelo de clasificación de texto de HuggingFace y asigna niveles de gravedad a las etiquetas predichas. Ideal para detectar spam, toxicidad y sentimiento, y para clasificadores de temas propios.",
-        "tags": "Clasificación, Umbral de confianza, Niveles de gravedad"
+        "description": "Ejecuta cualquier modelo de clasificación de texto de HuggingFace y asigna niveles de prioridad a las etiquetas predichas. Ideal para detectar spam, toxicidad y sentimiento, y para clasificadores de temas propios.",
+        "tags": "Clasificación, Umbral de confianza, Niveles de prioridad"
       },
       "image_classification": {
         "title": "Clasificación de imágenes",
@@ -2398,8 +2430,8 @@
       "object_detection": {
         "title": "Detección de objetos",
         "tagline": "Localiza y etiqueta objetos en imágenes",
-        "description": "Ejecuta sobre imágenes cualquier modelo de detección de objetos de HuggingFace. Los hallazgos incluyen recuadros delimitadores, puntuaciones de confianza y una gravedad según la etiqueta.",
-        "tags": "Recuadros, Etiquetas de objetos, Niveles de gravedad"
+        "description": "Ejecuta sobre imágenes cualquier modelo de detección de objetos de HuggingFace. Los hallazgos incluyen recuadros delimitadores, puntuaciones de confianza y una prioridad según la etiqueta.",
+        "tags": "Recuadros, Etiquetas de objetos, Niveles de prioridad"
       },
       "tag": {
         "title": "Etiqueta",
@@ -2478,11 +2510,11 @@
       "description": "Descripción",
       "active": "Activo",
       "ruleTitle": "Hallazgos",
-      "severity": "Gravedad máxima",
+      "severity": "Prioridad máxima",
       "severityHint": "Un hallazgo puede pedir menos; si pide más, se reduce a este nivel y se anota en el hallazgo.",
       "category": "Categoría",
       "needsFindings": "Leer los hallazgos de otros detectores",
-      "needsFindingsHint": "Da acceso a asset.findings: lo que los demás detectores de la fuente han encontrado en este activo en esta ejecución. Los detectores con código nunca ven los hallazgos de los demás detectores con código.",
+      "needsFindingsHint": "Da acceso a asset.findings: lo que los demás detectores de la fuente han encontrado en este activo durante este escaneo. Los detectores con código nunca ven los hallazgos de los demás detectores con código.",
       "nonDeterministic": "El resultado depende de algo más que el activo",
       "nonDeterministicHint": "Actívalo cuando la regla lea una lista en directo, la hora o la red. Así la caché de escaneo nunca la omite.",
       "scopeKinds": "Tipos de activo en los que se ejecuta",
@@ -2519,7 +2551,7 @@
       "previewLogs": "Registros",
       "colLabel": "Etiqueta",
       "colValue": "Valor",
-      "colSeverity": "Gravedad",
+      "colSeverity": "Prioridad",
       "colLocation": "Ubicación",
       "colFields": "Campos",
       "filesTitle": "Archivos",
@@ -2561,17 +2593,18 @@
     "detail": {
       "title": "Detalles del escaneo"
     },
-    "loading": "Cargando las visualizaciones de escaneos…",
-    "runTrend": "Evolución de las ejecuciones",
+    "runTrend": "Evolución de los escaneos",
     "runTrendDescription": "Distribución por estado en el periodo seleccionado.",
-    "topSourcesByVolume": "Fuentes con más ejecuciones",
-    "createScan": "Crear escaneo",
+    "topSourcesByVolume": "Fuentes con más escaneos",
+    "runNotFound": "No se ha encontrado el escaneo",
+    "viewAllScans": "Ver todos los escaneos",
     "runnerAssets": {
       "searchPlaceholder": "Buscar por nombre o hash del activo…",
       "processingStatus": "Estado del procesamiento",
       "searchStatus": "Buscar estado…",
       "noStatusesFound": "No se han encontrado estados",
-      "noAssets": "En esta ejecución no se ha procesado ningún activo",
+      "noSeveritiesFound": "No se han encontrado prioridades",
+      "noAssets": "En este escaneo no se ha procesado ningún activo",
       "noAssetsHint": "Ajusta los filtros o espera a que empiece el procesamiento.",
       "loading": "Cargando activos…",
       "updating": "Actualizando…",
@@ -2589,31 +2622,29 @@
         "type": "Tipo",
         "processingStatus": "Estado del procesamiento",
         "findingsTotal": "Total",
-        "findings": "Hallazgos por gravedad",
+        "findings": "Hallazgos por prioridad",
         "byDetector": "Por detector",
         "completed": "Completado"
       }
     },
-    "runFailed": "La ejecución ha fallado",
-    "runWarning": "Ejecución terminada con cobertura incompleta",
-    "totalRuns": "Total de ejecuciones",
+    "runFailed": "El escaneo ha fallado",
+    "runWarning": "Escaneo terminado con cobertura incompleta",
     "running": "En ejecución",
     "queued": "En cola",
     "completed": "Completadas",
     "warning": "Con avisos",
     "failed": "Fallidas",
-    "noRuns": "No hay ejecuciones que visualizar",
-    "noRunsHint": "Usa los filtros de abajo para encontrar ejecuciones o inicia un escaneo nuevo.",
     "starting": "Iniciando…",
     "runningLabel": "En ejecución…",
-    "runAgain": "Volver a ejecutar",
+    "runAgain": "Repetir escaneo",
     "stopping": "Deteniendo…",
     "stop": "Detener",
-    "stopSuccess": "Ejecución detenida",
-    "sourceUnavailable": "La fuente de esta ejecución no está disponible",
-    "newRunStarted": "Nueva ejecución iniciada",
-    "failedToStop": "No se ha podido detener la ejecución",
-    "failedToStart": "No se ha podido iniciar una nueva ejecución",
+    "stopSuccess": "Escaneo detenido",
+    "sourceUnavailable": "La fuente de este escaneo no está disponible",
+    "newRunStarted": "Nuevo escaneo iniciado",
+    "failedToStop": "No se ha podido detener el escaneo",
+    "failedToStart": "No se ha podido iniciar un nuevo escaneo",
+    "failedToLoadCharts": "No se han podido cargar los gráficos de escaneos",
     "updatingCharts": "Actualizando gráficos…",
     "windowDays": {
       "7days": "7 días",
@@ -2628,8 +2659,8 @@
       "resolved": "Resueltos"
     },
     "runProgress": {
-      "title": "Progreso de la ejecución",
-      "description": "Estado del procesamiento de los activos en esta ejecución",
+      "title": "Progreso del escaneo",
+      "description": "Estado del procesamiento de los activos en este escaneo",
       "durationSoFar": "Duración hasta ahora: {{duration}}",
       "processed": "Procesados",
       "processing": "Procesando",
@@ -2641,7 +2672,7 @@
       "complete": "{{percent}} % completado"
     },
     "runTimeline": {
-      "title": "Cronología de la ejecución",
+      "title": "Cronología del escaneo",
       "description": "Fecha y hora de cada paso",
       "triggered": "Activada",
       "started": "Iniciada",
@@ -2652,7 +2683,7 @@
     },
     "assetDelta": {
       "title": "Cambios en los activos",
-      "description": "Cambios que ha producido esta ejecución",
+      "description": "Cambios que ha producido este escaneo",
       "created": "Creados",
       "updated": "Actualizados",
       "unchanged": "Sin cambios",
@@ -2670,18 +2701,18 @@
       "zeroFrames": "En {{count}} vídeos no se ha podido decodificar ningún fotograma, así que el OCR visual no ha revisado ningún contenido.",
       "failed": "En {{count}} activos ha fallado la extracción de texto por otro motivo.",
       "outOfScope": "Se han conservado {{count}} activos porque ha cambiado el alcance del escaneo; su ausencia no se ha tratado como una eliminación.",
-      "relationshipsFailed": "{{count}} pasada(s) de relaciones han fallado en el conector, así que el linaje de esta ejecución está incompleto.",
+      "relationshipsFailed": "{{count}} pasada(s) de relaciones han fallado en el conector, así que el linaje de este escaneo está incompleto.",
       "relationshipsLost": "Se han preparado {{count}} relaciones que no se han podido enviar."
     },
     "sourceContext": {
       "title": "Contexto de la fuente",
       "openSource": "Abrir fuente"
     },
-    "sourceRun": "Ejecución de {{source}}",
+    "sourceRun": "Escaneo de {{source}}",
     "degraded": {
-      "title": "Detectores desactivados durante esta ejecución",
+      "title": "Detectores desactivados durante este escaneo",
       "item": "ha omitido {{skipped}} activos porque {{cause}}.",
-      "retryNote": "Los activos omitidos conservan sus hallazgos y se vuelven a evaluar en la próxima ejecución.",
+      "retryNote": "Los activos omitidos conservan sus hallazgos y se vuelven a evaluar en el próximo escaneo.",
       "cause": {
         "provider_refused": "el proveedor de IA ha rechazado la solicitud (cuota, clave o facturación)",
         "consecutive_failures": "ha fallado demasiadas veces seguidas",
@@ -2700,7 +2731,7 @@
     "markAllRead": "Marcar todo como leído",
     "markRead": "Marcar como leída",
     "allTypes": "Todos los tipos",
-    "allSeverities": "Todos los niveles de gravedad",
+    "allSeverities": "Todas las prioridades",
     "perPage": "{{count}} / página",
     "syncing": "Sincronizando…",
     "signal": "Señal",
@@ -2749,11 +2780,11 @@
     "AGENT": "Agente"
   },
   "runners": {
-    "search": "Buscar ejecuciones, fuentes, activación o estado",
+    "search": "Buscar escaneos, fuentes, activación o estado",
     "triggerType": "Tipo de activación",
-    "noRuns": "No se han encontrado ejecuciones",
+    "noRuns": "No se han encontrado escaneos",
     "noRunsHint": "Ajusta los filtros para ampliar la búsqueda.",
-    "loading": "Cargando ejecuciones…",
+    "loading": "Cargando escaneos…",
     "scheduler": "Programador",
     "columns": {
       "triggered": "Activada",
@@ -2774,7 +2805,7 @@
       "selectAllAria": "Seleccionar todos los escaneos que coinciden con los filtros actuales",
       "selectRowAria": "Seleccionar el escaneo {{id}}",
       "stopSelected": "Detener los seleccionados",
-      "rerunSelected": "Repetir los seleccionados",
+      "rerunSelected": "Repetir escaneos seleccionados",
       "deleteSelected": "Eliminar los seleccionados",
       "skipped": "No se han podido procesar {{count}} escaneo(s)"
     },
@@ -2792,7 +2823,7 @@
       "cannotUndo": "Esta acción no se puede deshacer.",
       "matchingFilters": "Se eliminarán los {{count}} escaneos que coinciden con los filtros actuales.",
       "permanentTitle": "Eliminación permanente",
-      "permanentBody": "Al eliminar escaneos se borran sus datos de ejecución y los registros guardados. Los activos y hallazgos que generaron no se tocan.",
+      "permanentBody": "Al eliminar escaneos se borran sus datos y los registros guardados. Los activos y hallazgos que generaron no se tocan.",
       "deleted": "{{count}} escaneo(s) eliminados",
       "failed": "No se han podido eliminar los escaneos"
     },
@@ -2833,7 +2864,7 @@
     },
     "logs": {
       "title": "Registros",
-      "description": "Registros de la ejecución con su nivel",
+      "description": "Registros del escaneo con su nivel",
       "search": "Buscar en los mensajes",
       "allLevels": "Todos los niveles",
       "searchLevels": "Buscar niveles…",
@@ -2849,14 +2880,14 @@
       "loadMore": "Cargar más",
       "streamingLive": "Transmitiendo en directo…",
       "autoRefreshEnabled": "Buscando registros nuevos…",
-      "runnerCompleted": "Ejecución completada",
+      "runnerCompleted": "Escaneo completado",
       "copyRow": "Copiar fila",
       "downloaded": "Registros visibles descargados",
       "downloadedCount": "{{count}} entradas del registro descargadas",
       "noLogsDownload": "No hay registros que descargar",
       "loadedEntries": "cargadas",
       "noStorageWarningTitle": "Los registros no se pueden conservar",
-      "noStorageWarningBody": "Esta instancia no tiene configurado un almacenamiento de objetos (S3). Los registros de escaneo se ven en tiempo real durante la ejecución, pero no se conservan cuando termina: si actualizas esta página, el registro aparecerá vacío. Para conservarlos, configura un proveedor compatible con S3 en tu despliegue."
+      "noStorageWarningBody": "Esta instancia no tiene configurado un almacenamiento de objetos (S3). Los registros se ven en tiempo real durante el escaneo, pero no se conservan cuando termina: si actualizas esta página, el registro aparecerá vacío. Para conservarlos, configura un proveedor compatible con S3 en tu despliegue."
     }
   },
   "cases": {
@@ -2871,13 +2902,6 @@
     "detail": {
       "notFound": "No se ha encontrado el caso o no tienes acceso para verlo.",
       "backToCases": "Volver a los casos"
-    },
-    "columns": {
-      "title": "Título",
-      "status": "Estado",
-      "severity": "Prioridad",
-      "inquiries": "Seguimientos",
-      "updated": "Actualizado"
     },
     "statusLabels": {
       "OPEN": "Abierto",
@@ -3463,8 +3487,8 @@
     "assignmentSaved": "Asignación del proveedor de IA guardada",
     "useForAssistant": "Usar para la IA en la aplicación",
     "useForAssistantDesc": "Asigna este proveedor al chat del lienzo y a las sugerencias de IA de la aplicación.",
-    "useForHarness": "Predeterminado para los agentes automáticos",
-    "useForHarnessDesc": "Lo usan los agentes automáticos, salvo que un agente tenga elegido un modelo concreto.",
+    "useForHarness": "Predeterminado para los agentes automatizados",
+    "useForHarnessDesc": "Lo usan los agentes automatizados, salvo que un agente tenga elegido un modelo concreto.",
     "assistantRole": "IA en la aplicación",
     "harnessRole": "Agentes",
     "assistantBadge": "IA en la aplicación",
@@ -3499,7 +3523,7 @@
     "cachedInputCost": "USD por 1 M de tokens de entrada en caché",
     "cachedInputCostPlaceholder": "p. ej., 0.30",
     "cachedInputCostDesc": "Tarifa reducida que cobra el endpoint por los tokens de entrada servidos desde su caché de prompts. Déjalo vacío para calcular los tokens en caché a la tarifa de entrada completa.",
-    "tokenCostsDesc": "Sirve para estimar el coste de las ejecuciones de agentes automáticos y para el resumen de uso."
+    "tokenCostsDesc": "Sirve para estimar el coste de las ejecuciones de agentes automatizados y para el resumen de uso."
   },
   "csvExport": {
     "title": "Exportar a CSV",
@@ -3942,7 +3966,7 @@
   },
   "breadcrumb": {
     "home": "Inicio",
-    "run": "Ejecución {{id}}",
+    "run": "Escaneo {{id}}",
     "source": "Fuente {{id}}",
     "asset": "Activo {{id}}",
     "finding": "Hallazgo {{id}}",
@@ -3951,21 +3975,20 @@
     "findings": "Hallazgos",
     "scans": "Escaneos",
     "sources": "Fuentes",
-    "assets": "Explorar activos",
+    "assets": "Activos",
     "notifications": "Notificaciones",
     "settings": "Configuración",
     "detectors": "Detectores personalizados",
-    "aiProviders": "Proveedores de IA",
     "newProvider": "Nuevo proveedor",
     "edit": "Editar",
     "evidence": "Evidencia",
     "add": "Añadir",
     "new": "Nuevo",
     "cases": "Casos",
-    "investigation": "Investigación",
     "showPath": "Mostrar la ruta completa",
     "dataProducts": "Productos de datos",
-    "build": "Diseñar"
+    "build": "Diseñar",
+    "workflows": "Flujos de trabajo"
   },
   "investigations": {
     "page": {
@@ -3983,7 +4006,7 @@
       "conclusionRequired": "para cerrarlo hace falta una conclusión",
       "noInquiryLinked": "No hay ningún seguimiento vinculado: la evidencia se añade a mano. Vincula uno abajo para traer sus coincidencias como evidencia.",
       "archived": "archivado",
-      "editInquiryQuery": "Editar la consulta del seguimiento",
+      "editInquiryQuery": "Editar seguimiento",
       "unlinkInquiry": "Desvincular seguimiento",
       "unlinkInquiryTitle": "¿Desvincular «{{title}}»?",
       "unlinkInquiryDesc": "El seguimiento y la evidencia que ya se ha traído de él se conservan; solo se quita el vínculo con este caso.",
@@ -4022,15 +4045,15 @@
     },
     "inquiryDetail": {
       "loading": "Cargando el seguimiento…",
-      "editQuery": "Editar consulta",
+      "editQuery": "Editar seguimiento",
       "rescan": "Reescanear",
       "archive": "Archivar",
       "deleteTitle": "¿Eliminar este seguimiento?",
-      "deleteDesc": "Se eliminan la consulta guardada y su historial de coincidencias. La evidencia que ya está en los casos se conserva.",
+      "deleteDesc": "Se eliminan el seguimiento y su historial de coincidencias. La evidencia que ya está en los casos se conserva.",
       "casesDriven": "Casos impulsados por este seguimiento",
       "openNewCase": "Abrir un caso nuevo",
       "matchesLiveDesc": "Las coincidencias se calculan en directo y todavía no son evidencia. Abre un caso para empezar una investigación y conservar una instantánea de lo que selecciones.",
-      "thisQueryLands": "Esta consulta trae hallazgos de",
+      "thisQueryLands": "Este seguimiento trae hallazgos de",
       "allSources": "todas las fuentes",
       "anyFindingType": "cualquier tipo de hallazgo",
       "valueIs": "con el valor",
@@ -4044,7 +4067,9 @@
       "addedToCase": "{{count}} hallazgo(s) añadidos al caso",
       "failedToAddToCase": "No se ha podido añadir al caso",
       "archived": "Seguimiento archivado",
-      "deleted": "Seguimiento eliminado"
+      "deleted": "Seguimiento eliminado",
+      "failedToLoadInquiries": "No se han podido cargar los seguimientos",
+      "failedToLoadMatches": "No se han podido cargar las coincidencias del seguimiento"
     },
     "matchState": {
       "new": "Nueva",
@@ -4054,14 +4079,14 @@
       "ongoingTooltip": "Ya estaba antes del último escaneo.",
       "goneTooltip": "El último escaneo ya no la encuentra. Sigue respondiendo a la pregunta, pero la evidencia ha desaparecido.",
       "goneReason": "Por qué ya no está: {{reason}}",
-      "lastRun": "Según la ejecución que empezó {{when}}",
+      "lastRun": "Según el escaneo que empezó {{when}}",
       "neverRun": "Todavía no se ha completado ningún escaneo de las fuentes incluidas"
     },
     "matchesPanel": {
       "search": "Buscar coincidencias: hallazgo, activo, contenido…",
-      "severity": "Gravedad",
-      "searchSeverities": "Buscar niveles de gravedad…",
-      "noSeverities": "No se han encontrado niveles de gravedad",
+      "severity": "Prioridad",
+      "searchSeverities": "Buscar prioridades…",
+      "noSeverities": "No se han encontrado prioridades",
       "loading": "Cargando coincidencias…",
       "updating": "Actualizando…",
       "empty": "0 coincidencias",
@@ -4125,19 +4150,49 @@
       "matchCount": "({{count}} coincidencia(s))",
       "inquiryDrivesMany": "Un mismo seguimiento puede alimentar varios casos a la vez.",
       "openCase": "Abrir caso",
+      "emptyStartDesc": "Este caso empieza vacío. Selecciona seguimientos a la izquierda para incorporar sus coincidencias como evidencia inicial, o añade evidencia más tarde desde el propio caso.",
       "selectionDesc": "Las coincidencias seleccionadas se copian al caso como evidencia. El caso conserva su propia instantánea y puedes traer coincidencias más recientes cuando quieras.",
       "caseOpened": "Caso abierto",
       "caseOpenedWithFindings": "Caso abierto: {{count}} hallazgo(s) añadidos como evidencia",
       "pullFailed": "El caso se ha abierto, pero parte de la evidencia no se ha podido traer. Vuelve a intentarlo desde el caso.",
       "failedToOpenCase": "No se ha podido abrir el caso",
       "titleRequired": "Ponle un título al caso",
-      "failedToLoadInquiries": "No se han podido cargar los seguimientos"
+      "failedToLoadInquiries": "No se han podido cargar los seguimientos",
+      "failedToLoadMatches": "No se han podido cargar las coincidencias del seguimiento"
+    },
+    "autopilot": {
+      "memory": {
+        "openInquiry": "Abrir seguimiento"
+      },
+      "activity": {
+        "agentInquiry": "Agente de seguimientos",
+        "actions": {
+          "CREATE_INQUIRY": "Crear seguimiento",
+          "UPDATE_INQUIRY": "Actualizar seguimiento",
+          "ENRICH_INQUIRY_MATCHERS": "Ampliar los filtros del seguimiento",
+          "LINK_INQUIRY": "Vincular seguimiento"
+        }
+      },
+      "runDialog": {
+        "descGeneral": "Revisa todos los hallazgos abiertos, no solo los nuevos, y gestiona los seguimientos y los casos. Lo que esté en «Solo observar» no se toca nunca.",
+        "placeholderGeneral": "p. ej., crea un seguimiento para las credenciales de bases de datos expuestas, si las hay…",
+        "agentInquiryOnly": "Solo el agente de seguimientos",
+        "agents": {
+          "inquiry": {
+            "label": "Seguimiento",
+            "desc": "Revisa los hallazgos abiertos y mantiene al día los seguimientos."
+          },
+          "case": {
+            "desc": "Crea y completa casos de investigación a partir de los seguimientos con coincidencias nuevas."
+          }
+        }
+      }
     },
     "inquiryForm": {
       "navLabel": "Pasos del seguimiento",
       "createTitle": "Nuevo seguimiento",
       "editTitle": "Editar seguimiento",
-      "createDescription": "Un seguimiento es una consulta guardada. Los hallazgos que coinciden se van registrando para que puedas traerlos a un caso. Ajusta los filtros y mira qué coincide ahora antes de guardar.",
+      "createDescription": "Un seguimiento es una pregunta guardada. Los hallazgos que coinciden se van registrando para que puedas traerlos a un caso. Ajusta los filtros y mira qué coincide ahora antes de guardar.",
       "editDescription": "Actualiza la consulta guardada. Si cambias los filtros, se recalculan las coincidencias.",
       "stepDefine": "Definir",
       "stepDefineDesc": "Pon nombre a la pregunta que te haces.",
@@ -4580,7 +4635,7 @@
         "donut": "Anillo de colores: los hallazgos del activo están contraídos; ▸n los muestra",
         "inCase": "Anillo verde lima: el activo está en el caso",
         "neighbour": "Sin anillo: conectado con la evidencia, pero no está en el caso; + lo añade",
-        "finding": "Círculo pequeño: un hallazgo; el color es la gravedad y las letras indican el detector",
+        "finding": "Círculo pequeño: un hallazgo; el color es la prioridad y las letras indican el detector",
         "more": "+n: hallazgos del activo que todavía no están en el caso",
         "relation": "Cada línea lleva escrito qué relación hay entre dos cosas"
       }
@@ -5277,6 +5332,24 @@
     }
   },
   "harness": {
+    "agents": {
+      "chain": {
+        "why": {
+          "case": "El agente de casos lee los seguimientos que el agente de seguimientos acaba de crear o ampliar."
+        }
+      },
+      "gate": {
+        "matchingHint": "Esperar a que se vacíe la cola de coincidencias de los seguimientos."
+      }
+    },
+    "config": {
+      "agents": {
+        "inquiry": {
+          "name": "Agente de seguimientos",
+          "desc": "Crea y amplía seguimientos a partir de los hallazgos nuevos."
+        }
+      }
+    },
     "embedding": {
       "heading": "Embedding",
       "desc": "Los embeddings convierten el texto de la evidencia en vectores para que Classifyre pueda encontrar casi duplicados, ordenar por importancia y ofrecer búsqueda semántica. Todo lo que configures aquí se aplica solo a este espacio de trabajo.",
@@ -5391,6 +5464,14 @@
       "confirmProceed": "Eliminar y volver a generar",
       "confirmCancel": "Cancelar",
       "disabledNotice": "Los embeddings están desactivados en este espacio de trabajo, así que no están disponibles la ordenación por importancia, los grupos de textos casi duplicados ni la búsqueda semántica. Vuelve a activarlos en Configuración → Limpieza."
+    },
+    "kinds": {
+      "INQUIRY": "Seguimiento"
+    },
+    "supervisor": {
+      "capabilities": {
+        "investigations": "Seguimientos y casos"
+      }
     }
   },
   "graphExplorer": {
@@ -5459,6 +5540,7 @@
     "SANDBOX": "Sandbox",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -5475,8 +5557,13 @@
     "duplicateCell": "Duplicar celda",
     "moveUp": "Subir",
     "moveDown": "Bajar",
+    "running": "En ejecución",
+    "queued": "En cola",
+    "idle": "Sin ejecutar",
     "succeeded": "Terminado en {{duration}}",
     "failed": "Ha fallado",
+    "cancelled": "Detenida",
+    "timedOut": "Tiempo agotado",
     "saving": "Guardando…",
     "saved": "Guardado",
     "unsaved": "Cambios sin guardar",
@@ -5504,6 +5591,7 @@
       "enrichment": "Enriquecimiento"
     },
     "exportPython": "Descargar workflow.py",
+    "replayNote": "Al ejecutar una celda se ejecutan también las anteriores, en un proceso nuevo. Entre una ejecución y otra no queda nada en memoria.",
     "sideEffectWarning": "Las celdas anteriores a la que ejecutas se vuelven a ejecutar. No incluyas en un notebook nada que envíe, escriba o elimine datos.",
     "contract": {
       "title": "Este notebook todavía no es un conector completo",
@@ -5576,6 +5664,43 @@
       "button": "Plantillas",
       "hint": "Añade las celdas de la plantilla debajo de las tuyas. No se sustituye nada.",
       "failed": "No se han podido cargar las plantillas."
+    },
+    "output": "Salida",
+    "done": "Terminada",
+    "stale": "de antes del último cambio en esta celda",
+    "emptyCell": "Celda vacía",
+    "cellLabel": "Celda {{index}}: {{title}}",
+    "changedBy": "Modificada por {{name}}",
+    "runCellHint": "Ejecutar esta celda y las anteriores (Mayús+Intro)",
+    "showCode": "Mostrar código",
+    "hideCode": "Ocultar código",
+    "showAllCode": "Mostrar todo el código",
+    "hideAllCode": "Ocultar todo el código",
+    "deleted": "Celda eliminada",
+    "undo": "Deshacer",
+    "outline": "En este notebook",
+    "keys": {
+      "button": "Atajos de teclado",
+      "title": "Atajos de teclado",
+      "hint": "Las letras actúan sobre la celda seleccionada. Pulsa Esc para dejar de escribir y seleccionar la celda.",
+      "always": "Mientras escribes",
+      "selected": "Con una celda seleccionada",
+      "run": "Ejecutar",
+      "runNext": "Ejecutar e ir a la celda siguiente",
+      "runInsert": "Ejecutar y añadir una celda debajo",
+      "save": "Guardar",
+      "leave": "Seleccionar la celda",
+      "edit": "Escribir en la celda",
+      "move": "Ir a la celda anterior o siguiente",
+      "moveCell": "Subir o bajar la celda",
+      "above": "Añadir una celda encima",
+      "below": "Añadir una celda debajo",
+      "delete": "Eliminar la celda",
+      "undo": "Deshacer la eliminación",
+      "markdown": "Convertir en Markdown",
+      "code": "Convertir en código",
+      "output": "Mostrar u ocultar la salida",
+      "help": "Mostrar esta lista"
     }
   },
   "augmentation": {
@@ -5730,22 +5855,22 @@
       "ogDescription": "SQL estándar sobre las tablas que puedes leer, combinadas entre fuentes."
     },
     "findings": {
-      "title": "Hallazgos: triaje por gravedad, fuente y detector",
-      "description": "Haz el triaje de todas las detecciones en un solo sitio: filtra por gravedad, estado, confianza, fuente y detector. Sigue datos personales, secretos, problemas de seguridad y detecciones personalizadas, desde que se abren hasta que se resuelven, en todos los escaneos.",
+      "title": "Hallazgos: triaje por prioridad, fuente y detector",
+      "description": "Haz el triaje de todas las detecciones en un solo sitio: filtra por prioridad, estado, confianza, fuente y detector. Sigue datos personales, secretos, problemas de seguridad y detecciones personalizadas, desde que se abren hasta que se resuelven, en todos los escaneos.",
       "ogTitle": "Hallazgos: triaje de todas las detecciones | Classifyre",
-      "ogDescription": "Filtra por gravedad, estado y fuente, y revisa el contenido detectado, las señales y el historial de cada hallazgo de datos personales, secretos y seguridad."
+      "ogDescription": "Filtra por prioridad, estado y fuente, y revisa el contenido detectado, las señales y el historial de cada hallazgo de datos personales, secretos y seguridad."
     },
     "findingDetail": {
       "title": "Detalles del hallazgo: evidencia, riesgo e historial",
-      "description": "Examina un hallazgo con su contenido detectado, señales, ubicación, confianza e historial de estados. Ajusta la gravedad, añade notas de triaje y sigue cada paso, de la detección a la resolución.",
+      "description": "Examina un hallazgo con su contenido detectado, señales, ubicación, confianza e historial de estados. Ajusta la prioridad, añade notas de triaje y sigue cada paso, de la detección a la resolución.",
       "ogTitle": "Detalles del hallazgo: evidencia e historial | Classifyre",
-      "ogDescription": "Contenido detectado, señales, ubicación e historial de estados completo de una detección: valora la gravedad y sigue cada revisión.",
+      "ogDescription": "Contenido detectado, señales, ubicación e historial de estados completo de una detección: ajusta la prioridad y sigue cada revisión.",
       "titleWithEntity": "{{name}}: detalles del hallazgo",
       "descriptionWithEntity": "{{name}}: revisa el contenido detectado, las señales y el historial de triaje completo de esta detección."
     },
     "assets": {
       "title": "Activos: todos los documentos y contenidos de las fuentes",
-      "description": "Explora todos los activos incorporados de las fuentes conectadas. Busca por fuente, detector y gravedad, consulta los principales hallazgos de cada activo y despliega la cobertura de texto y el reparto por estado.",
+      "description": "Explora todos los activos incorporados de las fuentes conectadas. Busca por fuente, detector y prioridad, consulta los principales hallazgos de cada activo y despliega la cobertura de texto y el reparto por estado.",
       "ogTitle": "Activos: todos los documentos incorporados | Classifyre",
       "ogDescription": "Todos los documentos, páginas y filas incorporados desde Confluence, Jira, SharePoint y otros sistemas, con cobertura de detectores y desglose de hallazgos."
     },
@@ -5759,7 +5884,7 @@
     },
     "sources": {
       "title": "Fuentes: conectores de datos y estado",
-      "description": "Gestiona todas las fuentes conectadas: Confluence, Jira, SharePoint, bases de datos, carpetas compartidas y sandboxes. Consulta de un vistazo su estado, la última ejecución, la programación y el muestreo.",
+      "description": "Gestiona todas las fuentes conectadas: Confluence, Jira, SharePoint, bases de datos, carpetas compartidas y sandboxes. Consulta de un vistazo su estado, el último escaneo, la programación y el muestreo.",
       "ogTitle": "Fuentes: conectores de datos conectados | Classifyre",
       "ogDescription": "Conecta y supervisa Confluence, Jira, SharePoint, bases de datos y más: estado, último escaneo y programación de cada fuente."
     },
@@ -5770,12 +5895,12 @@
       "ogDescription": "Configuración de la fuente paso a paso: credenciales, muestreo, detectores y una prueba de conexión en vivo."
     },
     "sourceDetail": {
-      "title": "Detalles de la fuente: estado, programación y ejecuciones",
-      "description": "Resumen operativo de una fuente: estado y duración del último escaneo, programación, configuración obligatoria, detectores activos y las tres últimas ejecuciones con sus hallazgos y cambios de activos.",
-      "ogTitle": "Detalles de la fuente: estado y ejecuciones | Classifyre",
-      "ogDescription": "Estado, programación, cobertura de detectores y resultados de las últimas ejecuciones de una fuente conectada.",
+      "title": "Detalles de la fuente: estado, programación y escaneos",
+      "description": "Resumen operativo de una fuente: estado y duración del último escaneo, programación, configuración obligatoria, detectores activos y los tres últimos escaneos con sus hallazgos y cambios de activos.",
+      "ogTitle": "Detalles de la fuente: estado y escaneos | Classifyre",
+      "ogDescription": "Estado, programación, cobertura de detectores y resultados de los últimos escaneos de una fuente conectada.",
       "titleWithEntity": "{{name}}: detalles de la fuente",
-      "descriptionWithEntity": "{{name}}: estado, programación, cobertura de detectores y ejecuciones más recientes."
+      "descriptionWithEntity": "{{name}}: estado, programación, cobertura de detectores y escaneos más recientes."
     },
     "sourceEdit": {
       "title": "Editar fuente: conexión y detectores",
@@ -5783,19 +5908,13 @@
       "ogTitle": "Editar fuente: conexión y detectores | Classifyre",
       "ogDescription": "Modifica las credenciales, el muestreo y la configuración de los detectores de una fuente existente."
     },
-    "scans": {
-      "title": "Escaneos: historial de ejecuciones, estado y duración",
-      "description": "Consulta todas las ejecuciones de escaneo de todas las fuentes, por origen, estado y duración. Sigue las pendientes, en curso, completadas y fallidas, y abre cualquiera para ver sus registros, activos y hallazgos.",
-      "ogTitle": "Escaneos: historial de ejecuciones y estado | Classifyre",
-      "ogDescription": "Todas las ejecuciones de escaneo por origen y estado: duración, número de activos y hallazgos de cada fuente."
-    },
     "scanDetail": {
       "title": "Detalles del escaneo: cronología, progreso y cambios",
-      "description": "Sigue la ejecución de un escaneo de principio a fin: progreso, cronología, cambios de activos, lagunas de cobertura y resultado de cada activo, con registros, hallazgos y contexto de la fuente.",
+      "description": "Sigue un escaneo de principio a fin: progreso, cronología, cambios de activos, lagunas de cobertura y resultado de cada activo, con registros, hallazgos y contexto de la fuente.",
       "ogTitle": "Detalles del escaneo: cronología y cambios | Classifyre",
       "ogDescription": "Progreso, cronología y cambios de activos de un escaneo, con sus registros, cobertura y todos los hallazgos que ha generado.",
       "titleWithEntity": "{{name}}: detalles del escaneo",
-      "descriptionWithEntity": "Ejecución de escaneo de {{name}}: progreso, cronología, cambios de activos y cobertura."
+      "descriptionWithEntity": "Escaneo de {{name}}: progreso, cronología, cambios de activos y cobertura."
     },
     "detectors": {
       "title": "Detectores personalizados: crea, entrena y gestiona",
@@ -5805,9 +5924,9 @@
     },
     "detectorNew": {
       "title": "Detector nuevo: crea reglas, un clasificador o un detector de entidades",
-      "description": "Crea un detector personalizado reutilizable a partir de patrones regex, clasificación de texto o extracción de entidades. Define patrones, etiquetas, gravedad y pruebas sin código y úsalo en cualquier fuente.",
+      "description": "Crea un detector personalizado reutilizable a partir de patrones regex, clasificación de texto o extracción de entidades. Define patrones, etiquetas, prioridad y pruebas sin código y úsalo en cualquier fuente.",
       "ogTitle": "Detector nuevo: crea una detección personalizada | Classifyre",
-      "ogDescription": "Parte de una plantilla o desde cero: detector de regex, de clasificación o de entidades con GLiNER, con pruebas y asignación de gravedad."
+      "ogDescription": "Parte de una plantilla o desde cero: detector de regex, de clasificación o de entidades con GLiNER, con pruebas y asignación de prioridad."
     },
     "detectorDetail": {
       "title": "Detalles del detector: configuración, entrenamiento y pruebas",
@@ -5816,6 +5935,12 @@
       "ogDescription": "Identidad, validación, configuración del modelo e historial de entrenamiento de un detector personalizado.",
       "titleWithEntity": "{{name}}: detalles del detector",
       "descriptionWithEntity": "{{name}}: configuración, historial de entrenamiento y escenarios de prueba."
+    },
+    "investigations": {
+      "title": "Investigaciones: casos, seguimientos y Autopilot de IA",
+      "description": "Investiga hasta convertir los hallazgos en respuestas: los seguimientos buscan coincidencias, las huellas digitales conectan duplicados entre sistemas y los casos reúnen evidencia, hipótesis y una conclusión, con o sin el Autopilot de IA.",
+      "ogTitle": "Investigaciones: casos y seguimientos | Classifyre",
+      "ogDescription": "Seguimientos que buscan coincidencias, huellas digitales de duplicados y casos respaldados con evidencia, con Autopilot o a mano."
     },
     "caseDetail": {
       "title": "Detalles del caso: grafo de evidencia, hipótesis y cronología",
@@ -5826,24 +5951,24 @@
       "descriptionWithEntity": "{{name}}: grafo de evidencia, hipótesis, seguimientos vinculados y cronología de actividad."
     },
     "inquiryDetail": {
-      "title": "Detalles del seguimiento: consulta, coincidencias y casos",
-      "description": "Un seguimiento guardado que vigila todos los hallazgos que coinciden con sus filtros. Revisa las coincidencias en vivo, consulta los casos que alimenta, vuelve a buscar resultados nuevos e incorpora hallazgos a un caso como evidencia.",
+      "title": "Detalles del seguimiento: pregunta, coincidencias y casos",
+      "description": "Una pregunta guardada que sigue todos los hallazgos que coinciden con sus filtros. Revisa las coincidencias en vivo, consulta los casos que alimenta, vuelve a escanear para buscar resultados nuevos e incorpora hallazgos a un caso como evidencia.",
       "ogTitle": "Detalles del seguimiento: coincidencias y casos | Classifyre",
       "ogDescription": "Coincidencias en vivo de una consulta de hallazgos guardada, los casos que alimenta e incorporación de evidencia con un clic.",
       "titleWithEntity": "{{name}}: detalles del seguimiento",
       "descriptionWithEntity": "{{name}}: coincidencias en vivo de esta consulta guardada y casos que alimenta."
     },
     "inquiryNew": {
-      "title": "Seguimiento nuevo: guarda una consulta de hallazgos",
+      "title": "Seguimiento nuevo: guarda una pregunta sobre tus hallazgos",
       "description": "Crea un seguimiento que vigile todos los hallazgos futuros que coincidan con sus filtros: por fuente, detector, tipo y valor. Previsualiza las coincidencias en vivo antes de guardar.",
-      "ogTitle": "Seguimiento nuevo: consulta de hallazgos | Classifyre",
+      "ogTitle": "Seguimiento nuevo: una pregunta guardada | Classifyre",
       "ogDescription": "Define una pregunta que sigue dando respuestas: filtros, vista previa y creación de casos con un clic."
     },
     "caseNew": {
       "title": "Abrir un caso: reúne evidencia e hipótesis",
-      "description": "Abre un nuevo caso de investigación. Añade título, descripción, gravedad y los seguimientos que lo alimentan: incorpora sus coincidencias en vivo como evidencia inicial o empieza en blanco y adjunta hallazgos más tarde.",
+      "description": "Abre un nuevo caso de investigación. Añade título, descripción, prioridad y los seguimientos que lo alimentan: incorpora sus coincidencias en vivo como evidencia inicial o empieza en blanco y adjunta hallazgos más tarde.",
       "ogTitle": "Abrir un caso: nueva investigación | Classifyre",
-      "ogDescription": "Título, gravedad, seguimientos y evidencia: inicia un nuevo caso de investigación."
+      "ogDescription": "Título, prioridad, seguimientos y evidencia: inicia un nuevo caso de investigación."
     },
     "cases": {
       "title": "Casos: investigaciones y seguimientos",
@@ -5859,7 +5984,7 @@
     },
     "notifications": {
       "title": "Notificaciones: alertas y avisos del sistema",
-      "description": "Todas las notificaciones de escaneos, hallazgos, fuentes y eventos del sistema, filtradas por tipo y gravedad. Márcalas como importantes o leídas y no pierdas de vista los avisos críticos.",
+      "description": "Todas las notificaciones de escaneos, hallazgos, fuentes y eventos del sistema, filtradas por tipo y prioridad. Márcalas como importantes o leídas y no pierdas de vista los avisos críticos.",
       "ogTitle": "Notificaciones: alertas y avisos | Classifyre",
       "ogDescription": "Notificaciones de escaneos, hallazgos, fuentes y sistema: importancia y estado de lectura de un vistazo."
     },
@@ -5950,11 +6075,15 @@
     "dataProducts": {
       "title": "Productos de datos",
       "description": "Encuentra, consulta y crea productos de datos gobernados."
+    },
+    "workflows": {
+      "title": "Flujos de trabajo: crea tablas con código",
+      "description": "Crea tablas gobernadas con tu propio código Python."
     }
   },
   "cohorts": {
-    "runTitle": "Selección de cohortes en esta ejecución",
-    "runDescription": "Qué ha visitado cada franja del ctx.cohort() del conector y cuántas de esas claves han dado un nuevo hallazgo HIGH o CRITICAL. La plataforma desplaza el reparto de las próximas ejecuciones hacia las franjas más productivas.",
+    "runTitle": "Selección de cohortes en este escaneo",
+    "runDescription": "Qué ha visitado cada franja del ctx.cohort() del conector y cuántas de esas claves han dado un nuevo hallazgo HIGH o CRITICAL. La plataforma desplaza el reparto de los próximos escaneos hacia las franjas más productivas.",
     "universe": "{{count}} claves en el universo",
     "bandColumn": "Franja",
     "visited": "Visitadas",
@@ -5963,8 +6092,8 @@
     "weightUsed": "Proporción usada",
     "exhausted": "pasada completa",
     "sourceTitle": "Selección de cohortes",
-    "sourceDescription": "Cómo repartirá la próxima ejecución de esta fuente su presupuesto entre las franjas de cada cohorte que recorre.",
-    "lastRun": "Última ejecución: {{bands}}",
+    "sourceDescription": "Cómo repartirá el próximo escaneo de esta fuente su presupuesto entre las franjas de cada cohorte que recorre.",
+    "lastRun": "Último escaneo: {{bands}}",
     "band": {
       "newest": "Más recientes",
       "oldest": "Más antiguas",
@@ -5975,9 +6104,9 @@
       "fixed": "Fijo"
     },
     "reason": {
-      "no_history": "Todavía no se ha medido ninguna ejecución: se usa el reparto declarado en el conector.",
+      "no_history": "Todavía no se ha medido ningún escaneo: se usa el reparto declarado en el conector.",
       "cold_start": "Reuniendo evidencia: el reparto declarado se mantiene hasta que cada franja tenga 200 visitas.",
-      "measured": "Desplazado hacia las franjas con mayor tasa de aciertos, 15 puntos como máximo por ejecución y nunca por debajo del 10 % por franja.",
+      "measured": "Desplazado hacia las franjas con mayor tasa de aciertos, 15 puntos como máximo por escaneo y nunca por debajo del 10 % por franja.",
       "fixed": "Un reparto fijo definido en la fuente."
     }
   },
@@ -6085,7 +6214,7 @@
       "lineRelated": "Relacionado",
       "lineTogether": "Aparecen en los mismos activos",
       "cards": "Tarjetas",
-      "cardsHint": "El número indica cuántos activos tratan del concepto. La longitud de la barra lo compara con el concepto más grande; sus colores son la gravedad de los hallazgos que hay detrás. Un número en ámbar son propuestas pendientes de revisión.",
+      "cardsHint": "El número indica cuántos activos tratan del concepto. La longitud de la barra lo compara con el concepto más grande; sus colores son la prioridad de los hallazgos que hay detrás. Un número en ámbar son propuestas pendientes de revisión.",
       "freshness": "Cobertura",
       "coverage": "{{share}} de {{findings}} hallazgos abiertos tienen un significado.",
       "built": "Creado {{when}}",
@@ -6275,7 +6404,8 @@
       "group": "Grupo"
     },
     "group": "Un grupo",
-    "viaAgent": "mediante el agente {{token}}"
+    "viaAgent": "mediante el agente {{token}}",
+    "viaWorkflow": "Leído por el flujo de trabajo {{token}}"
   },
   "audit": {
     "createdBy": "Creado por",
@@ -6372,6 +6502,9 @@
       },
       "query-runs": {
         "read-table": "Tabla leída"
+      },
+      "sources": {
+        "run-workflow": "Usada por un flujo de trabajo"
       },
       "data-access-requests": {
         "create": "Acceso solicitado",
@@ -6676,6 +6809,7 @@
       "open": "Acceso",
       "description": {
         "source": "Grupos que pueden consultar las tablas de esta fuente: el rol Data reader en la fuente, en una de sus tablas o en todo el espacio de trabajo.",
+        "engine": "Grupos que pueden ejecutar flujos de trabajo en esta fuente: el rol Data reader en la fuente o en todo el espacio de trabajo.",
         "asset": "Grupos que pueden consultar esta tabla: el rol Data reader en la tabla, en su fuente o en todo el espacio de trabajo."
       },
       "activity": "Actividad",
@@ -6692,6 +6826,8 @@
       "maxRows": "Filas por resultado",
       "timeout": "Límite de tiempo (segundos)",
       "exportMaxRows": "Filas por exportación",
+      "workflowMaxRows": "Filas que puede leer un flujo de trabajo",
+      "workflowMaxRowsHint": "Por tabla. Vacío: tantas como una exportación.",
       "save": "Guardar límites",
       "saved": "Guardado",
       "changedBy": "Último cambio de"
@@ -6809,11 +6945,11 @@
   },
   "runnerLimits": {
     "title": "Límites de escaneo",
-    "description": "Cuántos escaneos ejecuta este espacio de trabajo y cuántas ejecuciones conserva. Un valor guardado aquí sustituye al que fija el chart de Helm o la imagen todo en uno, solo para este espacio de trabajo. Deja un campo vacío para volver a usar el del chart o la imagen.",
+    "description": "Cuántos escaneos ejecuta este espacio de trabajo y cuántos conserva. Un valor guardado aquí sustituye al que fija el chart de Helm o la imagen todo en uno, solo para este espacio de trabajo. Deja un campo vacío para volver a usar el del chart o la imagen.",
     "maxConcurrentRunners": "Escaneos simultáneos",
     "maxConcurrentRunnersHint": "Número máximo de escaneos que este espacio de trabajo ejecuta a la vez; los demás esperan en la cola. Solo puede reducir el límite de toda la instalación para este espacio de trabajo, nunca superarlo. 0 significa sin límite propio.",
-    "maxRunnersPerSource": "Ejecuciones conservadas por fuente",
-    "maxRunnersPerSourceHint": "Ejecuciones terminadas que se conservan de cada fuente de este espacio de trabajo; las más antiguas se eliminan. 0 las conserva todas.",
+    "maxRunnersPerSource": "Escaneos conservados por fuente",
+    "maxRunnersPerSourceHint": "Escaneos terminados que se conservan de cada fuente de este espacio de trabajo; los más antiguos se eliminan. 0 los conserva todos.",
     "followsDeployment": "Según el chart o la imagen: {{value}}",
     "overridden": "Definido aquí (chart o imagen: {{value}})",
     "cappedByInstallation": "El límite de toda la instalación es menor, así que se aplica {{value}}.",
@@ -7139,7 +7275,7 @@
         "timeliness": "Puntualidad",
         "uniqueness": "Unicidad"
       },
-      "severity": "Gravedad si no se cumple",
+      "severity": "Prioridad si no se cumple",
       "name": "Nombre",
       "suggest": {
         "rowCount": "La tabla no está vacía",
@@ -7217,11 +7353,11 @@
       },
       "fail": {
         "title": "No se cumple: un hallazgo",
-        "body": "Un control que no se cumple abre un hallazgo QUALITY con su gravedad y avisa al propietario y a los data stewards. Un control que no se ha podido medir no cambia nada."
+        "body": "Un control que no se cumple abre un hallazgo QUALITY con su prioridad y avisa al propietario y a los data stewards. Un control que no se ha podido medir no cambia nada."
       },
       "recover": {
         "title": "Se cumple: resuelto",
-        "body": "Cuando vuelve a cumplirse, su hallazgo se resuelve solo. La puntuación son los controles que se cumplen, ponderados por gravedad."
+        "body": "Cuando vuelve a cumplirse, su hallazgo se resuelve solo. La puntuación son los controles que se cumplen, ponderados por prioridad."
       }
     },
     "qualityBuilder": {
@@ -8924,8 +9060,317 @@
       "token": "Obtener un token personal",
       "docs": "Cómo conectar un agente",
       "copy": "Copiar: {{label}}",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "copyFailed": "No se ha podido copiar"
     },
     "productAccess": "Abrirlo en la pestaña Acceso"
+  },
+  "workflows": {
+    "title": "Flujos de trabajo",
+    "subtitle": "Tu propio código Python, que lee las tablas que puedes consultar y crea otras nuevas. Se ejecuta con tus permisos, lee enmascaradas las columnas enmascaradas, y sus resultados se revisan en busca de datos personales antes de que nadie pueda abrirlos.",
+    "new": "Nuevo flujo de trabajo",
+    "newHint": "Solo hace falta el nombre. El código viene después, en el notebook, donde puedes cambiar todo esto. El flujo de trabajo es tuyo y se ejecuta con tus permisos.",
+    "mayNotCreate": "No puedes crear flujos de trabajo en este espacio de trabajo. Pide a un administrador un rol que te permita gestionarlos.",
+    "create": "Crear flujo de trabajo",
+    "search": "Buscar flujos de trabajo",
+    "noMatch": "Ningún flujo de trabajo coincide con la búsqueda y los filtros.",
+    "noMatchHint": "Cámbialos o bórralos para ver todos los flujos de trabajo.",
+    "never": "Sin ejecutar",
+    "manual": "Solo manual",
+    "you": "Tú",
+    "loadFailed": "No se ha podido cargar",
+    "catalogFailed": "No se han podido cargar las tablas",
+    "saveFailed": "No se ha podido guardar el flujo de trabajo",
+    "startFailed": "No se ha podido iniciar la ejecución",
+    "cancelFailed": "No se ha podido detener la ejecución",
+    "reload": "Volver a cargar el flujo de trabajo",
+    "runsAsYou": "Se ejecuta con tus permisos. Solo tú puedes editarlo y ejecutarlo.",
+    "runsAs": "Se ejecuta con los permisos de {{name}}, la única persona que puede editarlo y ejecutarlo.",
+    "run": "Ejecutar",
+    "runHint": "Guarda, procesa todas las filas, revisa los resultados y los publica.",
+    "test": "Probar",
+    "testHint": "Usa como máximo 1000 filas por tabla y no conserva nada.",
+    "starting": "Puede tardar hasta un minuto en arrancar.",
+    "waiting": "Esperando a que terminen otros flujos de trabajo.",
+    "results": "Resultados",
+    "checking": "Buscando datos personales en los resultados antes de publicarlos.",
+    "noStorage": "Esta instalación no tiene almacenamiento de objetos, así que los resultados no se pueden conservar. Las celdas y las pruebas funcionan; para las ejecuciones, pide a un administrador que configure un almacenamiento S3.",
+    "openAsset": "Abrir el activo",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Entradas y salidas",
+      "runs": "Ejecuciones",
+      "scans": "Escaneos",
+      "versions": "Versiones",
+      "activity": "Actividad",
+      "settings": "Configuración"
+    },
+    "kind": {
+      "RUN": "Ejecución",
+      "TEST": "Prueba",
+      "CELL": "Celda"
+    },
+    "status": {
+      "PENDING": "En espera",
+      "RUNNING": "En ejecución",
+      "CHECKING": "En revisión",
+      "SUCCESS": "Terminada",
+      "ERROR": "Fallida",
+      "CANCELLED": "Detenida"
+    },
+    "list": {
+      "name": "Flujo de trabajo",
+      "builds": "Crea",
+      "lastRun": "Última ejecución",
+      "schedule": "Programación",
+      "owner": "Propietario",
+      "updated": "Actualizado",
+      "reads": "Tablas leídas: {{count}}"
+    },
+    "filters": {
+      "anySchedule": "Cualquier programación",
+      "scheduled": "Programados",
+      "searchOwners": "Buscar propietarios",
+      "noOwners": "No se ha encontrado ningún propietario.",
+      "clear": "Borrar filtros"
+    },
+    "steps": {
+      "label": "Pasos para crear un flujo de trabajo",
+      "name": "Nombre",
+      "nameHint": "Cómo se llama",
+      "nameTitle": "Nombre y descripción",
+      "inputs": "Entradas",
+      "inputsHint": "Las tablas que lee",
+      "outputs": "Salidas",
+      "outputsHint": "Las tablas que crea",
+      "runsOn": "Se ejecuta en",
+      "runsOnHint": "Dónde se hace el trabajo",
+      "schedule": "Programación",
+      "scheduleHint": "Cuándo se ejecuta solo",
+      "needsName": "Ponle primero un nombre.",
+      "needsTableNames": "Revisa los nombres de las entradas y las salidas.",
+      "next": "Después: escribir el código."
+    },
+    "empty": {
+      "title": "Todavía no hay flujos de trabajo",
+      "description": "Úsalos cuando SQL no baste: limpia y combina tablas en Python y comparte el resultado como producto de datos."
+    },
+    "fields": {
+      "name": "Nombre",
+      "namePlaceholder": "Ingresos mensuales",
+      "nameHint": "Con este nombre se encuentran los resultados en SQL. Si lo cambias, dejarán de funcionar las consultas que usan el anterior.",
+      "description": "Descripción"
+    },
+    "nameProblem": {
+      "invalid": "Empieza por una letra; usa minúsculas, cifras y _.",
+      "duplicate": "Este nombre ya está en uso."
+    },
+    "inputs": {
+      "title": "Entradas",
+      "description": "Las tablas que puede leer el código. En él se usa el nombre que indiques aquí, así que puedes apuntar a otra tabla sin tocar el código.",
+      "empty": "Todavía no hay entradas.",
+      "add": "Añadir tabla",
+      "search": "Buscar entre las tablas que puedes consultar",
+      "none": "No se ha encontrado ninguna tabla.",
+      "nameLabel": "Nombre en el código",
+      "columns": "Columnas: {{count}}",
+      "unavailable": "No puedes consultar esta tabla.",
+      "remove": "Quitar la entrada {{name}}"
+    },
+    "outputs": {
+      "title": "Salidas",
+      "description": "Las tablas que escribe el código. Al principio solo podéis leerlas tú, los data stewards y quienes reciban acceso.",
+      "empty": "Todavía no hay salidas.",
+      "add": "Añadir salida",
+      "nameLabel": "Nombre de la tabla",
+      "descriptionLabel": "Qué contiene la tabla",
+      "descriptionPlaceholder": "Qué contiene la tabla",
+      "remove": "Quitar la salida {{name}}",
+      "share": "Compartir como producto de datos"
+    },
+    "runs": {
+      "status": "Estado",
+      "started": "Inicio",
+      "duration": "Duración",
+      "ranAs": "Ejecutada como",
+      "results": "Resultado",
+      "empty": "Todavía no hay ejecuciones. Las pruebas no aparecen aquí.",
+      "live": "En uso",
+      "rows": "{{name}}: {{count}} filas",
+      "check": "Comprobación de datos personales",
+      "version": "Versión"
+    },
+    "schedule": {
+      "title": "Programación de las ejecuciones",
+      "off": "Actívala para que el flujo de trabajo se ejecute solo"
+    },
+    "settings": {
+      "configHint": "Léelos en el código con ctx.var(\"name\") y ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Eliminar flujo de trabajo",
+      "title": "¿Eliminar {{name}}?",
+      "body": "Se eliminan su código, sus ejecuciones y sus tablas de resultados. Esta acción no se puede deshacer.",
+      "done": "Se ha eliminado {{name}}",
+      "failed": "No se ha podido eliminar el flujo de trabajo"
+    },
+    "takeOver": {
+      "button": "Hacerse cargo",
+      "title": "¿Hacerte cargo de {{name}}?",
+      "body": "A partir de entonces se ejecutará con tus permisos en lugar de los de {{owner}}. Se quitan sus secretos, se desactiva su programación y sus resultados permanecen cerrados hasta que lo ejecutes.",
+      "failed": "No has podido hacerte cargo del flujo de trabajo"
+    },
+    "goToFailed": "Ir a la celda",
+    "news": {
+      "saved": "ha guardado la versión {{version}}",
+      "waiting": "Tus cambios siguen aquí, sin guardar. Si cargas esa versión, los sustituirá.",
+      "see": "Ver qué ha cambiado",
+      "load": "Cargar versión",
+      "dismiss": "Entendido"
+    },
+    "versions": {
+      "description": "Se conserva todo lo que se guarda: quién cambió qué y cuándo. Puedes restaurar una versión anterior en cualquier momento.",
+      "number": "Versión {{version}}",
+      "current": "Actual",
+      "first": "Creación",
+      "restoredFrom": "Se ha restaurado la versión {{version}}",
+      "compare": "Comparar con",
+      "whatChanged": "Qué cambió",
+      "againstNow": "Qué cambiaría al restaurarla",
+      "restore": "Restaurar",
+      "restoreTitle": "¿Restaurar la versión {{version}}?",
+      "restoreBody": "Se guardará como versión {{version}}, así que no se pierde nada. La programación y los secretos se quedan como están ahora. Si su fuente de Spark ya no existe o no tienes acceso a ella, tampoco cambia dónde se ejecuta.",
+      "restored": "Se ha restaurado la versión {{version}}",
+      "restoreFailed": "No se ha podido restaurar la versión",
+      "saveFirst": "Guarda antes tus cambios; al restaurar se perderían.",
+      "note": "Nota",
+      "addNote": "Añadir nota",
+      "editNote": "Editar nota",
+      "notePlaceholder": "Qué ha cambiado y por qué",
+      "noteFailed": "No se ha podido guardar la nota",
+      "same": "Sin diferencias.",
+      "gap": "{{count}} líneas sin cambios",
+      "lineAdded": "Línea añadida",
+      "lineRemoved": "Línea quitada",
+      "reordered": "Celdas reordenadas",
+      "unknownTable": "una tabla que no puedes ver",
+      "unknownEngine": "una fuente de Spark que ya no existe o a la que no tienes acceso",
+      "cells": {
+        "added": "Celdas añadidas: {{count}}",
+        "changed": "Celdas modificadas: {{count}}",
+        "removed": "Celdas quitadas: {{count}}"
+      },
+      "change": {
+        "added": "se añade",
+        "changed": "cambia",
+        "removed": "se quita"
+      },
+      "what": {
+        "name": "Nombre",
+        "description": "Descripción",
+        "input": "Entrada",
+        "output": "Salida",
+        "package": "Paquete",
+        "variable": "Variable",
+        "secret": "Secreto",
+        "engine": "Se ejecuta en",
+        "schedule": "Programación",
+        "owner": "Propietario"
+      }
+    },
+    "agent": {
+      "button": "Conectar un agente",
+      "title": "Conectar un agente",
+      "description": "Deja que el agente de IA que ya usas escriba este flujo de trabajo. Lee las tablas que puedes consultar, edita el notebook, lo prueba y se corrige. Aquí ves cada cambio.",
+      "allow": "Permitir agentes",
+      "allowLabel": "Los agentes pueden editar y ejecutar este flujo de trabajo",
+      "allowHint": "Solo los agentes que usan tu propio token. Trabajan con tus permisos: su código puede usar los secretos de este flujo de trabajo y ven lo que imprimen las celdas. No pueden cambiar los secretos, las variables ni la programación. Cada cambio se conserva como versión y aparece en Actividad.",
+      "allowPending": "Se guarda al crear un token, elegir una conexión o copiar el prompt.",
+      "allowFailed": "No se ha podido cambiar",
+      "connect": "Conéctalo una sola vez",
+      "which": "Tu agente",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "App de Claude",
+        "copilotStudio": "Copilot Studio",
+        "other": "Otro agente"
+      },
+      "hint": {
+        "claudeCode": "Pega un comando en una terminal e inicia después Claude Code.",
+        "codex": "La app de Codex, la línea de comandos y la extensión del editor comparten un archivo de configuración e inician sesión con tu cuenta de ChatGPT. ChatGPT en el navegador no puede usar tokens, así que no se puede conectar aquí.",
+        "copilot": "Para Copilot en VS Code y en la línea de comandos. El archivo no contiene el token.",
+        "claude": "En Claude, abre Configuración, Conectores, y añade un conector personalizado. En los planes Team y Enterprise lo hace un propietario.",
+        "copilotStudio": "En Microsoft Copilot Studio, abre tu agente y ve a Herramientas, Agregar una herramienta, Nueva herramienta, Model Context Protocol. Elige clave de API, tipo Encabezado y nombre Authorization.",
+        "other": "Cualquier agente que hable MCP por HTTP y pueda enviar una cabecera, por ejemplo Cursor."
+      },
+      "notReachable": "Este agente llama desde los servidores de su fabricante, que no llegan a esta dirección porque solo existe en tu propia red.",
+      "mcpOff": "MCP está desactivado en este espacio de trabajo, así que no se puede conectar ningún agente. Un administrador lo activa en",
+      "createToken": "Crear token",
+      "connection": "Conexión",
+      "new": "Nueva conexión",
+      "existing": "Usar una existente",
+      "noneExisting": "Todavía no tienes ninguna conexión",
+      "token": "Tu token",
+      "called": "Conectado: tu agente ha hecho su primera llamada",
+      "lastCall": "Última llamada: {{when}}",
+      "elsewhere": "todavía no llega a este espacio de trabajo",
+      "ready": "No hay nada que configurar: este agente ya puede trabajar aquí. Sigue con el paso siguiente.",
+      "letIn": "Dar a {{name}} acceso a este espacio de trabajo",
+      "existingHint": "Su token no se puede volver a mostrar. Para otro agente u otro equipo, crea una conexión nueva.",
+      "tokenHint": "El token es solo tuyo y solo da acceso a este espacio de trabajo.",
+      "tokenOnce": "Cópialo ahora: no se vuelve a mostrar. Puedes revocarlo cuando quieras en «Conexiones MCP», en tu cuenta.",
+      "waiting": "Esperando la primera llamada de tu agente",
+      "setup": {
+        "terminal": "Ejecuta en una terminal",
+        "codexFile": "Añade a ~/.codex/config.toml",
+        "copilotFile": "Guarda como .mcp.json en tu proyecto o en ~/.copilot/mcp-config.json",
+        "environment": "Define en la terminal desde la que lo inicias",
+        "claudeUrl": "Dirección del conector",
+        "claudeKey": "Clave de API, enviada como Authorization: Bearer",
+        "studioUrl": "URL del servidor",
+        "studioKey": "Valor de la cabecera Authorization",
+        "otherUrl": "Dirección del servidor (streamable HTTP)",
+        "otherHeader": "Cabecera"
+      },
+      "ask": "Dile qué hacer",
+      "wish": "¿Qué debe hacer el flujo de trabajo?",
+      "wishPlaceholder": "Una fila por cliente con su número de pedidos y sus ingresos totales de los últimos 12 meses.",
+      "prompt": {
+        "copy": "Copiar prompt",
+        "show": "Mostrar lo que se copia",
+        "intro": "Trabaja en el flujo de trabajo de Classifyre «{{name}}» (workflowId {{id}}, espacio de trabajo «{{workspace}}») mediante el servidor MCP classifyre.",
+        "wish": "Mira qué hace hoy y propón mejoras. Pregúntame antes de cambiar nada.",
+        "how": "Llama primero a get_workflow_guide y a get_workflow. Guarda con update_workflow y una nota breve; después ejecuta test_workflow y corrige el código hasta que la prueba salga bien. No llames a run_workflow, que publica el resultado, si no te lo pido."
+      },
+      "watch": "Deja esta página abierta: los cambios y los resultados de las pruebas van apareciendo en el notebook mientras el agente trabaja."
+    },
+    "runsOn": {
+      "title": "Se ejecuta en",
+      "description": "Dónde se hace el trabajo pesado del código.",
+      "here": "Tablas pequeñas y medianas, sin nada que configurar",
+      "noAccess": "No tienes acceso",
+      "unknown": "Una fuente de Spark",
+      "code": "En Spark, el código trabaja con"
+    },
+    "scans": {
+      "description": "Cada ejecución escanea sus tablas antes de que nadie pueda abrirlas. Aquí puedes volver a escanear las actuales, por ejemplo con otros detectores.",
+      "results": "Abrir las tablas y sus hallazgos",
+      "nothing": "Ejecuta primero el flujo de trabajo: todavía no hay tablas.",
+      "run": "Iniciar escaneo",
+      "started": "Se ha iniciado el escaneo.",
+      "startFailed": "No se ha podido iniciar el escaneo",
+      "settings": "Detectores",
+      "settingsHint": "Leen las tablas después de cada ejecución y en cada escaneo. Los datos personales y los secretos se buscan siempre, porque de ellos depende quién puede leer cada columna. Si un detector falla, la ejecución no publica nada y los lectores conservan las tablas anteriores.",
+      "choose": "Elegir detectores",
+      "custom": "Detectores personalizados: {{count}}",
+      "rows": "Filas por tabla, a partir de un punto aleatorio",
+      "everyRow": "Todas las filas",
+      "everyRowHint": "Los detectores leen fila a fila: una tabla grande puede tardar horas o días, y una ejecución no publica hasta que termina su escaneo.",
+      "rowsRange": "Entre 10 y 10 000",
+      "saved": "Guardado. Se aplicará en el próximo escaneo.",
+      "saveFailed": "No se han podido guardar los detectores"
+    }
   }
 }

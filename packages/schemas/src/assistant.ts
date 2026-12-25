@@ -9,7 +9,7 @@ import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
  * Adding a surface means: its name here, its prompt and read tools in the API
  * (`apps/api/src/assistant/surfaces.ts`), and an `EmbeddedSurface` on the page.
  */
-export const ASSISTANT_SURFACES = ["data-product"] as const;
+export const ASSISTANT_SURFACES = ["data-product", "workflow"] as const;
 
 export const assistantSurfaceSchema = z.enum(ASSISTANT_SURFACES);
 
@@ -40,7 +40,9 @@ export const assistantPageContextSchema = z.object({
 
 export type AssistantPageContext = z.infer<typeof assistantPageContextSchema>;
 /** The context as a page supplies it, before defaults are filled in. */
-export type AssistantPageContextInput = z.input<typeof assistantPageContextSchema>;
+export type AssistantPageContextInput = z.input<
+  typeof assistantPageContextSchema
+>;
 
 /**
  * Whether a message is nothing but a yes or a no to the pending proposal.
@@ -155,11 +157,89 @@ const assistantSaveDataProductActionSchema = z.object({
   intent: z.enum(["draft", "publish"]),
 });
 
+/** What came of running the code the chat proposes, before it was shown. */
+export const assistantWorkflowCheckSchema = z.object({
+  /** "skipped": it was not run, and `note` says why. */
+  status: z.enum(["passed", "failed", "skipped"]),
+  note: z.string().max(4000).optional(),
+  /** What the test would have written: names, types and counts, no rows. */
+  outputs: z
+    .array(
+      z.object({
+        name: z.string(),
+        rowCount: z.number().int(),
+        columns: z.array(z.object({ name: z.string(), type: z.string() })),
+      }),
+    )
+    .max(10)
+    .optional(),
+});
+
+export type AssistantWorkflowCheck = z.infer<
+  typeof assistantWorkflowCheckSchema
+>;
+
+/**
+ * Change the workflow that is open: its notebook, the tables it reads and
+ * writes, and its packages. Every part that is given replaces that part as a
+ * whole; parts left out stay.
+ */
+const assistantSetWorkflowActionSchema = z.object({
+  type: z.literal("set_workflow"),
+  cells: z
+    .array(
+      z.object({
+        /** An id from the page changes that cell; without one it is a new cell. */
+        id: z
+          .string()
+          .regex(/^[A-Za-z0-9_-]{1,64}$/)
+          .optional(),
+        type: z.enum(["code", "markdown"]).optional(),
+        /** Left out: the cell stays as it is on the page. */
+        source: z.string().max(400_000).optional(),
+      }),
+    )
+    .min(1)
+    .max(200)
+    .optional(),
+  inputs: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(63),
+        /** The table's name in SQL: source.schema.table. */
+        table: z.string().min(1).max(500),
+        /** Filled in by the API, never by the model. */
+        assetId: z.string().optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
+  outputs: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(63),
+        description: z.string().max(1000).optional(),
+      }),
+    )
+    .max(10)
+    .optional(),
+  packages: z.array(z.string().min(1).max(200)).max(50).optional(),
+  /** One line for the transcript: what the code now does. */
+  summary: z.string().optional(),
+  /** Filled in by the API, never by the model. */
+  check: assistantWorkflowCheckSchema.optional(),
+});
+
+export type AssistantWorkflowAction = z.infer<
+  typeof assistantSetWorkflowActionSchema
+>;
+
 export const assistantUiActionSchema = z.discriminatedUnion("type", [
   assistantPatchFieldsActionSchema,
   assistantSetSqlActionSchema,
   assistantSetResultActionSchema,
   assistantSaveDataProductActionSchema,
+  assistantSetWorkflowActionSchema,
 ]);
 
 export type AssistantUiAction = z.infer<typeof assistantUiActionSchema>;
@@ -176,6 +256,8 @@ export type AssistantPageChanges = {
   result: { columns: AssistantResultColumn[]; remove: string[] } | null;
   /** Whether it saves the page, and how. */
   save: "draft" | "publish" | null;
+  /** The workflow's new notebook, tables and packages, and how they were checked. */
+  workflow: AssistantWorkflowAction | null;
 };
 
 export function pageChangesOf(
@@ -187,6 +269,7 @@ export function pageChangesOf(
     patches: [],
     result: null,
     save: null,
+    workflow: null,
   };
   for (const action of actions) {
     if (action.type === "set_sql") {
@@ -200,6 +283,8 @@ export function pageChangesOf(
       changes.result.remove.push(...(action.remove ?? []));
     } else if (action.type === "save_data_product") {
       changes.save = action.intent;
+    } else if (action.type === "set_workflow") {
+      changes.workflow = { ...changes.workflow, ...action };
     }
   }
   return changes;
@@ -273,6 +358,8 @@ export type AssistantChatResponse = z.infer<typeof assistantChatResponseSchema>;
 
 /** The step the chat runs to check the SQL it wants to propose. */
 export const ASSISTANT_CHECK_SQL_STEP = "check_sql";
+/** The step in which the chat runs the workflow code it wants to propose. */
+export const ASSISTANT_TEST_RUN_STEP = "test_run";
 
 /**
  * What the answer streams while it is worked out, one JSON object per line:
@@ -282,7 +369,7 @@ export const assistantStreamEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("step"),
     id: z.string().min(1),
-    /** A read tool's name, or ASSISTANT_CHECK_SQL_STEP. */
+    /** A read tool's name, or one of the ASSISTANT_*_STEP names. */
     tool: z.string().min(1),
     /** What it looks at (a table or product name); never data. */
     detail: z.string().max(120).optional(),

@@ -297,7 +297,7 @@ export function AssetKey() {
         }
         title="Findings folded away"
       >
-        A ring of severity colours shows the mix. ▸9 unfolds them.
+        A ring of priority colours shows the mix. ▸9 unfolds them.
       </KeyItem>
       <KeyItem
         visual={<AssetGlyph badge={{ text: "+3", accent: true }} />}
@@ -365,7 +365,7 @@ export function FindingKey() {
   return (
     <KeyGrid>
       <KeyItem visual={<FindingGlyph severity="critical" />} title="Open">
-        Filled with its severity colour. The letters name the detector (IBAN,
+        Filled with its priority colour. The letters name the detector (IBAN,
         SSN, ACI…).
       </KeyItem>
       <KeyItem

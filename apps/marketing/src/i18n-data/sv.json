@@ -95,7 +95,7 @@
     "requestAriaLabel": "Begär åtkomst till {{caseName}}: mejla contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "Flödet i Classifyre: källor blir tillgångar, detektorer ger träffar, träffar leder till bevakningar och dubbletter, och båda samlas i ärenden – med Autopilot som arbetar i utredningshalvan",
+    "ariaLabel": "Flödet i Classifyre: källor blir tillgångar, detektorer ger träffar, träffar leder till bevakningar och dubbletter, och båda samlas i ärenden – och Autopilot sköter utredningshalvan",
     "autopilotSide": "HÄR ARBETAR AUTOPILOT",
     "nodes": {
       "sources": {

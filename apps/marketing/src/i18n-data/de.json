@@ -124,7 +124,7 @@
       },
       "cases": {
         "label": "FÄLLE",
-        "sub": "Belege + Hypothesen"
+        "sub": "Beweismittel + Hypothesen"
       }
     }
   },
@@ -133,7 +133,7 @@
     "perfect": "Perfekter Treffer = 1,00",
     "barsPrefix": "die Balken unten summieren sich auf ",
     "weight": "Gewicht",
-    "footerA": "Links der Linie stehen Belege ",
+    "footerA": "Links der Linie stehen Beweismittel ",
     "footerEm": "dagegen",
     "footerB": ": Adresse und Telefon auf einem Asset, die das andere nicht hat. Sie stecken in der Summe, nicht außerhalb."
   },

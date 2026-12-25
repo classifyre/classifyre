@@ -119,7 +119,7 @@ export function InquiryMatchesTable({
             {[
               "Importance",
               "Finding",
-              "Severity",
+              "Priority",
               "Asset",
               "Source",
               "Matched content",

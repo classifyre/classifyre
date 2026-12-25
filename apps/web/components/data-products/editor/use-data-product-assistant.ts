@@ -438,7 +438,9 @@ export function useDataProductAssistant(
           }
           return;
         }
-        return current.onSaveDataProduct({ intent: action.intent });
+        if (action.type === "save_data_product") {
+          return current.onSaveDataProduct({ intent: action.intent });
+        }
       },
       snapshotFor: (actions: AssistantUiAction[]): DataProductChangeSnapshot => {
         const current = ref.current;

@@ -31,6 +31,7 @@ import {
   describeChange,
   lineDiff,
   modelHistory,
+  notebookText,
   newThread,
   nextId,
   sameState,
@@ -608,7 +609,40 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
       };
       if (!change) return base;
       const described = describeChange(change.actions);
+      const { workflow } = described;
+      const code = workflow?.cells ? notebookText(workflow.cells) : null;
+      const proposed = described.sql ?? code;
+      const current = described.sql ? surface.currentSql : surface.currentCode;
+      const check = workflow?.check;
       const fields = [
+        ...(workflow?.inputs
+          ? [
+              {
+                label: label("inputs"),
+                value:
+                  workflow.inputs
+                    .map((entry) => `${entry.name} = ${entry.table}`)
+                    .join("\n") || "—",
+              },
+            ]
+          : []),
+        ...(workflow?.outputs
+          ? [
+              {
+                label: label("outputs"),
+                value:
+                  workflow.outputs.map((entry) => entry.name).join(", ") || "—",
+              },
+            ]
+          : []),
+        ...(workflow?.packages
+          ? [
+              {
+                label: label("packages"),
+                value: workflow.packages.join(", ") || "—",
+              },
+            ]
+          : []),
         ...described.fields.map((field) => ({
           label: label(field.label),
           value: field.value,
@@ -632,22 +666,49 @@ export function useEmbeddedAssistant(surface: EmbeddedSurface) {
         ...base,
         proposal: {
           status: change.status,
-          sql: described.sql
+          sql: proposed
             ? change.status === "pending"
-              ? lineDiff(surface.currentSql ?? "", described.sql)
-              : described.sql
+              ? lineDiff(current ?? "", proposed)
+              : proposed
                   .split("\n")
                   .map((text) => ({ kind: "same" as const, text }))
             : null,
           fields,
           save: described.save,
+          ...(check
+            ? {
+                check: {
+                  status: check.status,
+                  text:
+                    check.status === "passed"
+                      ? [
+                          t("embeddedAssistant.check.passed"),
+                          ...(check.outputs ?? []).map((output) =>
+                            t("embeddedAssistant.check.output", {
+                              name: output.name,
+                              rows: output.rowCount.toLocaleString(),
+                              columns: output.columns
+                                .map((column) => column.name)
+                                .join(", "),
+                            }),
+                          ),
+                        ].join("\n")
+                      : t(
+                          check.status === "failed"
+                            ? "embeddedAssistant.check.failed"
+                            : "embeddedAssistant.check.skipped",
+                          { note: check.note ?? "" },
+                        ),
+                },
+              }
+            : {}),
           outcome: change.outcome,
           canUndo: index === undo && change.before !== null,
           canRedo: index === redo,
         },
       };
     });
-  }, [thread.messages, surface, stepLabel]);
+  }, [thread.messages, surface, stepLabel, t]);
 
   // What to ask or change next: what the latest answer offers, or else what
   // the page itself suggests now, so there is always somewhere to go.

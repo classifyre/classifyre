@@ -659,7 +659,7 @@ def test_real_litellm_maps_a_401_to_a_refusal(system_one_server: str) -> None:
     assert len(_SystemOneStub.requests) == 1
 
 
-def test_real_litellm_names_the_supported_providers_for_an_unknown_prefix() -> None:
+def test_real_litellm_explains_an_unknown_provider_prefix() -> None:
     runner = DecisionRunner(_schema(model="nope/some-model"), detector_key="ticket_triage")
-    with pytest.raises(DecisionCallError, match="Supported providers"):
+    with pytest.raises(DecisionCallError, match="LLM Provider NOT provided"):
         runner.detect(TICKET, "text/plain")

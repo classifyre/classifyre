@@ -1,5 +1,6 @@
 "use client";
 
+import { ActorChip } from "@/components/actor-chip";
 import { nsPath } from "@/lib/ns-path";
 import {
   Fragment,
@@ -99,12 +100,13 @@ import {
 } from "@/lib/runner-ws-merge";
 import { useRunnerWebSocket } from "@/hooks/use-runner-websocket";
 import { useTranslation } from "@/hooks/use-translation";
+import { useUrlParams } from "@/lib/url-filters";
+import type { TranslationKey } from "@/i18n";
 import { toast } from "sonner";
 
-type RunnerStatusFilterValue = SearchRunnersStatus;
-
 type RunnersTableProps = {
-  statuses?: RunnerStatusFilterValue[];
+  /** Only this source's scans: nobody can change or widen it. */
+  lockedSourceId?: string;
   onFiltersChange?: (filters: SearchRunnersFiltersInputDto | undefined) => void;
 };
 
@@ -148,6 +150,7 @@ function toBulkRunnerFilters(
 }
 
 type FilterDraft = {
+  statuses: SearchRunnersStatus[];
   sourceIds: string[];
   triggerTypes: SearchRunnersTriggerType[];
 };
@@ -159,10 +162,6 @@ type SortDraft = {
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 20;
-const DEFAULT_DRAFT: FilterDraft = {
-  sourceIds: [],
-  triggerTypes: [],
-};
 const DEFAULT_SORT: SortDraft = {
   by: SearchRunnersSortByEnum.TriggeredAt,
   order: SearchRunnersSortOrderEnum.Desc,
@@ -174,6 +173,29 @@ const TRIGGER_TYPE_OPTIONS: SearchRunnersTriggerType[] = [
   "WEBHOOK",
   "API",
 ];
+
+const STATUS_OPTIONS: SearchRunnersStatus[] = [
+  "PENDING",
+  "RUNNING",
+  "COMPLETED",
+  "WARNING",
+  "ERROR",
+  "STOPPED",
+];
+
+const STATUS_LABEL_KEYS = {
+  PENDING: "runners.status.pending",
+  RUNNING: "runners.status.running",
+  COMPLETED: "runners.status.completed",
+  WARNING: "runners.status.warning",
+  ERROR: "runners.status.error",
+  STOPPED: "runners.status.stopped",
+} as const satisfies Record<SearchRunnersStatus, TranslationKey>;
+
+/** The values of a URL filter this table knows; the rest is someone else's. */
+function known<T extends string>(values: string[], options: readonly T[]): T[] {
+  return options.filter((option) => values.includes(option));
+}
 
 const CHECKBOX_CLASS =
   "border-2 border-foreground/25 rounded-[2px] data-[state=checked]:bg-accent data-[state=checked]:border-accent data-[state=checked]:text-accent-foreground data-[state=indeterminate]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:text-accent-foreground";
@@ -252,15 +274,28 @@ function nextSort(current: SortDraft, field: SearchRunnersSortBy): SortDraft {
 }
 
 export function RunnersTable({
-  statuses = [],
+  lockedSourceId,
   onFiltersChange,
 }: RunnersTableProps = {}) {
   const router = useRouter();
   const { t } = useTranslation();
+  const { searchParams, setParams } = useUrlParams();
+  // Beside a record's other tabs, whose lists have a search and a status of
+  // their own: these filters must not end up in those.
+  const param = lockedSourceId ? "scan_" : "";
 
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [draft, setDraft] = useState<FilterDraft>(DEFAULT_DRAFT);
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams.get(`${param}q`) ?? "",
+  );
+  const [debouncedSearch, setDebouncedSearch] = useState(searchInput.trim());
+  const [draft, setDraft] = useState<FilterDraft>(() => ({
+    statuses: known(searchParams.getAll(`${param}status`), STATUS_OPTIONS),
+    sourceIds: lockedSourceId ? [] : searchParams.getAll("source"),
+    triggerTypes: known(
+      searchParams.getAll(`${param}trigger`),
+      TRIGGER_TYPE_OPTIONS,
+    ),
+  }));
   const [sort, setSort] = useState<SortDraft>(DEFAULT_SORT);
   const [pageSize, setPageSize] = useState(String(DEFAULT_PAGE_SIZE));
   const [page, setPage] = useState(1);
@@ -305,9 +340,27 @@ export function RunnersTable({
 
   useEffect(() => {
     setPage(1);
-  }, [draft.sourceIds, draft.triggerTypes, statuses, pageSize]);
+  }, [draft, pageSize]);
+
+  // Filters live in the address, so a filtered list can be shared. The first
+  // run only repeats what was read from it.
+  const urlSynced = useRef(false);
+  useEffect(() => {
+    if (!urlSynced.current) {
+      urlSynced.current = true;
+      return;
+    }
+    setParams({
+      [`${param}q`]: debouncedSearch || null,
+      [`${param}status`]: draft.statuses,
+      [`${param}trigger`]: draft.triggerTypes,
+      ...(lockedSourceId ? {} : { source: draft.sourceIds }),
+    });
+  }, [debouncedSearch, draft, lockedSourceId, param, setParams]);
 
   useEffect(() => {
+    // The choices of the source filter, which a locked table does not have.
+    if (lockedSourceId) return;
     let active = true;
 
     const fetchSources = async () => {
@@ -327,17 +380,21 @@ export function RunnersTable({
     return () => {
       active = false;
     };
-  }, []);
+  }, [lockedSourceId]);
 
   const effectiveFilters = useMemo<
     SearchRunnersFiltersInputDto | undefined
   >(() => {
     const filters: SearchRunnersFiltersInputDto = {
       search: debouncedSearch || undefined,
-      sourceId: draft.sourceIds.length > 0 ? draft.sourceIds : undefined,
+      sourceId: lockedSourceId
+        ? [lockedSourceId]
+        : draft.sourceIds.length > 0
+          ? draft.sourceIds
+          : undefined,
       triggerType:
         draft.triggerTypes.length > 0 ? draft.triggerTypes : undefined,
-      status: statuses.length > 0 ? statuses : undefined,
+      status: draft.statuses.length > 0 ? draft.statuses : undefined,
     };
 
     return Object.values(filters).some((value) =>
@@ -345,7 +402,7 @@ export function RunnersTable({
     )
       ? filters
       : undefined;
-  }, [debouncedSearch, draft.sourceIds, draft.triggerTypes, statuses]);
+  }, [debouncedSearch, draft, lockedSourceId]);
 
   useEffect(() => {
     onFiltersChange?.(effectiveFilters);
@@ -451,7 +508,7 @@ export function RunnersTable({
         setError(
           loadError instanceof Error
             ? loadError.message
-            : "Failed to load runners",
+            : "Failed to load scans",
         );
         setData({
           items: [],
@@ -504,13 +561,7 @@ export function RunnersTable({
   useEffect(() => {
     setSelectionMap(new Map());
     setIsAllSelected(false);
-  }, [
-    debouncedSearch,
-    draft.sourceIds,
-    draft.triggerTypes,
-    statuses,
-    pageSize,
-  ]);
+  }, [effectiveFilters, pageSize]);
 
   const currentPageSelectedCount = isAllSelected
     ? rows.length
@@ -791,6 +842,38 @@ export function RunnersTable({
         </div>
 
         <MultiSelect
+          values={draft.statuses}
+          onValuesChange={(values) =>
+            setDraft((previous) => ({
+              ...previous,
+              statuses: values as SearchRunnersStatus[],
+            }))
+          }
+        >
+          <MultiSelectTrigger
+            className="h-9 w-[180px] border-2 border-border rounded-[4px]"
+            data-testid="scans-status-filter"
+          >
+            <MultiSelectValue placeholder={t("sources.runnerStatus")} />
+          </MultiSelectTrigger>
+          <MultiSelectContent
+            search={{
+              placeholder: t("sources.searchStatuses"),
+              emptyMessage: t("sources.noStatusesFound"),
+            }}
+          >
+            <MultiSelectGroup>
+              {STATUS_OPTIONS.map((status) => (
+                <MultiSelectItem key={status} value={status}>
+                  {t(STATUS_LABEL_KEYS[status])}
+                </MultiSelectItem>
+              ))}
+            </MultiSelectGroup>
+          </MultiSelectContent>
+        </MultiSelect>
+
+        {!lockedSourceId && (
+        <MultiSelect
           values={draft.sourceIds}
           onValuesChange={(values) =>
             setDraft((previous) => ({
@@ -822,6 +905,7 @@ export function RunnersTable({
             </MultiSelectGroup>
           </MultiSelectContent>
         </MultiSelect>
+        )}
 
         <MultiSelect
           values={draft.triggerTypes}
@@ -981,12 +1065,14 @@ export function RunnersTable({
                       SearchRunnersSortByEnum.TriggeredAt,
                     )}
                   </TableHead>
-                  <TableHead className="bg-white/95 dark:bg-card/95">
-                    {renderSortableHead(
-                      t("runners.columns.source"),
-                      SearchRunnersSortByEnum.SourceName,
-                    )}
-                  </TableHead>
+                  {!lockedSourceId && (
+                    <TableHead className="bg-white/95 dark:bg-card/95">
+                      {renderSortableHead(
+                        t("runners.columns.source"),
+                        SearchRunnersSortByEnum.SourceName,
+                      )}
+                    </TableHead>
+                  )}
                   <TableHead className="bg-white/95 dark:bg-card/95">
                     {renderSortableHead(
                       t("runners.columns.status"),
@@ -1078,14 +1164,16 @@ export function RunnersTable({
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="py-2">
-                        <div className="text-sm">
-                          {runner.source?.name || "Unknown source"}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {runner.source?.type || "Unknown"}
-                        </div>
-                      </TableCell>
+                      {!lockedSourceId && (
+                        <TableCell className="py-2">
+                          <div className="text-sm">
+                            {runner.source?.name || "Unknown source"}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {runner.source?.type || "Unknown"}
+                          </div>
+                        </TableCell>
+                      )}
                       <TableCell className="py-2">
                         <RunnerStatusBadge
                           status={runner.status}
@@ -1110,7 +1198,9 @@ export function RunnersTable({
                         <div className="text-xs text-muted-foreground">
                           {runner.triggeredBy === "pg-boss"
                             ? t("runners.scheduler")
-                            : runner.triggeredBy || t("common.none")}
+                            : /^[a-z]+:/.test(runner.triggeredBy ?? "")
+                              ? <ActorChip actorRef={runner.triggeredBy} />
+                              : runner.triggeredBy || t("common.none")}
                         </div>
                       </TableCell>
                       <TableCell className="py-2">

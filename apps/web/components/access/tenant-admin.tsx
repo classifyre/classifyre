@@ -64,6 +64,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useLocale } from "@/lib/app-path";
 import { formatDate, formatRelative } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import { PageHeading } from "@/components/page-title";
 
 type ActivitySortCol = "when" | "who" | "what";
 
@@ -141,9 +142,9 @@ export function TenantAdmin() {
       </Button>
       <div className="flex items-center gap-3">
         <Building2 className="h-6 w-6" />
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+        <PageHeading record>
           {tenant?.name ?? t("access.tenantTitle")}
-        </h1>
+        </PageHeading>
       </div>
 
       {denied ? (

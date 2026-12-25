@@ -130,7 +130,10 @@ export function TestConnectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[6px] border-2 border-border sm:max-w-2xl">
+      <DialogContent
+        className="rounded-[6px] border-2 border-border sm:max-w-2xl"
+        data-test-status={status}
+      >
         <DialogHeader className="gap-2 text-left">
           <div className="flex items-center gap-2 pr-6">
             {status === "loading" ? (

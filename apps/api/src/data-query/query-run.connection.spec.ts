@@ -437,3 +437,95 @@ describe('data.read domain event (webhooks)', () => {
     expect(await receive('quality')).toEqual([]);
   });
 });
+
+describe('rows of a workflow read, delivered as a file', () => {
+  const KEY = 'ns/wf/run/reads/q.parquet';
+
+  async function waiting(resultKey: string | null) {
+    const { createHash } = await import('crypto');
+    const audits: unknown[] = [];
+    const verify = jest.fn().mockResolvedValue({ bytes: 24 });
+    const uploadTarget = jest.fn().mockResolvedValue({ url: 'https://s3/put' });
+    const all = setup({});
+    const service = all.service as any;
+    service.audit = { record: (e: unknown) => audits.push(e) };
+    service.auditDatasetInputs = () => Promise.resolve();
+    service.assetIdsFor = () => Promise.resolve(['a1']);
+    service.tablesFor = () =>
+      Promise.resolve(
+        new Map([['a1', { sqlName: 'shop.public.orders', sourceId: 's1' }]]),
+      );
+    service.results = { verify, uploadTarget };
+    const failed = jest.spyOn(service, 'fail').mockResolvedValue(undefined);
+    all.prisma.queryRun.findUnique = () =>
+      Promise.resolve({
+        callbackTokenHash: createHash('sha256')
+          .update('tok', 'utf8')
+          .digest('hex'),
+        status: QueryRunStatus.RUNNING,
+        error: null,
+        actorRef: 'user:ana',
+        channel: 'workflow',
+        resultFormat: 'parquet',
+        resultKey,
+      } as never);
+    return { ...all, service, audits, verify, uploadTarget, failed };
+  }
+  const file = {
+    status: 'success',
+    format: 'file',
+    bytes: 24,
+    rowCount: 3,
+    tables: ['shop.public.orders'],
+  };
+
+  it('gives a link for the one file of this run, by its token only', async () => {
+    const { service, uploadTarget } = await waiting(KEY);
+    await expect(service.uploadTarget('run-1', 'tok', 24)).resolves.toEqual({
+      url: 'https://s3/put',
+    });
+    expect(uploadTarget).toHaveBeenCalledWith(KEY, 24, expect.any(Number));
+    await expect(service.uploadTarget('run-1', 'other', 24)).rejects.toThrow(
+      'Unknown query run',
+    );
+    await expect(
+      service.uploadTarget('run-1', 'tok', 6_000_000_000),
+    ).rejects.toThrow('at most');
+  });
+
+  it('gives none to a query of the SQL page', async () => {
+    const { service } = await waiting(null);
+    await expect(service.uploadTarget('run-1', 'tok', 24)).rejects.toThrow(
+      'Unknown query run',
+    );
+  });
+
+  it('settles and audits it like posted rows, and keeps no rows itself', async () => {
+    const { service, audits, verify, updates, failed } = await waiting(KEY);
+    await service.receiveResult('run-1', 'tok', file, undefined);
+    expect(verify).toHaveBeenCalledWith(KEY, 24);
+    expect(failed).not.toHaveBeenCalled();
+    expect(audits).toHaveLength(1);
+    expect(JSON.stringify(updates)).toContain('"rowCount":3');
+    expect(JSON.stringify(updates)).not.toContain('resultBytes');
+  });
+
+  it('fails without an audit when the file is not there', async () => {
+    const { service, audits, verify, failed } = await waiting(KEY);
+    verify.mockRejectedValue(new Error('gone'));
+    await service.receiveResult('run-1', 'tok', file, undefined);
+    expect(failed).toHaveBeenCalledWith(
+      'run-1',
+      'no_result',
+      expect.any(String),
+    );
+    expect(audits).toHaveLength(0);
+  });
+
+  it('takes no file for a query that was not asked for one', async () => {
+    const { service, audits, failed } = await waiting(null);
+    await service.receiveResult('run-1', 'tok', file, undefined);
+    expect(failed).toHaveBeenCalled();
+    expect(audits).toHaveLength(0);
+  });
+});

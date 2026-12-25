@@ -115,7 +115,7 @@ the first scan with no model setup.
 
 ### Run a scan, open a case
 
-Findings land ranked by importance. Group them into [inquiries and
+Findings land ranked by importance. Group them into [watches and
 cases](/investigations/cases/), or add an [AI provider](/settings/ai-providers/)
 and let the autopilot work them between scans.
 
@@ -314,6 +314,7 @@ startup. Override only with reason.
 | `CLASSIFYRE_NODE_HEAP_MB` | Node heap ceiling. Bigger is usually worse — a larger ceiling means more garbage accrues before a major GC. |
 | `PG_SHARED_BUFFERS`, `PG_WORK_MEM`, `PG_EFFECTIVE_CACHE_SIZE` | PostgreSQL memory. |
 | `MAX_CONCURRENT_RUNNERS` | Scans running at once. |
+| `MAX_CONCURRENT_WORKFLOWS` | Workflows running at once (2 by default, `0` for no limit). The others wait. Tests are counted apart, with the same limit. |
 | `MAX_RUNNERS_PER_SOURCE` | Finished runs kept per source. |
 | `CLASSIFYRE_MAX_POOL_WORKERS` | Detector worker processes per scan. |
 | `QUERY_WORKER_ENABLED`, `QUERY_WORKER_SLOTS`, `QUERY_WORKER_MEMORY_MB` | The warm SQL query worker (on by default), how many queries it runs at once, and the memory it plans them in (a quarter of the container by default; DuckDB gets a share of it per query). |
@@ -436,6 +437,36 @@ It stops and explains instead of guessing when:
   `docker exec classifyre sh -c 'cd /app/api && node dist/src/admin.js workspaces copy --to-tenant default --all'`.
   See [Workspaces made without sign-in](/access/operations/#workspaces-made-without-sign-in).
 </Callout>
+
+### PostgreSQL major upgrades
+
+This version comes with **PostgreSQL 18**. When a version brings a newer major
+version, `upgrade` converts the database on the way: the command stays the same.
+It downloads the image that does it, `classifyre/postgres-upgrade`, and checks
+everything before it stops anything.
+
+By default the older database stays complete until you delete it. That needs free
+space of the size of the database, and if the new version does not start, the
+command goes back to the older one by itself. With little space or a very large
+database, add `--pg-upgrade-mode link`: it takes seconds to a few minutes and
+little space, but afterwards only a backup brings the older database back.
+
+| You want | Add after `upgrade` |
+| --- | --- |
+| To convert without copying the files | `--pg-upgrade-mode link` |
+| Another place for the converting image, for example without internet access | `--pg-upgrade-image registry.example.com/classifyre/postgres-upgrade:<version>` |
+
+If it is interrupted, run the same command again: it goes on where it stopped.
+Started by hand on an older database, a new version stops, changes nothing and
+says so. With Docker Compose, stop the service and run `upgrade` for the
+container once, or load a [`pg_dumpall`](#back-up) dump into an empty volume.
+
+When you are sure you will not go back, free the space of the older database,
+here for PostgreSQL 18:
+
+```bash
+docker exec classifyre rm -rf /var/lib/postgresql/data/pgdata-pg18.bak
+```
 
 ### Update by hand
 

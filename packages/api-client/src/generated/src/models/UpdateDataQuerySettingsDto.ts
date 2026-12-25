@@ -37,6 +37,12 @@ export interface UpdateDataQuerySettingsDto {
      * @memberof UpdateDataQuerySettingsDto
      */
     exportMaxRows?: number;
+    /**
+     * Null: as many as an export.
+     * @type {number}
+     * @memberof UpdateDataQuerySettingsDto
+     */
+    workflowMaxRows?: number | null;
 }
 
 /**
@@ -59,6 +65,7 @@ export function UpdateDataQuerySettingsDtoFromJSONTyped(json: any, ignoreDiscrim
         'maxRows': json['maxRows'] == null ? undefined : json['maxRows'],
         'timeoutSeconds': json['timeoutSeconds'] == null ? undefined : json['timeoutSeconds'],
         'exportMaxRows': json['exportMaxRows'] == null ? undefined : json['exportMaxRows'],
+        'workflowMaxRows': json['workflowMaxRows'] == null ? undefined : json['workflowMaxRows'],
     };
 }
 
@@ -76,6 +83,7 @@ export function UpdateDataQuerySettingsDtoToJSONTyped(value?: UpdateDataQuerySet
         'maxRows': value['maxRows'],
         'timeoutSeconds': value['timeoutSeconds'],
         'exportMaxRows': value['exportMaxRows'],
+        'workflowMaxRows': value['workflowMaxRows'],
     };
 }
 

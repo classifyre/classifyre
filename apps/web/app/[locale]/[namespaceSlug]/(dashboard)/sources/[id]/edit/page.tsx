@@ -75,6 +75,8 @@ import {
   PreviewAssetsDialog,
   type PreviewAsset,
 } from "@/components/notebook/preview-assets-dialog";
+import { PageHeading } from "@/components/page-title";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 const normalizeDetectors = (detectors: DetectorConfigInput[]) =>
   detectors
@@ -370,7 +372,9 @@ function EditSourceForm() {
         ...(detectorPayload.length > 0 ? { detectors: detectorPayload } : {}),
       };
 
-      const scheduleFields = scheduleFieldsFor(schedule);
+      const scheduleFields = isEngineSourceType(source.type)
+        ? {}
+        : scheduleFieldsFor(schedule);
 
       const updated = await api.sources.sourcesControllerUpdateSource({
         id: sourceId,
@@ -435,7 +439,7 @@ function EditSourceForm() {
     if (runner?.id) {
       router.push(nsPath(`/scans/${runner.id}`));
     } else {
-      router.push(nsPath("/scans"));
+      router.push(nsPath(`/sources/${sourceId}?tab=scans`));
     }
   };
 
@@ -511,9 +515,9 @@ function EditSourceForm() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/sources" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("sources.editSource")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground">{t("sources.edit.loading")}</p>
           </div>
         </div>
@@ -530,9 +534,9 @@ function EditSourceForm() {
       <div className="flex items-center gap-4">
         <DetailBackButton fallbackHref="/sources" />
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("sources.editSource")}
-          </h1>
+          </PageHeading>
           <p className="text-muted-foreground">
             {t("sources.edit.configure", { name: source.name })}
           </p>
@@ -757,6 +761,8 @@ function SourceEditStepperContent({
   };
 
   const scanConfigRef = useRef<SourceScanConfigHandle>(null);
+  // It runs code and is never scanned: a connection, and nothing after it.
+  const isEngine = isEngineSourceType(sourceType);
   const hasRequiredFiles =
     sourceType !== "SANDBOX" ||
     uploadedFiles.filter((file) => !pendingRemovalIds.has(file.id)).length +
@@ -823,14 +829,16 @@ function SourceEditStepperContent({
   return (
     <div>
       {/* Mobile sticky horizontal nav */}
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
-        <HorizontalStepperNav
-          activeStepId={activeStepId}
-          configSaved={true}
-          onNavigate={scrollToSection}
-          stepIds={stepIds}
-        />
-      </div>
+      {!isEngine && (
+        <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+          <HorizontalStepperNav
+            activeStepId={activeStepId}
+            configSaved={true}
+            onNavigate={scrollToSection}
+            stepIds={stepIds}
+          />
+        </div>
+      )}
 
       {/* Desktop: content + right sticky sidebar */}
       <div className="flex gap-8 lg:gap-12">
@@ -857,7 +865,7 @@ function SourceEditStepperContent({
                   mode="edit"
                   disabled={isSavingConfig || isTestingConfig}
                   showActions={false}
-                  schedule={schedule}
+                  schedule={isEngine ? undefined : schedule}
                   onScheduleChange={onScheduleChange}
                   files={uploadedFiles}
                   onFilesChange={onUploadedFilesChange}
@@ -897,7 +905,7 @@ function SourceEditStepperContent({
             </Card>
           </section>
 
-          <section ref={detectorsRef}>
+          {!isEngine && <section ref={detectorsRef}>
             <SourceDetectorConfigCard
               visibleCount={scanSummary.visibleCount}
               enabledCount={scanSummary.enabledCount}
@@ -917,15 +925,22 @@ function SourceEditStepperContent({
                 mode="edit"
               />
             </SourceDetectorConfigCard>
-          </section>
+          </section>}
           <StickyActionToolbar
             notice={toolbarNotice}
-            onSave={() => void withValidFormData(onSave)}
+            onSave={
+              isEngine ? undefined : () => void withValidFormData(onSave)
+            }
             onTest={() => void withValidFormData(onTestConfig)}
-            onSaveAndRun={() => void withValidFormData(onSaveAndRun)}
+            onSaveAndRun={() =>
+              void withValidFormData(isEngine ? onSave : onSaveAndRun)
+            }
             saveLabel={t("common.save")}
             testLabel={t("sources.edit.testSource")}
-            saveAndRunLabel={t("sources.edit.saveAndScan")}
+            saveAndRunLabel={
+              isEngine ? t("common.save") : t("sources.edit.saveAndScan")
+            }
+            saveAndRunTestId={isEngine ? "btn-save-source" : undefined}
             isBusy={isSavingConfig || isTestingConfig}
             disabled={!hasRequiredFiles}
             className="mt-0"
@@ -971,14 +986,16 @@ function SourceEditStepperContent({
         </div>
 
         {/* Right sticky sidebar — desktop only */}
-        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
-          <VerticalStepperNav
-            activeStepId={activeStepId}
-            configSaved={true}
-            onNavigate={scrollToSection}
-            stepIds={stepIds}
-          />
-        </aside>
+        {!isEngine && (
+          <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
+            <VerticalStepperNav
+              activeStepId={activeStepId}
+              configSaved={true}
+              onNavigate={scrollToSection}
+              stepIds={stepIds}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );

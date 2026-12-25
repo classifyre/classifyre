@@ -127,7 +127,7 @@ Open [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.cl
   2. `Requests to change bank details` (fraud signal in supplier correspondence/contracts)
   3. `NIS2 security addendum` (flagging critical contracts lacking required clauses)
   4. `Approval codes` (marking internal ERP approval tokens as sensitive so they are masked for general readers)
-- **Three saved inquiries (standing questions)**, including **“Did a supplier ask us to pay to another account?”**
+- **Three saved watches (standing questions)**, including **“Did a supplier ask us to pay to another account?”**
 - **The certified shared dataset `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`; now replaced by [Data Products](/data-products/) — see the [Data Products docs](https://docs.classifyre.com/data-products/)) with a quality assertion confirming every surfaced supplier exceeds the €50,000 exposure threshold.
 - **Two owned cases:** **“CFO watchlist: suppliers with warning signs and open payments”** and **“NIS2 supply chain: critical suppliers without a security addendum”**.
 
@@ -175,7 +175,7 @@ JOIN (
 ORDER BY exposure_eur DESC;
 ```
 
-At the same time, custom detectors run over the ERP and supplier contracts so sensitive internal `approval_code` values and vendor `iban` columns stay protected while fraud signals and missing NIS2 addenda surface directly in saved inquiries and cases.
+At the same time, custom detectors run over the ERP and supplier contracts so sensitive internal `approval_code` values and vendor `iban` columns stay protected while fraud signals and missing NIS2 addenda surface directly in saved watches and cases.
 
 <WorkspaceScreen
   locale="en"
@@ -220,7 +220,7 @@ Joining your ERP payables to public register warnings and contract scans in one 
     },
     {
       question: "How does the workspace catch invoice-fraud bank account change requests?",
-      answer: "A custom detector scans incoming supplier documents and contracts for bank-details change language, feeding a standing inquiry ('Did a supplier ask us to pay to another account?') that procurement and finance can review immediately."
+      answer: "A custom detector scans incoming supplier documents and contracts for bank-details change language, feeding a standing watch ('Did a supplier ask us to pay to another account?') that procurement and finance can review immediately."
     }
   ]}
 />

@@ -30,7 +30,7 @@
     },
     {
       "name": "boto3",
-      "version": "1.44.23",
+      "version": "1.45.8",
       "modules": [
         "boto3"
       ],
@@ -39,7 +39,7 @@
     },
     {
       "name": "chardet",
-      "version": "7.7.0",
+      "version": "7.8.0",
       "modules": [
         "chardet"
       ],
@@ -119,7 +119,7 @@
     },
     {
       "name": "google-auth",
-      "version": "2.63.5",
+      "version": "2.63.7",
       "modules": [
         "google.auth"
       ],
@@ -137,7 +137,7 @@
     },
     {
       "name": "google-cloud-storage",
-      "version": "3.18.1",
+      "version": "3.18.2",
       "modules": [
         "google.cloud.storage"
       ],
@@ -155,7 +155,7 @@
     },
     {
       "name": "hudi",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "modules": [
         "hudi"
       ],
@@ -164,7 +164,7 @@
     },
     {
       "name": "huggingface-hub",
-      "version": "1.33.0",
+      "version": "2.8.0",
       "modules": [
         "huggingface_hub"
       ],
@@ -181,7 +181,7 @@
     },
     {
       "name": "litellm",
-      "version": "1.113.3",
+      "version": "1.113.7",
       "modules": [
         "litellm"
       ],
@@ -198,7 +198,7 @@
     },
     {
       "name": "msgraph-sdk",
-      "version": "1.67.0",
+      "version": "1.68.0",
       "modules": [
         "msgraph"
       ],
@@ -279,7 +279,7 @@
     },
     {
       "name": "py7zr",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "modules": [
         "py7zr"
       ],
@@ -288,7 +288,7 @@
     },
     {
       "name": "pyarrow",
-      "version": "26.0.1",
+      "version": "27.0.0",
       "modules": [
         "pyarrow"
       ],
@@ -341,7 +341,7 @@
     },
     {
       "name": "pymssql",
-      "version": "2.4.7",
+      "version": "2.4.8",
       "modules": [
         "pymssql"
       ],
@@ -377,7 +377,7 @@
     },
     {
       "name": "pypdfium2",
-      "version": "5.15.2",
+      "version": "5.16.0",
       "modules": [
         "pypdfium2"
       ],
@@ -404,7 +404,7 @@
     },
     {
       "name": "redshift-connector",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "modules": [
         "redshift_connector"
       ],
@@ -430,7 +430,7 @@
     },
     {
       "name": "sqlglot",
-      "version": "30.40.0",
+      "version": "30.41.0",
       "modules": [
         "sqlglot"
       ],

@@ -116,6 +116,7 @@ function setup(input: {
     }),
     scope: jest.fn().mockResolvedValue({
       all: false,
+      resultSourceIds: new Set(),
       sourceIds: new Set(),
       assetIds: new Set(input.queries ?? []),
     }),

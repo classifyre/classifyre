@@ -1,0 +1,21 @@
+// Kinds and tags of the architecture model. LikeC4: https://likec4.dev/dsl/
+specification {
+  element actor { style { shape person color muted } }
+  element system
+  element external { style { color muted } }
+  element container
+  element component { style { color secondary } }
+
+  deploymentNode cluster
+  deploymentNode workload
+  deploymentNode platform { style { color muted } }
+  deploymentNode host
+  deploymentNode process
+
+  relationship async { line dotted }
+
+  // Runs code written by a workspace's users.
+  tag user-code
+  // Holds or sees credentials or unmasked rows.
+  tag sensitive
+}

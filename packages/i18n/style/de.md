@@ -12,6 +12,6 @@
   ist ein Rollenname und bleibt. Keine Doppelpunkte oder Sternchen.
 - **Zahlen und Zeichen:** „25 %“ mit Leerzeichen, „1.234,5“, Anführungszeichen „…“,
   Gedankenstrich „–“ mit Leerzeichen.
-- **Nicht:** „Funde“, „Beweismittel“, „Ermittlung“, „Geheimnis“ für Zugangsdaten,
+- **Nicht:** „Funde“, „Belege“ für Evidence (Beweismittel), „Ermittlung“, „Geheimnis“ für Zugangsdaten,
   „Herkunft“ für Lineage, „Anfrage-Beobachtung“. Wir sind kein Polizeirevier.
 - „Bitte“ und Ausrufezeichen fast nie.

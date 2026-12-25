@@ -3,6 +3,7 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import {
   S3Client,
@@ -14,6 +15,7 @@ import {
 import { Readable } from 'stream';
 import { promises as fsp, createReadStream } from 'fs';
 import * as path from 'path';
+import { WorkspaceFilesService } from '../registry/workspace-files.service';
 import { type LogLevel, RunnerLogEntryDto, RunnerLogsResponseDto } from './dto';
 import { errorLogExcerpt } from './runner-error-log';
 import {
@@ -55,6 +57,8 @@ interface LogObjectStore {
   /** Stream the object back, or null when it does not exist. */
   getStream(sourceId: string, runnerId: string): Promise<Readable | null>;
   delete(sourceId: string, runnerId: string): Promise<void>;
+  /** Every log of a source. */
+  deleteSource(sourceId: string): Promise<void>;
   list(): Promise<StoredLogObject[]>;
 }
 
@@ -127,14 +131,22 @@ class S3LogObjectStore implements LogObjectStore {
     );
   }
 
-  async list(): Promise<StoredLogObject[]> {
+  async deleteSource(sourceId: string): Promise<void> {
+    for (const { key } of await this.list(`${sourceId}/`)) {
+      await this.client.send(
+        new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+    }
+  }
+
+  async list(within = ''): Promise<StoredLogObject[]> {
     const out: StoredLogObject[] = [];
     let continuationToken: string | undefined;
     do {
       const res = await this.client.send(
         new ListObjectsV2Command({
           Bucket: this.bucket,
-          Prefix: this.prefix,
+          Prefix: `${this.prefix}${within}`,
           ContinuationToken: continuationToken,
         }),
       );
@@ -207,6 +219,13 @@ class LocalFileLogObjectStore implements LogObjectStore {
     await fsp.rm(`${file}.tmp`, { force: true });
     // Remove the source directory when it became empty (ignore failures).
     await fsp.rmdir(path.dirname(file)).catch(() => undefined);
+  }
+
+  async deleteSource(sourceId: string): Promise<void> {
+    await fsp.rm(path.join(this.rootDir, sourceId), {
+      recursive: true,
+      force: true,
+    });
   }
 
   async list(): Promise<StoredLogObject[]> {
@@ -312,7 +331,15 @@ export class RunnerLogStorageService implements OnModuleInit, OnModuleDestroy {
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
+  constructor(
+    @Optional() private readonly workspaceFiles?: WorkspaceFilesService,
+  ) {}
+
   async onModuleInit(): Promise<void> {
+    this.workspaceFiles?.register('scan logs', async ({ sourceIds }) => {
+      for (const sourceId of sourceIds)
+        await this.store?.deleteSource(sourceId);
+    });
     this.maxLinesPerRun = this.readIntEnv(
       'RUNNER_LOG_MAX_LINES_PER_RUN',
       100_000,

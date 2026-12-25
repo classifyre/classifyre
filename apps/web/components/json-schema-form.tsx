@@ -2529,6 +2529,8 @@ export const JsonSchemaForm = React.forwardRef<
     HUBSPOT: true,
     DYNAMICS_365: true,
     ATTIO: true,
+    // Runs code: it has no tables of its own.
+    SPARK_CONNECT: false,
   };
   const isTabular =
     sourceType && isIngestionSourceType(sourceType)

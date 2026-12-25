@@ -17,7 +17,8 @@ ws = Workspace(
     "file-formats", "Personal Data in Every File Type",
     "A company file share in over forty formats: documents, scans, e-mails, recordings, archives, code, maps and tables.",
     ["Risk & Compliance", "Lakehouses & Sources"],
-    [("All Supported Sources & Connectors", "https://www.classifyre.com/sources"),
+    [("Case study: One scan across 40+ formats", "https://www.classifyre.com/blog/cases/file-formats/"),
+     ("All Supported Sources & Connectors", "https://www.classifyre.com/sources"),
      ("Use case: Data Leak & Incident Response", "https://www.classifyre.com/use-cases/incident-response"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 

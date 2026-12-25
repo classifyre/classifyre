@@ -20,6 +20,9 @@ api:
 
   env:
     MAX_CONCURRENT_RUNNERS: "1"
+    # One workflow job at a time, for the same reason.
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
 
   # Single-node VPS: minimal footprint.
   autoscaling:
@@ -69,6 +72,10 @@ api:
         cpu: "1"
         memory: 2Gi
         ephemeral-storage: 6Gi
+    # The smoke workflow builds a table of a few rows. A job of the chart's 4Gi
+    # (request = limit) never fits next to the showcase and stays Pending.
+    workflow:
+      memory: 1Gi
 
 
 frontend:
@@ -95,6 +102,9 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "develop"
+      pullPolicy: Always
     persistence:
       accessModes:
         - ReadWriteOnce
@@ -159,6 +169,9 @@ sqlGateway:
       cpu: 50m
       memory: 128Mi
   catalog:
+    image:
+      tag: "develop"
+      pullPolicy: Always
     resources:
       requests:
         cpu: 50m

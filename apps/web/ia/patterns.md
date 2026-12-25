@@ -1,0 +1,75 @@
+# Patterns
+
+Which layout to use, and what goes where inside it. Paths are in `components/` unless they start with `ui/` (`packages/ui/src/components`).
+
+## Page types
+
+| Type | From top to bottom |
+| --- | --- |
+| **overview** | heading · scope and period · summary cards · what waits on you |
+| **list** | heading and its one main button · summary, if it helps to choose · search and filters · the list · paging |
+| **record** | back · name, status and facts that identify it · actions · tabs, Overview first |
+| **form** | back · heading that says what is created or edited · steps or sections · save and cancel |
+| **canvas** | a slim bar with the name and tools · the canvas, a screen tall · drawers for details |
+| **tool** | a slim heading · the workspace, as tall as the screen |
+| **settings** | heading and save state · tabs · one card per topic |
+| **redirect** | nothing: an old or shorter address that forwards |
+
+## Headings
+
+- One `h1` per page, through `PageHeading` or `PageTitle` (`page-title.tsx`). Never style an `h1` by hand.
+- **A page's name** is uppercase. **A record's name** takes `record` and is shown as written.
+- On a record page the heading is the record's name, not its kind. "Asset Details" tells nobody which asset.
+- Below it: `SectionHeading` for a list on the page, `CardTitle` or `panelHeadingClass` for a card. Do not skip a level.
+- Exceptions with their own size: the workspace directory and its categories, `/docs`, and the slim bars of the query page, Explore and the case board.
+- A record page calls `useEntityDocumentTitle(name)`, which names the browser tab and the last crumb. Never pass it detected content.
+
+## Tab, section, drawer, dialog or page
+
+| Use | When |
+| --- | --- |
+| **Tab** | sides of one record that are read one at a time. Two to seven, short nouns, always `urlParam="tab"` |
+| **Section** | parts that are read together, or compared |
+| **Accordion or details** | rarely needed extras. Never hide an error or something required |
+| **Drawer** | look at one item without losing the list or canvas |
+| **Dialog** | one short decision, or a form of a few fields |
+| **Page** | anything worth a link, or longer than a dialog |
+
+**Order of tabs on a record:** Overview · what belongs only to this object (ports, notebook, matches) · Findings · Governance or Access · Assets · Connections · Data · Activity · Settings. Leave out what does not apply.
+
+## Lists
+
+- Build on `data-table-parts.tsx` and `data-table-footer.tsx`. Columns follow the object's fields in `objects.md`.
+- Filters, search and the page live in the address, so a filtered list can be shared (`lib/url-filters.ts`). A new filter or order starts on page one. The toolbar follows `asset-filter-bar.tsx`.
+- A count anywhere links to the list with the same filter.
+- A list page with two or three views shows them as cards that are tabs (`tab-card.tsx`): name, count, one line of detail. Assets and Sources do. A switch between views keeps filters that mean the same in both.
+- Beside other lists on a record, a list prefixes its filters in the address (`scan_status`), so that they do not end up in the next tab.
+- A list inside a record is held to that record: its filter is applied, not offered (`lockedFilters`, `lockedSourceId`).
+- Row actions come last. More than two go in a menu.
+
+## Actions and buttons
+
+- In an editor the tabs and the save, test and run buttons stay at the top while the page scrolls (`workflow-page.tsx`).
+- One main button per page, top right. A label is a verb and an object: "Run scan".
+- Hide what someone may never do (`Can`, `useCan`). Disable what is only impossible right now, and say why.
+- Text to paste elsewhere is a `CopyBlock` (`copy-block.tsx`): its label above, the copy button beside it, never below. A secret is shown in full while it can be copied.
+- Something that deletes is a destructive button behind an `AlertDialog` that names what is lost.
+
+## Status, priority and other badges
+
+- Status: `ToneBadge` or the object's own badge, with a tone from `lib/status-tone.ts`. One map per object.
+- Priority: `SeverityBadge`; a bare colour comes from `findingSeverityColor`. Never write a colour in a screen.
+- Colour never stands alone: a word or an icon says the same.
+
+## Nothing there, loading, failed
+
+- **Empty:** `EmptyState` says what will appear here and offers the step that fills it. "Nothing yet" and "nothing matches your filter" are two different messages.
+- **Loading:** `Skeleton` in the shape of what comes.
+- **Failed:** say what failed and offer a retry (`load-failed.tsx`). Never show it as empty.
+- **Switched off:** `FeatureOffNotice`, with a link to the switch.
+- **No right to see it:** say so. Do not show it as empty.
+
+## Going back
+
+- Breadcrumbs show where a page is; `lib/breadcrumbs.ts` works them out. A crumb only links to a page that exists.
+- "Back" returns to where the person came from, and falls back to the list. In a workspace: `DetailBackButton`, or `useGoBack` when the link carries `returnTo`. Outside: `useReturnTarget`.

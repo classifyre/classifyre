@@ -42,6 +42,14 @@ describe('withoutConfig', () => {
     ]);
   });
 
+  it('hides where a Spark source is reached', () => {
+    const engineConnection = { address: 'spark.example.test:443' };
+    expect(withoutConfig({ id: 's2', engineConnection })).toEqual({
+      id: 's2',
+      engineConnection: null,
+    });
+  });
+
   it('leaves dates and binary bodies alone', () => {
     const buffer = Buffer.from('x');
     expect(withoutConfig(buffer)).toBe(buffer);

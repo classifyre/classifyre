@@ -20,6 +20,13 @@ import {
     LatestRunnerSummaryDtoToJSON,
     LatestRunnerSummaryDtoToJSONTyped,
 } from './LatestRunnerSummaryDto';
+import type { EngineConnectionDto } from './EngineConnectionDto';
+import {
+    EngineConnectionDtoFromJSON,
+    EngineConnectionDtoFromJSONTyped,
+    EngineConnectionDtoToJSON,
+    EngineConnectionDtoToJSONTyped,
+} from './EngineConnectionDto';
 
 /**
  * 
@@ -63,6 +70,12 @@ export interface SearchSourceItemDto {
      * @memberof SearchSourceItemDto
      */
     latestRunner?: LatestRunnerSummaryDto | null;
+    /**
+     * Where a source that runs code (Spark) is reached. Null for other sources, and for callers who may not see how sources are set up.
+     * @type {EngineConnectionDto}
+     * @memberof SearchSourceItemDto
+     */
+    engineConnection?: EngineConnectionDto | null;
     /**
      * 
      * @type {Date}
@@ -124,6 +137,7 @@ export function SearchSourceItemDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'type': json['type'],
         'runnerStatus': json['runnerStatus'] == null ? undefined : json['runnerStatus'],
         'latestRunner': json['latestRunner'] == null ? undefined : LatestRunnerSummaryDtoFromJSON(json['latestRunner']),
+        'engineConnection': json['engineConnection'] == null ? undefined : EngineConnectionDtoFromJSON(json['engineConnection']),
         'createdAt': (new Date(json['createdAt'])),
         'updatedAt': (new Date(json['updatedAt'])),
         'scheduleEnabled': json['scheduleEnabled'],
@@ -149,6 +163,7 @@ export function SearchSourceItemDtoToJSONTyped(value?: SearchSourceItemDto | nul
         'type': value['type'],
         'runnerStatus': value['runnerStatus'],
         'latestRunner': LatestRunnerSummaryDtoToJSON(value['latestRunner']),
+        'engineConnection': EngineConnectionDtoToJSON(value['engineConnection']),
         'createdAt': value['createdAt'].toISOString(),
         'updatedAt': value['updatedAt'].toISOString(),
         'scheduleEnabled': value['scheduleEnabled'],

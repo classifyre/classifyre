@@ -80,6 +80,9 @@ interface ScheduleCardProps {
   disabled?: boolean;
   className?: string;
   error?: string;
+  /** What runs on the schedule, when it is not a source's ingestion. */
+  title?: string;
+  offHint?: string;
 }
 
 // ─── Component ─────────────────────────────────────────────────────────────────
@@ -91,6 +94,8 @@ export function ScheduleCard({
   disabled,
   className,
   error,
+  title = "Ingestion Schedule",
+  offHint = "Toggle on to enable automated ingestion",
 }: ScheduleCardProps) {
   const { t } = useTranslation();
 
@@ -241,7 +246,7 @@ export function ScheduleCard({
         <div className="flex items-center gap-2">
           <CalendarClock className="h-4 w-4 text-accent-ink" />
           <span className="text-xs font-mono uppercase tracking-[0.12em] font-bold">
-            Ingestion Schedule
+            {title}
           </span>
           {value.enabled && value.cron && (
             <Badge
@@ -393,7 +398,7 @@ export function ScheduleCard({
         {/* ── Disabled hint ──────────────────────────────────────────────────── */}
         {!value.enabled && (
           <p className="text-[11px] text-muted-foreground font-mono text-center py-1">
-            Toggle on to enable automated ingestion
+            {offHint}
           </p>
         )}
 

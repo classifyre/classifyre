@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   siApachehive,
   siApachekafka,
+  siApachespark,
   siBitbucket,
   siConfluence,
   siDatabricks,
@@ -200,6 +201,7 @@ const SOURCE_SIMPLE_ICON_BY_INGESTION_TYPE: Record<
   [CreateSourceDtoTypeEnum.Hubspot]: siHubspot,
   [CreateSourceDtoTypeEnum.Dynamics365]: null,
   [CreateSourceDtoTypeEnum.Attio]: null,
+  [CreateSourceDtoTypeEnum.SparkConnect]: siApachespark,
 };
 
 const SOURCE_CUSTOM_ICON_BY_INGESTION_TYPE: Partial<
@@ -269,6 +271,7 @@ const SOURCE_ICON_BY_INGESTION_TYPE: Record<ApiSourceType, IconComponent> = {
   [CreateSourceDtoTypeEnum.Hubspot]: simpleIconComponent(siHubspot),
   [CreateSourceDtoTypeEnum.Dynamics365]: Dynamics365Icon,
   [CreateSourceDtoTypeEnum.Attio]: AttioIcon,
+  [CreateSourceDtoTypeEnum.SparkConnect]: simpleIconComponent(siApachespark),
 };
 
 const SOURCE_ICON_BY_INGESTION_TYPE_LOWERCASE: Record<string, IconComponent> =

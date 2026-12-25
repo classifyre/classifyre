@@ -93,7 +93,7 @@ const DEFAULT_STRINGS: DrawerStrings = {
   description: "Review and adjust finding status, severity, and notes.",
   closeAriaLabel: "Close details",
   statusSectionLabel: "Status",
-  severitySectionLabel: "Severity",
+  severitySectionLabel: "Priority",
   commentSectionLabel: "Comment",
   commentPlaceholder: "Add a note to this finding…",
   confidenceSectionLabel: "Confidence",

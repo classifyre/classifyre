@@ -54,7 +54,7 @@ Scheduling has three parts:
 | **Cadence** | When to run, as a standard cron expression (e.g. every night, every weekday morning). |
 | **Timezone** | The timezone the cadence is interpreted in (defaults to UTC). |
 
-You can still run a scan **manually** at any time — the schedule simply adds
+You can still run a scan **manually** at any time from the source — the schedule simply adds
 recurring runs on top. Every new source starts with scheduling enabled on a
 randomized nightly schedule (00:00–01:59) so scans spread out evenly without colliding.
 Because workspaces with scheduled sources keep their background workers awake so
@@ -70,7 +70,7 @@ from there:
 
 - **[Scans](/flow/)** — what a scan does step by step, and how repeat scans diff
   against the previous run.
-- **[Investigations](/investigations/)** — how findings become inquiries and
+- **[Investigations](/investigations/)** — how findings become watches and
   cases.
 - **[Autopilot](/agents/)** — the AI agents that act on new
   findings after each scan, and can even tune a source's detectors for you.

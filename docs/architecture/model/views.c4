@@ -1,0 +1,89 @@
+views 'Structure' {
+  view index {
+    title '1 Context'
+    description 'Who uses Classifyre and what it talks to.'
+    include *, person, operator, biTool, aiClient, classifyre, dataSources, companyDirectory, aiProvider, objectStorage, sparkServer, webhookReceiver, packageHubs, telemetryBackend
+    autoLayout LeftRight
+  }
+  view containers of classifyre {
+    title '2 Containers'
+    description 'Everything that runs and how it is connected.'
+    include *
+    exclude telemetryBackend
+  }
+  view api of classifyre.api {
+    title '3a API components'
+    include *
+    exclude telemetryBackend
+  }
+  view worker of classifyre.worker {
+    title '3b Worker components'
+    include *
+    exclude telemetryBackend
+  }
+  view cli of classifyre.cliJob {
+    title '3c CLI components'
+    include *
+    exclude telemetryBackend
+  }
+}
+
+views 'Deployment' {
+  deployment view kubernetes {
+    title '4a Kubernetes'
+    include kubernetes, kubernetes.**
+  }
+  deployment view allInOne {
+    title '4b All-in-one container'
+    include allInOne, allInOne.**
+  }
+}
+
+views 'Flows' {
+  dynamic view scan {
+    title '5a A scan'
+    person -> classifyre.web 'Runs a source'
+    classifyre.web -> classifyre.api.edge 'POST, with the session'
+    classifyre.api.edge -> classifyre.api.identity 'May this person run it?'
+    classifyre.api.edge -> classifyre.api.runs 'Start'
+    classifyre.api.runs -> classifyre.cliJob.sources 'Settings decrypted for this run'
+    classifyre.cliJob.sources -> dataSources 'Sample'
+    classifyre.cliJob.sources -> classifyre.cliJob.pipeline 'Content'
+    classifyre.cliJob.pipeline -> classifyre.cliJob.detectors 'Detect'
+    classifyre.cliJob.pipeline -> classifyre.cliJob.report 'Findings'
+    classifyre.cliJob.report -> classifyre.api.edge 'Batches, with the internal key'
+    classifyre.api.runs -> classifyre.api.catalogue 'Store'
+    classifyre.worker.queues -> classifyre.worker.analysis 'Embeddings, duplicates, matching'
+  }
+  dynamic view query {
+    title '5b A governed query'
+    person -> classifyre.web 'Runs SQL'
+    classifyre.web -> classifyre.api.edge 'POST, with the session'
+    classifyre.api.edge -> classifyre.api.dataQuery 'Run'
+    classifyre.api.dataQuery -> classifyre.api.governance 'Masks and row filters of these tables'
+    classifyre.api.dataQuery -> classifyre.queryWorker 'SQL, sources, masks, filters'
+    classifyre.queryWorker -> dataSources 'Read inside DuckDB'
+    classifyre.queryWorker -> classifyre.api.edge 'Masked rows, with the run token'
+    classifyre.api.edge -> classifyre.web 'Rows; the read is on record'
+  }
+  dynamic view sqlConnection {
+    title '5c A BI tool'
+    biTool -> classifyre.sqlGateway 'Connects with a SQL connection'
+    classifyre.sqlGateway -> classifyre.postgres 'Verifier, scope, owner\'s grants'
+    classifyre.sqlGateway -> classifyre.catalogPg 'Which tables are there?'
+    classifyre.sqlGateway -> classifyre.queryWorker 'Data query, same rules as the app'
+    classifyre.queryWorker -> classifyre.api.edge 'Masked rows, with the run token'
+    classifyre.sqlGateway -> biTool 'Rows'
+  }
+  dynamic view workflow {
+    title '5d A workflow (user code)'
+    classifyre.worker.queues -> classifyre.cliJob.userCode 'Schedule is due: job with a run token only'
+    classifyre.cliJob.userCode -> classifyre.api.edge 'Asks to read an input'
+    classifyre.api.workflows -> classifyre.api.dataQuery 'Read as the owner, always masked'
+    classifyre.cliJob.engine -> objectStorage 'Masked input file'
+    classifyre.cliJob.userCode -> objectStorage 'Reads inputs, uploads the result'
+    classifyre.cliJob.userCode -> classifyre.api.edge 'Hands the result in'
+    classifyre.api.workflows -> classifyre.api.runs 'Scan it for personal data'
+    classifyre.api.workflows -> objectStorage 'Publish'
+  }
+}

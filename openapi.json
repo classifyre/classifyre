@@ -1668,7 +1668,9 @@
                   "DYNAMICS_365",
                   "ATTIO",
                   "DELTA_SHARING",
-                  "DATA_PRODUCT"
+                  "SPARK_CONNECT",
+                  "DATA_PRODUCT",
+                  "WORKFLOW"
                 ]
               }
             }
@@ -2053,7 +2055,9 @@
                   "DYNAMICS_365",
                   "ATTIO",
                   "DELTA_SHARING",
-                  "DATA_PRODUCT"
+                  "SPARK_CONNECT",
+                  "DATA_PRODUCT",
+                  "WORKFLOW"
                 ]
               }
             }
@@ -5196,6 +5200,709 @@
         "summary": "Run a test execution of your own agent (dry-run by default)",
         "tags": [
           "Agents"
+        ]
+      }
+    },
+    "/workflows": {
+      "get": {
+        "operationId": "WorkflowsController_list",
+        "parameters": [
+          {
+            "name": "engineSourceId",
+            "required": false,
+            "in": "query",
+            "description": "Only those that run on this Spark source",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": false,
+            "in": "query",
+            "description": "Only the one whose results this source holds",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Workflows of this workspace",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "post": {
+        "description": "You own it: it runs with your rights, checked on every run.",
+        "operationId": "WorkflowsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a workflow",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflow-engines": {
+      "get": {
+        "description": "Those you have query access to.",
+        "operationId": "WorkflowsController_listEngines",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowEngineDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Spark sources you may run workflows on",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}": {
+      "get": {
+        "operationId": "WorkflowsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One workflow with its code",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkflowsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkflowsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Delete your workflow and its results",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/take-over": {
+      "post": {
+        "description": "It runs with your rights from then on. Its schedule is switched off, its secrets are removed and its result closes until the next run.",
+        "operationId": "WorkflowsController_takeOver",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Become the owner of a workflow",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/state": {
+      "get": {
+        "operationId": "WorkflowsController_state",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Its latest version and run, for an open page",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions": {
+      "get": {
+        "operationId": "WorkflowsController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowVersionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every saved version, newest first",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions/{revision}": {
+      "get": {
+        "operationId": "WorkflowsController_version",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One version, with the one before it",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkflowsController_annotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowVersionNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Say what a version was for",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/versions/{revision}/restore": {
+      "post": {
+        "description": "Its schedule and secrets stay as they are now.",
+        "operationId": "WorkflowsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreWorkflowVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put back an earlier version, as a new one",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/agent-access": {
+      "put": {
+        "operationId": "WorkflowsController_agentAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowAgentAccessDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Let agents connected over MCP change and run your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/scan": {
+      "get": {
+        "operationId": "WorkflowsController_scanSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the results of a workflow are scanned",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "put": {
+        "description": "Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.",
+        "operationId": "WorkflowsController_saveScanSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowScanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choose the detectors that read the results of your workflow",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "post": {
+        "description": "Without running it.",
+        "operationId": "WorkflowsController_scanResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowScanStartedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Scan the published results of your workflow again",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/runs": {
+      "get": {
+        "operationId": "WorkflowsController_runs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowRunDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Runs of a workflow, newest first",
+        "tags": [
+          "Workflows"
+        ]
+      },
+      "post": {
+        "operationId": "WorkflowsController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartWorkflowRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run your workflow, test it, or run one cell",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflow-runs/{runId}": {
+      "get": {
+        "operationId": "WorkflowsController_run",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One run",
+        "tags": [
+          "Workflows"
+        ]
+      }
+    },
+    "/workflow-runs/{runId}/cancel": {
+      "post": {
+        "operationId": "WorkflowsController_cancel",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stop a run",
+        "tags": [
+          "Workflows"
         ]
       }
     },
@@ -9159,7 +9866,8 @@
                 "rest",
                 "mcp",
                 "sql",
-                "agent"
+                "agent",
+                "workflow"
               ],
               "type": "string"
             }
@@ -19517,7 +20225,9 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
-                "DATA_PRODUCT"
+                "SPARK_CONNECT",
+                "DATA_PRODUCT",
+                "WORKFLOW"
               ]
             }
           },
@@ -19535,6 +20245,10 @@
                 "STOPPED"
               ]
             }
+          },
+          "scanned": {
+            "type": "boolean",
+            "description": "Only sources that are scanned: the ones a bulk update or a bulk run applies to. Leaves out sources that only run code (Spark)."
           }
         }
       },
@@ -19769,7 +20483,8 @@
               "SALESFORCE",
               "HUBSPOT",
               "DYNAMICS_365",
-              "ATTIO"
+              "ATTIO",
+              "SPARK_CONNECT"
             ],
             "description": "The type of the source",
             "example": "CONFLUENCE"
@@ -19965,7 +20680,8 @@
               "SALESFORCE",
               "HUBSPOT",
               "DYNAMICS_365",
-              "ATTIO"
+              "ATTIO",
+              "SPARK_CONNECT"
             ],
             "description": "The type of the source",
             "example": "CONFLUENCE"
@@ -20276,6 +20992,23 @@
           "triggeredAt"
         ]
       },
+      "EngineConnectionDto": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "spark.company.com:443"
+          },
+          "version": {
+            "type": "string",
+            "nullable": true,
+            "example": "4.0"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
       "SearchSourceItemDto": {
         "type": "object",
         "properties": {
@@ -20302,6 +21035,16 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/LatestRunnerSummaryDto"
+              }
+            ]
+          },
+          "engineConnection": {
+            "nullable": true,
+            "description": "Where a source that runs code (Spark) is reached. Null for other sources, and for callers who may not see how sources are set up.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngineConnectionDto"
               }
             ]
           },
@@ -20377,6 +21120,10 @@
             "type": "number",
             "description": "Total sources matching the current filter"
           },
+          "scannedTotal": {
+            "type": "number",
+            "description": "Those of them that are scanned: what a bulk update or a bulk run of the same filter applies to"
+          },
           "skip": {
             "type": "number"
           },
@@ -20390,6 +21137,7 @@
         "required": [
           "items",
           "total",
+          "scannedTotal",
           "skip",
           "limit",
           "totals"
@@ -20475,7 +21223,9 @@
               "DYNAMICS_365",
               "ATTIO",
               "DELTA_SHARING",
-              "DATA_PRODUCT"
+              "SPARK_CONNECT",
+              "DATA_PRODUCT",
+              "WORKFLOW"
             ]
           },
           "sourceId": {
@@ -21084,7 +21834,9 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
-                "DATA_PRODUCT"
+                "SPARK_CONNECT",
+                "DATA_PRODUCT",
+                "WORKFLOW"
               ]
             }
           },
@@ -22343,7 +23095,9 @@
               "DYNAMICS_365",
               "ATTIO",
               "DELTA_SHARING",
-              "DATA_PRODUCT"
+              "SPARK_CONNECT",
+              "DATA_PRODUCT",
+              "WORKFLOW"
             ]
           }
         },
@@ -27166,6 +27920,1104 @@
           "inputTokens",
           "outputTokens",
           "durationMs"
+        ]
+      },
+      "WorkflowOwnerDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "user:<id>"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "displayName"
+        ]
+      },
+      "WorkflowInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the code calls it: ctx.read(\"orders\")."
+          },
+          "assetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "assetId"
+        ]
+      },
+      "WorkflowOutputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the code writes: ctx.write(\"monthly_revenue\", …)."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "WorkflowRunKind": {
+        "type": "string",
+        "enum": [
+          "RUN",
+          "CELL",
+          "TEST"
+        ]
+      },
+      "WorkflowRunStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "RUNNING",
+          "CHECKING",
+          "SUCCESS",
+          "ERROR",
+          "CANCELLED"
+        ]
+      },
+      "WorkflowRunOutputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "rowCount": {
+            "type": "number"
+          },
+          "bytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "rowCount",
+          "bytes"
+        ]
+      },
+      "WorkflowRunErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "cellId": {
+            "type": "string",
+            "nullable": true
+          },
+          "line": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "WorkflowRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workflowId": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunStatus"
+              }
+            ]
+          },
+          "revision": {
+            "type": "number"
+          },
+          "runAs": {
+            "description": "Whose rights it ran with.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowOwnerDto"
+              }
+            ]
+          },
+          "triggeredBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetCellId": {
+            "type": "string",
+            "nullable": true,
+            "description": "For CELL: it ran up to this cell."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowRunOutputDto"
+            }
+          },
+          "error": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunErrorDto"
+              }
+            ]
+          },
+          "runnerId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The scan that checked the result for personal data."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Readers see the result of this run."
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workflowId",
+          "kind",
+          "status",
+          "revision",
+          "runAs",
+          "outputs",
+          "published",
+          "createdAt"
+        ]
+      },
+      "WorkflowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "$ref": "#/components/schemas/WorkflowOwnerDto"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "You own it: you may edit and run it."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it runs on; null: in Classifyre."
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The source its results are kept in: their scans and assets."
+          },
+          "scheduleEnabled": {
+            "type": "boolean"
+          },
+          "scheduleCron": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduleTimezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastRun": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "inputs",
+          "outputs",
+          "sourceId",
+          "scheduleEnabled",
+          "updatedAt"
+        ]
+      },
+      "WorkflowEngineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SPARK_CONNECT"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "description": "Host and port."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "address"
+        ]
+      },
+      "CreateWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "WorkflowCellDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "code",
+              "markdown"
+            ]
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "source"
+        ]
+      },
+      "WorkflowResultTableDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string",
+            "nullable": true,
+            "description": "How SQL names it, once it was published."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it cannot be queried now."
+          }
+        },
+        "required": [
+          "name",
+          "assetId"
+        ]
+      },
+      "WorkflowDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "$ref": "#/components/schemas/WorkflowOwnerDto"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "You own it: you may edit and run it."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it runs on; null: in Classifyre."
+          },
+          "sourceId": {
+            "type": "string",
+            "description": "The source its results are kept in: their scans and assets."
+          },
+          "scheduleEnabled": {
+            "type": "boolean"
+          },
+          "scheduleCron": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduleTimezone": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastRun": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revision": {
+            "type": "number"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowCellDto"
+            }
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "type": "object"
+          },
+          "secretNames": {
+            "description": "Names only: a secret never leaves again.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowResultTableDto"
+            }
+          },
+          "canKeepResults": {
+            "type": "boolean",
+            "description": "False without object storage: cells and tests work, runs do not."
+          },
+          "agentAccess": {
+            "type": "boolean",
+            "description": "Agents its owner connected over MCP may change and run it."
+          },
+          "engineName": {
+            "type": "string",
+            "nullable": true,
+            "description": "What that source is called; null when it is gone."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "inputs",
+          "outputs",
+          "sourceId",
+          "scheduleEnabled",
+          "updatedAt",
+          "revision",
+          "cells",
+          "packages",
+          "variables",
+          "secretNames",
+          "results",
+          "canKeepResults",
+          "agentAccess"
+        ]
+      },
+      "UpdateWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowCellDto"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "type": "object"
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
+          },
+          "revision": {
+            "type": "number",
+            "description": "The revision this changes; refused when it is not the latest."
+          },
+          "note": {
+            "type": "string",
+            "description": "What this version is for."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "secrets": {
+            "type": "object",
+            "description": "Secrets to set by name; null removes one. Others stay."
+          },
+          "scheduleEnabled": {
+            "type": "boolean"
+          },
+          "scheduleCron": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduleTimezone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "WorkflowChangeDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "name",
+              "description",
+              "cell",
+              "order",
+              "input",
+              "output",
+              "package",
+              "variable",
+              "secret",
+              "engine",
+              "schedule",
+              "owner"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "changed",
+              "removed"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Which cell, table, package, …"
+          }
+        },
+        "required": [
+          "what",
+          "change"
+        ]
+      },
+      "WorkflowVersionDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who saved it and through what; null for what was there before versions were kept."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "changes": {
+            "description": "Against the version before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowChangeDto"
+            }
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "changes",
+          "createdAt"
+        ]
+      },
+      "WorkflowLatestRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunStatus"
+              }
+            ]
+          },
+          "triggeredBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "createdAt"
+        ]
+      },
+      "WorkflowStateDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "agentAccess": {
+            "type": "boolean"
+          },
+          "version": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowVersionDto"
+              }
+            ]
+          },
+          "latestRun": {
+            "nullable": true,
+            "description": "The newest run of any kind, also a test or a cell.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowLatestRunDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "agentAccess"
+        ]
+      },
+      "WorkflowSnapshotScheduleDto": {
+        "type": "object",
+        "properties": {
+          "cron": {
+            "type": "string",
+            "nullable": true
+          },
+          "timezone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "WorkflowSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowCellDto"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "type": "object"
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it ran on; missing or null: in Classifyre."
+          },
+          "secretNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "schedule": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowSnapshotScheduleDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "cells",
+          "inputs",
+          "outputs",
+          "packages",
+          "variables",
+          "secretNames"
+        ]
+      },
+      "WorkflowVersionDetailDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who saved it and through what; null for what was there before versions were kept."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "changes": {
+            "description": "Against the version before.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowChangeDto"
+            }
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/WorkflowSnapshotDto"
+          },
+          "previous": {
+            "nullable": true,
+            "description": "The version before; null for the first one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowSnapshotDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "changes",
+          "createdAt",
+          "snapshot"
+        ]
+      },
+      "WorkflowVersionNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "Empty removes it."
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "RestoreWorkflowVersionDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number",
+            "description": "The latest revision the caller saw; refused when it moved."
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "WorkflowAgentAccessDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "WorkflowScanDto": {
+        "type": "object",
+        "properties": {
+          "detectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Built-in detectors as `{ type, enabled, config }`. PII and SECRETS are always on."
+          },
+          "customDetectors": {
+            "description": "Ids of custom detectors.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 10,
+            "maximum": 10000,
+            "description": "Rows looked at in each result, from a random place. Null: every row."
+          }
+        },
+        "required": [
+          "detectors",
+          "customDetectors",
+          "rows"
+        ]
+      },
+      "WorkflowScanStartedDto": {
+        "type": "object",
+        "properties": {
+          "runnerId": {
+            "type": "string",
+            "description": "The scan that was started."
+          }
+        },
+        "required": [
+          "runnerId"
+        ]
+      },
+      "WorkflowDraftDto": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowCellDto"
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowInputDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputDto"
+            }
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variables": {
+            "type": "object"
+          },
+          "engineSourceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
+          }
+        }
+      },
+      "StartWorkflowRunDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "RUN publishes its results; TEST reads at most 1,000 rows per table and keeps nothing; CELL runs up to one cell.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunKind"
+              }
+            ]
+          },
+          "targetCellId": {
+            "type": "string"
+          },
+          "draft": {
+            "description": "Changes not saved yet, for CELL and TEST.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowDraftDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "WorkflowRunDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workflowId": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunStatus"
+              }
+            ]
+          },
+          "revision": {
+            "type": "number"
+          },
+          "runAs": {
+            "description": "Whose rights it ran with.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowOwnerDto"
+              }
+            ]
+          },
+          "triggeredBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetCellId": {
+            "type": "string",
+            "nullable": true,
+            "description": "For CELL: it ran up to this cell."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowRunOutputDto"
+            }
+          },
+          "error": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunErrorDto"
+              }
+            ]
+          },
+          "runnerId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The scan that checked the result for personal data."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Readers see the result of this run."
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "result": {
+            "type": "object",
+            "nullable": true,
+            "description": "Cell outputs as a notebook execution returns them. Only the person it ran as gets them: they can hold rows."
+          }
+        },
+        "required": [
+          "id",
+          "workflowId",
+          "kind",
+          "status",
+          "revision",
+          "runAs",
+          "outputs",
+          "published",
+          "createdAt"
         ]
       },
       "CreateCaseDto": {
@@ -33893,6 +35745,7 @@
               "sql-connection",
               "internal-key",
               "agent",
+              "workflow",
               "none"
             ],
             "description": "How the actor was identified."
@@ -33941,6 +35794,8 @@
                 "detector.manage",
                 "detector.train",
                 "code.author",
+                "workflow.view",
+                "workflow.manage",
                 "case.view",
                 "case.edit",
                 "case.manage",
@@ -34029,7 +35884,8 @@
               "rest",
               "mcp",
               "sql",
-              "agent"
+              "agent",
+              "workflow"
             ]
           },
           "capability": {
@@ -34138,16 +35994,17 @@
           },
           "viaDisplayName": {
             "type": "string",
-            "description": "For an action delegated through an MCP token, a SQL connection, or an automated agent: its name."
+            "description": "For an action delegated through an MCP token, a SQL connection, an automated agent, or a workflow: its name."
           },
           "viaKind": {
             "type": "string",
             "enum": [
               "mcp",
               "sql",
-              "agent"
+              "agent",
+              "workflow"
             ],
-            "description": "What `viaDisplayName` names: an MCP token, a SQL connection, or an automated agent."
+            "description": "What `viaDisplayName` names: an MCP token, a SQL connection, an automated agent, or a workflow."
           },
           "path": {
             "type": "string",
@@ -34215,6 +36072,8 @@
                 "detector.manage",
                 "detector.train",
                 "code.author",
+                "workflow.view",
+                "workflow.manage",
                 "case.view",
                 "case.edit",
                 "case.manage",
@@ -34450,6 +36309,8 @@
                 "detector.manage",
                 "detector.train",
                 "code.author",
+                "workflow.view",
+                "workflow.manage",
                 "case.view",
                 "case.edit",
                 "case.manage",
@@ -36193,7 +38054,9 @@
                 "DYNAMICS_365",
                 "ATTIO",
                 "DELTA_SHARING",
-                "DATA_PRODUCT"
+                "SPARK_CONNECT",
+                "DATA_PRODUCT",
+                "WORKFLOW"
               ]
             }
           },
@@ -40046,6 +41909,11 @@
           "exportMaxRows": {
             "type": "number"
           },
+          "workflowMaxRows": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rows one read of a workflow may deliver; null: as many as an export."
+          },
           "updatedBy": {
             "type": "string",
             "nullable": true
@@ -40059,7 +41927,8 @@
         "required": [
           "maxRows",
           "timeoutSeconds",
-          "exportMaxRows"
+          "exportMaxRows",
+          "workflowMaxRows"
         ]
       },
       "UpdateDataQuerySettingsDto": {
@@ -40079,6 +41948,13 @@
             "type": "number",
             "minimum": 1,
             "maximum": 10000000
+          },
+          "workflowMaxRows": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 2000000000,
+            "description": "Null: as many as an export."
           }
         }
       },

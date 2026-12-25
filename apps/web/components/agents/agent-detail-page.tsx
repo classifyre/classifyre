@@ -40,6 +40,8 @@ import {
   scopeSummary,
 } from "./agent-helpers";
 import { AgentTestDialog } from "./agent-test-dialog";
+import { PageHeading } from "@/components/page-title";
+import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 export function AgentDetailPage() {
   const { t } = useTranslation();
@@ -49,6 +51,7 @@ export function AgentDetailPage() {
   const { settings } = useInstanceSettings();
 
   const [agent, setAgent] = React.useState<AgentDetailDto | null>(null);
+  useEntityDocumentTitle(agent?.name);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -128,9 +131,9 @@ export function AgentDetailPage() {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <Bot className="h-5 w-5 text-primary" />
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <PageHeading record>
                   {agent.name}
-                </h1>
+                </PageHeading>
                 <AgentStatusBadge agent={agent} />
                 <Badge variant="outline">
                   {t(`agents.categories.${agent.category}` as never)}

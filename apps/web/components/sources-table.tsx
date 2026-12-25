@@ -81,6 +81,7 @@ import { Can } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { BulkUpdateSourcesDialog } from "./bulk-update-sources-dialog";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -134,7 +135,9 @@ const RUNNER_STATUS_OPTIONS: RunnerStatusFilter[] = [
   "PENDING",
   "RUNNING",
   "COMPLETED",
+  "WARNING",
   "ERROR",
+  "STOPPED",
 ];
 
 const CHECKBOX_CLASS =
@@ -385,6 +388,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
         setData({
           items: [],
           total: 0,
+          scannedTotal: 0,
           skip: 0,
           limit: resolvedPageSize,
           totals: { total: 0, healthy: 0, errors: 0, running: 0 },
@@ -412,6 +416,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
+  const scannedTotal = data?.scannedTotal ?? 0;
   const hasRows = items.length > 0;
   const showInitialLoading = isLoading && data === null;
   const totalPages = Math.max(
@@ -449,20 +454,27 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
     setSelectionMap(new Map());
   }, []);
 
+  // What a selection does (scan, schedule, sampling), Spark sources have not.
+  const selectable = items.filter((source) => !isEngineSourceType(source.type));
   const currentPageSelectedCount = isAllSelected
-    ? items.length
-    : items.filter((source) => selectionMap.has(source.id)).length;
+    ? selectable.length
+    : selectable.filter((source) => selectionMap.has(source.id)).length;
   const headerChecked =
     isAllSelected ||
-    (items.length > 0 && currentPageSelectedCount === items.length);
+    (selectable.length > 0 &&
+      currentPageSelectedCount === selectable.length);
   const headerIndeterminate =
     !isAllSelected && currentPageSelectedCount > 0 && !headerChecked;
-  const selectionCount = isAllSelected ? total : selectionMap.size;
+  const selectionCount = isAllSelected ? scannedTotal : selectionMap.size;
   const selection: SourceSelection | null =
     selectionCount === 0
       ? null
       : isAllSelected
-        ? { type: "all", filters: currentFilters, total }
+        ? {
+            type: "all",
+            filters: { ...currentFilters, scanned: true },
+            total: scannedTotal,
+          }
         : {
             type: "ids",
             sources: Array.from(selectionMap.values()),
@@ -717,6 +729,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 ? "indeterminate"
                                 : headerChecked
                             }
+                            disabled={scannedTotal === 0}
                             onCheckedChange={handleHeaderCheckbox}
                             aria-label={t("sources.bulkUpdate.selectAllAria")}
                             className={CHECKBOX_CLASS}
@@ -727,7 +740,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                         {headerChecked || headerIndeterminate
                           ? t("sources.bulkUpdate.deselectAll")
                           : t("sources.bulkUpdate.selectAll", {
-                              count: total.toLocaleString(),
+                              count: scannedTotal.toLocaleString(),
                             })}
                       </TooltipContent>
                     </Tooltip>
@@ -809,19 +822,21 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                     >
                       <TableCell className="py-3">
                         <div className="flex items-center justify-center">
-                          <Checkbox
-                            checked={
-                              isAllSelected || selectionMap.has(source.id)
-                            }
-                            onCheckedChange={() => toggleRow(source)}
-                            aria-label={t(
-                              "sources.bulkUpdate.selectSourceAria",
-                              {
-                                name: source.name,
-                              },
-                            )}
-                            className={CHECKBOX_CLASS}
-                          />
+                          {!isEngineSourceType(source.type) && (
+                            <Checkbox
+                              checked={
+                                isAllSelected || selectionMap.has(source.id)
+                              }
+                              onCheckedChange={() => toggleRow(source)}
+                              aria-label={t(
+                                "sources.bulkUpdate.selectSourceAria",
+                                {
+                                  name: source.name,
+                                },
+                              )}
+                              className={CHECKBOX_CLASS}
+                            />
+                          )}
                         </div>
                       </TableCell>
                       {/* Source name */}
@@ -892,7 +907,11 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
 
                       {/* Runner status */}
                       <TableCell className="py-3">
-                        {runner?.id ? (
+                        {isEngineSourceType(source.type) ? (
+                          <span className="text-xs text-muted-foreground">
+                            {t("sources.engine.notScanned")}
+                          </span>
+                        ) : runner?.id ? (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -913,7 +932,33 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                         )}
                       </TableCell>
 
+                      {/* Where Spark is reached, in place of a last scan */}
+                      {isEngineSourceType(source.type) && (
+                        <TableCell
+                          colSpan={2}
+                          className="max-w-[320px] py-3 text-xs"
+                          data-testid="source-engine-connection"
+                        >
+                          {source.engineConnection ? (
+                            <>
+                              <span className="block truncate font-mono">
+                                {source.engineConnection.address}
+                              </span>
+                              {source.engineConnection.version && (
+                                <span className="block text-muted-foreground">
+                                  {t("sources.engine.version")}{" "}
+                                  {source.engineConnection.version}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                      )}
+
                       {/* Last run stats */}
+                      {!isEngineSourceType(source.type) && (
                       <TableCell className="py-3">
                         {runner ? (
                           <div className="flex flex-wrap gap-1.5">
@@ -976,8 +1021,10 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                           </span>
                         )}
                       </TableCell>
+                      )}
 
                       {/* Last run time */}
+                      {!isEngineSourceType(source.type) && (
                       <TableCell className="py-3">
                         {runner ? (
                           <>
@@ -1017,6 +1064,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                           </span>
                         )}
                       </TableCell>
+                      )}
 
                       {/* Created */}
                       <TableCell className="py-3">
@@ -1045,7 +1093,9 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 onClick={() =>
                                   runner?.id
                                     ? router.push(nsPath(`/scans/${runner.id}`))
-                                    : router.push(nsPath("/scans"))
+                                    : router.push(
+                                        nsPath(`/sources/${source.id}?tab=scans`),
+                                      )
                                 }
                               >
                                 <ScanSearch className="h-3.5 w-3.5" />
@@ -1067,7 +1117,7 @@ export function SourcesTable({ onTotalsChange }: SourcesTableProps) {
                                 )}
                               </Button>
                             </>
-                          ) : (
+                          ) : isEngineSourceType(source.type) ? null : (
                             <Button
                               size="sm"
                               className="h-8 rounded-[4px] border-2 border-border bg-black text-white hover:bg-black/90"

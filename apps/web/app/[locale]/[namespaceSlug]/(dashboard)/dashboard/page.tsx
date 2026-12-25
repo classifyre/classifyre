@@ -36,6 +36,7 @@ import { useNsPath } from "@/lib/ns-path";
 import { useMe } from "@/hooks/use-me";
 import { NamespaceRedirect } from "@/components/namespace-redirect";
 import { useNamespace } from "@/components/namespace-provider";
+import { PageHeading } from "@/components/page-title";
 
 const PERIODS = [7, 30, 90] as const;
 const ALL_SOURCES = "ALL";
@@ -154,9 +155,9 @@ function DashboardContent() {
         data-app-state="error"
       >
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("dashboard.title")}
-          </h1>
+          </PageHeading>
           <p className="text-destructive">{t("dashboard.loadError")}</p>
         </div>
         <Button onClick={() => void dashboard.reload()}>
@@ -175,9 +176,9 @@ function DashboardContent() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex items-center gap-3">
           <LayoutDashboard className="size-7" aria-hidden />
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("dashboard.title")}
-          </h1>
+          </PageHeading>
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <ToggleGroup

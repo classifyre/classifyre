@@ -45,7 +45,7 @@
       "inquiry.created": "Bevakning skapad",
       "inquiry.updated": "Bevakning uppdaterad",
       "inquiry.deleted": "Bevakning borttagen",
-      "inquiry.new_matches": "Nya matchningar för bevakning",
+      "inquiry.new_matches": "Nya matchningar för en bevakning",
       "agent.review_requested": "En agent vill att du granskar något",
       "agent.run_completed": "Agentkörning slutförd",
       "agent.run_failed": "Agentkörning misslyckades",
@@ -151,7 +151,7 @@
       "integration": "En integration"
     },
     "workspace": "Arbetsyta",
-    "severity": "Allvarlighetsgrad",
+    "severity": "Prioritet",
     "by": "Av",
     "yes": "Ja",
     "no": "Nej",

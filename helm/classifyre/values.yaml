@@ -256,6 +256,14 @@ api:
     # workspace together); each workspace can set a lower limit of its own
     # in Settings.
     MAX_CONCURRENT_RUNNERS: "3"
+    # -- Runs of workflows going on at once across the whole installation;
+    # further ones wait. Each takes a job of `api.cliJobs.workflow.memory`.
+    # Tests and single cells of people writing one are counted on their own,
+    # with the same limit. Set "0" for no limit. Code default when unset: 2.
+    MAX_CONCURRENT_WORKFLOWS: "4"
+    # -- The same for one workspace, so that none takes every place. "0": only
+    # the limit of the installation counts.
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "2"
     # -- Days of scan history kept. The nightly cleanup deletes runs older than
     # this along with their logs. Code default when unset: 14.
     RUNNER_RETENTION_DAYS: "14"
@@ -535,6 +543,11 @@ api:
       priorityClassName: interactive
       # -- How much a query may spill to the pod's disk before it is stopped.
       maxSpill: 10GiB
+      # -- Disk one query Job asks for.
+      ephemeralStorageRequest: 1Gi
+      # -- The most disk one query Job may use: `maxSpill` and the file with its
+      # result. Above it the kubelet stops the pod, instead of the node filling up.
+      ephemeralStorageLimit: 20Gi
       # -- Refuse a Snowflake read that Snowflake itself estimates
       # (`EXPLAIN`) to be larger than this many bytes, or cannot estimate. 0:
       # no check. An estimate, not a cap on the bill: set a resource monitor on
@@ -544,6 +557,33 @@ api:
       # more before it runs. At least 1: there is no "no limit". A source's own
       # limit can only lower it. Applies in the query worker and in query Jobs.
       bigqueryMaxBytesBilled: 10737418240
+    # -- Workflow jobs (docs/prd/WF-workflows.md): people's code that builds
+    # tables. Runs, tests and single cells are one short-lived Job each.
+    # Results are kept in objectStorage; without it only tests and cells run.
+    workflow:
+      # -- Memory of one workflow Job (request = limit). Tables read with
+      # `ctx.read` and what the code makes of them have to fit; `ctx.open`
+      # works from the pod's disk.
+      memory: 4Gi
+      # -- CPU request of one workflow Job.
+      cpuRequest: 250m
+      # -- CPU limit of one workflow Job.
+      cpu: "2"
+      # -- Disk one workflow Job asks for.
+      ephemeralStorageRequest: 6Gi
+      # -- The most disk one workflow Job may use: the tables it opened, the one
+      # it is writing, and what its packages take.
+      ephemeralStorageLimit: 40Gi
+      # -- How long one run may take, at least 60.
+      timeoutSeconds: 3600
+      # -- The most bytes one table read or written by a workflow may have, as
+      # a Parquet file. 5000000000 (5 GB) is also the most it can be: more
+      # does not fit in one S3 upload. How many rows a workflow may read is
+      # set per workspace, in Settings.
+      maxTableBytes: 5000000000
+      # -- How long one read of a workflow may take, at most 1380. A workspace
+      # with a longer time limit for queries gives its reads that one.
+      readTimeoutSeconds: 1200
     # -- Enable Kubernetes-backed CLI jobs.
     enabled: true
     # -- Namespace used for CLI jobs. Empty means release namespace.
@@ -1006,9 +1046,9 @@ sqlGateway:
     # tables per `(workspace, catalogHash)` on ephemeral tmpfs; no PVC or Service.
     image:
       # -- Catalog sidecar Postgres image repository.
-      repository: docker.io/library/postgres
-      # -- Catalog sidecar Postgres image tag. The major matches PG_MAJOR=18 in the all-in-one image; the minor is pinned so Dependabot can bump it (a floating `18-alpine` with IfNotPresent never re-pulls).
-      tag: "18.7-alpine"
+      repository: docker.io/classifyre/postgres
+      # -- Catalog sidecar Postgres image tag. Defaults to the chart's appVersion when empty.
+      tag: ""
       # -- Catalog sidecar image pull policy.
       pullPolicy: IfNotPresent
     # -- PostgreSQL `shared_buffers` for the catalog sidecar.
@@ -1031,11 +1071,11 @@ sqlGateway:
       limits:
         cpu: "1"
         memory: 1Gi
-    # -- Container security context for `catalog-postgres` (uid 70 is alpine's `postgres` user).
+    # -- Container security context for `catalog-postgres` (uid 999 is Debian's `postgres` user).
     securityContext:
       runAsNonRoot: true
-      runAsUser: 70
-      runAsGroup: 70
+      runAsUser: 999
+      runAsGroup: 999
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
       capabilities:
@@ -1572,11 +1612,27 @@ postgres:
       annotations: {}
     image:
       # -- Embedded Postgres image repository.
-      repository: docker.io/pgvector/pgvector
-      # -- Embedded Postgres image tag.
-      tag: "0.8.7-pg18-trixie"
+      repository: docker.io/classifyre/postgres
+      # -- Embedded Postgres image tag. Defaults to the chart's appVersion when empty.
+      tag: ""
       # -- Embedded Postgres image pull policy.
       pullPolicy: IfNotPresent
+    majorUpgrade:
+      # -- Upgrade the embedded database when this chart brings a new PostgreSQL major version. Without it the pod refuses to start on the older database and leaves it as it is. Take a backup first.
+      enabled: false
+      # -- `copy` keeps the older database complete, to go back to; needs free space of its size. `link` takes seconds and little space, but only your backup brings the older database back.
+      mode: copy
+      # -- PostgreSQL major version to upgrade to. Must be the major version of `postgres.embedded.image`; change it only together with an image of your own.
+      targetMajor: "18"
+      # -- Go back to the older database after an upgrade in `copy` mode, together with a chart version that has the older PostgreSQL. What was written since the upgrade is not in it; the newer database is renamed, not deleted. Turn it off again afterwards.
+      rollback: false
+      image:
+        # -- Image carrying both PostgreSQL majors and matching pgvector binaries for `pg_upgrade`.
+        repository: docker.io/classifyre/postgres-upgrade
+        # -- Major-upgrade image tag. Defaults to the chart's appVersion when empty.
+        tag: ""
+        # -- Major-upgrade image pull policy.
+        pullPolicy: IfNotPresent
     # -- Embedded Postgres service and container port.
     port: 5432
     # -- Embedded Postgres database name.
@@ -1786,6 +1842,24 @@ networkPolicy:
   databaseCidrs: []
   # -- Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination.
   kubeApiCidrs: []
+  # Jobs run code of people (workflows, notebooks, code detectors) and connect to
+  # the addresses in sources, so their policy says where they may not go.
+  cliJobs:
+    # -- Also create a policy for CLI Jobs (scans, connection tests, notebooks,
+    # queries, workflows): nothing may connect to them, and they reach every
+    # address but `blockedCidrs`. Needs `networkPolicy.enabled`. Off by default:
+    # with a cloud identity (IRSA through the node, GKE workload identity) the
+    # jobs sign in through the metadata service that this blocks.
+    enabled: false
+    # -- IPv4 networks CLI Jobs must not reach. The default is where clouds serve
+    # credentials of the node.
+    blockedCidrs:
+      - 169.254.0.0/16
+      - 100.100.100.200/32
+    # -- The same for IPv6.
+    blockedCidrsV6:
+      - fe80::/10
+      - fd00:ec2::254/128
 
 priorityClasses:
   # -- Create service and batch priority classes. On by default: without them
@@ -1847,14 +1921,16 @@ telemetry:
 #   MinIO:        endpoint: http://minio:9000  forcePathStyle: true
 #   Garage:       endpoint: http://garage:3900  forcePathStyle: true
 objectStorage:
-  # -- Set to true to enable S3-compatible object storage (persists runner logs and enables source file uploads).
+  # -- Set to true to enable S3-compatible object storage (persists runner logs, enables source file uploads and the results of workflows).
   enabled: false
-  # -- S3 bucket used for runner logs and uploaded source files.
+  # -- S3 bucket used for runner logs, uploaded source files and workflow results.
   bucket: classifyre-logs
   # -- S3 object key prefix for runner logs.
   logPrefix: "runner-logs/"
   # -- S3 object key prefix for uploaded source files (Sandbox and custom notebook uploads).
   uploadsPrefix: "source-files/"
+  # -- S3 object key prefix for the results of workflows.
+  workflowsPrefix: "workflows/"
   # -- AWS region. Required for AWS S3; ignored by most self-hosted providers.
   region: us-east-1
   # -- S3 endpoint URL. Leave empty for AWS S3 (SDK auto-resolves). Required for all other providers.

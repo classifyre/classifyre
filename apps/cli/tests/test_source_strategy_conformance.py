@@ -34,6 +34,9 @@ from src.sources import BaseSource, _discover_sources, _registry
 # xfail so the stale entry gets noticed and removed.
 KNOWN_STRATEGY_BRANCHING_GAPS: dict[str, str] = {}
 
+#: As packages/schemas/src/engine-sources.ts lists them.
+ENGINE_SOURCE_TYPES = frozenset({"spark_connect"})
+
 
 # ---------------------------------------------------------------------------
 # Discovery helpers
@@ -46,9 +49,16 @@ class _SourceEntry(NamedTuple):
 
 
 def _discovered_sources() -> list[_SourceEntry]:
-    """All concrete source classes known to the registry, sorted by type."""
+    """All concrete source classes known to the registry, sorted by type.
+
+    Without those that run the code of workflows: they are never scanned.
+    """
     _discover_sources()
-    return [_SourceEntry(source_type, cls) for source_type, cls in sorted(_registry.items())]
+    return [
+        _SourceEntry(source_type, cls)
+        for source_type, cls in sorted(_registry.items())
+        if source_type not in ENGINE_SOURCE_TYPES
+    ]
 
 
 def _ancestor_source_files(cls: type[BaseSource]) -> list[Path]:

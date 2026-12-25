@@ -46,7 +46,7 @@ spec:
         # runs on every start and keeps the role's password in step with the
         # Secret.
         - name: iam-database
-          image: {{ .Values.postgres.embedded.image.repository }}:{{ .Values.postgres.embedded.image.tag }}
+          image: {{ .Values.postgres.embedded.image.repository }}:{{ .Values.postgres.embedded.image.tag | default .Chart.AppVersion }}
           imagePullPolicy: {{ .Values.postgres.embedded.image.pullPolicy }}
           securityContext:
             {{- include "classifyre.securityContext" (dict "context" (dict "runAsUser" 999 "runAsGroup" 999 "allowPrivilegeEscalation" false "capabilities" (dict "drop" (list "ALL"))) "root" $) | nindent 12 }}

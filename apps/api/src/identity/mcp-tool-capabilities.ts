@@ -36,6 +36,8 @@ export const MCP_GROUP_ACCESS: Record<string, AccessAreaOptions> = {
   // ownership), like the REST routes, which also need only workspace.view.
   data: { view: 'workspace.view', change: 'workspace.view' },
   data_products: { view: 'data_product.view', change: 'data_product.publish' },
+  // Only the owner, and only where they let agents in: WorkflowAgentService.
+  workflows: { view: 'workflow.view', change: 'workflow.manage' },
 };
 
 export const MCP_TOOL_CAPABILITY_OVERRIDES: Record<string, Capability> = {
@@ -92,6 +94,23 @@ export function mcpToolCapability(
 }
 
 /**
+ * Groups whose reads are recorded too, not only their changes: a workflow's
+ * owner sees every call an agent made (docs/prd/WF-workflows.md §6b, rule 5).
+ */
+const RECORDED_READS = new Set(['workflows']);
+
+/** Whether a call of this tool goes into the workspace's activity log. */
+export function isMcpToolRecorded(
+  toolName: string,
+  capability: Capability,
+): boolean {
+  return (
+    !capability.endsWith('.view') ||
+    RECORDED_READS.has(GROUP_OF_TOOL.get(toolName) ?? '')
+  );
+}
+
+/**
  * The REST entity a tool group's changes belong to (see `routeEntity` in
  * `audit.interceptor.ts`), and the argument names that carry its id, so a
  * case's history shows its MCP changes next to its REST ones.
@@ -116,6 +135,7 @@ const MCP_GROUP_ENTITY: Record<string, { type: string; idKeys: string[] }> = {
   entities: { type: 'entities', idKeys: ['entityId', 'idOrKey', 'id'] },
   correlation: { type: 'correlation', idKeys: ['assetId', 'id'] },
   access_requests: { type: 'data-access-request', idKeys: ['id', 'requestId'] },
+  workflows: { type: 'workflows', idKeys: ['workflowId'] },
   data_products: {
     type: 'data-products',
     idKeys: ['dataProductId', 'productId', 'id'],

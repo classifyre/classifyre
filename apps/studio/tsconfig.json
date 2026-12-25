@@ -5,7 +5,9 @@
     "declaration": false,
     "declarationMap": false,
     "paths": {
-      "@workspace/ui/*": ["../../packages/ui/src/*"]
+      "@workspace/ui/*": ["../../packages/ui/src/*"],
+      "@site/src/components/poster/machine": ["./src/borrow/steel-machine.ts"],
+      "@site/*": ["../marketing/*"]
     }
   },
   "include": ["src", "videos", "tools", "remotion.config.ts"],

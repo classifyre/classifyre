@@ -43,7 +43,7 @@
   },
   "agentsDemo": {
     "governed": "Data product governati",
-    "frameTitle": "Impostazioni · Agenti automatici · Regole live del workspace",
+    "frameTitle": "Impostazioni · Agenti automatizzati · Regole live del workspace",
     "tabs": {
       "access": {
         "label": "Approvazione automatica o escalation"

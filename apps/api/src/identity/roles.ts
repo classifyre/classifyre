@@ -38,6 +38,8 @@ const NOT_FOR_VISITORS: ReadonlySet<Capability> = new Set<Capability>([
   'notification.view',
   'settings.view',
   'activity.view',
+  // Workflows carry their code.
+  'workflow.view',
 ]);
 
 // Writing code that runs, and reading columns governance masks, are trust
@@ -170,7 +172,12 @@ export const BUILT_IN_ROLES = [
     key: 'code-author',
     title: 'Code author',
     scope: 'workspace',
-    capabilities: ['code.author', 'notification.view'],
+    capabilities: [
+      'code.author',
+      'workflow.view',
+      'workflow.manage',
+      'notification.view',
+    ],
   },
   {
     // Add-on: allows creating and running personal automated agents that act

@@ -10,7 +10,13 @@ import { parseActorRef } from './actor-ref';
 import type { Capability } from './capabilities';
 
 /** How an audited action came: the app or API, an MCP token, a SQL connection, or an automated agent. */
-export const AUDIT_CHANNELS = ['rest', 'mcp', 'sql', 'agent'] as const;
+export const AUDIT_CHANNELS = [
+  'rest',
+  'mcp',
+  'sql',
+  'agent',
+  'workflow',
+] as const;
 export type AuditChannel = (typeof AUDIT_CHANNELS)[number];
 
 /** A stored channel value as a known channel (`rest` for anything else). */
@@ -29,8 +35,8 @@ export function viaOfChannel(channel: AuditChannel): ActorVia {
     ? 'sql-connection'
     : channel === 'mcp'
       ? 'mcp-token'
-      : channel === 'agent'
-        ? 'agent'
+      : channel === 'agent' || channel === 'workflow'
+        ? channel
         : 'oidc';
 }
 
@@ -100,6 +106,13 @@ export interface AuditEventsPage {
   limit: number;
 }
 
+const CLS_AUDIT_DETAIL = 'classifyre.audit.detail';
+/** What a service knows about a change and the route or tool does not. */
+export interface AuditDetail {
+  entityName: string;
+  changes?: AuditChange[];
+}
+
 const MAX_FIELDS = 50;
 const MAX_LIMIT = 200;
 
@@ -136,8 +149,30 @@ export class AuditTrailService {
     return this.cls.get<string>(CLS_NAMESPACE_ID) ?? null;
   }
 
-  async record(event: AuditEventInput): Promise<void> {
+  /**
+   * Names the entity of the change going on, and what changed, for the event
+   * its REST route or MCP tool records once it is done. Names only, as ever.
+   */
+  describe(entityId: string, detail: AuditDetail): void {
+    if (!this.cls.isActive()) return;
+    this.cls.set(CLS_AUDIT_DETAIL, { entityId, ...detail });
+  }
+
+  private described(event: AuditEventInput): AuditEventInput {
+    const detail = this.cls.get<
+      (AuditDetail & { entityId: string }) | undefined
+    >(CLS_AUDIT_DETAIL);
+    if (!detail || detail.entityId !== event.entityId) return event;
+    return {
+      ...event,
+      entityName: event.entityName ?? detail.entityName,
+      changes: event.changes ?? detail.changes,
+    };
+  }
+
+  async record(given: AuditEventInput): Promise<void> {
     if (!this.inWorkspace()) return;
+    const event = this.described(given);
     try {
       await this.prisma.auditEvent.create({
         data: {

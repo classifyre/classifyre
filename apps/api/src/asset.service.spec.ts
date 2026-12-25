@@ -64,6 +64,8 @@ describe('AssetService', () => {
   let service: AssetService;
 
   const mockPrismaService = {
+    // No workflow runs on these sources: each shows only itself.
+    workflow: { findMany: () => Promise.resolve([]) },
     source: {
       findUnique: jest.fn(),
     },

@@ -4,7 +4,13 @@ import { systemRef } from './actor-ref';
 export type ActorKind =
   'person' | 'agent' | 'integration' | 'system' | 'visitor';
 export type ActorVia =
-  'oidc' | 'mcp-token' | 'sql-connection' | 'internal-key' | 'agent' | 'none';
+  | 'oidc'
+  | 'mcp-token'
+  | 'sql-connection'
+  | 'internal-key'
+  | 'agent'
+  | 'workflow'
+  | 'none';
 
 /**
  * Who is acting, resolved once per request (docs/prd/S1 R1): whoever the

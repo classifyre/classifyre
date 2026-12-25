@@ -17,7 +17,7 @@ import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { CellList } from "./cell-list";
 import type { CellStatus } from "./code-cell";
 import type { CellOutputValue } from "./cell-output";
-import type { NotebookCell } from "@/lib/notebook-cells";
+import { isStale, type NotebookCell } from "@/lib/notebook-cells";
 import {
   PreviewAssetsDialog,
   type PreviewAsset,
@@ -32,11 +32,7 @@ import {
 export type { NotebookCell } from "@/lib/notebook-cells";
 
 export type NotebookRunMode =
-  | "cell"
-  | "all"
-  | "test_connection"
-  | "preview_extract"
-  | "preview_augment";
+  "cell" | "all" | "test_connection" | "preview_extract" | "preview_augment";
 
 /**
  * What a run produced, for callers that need to react to the result — the
@@ -137,6 +133,9 @@ export function NotebookEditor({
 
   const { execution, run, cancel, busy } = useNotebookExecution(sourceId);
 
+  /** What each cell said when the run on screen was started. */
+  const [ranCells, setRanCells] = React.useState<NotebookCell[]>([]);
+
   const cellsRef = React.useRef(cells);
   cellsRef.current = cells;
   const revisionRef = React.useRef(revision);
@@ -150,8 +149,6 @@ export function NotebookEditor({
     },
     [onCellsChange],
   );
-
-
 
   /**
    * Persist the notebook.
@@ -238,6 +235,7 @@ export function NotebookEditor({
     ): Promise<ExecutionRecord | null> => {
       const current = dirty ? await save() : revisionRef.current;
       if (current == null) return null;
+      setRanCells(cellsRef.current);
       try {
         const started = await run({
           revision: current,
@@ -529,6 +527,7 @@ export function NotebookEditor({
           blamed:
             execution?.failedCellId === cellId &&
             execution.targetCellId !== cellId,
+          stale: isStale(ranCells, cells, cellId),
         })}
       />
     </div>

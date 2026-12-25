@@ -1,3 +1,5 @@
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
+
 const VALID_SAMPLING_STRATEGIES = new Set(['RANDOM', 'LATEST', 'ALL']);
 
 type JsonRecord = Record<string, unknown>;
@@ -273,6 +275,18 @@ export function normalizeSourceConfig(
     ...(asObject(config) ?? {}),
     type,
   };
+
+  if (isEngineSourceType(type)) {
+    // It is never scanned: only the connection counts.
+    const { required, masked, optional } = normalized;
+    const engine = Object.fromEntries(
+      Object.entries({ type, required, masked, optional }).filter(
+        ([, part]) => part !== undefined,
+      ),
+    );
+    removeNullValues(engine);
+    return engine;
+  }
 
   normalizeLegacyShape(type, normalized);
   normalizeSampling(normalized, type);

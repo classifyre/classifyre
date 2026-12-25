@@ -13,8 +13,15 @@ set -euo pipefail
 [[ $# -gt 0 ]] || { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 chart_image() {
-  awk '/^  embedded:/ {on=1} on && $1 == "repository:" {repository=$2} on && $1 == "tag:" {gsub(/"/, "", $2); print repository ":" $2; exit}' \
-    "$(dirname "${BASH_SOURCE[0]}")/../helm/classifyre/values.yaml"
+  local root repo tag
+  root="$(dirname "${BASH_SOURCE[0]}")/.."
+  repo="$(awk '/^  embedded:/ {on=1} on && $1 == "repository:" {gsub(/"/, "", $2); print $2; exit}' "${root}/helm/classifyre/values.yaml")"
+  tag="$(awk '/^  embedded:/ {on=1} on && $1 == "tag:" {gsub(/"/, "", $2); print $2; exit}' "${root}/helm/classifyre/values.yaml")"
+  if [[ -n "${tag}" ]]; then
+    printf '%s:%s\n' "${repo}" "${tag}"
+    return 0
+  fi
+  sed -n 's|^FROM \(pgvector/pgvector:[^ ]*\) AS .*|\1|p' "${root}/docker/postgres/Dockerfile"
 }
 IMAGE="${PGIMAGE:-$(chart_image)}"
 [[ "${IMAGE}" == */*:* ]] || { echo "No PostgreSQL image in helm/classifyre/values.yaml" >&2; exit 1; }

@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button";
 import { CustomDetectorsTable } from "@/components/custom-detectors-table";
 
 import { useTranslation } from "@/hooks/use-translation";
+import { PageHeading } from "@/components/page-title";
 
 export default function CustomDetectorsPage() {
   const nsPath = useNsPath();
@@ -18,9 +19,9 @@ export default function CustomDetectorsPage() {
         <div>
           <div className="flex items-center gap-3">
             <FlaskConical className="size-7" />
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("detectors.title")}
-            </h1>
+            </PageHeading>
           </div>
         </div>
         <Button asChild className="rounded-[4px] border-2 border-border">

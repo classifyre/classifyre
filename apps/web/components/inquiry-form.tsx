@@ -52,6 +52,7 @@ import {
   pruneFindingTypes,
   visibleFindingTypes,
 } from "@/lib/inquiry-matcher-form";
+import { PageHeading } from "@/components/page-title";
 
 /** Built-in detector types offered in the merged detector picker. CUSTOM is
  * deliberately absent: it is the supertype of every custom detector, so
@@ -486,11 +487,11 @@ export function InquiryForm({ mode, inquiryId, initial }: InquiryFormProps) {
           {/* Plain "Back": it goes where the person came from, which may be a case board. */}
           {t("common.back")}
         </Button>
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+        <PageHeading>
           {isEdit
             ? t("investigations.inquiryForm.editTitle")
             : t("investigations.inquiryForm.createTitle")}
-        </h1>
+        </PageHeading>
         <p className="text-muted-foreground mt-2 max-w-2xl">
           {isEdit
             ? t("investigations.inquiryForm.editDescription")

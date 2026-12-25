@@ -10,10 +10,7 @@ ws = Workspace(
     "ai-agent-data-access", "Data Governance for AI Assistants",
     "Decide what AI may read. E-mails and account numbers are removed from support tickets, and salaries stay closed to assistants.",
     ["AI & Automation"],
-    [("Article: Governed MCP Across Claude, ChatGPT & Copilot",
-      "https://www.classifyre.com/blog/articles/governed-mcp-across-claude-chatgpt-copilot"),
-     ("Article: Why Sample Values Are Not Safe Data Access",
-      "https://www.classifyre.com/blog/articles/sample-values-are-not-data-access"),
+    [("Case study: Decide what an AI may read", "https://www.classifyre.com/blog/cases/ai-agent-data-access/"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
 HUB, REV = "customer_hub", "revenue_analytics.revenue_analytics"

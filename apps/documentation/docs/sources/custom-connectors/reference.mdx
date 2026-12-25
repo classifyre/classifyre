@@ -656,8 +656,8 @@ yield Asset(
 ```
 
 Each entry becomes a finding on the asset, carrying that detector's label and
-severity, and behaves like any other finding from there: it appears on the asset,
-filters by severity, and can be cited in a case.
+priority, and behaves like any other finding from there: it appears on the asset,
+filters by priority, and can be cited in a case.
 
 Build the dict from what the source told you, and skip a key rather than
 asserting an empty value:
@@ -882,8 +882,8 @@ The flag stays set until a run finishes, so a run that fails before acting on
 it does not lose it. `ctx.newest_first` restarts by itself, and so does the
 positional offset Classifyre keeps for a connector that just yields everything.
 
-A **Full rescan** (in the scan wizard, or `forceFullRescan` on the run) sets the
-same flag with the settings unchanged: it asks for the whole sweep again, and a
+A **Full rescan** (in the ⋯ menu of the source's page, or `forceFullRescan` on
+the scan) sets the same flag with the settings unchanged: it asks for the whole sweep again, and a
 notebook that reads a window at a time would otherwise carry on where it stopped
 and read nothing new.
 

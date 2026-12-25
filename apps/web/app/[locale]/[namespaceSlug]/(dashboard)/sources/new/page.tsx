@@ -53,6 +53,8 @@ import {
 } from "@/components/uploaded-files";
 import { deleteSourceFile, uploadSourceFile } from "@/lib/source-files-api";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
+import { PageHeading } from "@/components/page-title";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 /**
  * A CUSTOM source is created the moment its starting point is chosen, rather
@@ -375,7 +377,9 @@ export default function NewSourcePage() {
       ...(detectorPayload.length > 0 ? { detectors: detectorPayload } : {}),
     };
 
-    const scheduleFields = scheduleFieldsFor(schedule);
+    const scheduleFields = isEngineSourceType(selectedSourceType)
+      ? {}
+      : scheduleFieldsFor(schedule);
 
     if (
       selectedSourceType === "SANDBOX" &&
@@ -484,7 +488,7 @@ export default function NewSourcePage() {
       if (runner?.id) {
         router.push(nsPath(`/scans/${runner.id}`));
       } else {
-        router.push(nsPath("/scans"));
+        router.push(nsPath(`/sources/${sourceToRun}?tab=scans`));
       }
     } catch (error) {
       console.error("Failed to save and run source:", error);
@@ -541,13 +545,13 @@ export default function NewSourcePage() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           {backLabel}
         </Button>
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+        <PageHeading>
           {selectedSourceType
             ? t("sources.new.titleForSource", {
                 source: getSourceLabel(selectedSourceType),
               })
             : t("sources.new.title")}
-        </h1>
+        </PageHeading>
       </div>
 
       {!selectedSourceType ? (
@@ -573,6 +577,10 @@ export default function NewSourcePage() {
             const savedId = await persistSource(data);
             if (!savedId) return;
             toast.success(t("sources.saved"));
+            // Nothing is left to do here: there is no scan to set up.
+            if (isEngineSourceType(selectedSourceType)) {
+              router.push(nsPath(`/sources/${savedId}`));
+            }
           }}
           onTestConfig={handleTestConfig}
           onSaveAndRun={handleSaveAndRun}
@@ -690,6 +698,8 @@ function SourceStepperContent({
   };
 
   const scanConfigRef = useRef<SourceScanConfigHandle>(null);
+  // It runs code and is never scanned: a connection, and nothing after it.
+  const isEngine = isEngineSourceType(selectedSourceType);
   const hasRequiredFiles =
     selectedSourceType !== "SANDBOX" ||
     uploadedFiles.filter((file) => !pendingRemovalIds.has(file.id)).length +
@@ -722,13 +732,15 @@ function SourceStepperContent({
   return (
     <div>
       {/* Mobile sticky horizontal nav */}
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
-        <HorizontalStepperNav
-          activeStepId={activeStepId}
-          configSaved={true}
-          onNavigate={scrollToSection}
-        />
-      </div>
+      {!isEngine && (
+        <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+          <HorizontalStepperNav
+            activeStepId={activeStepId}
+            configSaved={true}
+            onNavigate={scrollToSection}
+          />
+        </div>
+      )}
 
       {/* Desktop: content + right sticky sidebar */}
       <div className="flex gap-8 lg:gap-12">
@@ -745,7 +757,7 @@ function SourceStepperContent({
               mode="create"
               disabled={isSavingConfig || isTestingConfig}
               showActions={false}
-              schedule={schedule}
+              schedule={isEngine ? undefined : schedule}
               onScheduleChange={onScheduleChange}
               afterNameContent={
                 // SANDBOX only. A CUSTOM source is saved the moment its
@@ -775,7 +787,7 @@ function SourceStepperContent({
             />
           </section>
 
-          <section ref={detectorsRef}>
+          {!isEngine && <section ref={detectorsRef}>
             <SourceDetectorConfigCard
               visibleCount={scanSummary.visibleCount}
               enabledCount={scanSummary.enabledCount}
@@ -795,29 +807,39 @@ function SourceStepperContent({
                 mode="create"
               />
             </SourceDetectorConfigCard>
-          </section>
+          </section>}
           <StickyActionToolbar
-            onSave={() => void withValidFormData(onSave)}
+            onSave={
+              isEngine ? undefined : () => void withValidFormData(onSave)
+            }
             onTest={() => void withValidFormData(onTestConfig)}
-            onSaveAndRun={() => void withValidFormData(onSaveAndRun)}
+            onSaveAndRun={() =>
+              void withValidFormData(isEngine ? onSave : onSaveAndRun)
+            }
             saveLabel={t("common.save")}
             testLabel={t("sources.edit.testSource")}
-            saveAndRunLabel={t("sources.edit.saveAndScan")}
+            saveAndRunLabel={
+              isEngine ? t("common.save") : t("sources.edit.saveAndScan")
+            }
             isBusy={isSavingConfig || isTestingConfig}
             disabled={!hasRequiredFiles}
-            saveAndRunTestId="btn-save-and-scan"
+            saveAndRunTestId={
+              isEngine ? "btn-save-source" : "btn-save-and-scan"
+            }
             className="mt-0"
           />
         </div>
 
         {/* Right sticky sidebar — desktop only */}
-        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
-          <VerticalStepperNav
-            activeStepId={activeStepId}
-            configSaved={true}
-            onNavigate={scrollToSection}
-          />
-        </aside>
+        {!isEngine && (
+          <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
+            <VerticalStepperNav
+              activeStepId={activeStepId}
+              configSaved={true}
+              onNavigate={scrollToSection}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );

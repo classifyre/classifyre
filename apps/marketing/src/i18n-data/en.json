@@ -95,7 +95,7 @@
     "requestAriaLabel": "Request access to the {{caseName}}: email contact@classifyre.com"
   },
   "evidence": {
-    "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed inquiries and duplicates, and both converge into cases — with the autopilot working the investigation half",
+    "ariaLabel": "The Classifyre pipeline: sources become assets, detectors raise findings, findings feed watches and duplicates, and both converge into cases — with the autopilot working the investigation half",
     "autopilotSide": "AUTOPILOT WORKS THIS SIDE",
     "nodes": {
       "sources": {
@@ -115,7 +115,7 @@
         "sub": "ranked by importance"
       },
       "inquiries": {
-        "label": "INQUIRIES",
+        "label": "WATCHES",
         "sub": "standing questions"
       },
       "duplicates": {

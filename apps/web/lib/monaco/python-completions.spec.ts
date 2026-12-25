@@ -1,4 +1,7 @@
-import { registerPythonCompletions } from "./python-completions";
+import {
+  registerPythonCompletions,
+  WORKFLOW_NOTEBOOK,
+} from "./python-completions";
 
 interface CompletionList {
   incomplete?: boolean;
@@ -43,10 +46,15 @@ function fakeProvider(): Provider {
 }
 
 /** What is offered for `line`, with the caret at the end of it. */
-function completionsFor(provider: Provider, line: string): CompletionList {
+function completionsFor(
+  provider: Provider,
+  line: string,
+  notebook = "source-1",
+): CompletionList {
   const word = /[A-Za-z0-9_]*$/.exec(line)![0];
   return provider.provideCompletionItems(
     {
+      uri: { authority: notebook },
       getWordUntilPosition: () => ({
         word,
         startColumn: line.length + 1 - word.length,
@@ -73,6 +81,16 @@ describe("the notebook completion provider", () => {
     );
     expect(labels(completionsFor(provider, "re"))).toContain("return");
     expect(labels(completionsFor(provider, "ctx.se"))).toContain("secret");
+  });
+
+  it("offers ctx.read and ctx.write in a workflow only", () => {
+    const workflow = `${WORKFLOW_NOTEBOOK}1`;
+    const inWorkflow = labels(completionsFor(provider, "ctx.", workflow));
+    const inSource = labels(completionsFor(provider, "ctx."));
+    for (const name of ["read", "sql", "write"]) {
+      expect(inWorkflow).toContain(name);
+      expect(inSource).not.toContain(name);
+    }
   });
 
   it("reports every list as incomplete", () => {

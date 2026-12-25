@@ -27,7 +27,7 @@ The AI Detector sends asset content to a configured LLM provider along with a sy
 
 Classifyre injects the asset content and your `system_prompt` into the LLM provider at dispatch time. The model returns a JSON response with predicted labels and any extracted fields. Each predicted label becomes a finding; extracted fields are stored in the finding's `extracted_data` map.
 
-The `labels` array defines the classification taxonomy. Each label has a name and an optional description that guides the model. The `severity_map` maps specific label predictions to severity levels. The `output_fields` array defines structured properties the model should extract alongside classification.
+The `labels` array defines the classification taxonomy. Each label has a name and an optional description that guides the model. The `severity_map` maps specific label predictions to priority levels. The `output_fields` array defines structured properties the model should extract alongside classification.
 
 The LLM provider and credentials are configured at the source level — the detector config itself is provider-agnostic. See [AI Provider configuration](/sources) for setup details.
 

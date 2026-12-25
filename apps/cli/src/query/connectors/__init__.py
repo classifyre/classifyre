@@ -56,6 +56,13 @@ _BINDINGS: dict[str, tuple[str, str]] = {
     "ATTIO": ("attio", "AttioConnector"),
 }
 
+#: Sources the platform makes itself, which the source schema leaves out
+#: (docs/prd/WF-workflows.md): their declaration is here, their binding below.
+#: The API's half is ``WORKFLOW_SOURCE_TYPE`` in apps/api/src/data-query/sql-names.ts.
+_BUILT_IN_BINDINGS: dict[str, tuple[str, str]] = {
+    "WORKFLOW": ("workflow", "WorkflowBinding"),
+}
+
 
 #: The optional dependency groups each type's source client imports
 #: (``require_module(..., uv_groups=...)`` in ``src/sources/<type>/``). They
@@ -140,7 +147,9 @@ def declared_sources() -> dict[str, Declaration]:
 def binding_class(source_type: str) -> type[QueryBinding]:
     """The binding that reads a declared source type's tables."""
     key = source_type.upper()
-    target = _BINDINGS.get(key) if key in declared_sources() else None
+    target = _BUILT_IN_BINDINGS.get(key) or (
+        _BINDINGS.get(key) if key in declared_sources() else None
+    )
     if target is None:
         raise BindingError(f"Sources of type {key} cannot be queried yet.")
     module_name, class_name = target

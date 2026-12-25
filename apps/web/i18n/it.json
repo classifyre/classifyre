@@ -56,7 +56,8 @@
       "preview_data_product_port": "Prova della query",
       "lookup_glossary": "Ricerca nel glossario",
       "check_sql": "Controllo dell’SQL",
-      "other": "Elaborazione"
+      "other": "Elaborazione",
+      "test_run": "Test del codice"
     },
     "dataProduct": {
       "placeholder": "Chiedi qualcosa su questo canvas…",
@@ -100,7 +101,27 @@
     "suggestChange": "Chiedi una modifica",
     "popOut": "Sgancia: la chat resta sospesa sopra la pagina",
     "dock": "Riaggancia la chat alla pagina",
-    "move": "Sposta la chat. I tasti freccia la spostano, Maiusc e i tasti freccia la ridimensionano."
+    "move": "Sposta la chat. I tasti freccia la spostano, Maiusc e i tasti freccia la ridimensionano.",
+    "workflow": {
+      "placeholder": "Chiedi qualcosa su questo workflow…",
+      "empty": "Descrivi la tabella che ti serve. Cercherò dati che puoi usare, scriverò il codice e lo testerò prima di mostrartelo.",
+      "greeting": "Vedo il notebook, le sue tabelle e le loro colonne. Il codice che propongo viene prima testato.",
+      "mayUseSecrets": "Consenti alla chat di testare il suo codice con le variabili e i secret di questo workflow. I test eseguono codice reale e possono chiamare servizi esterni.",
+      "ask": {
+        "fix": "Correggi l’errore dell’ultima esecuzione",
+        "build": "Crea una tabella per me",
+        "buildPrefill": "Mi serve una tabella con ",
+        "tables": "Quali tabelle posso usare qui?",
+        "explain": "Cosa fa questo workflow?",
+        "check": "Cerca errori e semplifica il codice"
+      }
+    },
+    "check": {
+      "passed": "Esecuzione di test riuscita (al massimo 1.000 righe per input).",
+      "output": "{{name}}: {{rows}} righe, colonne: {{columns}}",
+      "failed": "Esecuzione di test non riuscita: {{note}}",
+      "skipped": "Non testato. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Elenco dei workspace",
@@ -174,7 +195,7 @@
     "pausedBadge": "In pausa",
     "pausedBadgeAria": "{{name}} è in pausa",
     "pauseSectionTitle": "Metti in pausa il workspace",
-    "pauseSectionDescription": "La pausa blocca tutto in questo workspace: nessuna scansione o esecuzione, nessuna attività pianificata o automatica, nessun agente automatico e nessun controllo dei duplicati. La lettura resta possibile. Alla ripresa si riparte da dove ci si era fermati.",
+    "pauseSectionDescription": "La pausa blocca tutto in questo workspace: nessuna scansione o esecuzione, nessuna attività pianificata o automatica, nessun agente automatizzato e nessun controllo dei duplicati. La lettura resta possibile. Alla ripresa si riparte da dove ci si era fermati.",
     "pauseReasonLabel": "Motivo (facoltativo)",
     "pauseReasonPlaceholder": "Perché questo workspace è in pausa?",
     "pauseAction": "Metti in pausa il workspace",
@@ -191,7 +212,7 @@
     "searchNoResultsTitle": "Nessun workspace corrisponde alla ricerca",
     "searchNoResultsDescription": "Prova con un altro nome o cancella la ricerca per vedere tutti i workspace.",
     "pausedBannerTitle": "Questo workspace è in pausa",
-    "pausedBannerDescription": "Scansioni, pianificazioni, agenti automatici e controlli dei duplicati sono fermi. Fino alla ripresa è tutto in sola lettura.",
+    "pausedBannerDescription": "Scansioni, pianificazioni, agenti automatizzati e controlli dei duplicati sono fermi. Fino alla ripresa è tutto in sola lettura.",
     "pausedBannerReason": "Motivo: {{reason}}",
     "pausedBannerAction": "Riprendi dalle impostazioni",
     "allWorkspaces": "Tutti i workspace",
@@ -270,23 +291,22 @@
     "dashboard": "Dashboard",
     "explore": "Esplora",
     "findings": "Rilevamenti",
-    "assets": "Scopri gli asset",
+    "assets": "Asset",
     "query": "Interroga i dati",
     "sources": "Sorgenti",
     "detectors": "Rilevatori personalizzati",
     "cases": "Casi",
     "investigations": "Indagini",
     "glossary": "Entità e glossario",
-    "scans": "Scansioni",
     "documentation": "Documentazione",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Analisi",
       "casework": "Gestione dei casi",
       "pipeline": "Pipeline"
     },
     "agents": "Agenti",
-    "dataProducts": "Data product"
+    "dataProducts": "Data product",
+    "workflows": "Workflow"
   },
   "glossary": {
     "title": "Entità e glossario",
@@ -631,7 +651,7 @@
       "method": "Metodo",
       "via": "Tramite",
       "support": "Supporto",
-      "severity": "Gravità",
+      "severity": "Priorità",
       "page": "{{from}}–{{to}} di {{total}}"
     },
     "bindings": {
@@ -662,7 +682,7 @@
       "pattern": "Pattern",
       "tests": "{{count}} test generati",
       "existing": "Già generati: {{names}}",
-      "severity": "Gravità",
+      "severity": "Priorità",
       "create": "Crea rilevatore",
       "created": "Rilevatore creato e associato",
       "failed": "Impossibile creare il rilevatore",
@@ -879,8 +899,8 @@
         },
         "scans": {
           "name": "Cronologia delle scansioni",
-          "desc": "Scansioni completate, snapshot degli asset per ogni esecuzione e file di log. Le scansioni in attesa e in corso vengono saltate.",
-          "destructive": "La cronologia delle esecuzioni completate viene rimossa definitivamente e non può essere ricostruita. Gli asset perdono il collegamento all’esecuzione che li ha visti per ultima; i rilevamenti conservano l’ID dell’esecuzione eliminata come semplice testo."
+          "desc": "Scansioni completate, snapshot degli asset per ogni scansione e file di log. Le scansioni in attesa e in corso vengono saltate.",
+          "destructive": "Le scansioni completate vengono rimosse definitivamente e non possono essere ricostruite. Gli asset perdono il collegamento alla scansione che li ha visti per ultima; i rilevamenti conservano l’ID della scansione eliminata come semplice testo."
         },
         "duplicates": {
           "name": "Artefatti dei duplicati",
@@ -927,7 +947,7 @@
         },
         "agents": {
           "label": "Cronologia degli agenti",
-          "description": "Dati di utilizzo ed elementi da verificare degli agenti automatici. Gli agenti che hai configurato vengono conservati.",
+          "description": "Dati di utilizzo ed elementi da verificare degli agenti automatizzati. Gli agenti che hai configurato vengono conservati.",
           "destructive": "Elimina i dati di utilizzo passati e gli elementi da verificare. Gli agenti configurati restano attivi."
         }
       }
@@ -966,6 +986,11 @@
     "regionHeading": "Area geografica e formato",
     "regionDesc": "Lingua, formato dell’ora e fuso orario usati in tutta l’istanza.",
     "autopilot": {
+      "description": "Agenti AI autonomi che gestiscono monitoraggi e casi di indagine dopo ogni scansione. Tutte le azioni sono attribuite all’AI e registrate per intero nell’audit.",
+      "inquiryEnable": "Gestione automatica dei monitoraggi",
+      "inquiryEnableDesc": "Dopo ogni scansione l’AI esamina i nuovi rilevamenti, crea o arricchisce i monitoraggi, evita i duplicati e segnala quando è il momento di aprire un caso.",
+      "caseEnableDesc": "L’AI crea e porta avanti i casi di indagine a partire dai monitoraggi: ipotesi, evidenze, rilevamenti, note, collegamenti e cambi di stato.",
+      "caseGuidancePlaceholder": "Istruzioni aggiuntive per la gestione dei casi, ad es. criteri di priorità, quando chiudere un caso, regole per i nomi…",
       "aiBadge": "AI",
       "aiBadgeTooltip": "Eseguito dall’Autopilot delle indagini"
     },
@@ -1187,17 +1212,10 @@
       "disabledNoS3": "Il caricamento dei file è disattivato perché non è configurato uno storage a oggetti compatibile con S3. Per attivarlo, configura objectStorage nel tuo deployment.",
       "disabledLocalUnwritable": "Il caricamento dei file è disattivato perché la cartella di archiviazione non è scrivibile. Controlla i permessi del volume del container o configura uno storage a oggetti compatibile con S3."
     },
-    "totalSources": "Sorgenti totali",
-    "connectedSources": "Sorgenti collegate",
-    "healthy": "Integre",
-    "healthyDesc": "Sorgenti con l’ultima esecuzione completata",
-    "errors": "Errori",
-    "errorsDesc": "Sorgenti con l’ultima esecuzione in errore",
     "running": "In corso",
-    "runningDesc": "Sorgenti con un’esecuzione in corso o in attesa",
     "searchPlaceholder": "Cerca sorgenti…",
     "sourceType": "Tipo di sorgente",
-    "runnerStatus": "Stato dell’esecuzione",
+    "runnerStatus": "Stato della scansione",
     "noSources": "Nessuna sorgente trovata",
     "noSourcesHint": "Modifica i filtri o aggiungi una nuova sorgente.",
     "loading": "Caricamento delle sorgenti…",
@@ -1218,10 +1236,10 @@
     "columns": {
       "source": "Sorgente",
       "type": "Tipo",
-      "runner": "Esecuzione",
-      "lastRunStats": "Statistiche dell’ultima esecuzione",
-      "lastRunStatsDesc": "Asset creati / aggiornati · Rilevamenti dell’ultima esecuzione",
-      "lastRun": "Ultima esecuzione",
+      "runner": "Scansione",
+      "lastRunStats": "Risultati dell’ultima scansione",
+      "lastRunStatsDesc": "Asset creati / aggiornati · Rilevamenti dell’ultima scansione",
+      "lastRun": "Ultima scansione",
       "created": "Creata",
       "actions": "Azioni"
     },
@@ -1235,7 +1253,7 @@
     "statusError": "Errore",
     "statusStopped": "Interrotta",
     "scheduleEnabled": "Pianificazione attiva",
-    "findingsLatestRun": "Rilevamenti dell’ultima esecuzione",
+    "findingsLatestRun": "Rilevamenti dell’ultima scansione",
     "noChanges": "Nessuna modifica",
     "never": "Mai",
     "updating": "Aggiornamento delle sorgenti…",
@@ -1281,22 +1299,24 @@
       "sourceDetails": "Dettagli della sorgente",
       "title": "Dettagli della sorgente",
       "sourceDetailsDesc": "Panoramica su funzionamento e attività di questa sorgente.",
+      "kind": "Sorgente {{type}}",
+      "workflowResults": "Risultati di un workflow",
       "lastUpdated": "Ultimo aggiornamento",
       "lastScan": "Ultima scansione",
       "notScannedYet": "Non ancora scansionata",
       "lastScanStatus": "Stato dell’ultima scansione",
-      "lastRunDuration": "Durata dell’ultima esecuzione",
-      "currentRun": "Esecuzione in corso",
-      "viewRun": "Vedi esecuzione",
-      "lastRunSummary": "Riepilogo dell’ultima esecuzione",
+      "lastRunDuration": "Durata dell’ultima scansione",
+      "currentRun": "Scansione in corso",
+      "viewRun": "Vedi scansione",
+      "lastRunSummary": "Riepilogo dell’ultima scansione",
       "scheduleSection": "Pianificazione",
       "manualOnly": "Solo manuale",
       "requiredDetails": "Dettagli obbligatori",
       "requiredDetailsDesc": "Configurazione di base richiesta per questa sorgente.",
       "noRequiredDetails": "Nessun dettaglio obbligatorio disponibile.",
       "activeDetectors": "Rilevatori attivi",
-      "recentRunners": "Esecuzioni recenti",
-      "recentRunnersDesc": "Le ultime 3 esecuzioni di questa sorgente.",
+      "recentRunners": "Scansioni recenti",
+      "recentRunnersDesc": "Le ultime 3 scansioni di questa sorgente.",
       "notScannedMessage": "Questa sorgente non è ancora stata scansionata.",
       "tabOverview": "Panoramica",
       "tabFindings": "Rilevamenti",
@@ -1362,7 +1382,7 @@
       "files": "File e cartelle",
       "filesDesc": "Cosa legge il connettore dal disco",
       "packages": "Pacchetti",
-      "packagesDesc": "Dipendenze Python installate prima dell’esecuzione",
+      "packagesDesc": "Dipendenze Python installate prima della scansione",
       "variables": "Variabili e secret",
       "variablesDesc": "Configurazione che il notebook legge per nome",
       "notebook": "Notebook",
@@ -1406,23 +1426,17 @@
       "orderByDesc": "Colonna per l’ordinamento per data (se vuota, viene individuata automaticamente)",
       "rowsPerPage": "Righe per pagina",
       "rowsPerPageDesc": "Database: dimensione del campione (RANDOM/LATEST) o del batch (ALL). File: righe per pagina del rilevatore.",
-      "hintRandom2": "A ogni esecuzione sceglie un sottoinsieme casuale di elementi",
+      "hintRandom2": "A ogni scansione sceglie un sottoinsieme casuale di elementi",
       "hintLatest2": "Recupera prima gli elementi modificati più di recente",
       "hintAll2": "Scansiona tutti gli elementi: usala con cautela sulle sorgenti di grandi dimensioni"
     },
-    "scanWizard": {
-      "title": "Crea una nuova scansione",
-      "description": "Scegli una sorgente e avvia una scansione reale",
-      "instruction": "Seleziona la sorgente da scansionare. Quelle con una scansione in corso sono bloccate.",
-      "loading": "Caricamento delle sorgenti…",
-      "noSources": "Nessuna sorgente disponibile.",
-      "noSourcesHint": "Prima di creare una scansione, aggiungi una sorgente.",
-      "starting": "Avvio…",
-      "runScan": "Avvia scansione",
-      "selectSource": "Seleziona {{name}}",
-      "fullRescan": "Nuova scansione completa",
-      "fullRescanHint": "Ignora la cache delle scansioni e rielabora ogni asset con ogni rilevatore. Più lenta e costosa: usala quando vuoi ricostruire i risultati da zero."
+    "tabs": {
+      "label": "Sorgenti e scansioni",
+      "sourcesSub": "{{healthy}} senza problemi · {{errors}} con errori · {{running}} in scansione",
+      "scansSub": "{{running}} in corso · {{queued}} in coda · {{failed}} non riuscite"
     },
+    "fullRescan": "Nuova scansione completa",
+    "fullRescanHint": "Ignora la cache della scansione e rielabora ogni asset con tutti i rilevatori. È più lenta e costosa: usala quando vuoi ricostruire i risultati da zero.",
     "purgeFindings": {
       "button": "Elimina i rilevamenti",
       "title": "Eliminare tutti i rilevamenti?",
@@ -1453,7 +1467,25 @@
     },
     "editNoAccessTitle": "Non puoi modificare questa sorgente",
     "editNoAccessDescription": "La configurazione di una sorgente (connessione, campionamento, rilevatori e codice) è visibile solo a chi può modificare le sorgenti.",
-    "editNoAccessBack": "Torna alla sorgente"
+    "editNoAccessBack": "Torna alla sorgente",
+    "engine": {
+      "notScanned": "Esegue codice",
+      "connection": "Connessione",
+      "address": "Indirizzo",
+      "version": "Versione di Spark",
+      "tls": "Cifrata (TLS)",
+      "cluster": "Cluster Databricks",
+      "connectionHidden": "L’indirizzo è visibile a chi può modificare questa sorgente.",
+      "withoutTls": "La connessione non è cifrata: chiunque si trovi sul percorso di rete può leggere le righe inviate a Spark. Senza TLS i token vengono rifiutati.",
+      "workflows": "Workflow eseguiti qui",
+      "noWorkflows": "Ancora nessuno. Scegli questa sorgente in un workflow, alla voce «Ambiente di esecuzione».",
+      "accessTitle": "Chi può eseguire workflow qui",
+      "accessHint": "Il loro codice può leggere le credenziali di accesso di questa sorgente e tutto ciò che il suo account può leggere in Spark. Usa un account di servizio che possa solo eseguire calcoli.",
+      "workflowsHint": "Le tabelle che creano si trovano in Asset. I rilevatori si scelgono per ogni workflow.",
+      "detectors": "Rilevatori e scansioni",
+      "openWorkflow": "Apri il workflow",
+      "runsOn": "Eseguito su {{name}}"
+    }
   },
   "findings": {
     "title": "Rilevamenti",
@@ -1524,7 +1556,7 @@
       "firstDetected": "Prima rilevazione",
       "lastSeen": "Visto l’ultima volta {{relative}}",
       "historyEntries": "Voci della cronologia",
-      "trackedAcrossRuns": "Seguito in più esecuzioni",
+      "trackedAcrossRuns": "Seguito in più scansioni",
       "title": "Dettagli del rilevamento",
       "detectedIssue": "Problema rilevato",
       "uncategorized": "Senza categoria",
@@ -1560,7 +1592,7 @@
       "couldntLoad": "Impossibile caricare il rilevamento.",
       "couldntFetch": "Impossibile recuperare il rilevamento",
       "tryAgain": "Controlla il rilevamento e riprova.",
-      "backToDiscovery": "Torna alla panoramica",
+      "backToDiscovery": "Vai alla dashboard",
       "goBack": "Indietro",
       "loading": "Caricamento dei dettagli del rilevamento…",
       "similarFindings": {
@@ -1712,7 +1744,7 @@
       "statusMixDesc": "Suddivisione degli stati dei rilevamenti di questo asset"
     },
     "searchSeverity": "Cerca priorità…",
-    "noSeveritiesFound": "Nessuna gravità trovata",
+    "noSeveritiesFound": "Nessuna priorità trovata",
     "searchDetectorTypes": "Cerca tipi di rilevatore…",
     "noDetectorTypesFound": "Nessun tipo di rilevatore trovato",
     "searchStatuses": "Cerca stati…",
@@ -1815,7 +1847,7 @@
       "notFound": "Asset non trovato",
       "couldntLoad": "Impossibile caricare l’asset",
       "tryAgain": "Controlla l’asset e riprova.",
-      "backToDiscovery": "Torna alla panoramica",
+      "backToDiscovery": "Vai alla dashboard",
       "goBack": "Indietro",
       "loading": "Caricamento dei dettagli dell’asset…",
       "openSource": "Apri sorgente"
@@ -2018,7 +2050,7 @@
       "stepIdentity": "Identità",
       "stepIdentityDesc": "Nome, chiave e descrizione",
       "stepPatterns": "Pattern",
-      "stepPatternsDesc": "Pattern regex e gravità",
+      "stepPatternsDesc": "Pattern regex e priorità",
       "stepTest": "Test",
       "stepTestDesc": "Prova i pattern su un testo di esempio",
       "identityTitle": "Identità del rilevatore",
@@ -2034,7 +2066,7 @@
       "patternsTitle": "Pattern regex",
       "patternsCount": "{{count}} pattern",
       "noPatternsYet": "Ancora nessun pattern definito",
-      "patternsHint": "Definisci pattern regex con un nome. Ogni pattern cerca le proprie corrispondenze in modo indipendente e produce rilevamenti con la gravità configurata. In produzione si usa la sintassi RE2.",
+      "patternsHint": "Definisci pattern regex con un nome. Ogni pattern cerca le proprie corrispondenze in modo indipendente e produce rilevamenti con la priorità configurata. In produzione si usa la sintassi RE2.",
       "patternName": "Nome del pattern",
       "patternNamePlaceholder": "ad es. id_ordine",
       "patternLabel": "Pattern",
@@ -2175,12 +2207,12 @@
       "removeField": "Rimuovi campo",
       "saving": "Salvataggio…",
       "validationProviderRequired": "Seleziona un provider AI",
-      "budgetTitle": "Budget per esecuzione",
-      "budgetHint": "Quanta parte di un’esecuzione questo rilevatore può consumare in tentativi falliti. Ogni esecuzione lo ferma già dopo un rifiuto che non si risolve riprovando (quota, chiave non valida, fatturazione) o dopo 10 errori consecutivi. Gli asset saltati conservano i loro rilevamenti e vengono rivalutati quando il rilevatore torna a funzionare. Modificare il budget non avvia nuove scansioni.",
+      "budgetTitle": "Budget della scansione",
+      "budgetHint": "Quanta parte di una scansione questo rilevatore può consumare in tentativi falliti. Ogni scansione lo ferma già dopo un rifiuto che non si risolve riprovando (quota, chiave non valida, fatturazione) o dopo 10 errori consecutivi. Gli asset saltati conservano i loro rilevamenti e vengono rivalutati quando il rilevatore torna a funzionare. Modificare il budget non avvia nuove scansioni.",
       "budgetMaxAttempts": "Tentativi per asset",
       "budgetMaxAttemptsPlaceholder": "predefinito del deployment",
       "budgetMaxConsecutiveFailures": "Ferma dopo errori consecutivi",
-      "budgetMaxWallClockSeconds": "Tempo massimo per esecuzione (secondi)",
+      "budgetMaxWallClockSeconds": "Tempo massimo per scansione (secondi)",
       "budgetMaxWallClockSecondsPlaceholder": "nessun limite"
     },
     "decision": {
@@ -2386,8 +2418,8 @@
       "text_classification": {
         "title": "Classificazione del testo",
         "tagline": "Classificatore HuggingFace con fine-tuning",
-        "description": "Esegui qualsiasi modello HuggingFace per la classificazione del testo. Associa le etichette previste ai livelli di gravità. Ideale per rilevare spam, tossicità, sentiment e per classificatori tematici personalizzati.",
-        "tags": "Classificazione, Soglia di confidenza, Mappa delle gravità"
+        "description": "Esegui qualsiasi modello HuggingFace per la classificazione del testo. Associa le etichette previste ai livelli di priorità. Ideale per rilevare spam, tossicità, sentiment e per classificatori tematici personalizzati.",
+        "tags": "Classificazione, Soglia di confidenza, Mappa delle priorità"
       },
       "image_classification": {
         "title": "Classificazione delle immagini",
@@ -2398,8 +2430,8 @@
       "object_detection": {
         "title": "Rilevamento di oggetti",
         "tagline": "Individua ed etichetta gli oggetti nelle immagini",
-        "description": "Esegui sulle immagini qualsiasi modello HuggingFace per il rilevamento di oggetti. I rilevamenti includono riquadri di delimitazione, punteggi di confidenza e una gravità assegnata in base all’etichetta.",
-        "tags": "Riquadri di delimitazione, Etichette degli oggetti, Mappa delle gravità"
+        "description": "Esegui sulle immagini qualsiasi modello HuggingFace per il rilevamento di oggetti. I rilevamenti includono riquadri di delimitazione, punteggi di confidenza e una priorità assegnata in base all’etichetta.",
+        "tags": "Riquadri di delimitazione, Etichette degli oggetti, Mappa delle priorità"
       },
       "tag": {
         "title": "Tag",
@@ -2478,11 +2510,11 @@
       "description": "Descrizione",
       "active": "Attivo",
       "ruleTitle": "Rilevamenti",
-      "severity": "Gravità massima",
+      "severity": "Priorità massima",
       "severityHint": "Un rilevamento può chiedere una gravità inferiore; una richiesta superiore viene ridotta a questo valore e annotata sul rilevamento.",
       "category": "Categoria",
       "needsFindings": "Leggi i rilevamenti di altri rilevatori",
-      "needsFindingsHint": "Rende disponibile asset.findings: ciò che gli altri rilevatori della sorgente hanno trovato in questo asset durante questa esecuzione. I rilevatori in codice non vedono mai i rilevamenti degli altri rilevatori in codice.",
+      "needsFindingsHint": "Rende disponibile asset.findings: ciò che gli altri rilevatori della sorgente hanno trovato in questo asset durante questa scansione. I rilevatori in codice non vedono mai i rilevamenti degli altri rilevatori in codice.",
       "nonDeterministic": "Il risultato non dipende solo dall’asset",
       "nonDeterministicHint": "Attiva l’opzione se la regola legge una lista in tempo reale, l’orologio o la rete. In questo modo la cache delle scansioni non la salta mai.",
       "scopeKinds": "Esegui sui tipi di asset",
@@ -2519,7 +2551,7 @@
       "previewLogs": "Log",
       "colLabel": "Etichetta",
       "colValue": "Valore",
-      "colSeverity": "Gravità",
+      "colSeverity": "Priorità",
       "colLocation": "Posizione",
       "colFields": "Campi",
       "filesTitle": "File",
@@ -2561,17 +2593,18 @@
     "detail": {
       "title": "Dettagli della scansione"
     },
-    "loading": "Caricamento dei grafici delle scansioni…",
-    "runTrend": "Andamento delle esecuzioni",
+    "runTrend": "Andamento delle scansioni",
     "runTrendDescription": "Distribuzione degli stati nel periodo selezionato.",
-    "topSourcesByVolume": "Sorgenti con più esecuzioni",
-    "createScan": "Crea scansione",
+    "topSourcesByVolume": "Sorgenti con più scansioni",
+    "runNotFound": "Scansione non trovata",
+    "viewAllScans": "Vedi tutte le scansioni",
     "runnerAssets": {
       "searchPlaceholder": "Cerca per nome dell’asset o hash…",
       "processingStatus": "Stato dell’elaborazione",
       "searchStatus": "Cerca stato…",
       "noStatusesFound": "Nessuno stato trovato",
-      "noAssets": "Nessun asset elaborato in questa esecuzione",
+      "noSeveritiesFound": "Nessuna priorità trovata",
+      "noAssets": "Nessun asset elaborato in questa scansione",
       "noAssetsHint": "Modifica i filtri o attendi l’inizio dell’elaborazione.",
       "loading": "Caricamento degli asset…",
       "updating": "Aggiornamento…",
@@ -2589,31 +2622,29 @@
         "type": "Tipo",
         "processingStatus": "Stato dell’elaborazione",
         "findingsTotal": "Totale",
-        "findings": "Rilevamenti per gravità",
+        "findings": "Rilevamenti per priorità",
         "byDetector": "Per rilevatore",
         "completed": "Completato"
       }
     },
-    "runFailed": "Esecuzione non riuscita",
-    "runWarning": "Esecuzione completata con copertura incompleta",
-    "totalRuns": "Esecuzioni totali",
+    "runFailed": "Scansione non riuscita",
+    "runWarning": "Scansione completata con copertura incompleta",
     "running": "In corso",
     "queued": "In coda",
     "completed": "Completata",
     "warning": "Avviso",
     "failed": "Non riuscita",
-    "noRuns": "Nessuna esecuzione da visualizzare",
-    "noRunsHint": "Usa i filtri qui sotto per trovare le esecuzioni o avvia una nuova scansione.",
     "starting": "Avvio…",
     "runningLabel": "In esecuzione…",
-    "runAgain": "Esegui di nuovo",
+    "runAgain": "Riavvia scansione",
     "stopping": "Interruzione…",
     "stop": "Interrompi",
-    "stopSuccess": "Esecuzione interrotta",
-    "sourceUnavailable": "La sorgente non è disponibile per questa esecuzione",
-    "newRunStarted": "Nuova esecuzione avviata",
-    "failedToStop": "Impossibile interrompere l’esecuzione",
-    "failedToStart": "Impossibile avviare una nuova esecuzione",
+    "stopSuccess": "Scansione interrotta",
+    "sourceUnavailable": "La sorgente non è disponibile per questa scansione",
+    "newRunStarted": "Nuova scansione avviata",
+    "failedToStop": "Impossibile interrompere la scansione",
+    "failedToStart": "Impossibile avviare una nuova scansione",
+    "failedToLoadCharts": "Impossibile caricare i grafici della scansione",
     "updatingCharts": "Aggiornamento dei grafici…",
     "windowDays": {
       "7days": "7 giorni",
@@ -2628,8 +2659,8 @@
       "resolved": "Risolti"
     },
     "runProgress": {
-      "title": "Avanzamento dell’esecuzione",
-      "description": "Stato di elaborazione degli asset in questa esecuzione",
+      "title": "Avanzamento della scansione",
+      "description": "Stato di elaborazione degli asset in questa scansione",
       "durationSoFar": "Durata finora: {{duration}}",
       "processed": "Elaborati",
       "processing": "In elaborazione",
@@ -2641,7 +2672,7 @@
       "complete": "{{percent}}% completato"
     },
     "runTimeline": {
-      "title": "Cronologia dell’esecuzione",
+      "title": "Cronologia della scansione",
       "description": "Date e ore dell’esecuzione",
       "triggered": "Richiesta",
       "started": "Avviata",
@@ -2652,7 +2683,7 @@
     },
     "assetDelta": {
       "title": "Variazioni degli asset",
-      "description": "Modifiche prodotte da questa esecuzione",
+      "description": "Modifiche prodotte da questa scansione",
       "created": "Creati",
       "updated": "Aggiornati",
       "unchanged": "Invariati",
@@ -2670,18 +2701,18 @@
       "zeroFrames": "Da {{count}} video non è stato decodificato alcun fotogramma, quindi l’OCR visivo non ha esaminato nessun contenuto.",
       "failed": "Per {{count}} asset si è verificato un altro errore nell’estrazione del testo.",
       "outOfScope": "{{count}} asset sono stati conservati perché l’ambito della scansione è cambiato; la loro assenza non è stata considerata un’eliminazione.",
-      "relationshipsFailed": "{{count}} passaggi di ricerca delle relazioni non sono riusciti nel connettore, quindi il lineage di questa esecuzione è incompleto.",
+      "relationshipsFailed": "{{count}} passaggi di ricerca delle relazioni non sono riusciti nel connettore, quindi il lineage di questa scansione è incompleto.",
       "relationshipsLost": "{{count}} relazioni sono state create ma non è stato possibile inviarle."
     },
     "sourceContext": {
       "title": "Contesto della sorgente",
       "openSource": "Apri sorgente"
     },
-    "sourceRun": "Esecuzione di {{source}}",
+    "sourceRun": "Scansione di {{source}}",
     "degraded": {
-      "title": "Rilevatori disattivati durante questa esecuzione",
+      "title": "Rilevatori disattivati durante questa scansione",
       "item": "ha saltato {{skipped}} asset perché {{cause}}.",
-      "retryNote": "Gli asset saltati conservano i rilevamenti esistenti e vengono rivalutati alla prossima esecuzione.",
+      "retryNote": "Gli asset saltati conservano i rilevamenti esistenti e vengono rivalutati alla prossima scansione.",
       "cause": {
         "provider_refused": "il provider AI ha rifiutato la richiesta (quota, chiave o fatturazione)",
         "consecutive_failures": "ha avuto troppi errori consecutivi",
@@ -2700,7 +2731,7 @@
     "markAllRead": "Segna tutte come lette",
     "markRead": "Letta",
     "allTypes": "Tutti i tipi",
-    "allSeverities": "Tutte le gravità",
+    "allSeverities": "Tutte le priorità",
     "perPage": "{{count}} / pagina",
     "syncing": "Sincronizzazione…",
     "signal": "Segnale",
@@ -2749,11 +2780,11 @@
     "AGENT": "Agente"
   },
   "runners": {
-    "search": "Cerca esecuzioni, sorgenti, origine, stato",
+    "search": "Cerca scansioni, sorgenti, avvio, stato",
     "triggerType": "Tipo di avvio",
-    "noRuns": "Nessuna esecuzione trovata",
+    "noRuns": "Nessuna scansione trovata",
     "noRunsHint": "Modifica i filtri per ampliare la ricerca.",
-    "loading": "Caricamento delle esecuzioni…",
+    "loading": "Caricamento delle scansioni…",
     "scheduler": "Pianificatore",
     "columns": {
       "triggered": "Avviata il",
@@ -2774,7 +2805,7 @@
       "selectAllAria": "Seleziona tutte le scansioni che corrispondono ai filtri attuali",
       "selectRowAria": "Seleziona la scansione {{id}}",
       "stopSelected": "Interrompi selezionate",
-      "rerunSelected": "Riavvia selezionate",
+      "rerunSelected": "Riavvia scansioni selezionate",
       "deleteSelected": "Elimina selezionate",
       "skipped": "Impossibile elaborare {{count}} scansioni"
     },
@@ -2792,7 +2823,7 @@
       "cannotUndo": "L’operazione non può essere annullata.",
       "matchingFilters": "Verranno eliminate tutte le {{count}} scansioni che corrispondono ai filtri attuali.",
       "permanentTitle": "Rimozione definitiva",
-      "permanentBody": "Se elimini le scansioni, vengono rimossi i dati delle esecuzioni e i log salvati. Gli asset e i rilevamenti che hanno prodotto restano intatti.",
+      "permanentBody": "Se elimini le scansioni, vengono rimossi i loro dati e i log salvati. Gli asset e i rilevamenti che hanno prodotto restano intatti.",
       "deleted": "{{count}} scansioni eliminate",
       "failed": "Impossibile eliminare le scansioni"
     },
@@ -2833,7 +2864,7 @@
     },
     "logs": {
       "title": "Log",
-      "description": "Log dell’esecuzione elaborati, con il livello di ogni voce",
+      "description": "Log della scansione elaborati, con il livello di ogni voce",
       "search": "Cerca nei messaggi",
       "allLevels": "Tutti i livelli",
       "searchLevels": "Cerca livelli…",
@@ -2849,14 +2880,14 @@
       "loadMore": "Carica altro",
       "streamingLive": "Streaming in tempo reale…",
       "autoRefreshEnabled": "Ricerca di nuovi log…",
-      "runnerCompleted": "Esecuzione completata",
+      "runnerCompleted": "Scansione completata",
       "copyRow": "Copia riga",
       "downloaded": "Log visibili scaricati",
       "downloadedCount": "{{count}} voci di log scaricate",
       "noLogsDownload": "Nessun log da scaricare",
       "loadedEntries": "caricate",
       "noStorageWarningTitle": "Salvataggio dei log non disponibile",
-      "noStorageWarningBody": "In questa istanza non è configurato uno storage a oggetti (S3). I log della scansione sono visibili in tempo reale durante l’esecuzione, ma non vengono conservati al termine: se ricarichi la pagina, il log sarà vuoto. Per salvare i log in modo permanente, configura un provider compatibile con S3 per il tuo deployment."
+      "noStorageWarningBody": "In questa istanza non è configurato uno storage a oggetti (S3). I log della scansione sono visibili in tempo reale mentre è in corso, ma non vengono conservati al termine: se ricarichi la pagina, il log sarà vuoto. Per salvare i log in modo permanente, configura un provider compatibile con S3 per il tuo deployment."
     }
   },
   "cases": {
@@ -2871,13 +2902,6 @@
     "detail": {
       "notFound": "Caso non trovato o non hai accesso per visualizzarlo.",
       "backToCases": "Torna ai casi"
-    },
-    "columns": {
-      "title": "Titolo",
-      "status": "Stato",
-      "severity": "Priorità",
-      "inquiries": "Monitoraggi",
-      "updated": "Aggiornato"
     },
     "statusLabels": {
       "OPEN": "Aperto",
@@ -3463,8 +3487,8 @@
     "assignmentSaved": "Assegnazione del provider AI salvata",
     "useForAssistant": "Usa per l’AI nell’app",
     "useForAssistantDesc": "Assegna questo provider alla chat del canvas e ai suggerimenti AI nell’app.",
-    "useForHarness": "Predefinito per gli agenti automatici",
-    "useForHarnessDesc": "Usato dagli agenti automatici, a meno che un agente non selezioni un modello specifico.",
+    "useForHarness": "Predefinito per gli agenti automatizzati",
+    "useForHarnessDesc": "Usato dagli agenti automatizzati, a meno che un agente non selezioni un modello specifico.",
     "assistantRole": "AI nell’app",
     "harnessRole": "Agenti",
     "assistantBadge": "AI nell’app",
@@ -3499,7 +3523,7 @@
     "cachedInputCost": "USD per 1 mln di token di input in cache",
     "cachedInputCostPlaceholder": "ad es. 0.30",
     "cachedInputCostDesc": "Tariffa scontata che l’endpoint applica ai token di input serviti dalla sua cache dei prompt. Lascia vuoto per calcolare i token in cache alla tariffa di input piena.",
-    "tokenCostsDesc": "Usato per stimare i costi delle esecuzioni degli agenti automatici e per il riepilogo dei consumi."
+    "tokenCostsDesc": "Usato per stimare i costi delle esecuzioni degli agenti automatizzati e per il riepilogo dei consumi."
   },
   "csvExport": {
     "title": "Esporta in CSV",
@@ -3942,7 +3966,7 @@
   },
   "breadcrumb": {
     "home": "Home",
-    "run": "Esecuzione {{id}}",
+    "run": "Scansione {{id}}",
     "source": "Sorgente {{id}}",
     "asset": "Asset {{id}}",
     "finding": "Rilevamento {{id}}",
@@ -3951,21 +3975,20 @@
     "findings": "Rilevamenti",
     "scans": "Scansioni",
     "sources": "Sorgenti",
-    "assets": "Scopri gli asset",
+    "assets": "Asset",
     "notifications": "Notifiche",
     "settings": "Impostazioni",
     "detectors": "Rilevatori personalizzati",
-    "aiProviders": "Provider AI",
     "newProvider": "Nuovo provider",
     "edit": "Modifica",
     "evidence": "Evidenze",
     "add": "Aggiungi",
     "new": "Nuovo",
     "cases": "Casi",
-    "investigation": "Indagine",
     "showPath": "Mostra il percorso completo",
     "dataProducts": "Data product",
-    "build": "Progetta"
+    "build": "Progetta",
+    "workflows": "Workflow"
   },
   "investigations": {
     "page": {
@@ -3983,7 +4006,7 @@
       "conclusionRequired": "per chiudere serve una conclusione",
       "noInquiryLinked": "Nessun monitoraggio collegato: le evidenze si aggiungono manualmente. Collegane uno qui sotto per importarne le corrispondenze come evidenze.",
       "archived": "archiviato",
-      "editInquiryQuery": "Modifica la query del monitoraggio",
+      "editInquiryQuery": "Modifica monitoraggio",
       "unlinkInquiry": "Scollega monitoraggio",
       "unlinkInquiryTitle": "Scollegare «{{title}}»?",
       "unlinkInquiryDesc": "Il monitoraggio e le evidenze già importate vengono conservati: viene rimosso solo il collegamento a questo caso.",
@@ -4022,15 +4045,15 @@
     },
     "inquiryDetail": {
       "loading": "Caricamento del monitoraggio…",
-      "editQuery": "Modifica query",
+      "editQuery": "Modifica monitoraggio",
       "rescan": "Ripeti scansione",
       "archive": "Archivia",
       "deleteTitle": "Eliminare questo monitoraggio?",
-      "deleteDesc": "La query salvata e la cronologia delle sue corrispondenze vengono rimosse. Le evidenze già importate nei casi vengono conservate.",
+      "deleteDesc": "Il monitoraggio e la cronologia delle sue corrispondenze vengono rimossi. Le evidenze già importate nei casi vengono conservate.",
       "casesDriven": "Casi alimentati da questo monitoraggio",
       "openNewCase": "Apri un nuovo caso",
       "matchesLiveDesc": "Le corrispondenze vengono calcolate in tempo reale e non sono ancora evidenze. Apri un caso per avviare un’indagine e conservare uno snapshot di ciò che selezioni.",
-      "thisQueryLands": "Questa query raccoglie rilevamenti da",
+      "thisQueryLands": "Questo monitoraggio raccoglie rilevamenti da",
       "allSources": "tutte le sorgenti",
       "anyFindingType": "qualsiasi tipo di rilevamento",
       "valueIs": "con valore",
@@ -4044,7 +4067,9 @@
       "addedToCase": "{{count}} rilevamenti aggiunti al caso",
       "failedToAddToCase": "Impossibile aggiungere al caso",
       "archived": "Monitoraggio archiviato",
-      "deleted": "Monitoraggio eliminato"
+      "deleted": "Monitoraggio eliminato",
+      "failedToLoadInquiries": "Impossibile caricare i monitoraggi",
+      "failedToLoadMatches": "Impossibile caricare le corrispondenze del monitoraggio"
     },
     "matchState": {
       "new": "Nuova",
@@ -4054,14 +4079,14 @@
       "ongoingTooltip": "Già presente prima dell’ultima scansione.",
       "goneTooltip": "L’ultima scansione non la trova più. Risponde ancora alla domanda, ma l’evidenza non c’è più.",
       "goneReason": "Perché non c’è più: {{reason}}",
-      "lastRun": "Rispetto all’esecuzione avviata {{when}}",
+      "lastRun": "Rispetto alla scansione avviata {{when}}",
       "neverRun": "Nessuna delle sorgenti incluse ha ancora completato una scansione"
     },
     "matchesPanel": {
       "search": "Cerca corrispondenze: rilevamento, asset, contenuto…",
-      "severity": "Gravità",
-      "searchSeverities": "Cerca gravità…",
-      "noSeverities": "Nessuna gravità trovata",
+      "severity": "Priorità",
+      "searchSeverities": "Cerca priorità…",
+      "noSeverities": "Nessuna priorità trovata",
       "loading": "Caricamento delle corrispondenze…",
       "updating": "Aggiornamento…",
       "empty": "0 corrispondenze",
@@ -4073,7 +4098,7 @@
     },
     "inquiryTimeline": {
       "title": "Cronologia",
-      "desc": "Cosa ha fatto questo monitoraggio e cosa gli ha portato ogni scansione. Le indicazioni in tempo reale «Nuova» e «Scomparsa» scadono alla successiva esecuzione della sorgente; questa cronologia no.",
+      "desc": "Cosa ha fatto questo monitoraggio e cosa gli ha portato ogni scansione. Le indicazioni in tempo reale «Nuova» e «Scomparsa» scadono alla successiva scansione della sorgente; questa cronologia no.",
       "empty": "Per questo monitoraggio non è ancora successo nulla.",
       "loadMore": "Carica altro",
       "loading": "Caricamento della cronologia…",
@@ -4125,19 +4150,49 @@
       "matchCount": "({{count}} corrispondenze)",
       "inquiryDrivesMany": "Un monitoraggio può alimentare più casi contemporaneamente.",
       "openCase": "Apri caso",
+      "emptyStartDesc": "Questo caso parte vuoto. Seleziona i monitoraggi a sinistra per importarne le corrispondenze come prime evidenze, oppure aggiungi le evidenze in seguito, direttamente dal workspace del caso.",
       "selectionDesc": "Le corrispondenze selezionate vengono copiate nel caso come evidenze: il caso conserva il proprio snapshot e puoi importare in qualsiasi momento quelle più recenti.",
       "caseOpened": "Caso aperto",
       "caseOpenedWithFindings": "Caso aperto: {{count}} rilevamenti aggiunti come evidenze",
       "pullFailed": "Caso aperto, ma non è stato possibile importare alcune evidenze: ripeti l’importazione dal caso.",
       "failedToOpenCase": "Impossibile aprire il caso",
       "titleRequired": "Dai un titolo al caso",
-      "failedToLoadInquiries": "Impossibile caricare i monitoraggi"
+      "failedToLoadInquiries": "Impossibile caricare i monitoraggi",
+      "failedToLoadMatches": "Impossibile caricare le corrispondenze del monitoraggio"
+    },
+    "autopilot": {
+      "memory": {
+        "openInquiry": "Apri monitoraggio"
+      },
+      "activity": {
+        "agentInquiry": "Agente dei monitoraggi",
+        "actions": {
+          "CREATE_INQUIRY": "Crea monitoraggio",
+          "UPDATE_INQUIRY": "Aggiorna monitoraggio",
+          "ENRICH_INQUIRY_MATCHERS": "Amplia i filtri del monitoraggio",
+          "LINK_INQUIRY": "Collega monitoraggio"
+        }
+      },
+      "runDialog": {
+        "descGeneral": "Esamina tutti i rilevamenti aperti, non solo quelli nuovi, e gestisce monitoraggi e casi. Gli elementi impostati su «Solo osservare» non vengono mai toccati.",
+        "placeholderGeneral": "ad es. Crea un monitoraggio per le credenziali di database esposte, se ce ne sono…",
+        "agentInquiryOnly": "Solo agente dei monitoraggi",
+        "agents": {
+          "inquiry": {
+            "label": "Monitoraggio",
+            "desc": "Esamina i rilevamenti aperti e tiene aggiornati i monitoraggi."
+          },
+          "case": {
+            "desc": "Crea e arricchisce i casi di indagine a partire dai monitoraggi con nuove corrispondenze."
+          }
+        }
+      }
     },
     "inquiryForm": {
       "navLabel": "Passaggi del monitoraggio",
       "createTitle": "Nuovo monitoraggio",
       "editTitle": "Modifica monitoraggio",
-      "createDescription": "Un monitoraggio è una query salvata. I rilevamenti corrispondenti vengono seguiti, così puoi importarli in un caso. Regola i filtri e guarda in anteprima le corrispondenze attuali prima di salvare.",
+      "createDescription": "Un monitoraggio è una domanda salvata. I rilevamenti corrispondenti vengono seguiti, così puoi importarli in un caso. Regola i filtri e guarda in anteprima le corrispondenze attuali prima di salvare.",
       "editDescription": "Aggiorna la query salvata. Se modifichi i filtri, le corrispondenze vengono ricalcolate.",
       "stepDefine": "Definizione",
       "stepDefineDesc": "Dai un nome alla domanda che ti poni.",
@@ -4580,7 +4635,7 @@
         "donut": "Anello di colori: i rilevamenti dell’asset sono compressi; ▸n li mostra",
         "inCase": "Anello lime: l’asset è nel caso",
         "neighbour": "Nessun anello: collegato alle evidenze, ma non nel caso; + lo aggiunge",
-        "finding": "Cerchio piccolo: un rilevamento; il colore indica la gravità, le lettere il rilevatore",
+        "finding": "Cerchio piccolo: un rilevamento; il colore indica la priorità, le lettere il rilevatore",
         "more": "+n: rilevamenti dell’asset non ancora nel caso",
         "relation": "Ogni linea riporta come sono in relazione due elementi"
       }
@@ -5277,6 +5332,24 @@
     }
   },
   "harness": {
+    "agents": {
+      "chain": {
+        "why": {
+          "case": "L’agente dei casi legge i monitoraggi che l’agente dei monitoraggi ha appena creato o ampliato."
+        }
+      },
+      "gate": {
+        "matchingHint": "Attendi che si svuoti la coda delle corrispondenze dei monitoraggi."
+      }
+    },
+    "config": {
+      "agents": {
+        "inquiry": {
+          "name": "Agente dei monitoraggi",
+          "desc": "Crea e arricchisce i monitoraggi a partire dai nuovi rilevamenti."
+        }
+      }
+    },
     "embedding": {
       "heading": "Embedding",
       "desc": "Gli embedding trasformano il testo delle evidenze in vettori, così Classifyre può trovare quasi duplicati, valutare l’importanza e rispondere alla ricerca semantica. Tutto ciò che vedi qui vale solo per questo workspace.",
@@ -5391,6 +5464,14 @@
       "confirmProceed": "Elimina e ricrea",
       "confirmCancel": "Annulla",
       "disabledNotice": "Gli embedding sono disattivati per questo workspace, quindi il ranking per importanza, i gruppi di testi quasi duplicati e la ricerca semantica non sono disponibili. Riattivali in Impostazioni → Pulizia."
+    },
+    "kinds": {
+      "INQUIRY": "Monitoraggio"
+    },
+    "supervisor": {
+      "capabilities": {
+        "investigations": "Monitoraggi e casi"
+      }
     }
   },
   "graphExplorer": {
@@ -5459,6 +5540,7 @@
     "SANDBOX": "Sandbox",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -5475,8 +5557,13 @@
     "duplicateCell": "Duplica cella",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
+    "running": "In esecuzione",
+    "queued": "In coda",
+    "idle": "Non ancora eseguita",
     "succeeded": "Completata in {{duration}}",
     "failed": "Non riuscita",
+    "cancelled": "Interrotta",
+    "timedOut": "Tempo scaduto",
     "saving": "Salvataggio…",
     "saved": "Salvato",
     "unsaved": "Modifiche non salvate",
@@ -5504,6 +5591,7 @@
       "enrichment": "Arricchimento"
     },
     "exportPython": "Scarica workflow.py",
+    "replayNote": "Quando esegui una cella vengono eseguite anche quelle sopra, in un processo nuovo. Tra un’esecuzione e l’altra non resta nulla in memoria.",
     "sideEffectWarning": "Vengono rieseguite anche le celle sopra quella che avvii. Non mettere in un notebook nulla che invii, scriva o elimini dati.",
     "contract": {
       "title": "Questo notebook non è ancora un connettore completo",
@@ -5576,6 +5664,43 @@
       "button": "Modelli",
       "hint": "Aggiunge le celle del modello sotto le tue. Non viene sostituito nulla.",
       "failed": "Impossibile caricare i modelli."
+    },
+    "output": "Output",
+    "done": "Completata",
+    "stale": "precedente all’ultima modifica di questa cella",
+    "emptyCell": "Cella vuota",
+    "cellLabel": "Cella {{index}}: {{title}}",
+    "changedBy": "Modificata da {{name}}",
+    "runCellHint": "Esegui questa cella e quelle sopra (Maiusc+Invio)",
+    "showCode": "Mostra codice",
+    "hideCode": "Nascondi codice",
+    "showAllCode": "Mostra tutto il codice",
+    "hideAllCode": "Nascondi tutto il codice",
+    "deleted": "Cella eliminata",
+    "undo": "Annulla",
+    "outline": "In questo notebook",
+    "keys": {
+      "button": "Scorciatoie da tastiera",
+      "title": "Scorciatoie da tastiera",
+      "hint": "Le lettere agiscono sulla cella selezionata. Premi Esc per smettere di scrivere e selezionare la cella.",
+      "always": "Mentre scrivi",
+      "selected": "Con una cella selezionata",
+      "run": "Esegui",
+      "runNext": "Esegui e vai alla cella successiva",
+      "runInsert": "Esegui e aggiungi una cella sotto",
+      "save": "Salva",
+      "leave": "Seleziona la cella",
+      "edit": "Scrivi nella cella",
+      "move": "Vai alla cella sopra o sotto",
+      "moveCell": "Sposta la cella su o giù",
+      "above": "Aggiungi una cella sopra",
+      "below": "Aggiungi una cella sotto",
+      "delete": "Elimina la cella",
+      "undo": "Annulla l’eliminazione",
+      "markdown": "Trasforma in Markdown",
+      "code": "Trasforma in codice",
+      "output": "Mostra o nascondi l’output",
+      "help": "Mostra questo elenco"
     }
   },
   "augmentation": {
@@ -5730,22 +5855,22 @@
       "ogDescription": "SQL standard sulle tabelle che puoi leggere, in join tra sorgenti diverse."
     },
     "findings": {
-      "title": "Rilevamenti: triage per gravità, sorgente e rilevatore",
-      "description": "Tutto il triage in un unico posto: filtra per gravità, stato, confidenza, sorgente e rilevatore. Segui dati personali, secret, problemi di sicurezza e rilevamenti personalizzati dall’apertura alla risoluzione, scansione dopo scansione.",
+      "title": "Rilevamenti: triage per priorità, sorgente e rilevatore",
+      "description": "Tutto il triage in un unico posto: filtra per priorità, stato, confidenza, sorgente e rilevatore. Segui dati personali, secret, problemi di sicurezza e rilevamenti personalizzati dall’apertura alla risoluzione, scansione dopo scansione.",
       "ogTitle": "Rilevamenti: triage di ogni segnalazione | Classifyre",
-      "ogDescription": "Filtra per gravità, stato e sorgente: rivedi contenuto trovato, segnali e cronologia di ogni rilevamento su dati personali, secret e sicurezza."
+      "ogDescription": "Filtra per priorità, stato e sorgente: rivedi contenuto trovato, segnali e cronologia di ogni rilevamento su dati personali, secret e sicurezza."
     },
     "findingDetail": {
       "title": "Dettagli del rilevamento: evidenze, rischio e cronologia",
-      "description": "Esamina un singolo rilevamento con contenuto trovato, segnali, posizione, confidenza e cronologia degli stati. Modifica la gravità, aggiungi note di triage e segui ogni passaggio, dalla prima rilevazione alla risoluzione.",
+      "description": "Esamina un singolo rilevamento con contenuto trovato, segnali, posizione, confidenza e cronologia degli stati. Modifica la priorità, aggiungi note di triage e segui ogni passaggio, dalla prima rilevazione alla risoluzione.",
       "ogTitle": "Dettagli del rilevamento: evidenze e cronologia | Classifyre",
-      "ogDescription": "Contenuto trovato, segnali, posizione e cronologia completa degli stati di un rilevamento: valuta la gravità e segui ogni revisione.",
+      "ogDescription": "Contenuto trovato, segnali, posizione e cronologia completa degli stati di un rilevamento: modifica la priorità e segui ogni revisione.",
       "titleWithEntity": "{{name}}: dettagli del rilevamento",
       "descriptionWithEntity": "{{name}}: contenuto trovato, segnali e cronologia completa del triage di questo rilevamento."
     },
     "assets": {
       "title": "Asset: tutti i documenti e i contenuti acquisiti",
-      "description": "Sfoglia tutti gli asset acquisiti dalle sorgenti collegate. Cerca per sorgente, rilevatore e gravità, guarda i rilevamenti principali di ogni asset e apri copertura del testo e distribuzione degli stati.",
+      "description": "Sfoglia tutti gli asset acquisiti dalle sorgenti collegate. Cerca per sorgente, rilevatore e priorità, guarda i rilevamenti principali di ogni asset e apri copertura del testo e distribuzione degli stati.",
       "ogTitle": "Asset: tutti i documenti acquisiti | Classifyre",
       "ogDescription": "Ogni documento, pagina e riga acquisiti da Confluence, Jira, SharePoint e altri sistemi, con copertura dei rilevatori e ripartizione dei rilevamenti."
     },
@@ -5759,7 +5884,7 @@
     },
     "sources": {
       "title": "Sorgenti: connettori collegati e stato di salute",
-      "description": "Gestisci tutte le sorgenti collegate: Confluence, Jira, SharePoint, database, file share e sandbox. Tieni d’occhio stato di salute, ultima esecuzione, pianificazione e campionamento.",
+      "description": "Gestisci tutte le sorgenti collegate: Confluence, Jira, SharePoint, database, file share e sandbox. Tieni d’occhio stato di salute, risultati dell’ultima scansione, pianificazione e campionamento.",
       "ogTitle": "Sorgenti: connettori collegati | Classifyre",
       "ogDescription": "Collega e monitora Confluence, Jira, SharePoint, database e altro: stato di salute, ultima scansione e pianificazione di ogni sorgente."
     },
@@ -5770,24 +5895,18 @@
       "ogDescription": "Configurazione guidata della sorgente: credenziali, campionamento, rilevatori e test della connessione dal vivo."
     },
     "sourceDetail": {
-      "title": "Dettagli della sorgente: salute, pianificazione, esecuzioni",
-      "description": "Il quadro operativo di una sorgente: stato e durata dell’ultima scansione, pianificazione, configurazione richiesta, rilevatori attivi e le ultime tre esecuzioni con rilevamenti e variazione degli asset.",
-      "ogTitle": "Dettagli della sorgente: salute ed esecuzioni | Classifyre",
-      "ogDescription": "Stato di salute, pianificazione, copertura dei rilevatori ed esito delle ultime esecuzioni di una sorgente collegata.",
+      "title": "Dettagli della sorgente: salute, pianificazione, scansioni",
+      "description": "Il quadro operativo di una sorgente: stato e durata dell’ultima scansione, pianificazione, configurazione richiesta, rilevatori attivi e le ultime tre scansioni con rilevamenti e variazione degli asset.",
+      "ogTitle": "Dettagli della sorgente: salute e scansioni recenti | Classifyre",
+      "ogDescription": "Stato di salute, pianificazione, copertura dei rilevatori ed esito delle ultime scansioni di una sorgente collegata.",
       "titleWithEntity": "{{name}}: dettagli della sorgente",
-      "descriptionWithEntity": "{{name}}: stato di salute, pianificazione, copertura dei rilevatori ed esecuzioni più recenti."
+      "descriptionWithEntity": "{{name}}: stato di salute, pianificazione, copertura dei rilevatori e scansioni più recenti."
     },
     "sourceEdit": {
       "title": "Modifica sorgente: connessione e rilevatori",
       "description": "Aggiorna connessione, campionamento, pianificazione e soglie dei rilevatori di questa sorgente. Prova, salva e ripeti la scansione senza ricrearla.",
       "ogTitle": "Modifica sorgente: connessione e rilevatori | Classifyre",
       "ogDescription": "Modifica credenziali, campionamento e configurazione dei rilevatori di una sorgente esistente."
-    },
-    "scans": {
-      "title": "Scansioni: cronologia, stato e durata",
-      "description": "Tutte le scansioni di tutte le sorgenti, per avvio, stato e durata. Segui quelle in attesa, in esecuzione, completate e non riuscite e apri ogni esecuzione per vedere log, asset e rilevamenti.",
-      "ogTitle": "Scansioni: cronologia e stato | Classifyre",
-      "ogDescription": "Tutte le scansioni per avvio e stato: durata, numero di asset e rilevamenti per ogni sorgente."
     },
     "scanDetail": {
       "title": "Dettagli della scansione: avanzamento e asset",
@@ -5805,9 +5924,9 @@
     },
     "detectorNew": {
       "title": "Nuovo rilevatore: regole, classificatore o entità",
-      "description": "Crea un rilevatore personalizzato riutilizzabile con pattern regex, classificazione del testo o estrazione di entità. Definisci pattern, etichette, gravità e test senza codice e usalo su qualsiasi sorgente.",
+      "description": "Crea un rilevatore personalizzato riutilizzabile con pattern regex, classificazione del testo o estrazione di entità. Definisci pattern, etichette, priorità e test senza codice e usalo su qualsiasi sorgente.",
       "ogTitle": "Nuovo rilevatore: crea il tuo | Classifyre",
-      "ogDescription": "Parti da un modello o da zero: rilevatore regex, classificatore o di entità GLiNER, con test e associazione delle gravità."
+      "ogDescription": "Parti da un modello o da zero: rilevatore regex, classificatore o di entità GLiNER, con test e associazione delle priorità."
     },
     "detectorDetail": {
       "title": "Dettagli del rilevatore: configurazione e addestramento",
@@ -5816,6 +5935,12 @@
       "ogDescription": "Identità, validazione, impostazioni del modello e cronologia degli addestramenti di un rilevatore personalizzato.",
       "titleWithEntity": "{{name}}: dettagli del rilevatore",
       "descriptionWithEntity": "{{name}}: configurazione, cronologia degli addestramenti e scenari di test."
+    },
+    "investigations": {
+      "title": "Indagini: casi, monitoraggi e Autopilot AI",
+      "description": "Conduci indagini in cui i rilevamenti diventano risposte: i monitoraggi cercano corrispondenze, le impronte collegano i duplicati tra sistemi e i casi raccolgono evidenze, ipotesi e una conclusione, con o senza l’Autopilot AI.",
+      "ogTitle": "Indagini: casi e monitoraggi | Classifyre",
+      "ogDescription": "Monitoraggi che cercano corrispondenze, impronte dei duplicati e casi fondati su evidenze, con l’Autopilot o a mano."
     },
     "caseDetail": {
       "title": "Dettagli del caso: evidenze, ipotesi e cronologia",
@@ -5826,24 +5951,24 @@
       "descriptionWithEntity": "{{name}}: grafo delle evidenze, ipotesi, monitoraggi collegati e cronologia delle attività."
     },
     "inquiryDetail": {
-      "title": "Dettagli del monitoraggio: query, corrispondenze e casi",
-      "description": "Un monitoraggio salvato che tiene d’occhio tutti i rilevamenti corrispondenti ai suoi filtri. Rivedi le corrispondenze attuali, guarda i casi che alimenta, cercane di nuove e aggiungi i rilevamenti a un caso come evidenze.",
+      "title": "Dettagli del monitoraggio: domanda, corrispondenze e casi",
+      "description": "Una domanda salvata che segue tutti i rilevamenti corrispondenti ai suoi filtri. Rivedi le corrispondenze attuali, guarda i casi che alimenta, cercane di nuove e aggiungi i rilevamenti a un caso come evidenze.",
       "ogTitle": "Dettagli del monitoraggio: corrispondenze e casi | Classifyre",
       "ogDescription": "Le corrispondenze attuali di una query salvata sui rilevamenti, i casi che alimenta e le evidenze da aggiungere con un clic.",
       "titleWithEntity": "{{name}}: dettagli del monitoraggio",
       "descriptionWithEntity": "{{name}}: corrispondenze attuali di questa query salvata e casi che alimenta."
     },
     "inquiryNew": {
-      "title": "Nuovo monitoraggio: salva una query sui rilevamenti",
-      "description": "Crea un monitoraggio salvato che tiene d’occhio tutti i futuri rilevamenti corrispondenti ai suoi filtri: per sorgente, rilevatore, tipo e valore. Controlla le corrispondenze attuali prima di salvare.",
-      "ogTitle": "Nuovo monitoraggio: query sui rilevamenti | Classifyre",
+      "title": "Nuovo monitoraggio: salva una domanda sui rilevamenti",
+      "description": "Crea un monitoraggio che segue tutti i futuri rilevamenti corrispondenti ai suoi filtri: per sorgente, rilevatore, tipo e valore. Controlla le corrispondenze attuali prima di salvare.",
+      "ogTitle": "Nuovo monitoraggio: una domanda salvata | Classifyre",
       "ogDescription": "Definisci una domanda che continua a dare risposte: filtri, anteprima e creazione di un caso con un clic."
     },
     "caseNew": {
       "title": "Apri un caso: raccogli evidenze e ipotesi",
-      "description": "Apri un nuovo caso di indagine. Aggiungi titolo, descrizione, gravità e i monitoraggi che lo alimentano: usa le loro corrispondenze attuali come prime evidenze oppure parti da un caso vuoto e allega i rilevamenti in seguito.",
+      "description": "Apri un nuovo caso di indagine. Aggiungi titolo, descrizione, priorità e i monitoraggi che lo alimentano: usa le loro corrispondenze attuali come prime evidenze oppure parti da un caso vuoto e allega i rilevamenti in seguito.",
       "ogTitle": "Apri un caso: nuova indagine | Classifyre",
-      "ogDescription": "Titolo, gravità, monitoraggi ed evidenze: avvia un nuovo caso di indagine."
+      "ogDescription": "Titolo, priorità, monitoraggi ed evidenze: avvia un nuovo caso di indagine."
     },
     "cases": {
       "title": "Casi: indagini e monitoraggi",
@@ -5859,7 +5984,7 @@
     },
     "notifications": {
       "title": "Notifiche: avvisi e segnali di sistema",
-      "description": "Tutte le notifiche su scansioni, rilevamenti, sorgenti ed eventi di sistema, filtrate per tipo e gravità. Contrassegnale come importanti o già lette e non perdere i segnali critici.",
+      "description": "Tutte le notifiche su scansioni, rilevamenti, sorgenti ed eventi di sistema, filtrate per tipo e priorità. Contrassegnale come importanti o già lette e non perdere i segnali critici.",
       "ogTitle": "Notifiche: avvisi e segnali | Classifyre",
       "ogDescription": "Notifiche su scansioni, rilevamenti, sorgenti e sistema: importanza e stato di lettura a colpo d’occhio."
     },
@@ -5950,11 +6075,15 @@
     "dataProducts": {
       "title": "Data product",
       "description": "Trova, interroga e crea data product governati."
+    },
+    "workflows": {
+      "title": "Workflow: crea tabelle con il codice",
+      "description": "Crea tabelle governate con il tuo codice Python."
     }
   },
   "cohorts": {
-    "runTitle": "Selezione delle coorti in questa esecuzione",
-    "runDescription": "Che cosa ha visitato ogni fascia di ctx.cohort() del connettore e quante di quelle chiavi hanno prodotto un nuovo rilevamento HIGH o CRITICAL. Nelle esecuzioni successive la piattaforma sposta la ripartizione verso le fasce più produttive.",
+    "runTitle": "Selezione delle coorti in questa scansione",
+    "runDescription": "Che cosa ha visitato ogni fascia di ctx.cohort() del connettore e quante di quelle chiavi hanno prodotto un nuovo rilevamento HIGH o CRITICAL. Nelle scansioni successive la piattaforma sposta la ripartizione verso le fasce più produttive.",
     "universe": "{{count}} chiavi in totale",
     "bandColumn": "Fascia",
     "visited": "Visitate",
@@ -5963,8 +6092,8 @@
     "weightUsed": "Quota usata",
     "exhausted": "passaggio completato",
     "sourceTitle": "Selezione delle coorti",
-    "sourceDescription": "Come la prossima esecuzione di questa sorgente ripartisce il budget tra le fasce di ogni coorte che percorre.",
-    "lastRun": "Ultima esecuzione: {{bands}}",
+    "sourceDescription": "Come la prossima scansione di questa sorgente ripartisce il budget tra le fasce di ogni coorte che percorre.",
+    "lastRun": "Ultima scansione: {{bands}}",
     "band": {
       "newest": "Più recenti",
       "oldest": "Meno recenti",
@@ -5975,9 +6104,9 @@
       "fixed": "Fissa"
     },
     "reason": {
-      "no_history": "Nessuna esecuzione ancora misurata: vale la ripartizione dichiarata dal connettore.",
+      "no_history": "Nessuna scansione ancora misurata: vale la ripartizione dichiarata dal connettore.",
       "cold_start": "Raccolta di evidenze: la ripartizione dichiarata resta valida finché ogni fascia non ha 200 visite.",
-      "measured": "Spostata verso le fasce con il tasso di successo più alto, al massimo 15 punti per esecuzione e mai sotto il 10% per fascia.",
+      "measured": "Spostata verso le fasce con il tasso di successo più alto, al massimo 15 punti per scansione e mai sotto il 10% per fascia.",
       "fixed": "Una ripartizione fissa impostata sulla sorgente."
     }
   },
@@ -6085,7 +6214,7 @@
       "lineRelated": "Correlato",
       "lineTogether": "Trovati sugli stessi asset",
       "cards": "Schede",
-      "cardsHint": "Il numero indica quanti asset riguardano il concetto. La lunghezza della barra lo confronta con il concetto più grande; i colori sono la gravità dei rilevamenti collegati. Un numero color ambra indica le proposte da verificare.",
+      "cardsHint": "Il numero indica quanti asset riguardano il concetto. La lunghezza della barra lo confronta con il concetto più grande; i colori sono la priorità dei rilevamenti collegati. Un numero color ambra indica le proposte da verificare.",
       "freshness": "Copertura",
       "coverage": "{{share}} di {{findings}} rilevamenti aperti hanno un significato.",
       "built": "Costruita {{when}}",
@@ -6275,7 +6404,8 @@
       "group": "Gruppo"
     },
     "group": "Un gruppo",
-    "viaAgent": "tramite l’agente {{token}}"
+    "viaAgent": "tramite l’agente {{token}}",
+    "viaWorkflow": "Lettura tramite il workflow {{token}}"
   },
   "audit": {
     "createdBy": "Creato da",
@@ -6372,6 +6502,9 @@
       },
       "query-runs": {
         "read-table": "Tabella letta"
+      },
+      "sources": {
+        "run-workflow": "Usata da un workflow"
       },
       "data-access-requests": {
         "create": "Accesso richiesto",
@@ -6676,6 +6809,7 @@
       "open": "Accesso",
       "description": {
         "source": "I gruppi che possono interrogare le tabelle di questa sorgente: quelli con il ruolo Data reader sulla sorgente, su una delle sue tabelle o su tutto il workspace.",
+        "engine": "I gruppi che possono eseguire workflow su questa sorgente: quelli con il ruolo Data reader sulla sorgente o su tutto il workspace.",
         "asset": "I gruppi che possono interrogare questa tabella: quelli con il ruolo Data reader sulla tabella, sulla sua sorgente o su tutto il workspace."
       },
       "activity": "Attività",
@@ -6692,6 +6826,8 @@
       "maxRows": "Righe per risultato",
       "timeout": "Limite di tempo (secondi)",
       "exportMaxRows": "Righe per esportazione",
+      "workflowMaxRows": "Righe che un workflow può leggere",
+      "workflowMaxRowsHint": "Per tabella. Vuoto: quante ne consente un’esportazione.",
       "save": "Salva limiti",
       "saved": "Salvato",
       "changedBy": "Ultima modifica di"
@@ -6809,11 +6945,11 @@
   },
   "runnerLimits": {
     "title": "Limiti di scansione",
-    "description": "Quante scansioni esegue questo workspace e quante esecuzioni conserva. Un valore salvato qui sostituisce, solo per questo workspace, quello impostato dal chart Helm o dall’immagine all-in-one. Lascia vuoto un campo per tornare al valore del chart o dell’immagine.",
+    "description": "Quante scansioni esegue e quante ne conserva questo workspace. Un valore salvato qui sostituisce, solo per questo workspace, quello impostato dal chart Helm o dall’immagine all-in-one. Lascia vuoto un campo per tornare al valore del chart o dell’immagine.",
     "maxConcurrentRunners": "Scansioni contemporanee",
     "maxConcurrentRunnersHint": "Numero massimo di scansioni che questo workspace esegue insieme; le altre restano in coda. Può solo tenere il workspace sotto il limite dell’intera installazione, mai sopra. 0 significa nessun limite per il workspace.",
-    "maxRunnersPerSource": "Esecuzioni conservate per sorgente",
-    "maxRunnersPerSourceHint": "Esecuzioni terminate conservate per ogni sorgente di questo workspace; le più vecchie vengono rimosse. 0 conserva tutto.",
+    "maxRunnersPerSource": "Scansioni conservate per sorgente",
+    "maxRunnersPerSourceHint": "Scansioni terminate conservate per ogni sorgente di questo workspace; le più vecchie vengono rimosse. 0 conserva tutto.",
     "followsDeployment": "Segue il chart o l’immagine: {{value}}",
     "overridden": "Impostato qui (chart o immagine: {{value}})",
     "cappedByInstallation": "Il limite dell’intera installazione è più basso, quindi vale {{value}}.",
@@ -7139,7 +7275,7 @@
         "timeliness": "Tempestività",
         "uniqueness": "Unicità"
       },
-      "severity": "Gravità se non superata",
+      "severity": "Priorità se non superata",
       "name": "Nome",
       "suggest": {
         "rowCount": "La tabella non è vuota",
@@ -7217,11 +7353,11 @@
       },
       "fail": {
         "title": "Non superato: un rilevamento",
-        "body": "Un controllo non superato apre un solo rilevamento QUALITY con la sua gravità e avvisa owner e data steward. Un controllo che non è stato possibile misurare non cambia nulla."
+        "body": "Un controllo non superato apre un solo rilevamento QUALITY con la sua priorità e avvisa owner e data steward. Un controllo che non è stato possibile misurare non cambia nulla."
       },
       "recover": {
         "title": "Superato: risolto",
-        "body": "Quando il controllo viene di nuovo superato, il suo rilevamento si risolve da solo. Il punteggio è dato dai controlli superati, ponderati per gravità."
+        "body": "Quando il controllo viene di nuovo superato, il suo rilevamento si risolve da solo. Il punteggio è dato dai controlli superati, ponderati per priorità."
       }
     },
     "qualityBuilder": {
@@ -7945,15 +8081,15 @@
     }
   },
   "agents": {
-    "eyebrow": "AGENTI AUTOMATICI",
-    "title": "Agenti automatici",
+    "eyebrow": "AGENTI AUTOMATIZZATI",
+    "title": "Agenti automatizzati",
     "description": "Agenti personali che reagiscono agli eventi del workspace e agiscono solo per conto di chi li ha creati. Tutti qui possono vedere quali esistono, così i team non creano doppioni.",
     "createButton": "Crea agente",
     "createFirstButton": "Crea il tuo primo agente",
     "roleRequiredHint": "Per creare agenti chiedi a un admin il ruolo Agent author",
-    "emptyTitle": "Ancora nessun agente automatico",
+    "emptyTitle": "Ancora nessun agente automatizzato",
     "emptyDescription": "Parti da un modello per esaminare richieste di accesso, capire perché una scansione non è riuscita o controllare in automatico la qualità dei dati.",
-    "failedToLoad": "Impossibile caricare gli agenti automatici.",
+    "failedToLoad": "Impossibile caricare gli agenti automatizzati.",
     "actionFailed": "Operazione non riuscita.",
     "pausedToast": "«{{name}}» è in pausa.",
     "resumedToast": "«{{name}}» è ripartito.",
@@ -7966,7 +8102,7 @@
     "testButton": "Prova",
     "pause": "Metti in pausa",
     "resume": "Riprendi",
-    "deleteTitle": "Eliminare l’agente automatico?",
+    "deleteTitle": "Eliminare l’agente automatizzato?",
     "deleteConfirm": "Eliminare «{{name}}»? Smetterà subito di reagire agli eventi. Le azioni passate restano visibili in Impostazioni → Attività.",
     "filters": {
       "all": "Tutti",
@@ -8008,16 +8144,16 @@
       "blankHint": "L’ideale se hai in mente un flusso di lavoro specifico del tuo team."
     },
     "editor": {
-      "newTitle": "Crea agente automatico",
-      "editTitle": "Modifica agente automatico",
+      "newTitle": "Crea agente automatizzato",
+      "editTitle": "Modifica agente automatizzato",
       "subtitle": "Questo agente agisce solo per conto tuo e con i permessi che hai in quel momento. Se il tuo accesso cambia, l’agente si adegua in automatico.",
       "backToAgents": "Torna agli agenti",
       "backToTemplates": "Torna ai modelli",
       "stepperLabel": "Passaggi per configurare l’agente",
       "saveChanges": "Salva le modifiche",
       "createAgent": "Crea agente",
-      "createdToast": "Agente automatico creato.",
-      "updatedToast": "Agente automatico aggiornato.",
+      "createdToast": "Agente automatizzato creato.",
+      "updatedToast": "Agente automatizzato aggiornato.",
       "saveFailed": "Impossibile salvare l’agente.",
       "steps": {
         "basics": "Dati di base",
@@ -8072,7 +8208,7 @@
     },
     "aiProviderMissing": {
       "title": "Configura prima un provider AI",
-      "description": "Gli agenti automatici hanno bisogno di un provider AI assegnato a questo workspace per reagire agli eventi o eseguire prove.",
+      "description": "Gli agenti automatizzati hanno bisogno di un provider AI assegnato a questo workspace per reagire agli eventi o eseguire prove.",
       "action": "Configura i provider AI"
     },
     "usage": {
@@ -8084,10 +8220,10 @@
       "dailyRuns": "Esecuzioni al giorno"
     },
     "governance": {
-      "title": "Agenti automatici",
+      "title": "Agenti automatizzati",
       "description": "Agenti che monitorano {{target}} e reagiscono in automatico per conto del loro owner.",
       "createForTarget": "Crea agente",
-      "noneCovering": "Al momento nessun agente automatico copre questo elemento.",
+      "noneCovering": "Al momento nessun agente automatizzato copre questo elemento.",
       "allowMyAgents": "Consenti qui ai tuoi agenti con ambito specifico",
       "attached": "«{{name}}» ora può agire qui.",
       "detached": "«{{name}}» rimosso da questo elemento.",
@@ -8924,8 +9060,317 @@
       "token": "Ottieni un token personale",
       "docs": "Come collegare un agente",
       "copy": "Copia: {{label}}",
-      "copied": "Copiato"
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare"
     },
     "productAccess": "Aprilo nella scheda Accesso"
+  },
+  "workflows": {
+    "title": "Workflow",
+    "subtitle": "Il tuo codice Python che legge le tabelle che puoi interrogare e ne crea di nuove. Viene eseguito con i tuoi diritti e vede mascherate le colonne mascherate. I risultati vengono controllati alla ricerca di dati personali prima che qualcuno possa aprirli.",
+    "new": "Nuovo workflow",
+    "newHint": "Serve solo il nome. Il codice viene dopo, nel notebook, dove puoi cambiare tutto il resto. Il workflow appartiene a te e viene eseguito con i tuoi diritti.",
+    "mayNotCreate": "Non puoi creare workflow in questo workspace. Chiedi a un amministratore un ruolo che ti permetta di gestirli.",
+    "create": "Crea workflow",
+    "search": "Cerca workflow",
+    "noMatch": "Nessun workflow corrisponde alla ricerca e ai filtri.",
+    "noMatchHint": "Modificali o cancellali per vedere tutti i workflow.",
+    "never": "Non ancora eseguito",
+    "manual": "Solo manuale",
+    "you": "Tu",
+    "loadFailed": "Impossibile caricare questi dati",
+    "catalogFailed": "Impossibile caricare le tabelle",
+    "saveFailed": "Impossibile salvare il workflow",
+    "startFailed": "Impossibile avviare l’esecuzione",
+    "cancelFailed": "Impossibile interrompere l’esecuzione",
+    "reload": "Ricarica il workflow",
+    "runsAsYou": "Viene eseguito con i tuoi diritti. Solo tu puoi modificarlo ed eseguirlo.",
+    "runsAs": "Viene eseguito con i diritti di {{name}}: nessun altro può modificarlo o eseguirlo.",
+    "run": "Esegui",
+    "runHint": "Salva, esegue il codice su tutte le righe, controlla i risultati e li pubblica.",
+    "test": "Esegui test",
+    "testHint": "Usa al massimo 1.000 righe per tabella e non conserva nulla.",
+    "starting": "L’avvio richiede fino a un minuto.",
+    "waiting": "In attesa che finiscano altri workflow.",
+    "results": "Risultati",
+    "checking": "Prima della pubblicazione, controllo dei risultati alla ricerca di dati personali.",
+    "noStorage": "Questa installazione non ha uno storage a oggetti, quindi i risultati non si possono conservare. Celle e test funzionano; per le esecuzioni, chiedi a un amministratore di configurare uno storage S3.",
+    "openAsset": "Apri l’asset",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Input e output",
+      "runs": "Esecuzioni",
+      "scans": "Scansioni",
+      "versions": "Versioni",
+      "activity": "Attività",
+      "settings": "Impostazioni"
+    },
+    "kind": {
+      "RUN": "Esecuzione",
+      "TEST": "Test",
+      "CELL": "Cella"
+    },
+    "status": {
+      "PENDING": "In attesa",
+      "RUNNING": "In esecuzione",
+      "CHECKING": "In verifica",
+      "SUCCESS": "Completata",
+      "ERROR": "Non riuscita",
+      "CANCELLED": "Interrotta"
+    },
+    "list": {
+      "name": "Workflow",
+      "builds": "Tabelle create",
+      "lastRun": "Ultima esecuzione",
+      "schedule": "Pianificazione",
+      "owner": "Owner",
+      "updated": "Aggiornato",
+      "reads": "Tabelle lette: {{count}}"
+    },
+    "filters": {
+      "anySchedule": "Qualsiasi pianificazione",
+      "scheduled": "Pianificato",
+      "searchOwners": "Cerca owner",
+      "noOwners": "Nessun owner trovato.",
+      "clear": "Cancella filtri"
+    },
+    "steps": {
+      "label": "Passaggi per un nuovo workflow",
+      "name": "Nome",
+      "nameHint": "Come si chiama",
+      "nameTitle": "Nome e descrizione",
+      "inputs": "Input",
+      "inputsHint": "Le tabelle che legge",
+      "outputs": "Output",
+      "outputsHint": "Le tabelle che crea",
+      "runsOn": "Ambiente di esecuzione",
+      "runsOnHint": "Dove avviene l’elaborazione",
+      "schedule": "Pianificazione",
+      "scheduleHint": "Quando parte da solo",
+      "needsName": "Prima dagli un nome.",
+      "needsTableNames": "Controlla i nomi degli input e degli output.",
+      "next": "Prossimo passaggio: scrivere il codice."
+    },
+    "empty": {
+      "title": "Ancora nessun workflow",
+      "description": "Usane uno quando SQL non basta: pulisci e combina tabelle in Python e condividi il risultato come data product."
+    },
+    "fields": {
+      "name": "Nome",
+      "namePlaceholder": "Fatturato mensile",
+      "nameHint": "In SQL i risultati si trovano sotto questo nome. Se lo cambi, le query che usano quello vecchio non funzionano più.",
+      "description": "Descrizione"
+    },
+    "nameProblem": {
+      "invalid": "Inizia con una lettera; usa lettere minuscole, cifre e _.",
+      "duplicate": "Questo nome è già in uso."
+    },
+    "inputs": {
+      "title": "Input",
+      "description": "Le tabelle che il codice può leggere. Il codice usa il nome che scegli qui, così puoi passare a un’altra tabella senza toccarlo.",
+      "empty": "Ancora nessun input.",
+      "add": "Aggiungi tabella",
+      "search": "Cerca tra le tabelle che puoi interrogare",
+      "none": "Nessuna tabella trovata.",
+      "nameLabel": "Nome nel codice",
+      "columns": "Colonne: {{count}}",
+      "unavailable": "Non puoi interrogare questa tabella.",
+      "remove": "Rimuovi input {{name}}"
+    },
+    "outputs": {
+      "title": "Output",
+      "description": "Le tabelle che il codice scrive. All’inizio possono leggerle solo tu, i data steward e chi ha ricevuto l’accesso.",
+      "empty": "Ancora nessun output.",
+      "add": "Aggiungi output",
+      "nameLabel": "Nome della tabella",
+      "descriptionLabel": "Contenuto della tabella",
+      "descriptionPlaceholder": "Contenuto della tabella",
+      "remove": "Rimuovi output {{name}}",
+      "share": "Condividi come data product"
+    },
+    "runs": {
+      "status": "Stato",
+      "started": "Avviata",
+      "duration": "Durata",
+      "ranAs": "Eseguita come",
+      "results": "Risultato",
+      "empty": "Ancora nessuna esecuzione. I test non compaiono in questo elenco.",
+      "live": "In uso",
+      "rows": "{{name}}: {{count}} righe",
+      "check": "Controllo dei dati personali",
+      "version": "Versione"
+    },
+    "schedule": {
+      "title": "Pianificazione delle esecuzioni",
+      "off": "Attivala per eseguire il workflow in automatico"
+    },
+    "settings": {
+      "configHint": "Leggile nel codice con ctx.var(\"name\") e ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Elimina workflow",
+      "title": "Eliminare {{name}}?",
+      "body": "Vengono rimossi il codice, le esecuzioni e le tabelle dei risultati. L’operazione non può essere annullata.",
+      "done": "{{name}} eliminato",
+      "failed": "Impossibile eliminare il workflow"
+    },
+    "takeOver": {
+      "button": "Prendi in carico",
+      "title": "Prendere in carico {{name}}?",
+      "body": "Da quel momento viene eseguito con i tuoi diritti e non più con quelli di {{owner}}. I secret vengono rimossi, la pianificazione viene disattivata e i risultati restano chiusi finché non lo esegui.",
+      "failed": "Impossibile prendere in carico il workflow"
+    },
+    "goToFailed": "Vai alla cella",
+    "news": {
+      "saved": "ha salvato la versione {{version}}",
+      "waiting": "Le tue modifiche sono ancora qui e non sono salvate. Se carichi quella versione, vengono sostituite.",
+      "see": "Vedi cosa è cambiato",
+      "load": "Carica versione",
+      "dismiss": "Ho capito"
+    },
+    "versions": {
+      "description": "Ogni salvataggio viene conservato: chi ha cambiato cosa, e quando. Puoi ripristinare una versione precedente in qualsiasi momento.",
+      "number": "Versione {{version}}",
+      "current": "Attuale",
+      "first": "Creato",
+      "restoredFrom": "Ripristinata la versione {{version}}",
+      "compare": "Confronta con",
+      "whatChanged": "Cosa ha cambiato",
+      "againstNow": "Cosa cambierebbe il ripristino",
+      "restore": "Ripristina",
+      "restoreTitle": "Ripristinare la versione {{version}}?",
+      "restoreBody": "Viene salvata come versione {{version}}, quindi non si perde nulla. La pianificazione e i secret restano come sono ora. Se la sua sorgente Spark non esiste più o non ti è accessibile, resta invariato anche l’ambiente di esecuzione.",
+      "restored": "Versione {{version}} ripristinata",
+      "restoreFailed": "Impossibile ripristinare la versione",
+      "saveFirst": "Salva prima le tue modifiche: il ripristino le sostituirebbe.",
+      "note": "Nota",
+      "addNote": "Aggiungi nota",
+      "editNote": "Modifica nota",
+      "notePlaceholder": "Cosa è cambiato e perché",
+      "noteFailed": "Impossibile salvare la nota",
+      "same": "Nessuna differenza.",
+      "gap": "{{count}} righe invariate",
+      "lineAdded": "Riga aggiunta",
+      "lineRemoved": "Riga rimossa",
+      "reordered": "Celle riordinate",
+      "unknownTable": "una tabella che non puoi vedere",
+      "unknownEngine": "una sorgente Spark che non esiste più o non ti è accessibile",
+      "cells": {
+        "added": "Celle aggiunte: {{count}}",
+        "changed": "Celle modificate: {{count}}",
+        "removed": "Celle rimosse: {{count}}"
+      },
+      "change": {
+        "added": "(aggiunta)",
+        "changed": "(modifica)",
+        "removed": "(rimozione)"
+      },
+      "what": {
+        "name": "Nome",
+        "description": "Descrizione",
+        "input": "Input",
+        "output": "Output",
+        "package": "Pacchetto",
+        "variable": "Variabile",
+        "secret": "Secret",
+        "engine": "Ambiente di esecuzione",
+        "schedule": "Pianificazione",
+        "owner": "Owner"
+      }
+    },
+    "agent": {
+      "button": "Collega un agente",
+      "title": "Collega un agente",
+      "description": "Lascia che sia l’agente AI che usi già a scrivere questo workflow. Legge le tabelle che puoi interrogare, modifica il notebook, lo testa e si corregge da solo. Qui vedi ogni modifica.",
+      "allow": "Dai accesso agli agenti",
+      "allowLabel": "Gli agenti possono modificare ed eseguire questo workflow",
+      "allowHint": "Solo gli agenti che usano un tuo token. Lavorano con i tuoi diritti: il loro codice può usare i secret di questo workflow e vedono ciò che le celle stampano. Non possono modificare i secret, le variabili o la pianificazione. Ogni modifica viene conservata come versione ed elencata in Attività.",
+      "allowPending": "Viene salvato quando crei un token, scegli una connessione o copi il prompt.",
+      "allowFailed": "Impossibile modificare l’accesso",
+      "connect": "Collegalo, una volta sola",
+      "which": "Il tuo agente",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "App Claude",
+        "copilotStudio": "Copilot Studio",
+        "other": "Un altro agente"
+      },
+      "hint": {
+        "claudeCode": "Incolla un comando in un terminale, poi avvia Claude Code.",
+        "codex": "L’app Codex, la riga di comando e l’estensione per l’editor condividono lo stesso file di impostazioni e accedono con il tuo account ChatGPT. ChatGPT nel browser non può usare un token, quindi non può collegarsi qui.",
+        "copilot": "Per Copilot in VS Code e dalla riga di comando. Il file non contiene il token.",
+        "claude": "In Claude apri Impostazioni, Connettori e aggiungi un connettore personalizzato. Con un piano Team o Enterprise lo fa un owner.",
+        "copilotStudio": "In Microsoft Copilot Studio apri il tuo agente, poi Strumenti, Aggiungi uno strumento, Nuovo strumento, Model Context Protocol. Scegli Chiave API, tipo Intestazione, nome Authorization.",
+        "other": "Qualsiasi agente che comunica in MCP via HTTP e può inviare un header, ad esempio Cursor."
+      },
+      "notReachable": "Questo agente effettua le chiamate dai server del suo produttore, che non possono raggiungere questo indirizzo: esiste solo nella tua rete.",
+      "mcpOff": "In questo workspace MCP è disattivato, quindi nessun agente può collegarsi. Un amministratore può attivarlo in",
+      "createToken": "Crea token",
+      "connection": "Connessione",
+      "new": "Nuova connessione",
+      "existing": "Usane una esistente",
+      "noneExisting": "Non hai ancora nessuna connessione",
+      "token": "Il tuo token",
+      "called": "Collegato: il tuo agente ha fatto la prima chiamata",
+      "lastCall": "Ultima chiamata {{when}}",
+      "elsewhere": "non raggiunge ancora questo workspace",
+      "ready": "Niente da configurare: questo agente può già lavorare qui. Vai al passaggio successivo.",
+      "letIn": "Consenti a {{name}} di raggiungere questo workspace",
+      "existingHint": "Il suo token non può essere mostrato di nuovo. Per un altro agente o computer, crea una nuova connessione.",
+      "tokenHint": "Il token è solo tuo e dà accesso soltanto a questo workspace.",
+      "tokenOnce": "Copialo ora: non verrà più mostrato. Puoi revocarlo in qualsiasi momento dal tuo account, in Connessioni MCP.",
+      "waiting": "In attesa della prima chiamata del tuo agente",
+      "setup": {
+        "terminal": "Esegui in un terminale",
+        "codexFile": "Aggiungi a ~/.codex/config.toml",
+        "copilotFile": "Salva come .mcp.json nel tuo progetto o in ~/.copilot/mcp-config.json",
+        "environment": "Imposta nel terminale da cui lo avvii",
+        "claudeUrl": "Indirizzo del connettore",
+        "claudeKey": "Chiave API, inviata come Authorization: Bearer",
+        "studioUrl": "URL del server",
+        "studioKey": "Valore dell’header Authorization",
+        "otherUrl": "Indirizzo del server (HTTP streamable)",
+        "otherHeader": "Header HTTP"
+      },
+      "ask": "Digli cosa fare",
+      "wish": "Cosa deve fare il workflow?",
+      "wishPlaceholder": "Una riga per cliente con il numero di ordini e il fatturato totale degli ultimi 12 mesi.",
+      "prompt": {
+        "copy": "Copia prompt",
+        "show": "Mostra cosa viene copiato",
+        "intro": "Lavora sul workflow Classifyre «{{name}}» (workflowId {{id}}, workspace «{{workspace}}») tramite il server MCP classifyre.",
+        "wish": "Guarda cosa fa oggi e suggerisci cosa migliorare. Chiedimi conferma prima di modificare qualcosa.",
+        "how": "Per prima cosa chiama get_workflow_guide e get_workflow. Salva con update_workflow e una breve nota, poi esegui test_workflow e correggi il codice finché il test non riesce. Non chiamare run_workflow, che pubblica il risultato, a meno che non te lo chieda io."
+      },
+      "watch": "Lascia aperta questa pagina: mentre l’agente lavora, modifiche e risultati dei test compaiono nel notebook."
+    },
+    "runsOn": {
+      "title": "Ambiente di esecuzione",
+      "description": "Dove si svolge il lavoro pesante del codice.",
+      "here": "Tabelle piccole e medie, niente da configurare",
+      "noAccess": "Non hai accesso a questa sorgente",
+      "unknown": "Una sorgente Spark",
+      "code": "Il codice lavora su Spark con"
+    },
+    "scans": {
+      "description": "Ogni esecuzione scansiona le sue tabelle prima che qualcuno possa aprirle. Qui puoi scansionare di nuovo quelle attuali, ad esempio con altri rilevatori.",
+      "results": "Apri le tabelle e i rilevamenti",
+      "nothing": "Esegui prima il workflow: non ci sono ancora tabelle.",
+      "run": "Avvia scansione",
+      "started": "Scansione avviata.",
+      "startFailed": "Impossibile avviare la scansione",
+      "settings": "Rilevatori",
+      "settingsHint": "Leggono le tabelle dopo ogni esecuzione e a ogni scansione. Dati personali e secret vengono sempre cercati, perché da questo dipende chi può leggere una colonna. Se un rilevatore non funziona, l’esecuzione non pubblica nulla e i lettori continuano a vedere le tabelle precedenti.",
+      "choose": "Scegli rilevatori",
+      "custom": "Rilevatori personalizzati: {{count}}",
+      "rows": "Righe per tabella, da un punto casuale",
+      "everyRow": "Tutte le righe",
+      "everyRowHint": "I rilevatori leggono una riga alla volta: una tabella grande può richiedere ore o giorni, e un’esecuzione pubblica solo dopo la sua scansione.",
+      "rowsRange": "Tra 10 e 10.000",
+      "saved": "Salvato. Vale dalla prossima scansione.",
+      "saveFailed": "Impossibile salvare i rilevatori"
+    }
   }
 }

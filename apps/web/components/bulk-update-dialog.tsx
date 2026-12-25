@@ -8,7 +8,7 @@ import {
   ResponseError,
   type FindingResponseDto,
 } from "@workspace/api-client";
-import { FINDING_SEVERITY_COLOR_BY_ENUM } from "@workspace/ui/lib/finding-severity";
+import { findingSeverityColor } from "@workspace/ui/lib/finding-severity";
 import {
   Badge,
   Button,
@@ -58,14 +58,6 @@ function formatEnumLabel(value: string) {
     .split("_")
     .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
     .join(" ");
-}
-
-function severityColor(severity: string) {
-  const key =
-    severity.toUpperCase() as keyof typeof FINDING_SEVERITY_COLOR_BY_ENUM;
-  return (
-    FINDING_SEVERITY_COLOR_BY_ENUM[key] ?? FINDING_SEVERITY_COLOR_BY_ENUM.INFO
-  );
 }
 
 // ─── Paginated table ──────────────────────────────────────────────────────────
@@ -172,15 +164,15 @@ function FindingsPreviewTable({ selection }: { selection: FindingSelection }) {
                       variant="outline"
                       className="gap-1.5 border px-2 py-0.5 text-[11px] uppercase tracking-[0.04em]"
                       style={{
-                        color: severityColor(finding.severity),
-                        borderColor: `${severityColor(finding.severity)}55`,
-                        backgroundColor: `${severityColor(finding.severity)}14`,
+                        color: findingSeverityColor(finding.severity),
+                        borderColor: `${findingSeverityColor(finding.severity)}55`,
+                        backgroundColor: `${findingSeverityColor(finding.severity)}14`,
                       }}
                     >
                       <span
                         className="h-2 w-2 rounded-[2px]"
                         style={{
-                          backgroundColor: severityColor(finding.severity),
+                          backgroundColor: findingSeverityColor(finding.severity),
                         }}
                       />
                       {formatEnumLabel(finding.detectorType)}

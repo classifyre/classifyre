@@ -68,6 +68,7 @@ import { RetireOutOfScopeFindings } from "@/components/retire-out-of-scope-findi
 import { narrowsDetector } from "@/lib/detector-narrowing";
 import { useCan } from "@/hooks/use-me";
 import { ChangedBy } from "@/components/audit-history";
+import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 // The generated DTO is out-of-sync with the server — pipeline detectors carry
 // pipelineSchema rather than config/method. Extend locally until codegen is refreshed.
@@ -94,6 +95,7 @@ export default function CustomDetectorDetailsPage() {
     "overview",
   );
   const [detector, setDetector] = useState<DetectorWithPipeline | null>(null);
+  useEntityDocumentTitle(detector?.name);
   const [history, setHistory] = useState<CustomDetectorTrainingRunDto[]>([]);
   // Bumped when a level is saved in place, so who changed it is read again.
   const [levelChanges, setLevelChanges] = useState(0);

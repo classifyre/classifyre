@@ -10,33 +10,36 @@ on:
 
 permissions:
   contents: write
+  actions: write # start CI on what this adds
+
+concurrency:
+  group: dependabot-codegen-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   codegen:
     name: Regenerate after dependency bump
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    timeout-minutes: 20
+    if: github.actor == 'dependabot[bot]' # not after this workflow's own push
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
-          # Use default GITHUB_TOKEN; contents:write above allows the push back.
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Remove local Python virtualenvs
-        run: rm -rf apps/cli/.venv packages/schemas/.venv
+          persist-credentials: true # it pushes
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -44,7 +47,7 @@ jobs:
             packages/schemas/uv.lock
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -61,7 +64,10 @@ jobs:
         run: bun run docs:generate
 
       - name: Commit generated and lock file changes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -80,6 +86,9 @@ jobs:
             git add "${CHANGED_FILES[@]}"
             git commit -m "chore: update lockfile and regenerate artifacts after Dependabot bump"
             git push
+            # A push made with the workflow's token starts no workflow: without
+            # this the pull request would have no checks on its last commit.
+            gh workflow run ci.yml --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}"
           else
             echo "No generated files changed — nothing to commit."
           fi

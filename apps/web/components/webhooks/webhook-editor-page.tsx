@@ -59,6 +59,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useLocalePath } from "@/lib/app-path";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useRouteId } from "@/lib/use-route-id";
+import { PageHeading } from "@/components/page-title";
 
 type StepId = "endpoint" | "workspaces" | "events";
 const STEP_IDS: StepId[] = ["endpoint", "workspaces", "events"];
@@ -129,11 +130,11 @@ export function WebhookEditorPage({ mode }: { mode: "create" | "edit" }) {
       <div className="flex items-center gap-3">
         <Webhook className="h-6 w-6" />
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+          <PageHeading>
             {isEdit
               ? t("webhooks.form.editTitle")
               : t("webhooks.form.createTitle")}
-          </h1>
+          </PageHeading>
           <p className="text-sm text-muted-foreground">
             {t("webhooks.form.desc")}
           </p>

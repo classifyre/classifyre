@@ -383,6 +383,37 @@ describe('KubernetesCliJobService', () => {
     expect(command).toContain('--managed-runner');
   });
 
+  it.each([
+    ['extract', 'RECIPE_GZ_B64'],
+    ['notebook', 'NOTEBOOK_REQUEST_B64'],
+    ['query', 'QUERY_REQUEST_GZ_B64'],
+    ['workflow', 'WORKFLOW_REQUEST_GZ_B64'],
+    ['test', 'RECIPE_GZ_B64'],
+    ['evaluation', 'EVALUATION_DETECTORS_B64'],
+  ])(
+    'leaves no credentials for notebook code to read in a %s job',
+    (mode, request) => {
+      const service = new KubernetesCliJobService(
+        mockInstanceSettings(),
+        new InternalApiKeyService(),
+      );
+      const command: string = (service as any).buildJobCommand(
+        mode,
+        '/app/apps/cli',
+      );
+
+      // The CLI deletes the request file once read, and replaces the shell,
+      // whose environment holds the callback key.
+      expect(command).toContain('export CLASSIFYRE_CONSUME_REQUEST_FILE=1');
+      expect(command.split('; ').at(-1)).toMatch(/^exec "\$PYTHON_BIN" -m /);
+      // What the CLI starts (a fork server, an installer) would inherit it.
+      const steps = command.split('; ');
+      expect(steps.indexOf(`unset ${request}`)).toBe(
+        steps.findIndex((step) => step.includes(`"$${request}"`)) + 1,
+      );
+    },
+  );
+
   it('injects the complete namespaced callback URL into each extract job', async () => {
     const service = new KubernetesCliJobService(
       mockInstanceSettings(),
@@ -747,6 +778,47 @@ describe('KubernetesCliJobService', () => {
       }
     },
   );
+
+  it.each([
+    ['query', 'K8S_CLI_QUERY_JOB'],
+    ['workflow', 'K8S_CLI_WORKFLOW_JOB'],
+  ])('limits the disk a %s Job may fill', async (mode, prefix) => {
+    const names = [`${prefix}_DISK_REQUEST`, `${prefix}_DISK`];
+    const before = names.map((name) => process.env[name]);
+    const build = async () => {
+      const service = new KubernetesCliJobService(
+        mockInstanceSettings(),
+        new InternalApiKeyService(),
+      );
+      const job = await (service as any).buildJobFromTemplate(
+        {
+          apiVersion: 'batch/v1',
+          kind: 'Job',
+          spec: {
+            template: {
+              spec: { containers: [{ name: 'cli', image: 'cli:latest' }] },
+            },
+          },
+        },
+        { sourceId: 'some-run', mode },
+      );
+      const { requests, limits } =
+        job.spec.template.spec.containers[0].resources;
+      return [requests['ephemeral-storage'], limits['ephemeral-storage']];
+    };
+    try {
+      [process.env[names[0]], process.env[names[1]]] = ['1Gi', '20Gi'];
+      expect(await build()).toEqual(['1Gi', '20Gi']);
+      // Kubernetes would take the limit as the request.
+      delete process.env[names[0]];
+      expect(await build()).toEqual([undefined, undefined]);
+    } finally {
+      names.forEach((name, i) => {
+        if (before[i] === undefined) delete process.env[name];
+        else process.env[name] = before[i];
+      });
+    }
+  });
 
   it('strips server-generated identity fields from a captured-job template', async () => {
     const service = new KubernetesCliJobService(

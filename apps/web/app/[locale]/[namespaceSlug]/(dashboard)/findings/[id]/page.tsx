@@ -69,6 +69,7 @@ import { FindingMetadataCard } from "@/components/finding-metadata-card";
 import { FindingMeaningCard } from "@/components/glossary/meaning-card";
 import { useTranslation } from "@/hooks/use-translation";
 import { ChangedBy } from "@/components/audit-history";
+import { PageHeading } from "@/components/page-title";
 
 type FindingHistoryEntry = NonNullable<FindingResponseDto["history"]>[number];
 type DetectorType = FindingResponseDto["detectorType"];
@@ -101,7 +102,7 @@ const historyEventLabels: Partial<Record<HistoryEventType, string>> = {
   RE_DETECTED: "Re-detected",
   RESOLVED: "Resolved",
   STATUS_CHANGED: "Status changed",
-  SEVERITY_CHANGED: "Severity changed",
+  SEVERITY_CHANGED: "Priority changed",
   RE_OPENED: "Re-opened",
 };
 
@@ -282,9 +283,9 @@ export default function FindingDetailPage() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/dashboard" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("findings.detail.notAvailable")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground">
               {error || t("findings.detail.couldntLoad")}
             </p>
@@ -352,9 +353,9 @@ export default function FindingDetailPage() {
           <DetailBackButton fallbackHref="/dashboard" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+              <PageHeading>
                 {t("findings.detail.title")}
-              </h1>
+              </PageHeading>
               <SeverityBadge severity={severityBadgeValue}>
                 {finding.severity?.toString() || "INFO"}
               </SeverityBadge>

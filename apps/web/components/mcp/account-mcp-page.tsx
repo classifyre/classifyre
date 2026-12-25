@@ -8,6 +8,7 @@ import { AccountMcpTokens } from "@/components/mcp/account-mcp-tokens";
 import { useTenant } from "@/hooks/use-tenant";
 import { useTranslation } from "@/hooks/use-translation";
 import { useReturnTarget } from "@/hooks/use-return-target";
+import { PageHeading } from "@/components/page-title";
 
 /**
  * `/account/mcp`: the signed-in person's MCP connections for their whole
@@ -47,9 +48,9 @@ export function AccountMcpPage() {
       <div className="flex items-center gap-3">
         <Server className="h-6 w-6" />
         <div>
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.06em]">
+          <PageHeading>
             {t("account.mcp")}
-          </h1>
+          </PageHeading>
           {tenant ? (
             <p className="text-sm text-muted-foreground">
               {t("account.tenant", { name: tenant.name })}

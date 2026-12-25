@@ -202,7 +202,7 @@ The supported deployment modes are Kubernetes through the production Helm chart
 and the all-in-one Docker image in `docker/`. Local Kubernetes development uses
 k3d, Skaffold, and the same Helm chart.
 
-The all-in-one image builds nothing itself: it composes the three service images
+The all-in-one image builds nothing of Classifyre itself (only Caddy, `docker/caddy`): it composes the three service images
 (`api`, `web`, `cli`) produced by the root `Dockerfile`, plus a pre-fetched
 embedding model injected as a build context. `ENVIRONMENT=docker` is what puts
 the API in single-host mode, where scans run as local subprocesses rather than
@@ -220,8 +220,15 @@ One Playwright smoke test (`apps/e2e`) covers the chart and the image
 
 ## Code Style and Patterns
 
+### Texts and languages (web app, API, website)
+
+- Every text people read exists in all languages of `packages/i18n/src/languages.ts`. A new or changed English text is translated in the same change: `bun run i18n sync`, then [packages/i18n/README.md](packages/i18n/README.md). The commit hook and CI fail until every live language has caught up
+- One word per thing, everywhere: `apps/web/ia/vocabulary.md` decides the English word, `packages/i18n/glossary.json` the word in every other language and the words never to use, `packages/i18n/style/<lang>.md` the tone. Never translate a term from memory
+- The website and its posts use the words of the app and quote its labels as the app shows them. Before changing `apps/marketing`, read `apps/marketing/AGENTS.md`
+
 ### Frontend (Next.js/React)
 
+- Before changing anything people see in `apps/web`, read `apps/web/ia/README.md`: objects, map, patterns, vocabulary and known gaps. Update it in the same change and report the IA impact
 - Use React 19 features (no legacy patterns)
 - Turbopack for fast dev builds
 - Standalone build for production (`next build` with `output: "standalone"`); new top-level route prefixes go into the negative lookahead in `next.config.mjs`
@@ -290,8 +297,10 @@ When building Docker images:
 - `README.md` - shadcn/ui monorepo template usage
 - `docs/prd/README.md` - Index of the design PRDs (IAM, tenants, data query, …)
 - `docs/prd/DQ-data-query.md` - SQL over asset tables: CLI query jobs (`apps/cli/src/query/`), API (`apps/api/src/data-query/`), grants on single sources and tables
+- `apps/web/ia/` - Information architecture of the web app; `lib/ia-map.spec.ts` checks its map against the code
 - `apps/documentation/` - User-facing documentation (Docusaurus); its production build defaults to the `/docs/` base path the web app serves it under, docs.classifyre.com builds it with `NEXT_PUBLIC_DOCS_BASE_PATH=""`
-- `apps/marketing/` - classifyre.com (Docusaurus, EN + DE)
+- `packages/i18n/` - Languages, glossary, style guides and checks for every translated text
+- `apps/marketing/` - classifyre.com (Docusaurus, all languages of the app); rules in `apps/marketing/AGENTS.md`
 
 ## Working in This Codebase
 

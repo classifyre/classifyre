@@ -1,4 +1,4 @@
-import { actorKind, needsResolving } from "./actor-ref";
+import { actorKind, isThroughMcp, needsResolving } from "./actor-ref";
 
 /**
  * The web's copy of the API's actor-reference grammar
@@ -18,6 +18,13 @@ describe("actor references", () => {
     ["user:9f2c@other:1", "name"],
   ])("%s is a %s", (ref: string, kind: string) => {
     expect(actorKind(ref)).toBe(kind as ReturnType<typeof actorKind>);
+  });
+
+  it("tells a person's agent from the person", () => {
+    expect(isThroughMcp("user:9f2c@mcp:41ab-77")).toBe(true);
+    expect(isThroughMcp("user:9f2c")).toBe(false);
+    expect(isThroughMcp("user:9f2c@agent:41ab")).toBe(false);
+    expect(isThroughMcp(null)).toBe(false);
   });
 
   it("asks the API to name people, groups, tokens and connections", () => {

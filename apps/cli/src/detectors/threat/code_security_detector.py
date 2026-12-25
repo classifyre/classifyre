@@ -20,6 +20,7 @@ from ...models.generated_single_asset_scan_results import (
     DetectionResult,
     DetectorType,
 )
+from ...utils.process_secrets import child_environment
 from ..base import BaseDetector
 from ..dependencies import MissingDependencyError, require_module
 
@@ -104,6 +105,7 @@ class CodeSecurityDetector(BaseDetector):
 
             proc = subprocess.run(
                 cmd,
+                env=child_environment(),
                 capture_output=True,
                 text=True,
                 check=False,

@@ -69,6 +69,7 @@ import {
   extractThreePartNames,
   stripLiteralsAndComments,
 } from '../data-query/sql-precheck';
+import { madeFrom } from '../data-query/workflow-results';
 import { DATA_PRODUCT_SQL_NAME, sqlIdentifier } from '../data-query/sql-names';
 import {
   datasetColumns,
@@ -3315,7 +3316,10 @@ export class DataProductsService implements OnModuleInit {
         spec: EMPTY_VISUAL_QUERY_SPEC,
         sql: await this.externalSql(external),
         sqlEdited: false,
-        inputs: [external.targetAssetId],
+        inputs: [
+          external.targetAssetId,
+          ...(await this.tablesBehind([external.targetAssetId])),
+        ],
         external,
       };
     }
@@ -3341,12 +3345,20 @@ export class DataProductsService implements OnModuleInit {
       input.sqlEdited && sql
         ? named
         : [...parsed.data.tables.map((t) => t.assetId), ...named];
+    const read = [...new Set(inputs)].filter((id) => known.has(id));
     return {
       spec: parsed.data,
       sql,
       sqlEdited: input.sqlEdited,
-      inputs: [...new Set(inputs)].filter((id) => known.has(id)),
+      inputs: [...read, ...(await this.tablesBehind(read))],
     };
+  }
+
+  /** What the workflow results among these tables were made from. */
+  private async tablesBehind(assetIds: readonly string[]): Promise<string[]> {
+    const { tables, published } = await this.catalog.tables();
+    const sourceOf = new Map(tables.map((t) => [t.assetId, t.sourceId]));
+    return madeFrom(assetIds, (id) => sourceOf.get(id), published);
   }
 
   /** Writes a draft over the version it started from, or refuses with 409. */
@@ -6933,16 +6945,17 @@ export class DataProductsService implements OnModuleInit {
         message: described.error.message,
       });
     }
-    const {
-      inputIds,
-      inputKinds,
-      problems,
-      chainDepth: depth,
-    } = await this.resolveInputTables(
+    const resolvedInputs = await this.resolveInputTables(
       described.description.tables,
       tables.tables,
       existingPortId,
     );
+    const { inputKinds, problems, chainDepth: depth } = resolvedInputs;
+    // A workflow's code does not say which columns it used, and its owner
+    // could change it: the owners behind a result are asked for all of them.
+    const behind = await this.tablesBehind(resolvedInputs.inputIds);
+    const inputIds = [...resolvedInputs.inputIds, ...behind];
+    for (const id of behind) inputKinds.set(id, { kind: 'catalog_asset' });
     const sqlOf = new Map(tables.tables.map((t) => [t.assetId, t.sqlName]));
     const bySql = new Map(tables.tables.map((t) => [t.sqlName, t.assetId]));
     let columns = datasetColumns(
@@ -6963,7 +6976,7 @@ export class DataProductsService implements OnModuleInit {
     let lineageIndirect: { assetId: string; column: string }[] = [];
     if (buildKind === 'external') {
       const target =
-        inputIds.length === 1
+        resolvedInputs.inputIds.length === 1
           ? tables.tables.find((t) => t.assetId === inputIds[0])
           : undefined;
       const named = target
@@ -7029,7 +7042,10 @@ export class DataProductsService implements OnModuleInit {
     const usage = await this.withOtherPorts(
       context.product?.id ?? null,
       existingPortId,
-      columnsUsed(columns, inputIds),
+      new Map([
+        ...columnsUsed(columns, inputIds),
+        ...behind.map((id) => [id, null] as const),
+      ]),
     );
     const consents = await this.viewsOf(
       await this.consents.evaluate(

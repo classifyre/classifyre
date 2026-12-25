@@ -147,7 +147,7 @@ detector.
 
 ## What the platform does with a finding
 
-- **Severity is a ceiling.** The detector's severity caps every finding. A
+- **Priority is a ceiling.** The detector's priority caps every finding. A
   finding may ask for less; a request for more is lowered and recorded as
   `metadata.severity_requested`.
 - **Identity.** With `identity`, the finding's identity comes from it instead of
@@ -253,7 +253,7 @@ input is either text, or an **asset fixture**:
 ```
 
 The expected outcome lists findings by label, and optionally identity, value,
-severity and count:
+priority and count:
 
 ```json
 { "findings": [{ "label": "total_mismatch", "identity": "row-2", "count": 1 }], "match": "exact" }

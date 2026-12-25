@@ -43,6 +43,7 @@ describe('NamespacePausedGuard', () => {
 
   const ctxFor = (method: string, url = '/sources'): ExecutionContext =>
     ({
+      getType: () => 'http',
       switchToHttp: () => ({
         getRequest: () => ({ method, url, headers: {} }),
       }),
@@ -134,6 +135,17 @@ describe('NamespacePausedGuard', () => {
     await expect(
       guard.canActivate(ctxFor('POST', '/sources/s1/runners/external')),
     ).rejects.toBeInstanceOf(NamespacePausedException);
+  });
+
+  it('lets messages on a socket through, which have no method', async () => {
+    const { guard } = build({ namespaceId: 'n1', paused: true });
+    const message = {
+      getType: () => 'ws',
+      switchToHttp: () => ({ getRequest: () => ({}) }),
+      getHandler: () => ({}),
+      getClass: () => ({}),
+    } as unknown as ExecutionContext;
+    await expect(guard.canActivate(message)).resolves.toBe(true);
   });
 
   it('registers its metadata under the documented keys', () => {

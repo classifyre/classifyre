@@ -39,7 +39,7 @@ export class ClaudeProvider implements IAiProvider {
   ): Promise<AiProviderResult> {
     const client = new Anthropic({
       apiKey: config.apiKey,
-      timeout: 30 * 60 * 1000,
+      timeout: options.timeoutMs ?? 30 * 60 * 1000,
     });
 
     const systemParts = messages.filter((m) => m.role === 'system');
@@ -94,7 +94,7 @@ export class ClaudeProvider implements IAiProvider {
   ): Promise<AiToolProviderResult> {
     const client = new Anthropic({
       apiKey: config.apiKey,
-      timeout: 30 * 60 * 1000,
+      timeout: options.timeoutMs ?? 30 * 60 * 1000,
     });
 
     const system =

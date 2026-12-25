@@ -30,6 +30,8 @@ import threading
 from functools import cache
 from pathlib import Path
 
+from .process_secrets import child_environment
+
 logger = logging.getLogger(__name__)
 
 # legacy MIME → (source extension, target extension, target MIME)
@@ -199,6 +201,7 @@ def convert_legacy_office(
             with _conversion_lock:
                 completed = subprocess.run(
                     command,
+                    env=child_environment(),
                     capture_output=True,
                     timeout=_SOFFICE_TIMEOUT_SECONDS,
                     check=False,

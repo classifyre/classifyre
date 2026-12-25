@@ -35,7 +35,7 @@ small badge:
 
 ## Reading a finding
 
-A finding's **colour is its severity**:
+A finding's **colour is its priority**:
 
 <SeverityScale />
 
@@ -67,7 +67,7 @@ Findings** and they fade instead, or let the case take them out with
 - An asset shows up to **twelve findings**. The rest wait behind **▸n**: click it
   to show them all, and **◂** to show fewer again.
 - **Fold an asset's findings away** (select it and press `E`, or right-click →
-  **Collapse findings**) and the asset wears a ring of severity colours instead,
+  **Collapse findings**) and the asset wears a ring of priority colours instead,
   with **▸n** to unfold them. Zoomed far out, every asset shows its ring.
 - **+n** on an asset means it has *n* more findings that are not in the case.
   Click it to see them around the asset as dashed grey ghosts, and **−** to hide
@@ -84,7 +84,7 @@ There are several ways in. Use whichever matches where you are:
 | **Add evidence panel** | You know what you are looking for. Search assets, findings or both by name or text, narrow with filters, then click a result to drop it in the middle of your view, or drag it exactly where you want it |
 | **Search (`⌘K`)** | You are already on the board and want one thing fast. The *Corpus* scope searches all your data; press `Enter` to add |
 | **Many findings at once** | You are triaging a long list. The Add evidence panel links to the findings table, where you can pick many findings at once and add them to the case |
-| **Watches** | You want the case to keep itself up to date. New matches of a linked inquiry arrive on their own, marked **NEW** |
+| **Watches** | You want the case to keep itself up to date. New matches of a linked watch arrive on their own, marked **NEW** |
 | **Leads** | The case suggests something it may be missing: a look-alike document, a watch answer, a similar finding, or an Autopilot proposal. Accept a lead, or drag it onto the board. See [Leads](/investigations/cases/leads/) |
 | **Neighbours and connections** | The board shows you something connected to your evidence. Press **+** on it and it joins the case where it stands. See [Connections & neighbours](/investigations/cases/connections/) |
 
@@ -147,7 +147,7 @@ A finding that is not in the case (a dashed ghost) offers **Open finding**,
 **Attach to case**, and escalating or filtering out findings like it.
 
 An **escalated** finding (a ring and a warning flag in the colour of high
-severity) matched one of the case's
+priority) matched one of the case's
 [escalation rules](/investigations/cases/escalation/).
 
 **Removing evidence** takes its attached findings out of the case too. The
@@ -165,7 +165,7 @@ connections**. Below it, tabs:
 
 | For | Tab | What it shows |
 |---|---|---|
-| An asset | **In case** | Its findings that are in the case, with their severity, state and note |
+| An asset | **In case** | Its findings that are in the case, with their priority, state and note |
 | | **Other findings** | Its findings that are not in the case yet, searchable and loaded page by page. Tick some and press **Attach**, or attach one at a time. **Resolved too** includes resolved ones |
 | | **Duplicates** | The documents that look like it, found by [duplicate detection](/duplicates/) |
 | | **Lineage** | Where its data comes from and where it goes, as in [lineage](/sources/lineage/) |

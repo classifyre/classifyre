@@ -323,6 +323,42 @@ assert_template_fails \
   --set iam.session.refreshTokenMaxReuse=-1
 
 echo ""
+echo "── Embedded Postgres major-upgrade initContainer ──"
+assert_not_contains \
+  "Default render omits pg-major-upgrade initContainer" \
+  "name: pg-major-upgrade" \
+  "${rendered_tls_on}"
+rendered_pg_upgrade="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+  --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+  --set postgres.embedded.majorUpgrade.enabled=true)"
+assert_contains \
+  "Enabled majorUpgrade renders pg-major-upgrade initContainer" \
+  "name: pg-major-upgrade" \
+  "${rendered_pg_upgrade}"
+assert_contains \
+  "Enabled majorUpgrade uses classifyre/postgres-upgrade image" \
+  "docker.io/classifyre/postgres-upgrade:" \
+  "${rendered_pg_upgrade}"
+assert_template_fails \
+  "Rejects unsupported postgres.embedded.majorUpgrade.mode" \
+  --set postgres.embedded.majorUpgrade.enabled=true \
+  --set postgres.embedded.majorUpgrade.mode=overwrite
+assert_not_contains \
+  "Default render does not go back to an older database" \
+  "CLASSIFYRE_PG_ROLLBACK" \
+  "${rendered_pg_upgrade}"
+assert_contains \
+  "majorUpgrade.rollback reaches the database image" \
+  "name: CLASSIFYRE_PG_ROLLBACK" \
+  "$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" \
+    --set postgres.mode=embedded --set postgres.embedded.password=validate-password \
+    --set postgres.embedded.majorUpgrade.rollback=true)"
+assert_template_fails \
+  "Rejects an upgrade and a rollback at the same time" \
+  --set postgres.embedded.majorUpgrade.enabled=true \
+  --set postgres.embedded.majorUpgrade.rollback=true
+
+echo ""
 echo "── OpenShift ──"
 # OpenShift refuses pods that ask for a user ID outside the namespace's range.
 rendered_openshift="$(helm template classifyre "${CHART_DIR}" -f "${CHART_DIR}/values-openshift.example.yaml" \

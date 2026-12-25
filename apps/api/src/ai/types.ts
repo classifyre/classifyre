@@ -39,6 +39,11 @@ export interface AiCompletionOptions {
    * delays. Default: 3 (delays 60s/120s/240s). Set 0 to fail fast.
    */
   rateLimitRetries?: number;
+  /**
+   * How long one request may take before it is given up. Default: 30 minutes,
+   * for background work; set it where a person is waiting.
+   */
+  timeoutMs?: number;
 }
 
 /** Token consumption reported by the provider for one or more requests. */

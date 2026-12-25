@@ -138,6 +138,10 @@ class SourceBinding:
         """Local paths DuckDB reads for this source (none until it is opened)."""
         return self._reader.local_paths() if self._reader is not None else []
 
+    def local_files(self) -> list[str]:
+        """Single files its reader has checked itself (none until it is opened)."""
+        return self._reader.local_files() if self._reader is not None else []
+
     def remote_prefixes(self) -> list[str]:
         """HTTP(S) directories DuckDB reads for this source beyond its recipe's
         endpoints (none until it is opened)."""

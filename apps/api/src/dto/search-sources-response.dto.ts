@@ -38,6 +38,14 @@ export class LatestRunnerSummaryDto {
   triggeredAt: Date;
 }
 
+export class EngineConnectionDto {
+  @ApiProperty({ example: 'spark.company.com:443' })
+  address: string;
+
+  @ApiPropertyOptional({ nullable: true, example: '4.0' })
+  version?: string | null;
+}
+
 export class SearchSourceItemDto {
   @ApiProperty()
   id: string;
@@ -56,6 +64,14 @@ export class SearchSourceItemDto {
 
   @ApiPropertyOptional({ type: LatestRunnerSummaryDto, nullable: true })
   latestRunner?: LatestRunnerSummaryDto | null;
+
+  @ApiPropertyOptional({
+    type: EngineConnectionDto,
+    nullable: true,
+    description:
+      'Where a source that runs code (Spark) is reached. Null for other sources, and for callers who may not see how sources are set up.',
+  })
+  engineConnection?: EngineConnectionDto | null;
 
   @ApiProperty()
   createdAt: Date;
@@ -93,6 +109,12 @@ export class SearchSourcesResponseDto {
 
   @ApiProperty({ description: 'Total sources matching the current filter' })
   total: number;
+
+  @ApiProperty({
+    description:
+      'Those of them that are scanned: what a bulk update or a bulk run of the same filter applies to',
+  })
+  scannedTotal: number;
 
   @ApiProperty()
   skip: number;

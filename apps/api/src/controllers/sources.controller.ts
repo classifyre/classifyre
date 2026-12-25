@@ -77,6 +77,7 @@ import { SourceFilesService } from '../source-files.service';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { SourceConfigInterceptor } from '../identity/source-config-access';
 import { AccessArea, Requires } from '../identity/access.decorators';
+import { CONNECTED_SOURCES } from '../source-filters';
 
 @UseInterceptors(SourceConfigInterceptor)
 @AccessArea({ view: 'source.view', change: 'source.manage' })
@@ -305,9 +306,15 @@ export class SourcesController {
       );
     }
 
+    // Spark is neither scanned nor sampled, and one in a selection would
+    // refuse the change for all the others. The results of workflows and Data
+    // Products are not in the list the selection was made in: their owners
+    // decide how those are scanned.
+    const scanned = { AND: [CONNECTED_SOURCES] };
     return hasIds
-      ? { id: { in: dto.ids } }
+      ? { ...scanned, id: { in: dto.ids } }
       : {
+          ...scanned,
           ...(dto.filters?.search
             ? {
                 name: {

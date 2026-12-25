@@ -70,6 +70,8 @@ export const MeResponseDtoCapabilitiesEnum = {
     DetectorManage: 'detector.manage',
     DetectorTrain: 'detector.train',
     CodeAuthor: 'code.author',
+    WorkflowView: 'workflow.view',
+    WorkflowManage: 'workflow.manage',
     CaseView: 'case.view',
     CaseEdit: 'case.edit',
     CaseManage: 'case.manage',

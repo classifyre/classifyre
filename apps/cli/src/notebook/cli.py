@@ -16,6 +16,7 @@ import signal
 import sys
 from typing import Any
 
+from ..utils.process_secrets import consume_request_file
 from .execute import execute_notebook
 from .files import local_folders
 from .groups import warm_declared_groups
@@ -184,6 +185,76 @@ def warm_interactive_group() -> None:
         )
 
 
+def _run_workflow(request: ExecutionRequest) -> ExecutionResponse:
+    """A workflow's notebook: it answers to the API itself, with the run's own
+    token, so a restart of the API while it runs loses nothing."""
+    from ..workflow.run import (
+        deliver,
+        execute_workflow,
+        workflow_client,
+        workflow_context,
+        workflow_packages,
+        workflow_problem,
+        workflow_redactor,
+    )
+    from ..workflow.sdk import sweep_folders
+
+    workflow = request.workflow or {}
+    redactor = workflow_redactor(workflow)
+    sys.stderr = RedactingStream(sys.stderr, redactor)
+    client = workflow_client(workflow)
+    sweep_folders()
+
+    def failure(kind: str, message: str) -> ExecutionResponse:
+        return ExecutionResponse.failure(
+            request.mode,
+            ExecutionError(type=kind, message=redactor.redact(message)),
+            execution_id=request.execution_id,
+            target_cell_id=request.target_cell_id,
+        )
+
+    problem = workflow_problem(workflow)
+    if problem:
+        response = failure("WorkflowError", problem)
+        deliver(client, response)
+        return response
+    warm_interactive_group()
+    warm_declared_groups(workflow.get("cells") or [])
+    declared, beside = workflow_packages(workflow)
+    report = install_packages(declared, beside=beside)
+    if report.error:
+        response = failure(
+            "PackageInstallFailed",
+            f"Could not install the workflow's packages. {report.error}",
+        )
+    else:
+        context = workflow_context(workflow, client)
+        _end_on_stop(context)
+        _install_timeout(_timeout_from_limits(workflow.get("limits")))
+        try:
+            response = execute_workflow(request, workflow, context, redactor)
+        except _TimeoutError as exc:
+            response = failure("ExecutionTimeout", str(exc))
+        finally:
+            _clear_timeout()
+            # Before the answer: with that the API counts the run as over, and
+            # it may stop this job at once.
+            context._close()
+    deliver(client, response)
+    return response
+
+
+def _end_on_stop(context: Any) -> None:
+    """A run somebody stops must not go on elsewhere. The code cannot catch
+    this, as it could an exception: the process ends here."""
+
+    def stop(_signal: int, _frame: Any) -> None:
+        context._close()
+        os._exit(128 + signal.SIGTERM)
+
+    signal.signal(signal.SIGTERM, stop)
+
+
 def run_request(raw_request: dict[str, Any]) -> ExecutionResponse:
     """Execute one notebook request."""
     request = ExecutionRequest.from_dict(raw_request)
@@ -233,6 +304,9 @@ def run_request(raw_request: dict[str, Any]) -> ExecutionResponse:
                 execution_id=request.execution_id,
                 revision=request.revision,
             )
+
+    if scope is NotebookScope.WORKFLOW:
+        return _run_workflow(request)
 
     redactor: Redactor | None = None
     context: Context
@@ -366,6 +440,7 @@ def run_notebook_command(args: Any) -> int:
     try:
         with open(args.recipe, encoding="utf-8") as handle:
             raw_request = json.load(handle)
+        consume_request_file(args.recipe)
     except (OSError, json.JSONDecodeError) as exc:
         emit(
             ExecutionResponse.failure(

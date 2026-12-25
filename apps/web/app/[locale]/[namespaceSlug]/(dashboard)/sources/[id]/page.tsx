@@ -11,6 +11,7 @@ import {
   CalendarOff,
   Pencil,
   Play,
+  RotateCcw,
   ArrowUpRight,
   TriangleAlert,
   MoreHorizontal,
@@ -65,6 +66,7 @@ import { DeleteSourceAction } from "@/components/delete-source-action";
 import { PurgeFindingsAction } from "@/components/purge-findings-action";
 import { PurgeAssetsAction } from "@/components/purge-assets-action";
 import { FindingsTable } from "@/components/findings-table";
+import { ScansView } from "@/components/scans-view";
 import type { FindingSelection } from "@/components/findings-table";
 import { BulkUpdateDialog } from "@/components/bulk-update-dialog";
 import { getSourceSchema } from "@/lib/schema-loader";
@@ -81,6 +83,14 @@ import { useCan } from "@/hooks/use-me";
 import { SourceGovernanceView } from "@/components/governance/source-ownership";
 import { SourceGovernanceSummary } from "@/components/governance/governance-summary";
 import { useSourceGovernance } from "@/lib/governance";
+import {
+  EngineSourceView,
+  ResultsOfWorkflow,
+  TestEngineButton,
+} from "@/components/engine-source-view";
+import { useDetectorLabel } from "@/components/finding-summary-badges";
+import { PageHeading } from "@/components/page-title";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 const EMPTY_CHARTS: SearchAssetsChartsResponseDto = {
   totals: {
@@ -101,14 +111,6 @@ const detectorDotClass: Partial<Record<DetectorType, string>> = {
   YARA: "bg-emerald-500",
   BROKEN_LINKS: "bg-orange-500",
   CUSTOM: "bg-indigo-600",
-};
-
-const detectorLabelKeys: Partial<Record<DetectorType, string>> = {
-  SECRETS: "findings.categories.secrets",
-  PII: "findings.categories.pii",
-  YARA: "findings.categories.yara",
-  BROKEN_LINKS: "findings.categories.brokenLinks",
-  CUSTOM: "findings.categories.custom",
 };
 
 const getApiBase = () => getNamespacedApiBaseUrl();
@@ -133,6 +135,7 @@ const ExploreWorkspace = dynamic(
 
 export default function SourceViewPage() {
   const { t } = useTranslation();
+  const detectorLabel = useDetectorLabel();
   const formatDuration = useFormatDuration();
   const router = useRouter();
   const sourceId = useRouteId();
@@ -146,9 +149,14 @@ export default function SourceViewPage() {
   const canPurge = useCan("source.purge");
   const canRun = useCan("source.run");
   const canUseAgent = useCan("agent.use");
-  const hasActions = canManage || canPurge || canUseAgent;
+  const hasActions = canManage || canPurge || canRun || canUseAgent;
 
   const [source, setSource] = useState<SourceResponseDto | null>(null);
+  const isEngine = isEngineSourceType(source?.type);
+  // The results of a workflow: changed and deleted with it, never here.
+  const isResults = source?.type === "WORKFLOW";
+  // Spark is never scanned, and a workflow's results from the workflow only.
+  const canScan = canRun && !isEngine && !isResults;
   // SQL catalog for the Data tab (the Data tab is always visible so users see
   // why querying is unavailable and can enable/scan/grant access inline).
   const [queryCatalog, setQueryCatalog] = useState<QueryCatalog | null>(null);
@@ -390,12 +398,7 @@ export default function SourceViewPage() {
           (d as { type?: unknown }).type !== "CUSTOM",
       )
       .map((d) => {
-        const labelKey = detectorLabelKeys[d.type];
-        return {
-          id: d.type,
-          type: d.type,
-          label: labelKey ? t(labelKey as Parameters<typeof t>[0]) : d.type,
-        };
+        return { id: d.type, type: d.type, label: detectorLabel(d.type) };
       });
 
     const custom = selectedCustomDetectors.map((id) => {
@@ -408,7 +411,7 @@ export default function SourceViewPage() {
     });
 
     return [...builtIn, ...custom];
-  }, [customDetectorsById, source?.config, t]);
+  }, [customDetectorsById, detectorLabel, source?.config, t]);
 
   const formatFieldValue = (value: unknown): string => {
     if (value === null || value === undefined) return "—";
@@ -429,12 +432,15 @@ export default function SourceViewPage() {
     return "—";
   };
 
-  const handleStartScan = async () => {
+  const handleStartScan = async (forceFullRescan = false) => {
     if (!sourceId) return;
     setIsStartingScan(true);
     setActionError(null);
     try {
-      const startRunnerDto: StartRunnerDto = { triggerType: "MANUAL" };
+      const startRunnerDto: StartRunnerDto = {
+        triggerType: "MANUAL",
+        forceFullRescan,
+      };
       const runner = await api.runners.cliRunnerControllerStartRunner({
         sourceId,
         startRunnerDto,
@@ -483,9 +489,9 @@ export default function SourceViewPage() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/sources" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("sources.loadingSource")}
-            </h1>
+            </PageHeading>
           </div>
         </div>
       </div>
@@ -498,9 +504,9 @@ export default function SourceViewPage() {
         <div className="flex items-center gap-4">
           <DetailBackButton fallbackHref="/sources" />
           <div>
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("sources.notAvailable")}
-            </h1>
+            </PageHeading>
             <p className="text-muted-foreground">
               {error || t("sources.couldntLoad")}
             </p>
@@ -520,23 +526,30 @@ export default function SourceViewPage() {
               <SourceTypeIcon className="h-5 w-5 text-muted-foreground" />
             </div>
             <div>
-              <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+              <PageHeading record>
                 {source.name}
-              </h1>
+              </PageHeading>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>{getSourceLabel(source.type)} source</span>
+                <span>
+                  {isResults
+                    ? t("sources.detail.workflowResults")
+                    : t("sources.detail.kind", {
+                        type: getSourceLabel(source.type),
+                      })}
+                </span>
               </div>
               {source.description && (
                 <p className="mt-1 max-w-prose text-sm text-muted-foreground">
                   {source.description}
                 </p>
               )}
+              {isResults && <ResultsOfWorkflow sourceId={sourceId} />}
             </div>
           </div>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            {hasActions && (
+            {(isEngine ? canManage : isResults ? canPurge : hasActions) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -548,7 +561,7 @@ export default function SourceViewPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {canManage && (
+                  {canManage && !isResults && (
                     <DropdownMenuItem
                       data-testid="source-edit"
                       onClick={() =>
@@ -559,8 +572,26 @@ export default function SourceViewPage() {
                       {t("sources.editSource")}
                     </DropdownMenuItem>
                   )}
-                  {canPurge && <DropdownMenuSeparator />}
-                  {canPurge && (
+                  {canScan && (
+                    <DropdownMenuItem
+                      data-testid="source-full-rescan"
+                      disabled={isStartingScan || isRunning}
+                      onClick={() => void handleStartScan(true)}
+                      className="max-w-[320px] items-start"
+                    >
+                      <RotateCcw className="mt-0.5 h-4 w-4" />
+                      <span>
+                        {t("sources.fullRescan")}
+                        <span className="block text-xs text-muted-foreground">
+                          {t("sources.fullRescanHint")}
+                        </span>
+                      </span>
+                    </DropdownMenuItem>
+                  )}
+                  {canPurge && !isEngine && !isResults && (
+                    <DropdownMenuSeparator />
+                  )}
+                  {canPurge && !isEngine && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setPurgeFindingsOpen(true)}
@@ -569,7 +600,7 @@ export default function SourceViewPage() {
                       {t("sources.purgeFindings.button")}
                     </DropdownMenuItem>
                   )}
-                  {canPurge && (
+                  {canPurge && !isEngine && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setPurgeAssetsOpen(true)}
@@ -578,8 +609,8 @@ export default function SourceViewPage() {
                       {t("sources.purgeAssets.button")}
                     </DropdownMenuItem>
                   )}
-                  {canManage && <DropdownMenuSeparator />}
-                  {canManage && (
+                  {canManage && !isResults && <DropdownMenuSeparator />}
+                  {canManage && !isResults && (
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => setDeleteSourceOpen(true)}
@@ -591,10 +622,11 @@ export default function SourceViewPage() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {canRun && (
+            {isEngine && canManage && <TestEngineButton sourceId={sourceId} />}
+            {canScan && (
               <Button
                 size="sm"
-                onClick={handleStartScan}
+                onClick={() => void handleStartScan()}
                 disabled={isStartingScan || isRunning}
               >
                 <Play className="h-4 w-4" />
@@ -633,6 +665,9 @@ export default function SourceViewPage() {
         onOpenChange={setDeleteSourceOpen}
       />
 
+      {isEngine ? (
+        <EngineSourceView source={source} />
+      ) : (
       <Tabs
         value={tab}
         onValueChange={setTab}
@@ -642,6 +677,13 @@ export default function SourceViewPage() {
         <TabsList className="h-auto rounded-[4px] border-2 border-border bg-background p-1">
           <TabsTrigger value="overview" className="rounded-[3px]">
             {t("sources.detail.tabOverview")}
+          </TabsTrigger>
+          <TabsTrigger
+            value="scans"
+            className="rounded-[3px]"
+            data-testid="source-scans-tab"
+          >
+            {t("scans.title")}
           </TabsTrigger>
           <TabsTrigger value="findings" className="rounded-[3px]">
             {t("sources.detail.tabFindings")}
@@ -1030,6 +1072,12 @@ export default function SourceViewPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="scans">
+          <Suspense>
+            <ScansView sourceId={sourceId} />
+          </Suspense>
+        </TabsContent>
+
         <TabsContent value="findings" className="space-y-4">
           <Suspense>
             <FindingsTable
@@ -1084,6 +1132,7 @@ export default function SourceViewPage() {
           />
         </TabsContent>
       </Tabs>
+      )}
 
       <BulkUpdateDialog
         open={bulkDialogOpen}

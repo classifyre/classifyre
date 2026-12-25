@@ -1,0 +1,248 @@
+---
+title: Workflows
+sidebar_label: Workflows
+description: Write Python in Classifyre that reads the tables you may query, always masked, and builds new tables that are checked for personal data before anyone can open them.
+keywords:
+  - governed ETL
+  - python data transformation
+  - masked data pipeline
+  - build a table with code
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Workflows
+
+A **workflow** is a Python notebook that reads tables you may query and writes new ones. Use it when SQL is not enough. It runs with **your** rights and reads masked columns masked, so building a table does not need an account that sees everything.
+
+One run works on a single machine, with tables of up to 5 GB each ([large tables](#large-tables)). Heavier work can [run on your own Spark](#run-on-spark). Workflows do not replace Airflow or dbt: a table those build can be shared as an [External Data Product](../data-products/external-data-products.mdx).
+
+---
+
+## Build your first table
+
+<Steps>
+
+### Create the workflow
+
+Open **Workflows** and click **New workflow**. Only the name is needed. You need a role that lets you manage workflows, write code and export data.
+
+### Name what it reads and writes
+
+Under **Inputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is. You can also set a schedule and, where your workspace has a Spark, what it **runs on**. Everything here can be changed later, under **Inputs and outputs** and **Settings**.
+
+### Write the code
+
+```python
+from classifyre import ctx
+
+totals = ctx.sql("""
+  SELECT c.country, count(*) AS orders, sum(o.total) AS revenue
+  FROM orders o JOIN customers c USING (customer_id)
+  GROUP BY c.country
+""")
+ctx.write("orders_by_country", totals)
+```
+
+### Test, then run
+
+**Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
+
+</Steps>
+
+The result is a table like any other: it has columns, lineage and quality checks, and its SQL name is `<workflow>.main.<output>`.
+
+---
+
+## Let the chat write it
+
+Click **Ask AI** and say which table you need. The chat looks for tables you may query, reads their real columns and masks, and writes the code together with its inputs and outputs. Before it shows you anything, it runs the code as a test and corrects it when the test fails.
+
+Every proposal says what came of that:
+
+- **Test run passed**, with the columns and row counts of the result.
+- **Its test run failed**, with the last error, when it could not fix it.
+- **Not tested**, with the reason.
+
+Nothing changes until you click **Apply**, and you can undo it. Saving and running stay with you. The model sees your code, table and column names, query results it looked up as you, and errors; it does not get rows from test runs, nor the values of variables and secrets.
+
+<Callout type="warning">
+  Tests are real code. In a workflow with variables or secrets the chat tests
+  nothing until you switch that on above it, because the code could call an
+  outside service. Use `ctx.is_test` to skip such calls in a test.
+</Callout>
+
+---
+
+## Connect your own AI agent
+
+You do not have to write code. If you already work with an AI agent such as Claude Code, ChatGPT Codex or GitHub Copilot, let it write the workflow. It finds the tables you may query, writes the notebook, tests it, reads the error and corrects itself.
+
+<Steps>
+
+### Let agents in
+
+Open the workflow, click **Connect an agent**. **Agents may edit and run this workflow** is switched on there, and saved when you create a token, choose a connection or copy the prompt. Until then no agent can change the workflow. Switch it off to keep agents out.
+
+### Connect it, once
+
+Choose your agent and click **Create token**. Copy the token or the ready-made setup below it into your agent. The token is yours alone, reaches only this workspace, and is shown once.
+
+If you have connected an agent before, choose **Use an existing one** and pick it. There is nothing to paste again.
+
+### Tell it what to do
+
+Describe the table you need, click **Copy prompt** and paste it into your agent. Leave the page open: every change and every test result shows up in the notebook as the agent works.
+
+</Steps>
+
+| Agent                      | How it connects                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Claude Code                | One command in a terminal.                                                                            |
+| ChatGPT Codex              | A few lines in `~/.codex/config.toml`, for the app, the command line and the editor extension.        |
+| GitHub Copilot             | `.mcp.json` in the project or `~/.copilot/mcp-config.json`.                                           |
+| Claude app, Copilot Studio | As a custom connector or tool. Classifyre must be reachable from the internet.                        |
+| Other agents               | Any that speak MCP over HTTP and can send a header. ChatGPT in the browser cannot, so it is left out. |
+
+**What the agent may do.** It works with your rights and sees masked columns masked. It can write code, name inputs and outputs, test, run and restore versions, and it sees what cells print. It cannot set secrets, variables or the schedule, and it cannot delete the workflow. When it restores a version, the variables stay as they are now. Its code can use the workflow's secrets, so leave the switch off where that is not acceptable.
+
+If you are typing while the agent saves, nothing is overwritten: the page tells you, and you decide whether to load its version.
+
+---
+
+## Versions
+
+Every save is kept. **Versions** shows who changed what and when, whether by hand or through an agent, and the note the agent left. You can add a note to your own.
+
+Open a version to see the changed lines, or what restoring it would change. **Restore** saves the old state as a new version, so nothing is lost. The schedule and the secrets stay as they are, and so does where it runs if its Spark source is gone or closed to you. Every run names the version it ran.
+
+**Activity** lists everything that happened to the workflow, including each call an agent made.
+
+---
+
+## Work faster in the notebook
+
+Running a cell runs the ones above it too, in a fresh process.
+
+| Key                      | What it does                        |
+| ------------------------ | ----------------------------------- |
+| `Shift` + `Enter`        | Run and go to the next cell         |
+| `Ctrl` / `Cmd` + `Enter` | Run and stay                        |
+| `Alt` + `Enter`          | Run and add a cell below            |
+| `Esc`, then `A` or `B`   | Add a cell above or below           |
+| `Esc`, then `D` `D`      | Delete the cell; `Z` brings it back |
+| `Esc`, then `M` or `Y`   | Turn the cell into Markdown or code |
+| `Esc`, then `?`          | Show all keys                       |
+
+---
+
+## What the code can use
+
+| Call                                                       | What it does                                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ctx.read("orders")`                                       | An input as an Arrow table; `.to_pandas()` turns it into a pandas DataFrame.                                                   |
+| `ctx.sql("SELECT …")`                                      | SQL over your inputs, by their names. Join and filter here, so less data has to be loaded.                                     |
+| `ctx.open("orders")`                                       | An input on disk, for tables larger than memory. See [large tables](#large-tables).                                            |
+| `ctx.write("name", table)`                                 | Writes an output: an Arrow table, a pandas or polars DataFrame, or a list of dicts. Every output must be written once per run. |
+| `ctx.var("region")`, `ctx.secret("api_key")`               | Values from **Settings**. Secrets are removed from outputs and logs.                                                           |
+| `ctx.spark_read("orders")`, `ctx.spark`                    | An input as a Spark DataFrame, and the Spark session. See [run on Spark](#run-on-spark).                                       |
+| `ctx.log("…")`, `ctx.inputs`, `ctx.outputs`, `ctx.is_test` | A line in the run's output, the declared names, and whether this is a test.                                                    |
+
+Add other Python packages, pandas and polars included, under **Packages** in the notebook.
+
+---
+
+## Large tables
+
+`ctx.read` and `ctx.sql` load the whole result into memory. When it does not fit, the run stops and says so. You then have two ways:
+
+- **Let SQL do the work.** `ctx.sql` runs next to the data, and only its result is sent. For totals and joins this is the fastest way.
+- **Work from disk.** `ctx.open` gives you the same rows without loading them. DuckDB and polars read from it directly, and `ctx.write` writes their result piece by piece:
+
+```python
+import duckdb
+
+events = ctx.open("events")
+daily = duckdb.sql("""
+  SELECT date_trunc('day', created_at) AS day, count(*) AS events
+  FROM events GROUP BY 1
+""")
+ctx.write("events_per_day", daily)
+```
+
+How many rows a workflow may read from one table is set by an admin under **Settings**, in **SQL over tables**: **Rows a workflow may read**. Until then it is the limit for exports. One table can have up to 5 GB, counted as a compressed file.
+
+---
+
+## Run on Spark
+
+When a table is too much work for one machine, let your own Spark do it. Somebody who manages sources adds the [Spark source](../sources/spark-connect.mdx) once. Whoever has access to it then finds it under **Runs on**, when creating a workflow and in its **Settings**.
+
+```python
+orders = ctx.spark_read("orders")     # masked, as a Spark DataFrame
+revenue = orders.groupBy("region").sum("amount").withColumnRenamed("sum(amount)", "revenue")
+ctx.write("revenue_by_region", revenue)
+```
+
+- `ctx.spark_read` sends an input to Spark, already masked. It takes up to **1 GB** per input, measured in memory. Sending 1 GB took two and a half to three and a half minutes in our tests, so filter first with `ctx.sql` where you can.
+- `ctx.spark` is the Spark session itself, for `ctx.spark.sql(…)` and everything else PySpark offers.
+- `ctx.write` takes the Spark DataFrame. The result is checked and published like any other.
+- `ctx.read`, `ctx.sql` and `ctx.open` keep working and do not use Spark.
+- Your own Python functions on Spark (UDFs) need **Python 3.12** on the Spark server, the version workflows use. Spark's official image has an older one, so prefer Spark's built-in functions there.
+
+Access to the Spark source is checked on every run, with the rights of the workflow's owner. The code can read the sign-in of that source: [what Spark gets to see](../sources/spark-connect.mdx#what-spark-gets-to-see).
+
+---
+
+## Who sees what
+
+- **It runs as its owner.** Rights are checked again on every run. If you lose access to an input, the run stops and says so.
+- **Only the owner edits and runs it.** Someone else who may manage workflows can **take it over**. It then runs with their rights: its secrets are removed, its schedule is switched off, and its results stay closed until they run it.
+- **Always masked.** Masked columns stay masked even if you may read them in clear, and restricted columns are left out.
+- **Results start private.** You, the stewards and people given access to that table can read them. A role that opens the whole workspace is not enough. To share more widely, create a Data Product.
+- **Checked before anyone can open them.** Each result is [scanned](#scan-the-results) for personal data and secrets, by default in 200 rows from a random place. If the run or the check fails, readers keep the previous version.
+- **Stricter rules reach old results.** If an input gets a new mask, restriction or row filter, the result closes until the next run.
+
+If the check takes a harmless column for personal data, such as a country, others see it masked. Its owner or a steward can set the right classification on the result's asset page.
+
+---
+
+## Scan the results
+
+Results are assets like any other, with findings, scans, quality checks and lineage. Every run scans them before it publishes. Under **Scans** you decide how:
+
+- **Choose detectors** adds built-in or your own [custom detectors](../detectors/index.mdx). Personal data and secrets are always looked for, because that decides who may read a column.
+- **Rows per table** is how many rows the detectors read, from a random place: 200 at first, up to 10,000, or **Every row**. Detectors read a row at a time, so every row of a large table can take hours or days, and a run publishes only after its scan.
+- **Run scan** scans the current tables again without running the workflow, for example after you added a detector.
+
+The same detectors are used by every run from then on. If one of them fails, the run publishes nothing and readers keep the previous tables. Only the owner of the workflow can change them, and **Activity** records it. They are not part of the versions: restoring an old version keeps the detectors of today.
+
+**When a finding is wrong.** A finding stays open until somebody closes it, even when a later scan does not see it: a scan of some rows cannot prove that a value is gone. So a wrong finding of an early version can keep a column masked, or the whole table closed when the finding fits no column. Open it under **Findings** on the page of the results and set it to false positive.
+
+**Where the results come from.** On the asset, and on the page of the results, **Connections** shows the tables the workflow read, whatever source they are in. Columns with the same name are linked one by one; for a renamed column only the tables are linked, because code does not say how it was made.
+
+---
+
+## Share a result
+
+Click **Share as Data Product** next to an output. The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
+
+If you later give the workflow another input, its runs are refused until the Data Product was published again and the owner of that table agreed.
+
+---
+
+## Schedule
+
+Switch on **Run schedule** under **Settings**. A run that is due while another is still going starts when that one has finished.
+
+Only so many workflows run at once; an admin decides how many ([all-in-one image](../deployment/docker.mdx#resources), or `api.env.MAX_CONCURRENT_WORKFLOWS` in the chart). The others show **Waiting** and start by themselves, runs you started before scheduled ones. Tests do not wait for runs.
+
+---
+
+## Limits
+
+- A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. Nothing is cut off silently.
+- `ctx.spark_read` takes up to 1 GB per input. Amazon EMR Serverless is not supported, and Databricks is untested.
+- Results are copies. A row deleted in the original leaves the result with the next run.
+- Results need [object storage](../deployment/storage.mdx) on Kubernetes. Without it, cells and tests work, and runs explain what is missing.
+- How far code can reach on the network depends on your cluster's network policy.

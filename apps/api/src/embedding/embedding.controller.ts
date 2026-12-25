@@ -271,7 +271,11 @@ export class EmbeddingController {
   @ApiOperation({ summary: 'Get semantic storage and search capability' })
   @ApiOkResponse({ type: EmbeddingStatusResponseDto })
   async status() {
-    return { ...this.embeddings.status(), ...(await this.queue.status()) };
+    const [storage, queue] = await Promise.all([
+      this.embeddings.status(),
+      this.queue.status(),
+    ]);
+    return { ...storage, ...queue };
   }
 
   @BlockWhenPaused()

@@ -298,11 +298,12 @@ export class EmbeddingService {
     return this.cls?.get<string>(CLS_SCHEMA) ?? '__default__';
   }
 
-  status() {
+  async status() {
+    const pgvectorVersion = await this.capability.installedVersion();
     return {
       enabled: this.cfg.enabled,
-      pgvector: true,
-      pgvectorVersion: this.capability.version(),
+      pgvector: pgvectorVersion !== null,
+      pgvectorVersion,
       searchStrategy: 'per-space-hnsw',
       provider: this.cfg.provider,
       model: this.cfg.model,

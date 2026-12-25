@@ -1,15 +1,17 @@
 import type { SidebarsConfig } from "@docusaurus/plugin-content-docs";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 import { getAllDetectorDocs } from "@workspace/schemas/detector-docs";
 
-const sourceConnectorItems = getAllSourceDocs()
-  .slice()
-  .sort((a, b) => a.label.localeCompare(b.label))
-  .map((source) => ({
-    type: "doc" as const,
-    id: `sources/${source.slug}`,
-    label: source.label,
-  }));
+const sourceItems = (engines: boolean) =>
+  getAllSourceDocs()
+    .filter((source) => isEngineSourceType(source.sourceType) === engines)
+    .sort((a, b) => a.label.localeCompare(b.label))
+    .map((source) => ({
+      type: "doc" as const,
+      id: `sources/${source.slug}`,
+      label: source.label,
+    }));
 
 const preBuiltDetectorItems = getAllDetectorDocs()
   .slice()
@@ -94,7 +96,12 @@ const sidebars: SidebarsConfig = {
           type: "category",
           label: "Connectors (42)",
           collapsed: true,
-          items: sourceConnectorItems,
+          items: sourceItems(false),
+        },
+        {
+          type: "category",
+          label: "Code Engines",
+          items: sourceItems(true),
         },
       ],
     },
@@ -159,6 +166,11 @@ const sidebars: SidebarsConfig = {
         "data-products/consuming-and-versioning",
         "data-products/odps-and-contracts",
       ],
+    },
+    {
+      type: "doc",
+      id: "workflows/index",
+      label: "Workflows",
     },
     {
       type: "doc",
@@ -238,10 +250,7 @@ const sidebars: SidebarsConfig = {
       type: "category",
       label: "Duplicates",
       link: { type: "doc", id: "duplicates/index" },
-      items: [
-        "duplicates/how-matching-works",
-        "duplicates/settings",
-      ],
+      items: ["duplicates/how-matching-works", "duplicates/settings"],
     },
     {
       type: "category",

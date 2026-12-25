@@ -180,7 +180,7 @@ async function speak(text: string, file: string, token: string) {
       "-i",
       "pipe:0",
       "-af",
-      `${TRIM},areverse,${TRIM},areverse,loudnorm=I=-18:TP=-2:LRA=7`,
+      `${TRIM},areverse,${TRIM},areverse,loudnorm=I=-18:TP=-2:LRA=7,asetnsamples=n=4096:p=0`,
       "-ar",
       "48000",
       ...(file.endsWith(".flac") ? [] : ["-b:a", "160k"]),

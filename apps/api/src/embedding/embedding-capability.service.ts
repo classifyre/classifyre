@@ -82,7 +82,7 @@ export class EmbeddingCapabilityService {
     const result = rows[0];
     if (!result?.version) {
       throw new Error(
-        'Classifyre cannot start because the PostgreSQL pgvector extension is not installed. Install the pgvector server package for this PostgreSQL version, connect as a database administrator, run `CREATE EXTENSION vector WITH SCHEMA public;`, and rerun the Classifyre migrations. Helm users should use the chart defaults (`pgvector/pgvector` for embedded PostgreSQL or the CloudNativePG `standard` image). External PostgreSQL must provide pgvector 0.8 or newer.',
+        'Classifyre cannot start because the PostgreSQL pgvector extension is not installed. Install the pgvector server package for this PostgreSQL version, connect as a database administrator, run `CREATE EXTENSION vector WITH SCHEMA public;`, and rerun the Classifyre migrations. Helm users should use the chart defaults (`classifyre/postgres` for embedded PostgreSQL or the CloudNativePG `standard` image). External PostgreSQL must provide pgvector 0.8 or newer.',
       );
     }
     if (!result.columnIsVector) {
@@ -100,8 +100,17 @@ export class EmbeddingCapabilityService {
     return this.vectorVersions.has(this.schemaKey());
   }
 
-  version(): string | undefined {
-    return this.vectorVersions.get(this.schemaKey());
+  /**
+   * The pgvector version in this workspace's database right now, null when the
+   * extension is missing. Asked of the database every time: a pod that only
+   * serves the API never probes, and `ALTER EXTENSION vector UPDATE` may run
+   * in another process.
+   */
+  async installedVersion(): Promise<string | null> {
+    const rows = await this.prisma.$queryRaw<Array<{ version: string }>>`
+      SELECT extversion AS version FROM pg_extension WHERE extname = 'vector'
+    `;
+    return rows[0]?.version ?? null;
   }
 
   clearForSchema(schema: string): void {

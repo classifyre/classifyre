@@ -216,6 +216,8 @@ export async function authorizeWorkspaceRequest(
   // A query job posting its result: it holds no key and no sign-in, only the
   // run's own token, which the route checks (data-query/query-run-token.ts).
   if (isQueryRunCallback(request)) return true;
+  // A workflow's job, likewise (workflows/workflows.controller.ts).
+  if (isWorkflowRunCallback(request)) return true;
 
   const principal = await authenticateOr(
     () => identity.authenticate(request.raw),
@@ -285,9 +287,9 @@ export async function authorizeWorkspaceRequest(
   return true;
 }
 
-const QUERY_RUN_CALLBACK_RE = /^\/query-runs\/[0-9a-f-]{36}\/result$/i;
+const QUERY_RUN_CALLBACK_RE = /^\/query-runs\/[0-9a-f-]{36}\/(result|upload)$/i;
 
-/** The one unauthenticated workspace route: a query job's result callback. */
+/** Unauthenticated: a query job's result, or where to put it. */
 export function isQueryRunCallback(request: {
   url: string;
   method: string;
@@ -327,4 +329,18 @@ function releasePrismaPin(
   if (!raw.classifyrePrismaPinned || !raw.classifyreNs) return;
   raw.classifyrePrismaPinned = false;
   prismaManager.unpin(raw.classifyreNs.schemaName);
+}
+
+const WORKFLOW_RUN_CALLBACK_RE =
+  /^\/workflow-runs\/[0-9a-f-]{36}\/(reads|outputs|result)(\/|$)/i;
+
+/** Unauthenticated: what a workflow's job reads, stages and answers. */
+export function isWorkflowRunCallback(request: {
+  url: string;
+  headers: Record<string, unknown>;
+}): boolean {
+  return (
+    WORKFLOW_RUN_CALLBACK_RE.test(request.url.split('?')[0]) &&
+    typeof request.headers['x-workflow-run-token'] === 'string'
+  );
 }

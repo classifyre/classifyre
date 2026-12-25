@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { normalizeSourceConfig } from './utils/source-config-normalizer';
 import { resolveSchemasDir } from './utils/schema-path';
+import { sparkConnectionRefusal } from './utils/spark-connection';
 
 @Injectable()
 export class ValidationService {
@@ -96,6 +97,10 @@ export class ValidationService {
       throw new BadRequestException(
         this.ajv.errorsText(this.inputValidator.errors),
       );
+    }
+    if (String(type).toUpperCase() === 'SPARK_CONNECT') {
+      const refusal = sparkConnectionRefusal(normalized);
+      if (refusal) throw new BadRequestException(refusal);
     }
     return normalized;
   }

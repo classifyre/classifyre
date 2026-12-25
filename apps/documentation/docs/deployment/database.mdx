@@ -8,7 +8,7 @@ import { Callout, Steps, Tabs } from "@site/src/components/doc-components"
 
 # PostgreSQL Database
 
-Classifyre requires a **PostgreSQL (14+)** database to store application configuration, scan schedules, runner execution logs, and detected security findings. 
+Classifyre requires a **PostgreSQL (15+)** database with the [pgvector](https://github.com/pgvector/pgvector) extension (0.8 or newer) to store application configuration, scan schedules, runner execution logs, and detected security findings. 
 
 Our official Helm chart supports three deployment modes for the database, configured via the `postgres.mode` value:
 1. **Embedded Database** (default, for test/evaluation)
@@ -55,8 +55,8 @@ a rolling upgrade never migrates the same schema twice.
       mode: embedded
       embedded:
         image:
-          repository: docker.io/library/postgres
-          tag: "18"
+          # PostgreSQL 18 with pgvector; the tag is the chart's version.
+          repository: docker.io/classifyre/postgres
         persistence:
           enabled: true
           size: 20Gi
@@ -103,12 +103,53 @@ a rolling upgrade never migrates the same schema twice.
       cnpg:
         clusterName: "classifyre-cnpg"
         instances: 3
-        imageName: "ghcr.io/cloudnative-pg/postgresql:17"
+        imageName: "ghcr.io/cloudnative-pg/postgresql:18-standard-trixie"
         storage:
           size: 20Gi
     ```
   </Tabs.Tab>
 </Tabs>
+
+---
+
+## Major upgrades
+
+The embedded database is upgraded by the chart
+([PostgreSQL major upgrades](/deployment/kubernetes/#postgresql-major-upgrades)),
+the one in the all-in-one image by its
+[`upgrade` command](/deployment/docker/#postgresql-major-upgrades). For the
+others:
+
+**CloudNativePG** converts the cluster itself when `imageName` changes to a newer
+major version. The operator must be 1.26 or newer. Take a backup, then:
+
+```yaml
+postgres:
+  mode: cnpg
+  cnpg:
+    imageName: "ghcr.io/cloudnative-pg/postgresql:19-standard-trixie"
+```
+
+It stops all instances, converts the primary with `pg_upgrade --link` and then
+makes the replicas again from it, so Classifyre is not available meanwhile and
+the replicas need time to copy. If converting fails, set the previous image again
+and the operator starts the older database. Afterwards only a backup brings it
+back. Keep the operating system in the image name (`trixie`) the same: another one
+sorts text differently, and indexes would have to be built again. See the
+[operator's documentation](https://cloudnative-pg.io/documentation/current/postgres_upgrades/).
+
+**External databases** (Amazon RDS, Cloud SQL, Azure, your own server): use your
+provider's major upgrade, with Classifyre stopped
+(`kubectl -n classifyre scale deploy --all --replicas=0`; the next `helm upgrade`
+starts it again). Classifyre is tested with PostgreSQL 18.
+
+**pgvector:** after an upgrade of the server, databases keep the version of the
+extension they had. Classifyre updates it at its next start. If its user may not,
+the API's log names the command for your administrator:
+
+```sql
+ALTER EXTENSION vector UPDATE;
+```
 
 ---
 

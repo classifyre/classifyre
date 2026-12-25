@@ -160,8 +160,8 @@ const WIZARD_STEPS: StepDefinition[] = [
   },
   {
     id: "policy",
-    title: "Pattern & severity",
-    description: "Tune severity, confidence, and language coverage.",
+    title: "Pattern & priority",
+    description: "Tune priority, confidence, and language coverage.",
   },
   {
     id: "tests",
@@ -1740,7 +1740,7 @@ export const CustomDetectorEditor = React.forwardRef<
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Keyword severity</Label>
+                        <Label>Keyword priority</Label>
                         <select
                           value={keywordSeverity}
                           onChange={(event) => {
@@ -1842,7 +1842,7 @@ export const CustomDetectorEditor = React.forwardRef<
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Regex severity</Label>
+                        <Label>Regex priority</Label>
                         <select
                           value={regexSeverity}
                           onChange={(event) => {
@@ -2266,10 +2266,10 @@ export const CustomDetectorEditor = React.forwardRef<
                 <Card className="rounded-[6px] border-2 border-border">
                   <CardHeader>
                     <CardTitle className="uppercase tracking-[0.06em]">
-                      Pattern & severity
+                      Pattern & priority
                     </CardTitle>
                     <CardDescription>
-                      Tune severity, confidence, and language coverage.
+                      Tune priority, confidence, and language coverage.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 pt-6">
@@ -2341,7 +2341,7 @@ export const CustomDetectorEditor = React.forwardRef<
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
-                    <Label>Severity threshold</Label>
+                    <Label>Priority threshold</Label>
                     <select
                       value={
                         normalizeSeverity(configDraft.severity_threshold) ?? ""
@@ -2356,7 +2356,7 @@ export const CustomDetectorEditor = React.forwardRef<
                       }
                       className="h-10 w-full rounded-[6px] border-2 border-border bg-background px-3 text-sm"
                     >
-                      <option value="">No minimum severity</option>
+                      <option value="">No minimum priority</option>
                       {SEVERITY_OPTIONS.map((severity) => (
                         <option key={severity} value={severity}>
                           {severity}

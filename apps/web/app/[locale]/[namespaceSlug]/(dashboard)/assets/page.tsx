@@ -18,6 +18,7 @@ import { GovernedAssetsView } from "@/components/assets/governed-assets-view";
 import { ExploreAssetsView } from "@/components/assets/explore-assets-view";
 import { OVERLAY_URL_KEYS } from "@/lib/map-overlay";
 import { EXPLORE_URL_KEYS } from "@/components/explore/explore-workspace";
+import { PageHeading } from "@/components/page-title";
 
 /**
  * The asset list's filters and the map's view in the URL: a tab switch
@@ -78,9 +79,9 @@ export default function AssetsPage() {
     <div className={tab === "explore" ? "space-y-3" : "space-y-6"}>
       <div className="flex flex-wrap items-center gap-3">
         <FileText className="size-7" />
-        <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+        <PageHeading>
           {t("nav.assets")}
-        </h1>
+        </PageHeading>
         <div className="ml-auto">
           <StatsFreshness
             refreshedAt={stats.refreshedAt}

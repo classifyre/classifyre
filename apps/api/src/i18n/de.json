@@ -37,7 +37,7 @@
       "detector.trained": "Detektor trainiert",
       "case.created": "Fall angelegt",
       "case.updated": "Fall geändert",
-      "case.evidence_added": "Beleg zum Fall hinzugefügt",
+      "case.evidence_added": "Beweismittel zum Fall hinzugefügt",
       "case.closed": "Fall geschlossen",
       "case.reopened": "Fall wieder geöffnet",
       "case.deleted": "Fall gelöscht",
@@ -151,7 +151,7 @@
       "integration": "Eine Integration"
     },
     "workspace": "Arbeitsbereich",
-    "severity": "Schweregrad",
+    "severity": "Priorität",
     "by": "Von",
     "yes": "Ja",
     "no": "Nein",

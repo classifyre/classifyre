@@ -119,7 +119,6 @@ export const NAMESPACE_STATIC_PATHS: ReadonlyArray<{
   { path: "/findings", changeFrequency: "daily", priority: 0.8 },
   { path: "/dashboard", changeFrequency: "daily", priority: 0.7 },
   { path: "/cases", changeFrequency: "daily", priority: 0.7 },
-  { path: "/scans", changeFrequency: "daily", priority: 0.6 },
   { path: "/detectors", changeFrequency: "weekly", priority: 0.6 },
   { path: "/glossary", changeFrequency: "weekly", priority: 0.5 },
   // Each glossary tab is its own address with its own title and description.

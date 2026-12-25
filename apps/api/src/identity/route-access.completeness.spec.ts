@@ -103,7 +103,7 @@ describe('route access completeness', () => {
     expect(unknown).toEqual([]);
   });
 
-  it('keeps public routes to health, crawler files and the query callback', () => {
+  it('keeps public routes to health, crawler files and job callbacks', () => {
     const publicRoutes = routes
       .filter((route) => route.access?.kind === 'public')
       .map((route) => `${route.controller}.${route.handler}`)
@@ -111,12 +111,20 @@ describe('route access completeness', () => {
     expect(publicRoutes).toEqual([
       // A query job's result: checked against the run's own token instead.
       'DataQueryController.receive',
+      'DataQueryController.upload',
       'HealthController.getHealth',
       'HealthController.ping',
       'SitemapController.getEntries',
       'SitemapController.getIndex',
       'SqlGatewayHealthController.metrics',
       'SqlGatewayHealthController.readiness',
+      // A workflow's job: checked against the token of its run.
+      'WorkflowRunCallbackController.outputTarget',
+      'WorkflowRunCallbackController.read',
+      'WorkflowRunCallbackController.readResult',
+      'WorkflowRunCallbackController.readState',
+      'WorkflowRunCallbackController.result',
+      'WorkflowRunCallbackController.stage',
     ]);
   });
 

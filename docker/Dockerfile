@@ -6,7 +6,7 @@
 # installs. It is NOT the production path: for that, use the Helm chart, which
 # runs this same code as separate api / worker / web / CLI-Job workloads.
 #
-# ── Nothing is built here ─────────────────────────────────────────────────────
+# ── Nothing of Classifyre is built here ─────────────────────────────────────────────────────
 # This file only assembles. Every artifact it needs is produced outside it, by
 # the GitHub Actions workflow (or by hand — see docker/README.md):
 #
@@ -48,7 +48,14 @@ ARG PG_MAJOR=18
 
 # ── Sources of binaries (Dependabot keeps these current) ──────────────────────
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv-bin
-FROM caddy:2.11.9 AS caddy-bin
+# Caddy, compiled from its released version (docker/caddy/go.mod): its own
+# binaries keep the Go they were built with, and every later fix in Go shows up
+# as a vulnerability of this image until Caddy's next release.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS caddy-bin
+ARG TARGETARCH
+WORKDIR /src
+COPY caddy/ ./
+RUN CGO_ENABLED=0 GOARCH="${TARGETARCH}" go build -mod=readonly -trimpath -ldflags="-s -w" -o /usr/bin/caddy .
 FROM node:24.24.0-trixie-slim AS node-bin
 # The identity server: the stock distribution, the same version as the Helm
 # chart's iam.image.tag (scripts/check-keycloak-version.sh keeps them equal),
@@ -56,6 +63,10 @@ FROM node:24.24.0-trixie-slim AS node-bin
 # runs on this trixie base unchanged.
 FROM quay.io/keycloak/keycloak:26.8.4-2 AS keycloak-bin
 FROM eclipse-temurin:21.0.13.1_2-jre AS jre-bin
+# pgvector: copied from the official image, matching docker/postgres/Dockerfile
+# (scripts/check-postgres-versions.sh keeps them equal) so Dependabot tracks it
+# and the all-in-one image never drifts silently to an unpinned apt version.
+FROM pgvector/pgvector:1.0.0-pg18-trixie AS pgvector-bin
 
 # ── The application, already built ────────────────────────────────────────────
 FROM ${IMAGE_NS}/api:${BASE_TAG} AS api-image
@@ -98,7 +109,14 @@ RUN set -eux; \
     apt_opts="-o Dir::Etc::SourceList=/tmp/security.list -o Dir::Etc::SourceParts=/dev/null"; \
     apt-get $apt_opts update; \
     apt-get $apt_opts upgrade -y --no-install-recommends; \
-    rm -rf /tmp/security.list /var/lib/apt/lists/*
+    rm -rf /tmp/security.list /var/lib/apt/lists/*; \
+    # Drop pip and ensurepip's bundled wheel: uv handles every package install.
+    rm -rf /usr/local/lib/python3.12/site-packages/pip* \
+           /usr/local/lib/python3.12/ensurepip \
+           /usr/local/bin/pip*
+
+# libxml2 with a fix Debian lacks, built for the cli image (root Dockerfile).
+COPY --from=cli-image /usr/share/classifyre/libxml2.deb /usr/share/classifyre/libxml2.deb
 
 # ── System packages ───────────────────────────────────────────────────────────
 # One third-party apt repository, not three: Node and Caddy are copied as
@@ -141,8 +159,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       postgresql-${PG_MAJOR} \
       postgresql-client-${PG_MAJOR} \
-      postgresql-${PG_MAJOR}-pgvector \
-      git openssh-client \
+      git \
       libstdc++6 libgcc-s1 libatomic1 \
       libgl1 libglib2.0-0 \
       fonts-dejavu-core fonts-liberation \
@@ -153,9 +170,22 @@ RUN set -eux; \
       libreoffice-core-nogui libreoffice-writer-nogui \
       libreoffice-calc-nogui libreoffice-impress-nogui \
       unixodbc odbc-postgresql; \
+    # OpenSSH from Debian's backports: 13's own has CVE-2026-60002. It needs a
+    # sysusers tool; the standalone one spares the image all of systemd.
+    printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie-backports\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' \
+      > /etc/apt/sources.list.d/backports.sources; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends -t trixie-backports \
+      openssh-client systemd-standalone-sysusers; \
+    rm /etc/apt/sources.list.d/backports.sources; \
+    dpkg -i /usr/share/classifyre/libxml2.deb; \
     rm -rf /var/lib/apt/lists/*; \
-    ls /usr/share/postgresql/${PG_MAJOR}/extension/vector.control; \
+    ssh -V; \
     HOME=/tmp/soffice-check soffice --version; rm -rf /tmp/soffice-check
+
+COPY --from=pgvector-bin /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/
+COPY --from=pgvector-bin /usr/share/postgresql/18/extension/vector* /usr/share/postgresql/18/extension/
+RUN ls /usr/share/postgresql/${PG_MAJOR}/extension/vector.control
 
 # Node and Caddy as single binaries from their official images. Node needs
 # nothing but the C++ runtime installed above; Caddy is a static Go binary.
@@ -226,6 +256,7 @@ ENV HOME=/home/classifyre \
     EMBEDDING_CACHE_DIR=/opt/classifyre/models \
     RUNNER_LOG_DIR=/var/lib/classifyre/runner-logs \
     UPLOADED_FILES_DIR=/var/lib/classifyre/uploads \
+    WORKFLOW_RESULTS_DIR=/var/lib/classifyre/workflows \
     PLAYWRIGHT_BROWSERS_PATH=/var/lib/classifyre/playwright
 
 # Immutable image content, deliberately outside every declared VOLUME below: a
@@ -260,13 +291,13 @@ RUN set -eux; \
     mkdir -p \
       "${PGDATA}" /var/run/postgresql /var/run/sql-catalog-pg \
       "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" "${RUNNER_LOG_DIR}" \
-      "${UPLOADED_FILES_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" \
+      "${UPLOADED_FILES_DIR}" "${WORKFLOW_RESULTS_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" \
       /data /var/lib/classifyre/tmp; \
     chown -R postgres:postgres /var/lib/postgresql /var/run/postgresql /var/run/sql-catalog-pg; \
     chmod 700 "${PGDATA}"; \
     chown -R 10001:10001 \
       /app/apps/cli /app/packages "${UV_CACHE_DIR}" "${EMBEDDING_CACHE_DIR}" \
-      "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
+      "${RUNNER_LOG_DIR}" "${UPLOADED_FILES_DIR}" "${WORKFLOW_RESULTS_DIR}" "${PLAYWRIGHT_BROWSERS_PATH}" /home/classifyre \
       /var/lib/classifyre/tmp /opt/keycloak/data; \
     chmod -R a+rX /opt/duckdb-extensions; \
     chmod +x /entrypoint.sh /opt/classifyre/*.sh; \

@@ -44,6 +44,7 @@ import {
 } from "@/components/panel-card";
 import { StatsFreshness } from "@/components/stats-freshness";
 import { useStatsFreshness } from "@/hooks/use-stats-freshness";
+import { PageHeading } from "@/components/page-title";
 
 type SeverityValue =
   (typeof SearchFindingsFiltersInputDtoSeverityEnum)[keyof typeof SearchFindingsFiltersInputDtoSeverityEnum];
@@ -255,9 +256,9 @@ function FindingsPageContent() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <SearchCheck className="size-7" />
-          <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+          <PageHeading>
             {t("findings.title")}
-          </h1>
+          </PageHeading>
         </div>
       </div>
 

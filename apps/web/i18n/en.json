@@ -56,7 +56,8 @@
       "preview_data_product_port": "Trying the query",
       "lookup_glossary": "Looking up the glossary",
       "check_sql": "Checking the SQL",
-      "other": "Working"
+      "other": "Working",
+      "test_run": "Testing the code"
     },
     "dataProduct": {
       "placeholder": "Ask about this canvas…",
@@ -100,7 +101,27 @@
     "suggestChange": "Ask for a change",
     "popOut": "Pop out: float the chat over the page",
     "dock": "Dock the chat back in the page",
-    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it."
+    "move": "Move the chat. Arrow keys move it, Shift and arrow keys resize it.",
+    "workflow": {
+      "placeholder": "Ask about this workflow…",
+      "empty": "Say what table you need. I'll look for data you may use, write the code and test it before I show it to you.",
+      "greeting": "I can see the notebook, its tables and their columns. Code I propose is tested first.",
+      "mayUseSecrets": "Let the chat test its code with this workflow's variables and secrets. Tests are real code and can call outside services.",
+      "ask": {
+        "fix": "Fix the error of the last run",
+        "build": "Build a table for me",
+        "buildPrefill": "I need a table with ",
+        "tables": "Which tables can I use here?",
+        "explain": "What does this workflow do?",
+        "check": "Look for mistakes and simplify the code"
+      }
+    },
+    "check": {
+      "passed": "Test run passed (at most 1,000 rows per input).",
+      "output": "{{name}}: {{rows}} rows — {{columns}}",
+      "failed": "Its test run failed: {{note}}",
+      "skipped": "Not tested. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Workspace directory",
@@ -270,23 +291,22 @@
     "dashboard": "Dashboard",
     "explore": "Explore",
     "findings": "Findings",
-    "assets": "Discover Assets",
+    "assets": "Assets",
     "query": "Query data",
     "sources": "Sources",
     "detectors": "Custom Detectors",
     "cases": "Cases",
     "investigations": "Investigations",
     "glossary": "Entities & glossary",
-    "scans": "Scans",
     "documentation": "Documentation",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Intelligence",
       "casework": "Casework",
       "pipeline": "Pipeline"
     },
     "agents": "Agents",
-    "dataProducts": "Data Products"
+    "dataProducts": "Data Products",
+    "workflows": "Workflows"
   },
   "glossary": {
     "title": "Entities & glossary",
@@ -631,7 +651,7 @@
       "method": "Method",
       "via": "Via",
       "support": "Support",
-      "severity": "Severity",
+      "severity": "Priority",
       "page": "{{from}}–{{to}} of {{total}}"
     },
     "bindings": {
@@ -662,7 +682,7 @@
       "pattern": "Pattern",
       "tests": "{{count}} generated tests",
       "existing": "Already generated: {{names}}",
-      "severity": "Severity",
+      "severity": "Priority",
       "create": "Create detector",
       "created": "Detector created and bound",
       "failed": "Could not create the detector",
@@ -818,7 +838,7 @@
     },
     "cleanup": {
       "title": "Storage & cleanup",
-      "description": "How much space this workspace uses, and a safe way to reclaim it. The investigation itself — sources, findings, assets, cases, inquiry watches, glossary — is measured but never deleted here.",
+      "description": "How much space this workspace uses, and a safe way to reclaim it. The investigation itself — sources, findings, assets, cases, watches, glossary — is measured but never deleted here.",
       "totalData": "{{size}} of workspace data",
       "totalQueues": "{{size}} of finished queue jobs",
       "colDataset": "Dataset",
@@ -870,7 +890,7 @@
           "desc": "Case files with leads, threads, evidence links and hypotheses."
         },
         "inquiries": {
-          "name": "Inquiry Watches",
+          "name": "Watches",
           "desc": "Saved investigation questions."
         },
         "glossary": {
@@ -879,8 +899,8 @@
         },
         "scans": {
           "name": "Scan history",
-          "desc": "Finished scan runs, per-run asset snapshots and log files. Pending and running scans are skipped.",
-          "destructive": "Finished run history is removed permanently and cannot be rebuilt. Assets lose their “last seen by” run link; findings keep the deleted run id as plain text."
+          "desc": "Finished scans, per-scan asset snapshots and log files. Pending and running scans are skipped.",
+          "destructive": "Finished scans are removed permanently and cannot be rebuilt. Assets lose their “last seen by” scan link; findings keep the deleted scan id as plain text."
         },
         "duplicates": {
           "name": "Duplicate artefacts",
@@ -966,6 +986,11 @@
     "regionHeading": "Region & Format",
     "regionDesc": "Language, clock, and timezone used across the instance.",
     "autopilot": {
+      "description": "Autonomous AI agents that manage watches and investigation cases after every scan. All actions are attributed to the AI and fully audited.",
+      "inquiryEnable": "Automatic watch management",
+      "inquiryEnableDesc": "After each scan, the AI reviews new findings, creates or enriches watches, avoids duplicates and flags when a case is warranted.",
+      "caseEnableDesc": "The AI builds and advances investigation cases from watches: hypotheses, evidence, findings, notes, edges and status changes.",
+      "caseGuidancePlaceholder": "Extra instructions for case management, e.g. priority conventions, when to close a case, naming rules…",
       "aiBadge": "AI",
       "aiBadgeTooltip": "Done by Investigation Autopilot"
     },
@@ -1039,7 +1064,7 @@
   "features": {
     "title": "Features",
     "titleOne": "On or off",
-    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, inquiry watches, glossary — is never touched.",
+    "subtitle": "The background engines that build most of this workspace's derived data. Turning one off stops its work and pauses its workers; the investigation itself — sources, findings, assets, cases, watches, glossary — is never touched.",
     "loading": "Reading feature switches…",
     "loadFailed": "Could not load the feature switches",
     "retry": "Retry",
@@ -1187,17 +1212,10 @@
       "disabledNoS3": "File uploads are disabled because S3-compatible object storage is not configured. Configure objectStorage in your deployment to enable uploads.",
       "disabledLocalUnwritable": "File uploads are disabled because the upload storage directory is not writable. Check container volume permissions or configure S3-compatible object storage."
     },
-    "totalSources": "Total Sources",
-    "connectedSources": "Connected sources",
-    "healthy": "Healthy",
-    "healthyDesc": "Sources with completed status",
-    "errors": "Errors",
-    "errorsDesc": "Sources with error status",
     "running": "Running",
-    "runningDesc": "Sources currently running or pending",
     "searchPlaceholder": "Search sources…",
     "sourceType": "Source type",
-    "runnerStatus": "Runner status",
+    "runnerStatus": "Scan status",
     "noSources": "No sources found",
     "noSourcesHint": "Adjust the filters or add a new source.",
     "loading": "Loading sources…",
@@ -1218,10 +1236,10 @@
     "columns": {
       "source": "Source",
       "type": "Type",
-      "runner": "Runner",
-      "lastRunStats": "Last Run Stats",
-      "lastRunStatsDesc": "Assets created / updated · Findings from latest run",
-      "lastRun": "Last Run",
+      "runner": "Scan",
+      "lastRunStats": "Last scan results",
+      "lastRunStatsDesc": "Assets created / updated · Findings from latest scan",
+      "lastRun": "Last scan",
       "created": "Created",
       "actions": "Actions"
     },
@@ -1235,7 +1253,7 @@
     "statusError": "Error",
     "statusStopped": "Stopped",
     "scheduleEnabled": "Schedule enabled",
-    "findingsLatestRun": "Findings from latest run",
+    "findingsLatestRun": "Findings from latest scan",
     "noChanges": "No changes",
     "never": "Never",
     "updating": "Updating sources…",
@@ -1271,7 +1289,7 @@
     "loadingSource": "Loading source...",
     "editSource": "Edit Source",
     "deleteSource": "Delete Source",
-    "runScan": "Run Scan",
+    "runScan": "Run scan",
     "assetNew": "New",
     "assetUpdated": "Updated",
     "assetUnchanged": "Unchanged",
@@ -1281,22 +1299,24 @@
       "sourceDetails": "Source Details",
       "title": "Source Details",
       "sourceDetailsDesc": "Operational and activity overview for this source.",
+      "kind": "{{type}} source",
+      "workflowResults": "Results of a workflow",
       "lastUpdated": "Last Updated",
       "lastScan": "Last Scan",
       "notScannedYet": "Not scanned yet",
       "lastScanStatus": "Last Scan Status",
-      "lastRunDuration": "Last Run Duration",
-      "currentRun": "Current Run",
-      "viewRun": "View Run",
-      "lastRunSummary": "Last Run Summary",
+      "lastRunDuration": "Last scan duration",
+      "currentRun": "Current scan",
+      "viewRun": "View scan",
+      "lastRunSummary": "Last scan summary",
       "scheduleSection": "Schedule",
       "manualOnly": "Manual only",
       "requiredDetails": "Required Details",
       "requiredDetailsDesc": "Core required configuration for this source.",
       "noRequiredDetails": "No required details available.",
       "activeDetectors": "Active Detectors",
-      "recentRunners": "Recent Runners",
-      "recentRunnersDesc": "Last 3 runs for this source.",
+      "recentRunners": "Recent scans",
+      "recentRunnersDesc": "Last 3 scans of this source.",
       "notScannedMessage": "This source has not been scanned yet.",
       "tabOverview": "Overview",
       "tabFindings": "Findings",
@@ -1362,7 +1382,7 @@
       "files": "Files & folders",
       "filesDesc": "What the connector reads from disk",
       "packages": "Packages",
-      "packagesDesc": "Python dependencies installed before the run",
+      "packagesDesc": "Python dependencies installed before the scan",
       "variables": "Variables & secrets",
       "variablesDesc": "Configuration the notebook reads by name",
       "notebook": "Notebook",
@@ -1406,23 +1426,17 @@
       "orderByDesc": "Column for date ordering (auto-detected if blank)",
       "rowsPerPage": "Rows per page",
       "rowsPerPageDesc": "Databases: sample size (RANDOM/LATEST) or batch size (ALL). Files: rows/lines per detector page.",
-      "hintRandom2": "Picks a random subset of items each run",
+      "hintRandom2": "Picks a random subset of items each scan",
       "hintLatest2": "Fetches the most recently modified items first",
       "hintAll2": "Scans every item — use with care on large sources"
     },
-    "scanWizard": {
-      "title": "Create New Scan",
-      "description": "Choose a source and run a real scan",
-      "instruction": "Select one source to run. Running sources are locked.",
-      "loading": "Loading sources...",
-      "noSources": "No sources available.",
-      "noSourcesHint": "Add a source first before creating a scan.",
-      "starting": "Starting...",
-      "runScan": "Run Scan",
-      "selectSource": "Select {{name}}",
-      "fullRescan": "Full rescan",
-      "fullRescanHint": "Ignore the scan cache and re-process every asset with every detector. Slower and more expensive — use when you want results rebuilt from scratch."
+    "tabs": {
+      "label": "Sources and scans",
+      "sourcesSub": "{{healthy}} healthy · {{errors}} with errors · {{running}} running",
+      "scansSub": "{{running}} running · {{queued}} queued · {{failed}} failed"
     },
+    "fullRescan": "Full rescan",
+    "fullRescanHint": "Ignore the scan cache and re-process every asset with every detector. Slower and more expensive — use when you want results rebuilt from scratch.",
     "purgeFindings": {
       "button": "Purge findings",
       "title": "Purge all findings?",
@@ -1453,7 +1467,25 @@
     },
     "editNoAccessTitle": "You can't edit this source",
     "editNoAccessDescription": "How a source is set up — its connection, sampling, detectors and code — is shown only to people who can change sources.",
-    "editNoAccessBack": "Back to the source"
+    "editNoAccessBack": "Back to the source",
+    "engine": {
+      "notScanned": "Runs code",
+      "connection": "Connection",
+      "address": "Address",
+      "version": "Spark version",
+      "tls": "Encrypted (TLS)",
+      "cluster": "Databricks cluster",
+      "connectionHidden": "Its address is shown to people who can change this source.",
+      "withoutTls": "The connection is not encrypted: anyone on the network path can read the rows sent to Spark. A token is refused without TLS.",
+      "workflows": "Workflows that run on it",
+      "noWorkflows": "None yet. Choose this source under “Runs on” in a workflow.",
+      "accessTitle": "Who may run workflows on it",
+      "accessHint": "Their code can read the sign-in of this source and everything its account may read in Spark. Use a service account that may only compute.",
+      "workflowsHint": "The tables they build are under Assets. Detectors are chosen for each workflow.",
+      "detectors": "Detectors and scans",
+      "openWorkflow": "Open the workflow",
+      "runsOn": "Runs on {{name}}"
+    }
   },
   "findings": {
     "title": "Findings",
@@ -1524,7 +1556,7 @@
       "firstDetected": "First detected",
       "lastSeen": "Last seen {{relative}}",
       "historyEntries": "History entries",
-      "trackedAcrossRuns": "Tracked across runs",
+      "trackedAcrossRuns": "Tracked across scans",
       "title": "Finding Details",
       "detectedIssue": "Detected issue",
       "uncategorized": "Uncategorized",
@@ -1560,7 +1592,7 @@
       "couldntLoad": "We couldn't load this finding.",
       "couldntFetch": "We couldn't fetch this finding",
       "tryAgain": "Check the finding and try again.",
-      "backToDiscovery": "Back to Discovery",
+      "backToDiscovery": "Go to the dashboard",
       "goBack": "Go back",
       "loading": "Loading finding details...",
       "similarFindings": {
@@ -1592,7 +1624,7 @@
     },
     "drawer": {
       "title": "Details",
-      "description": "Review and adjust finding status, severity, and notes.",
+      "description": "Review and adjust finding status, priority, and notes.",
       "closeAriaLabel": "Close details",
       "statusSectionLabel": "Status",
       "severitySectionLabel": "Priority",
@@ -1658,9 +1690,9 @@
       "secrets": "Secrets",
       "pii": "PII",
       "yara": "YARA",
-      "brokenLinks": "Broken Links",
+      "brokenLinks": "Broken links",
       "spam": "Spam",
-      "codeSecurity": "Code Security",
+      "codeSecurity": "Code security",
       "custom": "Custom",
       "moreCount": "+{{count}} more"
     },
@@ -1712,7 +1744,7 @@
       "statusMixDesc": "Breakdown of finding statuses on this asset"
     },
     "searchSeverity": "Search priority...",
-    "noSeveritiesFound": "No severities found",
+    "noSeveritiesFound": "No priorities found",
     "searchDetectorTypes": "Search detector types...",
     "noDetectorTypesFound": "No detector types found",
     "searchStatuses": "Search statuses...",
@@ -1815,7 +1847,7 @@
       "notFound": "Asset not found",
       "couldntLoad": "We couldn't load this asset",
       "tryAgain": "Check the asset and try again.",
-      "backToDiscovery": "Back to Discovery",
+      "backToDiscovery": "Go to the dashboard",
       "goBack": "Go back",
       "loading": "Loading asset details...",
       "openSource": "Open Source"
@@ -2018,7 +2050,7 @@
       "stepIdentity": "Identity",
       "stepIdentityDesc": "Name, key, and description",
       "stepPatterns": "Patterns",
-      "stepPatternsDesc": "Regex patterns and severity",
+      "stepPatternsDesc": "Regex patterns and priority",
       "stepTest": "Test",
       "stepTestDesc": "Try patterns on sample text",
       "identityTitle": "Detector identity",
@@ -2034,7 +2066,7 @@
       "patternsTitle": "Regex patterns",
       "patternsCount": "{{count}} pattern(s)",
       "noPatternsYet": "No patterns defined yet",
-      "patternsHint": "Define named regex patterns. Each pattern is matched independently and produces findings with the configured severity. Uses RE2 syntax in production.",
+      "patternsHint": "Define named regex patterns. Each pattern is matched independently and produces findings with the configured priority. Uses RE2 syntax in production.",
       "patternName": "Pattern name",
       "patternNamePlaceholder": "e.g. order_id",
       "patternLabel": "Pattern",
@@ -2175,12 +2207,12 @@
       "removeField": "Remove field",
       "saving": "Saving…",
       "validationProviderRequired": "Select an AI provider",
-      "budgetTitle": "Run budget",
-      "budgetHint": "How much of a run this detector may spend failing. Every run already stops it after a refusal that retrying cannot fix (quota, invalid key, billing) or 10 consecutive failures. Skipped assets keep their findings and are evaluated again once the detector works. Changing the budget does not re-scan anything.",
+      "budgetTitle": "Scan budget",
+      "budgetHint": "How much of a scan this detector may spend failing. Every scan already stops it after a refusal that retrying cannot fix (quota, invalid key, billing) or 10 consecutive failures. Skipped assets keep their findings and are evaluated again once the detector works. Changing the budget does not re-scan anything.",
       "budgetMaxAttempts": "Attempts per asset",
       "budgetMaxAttemptsPlaceholder": "deployment default",
       "budgetMaxConsecutiveFailures": "Stop after consecutive failures",
-      "budgetMaxWallClockSeconds": "Time budget per run (seconds)",
+      "budgetMaxWallClockSeconds": "Time budget per scan (seconds)",
       "budgetMaxWallClockSecondsPlaceholder": "no limit"
     },
     "decision": {
@@ -2386,8 +2418,8 @@
       "text_classification": {
         "title": "Text Classification",
         "tagline": "Fine-tuned HuggingFace classifier",
-        "description": "Run any HuggingFace text-classification model. Map predicted labels to severity levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
-        "tags": "Classification, Confidence threshold, Severity map"
+        "description": "Run any HuggingFace text-classification model. Map predicted labels to priority levels. Ideal for spam detection, toxicity, sentiment, and custom topic classifiers.",
+        "tags": "Classification, Confidence threshold, Priority map"
       },
       "image_classification": {
         "title": "Image Classification",
@@ -2398,8 +2430,8 @@
       "object_detection": {
         "title": "Object Detection",
         "tagline": "Locate and label objects in images",
-        "description": "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based severity mapping.",
-        "tags": "Bounding boxes, Object labels, Severity map"
+        "description": "Run any HuggingFace object-detection model on images. Findings include bounding boxes, confidence scores, and label-based priority mapping.",
+        "tags": "Bounding boxes, Object labels, Priority map"
       },
       "tag": {
         "title": "Tag",
@@ -2454,9 +2486,9 @@
       "reasonAssetKind": "Asset kind \"{{value}}\" is outside the scope",
       "reasonPatternRemoved": "Pattern \"{{value}}\" was removed",
       "keptCited": "Kept — cited by a case: {{count}}",
-      "keptWatched": "Kept — watched by an active inquiry watch: {{count}}",
-      "includeWatched": "Also retire the {{count}} findings that active inquiry watches are watching",
-      "includeWatchedHint": "Those inquiry watches lose these matches. Findings a case cites are never retired.",
+      "keptWatched": "Kept — followed by an active watch: {{count}}",
+      "includeWatched": "Also retire the {{count}} findings that active watches follow",
+      "includeWatchedHint": "Those watches lose these matches. Findings a case cites are never retired.",
       "willRetire": "{{count}} findings will be resolved. No detector feedback is recorded, and they reopen automatically if the scope is widened again.",
       "notProvable": "What this check cannot judge",
       "retireButton": "Retire {{count}} findings",
@@ -2478,11 +2510,11 @@
       "description": "Description",
       "active": "Active",
       "ruleTitle": "Findings",
-      "severity": "Severity ceiling",
+      "severity": "Highest priority",
       "severityHint": "A finding may ask for less; a request for more is lowered to this and recorded on the finding.",
       "category": "Category",
       "needsFindings": "Read other detectors' findings",
-      "needsFindingsHint": "Exposes asset.findings: what the other detectors on the source found on this asset in this run. Code detectors never see each other's findings.",
+      "needsFindingsHint": "Exposes asset.findings: what the other detectors on the source found on this asset in this scan. Code detectors never see each other's findings.",
       "nonDeterministic": "Result depends on more than the asset",
       "nonDeterministicHint": "Turn on when the rule reads a live list, the clock or the network. The scan cache then never skips it.",
       "scopeKinds": "Run on asset kinds",
@@ -2519,7 +2551,7 @@
       "previewLogs": "Logs",
       "colLabel": "Label",
       "colValue": "Value",
-      "colSeverity": "Severity",
+      "colSeverity": "Priority",
       "colLocation": "Location",
       "colFields": "Fields",
       "filesTitle": "Files",
@@ -2561,17 +2593,18 @@
     "detail": {
       "title": "Scan Details"
     },
-    "loading": "Loading scans visualizations...",
-    "runTrend": "Run Trend",
+    "runTrend": "Scan trend",
     "runTrendDescription": "Status distribution over the selected timeline.",
-    "topSourcesByVolume": "Top Sources by Run Volume",
-    "createScan": "Create Scan",
+    "topSourcesByVolume": "Top sources by number of scans",
+    "runNotFound": "Scan not found",
+    "viewAllScans": "View All Scans",
     "runnerAssets": {
       "searchPlaceholder": "Search by asset name or hash…",
       "processingStatus": "Processing status",
       "searchStatus": "Search status…",
       "noStatusesFound": "No statuses found",
-      "noAssets": "No assets processed in this run",
+      "noSeveritiesFound": "No priorities found",
+      "noAssets": "No assets processed in this scan",
       "noAssetsHint": "Adjust the filters or wait for processing to begin.",
       "loading": "Loading assets…",
       "updating": "Updating…",
@@ -2589,31 +2622,29 @@
         "type": "Type",
         "processingStatus": "Processing Status",
         "findingsTotal": "Total",
-        "findings": "Findings by Severity",
+        "findings": "Findings by priority",
         "byDetector": "By Detector",
         "completed": "Completed"
       }
     },
-    "runFailed": "Run failed",
-    "runWarning": "Run completed with incomplete coverage",
-    "totalRuns": "Total Runs",
+    "runFailed": "Scan failed",
+    "runWarning": "Scan completed with incomplete coverage",
     "running": "Running",
     "queued": "Queued",
     "completed": "Completed",
     "warning": "Warning",
     "failed": "Failed",
-    "noRuns": "No runs for visualization",
-    "noRunsHint": "Use filters below to find runs, or start a new scan.",
     "starting": "Starting...",
     "runningLabel": "Running...",
-    "runAgain": "Run Again",
+    "runAgain": "Scan again",
     "stopping": "Stopping...",
     "stop": "Stop",
-    "stopSuccess": "Run stopped successfully",
-    "sourceUnavailable": "Source is not available for this run",
-    "newRunStarted": "New run started",
-    "failedToStop": "Failed to stop run",
-    "failedToStart": "Failed to start new run",
+    "stopSuccess": "Scan stopped",
+    "sourceUnavailable": "Source is not available for this scan",
+    "newRunStarted": "New scan started",
+    "failedToStop": "Failed to stop scan",
+    "failedToStart": "Failed to start new scan",
+    "failedToLoadCharts": "The scan charts could not be loaded",
     "updatingCharts": "Updating charts...",
     "windowDays": {
       "7days": "7 days",
@@ -2628,8 +2659,8 @@
       "resolved": "Resolved"
     },
     "runProgress": {
-      "title": "Run Progress",
-      "description": "Asset processing status for this run",
+      "title": "Scan progress",
+      "description": "Asset processing status for this scan",
       "durationSoFar": "Duration so far: {{duration}}",
       "processed": "Processed",
       "processing": "Processing",
@@ -2641,7 +2672,7 @@
       "complete": "{{percent}}% complete"
     },
     "runTimeline": {
-      "title": "Run Timeline",
+      "title": "Scan timeline",
       "description": "Execution timestamps",
       "triggered": "Triggered",
       "started": "Started",
@@ -2652,7 +2683,7 @@
     },
     "assetDelta": {
       "title": "Asset Delta",
-      "description": "Changes produced by this run",
+      "description": "Changes produced by this scan",
       "created": "Created",
       "updated": "Updated",
       "unchanged": "Unchanged",
@@ -2670,18 +2701,18 @@
       "zeroFrames": "{{count}} videos decoded zero frames, so visual OCR inspected no content.",
       "failed": "{{count}} assets had another text extraction failure.",
       "outOfScope": "{{count}} assets were retained because the scan scope changed; absence was not treated as deletion.",
-      "relationshipsFailed": "{{count}} relationship pass(es) failed inside the connector, so this run's lineage is incomplete.",
+      "relationshipsFailed": "{{count}} relationship pass(es) failed inside the connector, so this scan's lineage is incomplete.",
       "relationshipsLost": "{{count}} relationship edges were assembled but could not be sent."
     },
     "sourceContext": {
       "title": "Source Context",
       "openSource": "Open Source"
     },
-    "sourceRun": "{{source}} Run",
+    "sourceRun": "{{source}} scan",
     "degraded": {
-      "title": "Detectors switched off during this run",
+      "title": "Detectors switched off during this scan",
       "item": "skipped {{skipped}} assets because {{cause}}.",
-      "retryNote": "Skipped assets keep their existing findings and are evaluated again on the next run.",
+      "retryNote": "Skipped assets keep their existing findings and are evaluated again on the next scan.",
       "cause": {
         "provider_refused": "the AI provider refused the request (quota, key or billing)",
         "consecutive_failures": "it failed too many times in a row",
@@ -2700,7 +2731,7 @@
     "markAllRead": "Mark all read",
     "markRead": "Read",
     "allTypes": "All types",
-    "allSeverities": "All severities",
+    "allSeverities": "All priorities",
     "perPage": "{{count}} / page",
     "syncing": "Syncing…",
     "signal": "Signal",
@@ -2749,11 +2780,11 @@
     "AGENT": "Agent"
   },
   "runners": {
-    "search": "Search runs, sources, trigger, status",
+    "search": "Search scans, sources, trigger, status",
     "triggerType": "Trigger type",
-    "noRuns": "No runs found",
-    "noRunsHint": "Adjust filters to broaden the run search.",
-    "loading": "Loading runs...",
+    "noRuns": "No scans found",
+    "noRunsHint": "Adjust filters to broaden the search.",
+    "loading": "Loading scans…",
     "scheduler": "Scheduler",
     "columns": {
       "triggered": "Triggered",
@@ -2774,7 +2805,7 @@
       "selectAllAria": "Select all scans matching the current filters",
       "selectRowAria": "Select scan {{id}}",
       "stopSelected": "Stop selected",
-      "rerunSelected": "Re-run selected",
+      "rerunSelected": "Scan selected again",
       "deleteSelected": "Delete selected",
       "skipped": "{{count}} scan(s) could not be processed"
     },
@@ -2784,7 +2815,7 @@
     },
     "bulkRerun": {
       "started": "Queued {{count}} new scan(s)",
-      "failed": "Failed to re-run scans"
+      "failed": "Failed to start the scans again"
     },
     "bulkDelete": {
       "title": "Delete scans?",
@@ -2792,14 +2823,14 @@
       "cannotUndo": "This action cannot be undone.",
       "matchingFilters": "This deletes all {{count}} scans matching the current filters.",
       "permanentTitle": "Permanent removal",
-      "permanentBody": "Deleting scans removes their run records and stored logs. Assets and findings they produced stay untouched.",
+      "permanentBody": "Deleting scans removes their records and stored logs. Assets and findings they produced stay untouched.",
       "deleted": "Deleted {{count}} scan(s)",
       "failed": "Failed to delete scans"
     },
     "rowActions": {
       "open": "Scan {{id}} actions",
       "stop": "Stop scan",
-      "rerun": "Re-run scan",
+      "rerun": "Scan again",
       "delete": "Delete scan",
       "runningNoDelete": "Stop the scan before deleting it",
       "rerunFailed": "Failed to start a new scan",
@@ -2833,7 +2864,7 @@
     },
     "logs": {
       "title": "Logs",
-      "description": "Parsed runner logs with level extraction",
+      "description": "Parsed scan logs with level extraction",
       "search": "Search message",
       "allLevels": "All levels",
       "searchLevels": "Search levels…",
@@ -2849,14 +2880,14 @@
       "loadMore": "Load More",
       "streamingLive": "Streaming live…",
       "autoRefreshEnabled": "Polling for new logs…",
-      "runnerCompleted": "Runner completed",
+      "runnerCompleted": "Scan completed",
       "copyRow": "Copy row",
       "downloaded": "Visible logs downloaded",
       "downloadedCount": "Downloaded {{count}} log entries",
       "noLogsDownload": "No logs available for download",
       "loadedEntries": "loaded",
       "noStorageWarningTitle": "Log Persistence Unavailable",
-      "noStorageWarningBody": "This instance has no object storage (S3) configured. Scan logs are visible in real time during a run, but are not retained once the run completes — refreshing this page will show an empty log. To enable persistent log storage, configure an S3-compatible provider for your deployment."
+      "noStorageWarningBody": "This instance has no object storage (S3) configured. Scan logs are visible in real time during a scan, but are not retained once the scan completes — refreshing this page will show an empty log. To enable persistent log storage, configure an S3-compatible provider for your deployment."
     }
   },
   "cases": {
@@ -2866,18 +2897,11 @@
     "loading": "Loading cases…",
     "page": {
       "newCase": "New case",
-      "tabInquiries": "Inquiries"
+      "tabInquiries": "Watches"
     },
     "detail": {
       "notFound": "Case not found or you do not have access to view it.",
       "backToCases": "Back to cases"
-    },
-    "columns": {
-      "title": "Title",
-      "status": "Status",
-      "severity": "Priority",
-      "inquiries": "Inquiry Watches",
-      "updated": "Updated"
     },
     "statusLabels": {
       "OPEN": "Open",
@@ -2895,7 +2919,7 @@
     "evidence": {
       "search": "Search evidence…",
       "noEvidence": "No evidence yet",
-      "noEvidenceHint": "Pull from a linked inquiry watch or add assets manually.",
+      "noEvidenceHint": "Pull from a linked watch or add assets manually.",
       "addEvidence": "Add evidence",
       "columns": {
         "entity": "Entity",
@@ -2943,7 +2967,7 @@
       "unassigned": "Unassigned",
       "updatedAt": "Updated {{when}}",
       "newMatches": "New matches: {{count}}",
-      "newMatchesHint": "New matches in the linked inquiry watches, waiting to be pulled into the case",
+      "newMatchesHint": "New matches in the linked watches, waiting to be pulled into the case",
       "stats": {
         "assets": "Assets",
         "findings": "Findings",
@@ -2957,7 +2981,7 @@
       "results": "Matching cases",
       "perPage": "Per page",
       "range": "{{from}}–{{to}} of {{total}}",
-      "emptyHint": "Start one with New case, or let an inquiry watch open one."
+      "emptyHint": "Start one with New case, or let a watch open one."
     }
   },
   "forms": {
@@ -3942,7 +3966,7 @@
   },
   "breadcrumb": {
     "home": "Home",
-    "run": "Run {{id}}",
+    "run": "Scan {{id}}",
     "source": "Source {{id}}",
     "asset": "Asset {{id}}",
     "finding": "Finding {{id}}",
@@ -3951,51 +3975,50 @@
     "findings": "Findings",
     "scans": "Scans",
     "sources": "Sources",
-    "assets": "Discover Assets",
+    "assets": "Assets",
     "notifications": "Notifications",
     "settings": "Settings",
     "detectors": "Custom Detectors",
-    "aiProviders": "AI Providers",
     "newProvider": "New Provider",
     "edit": "Edit",
     "evidence": "Evidence",
     "add": "Add",
     "new": "New",
     "cases": "Cases",
-    "investigation": "Investigation",
     "showPath": "Show the full path",
     "dataProducts": "Data Products",
-    "build": "Build"
+    "build": "Build",
+    "workflows": "Workflows"
   },
   "investigations": {
     "page": {
-      "newInquiry": "New inquiry watch",
-      "tabInquiries": "Inquiry Watches"
+      "newInquiry": "New watch",
+      "tabInquiries": "Watches"
     },
     "caseDetail": {
       "conclusion": "Conclusion",
       "caseClosed": "Case closed",
       "noConclusion": "No conclusion recorded.",
-      "conclusionDesc": "Summarize what the evidence shows, which hypothesis it supports, and how strongly. Closing the case archives its inquiry watch.",
+      "conclusionDesc": "Summarize what the evidence shows, which hypothesis it supports, and how strongly. Closing the case archives its watch.",
       "closeCase": "Close case",
       "closeCaseTitle": "Close this case?",
-      "closeCaseDesc": "The conclusion is recorded, the case is marked closed and its linked inquiry watch is archived (it stops surfacing new matches). You can reopen later.",
+      "closeCaseDesc": "The conclusion is recorded, the case is marked closed and its linked watch is archived (it stops surfacing new matches). You can reopen later.",
       "conclusionRequired": "a conclusion is required to close",
-      "noInquiryLinked": "No inquiry watch linked — evidence is added manually. Link one below to pull its matches as evidence.",
+      "noInquiryLinked": "No watch linked — evidence is added manually. Link one below to pull its matches as evidence.",
       "archived": "archived",
-      "editInquiryQuery": "Edit inquiry watch query",
-      "unlinkInquiry": "Unlink inquiry watch",
+      "editInquiryQuery": "Edit watch",
+      "unlinkInquiry": "Unlink watch",
       "unlinkInquiryTitle": "Unlink \"{{title}}\"?",
-      "unlinkInquiryDesc": "The inquiry watch and the evidence already pulled from it are kept — only the link to this case is removed.",
+      "unlinkInquiryDesc": "The watch and the evidence already pulled from it are kept — only the link to this case is removed.",
       "unlink": "Unlink",
       "selectMatchesToPull": "Select matches to pull",
       "pullAllMatches": "Pull all current matches",
       "all": "All",
       "link": "Link",
-      "inquiryLinked": "Inquiry Watch linked",
-      "failedToLinkInquiry": "Failed to link inquiry watch",
-      "inquiryUnlinked": "Inquiry Watch unlinked",
-      "failedToUnlinkInquiry": "Failed to unlink inquiry watch",
+      "inquiryLinked": "Watch linked",
+      "failedToLinkInquiry": "Failed to link watch",
+      "inquiryUnlinked": "Watch unlinked",
+      "failedToUnlinkInquiry": "Failed to unlink watch",
       "pulled": "Pulled {{count}} finding(s) into evidence",
       "failedToPull": "Failed to pull matches",
       "autoPull": "Auto-add new answers",
@@ -4021,16 +4044,16 @@
       "failedToAttach": "Failed to attach findings"
     },
     "inquiryDetail": {
-      "loading": "Loading inquiry watch…",
-      "editQuery": "Edit query",
+      "loading": "Loading watch…",
+      "editQuery": "Edit watch",
       "rescan": "Re-scan",
       "archive": "Archive",
-      "deleteTitle": "Delete this inquiry watch?",
-      "deleteDesc": "The saved query and its match history are removed. Evidence already pulled into cases is kept.",
-      "casesDriven": "Cases driven by this inquiry watch",
+      "deleteTitle": "Delete this watch?",
+      "deleteDesc": "The watch and its match history are removed. Evidence already pulled into cases is kept.",
+      "casesDriven": "Cases driven by this watch",
       "openNewCase": "Open new case",
       "matchesLiveDesc": "Matches are computed live — they are not evidence yet. Open a case to start an investigation and keep a snapshot of what you select.",
-      "thisQueryLands": "This query lands findings from",
+      "thisQueryLands": "This watch lands findings from",
       "allSources": "all sources",
       "anyFindingType": "any finding type",
       "valueIs": "whose value is",
@@ -4043,25 +4066,27 @@
       "rescanFailed": "Re-scan failed",
       "addedToCase": "Added {{count}} finding(s) to the case",
       "failedToAddToCase": "Failed to add to case",
-      "archived": "Inquiry Watch archived",
-      "deleted": "Inquiry Watch deleted"
+      "archived": "Watch archived",
+      "deleted": "Watch deleted",
+      "failedToLoadInquiries": "Failed to load watches",
+      "failedToLoadMatches": "Failed to load the matches of the watch"
     },
     "matchState": {
       "new": "New",
       "ongoing": "Ongoing",
       "gone": "Gone",
-      "newTooltip": "Created by the latest scan of its source. Clears when that source runs again, not when you read it.",
+      "newTooltip": "Created by the latest scan of its source. Clears when that source is scanned again, not when you read it.",
       "ongoingTooltip": "Already there before the latest scan.",
       "goneTooltip": "The latest scan no longer finds it. It still answers the question, but the evidence is gone.",
       "goneReason": "Why it left: {{reason}}",
-      "lastRun": "Measured against the run that started {{when}}",
+      "lastRun": "Measured against the scan that started {{when}}",
       "neverRun": "No source in scope has completed a scan yet"
     },
     "matchesPanel": {
       "search": "Search matches — finding, asset, content…",
-      "severity": "Severity",
-      "searchSeverities": "Search severities…",
-      "noSeverities": "No severities found",
+      "severity": "Priority",
+      "searchSeverities": "Search priorities…",
+      "noSeverities": "No priorities found",
       "loading": "Loading matches…",
       "updating": "Updating…",
       "empty": "0 matches",
@@ -4073,7 +4098,7 @@
     },
     "inquiryTimeline": {
       "title": "History",
-      "desc": "What this watch has done and what each scan brought it. The live New and Gone flags expire when the source runs again — this does not.",
+      "desc": "What this watch has done and what each scan brought it. The live New and Gone flags expire when the source is scanned again — this does not.",
       "empty": "Nothing has happened to this watch yet.",
       "loadMore": "Load more",
       "loading": "Loading history…",
@@ -4118,26 +4143,56 @@
       "severityLabel": "Priority",
       "assigneeLabel": "Assignee",
       "assigneePlaceholder": "Who leads this case? (optional)",
-      "drivingInquiries": "Driving inquiry watches",
-      "selectInquiries": "Select inquiry watches (optional)",
-      "searchInquiries": "Search inquiry watches…",
-      "noInquiriesFound": "No inquiry watches found",
+      "drivingInquiries": "Driving watches",
+      "selectInquiries": "Select watches (optional)",
+      "searchInquiries": "Search watches…",
+      "noInquiriesFound": "No watches found",
       "matchCount": "({{count}} match(es))",
-      "inquiryDrivesMany": "An inquiry watch can drive several cases at once.",
+      "inquiryDrivesMany": "A watch can drive several cases at once.",
       "openCase": "Open case",
+      "emptyStartDesc": "This case starts empty. Select watches on the left to bring their matches in as initial evidence — or add evidence directly from the case workspace later.",
       "selectionDesc": "Selected matches are copied into the case as evidence — the case keeps its own snapshot, and you can pull newer matches at any time.",
       "caseOpened": "Case opened",
       "caseOpenedWithFindings": "Case opened — {{count}} finding(s) added as evidence",
       "pullFailed": "Case opened, but some evidence could not be pulled — pull again from the case.",
       "failedToOpenCase": "Failed to open case",
       "titleRequired": "Give the case a title",
-      "failedToLoadInquiries": "Failed to load inquiry watches"
+      "failedToLoadInquiries": "Failed to load watches",
+      "failedToLoadMatches": "Failed to load watch matches"
+    },
+    "autopilot": {
+      "memory": {
+        "openInquiry": "Open watch"
+      },
+      "activity": {
+        "agentInquiry": "Watch agent",
+        "actions": {
+          "CREATE_INQUIRY": "Create watch",
+          "UPDATE_INQUIRY": "Update watch",
+          "ENRICH_INQUIRY_MATCHERS": "Widen watch filters",
+          "LINK_INQUIRY": "Link watch"
+        }
+      },
+      "runDialog": {
+        "descGeneral": "Reviews all existing open findings — not just new ones — and manages watches and cases. Items set to “Observe only” are never touched.",
+        "placeholderGeneral": "e.g. Create a watch for exposed database credentials if any exist…",
+        "agentInquiryOnly": "Watch agent only",
+        "agents": {
+          "inquiry": {
+            "label": "Watch",
+            "desc": "Reviews open findings and keeps watches up to date."
+          },
+          "case": {
+            "desc": "Builds and enriches investigation cases from watches with new matches."
+          }
+        }
+      }
     },
     "inquiryForm": {
-      "navLabel": "Inquiry Watch steps",
-      "createTitle": "New inquiry watch",
-      "editTitle": "Edit inquiry watch",
-      "createDescription": "An inquiry watch is a saved query. Findings that match it are tracked so you can pull them into a case. Tune the filters and preview what currently matches before saving.",
+      "navLabel": "Watch steps",
+      "createTitle": "New watch",
+      "editTitle": "Edit watch",
+      "createDescription": "A watch is a saved question. Findings that match it are tracked so you can pull them into a case. Tune the filters and preview what currently matches before saving.",
       "editDescription": "Update the saved query. Changing filters will recompute matches.",
       "stepDefine": "Define",
       "stepDefineDesc": "Name the question you are asking.",
@@ -4147,13 +4202,13 @@
       "stepPreviewDesc": "Check what matches right now.",
       "stepCases": "Cases",
       "stepCasesDesc": "Where this watch is used.",
-      "defineCardTitle": "Define the inquiry watch",
-      "defineCardDesc": "The question this inquiry watch keeps answering",
+      "defineCardTitle": "Define the watch",
+      "defineCardDesc": "The question this watch keeps answering",
       "filtersCardTitle": "What should land here?",
       "filtersCardDesc": "Sources, detectors and finding types to match",
       "previewCardTitle": "Preview matches",
       "previewCardDesc": "Live result of the current filters",
-      "titleLabel": "Inquiry Watch",
+      "titleLabel": "Watch",
       "titlePlaceholder": "Was sensitive data sent externally?",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What signal are you monitoring for?",
@@ -4172,14 +4227,14 @@
       "findingsMatchNow": "findings match right now",
       "showingOf": "Showing {{shown}} of {{total}}.",
       "currentMatches": "{{count}} current matches",
-      "create": "Create inquiry watch",
-      "update": "Update inquiry watch",
-      "titleRequired": "Give the inquiry watch a name",
-      "created": "Inquiry Watch created",
-      "updated": "Inquiry Watch updated",
-      "createFailed": "Failed to create inquiry watch",
-      "updateFailed": "Failed to update inquiry watch",
-      "loading": "Loading inquiry watch…",
+      "create": "Create watch",
+      "update": "Update watch",
+      "titleRequired": "Give the watch a name",
+      "created": "Watch created",
+      "updated": "Watch updated",
+      "createFailed": "Failed to create watch",
+      "updateFailed": "Failed to update watch",
+      "loading": "Loading watch…",
       "optionsLoading": "Loading options…",
       "sourcesMultiselectPlaceholder": "Choose sources…",
       "sourcesSearchPlaceholder": "Search sources…",
@@ -4199,22 +4254,22 @@
       "casesDescCreate": "The cases this watch should drive. They are linked once you create it."
     },
     "inquiries": {
-      "searchPlaceholder": "Search inquiry watches…",
+      "searchPlaceholder": "Search watches…",
       "statusPlaceholder": "Status",
       "searchStatuses": "Search statuses…",
       "noStatusesFound": "No statuses found",
       "updating": "Updating…",
-      "loading": "Loading inquiry watches…",
-      "loadFailed": "Failed to load inquiry watches",
-      "emptyTitle": "No inquiry watches found",
-      "emptyFiltered": "No inquiry watches match the current filters.",
-      "emptyDescription": "Create an inquiry watch to start monitoring findings across your sources.",
-      "colInquiry": "Inquiry Watch",
+      "loading": "Loading watches…",
+      "loadFailed": "Failed to load watches",
+      "emptyTitle": "No watches found",
+      "emptyFiltered": "No watches match the current filters.",
+      "emptyDescription": "Create a watch to start monitoring findings across your sources.",
+      "colInquiry": "Watch",
       "colInquiryHint": "The saved question and its scope",
       "colMatches": "Matches",
-      "colMatchesHint": "Findings currently matching this inquiry watch",
+      "colMatchesHint": "Findings currently matching this watch",
       "colCases": "Cases",
-      "colCasesHint": "Cases driven by this inquiry watch",
+      "colCasesHint": "Cases driven by this watch",
       "scopeAllSources": "all sources",
       "scopeSources": "{{count}} sources",
       "scopeAnyFinding": "any finding",
@@ -4223,10 +4278,10 @@
       "statusActive": "active",
       "statusArchived": "archived",
       "openCase": "Open case",
-      "openCaseFromInquiry": "Open case from inquiry watch",
-      "editInquiry": "Edit inquiry watch",
+      "openCaseFromInquiry": "Open case from watch",
+      "editInquiry": "Edit watch",
       "editQuery": "Edit query",
-      "noInquiries": "0 inquiry watches"
+      "noInquiries": "0 watches"
     }
   },
   "caseBoard": {
@@ -4580,7 +4635,7 @@
         "donut": "Ring of colours: the asset's findings are folded away; ▸n shows them",
         "inCase": "Lime ring: the asset is in the case",
         "neighbour": "No ring: connected to the evidence, not in the case; + adds it",
-        "finding": "Small circle: a finding; colour is severity, letters name the detector",
+        "finding": "Small circle: a finding; colour is priority, letters name the detector",
         "more": "+n: findings of the asset that are not in the case yet",
         "relation": "Every line says how two things relate, written along it"
       }
@@ -5277,6 +5332,24 @@
     }
   },
   "harness": {
+    "agents": {
+      "chain": {
+        "why": {
+          "case": "The case agent reads the watches the watch agent just created or widened."
+        }
+      },
+      "gate": {
+        "matchingHint": "Wait for the watch-matching queue to empty."
+      }
+    },
+    "config": {
+      "agents": {
+        "inquiry": {
+          "name": "Watch agent",
+          "desc": "Creates and enriches watches from new findings."
+        }
+      }
+    },
     "embedding": {
       "heading": "Embedding",
       "desc": "Embeddings turn evidence text into vectors so Classifyre can find near-duplicates, rank importance and answer semantic search. Everything here applies to this workspace only.",
@@ -5391,6 +5464,14 @@
       "confirmProceed": "Delete and re-embed",
       "confirmCancel": "Cancel",
       "disabledNotice": "Embedding is off for this workspace, so importance ranking, near-duplicate text groups and semantic search are unavailable. Turn it back on in Settings → Cleanup."
+    },
+    "kinds": {
+      "INQUIRY": "Watch"
+    },
+    "supervisor": {
+      "capabilities": {
+        "investigations": "Watches and cases"
+      }
     }
   },
   "graphExplorer": {
@@ -5459,6 +5540,7 @@
     "SANDBOX": "Sandbox",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -5475,8 +5557,13 @@
     "duplicateCell": "Duplicate cell",
     "moveUp": "Move up",
     "moveDown": "Move down",
+    "running": "Running",
+    "queued": "Queued",
+    "idle": "Not run yet",
     "succeeded": "Done in {{duration}}",
     "failed": "Failed",
+    "cancelled": "Stopped",
+    "timedOut": "Timed out",
     "saving": "Saving…",
     "saved": "Saved",
     "unsaved": "Unsaved changes",
@@ -5504,6 +5591,7 @@
       "enrichment": "Enrichment"
     },
     "exportPython": "Download workflow.py",
+    "replayNote": "Running a cell runs the ones above it too, in a fresh process. Nothing stays in memory between runs.",
     "sideEffectWarning": "Cells above the one you run are re-executed. Keep anything that sends, writes or deletes out of a notebook.",
     "contract": {
       "title": "This notebook is not a complete connector yet",
@@ -5576,6 +5664,43 @@
       "button": "Templates",
       "hint": "Adds the template's cells below your own. Nothing is replaced.",
       "failed": "Templates could not be loaded."
+    },
+    "output": "Output",
+    "done": "Done",
+    "stale": "from before the last change to this cell",
+    "emptyCell": "Empty cell",
+    "cellLabel": "Cell {{index}}: {{title}}",
+    "changedBy": "Changed by {{name}}",
+    "runCellHint": "Run this cell and the ones above it (Shift+Enter)",
+    "showCode": "Show code",
+    "hideCode": "Hide code",
+    "showAllCode": "Show all code",
+    "hideAllCode": "Hide all code",
+    "deleted": "Cell deleted",
+    "undo": "Undo",
+    "outline": "In this notebook",
+    "keys": {
+      "button": "Keyboard shortcuts",
+      "title": "Keyboard shortcuts",
+      "hint": "Letters act on a selected cell. Press Esc to stop writing and select the cell.",
+      "always": "While writing",
+      "selected": "With a cell selected",
+      "run": "Run",
+      "runNext": "Run and go to the next cell",
+      "runInsert": "Run and add a cell below",
+      "save": "Save",
+      "leave": "Select the cell",
+      "edit": "Write in the cell",
+      "move": "Go to the cell above or below",
+      "moveCell": "Move the cell up or down",
+      "above": "Add a cell above",
+      "below": "Add a cell below",
+      "delete": "Delete the cell",
+      "undo": "Undo deleting",
+      "markdown": "Turn into Markdown",
+      "code": "Turn into code",
+      "output": "Show or hide the output",
+      "help": "Show this list"
     }
   },
   "augmentation": {
@@ -5730,22 +5855,22 @@
       "ogDescription": "Standard SQL over the tables you may read, joined across sources."
     },
     "findings": {
-      "title": "Findings — Triage Every Detection by Severity, Source & Detector",
-      "description": "Triage every detection in one place — filter by severity, status, confidence, source and detector. Track PII, secrets, security issues and custom detections from open to resolved across every scan.",
+      "title": "Findings — Triage Every Detection by Priority, Source & Detector",
+      "description": "Triage every detection in one place — filter by priority, status, confidence, source and detector. Track PII, secrets, security issues and custom detections from open to resolved across every scan.",
       "ogTitle": "Findings — Triage Every Detection | Classifyre",
-      "ogDescription": "Filter by severity, status and source — review matched content, signals and history for every PII, secrets and security finding."
+      "ogDescription": "Filter by priority, status and source — review matched content, signals and history for every PII, secrets and security finding."
     },
     "findingDetail": {
       "title": "Finding Details — Evidence, Risk & Review History",
-      "description": "Inspect a single finding with its matched content, signals, location, confidence and status history. Adjust severity, add triage notes and follow every touchpoint from detection to resolution.",
+      "description": "Inspect a single finding with its matched content, signals, location, confidence and status history. Adjust priority, add triage notes and follow every touchpoint from detection to resolution.",
       "ogTitle": "Finding Details — Evidence & Review History | Classifyre",
-      "ogDescription": "Matched content, signals, location and full status history for one detection — triage severity and track every review.",
+      "ogDescription": "Matched content, signals, location and full status history for one detection — adjust priority and track every review.",
       "titleWithEntity": "{{name}} — Finding Details",
       "descriptionWithEntity": "{{name}} — review the matched content, signals and full triage history for this detection."
     },
     "assets": {
       "title": "Assets — All Ingested Documents & Source Content",
-      "description": "Browse every ingested asset across all connected sources. Search by source, detector and severity, see top findings per asset and expand text coverage and status mix.",
+      "description": "Browse every ingested asset across all connected sources. Search by source, detector and priority, see top findings per asset and expand text coverage and status mix.",
       "ogTitle": "Assets — All Ingested Documents | Classifyre",
       "ogDescription": "Every document, page and row ingested from Confluence, Jira, SharePoint and more — with detector coverage and finding breakdowns."
     },
@@ -5759,7 +5884,7 @@
     },
     "sources": {
       "title": "Sources — Connected Data Connectors & Health",
-      "description": "Manage every connected source — Confluence, Jira, SharePoint, databases, file shares and sandboxes. Track health, last run stats, schedule and sampling at a glance.",
+      "description": "Manage every connected source — Confluence, Jira, SharePoint, databases, file shares and sandboxes. Track health, last scan results, schedule and sampling at a glance.",
       "ogTitle": "Sources — Connected Data Connectors | Classifyre",
       "ogDescription": "Connect and monitor Confluence, Jira, SharePoint, databases and more — health, last scan and schedule for every source."
     },
@@ -5770,12 +5895,12 @@
       "ogDescription": "Step-by-step source setup: credentials, sampling, detectors and a live connection test."
     },
     "sourceDetail": {
-      "title": "Source Details — Health, Schedule & Recent Runs",
-      "description": "Operational overview for one source: last scan status and duration, schedule, required configuration, active detectors and the last three runs with findings and asset delta.",
-      "ogTitle": "Source Details — Health & Recent Runs | Classifyre",
-      "ogDescription": "Health, schedule, detector coverage and recent run outcomes for one connected source.",
+      "title": "Source Details — Health, Schedule & Recent Scans",
+      "description": "Operational overview for one source: last scan status and duration, schedule, required configuration, active detectors and the last three scans with findings and asset delta.",
+      "ogTitle": "Source Details — Health & Recent Scans | Classifyre",
+      "ogDescription": "Health, schedule, detector coverage and recent scan outcomes for one connected source.",
       "titleWithEntity": "{{name}} — Source Details",
-      "descriptionWithEntity": "{{name}} — health, schedule, detector coverage and the most recent runs."
+      "descriptionWithEntity": "{{name}} — health, schedule, detector coverage and the most recent scans."
     },
     "sourceEdit": {
       "title": "Edit Source — Update Connection & Detector Settings",
@@ -5783,19 +5908,13 @@
       "ogTitle": "Edit Source — Update Connection & Detectors | Classifyre",
       "ogDescription": "Modify credentials, sampling and detector configuration for an existing source."
     },
-    "scans": {
-      "title": "Scans — Run History, Status & Duration",
-      "description": "See every scan run across all sources — by trigger, status and duration. Track pending, running, completed and failed runs and open any run for logs, assets and findings.",
-      "ogTitle": "Scans — Run History & Status | Classifyre",
-      "ogDescription": "All scan runs by trigger and status — duration, asset counts and findings for every source."
-    },
     "scanDetail": {
       "title": "Scan Details — Timeline, Progress & Asset Changes",
-      "description": "Track a single scan run from trigger to completion: progress, run timeline, asset delta, coverage gaps and per-asset outcomes with logs, findings and source context.",
+      "description": "Track a single scan from trigger to completion: progress, timeline, asset delta, coverage gaps and per-asset outcomes with logs, findings and source context.",
       "ogTitle": "Scan Details — Timeline & Asset Changes | Classifyre",
-      "ogDescription": "Progress, timeline and asset delta for one scan run — with logs, coverage and every finding it produced.",
+      "ogDescription": "Progress, timeline and asset delta for one scan — with logs, coverage and every finding it produced.",
       "titleWithEntity": "{{name}} — Scan Details",
-      "descriptionWithEntity": "Scan run for {{name}} — progress, timeline, asset delta and coverage."
+      "descriptionWithEntity": "Scan for {{name}} — progress, timeline, asset delta and coverage."
     },
     "detectors": {
       "title": "Custom Detectors — Build, Train & Manage Detection Logic",
@@ -5805,9 +5924,9 @@
     },
     "detectorNew": {
       "title": "New Detector — Create a Custom Ruleset, Classifier or Entity Detector",
-      "description": "Create a reusable custom detector from regex patterns, text classification or entity extraction. Define patterns, labels, severity and tests without code and deploy to any source.",
+      "description": "Create a reusable custom detector from regex patterns, text classification or entity extraction. Define patterns, labels, priority and tests without code and deploy to any source.",
       "ogTitle": "New Detector — Build Custom Detection | Classifyre",
-      "ogDescription": "Start from a template or from scratch — regex, classifier or GLiNER entity detector with tests and severity mapping."
+      "ogDescription": "Start from a template or from scratch — regex, classifier or GLiNER entity detector with tests and priority mapping."
     },
     "detectorDetail": {
       "title": "Detector Details — Configuration, Training & Test Results",
@@ -5817,39 +5936,45 @@
       "titleWithEntity": "{{name}} — Detector Details",
       "descriptionWithEntity": "{{name}} — configuration, training history and test scenarios."
     },
+    "investigations": {
+      "title": "Investigations — Cases, Watches & AI Autopilot",
+      "description": "Run investigations where findings become answers: watches look for matches, fingerprints link duplicates across systems, and cases collect evidence, hypotheses and a conclusion — with or without the AI autopilot.",
+      "ogTitle": "Investigations — Cases & Watches | Classifyre",
+      "ogDescription": "Watches that look for matches, duplicate fingerprints and evidence-backed cases — autopilot or manual."
+    },
     "caseDetail": {
       "title": "Case Details — Evidence Graph, Hypotheses & Timeline",
-      "description": "Investigate a case with its evidence graph, threads, chronology and case file. Link inquiry watches, pull matches, add hypotheses and capture a conclusion — or let the AI harness run on the case.",
+      "description": "Investigate a case with its evidence graph, threads, chronology and case file. Link watches, pull matches, add hypotheses and capture a conclusion — or let the AI harness run on the case.",
       "ogTitle": "Case Details — Evidence & Hypotheses | Classifyre",
-      "ogDescription": "Evidence graph, linked inquiry watches, hypotheses and activity timeline for one investigation case.",
+      "ogDescription": "Evidence graph, linked watches, hypotheses and activity timeline for one investigation case.",
       "titleWithEntity": "{{name}} — Case Details",
-      "descriptionWithEntity": "{{name}} — evidence graph, hypotheses, linked inquiry watches and activity timeline."
+      "descriptionWithEntity": "{{name}} — evidence graph, hypotheses, linked watches and activity timeline."
     },
     "inquiryDetail": {
-      "title": "Inquiry Watch Details — Saved Query, Matches & Linked Cases",
-      "description": "A saved inquiry watch that watches all findings matching its filters. Review live matches, see cases it drives, rescan for new hits and pull findings into a case as evidence.",
-      "ogTitle": "Inquiry Watch Details — Matches & Cases | Classifyre",
+      "title": "Watch Details — Saved Question, Matches & Linked Cases",
+      "description": "A saved question that follows all findings matching its filters. Review live matches, see cases it drives, rescan for new hits and pull findings into a case as evidence.",
+      "ogTitle": "Watch Details — Matches & Cases | Classifyre",
       "ogDescription": "Live matches for a saved finding query — plus cases it drives and one-click evidence pull.",
-      "titleWithEntity": "{{name}} — Inquiry Watch Details",
+      "titleWithEntity": "{{name}} — Watch Details",
       "descriptionWithEntity": "{{name}} — live matches for this saved query and the cases it drives."
     },
     "inquiryNew": {
-      "title": "New Inquiry Watch — Create a Saved Finding Query",
-      "description": "Create a saved inquiry watch that watches all future findings matching its filters — by source, detector, type and value. Preview live matches before saving.",
-      "ogTitle": "New Inquiry Watch — Saved Finding Query | Classifyre",
+      "title": "New Watch — Save a Question over Your Findings",
+      "description": "Create a watch that follows all future findings matching its filters — by source, detector, type and value. Preview live matches before saving.",
+      "ogTitle": "New Watch — a Saved Question | Classifyre",
       "ogDescription": "Define a question that keeps answering — filters, preview and one-click case creation."
     },
     "caseNew": {
       "title": "Open a Case — Collect Evidence & Hypotheses",
-      "description": "Open a new investigation case. Add a title, description, severity and driving inquiry watches — pull their live matches as initial evidence or start empty and attach findings later.",
+      "description": "Open a new investigation case. Add a title, description, priority and driving watches — pull their live matches as initial evidence or start empty and attach findings later.",
       "ogTitle": "Open a Case — New Investigation | Classifyre",
-      "ogDescription": "Title, severity, inquiry watches and evidence — start a new investigation case."
+      "ogDescription": "Title, priority, watches and evidence — start a new investigation case."
     },
     "cases": {
-      "title": "Cases — Investigations & Inquiry Watches",
-      "description": "Manage investigations in one place: collect evidence on the case board and let inquiry watches bring new findings to you.",
+      "title": "Cases — Investigations & Watches",
+      "description": "Manage investigations in one place: collect evidence on the case board and let watches bring new findings to you.",
       "ogTitle": "Cases — Investigations | Classifyre",
-      "ogDescription": "Investigations with evidence on a case board, and inquiry watches."
+      "ogDescription": "Investigations with evidence on a case board, and watches."
     },
     "settings": {
       "title": "Settings — Workspace, Agents & AI Configuration",
@@ -5859,7 +5984,7 @@
     },
     "notifications": {
       "title": "Notifications — Alerts & System Signals",
-      "description": "All notifications for scans, findings, sources and system events — filtered by type and severity. Mark important, mark read and stay on top of critical signals.",
+      "description": "All notifications for scans, findings, sources and system events — filtered by type and priority. Mark important, mark read and stay on top of critical signals.",
       "ogTitle": "Notifications — Alerts & Signals | Classifyre",
       "ogDescription": "Scan, finding, source and system notifications — importance and read state at a glance."
     },
@@ -5950,11 +6075,15 @@
     "dataProducts": {
       "title": "Data Products",
       "description": "Find, query and build governed Data Products."
+    },
+    "workflows": {
+      "title": "Workflows — Build Tables with Code",
+      "description": "Build governed tables with your own Python code."
     }
   },
   "cohorts": {
-    "runTitle": "Cohort selection in this run",
-    "runDescription": "What each band of the connector's ctx.cohort() visited, and how many of those keys produced a new HIGH or CRITICAL finding. The platform shifts the next runs' split toward the productive bands.",
+    "runTitle": "Cohort selection in this scan",
+    "runDescription": "What each band of the connector's ctx.cohort() visited, and how many of those keys produced a new HIGH or CRITICAL finding. The platform shifts the next scans' split toward the productive bands.",
     "universe": "{{count}} keys in the universe",
     "bandColumn": "Band",
     "visited": "Visited",
@@ -5963,8 +6092,8 @@
     "weightUsed": "Share used",
     "exhausted": "pass complete",
     "sourceTitle": "Cohort selection",
-    "sourceDescription": "How the next run of this source splits its budget across the bands of each cohort it walks.",
-    "lastRun": "Last run: {{bands}}",
+    "sourceDescription": "How the next scan of this source splits its budget across the bands of each cohort it walks.",
+    "lastRun": "Last scan: {{bands}}",
     "band": {
       "newest": "Newest",
       "oldest": "Oldest",
@@ -5975,9 +6104,9 @@
       "fixed": "Fixed"
     },
     "reason": {
-      "no_history": "No runs measured yet: the connector's declared split is used.",
+      "no_history": "No scans measured yet: the connector's declared split is used.",
       "cold_start": "Collecting evidence: the declared split stands until every band has 200 visits.",
-      "measured": "Shifted toward the bands with the higher hit rate, at most 15 points a run, never below 10% per band.",
+      "measured": "Shifted toward the bands with the higher hit rate, at most 15 points a scan, never below 10% per band.",
       "fixed": "A fixed split set on the source."
     }
   },
@@ -6085,7 +6214,7 @@
       "lineRelated": "Related",
       "lineTogether": "Found on the same assets",
       "cards": "Cards",
-      "cardsHint": "The number is how many assets are about the concept. The bar's length compares it with the biggest concept; its colours are the severity of the findings behind it. An amber number is proposals waiting for review.",
+      "cardsHint": "The number is how many assets are about the concept. The bar's length compares it with the biggest concept; its colours are the priority of the findings behind it. An amber number is proposals waiting for review.",
       "freshness": "Coverage",
       "coverage": "{{share}} of {{findings}} open findings carry a meaning.",
       "built": "Built {{when}}",
@@ -6275,7 +6404,8 @@
       "group": "Group"
     },
     "group": "A group",
-    "viaAgent": "via agent {{token}}"
+    "viaAgent": "via agent {{token}}",
+    "viaWorkflow": "Read by the workflow {{token}}"
   },
   "audit": {
     "createdBy": "Created by",
@@ -6372,6 +6502,9 @@
       },
       "query-runs": {
         "read-table": "Table read"
+      },
+      "sources": {
+        "run-workflow": "Used by a workflow"
       },
       "data-access-requests": {
         "create": "Access requested",
@@ -6676,6 +6809,7 @@
       "open": "Access",
       "description": {
         "source": "Groups that can query this source's tables: the Data reader role on the source, on one of its tables, or on the whole workspace.",
+        "engine": "Groups that may run workflows on this source: the Data reader role on the source or on the whole workspace.",
         "asset": "Groups that can query this table: the Data reader role on the table, on its source, or on the whole workspace."
       },
       "activity": "Activity",
@@ -6692,6 +6826,8 @@
       "maxRows": "Rows per result",
       "timeout": "Time limit (seconds)",
       "exportMaxRows": "Rows per export",
+      "workflowMaxRows": "Rows a workflow may read",
+      "workflowMaxRowsHint": "Per table. Empty: as many as an export.",
       "save": "Save limits",
       "saved": "Saved",
       "changedBy": "Last changed by"
@@ -6809,11 +6945,11 @@
   },
   "runnerLimits": {
     "title": "Scan limits",
-    "description": "How many scans this workspace runs and how many runs it keeps. A value saved here replaces the one set by the Helm chart or the all-in-one image, for this workspace only. Leave a field empty to follow the chart or image again.",
+    "description": "How many scans this workspace runs and how many scans it keeps. A value saved here replaces the one set by the Helm chart or the all-in-one image, for this workspace only. Leave a field empty to follow the chart or image again.",
     "maxConcurrentRunners": "Scans running at once",
     "maxConcurrentRunnersHint": "Most scans this workspace runs at once; further scans wait in the queue. It can only hold the workspace below the limit of the whole installation, never above it. 0 means no workspace limit.",
-    "maxRunnersPerSource": "Runs kept per source",
-    "maxRunnersPerSourceHint": "Finished runs kept for each source of this workspace; older ones are removed. 0 keeps everything.",
+    "maxRunnersPerSource": "Scans kept per source",
+    "maxRunnersPerSourceHint": "Finished scans kept for each source of this workspace; older ones are removed. 0 keeps everything.",
     "followsDeployment": "Following the chart or image: {{value}}",
     "overridden": "Set here (chart or image: {{value}})",
     "cappedByInstallation": "The installation-wide limit is lower, so {{value}} applies.",
@@ -7139,7 +7275,7 @@
         "timeliness": "Timeliness",
         "uniqueness": "Uniqueness"
       },
-      "severity": "Severity when failing",
+      "severity": "Priority when failing",
       "name": "Name",
       "suggest": {
         "rowCount": "Table is not empty",
@@ -7217,11 +7353,11 @@
       },
       "fail": {
         "title": "Fails: a finding",
-        "body": "A failing check opens one QUALITY finding at its severity and tells the owner and stewards. A check that could not be measured changes nothing."
+        "body": "A failing check opens one QUALITY finding at its priority and tells the owner and stewards. A check that could not be measured changes nothing."
       },
       "recover": {
         "title": "Passes: resolved",
-        "body": "When it passes again its finding resolves by itself. The score is the checks passing, weighted by severity."
+        "body": "When it passes again its finding resolves by itself. The score is the checks passing, weighted by priority."
       }
     },
     "qualityBuilder": {
@@ -8924,8 +9060,317 @@
       "token": "Get a personal token",
       "docs": "How to connect an agent",
       "copy": "Copy: {{label}}",
-      "copied": "Copied"
+      "copied": "Copied",
+      "copyFailed": "Could not copy"
     },
     "productAccess": "Open it on the Access tab"
+  },
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Your own Python code that reads the tables you may query and builds new ones. It runs with your rights, reads masked columns masked, and its results are checked for personal data before anyone can open them.",
+    "new": "New workflow",
+    "newHint": "Only the name is needed. The code comes next, in the notebook, where you can change all of this. The workflow belongs to you and runs with your rights.",
+    "mayNotCreate": "You may not create workflows in this workspace. Ask an administrator for a role that lets you manage them.",
+    "create": "Create workflow",
+    "search": "Search workflows",
+    "noMatch": "No workflow matches your search and filters.",
+    "noMatchHint": "Change them, or clear them to see every workflow.",
+    "never": "Not run yet",
+    "manual": "Manual only",
+    "you": "You",
+    "loadFailed": "Could not load this",
+    "catalogFailed": "Could not load the tables",
+    "saveFailed": "Could not save the workflow",
+    "startFailed": "Could not start the run",
+    "cancelFailed": "Could not stop the run",
+    "reload": "Reload the workflow",
+    "runsAsYou": "Runs with your rights. Only you can edit and run it.",
+    "runsAs": "Runs with the rights of {{name}}, who alone can edit and run it.",
+    "run": "Run",
+    "runHint": "Saves, runs on all rows, checks the results and publishes them.",
+    "test": "Test",
+    "testHint": "Runs with at most 1,000 rows per table and keeps nothing.",
+    "starting": "Starting takes up to a minute.",
+    "waiting": "Waiting for other workflows to finish.",
+    "results": "Results",
+    "checking": "Checking the results for personal data before publishing.",
+    "noStorage": "This installation has no object storage, so results cannot be kept. Cells and tests work; for runs, ask an administrator to set up S3 storage.",
+    "openAsset": "Open the asset",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Inputs and outputs",
+      "runs": "Runs",
+      "scans": "Scans",
+      "versions": "Versions",
+      "activity": "Activity",
+      "settings": "Settings"
+    },
+    "kind": {
+      "RUN": "Run",
+      "TEST": "Test",
+      "CELL": "Cell"
+    },
+    "status": {
+      "PENDING": "Waiting",
+      "RUNNING": "Running",
+      "CHECKING": "Checking",
+      "SUCCESS": "Done",
+      "ERROR": "Failed",
+      "CANCELLED": "Stopped"
+    },
+    "list": {
+      "name": "Workflow",
+      "builds": "Builds",
+      "lastRun": "Last run",
+      "schedule": "Schedule",
+      "owner": "Owner",
+      "updated": "Updated",
+      "reads": "Tables read: {{count}}"
+    },
+    "filters": {
+      "anySchedule": "Any schedule",
+      "scheduled": "Scheduled",
+      "searchOwners": "Search owners",
+      "noOwners": "No owner found.",
+      "clear": "Clear filters"
+    },
+    "steps": {
+      "label": "Steps to a new workflow",
+      "name": "Name",
+      "nameHint": "What it is called",
+      "nameTitle": "Name and description",
+      "inputs": "Inputs",
+      "inputsHint": "The tables it reads",
+      "outputs": "Outputs",
+      "outputsHint": "The tables it builds",
+      "runsOn": "Runs on",
+      "runsOnHint": "Where the work is done",
+      "schedule": "Schedule",
+      "scheduleHint": "When it runs by itself",
+      "needsName": "Give it a name first.",
+      "needsTableNames": "Check the names of the inputs and outputs.",
+      "next": "Next: write the code."
+    },
+    "empty": {
+      "title": "No workflows yet",
+      "description": "Use one when SQL is not enough: clean up and combine tables in Python, and share the result as a Data Product."
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Monthly revenue",
+      "nameHint": "The results are found in SQL under this name. Renaming breaks queries that use the old one.",
+      "description": "Description"
+    },
+    "nameProblem": {
+      "invalid": "Start with a letter; use lower-case letters, digits and _.",
+      "duplicate": "This name is taken."
+    },
+    "inputs": {
+      "title": "Inputs",
+      "description": "The tables the code may read. It uses the name you give here, so you can point it at another table without touching the code.",
+      "empty": "No inputs yet.",
+      "add": "Add table",
+      "search": "Search tables you may query",
+      "none": "No table found.",
+      "nameLabel": "Name in the code",
+      "columns": "Columns: {{count}}",
+      "unavailable": "You cannot query this table.",
+      "remove": "Remove input {{name}}"
+    },
+    "outputs": {
+      "title": "Outputs",
+      "description": "The tables the code writes. At first only you, the stewards and people given access can read them.",
+      "empty": "No outputs yet.",
+      "add": "Add output",
+      "nameLabel": "Table name",
+      "descriptionLabel": "What the table holds",
+      "descriptionPlaceholder": "What the table holds",
+      "remove": "Remove output {{name}}",
+      "share": "Share as Data Product"
+    },
+    "runs": {
+      "status": "Status",
+      "started": "Started",
+      "duration": "Took",
+      "ranAs": "Ran as",
+      "results": "Result",
+      "empty": "No runs yet. Tests are not listed here.",
+      "live": "In use",
+      "rows": "{{name}}: {{count}} rows",
+      "check": "Check for personal data",
+      "version": "Version"
+    },
+    "schedule": {
+      "title": "Run schedule",
+      "off": "Turn it on to run the workflow by itself"
+    },
+    "settings": {
+      "configHint": "Read them in the code with ctx.var(\"name\") and ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Delete workflow",
+      "title": "Delete {{name}}?",
+      "body": "Its code, its runs and its result tables are removed. This cannot be undone.",
+      "done": "{{name}} was deleted",
+      "failed": "Could not delete the workflow"
+    },
+    "takeOver": {
+      "button": "Take over",
+      "title": "Take over {{name}}?",
+      "body": "From then on it runs with your rights instead of those of {{owner}}. Its secrets are removed, its schedule is turned off, and its results stay closed until you run it.",
+      "failed": "Could not take over the workflow"
+    },
+    "goToFailed": "Go to the cell",
+    "news": {
+      "saved": "saved version {{version}}",
+      "waiting": "Your own changes are still here and not saved. Loading that version replaces them.",
+      "see": "See what changed",
+      "load": "Load it",
+      "dismiss": "Got it"
+    },
+    "versions": {
+      "description": "Every save is kept: who changed what, and when. An earlier version can be put back at any time.",
+      "number": "Version {{version}}",
+      "current": "Current",
+      "first": "Created",
+      "restoredFrom": "Restored version {{version}}",
+      "compare": "Compare with",
+      "whatChanged": "What it changed",
+      "againstNow": "What restoring would change",
+      "restore": "Restore",
+      "restoreTitle": "Restore version {{version}}?",
+      "restoreBody": "It is saved as version {{version}}, so nothing is lost. The schedule and the secrets stay as they are now. If its Spark source is gone or closed to you, so does where it runs.",
+      "restored": "Version {{version}} was restored",
+      "restoreFailed": "Could not restore the version",
+      "saveFirst": "Save your changes first; restoring would replace them.",
+      "note": "Note",
+      "addNote": "Add note",
+      "editNote": "Edit note",
+      "notePlaceholder": "What changed, and why",
+      "noteFailed": "Could not save the note",
+      "same": "No difference.",
+      "gap": "{{count}} unchanged lines",
+      "lineAdded": "Added line",
+      "lineRemoved": "Removed line",
+      "reordered": "Cells reordered",
+      "unknownTable": "a table you cannot see",
+      "unknownEngine": "a Spark source that is gone or closed to you",
+      "cells": {
+        "added": "Cells added: {{count}}",
+        "changed": "Cells changed: {{count}}",
+        "removed": "Cells removed: {{count}}"
+      },
+      "change": {
+        "added": "added",
+        "changed": "changed",
+        "removed": "removed"
+      },
+      "what": {
+        "name": "Name",
+        "description": "Description",
+        "input": "Input",
+        "output": "Output",
+        "package": "Package",
+        "variable": "Variable",
+        "secret": "Secret",
+        "engine": "Runs on",
+        "schedule": "Schedule",
+        "owner": "Owner"
+      }
+    },
+    "agent": {
+      "button": "Connect an agent",
+      "title": "Connect an agent",
+      "description": "Let the AI agent you already use write this workflow. It reads the tables you may query, edits the notebook, tests it and corrects itself. You see every change here.",
+      "allow": "Let agents in",
+      "allowLabel": "Agents may edit and run this workflow",
+      "allowHint": "Only agents using your own token. They work with your rights: their code can use this workflow's secrets, and they see what cells print. They cannot change secrets, variables or the schedule. Every change is kept as a version and listed under Activity.",
+      "allowPending": "Saved when you create a token, choose a connection or copy the prompt.",
+      "allowFailed": "Could not change it",
+      "connect": "Connect it, once",
+      "which": "Your agent",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "Claude app",
+        "copilotStudio": "Copilot Studio",
+        "other": "Another agent"
+      },
+      "hint": {
+        "claudeCode": "Paste one command into a terminal, then start Claude Code.",
+        "codex": "The Codex app, command line and editor extension share one settings file and sign in with your ChatGPT account. ChatGPT in the browser cannot use a token, so it cannot connect here.",
+        "copilot": "For Copilot in VS Code and on the command line. The file does not contain the token.",
+        "claude": "In Claude, open Settings, Connectors, and add a custom connector. On a Team or Enterprise plan an owner does this.",
+        "copilotStudio": "In Microsoft Copilot Studio, open your agent, then Tools, Add a tool, New tool, Model Context Protocol. Choose API key, type Header, name Authorization.",
+        "other": "Any agent that speaks MCP over HTTP and can send a header, for example Cursor."
+      },
+      "notReachable": "This agent calls from its maker's servers. They cannot reach this address, which only exists in your own network.",
+      "mcpOff": "MCP is off in this workspace, so no agent can connect. An administrator switches it on under",
+      "createToken": "Create token",
+      "connection": "Connection",
+      "new": "New connection",
+      "existing": "Use an existing one",
+      "noneExisting": "You have no connection yet",
+      "token": "Your token",
+      "called": "Connected: your agent made its first call",
+      "lastCall": "Last call {{when}}",
+      "elsewhere": "does not reach this workspace yet",
+      "ready": "Nothing to set up: this agent can work here. Go on with the next step.",
+      "letIn": "Let {{name}} reach this workspace",
+      "existingHint": "Its token cannot be shown again. For another agent or computer, make a new connection.",
+      "tokenHint": "The token is yours alone and only reaches this workspace.",
+      "tokenOnce": "Copy it now: it is not shown again. You can revoke it any time under MCP connections in your account.",
+      "waiting": "Waiting for the first call from your agent",
+      "setup": {
+        "terminal": "Run in a terminal",
+        "codexFile": "Add to ~/.codex/config.toml",
+        "copilotFile": "Save as .mcp.json in your project, or in ~/.copilot/mcp-config.json",
+        "environment": "Set in the terminal you start it from",
+        "claudeUrl": "Address of the connector",
+        "claudeKey": "API key, sent as Authorization: Bearer",
+        "studioUrl": "Server URL",
+        "studioKey": "Value of the Authorization header",
+        "otherUrl": "Server address (streamable HTTP)",
+        "otherHeader": "Header"
+      },
+      "ask": "Tell it what to do",
+      "wish": "What should the workflow do?",
+      "wishPlaceholder": "One row per customer with their number of orders and total revenue in the last 12 months.",
+      "prompt": {
+        "copy": "Copy prompt",
+        "show": "Show what is copied",
+        "intro": "Work on the Classifyre workflow \"{{name}}\" (workflowId {{id}}, workspace \"{{workspace}}\") through the classifyre MCP server.",
+        "wish": "Look at what it does today and suggest what to improve. Ask me before you change anything.",
+        "how": "First call get_workflow_guide and get_workflow. Save with update_workflow and a short note, then run test_workflow and correct the code until the test passes. Do not call run_workflow, which publishes the result, unless I ask for it."
+      },
+      "watch": "Leave this page open: changes and test results show up in the notebook as the agent works."
+    },
+    "runsOn": {
+      "title": "Runs on",
+      "description": "Where the heavy work of the code is done.",
+      "here": "Small and medium tables, nothing to set up",
+      "noAccess": "You have no access to it",
+      "unknown": "A Spark source",
+      "code": "The code works on Spark with"
+    },
+    "scans": {
+      "description": "Every run scans its tables before anyone can open them. Here you can scan the current ones again, for example with other detectors.",
+      "results": "Open the tables and what was found",
+      "nothing": "Run the workflow first: there are no tables yet.",
+      "run": "Run scan",
+      "started": "The scan has started.",
+      "startFailed": "Could not start the scan",
+      "settings": "Detectors",
+      "settingsHint": "They read the tables after every run and in every scan. Personal data and secrets are always looked for, because that decides who may read a column. If a detector fails, the run publishes nothing and readers keep the previous tables.",
+      "choose": "Choose detectors",
+      "custom": "Custom detectors: {{count}}",
+      "rows": "Rows per table, from a random place",
+      "everyRow": "Every row",
+      "everyRowHint": "Detectors read a row at a time: a large table can take hours or days, and a run publishes only after its scan.",
+      "rowsRange": "Between 10 and 10,000",
+      "saved": "Saved. The next scan uses it.",
+      "saveFailed": "Could not save the detectors"
+    }
   }
 }

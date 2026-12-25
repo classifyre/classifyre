@@ -24,6 +24,12 @@ export interface DataPrincipal {
    * with the product's readers. Absent means true.
    */
   readsRestricted?: boolean;
+  /**
+   * Reads every table masked, also those the person owns, stewards or may
+   * unmask: a workflow, whose code and results leave the governed query
+   * (docs/prd/WF-workflows.md rule 3).
+   */
+  neverClear?: boolean;
 }
 
 const NONE: ResourceGrants = { sourceIds: [], assetIds: [] };
@@ -47,6 +53,11 @@ export function groupPrincipal(input: {
     // What the group reads goes to the product's readers.
     readsRestricted: false,
   };
+}
+
+/** A person as their workflow reads: their tables, nothing in clear. */
+export function workflowPrincipal(person: DataPrincipal): DataPrincipal {
+  return { ...person, readsRestricted: false, neverClear: true };
 }
 
 /**

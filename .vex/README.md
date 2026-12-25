@@ -26,6 +26,13 @@ statement, bump `version`, update `timestamp`, and include a clear
 `vulnerable_code_not_in_execute_path`, `vulnerable_code_cannot_be_controlled_by_adversary`,
 or `inline_mitigations_already_exist`).
 
+A `fixed` statement is for a package we fixed ourselves, or took from Debian's
+backports, where scanners keep reporting the CVE because Debian lists no fixed
+version. It must name the exact package version that has the fix: a statement
+without a version would also hide the vulnerable package. When that version
+changes, the nightly scan reports the CVE again. Check that the new version has
+the fix, then update the statement.
+
 ### Example statement
 
 ```json

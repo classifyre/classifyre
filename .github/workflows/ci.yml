@@ -21,15 +21,15 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-
 jobs:
   validate:
     name: Validate
     if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      actions: read # which commit passed last
+      contents: read
 
     outputs:
       tag: ${{ steps.image.outputs.tag }}
@@ -38,9 +38,13 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # Dependabot, forks and pull_request runs do not push images: branches of
+      # Dependency updates (dependabot/*, deps/*), forks and pull_request runs do
+      # not push images: new versions of others get no secrets and no cluster until
+      # they are merged, and they would use up Docker Hub's quota. Other branches of
       # this repository already build and push on their push run, so a PR run
       # (whose ref is `<PR>/merge`) only tests the build without pushing orphan tags.
       # Commits that only touch non-runtime paths (marketing site, video studio,
@@ -49,9 +53,9 @@ jobs:
       - name: Choose the image tag
         id: image
         env:
-          TRUSTED: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' }}
+          TRUSTED: ${{ github.actor != 'dependabot[bot]' && github.event_name != 'pull_request' && !startsWith(github.ref_name, 'dependabot/') && !startsWith(github.ref_name, 'deps/') }}
           EVENT_NAME: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
@@ -60,9 +64,17 @@ jobs:
 
           build_images="true"
           changed=""
-          if [[ "${EVENT_NAME}" == "push" && -n "${BEFORE}" && "${BEFORE}" != "0000000000000000000000000000000000000000" ]]; then
-            if git fetch --no-tags --depth=1 origin "${BEFORE}" 2>/dev/null; then
-              changed="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}" 2>/dev/null || true)"
+          if [[ "${EVENT_NAME}" == "push" ]]; then
+            # Since the last commit that passed, not since the push before: that
+            # one's run may have failed, or been cancelled by this one, and its
+            # changes would then count as tested. (A fork's branch can have the
+            # same name; its runs are pull_request ones.)
+            passed="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs" \
+              -f branch="${GITHUB_REF_NAME}" -f status=success -F per_page=50 \
+              --jq '[.workflow_runs[] | select(.event != "pull_request")][0].head_sha // empty' || true)"
+            if [[ -n "${passed}" ]] && git fetch --no-tags --depth=1 origin "${passed}" 2>/dev/null; then
+              echo "Last commit that passed: ${passed}"
+              changed="$(git diff --name-only "${passed}" "${GITHUB_SHA}" 2>/dev/null || true)"
             fi
           elif [[ "${EVENT_NAME}" == "pull_request" && -n "${BASE_REF}" ]]; then
             if git fetch --no-tags --depth=1 origin "${BASE_REF}" 2>/dev/null; then
@@ -84,26 +96,29 @@ jobs:
           docker run --rm --volume "${PWD}:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12
           -ignore 'unexpected key "queue"' -shellcheck= -color
 
-      - name: Remove local Python virtualenvs
-        run: rm -rf apps/cli/.venv packages/schemas/.venv
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
             packages/schemas/pyproject.toml
             packages/schemas/uv.lock
 
+      # Security of the workflows: unpinned actions, injected input, tokens that
+      # may do too much. Its settings: .github/zizmor.yml
+      - name: Audit the workflows
+        run: uvx zizmor@1.33.1 --offline --min-severity medium .github
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -113,7 +128,7 @@ jobs:
         # is not natively written by Dependabot). The dependabot-codegen workflow
         # commits the corrected lockfile back, so skip --frozen-lockfile there.
         run: |
-          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+          if [[ "${GITHUB_ACTOR}" == "dependabot[bot]" ]]; then
             bun install
           else
             bun install --frozen-lockfile
@@ -121,22 +136,23 @@ jobs:
 
       # openapi-generator-cli downloads its jar from Maven Central at first use, and
       # Central rate-limits shared runner IPs (HTTP 429), which fails codegen and then
-      # everything that depends on it. Cache the jar so most runs never hit Central.
+      # everything that depends on it. Cache the jar so most runs never hit Central
+      # (its folder is storageDir in packages/api-client/openapitools.json).
       - name: Restore the OpenAPI generator jar
         id: openapi-jar
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
 
       - name: Generate code
         run: bun run codegen
 
       - name: Save the OpenAPI generator jar
-        if: always() && steps.openapi-jar.outputs.cache-hit != 'true' && hashFiles('node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions/*.jar') != ''
-        uses: actions/cache/save@v6
+        if: steps.openapi-jar.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: ${{ steps.openapi-jar.outputs.cache-primary-key }}
 
       - name: Generate docs artifacts
@@ -175,8 +191,14 @@ jobs:
       - name: The identity server is the same version in Docker and Helm
         run: bash scripts/check-keycloak-version.sh
 
+      - name: PostgreSQL and pgvector are the same versions in every image and the chart
+        run: bash scripts/check-postgres-versions.sh
+
+      - name: The patched libxml2 is the same in every image
+        run: bash scripts/check-libxml2.sh
+
       - name: Setup Helm
-        uses: azure/setup-helm@v5
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
       # Includes the install commands in the READMEs and the docs: each one must
       # render. The last script asks the Kubernetes API schemas.
@@ -206,7 +228,7 @@ jobs:
 
       - name: Upload api build
         if: steps.image.outputs.build_images == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: api-build
           path: /tmp/classifyre-ci-artifacts/api-dist
@@ -215,7 +237,7 @@ jobs:
 
       - name: Upload codegen
         if: steps.image.outputs.build_images == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: codegen
           path: /tmp/classifyre-ci-artifacts/codegen
@@ -224,7 +246,7 @@ jobs:
 
       - name: Upload web dist
         if: steps.image.outputs.build_images == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-dist
           path: /tmp/classifyre-ci-artifacts/web-dist
@@ -238,7 +260,7 @@ jobs:
       - name: Restore cached embedding model
         id: embedding-model-cache
         if: steps.image.outputs.build_images == 'true'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
@@ -253,14 +275,14 @@ jobs:
 
       - name: Save cached embedding model
         if: steps.image.outputs.build_images == 'true' && steps.embedding-model-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/classifyre-ci-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
 
       - name: Upload embedding model
         if: steps.image.outputs.build_images == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: embedding-model
           path: /tmp/classifyre-ci-artifacts/models
@@ -276,20 +298,20 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Remove local Python virtualenvs
-        run: rm -rf apps/cli/.venv packages/schemas/.venv
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -298,7 +320,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+          if [[ "${GITHUB_ACTOR}" == "dependabot[bot]" ]]; then
             bun install
           else
             bun install --frozen-lockfile
@@ -320,15 +342,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Remove local Python virtualenvs
-        run: rm -rf apps/cli/.venv packages/schemas/.venv
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -352,16 +374,18 @@ jobs:
     # to be a server nobody else uses.
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
       - name: Install dependencies
         run: |
-          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+          if [[ "${GITHUB_ACTOR}" == "dependabot[bot]" ]]; then
             bun install
           else
             bun install --frozen-lockfile
@@ -389,23 +413,25 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Jest can require() ESM-only packages (@xyflow/react) from Node 24.9 on.
       # The same major as the images in the Dockerfile.
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
       - name: Install dependencies
         run: |
-          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+          if [[ "${GITHUB_ACTOR}" == "dependabot[bot]" ]]; then
             bun install
           else
             bun install --frozen-lockfile
@@ -418,15 +444,17 @@ jobs:
 
       - name: Restore Playwright browsers
         id: playwright-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
 
       - name: Install Playwright browsers
         working-directory: apps/web
+        env:
+          CACHED: ${{ steps.playwright-cache.outputs.cache-hit }}
         run: |
-          if [[ "${{ steps.playwright-cache.outputs.cache-hit }}" == "true" ]]; then
+          if [[ "${CACHED}" == "true" ]]; then
             bunx playwright install-deps chromium
           else
             bunx playwright install --with-deps chromium
@@ -434,7 +462,7 @@ jobs:
 
       - name: Save Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
@@ -450,7 +478,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [web, api, cli]
+        image: [web, api, cli, postgres, postgres-upgrade]
     uses: ./.github/workflows/build-image.yml
     with:
       image: ${{ matrix.image }}
@@ -492,13 +520,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          username: classifyre
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          persist-credentials: false
+
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
+        with:
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up the smoke test
         uses: ./.github/actions/e2e-smoke
@@ -513,25 +542,104 @@ jobs:
           name: smoke-report-all-in-one
 
   smoke-upgrade:
-    name: All-in-one upgrade
+    name: All-in-one upgrade from ${{ matrix.from }}
     needs: [validate, all-in-one]
+    # Not for every branch: the images it pulls would use up Docker Hub's quota.
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.0.3 is the last release with pgvector 0.8.
+        from: [latest, 1.0.3]
     env:
       IMAGE: classifyre/all-in-one:${{ needs.validate.outputs.tag }}
+      FROM: classifyre/all-in-one:${{ matrix.from }}
+      PG_UPGRADE_IMAGE: classifyre/postgres-upgrade:${{ needs.validate.outputs.tag }}
+      ONLY_UPDATE: ${{ matrix.from != 'latest' && '1' || '0' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          username: classifyre
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          persist-credentials: false
 
-      - name: Update from the latest release
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
+        with:
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
+      - name: Update the release, then its PostgreSQL
         run: bash docker/scripts/upgrade-smoke.sh
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-all-in-one-upgrade-${{ matrix.from }}
+
+  # ── Chart upgrade ───────────────────────────────────────────────────────────
+  # `helm upgrade` of a release with data in it, on a cluster inside the runner:
+  # always there, unlike the VPS, whose preview is left out when it is full.
+  chart-upgrade:
+    name: Chart upgrade from ${{ matrix.from }}
+    needs: [validate, docker]
+    if: needs.validate.outputs.push == 'true' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.0.3 is the last release with pgvector 0.8.
+        from: [latest, 1.0.3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
+        with:
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Set up k3d
+        env:
+          K3D_VERSION: v5.9.0
+          K3D_SHA256: 06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o "${RUNNER_TEMP}/k3d" \
+            "https://github.com/k3d-io/k3d/releases/download/${K3D_VERSION}/k3d-linux-amd64"
+          echo "${K3D_SHA256}  ${RUNNER_TEMP}/k3d" | sha256sum --check
+          sudo install -m 0755 "${RUNNER_TEMP}/k3d" /usr/local/bin/k3d
+
+      - name: Set up the smoke test
+        uses: ./.github/actions/e2e-smoke
+
+      - name: Upgrade the release, then its PostgreSQL
+        env:
+          IMAGE_TAG: ${{ needs.validate.outputs.tag }}
+          FROM_VERSION: ${{ matrix.from != 'latest' && matrix.from || '' }}
+          ONLY_CHART: ${{ matrix.from != 'latest' && '1' || '0' }}
+        run: scripts/chart-upgrade-smoke.sh
+
+      - name: Upload the smoke report
+        if: always()
+        uses: ./.github/actions/e2e-smoke/report
+        with:
+          name: smoke-report-chart-upgrade-${{ matrix.from }}
 
   # ── OpenShift ───────────────────────────────────────────────────────────────
   # The same smoke test on an OpenShift that runs inside the runner. It pulls

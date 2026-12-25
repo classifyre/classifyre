@@ -56,7 +56,8 @@
       "preview_data_product_port": "Essai de la requête",
       "lookup_glossary": "Recherche dans le glossaire",
       "check_sql": "Vérification du SQL",
-      "other": "Traitement en cours"
+      "other": "Traitement en cours",
+      "test_run": "Test du code"
     },
     "dataProduct": {
       "placeholder": "Poser une question sur ce canevas…",
@@ -100,7 +101,27 @@
     "suggestChange": "Demander une modification",
     "popOut": "Détacher : afficher le chat au-dessus de la page",
     "dock": "Rattacher le chat à la page",
-    "move": "Déplacer le chat. Les flèches le déplacent, Maj et les flèches le redimensionnent."
+    "move": "Déplacer le chat. Les flèches le déplacent, Maj et les flèches le redimensionnent.",
+    "workflow": {
+      "placeholder": "Posez une question sur ce workflow…",
+      "empty": "Décrivez la table dont vous avez besoin. Je cherche des données que vous pouvez utiliser, j’écris le code et je le teste avant de vous le montrer.",
+      "greeting": "Je vois le notebook, ses tables et leurs colonnes. Le code que je propose est testé d’abord.",
+      "mayUseSecrets": "Autoriser le chat à tester son code avec les variables et les secrets de ce workflow. Les tests exécutent réellement le code et peuvent appeler des services externes.",
+      "ask": {
+        "fix": "Corriger l’erreur de la dernière exécution",
+        "build": "Créer une table pour moi",
+        "buildPrefill": "J’ai besoin d’une table avec ",
+        "tables": "Quelles tables puis-je utiliser ici ?",
+        "explain": "Que fait ce workflow ?",
+        "check": "Chercher les erreurs et simplifier le code"
+      }
+    },
+    "check": {
+      "passed": "Test réussi (1 000 lignes au plus par entrée).",
+      "output": "{{name}} : {{rows}} lignes – {{columns}}",
+      "failed": "Le test a échoué : {{note}}",
+      "skipped": "Non testé. {{note}}"
+    }
   },
   "workspaces": {
     "directory": "Répertoire des espaces de travail",
@@ -270,23 +291,22 @@
     "dashboard": "Tableau de bord",
     "explore": "Explorer",
     "findings": "Détections",
-    "assets": "Explorer les objets",
+    "assets": "Objets",
     "query": "Interroger les données",
     "sources": "Sources",
     "detectors": "Détecteurs personnalisés",
     "cases": "Dossiers",
     "investigations": "Enquêtes",
     "glossary": "Entités et glossaire",
-    "scans": "Scans",
     "documentation": "Documentation",
-    "harness": "Harness AI",
     "group": {
       "intelligence": "Exploration",
       "casework": "Suivi des dossiers",
       "pipeline": "Pipeline"
     },
     "agents": "Agents",
-    "dataProducts": "Produits de données"
+    "dataProducts": "Produits de données",
+    "workflows": "Workflows"
   },
   "glossary": {
     "title": "Entités et glossaire",
@@ -631,7 +651,7 @@
       "method": "Méthode",
       "via": "Via",
       "support": "Étayé par",
-      "severity": "Gravité",
+      "severity": "Priorité",
       "page": "{{from}}–{{to}} sur {{total}}"
     },
     "bindings": {
@@ -662,7 +682,7 @@
       "pattern": "Motif",
       "tests": "{{count}} tests générés",
       "existing": "Déjà générés : {{names}}",
-      "severity": "Gravité",
+      "severity": "Priorité",
       "create": "Créer le détecteur",
       "created": "Détecteur créé et rattaché",
       "failed": "Impossible de créer le détecteur",
@@ -880,7 +900,7 @@
         "scans": {
           "name": "Historique des scans",
           "desc": "Scans terminés, instantanés des objets pour chaque scan et fichiers journaux. Les scans en attente ou en cours sont ignorés.",
-          "destructive": "L’historique des scans terminés est définitivement supprimé et ne peut pas être reconstruit. Les objets perdent le lien vers le dernier scan qui les a vus ; les détections gardent l’ID du scan supprimé en texte brut."
+          "destructive": "Les scans terminés sont définitivement supprimés et ne peuvent pas être reconstruits. Les objets perdent le lien vers le dernier scan qui les a vus ; les détections gardent l’ID du scan supprimé en texte brut."
         },
         "duplicates": {
           "name": "Données de recherche de doublons",
@@ -966,6 +986,11 @@
     "regionHeading": "Région et format",
     "regionDesc": "Langue, heure et fuseau horaire utilisés dans toute l’instance.",
     "autopilot": {
+      "description": "Des agents IA autonomes qui gèrent les veilles et les dossiers d’enquête après chaque scan. Toutes les actions sont attribuées à l’IA et entièrement journalisées.",
+      "inquiryEnable": "Gestion automatique des veilles",
+      "inquiryEnableDesc": "Après chaque scan, l’IA examine les nouvelles détections, crée ou enrichit des veilles, évite les doublons et signale quand un dossier se justifie.",
+      "caseEnableDesc": "À partir des veilles, l’IA constitue et fait avancer les dossiers d’enquête : hypothèses, preuves, détections, notes, liens et changements de statut.",
+      "caseGuidancePlaceholder": "Consignes supplémentaires pour la gestion des dossiers, p. ex. conventions de priorité, critères de clôture d’un dossier, règles de nommage…",
       "aiBadge": "IA",
       "aiBadgeTooltip": "Effectué par l’Autopilot d’enquête"
     },
@@ -1187,17 +1212,10 @@
       "disabledNoS3": "L’import de fichiers est désactivé, car aucun stockage objet compatible S3 n’est configuré. Configurez objectStorage dans votre déploiement pour l’activer.",
       "disabledLocalUnwritable": "L’import de fichiers est désactivé, car le répertoire de stockage n’est pas accessible en écriture. Vérifiez les droits du volume du conteneur ou configurez un stockage objet compatible S3."
     },
-    "totalSources": "Total des sources",
-    "connectedSources": "Sources connectées",
-    "healthy": "En bon état",
-    "healthyDesc": "Sources dont le scan est terminé",
-    "errors": "Erreurs",
-    "errorsDesc": "Sources en erreur",
     "running": "En cours",
-    "runningDesc": "Sources en cours de scan ou en attente",
     "searchPlaceholder": "Rechercher des sources…",
     "sourceType": "Type de source",
-    "runnerStatus": "Statut d’exécution",
+    "runnerStatus": "Statut du scan",
     "noSources": "Aucune source",
     "noSourcesHint": "Modifiez les filtres ou ajoutez une source.",
     "loading": "Chargement des sources…",
@@ -1218,10 +1236,10 @@
     "columns": {
       "source": "Source",
       "type": "Type",
-      "runner": "Exécution",
-      "lastRunStats": "Résultats de la dernière exécution",
-      "lastRunStatsDesc": "Objets créés / mis à jour · Détections de la dernière exécution",
-      "lastRun": "Dernière exécution",
+      "runner": "Scan",
+      "lastRunStats": "Résultats du dernier scan",
+      "lastRunStatsDesc": "Objets créés / mis à jour · Détections du dernier scan",
+      "lastRun": "Dernier scan",
       "created": "Créé",
       "actions": "Actions"
     },
@@ -1235,7 +1253,7 @@
     "statusError": "Erreur",
     "statusStopped": "Arrêté",
     "scheduleEnabled": "Planification activée",
-    "findingsLatestRun": "Détections de la dernière exécution",
+    "findingsLatestRun": "Détections du dernier scan",
     "noChanges": "Aucun changement",
     "never": "Jamais",
     "updating": "Mise à jour des sources…",
@@ -1281,22 +1299,24 @@
       "sourceDetails": "Détails de la source",
       "title": "Détails de la source",
       "sourceDetailsDesc": "Vue d’ensemble du fonctionnement et de l’activité de cette source.",
+      "kind": "Source {{type}}",
+      "workflowResults": "Résultats d’un workflow",
       "lastUpdated": "Dernière mise à jour",
       "lastScan": "Dernier scan",
       "notScannedYet": "Pas encore scannée",
       "lastScanStatus": "Statut du dernier scan",
-      "lastRunDuration": "Durée de la dernière exécution",
-      "currentRun": "Exécution en cours",
-      "viewRun": "Voir l’exécution",
-      "lastRunSummary": "Résumé de la dernière exécution",
+      "lastRunDuration": "Durée du dernier scan",
+      "currentRun": "Scan en cours",
+      "viewRun": "Voir le scan",
+      "lastRunSummary": "Résumé du dernier scan",
       "scheduleSection": "Planification",
       "manualOnly": "Manuel uniquement",
       "requiredDetails": "Paramètres obligatoires",
       "requiredDetailsDesc": "Configuration de base requise pour cette source.",
       "noRequiredDetails": "Aucun paramètre obligatoire à afficher.",
       "activeDetectors": "Détecteurs actifs",
-      "recentRunners": "Exécutions récentes",
-      "recentRunnersDesc": "Les 3 dernières exécutions pour cette source.",
+      "recentRunners": "Scans récents",
+      "recentRunnersDesc": "Les 3 derniers scans de cette source.",
       "notScannedMessage": "Cette source n’a pas encore été scannée.",
       "tabOverview": "Vue d’ensemble",
       "tabFindings": "Détections",
@@ -1362,7 +1382,7 @@
       "files": "Fichiers et dossiers",
       "filesDesc": "Ce que le connecteur lit sur le disque",
       "packages": "Paquets",
-      "packagesDesc": "Dépendances Python installées avant l’exécution",
+      "packagesDesc": "Dépendances Python installées avant le scan",
       "variables": "Variables et secrets",
       "variablesDesc": "Configuration que le notebook lit par son nom",
       "notebook": "Notebook",
@@ -1406,23 +1426,17 @@
       "orderByDesc": "Colonne pour le tri par date (détectée automatiquement si vide)",
       "rowsPerPage": "Lignes par page",
       "rowsPerPageDesc": "Bases de données : taille de l’échantillon (RANDOM/LATEST) ou du lot (ALL). Fichiers : lignes par page transmise au détecteur.",
-      "hintRandom2": "Choisit un sous-ensemble aléatoire d’éléments à chaque exécution",
+      "hintRandom2": "Choisit un sous-ensemble aléatoire d’éléments à chaque scan",
       "hintLatest2": "Récupère d’abord les éléments modifiés le plus récemment",
       "hintAll2": "Scanne tous les éléments. À utiliser avec précaution sur les grandes sources"
     },
-    "scanWizard": {
-      "title": "Créer un scan",
-      "description": "Choisissez une source et lancez un vrai scan",
-      "instruction": "Choisissez une source à scanner. Celles dont un scan est en cours sont verrouillées.",
-      "loading": "Chargement des sources…",
-      "noSources": "Aucune source disponible.",
-      "noSourcesHint": "Ajoutez d’abord une source, puis créez un scan.",
-      "starting": "Démarrage…",
-      "runScan": "Lancer le scan",
-      "selectSource": "Choisir {{name}}",
-      "fullRescan": "Nouveau scan complet",
-      "fullRescanHint": "Ignore le cache de scan et retraite chaque objet avec chaque détecteur. Plus lent et plus coûteux : à utiliser pour reconstruire les résultats depuis le début."
+    "tabs": {
+      "label": "Sources et scans",
+      "sourcesSub": "{{healthy}} en bon état · {{errors}} en erreur · {{running}} en cours",
+      "scansSub": "{{running}} en cours · {{queued}} en file d’attente · {{failed}} en échec"
     },
+    "fullRescan": "Nouveau scan complet",
+    "fullRescanHint": "Ignore le cache des scans et retraite chaque objet avec tous les détecteurs. Plus lent et plus coûteux : à utiliser pour reconstruire les résultats de zéro.",
     "purgeFindings": {
       "button": "Supprimer les détections",
       "title": "Supprimer toutes les détections ?",
@@ -1453,7 +1467,25 @@
     },
     "editNoAccessTitle": "Vous ne pouvez pas modifier cette source",
     "editNoAccessDescription": "La configuration d’une source (connexion, échantillonnage, détecteurs et code) n’est visible que par les personnes autorisées à modifier les sources.",
-    "editNoAccessBack": "Retour à la source"
+    "editNoAccessBack": "Retour à la source",
+    "engine": {
+      "notScanned": "Exécute du code",
+      "connection": "Connexion",
+      "address": "Adresse",
+      "version": "Version de Spark",
+      "tls": "Chiffrée (TLS)",
+      "cluster": "Cluster Databricks",
+      "connectionHidden": "Son adresse est visible par les personnes qui peuvent modifier cette source.",
+      "withoutTls": "La connexion n’est pas chiffrée : toute personne sur le chemin réseau peut lire les lignes envoyées à Spark. Un token est refusé sans TLS.",
+      "workflows": "Workflows qui s’y exécutent",
+      "noWorkflows": "Aucun pour l’instant. Choisissez cette source sous « Moteur d’exécution » dans un workflow.",
+      "accessTitle": "Qui peut y exécuter des workflows",
+      "accessHint": "Leur code peut lire les identifiants de cette source et tout ce que son compte peut lire dans Spark. Utilisez un compte de service limité au calcul.",
+      "workflowsHint": "Les tables qu’ils construisent se trouvent sous « Objets ». Les détecteurs se choisissent dans chaque workflow.",
+      "detectors": "Détecteurs et scans",
+      "openWorkflow": "Ouvrir le workflow",
+      "runsOn": "S’exécute sur {{name}}"
+    }
   },
   "findings": {
     "title": "Détections",
@@ -1560,7 +1592,7 @@
       "couldntLoad": "Impossible de charger cette détection.",
       "couldntFetch": "Impossible de récupérer cette détection",
       "tryAgain": "Vérifiez la détection, puis réessayez.",
-      "backToDiscovery": "Retour au tableau de bord",
+      "backToDiscovery": "Aller au tableau de bord",
       "goBack": "Page précédente",
       "loading": "Chargement des détails de la détection…",
       "similarFindings": {
@@ -1712,7 +1744,7 @@
       "statusMixDesc": "Répartition des statuts des détections de cet objet"
     },
     "searchSeverity": "Rechercher une priorité…",
-    "noSeveritiesFound": "Aucune gravité",
+    "noSeveritiesFound": "Aucune priorité",
     "searchDetectorTypes": "Rechercher des types de détecteurs…",
     "noDetectorTypesFound": "Aucun type de détecteur",
     "searchStatuses": "Rechercher des statuts…",
@@ -1815,7 +1847,7 @@
       "notFound": "Objet introuvable",
       "couldntLoad": "Impossible de charger cet objet",
       "tryAgain": "Vérifiez l’objet, puis réessayez.",
-      "backToDiscovery": "Retour au tableau de bord",
+      "backToDiscovery": "Aller au tableau de bord",
       "goBack": "Page précédente",
       "loading": "Chargement des détails de l’objet…",
       "openSource": "Ouvrir la source"
@@ -2018,7 +2050,7 @@
       "stepIdentity": "Identité",
       "stepIdentityDesc": "Nom, clé et description",
       "stepPatterns": "Motifs",
-      "stepPatternsDesc": "Motifs regex et gravité",
+      "stepPatternsDesc": "Motifs regex et priorité",
       "stepTest": "Test",
       "stepTestDesc": "Essayer les motifs sur un exemple de texte",
       "identityTitle": "Identité du détecteur",
@@ -2034,7 +2066,7 @@
       "patternsTitle": "Motifs regex",
       "patternsCount": "Motifs : {{count}}",
       "noPatternsYet": "Aucun motif défini",
-      "patternsHint": "Définissez des motifs regex nommés. Chaque motif est appliqué indépendamment et produit des détections avec la gravité configurée. La syntaxe RE2 est utilisée en production.",
+      "patternsHint": "Définissez des motifs regex nommés. Chaque motif est appliqué indépendamment et produit des détections avec la priorité configurée. La syntaxe RE2 est utilisée en production.",
       "patternName": "Nom du motif",
       "patternNamePlaceholder": "p. ex. id_commande",
       "patternLabel": "Motif",
@@ -2175,12 +2207,12 @@
       "removeField": "Retirer le champ",
       "saving": "Enregistrement…",
       "validationProviderRequired": "Choisissez un fournisseur d’IA",
-      "budgetTitle": "Budget par exécution",
-      "budgetHint": "La part d’une exécution que ce détecteur peut passer en échec. Chaque exécution l’arrête déjà après un refus qu’aucun nouvel essai ne peut résoudre (quota, clé non valide, facturation) ou après 10 échecs consécutifs. Les objets ignorés gardent leurs détections et sont réévalués dès que le détecteur fonctionne à nouveau. Modifier le budget ne relance aucun scan.",
+      "budgetTitle": "Budget par scan",
+      "budgetHint": "La part d’un scan que ce détecteur peut passer en échec. Chaque scan l’arrête déjà après un refus qu’aucun nouvel essai ne peut résoudre (quota, clé non valide, facturation) ou après 10 échecs consécutifs. Les objets ignorés gardent leurs détections et sont réévalués dès que le détecteur fonctionne à nouveau. Modifier le budget ne relance aucun scan.",
       "budgetMaxAttempts": "Tentatives par objet",
       "budgetMaxAttemptsPlaceholder": "valeur du déploiement",
       "budgetMaxConsecutiveFailures": "Arrêter après des échecs consécutifs",
-      "budgetMaxWallClockSeconds": "Durée max. par exécution (secondes)",
+      "budgetMaxWallClockSeconds": "Durée max. par scan (secondes)",
       "budgetMaxWallClockSecondsPlaceholder": "sans limite"
     },
     "decision": {
@@ -2386,8 +2418,8 @@
       "text_classification": {
         "title": "Classification de texte",
         "tagline": "Classifieur HuggingFace affiné",
-        "description": "Exécutez n’importe quel modèle HuggingFace de classification de texte. Associez les étiquettes prédites à des niveaux de gravité. Idéal pour détecter le spam, la toxicité ou le sentiment, ou pour classer par thème.",
-        "tags": "Classification, Seuil de confiance, Niveaux de gravité"
+        "description": "Exécutez n’importe quel modèle HuggingFace de classification de texte. Associez les étiquettes prédites à des niveaux de priorité. Idéal pour détecter le spam, la toxicité ou le sentiment, ou pour classer par thème.",
+        "tags": "Classification, Seuil de confiance, Niveaux de priorité"
       },
       "image_classification": {
         "title": "Classification d’images",
@@ -2398,8 +2430,8 @@
       "object_detection": {
         "title": "Détection d’objets visuels",
         "tagline": "Localiser et étiqueter des objets dans des images",
-        "description": "Exécutez n’importe quel modèle HuggingFace de détection d’objets sur des images. Les détections comprennent les cadres de délimitation, les scores de confiance et une gravité définie par étiquette.",
-        "tags": "Cadres de délimitation, Étiquettes d’objets, Niveaux de gravité"
+        "description": "Exécutez n’importe quel modèle HuggingFace de détection d’objets sur des images. Les détections comprennent les cadres de délimitation, les scores de confiance et une priorité définie par étiquette.",
+        "tags": "Cadres de délimitation, Étiquettes d’objets, Niveaux de priorité"
       },
       "tag": {
         "title": "Tag",
@@ -2478,11 +2510,11 @@
       "description": "Description",
       "active": "Actif",
       "ruleTitle": "Détections",
-      "severity": "Gravité maximale",
+      "severity": "Priorité maximale",
       "severityHint": "Une détection peut demander moins ; si elle demande plus, sa gravité est ramenée à ce niveau et la demande est notée sur la détection.",
       "category": "Catégorie",
       "needsFindings": "Lire les détections des autres détecteurs",
-      "needsFindingsHint": "Donne accès à asset.findings : ce que les autres détecteurs de la source ont trouvé sur cet objet pendant cette exécution. Les détecteurs par code ne voient jamais leurs détections respectives.",
+      "needsFindingsHint": "Donne accès à asset.findings : ce que les autres détecteurs de la source ont trouvé sur cet objet pendant ce scan. Les détecteurs par code ne voient jamais leurs détections respectives.",
       "nonDeterministic": "Le résultat ne dépend pas que de l’objet",
       "nonDeterministicHint": "À activer quand la règle lit une liste en direct, l’heure ou le réseau. Le cache de scan ne l’ignore alors jamais.",
       "scopeKinds": "Types d’objets à traiter",
@@ -2519,7 +2551,7 @@
       "previewLogs": "Journaux",
       "colLabel": "Étiquette",
       "colValue": "Valeur",
-      "colSeverity": "Gravité",
+      "colSeverity": "Priorité",
       "colLocation": "Emplacement",
       "colFields": "Champs",
       "filesTitle": "Fichiers",
@@ -2561,17 +2593,18 @@
     "detail": {
       "title": "Détails du scan"
     },
-    "loading": "Chargement des graphiques sur les scans…",
-    "runTrend": "Évolution des exécutions",
+    "runTrend": "Évolution des scans",
     "runTrendDescription": "Répartition des statuts sur la période choisie.",
-    "topSourcesByVolume": "Sources avec le plus d’exécutions",
-    "createScan": "Créer un scan",
+    "topSourcesByVolume": "Sources avec le plus de scans",
+    "runNotFound": "Scan introuvable",
+    "viewAllScans": "Voir tous les scans",
     "runnerAssets": {
       "searchPlaceholder": "Rechercher par nom ou hash de l’objet…",
       "processingStatus": "Statut de traitement",
       "searchStatus": "Rechercher un statut…",
       "noStatusesFound": "Aucun statut",
-      "noAssets": "Aucun objet traité pendant cette exécution",
+      "noSeveritiesFound": "Aucune priorité",
+      "noAssets": "Aucun objet traité pendant ce scan",
       "noAssetsHint": "Modifiez les filtres ou attendez le début du traitement.",
       "loading": "Chargement des objets…",
       "updating": "Mise à jour…",
@@ -2589,31 +2622,29 @@
         "type": "Type",
         "processingStatus": "Statut de traitement",
         "findingsTotal": "Total",
-        "findings": "Détections par gravité",
+        "findings": "Détections par priorité",
         "byDetector": "Par détecteur",
         "completed": "Terminé"
       }
     },
-    "runFailed": "Échec de l’exécution",
-    "runWarning": "Exécution terminée avec une couverture incomplète",
-    "totalRuns": "Total des exécutions",
+    "runFailed": "Échec du scan",
+    "runWarning": "Scan terminé avec une couverture incomplète",
     "running": "En cours",
     "queued": "En file d’attente",
     "completed": "Terminé",
     "warning": "Avertissement",
     "failed": "En échec",
-    "noRuns": "Aucune exécution à visualiser",
-    "noRunsHint": "Utilisez les filtres ci-dessous pour trouver des exécutions, ou lancez un scan.",
     "starting": "Démarrage…",
     "runningLabel": "En cours…",
-    "runAgain": "Relancer",
+    "runAgain": "Relancer le scan",
     "stopping": "Arrêt…",
     "stop": "Arrêter",
-    "stopSuccess": "Exécution arrêtée",
-    "sourceUnavailable": "La source n’est pas disponible pour cette exécution",
-    "newRunStarted": "Nouvelle exécution lancée",
-    "failedToStop": "Impossible d’arrêter l’exécution",
-    "failedToStart": "Impossible de lancer une nouvelle exécution",
+    "stopSuccess": "Scan arrêté",
+    "sourceUnavailable": "La source n’est pas disponible pour ce scan",
+    "newRunStarted": "Nouveau scan lancé",
+    "failedToStop": "Impossible d’arrêter le scan",
+    "failedToStart": "Impossible de lancer un nouveau scan",
+    "failedToLoadCharts": "Impossible de charger les graphiques des scans",
     "updatingCharts": "Mise à jour des graphiques…",
     "windowDays": {
       "7days": "7 jours",
@@ -2628,8 +2659,8 @@
       "resolved": "Résolues"
     },
     "runProgress": {
-      "title": "Avancement de l’exécution",
-      "description": "État de traitement des objets pour cette exécution",
+      "title": "Avancement du scan",
+      "description": "État de traitement des objets pour ce scan",
       "durationSoFar": "Durée écoulée : {{duration}}",
       "processed": "Traités",
       "processing": "En cours",
@@ -2641,7 +2672,7 @@
       "complete": "{{percent}} % terminé"
     },
     "runTimeline": {
-      "title": "Déroulement de l’exécution",
+      "title": "Déroulement du scan",
       "description": "Horodatage des étapes",
       "triggered": "Déclenchée",
       "started": "Démarrée",
@@ -2652,7 +2683,7 @@
     },
     "assetDelta": {
       "title": "Évolution des objets",
-      "description": "Changements produits par cette exécution",
+      "description": "Changements produits par ce scan",
       "created": "Créés",
       "updated": "Mis à jour",
       "unchanged": "Inchangés",
@@ -2670,18 +2701,18 @@
       "zeroFrames": "Aucune image n’a pu être décodée dans {{count}} vidéos : l’OCR visuel n’a donc examiné aucun contenu.",
       "failed": "Pour {{count}} objets, l’extraction du texte a échoué pour une autre raison.",
       "outOfScope": "{{count}} objets ont été conservés, car le périmètre du scan a changé ; leur absence n’a pas été traitée comme une suppression.",
-      "relationshipsFailed": "Calculs de relations en échec dans le connecteur : {{count}}. Le lineage de cette exécution est donc incomplet.",
+      "relationshipsFailed": "Calculs de relations en échec dans le connecteur : {{count}}. Le lineage de ce scan est donc incomplet.",
       "relationshipsLost": "{{count}} relations ont été établies, mais n’ont pas pu être envoyées."
     },
     "sourceContext": {
       "title": "Contexte de la source",
       "openSource": "Ouvrir la source"
     },
-    "sourceRun": "Exécution : {{source}}",
+    "sourceRun": "Scan de {{source}}",
     "degraded": {
-      "title": "Détecteurs désactivés pendant cette exécution",
+      "title": "Détecteurs désactivés pendant ce scan",
       "item": "a ignoré {{skipped}} objets, car {{cause}}.",
-      "retryNote": "Les objets ignorés gardent leurs détections existantes et seront réévalués à la prochaine exécution.",
+      "retryNote": "Les objets ignorés gardent leurs détections existantes et seront réévalués au prochain scan.",
       "cause": {
         "provider_refused": "le fournisseur d’IA a refusé la requête (quota, clé ou facturation)",
         "consecutive_failures": "il a échoué trop de fois de suite",
@@ -2700,7 +2731,7 @@
     "markAllRead": "Tout marquer comme lu",
     "markRead": "Lue",
     "allTypes": "Tous les types",
-    "allSeverities": "Toutes les gravités",
+    "allSeverities": "Toutes les priorités",
     "perPage": "{{count}} / page",
     "syncing": "Synchronisation…",
     "signal": "Signal",
@@ -2749,11 +2780,11 @@
     "AGENT": "Agent"
   },
   "runners": {
-    "search": "Rechercher par exécution, source, déclencheur ou statut",
+    "search": "Rechercher par scan, source, déclencheur ou statut",
     "triggerType": "Type de déclencheur",
-    "noRuns": "Aucune exécution",
+    "noRuns": "Aucun scan",
     "noRunsHint": "Modifiez les filtres pour élargir la recherche.",
-    "loading": "Chargement des exécutions…",
+    "loading": "Chargement des scans…",
     "scheduler": "Planificateur",
     "columns": {
       "triggered": "Déclenchée",
@@ -2774,7 +2805,7 @@
       "selectAllAria": "Sélectionner tous les scans correspondant aux filtres actuels",
       "selectRowAria": "Sélectionner le scan {{id}}",
       "stopSelected": "Arrêter la sélection",
-      "rerunSelected": "Relancer la sélection",
+      "rerunSelected": "Relancer le scan de la sélection",
       "deleteSelected": "Supprimer la sélection",
       "skipped": "Scans qui n’ont pas pu être traités : {{count}}"
     },
@@ -2792,7 +2823,7 @@
       "cannotUndo": "Cette action est irréversible.",
       "matchingFilters": "Les {{count}} scans correspondant aux filtres actuels seront supprimés.",
       "permanentTitle": "Suppression définitive",
-      "permanentBody": "La suppression des scans efface leurs données d’exécution et leurs journaux. Les objets et les détections qu’ils ont produits restent intacts.",
+      "permanentBody": "La suppression des scans efface leurs données et leurs journaux. Les objets et les détections qu’ils ont produits restent intacts.",
       "deleted": "Scans supprimés : {{count}}",
       "failed": "Impossible de supprimer les scans"
     },
@@ -2833,7 +2864,7 @@
     },
     "logs": {
       "title": "Journaux",
-      "description": "Journaux d’exécution analysés, avec leur niveau",
+      "description": "Journaux de scan analysés, avec leur niveau",
       "search": "Rechercher dans les messages",
       "allLevels": "Tous les niveaux",
       "searchLevels": "Rechercher un niveau…",
@@ -2849,14 +2880,14 @@
       "loadMore": "Charger plus",
       "streamingLive": "Diffusion en direct…",
       "autoRefreshEnabled": "Recherche de nouvelles entrées…",
-      "runnerCompleted": "Exécution terminée",
+      "runnerCompleted": "Scan terminé",
       "copyRow": "Copier la ligne",
       "downloaded": "Entrées affichées téléchargées",
       "downloadedCount": "Entrées téléchargées : {{count}}",
       "noLogsDownload": "Aucun journal à télécharger",
       "loadedEntries": "chargées",
       "noStorageWarningTitle": "Conservation des journaux indisponible",
-      "noStorageWarningBody": "Aucun stockage objet (S3) n’est configuré pour cette instance. Les journaux d’un scan s’affichent en temps réel pendant l’exécution, mais ne sont pas conservés ensuite : si vous actualisez cette page, le journal sera vide. Pour conserver les journaux, configurez un fournisseur compatible S3 dans votre déploiement."
+      "noStorageWarningBody": "Aucun stockage objet (S3) n’est configuré pour cette instance. Les journaux s’affichent en temps réel pendant un scan, mais ne sont pas conservés ensuite : si vous actualisez cette page, le journal sera vide. Pour conserver les journaux, configurez un fournisseur compatible S3 dans votre déploiement."
     }
   },
   "cases": {
@@ -2871,13 +2902,6 @@
     "detail": {
       "notFound": "Ce dossier est introuvable ou vous n’avez pas l’autorisation de le consulter.",
       "backToCases": "Retour aux dossiers"
-    },
-    "columns": {
-      "title": "Titre",
-      "status": "Statut",
-      "severity": "Priorité",
-      "inquiries": "Veilles",
-      "updated": "Mis à jour"
     },
     "statusLabels": {
       "OPEN": "Ouvert",
@@ -3942,7 +3966,7 @@
   },
   "breadcrumb": {
     "home": "Accueil",
-    "run": "Exécution {{id}}",
+    "run": "Scan {{id}}",
     "source": "Source {{id}}",
     "asset": "Objet {{id}}",
     "finding": "Détection {{id}}",
@@ -3951,21 +3975,20 @@
     "findings": "Détections",
     "scans": "Scans",
     "sources": "Sources",
-    "assets": "Explorer les objets",
+    "assets": "Objets",
     "notifications": "Notifications",
     "settings": "Paramètres",
     "detectors": "Détecteurs personnalisés",
-    "aiProviders": "Fournisseurs d’IA",
     "newProvider": "Nouveau fournisseur",
     "edit": "Modifier",
     "evidence": "Preuves",
     "add": "Ajouter",
     "new": "Nouveau",
     "cases": "Dossiers",
-    "investigation": "Enquête",
     "showPath": "Afficher le chemin complet",
     "dataProducts": "Produits de données",
-    "build": "Conception"
+    "build": "Conception",
+    "workflows": "Workflows"
   },
   "investigations": {
     "page": {
@@ -3983,7 +4006,7 @@
       "conclusionRequired": "une conclusion est obligatoire pour clore le dossier",
       "noInquiryLinked": "Aucune veille liée : les preuves sont ajoutées manuellement. Reliez-en une ci-dessous pour reprendre ses correspondances comme preuves.",
       "archived": "archivée",
-      "editInquiryQuery": "Modifier la requête de la veille",
+      "editInquiryQuery": "Modifier la veille",
       "unlinkInquiry": "Dissocier la veille",
       "unlinkInquiryTitle": "Dissocier « {{title}} » ?",
       "unlinkInquiryDesc": "La veille et les preuves déjà reprises sont conservées ; seul le lien avec ce dossier est retiré.",
@@ -4022,15 +4045,15 @@
     },
     "inquiryDetail": {
       "loading": "Chargement de la veille…",
-      "editQuery": "Modifier la requête",
+      "editQuery": "Modifier la veille",
       "rescan": "Relancer le scan",
       "archive": "Archiver",
       "deleteTitle": "Supprimer cette veille ?",
-      "deleteDesc": "La requête enregistrée et l’historique de ses correspondances sont supprimés. Les preuves déjà reprises dans des dossiers sont conservées.",
+      "deleteDesc": "La veille et l’historique de ses correspondances sont supprimés. Les preuves déjà reprises dans des dossiers sont conservées.",
       "casesDriven": "Dossiers alimentés par cette veille",
       "openNewCase": "Ouvrir un nouveau dossier",
       "matchesLiveDesc": "Les correspondances sont calculées en direct : ce ne sont pas encore des preuves. Ouvrez un dossier pour commencer une enquête et conserver un instantané de votre sélection.",
-      "thisQueryLands": "Cette requête retient les détections de",
+      "thisQueryLands": "Cette veille retient les détections de",
       "allSources": "toutes les sources",
       "anyFindingType": "tout type de détection",
       "valueIs": "dont la valeur est",
@@ -4044,7 +4067,9 @@
       "addedToCase": "Détections ajoutées au dossier : {{count}}",
       "failedToAddToCase": "Impossible d’ajouter au dossier",
       "archived": "Veille archivée",
-      "deleted": "Veille supprimée"
+      "deleted": "Veille supprimée",
+      "failedToLoadInquiries": "Impossible de charger les veilles",
+      "failedToLoadMatches": "Impossible de charger les correspondances de la veille"
     },
     "matchState": {
       "new": "Nouvelle",
@@ -4054,14 +4079,14 @@
       "ongoingTooltip": "Déjà présente avant le dernier scan.",
       "goneTooltip": "Le dernier scan ne la trouve plus. Elle répond toujours à la question, mais la preuve a disparu.",
       "goneReason": "Pourquoi elle a disparu : {{reason}}",
-      "lastRun": "Par rapport à l’exécution démarrée {{when}}",
+      "lastRun": "Par rapport au scan démarré {{when}}",
       "neverRun": "Aucune source du périmètre n’a encore terminé de scan"
     },
     "matchesPanel": {
       "search": "Rechercher dans les correspondances : détection, objet, contenu…",
-      "severity": "Gravité",
-      "searchSeverities": "Rechercher une gravité…",
-      "noSeverities": "Aucune gravité",
+      "severity": "Priorité",
+      "searchSeverities": "Rechercher une priorité…",
+      "noSeverities": "Aucune priorité",
       "loading": "Chargement des correspondances…",
       "updating": "Mise à jour…",
       "empty": "0 correspondance",
@@ -4125,19 +4150,49 @@
       "matchCount": "(correspondances : {{count}})",
       "inquiryDrivesMany": "Une veille peut alimenter plusieurs dossiers à la fois.",
       "openCase": "Ouvrir le dossier",
+      "emptyStartDesc": "Ce dossier est vide au départ. Choisissez des veilles à gauche pour reprendre leurs correspondances comme premières preuves, ou ajoutez des preuves plus tard, directement dans le dossier.",
       "selectionDesc": "Les correspondances sélectionnées sont copiées dans le dossier comme preuves. Le dossier garde son propre instantané, et vous pouvez reprendre des correspondances plus récentes à tout moment.",
       "caseOpened": "Dossier ouvert",
       "caseOpenedWithFindings": "Dossier ouvert. Détections ajoutées comme preuves : {{count}}",
       "pullFailed": "Dossier ouvert, mais certaines preuves n’ont pas pu être reprises. Recommencez depuis le dossier.",
       "failedToOpenCase": "Impossible d’ouvrir le dossier",
       "titleRequired": "Donnez un titre au dossier",
-      "failedToLoadInquiries": "Impossible de charger les veilles"
+      "failedToLoadInquiries": "Impossible de charger les veilles",
+      "failedToLoadMatches": "Impossible de charger les correspondances des veilles"
+    },
+    "autopilot": {
+      "memory": {
+        "openInquiry": "Ouvrir la veille"
+      },
+      "activity": {
+        "agentInquiry": "Agent de veille",
+        "actions": {
+          "CREATE_INQUIRY": "Créer une veille",
+          "UPDATE_INQUIRY": "Mettre à jour la veille",
+          "ENRICH_INQUIRY_MATCHERS": "Élargir les filtres de la veille",
+          "LINK_INQUIRY": "Relier la veille"
+        }
+      },
+      "runDialog": {
+        "descGeneral": "Examine toutes les détections ouvertes existantes, pas seulement les nouvelles, et gère les veilles et les dossiers. Les éléments réglés sur « Observer seulement » ne sont jamais touchés.",
+        "placeholderGeneral": "p. ex. Créer une veille sur les identifiants de base de données exposés, s’il y en a…",
+        "agentInquiryOnly": "Agent de veille uniquement",
+        "agents": {
+          "inquiry": {
+            "label": "Veille",
+            "desc": "Examine les détections ouvertes et tient les veilles à jour."
+          },
+          "case": {
+            "desc": "Constitue et enrichit les dossiers d’enquête à partir des veilles qui ont de nouvelles correspondances."
+          }
+        }
+      }
     },
     "inquiryForm": {
       "navLabel": "Étapes de la veille",
       "createTitle": "Nouvelle veille",
       "editTitle": "Modifier la veille",
-      "createDescription": "Une veille est une requête enregistrée. Les détections correspondantes sont suivies pour que vous puissiez les reprendre dans un dossier. Réglez les filtres et vérifiez dans l’aperçu ce qui correspond actuellement avant d’enregistrer.",
+      "createDescription": "Une veille est une question enregistrée. Les détections correspondantes sont suivies pour que vous puissiez les reprendre dans un dossier. Réglez les filtres et vérifiez dans l’aperçu ce qui correspond actuellement avant d’enregistrer.",
       "editDescription": "Modifiez la requête enregistrée. Si vous changez les filtres, les correspondances sont recalculées.",
       "stepDefine": "Définir",
       "stepDefineDesc": "Formulez la question que vous posez.",
@@ -4580,7 +4635,7 @@
         "donut": "Anneau de couleurs : les détections de l’objet sont repliées ; ▸n les affiche",
         "inCase": "Anneau vert clair : l’objet est dans le dossier",
         "neighbour": "Sans anneau : relié aux preuves, mais absent du dossier ; + l’ajoute",
-        "finding": "Petit cercle : une détection ; la couleur indique la gravité, les lettres le détecteur",
+        "finding": "Petit cercle : une détection ; la couleur indique la priorité, les lettres le détecteur",
         "more": "+n : détections de l’objet qui ne sont pas encore dans le dossier",
         "relation": "Le texte le long de chaque ligne indique la relation entre deux éléments"
       }
@@ -5277,6 +5332,24 @@
     }
   },
   "harness": {
+    "agents": {
+      "chain": {
+        "why": {
+          "case": "L’agent des dossiers lit les veilles que l’agent de veille vient de créer ou d’élargir."
+        }
+      },
+      "gate": {
+        "matchingHint": "Attendre que la file de correspondance des veilles soit vide."
+      }
+    },
+    "config": {
+      "agents": {
+        "inquiry": {
+          "name": "Agent de veille",
+          "desc": "Crée et enrichit des veilles à partir des nouvelles détections."
+        }
+      }
+    },
     "embedding": {
       "heading": "Embedding",
       "desc": "Les embeddings convertissent le texte des preuves en vecteurs. Classifyre peut ainsi repérer les quasi-doublons, évaluer l’importance et répondre aux recherches sémantiques. Tous ces réglages ne valent que pour cet espace de travail.",
@@ -5391,6 +5464,14 @@
       "confirmProceed": "Supprimer et recalculer",
       "confirmCancel": "Annuler",
       "disabledNotice": "Les embeddings sont désactivés dans cet espace de travail : le classement par importance, les groupes de textes quasi identiques et la recherche sémantique ne sont pas disponibles. Réactivez-les dans Paramètres → Nettoyage."
+    },
+    "kinds": {
+      "INQUIRY": "Veille"
+    },
+    "supervisor": {
+      "capabilities": {
+        "investigations": "Veilles et dossiers"
+      }
     }
   },
   "graphExplorer": {
@@ -5459,6 +5540,7 @@
     "SANDBOX": "Bac à sable",
     "SERVICEDESK": "Jira Service Management",
     "SNOWFLAKE": "Snowflake",
+    "SPARK_CONNECT": "Spark",
     "TABLEAU": "Tableau",
     "TRINO": "Trino / Starburst",
     "ODBC": "ODBC"
@@ -5475,8 +5557,13 @@
     "duplicateCell": "Dupliquer la cellule",
     "moveUp": "Monter",
     "moveDown": "Descendre",
+    "running": "En cours",
+    "queued": "En file d’attente",
+    "idle": "Pas encore exécutée",
     "succeeded": "Terminé en {{duration}}",
     "failed": "Échec",
+    "cancelled": "Arrêtée",
+    "timedOut": "Délai dépassé",
     "saving": "Enregistrement…",
     "saved": "Enregistré",
     "unsaved": "Modifications non enregistrées",
@@ -5504,6 +5591,7 @@
       "enrichment": "Enrichissement"
     },
     "exportPython": "Télécharger workflow.py",
+    "replayNote": "Exécuter une cellule exécute aussi celles du dessus, dans un nouveau processus. Rien ne reste en mémoire d’une exécution à l’autre.",
     "sideEffectWarning": "Les cellules situées au-dessus de celle que vous exécutez sont réexécutées. Ne mettez dans un notebook rien qui envoie, écrive ou supprime des données.",
     "contract": {
       "title": "Ce notebook n’est pas encore un connecteur complet",
@@ -5576,6 +5664,43 @@
       "button": "Modèles",
       "hint": "Ajoute les cellules du modèle sous les vôtres. Rien n’est remplacé.",
       "failed": "Impossible de charger les modèles."
+    },
+    "output": "Sortie",
+    "done": "Terminée",
+    "stale": "antérieure à la dernière modification de cette cellule",
+    "emptyCell": "Cellule vide",
+    "cellLabel": "Cellule {{index}} : {{title}}",
+    "changedBy": "Modifiée par {{name}}",
+    "runCellHint": "Exécuter cette cellule et celles du dessus (Maj+Entrée)",
+    "showCode": "Afficher le code",
+    "hideCode": "Masquer le code",
+    "showAllCode": "Afficher tout le code",
+    "hideAllCode": "Masquer tout le code",
+    "deleted": "Cellule supprimée",
+    "undo": "Annuler",
+    "outline": "Dans ce notebook",
+    "keys": {
+      "button": "Raccourcis clavier",
+      "title": "Raccourcis clavier",
+      "hint": "Les lettres agissent sur la cellule sélectionnée. Appuyez sur Échap pour quitter la saisie et sélectionner la cellule.",
+      "always": "Pendant la saisie",
+      "selected": "Cellule sélectionnée",
+      "run": "Exécuter",
+      "runNext": "Exécuter et passer à la cellule suivante",
+      "runInsert": "Exécuter et ajouter une cellule en dessous",
+      "save": "Enregistrer",
+      "leave": "Sélectionner la cellule",
+      "edit": "Écrire dans la cellule",
+      "move": "Aller à la cellule du dessus ou du dessous",
+      "moveCell": "Déplacer la cellule vers le haut ou le bas",
+      "above": "Ajouter une cellule au-dessus",
+      "below": "Ajouter une cellule en dessous",
+      "delete": "Supprimer la cellule",
+      "undo": "Annuler la suppression",
+      "markdown": "Convertir en Markdown",
+      "code": "Convertir en code",
+      "output": "Afficher ou masquer la sortie",
+      "help": "Afficher cette liste"
     }
   },
   "augmentation": {
@@ -5730,22 +5855,22 @@
       "ogDescription": "Du SQL standard sur les tables que vous pouvez lire, avec des jointures entre sources."
     },
     "findings": {
-      "title": "Détections : tri par gravité, source et détecteur",
-      "description": "Triez toutes les détections au même endroit : filtres par gravité, statut, confiance, source et détecteur. Suivez données personnelles, secrets, problèmes de sécurité et détections personnalisées, de l’ouverture à la résolution, d’un scan à l’autre.",
+      "title": "Détections : tri par priorité, source et détecteur",
+      "description": "Triez toutes les détections au même endroit : filtres par priorité, statut, confiance, source et détecteur. Suivez données personnelles, secrets, problèmes de sécurité et détections personnalisées, de l’ouverture à la résolution, d’un scan à l’autre.",
       "ogTitle": "Détections : triez-les toutes au même endroit | Classifyre",
-      "ogDescription": "Filtrez par gravité, statut et source. Examinez le contenu détecté, les signaux et l’historique de chaque détection : données personnelles, secrets, sécurité."
+      "ogDescription": "Filtrez par priorité, statut et source. Examinez le contenu détecté, les signaux et l’historique de chaque détection : données personnelles, secrets, sécurité."
     },
     "findingDetail": {
       "title": "Détails de la détection : preuves, risque et historique",
-      "description": "Examinez une détection avec son contenu, ses signaux, son emplacement, sa confiance et l’historique de ses statuts. Ajustez la gravité, ajoutez des notes de tri et suivez chaque étape, de la détection à la résolution.",
+      "description": "Examinez une détection avec son contenu, ses signaux, son emplacement, sa confiance et l’historique de ses statuts. Ajustez la priorité, ajoutez des notes de tri et suivez chaque étape, de la détection à la résolution.",
       "ogTitle": "Détails de la détection : preuves et historique | Classifyre",
-      "ogDescription": "Contenu détecté, signaux, emplacement et historique complet des statuts d’une détection. Ajustez la gravité et suivez chaque vérification.",
+      "ogDescription": "Contenu détecté, signaux, emplacement et historique complet des statuts d’une détection. Ajustez la priorité et suivez chaque vérification.",
       "titleWithEntity": "{{name}} – Détails de la détection",
       "descriptionWithEntity": "{{name}} : examinez le contenu détecté, les signaux et tout l’historique de tri de cette détection."
     },
     "assets": {
       "title": "Objets : tous les documents et contenus de vos sources",
-      "description": "Parcourez tous les objets de toutes les sources connectées. Recherchez par source, détecteur et gravité, consultez les principales détections de chaque objet, sa couverture de texte et la répartition des statuts.",
+      "description": "Parcourez tous les objets de toutes les sources connectées. Recherchez par source, détecteur et priorité, consultez les principales détections de chaque objet, sa couverture de texte et la répartition des statuts.",
       "ogTitle": "Objets : tous les documents de vos sources | Classifyre",
       "ogDescription": "Chaque document, page et ligne provenant de Confluence, Jira, SharePoint et d’autres systèmes, avec la couverture des détecteurs et la répartition des détections."
     },
@@ -5759,7 +5884,7 @@
     },
     "sources": {
       "title": "Sources : systèmes connectés et état de santé",
-      "description": "Gérez toutes vos sources connectées : Confluence, Jira, SharePoint, bases de données, partages de fichiers et bacs à sable. État de santé, chiffres de la dernière exécution, planification et échantillonnage en un coup d’œil.",
+      "description": "Gérez toutes vos sources connectées : Confluence, Jira, SharePoint, bases de données, partages de fichiers et bacs à sable. État de santé, résultats du dernier scan, planification et échantillonnage en un coup d’œil.",
       "ogTitle": "Sources : vos systèmes connectés | Classifyre",
       "ogDescription": "Connectez et suivez Confluence, Jira, SharePoint, des bases de données et plus encore : état de santé, dernier scan et planification de chaque source."
     },
@@ -5770,24 +5895,18 @@
       "ogDescription": "La configuration d’une source, étape par étape : identifiants, échantillonnage, détecteurs et test de connexion en direct."
     },
     "sourceDetail": {
-      "title": "Détails de la source : état, planification et exécutions",
-      "description": "Vue d’ensemble d’une source : statut et durée du dernier scan, planification, configuration requise, détecteurs actifs et trois dernières exécutions, avec leurs détections et l’évolution du nombre d’objets.",
-      "ogTitle": "Détails de la source : état et exécutions | Classifyre",
-      "ogDescription": "État de santé, planification, couverture des détecteurs et résultats des dernières exécutions d’une source connectée.",
+      "title": "Détails de la source : état, planification et scans récents",
+      "description": "Vue d’ensemble d’une source : statut et durée du dernier scan, planification, configuration requise, détecteurs actifs et trois derniers scans, avec leurs détections et l’évolution des objets.",
+      "ogTitle": "Détails de la source : état et scans récents | Classifyre",
+      "ogDescription": "État de santé, planification, couverture des détecteurs et résultats des derniers scans d’une source connectée.",
       "titleWithEntity": "{{name}} – Détails de la source",
-      "descriptionWithEntity": "{{name}} : état de santé, planification, couverture des détecteurs et dernières exécutions."
+      "descriptionWithEntity": "{{name}} : état de santé, planification, couverture des détecteurs et derniers scans."
     },
     "sourceEdit": {
       "title": "Modifier la source : connexion et détecteurs",
       "description": "Modifiez la connexion, l’échantillonnage, la planification et les seuils des détecteurs de cette source. Testez, enregistrez et relancez un scan sans recréer la source.",
       "ogTitle": "Modifier la source : connexion et détecteurs | Classifyre",
       "ogDescription": "Modifiez les identifiants, l’échantillonnage et la configuration des détecteurs d’une source existante."
-    },
-    "scans": {
-      "title": "Scans : historique, statut et durée",
-      "description": "Consultez tous les scans de toutes les sources, par déclencheur, statut et durée. Suivez les scans en attente, en cours, terminés ou en échec, et ouvrez-en un pour voir ses logs, ses objets et ses détections.",
-      "ogTitle": "Scans : historique et statut | Classifyre",
-      "ogDescription": "Tous les scans par déclencheur et statut : durée, nombre d’objets et détections pour chaque source."
     },
     "scanDetail": {
       "title": "Détails du scan : chronologie, avancement et objets modifiés",
@@ -5805,9 +5924,9 @@
     },
     "detectorNew": {
       "title": "Nouveau détecteur : regex, classifieur ou entités",
-      "description": "Créez un détecteur personnalisé réutilisable à partir de motifs regex, de la classification de texte ou de l’extraction d’entités. Définissez sans code les motifs, les étiquettes, la gravité et les tests, puis utilisez-le sur n’importe quelle source.",
+      "description": "Créez un détecteur personnalisé réutilisable à partir de motifs regex, de la classification de texte ou de l’extraction d’entités. Définissez sans code les motifs, les étiquettes, la priorité et les tests, puis utilisez-le sur n’importe quelle source.",
       "ogTitle": "Nouveau détecteur personnalisé | Classifyre",
-      "ogDescription": "Partez d’un modèle ou de zéro : détecteur par regex, classifieur ou entités GLiNER, avec tests et niveaux de gravité."
+      "ogDescription": "Partez d’un modèle ou de zéro : détecteur par regex, classifieur ou entités GLiNER, avec tests et niveaux de priorité."
     },
     "detectorDetail": {
       "title": "Détails du détecteur : configuration, entraînement et tests",
@@ -5816,6 +5935,12 @@
       "ogDescription": "Identité, validation, paramètres du modèle et historique d’entraînement d’un détecteur personnalisé.",
       "titleWithEntity": "{{name}} – Détails du détecteur",
       "descriptionWithEntity": "{{name}} : configuration, historique d’entraînement et scénarios de test."
+    },
+    "investigations": {
+      "title": "Enquêtes : dossiers, veilles et Autopilot IA",
+      "description": "Des enquêtes qui transforment les détections en réponses : les veilles cherchent des correspondances, les empreintes relient les doublons d’un système à l’autre et les dossiers réunissent preuves, hypothèses et conclusion, avec ou sans l’Autopilot IA.",
+      "ogTitle": "Enquêtes : dossiers et veilles | Classifyre",
+      "ogDescription": "Des veilles qui cherchent des correspondances, des empreintes qui repèrent les doublons et des dossiers étayés par des preuves, avec Autopilot ou à la main."
     },
     "caseDetail": {
       "title": "Détails du dossier : graphe des preuves et hypothèses",
@@ -5826,24 +5951,24 @@
       "descriptionWithEntity": "{{name}} : graphe des preuves, hypothèses, veilles reliées et chronologie."
     },
     "inquiryDetail": {
-      "title": "Détails de la veille : correspondances et dossiers liés",
-      "description": "Une veille enregistrée suit toutes les détections qui correspondent à ses filtres. Consultez les correspondances en direct et les dossiers qu’elle alimente, relancez un scan et versez des détections à un dossier comme preuves.",
+      "title": "Détails de la veille : question, correspondances et dossiers liés",
+      "description": "Une question enregistrée qui suit toutes les détections correspondant à ses filtres. Consultez les correspondances en direct et les dossiers qu’elle alimente, relancez un scan et versez des détections à un dossier comme preuves.",
       "ogTitle": "Détails de la veille : correspondances et dossiers | Classifyre",
       "ogDescription": "Les correspondances en direct d’une requête enregistrée sur les détections, les dossiers qu’elle alimente et l’ajout de preuves en un clic.",
       "titleWithEntity": "{{name}} – Détails de la veille",
       "descriptionWithEntity": "{{name}} : les correspondances en direct de cette requête enregistrée et les dossiers qu’elle alimente."
     },
     "inquiryNew": {
-      "title": "Nouvelle veille : enregistrer une requête sur les détections",
+      "title": "Nouvelle veille : une question enregistrée sur vos détections",
       "description": "Créez une veille qui suit toutes les détections à venir correspondant à ses filtres : source, détecteur, type et valeur. Un aperçu des correspondances est disponible avant l’enregistrement.",
-      "ogTitle": "Nouvelle veille : requête sur les détections | Classifyre",
+      "ogTitle": "Nouvelle veille : une question enregistrée | Classifyre",
       "ogDescription": "Posez une question dont la réponse se met à jour en continu : filtres, aperçu et création d’un dossier en un clic."
     },
     "caseNew": {
       "title": "Ouvrir un dossier : réunir preuves et hypothèses",
-      "description": "Ouvrez un nouveau dossier d’enquête. Ajoutez un titre, une description, une gravité et des veilles. Reprenez leurs correspondances actuelles comme premières preuves, ou partez d’un dossier vide et joignez des détections plus tard.",
+      "description": "Ouvrez un nouveau dossier d’enquête. Ajoutez un titre, une description, une priorité et des veilles. Reprenez leurs correspondances actuelles comme premières preuves, ou partez d’un dossier vide et joignez des détections plus tard.",
       "ogTitle": "Ouvrir un dossier : nouvelle enquête | Classifyre",
-      "ogDescription": "Titre, gravité, veilles et preuves : ouvrez un nouveau dossier d’enquête."
+      "ogDescription": "Titre, priorité, veilles et preuves : ouvrez un nouveau dossier d’enquête."
     },
     "cases": {
       "title": "Dossiers : enquêtes et veilles",
@@ -5859,7 +5984,7 @@
     },
     "notifications": {
       "title": "Notifications : alertes et signaux du système",
-      "description": "Toutes les notifications sur les scans, les détections, les sources et le système, filtrées par type et gravité. Marquez-les comme importantes ou lues et gardez un œil sur les signaux critiques.",
+      "description": "Toutes les notifications sur les scans, les détections, les sources et le système, filtrées par type et priorité. Marquez-les comme importantes ou lues et gardez un œil sur les signaux critiques.",
       "ogTitle": "Notifications : alertes et signaux | Classifyre",
       "ogDescription": "Notifications sur les scans, les détections, les sources et le système : importance et état de lecture en un coup d’œil."
     },
@@ -5950,11 +6075,15 @@
     "dataProducts": {
       "title": "Produits de données",
       "description": "Trouver, interroger et construire des produits de données gouvernés."
+    },
+    "workflows": {
+      "title": "Workflows : construire des tables avec du code",
+      "description": "Construisez des tables gouvernées avec votre propre code Python."
     }
   },
   "cohorts": {
-    "runTitle": "Sélection par cohorte dans cette exécution",
-    "runDescription": "Ce que chaque tranche de ctx.cohort() du connecteur a parcouru, et combien de ces clés ont donné une nouvelle détection HIGH ou CRITICAL. La plateforme oriente la répartition des exécutions suivantes vers les tranches productives.",
+    "runTitle": "Sélection par cohorte dans ce scan",
+    "runDescription": "Ce que chaque tranche de ctx.cohort() du connecteur a parcouru, et combien de ces clés ont donné une nouvelle détection HIGH ou CRITICAL. La plateforme oriente la répartition des scans suivants vers les tranches productives.",
     "universe": "{{count}} clés dans l’univers",
     "bandColumn": "Tranche",
     "visited": "Parcourues",
@@ -5963,8 +6092,8 @@
     "weightUsed": "Part utilisée",
     "exhausted": "parcours terminé",
     "sourceTitle": "Sélection par cohorte",
-    "sourceDescription": "Comment la prochaine exécution de cette source répartit son budget entre les tranches de chaque cohorte parcourue.",
-    "lastRun": "Dernière exécution : {{bands}}",
+    "sourceDescription": "Comment le prochain scan de cette source répartit son budget entre les tranches de chaque cohorte parcourue.",
+    "lastRun": "Dernier scan : {{bands}}",
     "band": {
       "newest": "Les plus récentes",
       "oldest": "Les plus anciennes",
@@ -5975,9 +6104,9 @@
       "fixed": "Fixe"
     },
     "reason": {
-      "no_history": "Aucune exécution mesurée pour l’instant : la répartition déclarée par le connecteur s’applique.",
+      "no_history": "Aucun scan mesuré pour l’instant : la répartition déclarée par le connecteur s’applique.",
       "cold_start": "Collecte de données en cours : la répartition déclarée reste en vigueur jusqu’à ce que chaque tranche ait 200 passages.",
-      "measured": "Orientée vers les tranches au meilleur taux de détection, de 15 points au plus par exécution, sans jamais descendre sous 10 % par tranche.",
+      "measured": "Orientée vers les tranches au meilleur taux de détection, de 15 points au plus par scan, sans jamais descendre sous 10 % par tranche.",
       "fixed": "Une répartition fixe définie sur la source."
     }
   },
@@ -6085,7 +6214,7 @@
       "lineRelated": "Associé",
       "lineTogether": "Présents sur les mêmes objets",
       "cards": "Cartes",
-      "cardsHint": "Le nombre indique combien d’objets portent sur le concept. La longueur de la barre le compare au plus grand concept ; ses couleurs montrent la gravité des détections correspondantes. Un nombre ambre signale des propositions à examiner.",
+      "cardsHint": "Le nombre indique combien d’objets portent sur le concept. La longueur de la barre le compare au plus grand concept ; ses couleurs montrent la priorité des détections correspondantes. Un nombre ambre signale des propositions à examiner.",
       "freshness": "Couverture",
       "coverage": "{{share}} des {{findings}} détections ouvertes ont une signification.",
       "built": "Construite {{when}}",
@@ -6275,7 +6404,8 @@
       "group": "Groupe"
     },
     "group": "Un groupe",
-    "viaAgent": "via l’agent {{token}}"
+    "viaAgent": "via l’agent {{token}}",
+    "viaWorkflow": "Lecture par le workflow {{token}}"
   },
   "audit": {
     "createdBy": "Créé par",
@@ -6372,6 +6502,9 @@
       },
       "query-runs": {
         "read-table": "Table lue"
+      },
+      "sources": {
+        "run-workflow": "Utilisée par un workflow"
       },
       "data-access-requests": {
         "create": "Accès demandé",
@@ -6676,6 +6809,7 @@
       "open": "Accès",
       "description": {
         "source": "Les groupes qui peuvent interroger les tables de cette source : rôle Data reader sur la source, sur une de ses tables ou sur tout l’espace de travail.",
+        "engine": "Groupes qui peuvent exécuter des workflows sur cette source : le rôle Data reader sur la source ou sur tout l’espace de travail.",
         "asset": "Les groupes qui peuvent interroger cette table : rôle Data reader sur la table, sur sa source ou sur tout l’espace de travail."
       },
       "activity": "Activité",
@@ -6692,6 +6826,8 @@
       "maxRows": "Lignes par résultat",
       "timeout": "Durée maximale (secondes)",
       "exportMaxRows": "Lignes par export",
+      "workflowMaxRows": "Lignes qu’un workflow peut lire",
+      "workflowMaxRowsHint": "Par table. Vide : autant que pour un export.",
       "save": "Enregistrer les limites",
       "saved": "Enregistré",
       "changedBy": "Dernière modification par"
@@ -6809,11 +6945,11 @@
   },
   "runnerLimits": {
     "title": "Limites de scan",
-    "description": "Combien de scans cet espace de travail exécute et combien d’exécutions il conserve. Une valeur enregistrée ici remplace, pour cet espace de travail seulement, celle du chart Helm ou de l’image tout-en-un. Laissez un champ vide pour revenir à la valeur du chart ou de l’image.",
+    "description": "Combien de scans cet espace de travail exécute et combien il en conserve. Une valeur enregistrée ici remplace, pour cet espace de travail seulement, celle du chart Helm ou de l’image tout-en-un. Laissez un champ vide pour revenir à la valeur du chart ou de l’image.",
     "maxConcurrentRunners": "Scans simultanés",
     "maxConcurrentRunnersHint": "Nombre maximal de scans exécutés en même temps dans cet espace de travail ; les suivants attendent dans la file. Cette valeur peut seulement être inférieure à la limite de toute l’installation, jamais la dépasser. 0 signifie aucune limite propre à l’espace de travail.",
-    "maxRunnersPerSource": "Exécutions conservées par source",
-    "maxRunnersPerSourceHint": "Exécutions terminées conservées pour chaque source de cet espace de travail ; les plus anciennes sont supprimées. Avec 0, tout est conservé.",
+    "maxRunnersPerSource": "Scans conservés par source",
+    "maxRunnersPerSourceHint": "Scans terminés conservés pour chaque source de cet espace de travail ; les plus anciens sont supprimés. Avec 0, tout est conservé.",
     "followsDeployment": "Valeur du chart ou de l’image : {{value}}",
     "overridden": "Défini ici (chart ou image : {{value}})",
     "cappedByInstallation": "La limite de l’installation est plus basse : c’est donc {{value}} qui s’applique.",
@@ -7139,7 +7275,7 @@
         "timeliness": "Fraîcheur",
         "uniqueness": "Unicité"
       },
-      "severity": "Gravité en cas d’échec",
+      "severity": "Priorité en cas d’échec",
       "name": "Nom",
       "suggest": {
         "rowCount": "La table n’est pas vide",
@@ -7217,11 +7353,11 @@
       },
       "fail": {
         "title": "Échec : une détection",
-        "body": "Un contrôle en échec ouvre une détection QUALITY avec sa gravité et prévient le propriétaire et les data stewards. Un contrôle qui n’a pas pu être mesuré ne change rien."
+        "body": "Un contrôle en échec ouvre une détection QUALITY avec sa priorité et prévient le propriétaire et les data stewards. Un contrôle qui n’a pas pu être mesuré ne change rien."
       },
       "recover": {
         "title": "Réussite : résolue",
-        "body": "Quand le contrôle réussit de nouveau, sa détection est résolue d’elle-même. Le score correspond à la part de contrôles réussis, pondérée par la gravité."
+        "body": "Quand le contrôle réussit de nouveau, sa détection est résolue d’elle-même. Le score correspond à la part de contrôles réussis, pondérée par la priorité."
       }
     },
     "qualityBuilder": {
@@ -8924,8 +9060,317 @@
       "token": "Obtenir un token personnel",
       "docs": "Comment connecter un agent",
       "copy": "Copier : {{label}}",
-      "copied": "Copié"
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier"
     },
     "productAccess": "L’ouvrir dans l’onglet Accès"
+  },
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Votre propre code Python, qui lit les tables que vous pouvez interroger et en construit de nouvelles. Il s’exécute avec vos droits et lit masquées les colonnes masquées. Ses résultats sont contrôlés à la recherche de données personnelles avant que quiconque puisse les ouvrir.",
+    "new": "Nouveau workflow",
+    "newHint": "Seul le nom est nécessaire. Le code vient ensuite, dans le notebook, où vous pouvez modifier tous ces réglages. Le workflow vous appartient et s’exécute avec vos droits.",
+    "mayNotCreate": "Vous ne pouvez pas créer de workflows dans cet espace de travail. Demandez à un administrateur un rôle qui permet de les gérer.",
+    "create": "Créer le workflow",
+    "search": "Rechercher des workflows",
+    "noMatch": "Aucun workflow ne correspond à votre recherche et à vos filtres.",
+    "noMatchHint": "Modifiez-les, ou effacez-les pour voir tous les workflows.",
+    "never": "Pas encore exécuté",
+    "manual": "Manuel uniquement",
+    "you": "Vous",
+    "loadFailed": "Impossible de charger ce contenu",
+    "catalogFailed": "Impossible de charger les tables",
+    "saveFailed": "Impossible d’enregistrer le workflow",
+    "startFailed": "Impossible de démarrer l’exécution",
+    "cancelFailed": "Impossible d’arrêter l’exécution",
+    "reload": "Recharger le workflow",
+    "runsAsYou": "S’exécute avec vos droits. Personne d’autre ne peut le modifier ni l’exécuter.",
+    "runsAs": "S’exécute avec les droits de {{name}}, seule personne à pouvoir le modifier et l’exécuter.",
+    "run": "Exécuter",
+    "runHint": "Enregistre, exécute le code sur toutes les lignes, contrôle les résultats et les publie.",
+    "test": "Tester",
+    "testHint": "Exécute le code sur 1 000 lignes au plus par table et ne conserve rien.",
+    "starting": "Le démarrage peut prendre jusqu’à une minute.",
+    "waiting": "En attente de la fin d’autres workflows.",
+    "results": "Résultats",
+    "checking": "Recherche de données personnelles dans les résultats avant publication.",
+    "noStorage": "Cette installation n’a pas de stockage objet : les résultats ne peuvent pas être conservés. Les cellules et les tests fonctionnent ; pour les exécutions, demandez à un administrateur de configurer un stockage S3.",
+    "openAsset": "Ouvrir l’objet",
+    "tabs": {
+      "notebook": "Notebook",
+      "tables": "Entrées et sorties",
+      "runs": "Exécutions",
+      "scans": "Scans",
+      "versions": "Versions",
+      "activity": "Activité",
+      "settings": "Paramètres"
+    },
+    "kind": {
+      "RUN": "Exécution",
+      "TEST": "Test",
+      "CELL": "Cellule"
+    },
+    "status": {
+      "PENDING": "En attente",
+      "RUNNING": "En cours",
+      "CHECKING": "Contrôle en cours",
+      "SUCCESS": "Terminée",
+      "ERROR": "En échec",
+      "CANCELLED": "Arrêtée"
+    },
+    "list": {
+      "name": "Workflow",
+      "builds": "Tables construites",
+      "lastRun": "Dernière exécution",
+      "schedule": "Planification",
+      "owner": "Propriétaire",
+      "updated": "Mis à jour",
+      "reads": "Tables lues : {{count}}"
+    },
+    "filters": {
+      "anySchedule": "Toutes les planifications",
+      "scheduled": "Planifié",
+      "searchOwners": "Rechercher un propriétaire",
+      "noOwners": "Aucun propriétaire.",
+      "clear": "Effacer les filtres"
+    },
+    "steps": {
+      "label": "Étapes de création d’un workflow",
+      "name": "Nom",
+      "nameHint": "Comment il s’appelle",
+      "nameTitle": "Nom et description",
+      "inputs": "Entrées",
+      "inputsHint": "Les tables qu’il lit",
+      "outputs": "Sorties",
+      "outputsHint": "Les tables qu’il construit",
+      "runsOn": "Moteur d’exécution",
+      "runsOnHint": "Où le travail est effectué",
+      "schedule": "Planification",
+      "scheduleHint": "Quand il s’exécute tout seul",
+      "needsName": "Donnez-lui d’abord un nom.",
+      "needsTableNames": "Vérifiez les noms des entrées et des sorties.",
+      "next": "Étape suivante : écrire le code."
+    },
+    "empty": {
+      "title": "Aucun workflow pour l’instant",
+      "description": "Utile quand le SQL ne suffit pas : nettoyez et combinez des tables en Python, puis partagez le résultat comme produit de données."
+    },
+    "fields": {
+      "name": "Nom",
+      "namePlaceholder": "Chiffre d’affaires mensuel",
+      "nameHint": "En SQL, les résultats se trouvent sous ce nom. Le modifier casse les requêtes qui utilisent l’ancien.",
+      "description": "Description"
+    },
+    "nameProblem": {
+      "invalid": "Commencez par une lettre ; utilisez des minuscules, des chiffres et _.",
+      "duplicate": "Ce nom est déjà pris."
+    },
+    "inputs": {
+      "title": "Entrées",
+      "description": "Les tables que le code peut lire. Il utilise le nom que vous donnez ici : vous pouvez donc le diriger vers une autre table sans toucher au code.",
+      "empty": "Aucune entrée pour l’instant.",
+      "add": "Ajouter une table",
+      "search": "Rechercher parmi les tables que vous pouvez interroger",
+      "none": "Aucune table.",
+      "nameLabel": "Nom dans le code",
+      "columns": "Colonnes : {{count}}",
+      "unavailable": "Vous ne pouvez pas interroger cette table.",
+      "remove": "Retirer l’entrée {{name}}"
+    },
+    "outputs": {
+      "title": "Sorties",
+      "description": "Les tables que le code écrit. Au départ, leur lecture est réservée à vous-même, aux data stewards et aux personnes autorisées.",
+      "empty": "Aucune sortie pour l’instant.",
+      "add": "Ajouter une sortie",
+      "nameLabel": "Nom de la table",
+      "descriptionLabel": "Contenu de la table",
+      "descriptionPlaceholder": "Ce que contient la table",
+      "remove": "Retirer la sortie {{name}}",
+      "share": "Partager comme produit de données"
+    },
+    "runs": {
+      "status": "Statut",
+      "started": "Démarrée",
+      "duration": "Durée",
+      "ranAs": "Au nom de",
+      "results": "Résultat",
+      "empty": "Aucune exécution pour l’instant. Les tests ne figurent pas ici.",
+      "live": "En service",
+      "rows": "{{name}} : {{count}} lignes",
+      "check": "Contrôle des données personnelles",
+      "version": "Version"
+    },
+    "schedule": {
+      "title": "Planification de l’exécution",
+      "off": "Activez-la pour que le workflow s’exécute tout seul"
+    },
+    "settings": {
+      "configHint": "Lisez-les dans le code avec ctx.var(\"name\") et ctx.secret(\"name\")."
+    },
+    "delete": {
+      "button": "Supprimer le workflow",
+      "title": "Supprimer {{name}} ?",
+      "body": "Son code, ses exécutions et ses tables de résultats sont supprimés. Cette action est irréversible.",
+      "done": "{{name}} a été supprimé",
+      "failed": "Impossible de supprimer le workflow"
+    },
+    "takeOver": {
+      "button": "Reprendre à mon nom",
+      "title": "Reprendre {{name}} à votre nom ?",
+      "body": "Il s’exécutera ensuite avec vos droits, et non plus avec ceux de {{owner}}. Ses secrets sont supprimés, sa planification est désactivée et ses résultats restent inaccessibles tant que vous ne l’avez pas exécuté.",
+      "failed": "Impossible de reprendre le workflow"
+    },
+    "goToFailed": "Aller à la cellule",
+    "news": {
+      "saved": "a enregistré la version {{version}}",
+      "waiting": "Vos propres modifications sont toujours là, non enregistrées. Charger cette version les remplace.",
+      "see": "Voir les modifications",
+      "load": "Charger la version",
+      "dismiss": "Compris"
+    },
+    "versions": {
+      "description": "Chaque enregistrement est conservé : qui a modifié quoi, et quand. Une version antérieure peut être restaurée à tout moment.",
+      "number": "Version {{version}}",
+      "current": "Actuelle",
+      "first": "Création",
+      "restoredFrom": "Version {{version}} restaurée",
+      "compare": "Comparer avec",
+      "whatChanged": "Ce qu’elle a changé",
+      "againstNow": "Ce que la restauration changerait",
+      "restore": "Restaurer",
+      "restoreTitle": "Restaurer la version {{version}} ?",
+      "restoreBody": "Elle est enregistrée comme version {{version}} : rien n’est perdu. La planification et les secrets restent tels qu’ils sont maintenant. Si sa source Spark n’existe plus ou ne vous est pas accessible, le moteur d’exécution ne change pas non plus.",
+      "restored": "Version {{version}} restaurée",
+      "restoreFailed": "Impossible de restaurer la version",
+      "saveFirst": "Enregistrez d’abord vos modifications : la restauration les remplacerait.",
+      "note": "Note",
+      "addNote": "Ajouter une note",
+      "editNote": "Modifier la note",
+      "notePlaceholder": "Ce qui a changé, et pourquoi",
+      "noteFailed": "Impossible d’enregistrer la note",
+      "same": "Aucune différence.",
+      "gap": "{{count}} lignes inchangées",
+      "lineAdded": "Ligne ajoutée",
+      "lineRemoved": "Ligne supprimée",
+      "reordered": "Ordre des cellules modifié",
+      "unknownTable": "une table que vous ne pouvez pas voir",
+      "unknownEngine": "une source Spark supprimée ou qui ne vous est pas accessible",
+      "cells": {
+        "added": "Cellules ajoutées : {{count}}",
+        "changed": "Cellules modifiées : {{count}}",
+        "removed": "Cellules supprimées : {{count}}"
+      },
+      "change": {
+        "added": "(ajout)",
+        "changed": "(modification)",
+        "removed": "(retrait)"
+      },
+      "what": {
+        "name": "Nom",
+        "description": "Description",
+        "input": "Entrée",
+        "output": "Sortie",
+        "package": "Paquet",
+        "variable": "Variable",
+        "secret": "Secret",
+        "engine": "Moteur d’exécution",
+        "schedule": "Planification",
+        "owner": "Propriétaire"
+      }
+    },
+    "agent": {
+      "button": "Connecter un agent",
+      "title": "Connecter un agent",
+      "description": "Laissez l’agent IA que vous utilisez déjà écrire ce workflow. Il lit les tables que vous pouvez interroger, modifie le notebook, le teste et se corrige lui-même. Vous voyez ici chaque modification.",
+      "allow": "Autoriser les agents",
+      "allowLabel": "Les agents peuvent modifier et exécuter ce workflow",
+      "allowHint": "Uniquement les agents qui utilisent votre propre token. Ils travaillent avec vos droits : leur code peut utiliser les secrets de ce workflow, et ils voient ce qu’affichent les cellules. Ils ne peuvent modifier ni les secrets, ni les variables, ni la planification. Chaque modification est conservée comme version et figure sous « Activité ».",
+      "allowPending": "Enregistré quand vous créez un token, choisissez une connexion ou copiez le prompt.",
+      "allowFailed": "Impossible de modifier ce réglage",
+      "connect": "Connecter l’agent, une seule fois",
+      "which": "Votre agent",
+      "clients": {
+        "claudeCode": "Claude Code",
+        "codex": "ChatGPT Codex",
+        "copilot": "GitHub Copilot",
+        "claude": "Application Claude",
+        "copilotStudio": "Copilot Studio",
+        "other": "Un autre agent"
+      },
+      "hint": {
+        "claudeCode": "Collez une commande dans un terminal, puis démarrez Claude Code.",
+        "codex": "L’application Codex, la ligne de commande et l’extension d’éditeur partagent un même fichier de configuration et se connectent avec votre compte ChatGPT. Dans le navigateur, ChatGPT ne peut pas utiliser de token : il ne peut donc pas se connecter ici.",
+        "copilot": "Pour Copilot dans VS Code et en ligne de commande. Le fichier ne contient pas le token.",
+        "claude": "Dans Claude, ouvrez Paramètres, Connecteurs, et ajoutez un connecteur personnalisé. Avec une offre Team ou Enterprise, c’est un propriétaire de l’organisation qui s’en charge.",
+        "copilotStudio": "Dans Microsoft Copilot Studio, ouvrez votre agent, puis Outils, Ajouter un outil, Nouvel outil, Model Context Protocol. Choisissez Clé API, type En-tête, nom Authorization.",
+        "other": "Tout agent qui parle MCP sur HTTP et peut envoyer un en-tête, par exemple Cursor."
+      },
+      "notReachable": "Cet agent appelle depuis les serveurs de son éditeur. Ils ne peuvent pas atteindre cette adresse, qui n’existe que dans votre propre réseau.",
+      "mcpOff": "Le MCP est désactivé dans cet espace de travail : aucun agent ne peut se connecter. Un administrateur peut l’activer sous",
+      "createToken": "Créer un token",
+      "connection": "Connexion",
+      "new": "Nouvelle connexion",
+      "existing": "Utiliser une connexion existante",
+      "noneExisting": "Vous n’avez aucune connexion pour l’instant",
+      "token": "Votre token",
+      "called": "Connecté : votre agent a effectué son premier appel",
+      "lastCall": "Dernier appel {{when}}",
+      "elsewhere": "n’a pas encore accès à cet espace de travail",
+      "ready": "Rien à configurer : cet agent peut travailler ici. Passez à l’étape suivante.",
+      "letIn": "Donner à {{name}} l’accès à cet espace de travail",
+      "existingHint": "Son token ne peut pas être affiché de nouveau. Pour un autre agent ou un autre ordinateur, créez une nouvelle connexion.",
+      "tokenHint": "Le token est strictement personnel et ne donne accès qu’à cet espace de travail.",
+      "tokenOnce": "Copiez-le maintenant : il ne sera plus affiché. Vous pouvez le révoquer à tout moment sous « Connexions MCP » dans votre compte.",
+      "waiting": "En attente du premier appel de votre agent",
+      "setup": {
+        "terminal": "À exécuter dans un terminal",
+        "codexFile": "À ajouter à ~/.codex/config.toml",
+        "copilotFile": "À enregistrer sous .mcp.json dans votre projet, ou dans ~/.copilot/mcp-config.json",
+        "environment": "À définir dans le terminal depuis lequel vous le démarrez",
+        "claudeUrl": "Adresse du connecteur",
+        "claudeKey": "Clé d’API, envoyée sous la forme Authorization: Bearer",
+        "studioUrl": "URL du serveur",
+        "studioKey": "Valeur de l’en-tête Authorization",
+        "otherUrl": "Adresse du serveur (HTTP streamable)",
+        "otherHeader": "En-tête"
+      },
+      "ask": "Lui dire quoi faire",
+      "wish": "Que doit faire le workflow ?",
+      "wishPlaceholder": "Une ligne par client, avec son nombre de commandes et son chiffre d’affaires total des 12 derniers mois.",
+      "prompt": {
+        "copy": "Copier le prompt",
+        "show": "Afficher ce qui est copié",
+        "intro": "Travaillez sur le workflow Classifyre « {{name}} » (workflowId {{id}}, espace de travail « {{workspace}} ») via le serveur MCP classifyre.",
+        "wish": "Regardez ce qu’il fait aujourd’hui et proposez des améliorations. Demandez-moi avant de modifier quoi que ce soit.",
+        "how": "Appelez d’abord get_workflow_guide et get_workflow. Enregistrez avec update_workflow et une courte note, puis lancez test_workflow et corrigez le code jusqu’à ce que le test réussisse. N’appelez pas run_workflow, qui publie le résultat, sauf si je le demande."
+      },
+      "watch": "Laissez cette page ouverte : les modifications et les résultats des tests apparaissent dans le notebook au fil du travail de l’agent."
+    },
+    "runsOn": {
+      "title": "Moteur d’exécution",
+      "description": "Où s’effectue le gros du travail du code.",
+      "here": "Tables petites et moyennes, rien à configurer",
+      "noAccess": "Vous n’y avez pas accès",
+      "unknown": "Une source Spark",
+      "code": "Sur Spark, le code travaille avec"
+    },
+    "scans": {
+      "description": "Chaque exécution scanne ses tables avant que quiconque puisse les ouvrir. Ici, vous pouvez scanner de nouveau les tables actuelles, par exemple avec d’autres détecteurs.",
+      "results": "Ouvrir les tables et ce qui a été trouvé",
+      "nothing": "Exécutez d’abord le workflow : il n’y a pas encore de tables.",
+      "run": "Lancer un scan",
+      "started": "Le scan a démarré.",
+      "startFailed": "Impossible de lancer le scan",
+      "settings": "Détecteurs",
+      "settingsHint": "Ils lisent les tables après chaque exécution et à chaque scan. Les données personnelles et les secrets sont toujours recherchés, car c’est ce qui détermine qui peut lire une colonne. Si un détecteur échoue, l’exécution ne publie rien et les lecteurs gardent les tables précédentes.",
+      "choose": "Choisir des détecteurs",
+      "custom": "Détecteurs personnalisés : {{count}}",
+      "rows": "Lignes par table, à partir d’un endroit aléatoire",
+      "everyRow": "Toutes les lignes",
+      "everyRowHint": "Les détecteurs lisent ligne par ligne : une grande table peut prendre des heures ou des jours, et une exécution ne publie qu’après son scan.",
+      "rowsRange": "Entre 10 et 10 000",
+      "saved": "Enregistré. Le prochain scan utilisera ce réglage.",
+      "saveFailed": "Impossible d’enregistrer les détecteurs"
+    }
   }
 }

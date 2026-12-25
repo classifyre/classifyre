@@ -10,6 +10,7 @@ import {
   type AssistantSuggestion,
   type AssistantToolCallSummary,
   type AssistantUiAction,
+  type AssistantWorkflowAction,
 } from "@workspace/schemas/assistant";
 import { randomUuid } from "@/lib/random-uuid";
 
@@ -72,9 +73,23 @@ export function modelContent(message: AssistantTranscriptMessage): string {
   if (change.outcome) {
     lines.push(`Outcome: ${change.outcome}`);
   }
+  const check = pageChangesOf(change.actions).workflow?.check;
+  if (check) {
+    lines.push(
+      check.status === "passed"
+        ? "[Its test run passed]"
+        : `[${check.status === "failed" ? "Its test run failed" : "It was not tested"}: ${check.note ?? ""}]`,
+    );
+  }
   if (change.status !== "applied") {
     // The page does not show it, so the model has to be told what it was.
-    const { sql, fields } = describeChange(change.actions);
+    const { sql, fields, workflow } = describeChange(change.actions);
+    if (workflow) {
+      const { type: _type, check: _check, ...proposed } = workflow;
+      lines.push(
+        `The proposed workflow change was: ${JSON.stringify(proposed)}`,
+      );
+    }
     if (sql) {
       lines.push(`The proposed SQL was:\n${sql}`);
     }
@@ -108,6 +123,7 @@ export function describeChange(actions: AssistantUiAction[]): {
     columns: { name: string; description: string | null }[];
     removed: string[];
   } | null;
+  workflow: AssistantWorkflowAction | null;
 } {
   const changes = pageChangesOf(actions);
   return {
@@ -117,6 +133,7 @@ export function describeChange(actions: AssistantUiAction[]): {
       value: pageFieldText(value),
     })),
     save: changes.save,
+    workflow: changes.workflow,
     result: changes.result
       ? {
           columns: changes.result.columns.map((column) => ({
@@ -127,6 +144,20 @@ export function describeChange(actions: AssistantUiAction[]): {
         }
       : null,
   };
+}
+
+/** A notebook as one text, for showing what a proposal changes in it. */
+export function notebookText(
+  cells: readonly { type?: string; source?: string }[],
+): string {
+  return cells
+    .map((cell) =>
+      cell.type === "markdown"
+        ? (cell.source ?? "").replace(/^/gm, "# ")
+        : (cell.source ?? ""),
+    )
+    .map((text) => text.trimEnd())
+    .join("\n\n");
 }
 
 /** A thread's label in the list of earlier chats: the first thing the person asked. */

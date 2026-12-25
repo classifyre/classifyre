@@ -22,7 +22,7 @@ maintainers:
 dependencies:
   # OTel Collector — the single OTLP ingestion endpoint that fans out to all backends.
   - name: opentelemetry-collector
-    version: 0.184.3
+    version: 0.185.0
     repository: "https://open-telemetry.github.io/opentelemetry-helm-charts"
     condition: opentelemetry-collector.enabled
 
@@ -31,19 +31,19 @@ dependencies:
   # grafana-community/helm-charts, the same versions included, so updates
   # come from there.
   - name: grafana
-    version: "10.5.15"
+    version: "10.7.0"
     repository: "https://grafana-community.github.io/helm-charts"
     condition: grafana.enabled
 
   # Tempo — distributed tracing backend (single-binary mode by default).
   - name: tempo
-    version: "1.24.4"
+    version: "1.26.7"
     repository: "https://grafana-community.github.io/helm-charts"
     condition: tempo.enabled
 
   # Loki — log aggregation backend.
   - name: loki
-    version: 7.7.0
+    version: 7.8.0
     repository: "https://grafana.github.io/helm-charts"
     condition: loki.enabled
 

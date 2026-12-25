@@ -144,7 +144,7 @@ def database() -> tuple[str, str]:
         "containers": [
             {
                 "name": "postgres",
-                "image": "pgvector/pgvector:0.8.7-pg18-bookworm",
+                "image": "pgvector/pgvector:1.0.0-pg18-trixie",
                 "args": args,
                 "env": [{"name": "POSTGRES_PASSWORD", "value": DB_PASSWORD}],
                 "resources": {"limits": {"memory": "256Mi"}},

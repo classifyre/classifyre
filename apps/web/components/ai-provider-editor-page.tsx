@@ -22,6 +22,7 @@ import { useInstanceSettings } from "@/components/instance-settings-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
 import { useRouteId } from "@/lib/use-route-id";
+import { PageHeading } from "@/components/page-title";
 
 export function AiProviderEditorPage({ mode }: { mode: "new" | "edit" }) {
   const { t } = useTranslation();
@@ -120,9 +121,9 @@ export function AiProviderEditorPage({ mode }: { mode: "new" | "edit" }) {
               <BrainCircuit className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              <PageHeading>
                 {title}
-              </h1>
+              </PageHeading>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                 {t("aiProvider.editorDesc")}
               </p>

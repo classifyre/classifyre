@@ -42,7 +42,7 @@ social:
   authorName="Classifyre"
   articleSection="Field Notes"
   about={[
-    "Autonome KI-Ermittlung",
+    "Autonome KI-Untersuchung",
     "Hillary-Clinton-E-Mail-Korpus",
     "Datenklassifizierung",
     "FOIA-Redaktionsanalyse",
@@ -63,7 +63,7 @@ social:
 />
 
 <LiveCaseLink
-  caseName="Hillary-Clinton-E-Mails-Ermittlung"
+  caseName="Hillary-Clinton-E-Mails-Untersuchung"
   locale="de"
 />
 
@@ -76,7 +76,7 @@ social:
   locale="de"
 />
 
-Früh am ersten Tag eröffnete Classifyre seine erste Anfrage in den
+Früh am ersten Tag legte Classifyre seine erste Beobachtung zu den
 Clinton-E-Mail-Korpus. Es ging nicht um Klassifizierungsmarkierungen,
 diplomatische Depeschen oder Anwaltsprivileg. Es ging um E-Mail-Adressen.
 
@@ -87,20 +87,20 @@ einen Fall, um zu fragen, was diese Überlappung bedeutete. Es hängte Beweise a
 schlug zwei testbare Hypothesen vor und nahm die ersten Namen und Aliase in ein
 Arbeitsglossar auf.
 
-Das war der Beginn unserer ersten Ermittlung in echten öffentlichen Daten mit
+Das war der Beginn unserer ersten Untersuchung in echten öffentlichen Daten mit
 Classifyre. Über die nächsten drei Tage schrieb und testete dieselbe KI-Harness
 Detektoren, zog Ideen zurück, die nichts produzierten, trennte Release-Stempel
-von substanziellen Markierungen, eröffnete sieben stehende Anfragen und stellte
+von substanziellen Markierungen, legte sieben laufende Beobachtungen an und stellte
 acht Fälle zur Review zusammen.
 
 Den resultierenden Arbeitsbereich mit den unten beschriebenen Detektoren,
-Anfragen, Fällen, Hypothesen, Diskussionsthreads und Timelines zeigen wir Ihnen
+Beobachtungen, Fällen, Hypothesen, Diskussionsthreads und Timelines zeigen wir Ihnen
 auf Anfrage: Schreiben Sie an [contact@classifyre.com](mailto:contact@classifyre.com).
 
 > **Die kurze Antwort:** Classifyre scannte autonom 9.601 öffentliche
 > Hillary-Clinton-E-Mail-Dateien, testete 20 Detektor-Ideen, behielt 14, zog
-> sechs zurück, baute sieben überwachende Anfragen und eröffnete acht
-> beweisgestützte Fälle. Die KI leistete die Ermittlungsorganisation selbst;
+> sechs zurück, baute sieben laufende Beobachtungen und eröffnete acht
+> beweisgestützte Fälle. Die KI leistete die Organisation der Untersuchung selbst;
 > Menschen prüfen weiter Terminologie und entscheiden, was die Beweise letztlich
 > bedeuten.
 
@@ -109,7 +109,7 @@ Menschen im Korpus, und ein Detektor-Match ist kein Beweis für Fehlverhalten.
 Die offenen Fälle sind Fragen mit angehängten Beweisen, keine Schlussfolgerungen
 mit nachträglich angehängtem Fragezeichen.
 
-![Classifyre-Namespace-Übersicht für die Hillary-Clinton-E-Mails-Ermittlung mit dem Fall hillary-clinton-emails mit 9.601 aufgenommenen E-Mail-Assets, sieben aktiven Anfragen und acht offenen Fällen](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+![Classifyre-Namespace-Übersicht für die Hillary-Clinton-E-Mails-Untersuchung mit dem Fall hillary-clinton-emails mit 9.601 aufgenommenen E-Mail-Assets, sieben aktiven Beobachtungen und acht offenen Fällen](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
 
 ## Eine Source, absichtlich
 
@@ -125,7 +125,7 @@ breiter Entitätserkennung und wiederkehrenden Release-Metadaten statt von
 
 Der enge Scope war nützlich. Er zwang das System zu unterscheiden, was die
 Dokumente wirklich enthalten, von dem, was gemeinhin über sie gesagt wird. Er
-schuf auch ein wichtiges Limit: Diese Ermittlung kann feststellen, dass ein
+schuf auch ein wichtiges Limit: Diese Untersuchung kann feststellen, dass ein
 String, eine Markierung, eine Adresse oder ein Release-Code in diesem Korpus
 vorkommt. Sie kann, allein aus dieser Source, nicht klären, warum er vorkommt,
 ob das zugrunde liegende Dokument in jeder Hinsicht authentisch ist oder welche
@@ -146,7 +146,7 @@ in Memory: In diesem Korpus verlangten generische PERSON-, LOCATION-,
 DATE_TIME- und NRP-Befunde Skepsis; E-Mail-Adressen waren das sauberere
 Startsignal.
 
-![Classifyre-Quellenkonfiguration für die Hillary-Clinton-E-Mails-Ermittlung mit dem Hugging-Face-Datensatz hillary-clinton-emails-wikileaks, angebunden als automatisch gesampelte Source mit Scan-Status](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
+![Classifyre-Quellenkonfiguration für die Hillary-Clinton-E-Mails-Untersuchung mit dem Hugging-Face-Datensatz hillary-clinton-emails-wikileaks, angebunden als automatisch gesampelte Source mit Scan-Status](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
 
 ### Beweis-Ranking machte das Rauschen sichtbar
 
@@ -179,14 +179,14 @@ wiederholte Fehler sind.
 aufgeteilt auf Agenten mit verschiedenen Jobs und verschiedenen
 Mutationsrechten:
 
-| Agent | Sein Job in dieser Ermittlung |
+| Agent | Sein Job in dieser Untersuchung |
 | --- | --- |
-| Inquiry | Findet kohärente, beobachtbare Befundgruppen und legt gespeicherte Monitore an. |
+| Beobachtung | Findet kohärente, beobachtbare Befundgruppen und legt gespeicherte Monitore an. |
 | Case | Macht aus beobachteten Befunden Fälle, hängt Beweise an und pflegt Hypothesen und Notizen. |
 | Config | Justiert Quellen- und Korrelationseinstellungen, wenn Rauschen oder fehlende Abdeckung sichtbar werden. |
 | Detector author | Schlägt jeweils eine fehlende Klasse vor, testet sie, legt sie an, bindet sie an die Source an und prüft das echte Scan-Ergebnis. |
 | Escalation | Benachrichtigt einen Operator erst, nachdem geprüft ist, dass ein Fall substanzielle Beweise jenseits von Boilerplate hat. |
-| Dream | Konsolidiert Memory und schreibt das kurze System-Briefing neu, nachdem die Ermittlung genug Historie angesammelt hat. |
+| Dream | Konsolidiert Memory und schreibt das kurze System-Briefing neu, nachdem die Untersuchung genug Historie angesammelt hat. |
 
 Ein separater Duplikatdurchlauf pflegte Fingerprints und Cluster, während der
 Korpus wuchs. Das war nicht kosmetisch. Zeitweise ließen der ubiquitäre
@@ -202,7 +202,7 @@ KI-Harness-Aktivitätslog:
 | Lauftyp | Läufe |
 | --- | ---: |
 | Duplikat- und Fingerprint-Pflege | 476 |
-| Anfragen-Review | 65 |
+| Prüfung der Beobachtungen | 65 |
 | Quellen- und Korrelations-Konfiguration | 61 |
 | Fallarbeit | 51 |
 | Eskalations-Review | 45 |
@@ -212,11 +212,11 @@ KI-Harness-Aktivitätslog:
 Diese Läufe produzierten 1.270 protokollierte Fachaktionen und 115 langlebige
 Memory-Einträge. Der Memory-Store war kein Transkript-Dump. Er hielt
 Source-Profile, Detektor-Lektionen, Entitätskarten und
-Entscheidungspräzedenzen wie „keine pauschale Anfrage über rauschende
+Entscheidungspräzedenzen wie „keine pauschale Beobachtung über rauschende
 PERSON-Befunde eröffnen“ und „diesen Fall nicht erneut alarmieren, außer seine
 Severity steigt“.
 
-Die Ermittlungsarbeit selbst ist in der API attribuierbar: Die sieben Anfragen
+Die Untersuchungsarbeit selbst ist in der API attribuierbar: Die sieben Beobachtungen
 und acht Fälle wurden von `ai-autopilot` erstellt, Detektor-Erstellung und
 Quellenänderungen erscheinen als Agentenentscheidungen, und Fallbeweise haben
 denselben Audit-Trail. Menschen wurden nicht aus der Verantwortung entfernt.
@@ -236,36 +236,36 @@ Diese Unterscheidung ist sichtbar in der Ereignisfolge:
 
 | Wann | Was die KI tat |
 | --- | --- |
-| Tag eins, morgens | Legte die erste Anfrage an, nachdem E-Mail-Adressen als sauberste nützliche Signale im rauschenden PII-Output identifiziert waren. |
+| Tag eins, morgens | Legte die erste Beobachtung an, nachdem E-Mail-Adressen als sauberste nützliche Signale im rauschenden PII-Output identifiziert waren. |
 | Tag eins, morgens | Eröffnete den Privates-gegen-offizielles-E-Mail-Fall, wählte Beweise und entwarf zwei Hypothesen. |
 | Tag eins, später Vormittag | Begann die erste Custom-Detektor-Sonde, erholte sich von zwei invaliden Tool-Inputs, bestand Positiv- und Gegenbeispiel-Tests und schickte den Detektor an die Source. |
-| Tag eins, nachmittags bis abends | Fügte Handling-, Netzwerk-, Depeschen- und Anwaltsprivileg-Anfragen hinzu, sobald ihre Detektorergebnisse reviewbar wurden. |
-| Tag zwei, kurz nach Mitternacht | Eröffnete den hochschweren Top-Secret-Fall, bemerkte dann, dass die zugehörige Anfrage `regex:top_secret` gar nicht enthielt. |
-| Tag zwei, frühe Stunden | Weitete die existierende Handling-Anfrage, statt einen duplikaten Monitor zu erstellen. |
+| Tag eins, nachmittags bis abends | Fügte Handling-, Netzwerk-, Depeschen- und Anwaltsprivileg-Beobachtungen hinzu, sobald ihre Detektorergebnisse reviewbar wurden. |
+| Tag zwei, kurz nach Mitternacht | Eröffnete den Top-Secret-Fall mit hoher Priorität, bemerkte dann, dass die zugehörige Beobachtung `regex:top_secret` gar nicht enthielt. |
+| Tag zwei, frühe Stunden | Weitete die existierende Handling-Beobachtung, statt einen duplikaten Monitor zu erstellen. |
 | Tag zwei, frühe Stunden | Besuchte den Top-Secret-Fall nach einem Re-Sweep erneut, erklärte zwei neue Befunde, hängte sie an und protokollierte, dass 427 andere hochgerankte Items PII-Rauschen waren. |
-| Tag zwei bis drei | Eröffnete die FOIA- und Foundation-Fälle, verlinkte neue Beweise und identifizierte FOIA-Release-Kontrollen als kohärente Gruppe, der noch eine Anfrage fehlte. |
+| Tag zwei bis drei | Eröffnete die FOIA- und Foundation-Fälle, verlinkte neue Beweise und identifizierte FOIA-Release-Kontrollen als kohärente Gruppe, der noch eine Beobachtung fehlte. |
 | Tag vier | Prüfte offene Themen bei Vollkorpus-Abdeckung erneut und behielt ungelöste Hypothesen, statt Schließung zu erzwingen. |
 
 Genau das brachte die Automatisierung in der Praxis: Persistenz. Ein
-Detektor-Autor konnte ein neues Signal erstellen; der Anfrage-Agent konnte es
+Detektor-Autor konnte ein neues Signal erstellen; der Beobachtungs-Agent konnte es
 bemerken; der Fall-Agent konnte ausgewählte Beweise anhängen und eine Hypothese
 formulieren; und ein späterer Lauf konnte die frühere Arbeit challengen,
 erweitern oder verwerfen. Jeder Schritt hinterließ einen Timeline-Eintrag, den
-ein Ermittler inspizieren kann.
+eine ermittelnde Person einsehen kann.
 
-Der ganze Lauf war billig. Jeder Agent — Detektor-Autor, Anfrage-Agent,
-Fall-Agent — lief auf DeepSeek V4 Flash, und die viertägige Ermittlung über
-9.601 Assets, 20 Detektoren, sieben Anfragen und acht Fälle kostete insgesamt
+Der ganze Lauf war billig. Jeder Agent — Detektor-Autor, Beobachtungs-Agent,
+Fall-Agent — lief auf DeepSeek V4 Flash, und die viertägige Untersuchung über
+9.601 Assets, 20 Detektoren, sieben Beobachtungen und acht Fälle kostete insgesamt
 **$4.91** an Modell-Spend. Der Harness-Nutzungsgraph
 schlüsselt sie Lauf für Lauf auf.
 
-![DeepSeek-V4-Flash-Kostenaufschlüsselung für die Classifyre-KI-Harness in der Hillary-Clinton-E-Mails-Ermittlung](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
+![DeepSeek-V4-Flash-Kostenaufschlüsselung für die Classifyre-KI-Harness in der Hillary-Clinton-E-Mails-Untersuchung](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
 
 ## Die erste nützliche Frage war nicht die dramatische
 
-Der gespeicherte Monitor des Anfrage-Agenten beobachtete E-Mail-Adressen. Seine
+Der gespeicherte Monitor des Beobachtungs-Agenten beobachtete E-Mail-Adressen. Seine
 Begründung war schlicht: Das waren lesbare, hochconfidente Werte mit
-dokumentübergreifender Rekurrenz, und keine Anfrage deckte sie ab.
+dokumentübergreifender Rekurrenz, und keine Beobachtung deckte sie ab.
 
 Der Fall-Agent eröffnete darauf **Private E-Mail-Konten in offizieller
 State-Department-Korrespondenz**. Heute ist es der einzige als `IN_PROGRESS`
@@ -286,7 +286,7 @@ Diese Confidence-Werte beschreiben den Stand des Falls, kein rechtliches Urteil.
 Der stärkste Beweis ist Ko-Okkurrenz im Korpus: offizielle und persönliche
 Adressen, die in denselben Nachrichten erscheinen, plus Rekurrenz über Dokumente.
 
-Dieser erste Fall setzte auch ein Muster für den Rest der Ermittlung. Die
+Dieser erste Fall setzte auch ein Muster für den Rest der Untersuchung. Die
 Harness eröffnete nicht für jedes hochgerankte Item einen Fall. Sie reviewte
 die rauschenden unbeobachteten Gruppen, dokumentierte, warum sie schwach waren,
 und kehrte zum Adressmuster zurück, weil es diese Review überstand.
@@ -295,7 +295,7 @@ und kehrte zum Adressmuster zurück, weil es diese Review überstand.
 
 Später am selben Morgen nahm der Detektor-Autor-Agent seinen ersten Turn. Er
 sah einen State-Department-E-Mail-Korpus mit eingebauten PII-Befunden, aber
-ohne eigene Detektoren. Er hypothisierte, dass Klassifizierungs- und
+ohne Custom-Detektoren. Er hypothisierte, dass Klassifizierungs- und
 Handling-Markierungen eine fehlende Klasse waren: `SECRET`, `CONFIDENTIAL`,
 `SBU`, `NOFORN`, `FOUO`, `EYES ONLY` und verwandte Formen.
 
@@ -323,7 +323,7 @@ Diese Unterscheidung — eine bestehende synthetische Sonde, gefolgt von einem
 Echtkorpus-Check — wurde essenziell. Mehrere Ideen bestanden ihre Positiv- und
 Negativbeispiele, produzierten aber null Befunde im echten E-Mail-Set. Ein
 korrektes Muster für Text, der abwesend ist, ist trotzdem eine erfolglose
-Ermittlungssonde.
+Sonde der Untersuchung.
 
 ## Was funktionierte, und was nicht
 
@@ -411,15 +411,15 @@ Klassifizierungskategorie. Ein `Doc No. C057xxxxx`-Wert identifiziert ein
 freigegebenes Dokument. Alle drei als einen „Klassifizierungscode“ zu behandeln
 zerstörte die Struktur, die der FOIA-Fall braucht.
 
-## Sieben Anfragen: was das System weiter beobachtet
+## Sieben Beobachtungen: was das System weiter beobachtet
 
-Eine Anfrage ist ein gespeicherter Monitor, kein Fall. Sie beantwortet: „Welche
-neuen Befunde gehören zu dieser Frage?“ Die sieben aktiven Anfragen enthalten
+Eine Beobachtung ist ein gespeicherter Monitor, kein Fall. Sie beantwortet: „Welche
+neuen Befunde gehören zu dieser Frage?“ Die sieben aktiven Beobachtungen enthalten
 aktuell die folgenden Match-Zeilen und stehen im
-Anfragen-Tab
+Tab der Beobachtungen
 des Arbeitsbereichs:
 
-| Anfrage | Aktuelle Matches | Was sie beobachtet |
+| Beobachtung | Aktuelle Matches | Was sie beobachtet |
 | --- | ---: | --- |
 | State-Department-Korrespondenten-E-Mail-Adressen | 16,517 | Built-in-EMAIL_ADDRESS-Befunde in der Source |
 | Klassifizierte Handling-Markierungen | 1,540 | Handling-, Top-Secret- und Klassifizierungs-Grund-Detektoren, ohne den ubiquitären UNCLASSIFIED-Stempel |
@@ -431,19 +431,19 @@ des Arbeitsbereichs:
 
 Die Monitorgrößen sollten nicht verglichen werden, als wären es Stimmtotale.
 Eine E-Mail kann mehrere Adressen enthalten. Ein Release-Code kann in
-wiederholtem Material rekurrieren. Eine Vier-Match-Anfrage kann wichtiger sein
-als eine mit Tausenden. Die Anfrage ist nützlich, weil sie eine enge Regel
+wiederholtem Material rekurrieren. Eine Beobachtung mit vier Treffern kann wichtiger sein
+als eine mit Tausenden. Die Beobachtung ist nützlich, weil sie eine enge Regel
 bewahrt und dem verlinkten Fall neues Material liefert.
 
-Der Anfrage-Agent änderte auch seine Meinung, wo nötig. Der Top-Secret-Fall
+Der Beobachtungs-Agent änderte auch seine Meinung, wo nötig. Der Top-Secret-Fall
 legte anfangs eine Monitoring-Lücke offen: Seine `regex:top_secret`-Befunde
-waren nicht im Befundtyp-Filter der Handling-Anfrage. Ein späteres Update
-weitete die existierende Anfrage, statt einen weiteren Monitor für dasselbe
-Klassifizierungsthema zu erstellen. Die aktuelle Anfrage enthält auch
+waren nicht im Befundtyp-Filter der Handling-Beobachtung. Ein späteres Update
+weitete die existierende Beobachtung, statt einen weiteren Monitor für dasselbe
+Klassifizierungsthema zu erstellen. Die aktuelle Beobachtung enthält auch
 Klassifizierungs-Grundcodes.
 
-Das ist ein nützlicher Unterschied zwischen Suche und Anfrage. Eine Suche gibt
-eine Antwort für einen Moment. Diese Anfragen bewahren die Source,
+Das ist ein nützlicher Unterschied zwischen Suche und Beobachtung. Eine Suche gibt
+eine Antwort für einen Moment. Diese Beobachtungen bewahren die Source,
 Detektor-Keys, Befundtypen und Ausschlüsse, die jede Frage definieren. Als der
 Source-Scan voranschritt, musste der Agent die Frage nicht neu entdecken; er
 prüfte die neuen Matches gegen dieselbe Regel. Alle sieben wurden von
@@ -452,12 +452,12 @@ die erklären, warum der Monitor existiert.
 
 ## Acht Fälle: die offengelassenen Fragen
 
-Fälle sind enger und anspruchsvoller als Anfragen. Sie halten ausgewählte
+Fälle sind enger und anspruchsvoller als Beobachtungen. Sie halten ausgewählte
 Beweise, angehängte Befunde, Hypothesen, Notizen und Links zurück zu ihren
 Monitoren. Die Harness eröffnete alle acht aktuellen Fälle, die in der
 Fallliste des Arbeitsbereichs stehen.
 
-| Fall | Status | Schwere | Beweis-Assets / angehängte Befunde |
+| Fall | Status | Priorität | Beweis-Assets / angehängte Befunde |
 | --- | --- | --- | ---: |
 | Private E-Mail-Konten in offizieller State-Department-Korrespondenz | In Bearbeitung | Hoch | 17 / 19 |
 | Klassifizierte Handling-Markierungen | Offen | Mittel | 8 / 9 |
@@ -475,7 +475,7 @@ Stand enthalten die Fallakten 16 KI-erstellte Threads, 41 Thread-Einträge und
 158 Timeline-Events. Hypothesen-Threads bewahren die getestete Behauptung und
 ihren aktuellen Status. Diskussions-Threads halten Re-Sweep-Notizen,
 Monitoring-Lücken, Rauschentscheidungen und Folgearbeit. Timelines zeigen, wann
-Beweise, Anfrage-Links, Notizen und stützende Beziehungen sich änderten.
+Beweise, Verknüpfungen zu Beobachtungen, Notizen und stützende Beziehungen sich änderten.
 
 | Fall | Hypothesen zu diesem Stand | Threads / Einträge | Timeline-Events |
 | --- | --- | ---: | ---: |
@@ -560,21 +560,21 @@ Die Harness fand auch eine größere, noch untergenutzte Struktur:
 Dokumentkontrollen wie `Doc No. C057xxxxx`, FOIA-Aktennummern und
 `RELEASE IN FULL`- oder `RELEASE IN PART`-Stempel. Der dedizierte
 Release-Kontroll-Detektor hat jetzt 27.655 Befundzeilen, aber keine der sieben
-aktiven Anfragen beobachtet diesen Detektor direkt. Der Memory-Store flaggt ihn
+aktiven Beobachtungen beobachtet diesen Detektor direkt. Der Memory-Store flaggt ihn
 als größte kohärente unbeobachtete Gruppe. Dokumentkontrollnummern mit
 B1/B5/B6-Codes zu paaren könnte aus einem losen Set von Redaktionsmarkierungen
 eine Dokument-für-Dokument-Release-Karte machen.
 
 Das ist zugleich ein überraschendes Ergebnis und eine ehrliche Lücke. Das
-System fand das Indexierungsmaterial, aber die aktuelle Ermittlung hat es noch
-nicht in eine stehende Anfrage und abgeschlossene Überlappungsanalyse
+System fand das Indexierungsmaterial, aber die aktuelle Untersuchung hat es noch
+nicht in eine stehende Beobachtung und abgeschlossene Überlappungsanalyse
 konvertiert.
 
 ![FOIA-Exemption-Redaktionscodes B1, B5 und B6, angehängt als Beweise im Clinton-E-Mail-Korpus, neben dem foia_release_control_numbers-Detektor und einem Doc-No.-Release-Kontroll-Befund](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
 
 ### Foundation-Referenzen
 
-Die Foundation-Anfrage enthält 24 aktuelle Matches. Der Fall hat zwei
+Die Foundation-Beobachtung enthält 24 aktuelle Matches. Der Fall hat zwei
 ausgewählte Beweis-Assets und zwei angehängte Befunde: `WJC FOUNDATION` und
 `Clinton Global initiative`. Seine gestützte Hypothese ist absichtlich
 bescheiden: Foundation- und CGI-Referenzen erscheinen über offizielle
@@ -591,12 +591,12 @@ verbunden aussehen. Die nützliche Aktion war, ihn herunterzugewichten, nicht
 Tausende Matches zu feiern.
 
 Die höchstvolumige Befundkategorie, PII, enthielt sowohl das erste starke
-Signal der Ermittlung als auch ihr persistentestes Rauschen. EMAIL_ADDRESS
+Signal der Untersuchung als auch ihr persistentestes Rauschen. EMAIL_ADDRESS
 verlinkte private und offizielle Korrespondenz. Dieselbe Detektorfamilie
 labelte auch gewöhnliche Wörter als Personen und Orte. Die Harness musste beide
 Fakten zugleich behalten.
 
-Ein Detektor kann jede Sonde bestehen und trotzdem in der Ermittlung scheitern.
+Ein Detektor kann jede Sonde bestehen und trotzdem in der Untersuchung scheitern.
 SIPDIS, Deklassifizierungsanweisungen, Intelligence-Community-Begriffe und
 Depeschen-TAGS verhielten sich korrekt auf Beispielen, fanden aber nichts im
 Live-Korpus.
@@ -611,10 +611,10 @@ Dokumente zu vergleichen.
 
 Der Wert war nicht, dass das Modell E-Mail-Text durchsuchen konnte. Eine Person
 mit regulären Ausdrücken kann das. Der nützliche Beitrag war, Tausende Dateien
-und Hunderttausende rohe Befunde in gepflegten Ermittlungs-State zu
+und Hunderttausende rohe Befunde in gepflegten Untersuchungsstand zu
 verwandeln:
 
-- **Sie baute eine Review-Queue.** Sieben Anfragen halten die wichtigen Fragen
+- **Sie baute eine Review-Queue.** Sieben Beobachtungen halten die wichtigen Fragen
   aktuell, während acht Fälle Beweise, die Urteil brauchen, vom viel größeren
   Pool an Matches trennen.
 - **Sie hielt konkurrierende Erklärungen am Leben.** „Die Markierung existiert“
@@ -629,11 +629,11 @@ verwandeln:
   PII-Fehler und Boilerplate-Ausschlüsse wurden protokolliert, sodass der
   nächste Zyklus nicht wiederholt denselben Vorschlag machte.
 - **Sie fand operative Lücken.** Der Agent bemerkte, dass Top-Secret-Befunde in
-  einer scheinbar relevanten Anfrage fehlten, und reparierte den Filter. Er
+  einer scheinbar relevanten Beobachtung fehlten, und reparierte den Filter. Er
   identifizierte später FOIA-Dokumentkontrollen als große kohärente Gruppe, die
-  keine Anfrage beobachtete.
+  keine Beobachtung beobachtete.
 - **Sie produzierte einen Audit-Trail.** Fall-Timelines zeigen
-  Beweis-Hinzufügungen, Hypothesen-Links, Anfrage-Änderungen und Agenten-Notizen.
+  Beweis-Hinzufügungen, Hypothesen-Links, Änderungen an Beobachtungen und Agenten-Notizen.
   Ein Reviewer kann den Pfad zu einer Behauptung rekonstruieren, statt einem
   polierten Schlussabsatz zu vertrauen.
 
@@ -644,7 +644,7 @@ Hypothesen, Beweis-Links, Diskussionsthreads, Timelines und erinnerte
 Entscheidungen. Was sie brachten, war Kontinuität und Struktur. Was sie nicht
 brachten, war die Autorität, aus einer offenen Hypothese ein Faktum zu machen.
 
-## Was diese Ermittlung nicht feststellt
+## Was diese Untersuchung nicht feststellt
 
 Der Artikel wäre ohne diese Liste irreführend.
 
@@ -668,10 +668,10 @@ Der Artikel wäre ohne diese Liste irreführend.
 
 ## Was als Nächstes geschehen sollte
 
-Die Ermittlung hat jetzt eine konkrete Queue statt eines vagen Versprechens,
+Die Untersuchung hat jetzt eine konkrete Queue statt eines vagen Versprechens,
 „die E-Mails zu analysieren“.
 
-Erstens, eine Anfrage für FOIA-Release-Kontrollnummern erstellen oder erweitern,
+Erstens, eine Beobachtung für FOIA-Release-Kontrollnummern erstellen oder erweitern,
 dann Dokumentnummern mit dem Exemption-Code-Fall joinen. Zweitens, die bereits
 in den FOIA-Hypothesen benannten Asset-Level-Überlappungschecks durchführen: B1
 gegen Klassifizierungsmarkierungs-Fälle, B5 gegen den Privileg-Fall. Drittens,
@@ -684,18 +684,18 @@ den Beweis-Trail schwerer lesbar.
 
 Das nützliche Ergebnis dieses ersten Echtdaten-Laufs ist nicht, dass eine KI ein
 berühmtes Archiv „löste“. Tat sie nicht. Das Ergebnis ist eine reviewbare
-Ermittlung: Fehlgeschlagene Sonden sind sichtbar, Rauschen hat protokollierte
+Untersuchung: Fehlgeschlagene Sonden sind sichtbar, Rauschen hat protokollierte
 Gründe, Aliase haben Provenienz, Monitore haben explizite Regeln, und Fälle
 sagen, was unsicher bleibt.
 
 Das ist ein viel besserer Ort, ernsthafte Arbeit zu beginnen, als eine
 Suchbox und 9.601 Dateien.
 
-## Fragen zu dieser KI-Ermittlung
+## Fragen zu dieser KI-Untersuchung
 
-### Hat die KI die Clinton-E-Mail-Anfragen und -Fälle selbst erstellt?
+### Hat die KI die Beobachtungen und Fälle zu den Clinton-E-Mails selbst erstellt?
 
-Ja. Die Namespace-API attribuiert alle sieben Anfragen, alle acht Fälle und alle
+Ja. Die Namespace-API attribuiert alle sieben Beobachtungen, alle acht Fälle und alle
 16 Fall-Threads an `ai-autopilot`. Die Agenten wählten unbehandelte Themen,
 erstellten oder verfeinerten Detektoren, hängten Beweise an, entwarfen
 Hypothesen und besuchten die Arbeit nach späteren Scans erneut. Operatoren
@@ -708,19 +708,19 @@ Es fand Klassifizierungs- und Handling-Markierungen, vier SIPRNet-Referenzen,
 vier Diplomaten-Depeschen-Referenzen, Anwaltsprivileg-Sprache,
 Foundation-Referenzen, FOIA-Exemption-Codes, E-Mail-Adress-Beziehungen und
 umfangreiche FOIA-Release-Metadaten. Das sind Detektorergebnisse und
-Ermittlungs-Leads, keine Feststellungen von Fehlverhalten.
+Hinweise für eine Untersuchung, keine Feststellungen von Fehlverhalten.
 
-### Warum Anfragen und Fälle statt einer KI-Zusammenfassung?
+### Warum Beobachtungen und Fälle statt einer KI-Zusammenfassung?
 
-Eine Anfrage ist eine dauerhafte Regel, die auf neue matchende Beweise achtet.
+Eine Beobachtung ist eine dauerhafte Regel, die auf neue matchende Beweise achtet.
 Ein Fall wählt relevante Beweise, formuliert testbare Hypothesen, hält
 Diskussionsthreads und protokolliert jede Änderung auf einer Timeline. Diese
 Struktur lässt sich prüfen, aktualisieren oder challengen, nachdem der
 Modelllauf endete.
 
-### Wo kann ich die Ermittlung inspizieren?
+### Wo kann ich die Untersuchung inspizieren?
 
-Den Arbeitsbereich mit seinen Detektoren, Anfragen, Fällen, Hypothesen, Threads
+Den Arbeitsbereich mit seinen Detektoren, Beobachtungen, Fällen, Hypothesen, Threads
 und Timelines zeigen wir Ihnen auf Anfrage: Schreiben Sie an
 [contact@classifyre.com](mailto:contact@classifyre.com).
 

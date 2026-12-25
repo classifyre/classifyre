@@ -138,6 +138,11 @@ ok "docs site at /docs/"
 # documentation site the web app serves at the same path.
 curl -fsS -o /dev/null "${API}/docs" || fail "Swagger did not answer at /api/docs"
 ok "Swagger at /api/docs (no collision with the docs site)"
+# Without object storage the results of workflows are files in the data volume,
+# whose top folder only root can write to: the entrypoint has to make theirs.
+docker exec "${CONTAINER}" sh -c '[ "$(stat -c %u /var/lib/classifyre/workflows)" = 10001 ]' \
+  || fail "the API cannot write to /var/lib/classifyre/workflows: workflows could not keep results"
+ok "the folder for workflow results is writable"
 # Without a session: nothing is public on a fresh install, and the workspace
 # itself asks to sign in.
 [ "$(curl -fsSL "${API}/namespaces")" = "[]" ] || fail "/api/namespaces lists workspaces without a session"

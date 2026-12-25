@@ -1,0 +1,50 @@
+# Vocabulary
+
+One word per thing, in the interface, the documentation and error messages. Code may keep its own names: `inquiry` is a watch, `runner` a scan, `severity` a priority. Texts live in `i18n/<language>.json`.
+
+This page decides the English word and what it means. The word in every other language is in [packages/i18n/glossary.json](../../../packages/i18n/glossary.json), together with words never to use; the German column below repeats it. The app, the messages of the API, the website and its posts all use the same words.
+
+`agreed`: use it. `proposed`: in use today beside other words; the choice waits for a person ([gaps.md](gaps.md)). Until then follow the screen you are on, and add no third word.
+
+| English | German | Means | Not | State |
+| --- | --- | --- | --- | --- |
+| Workspace | Arbeitsbereich | the walls around sources, findings and cases | namespace, space | agreed |
+| Tenant | Mandant | the organisation that owns workspaces | organisation, account | agreed |
+| Source | Quelle | a connected system | connector, data source | agreed |
+| Scan | Scan | one pass over a source | run, runner | agreed |
+| Run | Lauf | one execution of a workflow, test or training | job, execution | agreed |
+| Asset | Asset | a table, file or page in a source | object, item, document; the list is not "Discover Assets" | agreed |
+| Finding | Befund | something a detector found | match, hit, result | agreed |
+| Priority | Priorität | how much a finding or case matters | severity, risk | agreed |
+| Detector | Detektor | a rule or model that reports findings | classifier, rule | agreed |
+| Custom detector | Custom-Detektor | a detector somebody made here | eigener Detektor | proposed, IA-9 |
+| Data Product | Datenprodukt | tables made ready for others | dataset, shared dataset | agreed, IA-9 |
+| Output port | Output-Port | one table a Data Product offers | output, endpoint | agreed |
+| Workflow | Workflow | code that builds tables | pipeline, job | agreed |
+| Case | Fall | findings and evidence under investigation | investigation | agreed |
+| Watch | Beobachtung | a saved question that keeps matching | inquiry, query, Überwachung | agreed |
+| Lead | Hinweis | something a case suggests looking at | suggestion | agreed |
+| Evidence | Beweismittel | what supports or weakens a hypothesis | proof, Belege | agreed, IA-9 |
+| Term | Begriff | a word with an agreed meaning | tag, label | agreed |
+| Concept / Entity | Konzept / Entität | the two kinds of term: an idea, or one real thing | – | agreed |
+| Certified | Zertifiziert | an asset whose governance is complete | active, approved | proposed, IA-8 |
+| Automated agent | Automatisierter Agent | an AI worker that reacts to events | autopilot, harness, bot | proposed, IA-7 |
+| Agent | Agent | the AI tool a person already uses, connected with their own MCP token | assistant, bot | proposed, IA-7 |
+| Version | Version | one saved state of a workflow, that can be put back | revision, commit, history | agreed |
+| AI chat | KI-Chat | the assistant beside a page | assistant, copilot | proposed, IA-7 |
+
+`lib/vocabulary.spec.ts` fails when a label brings back a word that was replaced. When you rename something: add the old English word to `replaced` in `glossary.json` (checked in the app, the API, the website and the posts), change its term there in all languages, and add rules that only fit the app to the spec.
+
+## A changed or new text
+
+It is not finished until every language has it: `bun run i18n sync`, then follow [packages/i18n/README.md](../../../packages/i18n/README.md). The commit hook and CI fail otherwise.
+
+## How to write a label
+
+- **Sentence case:** "Last scan", not "Last Scan". Product objects keep their capitals: Data Product.
+- **New** on the button and title that open a form. **Create** on the button that finishes it. **Add** puts something that exists into something else: "Add to case".
+- **Delete** destroys the thing. **Remove** takes it out of a list and leaves it alone. **Purge** empties a source or queue and always says of what.
+- **Activity** is who did what. **Timeline** is a case's events in time.
+- **Updated** for the last change by a person, **Last scan** for the last look at the source.
+- Menus and tabs are nouns, buttons are verbs.
+- No "Successfully", no "Please", no exclamation marks. An error says what happened and what to do.

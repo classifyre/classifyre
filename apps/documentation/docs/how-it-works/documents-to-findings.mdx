@@ -1,6 +1,6 @@
 ---
 title: From Documents to Findings
-description: How Classifyre turns a connected source into assets, and how detectors turn assets into findings with severity and confidence.
+description: How Classifyre turns a connected source into assets, and how detectors turn assets into findings with priority and confidence.
 ---
 
 # From Documents to Findings
@@ -62,13 +62,13 @@ match, on one asset. A finding carries:
 
 - **What matched** and the surrounding text, so you can judge it in context
   without digging through the original document.
-- **Severity** — how serious it would be *if it's a real issue*, from Critical
+- **Priority** — how serious it would be *if it's a real issue*, from Critical
   down to Info.
 - **Confidence** — how sure the detector is that the match is real, separate
   from how serious it would be.
 
-A high-severity, low-confidence finding deserves a quick look. A
-high-severity, high-confidence one deserves action. Findings persist across
+A high-priority, low-confidence finding deserves a quick look. A
+high-priority, high-confidence one deserves action. Findings persist across
 scans rather than piling up as duplicates — the same issue is tracked over
 time, and your decisions (marking something resolved, ignored, or a false
 positive) are always respected by later scans.

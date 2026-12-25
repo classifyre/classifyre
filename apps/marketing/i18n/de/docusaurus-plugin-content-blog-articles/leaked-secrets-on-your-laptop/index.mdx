@@ -229,19 +229,19 @@ Desktop liegt, ist nicht mehr dieser eine Schlüssel das Interessante.
 
 Sondern: **Wo noch?**
 
-## 4. Aus der Frage eine Inquiry Watch machen
+## 4. Aus der Frage eine Beobachtung machen
 
 In Classifyre heißt eine stehende Frage
-[Inquiry Watch](https://docs.classifyre.com/investigations/inquiry/)
-(Anfrage-Beobachtung): eine gespeicherte Abfrage über Ihre Befunde, die bei
-jedem neuen Scan weiter zutrifft.
+[Beobachtung](https://docs.classifyre.com/investigations/inquiry/) (Watch):
+eine gespeicherte Abfrage über Ihre Befunde, die bei jedem neuen Scan weiter
+zutrifft.
 
-Unter **Investigations** (Ermittlungen) legen Sie eine **New inquiry watch**
-an. Geben Sie ihr die Frage als Namen, *Where are secrets leaked on my
+Unter **Investigations** (Untersuchungen) legen Sie eine neue Beobachtung an
+(**New watch**). Geben Sie ihr die Frage als Namen, *Where are secrets leaked on my
 laptop?*, und wählen Sie den Detektor **Secrets**. Die Quellen lassen Sie auf
 *All sources*: Genau darum geht es.
 
-![Die Vorschau einer neuen Classifyre Inquiry Watch mit zwölf Befunden, die im Moment passen, jeweils mit Typ, Schweregrad, gefundenem Wert und Datei, alle vom Desktop](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
+![Die Vorschau einer neuen Beobachtung in Classifyre mit zwölf Befunden, die im Moment passen, jeweils mit Typ, Priorität, gefundenem Wert und Datei, alle vom Desktop](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
 
 Die Vorschau antwortet, bevor Sie etwas speichern. Auf dem gestellten Laptop:
 zwölf geleakte Secrets, allein auf dem Desktop.
@@ -251,11 +251,11 @@ beantwortet, auch für Quellen, die Sie noch gar nicht angelegt haben.
 
 ## 5. Einen Fall öffnen, der sich selbst pflegt
 
-Eine Watch braucht einen Ort, an den sie berichtet. Öffnen Sie einen
+Eine Beobachtung braucht einen Ort, an den sie berichtet. Öffnen Sie einen
 [Fall](https://docs.classifyre.com/investigations/cases/), verknüpfen Sie die
-Watch als treibende Beobachtung und schalten Sie **Keep this case topped up**
+Beobachtung damit und schalten Sie **Keep this case topped up**
 (Diesen Fall aktuell halten) ein: Spätere Scans fügen dem Fall die neuen
-Antworten der Watch dann von selbst hinzu.
+Antworten der Beobachtung dann von selbst hinzu.
 
 Scrollen Sie anschließend zu **Automatic clean-up** (Automatisches Aufräumen)
 und schalten Sie zwei Regeln ein:
@@ -277,7 +277,7 @@ seiner Zeitleiste: welcher Befund, und warum.
 ## 6. Die Hypothese aufschreiben
 
 Jeder Fall öffnet sich auf seinem Board: die Dateien als Kreise, die Befunde
-darin als kleinere Kreise in der Farbe ihres Schweregrads.
+darin als kleinere Kreise in der Farbe ihrer Priorität.
 
 Fügen Sie eine Hypothese hinzu und schreiben Sie auf, was Sie tatsächlich
 vermuten: *Secrets are leaked beyond the Desktop*, also: Es liegen auch
@@ -354,7 +354,7 @@ liegen.
   erkennbare Form. Ein vierstelliger Code allein in einer Zeile hat keine. Er
   wird gefunden, wenn die Zeile sagt, was er ist (`password:`, `secret=`), oder
   wenn Sie für Ihre eigenen Formate einen
-  [eigenen Detektor](https://docs.classifyre.com/detectors/custom-detectors/)
+  [Custom-Detektor](https://docs.classifyre.com/detectors/custom-detectors/)
   anlegen.
 - **Ein Befund ist kein Urteil.** Zeichenketten mit hoher Entropie sind
   manchmal einfach Prüfsummen. Dafür gibt es die Durchsicht auf dem Board.

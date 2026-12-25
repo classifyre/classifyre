@@ -70,12 +70,19 @@ function declarationOf(sourceType: string): QueryDeclaration | undefined {
   return queryDeclarations().get(sourceType.toUpperCase());
 }
 
-/** Source types the CLI can read: the declared ones, and Data Products. */
+/**
+ * The built-in source type of workflows (docs/prd/WF-workflows.md): one
+ * source per workflow, whose tables are its published results.
+ */
+export const WORKFLOW_SOURCE_TYPE = 'WORKFLOW';
+
+/** Source types the CLI can read: the declared ones, and the built-in ones. */
 export const QUERYABLE_SOURCE_TYPES: ReadonlySet<string> = new Set([
   ...queryDeclarations().keys(),
   // Governed Data Products (RFC-DP-001): not attached, but expanded into
   // views over their Input Ports by the API and the query worker.
   'DATA_PRODUCT',
+  WORKFLOW_SOURCE_TYPE,
 ]);
 
 /** Asset kinds the catalog lists: `table` for every source, and what types declare. */
@@ -210,6 +217,8 @@ export type TableLocation =
     }
   | { kind: 'lakehouse'; format: string; objectKey: string }
   | { kind: 'file'; format: string; objectKey: string }
+  /** A workflow's published result: its key in the result store, turned into a link per query. */
+  | { kind: 'result'; key: string }
   /** A Data Product Output Port (RFC-DP-001): expanded over its Input Ports per read. */
   | { kind: 'dataset'; datasetId: string }
   /**
@@ -257,6 +266,7 @@ export function isTableShaped(
   name: string,
 ): boolean {
   if (assetType === 'table') return true;
+  if (sourceType === WORKFLOW_SOURCE_TYPE) return assetType === 'file';
   const declaration = declarationOf(sourceType);
   if (!declaration?.assetKinds.includes(assetType)) return false;
   if (declaration.address === 'object_storage') {
@@ -545,6 +555,16 @@ export function tableAddress(
       };
     }
     return connectorAddress(schema ?? 'main', table, metadata);
+  }
+  if (sourceType === WORKFLOW_SOURCE_TYPE) {
+    // Which file it is depends on the run readers see, so the catalog puts
+    // the location in (workflow-results.ts).
+    return {
+      schema: 'main',
+      table: text(metadata.object_key) ?? tableName,
+      location: null,
+      reason: 'The workflow has not published this result yet.',
+    };
   }
   if (sourceType === DATA_PRODUCT_SOURCE_TYPE) {
     const portId =

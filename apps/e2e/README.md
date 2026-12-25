@@ -16,7 +16,15 @@ image, on OpenShift (MicroShift inside the runner,
    is refused a file read. The viewer sees the table locked until their group
    gets the Data reader role on that one table, then queries it from the
    asset's Data tab, and cannot export it.
-6. Where the SQL gateway has a public address (`SMOKE_PSQL` is set), `psql`
+6. A workflow, made on its page, builds a table out of `orders.csv`; once its
+   check is over the admin queries it. Without object storage it is only tested.
+7. Where a Spark is present (`SMOKE_SPARK_*` is set: the dev stack's
+   `development/spark-connect`), it is added as a source. A wrong token fails
+   its connection test, the right one passes. A workflow chosen to run on it
+   gets the customers with their addresses masked and writes a table, which the
+   page of the Spark source lists together with where it came from. Somebody
+   who may write workflows but was not given that source is refused.
+8. Where the SQL gateway has a public address (`SMOKE_PSQL` is set), `psql`
    signs in with the command copied from the "Connect a tool" dialog and
    counts the rows.
 

@@ -7,6 +7,7 @@ import {
   resolveSourceCatalogMeta,
   type SourceCatalogEntry,
 } from "@workspace/ui/lib/source-catalog";
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 
 const conceptLinks = [
@@ -59,7 +60,11 @@ export function SourcesOverview() {
   const baseUrl = useBaseUrl("/");
   const normalizedBase = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 
-  const totalExamples = sources.reduce(
+  // A source that runs code is in the catalog, but is not a connector.
+  const connectors = sources.filter(
+    (source) => !isEngineSourceType(source.sourceType),
+  );
+  const totalExamples = connectors.reduce(
     (sum, source) => sum + source.examples.length,
     0,
   );
@@ -82,7 +87,7 @@ export function SourcesOverview() {
     <div className="space-y-8">
       <header id="sources-overview" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap gap-2 text-xs">
-          <Badge variant="outline">{sources.length} source types</Badge>
+          <Badge variant="outline">{connectors.length} source types</Badge>
           <Badge variant="outline">{totalExamples} examples</Badge>
         </div>
         <p className="max-w-3xl leading-7 text-muted-foreground">

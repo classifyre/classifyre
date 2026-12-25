@@ -1,0 +1,108 @@
+# The upgrade test of the chart (scripts/chart-upgrade-smoke.sh): one set of
+# values for the released chart and for the one that replaces it, as a customer
+# has. No image is named here, each chart brings its own.
+#
+# Small requests: everything runs on one CI machine.
+
+api:
+  env:
+    MAX_CONCURRENT_RUNNERS: "1"
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
+
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+  localFolders:
+    - name: smoke
+      mountPath: /mnt/corpora/smoke
+      configMap:
+        name: classifyre-smoke-fixture
+        optional: true
+
+  cliJobs:
+    runnerLogs:
+      accessModes:
+        - ReadWriteOnce
+    uvCache:
+      enabled: false
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+        ephemeral-storage: 2Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+        ephemeral-storage: 6Gi
+
+frontend:
+  autoscaling:
+    minReplicas: 1
+    maxReplicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  service:
+    type: ClusterIP
+    port: 3100
+
+ingress:
+  enabled: false
+
+postgres:
+  mode: embedded
+  embedded:
+    persistence:
+      accessModes:
+        - ReadWriteOnce
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+worker:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+objectStorage:
+  enabled: false
+
+iam:
+  appUrl: http://localhost:3100
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+queryWorker:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  networkPolicy:
+    clusterCidrs:
+      - 10.42.0.0/16
+      - 10.43.0.0/16
+
+sqlGateway:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  catalog:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi

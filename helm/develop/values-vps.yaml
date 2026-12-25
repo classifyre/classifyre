@@ -27,6 +27,9 @@ api:
     # 4Gi Postgres reservations) leave no room for any job and every scan
     # sits Pending. That is what happened on 2026-09-10.
     MAX_CONCURRENT_RUNNERS: "1"
+    # One 4Gi workflow job at a time, for the same reason.
+    MAX_CONCURRENT_WORKFLOWS: "1"
+    MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE: "0"
     # Backpressure strategy (see chart values `api.maxOldSpaceSizeMb`):
     #   * Heap guard: left at the chart default (85% of the JS heap cap). Now
     #     that the heap is raised to 1536 MB inside a 2Gi pod, the guard sheds
@@ -108,6 +111,9 @@ ingress:
 postgres:
   mode: embedded
   embedded:
+    image:
+      tag: "main"
+      pullPolicy: Always
     existingSecret: classifyre-postgres-password
     persistence:
       accessModes:
@@ -187,6 +193,9 @@ sqlGateway:
       cpu: 50m
       memory: 256Mi
   catalog:
+    image:
+      tag: "main"
+      pullPolicy: Always
     resources:
       requests:
         cpu: 50m

@@ -115,7 +115,8 @@ export const AuditEventDtoChannelEnum = {
     Rest: 'rest',
     Mcp: 'mcp',
     Sql: 'sql',
-    Agent: 'agent'
+    Agent: 'agent',
+    Workflow: 'workflow'
 } as const;
 export type AuditEventDtoChannelEnum = typeof AuditEventDtoChannelEnum[keyof typeof AuditEventDtoChannelEnum];
 

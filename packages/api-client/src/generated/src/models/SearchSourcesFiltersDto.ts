@@ -37,6 +37,12 @@ export interface SearchSourcesFiltersDto {
      * @memberof SearchSourcesFiltersDto
      */
     status?: Array<SearchSourcesFiltersDtoStatusEnum>;
+    /**
+     * Only sources that are scanned: the ones a bulk update or a bulk run applies to. Leaves out sources that only run code (Spark).
+     * @type {boolean}
+     * @memberof SearchSourcesFiltersDto
+     */
+    scanned?: boolean;
 }
 
 
@@ -93,7 +99,9 @@ export const SearchSourcesFiltersDtoTypeEnum = {
     Dynamics365: 'DYNAMICS_365',
     Attio: 'ATTIO',
     DeltaSharing: 'DELTA_SHARING',
-    DataProduct: 'DATA_PRODUCT'
+    SparkConnect: 'SPARK_CONNECT',
+    DataProduct: 'DATA_PRODUCT',
+    Workflow: 'WORKFLOW'
 } as const;
 export type SearchSourcesFiltersDtoTypeEnum = typeof SearchSourcesFiltersDtoTypeEnum[keyof typeof SearchSourcesFiltersDtoTypeEnum];
 
@@ -131,6 +139,7 @@ export function SearchSourcesFiltersDtoFromJSONTyped(json: any, ignoreDiscrimina
         'search': json['search'] == null ? undefined : json['search'],
         'type': json['type'] == null ? undefined : json['type'],
         'status': json['status'] == null ? undefined : json['status'],
+        'scanned': json['scanned'] == null ? undefined : json['scanned'],
     };
 }
 
@@ -148,6 +157,7 @@ export function SearchSourcesFiltersDtoToJSONTyped(value?: SearchSourcesFiltersD
         'search': value['search'],
         'type': value['type'],
         'status': value['status'],
+        'scanned': value['scanned'],
     };
 }
 

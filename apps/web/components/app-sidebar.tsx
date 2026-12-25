@@ -34,10 +34,10 @@ import {
   FlaskConical,
   Briefcase,
   BookOpen,
-  ScanSearch,
   ArrowLeft,
   Package,
   TerminalSquare,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -47,6 +47,8 @@ type NavItem = {
   icon: LucideIcon;
   /** What the page needs; entries without one are always offered. */
   capability?: string;
+  /** Another address whose pages belong to this entry. */
+  includes?: string;
 };
 type NavGroup = { labelKey: TranslationKey; items: NavItem[] };
 
@@ -104,6 +106,14 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/sources",
         icon: Database,
         capability: "source.view",
+        // A scan's page: the list of scans is a tab of the sources.
+        includes: "/scans",
+      },
+      {
+        titleKey: "nav.workflows",
+        href: "/workflows",
+        icon: Workflow,
+        capability: "workflow.view",
       },
       {
         titleKey: "nav.detectors",
@@ -116,12 +126,6 @@ const NAV_GROUPS: NavGroup[] = [
         href: "/glossary",
         icon: BookOpen,
         capability: "glossary.view",
-      },
-      {
-        titleKey: "nav.scans",
-        href: "/scans",
-        icon: ScanSearch,
-        capability: "source.view",
       },
     ],
   },
@@ -238,7 +242,11 @@ export function AppSidebar() {
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         asChild
-                        isActive={isActivePath(item.href)}
+                        isActive={
+                          isActivePath(item.href) ||
+                          (item.includes !== undefined &&
+                            isActivePath(item.includes))
+                        }
                         tooltip={title}
                       >
                         <Link href={nsHref(item.href)}>

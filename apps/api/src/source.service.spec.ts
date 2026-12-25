@@ -44,6 +44,7 @@ describe('SourceService', () => {
         findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
       },
+      workflow: { findMany: jest.fn().mockResolvedValue([]) },
       $executeRaw: jest.fn().mockResolvedValue(0),
       $transaction: jest.fn(),
       ...prismaOverrides,
@@ -388,6 +389,19 @@ describe('SourceService', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
+    it('refuses to delete a Spark source workflows run on, and names them', async () => {
+      const { service } = createService({
+        workflow: {
+          findMany: jest
+            .fn()
+            .mockResolvedValue([{ name: 'Revenue' }, { name: 'Totals' }]),
+        },
+      });
+      await expect(service.assertSourceDeletable('source-1')).rejects.toThrow(
+        'Workflows run on this source: Revenue, Totals.',
+      );
+    });
+
     it('refuses to delete a source with owned assets', async () => {
       const assetCount = jest.fn().mockResolvedValue(2);
       const { service, prisma } = createService({
@@ -494,7 +508,9 @@ describe('SourceService', () => {
 
       expect(groupBy).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { type: { not: 'DATA_PRODUCT' } },
+          where: {
+            type: { notIn: ['DATA_PRODUCT', 'WORKFLOW', 'SPARK_CONNECT'] },
+          },
         }),
       );
       expect(response.totals).toMatchObject({
@@ -503,6 +519,55 @@ describe('SourceService', () => {
         errors: 0,
         running: 1,
       });
+    });
+  });
+
+  describe('searchSources with a source that runs code', () => {
+    it('lists it with its address, and counts what can be scanned apart', async () => {
+      const count = jest.fn().mockResolvedValue(0);
+      const { service } = createService({
+        source: {
+          findMany: jest.fn().mockResolvedValue([
+            {
+              id: 'src-2',
+              name: 'Analytics',
+              type: 'SPARK_CONNECT',
+              runners: [],
+              config: {
+                required: {
+                  address: 'spark.example.test:443',
+                  spark_version: '4.0',
+                },
+                masked: { token: 'enc:1' },
+              },
+            },
+          ]),
+          count,
+          groupBy: jest.fn().mockResolvedValue([]),
+        },
+      });
+
+      const response = await service.searchSources({
+        filters: { scanned: true },
+      });
+
+      expect(response.items[0].engineConnection).toEqual({
+        address: 'spark.example.test:443',
+        version: '4.0',
+      });
+      expect(JSON.stringify(response)).not.toContain('enc:1');
+      const scanned = {
+        type: { notIn: ['DATA_PRODUCT', 'WORKFLOW', 'SPARK_CONNECT'] },
+      };
+      expect(count.mock.calls.map(([args]) => args.where)).toEqual([
+        { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] }, AND: [scanned] },
+        {
+          AND: [
+            { type: { notIn: ['DATA_PRODUCT', 'WORKFLOW'] }, AND: [scanned] },
+            scanned,
+          ],
+        },
+      ]);
     });
   });
 

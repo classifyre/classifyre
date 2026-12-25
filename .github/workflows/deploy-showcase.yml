@@ -1,14 +1,23 @@
 name: Deploy Showcase
 
-# Puts an image tag on the showcase (https://showcase.classifyre.com, namespace
-# `classifyre`) by hand. A release does this itself (release.yml); branches get
-# a namespace of their own (preview.yml).
+# Puts a release on the showcase (https://showcase.classifyre.com, namespace
+# `classifyre`), with the chart of that same release. Every release calls it
+# (release.yml); by hand it repeats that, or goes back to an older version.
+# Branches get a namespace of their own (preview.yml).
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      KUBECONFIG:
+        required: true
   workflow_dispatch:
     inputs:
-      image_tag:
-        description: "Docker image tag to deploy (a released version, e.g. 0.10.6)"
+      version:
+        description: "Released version to deploy, e.g. 1.2.0"
         required: true
         type: string
 
@@ -20,75 +29,63 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-  HELM_RELEASE_NAME: classifyre
-  HELM_NAMESPACE: classifyre
-  IMAGE_TAG: ${{ inputs.image_tag }}
+  RELEASE: classifyre
+  NS: classifyre
+  VERSION: ${{ inputs.version }}
 
 jobs:
   deploy:
-    name: Deploy ${{ inputs.image_tag }} → showcase
+    name: Deploy ${{ inputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Only a released version
+        run: |
+          [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a released version: ${VERSION}"; exit 1; }
+
+      - name: Checkout the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
 
       - name: Connect to the VPS
         uses: ./.github/actions/vps-access
         with:
           kubeconfig: ${{ secrets.KUBECONFIG }}
 
-      - name: Clear pending Helm operation
+      # A deployment that was cut off leaves its revision pending, and Helm
+      # refuses every later one.
+      - name: Clear a pending Helm operation
         run: |
           set -euo pipefail
-
-          history_json="$(helm history "${HELM_RELEASE_NAME}" -n "${HELM_NAMESPACE}" -o json 2>/dev/null || true)"
-          if [[ -z "${history_json}" || "${history_json}" == "[]" ]]; then
-            echo "No existing Helm release state to clear."
-            exit 0
+          last="$(helm history "${RELEASE}" -n "${NS}" -o json 2>/dev/null | jq -r '.[-1] | "\(.status) \(.revision)"' || true)"
+          echo "Last revision: ${last:-none}"
+          if [[ "${last}" == pending-* ]]; then
+            kubectl -n "${NS}" delete secret "sh.helm.release.v1.${RELEASE}.v${last#* }" --ignore-not-found=true
           fi
-
-          last_status="$(jq -r '.[-1].status // empty' <<< "${history_json}")"
-          last_revision="$(jq -r '.[-1].revision // empty' <<< "${history_json}")"
-
-          if [[ "${last_status}" != pending-* ]]; then
-            echo "Helm release is not pending (${last_status:-unknown})."
-            exit 0
-          fi
-
-          if [[ -z "${last_revision}" ]]; then
-            echo "::error::Pending Helm release detected but revision could not be resolved."
-            exit 1
-          fi
-
-          echo "Deleting stale Helm release secret for pending revision ${last_revision}."
-          kubectl -n "${HELM_NAMESPACE}" delete secret "sh.helm.release.v1.${HELM_RELEASE_NAME}.v${last_revision}" --ignore-not-found=true
 
       - name: Deploy with Helm
         run: |
           set -euo pipefail
-          helm upgrade --install "${HELM_RELEASE_NAME}" ./helm/classifyre \
-            --namespace "${HELM_NAMESPACE}" \
+          helm upgrade --install "${RELEASE}" ./helm/classifyre \
+            --namespace "${NS}" \
             --create-namespace \
             -f ./helm/develop/values-vps.yaml \
-            --set api.image.tag="${IMAGE_TAG}" \
-            --set api.cliJobs.image.tag="${IMAGE_TAG}" \
-            --set frontend.image.tag="${IMAGE_TAG}" \
+            --set api.image.tag="${VERSION}" \
+            --set api.cliJobs.image.tag="${VERSION}" \
+            --set frontend.image.tag="${VERSION}" \
+            --set postgres.embedded.image.tag="${VERSION}" \
+            --set sqlGateway.catalog.image.tag="${VERSION}" \
             --wait \
             --timeout 15m
 
-      - name: Force rollouts
+      - name: Verify the deployment
         run: |
           set -euo pipefail
           for deployment in api web; do
-            kubectl -n "${HELM_NAMESPACE}" rollout restart "deployment/${HELM_RELEASE_NAME}-${deployment}"
-            kubectl -n "${HELM_NAMESPACE}" rollout status "deployment/${HELM_RELEASE_NAME}-${deployment}" --timeout=10m
+            kubectl -n "${NS}" rollout status "deployment/${RELEASE}-${deployment}" --timeout=5m
           done
-
-      - name: Show rollout status
-        run: |
-          set -euo pipefail
-          kubectl -n "${HELM_NAMESPACE}" get deploy,pods,svc
-          helm status "${HELM_RELEASE_NAME}" -n "${HELM_NAMESPACE}"
+          kubectl -n "${NS}" get deploy,pods,svc
+          helm status "${RELEASE}" -n "${NS}"

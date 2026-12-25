@@ -19,123 +19,82 @@ on:
         type: boolean
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
   DOCKER_PLATFORMS: linux/amd64,linux/arm64
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  # Scans the develop images that CI already built and verifies no fixable
-  # CRITICAL vulnerability slips into a release. Also prints an Artifact Hub
-  # preview (including unfixed CVEs across all Chart.yaml images) into the
-  # workflow summary before any version bump or publish begins.
+  # Scans the develop images CI already built: no critical vulnerability that has
+  # a fix gets into a release. Those without one are listed in the summary, as
+  # Artifact Hub will show them too.
   security-gate:
-    name: Pre-release security gate
+    name: Security gate ${{ matrix.image }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [web, api, cli, postgres, postgres-upgrade, all-in-one]
 
     steps:
       - name: Require develop branch
         run: |
-          set -euo pipefail
-          if [[ "${GITHUB_REF_NAME}" != "develop" ]]; then
-            echo "::error::Release must be triggered from the develop branch"
-            exit 1
-          fi
+          [[ "${GITHUB_REF}" == "refs/heads/develop" ]] || { echo "::error::Release must be triggered from the develop branch"; exit 1; }
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: develop
           persist-credentials: false
 
-      - name: Gate web image (fixable CRITICAL)
+      - name: Scan for critical vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/web:develop
+          image-ref: docker.io/classifyre/${{ matrix.image }}:develop
           scanners: vuln
           severity: CRITICAL
-          ignore-unfixed: true
           trivy-config: trivy.yaml
-          format: table
-          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
+          timeout: '15m'
+          format: json
+          output: criticals.json
 
-      - name: Gate api image (fixable CRITICAL)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/api:develop
-          scanners: vuln
-          severity: CRITICAL
-          ignore-unfixed: true
-          trivy-config: trivy.yaml
-          format: table
-          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
-
-      - name: Gate cli image (fixable CRITICAL)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/cli:develop
-          scanners: vuln
-          severity: CRITICAL
-          ignore-unfixed: true
-          trivy-config: trivy.yaml
-          format: table
-          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
-
-      - name: Gate all-in-one image (fixable CRITICAL)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          image-ref: docker.io/${{ secrets.DOCKER_USERNAME }}/all-in-one:develop
-          scanners: vuln
-          severity: CRITICAL
-          ignore-unfixed: true
-          trivy-config: trivy.yaml
-          format: table
-          exit-code: ${{ inputs.allow_critical_cves && '0' || '1' }}
-
-      # Non-blocking preview of what Artifact Hub's raw Trivy scan (which shows
-      # unfixed OS CVEs too) will report for the images in helm/classifyre/Chart.yaml.
-      - name: Artifact Hub critical preview
-        if: always()
+      - name: Judge them
         env:
-          DOCKER_NAMESPACE: ${{ secrets.DOCKER_USERNAME }}
+          IMAGE: ${{ matrix.image }}
+          ALLOWED: ${{ inputs.allow_critical_cves }}
         run: |
           set -euo pipefail
-          command -v trivy >/dev/null || exit 0
+          rows="$(jq -r '.Results[]?.Vulnerabilities[]? | "| \(.VulnerabilityID) | `\(.PkgName)` | `\(.InstalledVersion)` | \(.FixedVersion // "" | if . == "" then "none yet" else "`\(.)`" end) |"' criticals.json | sort -u)"
+          fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' criticals.json)"
           {
-            echo "### Artifact Hub CRITICAL Preview (includes unfixed OS CVEs)"
-            echo ""
-            echo "| Image | Fixable CRITICAL | Unfixed CRITICAL | Total CRITICAL |"
-            echo "| :--- | :---: | :---: | :---: |"
-          } >> "${GITHUB_STEP_SUMMARY}"
-
-          images="$(
-            awk '/image:/ {print $2}' helm/classifyre/Chart.yaml \
-              | sed "s|docker.io/classifyre/\([^:]*\):.*|docker.io/${DOCKER_NAMESPACE}/\1:develop|"
-          )"
-          for img in ${images}; do
-            out="$(trivy image --scanners vuln --severity CRITICAL --quiet --format json "${img}" || true)"
-            # Not "${out:-{}}": bash closes the expansion at the first "}" and
-            # appends the second one to real JSON output.
-            if [ -z "${out}" ]; then out='{}'; fi
-            fixable="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length' <<< "${out}" || echo 0)"
-            unfixed="$(jq '[.Results[]?.Vulnerabilities[]? | select((.FixedVersion // "") == "")] | length' <<< "${out}" || echo 0)"
-            total=$((fixable + unfixed))
-            echo "| \`${img}\` | ${fixable} | ${unfixed} | ${total} |" >> "${GITHUB_STEP_SUMMARY}"
-          done
+            echo "### ${IMAGE}"
+            if [[ -z "${rows}" ]]; then
+              echo "No critical vulnerabilities."
+            else
+              printf '| Critical | Package | Installed | Fixed in |\n| :--- | :--- | :--- | :--- |\n%s\n' "${rows}"
+            fi
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+          if (( fixable > 0 )); then
+            if [[ "${ALLOWED}" == "true" ]]; then
+              echo "::warning::${fixable} critical vulnerabilities with a fix, released anyway (allow_critical_cves)"
+            else
+              echo "::error::${fixable} critical vulnerabilities in ${IMAGE} have a fix"
+              exit 1
+            fi
+          fi
 
   release:
     name: Release From Develop
     needs: security-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      actions: read # did CI pass
+      contents: write # push main and the tag, create the release
 
     # What the two jobs after this one need. `released_tag` is set only once
     # the tag is on origin.
@@ -152,22 +111,14 @@ jobs:
       REPO: ${{ github.repository }}
 
     steps:
-      # ── 1. Validate branch ─────────────────────────────────────────────
-      - name: Require develop branch
-        run: |
-          set -euo pipefail
-          if [[ "${GITHUB_REF_NAME}" != "develop" ]]; then
-            echo "::error::Release must be triggered from the develop branch"
-            exit 1
-          fi
-
-      # ── 2. Checkout with FULL history of ALL branches ──────────────────
+      # ── 1. Checkout with FULL history of ALL branches ──────────────────
       - name: Checkout develop (full history)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: develop
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: true # it pushes
 
       - name: Fetch all remote branches
         run: |
@@ -179,7 +130,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      # ── 3. Validate versions ───────────────────────────────────────────
+      # ── 2. Validate versions ───────────────────────────────────────────
       - name: Validate develop is SNAPSHOT and main version is lower
         id: versions
         env:
@@ -307,7 +258,7 @@ jobs:
           echo "  Release version:  ${version} (tag: ${tag})"
           echo "  Next SNAPSHOT:    ${next_version}-SNAPSHOT"
 
-      # ── 4. Verify CI passed on develop ─────────────────────────────────
+      # ── 3. Verify CI passed on develop ─────────────────────────────────
       - name: Verify develop CI already succeeded
         env:
           GH_TOKEN: ${{ github.token }}
@@ -333,21 +284,23 @@ jobs:
             exit 1
           fi
 
-      # ── 5. Setup tools ─────────────────────────────────────────────────
+      # ── 4. Setup tools ─────────────────────────────────────────────────
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.3.4
+          # The version CI tested with.
+          bun-version-file: package.json
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -355,12 +308,12 @@ jobs:
             packages/schemas/uv.lock
 
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
 
-      # ── 6. Set release version on develop, merge to main ───────────────
+      # ── 5. Set release version on develop, merge to main ───────────────
       - name: Apply release version on develop
         env:
           VERSION: ${{ steps.versions.outputs.version }}
@@ -409,14 +362,16 @@ jobs:
           git commit -m "chore(release): v${VERSION}"
 
       - name: Merge develop into main
+        env:
+          VERSION: ${{ steps.versions.outputs.version }}
         run: |
           set -euo pipefail
           git checkout -B main origin/main
           # -X theirs auto-resolves version file conflicts in develop's favor
           # (develop has the release version we just committed)
-          git merge develop -X theirs --no-edit -m "chore(release): merge develop for v${{ steps.versions.outputs.version }}"
+          git merge develop -X theirs --no-edit -m "chore(release): merge develop for v${VERSION}"
 
-      # ── 7. Build & publish (on main) ───────────────────────────────────
+      # ── 6. Build & publish (on main) ───────────────────────────────────
       - name: Tag the release
         env:
           TAG: ${{ steps.versions.outputs.tag }}
@@ -427,9 +382,9 @@ jobs:
 
       - name: Restore the OpenAPI generator jar
         id: openapi-jar
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: node_modules/.bun/@openapitools+openapi-generator-cli@*/node_modules/@openapitools/openapi-generator-cli/versions
+          path: ~/.cache/openapi-generator
           key: openapi-generator-jar-${{ runner.os }}-${{ hashFiles('packages/api-client/openapitools.json') }}
 
       - name: Generate code
@@ -453,7 +408,7 @@ jobs:
       # so shared runners do not hit Hugging Face HTTP 429 rate limits.
       - name: Restore cached embedding model
         id: embedding-model-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/release-artifacts/models
           key: embedding-model-${{ hashFiles('apps/api/scripts/cache-embedding-model.ts') }}
@@ -467,7 +422,7 @@ jobs:
 
       - name: Save cached embedding model
         if: steps.embedding-model-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/release-artifacts/models
           key: ${{ steps.embedding-model-cache.outputs.cache-primary-key }}
@@ -481,15 +436,15 @@ jobs:
           df -h
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64,amd64
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -511,6 +466,7 @@ jobs:
               --metadata-file "${RUNNER_TEMP}/published-${repository}.json" \
               --tag "${DOCKER_NAMESPACE}/${repository}:${VERSION}" \
               --tag "${DOCKER_NAMESPACE}/${repository}:latest" \
+              --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
               --build-context "api-dist=${RUNNER_TEMP}/release-artifacts/api-dist" \
               --build-context "codegen=${RUNNER_TEMP}/release-artifacts/codegen" \
               --build-context "web-dist=${RUNNER_TEMP}/release-artifacts/web-dist" \
@@ -519,9 +475,26 @@ jobs:
               .
           }
 
+          build_and_push_sub() {
+            local repository="$1"
+
+            docker buildx build "docker/${repository}" \
+              --file "docker/${repository}/Dockerfile" \
+              --platform "${DOCKER_PLATFORMS}" \
+              --push \
+              --metadata-file "${RUNNER_TEMP}/published-${repository}.json" \
+              --tag "${DOCKER_NAMESPACE}/${repository}:${VERSION}" \
+              --tag "${DOCKER_NAMESPACE}/${repository}:latest" \
+              --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
+              --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache" \
+              --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/${repository}:build-cache,mode=max,image-manifest=true"
+          }
+
           build_and_push "web" "web-final"
           build_and_push "api" "api-final"
           build_and_push "cli" "cli-final"
+          build_and_push_sub "postgres"
+          build_and_push_sub "postgres-upgrade"
 
       # The all-in-one image, composed from the three just pushed. Separate step
       # because it has a different Dockerfile, context and build arguments — and
@@ -541,18 +514,21 @@ jobs:
             --tag "${DOCKER_NAMESPACE}/all-in-one:latest" \
             --build-arg "BASE_TAG=${VERSION}" \
             --build-arg "IMAGE_NS=${DOCKER_NAMESPACE}" \
+            --build-arg "SECURITY_REFRESH=$(date -u +%F)" \
             --build-context "models=${RUNNER_TEMP}/release-artifacts/models" \
             --build-context "iam=${GITHUB_WORKSPACE}/helm/classifyre/files/iam" \
             --cache-from "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache" \
             --cache-to "type=registry,ref=${DOCKER_NAMESPACE}/all-in-one:build-cache,mode=max,image-manifest=true"
 
       - name: Set up Helm
-        uses: azure/setup-helm@v5
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
       - name: Log in to Docker Hub for Helm chart publish
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          echo "${{ secrets.DOCKERHUB_TOKEN }}" | helm registry login registry-1.docker.io \
-            --username "${{ secrets.DOCKER_USERNAME }}" \
+          printf '%s' "${DOCKERHUB_TOKEN}" | helm registry login registry-1.docker.io \
+            --username "${DOCKER_NAMESPACE}" \
             --password-stdin
 
       - name: Publish Helm chart to Docker Hub OCI
@@ -571,7 +547,7 @@ jobs:
           set -euo pipefail
           cd "${RUNNER_TEMP}"
           images="$(
-            for image in web api cli all-in-one; do
+            for image in web api cli postgres postgres-upgrade all-in-one; do
               jq -c --arg name "${image}" '{name: $name, digest: ."containerimage.digest"}' "published-${image}.json"
             done | jq -cs .
           )"
@@ -598,7 +574,7 @@ jobs:
           uv build
           uv publish
 
-      # ── 8. Push main + tag ─────────────────────────────────────────────
+      # ── 7. Push main + tag ─────────────────────────────────────────────
       - name: Push main and release tag
         id: push
         env:
@@ -621,13 +597,12 @@ jobs:
           cat "${RUNNER_TEMP}/release-notes.md"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ steps.versions.outputs.tag }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          generate_release_notes: false
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versions.outputs.tag }}
+        run: >-
+          gh release create "${TAG}" --verify-tag --latest
+          --title "${TAG}" --notes-file "${RUNNER_TEMP}/release-notes.md"
 
   # Its own job, run whenever the tag reached origin, even if a later step of
   # the release failed: "Re-run failed jobs" repeats just this.
@@ -636,27 +611,30 @@ jobs:
     needs: release
     if: ${{ !cancelled() && needs.release.outputs.released_tag != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       actions: write
 
     steps:
       - name: Checkout develop (full history)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: develop
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: true # it pushes
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
+          prune-cache: true # the cache is limited to 10 GB
           cache-dependency-glob: |
             apps/cli/pyproject.toml
             apps/cli/uv.lock
@@ -702,82 +680,8 @@ jobs:
   deploy:
     name: Deploy the release
     needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    env:
-      HELM_RELEASE_NAME: classifyre
-      HELM_NAMESPACE: classifyre
-      HELM_VALUES_FILE: ./helm/develop/values-vps.yaml
-
-    steps:
-      - name: Checkout the release
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.release.outputs.released_tag }}
-
-      - name: Set up Helm
-        uses: azure/setup-helm@v5
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v5
-
-      - name: Configure kubeconfig
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.kube
-          printf '%s' "${{ secrets.KUBECONFIG }}" > ~/.kube/config
-          chmod 600 ~/.kube/config
-
-      - name: Clear pending Helm operation
-        run: |
-          set -euo pipefail
-
-          history_json="$(helm history "${HELM_RELEASE_NAME}" -n "${HELM_NAMESPACE}" -o json 2>/dev/null || true)"
-          if [[ -z "${history_json}" || "${history_json}" == "[]" ]]; then
-            echo "No existing Helm release state to clear."
-            exit 0
-          fi
-
-          last_status="$(jq -r '.[-1].status // empty' <<< "${history_json}")"
-          last_revision="$(jq -r '.[-1].revision // empty' <<< "${history_json}")"
-
-          if [[ "${last_status}" != pending-* ]]; then
-            echo "Helm release is not pending (${last_status:-unknown})."
-            exit 0
-          fi
-
-          if [[ -z "${last_revision}" ]]; then
-            echo "::error::Pending Helm release detected but revision could not be resolved."
-            exit 1
-          fi
-
-          echo "Deleting stale Helm release secret for pending revision ${last_revision}."
-          kubectl -n "${HELM_NAMESPACE}" delete secret "sh.helm.release.v1.${HELM_RELEASE_NAME}.v${last_revision}" --ignore-not-found=true
-
-      - name: Deploy release with Helm
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          set -euo pipefail
-
-          helm upgrade --install "${HELM_RELEASE_NAME}" ./helm/classifyre \
-            --namespace "${HELM_NAMESPACE}" \
-            --create-namespace \
-            -f "${HELM_VALUES_FILE}" \
-            --set api.image.tag="${VERSION}" \
-            --set api.cliJobs.image.tag="${VERSION}" \
-            --set frontend.image.tag="${VERSION}" \
-            --wait \
-            --timeout 15m
-
-      - name: Verify deployment
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          kubectl -n "${HELM_NAMESPACE}" rollout status deployment/${HELM_RELEASE_NAME}-api --timeout=300s
-          kubectl -n "${HELM_NAMESPACE}" rollout status deployment/${HELM_RELEASE_NAME}-web --timeout=300s
-          kubectl -n "${HELM_NAMESPACE}" get deploy,pods,svc
-          helm status "${HELM_RELEASE_NAME}" -n "${HELM_NAMESPACE}"
+    uses: ./.github/workflows/deploy-showcase.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    secrets:
+      KUBECONFIG: ${{ secrets.KUBECONFIG }}

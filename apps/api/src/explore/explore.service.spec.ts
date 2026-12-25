@@ -3,11 +3,17 @@ import { ExploreService } from './explore.service';
 
 function harness() {
   const prisma = {
+    // No workflow runs on these sources: each shows only itself.
+    workflow: { findMany: () => Promise.resolve([]) },
     asset: {
       findMany: jest.fn(
-        ({ where }: { where: { id?: { in: string[] }; sourceId?: string } }) =>
+        ({
+          where,
+        }: {
+          where: { id?: { in: string[] }; sourceId?: { in: string[] } };
+        }) =>
           Promise.resolve(
-            (where.id?.in ?? [`${where.sourceId}-latest`])
+            (where.id?.in ?? [`${where.sourceId?.in.join()}-latest`])
               .filter((id) => id !== 'missing')
               .map((id) => ({
                 id,

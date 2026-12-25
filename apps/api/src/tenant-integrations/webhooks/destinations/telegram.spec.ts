@@ -20,7 +20,7 @@ describe('telegramText', () => {
         'Connection refused by the server.',
         '',
         '<b>Workspace:</b> Finance',
-        '<b>Severity:</b> High',
+        '<b>Priority:</b> High',
         '',
         '<a href="https://classifyre.example.com/finance/sources/src-1">Open in Classifyre</a>',
         '<i>Finance · scan.failed · 2026-12-09 14:03 UTC</i>',

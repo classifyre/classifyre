@@ -314,7 +314,7 @@ const enIncident = {
     title: "From initial alert to defensible conclusion.",
     items: [
       {
-        title: "Standing inquiries",
+        title: "Standing watches",
         body: "Saved queries (such as “PII leaving the organisation”) that automatically surface matching findings across every scan.",
         href: docs.inquiry,
       },

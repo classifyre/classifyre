@@ -17,7 +17,7 @@ keywords:
   - CRM Zeilenfilter Region
   - Salesforce SQL Join Iceberg PostgreSQL
   - Telefonnummer E-Mail Salesforce pseudonymisieren
-  - eigene Detektoren CRM Support-Notizen
+  - Custom-Detektoren CRM Support-Notizen
   - Self-Hosted CRM Data Governance
 authors:
   - classifyre
@@ -59,7 +59,7 @@ showcaseAngle: "Ihre Renewal-Liste — ohne die Telefonnummern Ihrer Kunden dari
     "Dynamische Spaltenmaskierung",
     "Zeilenfilter (Row-Level Security)",
     "Quellenübergreifendes SQL",
-    "Eigene Detektoren",
+    "Custom-Detektoren",
   ]}
   mentions={[
     {
@@ -99,10 +99,10 @@ showcaseAngle: "Ihre Renewal-Liste — ohne die Telefonnummern Ihrer Kunden dari
     "David Okafor (Customer Care)",
     "Markus Ebner (Konzern-Controlling)",
   ]}
-  proves="Spalten-Pseudonymisierung und Zeilenfilter auf einem SaaS-CRM ohne Datenkopien; eine gemeinsame SQL-Sicht über CRM, Iceberg-Lakehouse und PostgreSQL; eigene Detektoren für unternehmensspezifische Risiken."
+  proves="Spalten-Pseudonymisierung und Zeilenfilter auf einem SaaS-CRM ohne Datenkopien; eine gemeinsame SQL-Sicht über CRM, Iceberg-Lakehouse und PostgreSQL; Custom-Detektoren für unternehmensspezifische Risiken."
   quickLinks={[
     { label: "Gesteuerte Assets & Watchlist", path: "/crm-revenue-governance/assets?tab=governed" },
-    { label: "Eigene Detektoren", path: "/crm-revenue-governance/detectors" },
+    { label: "Custom-Detektoren", path: "/crm-revenue-governance/detectors" },
     { label: "Befunde in CRM-Notizen", path: "/crm-revenue-governance/findings" },
     { label: "Verbundene Quellen", path: "/crm-revenue-governance/sources" },
     { label: "Umsatz-Glossar", path: "/crm-revenue-governance/glossary" },
@@ -122,7 +122,7 @@ Dieser Live-Workspace ist diesem typischen Setup nachempfunden. Salesforce-Org, 
 Öffnen Sie [showcase.classifyre.com/crm-revenue-governance](https://showcase.classifyre.com/crm-revenue-governance) ohne Konto und prüfen Sie fünf konkrete Punkte:
 
 - **Drei echte Quellen nebeneinander:** eine Live-Salesforce-Org mit schreibgeschütztem Login neben dem Iceberg-Abrechnungs-Lakehouse und der PostgreSQL-Nutzungsdatenbank.
-- **Befunde in Salesforce-Feldern und Support-Notizen:** eingebaute Personendaten-Erkennung plus drei eigene Detektoren — **Bank-change code**, **Competitors and discounts in deal notes** und **Data owner**. Firmennamen, die fälschlich als Personennamen erkannt wurden, sind sauber als Fehlalarm (False Positive) markiert.
+- **Befunde in Salesforce-Feldern und Support-Notizen:** eingebaute Personendaten-Erkennung plus drei Custom-Detektoren — **Bank-change code**, **Competitors and discounts in deal notes** und **Data owner**. Firmennamen, die fälschlich als Personennamen erkannt wurden, sind sauber als Fehlalarm (False Positive) markiert.
 - **Derselbe Account aus Sicht zweier Rollen:** Bei einer Abfrage auf `Customer_Ref__c = 'QM-1001'` sieht Nina Vogel (Sales West) ihre West-Accounts mit E-Mail und Telefon, während David Okafor (Customer Care) die E-Mail deterministisch gehasht und die Telefonnummer als `••••0112` sieht.
 - **Der zertifizierte geteilte Datensatz `Renewal risk: 90-day watchlist`** (inzwischen ersetzt durch [Data Products](/de/data-products/) – siehe die [Data-Products-Dokumentation](https://docs.classifyre.com/data-products/)): live über alle drei Systeme verknüpft und abgesichert durch Qualitätsregeln (jede Verlängerung genau einmal, Watchlist nie leer).
 - **Die ursprüngliche Datenanfrage** (inzwischen ersetzt durch [Data-Product-Vorschläge](https://docs.classifyre.com/data-products/creating-and-proposing/)) **und das Umsatz-Glossar:** wer die Watchlist angefordert hat und wie die Kennzahlen definiert sind.
@@ -130,7 +130,7 @@ Dieser Live-Workspace ist diesem typischen Setup nachempfunden. Salesforce-Org, 
 <WorkspaceScreen
   locale="de"
   src="/blog/assets/showcase/screens/crm-revenue-governance-assets.webp"
-  alt="Ansicht Discover Assets im Workspace Salesforce CRM Governance mit 11 gesteuerten Assets, 7 zertifizierten Assets, einem geteilten Datensatz und SQL-Lesezugriffen auf Account, Case, Opportunity, Rechnungen und renewal_risk_90_day_watchlist"
+  alt="Ansicht „Assets“ im Workspace Salesforce CRM Governance mit 11 gesteuerten Assets, 7 zertifizierten Assets, einem geteilten Datensatz und SQL-Lesezugriffen auf Account, Case, Opportunity, Rechnungen und renewal_risk_90_day_watchlist"
   caption="Gesteuerte Assets und SQL-Leseprotokoll im Workspace Salesforce CRM Governance: Salesforce-Objekte, Iceberg-Tabellen, PostgreSQL-Nutzungsdaten und die 90-Tage-Watchlist unter einem gemeinsamen Regelwerk."
   livePath="/crm-revenue-governance/assets?tab=governed"
 />
@@ -173,7 +173,7 @@ Dabei gelten bei jeder Abfrage — auch aus Power BI oder Excel — zwei technis
   locale="de"
   src="/blog/assets/showcase/screens/crm-revenue-governance-detectors.webp"
   alt="Seite Custom Detectors im Workspace Salesforce CRM Governance mit unternehmensspezifischen Detektoren für Bankänderungs-Codes, Wettbewerber und Rabatte in Deal-Notizen sowie Data Owner"
-  caption="Eigene Detektoren erkennen fachspezifische Risiken in CRM-Feldern und Support-Notizen — etwa interne Bankänderungs-Codes und Rabattabsprachen — direkt neben der Erkennung personenbezogener Daten."
+  caption="Custom-Detektoren erkennen fachspezifische Risiken in CRM-Feldern und Support-Notizen — etwa interne Bankänderungs-Codes und Rabattabsprachen — direkt neben der Erkennung personenbezogener Daten."
   livePath="/crm-revenue-governance/detectors"
 />
 

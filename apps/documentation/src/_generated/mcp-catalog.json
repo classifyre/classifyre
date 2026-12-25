@@ -1,6 +1,323 @@
 {
   "groups": [
     {
+      "id": "workflows",
+      "title": "Workflows",
+      "description": "Read, write, test and run workflows: Python notebooks that read governed tables and build new ones. Agents change and run only workflows whose owner switched it on.",
+      "operations": [
+        "Write the code and its inputs and outputs",
+        "Test it, read the error, correct it and test again",
+        "See every version and put one back"
+      ],
+      "tools": [
+        {
+          "name": "get_workflow_guide",
+          "title": "Get Workflow Guide",
+          "description": "Read this once before you write or change a workflow: how to work on one, its rules, and every function its Python code can call.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
+          "name": "list_workflows",
+          "title": "List Workflows",
+          "description": "The workflows of the workspace: Python notebooks that read governed tables and build new ones, with what they build and how their last run ended.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": []
+        },
+        {
+          "name": "get_workflow",
+          "title": "Get Workflow",
+          "description": "One workflow as it is now: its cells, its inputs with their columns and masks, outputs, packages, the names of its variables and secrets, and the revision to give update_workflow.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "list_workflow_runs",
+          "title": "List Workflow Runs",
+          "description": "The last 20 runs of a workflow, newest first. No tests.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "get_workflow_run",
+          "title": "Get Workflow Run",
+          "description": "How a run or test is going or ended: status, error, what each cell printed and what it wrote. With waitSeconds it waits for the end.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "runId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the run",
+              "format": "uuid"
+            },
+            {
+              "name": "waitSeconds",
+              "type": "integer",
+              "required": false,
+              "description": "How long to wait for it to end (at most 45, the default when it starts). Starting takes up to a minute."
+            }
+          ]
+        },
+        {
+          "name": "list_workflow_versions",
+          "title": "List Workflow Versions",
+          "description": "The last 50 saved versions of a workflow, newest first: who saved each, when, what changed and the note.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "get_workflow_version",
+          "title": "Get Workflow Version",
+          "description": "The complete workflow as it was at one version, and as it was at the version before, to compare.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": true,
+              "description": "Its revision"
+            }
+          ]
+        },
+        {
+          "name": "create_workflow",
+          "title": "Create Workflow",
+          "description": "Create an empty workflow that belongs to the person you act for. Then fill it with update_workflow. Read get_workflow_guide first.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "update_workflow",
+          "title": "Update Workflow",
+          "description": "Change a workflow and save it as a new version. Give only what changes, but give each list whole: cells in their order (only the id for one that stays as it is), all inputs, all outputs, all packages. Names are checked against the code and the tables first; when something is wrong nothing is saved and you are told what. The person sees the change on their page at once.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "required": true,
+              "description": "The revision you read; refused when it moved since"
+            },
+            {
+              "name": "note",
+              "type": "string",
+              "required": true,
+              "description": "What you changed and why, in one sentence. It is shown in the version list."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "cells",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "inputs",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "outputs",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "packages",
+              "type": "string[]",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "test_workflow",
+          "title": "Test Workflow",
+          "description": "Run the saved workflow with at most 1,000 rows per input and store nothing. Answers with the error or with the columns and rows it would have written, and what each cell printed. With cellId it runs only up to that cell. The code is real: it can call outside services.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "cellId",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "waitSeconds",
+              "type": "integer",
+              "required": false,
+              "description": "How long to wait for it to end (at most 45, the default when it starts). Starting takes up to a minute."
+            }
+          ]
+        },
+        {
+          "name": "run_workflow",
+          "title": "Run Workflow",
+          "description": "Run the saved workflow on all rows, check its results for personal data and publish them, replacing the last result for everyone who reads it. Test it first, and only run it when the person wants the result.",
+          "readOnly": false,
+          "destructive": true,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "waitSeconds",
+              "type": "integer",
+              "required": false,
+              "description": "How long to wait for it to end (at most 45, the default when it starts). Starting takes up to a minute."
+            }
+          ]
+        },
+        {
+          "name": "cancel_workflow_run",
+          "title": "Cancel Workflow Run",
+          "description": "Stop a run or test that is going on.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "runId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the run",
+              "format": "uuid"
+            }
+          ]
+        },
+        {
+          "name": "restore_workflow_version",
+          "title": "Restore Workflow Version",
+          "description": "Put an earlier version back, saved as a new version, so nothing is lost. Its variables, secrets and schedule stay as they are now.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": false,
+          "parameters": [
+            {
+              "name": "workflowId",
+              "type": "string",
+              "required": true,
+              "description": "Id of the workflow",
+              "format": "uuid"
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": true,
+              "description": "The version to put back"
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "required": true,
+              "description": "The revision it is at now"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "sources",
       "title": "Sources",
       "description": "Create, validate, update, delete, inspect, and run ingestion sources.",
@@ -2633,8 +2950,8 @@
     },
     {
       "id": "inquiries",
-      "title": "Inquiries",
-      "description": "Create and manage saved questions — standing finding queries that surface new matches over time.",
+      "title": "Watches",
+      "description": "Create and manage watches — standing finding queries that surface new matches over time.",
       "operations": [
         "Preview matcher configs before saving a question",
         "List findings currently matching a saved question",
@@ -2644,7 +2961,7 @@
       "tools": [
         {
           "name": "list_inquiries",
-          "title": "List Inquiries",
+          "title": "List Watches",
           "description": "List saved questions (standing finding queries) with pagination and filters.",
           "readOnly": true,
           "destructive": false,
@@ -2684,7 +3001,7 @@
         },
         {
           "name": "get_inquiry",
-          "title": "Get Inquiry",
+          "title": "Get Watch",
           "description": "Fetch a single saved question by ID.",
           "readOnly": true,
           "destructive": false,
@@ -2700,7 +3017,7 @@
         },
         {
           "name": "create_inquiry",
-          "title": "Create Inquiry",
+          "title": "Create Watch",
           "description": "Create a saved question (a standing finding query). Matches are computed immediately.",
           "readOnly": false,
           "destructive": false,
@@ -2777,7 +3094,7 @@
         },
         {
           "name": "update_inquiry",
-          "title": "Update Inquiry",
+          "title": "Update Watch",
           "description": "Update a saved question. Matches are recomputed if any matcher field is provided.",
           "readOnly": false,
           "destructive": false,
@@ -2869,7 +3186,7 @@
         },
         {
           "name": "delete_inquiry",
-          "title": "Delete Inquiry",
+          "title": "Delete Watch",
           "description": "Delete a saved question.",
           "readOnly": false,
           "destructive": true,
@@ -2885,7 +3202,7 @@
         },
         {
           "name": "list_inquiry_matches",
-          "title": "List Inquiry Matches",
+          "title": "List Watch Matches",
           "description": "Findings currently matching a saved question (live query, never persisted). NEW means the latest completed run of the finding's source created it; GONE means that run retired it, so it answers the question but no longer exists. Defaults to NEW and ONGOING — ask for GONE by name.",
           "readOnly": true,
           "destructive": false,
@@ -2943,7 +3260,7 @@
         },
         {
           "name": "get_inquiry_timeline",
-          "title": "Get Inquiry Timeline",
+          "title": "Get Watch Timeline",
           "description": "A saved question's own history: matcher changes, and what each run landed or retired. The durable record — a match's NEW state is live and expires the next time its source runs, but the run that produced it stays here.",
           "readOnly": true,
           "destructive": false,
@@ -2969,7 +3286,7 @@
         },
         {
           "name": "rematch_inquiry",
-          "title": "Rematch Inquiry",
+          "title": "Rematch Watch",
           "description": "Recompute the persisted match count for a saved question on demand.",
           "readOnly": false,
           "destructive": false,
@@ -2985,7 +3302,7 @@
         },
         {
           "name": "preview_inquiry_matchers",
-          "title": "Preview Inquiry Matchers",
+          "title": "Preview Watch Matchers",
           "description": "Preview what a matcher configuration currently selects, before saving a question.",
           "readOnly": true,
           "destructive": false,
@@ -3052,7 +3369,7 @@
         },
         {
           "name": "get_inquiry_match_options",
-          "title": "Get Inquiry Match Options",
+          "title": "Get Watch Match Options",
           "description": "Filter options for building a question: sources, custom detectors, and distinct finding types.",
           "readOnly": true,
           "destructive": false,
@@ -3416,7 +3733,7 @@
         },
         {
           "name": "pull_case_from_inquiry",
-          "title": "Pull Case From Inquiry",
+          "title": "Pull Case From Watch",
           "description": "Pull a linked question's current matches into the case as evidence and findings.",
           "readOnly": false,
           "destructive": false,
@@ -3443,7 +3760,7 @@
         },
         {
           "name": "link_case_inquiries",
-          "title": "Link Case Inquiries",
+          "title": "Link Case Watches",
           "description": "Link additional questions to a case. Already-linked ones are ignored. Ids also named in autoPullInquiryIds will pull their new matches into the case by themselves as later scans land them.",
           "readOnly": false,
           "destructive": false,

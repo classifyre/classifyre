@@ -40,6 +40,20 @@ import { AgentsService } from './agents/agents.service';
 import { AgentExecutorService } from './agents/agent-executor.service';
 import { AgentTriggerConsumer } from './agents/agent-trigger.consumer';
 import { AgentsWorker } from './agents/agents.worker';
+import { WorkflowAgentService } from './workflows/workflow-agent.service';
+import { WorkflowChatService } from './workflows/workflow-chat.service';
+import { WorkflowIdentityService } from './workflows/workflow-identity.service';
+import { WorkflowResultsModule } from './workflows/workflow-result.store';
+import { WorkflowPublisher } from './workflows/workflow-publisher.service';
+import { WorkflowEnginesService } from './workflows/workflow-engines.service';
+import { WorkflowScanService } from './workflows/workflow-scan.service';
+import { WorkflowRunsService } from './workflows/workflow-runs.service';
+import {
+  WorkflowRunCallbackController,
+  WorkflowsController,
+} from './workflows/workflows.controller';
+import { WorkflowsService } from './workflows/workflows.service';
+import { WorkflowsWorker } from './workflows/workflows.worker';
 import { ExportModule } from './export/export.module';
 import { MaskedConfigCryptoService } from './masked-config-crypto.service';
 import { CustomDetectorFilesService } from './custom-detector-files.service';
@@ -143,6 +157,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     EventsModule,
     TenantWebhooksModule,
     NamespacePauseModule,
+    WorkflowResultsModule,
     CliRunnerModule,
     NotebookModule,
     DataQueryModule,
@@ -185,6 +200,8 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AssistantController,
     AssistantChatsController,
     AgentsController,
+    WorkflowsController,
+    WorkflowRunCallbackController,
     CasesController,
     CaseBoardController,
     CaseCleanupController,
@@ -240,6 +257,15 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AgentExecutorService,
     AgentsWorker,
     AgentsService,
+    WorkflowChatService,
+    WorkflowAgentService,
+    WorkflowIdentityService,
+    WorkflowPublisher,
+    WorkflowEnginesService,
+    WorkflowScanService,
+    WorkflowRunsService,
+    WorkflowsService,
+    WorkflowsWorker,
     CaseActivityService,
     InquiryActivityService,
     CasesService,

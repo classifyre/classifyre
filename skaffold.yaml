@@ -42,6 +42,14 @@ profiles:
             namespace: classifyre-dev
             skipBuildDependencies: true
             wait: false
+          # A small Spark behind TLS and a token, for workflows that run on
+          # Spark, as spark-connect.classifyre-dev.svc:443
+          # (development/spark-connect/README.md).
+          - name: spark-connect
+            chartPath: development/spark-connect
+            namespace: classifyre-dev
+            skipBuildDependencies: true
+            wait: false
 
     portForward:
       - resourceType: service

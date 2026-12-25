@@ -1,4 +1,4 @@
-import { parseActorRef, personOf, sqlConnectionRef } from './actor-ref';
+import { parseActorRef, personOf, sqlConnectionRef, subOf } from './actor-ref';
 import {
   asAuditChannel,
   channelOfRef,
@@ -39,6 +39,10 @@ describe('actor references', () => {
     expect(personOf('user:a')).toBe('user:a');
     expect(personOf('system:quality')).toBe('system:quality');
     expect(personOf(undefined)).toBeNull();
+    expect(subOf('user:a@mcp:t')).toBe('a');
+    expect(subOf('user:a')).toBe('a');
+    expect(subOf('system:quality')).toBeNull();
+    expect(subOf(null)).toBeNull();
   });
 
   it('turns references and stored values into channels', () => {

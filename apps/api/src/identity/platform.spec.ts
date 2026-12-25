@@ -39,7 +39,8 @@ describe('PlatformService', () => {
   let events: string[];
   let dropped: string[];
   let schemas: string[];
-  let deletedPrefixes: string[];
+  let deletedFiles: unknown[];
+  let filesStay: boolean;
 
   function service() {
     const membership = {
@@ -82,7 +83,10 @@ describe('PlatformService', () => {
         );
         return Promise.resolve(true);
       },
-      workspaceSchemas: () => Promise.resolve(schemas),
+      workspacesToDelete: () =>
+        Promise.resolve(
+          schemas.map((schemaName) => ({ id: `id-${schemaName}`, schemaName })),
+        ),
       markDeleted: (tenantId: string) => {
         tenants = tenants.map((t) =>
           t.id === tenantId ? { ...t, status: 'deleted' as const } : t,
@@ -98,14 +102,20 @@ describe('PlatformService', () => {
         return Promise.resolve();
       },
     } as unknown as TenancyService;
-    const sourceFileStorage = {
-      namespacePrefix: (schemaName: string) => `${schemaName}/`,
-      deletePrefix: (prefix: string) => {
-        deletedPrefixes.push(prefix);
+    const workspaceFiles = {
+      deleteAll: (workspace: unknown) => {
+        if (filesStay) return Promise.reject(new Error('no storage'));
+        deletedFiles.push(workspace);
         return Promise.resolve();
       },
     };
-    return new PlatformService(identity, tenancy, sourceFileStorage as never);
+    const registry = { sourceIdsOf: () => Promise.resolve(['s1']) };
+    return new PlatformService(
+      identity,
+      tenancy,
+      workspaceFiles as never,
+      registry as never,
+    );
   }
 
   beforeEach(() => {
@@ -124,7 +134,8 @@ describe('PlatformService', () => {
     events = [];
     dropped = [];
     schemas = ['ns_globex_1', 'ns_globex_2'];
-    deletedPrefixes = [];
+    deletedFiles = [];
+    filesStay = false;
   });
 
   it('lists an organization made in the identity server as a tenant', async () => {
@@ -161,10 +172,23 @@ describe('PlatformService', () => {
     await expect(
       service().deleteTenant(operator, 't-globex', 'globe'),
     ).rejects.toThrow("Type the tenant's alias");
+    // Files that stay keep the tenant, so that it can be tried again.
+    filesStay = true;
+    await expect(
+      service().deleteTenant(operator, 't-globex', 'globex'),
+    ).rejects.toThrow('no storage');
+    expect(tenants[0].status).toBe('active');
+    filesStay = false;
     await service().deleteTenant(operator, 't-globex', 'globex');
     expect(tenants[0].status).toBe('deleted');
     expect(dropped).toEqual(['t-globex']);
-    expect(deletedPrefixes).toEqual(['ns_globex_1/', 'ns_globex_2/']);
+    const both = ['ns_globex_1', 'ns_globex_2'].map((schemaName) => ({
+      id: `id-${schemaName}`,
+      schemaName,
+      sourceIds: ['s1'],
+    }));
+    // Once before the tenant goes, once for what was written meanwhile.
+    expect(deletedFiles).toEqual([...both, ...both]);
     expect(events).toEqual(['tenant.deleted']);
   });
 });

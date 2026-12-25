@@ -1,0 +1,503 @@
+{
+  "layer": {
+    "title": "Jedna warstwa między danymi a tymi, którzy ich potrzebują.",
+    "lede": "Classifyre to oprogramowanie open source do data governance, które uruchamiasz u siebie. Bazy zostają, narzędzia zostają. Classifyre staje pomiędzy.",
+    "sourcesTitle": "Dane zostają na miejscu",
+    "sourcesAll": "Wszystkie źródła: {{n}}",
+    "toolsTitle": "Narzędzia się nie zmieniają",
+    "tools": {
+      "0": {
+        "name": "Power BI, Tableau"
+      },
+      "1": {
+        "name": "Excel"
+      },
+      "2": {
+        "name": "SQL, notebooki"
+      },
+      "3": {
+        "name": "Claude, ChatGPT, Copilot"
+      }
+    },
+    "label": "Co robi Classifyre",
+    "features": {
+      "0": {
+        "name": "Znajduje dane osobowe",
+        "say": "Skanuje tabele, pliki, wiki i zgłoszenia. Oznacza imiona i nazwiska, numery IBAN, hasła i wszystko, co zdefiniujesz.",
+        "link": "Co potrafi odczytać"
+      },
+      "1": {
+        "name": "Ustala, kto co widzi",
+        "say": "Wiersze i kolumny dla każdej grupy. Grupy pochodzą z katalogu użytkowników, który już masz."
+      },
+      "2": {
+        "name": "Pakuje produkty danych",
+        "say": "Zbiory danych z właścicielem, kontraktem i wersją, w jednym katalogu, w którym można poprosić o dostęp.",
+        "link": "Produkty danych"
+      },
+      "3": {
+        "name": "Daje pracę agentom",
+        "say": "Odpowiadają na proste wnioski i naprawiają nieudane skany. Reszta trafia do ciebie."
+      },
+      "4": {
+        "name": "Pamięta, kto co czytał",
+        "say": "Osoba, tabela, narzędzie i czas. Gdy coś wycieknie, zaczynasz od faktów.",
+        "link": "Reakcja na incydenty"
+      }
+    },
+    "base": "Logowanie i grupy z Entra ID, Active Directory lub Okta",
+    "host": "Działa na twoich serwerach"
+  },
+  "chain": {
+    "title": "Prześledź drogę jednej tabeli.",
+    "sceneLabel": "Stalowa puszka na taśmie produkcyjnej. Mija trzy maszyny, które ją skanują, drukują jej reguły i pieczętują, a na końcu czytają z niej Power BI, SQL i agent AI.",
+    "label": "Stacje",
+    "play": "Odtwórz",
+    "pause": "Wstrzymaj",
+    "machines": {
+      "0": "Skan",
+      "1": "Reguły",
+      "2": "Pieczęć"
+    },
+    "screens": {
+      "bi": "Power BI",
+      "sql": "SQL",
+      "ai": "Agent AI"
+    },
+    "question": "Co się dziś zmieniło?",
+    "tables": {
+      "0": {
+        "name": "Zamówienia",
+        "source": "PostgreSQL",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "klient",
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "1": {
+            "found": "e-mail",
+            "seen": "hash"
+          },
+          "2": {
+            "key": "adres",
+            "found": "adres",
+            "seen": "zaczernione"
+          },
+          "3": {
+            "key": "kwota",
+            "seen": "jawne"
+          },
+          "4": {
+            "seen": "jawne"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "Analitycy",
+            "value": "z maskami"
+          },
+          "1": {
+            "key": "Finanse",
+            "value": "jawnie"
+          },
+          "2": {
+            "key": "Agenci AI",
+            "value": "jak osoba, która pyta"
+          },
+          "3": {
+            "key": "Pozostali",
+            "value": "najpierw wniosek"
+          }
+        }
+      },
+      "1": {
+        "name": "Zgłoszenia",
+        "source": "Salesforce",
+        "owner": "Jonas Berg",
+        "columns": {
+          "0": {
+            "key": "kontakt",
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "1": {
+            "key": "telefon",
+            "found": "telefon",
+            "seen": "ostatnie cztery"
+          },
+          "2": {
+            "key": "wiadomosc",
+            "found": "numer karty",
+            "seen": "numer wycięty"
+          },
+          "3": {
+            "key": "produkt",
+            "seen": "jawne"
+          },
+          "4": {
+            "seen": "jawne"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "Obsługa klienta",
+            "value": "jawnie"
+          },
+          "1": {
+            "key": "Analitycy",
+            "value": "z maskami"
+          },
+          "2": {
+            "key": "Agenci AI",
+            "value": "jak osoba, która pyta"
+          },
+          "3": {
+            "key": "Pozostali",
+            "value": "najpierw wniosek"
+          }
+        }
+      },
+      "2": {
+        "name": "Płace",
+        "source": "Oracle",
+        "owner": "Maria Costa",
+        "columns": {
+          "0": {
+            "key": "pracownik",
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "1": {
+            "key": "iban",
+            "found": "IBAN",
+            "seen": "ostatnie cztery"
+          },
+          "2": {
+            "key": "pesel",
+            "found": "PESEL",
+            "seen": "zablokowane"
+          },
+          "3": {
+            "key": "dzial",
+            "seen": "jawne"
+          },
+          "4": {
+            "key": "miesiac",
+            "seen": "jawne"
+          }
+        },
+        "access": {
+          "0": {
+            "key": "Kadry",
+            "value": "jawnie"
+          },
+          "1": {
+            "key": "Finanse",
+            "value": "z maskami"
+          },
+          "2": {
+            "key": "Agenci AI",
+            "value": "jak osoba, która pyta"
+          },
+          "3": {
+            "key": "Pozostali",
+            "value": "najpierw wniosek"
+          }
+        }
+      }
+    },
+    "others": {
+      "0": {
+        "name": "Dostawy",
+        "source": "Snowflake",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "kierowca",
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "1": {
+            "key": "adres",
+            "found": "adres",
+            "seen": "zaczernione"
+          },
+          "2": {
+            "key": "waga",
+            "seen": "jawne"
+          },
+          "3": {
+            "key": "trasa",
+            "seen": "jawne"
+          },
+          "4": {
+            "key": "dostarczono",
+            "seen": "jawne"
+          }
+        }
+      },
+      "1": {
+        "name": "Dane maszyn",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "maszyna",
+            "seen": "jawne"
+          },
+          "1": {
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "2": {
+            "key": "temperatura",
+            "seen": "jawne"
+          },
+          "3": {
+            "key": "blad",
+            "seen": "jawne"
+          },
+          "4": {
+            "key": "zmiana",
+            "seen": "jawne"
+          }
+        }
+      },
+      "2": {
+        "name": "Faktury",
+        "source": "SQL Server",
+        "owner": "Anna Müller",
+        "columns": {
+          "0": {
+            "key": "firma",
+            "seen": "jawne"
+          },
+          "1": {
+            "key": "kontakt",
+            "found": "osoba",
+            "seen": "zaczernione"
+          },
+          "2": {
+            "key": "iban",
+            "found": "IBAN",
+            "seen": "ostatnie cztery"
+          },
+          "3": {
+            "key": "kwota",
+            "seen": "jawne"
+          },
+          "4": {
+            "key": "termin",
+            "seen": "jawne"
+          }
+        }
+      }
+    },
+    "nothing": "nic",
+    "titles": {
+      "0": "Tabela",
+      "1": "Co jest w środku",
+      "2": "Co widzą analitycy",
+      "3": "Kto za nią odpowiada?"
+    },
+    "owner": "Właściciel",
+    "contract": "Kontrakt",
+    "tablesLabel": "Tabela na taśmie",
+    "seal": "Certyfikowany",
+    "stations": {
+      "0": {
+        "name": "Źródło",
+        "title": "Wszystko zaczyna się w twoim systemie.",
+        "say": "Classifyre czyta tabelę tam, gdzie ona jest. Nie trzeba jej najpierw przenosić do kolejnej hurtowni.",
+        "facts": {
+          "0": "Bazy danych, lakehouse’y, pliki, wiki, systemy CRM",
+          "1": "Czegoś brakuje? Dopisz to w Pythonie"
+        }
+      },
+      "1": {
+        "name": "Wykrycia",
+        "title": "Skan mówi, co jest w środku.",
+        "say": "Czyta wartości, nie tylko nazwy kolumn. Każde wykrycie ma ocenę i uzasadnienie.",
+        "facts": {
+          "0": "42 rodzaje danych osobowych, a do tego klucze i hasła",
+          "1": "Własne: wzorzec, Python lub model AI"
+        }
+      },
+      "2": {
+        "name": "Reguły",
+        "title": "Właściciel decyduje, kto co widzi.",
+        "say": "Kolumny z danymi osobowymi są maskowane już od następnego zapytania. Grupy dostają swoje wiersze na tak długo, jak zdecydujesz.",
+        "facts": {
+          "0": "Maski działają wewnątrz zapytania",
+          "1": "Dostęp może wygasać z konkretną datą"
+        }
+      },
+      "3": {
+        "name": "Produkt danych",
+        "title": "Dostaje nazwę, kontrakt i pieczęć.",
+        "say": "Jedna tabela lub kilka, połączonych w SQL albo zbudowanych w dbt. Gdy dane przestają być aktualne, pieczęć znika sama.",
+        "facts": {
+          "0": "Właściciele tabel wyrażają zgodę, zanim ktokolwiek je odczyta",
+          "1": "Nowe wersje działają obok starej"
+        }
+      },
+      "4": {
+        "name": "Użycie",
+        "title": "Wszyscy czytają z jednego adresu.",
+        "say": "Każda osoba widzi swoje wiersze i swoje maski, niezależnie od narzędzia. Agent AI widzi to samo co osoba, która zadała pytanie.",
+        "facts": {
+          "0": "Dla twoich narzędzi wygląda jak PostgreSQL",
+          "1": "Serwer MCP dla asystentów AI"
+        }
+      }
+    },
+    "spans": {
+      "0": {
+        "name": "Właściciel i kontrakt"
+      },
+      "1": {
+        "name": "Zapis każdej zmiany i każdego odczytu"
+      }
+    }
+  },
+  "agents": {
+    "title": "Claude, ChatGPT albo własny agent. Te same reguły.",
+    "lede": "Asystenci AI łączą się przez MCP, otwarty standard, który daje AI dostęp do narzędzi. Każdy działa z uprawnieniami osoby, dla której pracuje, i nie widzi ani jednego wiersza więcej.",
+    "sceneLabel": "Mały stalowy robot przy taśmie. Czyta wniosek na karcie, przybija stempel, a karta obraca się i pokazuje odpowiedź.",
+    "label": "Które AI?",
+    "who": {
+      "0": {
+        "name": "Claude",
+        "say": "Podaj mu adres i swój token, a potem pytaj zwykłymi słowami. Czyta twoje tabele z twoimi maskami."
+      },
+      "1": {
+        "name": "ChatGPT",
+        "say": "Ten sam adres, te same reguły. Tak samo łączy się Copilot, Cursor i każdy inny klient MCP."
+      },
+      "2": {
+        "name": "Własny agent",
+        "say": "Zbudujesz go w Classifyre jednym lub dwoma zdaniami. Budzi się, gdy coś się dzieje, i wykonuje rutynową pracę."
+      }
+    },
+    "prompt": "Zatwierdzaj wnioski o dane z maskami na maksymalnie 90 dni. Resztę zostaw mnie.",
+    "promptLabel": "Twoje polecenie",
+    "switchLabel": "Czy może działać sam?",
+    "on": "Tak, może działać",
+    "off": "Nie, tylko proponuje",
+    "sensitive": "{{n}} z {{all}}",
+    "asks": {
+      "summary": "Podsumuj {{t}} z tego tygodnia",
+      "summaryAnswer": "Gotowe",
+      "summaryNote": "Odczyt z uprawnieniami Leny. Tak zapisano w logu.",
+      "who": "Kto jest w tabeli {{t}}?",
+      "whoAnswer": "Nazwiska pozostają zamaskowane",
+      "whoNote": "Lena nie może ich zobaczyć, więc Claude też nie.",
+      "export": "Wyeksportuj {{t}} z wszystkimi nazwiskami",
+      "exportAnswer": "Bez nazwisk",
+      "exportNote": "Pytanie zadane AI nie omija maski.",
+      "count": "Które kolumny w tabeli {{t}} zawierają dane osobowe?",
+      "countNote": "Odpowiada na podstawie skanu i podaje powody.",
+      "request": "Lena prosi o {{t}}. Z maskami, 30 dni.",
+      "requestAnswer": "Zatwierdzone",
+      "requestNote": "Z datą końcową, w twoim imieniu, zapisane w logu.",
+      "requestHeld": "Twoja decyzja",
+      "requestHeldNote": "Agent proponuje: zatwierdzić. Klikasz ty.",
+      "clear": "Tom chce {{t}} jawnie. Bez uzasadnienia.",
+      "clearAnswer": "Twoja decyzja",
+      "clearNote": "Tak brzmi polecenie: te wnioski zostają dla ciebie.",
+      "scan": "Nocny skan się nie udał. Zły port.",
+      "scanAnswer": "Naprawione",
+      "scanNote": "Port poprawiony, połączenie sprawdzone, skan działa.",
+      "scanHeldNote": "Agent znalazł błędny port. Poprawiasz go ty."
+    },
+    "facts": {
+      "0": {
+        "title": "Twoje uprawnienia, nigdy większe",
+        "say": "Odbierz komuś rolę, a jego AI też ją straci."
+      },
+      "1": {
+        "title": "Wszystko zapisane",
+        "say": "Które AI czytało którą tabelę, dla kogo i kiedy."
+      },
+      "2": {
+        "title": "Model wybierasz ty",
+        "say": "Claude, Gemini, OpenAI albo model na twoim serwerze."
+      }
+    },
+    "link": "Jak agenci zatwierdzają rutynowe wnioski"
+  },
+  "cases": {
+    "title": "Trzy problemy, które pewnie znasz.",
+    "label": "Wybierz problem",
+    "sceneLabel": "Przedmioty na taśmie: zgłoszenie, w którym czarne płytki zasłaniają numer karty i telefonu, dwa rekordy klientów, które okazują się tą samą osobą, i szuflada z plikami, w której lampa znajduje kopie.",
+    "items": {
+      "0": {
+        "name": "Numery kart w zgłoszeniach",
+        "say": "W Salesforce ludzie wpisują wszystko. Classifyre znajduje numery w środku zdania i zasłania tylko je, więc tekst nadal się przydaje.",
+        "link": "Data governance w Salesforce"
+      },
+      "1": {
+        "name": "Jeden klient w dwóch systemach CRM",
+        "say": "Takie same adresy dają takie same kody. Analitycy łączą dane z Salesforce i HubSpot, nie widząc ani jednego adresu e-mail.",
+        "link": "Data governance w CRM"
+      },
+      "2": {
+        "name": "Wyciekła lista klientów",
+        "say": "Classifyre znajduje jej pozostałe kopie w twoich systemach. Zbierasz je w jednej sprawie i widzisz, kto czytał tabelę.",
+        "link": "Reakcja na wyciek danych"
+      }
+    },
+    "scene": {
+      "note": {
+        "0": "Dzień dobry, kartę",
+        "2": "obciążono dwa razy.",
+        "3": "Tel. [+48 12 555 01 42]"
+      },
+      "crms": {
+        "0": "Salesforce",
+        "1": "HubSpot"
+      },
+      "emails": {
+        "0": "emma@example.com",
+        "1": "Emma@Example.com"
+      },
+      "same": "Ta sama osoba",
+      "files": {
+        "0": {
+          "name": "Umowy"
+        },
+        "1": {
+          "name": "Klienci"
+        },
+        "2": {
+          "name": "Zdjęcia"
+        },
+        "3": {
+          "name": "Klienci 2"
+        },
+        "5": {
+          "name": "Klienci kopia"
+        }
+      }
+    },
+    "compare": "Porównujesz z innym narzędziem?",
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview"
+      },
+      "1": {
+        "name": "DataHub, OpenMetadata"
+      },
+      "2": {
+        "name": "Unity Catalog"
+      },
+      "3": {
+        "name": "Immuta"
+      },
+      "4": {
+        "name": "Delta Sharing"
+      }
+    }
+  }
+}

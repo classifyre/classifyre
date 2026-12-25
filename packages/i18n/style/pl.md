@@ -10,6 +10,6 @@
 - **Nazwy wstawiane w tekst** (`{{name}}`) się nie odmieniają: „Usunąć źródło {{name}}?”, nie „Usunąć {{name}}?”, gdy przypadek ma znaczenie.
 - **Angielskie słowa, które zostają** (tak mówi branża): data governance, data steward, lineage, token, prompt, embedding, notebook, endpoint, dashboard, tenant, open source, self-hosted, triage. Odmieniaj je po polsku: „tokenu”, „w notebooku”, „dashboardy”.
 - **Nie zostają:** *workspace* (obszar roboczy), *owner* (właściciel), *asset* (zasób), *finding* (wykrycie), *scan* (skan, skanowanie), *query* (zapytanie), *board* (tablica), *dataset* (zbiór danych).
-- **Uwaga:** *evidence* to „dowód”, nie „ewidencja”; *eventually* to „w końcu”, nie „ewentualnie”; *actual* to „rzeczywisty”; *severity* to „istotność”, bo „ważność” znaczy też termin ważności; *governance* to nie „zarządzanie danymi” (data management); *investigation* to „analiza”, nie „śledztwo”.
+- **Uwaga:** *evidence* to „dowód”, nie „ewidencja”; *eventually* to „w końcu”, nie „ewentualnie”; *actual* to „rzeczywisty”; *priority* to „priorytet”; *governance* to nie „zarządzanie danymi” (data management); *investigation* to „analiza”, nie „śledztwo”.
 - **Znaki:** cudzysłów „…”, półpauza – ze spacjami, „25%” bez spacji, „1234,5”, „12 345,5” z twardą spacją.
 - „Proszę” prawie nigdy; bez wykrzykników.

@@ -88,6 +88,7 @@ import {
   DataProductsTableSkeleton,
   ProductUsage,
 } from "./data-products-table";
+import { PageHeading } from "@/components/page-title";
 
 const ALL = "ALL";
 const PAGE_SIZE_OPTIONS = [24, 48, 96] as const;
@@ -293,9 +294,9 @@ export function DataProductStorefront() {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-3">
             <Package className="size-7 shrink-0" aria-hidden />
-            <h1 className="font-serif text-3xl font-black uppercase tracking-[0.08em]">
+            <PageHeading>
               {t("dataProducts.storefront.title")}
-            </h1>
+            </PageHeading>
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">
             {t("dataProducts.storefront.subtitle")}

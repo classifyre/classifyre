@@ -33,7 +33,10 @@ import { DATA_ROLE_KEYS } from '../identity/roles';
 import { resourceScopeId } from '../identity/tenancy.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import { effectiveRoles, type RoleRow } from '../governance/governance-rules';
-import { QueryCatalogService } from '../data-query/query-catalog.service';
+import {
+  mayQuery,
+  QueryCatalogService,
+} from '../data-query/query-catalog.service';
 import { readsInClear } from '../data-query/clear-scope';
 
 export const REQUEST_STATUSES = [
@@ -197,11 +200,10 @@ export class AccessRequestsService {
       sourceId: target.sourceId,
       assetId: target.scopeType === 'asset' ? target.id : null,
     };
-    const canQuery =
-      scope.all ||
-      scope.sourceIds.has(target.sourceId) ||
-      (target.scopeType === 'asset' && scope.assetIds.has(target.id));
-    return { canQuery, inClear: readsInClear(clear, where) };
+    return {
+      canQuery: mayQuery(scope, where),
+      inClear: readsInClear(clear, where),
+    };
   }
 
   /**

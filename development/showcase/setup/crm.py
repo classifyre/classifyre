@@ -16,8 +16,8 @@ ws = Workspace(
     "crm-revenue-governance", "Salesforce CRM Governance",
     "Salesforce, billing and product usage in one report. Customer data is masked, and each sales region sees only its own accounts.",
     ["CRM & Revenue"],
-    [("Guide: CRM & Salesforce Data Governance", "https://www.classifyre.com/salesforce-data-governance"),
-     ("Case study: What is hiding in CRM support notes", "https://www.classifyre.com/blog/articles/what-is-in-your-salesforce-cases"),
+    [("Case study: Renewal risk without exposing customer data", "https://www.classifyre.com/blog/cases/crm-revenue-governance/"),
+     ("Guide: CRM & Salesforce Data Governance", "https://www.classifyre.com/salesforce-data-governance"),
      ("Talk about your own sources", "https://www.classifyre.com/support")])
 
 ENV = dict(line.split("=", 1) for line in

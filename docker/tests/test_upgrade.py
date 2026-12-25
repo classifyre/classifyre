@@ -190,8 +190,14 @@ class FakeEngine:
         self.calls: list[str] = []
         self.fail: dict[str, str] = {}
         self.new_version_starts = True
+        # With a restart policy, Docker starts a version that dies again and
+        # again, and calls it running meanwhile.
+        self.restarts_dead_version = False
         self.version = "0.9.8"
+        self.pg_version: str | None = "18"
+        self.pg_state: str | None = None
         self.created = 0
+        self.bodies: dict[str, dict[str, Any]] = {}
 
     def _name(self, ident: str) -> str:
         return upgrade.name_of(self.by_id[ident])
@@ -213,10 +219,18 @@ class FakeEngine:
     def image_config(self, image: str) -> dict[str, Any]:
         return OLD_IMAGE
 
+    def ensure_image(self, image: str) -> None:
+        self._record(f"pull {image}")
+
     def read_file(self, ident: str, path: str) -> bytes | None:
         if path.endswith("PG_VERSION"):
-            return b"18\n"
+            return f"{self.pg_version}\n".encode() if self.pg_version else None
+        if path.endswith(".pg-upgrade-state"):
+            return self.pg_state.encode() if self.pg_state else None
         return json.dumps({"version": self.version}).encode()
+
+    def owner(self, ident: str, path: str) -> str | None:
+        return "101:104"
 
     def create(self, name: str | None, body: dict[str, Any]) -> str:
         self.created += 1
@@ -224,8 +238,14 @@ class FakeEngine:
         label = name or "helper"
         script = (body.get("Cmd") or [""])[0]
         if not name:
-            label = "backup" if "mv " in script else "restore" if "-delete" in script else "prune"
+            if any(e.startswith("PG_TARGET_MAJOR=") for e in (body.get("Env") or [])):
+                label = "pg-undo" if "PG_UPGRADE_ACTION=undo" in body["Env"] else "pg-upgrade"
+            else:
+                label = (
+                    "backup" if "mv " in script else "restore" if "-delete" in script else "prune"
+                )
         self._record(f"create {label}")
+        self.bodies[label] = body
         self.by_id[ident] = {
             "Id": ident,
             "Name": "/" + (name or label),
@@ -242,6 +262,9 @@ class FakeEngine:
         found = self.by_id[ident]
         alive = found["Image"] == "sha256:old" or found.get("helper") or self.new_version_starts
         found["State"] = {"Running": alive, "Status": "running" if alive else "exited"}
+        if not alive and self.restarts_dead_version:
+            found["State"] = {"Running": True, "Restarting": True, "Status": "restarting"}
+            found["RestartCount"] = 2
 
     def stop(self, ident: str, seconds: int = 120) -> None:
         self._record(f"stop {self._name(ident)}")
@@ -477,6 +500,141 @@ class Upgrade(unittest.TestCase):
         with self.assertRaises(upgrade.UpgradeError):
             upgrader.find(None, dry_run=True)
         self.assertEqual(engine.calls, [])
+
+    def to_19(self) -> Any:
+        return mock.patch.dict(upgrade.os.environ, {"PG_MAJOR": "19"})
+
+    def test_postgres_major_upgrade_runs_helper_after_stopping(self) -> None:
+        engine = FakeEngine(container())
+        with self.to_19():
+            out = self.run_upgrade(engine, pg_upgrade_mode="link")
+        self.assertEqual(
+            engine.calls,
+            [
+                # Before stopping: a pull that fails or takes long costs no downtime.
+                "pull classifyre/postgres-upgrade:0.9.10",
+                "stop classifyre",
+                "create pg-upgrade",
+                "start pg-upgrade",
+                "rename classifyre classifyre-previous",
+                "create classifyre",
+                "start classifyre",
+                "remove classifyre-previous",
+            ],
+        )
+        self.assertIn("Upgrading PostgreSQL 18 -> 19 (link mode)", out)
+        # PostgreSQL only opens files of its own user, whose number differs
+        # between the two images.
+        self.assertEqual(engine.bodies["pg-upgrade"]["User"], "101:104")
+
+    def test_without_the_upgrade_image_nothing_is_stopped(self) -> None:
+        engine = FakeEngine(container())
+        engine.fail["pull classifyre/postgres-upgrade:0.9.10"] = "no such image"
+        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "no such image"):
+            self.run_upgrade(engine)
+        self.assertNotIn("stop classifyre", engine.calls)
+
+    def test_a_port_taken_after_a_major_upgrade_puts_the_old_database_back(self) -> None:
+        for mode in ("copy", "link"):
+            engine = FakeEngine(container())
+            engine.fail["create classifyre"] = "port is already allocated"
+            with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+                self.run_upgrade(engine, pg_upgrade_mode=mode)
+            self.assertLess(
+                engine.calls.index("start pg-undo"), engine.calls.index("start classifyre"), mode
+            )
+            self.assertEqual(engine.calls[-1], "start classifyre")
+
+    def test_a_new_version_that_dies_after_a_copy_goes_back_without_a_backup(self) -> None:
+        for restarts in (False, True):
+            with self.subTest(restarts=restarts):
+                engine = FakeEngine(container())
+                engine.new_version_starts = False
+                engine.restarts_dead_version = restarts
+                with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+                    self.run_upgrade(engine)
+                self.assertEqual(
+                    engine.calls[-6:],
+                    [
+                        "stop classifyre",
+                        "remove classifyre",
+                        "create pg-undo",
+                        "start pg-undo",
+                        "rename classifyre-previous classifyre",
+                        "start classifyre",
+                    ],
+                )
+
+    def test_a_new_version_that_hangs_after_a_copy_goes_back_too(self) -> None:
+        engine = FakeEngine(container())
+        engine.exec_ok = lambda _ident, _script: False  # type: ignore[method-assign]
+        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+            self.run_upgrade(engine)
+        self.assertIn("start pg-undo", engine.calls)
+        self.assertEqual(engine.calls[-1], "start classifyre")
+
+    def test_a_new_version_that_dies_after_a_link_is_left_in_place(self) -> None:
+        engine = FakeEngine(container())
+        engine.new_version_starts = False
+        with (
+            self.to_19(),
+            self.assertRaisesRegex(upgrade.UpgradeError, "No database copy was made"),
+        ):
+            self.run_upgrade(engine, pg_upgrade_mode="link")
+        self.assertNotIn("create pg-undo", engine.calls)
+
+    def test_a_backup_is_what_brings_a_link_back(self) -> None:
+        engine = FakeEngine(container())
+        engine.new_version_starts = False
+        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"):
+            self.run_upgrade(engine, pg_upgrade_mode="link", backup=True)
+        self.assertIn("start restore", engine.calls)
+        self.assertNotIn("create pg-undo", engine.calls)
+
+    def test_the_old_version_is_not_started_on_a_database_that_could_not_go_back(self) -> None:
+        engine = FakeEngine(container())
+        engine.fail["create classifyre"] = "port is already allocated"
+        engine.fail["run pg-undo"] = "disk error"
+        with self.to_19(), self.assertRaisesRegex(upgrade.UpgradeError, "Going back failed too"):
+            self.run_upgrade(engine)
+        self.assertNotIn("start classifyre", engine.calls)
+
+    def test_an_interrupted_major_upgrade_is_finished_by_the_next_run(self) -> None:
+        engine = FakeEngine(container(running=False))
+        engine.pg_version = None
+        engine.pg_state = "PHASE=install\nOLD_MAJOR=18\n"
+        with self.to_19():
+            self.run_upgrade(engine)
+        self.assertIn("start pg-upgrade", engine.calls)
+
+    def test_an_interrupted_major_upgrade_needs_the_version_that_began_it(self) -> None:
+        engine = FakeEngine(container(running=False))
+        engine.pg_version = None
+        engine.pg_state = "PHASE=install\nOLD_MAJOR=18\n"
+        with self.assertRaisesRegex(upgrade.UpgradeError, "interrupted"):
+            self.run_upgrade(engine)
+        self.assertEqual(engine.calls, [])
+
+    def test_postgres_major_downgrade_is_refused(self) -> None:
+        engine = FakeEngine(container())
+        engine.pg_version = "19"
+        with self.assertRaisesRegex(upgrade.UpgradeError, "Downgrading is not supported"):
+            self.run_upgrade(engine)
+        self.assertEqual(engine.calls, [])
+
+    def test_failed_postgres_major_upgrade_restarts_old_container(self) -> None:
+        engine = FakeEngine(container())
+        engine.pg_version = "18"
+        engine.fail["run pg-upgrade"] = "Not enough free disk space"
+        with (
+            mock.patch.dict(upgrade.os.environ, {"PG_MAJOR": "19"}),
+            self.assertRaisesRegex(upgrade.UpgradeError, "Nothing changed"),
+        ):
+            self.run_upgrade(engine)
+        self.assertNotIn("rename classifyre classifyre-previous", engine.calls)
+        # Killed half way or stopped by itself: the undo knows which.
+        self.assertIn("start pg-undo", engine.calls)
+        self.assertEqual(engine.calls[-1], "start classifyre")
 
 
 if __name__ == "__main__":

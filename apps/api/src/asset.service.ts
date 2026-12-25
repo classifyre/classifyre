@@ -92,6 +92,7 @@ import {
   stableMetadataEqual,
 } from './assets/keep-file-columns';
 import { tabularColumnsOf, withTabularColumns } from './utils/tabular-columns';
+import { sourceIdFilter, sourcesShownFor } from './workflows/engine-results';
 
 /**
  * Maps a run's per-asset change_type onto the asset-level status enum so a
@@ -1204,7 +1205,9 @@ export class AssetService {
     }
 
     if (sourceId) {
-      where.sourceId = sourceId;
+      where.sourceId = sourceIdFilter(
+        await sourcesShownFor(this.prisma, [sourceId]),
+      );
     }
 
     if (runnerId) {
@@ -1282,7 +1285,13 @@ export class AssetService {
       by: ['sourceId', 'schemaName'],
       where: {
         sourceType: { not: AssetType.DATA_PRODUCT },
-        ...(sourceId ? { sourceId } : {}),
+        ...(sourceId
+          ? {
+              sourceId: sourceIdFilter(
+                await sourcesShownFor(this.prisma, [sourceId]),
+              ),
+            }
+          : {}),
       },
       _count: { _all: true },
     });
@@ -1349,7 +1358,9 @@ export class AssetService {
     }
 
     if (typeof sourceId === 'string' && sourceId.trim()) {
-      where.sourceId = sourceId.trim();
+      where.sourceId = sourceIdFilter(
+        await sourcesShownFor(this.prisma, [sourceId.trim()]),
+      );
     }
 
     if (typeof runnerId === 'string' && runnerId.trim()) {
@@ -1534,7 +1545,6 @@ export class AssetService {
     // the result instead of narrowing it, and the caller would read the whole
     // corpus as the filtered answer.
     assertKnownAssetSearchKeys(params);
-    const assetFilters = params.assets ?? {};
     const page = params.page ?? {};
     const options = params.options ?? {};
     const semantic = params.semantic;
@@ -1546,7 +1556,6 @@ export class AssetService {
     const limit = page.limit ?? 50;
     const sortBy = page.sortBy;
     const sortOrder = page.sortOrder;
-    const sourceId = assetFilters.sourceId;
     const excludeFindings = this.normalizeBoolean(options.excludeFindings);
 
     const rawSkip = typeof skip === 'number' ? skip : Number(skip ?? 0);
@@ -1568,9 +1577,8 @@ export class AssetService {
     if (semanticEnabled) {
       const query = semantic?.query.trim() as string;
       const scopeSourceId =
-        typeof sourceId === 'string' && sourceId.trim()
-          ? sourceId.trim()
-          : undefined;
+        // Several sources are held apart by `where` alone.
+        typeof where.sourceId === 'string' ? where.sourceId : undefined;
       const vector =
         semantic?.mode === SemanticSearchMode.VECTOR
           ? await this.queryEmbeddings.embed(query)
@@ -1795,7 +1803,8 @@ export class AssetService {
     }
 
     if (typeof assetFilters.sourceId === 'string' && assetFilters.sourceId) {
-      assetConditions.push(Prisma.sql`a.source_id = ${assetFilters.sourceId}`);
+      const shown = await sourcesShownFor(this.prisma, [assetFilters.sourceId]);
+      assetConditions.push(Prisma.sql`a.source_id = ANY(${shown}::text[])`);
     }
 
     if (typeof assetFilters.runnerId === 'string' && assetFilters.runnerId) {

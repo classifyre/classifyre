@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `items` | [Array&lt;SearchSourceItemDto&gt;](SearchSourceItemDto.md)
 `total` | number
+`scannedTotal` | number
 `skip` | number
 `limit` | number
 `totals` | [SearchSourcesTotalsDto](SearchSourcesTotalsDto.md)
@@ -21,6 +22,7 @@ import type { SearchSourcesResponseDto } from '@workspace/api-client'
 const example = {
   "items": null,
   "total": null,
+  "scannedTotal": null,
   "skip": null,
   "limit": null,
   "totals": null,

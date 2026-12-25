@@ -25,7 +25,7 @@ more) with entropy analysis to catch custom or obfuscated secrets. Results
 are purely static — no secrets are ever verified against live services, making
 the scan safe for air-gapped environments.
 
-Each finding includes a confidence score (0–1) and a severity level based on
+Each finding includes a confidence score (0–1) and a priority level based on
 the type of secret matched.
 
 **When to use it** — enable on any source that ingests code repositories,
@@ -99,7 +99,7 @@ analysis.
 The detector covers SQL injection, hardcoded passwords, unsafe deserialisation,
 assert usage, shell injection, and 100+ additional security issues. You can
 choose which tests to run or exclude specific checks, and set a minimum
-severity threshold for reporting.
+priority threshold for reporting.
 
 **When to use it** — essential for any source that ingests code (GitHub, GitLab,
 code snippets in wikis or knowledge bases). Detects problems that the Secrets

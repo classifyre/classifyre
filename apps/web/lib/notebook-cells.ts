@@ -146,3 +146,39 @@ export function updateCellSource(
 ): NotebookCell[] {
   return cells.map((cell) => (cell.id === id ? { ...cell, source } : cell));
 }
+
+/** The same text as the other kind of cell. */
+export function convertCell(
+  cells: NotebookCell[],
+  id: string,
+  type: NotebookCell["type"],
+): NotebookCell[] {
+  return cells.map((cell) => (cell.id === id ? { ...cell, type } : cell));
+}
+
+/** Put a deleted cell back where it was, or as near as the list now allows. */
+export function insertCell(
+  cells: NotebookCell[],
+  cell: NotebookCell,
+  index: number,
+): NotebookCell[] {
+  if (cells.some((other) => other.id === cell.id)) return cells;
+  const at = Math.min(index, cells.length);
+  return [...cells.slice(0, at), cell, ...cells.slice(at)];
+}
+
+/**
+ * Whether a cell's output came from other code than what is in it now. `ran`
+ * is what the cells said when they ran; a cell not among them has no output.
+ */
+export function isStale(
+  ran: readonly NotebookCell[] | null | undefined,
+  cells: readonly NotebookCell[],
+  cellId: string,
+): boolean {
+  const then = ran?.find((cell) => cell.id === cellId);
+  return (
+    then !== undefined &&
+    then.source !== cells.find((cell) => cell.id === cellId)?.source
+  );
+}

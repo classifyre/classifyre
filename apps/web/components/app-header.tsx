@@ -33,6 +33,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
+import { crumbTrail, isIdSegment, isRecordSegment } from "@/lib/breadcrumbs";
 import { stripLocalePrefix } from "@/lib/locale-detection";
 import { useEntityName } from "./document-title-updater";
 import { LANGUAGE_OPTIONS, LanguageSwitcher, useSwitchLanguage } from "./language-switcher";
@@ -44,17 +45,6 @@ import { AccountMenu } from "@/components/account-menu";
 
 type T = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
-/**
- * A route segment that names a record rather than a page: a UUID, or an id
- * with digits in it. Plain words ("investigations", "inquiries") are pages,
- * however long — treating every 8+ letter segment as an id is what cut
- * "investigations" down to "investig".
- */
-export function isIdSegment(segment: string): boolean {
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) return true;
-  return segment.length >= 8 && /^[a-zA-Z0-9_-]+$/.test(segment) && /\d/.test(segment);
-}
-
 /** The label of a page segment; the record a segment names is labelled elsewhere. */
 function pageLabel(segment: string, previous: string | undefined, t: T): string {
   const labels: Record<string, string> = {
@@ -65,16 +55,16 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     sources: t("breadcrumb.sources"),
     assets: t("breadcrumb.assets"),
     "data-products": t("breadcrumb.dataProducts"),
+    workflows: t("breadcrumb.workflows"),
     notifications: t("breadcrumb.notifications"),
     settings: t("breadcrumb.settings"),
     detectors: t("breadcrumb.detectors"),
     agents: t("nav.agents"),
-    providers: t("breadcrumb.aiProviders"),
+    ai: t("settings.tabs.ai"),
     edit: t("breadcrumb.edit"),
     investigations: t("nav.investigations"),
     inquiries: t("investigations.page.tabInquiries"),
     cases: t("breadcrumb.cases"),
-    investigation: t("breadcrumb.investigation"),
     build: t("breadcrumb.build"),
     evidence: t("breadcrumb.evidence"),
     add: t("breadcrumb.add"),
@@ -103,20 +93,6 @@ function pageLabel(segment: string, previous: string | undefined, t: T): string 
     .join(" ");
 }
 
-/**
- * Where a crumb links to. A few segments have no page of their own — the
- * watch and case lists live on the investigations page's tabs, a case's
- * evidence on the case — so they point at the page that shows them.
- */
-function crumbPath(segments: string[], index: number): string {
-  const path = `/${segments.slice(0, index + 1).join("/")}`;
-  if (segments[0] === "cases") {
-    if (index === 1 && segments[1] === "inquiries") return "/cases?tab=inquiries";
-    if (index === 2 && segments[2] === "evidence") return `/cases/${segments[1]}`;
-  }
-  return path;
-}
-
 export interface Crumb {
   href: string;
   label: string;
@@ -125,7 +101,7 @@ export interface Crumb {
 }
 
 /** Names for the records the path points at, fetched once per record. */
-function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
+function useRecordLabels(segments: string[], nsHref: (path: string) => string, t: T) {
   const [labels, setLabels] = React.useState<Record<string, string>>({});
   const [findingAssets, setFindingAssets] = React.useState<Record<string, { href: string; label: string }>>({});
   const asked = React.useRef(new Set<string>());
@@ -149,24 +125,30 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
           set(a.name || a.externalUrl);
         } else if (previous === "data-products") {
           set((await api.dataProducts.dataProductsControllerGet({ id: segment })).name);
+        } else if (previous === "workflows") {
+          set((await api.workflows.workflowsControllerGet({ id: segment })).name);
         } else if (previous === "sources") {
           set((await api.sources.sourcesControllerGetSource({ id: segment })).name);
         } else if (previous === "providers") {
           set((await api.aiProviderConfigs.aiProviderConfigControllerGet({ id: segment })).name);
+        } else if (previous === "agents") {
+          set((await api.agents.agentsControllerGet({ id: segment })).name);
+        } else if (previous === "detectors") {
+          set((await api.customDetectors.customDetectorsControllerGetById({ id: segment })).name);
         } else if (previous === "cases" || previous === "investigations") {
           set((await api.cases.casesControllerFindOne({ id: segment })).title);
         } else if (previous === "inquiries") {
           set((await api.inquiries.inquiriesControllerFindOne({ id: segment })).title);
         } else if (previous === "findings") {
           const f = await api.findings.findingsControllerFindOne({ id: segment });
-          set(f.findingType || `Finding ${segment.slice(0, 8)}`);
+          set(f.findingType || t("breadcrumb.finding", { id: segment.slice(0, 8) }));
           const assetId = f.asset?.id || f.assetId;
           if (assetId) {
             setFindingAssets((current) => ({
               ...current,
               [segment]: {
                 href: nsHref(`/assets/${assetId}`),
-                label: f.asset?.name?.trim() || f.asset?.externalUrl?.trim() || `Asset ${assetId.slice(0, 8)}`,
+                label: f.asset?.name?.trim() || f.asset?.externalUrl?.trim() || t("breadcrumb.asset", { id: assetId.slice(0, 8) }),
               },
             }));
           }
@@ -175,7 +157,7 @@ function useRecordLabels(segments: string[], nsHref: (path: string) => string) {
       // An unresolvable record keeps its short id.
       lookup().catch(() => undefined);
     });
-  }, [segments, nsHref]);
+  }, [segments, nsHref, t]);
 
   return { labels, findingAssets };
 }
@@ -211,19 +193,20 @@ export function AppBreadcrumbs() {
     () => stripLocalePrefix(pathname).rest.split("/").filter(Boolean).slice(1),
     [pathname],
   );
-  const { labels, findingAssets } = useRecordLabels(segments, nsHref);
+  const { labels, findingAssets } = useRecordLabels(segments, nsHref, t);
 
   const crumbs = React.useMemo<Crumb[]>(() => {
-    const last = segments.length - 1;
-    const base: Crumb[] = segments.map((segment, index) => {
+    const trail = crumbTrail(segments);
+    const base: Crumb[] = trail.map(({ index, path }, position) => {
+      const segment = segments[index]!;
       const previous = segments[index - 1];
-      // A pattern key or a pair of asset ids names a record too, though neither looks like an id.
-      const isRecord = isIdSegment(segment) || previous === "patterns" || previous === "pairs";
-      const recordName = index === last && isRecord && entityName ? entityName : labels[`${previous}:${segment}`];
+      const isCurrent = position === trail.length - 1;
+      const recordName =
+        isCurrent && isRecordSegment(segments, index) && entityName ? entityName : labels[`${previous}:${segment}`];
       return {
-        href: nsHref(crumbPath(segments, index)),
+        href: nsHref(path),
         label: recordName || pageLabel(segment, previous, t),
-        isCurrent: index === last,
+        isCurrent,
       };
     });
     const findingId = segments[0] === "findings" && isIdSegment(segments[1] ?? "") ? segments[1]! : null;

@@ -1,6 +1,12 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import type { Job } from 'pg-boss';
 import { TriggerType } from '@prisma/client';
+import { isEngineSourceType } from '@workspace/schemas/engine-sources';
 import { ClsService } from 'nestjs-cls';
 import { PrismaService } from '../prisma.service';
 import { LIST_ALL, PgBossService } from './pg-boss.service';
@@ -419,6 +425,15 @@ export class SchedulerService {
     cron: string,
     timezone: string = DEFAULT_SCHEDULE_TIMEZONE,
   ): Promise<void> {
+    const source = await this.prisma.source.findUnique({
+      where: { id: sourceId },
+      select: { type: true },
+    });
+    if (isEngineSourceType(source?.type)) {
+      throw new BadRequestException(
+        'This source runs the code of workflows: there is nothing to schedule.',
+      );
+    }
     const boss = await this.getBoss();
     const name = jobName(sourceId);
 

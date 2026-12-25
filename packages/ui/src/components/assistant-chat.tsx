@@ -64,6 +64,8 @@ export type AssistantChatProposal = {
   fields: { label: string; value: string }[];
   /** It saves the page instead of (or as well as) changing it. */
   save: "draft" | "publish" | null;
+  /** What came of trying it out before it was shown. */
+  check?: { status: "passed" | "failed" | "skipped"; text: string };
   /** What applying it reported, such as the outcome of a save. */
   outcome?: string;
   /** This is the newest applied change, so it is the one Undo reaches. */
@@ -422,7 +424,7 @@ function Proposal({
           {proposal.fields.map((field, index) => (
             <div key={`${field.label}-${index}`} className="min-w-0">
               <dt className="text-muted-foreground">{field.label}</dt>
-              <dd className="min-w-0 break-words [overflow-wrap:anywhere]">
+              <dd className="min-w-0 whitespace-pre-line break-words [overflow-wrap:anywhere]">
                 {field.value}
               </dd>
             </div>
@@ -432,6 +434,25 @@ function Proposal({
       {proposal.save && (proposal.sql || proposal.fields.length > 0) ? (
         <p className="px-2.5 pb-2 text-xs">
           {proposal.save === "publish" ? labels.publish : labels.saveDraft}
+        </p>
+      ) : null}
+      {proposal.check ? (
+        <p
+          className={cn(
+            "whitespace-pre-line border-t border-border px-2.5 py-1.5 text-xs [overflow-wrap:anywhere]",
+            proposal.check.status === "failed"
+              ? "text-destructive"
+              : proposal.check.status === "skipped"
+                ? "text-muted-foreground"
+                : "text-foreground",
+          )}
+          data-testid="assistant-proposal-check"
+          data-check={proposal.check.status}
+        >
+          {proposal.check.status === "passed" ? (
+            <Check aria-hidden className="mr-1 inline size-3" />
+          ) : null}
+          {proposal.check.text}
         </p>
       ) : null}
       {proposal.outcome ? (

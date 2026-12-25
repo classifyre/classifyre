@@ -1,0 +1,152 @@
+# Objects
+
+What people work with. Each entry says how the object is shown, so a card, a table and a page agree. The order of fields is binding: leave fields out where space is short, never reorder them.
+
+**How they connect**
+
+```mermaid
+graph LR
+  Source -->|scan finds| Asset
+  Source -->|has| Scan
+  Detector -->|reports| Finding
+  Asset -->|has| Finding
+  Workflow -->|builds| Asset
+  Workflow -->|runs on| Source
+  Asset -->|feeds| DataProduct[Data Product]
+  Term -->|gives meaning to| Asset
+  Term -->|gives meaning to| Finding
+  Inquiry[Watch] -->|matches| Finding
+  Inquiry -->|drives| Case
+  Case -->|collects| Finding
+  Agent[Automated agent] -->|reviews| Finding
+```
+
+**In every entry**
+
+- **Name first.** The name is the link to the record. An id is never a name while there is a better one.
+- **Time last** among the facts, then row actions at the end.
+- **Statuses** are listed in the order of their life. Their colours come from one tone map per object, never from the screen.
+- **Actions** list the main one first. Destructive ones come last, ask first, and say what is lost.
+
+## Source
+
+A connected system: a database, a bucket, Confluence.
+
+- **Has:** assets, scans, findings, detectors, a schedule, owners
+- **Fields:** name · type · status of the last scan · its numbers (new, updated, findings) · last scan · created
+- **Status:** that of its latest scan
+- **Actions:** run scan · edit · full rescan · purge findings · purge assets · delete
+- **A source that runs code (Spark)** holds no data itself and is never scanned: no detectors, no schedule. **Has:** the workflows that run on it, and through them the assets, scans, findings and connections of the tables they built. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
+- **The results of a workflow** are a source of their own, found from the workflow, its Spark or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
+- **Code:** `sources-table.tsx`, `/sources/[id]`, `engine-source-view.tsx`
+
+## Scan
+
+One pass over a source. The code calls it a `runner`.
+
+- **Belongs to:** a source. **Has:** assets, findings, a log
+- **Fields:** started · source · status · trigger · duration · assets · findings
+- **Status:** pending → running → completed / warning / error / stopped
+- **Actions:** scan again · stop · open the source
+- **Exception to "name first":** a scan has no name; its start time stands in for one, with the source next to it
+- **Lists:** the Scans tab of `/sources` (all) and of `/sources/[id]` (that source only, without the source column and filter); the Scans tab of `/workflows/[id]` (its results). A scan is started from its source, one of a workflow's results from the workflow
+- **Code:** `scans-view.tsx`, `runners-table.tsx`, `runner-status-badge.tsx`
+
+## Asset
+
+A table, file, page or message found in a source, or built by a workflow or Data Product.
+
+- **Belongs to:** a source. **Has:** findings, columns, terms, quality rules, an owner and stewards, connections
+- **Fields:** name · governance status · quality · source type · asset type · status · detectors · top findings · priority · finding statuses · last scanned · updated
+- **Status, two of them:** scan status (new, updated, unchanged, deleted) and governance status (ungoverned, draft, certified, deprecated, retired). Always label which one is meant
+- **Actions:** open source · request access · add to a case
+- **Code:** `assets-table.tsx`, `asset-metadata-card.tsx`, `governance/governance-badge.tsx`
+
+## Finding
+
+Something a detector found in an asset.
+
+- **Belongs to:** an asset, and through it a source; a detector. **In:** cases
+- **Fields:** category · finding type · asset · source · matched content · priority · status · confidence · detected
+- **Status:** open → resolved / false positive / ignored
+- **Actions:** change status · change priority · add to a case
+- **Take care:** matched content is the personal data or secret itself. Show it only through `matched-content-block.tsx`, never in a title, an address, a toast or analytics
+- **Code:** `findings-table.tsx`, `finding-detail-drawer` and `severity-badge` in `packages/ui`
+
+## Detector
+
+A rule or model that reports findings. Built-in ones are chosen on a source; the Detectors page lists **custom** ones only.
+
+- **Has:** findings, tests, training runs. **Used by:** sources
+- **Fields:** name · type · status · sources · updated
+- **Actions:** train · test · edit · delete
+- **Code:** `custom-detectors-table.tsx`, `detector-type-badge.tsx`
+
+## Data Product
+
+Tables made ready for others to use, with a contract and masks that stay on.
+
+- **Has:** output ports, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
+- **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
+- **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
+- **Actions:** request access · edit · add output port · publish next version · lifecycle and certify · export
+- **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`
+
+## Workflow
+
+Someone's own Python that reads tables they may query and builds new ones.
+
+- **Has:** a notebook, inputs, outputs (assets), runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose
+- **A version:** note or what changed · version number · who, and through which agent · when. Every save is one; a run names the version it ran
+- **Fields:** name · what it builds · last run · schedule · owner · updated
+- **Below its name:** who it runs as · what it runs on · its results: assets, findings, connections (`workflow-facts.tsx`)
+- **Run status:** pending → running → checking → success / error / cancelled. Pending means it waits for other workflows to finish, and the page says so
+- **Actions:** run · test · stop · save · scan the results · choose detectors · connect an agent · restore a version · take over
+- **Without a schedule** it says "Manual only", as a source does
+- **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
+
+## Case
+
+An investigation: findings and evidence on a board, with hypotheses and a timeline.
+
+- **Has:** findings, evidence, hypotheses, watches, leads, threads, an assignee
+- **Fields:** priority · status · title · description · numbers (findings, assets, hypotheses, watches) · assignee · updated. On the card, priority and status sit above the title, over the picture of the board
+- **Status:** open → in progress → closed → archived
+- **Actions:** open the board · add evidence · take snapshot · export · close
+- **Code:** `cases/case-card.tsx`, `case-board/`, `case-status-badge.tsx`
+
+## Watch
+
+A saved question that keeps matching findings as they arrive.
+
+- **Matches:** findings. **Drives:** cases
+- **Fields:** title, with its scope underneath · matches (and how many are new) · cases · status · updated
+- **Status:** active → archived
+- **Actions:** add matches to a case · edit query · re-scan · archive · delete
+- **Code:** `inquiries-table.tsx`, `inquiry-form.tsx`
+
+## Term
+
+A word with an agreed meaning: a **concept** (Customer) or an **entity** (ACME GmbH).
+
+- **Has:** broader and narrower terms, a scheme, bindings, mentions. **Given to:** assets, findings, Data Products
+- **Fields:** term · scheme · type · labels · where it is used · status
+- **Status:** draft → approved → deprecated
+- **Actions:** approve · edit · bind · merge · show on map · deprecate
+- **Code:** `glossary/terms-panel.tsx`, `glossary/glossary-ui.tsx`
+
+## Automated agent
+
+An AI worker that reacts to events and leaves review items. It lives in the settings.
+
+- **Has:** a trigger, a scope, tools, an owner, review items
+- **Fields:** name · status · trigger · scope · owner · last ran
+- **Status:** active → paused; stopped when its owner loses access
+- **Actions:** test · edit · pause · delete
+- **Code:** `agents/workspace-agents-tab.tsx`, `agents/agent-badges.tsx`
+
+## Around them
+
+- **Workspace:** the walls around all of the above. In code: *namespace*. Filed under **categories**.
+- **Tenant:** the organisation that owns workspaces.
+- **Connections:** SQL connections, MCP connections and webhooks let other tools in or out. Always say which kind.

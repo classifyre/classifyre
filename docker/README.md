@@ -228,7 +228,13 @@ when the container is disposable or shared across hosts.
 | `S3_FORCE_PATH_STYLE` | `true` | Required by MinIO and most self-hosted providers. Set `false` for AWS. |
 | `S3_LOG_PREFIX` | `runner-logs/` | Key prefix for scan logs. |
 | `S3_UPLOADS_PREFIX` | `source-files/` | Key prefix for uploaded source files. |
+| `S3_WORKFLOWS_PREFIX` | `workflows/` | Key prefix for the results of workflows. |
 | `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
+| `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Local directory for the results of workflows when `S3_BUCKET` is not set. |
+| `WORKFLOW_TIMEOUT_SECONDS` | `3600` | How long one run of a workflow may take. |
+| `WORKFLOW_MAX_TABLE_BYTES` | `5000000000` | The most bytes one table read or written by a workflow may have, as a Parquet file. Can only be lowered. |
+| `WORKFLOW_READ_TIMEOUT_SECONDS` | `1200` | How long one read of a workflow may take, at most 1380. |
+| `MAX_CONCURRENT_WORKFLOWS` | `2` | Runs of workflows going on at once; further ones wait. Tests and single cells are counted on their own, with the same limit. `0`: no limit. |
 
 ```bash
 -e S3_BUCKET=classifyre-logs \
@@ -292,8 +298,9 @@ The bundled server then never starts, and its volume is unused.
 
 The server must have **pgvector** available, and the user must be able to
 `CREATE SCHEMA` and `CREATE EXTENSION` — Classifyre gives every workspace its
-own schema and creates them on demand. `pgvector/pgvector:0.8.5-pg18-bookworm`
-is the image the Helm chart uses and the one this is tested against.
+own schema and creates them on demand. `classifyre/postgres` (PostgreSQL 18 with
+pgvector 1.0) is the image the Helm chart uses and the one this is tested
+against.
 
 Migrations run automatically on startup, against a database-wide advisory lock,
 so it is safe to point more than one container at the same database.
@@ -331,6 +338,8 @@ large instances). Back up first if you need to roll back, or add `--backup` on
 small instances to copy the database and revert automatically if the new
 version does not start. `upgrade --dry-run` shows what it would keep. Docker
 Compose users: change the image tag, then `docker compose pull && docker compose up -d`.
+When a version brings a newer PostgreSQL major version, the same command converts
+the database and keeps the older one.
 Never remove the volumes: they are your data. Large instances, going back later,
 updating by hand and rootless Docker:
 <https://docs.classifyre.com/deployment/docker/#update>.
@@ -402,7 +411,7 @@ from.
 
 ## Building it yourself
 
-`docker/Dockerfile` builds nothing. It assembles an image out of artifacts
+`docker/Dockerfile` builds nothing of Classifyre. It assembles an image out of artifacts
 produced beforehand, which is why CI can build it in a minute and why it is
 guaranteed to contain the same bytes as the Kubernetes images:
 
