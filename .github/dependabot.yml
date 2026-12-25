@@ -6,11 +6,23 @@ version: 2
 # otel-receiver chart's Grafana/Tempo dependencies are therefore not tracked
 # here (the host is not on Dependabot's egress allowlist); bump them by hand.
 
+# `cooldown`: a new version is offered when it is a week old. Hijacked packages
+# are mostly found within days. Security updates come at once all the same.
+
 updates:
   # ── GitHub Actions ─────────────────────────────────────────────────────────
+  # Every action is pinned to a commit: a tag can be moved to other code. The
+  # composite actions are not found through `/`.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/docker-hub-login
+      - /.github/actions/e2e-smoke
+      - /.github/actions/e2e-smoke/report
+      - /.github/actions/vps-access
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -30,6 +42,8 @@ updates:
   - package-ecosystem: bun
     directory: /
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -118,6 +132,8 @@ updates:
   - package-ecosystem: uv
     directory: /packages/schemas
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -144,6 +160,8 @@ updates:
       - /docker/postgres
       - /docker/postgres-upgrade
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -194,6 +212,8 @@ updates:
   - package-ecosystem: gomod
     directory: /docker/caddy
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -222,6 +242,8 @@ updates:
   - package-ecosystem: helm
     directory: /helm/classifyre
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -244,6 +266,8 @@ updates:
   - package-ecosystem: helm
     directory: /helm/otel-receiver
     target-branch: develop
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday

@@ -17,11 +17,9 @@ KEEP_PATTERN='^(main|latest|develop|build-cache(|-.+)|[0-9]+\.[0-9]+\.[0-9]+|sha
 # lands in between deleted the tags the second build was about to pull.
 KEEP_RECENT_HOURS="${KEEP_RECENT_HOURS:-24}"
 KEEP_AFTER_EPOCH=$(( $(date -u +%s) - KEEP_RECENT_HOURS * 3600 ))
-# Every repository the release and CI pipelines push to. all-in-one is one of
-# them: ci.yml tags it per branch exactly like the three service images, so
-# without it here those tags accumulate forever — and at ~4 GB each that is the
-# most expensive repository to leave untended.
-REPOSITORIES=(web api cli all-in-one)
+# Every image CI pushes, each with a tag per branch (the list in ci.yml): one
+# that is missing here keeps those tags forever.
+REPOSITORIES=(web api cli postgres postgres-upgrade all-in-one)
 
 dockerhub_api() {
   local method="$1"

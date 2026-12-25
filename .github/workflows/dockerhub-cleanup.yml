@@ -11,16 +11,18 @@ on:
         default: false
         type: boolean
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-
 permissions:
   contents: read
+
+concurrency:
+  group: dockerhub-cleanup
+  cancel-in-progress: false
 
 jobs:
   cleanup-dockerhub-tags:
     name: Cleanup Docker Hub Tags
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     env:
       DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
@@ -29,10 +31,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Cleanup old Docker Hub tags
         run: bash ./scripts/cleanup-dockerhub-tags.sh

@@ -42,7 +42,6 @@ concurrency:
   queue: max
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
   BRANCH: ${{ github.head_ref || github.ref_name }}
   # Only the run that claimed a namespace may remove it. The run, not the
   # attempt: "Re-run failed jobs" does not claim again in a job of its own.
@@ -58,7 +57,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Connect to the VPS
         uses: ./.github/actions/vps-access
@@ -100,7 +101,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Connect to the VPS
         uses: ./.github/actions/vps-access
@@ -253,7 +256,9 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Connect to the VPS
         uses: ./.github/actions/vps-access

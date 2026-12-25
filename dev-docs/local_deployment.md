@@ -2,27 +2,42 @@
 
 ## Overview
 
-The CI pipeline (`.github/workflows/ci.yml`) has two jobs:
+Everything is in `.github/workflows`. Three of them do the work:
 
-1. **validate** — installs deps, generates code, lints, typechecks, builds, tests, and uploads
-   pre-built artifacts (api-dist, codegen, web-dist) to the artifact server.
-2. **docker** — downloads those artifacts and runs `docker buildx build --push` for each of the
-   three Kubernetes workload images: `web`, `api`, and `cli`.
+| Workflow | Runs | What it does |
+| --- | --- | --- |
+| `ci.yml` | every push | lint, types, tests, the images for both CPU types, the smoke test on the all-in-one image, OpenShift and the VPS, and on `develop` the upgrade from the last releases |
+| `release.yml` | by hand, on `develop` | needs a green CI on that very commit and no critical vulnerability with a fix; publishes images, chart and PyPI packages, signs them, updates the showcase and starts the next version |
+| `image-scan.yml` | every night | known vulnerabilities in the images of `develop` and of the latest release; keeps one issue about them |
 
-Images are pushed to GHCR with a tag derived from the branch name (slashes replaced with `-`):
+The others:
 
-| Image                                    | Example tag |
-| ---------------------------------------- | ----------- |
-| `ghcr.io/classifyre/unstructured`     | `:main`     |
-| `ghcr.io/classifyre/unstructured/web` | `:main`     |
-| `ghcr.io/classifyre/unstructured/api` | `:main`     |
-| `ghcr.io/classifyre/unstructured/cli` | `:main`     |
+| Workflow | Runs | What it does |
+| --- | --- | --- |
+| `codeql.yml` | `develop`, pull requests, weekly | security mistakes in our own code |
+| `dependency-review.yml` | pull requests | stops new dependencies with critical advisories |
+| `changelog.yml` | pull requests | asks for a release note, or the `skip-changelog` label |
+| `architecture.yml` | every push | is `docs/architecture` valid, does it match the code |
+| `js-deps.yml`, `python-deps.yml` | Mondays | pull requests for what Dependabot does not reach: indirect JS packages, the CLI's `uv.lock` |
+| `dependabot-codegen.yml` | Dependabot's branches | adds the regenerated files and starts CI on them |
+| `major-versions.yml` | monthly | an issue about new majors that need a migration |
+| `dockerhub-cleanup.yml` | every night | removes branch tags, never a release |
+| `preview-cleanup.yml` | every hour | removes previews from the VPS whose time is up |
+| `artifacthub.yml` | when its file changes | the chart's owner data on Artifact Hub |
 
-For a branch named `feat/my-feature` the tag would be `feat-my-feature`.
+`build-image.yml`, `sign.yml` and `openshift.yml` are called by the ones above,
+as `preview.yml` and `deploy-showcase.yml` are, which can also be started by
+hand. A called workflow's runs show under its caller, so its own page on GitHub
+stays empty.
 
-> **Build cache**: Docker BuildKit also pushes layer cache to
-> `ghcr.io/classifyre/unstructured:build-cache-{name}`. This is expected — it's separate from
-> the actual image and speeds up subsequent builds.
+Rules CI checks (`actionlint`, `zizmor`): every action is pinned to a commit,
+which Dependabot moves; a workflow's token can only read unless a job says why
+it needs more. Branches with dependency updates (`dependabot/*`, `deps/*`) build
+the images but do not push them, and get no secrets.
+
+The images go to Docker Hub (`classifyre/web`, `api`, `cli`, `postgres`,
+`postgres-upgrade`, `all-in-one`) with a tag made from the branch name:
+`feat/my-feature` becomes `feat-my-feature`.
 
 ---
 
