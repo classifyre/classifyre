@@ -1,6 +1,6 @@
 {
   "name": "@classifyre/documentation",
-  "version": "1.2.1",
+  "version": "1.2.2-SNAPSHOT",
   "private": true,
   "scripts": {
     "dev": "docusaurus start --port 3004",
