@@ -125,9 +125,6 @@ worker:
       cpu: 100m
       memory: 256Mi
 
-objectStorage:
-  enabled: false
-
 # The smoke test signs in, creates a workspace, checks access, and makes a
 # workspace public to check that visitors read it and nothing else. The web
 # app proxies the identity server at /iam on the same host.

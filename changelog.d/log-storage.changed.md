@@ -1,0 +1,1 @@
+In the Helm chart, `logStorage` replaces `objectStorage` and only keeps the logs of finished scans; it is off by default. An installation that still sets `objectStorage` stops with a message that says what to change. If network policies are on and an S3 server uses another port than 443, name it in `networkPolicy.s3Ports`.

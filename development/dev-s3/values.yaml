@@ -1,8 +1,14 @@
-# Throwaway credentials for local dev object storage, reachable only inside the
-# k3d cluster via ClusterIP. Never reuse these credentials outside local dev.
-image: chrislusf/seaweedfs:latest
+# A small S3 server (SeaweedFS) for local development and the smoke test, to add
+# as an S3 source: endpoint http://dev-s3.classifyre-dev.svc.cluster.local:9000,
+# bucket `classifyre`, the keys below, path-style addresses, no TLS.
+#
+# These keys are throwaway and only reachable inside the k3d cluster. Never use
+# them anywhere else.
+image: chrislusf/seaweedfs:4.59
 accessKeyId: dev-access-key
 secretAccessKey: dev-secret-key-0123456789
+# Made at the start when they are missing.
+buckets: [classifyre]
 persistence:
   enabled: true
   size: 2Gi

@@ -244,5 +244,5 @@ Only so many workflows run at once; an admin decides how many ([all-in-one image
 - A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. Nothing is cut off silently.
 - `ctx.spark_read` takes up to 1 GB per input. Amazon EMR Serverless is not supported, and Databricks is untested.
 - Results are copies. A row deleted in the original leaves the result with the next run.
-- Results need [object storage](../deployment/storage.mdx) on Kubernetes. Without it, cells and tests work, and runs explain what is missing.
+- Results are kept in an S3 source you choose under **Keep files in** ([how to set one up](../deployment/storage.mdx)); the all-in-one image can keep them itself. Until you choose, cells and tests work, and so do runs without outputs.
 - How far code can reach on the network depends on your cluster's network policy.

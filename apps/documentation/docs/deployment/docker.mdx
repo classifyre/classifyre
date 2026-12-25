@@ -1,7 +1,7 @@
 ---
 title: Docker (all-in-one)
 sidebar_label: Docker (all-in-one)
-description: Run Classifyre from a single Docker image — what is inside it, where the data lives, every environment variable, external databases and object storage, resource tuning, and upgrades.
+description: Run Classifyre from a single Docker image — what is inside it, where the data lives, every environment variable, external databases and file storage, resource tuning, and upgrades.
 ---
 
 import { Callout, Steps, Tabs } from "@site/src/components/doc-components";
@@ -252,24 +252,28 @@ identity server's database `iam` next to the one you name. See
 -e DATABASE_URL="postgresql://user:pass@db.internal:5432/classifyre?sslmode=require"
 ```
 
-### Object storage
+### Storage for files
 
-Scan logs and uploaded source files are written to the `/var/lib/classifyre`
-volume by default (after verifying that `UPLOADED_FILES_DIR` is writable).
-Set `S3_BUCKET` to store them in S3-compatible object storage instead — useful
-when the container is disposable or shared across hosts. See [S3 object
-storage](/deployment/storage/).
+Uploaded files, results of workflows and scan logs are kept in the
+`/var/lib/classifyre` volume. There is nothing to set up.
+
+To keep uploaded files or workflow results in a bucket instead, add an [S3
+source](/sources/s3-compatible-storage/) in the app and choose it where files
+are kept: under **Keep files in**, next to **This server**. See
+[Storage for files and results](/deployment/storage/).
+
+`S3_BUCKET` moves the logs of finished scans to a bucket, and nothing else.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `S3_BUCKET` | unset | Setting this switches scan logs and uploaded source files from disk to S3. |
-| `S3_ENDPOINT` | AWS | Required for MinIO, R2, Backblaze, and anything non-AWS. |
+| `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Folder for uploaded files. **This server** is only offered while it can be written to. |
+| `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Folder for the results of workflows, likewise. |
+| `S3_BUCKET` | unset | Keeps scan logs in this bucket instead of the volume. |
+| `S3_ENDPOINT` | AWS | Required for anything but AWS. |
 | `S3_REGION` | `us-east-1` |  |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | unset | Omit both to use the ambient credential chain. |
-| `S3_FORCE_PATH_STYLE` | `true` | Required by MinIO and most self-hosted providers. |
-| `S3_LOG_PREFIX` | `runner-logs/` | Key prefix for scan logs. |
-| `S3_UPLOADS_PREFIX` | `source-files/` | Key prefix for uploaded source files. |
-| `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
+| `S3_FORCE_PATH_STYLE` | `true` | Required by SeaweedFS, MinIO and most self-hosted servers. |
+| `S3_LOG_PREFIX` | `runner-logs/` | Folder of the logs in the bucket. |
 
 ### Embeddings
 

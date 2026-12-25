@@ -266,6 +266,28 @@ def s3(name: str, folder: str, **more: Any) -> dict[str, Any]:
                    "scope": {"prefix": f"{folder}/", "include_content_preview": True, **more.pop("scope", {})}}, **more)
 
 
+def files(name: str = "Files") -> dict[str, Any]:
+    """The S3 server of the side namespace: keeps uploaded files and results of workflows. The
+    only source with keys that may write; after making it, `keep_files` opens it for workflows."""
+    key = secrets()
+    return source(name, "S3_COMPATIBLE_STORAGE", {"bucket": key["filesBucket"]},
+                  {"aws_access_key_id": key["filesKeyId"], "aws_secret_access_key": key["filesKey"]},
+                  {"connection": {"endpoint_url": f"http://files.{SIDE}.svc:9000", "region_name": "us-east-1"}},
+                  detectors=[])
+
+
+def keep_files(api: Api, source_id: str) -> str:
+    """Lets workflows keep results in it, and tests its bucket. Returns the place to name
+    (`storagePlaceId`) in a workflow or an upload source."""
+    api.call("PUT", f"sources/{source_id}/workflow-storage", {"enabled": True})
+    place = api.post("storage/places", {"sourceId": source_id, "bucket": secrets()["filesBucket"]})
+    while (state := api.get(f"storage/places/{place['id']}")["test"])["status"] == "RUNNING":
+        time.sleep(1)
+    if state["status"] != "SUCCESS":
+        raise ApiError(0, str(state.get("message")), "storage test")
+    return str(place["id"])
+
+
 def iceberg(name: str, namespace: str, **more: Any) -> dict[str, Any]:
     """The catalog runs in the namespace; its tables' files are in the B2 bucket."""
     key = secrets()

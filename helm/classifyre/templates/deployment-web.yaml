@@ -83,7 +83,7 @@ spec:
             - name: API_URL
               value: {{ printf "http://%s:%v" (include "classifyre.api.fullname" .) .Values.api.service.port | quote }}
             - name: S3_CONFIGURED
-              value: {{ .Values.objectStorage.enabled | quote }}
+              value: {{ .Values.logStorage.enabled | quote }}
             # For the app's "How to update" dialog: the command names this
             # release, and moves the image tags the values pin.
             - name: CLASSIFYRE_HELM_RELEASE

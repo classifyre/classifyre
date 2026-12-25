@@ -3,8 +3,9 @@
 # configured on one works on the other unchanged.
 #
 # In the namespace: Postgres (every database, the Iceberg and DuckLake catalogs),
-# the Iceberg catalog, Azure blob and the partner API, about 250 MB together.
-# Object storage is not here: files, Delta, Lance and the Iceberg and DuckLake
+# the Iceberg catalog, Azure blob, the partner API and a small S3 server for what
+# Classifyre itself keeps (uploads, results of workflows), about 400 MB together.
+# The data sets are not here: files, Delta, Lance and the Iceberg and DuckLake
 # data are in a Backblaze B2 bucket, a folder per data set.
 
 # Every password is required; values-dev.yaml has the local ones. The B2 keys are
@@ -18,6 +19,8 @@ credentials:
   b2ReadKey: ""
   b2MaintainKeyId: ""   # also writeFiles and deleteFiles: for seed.sh
   b2MaintainKey: ""
+  filesKeyId: ""        # for the S3 server below: letters and digits of your own
+  filesKey: ""          # at least 32
 
 objectStorage:
   endpoint: https://s3.us-west-002.backblazeb2.com
@@ -26,6 +29,9 @@ objectStorage:
   # The Iceberg and DuckLake data belong to this site's catalogs: each site that shares the bucket
   # needs its own prefix, or seeding one would delete the files the other's catalog points to.
   catalogPrefix: ""
+
+files:
+  bucket: classifyre
 
 # Namespaces whose pods may reach the sources (NetworkPolicy).
 allowFromNamespaces: []
@@ -36,13 +42,16 @@ images:
   iceberg: quay.io/lakekeeper/catalog@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628
   azure: mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
   api: docker.io/library/busybox:1.37
+  files: docker.io/chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
 
 storage:
   postgres: 1Gi
   azure: 256Mi
+  files: 5Gi
 
 resources:
   postgres: {requests: {cpu: 20m, memory: 96Mi}, limits: {memory: 320Mi}}
   iceberg: {requests: {cpu: 10m, memory: 48Mi}, limits: {memory: 192Mi}}
   azure: {requests: {cpu: 10m, memory: 96Mi}, limits: {memory: 256Mi}}
+  files: {requests: {cpu: 10m, memory: 96Mi}, limits: {memory: 384Mi}}
   api: {requests: {cpu: 5m, memory: 8Mi}, limits: {memory: 32Mi}}

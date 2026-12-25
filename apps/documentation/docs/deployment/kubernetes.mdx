@@ -20,7 +20,7 @@ graph TD
     API["API\n(Service + Deployment)\nNestJS :8000"]
     CT["ConfigMap\nCLI Job JSON Template"]
     PG["PostgreSQL\nExternal / Embedded / CNPG"]
-    S3["S3 Object Storage"]
+    S3["S3 server\n(your S3 sources, scan logs)"]
     UVCache["PVC: uv-cache\n10 Gi"]
     CLI["CLI Job\n(ephemeral K8s Job)"]
     HPA["HPA\napi + web\n2-10 replicas"]
@@ -735,7 +735,7 @@ The chart provisions PVCs depending on configuration:
 | `uv-cache` | Python packages and file-format readers shared across CLI job pods | 10 Gi | ReadWriteOnce |
 | `postgres` (embedded mode only) | PostgreSQL data directory | 20 Gi | ReadWriteOnce |
 
-Run logs are persisted to S3-compatible object storage (when configured) or streamed live, there is no filesystem PVC for runner logs. Without object storage, a failed scan still keeps the end of its log with the run in PostgreSQL: the whole error and at least the last 50 lines, shown in the app and by the MCP tool `get_run_logs`.
+There is no volume for files. Uploaded files and workflow results are kept in an S3 source that people add in the app, so **add one before you upload files or run workflows that build tables**: [Storage for files and results](/deployment/storage/). Scan logs are streamed live and only kept with `logStorage.enabled`. Without it, a failed scan still keeps the end of its log with the run in PostgreSQL: the whole error and at least the last 50 lines, shown in the app and by the MCP tool `get_run_logs`.
 
 The `uv-cache` PVC uses `ReadWriteOnce` by default, which works on single-node clusters. On multi-node clusters with concurrent CLI jobs, switch to `ReadWriteMany` (e.g. with an NFS or EFS-backed storage class):
 

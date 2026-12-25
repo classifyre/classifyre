@@ -253,29 +253,29 @@ Name of the instance-ID ConfigMap.
 {{- end -}}
 
 {{/*
-S3 endpoint URL injected into the API. Empty string means AWS S3 (SDK auto-resolves).
+S3 endpoint URL of the scan logs. Empty string means AWS S3 (SDK auto-resolves).
 */}}
 {{- define "classifyre.s3Endpoint" -}}
-{{- .Values.objectStorage.endpoint -}}
+{{- .Values.logStorage.endpoint -}}
 {{- end -}}
 
 {{/*
 Name of the Kubernetes Secret holding S3 access-key-id and secret-access-key.
 */}}
 {{- define "classifyre.s3SecretName" -}}
-{{- if .Values.objectStorage.existingSecret -}}
-  {{- .Values.objectStorage.existingSecret -}}
+{{- if .Values.logStorage.existingSecret -}}
+  {{- .Values.logStorage.existingSecret -}}
 {{- else -}}
   {{- printf "%s-s3-credentials" (include "classifyre.fullname" .) -}}
 {{- end -}}
 {{- end -}}
 
 {{- define "classifyre.s3SecretAccessKeyIdKey" -}}
-{{- .Values.objectStorage.existingSecretAccessKeyIdKey -}}
+{{- .Values.logStorage.existingSecretAccessKeyIdKey -}}
 {{- end -}}
 
 {{- define "classifyre.s3SecretSecretAccessKeyKey" -}}
-{{- .Values.objectStorage.existingSecretSecretAccessKeyKey -}}
+{{- .Values.logStorage.existingSecretSecretAccessKeyKey -}}
 {{- end -}}
 
 {{/*
@@ -680,22 +680,18 @@ which each deployment sets on its own after including this block.
   value: "1"
 {{- end }}
 {{- end }}
-{{- /* ── S3 / object-storage configuration ─────────────────── */}}
+{{- /* ── S3 storage of scan logs ──────────────────────────── */}}
 - name: S3_CONFIGURED
-  value: {{ .Values.objectStorage.enabled | quote }}
-{{- if .Values.objectStorage.enabled }}
+  value: {{ .Values.logStorage.enabled | quote }}
+{{- if .Values.logStorage.enabled }}
 - name: S3_BUCKET
-  value: {{ .Values.objectStorage.bucket | quote }}
+  value: {{ .Values.logStorage.bucket | quote }}
 - name: S3_LOG_PREFIX
-  value: {{ .Values.objectStorage.logPrefix | quote }}
-- name: S3_UPLOADS_PREFIX
-  value: {{ .Values.objectStorage.uploadsPrefix | quote }}
-- name: S3_WORKFLOWS_PREFIX
-  value: {{ .Values.objectStorage.workflowsPrefix | quote }}
+  value: {{ .Values.logStorage.prefix | quote }}
 - name: S3_REGION
-  value: {{ .Values.objectStorage.region | quote }}
+  value: {{ .Values.logStorage.region | quote }}
 - name: S3_FORCE_PATH_STYLE
-  value: {{ .Values.objectStorage.forcePathStyle | quote }}
+  value: {{ .Values.logStorage.forcePathStyle | quote }}
 {{- $s3Endpoint := include "classifyre.s3Endpoint" . }}
 {{- if $s3Endpoint }}
 - name: S3_ENDPOINT

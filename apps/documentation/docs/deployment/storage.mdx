@@ -1,121 +1,296 @@
 ---
-title: S3-Compatible Object Storage
-sidebar_label: Object Storage (S3)
-description: Configuring external S3-compatible object storage for Classifyre runner logs and uploaded source files.
+title: Storage for Files and Results
+sidebar_label: File Storage (S3)
+description: Where Classifyre keeps uploaded files, workflow results and scan logs, how to add an S3 source for them, the rights its keys need, and how to run SeaweedFS yourself.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components";
 
-# S3-Compatible Object Storage
+# Storage for Files and Results
 
-Classifyre uses **S3-compatible object storage** to store uploaded source files (for Sandbox sources and custom notebooks) and to persist long-term runner execution logs. Only file metadata is stored in PostgreSQL; file contents live in object storage and are removed when a file, source, or workspace is deleted.
+Classifyre keeps almost everything in PostgreSQL. Three things are files, and they live elsewhere:
 
-Object storage is **optional** and is always **external** to the core Classifyre application. You can use AWS S3, SeaweedFS, MinIO, Garage, Backblaze B2, Google Cloud Storage, or any other S3-compliant API provider.
+| What | Where on Kubernetes | Where in the all-in-one image |
+| --- | --- | --- |
+| **Uploaded files** ([Sandbox](/sources/sandbox/), [custom connectors](/sources/custom-connectors/)) | an S3 source you choose | the data volume, or an S3 source you choose |
+| **Results of [workflows](/workflows/)** | an S3 source you choose | the data volume, or an S3 source you choose |
+| **Logs of finished scans** | `logStorage` in the Helm chart, off by default | the data volume, or a bucket set by `S3_BUCKET` |
 
-<Callout type="info">
-  In the **all-in-one Docker image**, S3 is used when `S3_BUCKET` is configured; otherwise uploaded source files are stored in `UPLOADED_FILES_DIR` (`/var/lib/classifyre/uploads` on the data volume) after verifying at startup that the directory is writable.
-</Callout>
-
----
-
-## Behavior when Object Storage is Disabled
-
-By default on Kubernetes/Helm, object storage is disabled (`objectStorage.enabled: false`).
-
-- **File Uploads Disabled:** Uploading files to Sandbox sources and custom notebooks is refused by the API, and the upload area remains visible in the UI in a disabled state explaining that object storage must be configured. Previously uploaded files remain readable.
-- **Live Streaming Logs:** Scan runner execution logs will still stream live to the Web UI using WebSockets.
-- **No Log Persistence:** Once the scan job pod finishes and is deleted, the execution logs are lost. You will not be able to view logs for historical runs.
-- **In-App Warning:** Users will see a warning banner in the Classifyre web interface indicating that historical logs are not being persisted.
+There is nothing to set up for the first two when you install Classifyre. People add an [S3 source](/sources/s3-compatible-storage/) in the app, like any other source, and pick it where files are kept. Classifyre ships no S3 server of its own.
 
 ---
 
-## Configuration Settings
-
-To enable object storage, configure the `objectStorage.*` values in your Helm values file:
-
-```yaml
-objectStorage:
-  # -- Set to true to enable S3-compatible object storage
-  enabled: true
-
-  # -- S3 bucket used for runner logs and uploaded source files
-  bucket: "classifyre-logs"
-
-  # -- S3 object key prefix for runner logs
-  logPrefix: "runner-logs/"
-
-  # -- S3 object key prefix for uploaded source files
-  uploadsPrefix: "source-files/"
-
-  # -- AWS region (required for AWS S3, ignored by most self-hosted providers)
-  region: "us-east-1"
-
-  # -- S3 endpoint URL. Leave empty for AWS S3. Required for all other providers.
-  endpoint: ""
-
-  # -- Force path-style S3 URLs (required for SeaweedFS, MinIO, Garage, Backblaze B2)
-  forcePathStyle: false
-```
-
----
-
-## Provider Configuration Examples
+## Keep files in an S3 source
 
 <Steps>
 
-### Amazon AWS S3
+### Add the S3 source
 
-For official AWS S3, leave the `endpoint` blank. The SDK will automatically resolve standard region endpoints.
+**Sources → New source → S3-Compatible Storage.** Enter the bucket, an access key and its secret, and for anything but AWS the endpoint. Use keys that may write, and see [the rights they need](#rights-the-keys-need).
 
-```yaml
-objectStorage:
-  enabled: true
-  bucket: "my-aws-classifyre-bucket"
-  region: "us-west-2"
-  endpoint: ""
-  forcePathStyle: false
+You can scan the same bucket. Classifyre keeps its own files in the folder `classifyre/`, which scans skip.
+
+### Choose it where files are kept
+
+The form asks under **Keep files in** when you
+
+- create a workflow that builds a table (later: **Settings** of the workflow),
+- create a source from uploaded files, or
+- add files to a custom connector.
+
+Pick the S3 source and a bucket. It starts with the source's own bucket; any other bucket the same keys open works too. The bucket must exist: Classifyre does not create buckets.
+
+### Test it
+
+**Test and use** lists the bucket, then writes, reads and deletes a small file. It runs as a job in the cluster, the way a real run does, so it also finds a blocked network. If you skip the test, the form runs it before it saves.
+
+</Steps>
+
+### Who may use which source
+
+- People who can manage sources may keep files in any S3 source.
+- Everyone else who writes workflows may use an S3 source when they have access to query it **and** a manager switched on **Workflows may keep results here** on the page of that source. The switch covers every bucket its keys open.
+
+This is checked again at every run, as the owner of the workflow. If the owner loses access, the next run is refused and says why; tables already published stay readable.
+
+<Callout type="warning">
+  Whoever can open the bucket outside Classifyre can read the files in it, without masks and without a trace in Classifyre. Give it keys of its own.
+</Callout>
+
+### Change it later
+
+Choose another source or bucket whenever you like. New files go there; older ones stay where they are and keep working, because each file remembers its place. An S3 source that still holds files cannot be deleted. The message names the workflows and sources that use it.
+
+Deleting a file, source, workflow or workspace deletes its files from the bucket. If the bucket cannot be reached at that moment, the deletion goes ahead and the API log names the folder that was left behind.
+
+### What works
+
+- Any server that speaks the S3 API: AWS S3, Backblaze B2, Cloudflare R2, SeaweedFS, MinIO, Garage, Ceph. Google Cloud Storage and Azure Blob Storage sources cannot keep files.
+- The source needs its own access key and secret. Without them Classifyre would sign in as the server it runs on, so such a source is refused. Temporary keys with a session token are refused too, because they run out.
+- Certificate checks must be on.
+
+---
+
+## Rights the keys need
+
+Reading is enough to scan a bucket. To keep files in it, the keys also need to write and delete:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::analytics-results"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": "arn:aws:s3:::analytics-results/classifyre/*"
+    }
+  ]
+}
 ```
 
-### SeaweedFS / MinIO / Garage / Self-Hosted S3
+Add `s3:GetObject` on the rest of the bucket if you also scan it.
 
-For self-hosted options, you must supply the internal or external endpoint and set `forcePathStyle` to `true`.
+| Provider | Endpoint | Note |
+| --- | --- | --- |
+| AWS S3 | leave empty | set the region of the bucket |
+| Backblaze B2 | `https://s3.us-west-004.backblazeb2.com` | an application key for this bucket with read and write; the master key does not speak S3 |
+| Cloudflare R2 | `https://<account>.r2.cloudflarestorage.com` | region `auto` |
+| SeaweedFS, MinIO, Garage | `http://seaweedfs.storage.svc:9000` | see below |
+
+---
+
+## Network on Kubernetes
+
+Two parts of Classifyre talk to the bucket: the **API and worker** pods, which check, move and delete files, and the **jobs**, which upload and download through signed links for one file each. Both must reach the endpoint under the same address, so use one that resolves inside the cluster.
+
+With `networkPolicy.enabled: true` the API and the worker reach other systems on port 443 only. Name the ports of S3 servers that use another one:
 
 ```yaml
-objectStorage:
+networkPolicy:
   enabled: true
-  bucket: "classifyre-logs"
-  endpoint: "http://minio.storage.svc.cluster.local:9000"
-  forcePathStyle: true
+  s3Ports: [9000]
 ```
 
-### Backblaze B2
+If you also block networks for jobs (`networkPolicy.cliJobs.blockedCidrs`), leave the S3 server's out of the list.
 
-Specify the Backblaze S3 API endpoint matching your bucket region and enable path-style URLs.
+---
+
+## Run SeaweedFS yourself
+
+If you have no S3 server, [SeaweedFS](https://github.com/seaweedfs/seaweedfs) is a small one (Apache-2.0, one container, about 200 MB of memory for a small installation). Our own showcase runs it next to Classifyre. This is one copy on one volume, so back the volume up; for more, see the SeaweedFS documentation.
+
+<Steps>
+
+### Make keys
+
+One pair of keys, limited to one bucket:
+
+```bash
+kubectl create namespace storage
+KEY=classifyre SECRET=$(openssl rand -hex 24)
+kubectl -n storage create secret generic seaweedfs --from-literal=s3.json="{\"identities\":[{\"name\":\"classifyre\",\"credentials\":[{\"accessKey\":\"$KEY\",\"secretKey\":\"$SECRET\"}],\"actions\":[\"Read:classifyre\",\"Write:classifyre\",\"List:classifyre\",\"Tagging:classifyre\"]}]}"
+echo "$SECRET"   # you enter it in the S3 source
+```
+
+### Start the server
+
+Save as `seaweedfs.yaml` and run `kubectl -n storage apply -f seaweedfs.yaml`. Only the S3 port asks who is there, so everything else listens on loopback.
 
 ```yaml
-objectStorage:
-  enabled: true
-  bucket: "my-b2-classifyre"
-  endpoint: "https://s3.us-west-004.backblazeb2.com"
-  forcePathStyle: true
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seaweedfs
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seaweedfs
+spec:
+  selector:
+    app: seaweedfs
+  ports:
+    - port: 9000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seaweedfs
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: seaweedfs
+  template:
+    metadata:
+      labels:
+        app: seaweedfs
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: seaweedfs
+          image: docker.io/chrislusf/seaweedfs:4.59
+          command: [weed]
+          args:
+            - server
+            - -dir=/data
+            - -ip=127.0.0.1
+            - -ip.bind=127.0.0.1
+            - -s3
+            - -s3.ip.bind=0.0.0.0
+            - -s3.port=9000
+            - -s3.config=/etc/seaweedfs/s3.json
+            - -s3.iam=false
+            - -s3.port.iceberg=0
+            - -s3.port.lance=0
+            - -volume.max=0
+            - -master.volumeSizeLimitMB=1024
+          env:
+            - name: HOME
+              value: /tmp
+          ports:
+            - containerPort: 9000
+          readinessProbe:
+            tcpSocket:
+              port: 9000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: keys
+              mountPath: /etc/seaweedfs
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: seaweedfs
+        - name: keys
+          secret:
+            secretName: seaweedfs
+---
+# Classifyre's namespace, and the S3 port only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: seaweedfs
+spec:
+  podSelector:
+    matchLabels:
+      app: seaweedfs
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: classifyre
+      ports:
+        - port: 9000
 ```
+
+### Create the bucket
+
+```bash
+kubectl -n storage exec deploy/seaweedfs -- sh -c \
+  'echo "s3.bucket.create -name classifyre" | weed shell -master=127.0.0.1:9333 -filer=127.0.0.1:8888'
+```
+
+### Add it in Classifyre
+
+An S3 source with the bucket `classifyre`, your two keys, and the endpoint `http://seaweedfs.storage.svc:9000`. With `networkPolicy.enabled: true`, set `networkPolicy.s3Ports: [9000]`.
 
 </Steps>
 
 ---
 
-## Credentials Configuration
+## Back up
 
-For production, we recommend credentials be loaded from a pre-created Kubernetes Secret.
+PostgreSQL knows which files exist; the bucket holds them. Back up both, the database first: a file without an entry is only waste, an entry without its file is a broken table. Versioning or replication on the bucket is the simplest way.
+
+Workflow results can be built again by running the workflow. Uploaded files cannot.
+
+---
+
+## Scan logs
+
+The log of a running scan is always shown live. What happens when it ends is up to you:
+
+- **Off** (the default of the chart): the log is gone. Of a failed scan the whole error and at least its last 50 lines stay, in PostgreSQL.
+- **On:** the full log is kept, for as many scans per source as `MAX_RUNNERS_PER_SOURCE` says.
 
 ```yaml
-objectStorage:
-  existingSecret: "classifyre-s3-credentials"
-  existingSecretAccessKeyIdKey: "access-key-id"
-  existingSecretSecretAccessKeyKey: "secret-access-key"
+logStorage:
+  enabled: true
+  bucket: classifyre-logs
+  region: us-east-1
+  existingSecret: classifyre-s3-credentials
+  # Anything but AWS:
+  # endpoint: http://seaweedfs.storage.svc:9000
+  # forcePathStyle: true
 ```
 
-The referenced secret must exist in the namespace and contain the keys:
+The Secret holds the keys `access-key-id` and `secret-access-key`:
 
-- `access-key-id`: The S3 access key ID.
-- `secret-access-key`: The S3 secret access key.
+```bash
+kubectl -n classifyre create secret generic classifyre-s3-credentials \
+  --from-literal=access-key-id=… --from-literal=secret-access-key=…
+```
+
+`logStorage` keeps logs and nothing else. In the all-in-one image logs are kept in the data volume; [`S3_BUCKET`](/deployment/docker/#storage-for-files) moves them to a bucket.

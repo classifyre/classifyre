@@ -43,9 +43,8 @@ Database mode: {{ .Values.postgres.mode }}
   !! NOTE: ingress has no TLS configured. Add ingress.tls and a cert-manager cluster-issuer
   !! annotation via ingress.annotations for HTTPS.
 {{- end }}
-{{- if not .Values.objectStorage.enabled }}
-  !! NOTE: objectStorage is disabled — runner logs are not persisted and source file uploads are disabled.
-  !! Set objectStorage.enabled=true with an S3-compatible provider to persist logs and enable file uploads.
+{{- if not .Values.logStorage.enabled }}
+  !! NOTE: logStorage is disabled: the log of a scan is shown live and gone when the scan ends.
 {{- end }}
 {{- if and .Values.api.autoscaling.enabled }}
   !! NOTE: HPA is enabled. Ensure metrics-server is installed in your cluster, otherwise the

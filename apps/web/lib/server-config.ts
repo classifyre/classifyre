@@ -14,7 +14,7 @@ export interface ServerConfig {
    * apps/api/src/cli-runner/runner-log-storage.service.ts: a local directory
    * when RUNNER_LOG_DIR is set (the all-in-one Docker image), otherwise
    * S3-compatible object storage when S3_BUCKET is (the Helm chart, from
-   * objectStorage.enabled via S3_CONFIGURED). When neither is configured, logs
+   * logStorage.enabled via S3_CONFIGURED). When neither is configured, logs
    * stream live and are gone once the run ends — which is what the log viewer
    * warns about.
    */

@@ -242,7 +242,7 @@ api:
     # writes to a directory local to one pod, and nothing in this chart mounts a
     # shared volume for it — so on Kubernetes the logs would die with the pod and
     # be invisible to the other API replica, while the UI reported them as
-    # persisted. Set objectStorage.enabled to keep scan logs after a run. (This
+    # persisted. Set logStorage.enabled to keep scan logs after a run. (This
     # value used to be spelled RUNNER_LOGS_DIR, which the API never read, so it
     # had silently done nothing at all.)
     # -- Maximum number of completed/failed runs to keep per source. Older runs are
@@ -559,7 +559,7 @@ api:
       bigqueryMaxBytesBilled: 10737418240
     # -- Workflow jobs (docs/prd/WF-workflows.md): people's code that builds
     # tables. Runs, tests and single cells are one short-lived Job each.
-    # Results are kept in objectStorage; without it only tests and cells run.
+    # Results are kept in an S3 source that the workflow's owner chooses.
     workflow:
       # -- Memory of one workflow Job (request = limit). Tables read with
       # `ctx.read` and what the code makes of them have to fit; `ctx.open`
@@ -1842,6 +1842,10 @@ networkPolicy:
   databaseCidrs: []
   # -- Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination.
   kubeApiCidrs: []
+  # -- TCP ports besides 443 on which the API and the worker reach S3 servers: those
+  # of S3 sources that keep uploaded files or workflow results, and `logStorage`.
+  # E.g. `[9000]` for a SeaweedFS or MinIO inside the network.
+  s3Ports: []
   # Jobs run code of people (workflows, notebooks, code detectors) and connect to
   # the addresses in sources, so their policy says where they may not go.
   cliJobs:
@@ -1911,31 +1915,29 @@ telemetry:
     # -- Key inside the ConfigMap that holds the UUID string.
     configMapKey: instance-id
 
-# ── Object Storage (S3-compatible) ───────────────────────────────────────────
-# When disabled (default), runner logs stream live but are not persisted.
-# Users see an in-app warning. Enable and configure any S3-compatible provider.
+# ── Log storage (S3-compatible) ──────────────────────────────────────────────
+# Keeps the logs of finished scans, and nothing else. Off (default): logs are
+# shown live and gone when a scan ends; of a failed scan the last lines stay,
+# in PostgreSQL. Uploaded files and workflow results are not set up here: people
+# keep them in an S3 source they add in the app
+# (https://docs.classifyre.com/deployment/storage/).
 #
 # Examples:
 #   AWS S3:       endpoint: ""  region: us-east-1  forcePathStyle: false
 #   Backblaze B2: endpoint: https://s3.us-west-004.backblazeb2.com
-#   MinIO:        endpoint: http://minio:9000  forcePathStyle: true
-#   Garage:       endpoint: http://garage:3900  forcePathStyle: true
-objectStorage:
-  # -- Set to true to enable S3-compatible object storage (persists runner logs, enables source file uploads and the results of workflows).
+#   SeaweedFS:    endpoint: http://seaweedfs:9000  forcePathStyle: true
+logStorage:
+  # -- Keep the logs of finished scans in an S3-compatible bucket.
   enabled: false
-  # -- S3 bucket used for runner logs, uploaded source files and workflow results.
+  # -- Bucket for the logs. Created when missing, if the keys may do so.
   bucket: classifyre-logs
-  # -- S3 object key prefix for runner logs.
-  logPrefix: "runner-logs/"
-  # -- S3 object key prefix for uploaded source files (Sandbox and custom notebook uploads).
-  uploadsPrefix: "source-files/"
-  # -- S3 object key prefix for the results of workflows.
-  workflowsPrefix: "workflows/"
+  # -- Folder of the logs in the bucket.
+  prefix: "runner-logs/"
   # -- AWS region. Required for AWS S3; ignored by most self-hosted providers.
   region: us-east-1
   # -- S3 endpoint URL. Leave empty for AWS S3 (SDK auto-resolves). Required for all other providers.
   endpoint: ""
-  # -- Force path-style S3 URLs. Required for MinIO, Garage, Backblaze B2, and most non-AWS providers.
+  # -- Force path-style S3 URLs. Required for SeaweedFS, MinIO, Garage, and most non-AWS providers.
   forcePathStyle: false
   # -- Inline access key ID. Prefer existingSecret for production.
   accessKeyId: ""

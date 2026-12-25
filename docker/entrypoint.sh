@@ -444,7 +444,7 @@ done
 # and cleanly enter local_dir_unwritable degraded mode (or use S3 if set).
 if [ -n "${UPLOADED_FILES_DIR:-}" ]; then
   if ! mkdir -p "${UPLOADED_FILES_DIR}" 2>/dev/null; then
-    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will disable file uploads if unwritable."
+    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; uploads need an S3 source until it can be written to."
   elif [ "$(stat -c '%u' "${UPLOADED_FILES_DIR}" 2>/dev/null || echo '')" != "10001" ]; then
     if ! chown -R 10001:10001 "${UPLOADED_FILES_DIR}" 2>/dev/null; then
       log "warning: could not chown UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will probe writability on boot."
