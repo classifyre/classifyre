@@ -1,6 +1,7 @@
 import type { DataConnection, DataConnectionBlock } from '@prisma/client';
 import type { ConnectionStatus } from './data-connection.dto';
 import type { ConnectionScope, ScopeIds } from '../data-query/connection-scope';
+import { trimBothOf } from '../utils/trim-ends';
 
 export type ConnectionRow = DataConnection & { blocks: DataConnectionBlock[] };
 
@@ -106,11 +107,10 @@ export function connectionStatus(
 
 /** Lower-case letters, digits and `_`: a name every tool takes unquoted. */
 export function usernamePart(text: string): string {
-  return text
+  const name = text
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 24);
+    .replace(/[^a-z0-9]+/g, '_');
+  return trimBothOf(name, /_/).slice(0, 24);
 }

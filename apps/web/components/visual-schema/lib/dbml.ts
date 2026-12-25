@@ -2,18 +2,19 @@ import type {
   VisualQueryCardinality,
   VisualQuerySpec,
 } from "@workspace/schemas/visual-query";
-import type {
-  QueryCatalog,
-  QueryCatalogTable,
-} from "@/lib/data-query";
+import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import { indexCatalogByAsset } from "./catalog-helpers";
 import { downloadBlob } from "./export-diagram";
 
 type QueryCatalogColumn = QueryCatalogTable["columns"][number];
 
+function quoteDbml(text: string): string {
+  return `"${text.replace(/[\\"]/g, "\\$&")}"`;
+}
+
 function quoteDbmlIdent(ident: string): string {
   if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(ident)) return ident;
-  return `"${ident.replace(/"/g, '\\"')}"`;
+  return quoteDbml(ident);
 }
 
 function dbmlTableRef(table: { schema?: string; table: string }): string {
@@ -26,7 +27,7 @@ function dbmlTableRef(table: { schema?: string; table: string }): string {
 function dbmlColumnType(rawType?: string): string {
   const cleaned = (rawType ?? "unknown").trim();
   if (!cleaned) return "unknown";
-  return /\s/.test(cleaned) ? `"${cleaned.replace(/"/g, '\\"')}"` : cleaned;
+  return /\s/.test(cleaned) ? quoteDbml(cleaned) : cleaned;
 }
 
 function dbmlColumnAttrs(col: QueryCatalogColumn): string {

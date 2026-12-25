@@ -1,4 +1,5 @@
 import { AUTO_RETIREMENT_REASONS } from '../types/finding-history';
+import { compileUserPattern, userPatternProblem } from '../utils/user-pattern';
 
 /**
  * The pure half of automatic case clean-up: which finding or asset a case's
@@ -196,12 +197,7 @@ export function compileFindingFilters(
         test: (f: FilterableFinding) => f.findingType === rule.pattern,
       };
     }
-    let re: RegExp | null = null;
-    try {
-      re = new RegExp(rule.pattern);
-    } catch {
-      re = null;
-    }
+    const re = compileUserPattern(rule.pattern);
     return {
       rule,
       test: (f: FilterableFinding) =>
@@ -228,11 +224,8 @@ export function filterPatternProblem(
   if (pattern.length > FILTER_PATTERN_MAX)
     return `The pattern is longer than ${FILTER_PATTERN_MAX} characters.`;
   if (kind === 'VALUE_PATTERN') {
-    try {
-      new RegExp(pattern);
-    } catch (error) {
-      return `Not a valid regular expression: ${error instanceof Error ? error.message : String(error)}`;
-    }
+    const problem = userPatternProblem(pattern);
+    if (problem !== null) return `Not a valid regular expression: ${problem}`;
   }
   return null;
 }

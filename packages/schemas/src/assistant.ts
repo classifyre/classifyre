@@ -51,8 +51,10 @@ export type AssistantPageContextInput = z.input<
 export function confirmationIntent(
   message: string,
 ): "confirm" | "cancel" | null {
-  const text = message
-    .trim()
+  const answer = message.trim();
+  // Longer than any yes or no; the patterns below are slow on long texts.
+  if (answer.length > 100) return null;
+  const text = answer
     .toLowerCase()
     .replace(/[.!\s]+$/, "")
     .replace(/,?\s+(please|bitte)$/, "");

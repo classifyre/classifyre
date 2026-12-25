@@ -7,6 +7,7 @@ import {
   NON_PHONETIC_LABELS,
 } from './correlation.constants';
 import { jaroWinkler, metaphoneCode, tokenize } from './fuzzy';
+import { trimBothOf, trimEndOf } from '../utils/trim-ends';
 
 /**
  * Label-specific normalization is the *only* place the correlation engine knows
@@ -16,11 +17,13 @@ import { jaroWinkler, metaphoneCode, tokenize } from './fuzzy';
 
 /** Collapse a label to a stable lookup key: lowercase, non-alnum → '_'. */
 export function normalizeLabel(label: string): string {
-  return label
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+  return trimBothOf(
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_'),
+    /_/,
+  );
 }
 
 /** Weight for a finding label, defaulting for unknown/custom labels. */
@@ -51,7 +54,7 @@ export function normalizeValue(label: string, raw: string): string | null {
   } else if (key === 'person' || key === 'name') {
     value = raw.trim().toLowerCase().replace(/\s+/g, ' ');
   } else if (key === 'url' || key === 'domain') {
-    value = raw.trim().toLowerCase().replace(/\/+$/, '');
+    value = trimEndOf(raw.trim().toLowerCase(), /\//);
   } else {
     // Generic: trim + collapse internal whitespace, preserve case-insensitively.
     value = raw.trim().toLowerCase().replace(/\s+/g, ' ');
