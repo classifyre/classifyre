@@ -492,11 +492,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
         with:
-          username: classifyre
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up the smoke test
         uses: ./.github/actions/e2e-smoke
@@ -513,6 +512,8 @@ jobs:
   smoke-upgrade:
     name: All-in-one upgrade from ${{ matrix.from }}
     needs: [validate, all-in-one]
+    # Not for every branch: the images it pulls would use up Docker Hub's quota.
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -530,11 +531,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
         with:
-          username: classifyre
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up the smoke test
         uses: ./.github/actions/e2e-smoke
@@ -554,7 +554,7 @@ jobs:
   chart-upgrade:
     name: Chart upgrade from ${{ matrix.from }}
     needs: [validate, docker]
-    if: needs.validate.outputs.push == 'true'
+    if: needs.validate.outputs.push == 'true' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
@@ -570,11 +570,10 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
+      - name: Log in to Docker Hub if needed
+        uses: ./.github/actions/docker-hub-login
         with:
-          username: classifyre
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          token: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Set up Helm
         uses: azure/setup-helm@v5

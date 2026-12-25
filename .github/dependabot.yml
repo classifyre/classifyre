@@ -214,6 +214,9 @@ updates:
     ignore:
       - dependency-name: github.com/quic-go/quic-go
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # A module inside golang.org/x/crypto that Dependabot cannot resolve; its
+      # run ended in an error each time.
+      - dependency-name: golang.org/x/crypto/x509roots/fallback
 
   # ── Helm: classifyre ────────────────────────────────────────────────────────
   - package-ecosystem: helm

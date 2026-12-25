@@ -208,7 +208,16 @@ cp -R "${ROOT}/docker/postgres" "${TMP_DIR}/postgres"
 sed -E "s|^FROM postgres:.*|FROM postgres:${next_tag}|; s|(^FROM pgvector/pgvector:.*-pg)${current}|\\1${next}|; s|/postgresql/${current}/|/postgresql/${next}/|g" \
   "${ROOT}/docker/postgres/Dockerfile" > "${TMP_DIR}/postgres/Dockerfile"
 docker build -q -t "${NEXT_IMAGE}" "${TMP_DIR}/postgres" >/dev/null
-k3d image import -c "${CLUSTER}" "${NEXT_IMAGE}" >/dev/null
+# `k3d image import` reports success also when it imported nothing.
+imported=""
+for _ in 1 2 3; do
+  k3d image import -c "${CLUSTER}" "${NEXT_IMAGE}"
+  if docker exec "k3d-${CLUSTER}-server-0" crictl inspecti -q "docker.io/${NEXT_IMAGE}" >/dev/null; then
+    imported=1
+    break
+  fi
+done
+[[ -n "${imported}" ]] || fail "the cluster did not take ${NEXT_IMAGE}"
 NEXT=(--set-string "postgres.embedded.image.tag=${NEXT_IMAGE#*:}" --set postgres.embedded.image.pullPolicy=Never
   --set-string "postgres.embedded.majorUpgrade.targetMajor=${next}")
 
