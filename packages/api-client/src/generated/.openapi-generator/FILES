@@ -411,7 +411,6 @@ docs/GraphNodeDto.md
 docs/GraphResponseDto.md
 docs/HealthApi.md
 docs/HealthControllerGetHealth200Response.md
-docs/HealthControllerGetHealth200ResponseFileUploads.md
 docs/HypothesisStatus.md
 docs/IdentityApi.md
 docs/ImportContractDto.md
@@ -653,6 +652,7 @@ docs/SendTenantWebhookTestDto.md
 docs/SetDataConnectionExposureDto.md
 docs/SetInquiryAutoPullDto.md
 docs/SetWorkerQueuePausedDto.md
+docs/SetWorkflowStorageDto.md
 docs/SettingsApi.md
 docs/SimilarFindingAssetDto.md
 docs/SimilarFindingDto.md
@@ -670,12 +670,19 @@ docs/SourceGovernanceCoverageDto.md
 docs/SourceGovernanceDto.md
 docs/SourceInfoDto.md
 docs/SourceResponseDto.md
+docs/SourceStorageDto.md
 docs/SourcesApi.md
 docs/SourcesControllerGetSchedule200Response.md
 docs/SourcesControllerUpdateStatusRequest.md
 docs/StartRunnerDto.md
 docs/StartWorkflowRunDto.md
 docs/StopRunnerResponseDto.md
+docs/StorageApi.md
+docs/StorageOptionsDto.md
+docs/StoragePlaceDetailDto.md
+docs/StoragePlaceDto.md
+docs/StorageSourceDto.md
+docs/StorageUserDto.md
 docs/SuggestDataProductInputsDto.md
 docs/TenantAdminDto.md
 docs/TenantDto.md
@@ -710,6 +717,7 @@ docs/TestAgentDto.md
 docs/TestAgentResultDto.md
 docs/TestAgentToolCallDto.md
 docs/TestConnectionResponseDto.md
+docs/TestStoragePlaceDto.md
 docs/TextCoverageDto.md
 docs/ThreadEntriesResponseDto.md
 docs/ThreadEntryDto.md
@@ -843,6 +851,7 @@ src/apis/SemanticApi.ts
 src/apis/SettingsApi.ts
 src/apis/SitemapApi.ts
 src/apis/SourcesApi.ts
+src/apis/StorageApi.ts
 src/apis/ThreadsApi.ts
 src/apis/WebhooksApi.ts
 src/apis/WorkerQueuesApi.ts
@@ -1235,7 +1244,6 @@ src/models/GraphEdgeDto.ts
 src/models/GraphNodeDto.ts
 src/models/GraphResponseDto.ts
 src/models/HealthControllerGetHealth200Response.ts
-src/models/HealthControllerGetHealth200ResponseFileUploads.ts
 src/models/HypothesisStatus.ts
 src/models/ImportContractDto.ts
 src/models/ImportOdpsDto.ts
@@ -1465,6 +1473,7 @@ src/models/SendTenantWebhookTestDto.ts
 src/models/SetDataConnectionExposureDto.ts
 src/models/SetInquiryAutoPullDto.ts
 src/models/SetWorkerQueuePausedDto.ts
+src/models/SetWorkflowStorageDto.ts
 src/models/SimilarFindingAssetDto.ts
 src/models/SimilarFindingDto.ts
 src/models/SimilarFindingEvidenceAnalysisDto.ts
@@ -1480,11 +1489,17 @@ src/models/SourceGovernanceCoverageDto.ts
 src/models/SourceGovernanceDto.ts
 src/models/SourceInfoDto.ts
 src/models/SourceResponseDto.ts
+src/models/SourceStorageDto.ts
 src/models/SourcesControllerGetSchedule200Response.ts
 src/models/SourcesControllerUpdateStatusRequest.ts
 src/models/StartRunnerDto.ts
 src/models/StartWorkflowRunDto.ts
 src/models/StopRunnerResponseDto.ts
+src/models/StorageOptionsDto.ts
+src/models/StoragePlaceDetailDto.ts
+src/models/StoragePlaceDto.ts
+src/models/StorageSourceDto.ts
+src/models/StorageUserDto.ts
 src/models/SuggestDataProductInputsDto.ts
 src/models/TenantAdminDto.ts
 src/models/TenantDto.ts
@@ -1519,6 +1534,7 @@ src/models/TestAgentDto.ts
 src/models/TestAgentResultDto.ts
 src/models/TestAgentToolCallDto.ts
 src/models/TestConnectionResponseDto.ts
+src/models/TestStoragePlaceDto.ts
 src/models/TextCoverageDto.ts
 src/models/ThreadEntriesResponseDto.ts
 src/models/ThreadEntryDto.ts

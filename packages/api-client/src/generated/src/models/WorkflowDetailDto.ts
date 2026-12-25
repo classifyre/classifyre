@@ -41,6 +41,13 @@ import {
     WorkflowOwnerDtoToJSON,
     WorkflowOwnerDtoToJSONTyped,
 } from './WorkflowOwnerDto';
+import type { StoragePlaceDto } from './StoragePlaceDto';
+import {
+    StoragePlaceDtoFromJSON,
+    StoragePlaceDtoFromJSONTyped,
+    StoragePlaceDtoToJSON,
+    StoragePlaceDtoToJSONTyped,
+} from './StoragePlaceDto';
 import type { WorkflowOutputDto } from './WorkflowOutputDto';
 import {
     WorkflowOutputDtoFromJSON,
@@ -110,6 +117,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     engineSourceId?: string | null;
+    /**
+     * The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.
+     * @type {string}
+     * @memberof WorkflowDetailDto
+     */
+    storagePlaceId?: string | null;
     /**
      * The source its results are kept in: their scans and assets.
      * @type {string}
@@ -189,7 +202,7 @@ export interface WorkflowDetailDto {
      */
     results: Array<WorkflowResultTableDto>;
     /**
-     * False without object storage: cells and tests work, runs do not.
+     * False until storage is chosen: cells and tests work, runs with outputs do not.
      * @type {boolean}
      * @memberof WorkflowDetailDto
      */
@@ -206,6 +219,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     engineName?: string | null;
+    /**
+     * Where its results are kept; null: on this server, or not chosen yet.
+     * @type {StoragePlaceDto}
+     * @memberof WorkflowDetailDto
+     */
+    storage?: StoragePlaceDto | null;
 }
 
 /**
@@ -250,6 +269,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'inputs': ((json['inputs'] as Array<any>).map(WorkflowInputDtoFromJSON)),
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'sourceId': json['sourceId'],
         'scheduleEnabled': json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
@@ -266,6 +286,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'canKeepResults': json['canKeepResults'],
         'agentAccess': json['agentAccess'],
         'engineName': json['engineName'] == null ? undefined : json['engineName'],
+        'storage': json['storage'] == null ? undefined : StoragePlaceDtoFromJSON(json['storage']),
     };
 }
 
@@ -288,6 +309,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'inputs': ((value['inputs'] as Array<any>).map(WorkflowInputDtoToJSON)),
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
         'sourceId': value['sourceId'],
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],
@@ -304,6 +326,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'canKeepResults': value['canKeepResults'],
         'agentAccess': value['agentAccess'],
         'engineName': value['engineName'],
+        'storage': StoragePlaceDtoToJSON(value['storage']),
     };
 }
 

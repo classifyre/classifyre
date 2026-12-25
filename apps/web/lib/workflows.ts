@@ -1,4 +1,5 @@
 import type {
+  StoragePlaceDto,
   UpdateWorkflowDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
@@ -30,6 +31,8 @@ export interface WorkflowDraft {
   secrets: KeyValueEntry[];
   /** The Spark source it runs on; null: in Classifyre. */
   engineSourceId: string | null;
+  /** The bucket results are kept in; null: this server, or not chosen yet. */
+  storage: StoragePlaceDto | null;
   schedule: ScheduleValue;
 }
 
@@ -95,6 +98,7 @@ export function draftOf(workflow: WorkflowDetailDto): WorkflowDraft {
     ),
     secrets: secretKeysToEntries(workflow.secretNames),
     engineSourceId: workflow.engineSourceId ?? null,
+    storage: workflow.storage ?? null,
     schedule: {
       enabled: workflow.scheduleEnabled,
       preset: workflow.scheduleEnabled ? "custom" : "none",
@@ -144,6 +148,7 @@ export function updateOf(
     name: draft.name.trim(),
     description: draft.description.trim() || null,
     ...runnableDraft(draft),
+    storagePlaceId: draft.storage?.id ?? null,
     secrets: secretEntriesToPatch(draft.secrets, saved.secretNames),
     ...(sameSchedule
       ? {}

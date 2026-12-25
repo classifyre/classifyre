@@ -1294,8 +1294,7 @@
       "uploading": "lädt hoch {{percent}}%",
       "uploadFailed": "Der Upload ist fehlgeschlagen",
       "deleteFailed": "Die Datei konnte nicht entfernt werden",
-      "disabledNoS3": "Datei-Uploads sind deaktiviert, da kein S3-kompatibler Objektspeicher konfiguriert ist. Konfigurieren Sie objectStorage in Ihrem Deployment, um Uploads zu aktivieren.",
-      "disabledLocalUnwritable": "Datei-Uploads sind deaktiviert, da das Upload-Speicherverzeichnis nicht beschreibbar ist. Prüfen Sie die Volume-Berechtigungen des Containers oder konfigurieren Sie einen S3-kompatiblen Objektspeicher."
+      "needsStorage": "Wählen Sie zuerst oben einen Speicherort, dann können Sie Dateien hinzufügen."
     },
     "running": "Aktiv",
     "searchPlaceholder": "Quellen suchen…",
@@ -10127,7 +10126,7 @@
     "waiting": "Wartet, bis andere Workflows fertig sind.",
     "results": "Ergebnisse",
     "checking": "Die Ergebnisse werden vor dem Veröffentlichen auf personenbezogene Daten geprüft.",
-    "noStorage": "Diese Installation hat keinen Objektspeicher, daher können Ergebnisse nicht aufbewahrt werden. Zellen und Tests funktionieren; für Läufe muss die Administration einen S3-Speicher einrichten.",
+    "noStorage": "Wählen Sie zuerst unter „Dateien aufbewahren in“ in den Einstellungen, wo die Ergebnisse liegen sollen. Zellen und Tests funktionieren auch ohne.",
     "openAsset": "Asset öffnen",
     "tabs": {
       "notebook": "Notebook",
@@ -10182,7 +10181,9 @@
       "scheduleHint": "Wann er von selbst läuft",
       "needsName": "Geben Sie ihm zuerst einen Namen.",
       "needsTableNames": "Prüfen Sie die Namen der Eingaben und Ausgaben.",
-      "next": "Als Nächstes: den Code schreiben."
+      "next": "Als Nächstes: den Code schreiben.",
+      "storage": "Dateien aufbewahren in",
+      "storageHint": "Wo die Ergebnisse liegen"
     },
     "empty": {
       "title": "Noch keine Workflows",
@@ -10308,8 +10309,10 @@
         "secret": "Secret",
         "engine": "Läuft auf",
         "schedule": "Zeitplan",
-        "owner": "Eigentümer"
-      }
+        "owner": "Eigentümer",
+        "storage": "Dateien aufbewahren in"
+      },
+      "otherStorage": "Ein anderer Bucket"
     },
     "agent": {
       "button": "Agent verbinden",
@@ -10404,6 +10407,31 @@
       "rowsRange": "Zwischen 10 und 10.000",
       "saved": "Gespeichert. Der nächste Scan verwendet es.",
       "saveFailed": "Die Detektoren konnten nicht gespeichert werden"
-    }
+    },
+    "chooseStorage": "Speicherort wählen"
+  },
+  "storage": {
+    "title": "Dateien aufbewahren in",
+    "results": "Wo die Ergebnisse des Workflows liegen. Wer sie öffnen darf, bekommt sie weiterhin hier, mit Ihren Regeln.",
+    "uploads": "Wo die hochgeladenen Dateien liegen.",
+    "source": "S3-Quelle",
+    "bucket": "Bucket",
+    "choose": "S3-Quelle auswählen",
+    "thisServer": "Dieser Server",
+    "thisServerHint": "Dateien bleiben im Datenvolume dieser Installation.",
+    "test": "Erneut testen",
+    "testAndUse": "Testen und verwenden",
+    "untested": "Testen Sie den Bucket einmal: Dabei wird eine kleine Datei geschrieben, gelesen und gelöscht.",
+    "ok": "Bucket vorhanden · {{count}} Dateien · Schreiben, Lesen und Löschen funktionieren",
+    "okMany": "Bucket vorhanden · {{count}}+ Dateien · Schreiben, Lesen und Löschen funktionieren",
+    "outside": "Wer diesen Bucket außerhalb von Classifyre öffnen kann, kann diese Dateien lesen.",
+    "foreign": "Sie haben keinen Zugriff mehr darauf. Sie bleibt in Verwendung, bis jemand eine andere auswählt.",
+    "none": "Classifyre bewahrt Dateien in einer Ihrer S3-Quellen auf, und es gibt noch keine. Fügen Sie eine hinzu und kommen Sie zurück: Ihre Eingaben hier bleiben erhalten.",
+    "closed": "Es gibt eine S3-Quelle, aber Sie können dort keine Dateien aufbewahren. Bitten Sie jemanden, der Quellen verwaltet, es für Workflows zu erlauben.",
+    "askForOne": "Classifyre bewahrt Dateien in einer S3-Quelle auf, und es gibt noch keine. Bitten Sie jemanden, der Quellen verwaltet, eine hinzuzufügen.",
+    "addSource": "S3-Quelle hinzufügen",
+    "loadFailed": "S3-Quellen konnten nicht geladen werden",
+    "saveFailed": "Der Speicherort konnte nicht gespeichert werden",
+    "needed": "Wählen Sie zuerst, wo die Ergebnisse aufbewahrt werden."
   }
 }

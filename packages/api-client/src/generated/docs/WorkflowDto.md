@@ -14,6 +14,7 @@ Name | Type
 `inputs` | [Array&lt;WorkflowInputDto&gt;](WorkflowInputDto.md)
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
 `engineSourceId` | string
+`storagePlaceId` | string
 `sourceId` | string
 `scheduleEnabled` | boolean
 `scheduleCron` | string
@@ -37,6 +38,7 @@ const example = {
   "inputs": null,
   "outputs": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "sourceId": null,
   "scheduleEnabled": null,
   "scheduleCron": null,

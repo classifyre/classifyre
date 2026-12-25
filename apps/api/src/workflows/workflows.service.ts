@@ -60,6 +60,7 @@ import {
   type WorkflowChange,
   type WorkflowSnapshot,
 } from './workflow-versions';
+import { StorageAccessService } from '../storage/storage-access.service';
 import { WorkflowEnginesService } from './workflow-engines.service';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import { WorkflowResultStore } from './workflow-result.store';
@@ -98,6 +99,7 @@ export class WorkflowsService {
     private readonly worker: WorkflowsWorker,
     private readonly audit: AuditTrailService,
     private readonly engines: WorkflowEnginesService,
+    private readonly storage: StorageAccessService,
   ) {}
 
   // -- reading ---------------------------------------------------------------
@@ -146,7 +148,7 @@ export class WorkflowsService {
 
   async get(id: string): Promise<WorkflowDetailDto> {
     const workflow = await this.byId(id);
-    const [lastRun, published, results, engine] = await Promise.all([
+    const [lastRun, published, results, engine, storage] = await Promise.all([
       this.prisma.workflowRun.findFirst({
         where: { workflowId: id, kind: 'RUN' },
         orderBy: { createdAt: 'desc' },
@@ -160,6 +162,7 @@ export class WorkflowsService {
         : null,
       this.results(workflow),
       this.engines.find(workflow.engineSourceId),
+      this.storage.find(workflow.storagePlaceId),
     ]);
     const people = await this.people([
       userRef(workflow.ownerSub),
@@ -176,9 +179,10 @@ export class WorkflowsService {
       variables: workflow.variables as Record<string, string>,
       secretNames: Object.keys(workflow.secrets as object).sort(),
       results,
-      canKeepResults: this.store.enabled,
+      canKeepResults: this.store.canKeep(workflow.storagePlaceId),
       agentAccess: workflow.agentAccess,
       engineName: engine?.name ?? null,
+      storage,
     };
   }
 
@@ -338,11 +342,14 @@ export class WorkflowsService {
   async update(id: string, dto: UpdateWorkflowDto): Promise<WorkflowDetailDto> {
     const workflow = await this.owned(id);
     const definition = this.merged(workflow, dto);
-    const { engineSourceId } = definition;
+    const { engineSourceId, storagePlaceId } = definition;
     // Only a new choice is checked here: every run checks it anyway, and
     // somebody who lost access must still be able to change the rest.
     if (engineSourceId && engineSourceId !== workflow.engineSourceId) {
       await this.engines.assertUsable(engineSourceId);
+    }
+    if (storagePlaceId && storagePlaceId !== workflow.storagePlaceId) {
+      await this.storage.assertUsable(storagePlaceId);
     }
     const secrets = { ...(workflow.secrets as Record<string, string>) };
     const replaced: WorkflowChange[] = [];
@@ -381,6 +388,7 @@ export class WorkflowsService {
         packages: json(definition.packages),
         variables: json(definition.variables),
         engineSourceId,
+        storagePlaceId,
         secrets: json(secrets),
         ...this.schedule(workflow, dto),
       },
@@ -391,8 +399,9 @@ export class WorkflowsService {
    * Put back an earlier version, as a new one: nothing in between is lost.
    * Its schedule and secrets are left as they are now, since both act on
    * their own (a schedule runs, a secret opens something). So is where it
-   * runs, when that place is gone or closed to the owner by now. For an agent,
-   * which may set neither, `keepSettings` leaves variables and place alone.
+   * runs and keeps its results, when that is gone or closed to the owner by
+   * now. For an agent, which may set none of them, `keepSettings` leaves
+   * variables, engine and storage alone.
    */
   async restore(
     id: string,
@@ -411,6 +420,13 @@ export class WorkflowsService {
       keepSettings || (place && !(await this.engines.isUsable(place)))
         ? workflow.engineSourceId
         : place;
+    // A version from before storage was chosen must not take the choice away.
+    const kept = definition.storagePlaceId;
+    const possible = kept
+      ? await this.storage.isUsable(kept)
+      : this.store.canKeep(null);
+    const storagePlaceId =
+      keepSettings || !possible ? workflow.storagePlaceId : kept;
     const secrets = workflow.secrets as Record<string, string>;
     const both = Object.keys(definition.variables).filter(
       (name) => name in secrets,
@@ -432,6 +448,7 @@ export class WorkflowsService {
         packages: json(definition.packages),
         variables: json(definition.variables),
         engineSourceId,
+        storagePlaceId,
       },
     });
   }
@@ -450,7 +467,7 @@ export class WorkflowsService {
       note?: string;
       restoredFrom?: number;
       alsoChanged?: WorkflowChange[];
-      data: Omit<Prisma.WorkflowUpdateManyMutationInput, 'name'> & {
+      data: Omit<Prisma.WorkflowUncheckedUpdateManyInput, 'name'> & {
         name: string;
       };
     },
@@ -639,6 +656,10 @@ export class WorkflowsService {
         draft.engineSourceId === undefined
           ? workflow.engineSourceId
           : draft.engineSourceId,
+      storagePlaceId:
+        draft.storagePlaceId === undefined
+          ? workflow.storagePlaceId
+          : draft.storagePlaceId,
     });
   }
 
@@ -813,6 +834,7 @@ export class WorkflowsService {
       inputs: workflow.inputs as unknown as WorkflowInput[],
       outputs: workflow.outputs as unknown as WorkflowOutput[],
       engineSourceId: workflow.engineSourceId,
+      storagePlaceId: workflow.storagePlaceId,
       sourceId: workflow.sourceId,
       scheduleEnabled: workflow.scheduleEnabled,
       scheduleCron: workflow.scheduleCron,

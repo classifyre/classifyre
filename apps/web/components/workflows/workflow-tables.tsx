@@ -319,6 +319,7 @@ export function WorkflowOutputs({
   outputs,
   results,
   canKeepResults,
+  onChooseStorage,
   canShare,
   disabled,
   onChange,
@@ -326,6 +327,8 @@ export function WorkflowOutputs({
   outputs: WorkflowOutputDto[];
   results: WorkflowResultTableDto[];
   canKeepResults: boolean;
+  /** Absent for whoever may not. */
+  onChooseStorage?: () => void;
   canShare: boolean;
   disabled: boolean;
   onChange: (outputs: WorkflowOutputDto[]) => void;
@@ -350,9 +353,24 @@ export function WorkflowOutputs({
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        {!canKeepResults && (
+        {!canKeepResults && outputs.length > 0 && (
           <Alert>
-            <AlertDescription>{t("workflows.noStorage")}</AlertDescription>
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              <span className="min-w-0 flex-1 basis-60">
+                {t("workflows.noStorage")}
+              </span>
+              {onChooseStorage && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-[4px] border-2"
+                  onClick={onChooseStorage}
+                  data-testid="workflow-choose-storage"
+                >
+                  {t("workflows.chooseStorage")}
+                </Button>
+              )}
+            </AlertDescription>
           </Alert>
         )}
         {outputs.length === 0 && (

@@ -63,9 +63,9 @@ import {
 } from "@/lib/active-scans";
 import { useTranslation } from "@/hooks/use-translation";
 import {
-  UploadedFiles,
   type UploadedFileMetadata,
 } from "@/components/uploaded-files";
+import { SourceFiles } from "@/components/storage/source-files";
 import { deleteSourceFile, listSourceFiles, uploadSourceFile } from "@/lib/source-files-api";
 import { AlertTriangle, Eye, Loader2, Play, X } from "lucide-react";
 import Link from "next/link";
@@ -889,7 +889,7 @@ function SourceEditStepperContent({
                           </CardTitle>
                         </CardHeader>
                         <CardContent>
-                          <UploadedFiles
+                          <SourceFiles
                             existingFiles={uploadedFiles}
                             sourceId={sourceId}
                             onFilesChange={onUploadedFilesChange}

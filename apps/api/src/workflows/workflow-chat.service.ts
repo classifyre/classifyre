@@ -239,6 +239,7 @@ export class WorkflowChatService {
           page.engineSourceId === undefined
             ? workflow.engineSourceId
             : page.engineSourceId,
+        storagePlaceId: workflow.storagePlaceId,
       });
     } catch (error) {
       if (!(error instanceof BadRequestException)) throw error;

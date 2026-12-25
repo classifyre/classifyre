@@ -32,6 +32,8 @@ export interface WorkflowDefinition {
   variables: Record<string, string>;
   /** The source whose Spark runs the code; null runs it here (§5b). */
   engineSourceId: string | null;
+  /** Where its results are kept; null: on this server (§5a). */
+  storagePlaceId: string | null;
 }
 
 export const MAX_CELLS = 200;
@@ -163,10 +165,14 @@ export function workflowDefinition(value: {
   variables: unknown;
   /** Missing in what was kept before a workflow could run elsewhere. */
   engineSourceId?: unknown;
+  storagePlaceId?: unknown;
 }): WorkflowDefinition {
-  const { engineSourceId = null } = value;
+  const { engineSourceId = null, storagePlaceId = null } = value;
   if (engineSourceId !== null && typeof engineSourceId !== 'string') {
     return fail('engineSourceId must name a source, or be null.');
+  }
+  if (storagePlaceId !== null && typeof storagePlaceId !== 'string') {
+    return fail('storagePlaceId must name a storage place, or be null.');
   }
   return {
     cells: workflowCells(value.cells),
@@ -175,5 +181,6 @@ export function workflowDefinition(value: {
     packages: workflowPackages(value.packages),
     variables: workflowSettings(value.variables, 'variables'),
     engineSourceId: engineSourceId || null,
+    storagePlaceId: storagePlaceId || null,
   };
 }

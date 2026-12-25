@@ -163,6 +163,11 @@ function WorkflowEditor({
   const [draft, setDraft] = React.useState<WorkflowDraft>(() =>
     draftOf(workflow),
   );
+  // Chosen but not saved counts too: a run saves first.
+  const canKeepResults =
+    draft.storage?.id === workflow.storage?.id
+      ? workflow.canKeepResults
+      : draft.storage !== null || workflow.canKeepResults;
   const [saving, setSaving] = React.useState(false);
   const [problem, setProblem] = React.useState<{
     message: string;
@@ -348,8 +353,19 @@ function WorkflowEditor({
       table: (id) =>
         tables.get(id)?.sqlName ?? t("workflows.versions.unknownTable"),
       engine: (id) => places.get(id) ?? t("workflows.versions.unknownEngine"),
+      storage: (id) =>
+        workflow.storage?.id === id
+          ? `${workflow.storage.sourceName}: ${workflow.storage.bucket}`
+          : t("workflows.versions.otherStorage"),
     };
-  }, [catalog, engines, workflow.engineSourceId, workflow.engineName, t]);
+  }, [
+    catalog,
+    engines,
+    workflow.engineSourceId,
+    workflow.engineName,
+    workflow.storage,
+    t,
+  ]);
 
   return (
     <div className="space-y-5" data-testid="workflow-page">
@@ -430,7 +446,7 @@ function WorkflowEditor({
           </div>
           {canEdit && (
             <WorkflowToolbar
-              workflow={workflow}
+              keepsResults={canKeepResults || draft.outputs.length === 0}
               changed={changed}
               saving={saving}
               busy={busy}
@@ -490,7 +506,10 @@ function WorkflowEditor({
           <WorkflowOutputs
             outputs={draft.outputs}
             results={workflow.results}
-            canKeepResults={workflow.canKeepResults}
+            canKeepResults={canKeepResults}
+            onChooseStorage={
+              canEdit ? () => setParams({ tab: "settings" }) : undefined
+            }
             canShare={canShare}
             disabled={!canEdit}
             onChange={(outputs) => patch({ outputs })}

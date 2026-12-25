@@ -133,7 +133,7 @@ function setup(row: ReturnType<typeof run>) {
       ),
   };
   const store = {
-    enabled: true,
+    canKeep: jest.fn().mockReturnValue(true),
     accept: jest.fn().mockResolvedValue(undefined),
     uploadTarget: jest.fn().mockResolvedValue({ url: 'https://s3/put' }),
     link: jest.fn().mockResolvedValue('https://s3/get'),
@@ -143,6 +143,7 @@ function setup(row: ReturnType<typeof run>) {
   const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
   const pause = { isPaused: jest.fn().mockResolvedValue(false) };
   const engines = { connection: jest.fn() };
+  const storage = { openForWorkflow: jest.fn().mockResolvedValue(undefined) };
   const registry = {
     exclusively: jest.fn((_name: string, work: () => unknown) => work()),
     countRowsAcrossNamespaces: jest.fn().mockResolvedValue(0),
@@ -166,10 +167,12 @@ function setup(row: ReturnType<typeof run>) {
     pause as never,
     engines as never,
     registry as never,
+    storage as never,
   );
   return {
     service,
     engines,
+    storage,
     registry,
     pause,
     row,

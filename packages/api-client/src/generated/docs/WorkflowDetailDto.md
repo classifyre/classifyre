@@ -14,6 +14,7 @@ Name | Type
 `inputs` | [Array&lt;WorkflowInputDto&gt;](WorkflowInputDto.md)
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
 `engineSourceId` | string
+`storagePlaceId` | string
 `sourceId` | string
 `scheduleEnabled` | boolean
 `scheduleCron` | string
@@ -30,6 +31,7 @@ Name | Type
 `canKeepResults` | boolean
 `agentAccess` | boolean
 `engineName` | string
+`storage` | [StoragePlaceDto](StoragePlaceDto.md)
 
 ## Example
 
@@ -46,6 +48,7 @@ const example = {
   "inputs": null,
   "outputs": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "sourceId": null,
   "scheduleEnabled": null,
   "scheduleCron": null,
@@ -62,6 +65,7 @@ const example = {
   "canKeepResults": null,
   "agentAccess": null,
   "engineName": null,
+  "storage": null,
 } satisfies WorkflowDetailDto
 
 console.log(example)

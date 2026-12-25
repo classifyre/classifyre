@@ -22,6 +22,7 @@ import { HistoryEventType } from './types/finding-history.types';
 import { historyColumn, historyEntryForStorage } from './types/finding-history';
 import { CorrelationJobScheduler } from './correlation/correlation-job-scheduler.service';
 import { SourceFileStorageService } from './source-file-storage.service';
+import { storageProblem } from './storage/storage.service';
 import { CLS_SCHEMA } from './namespace/namespace.constants';
 
 // Uploads are not size-capped by the API; the transport (Fastify bodyLimit /
@@ -72,8 +73,23 @@ export class SourceFilesService {
     @Optional() private readonly cls?: ClsService,
   ) {}
 
-  assertUploadsWritable(): void {
-    this.storage.assertWritable();
+  /** Refuses an upload before its bytes are read, when nothing can keep it. */
+  async assertUploadsWritable(sourceId: string): Promise<void> {
+    await this.uploadPlace(sourceId);
+  }
+
+  private async uploadPlace(sourceId: string): Promise<string | null> {
+    const source = await this.prisma.source.findUnique({
+      where: { id: sourceId },
+      select: { storagePlaceId: true },
+    });
+    const placeId = source?.storagePlaceId ?? null;
+    if (source && !this.storage.canKeep(placeId)) {
+      throw new BadRequestException(
+        'Choose an S3 source to keep the files of this source in first.',
+      );
+    }
+    return placeId;
   }
 
   async list(sourceId: string) {
@@ -91,10 +107,9 @@ export class SourceFilesService {
     declaredMimeType: string;
     data: Buffer;
   }) {
-    this.storage.assertWritable();
-
     const source = await this.assertFileCapableSource(params.sourceId);
     this.assertSourceIdle(source);
+    const placeId = await this.uploadPlace(params.sourceId);
     if (params.data.length === 0) {
       throw new BadRequestException('No file uploaded');
     }
@@ -117,12 +132,20 @@ export class SourceFilesService {
     const declaredMimeType =
       params.declaredMimeType || 'application/octet-stream';
     const storageKey = this.storage.buildKey(
+      placeId,
       this.workspaceScope(),
       params.sourceId,
       fileId,
     );
 
-    await this.storage.put(storageKey, params.data, declaredMimeType);
+    await this.storage
+      .put(storageKey, params.data, declaredMimeType)
+      .catch((error: unknown) => {
+        if (!placeId) throw error;
+        throw new BadRequestException(
+          `The file could not be stored. ${storageProblem(error, 'of this source')}`,
+        );
+      });
 
     try {
       return await this.prisma.uploadedSourceFile.create({
@@ -135,6 +158,7 @@ export class SourceFilesService {
           fileSizeBytes: params.data.length,
           contentHash,
           storageKey,
+          storagePlaceId: placeId,
           data: null,
         },
         select: fileMetadataSelect,

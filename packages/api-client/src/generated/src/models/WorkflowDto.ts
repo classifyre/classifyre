@@ -97,6 +97,12 @@ export interface WorkflowDto {
      */
     engineSourceId?: string | null;
     /**
+     * The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.
+     * @type {string}
+     * @memberof WorkflowDto
+     */
+    storagePlaceId?: string | null;
+    /**
      * The source its results are kept in: their scans and assets.
      * @type {string}
      * @memberof WorkflowDto
@@ -174,6 +180,7 @@ export function WorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'inputs': ((json['inputs'] as Array<any>).map(WorkflowInputDtoFromJSON)),
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'sourceId': json['sourceId'],
         'scheduleEnabled': json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
@@ -203,6 +210,7 @@ export function WorkflowDtoToJSONTyped(value?: WorkflowDto | null, ignoreDiscrim
         'inputs': ((value['inputs'] as Array<any>).map(WorkflowInputDtoToJSON)),
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
         'sourceId': value['sourceId'],
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],

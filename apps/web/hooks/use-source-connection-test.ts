@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@workspace/api-client";
+import { api, type ConnectionTestStatusDto } from "@workspace/api-client";
 import { toast } from "sonner";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useTranslation } from "@/hooks/use-translation";
@@ -15,10 +15,32 @@ export interface TestConnectionDialogState {
   startedAt: string | null;
 }
 
+/** What is tested, and how: a source, or a bucket that files are kept in. */
+export interface ConnectionTestTarget<Key> {
+  /** Starts the test; `id` is what it is asked for and stopped by from then on. */
+  start(key: Key): Promise<{ id: string; test: ConnectionTestStatusDto }>;
+  get(id: string): Promise<ConnectionTestStatusDto | null>;
+  cancel(id: string): Promise<unknown>;
+}
+
+const SOURCE: ConnectionTestTarget<string> = {
+  start: async (id) => ({
+    id,
+    test: await api.sources.sourcesControllerStartConnectionTest({ id }),
+  }),
+  get: (id) => api.sources.sourcesControllerGetConnectionTest({ id }),
+  cancel: (id) => api.sources.sourcesControllerCancelConnectionTest({ id }),
+};
+
+export function useSourceConnectionTest() {
+  return useConnectionTest(SOURCE);
+}
+
 const POLL_INTERVAL_MS = 900;
 const MAX_TRANSIENT_POLL_ERRORS = 4;
 
-export function useSourceConnectionTest() {
+/** `target` must stay the same object: it is not state. */
+export function useConnectionTest<Key>(target: ConnectionTestTarget<Key>) {
   const { t } = useTranslation();
   const [isTesting, setIsTesting] = useState(false);
   const [dialog, setDialog] = useState<TestConnectionDialogState>({
@@ -30,7 +52,7 @@ export function useSourceConnectionTest() {
   });
 
   const runGenRef = useRef(0);
-  const activeSourceIdRef = useRef<string | null>(null);
+  const activeIdRef = useRef<string | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollWakeRef = useRef<(() => void) | null>(null);
 
@@ -69,8 +91,8 @@ export function useSourceConnectionTest() {
   const cancelTest = useCallback(() => {
     runGenRef.current += 1;
     clearPollWait();
-    const sourceId = activeSourceIdRef.current;
-    activeSourceIdRef.current = null;
+    const id = activeIdRef.current;
+    activeIdRef.current = null;
 
     setIsTesting(false);
     setDialog((current) => ({
@@ -78,15 +100,13 @@ export function useSourceConnectionTest() {
       open: false,
     }));
 
-    if (sourceId) {
+    if (id) {
       toast.info(t("sources.testConnection.cancelled"));
-      void api.sources
-        .sourcesControllerCancelConnectionTest({ id: sourceId })
-        .catch((error) => {
-          console.error("Failed to cancel connection test:", error);
-        });
+      void target.cancel(id).catch((error) => {
+        console.error("Failed to cancel connection test:", error);
+      });
     }
-  }, [clearPollWait, t]);
+  }, [clearPollWait, t, target]);
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -104,15 +124,17 @@ export function useSourceConnectionTest() {
 
   const runTest = useCallback(
     async (
-      resolveSourceId: () => Promise<string | null>,
+      resolveKey: () => Promise<Key | null>,
       options?: {
         getSaveFailureMessage?: () => string;
+        /** Somebody goes on right away when it worked: nothing to read. */
+        closeOnSuccess?: boolean;
       },
-    ) => {
+    ): Promise<{ id: string; test: ConnectionTestStatusDto } | null> => {
       const gen = runGenRef.current + 1;
       runGenRef.current = gen;
       clearPollWait();
-      activeSourceIdRef.current = null;
+      activeIdRef.current = null;
 
       const startedAt = new Date().toISOString();
       setIsTesting(true);
@@ -127,10 +149,10 @@ export function useSourceConnectionTest() {
       const isStale = () => runGenRef.current !== gen;
 
       try {
-        const sourceId = await resolveSourceId();
-        if (isStale()) return;
+        const key = await resolveKey();
+        if (isStale()) return null;
 
-        if (!sourceId) {
+        if (key === null) {
           setIsTesting(false);
           setDialog({
             open: true,
@@ -141,20 +163,15 @@ export function useSourceConnectionTest() {
             logs: [`[ui] ${t("sources.testConnection.logSaving")}`],
             startedAt,
           });
-          return;
+          return null;
         }
 
-        activeSourceIdRef.current = sourceId;
-
-        const started = await api.sources.sourcesControllerStartConnectionTest({
-          id: sourceId,
-        });
+        const { id, test: started } = await target.start(key);
         if (isStale()) {
-          void api.sources
-            .sourcesControllerCancelConnectionTest({ id: sourceId })
-            .catch(() => undefined);
-          return;
+          void target.cancel(id).catch(() => undefined);
+          return null;
         }
+        activeIdRef.current = id;
 
         const initialLogs = Array.isArray(started?.logs) ? started.logs : [];
         if (initialLogs.length > 0) {
@@ -169,32 +186,30 @@ export function useSourceConnectionTest() {
 
         while (!isStale()) {
           await sleepPoll(POLL_INTERVAL_MS);
-          if (isStale()) return;
+          if (isStale()) return null;
 
           try {
-            const status = await api.sources.sourcesControllerGetConnectionTest(
-              { id: sourceId },
-            );
-            if (isStale()) return;
+            const status = await target.get(id);
+            if (isStale()) return null;
 
             consecutivePollErrors = 0;
             const logs = Array.isArray(status?.logs) ? status.logs : [];
 
             if (status?.status === "SUCCESS") {
-              activeSourceIdRef.current = null;
+              activeIdRef.current = null;
               setIsTesting(false);
               setDialog({
-                open: true,
+                open: !options?.closeOnSuccess,
                 status: "success",
                 message: status.message || t("sources.new.connectionOk"),
                 logs,
                 startedAt: status.startedAt ?? startedAt,
               });
-              return;
+              return { id, test: status };
             }
 
             if (status?.status === "FAILURE") {
-              activeSourceIdRef.current = null;
+              activeIdRef.current = null;
               setIsTesting(false);
               setDialog({
                 open: true,
@@ -203,18 +218,18 @@ export function useSourceConnectionTest() {
                 logs,
                 startedAt: status.startedAt ?? startedAt,
               });
-              return;
+              return null;
             }
 
             if (status?.status === "CANCELLED") {
-              activeSourceIdRef.current = null;
+              activeIdRef.current = null;
               setIsTesting(false);
               setDialog((current) => ({
                 ...current,
                 open: false,
                 logs,
               }));
-              return;
+              return null;
             }
 
             // Still RUNNING: refresh live logs
@@ -226,7 +241,7 @@ export function useSourceConnectionTest() {
               }));
             }
           } catch (pollError) {
-            if (isStale()) return;
+            if (isStale()) return null;
             consecutivePollErrors += 1;
             if (consecutivePollErrors >= MAX_TRANSIENT_POLL_ERRORS) {
               throw pollError;
@@ -234,9 +249,9 @@ export function useSourceConnectionTest() {
           }
         }
       } catch (error) {
-        if (isStale()) return;
+        if (isStale()) return null;
         console.error("Failed to test connection:", error);
-        activeSourceIdRef.current = null;
+        activeIdRef.current = null;
         const errorMessage = await extractApiErrorMessage(
           error,
           t("sources.new.connectionFailed"),
@@ -249,8 +264,9 @@ export function useSourceConnectionTest() {
           message: errorMessage,
         }));
       }
+      return null;
     },
-    [clearPollWait, sleepPoll, t],
+    [clearPollWait, sleepPoll, t, target],
   );
 
   return {

@@ -6,6 +6,7 @@ import { outputsOf, readsOf } from '../data-query/workflow-results';
 import { subOf } from '../identity/actor-ref';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
+import { placedKey } from '../storage/storage.service';
 import type { WorkflowDefinition } from './workflow-rules';
 import { WorkflowResultStore } from './workflow-result.store';
 
@@ -22,13 +23,17 @@ export interface RunError {
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
+export type StoredRun = Pick<
+  WorkflowRun,
+  'id' | 'workflowId' | 'storagePlaceId'
+>;
+
 /** Where the files of one run are, within the result store. */
-export function runPrefix(
-  cls: ClsService,
-  workflowId: string,
-  runId: string,
-): string {
-  return `${cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}/${runId}`;
+export function runPrefix(cls: ClsService, run: StoredRun): string {
+  return placedKey(
+    run.storagePlaceId,
+    `${cls.get<string>(CLS_NAMESPACE_ID)}/${run.workflowId}/${run.id}`,
+  );
 }
 
 /**
@@ -102,7 +107,7 @@ export class WorkflowPublisher {
     if (!published) return null;
     await this.writeLineage(run, assetOf);
     await this.describeOutputs(run, assetOf);
-    await this.prune(run.workflowId);
+    await this.prune(run);
     return null;
   }
 
@@ -193,25 +198,34 @@ export class WorkflowPublisher {
     });
   }
 
-  private async prune(workflowId: string): Promise<void> {
-    const old = await this.prisma.workflowRun.findMany({
+  private async prune({
+    workflowId,
+    storagePlaceId,
+  }: StoredRun): Promise<void> {
+    const published = await this.prisma.workflowRun.findMany({
       where: { workflowId, publishedAt: { not: null }, filesDeletedAt: null },
       orderBy: { publishedAt: 'desc' },
-      skip: KEEP_VERSIONS,
-      select: { id: true },
+      select: { id: true, workflowId: true, storagePlaceId: true },
     });
+    // Where it kept results before, only the one just replaced stays, for
+    // queries still reading it: whoever has that storage wants it back.
+    const old = published.filter(
+      (one, index) =>
+        index >= KEEP_VERSIONS ||
+        (index > 1 && one.storagePlaceId !== storagePlaceId),
+    );
     const gone: string[] = [];
-    for (const { id } of old) {
+    for (const one of old) {
       await this.store
-        .deletePrefix(runPrefix(this.cls, workflowId, id))
-        .then(() => gone.push(id))
+        .deletePrefix(runPrefix(this.cls, one))
+        .then(() => gone.push(one.id))
         // Asked again after the next run.
         .catch(() => undefined);
     }
     if (gone.length) {
       await this.prisma.workflowRun.updateMany({
         where: { id: { in: gone } },
-        data: { filesDeletedAt: new Date() },
+        data: { filesDeletedAt: new Date(), storagePlaceId: null },
       });
     }
     const [last] = await this.prisma.workflowRun.findMany({

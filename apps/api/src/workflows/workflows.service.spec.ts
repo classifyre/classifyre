@@ -102,6 +102,15 @@ function setup(caller = 'ann', workflow = row()) {
         : Promise.reject(new Error('no query access')),
     ),
   };
+  const storage = {
+    find: jest.fn(() => Promise.resolve(null)),
+    isUsable: jest.fn((id: string) => Promise.resolve(id === 'p-open')),
+    assertUsable: jest.fn((id: string) =>
+      id === 'p-open'
+        ? Promise.resolve()
+        : Promise.reject(new Error('cannot keep files')),
+    ),
+  };
   const service = new WorkflowsService(
     prisma as never,
     {
@@ -121,11 +130,12 @@ function setup(caller = 'ann', workflow = row()) {
     } as never,
     { encryptString: (value: string) => `enc:${value}` } as never,
     sources as never,
-    { enabled: true } as never,
+    { canKeep: (place: string | null) => place !== null } as never,
     notifications as never,
     worker as never,
     audit as never,
     engines as never,
+    storage as never,
   );
   const kept = () =>
     (prisma.workflowVersion.create.mock.calls as unknown[][]).map(
@@ -139,6 +149,7 @@ function setup(caller = 'ann', workflow = row()) {
   return {
     service,
     engines,
+    storage,
     prisma,
     runs,
     sources,
@@ -458,6 +469,55 @@ describe('WorkflowsService', () => {
         { keepSettings: true },
       );
       expect(agent.update().data.engineSourceId).toBeNull();
+    });
+
+    it('checks new storage for its results, and keeps what it had', async () => {
+      const { service, update, kept } = setup();
+      await expect(
+        service.update('w-1', { revision: 3, storagePlaceId: 'p-closed' }),
+      ).rejects.toThrow('cannot keep files');
+      await service.update('w-1', { revision: 3, storagePlaceId: 'p-open' });
+      expect(update().data).toMatchObject({ storagePlaceId: 'p-open' });
+      expect(kept()[0].changes).toEqual([
+        { what: 'storage', change: 'changed' },
+      ]);
+
+      const had = setup('ann', row({ storagePlaceId: 'p-closed' }));
+      await had.service.update('w-1', { revision: 3, name: 'Other' });
+      expect(had.storage.assertUsable).not.toHaveBeenCalled();
+      expect(had.update().data.storagePlaceId).toBe('p-closed');
+    });
+
+    it.each([
+      ['p-open', 'p-open'],
+      ['p-closed', 'p-now'],
+      // From before storage was chosen: the choice made since stays.
+      [null, 'p-now'],
+    ])('restores storage %s as %s', async (then, now) => {
+      const { service, update, prisma } = setup(
+        'ann',
+        row({ storagePlaceId: 'p-now' }),
+      );
+      prisma.workflowVersion.findMany.mockResolvedValue([
+        {
+          revision: 1,
+          changes: [],
+          snapshot: {
+            name: 'Totals',
+            description: null,
+            cells: [{ id: 'main', type: 'code', source: 'print(0)' }],
+            inputs: [],
+            outputs: [{ name: 'totals' }],
+            packages: [],
+            variables: {},
+            secretNames: [],
+            schedule: null,
+            storagePlaceId: then,
+          },
+        },
+      ]);
+      await service.restore('w-1', 1, { revision: 3 });
+      expect(update().data.storagePlaceId).toBe(now);
     });
 
     it('saves a new time for a schedule that is off', async () => {

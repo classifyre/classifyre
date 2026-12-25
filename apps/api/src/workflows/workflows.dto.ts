@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkflowRunKind, WorkflowRunStatus } from '@prisma/client';
 import { ENGINE_SOURCE_TYPES } from '@workspace/schemas/engine-sources';
+import { StoragePlaceDto } from '../storage/storage.dto';
 import {
   ArrayMaxSize,
   IsArray,
@@ -173,6 +174,14 @@ export class WorkflowDto {
   })
   engineSourceId: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.',
+  })
+  storagePlaceId: string | null;
+
   @ApiProperty({
     description: 'The source its results are kept in: their scans and assets.',
   })
@@ -243,7 +252,7 @@ export class WorkflowDetailDto extends WorkflowDto {
 
   @ApiProperty({
     description:
-      'False without object storage: cells and tests work, runs do not.',
+      'False until storage is chosen: cells and tests work, runs with outputs do not.',
   })
   canKeepResults: boolean;
 
@@ -258,6 +267,14 @@ export class WorkflowDetailDto extends WorkflowDto {
     description: 'What that source is called; null when it is gone.',
   })
   engineName: string | null;
+
+  @ApiPropertyOptional({
+    type: StoragePlaceDto,
+    nullable: true,
+    description:
+      'Where its results are kept; null: on this server, or not chosen yet.',
+  })
+  storage: StoragePlaceDto | null;
 }
 
 /** How the results are scanned. */
@@ -391,6 +408,14 @@ export class WorkflowSnapshotDto {
   })
   engineSourceId?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The bucket its results went to; missing or null: this server, or none.',
+  })
+  storagePlaceId?: string | null;
+
   @ApiProperty({ type: [String] })
   secretNames: string[];
 
@@ -514,6 +539,16 @@ export class WorkflowDraftDto {
   @IsOptional()
   @IsString()
   engineSourceId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible.',
+  })
+  @IsOptional()
+  @IsString()
+  storagePlaceId?: string | null;
 }
 
 export class UpdateWorkflowDto extends WorkflowDraftDto {

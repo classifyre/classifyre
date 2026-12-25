@@ -1,68 +1,70 @@
-import { test, expect } from "@playwright/experimental-ct-react";
-import { UploadedFilesHarness } from "./fixtures/uploaded-files-harness";
+import * as React from "react";
+import { expect, test } from "@playwright/experimental-ct-react";
+import { SourceFilesHarness } from "./fixtures/uploaded-files-harness";
+import { FILE, mockStorage } from "./fixtures/storage-api";
 
-const existingFile = {
-  id: "file-1",
-  sourceId: "src-1",
-  fileName: "customers.csv",
-  declaredMimeType: "text/csv",
-  fileExtension: ".csv",
-  fileSizeBytes: 1024,
-  contentHash: "a".repeat(64),
-  createdAt: "2026-12-23T00:00:00.000Z",
-  updatedAt: "2026-12-23T00:00:00.000Z",
+const CSV = {
+  name: "customers.csv",
+  mimeType: "text/csv",
+  buffer: Buffer.from("id\n1\n"),
 };
 
-test("keeps upload dropzone visible but disabled with S3 reason when object storage is not configured", async ({
+test("files wait for storage, and those already there stay listed", async ({
   mount,
+  page,
 }) => {
-  const component = await mount(
-    <UploadedFilesHarness
-      fileUploadsEnabled={false}
-      fileUploadsDisabledReason="s3_not_configured"
-      existingFiles={[existingFile]}
-    />,
-  );
-
-  const dropzone = component.getByTestId("uploaded-files-dropzone");
-  await expect(dropzone).toBeVisible();
-  await expect(dropzone).toHaveAttribute("aria-disabled", "true");
-
-  const notice = component.getByTestId("uploaded-files-disabled-notice");
-  await expect(notice).toBeVisible();
-  await expect(notice).toContainText(/S3-compatible object storage/i);
-
-  await expect(component.getByRole("button", { name: /choose files/i })).toBeDisabled();
-  await expect(component.getByTestId("uploaded-file-customers.csv")).toBeVisible();
+  await mockStorage(page, { sources: [] });
+  const component = await mount(<SourceFilesHarness files={[FILE]} />);
+  await expect(
+    component.getByTestId("uploaded-files-disabled-notice"),
+  ).toContainText("Choose storage above first");
+  await expect(
+    component.getByTestId("uploaded-files-dropzone"),
+  ).toHaveAttribute("aria-disabled", "true");
+  await expect(
+    component.getByRole("button", { name: /choose files/i }),
+  ).toBeDisabled();
+  await expect(
+    component.getByTestId("uploaded-file-customers.csv"),
+  ).toBeVisible();
 });
 
-test("explains unwritable directory when all-in-one local upload storage is unavailable", async ({
+test("the first file tests the bucket, saves the choice, then uploads", async ({
   mount,
+  page,
 }) => {
-  const component = await mount(
-    <UploadedFilesHarness
-      fileUploadsEnabled={false}
-      fileUploadsDisabledReason="local_dir_unwritable"
-    />,
-  );
-
-  await expect(component.getByTestId("uploaded-files-dropzone")).toBeVisible();
-  const notice = component.getByTestId("uploaded-files-disabled-notice");
-  await expect(notice).toBeVisible();
-  await expect(notice).toContainText(/not writable/i);
-  await expect(component.getByRole("button", { name: /choose files/i })).toBeDisabled();
+  const { calls } = await mockStorage(page);
+  const component = await mount(<SourceFilesHarness />);
+  await expect(component.getByTestId("storage-bucket")).toHaveValue("raw");
+  await component.locator("input[type=file]").setInputFiles(CSV);
+  await expect(
+    component.getByTestId("uploaded-file-customers.csv"),
+  ).toBeVisible();
+  expect(calls.map(({ what }) => what)).toEqual(["test", "source", "upload"]);
+  expect(calls[1]!.body).toEqual({ storagePlaceId: "p-1" });
 });
 
-test("enables uploads without a disabled notice when storage is configured", async ({
+test("nothing is sent to a bucket that failed its test", async ({
   mount,
+  page,
 }) => {
-  const component = await mount(
-    <UploadedFilesHarness fileUploadsEnabled={true} />,
-  );
+  const { calls } = await mockStorage(page, { works: false });
+  const component = await mount(<SourceFilesHarness />);
+  await expect(component.getByTestId("storage-bucket")).toHaveValue("raw");
+  await component.locator("input[type=file]").setInputFiles(CSV);
+  await expect(page.getByRole("dialog")).toContainText("No bucket called raw");
+  expect(calls.map(({ what }) => what)).toEqual(["test"]);
+});
 
-  const dropzone = component.getByTestId("uploaded-files-dropzone");
-  await expect(dropzone).toBeVisible();
-  await expect(dropzone).toHaveAttribute("aria-disabled", "false");
-  await expect(component.getByTestId("uploaded-files-disabled-notice")).toHaveCount(0);
-  await expect(component.getByRole("button", { name: /choose files/i })).toBeEnabled();
+test("the all-in-one image takes files right away", async ({ mount, page }) => {
+  const { calls } = await mockStorage(page, { localUploads: true });
+  const component = await mount(<SourceFilesHarness />);
+  await expect(component.getByTestId("storage-source")).toContainText(
+    "This server",
+  );
+  await component.locator("input[type=file]").setInputFiles(CSV);
+  await expect(
+    component.getByTestId("uploaded-file-customers.csv"),
+  ).toBeVisible();
+  expect(calls.map(({ what }) => what)).toEqual(["upload"]);
 });

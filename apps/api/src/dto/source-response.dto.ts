@@ -13,6 +13,14 @@ export class SourceResponseDto {
   })
   description?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible.',
+  })
+  storagePlaceId?: string | null;
+
   @ApiProperty({ example: 'CONFLUENCE' })
   type: string;
 

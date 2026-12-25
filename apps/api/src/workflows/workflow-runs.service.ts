@@ -51,10 +51,13 @@ import {
   workflowDefinition,
   type WorkflowDefinition,
 } from './workflow-rules';
+import { StorageAccessService } from '../storage/storage-access.service';
+import { placedKey, STORAGE_FOLDER } from '../storage/storage.service';
 import {
   runPrefix,
   WorkflowPublisher,
   type RunError,
+  type StoredRun,
 } from './workflow-publisher.service';
 import { WorkflowEnginesService } from './workflow-engines.service';
 import {
@@ -152,6 +155,7 @@ export class WorkflowRunsService {
     private readonly pause: NamespacePauseService,
     private readonly engines: WorkflowEnginesService,
     private readonly registry: NamespaceRegistryService,
+    private readonly storage: StorageAccessService,
   ) {}
 
   // -- starting --------------------------------------------------------------
@@ -175,14 +179,14 @@ export class WorkflowRunsService {
       input.draft && kind !== 'RUN'
         ? input.draft
         : workflowDefinition(workflow);
-    if (kind === 'RUN' && !definition.outputs.length) {
+    const { storagePlaceId } = definition;
+    if (
+      kind === 'RUN' &&
+      definition.outputs.length &&
+      !this.store.canKeep(storagePlaceId)
+    ) {
       throw new BadRequestException(
-        'Declare at least one output: a run publishes what the code writes to it.',
-      );
-    }
-    if (kind === 'RUN' && !this.store.enabled) {
-      throw new BadRequestException(
-        'Results need object storage, which is not configured here. Cells and test runs work without it.',
+        'Choose where the results are kept first. Cells and test runs work without it.',
       );
     }
     if (
@@ -212,6 +216,7 @@ export class WorkflowRunsService {
           targetCellId: kind === 'CELL' ? input.targetCellId : null,
           runAs: userRef(workflow.ownerSub),
           triggeredBy: input.triggeredBy,
+          storagePlaceId,
         },
       })
       .catch((error: unknown) => {
@@ -352,12 +357,15 @@ export class WorkflowRunsService {
       // Said now rather than by the first read: a run that may not start
       // should not install packages first. Last of the checks, since it
       // records that the sign-in was handed out.
-      const { engineSourceId } = definition;
-      const spark = await this.who.asOwner(workflow, async () =>
-        engineSourceId
+      const { engineSourceId, storagePlaceId } = definition;
+      const spark = await this.who.asOwner(workflow, async () => {
+        if (storagePlaceId && definition.outputs.length) {
+          await this.storage.openForWorkflow(storagePlaceId, workflow);
+        }
+        return engineSourceId
           ? this.engines.connection(engineSourceId, workflow)
-          : null,
-      );
+          : null;
+      });
       const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
       const seconds = timeoutSeconds();
       const request = {
@@ -488,7 +496,7 @@ export class WorkflowRunsService {
           // A sample is small, and must work without object storage too.
           ...(run.kind === 'TEST'
             ? { limit: TEST_ROWS }
-            : this.store.enabled
+            : this.store.canKeep(run.storagePlaceId)
               ? { deliverTo: `${this.prefixOf(run)}/reads` }
               : {}),
         }),
@@ -581,8 +589,8 @@ export class WorkflowRunsService {
     }
   }
 
-  private prefixOf(run: Pick<WorkflowRun, 'id' | 'workflowId'>): string {
-    return runPrefix(this.cls, run.workflowId, run.id);
+  private prefixOf(run: StoredRun): string {
+    return runPrefix(this.cls, run);
   }
 
   private assertOutput(run: WorkflowRun, name: string): void {
@@ -743,9 +751,9 @@ export class WorkflowRunsService {
     if (!run) return;
     await this.forgetReads(run);
     // Also without a recorded output: one may have been on its way.
-    if (run.kind === 'RUN' && this.store.enabled) {
+    if (run.kind === 'RUN' && this.store.canKeep(run.storagePlaceId)) {
       await this.store
-        .deletePrefix(runPrefix(this.cls, run.workflowId, run.id))
+        .deletePrefix(this.prefixOf(run))
         .catch((error: unknown) =>
           this.logger.warn(`Files of run ${runId}: ${String(error)}`),
         );
@@ -760,10 +768,9 @@ export class WorkflowRunsService {
   }
 
   /** The masked rows it was sent, and uploads nobody took in. */
-  private async deleteCopies(
-    run: Pick<WorkflowRun, 'id' | 'workflowId'>,
-  ): Promise<boolean> {
-    if (!this.store.enabled) return false;
+  private async deleteCopies(run: StoredRun): Promise<boolean> {
+    // Never had any.
+    if (!this.store.canKeep(run.storagePlaceId)) return true;
     let gone = true;
     for (const folder of ['reads', 'incoming']) {
       await this.store
@@ -893,10 +900,25 @@ export class WorkflowRunsService {
     for (const run of runs) await this.cancel(run);
   }
 
+  /** Everything it ever kept, also where it kept results before. */
   async deleteFiles(workflowId: string): Promise<void> {
-    await this.store.deletePrefix(
-      `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}`,
-    );
+    const places = await this.prisma.workflowRun.findMany({
+      where: { workflowId },
+      distinct: ['storagePlaceId'],
+      select: { storagePlaceId: true },
+    });
+    const folder = `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}`;
+    for (const { storagePlaceId } of places) {
+      await this.store
+        .deletePrefix(placedKey(storagePlaceId, folder))
+        .catch((error: unknown) => {
+          if (!storagePlaceId) throw error;
+          // Somebody else's storage that does not answer: the workflow goes.
+          this.logger.warn(
+            `Files of workflow ${workflowId} stayed under ${STORAGE_FOLDER}workflows/${folder}: ${String(error)}`,
+          );
+        });
+    }
   }
 
   // -- every minute ----------------------------------------------------------
@@ -924,13 +946,13 @@ export class WorkflowRunsService {
         message: 'The workflow’s job ended without an answer. Run it again.',
       });
     }
-    if (this.store.enabled) await this.deleteLateCopies(now);
+    await this.deleteLateCopies(now);
     await this.prisma.workflowRun.deleteMany({
       where: {
         kind: { not: 'RUN' },
         status: { notIn: ACTIVE },
         createdAt: { lt: new Date(now.getTime() - KEEP_TRIES_MS) },
-        ...(this.store.enabled ? { copiesDeletedAt: { not: null } } : {}),
+        copiesDeletedAt: { not: null },
       },
     });
     await this.launchWaiting();
@@ -945,7 +967,7 @@ export class WorkflowRunsService {
       },
       orderBy: { finishedAt: 'desc' },
       take: CLEAN_AT_ONCE,
-      select: { id: true, workflowId: true },
+      select: { id: true, workflowId: true, storagePlaceId: true },
     });
     const gone: string[] = [];
     for (const run of ended) {
@@ -955,6 +977,11 @@ export class WorkflowRunsService {
       await this.prisma.workflowRun.updateMany({
         where: { id: { in: gone } },
         data: { copiesDeletedAt: now },
+      });
+      // Only a published run still has files: its storage is free of the rest.
+      await this.prisma.workflowRun.updateMany({
+        where: { id: { in: gone }, publishedAt: null },
+        data: { storagePlaceId: null },
       });
     }
   }

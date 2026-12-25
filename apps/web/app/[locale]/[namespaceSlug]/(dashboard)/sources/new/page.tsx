@@ -8,6 +8,7 @@ import { Button } from "@workspace/ui/components/button";
 import {
   api,
   type StartRunnerDto,
+  type StoragePlaceDto,
 } from "@workspace/api-client";
 import { getSourceLabel } from "@workspace/schemas/source-labels";
 import { SourceTypeSelector } from "@/components/source-type-selector";
@@ -52,6 +53,11 @@ import {
   type UploadedFileMetadata,
 } from "@/components/uploaded-files";
 import { deleteSourceFile, uploadSourceFile } from "@/lib/source-files-api";
+import { FilesInStorage } from "@/components/storage/source-files";
+import {
+  useStorageChoice,
+  type StorageChoice,
+} from "@/components/storage/use-storage-choice";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
 import { PageHeading } from "@/components/page-title";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
@@ -112,6 +118,15 @@ export default function NewSourcePage() {
   const [pendingRemovalIds, setPendingRemovalIds] = useState<Set<string>>(
     new Set(),
   );
+  const [storagePlace, setStoragePlace] = useState<StoragePlaceDto | null>(
+    null,
+  );
+  const storage = useStorageChoice({
+    area: "uploads",
+    enabled: selectedSourceType === "SANDBOX",
+    value: storagePlace,
+    onChange: setStoragePlace,
+  });
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [schedule, setSchedule] = useState<ScheduleValue>(
     createDefaultNightlySchedule,
@@ -391,6 +406,17 @@ export default function NewSourcePage() {
       return null;
     }
 
+    let storageFields: { storagePlaceId?: string | null } = {};
+    if (selectedSourceType === "SANDBOX") {
+      const place = await storage.ensure();
+      if (place === undefined) {
+        // A test that failed has said so itself.
+        if (!storage.possible) toast.error(t("sources.uploadedFiles.needsStorage"));
+        return null;
+      }
+      storageFields = { storagePlaceId: place?.id ?? null };
+    }
+
     const existingSourceId = sourceIdRef.current;
     if (existingSourceId) {
       const updated = await api.sources.sourcesControllerUpdateSource({
@@ -399,6 +425,7 @@ export default function NewSourcePage() {
           name: String(name),
           description: descriptionValue ?? "",
           config,
+          ...storageFields,
           ...scheduleFields,
         },
       });
@@ -411,6 +438,7 @@ export default function NewSourcePage() {
       ...(descriptionValue ? { description: descriptionValue } : {}),
       type: selectedSourceType,
       config,
+      ...storageFields,
       ...scheduleFields,
     };
 
@@ -588,6 +616,7 @@ export default function NewSourcePage() {
           selectedCustomDetectorIds={selectedCustomDetectorIds}
           onCustomDetectorsChange={setSelectedCustomDetectorIds}
           onScheduleChange={setSchedule}
+          storage={storage}
           uploadedFiles={uploadedFiles}
           pendingFiles={pendingFiles}
           pendingRemovalIds={pendingRemovalIds}
@@ -625,6 +654,7 @@ function SourceStepperContent({
   selectedCustomDetectorIds,
   onCustomDetectorsChange,
   onScheduleChange,
+  storage,
   uploadedFiles,
   pendingFiles,
   pendingRemovalIds,
@@ -646,6 +676,8 @@ function SourceStepperContent({
   selectedCustomDetectorIds: string[];
   onCustomDetectorsChange: (ids: string[]) => void;
   onScheduleChange: (schedule: ScheduleValue) => void;
+  /** Where the files go; asked for file uploads only. */
+  storage: StorageChoice;
   uploadedFiles: UploadedFileMetadata[];
   pendingFiles: File[];
   pendingRemovalIds: Set<string>;
@@ -771,15 +803,21 @@ function SourceStepperContent({
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <UploadedFiles
-                        existingFiles={uploadedFiles}
-                        pendingFiles={pendingFiles}
-                        pendingRemovalIds={pendingRemovalIds}
-                        onPendingFilesChange={onPendingFilesChange}
-                        onPendingRemovalIdsChange={onPendingRemovalIdsChange}
-                        requireAtLeastOne
+                      <FilesInStorage
+                        storage={storage}
                         disabled={isSavingConfig || isTestingConfig}
-                      />
+                      >
+                        <UploadedFiles
+                          existingFiles={uploadedFiles}
+                          pendingFiles={pendingFiles}
+                          pendingRemovalIds={pendingRemovalIds}
+                          onPendingFilesChange={onPendingFilesChange}
+                          onPendingRemovalIdsChange={onPendingRemovalIdsChange}
+                          requireAtLeastOne
+                          needsStorage={storage.ready && !storage.possible}
+                          disabled={isSavingConfig || isTestingConfig}
+                        />
+                      </FilesInStorage>
                     </CardContent>
                   </Card>
                 ) : undefined

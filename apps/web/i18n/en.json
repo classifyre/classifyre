@@ -1294,8 +1294,7 @@
       "uploading": "uploading {{percent}}%",
       "uploadFailed": "The upload failed",
       "deleteFailed": "The file could not be removed",
-      "disabledNoS3": "File uploads are disabled because S3-compatible object storage is not configured. Configure objectStorage in your deployment to enable uploads.",
-      "disabledLocalUnwritable": "File uploads are disabled because the upload storage directory is not writable. Check container volume permissions or configure S3-compatible object storage."
+      "needsStorage": "Choose storage above first: then files can be added."
     },
     "running": "Running",
     "searchPlaceholder": "Search sources…",
@@ -10127,7 +10126,7 @@
     "waiting": "Waiting for other workflows to finish.",
     "results": "Results",
     "checking": "Checking the results for personal data before publishing.",
-    "noStorage": "This installation has no object storage, so results cannot be kept. Cells and tests work; for runs, ask an administrator to set up S3 storage.",
+    "noStorage": "Choose where the results are kept first, under \"Keep files in\" in Settings. Cells and tests work without it.",
     "openAsset": "Open the asset",
     "tabs": {
       "notebook": "Notebook",
@@ -10182,7 +10181,9 @@
       "scheduleHint": "When it runs by itself",
       "needsName": "Give it a name first.",
       "needsTableNames": "Check the names of the inputs and outputs.",
-      "next": "Next: write the code."
+      "next": "Next: write the code.",
+      "storage": "Keep files in",
+      "storageHint": "Where the results are kept"
     },
     "empty": {
       "title": "No workflows yet",
@@ -10308,8 +10309,10 @@
         "secret": "Secret",
         "engine": "Runs on",
         "schedule": "Schedule",
-        "owner": "Owner"
-      }
+        "owner": "Owner",
+        "storage": "Keep files in"
+      },
+      "otherStorage": "Another bucket"
     },
     "agent": {
       "button": "Connect an agent",
@@ -10404,6 +10407,31 @@
       "rowsRange": "Between 10 and 10,000",
       "saved": "Saved. The next scan uses it.",
       "saveFailed": "Could not save the detectors"
-    }
+    },
+    "chooseStorage": "Choose storage"
+  },
+  "storage": {
+    "title": "Keep files in",
+    "results": "Where the results of the workflow are kept. Whoever may open them still gets them here, with your rules applied.",
+    "uploads": "Where the uploaded files are kept.",
+    "source": "S3 source",
+    "bucket": "Bucket",
+    "choose": "Choose an S3 source",
+    "thisServer": "This server",
+    "thisServerHint": "Files stay in the data volume of this installation.",
+    "test": "Test again",
+    "testAndUse": "Test and use",
+    "untested": "Test the bucket once: this writes, reads and deletes a small file.",
+    "ok": "Bucket exists · {{count}} files · writing, reading and deleting work",
+    "okMany": "Bucket exists · {{count}}+ files · writing, reading and deleting work",
+    "outside": "Anyone who can open this bucket outside Classifyre can read these files.",
+    "foreign": "You have no access to it any more. It stays in use until somebody chooses another one.",
+    "none": "Classifyre keeps files in an S3 source of yours, and there is none yet. Add one, then come back: nothing you filled in here is lost.",
+    "closed": "There is an S3 source, but you cannot keep files in it. Ask somebody who manages sources to allow it for workflows.",
+    "askForOne": "Classifyre keeps files in an S3 source, and there is none yet. Ask somebody who manages sources to add one.",
+    "addSource": "Add an S3 source",
+    "loadFailed": "Could not load the S3 sources",
+    "saveFailed": "Could not save the storage",
+    "needed": "Choose where the results are kept first."
   }
 }

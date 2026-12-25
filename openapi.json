@@ -22,32 +22,6 @@
                       "type": "boolean",
                       "example": true
                     },
-                    "fileUploads": {
-                      "type": "object",
-                      "properties": {
-                        "enabled": {
-                          "type": "boolean",
-                          "example": true
-                        },
-                        "mode": {
-                          "type": "string",
-                          "enum": [
-                            "s3",
-                            "local",
-                            "disabled"
-                          ]
-                        },
-                        "reason": {
-                          "type": "string",
-                          "nullable": true,
-                          "enum": [
-                            "s3_not_configured",
-                            "local_dir_unwritable",
-                            null
-                          ]
-                        }
-                      }
-                    },
                     "timestamp": {
                       "type": "string",
                       "example": "2026-01-31T10:00:00.000Z"
@@ -5903,6 +5877,195 @@
         "summary": "Stop a run",
         "tags": [
           "Workflows"
+        ]
+      }
+    },
+    "/storage/options": {
+      "get": {
+        "operationId": "StorageController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where the person asking may keep files",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/storage/places": {
+      "post": {
+        "description": "Answers at once with the test RUNNING; ask GET /storage/places/{id} for its end. The id is what a workflow or a source keeps as its `storagePlaceId`.",
+        "operationId": "StorageController_test",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestStoragePlaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePlaceDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Test a bucket of an S3 source, writing included",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/storage/places/{id}": {
+      "get": {
+        "operationId": "StorageController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePlaceDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A bucket files are kept in, and its last test",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/storage/places/{id}/test/cancel": {
+      "post": {
+        "operationId": "StorageController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoragePlaceDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stop the test of a bucket",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/sources/{id}/storage": {
+      "get": {
+        "operationId": "StorageController_ofSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceStorageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What keeps files in an S3 source",
+        "tags": [
+          "Storage"
+        ]
+      }
+    },
+    "/sources/{id}/workflow-storage": {
+      "put": {
+        "operationId": "StorageController_setWorkflowStorage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWorkflowStorageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceStorageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Let workflows keep results in an S3 source, or stop it",
+        "tags": [
+          "Storage"
         ]
       }
     },
@@ -20532,6 +20695,11 @@
             "type": "string",
             "description": "IANA timezone for the cron schedule",
             "example": "UTC"
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible."
           }
         },
         "required": [
@@ -20555,6 +20723,11 @@
             "type": "string",
             "nullable": true,
             "example": "Company wiki, scanned nightly for leaked secrets"
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible."
           },
           "type": {
             "type": "string",
@@ -20729,6 +20902,11 @@
             "type": "string",
             "description": "IANA timezone for the cron schedule",
             "example": "UTC"
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible."
           }
         }
       },
@@ -28146,6 +28324,11 @@
             "nullable": true,
             "description": "The Spark source it runs on; null: in Classifyre."
           },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet."
+          },
           "sourceId": {
             "type": "string",
             "description": "The source its results are kept in: their scans and assets."
@@ -28281,6 +28464,29 @@
           "assetId"
         ]
       },
+      "StoragePlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "sourceName",
+          "bucket"
+        ]
+      },
       "WorkflowDetailDto": {
         "type": "object",
         "properties": {
@@ -28317,6 +28523,11 @@
             "type": "string",
             "nullable": true,
             "description": "The Spark source it runs on; null: in Classifyre."
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet."
           },
           "sourceId": {
             "type": "string",
@@ -28384,7 +28595,7 @@
           },
           "canKeepResults": {
             "type": "boolean",
-            "description": "False without object storage: cells and tests work, runs do not."
+            "description": "False until storage is chosen: cells and tests work, runs with outputs do not."
           },
           "agentAccess": {
             "type": "boolean",
@@ -28394,6 +28605,16 @@
             "type": "string",
             "nullable": true,
             "description": "What that source is called; null when it is gone."
+          },
+          "storage": {
+            "nullable": true,
+            "description": "Where its results are kept; null: on this server, or not chosen yet.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoragePlaceDto"
+              }
+            ]
           }
         },
         "required": [
@@ -28451,6 +28672,11 @@
             "nullable": true,
             "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
           },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible."
+          },
           "revision": {
             "type": "number",
             "description": "The revision this changes; refused when it is not the latest."
@@ -28502,6 +28728,7 @@
               "variable",
               "secret",
               "engine",
+              "storage",
               "schedule",
               "owner"
             ]
@@ -28685,6 +28912,11 @@
             "type": "string",
             "nullable": true,
             "description": "The Spark source it ran on; missing or null: in Classifyre."
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its results went to; missing or null: this server, or none."
           },
           "secretNames": {
             "type": "array",
@@ -28876,6 +29108,11 @@
             "type": "string",
             "nullable": true,
             "description": "The Spark source its code runs on (see GET workflow-engines); null runs it in Classifyre."
+          },
+          "storagePlaceId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible."
           }
         }
       },
@@ -29003,6 +29240,178 @@
           "outputs",
           "published",
           "createdAt"
+        ]
+      },
+      "StorageSourceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string",
+            "description": "The bucket the source itself reads."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why files cannot be kept in it, as it is set up now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bucket"
+        ]
+      },
+      "StorageOptionsDto": {
+        "type": "object",
+        "properties": {
+          "localUploads": {
+            "type": "boolean",
+            "description": "Uploaded files can stay on this server (all-in-one image)."
+          },
+          "localWorkflows": {
+            "type": "boolean",
+            "description": "Results of workflows can stay on this server (all-in-one image)."
+          },
+          "sources": {
+            "description": "The S3 sources the person asking may keep files in.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageSourceDto"
+            }
+          },
+          "closed": {
+            "type": "number",
+            "description": "S3 sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them."
+          }
+        },
+        "required": [
+          "localUploads",
+          "localWorkflows",
+          "sources",
+          "closed"
+        ]
+      },
+      "TestStoragePlaceDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "description": "The S3 source whose connection is used."
+          },
+          "bucket": {
+            "type": "string",
+            "description": "A bucket its keys open. It must exist.",
+            "example": "analytics-results"
+          }
+        },
+        "required": [
+          "sourceId",
+          "bucket"
+        ]
+      },
+      "StoragePlaceDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "test": {
+            "nullable": true,
+            "description": "Its last test: listing, writing, reading and deleting.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionTestStatusDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sourceId",
+          "sourceName",
+          "bucket"
+        ]
+      },
+      "StorageUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "now": {
+            "type": "boolean",
+            "description": "False: only files from before it kept them elsewhere."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bucket",
+          "now"
+        ]
+      },
+      "SourceStorageDto": {
+        "type": "object",
+        "properties": {
+          "workflowStorage": {
+            "type": "boolean",
+            "description": "People who may query this source may keep results of workflows in it."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why files cannot be kept in it, as it is set up now."
+          },
+          "workflows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageUserDto"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageUserDto"
+            }
+          }
+        },
+        "required": [
+          "workflowStorage",
+          "workflows",
+          "sources"
+        ]
+      },
+      "SetWorkflowStorageDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ]
       },
       "CreateCaseDto": {

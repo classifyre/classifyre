@@ -36,15 +36,30 @@ import {
   updateOf,
   type WorkflowDraft,
 } from "@/lib/workflows";
+import { useStorageChoice } from "@/components/storage/use-storage-choice";
 import { RunsOn, useWorkflowEngines } from "./runs-on";
+import { WorkflowStorage } from "./workflow-storage";
 import { WorkflowInputs, WorkflowOutputs } from "./workflow-tables";
 
-const STEPS = ["name", "inputs", "outputs", "runsOn", "schedule"] as const;
+const STEPS = [
+  "name",
+  "inputs",
+  "outputs",
+  "runsOn",
+  "storage",
+  "schedule",
+] as const;
 type StepId = (typeof STEPS)[number];
 
 type NewWorkflow = Pick<
   WorkflowDraft,
-  "name" | "description" | "inputs" | "outputs" | "engineSourceId" | "schedule"
+  | "name"
+  | "description"
+  | "inputs"
+  | "outputs"
+  | "engineSourceId"
+  | "storage"
+  | "schedule"
 >;
 
 /**
@@ -63,11 +78,20 @@ export function NewWorkflowPage() {
     inputs: [],
     outputs: [],
     engineSourceId: null,
+    storage: null,
     schedule: { enabled: false, preset: "none", cron: "", timezone: "UTC" },
   });
   const patch = (change: Partial<NewWorkflow>) =>
     setDraft((current) => ({ ...current, ...change }));
   const engines = useWorkflowEngines(canManage);
+  // Only results are kept: without outputs there is nothing to choose.
+  const keeps = draft.outputs.length > 0;
+  const storage = useStorageChoice({
+    area: "workflows",
+    enabled: canManage && keeps,
+    value: draft.storage,
+    onChange: (place) => patch({ storage: place }),
+  });
   const [catalog, setCatalog] = React.useState<QueryCatalog | null>(null);
   const [saving, setSaving] = React.useState(false);
   /** Made already, when only the rest could not be saved: never make it twice. */
@@ -106,15 +130,18 @@ export function NewWorkflowPage() {
   const tablesNamed = [draft.inputs, draft.outputs].every((all) =>
     all.every(({ name }) => tableNameProblem(name, all) === null),
   );
+  const stored = !keeps || storage.possible;
+  const ready = named && tablesNamed && stored;
   const complete: Record<StepId, boolean> = {
     name: named,
     inputs: draft.inputs.length > 0,
     outputs: draft.outputs.length > 0,
     runsOn: draft.engineSourceId !== null,
+    storage: storage.placeId !== undefined,
     schedule: draft.schedule.enabled,
   };
   const steps: StepperNavItem<StepId>[] = STEPS.filter(
-    (id) => id !== "runsOn" || engines?.length,
+    (id) => (id !== "runsOn" || engines?.length) && (id !== "storage" || keeps),
   ).map((id) => ({
     id,
     title: t(`workflows.steps.${id}`),
@@ -125,13 +152,23 @@ export function NewWorkflowPage() {
   const create = async () => {
     setSaving(true);
     try {
+      const place = keeps ? await storage.ensure() : null;
+      // The test has said what is wrong with it.
+      if (place === undefined) {
+        scrollTo("storage");
+        setSaving(false);
+        return;
+      }
       created.current ??= await api.workflows.workflowsControllerCreate({
         createWorkflowDto: { name: draft.name.trim() },
       });
       const stored = created.current;
       await api.workflows.workflowsControllerUpdate({
         id: stored.id,
-        updateWorkflowDto: updateOf({ ...draftOf(stored), ...draft }, stored),
+        updateWorkflowDto: updateOf(
+          { ...draftOf(stored), ...draft, storage: place },
+          stored,
+        ),
       });
       router.replace(href(`/workflows/${stored.id}`));
     } catch (error) {
@@ -175,7 +212,7 @@ export function NewWorkflowPage() {
               className="min-w-0 flex-1 space-y-8"
               onSubmit={(event) => {
                 event.preventDefault();
-                if (named && tablesNamed && !saving) void create();
+                if (ready && !saving) void create();
               }}
             >
               <section
@@ -270,6 +307,16 @@ export function NewWorkflowPage() {
                 </section>
               )}
 
+              {keeps && (
+                <section
+                  ref={section("storage")}
+                  className="scroll-mt-20"
+                  onFocusCapture={() => setActive("storage")}
+                >
+                  <WorkflowStorage storage={storage} disabled={saving} />
+                </section>
+              )}
+
               <section
                 ref={section("schedule")}
                 className="scroll-mt-20"
@@ -300,10 +347,12 @@ export function NewWorkflowPage() {
                     ? t("workflows.steps.needsName")
                     : !tablesNamed
                       ? t("workflows.steps.needsTableNames")
+                      : !stored
+                        ? t("storage.needed")
                       : t("workflows.steps.next")
                 }
                 isBusy={saving}
-                saveAndRunDisabled={!named || !tablesNamed}
+                saveAndRunDisabled={!ready}
                 saveAndRunTestId="workflow-create"
               />
             </form>

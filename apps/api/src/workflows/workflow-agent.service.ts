@@ -118,6 +118,11 @@ export class WorkflowAgentService {
       runsOn: workflow.engineSourceId
         ? `Spark: ${workflow.engineName ?? 'a source that is gone'}`
         : 'Classifyre',
+      resultsKeptIn: workflow.storage
+        ? `${workflow.storage.sourceName}, bucket ${workflow.storage.bucket}`
+        : workflow.canKeepResults
+          ? 'This server'
+          : 'Not chosen yet. Only the person can choose it, under "Keep files in" in Settings; until then a run with outputs is refused.',
       variableNames: Object.keys(workflow.variables),
       secretNames: workflow.secretNames,
       schedule: workflow.scheduleEnabled
@@ -170,6 +175,7 @@ export class WorkflowAgentService {
       packages: packages ?? workflow.packages,
       variables: workflow.variables,
       engineSourceId: workflow.engineSourceId,
+      storagePlaceId: workflow.storagePlaceId,
     });
     // Without the tables that were not found every read of them would be
     // reported a second time.

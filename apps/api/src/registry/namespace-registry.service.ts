@@ -51,6 +51,7 @@ import type {
   UpdateNamespaceInput,
 } from './namespace.types';
 import { CONNECTED_SOURCES } from '../source-filters';
+import type { StoredPlace } from '../storage/storage.service';
 
 /** One source's contribution to the directory-card rollup, with its latest run. */
 export interface NamespaceStatsSourceRow {
@@ -1063,6 +1064,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
       id,
       schemaName: row.schema_name,
       sourceIds: await this.sourceIdsOf(row.schema_name),
+      places: await this.storagePlacesOf(row.schema_name),
     });
 
     // CASCADE because the schema owns its own tables and nothing outside it
@@ -1101,11 +1103,31 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
 
   /** The sources of a workspace; none when its schema is gone already. */
   async sourceIdsOf(schemaName: string): Promise<string[]> {
+    const rows = await this.rowsOfWorkspace<{ id: string }>(
+      schemaName,
+      `SELECT id FROM "${schemaName}"."sources"`,
+    );
+    return rows.map((row) => row.id);
+  }
+
+  /** Where a workspace keeps files, with what opens it; its keys are encrypted. */
+  async storagePlacesOf(schemaName: string): Promise<StoredPlace[]> {
+    return this.rowsOfWorkspace<StoredPlace>(
+      schemaName,
+      `SELECT p.id, p.bucket, s.config
+         FROM "${schemaName}"."storage_places" p
+         JOIN "${schemaName}"."sources" s ON s.id = p.source_id`,
+    );
+  }
+
+  /** Rows of a workspace's database; none when that is gone already. */
+  private async rowsOfWorkspace<T extends object>(
+    schemaName: string,
+    sql: string,
+  ): Promise<T[]> {
     try {
-      const { rows } = await this.poolFor(schemaName).query<{ id: string }>(
-        `SELECT id FROM "${schemaName}"."sources"`,
-      );
-      return rows.map((row) => row.id);
+      const { rows } = await this.poolFor(schemaName).query<T>(sql);
+      return rows;
     } catch (error) {
       // undefined_table, invalid_schema_name, invalid_catalog_name
       if (

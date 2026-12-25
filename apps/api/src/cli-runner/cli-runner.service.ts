@@ -205,10 +205,27 @@ export interface ConnectionTestRecord {
   jobNamespace?: string | null;
 }
 
-interface ConnectionTestHooks {
+export interface ConnectionTestHooks {
   onLog?: (chunk: string) => void;
   onSpawn?: (child: ChildProcess) => void;
   onJobCreated?: (job: { jobName: string; namespace: string }) => void;
+}
+
+interface ConnectionTestOptions {
+  /** The recipe to test instead of the source's own: another bucket, say. */
+  change?: (recipe: Record<string, any>) => Record<string, any>;
+  /** Tells two tests of one source apart. */
+  key?: string;
+}
+
+/** Something that is tested in the background, and where its record is kept. */
+export interface RecordedTest {
+  key: string;
+  /** Whose secrets are kept out of the log. */
+  sourceId: string;
+  read(): Promise<unknown>;
+  write(record: ConnectionTestRecord): Promise<void>;
+  run(hooks: ConnectionTestHooks): Promise<Record<string, any>>;
 }
 
 interface ActiveConnectionTestState {
@@ -3181,13 +3198,36 @@ export class CliRunnerService {
     sourceId: string,
     triggeredBy?: string,
   ): Promise<ConnectionTestRecord> {
-    const source = await this.prisma.source.findUnique({
-      where: { id: sourceId },
-      select: { id: true, connectionTest: true },
-    });
-    if (!source) throw new NotFoundException(`Source ${sourceId} not found`);
+    return this.startRecordedTest(this.sourceTest(sourceId), triggeredBy);
+  }
 
-    const existing = this.readConnectionTest(source.connectionTest);
+  /** The test of a source itself: its record is on the source. */
+  private sourceTest(sourceId: string): RecordedTest {
+    return {
+      key: sourceId,
+      sourceId,
+      read: async () => {
+        const source = await this.prisma.source.findUnique({
+          where: { id: sourceId },
+          select: { id: true, connectionTest: true },
+        });
+        if (!source) {
+          throw new NotFoundException(`Source ${sourceId} not found`);
+        }
+        return source.connectionTest;
+      },
+      write: (record) => this.writeConnectionTest(sourceId, record),
+      run: (hooks) => this.testConnection(sourceId, hooks),
+    };
+  }
+
+  /** The same for anything tested with a source's connection (a bucket of it). */
+  async startRecordedTest(
+    test: RecordedTest,
+    triggeredBy?: string,
+  ): Promise<ConnectionTestRecord> {
+    const { key, sourceId } = test;
+    const existing = this.readConnectionTest(await test.read());
     if (existing?.status === 'RUNNING' && !this.testHasGoneStale(existing)) {
       return existing;
     }
@@ -3211,12 +3251,12 @@ export class CliRunnerService {
       record,
     };
     const activeMap = this.getActiveConnectionTests();
-    activeMap.set(sourceId, state);
-    await this.writeConnectionTest(sourceId, record);
+    activeMap.set(key, state);
+    await test.write(record);
 
     const secretValues = await this.safeSourceSecretValues(sourceId);
     const appendLogs = (chunk: string) => {
-      if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+      if (state.cancelled || activeMap.get(key)?.testId !== testId) {
         return;
       }
       const lines = this.normalizeConnectionTestLogLines(chunk, secretValues);
@@ -3232,12 +3272,10 @@ export class CliRunnerService {
       if (!state.flushTimer) {
         state.flushTimer = setTimeout(() => {
           state.flushTimer = undefined;
-          if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+          if (state.cancelled || activeMap.get(key)?.testId !== testId) {
             return;
           }
-          void this.writeConnectionTest(sourceId, state.record).catch(
-            () => undefined,
-          );
+          void test.write(state.record).catch(() => undefined);
         }, CONNECTION_TEST_LOG_FLUSH_MS);
         state.flushTimer.unref?.();
       }
@@ -3248,7 +3286,7 @@ export class CliRunnerService {
     // reaches a terminal state rather than hanging on RUNNING forever.
     void (async () => {
       try {
-        const result = await this.testConnection(sourceId, {
+        const result = await test.run({
           onLog: appendLogs,
           onSpawn: (child) => {
             state.child = child;
@@ -3268,13 +3306,11 @@ export class CliRunnerService {
               `[k8s] Created test job ${job.namespace}/${job.jobName}`,
             );
             if (!state.cancelled) {
-              void this.writeConnectionTest(sourceId, state.record).catch(
-                () => undefined,
-              );
+              void test.write(state.record).catch(() => undefined);
             }
             if (state.cancelled) {
               void this.kubernetesCliJobService
-                ?.cancelTestJob(`test:${sourceId}`, job)
+                ?.cancelTestJob(`test:${key}`, job)
                 .catch(() => undefined);
             }
           },
@@ -3283,7 +3319,7 @@ export class CliRunnerService {
           clearTimeout(state.flushTimer);
           state.flushTimer = undefined;
         }
-        if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+        if (state.cancelled || activeMap.get(key)?.testId !== testId) {
           return;
         }
         const finalStatus =
@@ -3299,7 +3335,7 @@ export class CliRunnerService {
             state.flushTimer = undefined;
           }
         }
-        await this.writeConnectionTest(sourceId, {
+        await test.write({
           ...state.record,
           status: finalStatus,
           finishedAt: new Date().toISOString(),
@@ -3312,7 +3348,7 @@ export class CliRunnerService {
           clearTimeout(state.flushTimer);
           state.flushTimer = undefined;
         }
-        if (state.cancelled || activeMap.get(sourceId)?.testId !== testId) {
+        if (state.cancelled || activeMap.get(key)?.testId !== testId) {
           return;
         }
         const errorMessage = this.sanitizeConnectionTestText(
@@ -3326,21 +3362,23 @@ export class CliRunnerService {
             state.logs.length - CONNECTION_TEST_MAX_LOG_LINES,
           );
         }
-        await this.writeConnectionTest(sourceId, {
-          ...state.record,
-          status: 'FAILURE',
-          finishedAt: new Date().toISOString(),
-          message: errorMessage,
-          result: null,
-          logs: [...state.logs],
-        }).catch(() => undefined);
+        await test
+          .write({
+            ...state.record,
+            status: 'FAILURE',
+            finishedAt: new Date().toISOString(),
+            message: errorMessage,
+            result: null,
+            logs: [...state.logs],
+          })
+          .catch(() => undefined);
       } finally {
         if (state.flushTimer) {
           clearTimeout(state.flushTimer);
           state.flushTimer = undefined;
         }
-        if (activeMap.get(sourceId)?.testId === testId) {
-          activeMap.delete(sourceId);
+        if (activeMap.get(key)?.testId === testId) {
+          activeMap.delete(key);
         }
       }
     })();
@@ -3353,15 +3391,16 @@ export class CliRunnerService {
    * deletes the Kubernetes test Job) and marks the stored record CANCELLED.
    */
   async cancelConnectionTest(sourceId: string): Promise<ConnectionTestRecord> {
-    const source = await this.prisma.source.findUnique({
-      where: { id: sourceId },
-      select: { id: true, connectionTest: true },
-    });
-    if (!source) throw new NotFoundException(`Source ${sourceId} not found`);
+    return this.cancelRecordedTest(this.sourceTest(sourceId));
+  }
+
+  async cancelRecordedTest(test: RecordedTest): Promise<ConnectionTestRecord> {
+    const { key, sourceId } = test;
+    const stored = await test.read();
 
     const activeMap = this.getActiveConnectionTests();
-    const state = activeMap.get(sourceId);
-    const existing = this.readConnectionTest(source.connectionTest);
+    const state = activeMap.get(key);
+    const existing = this.readConnectionTest(stored);
 
     if (state) {
       state.cancelled = true;
@@ -3369,7 +3408,7 @@ export class CliRunnerService {
         clearTimeout(state.flushTimer);
         state.flushTimer = undefined;
       }
-      activeMap.delete(sourceId);
+      activeMap.delete(key);
       if (state.child) {
         this.terminateConnectionTestChild(state.child);
       }
@@ -3380,7 +3419,7 @@ export class CliRunnerService {
       state?.jobNamespace ?? existing?.jobNamespace ?? undefined;
     if (this.kubernetesCliJobService) {
       await this.kubernetesCliJobService
-        .cancelTestJob(`test:${sourceId}`, {
+        .cancelTestJob(`test:${key}`, {
           jobName,
           namespace: jobNamespace,
         })
@@ -3411,7 +3450,7 @@ export class CliRunnerService {
       jobName: jobName ?? null,
       jobNamespace: jobNamespace ?? null,
     };
-    await this.writeConnectionTest(sourceId, cancelledRecord);
+    await test.write(cancelledRecord);
     return cancelledRecord;
   }
 
@@ -3468,13 +3507,12 @@ export class CliRunnerService {
   async getConnectionTest(
     sourceId: string,
   ): Promise<ConnectionTestRecord | null> {
-    const source = await this.prisma.source.findUnique({
-      where: { id: sourceId },
-      select: { id: true, connectionTest: true },
-    });
-    if (!source) throw new NotFoundException(`Source ${sourceId} not found`);
+    return this.recordedTest(await this.sourceTest(sourceId).read());
+  }
 
-    const record = this.readConnectionTest(source.connectionTest);
+  /** A stored test as it stands: one that was lost says so. */
+  recordedTest(stored: unknown): ConnectionTestRecord | null {
+    const record = this.readConnectionTest(stored);
     if (!record) return null;
     if (record.status === 'RUNNING' && this.testHasGoneStale(record)) {
       // The replica that started it is gone. Saying so beats a spinner that
@@ -3544,6 +3582,7 @@ export class CliRunnerService {
   async testConnection(
     sourceId: string,
     hooks?: ConnectionTestHooks,
+    { change, key = sourceId }: ConnectionTestOptions = {},
   ): Promise<Record<string, any>> {
     const source = await this.prisma.source.findUnique({
       where: { id: sourceId },
@@ -3562,12 +3601,18 @@ export class CliRunnerService {
         );
       }
     }
-    const decryptedConfig = this.toDecryptedRecipeConfig(source.config);
+    const stored = this.toDecryptedRecipeConfig(source.config);
+    const decryptedConfig = change ? change(stored) : stored;
 
     const environment = process.env.ENVIRONMENT || 'development';
     if (this.isKubernetesExecutionEnabled(environment)) {
       hooks?.onLog?.('[api] Scheduling Kubernetes connection test job...');
-      return this.testConnectionInKubernetes(decryptedConfig, sourceId, hooks);
+      return this.testConnectionInKubernetes(
+        decryptedConfig,
+        sourceId,
+        hooks,
+        key,
+      );
     }
 
     hooks?.onLog?.('[api] Launching local CLI connection test...');
@@ -3649,6 +3694,7 @@ export class CliRunnerService {
     config: Record<string, any>,
     sourceId: string,
     hooks?: ConnectionTestHooks,
+    key = sourceId,
   ): Promise<Record<string, any>> {
     if (!this.kubernetesCliJobService) {
       throw new Error('Kubernetes CLI Job service is not available');
@@ -3659,7 +3705,7 @@ export class CliRunnerService {
       config,
       this.resolveOutputRestUrl('kubernetes'),
       {
-        trackingKey: `test:${sourceId}`,
+        trackingKey: `test:${key}`,
         onJobCreated: hooks?.onJobCreated,
         onLogChunk: (chunk) => hooks?.onLog?.(chunk),
         onStatusUpdate: (line) => hooks?.onLog?.(`[k8s] ${line}`),

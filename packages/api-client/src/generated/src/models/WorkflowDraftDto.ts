@@ -77,6 +77,12 @@ export interface WorkflowDraftDto {
      * @memberof WorkflowDraftDto
      */
     engineSourceId?: string | null;
+    /**
+     * The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible.
+     * @type {string}
+     * @memberof WorkflowDraftDto
+     */
+    storagePlaceId?: string | null;
 }
 
 /**
@@ -102,6 +108,7 @@ export function WorkflowDraftDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'packages': json['packages'] == null ? undefined : json['packages'],
         'variables': json['variables'] == null ? undefined : json['variables'],
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
     };
 }
 
@@ -122,6 +129,7 @@ export function WorkflowDraftDtoToJSONTyped(value?: WorkflowDraftDto | null, ign
         'packages': value['packages'],
         'variables': value['variables'],
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
     };
 }
 

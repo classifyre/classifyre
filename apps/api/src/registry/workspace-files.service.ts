@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import type { StoredPlace } from '../storage/storage.service';
 
 /** A workspace that goes, as its files are named after it in three ways. */
 export interface GoneWorkspace {
   id: string;
   schemaName: string;
   sourceIds: string[];
+  /** The buckets it kept files in, read while its database is still there. */
+  places: StoredPlace[];
 }
 
 export type WorkspaceFilesCleaner = (workspace: GoneWorkspace) => Promise<void>;

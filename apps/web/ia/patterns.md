@@ -47,6 +47,15 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 - A list inside a record is held to that record: its filter is applied, not offered (`lockedFilters`, `lockedSourceId`).
 - Row actions come last. More than two go in a menu.
 
+## Keep files in
+
+Whatever keeps files (results of a workflow, uploaded files) asks for storage the same way: `storage/storage-picker.tsx` with its state in `use-storage-choice.ts`.
+
+- Storage is an S3 source and a bucket, not a setting of the installation. "This server" is offered where it exists (all-in-one image).
+- Ask only when something will be kept: once a workflow has an output, beside uploaded files. Never for what stores nothing.
+- A bucket counts once it was tested, writing included. The main button of the form runs the test if nobody did.
+- No S3 source yet: say why one is needed and open "Add an S3 source" in a new tab, so that nothing typed is lost.
+
 ## Actions and buttons
 
 - In an editor the tabs and the save, test and run buttons stay at the top while the page scrolls (`workflow-page.tsx`).

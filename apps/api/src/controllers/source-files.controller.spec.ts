@@ -1,17 +1,15 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 import { SourceFilesController } from './source-files.controller';
 import type { SourceFilesService } from '../source-files.service';
 
 describe(SourceFilesController.name, () => {
-  it('rejects uploads with 503 before reading multipart parts when storage is disabled', async () => {
+  it('refuses an upload before reading it when no storage was chosen', async () => {
     const create = jest.fn();
     const files = {
-      assertUploadsWritable: jest.fn(() => {
-        throw new ServiceUnavailableException(
-          'File uploads require S3-compatible object storage to be configured.',
-        );
-      }),
+      assertUploadsWritable: jest
+        .fn()
+        .mockRejectedValue(new BadRequestException('Choose an S3 source')),
       create,
     } as unknown as SourceFilesService;
 
@@ -20,7 +18,7 @@ describe(SourceFilesController.name, () => {
     const controller = new SourceFilesController(files);
 
     await expect(controller.upload('source-1', request)).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
+      BadRequestException,
     );
     expect(parts).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();

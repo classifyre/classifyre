@@ -11,6 +11,7 @@ One word per thing, in the interface, the documentation and error messages. Code
 | Source | Quelle | a connected system | connector, data source | agreed |
 | Scan | Scan | one pass over a source | run, runner | agreed |
 | Run | Lauf | one execution of a workflow, test or training | job, execution | agreed |
+| Keep files in | Dateien aufbewahren in | the S3 source and bucket for results and uploads | object storage, storage backend | agreed |
 | Asset | Asset | a table, file or page in a source | object, item, document; the list is not "Discover Assets" | agreed |
 | Finding | Befund | something a detector found | match, hit, result | agreed |
 | Priority | Priorität | how much a finding or case matters | severity, risk | agreed |

@@ -1,14 +1,15 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { AssetType, RunnerStatus } from '@prisma/client';
 import { Readable } from 'stream';
 import { SourceFilesService } from './source-files.service';
 
 function sandboxSource(runnerStatus: RunnerStatus = RunnerStatus.COMPLETED) {
-  return { id: 'source-1', type: AssetType.SANDBOX, runnerStatus };
+  return {
+    id: 'source-1',
+    type: AssetType.SANDBOX,
+    runnerStatus,
+    storagePlaceId: 'p1',
+  };
 }
 
 function customSource(runnerStatus: RunnerStatus = RunnerStatus.COMPLETED) {
@@ -17,12 +18,10 @@ function customSource(runnerStatus: RunnerStatus = RunnerStatus.COMPLETED) {
 
 function createStorage(overrides: Record<string, unknown> = {}) {
   return {
-    isEnabled: true,
-    status: { enabled: true, mode: 's3' as const, reason: null },
-    assertWritable: jest.fn(),
+    canKeep: jest.fn().mockReturnValue(true),
     buildKey: jest.fn(
-      (ws: string, sourceId: string, fileId: string) =>
-        `${ws}/${sourceId}/${fileId}`,
+      (place: string | null, ws: string, sourceId: string, fileId: string) =>
+        `${place ? `${place}:` : ''}${ws}/${sourceId}/${fileId}`,
     ),
     put: jest.fn().mockResolvedValue(undefined),
     get: jest.fn().mockResolvedValue(Buffer.from('from-s3')),
@@ -31,7 +30,6 @@ function createStorage(overrides: Record<string, unknown> = {}) {
       contentLength: 7,
     }),
     delete: jest.fn().mockResolvedValue(undefined),
-    deletePrefix: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
 }
@@ -43,9 +41,10 @@ function createPrisma(overrides: Record<string, unknown> = {}) {
       findUnique: jest.fn().mockResolvedValue(null),
       findFirst: jest.fn().mockResolvedValue(null),
       findMany: jest.fn().mockResolvedValue([]),
-      create: jest
-        .fn()
-        .mockImplementation(({ data }) => ({ id: data.id ?? 'file-1', ...data })),
+      create: jest.fn().mockImplementation(({ data }) => ({
+        id: data.id ?? 'file-1',
+        ...data,
+      })),
       count: jest.fn().mockResolvedValue(1),
     },
     ...overrides,
@@ -70,7 +69,8 @@ describe(SourceFilesService.name, () => {
     const storage = createStorage();
     const cls = {
       isActive: () => true,
-      get: (key: string) => (key === 'schemaName' ? 'ns_workspace1' : undefined),
+      get: (key: string) =>
+        key === 'schemaName' ? 'ns_workspace1' : undefined,
     };
     const service = new SourceFilesService(
       prisma as never,
@@ -92,7 +92,8 @@ describe(SourceFilesService.name, () => {
       '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
     );
     expect(data.data).toBeNull();
-    expect(data.storageKey).toBe(`ns_workspace1/source-1/${data.id}`);
+    expect(data.storageKey).toBe(`p1:ns_workspace1/source-1/${data.id}`);
+    expect(data.storagePlaceId).toBe('p1');
     expect(storage.put).toHaveBeenCalledWith(
       data.storageKey,
       Buffer.from('hello'),
@@ -100,15 +101,10 @@ describe(SourceFilesService.name, () => {
     );
   });
 
-  it('refuses uploads with 503 when object storage is not configured', async () => {
+  it('refuses uploads while no storage was chosen for the source', async () => {
     const prisma = createPrisma();
     const storage = createStorage({
-      isEnabled: false,
-      assertWritable: jest.fn(() => {
-        throw new ServiceUnavailableException(
-          'File uploads require S3-compatible object storage to be configured.',
-        );
-      }),
+      canKeep: jest.fn().mockReturnValue(false),
     });
     const service = new SourceFilesService(prisma as never, storage as never);
 
@@ -119,14 +115,16 @@ describe(SourceFilesService.name, () => {
         declaredMimeType: 'text/plain',
         data: Buffer.from('hello'),
       }),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    ).rejects.toThrow('Choose an S3 source');
     expect(storage.put).not.toHaveBeenCalled();
     expect(prisma.uploadedSourceFile.create).not.toHaveBeenCalled();
   });
 
   it('cleans up the uploaded object if the Postgres insert fails', async () => {
     const prisma = createPrisma();
-    prisma.uploadedSourceFile.create.mockRejectedValueOnce(new Error('db down'));
+    prisma.uploadedSourceFile.create.mockRejectedValueOnce(
+      new Error('db down'),
+    );
     const storage = createStorage();
     const service = new SourceFilesService(prisma as never, storage as never);
 

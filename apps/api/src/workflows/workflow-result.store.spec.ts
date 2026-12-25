@@ -2,14 +2,10 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { StorageService } from '../storage/storage.service';
 import { UploadRefused, WorkflowResultStore } from './workflow-result.store';
 
-const ENV_KEYS = [
-  'S3_BUCKET',
-  'S3_CONFIGURED',
-  'WORKFLOW_RESULTS_DIR',
-  'CLASSIFYRE_ALLINONE',
-] as const;
+const ENV_KEYS = ['WORKFLOW_RESULTS_DIR', 'CLASSIFYRE_ALLINONE'] as const;
 
 describe('WorkflowResultStore', () => {
   const saved: Record<string, string | undefined> = {};
@@ -32,18 +28,18 @@ describe('WorkflowResultStore', () => {
   });
 
   const configured = async () => {
-    const store = new WorkflowResultStore();
-    await store.onModuleInit();
-    return store;
+    const storage = new StorageService();
+    await storage.onModuleInit();
+    return new WorkflowResultStore(storage);
   };
 
   it('keeps nothing without storage, and says what is missing', async () => {
     const store = await configured();
-    expect(store.enabled).toBe(false);
+    expect(store.canKeep(null)).toBe(false);
     await expect(store.put('a', Buffer.from('x'))).rejects.toThrow(
       ServiceUnavailableException,
     );
-    await expect(store.link('a', 60)).rejects.toThrow('object storage');
+    await expect(store.link('a', 60)).rejects.toThrow('S3 source');
     // Deleting a workflow must still work then.
     await expect(store.deletePrefix('a/')).resolves.toBeUndefined();
   });
@@ -51,7 +47,7 @@ describe('WorkflowResultStore', () => {
   it('keeps files in a folder, and deletes the ones of one run', async () => {
     process.env.WORKFLOW_RESULTS_DIR = dir;
     const store = await configured();
-    expect(store.enabled).toBe(true);
+    expect(store.canKeep(null)).toBe(true);
     await store.put('ns/w/r1/t.parquet', Buffer.from('one'));
     await store.put('ns/w/r2/t.parquet', Buffer.from('two'));
 
@@ -170,6 +166,6 @@ describe('WorkflowResultStore', () => {
     const file = path.join(dir, 'file');
     fs.writeFileSync(file, '');
     process.env.WORKFLOW_RESULTS_DIR = path.join(file, 'results');
-    expect((await configured()).enabled).toBe(false);
+    expect((await configured()).canKeep(null)).toBe(false);
   });
 });

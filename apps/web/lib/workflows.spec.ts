@@ -65,6 +65,19 @@ describe("the draft", () => {
     expect(updateOf(onSpark, saved).engineSourceId).toBe("s1");
   });
 
+  it("keeps results in the bucket that was chosen", () => {
+    const storage = {
+      id: "p1",
+      sourceId: "s3",
+      sourceName: "Lake",
+      bucket: "results",
+    };
+    const chosen = { ...draftOf(saved), storage };
+    expect(isChanged(chosen, saved)).toBe(true);
+    expect(updateOf(chosen, saved).storagePlaceId).toBe("p1");
+    expect(updateOf(draftOf(saved), saved).storagePlaceId).toBeNull();
+  });
+
   it("sends the revision, and no schedule nobody touched", () => {
     const update = updateOf(draftOf(saved), saved);
     expect(update).toMatchObject({ revision: 3, packages: ["humanize==4.9"] });

@@ -1,0 +1,1 @@
+Uploaded files and workflow results are now kept in an S3 source of yours: choose the source and a bucket where you create a workflow or upload files, and test it there. An administrator no longer sets this up in Helm. On Kubernetes, add an S3 source before you upload files or run workflows that build tables. Files kept in the previously configured bucket are not carried over.

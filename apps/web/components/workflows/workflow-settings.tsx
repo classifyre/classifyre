@@ -36,7 +36,9 @@ import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
 import type { WorkflowDraft } from "@/lib/workflows";
+import { useStorageChoice } from "@/components/storage/use-storage-choice";
 import { RunsOn } from "./runs-on";
+import { WorkflowStorage } from "./workflow-storage";
 
 /** Everything about a workflow besides its code and its tables. */
 export function WorkflowSettings({
@@ -53,6 +55,12 @@ export function WorkflowSettings({
   onChange: (change: Partial<WorkflowDraft>) => void;
 }) {
   const { t } = useTranslation();
+  const storage = useStorageChoice({
+    area: "workflows",
+    enabled: !disabled,
+    value: draft.storage,
+    onChange: (place) => onChange({ storage: place }),
+  });
   return (
     <div className="space-y-4">
       <Card>
@@ -95,6 +103,8 @@ export function WorkflowSettings({
         disabled={disabled}
         onChange={(engineSourceId) => onChange({ engineSourceId })}
       />
+
+      {!disabled && <WorkflowStorage storage={storage} disabled={disabled} />}
 
       <ScheduleCard
         title={t("workflows.schedule.title")}
