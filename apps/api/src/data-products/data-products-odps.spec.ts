@@ -88,6 +88,18 @@ describe('Bitol ODPS v1.1.0', () => {
     );
   });
 
+  it.each([
+    ['https://acme.slack.com/archives/C1', 'slack'],
+    ['https://teams.microsoft.com/l/channel/1', 'teams'],
+    ['https://example.com/?next=slack.com', 'other'],
+    ['https://slack.com.example.com/', 'other'],
+  ])('names the tool behind %s', (supportChannel, tool) => {
+    const text = serializeOdpsYaml(
+      buildOdpsManifest({ ...input(), supportChannel }),
+    );
+    expect(text).toMatch(new RegExp(`tool: ${tool}\\b`));
+  });
+
   it('round-trips what Classifyre knows', () => {
     const parsed = parseOdpsYaml(serializeOdpsYaml(buildOdpsManifest(input())));
     expect(parsed).toMatchObject({

@@ -20,8 +20,9 @@ export class ValidationService {
   private detectorValidator: any;
 
   constructor() {
+    // Not `allErrors`: a request of 2 MB full of mistakes then takes 18 seconds
+    // and half a gigabyte of messages, while the API answers nobody.
     this.ajv = new Ajv({
-      allErrors: true,
       strict: false,
     });
     addFormats(this.ajv);

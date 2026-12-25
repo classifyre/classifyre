@@ -1,3 +1,5 @@
+import { userPatternProblem } from '../utils/user-pattern';
+
 const UNREADABLE =
   'Checks read RE2 patterns: no lookahead, lookbehind or back-references.';
 
@@ -44,9 +46,7 @@ export function patternProblem(pattern: string): string | null {
       const set = pattern.slice(i, end + 1);
       const odd = unreadableInSet(set);
       if (odd) return refuse(odd);
-      try {
-        new RegExp(set);
-      } catch {
+      if (userPatternProblem(set) !== null) {
         return `The pattern has a range that runs backwards in ${set}.`;
       }
       i = end + 1;
