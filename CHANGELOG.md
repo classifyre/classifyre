@@ -5,6 +5,22 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.2.0] - 2026-12-25
+
+### Added
+
+- After a PostgreSQL major upgrade you can go back: set `postgres.embedded.majorUpgrade.rollback=true` in the Helm chart; the all-in-one `upgrade` command does it by itself when the new version does not start. The documentation now describes major upgrades for every kind of database, CloudNativePG and external ones included.
+
+### Fixed
+
+- Suggestions to link an asset to a glossary term no longer miss the best matching passage, or the right term, in workspaces with a lot of embedded content.
+- The embeddings status now shows the version of pgvector that the database really has, also right after an upgrade.
+- PostgreSQL major upgrades now work with the Helm chart. In 1.1.0 they stopped at the first check on Kubernetes, without changing anything. An upgrade that is interrupted, by a restart of the computer or the node for example, now goes on where it stopped, and the older database always stays usable or can be put back; in 1.1.0, an interruption at the wrong moment could leave the all-in-one image with a half-moved database that looked like a new installation. No released version has needed such an upgrade yet.
+
+### Security
+
+- The web server in the all-in-one image is now built with the current Go version, which removes the last fixable high-severity vulnerabilities from Classifyre's images.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
