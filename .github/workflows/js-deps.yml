@@ -15,7 +15,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: write
   actions: write
 
 concurrency:
@@ -64,7 +63,6 @@ jobs:
           set -euo pipefail
           if git diff --quiet -- bun.lock; then
             echo "bun.lock is current — nothing to do."
-            bash scripts/open-deps-pr.sh --none "$TITLE"
             exit 0
           fi
 

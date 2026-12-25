@@ -20,7 +20,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  issues: write
   actions: write
 
 concurrency:
@@ -63,7 +62,6 @@ jobs:
           files=(apps/cli/uv.lock packages/schemas/src/schemas/notebook_runtime_packages.json)
           if git diff --quiet -- apps/cli/uv.lock; then
             echo "apps/cli/uv.lock is current — nothing to do."
-            bash scripts/open-deps-pr.sh --none "$TITLE"
             exit 0
           fi
 
