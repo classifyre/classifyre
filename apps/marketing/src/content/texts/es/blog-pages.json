@@ -1,1 +1,42 @@
-{}
+{
+  "overview": {
+    "title": "Blog",
+    "lede": "Cómo funciona en la práctica el acceso gobernado a los datos: guías para leer y espacios de trabajo en vivo para explorar.",
+    "articles": "Artículos",
+    "cases": "Demo en vivo",
+    "newest": "Las guías más recientes.",
+    "allArticles": "Los {{count}} artículos",
+    "showcaseTitle": "Míralo antes de instalarlo.",
+    "showcaseLede": "{{count}} espacios de trabajo con servidores y consultas reales. Lee cómo está montado cada uno o ábrelo. No hace falta cuenta.",
+    "allCases": "Todos los espacios de trabajo",
+    "older": "Del archivo.",
+    "olderLede": "Casos anteriores. Sus espacios de trabajo ya no están en línea, pero los artículos sí."
+  },
+  "articles": {
+    "title": "Artículos",
+    "back": "Blog"
+  },
+  "cases": {
+    "title": "Míralo antes de instalarlo.",
+    "lede": "{{count}} espacios de trabajo en vivo, cada uno con un escenario típico de principio a fin. Servidores, consultas y máscaras reales. No hace falta cuenta.",
+    "open": "Abrir la demo en vivo",
+    "self": "Instálalo tú",
+    "gridTitle": "¿Qué te gustaría ver?",
+    "all": "Todos",
+    "topics": "Temas",
+    "search": "Buscar",
+    "searchHint": "Salesforce, MCP, NIS2, Iceberg",
+    "none": "No hay nada que encaje. Prueba con otra palabra o muéstralos todos.",
+    "reset": "Mostrar todos",
+    "shown": "{{count}} de {{all}} espacios de trabajo",
+    "audience": "Para",
+    "systems": "Con",
+    "live": "Abrir el espacio de trabajo",
+    "older": "Del archivo.",
+    "olderLede": "Estos espacios de trabajo ya no están en línea, pero los hemos conservado. Escríbenos si te gustaría ver alguno.",
+    "ask": "Pedir uno",
+    "askSubject": "Caso de Classifyre",
+    "endTitle": "Pruébalo con tus propios datos.",
+    "endSay": "Un comando de Docker, en tu propio equipo."
+  }
+}

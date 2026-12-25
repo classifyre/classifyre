@@ -320,5 +320,53 @@
         "linkLabel": "Så fungerar undantagsgranskning"
       }
     }
+  },
+  "incident": {
+    "metaTitle": "Incidenthantering vid dataläckor, med öppen källkod",
+    "metaDescription": "När personuppgifter eller inloggningsuppgifter läcker: rangordnade träffar, fingeravtryck över flera system, ärenden med bevis och öppen automatisk triage.",
+    "breadcrumb": "Incidenthantering",
+    "chip": "Användningsområde · Incidenthantering",
+    "titleLead": "När känsliga data läcker,",
+    "titleHighlight": "spåra det snabbt.",
+    "lede": "Med governance i vardagen undviks de flesta läckor. När en kundexport ändå skickas i väg med e-post eller en API-nyckel dyker upp i ett delat kodförråd ger detektorerna i Classifyre underlag för en strukturerad incidenthantering: stående bevakningar, fingeravtryck som avslöjar dubbletter i flera system, ärenden med bevis och triage med full insyn.",
+    "ctaPrimary": "Utforska ärendet live",
+    "ctaSecondary": "Läs praktikfall",
+    "points": {
+      "marker": "Funktioner",
+      "title": "Från första larmet till en slutsats som håller.",
+      "items": {
+        "0": {
+          "title": "Stående bevakningar",
+          "body": "Sparade frågor (som ”personuppgifter som lämnar organisationen”) som automatiskt lyfter fram matchande träffar i varje skanning."
+        },
+        "1": {
+          "title": "Fingeravtryck över flera system",
+          "body": "Deterministisk matchning av dubbletter och nästan identiska filer kopplar läckta filer till den interna källan, oavsett system."
+        },
+        "2": {
+          "title": "Ärenden och bevis",
+          "body": "Arbetsytor där du samlar bevis, väger olika förklaringar mot varandra och dokumenterar hur slutsatsen blev till."
+        },
+        "3": {
+          "title": "Autopilot under uppsikt",
+          "body": "Automatiska agenter håller fingeravtrycken aktuella och skriver utkast till ärendesammanfattningar mellan skanningarna. Varje steg loggas och människor behåller kontrollen."
+        }
+      },
+      "linkLabel": "Läs dokumentationen"
+    },
+    "faq": {
+      "0": {
+        "q": "Hur hänger incidenthanteringen ihop med Classifyres plattform för data governance?",
+        "a": "Den bygger på samma konnektorer med öppen källkod och samma detektorer. Governance styr vem som kommer åt data i vardagen, och incidenthanteringen finns redo när en detektor hittar en oväntad läcka eller en hemlighet som ligger öppet."
+      },
+      "1": {
+        "q": "Agerar Autopilot utan att en människa godkänner?",
+        "a": "Nej. I observationsläget är varje åtgärd bara ett förslag som en granskare godtar eller avfärdar, varje steg loggas och bakgrundsagenterna ställer aldrig frågor direkt mot tabellrader."
+      },
+      "2": {
+        "q": "Kan säkerhetsteam använda det här fristående?",
+        "a": "Ja. Anslut era kodförråd, buckets, mejlgateways eller wikier, slå på detektorerna för hemligheter och personuppgifter och börja med triage av träffarna direkt. Styrd SQL-åtkomst och maskering kan ni lägga till när ni är redo."
+      }
+    }
   }
 }

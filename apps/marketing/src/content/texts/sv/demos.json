@@ -1,1 +1,436 @@
-{}
+{
+  "accessDemo": {
+    "title": "crm.customers · Governance · Åtkomst",
+    "directory": "Grupper från Entra ID · synkas vid inloggning",
+    "head": {
+      "group": "Grupp",
+      "grant": "Behörighet till tabellen",
+      "sees": "Det här ser de"
+    },
+    "rows": {
+      "0": {
+        "group": "Team Göteborg",
+        "people": "12 personer",
+        "grant": "Data reader · rader: city = Göteborg",
+        "rows": "1 140 av 4 215 rader",
+        "columns": "maskerat"
+      },
+      "1": {
+        "group": "Team Malmö",
+        "people": "9 personer",
+        "grant": "Data reader · rader: city = Malmö",
+        "rows": "980 av 4 215 rader",
+        "columns": "maskerat"
+      },
+      "2": {
+        "group": "Ekonomi, controlling",
+        "people": "4 personer",
+        "grant": "Data reader, unmasked · till och med 30 juni",
+        "rows": "4 215 av 4 215 rader",
+        "columns": "klartext"
+      },
+      "3": {
+        "group": "Arbetsytans administratörer",
+        "people": "2 personer",
+        "grant": "Data reader · rader: alla",
+        "rows": "4 215 av 4 215 rader",
+        "columns": "maskerat"
+      }
+    },
+    "save": "Spara åtkomst",
+    "saved": "Sparat",
+    "log": "09:02 · Alex Morgan (ägare) gav Ekonomi, controlling läsning i klartext till och med 30 juni"
+  },
+  "agentsDemo": {
+    "governed": "Styrda dataprodukter",
+    "frameTitle": "Inställningar · Automatiserade agenter · Arbetsytans aktiva regler",
+    "tabs": {
+      "access": {
+        "label": "Godkänna själv eller skicka vidare"
+      },
+      "reuse": {
+        "label": "Återanvända före nytt"
+      },
+      "quality": {
+        "label": "Triage av kvalitet och källor"
+      }
+    },
+    "access": {
+      "ruleStrip": "Agenter: Access Request och Data Product Consent Reviewer · Omfattning: allt jag ansvarar för · Ägare: Clara Bauer",
+      "safe": {
+        "badge": "GODKÄNT AUTOMATISKT · 30 DAGAR",
+        "requester": "Lukas Weber · /bi-analysts",
+        "request": "data-reader (maskerat) på shop.public.customers",
+        "reason": "”Månadsöversikt över kundlojalitet per region till styrelsens Q4-material. Maskerade personuppgifter räcker.”",
+        "checks": {
+          "0": "email → personuppgift · hashad i DuckDB",
+          "1": "name → Restricted · dold för analytiker",
+          "2": "varaktighet 30 d ≤ policyns tak på 90 d"
+        },
+        "sqlHead": "Live SQL-resultat som Lukas (reglerna gäller i motorn):",
+        "sqlRows": {
+          "0": {
+            "2": "DE",
+            "3": "– dold"
+          },
+          "1": {
+            "2": "DE",
+            "3": "– dold"
+          }
+        },
+        "sqlCols": {
+          "0": "id",
+          "1": "email (hashad)",
+          "2": "country",
+          "3": "name"
+        },
+        "provenance": "Kanal: Agent · Clara Bauer · via Access Request Reviewer"
+      },
+      "risky": {
+        "badge": "SKICKAT VIDARE TILL MÄNSKLIG ÄGARE",
+        "requester": "Nina Keller · /finance",
+        "request": "data-reader-unmasked · 180 dagar på shop.public.customers",
+        "reason": "”Behöver fullständiga kundposter för en tillfällig export till ett kalkylark.”",
+        "checks": {
+          "0": "Omaskerade personuppgifter begärda (> 90 dagar)",
+          "1": "Tabellen har en Restricted-kolumn (name)",
+          "2": "Ingen motivering utifrån regelefterlevnad"
+        },
+        "reviewTitle": "Översikt → Väntar på dig · HÖG",
+        "reviewBody": "VÄNTAR på beslut. Rekommendation: avslå eller be Nina begära maskerad åtkomst i 30 dagar i stället.",
+        "actions": {
+          "0": "Godkänn",
+          "1": "Avslå",
+          "2": "Avfärda"
+        }
+      }
+    },
+    "reuse": {
+      "ruleStrip": "Agent: Data Product Proposal Triage · Sök innan du skapar",
+      "incomingLabel": "FÖRESLAGEN DATAPRODUKT",
+      "incomingTitle": "Kundregister för EU med fördelning per land, för BI",
+      "incomingMeta": "Föreslagen av Lukas Weber · Inget team än",
+      "incomingCols": {
+        "0": "shop.public.customers.id",
+        "1": "email (maskerad)",
+        "2": "country"
+      },
+      "scanLabel": "SÖK INNAN DU SKAPAR · list_data_products()",
+      "matchBadge": "CERTIFIERAD MATCHNING HITTAD",
+      "matchName": "products.customers_eu.metrics",
+      "matchMeta": "Vy med Live SQL utan kopiering · Ärvd lägstanivå: email hashad · name utelämnad",
+      "matchAudience": "Redan delad med /bi-analysts (data-reader)",
+      "outcomeTitle": "Dubblett undviken: återanvändning rekommenderas",
+      "outcomeBody": "I stället för att skapa en sjätte kopia av customers lägger agenten en notis på teamets översikt om att products.customers_eu.metrics redan täcker förslaget.",
+      "auditStrip": "Kanal: Agent · flag_for_human_review · 0 dubbla tabeller skapade"
+    },
+    "quality": {
+      "ruleStrip": "Agenter: Data Quality Watchdog + Failed Scan Auto-Fixer · 0 skrivningar till källdatabaser",
+      "odcsLabel": "KVALITETSREGEL I ODCS BRUTEN · KONTROLL MED 1 FRÅGA",
+      "odcsTitle": "Landskoden måste vara AT (eu_country_only_at)",
+      "odcsStat": "4 389 ogiltiga rader · gränsvärde 0 · allvarlighetsgrad HÖG",
+      "lineageLabel": "PÅVERKAN NEDSTRÖMS · list_data_product_uses()",
+      "impacted": "products.customers_eu.metrics",
+      "impactedNote": "Läser shop.public.customers ofiltrerat · markerad som försämrad i underlaget",
+      "reviewLabel": "Översikt → Väntar på dig · Rekommendation som går att ångra",
+      "reviewBody": "Skanningen uppströms gick igenom utan fel: innehållet har ändrats, pipelinen fungerar. Granska kontraktet för landskod eller spärra källan i dataprodukten. Inga källtabeller har ändrats.",
+      "scanLabel": "FAILED SCAN AUTO-FIXER · scan.failed",
+      "scanSteps": {
+        "0": "1. Läste körloggar: Lab · Broken ERP fick timeout på port 5439",
+        "1": "2. Uppdaterade källans konfiguration i Classifyre: port 5439 → 5432",
+        "2": "3. test_source_connection: GODKÄNT → ny skanning lagd i kö"
+      },
+      "boundaryBadge": "FAST GRÄNS · SKRIVER ALDRIG TILLBAKA TILL KÄLLDATABASER"
+    }
+  },
+  "biDemo": {
+    "tableHead": {
+      "0": "E-post",
+      "1": "IBAN",
+      "2": "Summa"
+    },
+    "title": "Gateway för dataprodukter · Power BI och AI via MCP",
+    "fields": {
+      "0": {
+        "0": "Namn",
+        "1": "Power BI · Intäkter"
+      },
+      "1": {
+        "0": "Produkt",
+        "1": "products.customer_revenue.main"
+      },
+      "2": {
+        "0": "Går ut",
+        "1": "om 90 dagar"
+      }
+    },
+    "create": "Skapa anslutning",
+    "created": "Skapad",
+    "string": "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+    "report": "Customer Revenue v1.0.0 · Certifierad · Lena (BI i EU · maskerat)",
+    "mcpLabel": "Claude / ChatGPT · via MCP",
+    "mcpStatus": "OK · Certifierad · Kontextkontrakt bifogat · samma maskering",
+    "log": "09:14 · Lena läste products.customer_revenue.main via Power BI och MCP"
+  },
+  "crmDemo": {
+    "title": "Kör frågor · Salesforce live",
+    "run": "Kör",
+    "readers": {
+      "0": {
+        "who": "Nora · intäktsanalytiker",
+        "sees": "Alla regioner · personuppgifter maskerade"
+      },
+      "1": {
+        "who": "Caleb · kundansvarig",
+        "sees": "Bara West · i klartext"
+      }
+    },
+    "head": {
+      "0": "Företag",
+      "1": "E-post",
+      "2": "Telefon",
+      "3": "Region"
+    },
+    "log": "Registrerat · Nora och Caleb läste contact och account · SQL"
+  },
+  "discoverDemo": {
+    "what": {
+      "0": "IBAN",
+      "1": "AWS-åtkomstnyckel",
+      "2": "Personnummer",
+      "3": "E-post"
+    },
+    "why": {
+      "0": "Giltiga kontrollsiffror i 4 211 av 4 215 rader",
+      "1": "Nyckel och hemlighet på samma sida",
+      "2": "Giltig kontrollsiffra, kolumnen heter national_id",
+      "3": "Adresser i fritext, 312 ärenden"
+    },
+    "title": "Skanning · 3 källor",
+    "scanning": "Skannar",
+    "done": "Skannat",
+    "findings": "Träffar, rangordnade",
+    "classified": "crm.customers.iban klassad som personuppgift · maskeras från nästa fråga"
+  },
+  "governDemo": {
+    "title": "crm.customers · Governance",
+    "status": {
+      "ungoverned": "Ej styrd",
+      "draft": "Utkast",
+      "certified": "Certifierad"
+    },
+    "done": "{{n}} av 5 klara",
+    "ownership": "Ägarskap",
+    "assign": "Tilldela",
+    "nobody": "Ingen än.",
+    "roles": {
+      "0": {
+        "role": "Ägare",
+        "who": "Ekonomi",
+        "query": "Eko"
+      },
+      "1": {
+        "role": "Steward",
+        "who": "Datakontoret",
+        "query": "Data"
+      },
+      "2": {
+        "role": "Teknisk ansvarig",
+        "who": "IT-plattform",
+        "query": "IT"
+      }
+    },
+    "group": "Grupp",
+    "columns": "Kolumner",
+    "columnHeads": {
+      "0": "Kolumn",
+      "1": "Klassning",
+      "2": "Åtkomst"
+    },
+    "columnRows": {
+      "0": {
+        "name": "iban",
+        "cls": "Personuppgift",
+        "from": "Följ klassningen",
+        "to": "Maskerad · visas med fyra sista"
+      },
+      "1": {
+        "name": "epost",
+        "cls": "Personuppgift",
+        "from": "Följ klassningen",
+        "to": "Maskerad · visas hashad"
+      },
+      "2": {
+        "name": "api_token",
+        "cls": "Hemlighet",
+        "from": "Följ klassningen",
+        "to": "Dold"
+      }
+    },
+    "reviewed": "Granskad",
+    "quality": "Kvalitet",
+    "addRule": "Lägg till regel",
+    "rule": "Kontrollera en kolumn · iban · Ogiltiga värden ≤ 0,5 %",
+    "runNow": "Kör nu",
+    "result": "0,1 % ogiltiga · godkänt",
+    "rules": {
+      "0": {
+        "rule": "epost · Saknade värden = 0"
+      },
+      "1": {
+        "rule": "Antal rader ≥ 4 000 (4 215 rader)"
+      }
+    },
+    "certify": "Certifiera",
+    "usage": "Användning · senaste 30 dagarna",
+    "usageStats": {
+      "0": {
+        "0": "Läsningar",
+        "1": "1 284"
+      },
+      "1": {
+        "0": "Exporter"
+      },
+      "2": {
+        "0": "Läsare"
+      }
+    },
+    "through": "Via: SQL-anslutningar, appen, MCP",
+    "export": "Exportera ODPS + ODCS",
+    "yaml": {
+      "0": "apiVersion: v1.1.0",
+      "1": "kind: DataProduct",
+      "2": "status: active",
+      "3": "outputPorts:",
+      "4": "  - name: main",
+      "5": "    contractId: odcs-v3.2.0",
+      "6": "# Länkat ODCS v3.2.0-kontrakt:",
+      "7": "apiVersion: v3.2.0",
+      "8": "kind: DataContract",
+      "9": "schema:",
+      "10": "  - name: customer_revenue",
+      "11": "    quality:",
+      "12": "      - metric: invalidValues",
+      "13": "        mustBeLessThan: 0.5"
+    }
+  },
+  "queryDemo": {
+    "title": "Kör frågor",
+    "run": "Kör",
+    "running": "Körs mot 2 källor",
+    "rows": "3 rader · 2 källor sammankopplade · epost hashad"
+  },
+  "shareDemo": {
+    "title": "Dataprodukter · Live SQL och externa tabeller",
+    "tabs": {
+      "liveSql": "Live SQL · Visuell rityta",
+      "external": "Byggd på annat håll · dbt / Databricks"
+    },
+    "columnsOnly": "låst · bara kolumner",
+    "joinBadge": "INNER",
+    "joinAria": "Inner join från crm.public.customers.id till lake.sales.orders.customer_id",
+    "maskedTag": "hashad",
+    "restrictedTag": "Restricted · spärrad",
+    "filterTag": "= 'paid'",
+    "sqlTape": "Live SQL · skapad från ritytan",
+    "routed": "Ägaren har godkänt · går ut om 90 dagar",
+    "audience": "Målgrupp · Regional försäljning",
+    "floor": "Strikt lägstanivå: c.email hashad · national_id helt spärrad i SQL och lineage",
+    "delivered": "Certifierad · v1.0.0",
+    "standards": "ODPS v1.1 · ODCS v3.2",
+    "ext": {
+      "sourceLabel": "Extern Gold-tabell · dbt / Databricks",
+      "sourceTable": "dbt_gold.customer_orders",
+      "repoPath": "models/marts/customer_orders.sql",
+      "lineageBadge": "Lineage på kolumnnivå i 5 steg verifierad",
+      "lineageTrace": "Leder till crm.public.customers → ärver maskeringar och spärrar",
+      "explicitRule": "Bara uttryckligt valda kolumner (ingen SELECT *)",
+      "cols": {
+        "0": {
+          "name": "order_id"
+        },
+        "1": {
+          "name": "customer_email",
+          "badge": "hashad · ärvd"
+        },
+        "2": {
+          "name": "region"
+        },
+        "3": {
+          "name": "order_total_eur"
+        },
+        "4": {
+          "name": "national_id",
+          "badge": "Restricted i crm.customers"
+        }
+      },
+      "consent": "Tabellens ägare har godkänt · går ut om 180 dagar",
+      "drift": "Schemaändringar kontrolleras varje timme",
+      "stamp": "Byggd på annat håll · v1.0.0"
+    }
+  },
+  "trustDemo": {
+    "titleCert": "Status och certifiering som bevakar sig själva",
+    "titleVer": "Nya versioner utan avbrott, och vilka som berörs",
+    "tabs": {
+      "certification": "Certifiering som bevakar sig själv",
+      "versioning": "Byte till v2 utan avbrott"
+    },
+    "product": "products.commerce.customer_orders",
+    "cert": {
+      "upstream": "Källa uppströms · erp.public.orders",
+      "stages": {
+        "0": {
+          "step": "01 · Normalläge",
+          "health": "OK",
+          "badge": "CERTIFIERAD",
+          "note": "Reglerna för aktualitet och kvalitet är uppfyllda. Läsare och MCP-agenter litar på v1.0.0."
+        },
+        "1": {
+          "step": "02 · Data uppströms blir inaktuella (> 24 h)",
+          "health": "FÖRSÄMRAD",
+          "badge": "CERTIFIERAD · PAUSAD",
+          "note": "erp.public.orders uppströms klarade inte kravet på aktualitet. Märket pausas av sig självt."
+        },
+        "2": {
+          "step": "03 · Uppströms fungerar igen",
+          "health": "OK",
+          "badge": "CERTIFIERAD",
+          "note": "Nästa skanning klarar aktualitetskontrollen. Det pausade märket kommer tillbaka av sig självt, helt utan ärenden."
+        },
+        "3": {
+          "step": "04 · v2.0.0 med brytande ändringar blir Main",
+          "health": "OK",
+          "badge": "CERTIFIERAD · BEHÖVER GRANSKAS",
+          "note": "Schemat i kontraktet har ändrats på Main. En data steward måste certifiera på nytt. Det sker aldrig automatiskt."
+        }
+      }
+    },
+    "ver": {
+      "blastTitle": "Vem använder den här · senaste 30 dagarna",
+      "blastStats": {
+        "0": "14 läsare i Power BI",
+        "1": "2 dataprodukter nedströms",
+        "2": "38 AI-läsningar via MCP"
+      },
+      "v1Addr": "products.commerce.customer_orders",
+      "v2Addr": "products.commerce.customer_orders_v2_0_0",
+      "v1Label": "v1.0.0",
+      "v2Label": "v2.0.0",
+      "mainBadge": "MAIN",
+      "availBadge": "TILLGÄNGLIG",
+      "sunsetTag": "Upphör 2027-06-30 · använd v2.0.0",
+      "zeroBroken": "0 trasiga dashboards i Power BI under bytet",
+      "promoteBtn": "Gör till huvudversion",
+      "promotedBtn": "✓ v2.0.0 är nu Main",
+      "step1": "1. Publicera v2.0.0 parallellt på _v2_0_0. v1.0.0 är fortfarande Main",
+      "step2": "2. Teamen nedströms och MCP kontrollerar _v2_0_0 med riktiga maskeringar",
+      "step3": "3. Gör v2.0.0 till Main. v1.0.0 går att läsa fram till slutdatumet"
+    }
+  },
+  "player": {
+    "pause": "Pausa",
+    "play": "Spela upp",
+    "replay": "Spela igen"
+  }
+}

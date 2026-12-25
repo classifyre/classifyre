@@ -1,1 +1,220 @@
-{}
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Renovaciones",
+      "1": "en riesgo"
+    },
+    "days": "90 DÍAS"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Sí. Sí.",
+      "1": "Pregunta antes."
+    },
+    "orders": "Pedidos",
+    "deliveries": "Entregas",
+    "accounts": "Cuentas bancarias",
+    "until": "hasta el 31 de marzo",
+    "ask": "decide una persona"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Tres",
+      "1": "países,",
+      "2": "un total"
+    },
+    "countries": {
+      "0": "Austria",
+      "1": "Alemania",
+      "2": "Reino Unido"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Filas",
+      "1": "en vivo,",
+      "2": "no archivos"
+    },
+    "columns": {
+      "0": "Envío",
+      "1": "Cliente",
+      "2": "Ciudad"
+    },
+    "notice": "Solo tus filas, hasta el 31 de marzo",
+    "ended": "Acceso finalizado"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Lo que la IA",
+      "1": "puede leer"
+    },
+    "rows": {
+      "0": {
+        "0": "Ticket"
+      },
+      "1": {
+        "0": "Cliente",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "Correo",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "AT61 1904 3002"
+      },
+      "4": {
+        "0": "Problema",
+        "1": "Paquete perdido"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Una",
+      "1": "conexión",
+      "2": "para todos"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "¿Hasta",
+      "1": "dónde",
+      "2": "ha llegado?"
+    },
+    "files": {
+      "0": "Clientes",
+      "1": "Oferta",
+      "2": "Copia 2",
+      "3": "Notas",
+      "4": "Plan",
+      "5": "Exportación",
+      "6": "Fotos",
+      "7": "Lista antigua",
+      "8": "Presupuesto",
+      "9": "Menú",
+      "10": "Logo",
+      "11": "Acta"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "Informes de RR. HH.",
+      "1": "Sin nombres."
+    },
+    "teams": {
+      "0": "Tiendas",
+      "1": "TI",
+      "2": "Oficina",
+      "3": "Ventas"
+    },
+    "salary": "Salario"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "¿Quién cae",
+      "1": "después?"
+    },
+    "checked": "Comprobado"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Cualquier",
+      "1": "formato,",
+      "2": "una regla"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 tipos de archivo.",
+      "1": "Un escaneo."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Datos con",
+      "1": "etiqueta"
+    },
+    "product": "Pedidos",
+    "sides": {
+      "0": {
+        "title": "Contrato",
+        "rows": {
+          "0": {
+            "key": "Propietario",
+            "value": "Ventas"
+          },
+          "1": {
+            "key": "Versión",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Actualizado",
+            "value": "a diario"
+          },
+          "3": {
+            "key": "Estado",
+            "value": "bueno"
+          }
+        }
+      },
+      "1": {
+        "title": "Contenido",
+        "rows": {
+          "0": {
+            "key": "cliente",
+            "value": "con hash"
+          },
+          "1": {
+            "key": "correo",
+            "value": "enmascarado"
+          },
+          "2": {
+            "key": "total",
+            "value": "en claro"
+          }
+        }
+      },
+      "2": {
+        "title": "Acceso",
+        "rows": {
+          "0": {
+            "key": "Finanzas",
+            "value": "hasta junio"
+          },
+          "1": {
+            "key": "Soporte",
+            "value": "Reino Unido"
+          },
+          "2": {
+            "key": "IA",
+            "value": "enmascarado"
+          }
+        }
+      },
+      "3": {
+        "title": "Cómo entrar",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "sí"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "sí"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "sí"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "sí"
+          }
+        }
+      }
+    },
+    "checked": "Comprobado"
+  }
+}

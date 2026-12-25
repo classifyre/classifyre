@@ -1936,6 +1936,7 @@ enum InstanceLanguage {
   ITALIAN
   FRENCH
   SWEDISH
+  POLISH
 }
 
 enum InstanceTimeFormat {

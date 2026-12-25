@@ -1,4 +1,18 @@
 {
+  "sources": {
+    "title": "¿Lee también lo tuyo?",
+    "lede": "Incluye {{n}} conectores. Leen tus datos donde están, sin moverlos.",
+    "label": "Buscar conectores",
+    "placeholder": "Escribe un sistema, como Oracle",
+    "found": {
+      "one": "1 coincidencia",
+      "other": "{{n}} coincidencias"
+    },
+    "none": "Aún no está incluido. Puedes escribirlo en Python con el SDK o contárnoslo.",
+    "sdk": "Escribir el tuyo",
+    "ask": "Contárnoslo",
+    "all": "Todas las fuentes"
+  },
   "scan": {
     "title": "Pega un texto y mira qué hay dentro.",
     "lede": "En una columna llamada «notas» cabe cualquier cosa, por eso Classifyre lee los valores y no solo los nombres. Prueba aquí la idea: este cuadro funciona en tu navegador y no envía nada.",
@@ -126,6 +140,53 @@
     "note": "Enmascarar no es anonimizar: quien pueda leer las demás columnas quizá deduzca de quién se trata.",
     "more": "Más sobre acceso y máscaras"
   },
+  "plug": {
+    "title": "Quédate con tu herramienta. Cambia la dirección.",
+    "lede": "Para tus herramientas, Classifyre es una base de datos PostgreSQL. Para un asistente de IA, es un servidor MCP. Elige la tuya y sigue los pasos.",
+    "label": "Elige tu herramienta",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "tools": {
+      "0": {
+        "name": "Power BI",
+        "steps": {
+          "0": "En Classifyre, abre Configuración, Conexiones SQL y elige Nueva conexión. La contraseña se muestra una sola vez.",
+          "1": "En Power BI: Obtener datos, Base de datos PostgreSQL. Pega el servidor y la base de datos.",
+          "2": "Inicia sesión con el usuario y la contraseña de la conexión. Lo que mejor funciona es el modo Importar."
+        },
+        "code": "Servidor:      sql.example.com:5432\nBase de datos: finance"
+      },
+      "1": {
+        "name": "Excel",
+        "steps": {
+          "0": "En Classifyre, crea una conexión SQL y llámala Excel.",
+          "1": "Instala el controlador ODBC de PostgreSQL.",
+          "2": "En Excel: Datos, Obtener datos, Desde otras fuentes, Desde ODBC. Pega la línea."
+        },
+        "code": "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;"
+      },
+      "2": {
+        "name": "SQL",
+        "steps": {
+          "0": "En Classifyre, crea una conexión SQL. Lee lo que tú puedes leer, y nada más.",
+          "1": "Pega la línea en un terminal. DBeaver, Tableau y Metabase usan el mismo host, usuario y contraseña.",
+          "2": "Consulta como siempre. Las columnas enmascaradas siguen enmascaradas."
+        },
+        "code": "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\""
+      },
+      "3": {
+        "name": "Agente de IA",
+        "steps": {
+          "0": "En Classifyre, abre Conexiones MCP en el menú de tu cuenta y crea un token. Actúa en tu nombre.",
+          "1": "Añade la dirección y el token a Claude, ChatGPT, Copilot o Cursor.",
+          "2": "Pregunta con tus palabras. El agente recibe tus permisos, tus filas y tus máscaras."
+        },
+        "code": "https://tu-host/mcp/\nAuthorization: Bearer cfmcp_…"
+      }
+    },
+    "guide": "Guía completa",
+    "more": "Más sobre las conexiones"
+  },
   "start": {
     "title": "¿Qué usas hoy?",
     "lede": "Busca tu situación. Cada respuesta dice cuándo encaja Classifyre y cuándo es mejor la otra herramienta.",
@@ -186,6 +247,150 @@
     "guide": "Guía de instalación",
     "github": "Código en GitHub",
     "fyreAlt": "Mr. Fyre saludando"
+  },
+  "access": {
+    "label": "Elige quién abre la tabla",
+    "sceneLabel": "Un armario de acero con una tabla de pagos dentro. Un grupo introduce su tarjeta de acceso y unas persianas se cierran sobre las filas que no puede leer y unas placas sobre las columnas enmascaradas.",
+    "table": "pagos",
+    "groups": {
+      "0": {
+        "name": "Oficina de Valencia",
+        "cities": {
+          "0": "Valencia"
+        },
+        "say": "La regla de filas da a este grupo solo su ciudad. Los nombres y los IBAN están enmascarados."
+      },
+      "1": {
+        "name": "Finanzas",
+        "say": "Un permiso para leer sin enmascarar, con fecha de fin. Después del 30 de junio vuelven las máscaras."
+      },
+      "2": {
+        "name": "Agente de IA de la oficina de Valencia",
+        "cities": {
+          "0": "Valencia"
+        },
+        "say": "Pregunta con los permisos de la persona a la que ayuda. Las mismas filas, las mismas máscaras."
+      },
+      "3": {
+        "name": "Grupo nuevo, aún sin regla",
+        "say": "Las reglas de filas están activas y ninguna es para este grupo, así que no recibe nada."
+      }
+    },
+    "count": "{{n}} de {{all}} filas"
+  },
+  "sorter": {
+    "label": "Elige una solicitud",
+    "sceneLabel": "Un pequeño robot de acero junto a una cinta transportadora lee solicitudes de acceso, las sella y las aprueba o se las pasa a una persona.",
+    "agent": "Tu agente",
+    "requests": {
+      "0": {
+        "name": "Pedidos, enmascarados, 90 días",
+        "why": "Está en el registro, con fecha de fin."
+      },
+      "1": {
+        "name": "Pedidos, con los correos en claro",
+        "why": "Los datos personales en claro los decide una persona."
+      },
+      "2": {
+        "name": "Pedidos, pero todas las columnas",
+        "why": "La solicitud no dice qué columnas necesita."
+      },
+      "3": {
+        "name": "Pedidos, sin fecha de fin",
+        "why": "El acceso tiene que terminar en un año como máximo."
+      }
+    },
+    "checks": {
+      "0": "Dice para qué es",
+      "1": "Indica cada columna",
+      "2": "Sin datos personales en claro",
+      "3": "Termina en menos de un año",
+      "4": "El equipo puede ver algunas filas"
+    },
+    "approved": "Aprobado",
+    "approvedSay": "Tu agente ha dicho que sí en tu nombre. Está en el registro.",
+    "asked": "Decides tú",
+    "askedSay": "El agente no puede decidir esto. Le llega al propietario, con el motivo.",
+    "note": "Estos límites están en el código, no en el prompt. El agente puede aprobar o pasar la solicitud. Nunca puede rechazarla."
+  },
+  "scrub": {
+    "label": "Elige dónde lees el caso",
+    "sceneLabel": "Un caso de soporte sobre un soporte de acero. Una barra de luz recorre el texto y unas placas encajan sobre el número de tarjeta, el IBAN, el teléfono, el correo y la contraseña.",
+    "views": {
+      "0": {
+        "name": "En Salesforce",
+        "say": "El caso, tal como lo escribió el agente de soporte. Classifyre no cambia nada en Salesforce."
+      },
+      "1": {
+        "name": "En SQL y Power BI",
+        "say": "El texto se sigue leyendo, así que aún puedes contar los motivos de las llamadas. Los nombres también se quedan: esta máscara quita identificadores, no anonimiza."
+      }
+    },
+    "field": "Caso 00184, descripción",
+    "parts": {
+      "0": "Emma ha llamado por un cargo duplicado. Tarjeta ",
+      "1": {
+        "tag": "número de tarjeta"
+      },
+      "2": ", reembolso en ",
+      "3": {
+        "value": "NL91 ABNA 0417 1643 00",
+        "tag": "iban"
+      },
+      "4": ". Llamar al ",
+      "5": {
+        "value": "+31 20 555 0142",
+        "tag": "teléfono"
+      },
+      "6": " o escribir a ",
+      "7": {
+        "value": "emma@example.com",
+        "tag": "correo"
+      },
+      "8": ". La contraseña del portal es ",
+      "9": {
+        "value": "invierno-2026",
+        "tag": "secreto"
+      }
+    }
+  },
+  "same": {
+    "label": "Elige cómo ves los registros",
+    "sceneLabel": "Cuatro placas de acero, un registro de cada CRM. Al girarse, la dirección de correo se convierte en un código, y las tres que tienen el mismo código se juntan como una sola persona.",
+    "records": {
+      "0": {
+        "crm": "Salesforce",
+        "email": "emma@example.com"
+      },
+      "1": {
+        "crm": "HubSpot",
+        "email": "Emma@Example.com"
+      },
+      "2": {
+        "crm": "Dynamics",
+        "email": "lucas@example.com"
+      },
+      "3": {
+        "crm": "Attio",
+        "email": "EMMA@example.com"
+      }
+    },
+    "views": {
+      "0": {
+        "name": "Tal como están guardados",
+        "say": "Cuatro CRM, cuatro registros. ¿Son cuatro clientes?"
+      },
+      "1": {
+        "name": "Como los ve un analista",
+        "say": "La máscara con hash convierte cada dirección en un código. Da igual si hay mayúsculas o minúsculas."
+      },
+      "2": {
+        "name": "Cruzados",
+        "say": "Los códigos iguales se cruzan, así que tres de los registros son la misma persona. Nadie ha tenido que leer una dirección."
+      }
+    },
+    "yes": "La misma persona",
+    "note": "Los códigos que ves aquí están simplificados; Classifyre añade una sal secreta."
   },
   "drums": {
     "label": "Elige un tipo de sistema",
@@ -293,5 +498,106 @@
         }
       }
     }
-  }
+  },
+  "rack": {
+    "label": "Elige un paso",
+    "sceneLabel": "Un archivo filtrado cae en una estantería de acero. Una lámpara recorre un cajón y saca tres copias, que se unen al archivo filtrado en un solo caso, y encima cae el borrador de un informe.",
+    "short": "Una lista de clientes ha salido a la luz o hay una clave en un sitio público. Classifyre encuentra las copias y reúne las evidencias; tú decides qué significa.",
+    "steps": {
+      "0": "Alerta",
+      "1": "Copias",
+      "2": "Caso",
+      "3": "Informe"
+    },
+    "leaked": "Exportación clientes",
+    "tag": "Filtrado",
+    "files": {
+      "0": {
+        "name": "Contratos 2025"
+      },
+      "1": {
+        "name": "Lista clientes"
+      },
+      "2": {
+        "name": "Clientes antiguo"
+      },
+      "3": {
+        "name": "Menú semanal"
+      },
+      "4": {
+        "name": "Clientes prueba"
+      }
+    },
+    "caseName": "Caso 042",
+    "draft": "Borrador listo. Decides tú."
+  },
+  "making": {
+    "label": "Elige un paso",
+    "sceneLabel": "Un producto de datos se fabrica en una línea de producción: una lata dibujada con luz que se llena con dos tablas, se sella bajo una campana de acero y se conecta a Power BI, SQL y un agente de IA.",
+    "proposal": "Se buscan: 5 columnas",
+    "tables": {
+      "0": {
+        "name": "pedidos",
+        "source": "PostgreSQL"
+      },
+      "1": {
+        "name": "cuentas",
+        "source": "Salesforce"
+      }
+    },
+    "agreed": "El propietario acepta"
+  },
+  "versus": {
+    "fits": "¿Cuál encaja contigo?",
+    "follow": "Sigue los datos",
+    "step": "Paso",
+    "calendar": {
+      "month": "Noviembre de 2027",
+      "say": "Termina el gobierno del dato de Purview"
+    }
+  },
+  "topics": {
+    "data-access-governance": "Tú decides qué grupo puede leer qué filas y columnas. Classifyre lo aplica en cada consulta y en todas las herramientas.",
+    "automated-data-governance": "Las solicitudes inofensivas reciben respuesta al momento. Las que necesitan a una persona llegan a una persona.",
+    "salesforce-data-governance": "Consulta Salesforce junto con tus demás datos, en vivo y sin exportar nada. Lo que el equipo de soporte escribió en un caso sigue protegido.",
+    "crm-data-governance": "Consulta Salesforce, HubSpot, Dynamics 365 y Attio a la vez y reconoce al mismo cliente sin leer su dirección.",
+    "microsoft-purview-alternative": "Unified Catalog y Data Map se retiran; el cumplimiento de Microsoft 365 se queda. Aquí verás a quién le conviene pasar a Fabric y a quién mirar Classifyre.",
+    "immuta-alternative": "Immuta escribe tus políticas en el data warehouse. Classifyre se sitúa delante de todos tus sistemas y es de código abierto.",
+    "unity-catalog-alternative": "Unity Catalog gobierna lo que está en Databricks. Classifyre gobierna también lo que está al lado.",
+    "datahub-openmetadata-comparison": "Los catálogos describen tus datos. Classifyre además los sirve, con las máscaras puestas. Muchas veces la cuestión es qué parte te falta.",
+    "delta-sharing-alternative": "Delta Sharing entrega archivos. Classifyre entrega respuestas, con las máscaras puestas. También funcionan juntos."
+  },
+  "longer": "La respuesta larga",
+  "docs": "Leer la documentación",
+  "products": {
+    "short": "Un producto de datos es un dataset con propietario, contrato y reglas que se cumplen. Los equipos lo encuentran, piden acceso y lo usan en Power BI, con SQL o a través de un agente de IA.",
+    "buildLabel": "Elige cómo se crea",
+    "live": "Únelo aquí, con SQL",
+    "external": "Conserva tu tabla de dbt o Databricks",
+    "guaranteesLabel": "Elige qué quieres saber",
+    "guarantees": {
+      "0": "¿Puede alguien quitar una máscara?",
+      "1": "¿Quién dio su visto bueno?",
+      "2": "¿Sigue siendo fiable hoy?",
+      "3": "¿Qué se rompe si lo cambiamos?",
+      "4": "¿Cómo lo usa un agente de IA?"
+    },
+    "steps": {
+      "0": "Un boceto",
+      "1": "Lleno y acordado",
+      "2": "Sellado",
+      "3": "Abierto a quien tiene permiso"
+    },
+    "marks": {
+      "full": "Sí",
+      "partial": "En parte",
+      "missing": "No"
+    }
+  },
+  "try": "Pruébalo tú",
+  "practice": "Más sobre esto",
+  "table": "Cada punto en detalle",
+  "sourcesLabel": "Fuentes",
+  "notDo": "Lo que no hace",
+  "next": "Sigue leyendo"
 }

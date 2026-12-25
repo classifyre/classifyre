@@ -1,0 +1,188 @@
+---
+slug: /column-level-lineage-sql-views-crms
+title: "Linaje de columnas más allá de las vistas SQL: cadenas de funciones, columnas de filtro y fórmulas de CRM"
+description: Por qué los grafos de tablas y las claves foráneas estropean el análisis de impacto, cómo se separan funciones y filtros en una vista SQL y cómo llega el linaje al CRM.
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - linaje-de-columnas
+  - linaje-de-datos
+  - sql
+  - salesforce
+  - gobierno-del-dato
+image: /blog/assets/images/column-level-lineage-sql-views-crms.webp
+keywords:
+  - linaje de datos a nivel de columna open source
+  - linaje de columnas en informes de Salesforce
+  - linaje de columnas en vistas SQL
+  - clave foránea y linaje de datos
+  - DataHub sqlglot linaje de columnas
+  - OpenMetadata sqllineage
+  - linaje de propiedades calculadas de HubSpot
+  - Dynamics 365 FetchXML linaje
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Por qué los grafos de tablas y las claves foráneas estropean el análisis de impacto, cómo se mantienen separadas las cadenas de funciones y las columnas de filtro, y cómo llega el linaje de columnas a Salesforce, HubSpot y Dynamics 365."
+  twitterTitle: "Linaje de columnas: funciones SQL, filtros y CRM"
+  twitterDescription: "Cadenas de funciones (CASE -> SUM -> ROUND), columnas que solo eligen filas, claves foráneas que no propagan nada y linaje de fórmulas en el CRM."
+  tags: ["linaje de columnas", "linaje de datos", "vistas SQL", "Salesforce", "gobierno del dato"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  eyebrow="Guía"
+  title="Linaje de columnas más allá de las vistas SQL: cadenas de funciones, columnas de filtro y fórmulas de CRM"
+  description="Un grafo de tablas te dice que dos vistas leen orders. Lo que nunca te dice es si al eliminar customers.email se rompe un panel, ni qué fórmula del CRM ha copiado un campo sensible."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Linaje de columnas más allá de las vistas SQL: cadenas de funciones, columnas de filtro y fórmulas de CRM"
+  description="Por qué los grafos de tablas y las claves foráneas estropean el análisis de impacto, cómo funcionan las cadenas de funciones y las columnas de filtro en las vistas SQL, y cómo llega el linaje de columnas a Salesforce, HubSpot, Microsoft Dynamics 365 y Attio."
+  path="/es/blog/articles/column-level-lineage-sql-views-crms"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  image="/blog/assets/images/column-level-lineage-sql-views-crms.webp"
+  about={[
+    "Linaje de datos a nivel de columna",
+    "Análisis de impacto en vistas SQL",
+    "Linaje de columnas en informes de Salesforce",
+    "Clases de relaciones en el linaje de datos",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Linaje de columnas más allá de las vistas SQL: cadenas de funciones, columnas de filtro y fórmulas de CRM"
+  path="/es/blog/articles/column-level-lineage-sql-views-crms/"
+  tags={["linaje-de-columnas", "linaje-de-datos", "sql", "salesforce", "gobierno-del-dato"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+Los grafos de linaje entre tablas lucen mucho en una demo y se quedan cortos en cuanto llega una migración de esquema o un incidente de privacidad de verdad. Saber que `top_customers` depende de `orders` y `customers` no responde a las dos preguntas que se hacen los ingenieros y los delegados de protección de datos: *¿queda algo que lea `customers.email`?* y *¿desde qué columna de origen han llegado los nombres de los clientes a esa vista de informe, y qué se les ha hecho por el camino?*
+
+Peor aún: muchos grafos meten las claves foráneas, los elementos de un panel y los datos realmente derivados en un único tipo de relación, y el análisis de impacto acaba siendo una maraña ilegible. En este artículo comparamos los motores de linaje SQL de código abierto que hay hoy, explicamos por qué conviene separar las cadenas de funciones de las columnas de filtro y de las claves foráneas, y mostramos cómo el linaje de columnas sale del data warehouse y llega al CRM.
+
+## Cómo interpretan hoy las vistas los motores de linaje SQL de código abierto
+
+Los repositorios de [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) y [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`), revisados en diciembre de 2026, muestran dos estrategias distintas:
+
+- **DataHub** lo apuesta todo a un solo parser, una versión parcheada de `sqlglot` 30.22, junto con `SchemaResolver` (que se apoya en los esquemas ya ingeridos) y `SqlParsingAggregator`. Esa arquitectura ofrece un buen linaje de columnas en vistas SQL, logs de consultas del data warehouse, modelos de dbt y el SQL incrustado en herramientas de BI.
+- **OpenMetadata** usa su propio fork, `collate-sqllineage` (que va probando con SqlGlot, SqlFluff y SqlParse), y resuelve los nombres de las tablas y las definiciones de las vistas con su índice de Elasticsearch/OpenSearch, en un pipeline de linaje aparte. Es decir: para que el linaje se resuelva, antes tiene que haber terminado la ingesta de metadatos y el índice de búsqueda tiene que estar en buen estado.
+
+Ambos se centran sobre todo en el SQL del data warehouse y en los logs de consultas. Ninguno separa con claridad en el grafo las funciones que transforman un valor de las columnas que solo filtran, y ninguno sigue las fórmulas ni los campos de los informes, columna a columna, dentro de un CRM operativo.
+
+## Cadenas de funciones, columnas de filtro y ruido del motor
+
+Imagina una vista de informe construida sobre una vista intermedia que lee `orders` y `customers`:
+
+```sql
+CREATE VIEW customer_income AS
+SELECT
+  c.id,
+  LOWER(c.name) AS customer,
+  SUM(CASE WHEN o.amount > 0 THEN o.amount ELSE 0 END) AS income
+FROM orders AS o
+JOIN customers AS c ON o.customer_id = c.id
+WHERE o.created_at >= DATE '2026-01-01'
+GROUP BY c.id, c.name;
+
+CREATE VIEW top_customers AS
+SELECT customer, ROUND(income, 2) AS income
+FROM customer_income;
+```
+
+Al seguir `top_customers.income` hasta su origen hay tres cosas distintas que importan. Si se mezclan, el análisis de impacto deja de servir:
+
+1. **La cadena de funciones que transforma el valor:** `orders.amount` pasa por `CASE → SUM` y da `customer_income.income`; después, `ROUND` da `top_customers.income`. Mientras tanto, `customers.name` pasa por `LOWER` y llega a `customer`: los datos personales siguen ahí aunque el texto esté ahora en minúsculas. El ruido del motor, como las conversiones de constantes de PostgreSQL (`'web'::text`, `NULL::numeric`) y las condiciones que solo eligen una rama (`amount > 0`), no altera el valor y no debe aparecer en la cadena.
+2. **Las columnas que solo deciden qué filas aparecen:** `orders.created_at` (en el `WHERE`), `o.customer_id` y `c.id` (en el `JOIN`) y las claves del `GROUP BY` nunca aportan un valor a `income`, pero si las eliminas, la vista se rompe. Al listarlas aparte, no se confunde lo que lleva datos sensibles con lo que rompe una consulta.
+3. **Cuándo no hay que adivinar:** una vista con `SELECT *` o una columna sin prefijo en un join (`SELECT amount FROM orders JOIN refunds`) es ambigua de verdad, y resolverla sería adivinar. Si el enlace se queda a nivel de tabla, en lugar de inventar una relación falsa entre columnas, nadie eliminará una columna por fiarse de un rastro que no existe.
+
+![Diagrama de linaje de columnas en varios saltos: orders.amount pasa por CASE y SUM hasta customer_income.income y por ROUND hasta top_customers.income, y customers.name pasa por LOWER hasta order_summary.customer; aparte quedan las columnas de WHERE, JOIN y GROUP BY, que solo eligen filas, y las claves foráneas REFERENCE, que no propagan nada.](/blog/assets/images/column-lineage-transformation-chain.png)
+
+## Por qué las claves foráneas no pintan nada en el linaje
+
+La forma más rápida de estropear un grafo de linaje es tratar una clave foránea como si moviera datos. La clave foránea `orders.customer_id → customers.id` no mueve ni un byte: es una referencia del esquema. Si el grafo recorre las claves foráneas mientras investigas una fuga, una sola columna sensible de `customers` parecerá «fluir» a todas las tablas de la base de datos.
+
+En el [modelo de relaciones de Classifyre](https://docs.classifyre.com/sources/lineage/), cada relación registrada lleva una de cinco clases estrictas: `FLOW`, `CONTAINMENT`, `IDENTITY`, `REFERENCE` y `USAGE`. Solo `FLOW` construye el grafo de linaje. Las claves foráneas y los campos de búsqueda del CRM se quedan en `REFERENCE`, que nunca propaga ni impacto ni sensibilidad.
+
+![Diagrama de cinco filas con las clases de relaciones: FLOW, resaltada en verde lima, es la única que forma rutas de linaje; CONTAINMENT sirve para plegar las partes; IDENTITY, para fusionar duplicados; REFERENCE, en rojo, para claves foráneas y campos de búsqueda, que no propagan nada; y USAGE solo mide la actividad.](/blog/assets/images/column-lineage-five-relationship-classes.png)
+
+## Linaje de columnas en vistas SQL, Unity Catalog y CRM
+
+[El linaje de columnas de Classifyre](https://docs.classifyre.com/sources/lineage/column-level/) sigue las vistas SQL a través de CTE (`WITH`), subconsultas, ramas de `UNION` y vistas sobre vistas (hasta cinco pasos atrás en el panel de columnas) en PostgreSQL, SQL Server, Oracle, Hive, Snowflake y Dremio. En Databricks lee el linaje de columnas nativo de Unity Catalog (marcado como *Catalog · 95%* y de tipo *Mapped*, porque el catálogo nombra las columnas pero no las funciones que hay entre ellas). Las cadenas de vistas obtenidas al analizar el SQL llevan una confianza de *SQL parsed · 80%* y un botón para ver la expresión SQL exacta.
+
+Para los delegados de protección de datos y los equipos de operaciones comerciales es igual de importante lo que ocurre fuera del data warehouse. Los datos de clientes pasan a diario por [sistemas CRM](https://www.classifyre.com/es/control-acceso-datos-crm/) en los que casi nunca hay linaje de columnas:
+
+- **[Salesforce](https://www.classifyre.com/es/enmascaramiento-datos-salesforce/):** sigue los SObjects → informes de Analytics → paneles, con la correspondencia de columnas directas y de filtro, además del linaje de fórmulas entre objetos y de campos de resumen (roll-up summary). Los campos de búsqueda y de relación principal-detalle se quedan como relaciones `REFERENCE`, que no propagan nada.
+- **HubSpot:** relaciona los objetos del CRM → listas y segmentos, y añade el linaje de columnas de las propiedades calculadas y de resumen. Las asociaciones entre objetos se guardan como referencias.
+- **Microsoft Dynamics 365:** analiza las vistas guardadas en FetchXML de las tablas de Dataverse (también las entidades vinculadas) y obtiene la correspondencia de columnas directas y de filtro, más los campos calculados y consolidados.
+- **Attio:** relaciona los objetos principales → listas (`record_id → parent_record_id`) y deja las referencias a registros fuera del linaje.
+
+Cuando un pipeline propio mueve datos entre dos sistemas cuyos catálogos no se conocen, la [ampliación de fuentes](https://docs.classifyre.com/sources/augmentation/) te permite declarar relaciones `FLOW` explícitas (con sus pasos de transformación) en Python, dentro del propio escaneo.
+
+## Comparativa del linaje de columnas (diciembre de 2026)
+
+| Aspecto | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Parser de SQL** | `sqlglot` 30.22 parcheado + `SchemaResolver` + `SqlParsingAggregator` | Fork `collate-sqllineage` (SqlGlot → SqlFluff → SqlParse como alternativa) | Parser del SQL de las vistas: CTE, subconsultas, `UNION` y vistas sobre vistas (5 saltos) |
+| **De qué depende** | Esquemas ingeridos + logs de consultas del data warehouse / dbt / SQL de BI | Resuelve tablas y SQL de vistas con el índice de búsqueda de OpenMetadata | Guardado por vista + linaje de columnas nativo de Unity Catalog (95 % de confianza) |
+| **Valores y filtros** | Relaciones entre columnas a partir de logs de consultas, vistas y dbt | Relaciones entre tablas y columnas a partir de vistas y del historial de consultas | Cadena de funciones exacta (`CASE → SUM → ROUND`) + columnas de filtro por separado |
+| **Linaje de columnas en el CRM** | Conector de metadatos de Salesforce (sin grafo de columnas de fórmulas ni informes) | Conector de metadatos de Salesforce | SObjects de Salesforce → informes → paneles + fórmulas y resúmenes; HubSpot, FetchXML de Dynamics, Attio |
+| **Limpieza del grafo y límites** | Amplia cobertura de logs de consultas en data warehouses y BI | Necesita un índice de búsqueda en buen estado; el linaje va en un pipeline aparte | 5 clases estrictas (clave foránea = `REFERENCE`); omite `SELECT *` y los joins ambiguos en vez de adivinar |
+
+<Alert>
+  <AlertTitle>Hasta dónde llega, sin adornos</AlertTitle>
+  <AlertDescription>
+    Para que el linaje de las vistas encaje, el escaneo de la fuente tiene que incluirlas (<em>Include views</em>) y las tablas base tienen que estar dentro del alcance. Las vistas con <code>SELECT *</code> y las columnas sin prefijo en joins de varias tablas se quedan a propósito a nivel de tabla, porque lo contrario sería adivinar; basta un prefijo explícito como <code>o.amount</code> para que aparezca la cadena de columnas. Si necesitas linaje a partir de los logs de consultas del data warehouse, con cientos de procesos ETL puntuales o ejecuciones de dbt, el <code>SqlParsingAggregator</code> de DataHub sigue siendo el grafo de metadatos más amplio.
+  </AlertDescription>
+</Alert>
+
+## Preguntas frecuentes
+
+### ¿Por qué las claves foráneas no deben aparecer como relaciones de linaje?
+Una clave foránea es una restricción de integridad referencial, no una copia ni una transformación de valores. Si se trata como linaje, la sensibilidad y el impacto se extienden a tablas que no tienen nada que ver. Classifyre las clasifica como `REFERENCE`, que nunca se propaga en el linaje.
+
+### ¿Admite Classifyre el linaje de columnas en informes y fórmulas de Salesforce?
+Sí. Classifyre sigue los SObjects de Salesforce → informes de Analytics → paneles, con la correspondencia de columnas directas y de filtro, además del linaje de fórmulas entre objetos y de campos de resumen. Los campos de búsqueda y de relación principal-detalle se quedan como referencias que no propagan nada.
+
+## Sigue el rastro de unas vistas reales y de un informe del CRM antes de tu próxima migración
+
+Cuando ya sabes qué columnas llevan valores y cuáles solo filtran filas, la siguiente pregunta es qué campos sensibles llegan a tus propias vistas de informes y a tus paneles de Salesforce o HubSpot. Classifyre es 100 % Apache-2.0, funciona en tu propia infraestructura y analiza las cadenas de vistas SQL y el linaje de columnas del CRM desde el primer escaneo.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Asigna al menos 4 GB de memoria a Docker, abre `localhost:3000`, inicia sesión con `classifyre` / `classifyre`, conecta una base de datos PostgreSQL con las vistas activadas (o un sandbox de Salesforce), abre la pestaña **Conexiones** (Connections) de cualquier vista y haz clic en una columna para ver su cadena de transformaciones y el SQL exacto. Sigue la [guía de instalación con Docker](https://docs.classifyre.com/deployment/docker/) o, si es para un equipo de plataforma, despliégalo con el [chart de Helm para Kubernetes y OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

@@ -1,1 +1,389 @@
-{}
+{
+  "microsoft-purview-alternative": {
+    "label": "Antes y después del 12 de noviembre de 2027",
+    "sceneLabel": "Un pórtico con una lámpara sobre cinco sistemas. Microsoft Purview los ilumina todos hasta el 12 de noviembre de 2027. Después solo queda iluminado Microsoft 365. Classifyre vuelve a iluminar las cuatro bases de datos y CRM.",
+    "systems": {
+      "0": {
+        "name": "Microsoft 365"
+      },
+      "1": {
+        "name": "SQL Server"
+      },
+      "2": {
+        "name": "Dynamics"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview",
+        "short": "Purview hoy",
+        "reach": {
+          "0": {
+            "say": "Cumplimiento"
+          },
+          "1": {
+            "say": "Catálogo"
+          },
+          "2": {
+            "say": "Catálogo"
+          },
+          "3": {
+            "say": "Catálogo"
+          },
+          "4": {
+            "say": "Catálogo"
+          }
+        },
+        "say": "Hoy Purview recoge tus bases de datos en Unified Catalog y Data Map y protege el correo y los documentos de Microsoft 365."
+      },
+      "1": {
+        "name": "Tras el 12 nov. 2027",
+        "reach": {
+          "0": {
+            "say": "Se queda"
+          }
+        },
+        "say": "El gobierno del dato de Purview termina. La seguridad y el cumplimiento para Microsoft 365 se quedan. Para lo demás, el camino que propone Microsoft es Fabric."
+      },
+      "2": {
+        "name": "Classifyre",
+        "short": "Con Classifyre",
+        "reach": {
+          "0": {
+            "say": "Escaneo"
+          },
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "Classifyre toma las bases de datos y los CRM donde están y los enmascara en cada consulta. Conserva Purview para el correo y los documentos."
+      }
+    }
+  },
+  "datahub-openmetadata-comparison": {
+    "label": "¿Qué te da cada herramienta?",
+    "sceneLabel": "Un pórtico con una lámpara sobre cinco sistemas. DataHub da metadatos y linaje de todos, OpenMetadata añade pruebas de calidad del dato y Classifyre da filas enmascaradas.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "PostgreSQL"
+      },
+      "2": {
+        "name": "Databricks"
+      },
+      "3": {
+        "name": "SQL Server"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "DataHub",
+        "reach": {
+          "0": {
+            "say": "Metadatos"
+          },
+          "1": {
+            "say": "Metadatos"
+          },
+          "2": {
+            "say": "Metadatos"
+          },
+          "3": {
+            "say": "Metadatos"
+          },
+          "4": {
+            "say": "Metadatos"
+          }
+        },
+        "say": "Un mapa de tus datos: qué existe, de quién es y hacia dónde fluye. Es el que más conectores tiene de los tres. Las filas se quedan fuera."
+      },
+      "1": {
+        "name": "OpenMetadata",
+        "reach": {
+          "0": {
+            "say": "Metadatos, pruebas"
+          },
+          "1": {
+            "say": "Metadatos, pruebas"
+          },
+          "2": {
+            "say": "Metadatos, pruebas"
+          },
+          "3": {
+            "say": "Metadatos, pruebas"
+          },
+          "4": {
+            "say": "Metadatos, pruebas"
+          }
+        },
+        "say": "También es un mapa, con pruebas de calidad del dato y etiquetas para datos personales ya incluidas. Las consultas siguen sin pasar por él."
+      },
+      "2": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Filas enmascaradas"
+          },
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "Obtienes las propias filas, con los datos personales enmascarados, en SQL, herramientas de BI y asistentes de IA. Tiene menos conectores que los dos catálogos."
+      }
+    }
+  },
+  "delta-sharing-alternative": {
+    "label": "¿Qué llega al otro lado?",
+    "sceneLabel": "Un pórtico con una lámpara sobre cinco sistemas. Delta Sharing entrega archivos enteros de tablas Delta. Classifyre entrega filas enmascaradas de los cinco. Juntos, Classifyre lee el share como fuente.",
+    "systems": {
+      "0": {
+        "name": "Tablas Delta"
+      },
+      "1": {
+        "name": "Iceberg"
+      },
+      "2": {
+        "name": "Parquet en S3"
+      },
+      "3": {
+        "name": "PostgreSQL"
+      },
+      "4": {
+        "name": "Salesforce"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Delta Sharing",
+        "reach": {
+          "0": {
+            "say": "Archivos enteros"
+          },
+          "1": {
+            "say": "Solo con Unity"
+          }
+        },
+        "say": "El socio descarga los archivos de la tabla directamente del almacenamiento. Muy bueno para terabytes y Spark. El protocolo no tiene máscaras ni filtros de filas."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Filas enmascaradas"
+          },
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "El socio pregunta en SQL o en una herramienta de BI y recibe una respuesta: solo sus filas, con los nombres enmascarados. No está pensado para mover terabytes."
+      },
+      "2": {
+        "name": "Los dos juntos",
+        "reach": {
+          "0": {
+            "say": "Compartido, enmascarado"
+          },
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "¿Alguien comparte tablas Delta contigo? Classifyre lee el share como fuente, encuentra los datos personales que contiene y los enmascara para tus equipos."
+      }
+    }
+  },
+  "immuta-alternative": {
+    "label": "¿Dónde actúan las reglas?",
+    "sceneLabel": "Un pórtico con una lámpara sobre cinco sistemas. Immuta actúa dentro de Snowflake y Databricks y, en parte, en otros sitios. Classifyre actúa delante de los cinco.",
+    "systems": {
+      "0": {
+        "name": "Snowflake"
+      },
+      "1": {
+        "name": "Databricks"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Oracle"
+      },
+      "4": {
+        "name": "Archivos en S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Immuta",
+        "reach": {
+          "0": {
+            "say": "Política nativa"
+          },
+          "1": {
+            "say": "Política nativa"
+          },
+          "2": {
+            "say": "En parte"
+          },
+          "3": {
+            "say": "En parte"
+          },
+          "4": {
+            "say": "En parte"
+          }
+        },
+        "say": "Immuta escribe tus políticas en el propio warehouse, así que también valen en sus notebooks y consolas. Es un producto comercial."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "0": {
+            "say": "Filas enmascaradas"
+          },
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "Classifyre está delante de todos y enmascara lo que se lee a través de él. Quien entra directamente en Snowflake sigue las reglas de Snowflake."
+      }
+    }
+  },
+  "unity-catalog-alternative": {
+    "label": "¿Qué parte de tus datos?",
+    "sceneLabel": "Un pórtico con una lámpara sobre cinco elementos. Unity Catalog ilumina las tablas y los notebooks de Databricks y, en parte, los sistemas de fuera. Classifyre ilumina tablas, bases de datos, CRM y archivos, pero no notebooks. Juntos, los cinco quedan iluminados.",
+    "systems": {
+      "0": {
+        "name": "Notebooks"
+      },
+      "1": {
+        "name": "Tablas Delta"
+      },
+      "2": {
+        "name": "PostgreSQL"
+      },
+      "3": {
+        "name": "Salesforce"
+      },
+      "4": {
+        "name": "Archivos en S3"
+      }
+    },
+    "tools": {
+      "0": {
+        "name": "Unity Catalog",
+        "reach": {
+          "0": {
+            "say": "Nativo"
+          },
+          "1": {
+            "say": "Nativo"
+          },
+          "2": {
+            "say": "Federado"
+          },
+          "3": {
+            "say": "En parte"
+          },
+          "4": {
+            "say": "Volúmenes"
+          }
+        },
+        "say": "Dentro de Databricks no hay nada más cercano al trabajo: tablas, notebooks, Spark y modelos siguen sus reglas."
+      },
+      "1": {
+        "name": "Classifyre",
+        "reach": {
+          "1": {
+            "say": "Filas enmascaradas"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "Classifyre cubre también lo que está al lado de Databricks, en tus propios servidores. No gobierna notebooks ni trabajos de Spark."
+      },
+      "2": {
+        "name": "Uno junto al otro",
+        "reach": {
+          "0": {
+            "say": "Unity Catalog"
+          },
+          "1": {
+            "say": "Cualquiera"
+          },
+          "2": {
+            "say": "Filas enmascaradas"
+          },
+          "3": {
+            "say": "Filas enmascaradas"
+          },
+          "4": {
+            "say": "Filas enmascaradas"
+          }
+        },
+        "say": "Muchos equipos necesitan los dos: Unity Catalog para quienes construyen en Databricks y Classifyre para todos los que leen datos de varios sistemas."
+      }
+    }
+  }
+}

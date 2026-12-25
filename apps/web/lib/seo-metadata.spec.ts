@@ -80,6 +80,7 @@ describe("seo metadata", () => {
         it: `${BASE}/it/acme/findings/`,
         fr: `${BASE}/fr/acme/findings/`,
         sv: `${BASE}/sv/acme/findings/`,
+        pl: `${BASE}/pl/acme/findings/`,
         "x-default": `${BASE}/acme/findings/`,
       });
     });

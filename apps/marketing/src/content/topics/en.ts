@@ -1669,7 +1669,10 @@ const deltaSharing: TopicCopy = {
         {
           dimension: "Zero-copy (no table duplication)",
           them: { level: "native", label: "Direct object-store reads" },
-          us: { level: "native", label: "In-place SQL & enforced Data Products" },
+          us: {
+            level: "native",
+            label: "In-place SQL & enforced Data Products",
+          },
         },
         {
           dimension: "Row filters & column masking",
@@ -2023,7 +2026,8 @@ const purview: TopicCopy = {
       linkLabel: "Microsoft Purview retirement FAQ",
     },
     {
-      title: "Keep Entra ID, SQL Server, Dynamics 365 & Power BI — skip Fabric lock-in",
+      title:
+        "Keep Entra ID, SQL Server, Dynamics 365 & Power BI — skip Fabric lock-in",
       body: "Classifyre syncs directly with Microsoft Entra ID and Active Directory, queries SQL Server with native pushdown alongside PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt/Databricks Gold tables, and Parquet, and serves Power BI and Excel over personal TLS credentials.",
       href: docs.directory,
       linkLabel: "Connect Entra ID & AD",
@@ -2142,7 +2146,8 @@ const purview: TopicCopy = {
           us: { level: "native", label: "Schema-validated ZIP export/import" },
         },
         {
-          dimension: "Native Entra ID / Active Directory & Power BI integration",
+          dimension:
+            "Native Entra ID / Active Directory & Power BI integration",
           them: { level: "native", label: "Native Microsoft ecosystem" },
           us: { level: "native", label: "Entra ID sync + Power BI TLS" },
         },
@@ -2150,13 +2155,19 @@ const purview: TopicCopy = {
           dimension:
             "Self-hosted sovereignty (On-prem, Azure VPC, Kubernetes, OpenShift, offline)",
           them: { level: "none", label: "Microsoft Cloud SaaS only" },
-          us: { level: "native", label: "Full stack on Docker, K8s & OpenShift" },
+          us: {
+            level: "native",
+            label: "Full stack on Docker, K8s & OpenShift",
+          },
         },
         {
           dimension:
             "Personal-token MCP AI access (Claude, ChatGPT, Copilot) with masks",
           them: { level: "partial", label: "Copilot / Fabric-scoped" },
-          us: { level: "native", label: "13 MCP tools · personal bearer token" },
+          us: {
+            level: "native",
+            label: "13 MCP tools · personal bearer token",
+          },
         },
       ],
     },
@@ -2256,7 +2267,8 @@ const purview: TopicCopy = {
     note: "Microsoft's Purview Data Governance retirement notice applies to Unified Catalog and Data Map (effective 12 November 2027); Microsoft 365 Purview Security and Compliance products are unaffected. Verify current Microsoft roadmap details on Microsoft Learn. Corrections welcome at contact@classifyre.com.",
     sources: [
       {
-        label: "Microsoft Learn: Purview Data Governance Retirement FAQ (12 Nov 2026)",
+        label:
+          "Microsoft Learn: Purview Data Governance Retirement FAQ (12 Nov 2026)",
         href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
       },
       {

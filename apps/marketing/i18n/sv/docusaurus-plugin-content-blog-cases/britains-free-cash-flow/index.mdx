@@ -1,0 +1,328 @@
+---
+slug: /britains-free-cash-flow
+title: "Vinst redovisas, pengar räknas: fritt kassaflöde i 385 brittiska bolag"
+description: "Fritt kassaflöde förklarat, och sedan uppmätt i alla börsnoterade brittiska bolag med tillräcklig historik: 1 823 taggade årsredovisningar från filings.xbrl.org, lästa år för år. Vem som gör vinst till pengar, vem som växer med ränta på ränta och vad bolagen menar när de säger fritt kassaflöde."
+date: 2026-10-21T00:00:00.000Z
+tags:
+  - fritt-kassaflöde
+  - esef
+  - xbrl
+  - utredningar
+  - ordlista
+image: /blog/assets/images/britains-free-cash-flow.jpg
+keywords:
+  - fritt kassaflöde förklaring
+  - fritt kassaflöde brittiska bolag
+  - operativt kassaflöde minus capex
+  - kassagenerering
+  - ESEF årsredovisning
+  - filings.xbrl.org
+  - iXBRL-taggade årsredovisningar
+  - utdelning och fritt kassaflöde
+  - branschklassificering med beslutsmodell
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Fritt kassaflöde förklarat, och sedan uppmätt i 1 823 taggade årsredovisningar från börsnoterade brittiska bolag. Vem som gör vinst till pengar, och vad de gör med dem."
+  tags: ["free cash flow", "ESEF", "XBRL", "UK companies"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/britains-free-cash-flow.jpg"
+  eyebrow="Fältanteckningar"
+  title="Vinst redovisas, pengar räknas: fritt kassaflöde i 385 brittiska bolag"
+  description="Blir vinsten till pengar i ett företag, och vad gör det med pengarna? Vi ställde frågan till alla börsnoterade brittiska bolag med tillräcklig historik, utifrån siffrorna som de själva taggar i sina årsredovisningar."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Vinst redovisas, pengar räknas: fritt kassaflöde i 385 brittiska bolag"
+  description="Fritt kassaflöde förklarat, och sedan uppmätt i 1 823 taggade årsredovisningar från börsnoterade brittiska bolag på filings.xbrl.org: vem som gör vinst till pengar, vem som växer med ränta på ränta och vad bolagen menar när de säger fritt kassaflöde."
+  path="/sv/blog/cases/britains-free-cash-flow"
+  datePublished="2026-10-21T00:00:00.000Z"
+  dateModified="2026-10-21T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Fältanteckningar"
+  about={[
+    "Fritt kassaflöde",
+    "Kassagenerering",
+    "ESEF-taggade årsredovisningar",
+    "Börsnoterade brittiska bolag",
+    "Utdelningar och återköp",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för dataklassificering",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Britain's Free Cash Flow workspace"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Vinst redovisas, pengar räknas: fritt kassaflöde i 385 brittiska bolag"
+  path="/sv/blog/cases/britains-free-cash-flow/"
+  tags={["fritt-kassaflöde", "esef", "xbrl", "utredningar", "ordlista"]}
+  backHref="/sv/blog/cases"
+  backLabel="Alla praktikfall"
+  locale="sv"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kyOa2w6Gxdw"
+  title="Vinst redovisas, pengar räknas: fritt kassaflöde i 385 brittiska bolag"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Ett bolag kan redovisa vinst varje år och ändå få slut på pengar.
+
+Vinsten är det som årsredovisningen säger att bolaget har tjänat. Den vilar på bedömningar: när en försäljning räknas, hur snabbt en maskin slits ut, vad en fordran fortfarande är värd. Kassaflödet är det som faktiskt kom in, och det räknas. De två glider isär hela tiden, och de flesta intressanta frågorna om ett företag finns i glappet.
+
+Därför ställde vi en enkel fråga till varje bolag som är börsnoterat i Storbritannien och har en historik av digitala årsredovisningar: **gör företaget sin vinst till pengar, och vad gör det med pengarna?** Här förklarar vi måttet, var siffrorna kommer ifrån, hur arbetsytan som läser dem är byggd och vad 385 bolag visade sig göra.
+
+![Ett maskinskrivet ark på ett svart bord: vinst 90, kassa vid årets början 50, kassa vid årets slut 20; bredvid ett kassaapparatsfönster med texten CASH NO SALE .00, en remsa från en räknemaskin med stämpeln COUNTED och frågan ”Does the business turn its profit into cash? And what does it do with it?”](/blog/assets/images/uk-free-cash-flow-profit-reported-cash-counted.webp)
+
+<Alert>
+  <AlertTitle>Vad som är verkligt och inte</AlertTitle>
+  <AlertDescription>
+    Alla bolagssiffror i inlägget är verkliga: de är lästa ur bolagens egna
+    taggade årsredovisningar och räknade i arbetsytan den 21 oktober 2026. Arket
+    på den första bilden (vinst 90, kassan ner till 20) är ett påhittat exempel.
+    Bilderna är stillbilder ur en film som vi gjorde till inlägget. Tavlan
+    och detektorvyerna i dem är den verkliga arbetsytan, papperen på det svarta
+    bordet är våra egna.
+  </AlertDescription>
+</Alert>
+
+## Vad är fritt kassaflöde?
+
+Måttet som besvarar frågan är **fritt kassaflöde**.
+
+- **Operativt kassaflöde** är pengarna som rörelsen har dragit in efter att personal, leverantörer och skatt är betalda. Det är en rad i varje kassaflödesanalys, där den heter kassaflöde från den löpande verksamheten.
+- **Investeringar** (capex) är vad bolaget har betalat för maskiner, byggnader och programvara, i IFRS-termer förvärv av materiella anläggningstillgångar och av immateriella tillgångar.
+- **Fritt kassaflöde** är det som blir över: operativt kassaflöde minus capex.
+
+Det är pengarna som finns kvar när bolaget har underhållit och byggt ut sina tillgångar. Ur dem betalas långivare, utdelningar och återköp av aktier. När det fria kassaflödet är negativt år efter år kommer pengarna från något annat håll: sparade medel, nya aktier eller nya skulder.
+
+Ett verkligt år. Detaljhandelskedjan NEXT plc, året till och med den 31 januari 2026, ur bolagets egen taggade årsredovisning:
+
+| Miljoner pund | |
+| --- | ---: |
+| Operativt kassaflöde | 1 233,6 |
+| − Förvärv av materiella anläggningstillgångar | 135,4 |
+| − Förvärv av immateriella tillgångar | 35,8 |
+| **= Fritt kassaflöde** | **1 062,4** |
+| Årets vinst | 898,0 |
+| Fritt kassaflöde i förhållande till vinsten | **118 %** |
+| Betalda utdelningar | 286,5 |
+| Återköp av aktier | 131,4 |
+
+Varje pund i vinst kom in som pengar, och mer därtill: avskrivningar är en kostnad i resultaträkningen men ingen utbetalning. Ungefär 420 miljoner pund gick tillbaka till aktieägarna.
+
+![NEXT plc:s år till och med januari 2026 på ett maskinskrivet ark: operativt kassaflöde 1 233,6, investeringar 171,2, fritt kassaflöde 1 062,4 markerat i limegrönt, vinst 898,0, fritt kassaflöde ÷ vinst 118 %; bredvid ett kassaskrin och flikar för utdelningar 286,5, återköp 131,4 och ungefär 420 tillbaka till aktieägarna](/blog/assets/images/next-plc-free-cash-flow-worked-example.webp)
+
+En sak att ha i minnet från början: **fritt kassaflöde är ingen rad i en IFRS-redovisning.** Bolag som redovisar det definierar det själva, som ett *alternativt nyckeltal*. Arbetsytan använder den enkla formeln ovan för alla bolag, så att de går att jämföra, och behandlar det som bolagen själva kallar fritt kassaflöde som en egen fråga (längre ner).
+
+## Var siffrorna kommer ifrån
+
+För räkenskapsår som börjar den 1 januari 2021 eller senare publicerar emittenter med värdepapper på en reglerad marknad i Storbritannien sin årliga finansiella rapport i European Single Electronic Format (regeln DTR 4.1.14 från FCA). Rapporten är en webbsida (XHTML) där varje siffra i de finansiella huvudrapporterna har en tagg ur IFRS-taxonomin: operativt kassaflöde är `ifrs-full:CashFlowsFromUsedInOperatingActivities` i varje rapport, oavsett vem som har formgett sidan.
+
+![En ritad sida ur en årsredovisning med tre siffror inramade i limegrönt och deras IFRS-element under sig, bredvid ett tryck av ett gammalt arkiv och ett tryck av ett lager för hålkort](/blog/assets/images/esef-tagged-annual-report-ifrs-elements.webp)
+
+**XBRL International**, den ideella organisationen bakom XBRL-standarden, samlar rapporterna på [filings.xbrl.org](https://filings.xbrl.org/). För varje rapport finns en visare för Inline XBRL, varje taggad siffra som xBRL-JSON, rapportpaketet som det lämnades in och valideringsmeddelandena. Med organisationens egna ord finns det för närvarande ”no restrictions on the ways that the data can be used” (inga begränsningar för hur data får användas), och ”the repository is not complete” (samlingen är inte fullständig). Rapporterna kommer från de nationella insamlingssystemen, ibland långt efter att de först lämnades in.
+
+![Förteckningen på filings.xbrl.org filtrerad på landet GB, i en webbläsare](/blog/assets/images/filings-xbrl-org-gb-filings-index.webp)
+
+Därför läser vi den:
+
+- **Siffrorna är bolagets egna**, taggade av bolaget och inte gissade ur en PDF av ett skrapverktyg.
+- **Taggarna är desamma** för alla bolag och alla år, så åren går att lägga sida vid sida utan en mappningstabell per bolag.
+- **Vem som helst kan kontrollera dem** mot samma sida som vi läste, siffra för siffra.
+- **Det krävs varken nyckel eller konto.** JSON:API:et på `filings.xbrl.org/api/filings` listar 500 rapporter per anrop.
+
+## Vilka som är med
+
+Ett bolag är med när det har **minst tre rapportperioder i förteckningen** och **en rapport som lämnats in i år**: en historik, och fortfarande aktuell. Då läses alla bolagets rapporter, hur gamla de än är, för en del tillbaka till 2020.
+
+En överraskning på vägen: **”GB” i förteckningen betyder inlämnad till den brittiska tillsynsmyndigheten, inte brittisk.** FCA:s lista omfattar alla emittenter med värdepapper i London: koncerner från Kazakstan, Ryssland, Korea, Japan, Hongkong och Bermuda, de irländska koncernerna och en brittisk detaljhandlare som är registrerad i Luxemburg. Av de 444 bolag som uppfyllde regeln uppger **59 i sina egna rapporter ett säte eller registreringsland utanför Storbritannien**, och de är inte med. Ett första, naivt filter tog också bort ett sextiotal brittiska bolag, eftersom rapporter som konverterats från PDF skriver platsen som ”En gl an d & Wal es”. Nu ignoreras mellanslagen när platsen läses.
+
+Kvar blir **385 brittiska bolag, 1 823 rapporter** med perioder som slutar 2020 till 2026, och **12 tryckta årsredovisningar** (2 890 sidor) från de största brittiska koncernerna utanför finanssektorn, lästa sida för sida.
+
+![Ett regelkort (minst tre rapportperioder, en rapport i år), en trave pärmar och ett tryck av Tower Bridge i dimma med bildtexten 385 brittiska bolag; bredvid 385 brittiska bolag, 1 823 rapporter, 12 tryckta årsredovisningar](/blog/assets/images/uk-cash-flow-selection-385-british-companies.webp)
+
+## Arbetsytan: tre källor och deras lineage
+
+I Classifyre är det här en arbetsyta med tre källor, var och en en liten Python-notebook:
+
+| Källa | En post per | Vad den läser |
+| --- | --- | --- |
+| **UK ESEF filings** | rapport | förteckningen, nyast först; varje rapports xBRL-JSON (kassaflödesanalys, resultaträkning, balansräkning, innevarande år och jämförelseår) och dess valideringsmeddelanden |
+| **UK company profiles** | bolag, plus ett jämförelsevärde per räkenskapsår | beräknad ur rapporterna: ett bolags år sida vid sida, omräknade till pund med ECB:s korskurser; ett jämförelsevärde innehåller medianerna för alla bolag under ett år |
+| **UK annual reports** | tryckt rapport | de tolv största brittiska koncernerna utanför finanssektorn efter omsättning, uppdelade i sidor så att en träff kan peka på en av dem |
+
+Den första källan läser förteckningen enligt tidsschema, så ett bolags nästa rapport kommer med av sig själv, och ett bolag som lämnar sin första rapport för ett nytt år tas in i arbetsytan.
+
+Konnektorerna **deklarerar också lineage**: en profil anger vilka rapporter den är beräknad ur, ett jämförelsevärde vilka profiler som ligger bakom medianerna och en rapport vilken tryckt årsredovisning den hör till. Öppna NEXT:s profil, så är bolagets fem årsrapporter och alla jämförelsevärden som den ingår i ett klick bort.
+
+![Lineage-grafen för NEXT plc:s bolagsprofil på tillgångens sida i Classifyre: årsrapporterna som matar den och de årliga jämförelsevärden som den matar](/blog/assets/images/classifyre-lineage-company-profile-filings-benchmarks.webp)
+
+## Vokabulären: ordlista och entiteter
+
+Poster innehåller siffror. En fråga behöver ord, och orden finns i ordlistan: **84 begrepp i sex grupper** (fritt kassaflöde, IFRS-siffror, datakvalitet, branscher, trender över flera år, typer av poster), vart och ett definierat i en mening. En *kassamaskin*, till exempel, har ”positivt fritt kassaflöde två år i rad, minst 10 % av omsättningen och minst 80 % av vinsten: vinsten kommer in som pengar”.
+
+Varje slags träff som en detektor kan ge är **kopplad** till ett av begreppen. Detektorn säger `cash_machine`, och ordlistan vet vad det betyder och att det hör till *starkt fritt kassaflöde*. Tack vare den kopplingen kan en stående fråga ställas med ord och inte med detektornycklar.
+
+![Begreppet Cash machine i ordlistan i Classifyre: 81 tillgångar, 81 träffar och kopplingen till detektorns utdata cash_machine](/blog/assets/images/classifyre-glossary-cash-machine-binding.webp)
+
+Bolagen finns i samma ordlista, som **entiteter**: 385 stycken, deklarerade av källan med profiler. En liten mönsterdetektor hittar varje bolags Legal Entity Identifier (LEI) i varje post, så att bolagets rapporter, profil och tryckta årsredovisning hamnar på en och samma entitetssida.
+
+## De som läser: regler, en beslutsmodell, en språkmodell
+
+Tio detektorer läser posterna. **De flesta är enkla Python-regler** som vem som helst kan läsa: stämmer kassaflödesanalysen, hur stort är det fria kassaflödet, vad visar tre till sex år tillsammans, hur står sig ett bolag i sin bransch. För att dra ett tal från ett annat behövs ingen modell.
+
+För två frågor behövs det en, och bara där använder arbetsytan en.
+
+### En beslutsmodell för branschen
+
+En marginal för fritt kassaflöde säger inte mycket utan jämförelse: ett mjukvarubolag och ett vattenbolag ska inte mätas mot samma siffra. **Ingen ESEF-tagg talar om vilken bransch ett bolag tillhör.** Det alla bolag däremot ger i sin rapport är en beskrivning av sin huvudsakliga verksamhet, med egna ord.
+
+Därför läser en **beslutsmodell** texten och väljer en av elva branscher, och svarar dessutom på om bolaget är ett finansinstitut. En beslutsmodell är ingen chattbot: den får frågan och alternativen, vart och ett med en beskrivning, och returnerar en sannolikhet för varje alternativ, ingen text. Här är det Perplexitys Decider (`pplx-decider-v1.2`) via OpenRouter. (Vi har skrivit om [vad beslutsmodeller är](/sv/blog/articles/decision-models-system-one-explained/) i en egen artikel.)
+
+För Rio Tinto, vars rapport säger att verksamheten är ”finding, mining, and processing mineral resources” (att hitta, bryta och förädla mineraltillgångar), blev svaret *material* med 99,6 %. En Python-regel placerar sedan varje bolags marginal för fritt kassaflöde inom branschen: översta fjärdedelen, nedersta fjärdedelen, eller capex långt över branschens nivå.
+
+![På ett bord: ett tryck av ett sorteringskontor med postfack, Rio Tintos egen beskrivning av verksamheten med orden finding, mining och processing mineral resources markerade, och sannolikheten som beslutsmodellen gav var och en av elva branscher, material 99,6](/blog/assets/images/decision-model-industry-probabilities-rio-tinto.webp)
+
+### En språkmodell för det som bolagen kallar fritt kassaflöde
+
+Vad ett bolag menar med fritt kassaflöde står i rapportens **text**, inte i taggarna, och de tryckta årsredovisningarna är på upp till 396 sidor (BP:s). En **språkmodell**, GLM 5.3 Flash, läser bara de sidor där begreppet används. Ett mönster på detektorn (`content_pattern`) avgör vilka, på arton språk. Det blev ungefär **var tjugonde sida** (142 av 2 890).
+
+För varje sida antecknar den siffran, sidan, orden som används och definitionen, samt om leasing, ränta och förvärv är avdragna. Unilever, sidan 46: ”cash flow from operating activities, less income taxes paid, net capital expenditure and net interest payments” (kassaflöde från den löpande verksamheten minus betald inkomstskatt, nettoinvesteringar och betald nettoränta). En Python-regel ställer sedan den angivna siffran mot operativt kassaflöde minus capex enligt samma rapports taggar.
+
+![En tjock årsredovisning bredvid ett rutnät med hundratjugo små sidor, sex av dem inramade i limegrönt och resten nedtonade, ett förstoringsglas ovanför och etiketterna GLM 5.3 Flash och ”only pages that use the term, about 1 in 20”](/blog/assets/images/llm-reads-free-cash-flow-pages-one-in-twenty.webp)
+
+## Frågor som fortsätter att ställas
+
+Träffar är svar. En utredning behöver **frågor som fortsätter att ställas**. Arbetsytan har trettio sådana som *bevakningar*, alla formulerade med begrepp ur ordlistan. *Vilka bolag är kassamaskiner? Vem är bäst i sin bransch på fritt kassaflöde? Vems kassaflödesanalys går inte ihop?*
+
+**Åtta ärenden** bygger på dem. Vart och ett är en fråga, och vart och ett har sin egen tavla:
+
+| Ärende | Frågan |
+| --- | --- |
+| Kassamaskiner | Vem gör vinst till pengar, år efter år? |
+| Compounders | Vem har ökat både kapital och kassaflöde varje år? |
+| Delar ut det de inte har tjänat | Vem har betalat ut mer än rörelsen gav och lånat till mellanskillnaden? |
+| Tillväxt som kostar pengar | Vems tillväxt äter upp kassan, och vem är inne i en investeringscykel? |
+| Vinst utan pengar | Vems vinster kommer aldrig in som pengar? |
+| Siffror som inte går ihop | Hur tillförlitliga är brittiska digitala årsredovisningar? |
+| Det som bolagen kallar fritt kassaflöde | Hur långt ligger bolagets egen siffra från formeln? |
+| Kan sökningen hitta siffran? | Duger taggade rapporter som facit för sökning? |
+
+Ett ärende **tar in nya svar** när skanningarna levererar dem och släpper ett bolag när nästa rapport inte längre ger stöd för träffen. Varje ärende formulerar också två eller tre **hypoteser**, påståenden som låter rimliga och som skrevs ner innan de prövades. Arbetsytan räknar var och en mot data, skriver utfallet i en daterad anteckning på hypotesen, kopplar några träffar för och emot och markerar den. Av 23 hypoteser fick 12 stöd, **9 vederlades** och 2 gick inte att avgöra. De vederlagda är de mest intressanta.
+
+![Tavlan för ärendet Cash machines i Classifyre: hypotesen ”Cash machines keep most of their cash” med stämpeln SUPPORTED, linjer till sex bolags cash_machine-träffar och den daterade anteckningen: 69 kassamaskiner betalade utdelning och medianen delade ut 35 % av sitt fria kassaflöde](/blog/assets/images/classifyre-case-board-cash-machines-hypothesis.webp)
+
+## Vad 385 bolag gjorde med sina pengar
+
+Alla siffror är hypotesernas utfall den 21 oktober 2026, för bolag utanför finanssektorn.
+
+**Hälften är stabila.** Av 231 bolag med fyra år eller mer hade **117 (51 %) aldrig ett år med negativt fritt kassaflöde**. *(De flesta brittiska bolag har positivt kassaflöde varje år: får stöd.)*
+
+**Vinsten växer oftare med ränta på ränta än kassaflödet, men inte mycket oftare.** Av 232 bolag med tre år eller mer ökade 61 vinsten med minst 10 % om året. **44 ökade det fria kassaflödet lika snabbt, med plus varje år.** Klyschan säger ”mycket oftare”. *(Vederlagd.)*
+
+**Riktiga compounders är sällsynta och betalar sin egen väg.** Tolv bolag ökade sitt eget kapital med 10 % eller mer varje år, **däribland Greggs, NEXT och Halma. Elva av de tolv gjorde det utan att låna** eller betala ut mer än de fick in. *(Compounders växer med egna pengar, inte med lån: får stöd.)*
+
+![Ett maskinskrivet kort: eget kapital upp 10 % eller mer varje år, 12 bolag, 11 självfinansierade, bland dem Greggs, NEXT och Halma, bredvid ett tryck av en ritsal; hypotesen ”Compounders grow on their own cash, not on debt” med stämpeln SUPPORTED](/blog/assets/images/uk-capital-compounders-greggs-next-halma.webp)
+
+**Kassamaskiner behåller det mesta de får in.** Av 69 kassamaskiner som betalade utdelning delade medianen ut **35 % av sitt fria kassaflöde**. *(Får stöd.)*
+
+**Att betala ut mer än rörelsen ger, medan skulden stiger, är undantaget.** Av 169 bolag som betalade utdelning i tre år eller mer betalade **18 (11 %)** ut mer i utdelningar och återköp än de fick in under perioden, samtidigt som nettoskulden steg. *(Var tionde brittiskt bolag med utdelning lånar till den: får stöd.)* Och den vanliga misstänkta är oskyldig: där utbetalningarna är större än kassaflödet är **det utdelningarna, inte återköpen, som är den större delen hos 18 av 21.** *(Det är återköpen, inte utdelningarna, som skapar gapet: vederlagd.)* Under ett enskilt år är det vanligare: 32 av 213 bolag med utdelning betalade ut mer än årets fria kassaflöde (15 %).
+
+![Ett maskinskrivet kort: 18 av 169 betalade ut mer än de fick in medan nettoskulden steg, bredvid ett tryck av pundmynt; två hypoteser, ”One UK dividend payer in ten borrows to pay out” med stämpeln SUPPORTED och ”Buybacks, not dividends, open the gap” med stämpeln REFUTED](/blog/assets/images/uk-dividends-beyond-free-cash-flow-18-of-169.webp)
+
+**Snabb tillväxt som bränner pengar är ingen investeringsfas.** Åtta bolag ökade omsättningen med 10 % eller mer om året och brände samtidigt pengar över perioden. **Inget av dem hade höjt sin capex-andel**, och fem av de åtta ökade sin nettoskuld med hälften eller mer. *(Drivs av investeringar: vederlagd. Betalas med lån: får stöd.)*
+
+**IFRS 16 döljer mindre än många tror.** Sedan 2019 hör det mesta av hyrorna till kassaflödet från finansieringsverksamheten, utanför den vanliga formeln. Av 191 bolag med positivt fritt kassaflöde som taggar leasingbetalningar hamnar bara **8 (4 %)** på minus när betalningarna dras av. *(IFRS 16 döljer att pengar bränns: vederlagd.)*
+
+**Det spelar roll var räntan redovisas.** IAS 7 låter ett bolag redovisa betald ränta i den löpande verksamheten eller i finansieringsverksamheten. 102 av 385 redovisar den under finansiering. För 50 av dem motsvarar den minst en tiondel av det fria kassaflödet, och **8 kassamaskiner skulle hamna under 10 % i marginal** om de redovisade den på samma sätt som jämförbara bolag.
+
+**Branscher med få tillgångar behåller mer av omsättningen.** Medianmarginalen för fritt kassaflöde bland bolag inom teknik, hälsovård och dagligvaror är **11,5 %**, mot **7,7 %** för kraftförsörjning, energi, material och telekom. *(Får stöd.)*
+
+Störst fritt kassaflöde det senaste året: Shell (16,65 miljarder pund), BP (8,55 miljarder), AstraZeneca (6,58 miljarder), Vodafone (6,03 miljarder) och Unilever (5,79 miljarder).
+
+## Det som bolagen kallar fritt kassaflöde
+
+Tio av de tolv tryckta årsredovisningarna anger ett eget fritt kassaflöde. Två saker sticker ut.
+
+- **Det är oftast strängare än formeln.** Hos 8 av de 10 är bolagets egen siffra lägre än operativt kassaflöde minus capex enligt samma rapports taggar: brittiska bolag drar också av ränta, skatt, leasing eller investeringar. Hos BP och Rio Tinto är den högre. *(Bolagens eget fria kassaflöde är oftast högre än formeln: vederlagd.)*
+- **Det kommer med ett adjektiv.** Sex av de tio preciserar namnet: BP:s *adjusted* och *modified* free cash flow, Compass *underlying*, Sainsbury's *retail*, M&S:s *free cash flow from operations*, Vodafones *adjusted*. Redan namnet säger att det är ett eget mått.
+
+Två bolags ”fria kassaflöde” är alltså sällan samma siffra. Det är därför arbetsytan räknar med en enda formel för alla och behåller bolagens egna siffror bredvid, med deras definitioner.
+
+## Hur tillförlitliga är de digitala rapporterna?
+
+Taggarna är bolagets egna, på gott och ont.
+
+- **Fyra av fem årsrapporter** från bolag utanför finanssektorn taggar operativt kassaflöde och capex med standardelement ur IFRS (1 219 av 1 520). För ytterligare 57 går det fria kassaflödet bara att läsa via bolagets eget capex-element.
+- **7 % av rapporterna** (131 av 1 823) har taggade siffror som motsäger varandra: en kassaflödesanalys som inte går ihop, en siffra med två värden, räkningar som inte stämmer överens, en betalning med omvänt tecken, en rapport som är registrerad på ett år men innehåller ett annat. Andelen ligger still och sjunker inte: 4 %, 9 %, 8 %, 6 %, 8 % för 2021 till 2025.
+- **Att tagga capex med ett eget element är en vana**, inte en barnsjukdom: 13 % av rapporterna 2021 och 16 till 17 % varje år sedan 2023. Den som bara läser standardtaggar missar de investeringarna och får ett för högt fritt kassaflöde. Diageo taggar capex som `PurchaseOfPropertyPlantAndEquipmentAndComputerSoftware`, och RELX, Unilever, Diageo och Tesco taggar sina återköp med egna element. Utan dem skulle ärendet om utbetalningar missa det mesta av återköpen i FTSE.
+
+## Kan sökningen hitta siffran?
+
+Varje taggad siffra är ett verifierat svar som står tryckt på en känd sida. Därför är de tolv tryckta årsredovisningarna ett gratis test av dokumentsökning. Vi ställde 201 frågor, skrivna utifrån taggarna, till arbetsytans sökning (`text-embedding-3-small`, 2 890 sidor):
+
+| Fråga | Rätt rapport först | Textavsnitt från sidan där siffran står |
+| --- | ---: | ---: |
+| Med vanliga ord (”BP:s operativa kassaflöde för 2025”) | 97–100 % | 23 % |
+| Med räkningens egna ord | 91–100 % | 29 % |
+| Bara siffran (”på vilken sida står 24 483?”), enbart betydelse | 10 % | 1,6 % |
+| Bara siffran, hybridsökning (betydelse och ord) | 24 % | **48 %** |
+
+Sökning på betydelse hittar rätt rapport nästan varje gång (bolagets namn gör jobbet) men väljer hellre noten som *diskuterar* en siffra än räkningen där den *står*. Och embeddings läser inte siffror: en ensam siffra hittade sin sida i 1,6 % av fallen, tills hybridsökningen lärde sig att matcha orden i textavsnitten, siffror inräknade.
+
+## Vad det inte säger dig
+
+- **Fritt kassaflöde är här lärobokens formel.** Ett bolags eget mått kan passa det bolaget bättre.
+- **Banker, försäkringsbolag, investeringsbolag, fastighetsbolag och redovisningar för enbart moderbolaget bedöms inte**, vilket avgörs av deras taggar, andelen förvaltningsfastigheter eller branschen som modellen läser ut.
+- **Branschen är en modells tolkning,** och en modell kan ha fel.
+- **Capex ur ett bolags eget element matchas på namnet.** Den förankring som ESEF kräver finns inte i xBRL-JSON.
+- **”Tre år” betyder tre rapportperioder i förteckningen**, där de brittiska rapporterna bara går tillbaka till 2020/21.
+- **En koncern och dess rapporterande dotterbolag kan båda vara med** (Rolls-Royce Holdings och Rolls-Royce plc, BT Group och British Telecommunications). Medianerna rör sig knappt.
+- **Beloppen är i bolagets egen valuta**, med pund enligt ECB:s kurser bredvid.
+
+Och framför allt: **en träff är en fråga att ställa om ett bolag, inte en dom över det.**
+
+![Ett maskinskrivet ark med rubriken ”What this does not tell you” som listar begränsningarna och slutar med ”A finding is a question, not a verdict” markerat i limegrönt](/blog/assets/images/free-cash-flow-limits-question-not-verdict.webp)
+
+## Öppna den själv
+
+Arbetsytan är tillgänglig på begäran: skriv till [contact@classifyre.com](mailto:contact@classifyre.com) så ger vi dig åtkomst. När du är inne:
+
+1. Öppna ärendet **Cash machines** och klicka på en hypotes. Bevisen lyses upp, och den daterade anteckningen säger hur den räknades.
+2. Öppna **NEXT PLC** bland entiteterna och följ bolagets lineage till rapporterna.
+3. Öppna detektorn **Industry from the company's own words** och läs de elva alternativ som modellen väljer mellan.
+
+## Källor
+
+- XBRL International, [filings.xbrl.org](https://filings.xbrl.org/) och [sidan om tjänsten](https://filings.xbrl.org/about.html), lästa den 21 oktober 2026.
+- Financial Reporting Council, [UK Structured Reporting Resources](https://www.frc.org.uk/documents/2622/UK_Structured_reporting_Resources.pdf) (DTR 4.1.14).
+- Herbert Smith Freehills, [Delay to implementation of European Single Electronic Format for annual reports](https://www.hsfkramer.com/notes/corporate/2020-11/delay-to-implementation-of-european-single-electronic-format-for-annual-reports), november 2020 (FCA PS20/14).
+- ESMA, Guidelines on Alternative Performance Measures (2015).
+- IAS 7 *Statement of Cash Flows* och IFRS 16 *Leases*.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/britains-free-cash-flow"
+  heading="Fler praktikfall"
+  locale="sv"
+/>

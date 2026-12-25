@@ -46,7 +46,7 @@
     "govern": {
       "head": "Steuern.",
       "say": "Eigentümer, Verträge und Masken, verpackt in Datenprodukte.",
-      "tinAlt": "Eine Dose mit dem Etikett Kunden, mit verantwortlicher Person, Vertrag und Siegel",
+      "tinAlt": "Eine Dose mit dem Etikett „Datenprodukt“, mit verantwortlicher Person, Vertrag und dem Siegel „Zertifiziert“",
       "fyreAlt": "Mr. Fyre, der Ermittler von Classifyre, bewacht die Dose"
     },
     "use": {

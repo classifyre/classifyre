@@ -104,7 +104,8 @@ export const InstanceSettingsResponseDtoLanguageEnum = {
     Spanish: 'SPANISH',
     Italian: 'ITALIAN',
     French: 'FRENCH',
-    Swedish: 'SWEDISH'
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type InstanceSettingsResponseDtoLanguageEnum = typeof InstanceSettingsResponseDtoLanguageEnum[keyof typeof InstanceSettingsResponseDtoLanguageEnum];
 

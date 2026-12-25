@@ -1,5 +1,5 @@
 import { formatDistanceToNow, type Locale as DateFnsLocale } from "date-fns";
-import { de, enUS, es, fr, it, sv } from "date-fns/locale";
+import { de, enUS, es, fr, it, pl, sv } from "date-fns/locale";
 
 import { languageIntlTag, type ResolvedLanguage } from "./locale-detection";
 
@@ -19,6 +19,7 @@ const DATE_FNS_LOCALES: Record<DateLanguage, DateFnsLocale> = {
   ITALIAN: it,
   FRENCH: fr,
   SWEDISH: sv,
+  POLISH: pl,
 };
 
 const DEFAULT_DATE_PREFERENCES: DateFormattingPreferences = {
@@ -196,6 +197,21 @@ export function formatLogTimestamp(iso?: string | null): string {
   } catch {
     return "--:--:--";
   }
+}
+
+/** An hour for a short label: "3" + "pm" on the 12-hour clock, else "15:00". */
+export function clockHour(
+  hour: number,
+  minute: number,
+): { hour: string; suffix: string } {
+  if (is12Hour(datePreferences.timeFormat)) {
+    return {
+      hour: String(hour % 12 || 12),
+      suffix: hour >= 12 ? "pm" : "am",
+    };
+  }
+  const two = (value: number) => String(value).padStart(2, "0");
+  return { hour: `${two(hour)}:${two(minute)}`, suffix: "" };
 }
 
 /**

@@ -1,0 +1,404 @@
+---
+slug: /austrian-firmenbuch-counterparty-due-diligence
+title: Un registro mercantil que se vigila solo
+description: Tres casos sobre el registro mercantil austriaco que incorporan y retiran empresas por sí mismos a medida que llegan las inscripciones. En sus primeras siete horas en marcha recogieron 123 respuestas sin que nadie los tocara. Así los construimos, y esto es lo que no pretenden afirmar.
+date: 2026-09-08T00:00:00.000Z
+tags:
+  - investigaciones
+  - diseño-de-detectores
+  - datos-públicos
+  - casos-vivos
+image: /blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg
+keywords:
+  - Firmenbuch
+  - registro mercantil de Austria
+  - alerta temprana de insolvencia
+  - detectar empresas pantalla
+  - análisis de cuentas anuales
+  - casos vivos
+  - detectores personalizados
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Tres casos sobre el registro mercantil austriaco que incorporan y retiran empresas por sí mismos a medida que llegan las inscripciones. En sus primeras siete horas en marcha recogieron 123 respuestas sin que nadie los tocara."
+  twitterDescription: "Tres casos sobre el registro mercantil austriaco que incorporan y retiran empresas por sí mismos a medida que llegan las inscripciones."
+  tags: ["registro mercantil", "alerta temprana de insolvencia", "casos vivos", "detectores personalizados"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg"
+  eyebrow="Notas de campo"
+  title="Un registro mercantil que se vigila solo"
+  description="Tres casos sobre el registro mercantil austriaco que incorporan y retiran empresas por sí mismos a medida que llegan las inscripciones. Nadie añade una empresa. Nadie la quita. Así funciona, y esto es lo que no pretenden afirmar."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un registro mercantil que se vigila solo"
+  description="Tres casos sobre el registro mercantil austriaco que incorporan y retiran empresas por sí mismos a medida que llegan las inscripciones: alerta temprana de insolvencia, inscripciones sin negocio detrás y crecimiento que merece una segunda mirada."
+  path="/es/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  datePublished="2026-09-08T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notas de campo"
+  about={[
+    "Alerta temprana de insolvencia",
+    "Registro mercantil de Austria (Firmenbuch)",
+    "Detección de empresas pantalla",
+    "Análisis de estados financieros",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Firmenbuch HVD - FBW-WebServices (justizonline.gv.at)",
+      url: "https://justizonline.gv.at/jop/web/firmenbuchabfrage",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de clasificación de datos",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Austrian Company Watch"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Un registro mercantil que se vigila solo"
+  path="/es/blog/cases/austrian-firmenbuch-counterparty-due-diligence/"
+  tags={["investigaciones", "diseño-de-detectores", "datos-públicos", "casos-vivos"]}
+  backHref="/es/blog/cases"
+  backLabel="Todos los casos"
+  locale="es"
+/>
+
+Activamos la programación y nos fuimos.
+
+Siete horas después, el espacio de trabajo había hecho **260 escaneos** y leído
+**8346 registros** que no conocía. Tres casos habían recogido **123 respuestas** a
+sus preguntas permanentes sin que nadie pulsara un botón. Y a los veinticinco
+minutos de empezar, el hallazgo de una empresa había salido de la lista de alerta
+temprana porque el siguiente escaneo ya no lo producía: nadie lo quitó, y no hacía
+falta que nadie lo hiciera.
+
+Esa es toda la idea de este espacio de trabajo. Un caso que alguien tiene que ir
+rellenando es una hoja de cálculo con título. Queríamos casos que **se mantuvieran
+solos**: una empresa entra cuando lo dicen sus inscripciones y sale cuando dejan de
+decirlo.
+
+> **La respuesta corta:** el registro mercantil austriaco, leído con tres preguntas
+> que nunca se cierran. *¿Quién va camino de la insolvencia? ¿Qué inscripciones no
+> son un negocio? ¿Qué empresas merecen una segunda mirada de un inversor?* Seis
+> fuentes públicas, nueve detectores y tres casos que incorporan y retiran empresas
+> por sí mismos. Cada aviso es un hecho del registro o una cifra depositada, y cada
+> aviso dice lo que no puede saber.
+
+Las cifras de este artículo son de dos días. El comienzo son las siete primeras
+horas en marcha, el 7 de octubre. Todo lo demás se contó el **10 de octubre de
+2026**, al cuarto día, cuando el espacio de trabajo tenía **89 274 registros** y los
+tres casos habían recogido **929 respuestas** por sí solos. Cuando leas esto irá más
+adelante, y de eso se trata.
+
+## La misma historia, en vídeo
+
+*Before you sign* («Antes de firmar») cuenta este espacio de trabajo en seis minutos
+y medio, a partir de lo primero que se pregunta un proveedor, un arrendador o un
+banco: ¿con quién estoy a punto de firmar?
+
+![Portada del vídeo Before you sign: un contrato y un extracto del registro sobre una mesa oscura, con el título encima](/blog/assets/images/before-you-sign-counterparty-due-diligence-film.webp)
+
+<Alert>
+  <AlertTitle>Sobre las imágenes</AlertTitle>
+  <AlertDescription>
+    Las imágenes de este artículo son fotogramas del vídeo. Todas las empresas que
+    se nombran en ellas son inventadas, con un número de registro y unas cifras
+    también inventados, y cada nombre se buscó en el registro oficial sin ninguna
+    coincidencia. Las pantallas del producto, las reglas, los recuentos y los
+    resultados de las hipótesis son reales.
+  </AlertDescription>
+</Alert>
+
+## Por qué lo construimos por segunda vez
+
+La primera versión de este espacio de trabajo, en septiembre, leía el mismo registro
+y no producía casos con los que nadie pudiera trabajar. Fallaban cuatro cosas, y
+todas eran el mismo error:
+
+- **Los hallazgos los escribían los conectores.** Veintiuno de los 23 detectores eran
+  etiquetas. El análisis vivía dentro de los notebooks, donde no se podía leer,
+  comprobar ni cambiar una regla sin editar un conector.
+- **Un hallazgo por ejercicio depositado, no por empresa.** Una empresa con un mal
+  2023 quedaba marcada para siempre, y la señal de «dificultades» saltaba en la mitad
+  de las cuentas.
+- **Los casos no se movían.** Las empresas se añadían a mano y nunca salían. El caso
+  era la foto de un martes.
+- **Lo leía todo.** Cada documento desde los años noventa: decenas de gigabytes para
+  una fracción del registro, y casi nada relevante para una pregunta sobre *ahora*.
+
+La reconstrucción sigue una sola regla: **los registros exponen hechos, las reglas
+juzgan.** El trabajo de una fuente es decir lo que dice el registro. Decidir si eso es
+preocupante es el trabajo de una regla que puedes leer.
+
+## Cómo está montado
+
+| Capa | Qué es aquí |
+|---|---|
+| **Seis fuentes** | El registro mercantil, las cuentas depositadas, los perfiles financieros, la plataforma de publicaciones, las licencias de actividad y las listas de entidades del banco nacional |
+| **Registros** | Uno por empresa (y por persona con un cargo), por documento depositado y por perfil financiero |
+| **Nueve detectores** | Ocho reglas sencillas en Python que leen un registro y calculan todas las cifras de sus hallazgos, y una que enlaza todas las empresas y cargos que se nombran en cualquier sitio |
+| **Un vocabulario** | 104 conceptos en 11 esquemas: qué significan *sobreendeudada*, *dada de baja de oficio* o *señal de empresa pantalla*, en inglés y en alemán |
+| **Preguntas permanentes** | 16 preguntas guardadas que siguen encontrando coincidencias a medida que llegan registros |
+| **Tres casos** | Las investigaciones, alimentadas por esas preguntas y mantenidas por sus propias reglas |
+
+El registro es público, y las fuentes también. Lo que de otro modo tendrías que
+construir es lo que hay en medio.
+
+### Solo los años recientes
+
+La versión antigua leía todos los documentos desde los años noventa. La nueva lee las
+cuentas de los ejercicios cerrados en los tres últimos años naturales, además de las
+inscripciones y publicaciones del mismo periodo. Una empresa que salió antes del
+registro se conserva como una sola línea y no se descarga nada más de ella.
+
+Esa única decisión explica que un primer escaneo tarde minutos y que el espacio de
+trabajo siga siendo lo bastante pequeño para funcionar en un solo servidor modesto.
+
+### Un perfil por empresa, no un hallazgo por año
+
+Cada empresa recibe **un perfil financiero**: sus años recientes, uno al lado del otro.
+Una regla que quiere saber si el patrimonio neto está cayendo puede ver que cae, en
+lugar de juzgar cada año por separado. Cuando llegan las cuentas del año siguiente, el
+perfil cambia y se juzga de nuevo.
+
+Una de cada cinco empresas austriacas tiene patrimonio neto negativo en un año dado, a
+menudo porque sus propietarios la financian con préstamos. Así que las reglas no buscan
+solo un patrimonio negativo. Buscan la **dirección**.
+
+![Una hoja con cincuenta papeletas, una por empresa, once de ellas marcadas con un signo menos, junto al recuento: de 584 empresas con patrimonio neto negativo y deudas de verdad, 289 están estables o se recuperan y 295 empeoran](/blog/assets/images/negative-equity-half-stable-half-getting-worse.webp)
+
+## Reglas que se pueden leer
+
+Cada regla cabe en una página y dice lo que da por supuesto. La de alerta temprana, en
+palabras sencillas:
+
+| Hallazgo | Cuándo salta |
+|---|---|
+| **Riesgo agudo de insolvencia** | patrimonio neto negativo dos años seguidos y todavía en descenso, casi sin efectivo frente a las deudas |
+| **Sobreendeudamiento reciente** | el patrimonio neto pasó a negativo en el último año |
+| **Necesidad de reorganización** | patrimonio neto inferior al 8 % del balance *y* deudas que el resultado del año no podría devolver en 15 años (la presunción de la ley austriaca de reorganización empresarial, URG, §§ 22–24) |
+| **Erosión del patrimonio** | patrimonio neto todavía positivo, pero con más de la mitad perdida |
+| **Sobreendeudamiento persistente** | negativo, pero estable o en recuperación: *un motivo para mirar, no una alarma* |
+
+Solo se juzgan las empresas con deudas relevantes (250 000 € por defecto); los bancos y
+las aseguradoras quedan fuera porque sus balances siguen otras reglas, y una empresa que
+ha salido del registro no se juzga. Cada empresa recibe un solo hallazgo: el de la regla
+más grave que se cumpla.
+
+Los umbrales son **variables, no código**. Si subes el mínimo de deuda, el caso se
+acorta sin tocar ninguna regla.
+
+Los demás detectores leen el registro de la misma manera:
+
+- **Situación registral**: recién inscrita, cancelada, dada de baja por el tribunal, en
+  liquidación, en procedimiento de insolvencia.
+- **Control de actividad real**: puntúa ocho observaciones (no hay cuentas aunque ya
+  tocaba presentarlas, las cuentas se interrumpieron, no hay una dirección donde
+  notificar, un administrador que dirige cinco o más empresas, una dirección compartida
+  y algunas más débiles). Una empresa es *presunta empresa pantalla* a partir de cuatro
+  puntos y queda *en observación* con tres. Cada señal tiene una explicación inocente;
+  solo varias a la vez hacen destacar a una empresa.
+- **Control de empresas prometedoras**: el activo y el patrimonio neto crecen al menos
+  un 10 % en cada uno de los dos últimos años, al menos un 70 % es ganado y no aportado,
+  el balance es sólido (el patrimonio neto supone al menos una cuarta parte), el activo
+  llega como mínimo a 500 000 € y no es una sociedad holding.
+- **Puntualidad en el depósito de cuentas**, **cuentas vacías**, **publicaciones**,
+  **consulta de licencias de actividad** y uno que lleva a la misma página cada número
+  de empresa y cada cargo que se nombre en cualquier sitio.
+
+El 10 de octubre, en **5198 perfiles financieros**, las reglas habían señalado 208
+empresas con riesgo agudo, 87 con sobreendeudamiento reciente, 180 con necesidad de
+reorganización y 289 con sobreendeudamiento persistente. Ochenta y dos empresas eran
+prometedoras y otras 103 estaban en observación por su crecimiento. De las 14 499
+empresas activas del registro, 152 eran presuntas empresas pantalla y otras 203 estaban
+en observación.
+
+![La hoja de puntuación del control de actividad real de una empresa inventada: no hay cuentas depositadas aunque ya tocaba, tres puntos; su único administrador dirige cinco o más empresas, dos puntos; cinco puntos en total, con el sello de presunta empresa pantalla](/blog/assets/images/substance-check-points-suspected-shell.webp)
+
+## Tres casos que se mantienen solos
+
+Cada caso es una pregunta que no termina, con su propia regla sobre quién entra y quién
+sale.
+
+| Caso | Pregunta | Una empresa entra cuando | y sale cuando |
+|---|---|---|---|
+| **Alerta temprana: empresas camino de la insolvencia** | ¿Quién va camino de la insolvencia, visto con tiempo suficiente para que sirva? | su patrimonio neto es negativo por segundo año y sigue cayendo casi sin efectivo, o pasó a negativo en el último año, con deudas de 250 000 € o más; o ha intervenido un tribunal de insolvencias | las cuentas del año siguiente muestran que el patrimonio se ha recuperado, termina el procedimiento o sale del registro |
+| **Inscripciones sin negocio: presuntas empresas pantalla** | ¿Qué empresas activas son una inscripción y no un negocio? | suma cuatro puntos con hechos del registro | deposita sus cuentas, consigue una dirección o se cancela |
+| **Empresas prometedoras: crecimiento pagado con beneficios propios** | ¿Qué empresas merecen una segunda mirada de un inversor? | el activo y el patrimonio neto crecieron al menos un 10 % en cada uno de los dos últimos años, al menos un 70 % ganado, con un balance sólido | un año decepciona, baja la ratio de patrimonio neto o deja de estar en regla en el registro |
+
+Nadie añade ni quita una empresa a mano. Lo hacen dos cosas:
+
+**Preguntas permanentes que atraen.** *¿Qué empresas corren un riesgo agudo de
+insolvencia? ¿Cuáles están ya ante el tribunal de insolvencias?* Cada una es una pregunta
+guardada que se compara con los nuevos hallazgos de cada escaneo. El caso guarda un
+vínculo a la pregunta, con la **incorporación automática** activada, y recoge cada
+respuesta nueva.
+
+**Reglas que retiran.** Cuando un escaneo deja de producir un hallazgo, el caso que lo
+había pedido quita la empresa por sí mismo. La cronología dice por qué: *el hallazgo ha
+desaparecido, retirado por el escaneo*.
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/7AH3xZX0wk4"
+  title="El tablero del caso de presuntas empresas pantalla: una empresa inventada deposita sus cuentas, su hallazgo desaparece, la empresa sale del tablero y la cronología anota un hallazgo retirado por el escaneo"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+El 10 de octubre, el caso de alerta temprana tenía **748 registros** en el tablero; el de
+empresas pantalla, 152, y el de empresas prometedoras, 82.
+
+### El tablero se ordena solo en torno a las teorías
+
+Una lista de empresas es un resultado, no una investigación. Cada caso plantea además
+**hipótesis**, afirmaciones comprobables sobre las propias señales de alarma, y el tablero
+se organiza en torno a ellas: un marco por hipótesis, con la evidencia dentro.
+
+Lo nuevo es que **ahora los seguimientos alimentan las hipótesis**. A un seguimiento se le
+puede decir: *tus respuestas van a esta hipótesis, y la respaldan, la contradicen o son
+neutrales*. Desde entonces, cada respuesta que llega se vincula con esa postura y aparece
+dentro del marco de la hipótesis, junto a su ficha. El tablero nunca es un montón, y el
+balance de la evidencia de cada hipótesis se mueve solo con los escaneos. La regla es del
+caso, no del seguimiento, así que otro caso puede leer el mismo seguimiento de otra
+manera. [Cómo funciona](https://docs.classifyre.com/investigations/cases/hypothesis-rules/).
+
+![El tablero del caso de alerta temprana: un marco para la hipótesis «A second year of falling negative equity ends before the insolvency court», con los hallazgos de cuatro empresas inventadas vinculados a ella y el recuento del vídeo, 295 empresas en riesgo de las que 21 están además ante el tribunal](/blog/assets/images/classifyre-case-board-hypothesis-insolvency-court.webp)
+
+### Qué dicen hoy las hipótesis
+
+Planteamos nueve y volvimos a contar cada una el 10 de octubre. Algunos resultados son
+justo la razón de tenerlas.
+
+- **«Un patrimonio neto negativo, por sí solo, no es una alarma».** De 584 empresas con
+  patrimonio neto negativo y deudas relevantes, 289 están estables o se recuperan y 295
+  empeoran. Una regla que marcara todos los balances negativos daría la alarma sobre el
+  doble de empresas de las que debería. Por eso las reglas comparan años.
+- **«Un segundo año de caída del patrimonio acaba ante el tribunal de insolvencias».** De
+  las 295 empresas en riesgo según sus cuentas, 21 están además ante un tribunal. Y hay
+  363 empresas en total ante un tribunal, así que 342 han llegado allí sin ese aviso. Las
+  cuentas se presentan nueve meses después del año que describen, de modo que el tribunal
+  suele ser más rápido que el balance. Para quien investiga a una contraparte, la
+  consecuencia es clara: hay que leer las cuentas *y* los avisos judiciales.
+- **«Una dirección compartida, por sí sola, no delata a una empresa pantalla».** 365
+  empresas activas están en una dirección que comparten cinco o más. Siete de ellas son
+  presuntas empresas pantalla. Desde el registro, un parque empresarial o una gestoría que
+  constituye sociedades tienen el mismo aspecto.
+- **«Las empresas en apuros depositan tarde sus cuentas».** 58 de las 475 empresas con un
+  hallazgo de dificultades depositaron tarde al menos una vez (12 %), frente a 359 de las
+  otras 4723 empresas con perfil (8 %). En las primeras horas parecía el doble; con diez
+  veces más empresas, es una vez y media.
+- **«A dos años buenos les sigue un tercero».** 92 empresas tienen ya cuatro años seguidos
+  depositados. Ocho crecieron dos veces y tres de esas crecieron una tercera. Es demasiado
+  pronto para decirlo, y el caso también lo dice.
+
+Aquí una hipótesis lleva la frase que la pone a examen, los recuentos y la fecha en que se
+comprobó. Las notas guardadas en los casos en vivo son anteriores a estos recuentos;
+cuando se vuelva a lanzar la construcción se sustituirán y las cifras se moverán.
+
+## Está vivo
+
+Tres cosas hacen de esto un espacio de trabajo vivo y no un informe terminado.
+
+**Sigue leyendo.** Cada fuente recorre el registro por tramos que se pueden reanudar y
+**declara que solo ha visto una parte**, así que una empresa que queda fuera del tramo de
+esta ejecución nunca se confunde con una cancelada. El canal de cambios del registro trae
+en menos de un día las nuevas inscripciones, los cambios y las cancelaciones; un recorrido
+por todos los números de empresa llega a las inactivas, que nunca aparecen en un canal de
+cambios.
+
+**Sigue juzgando.** Un registro que cambia se juzga otra vez. El hallazgo de una empresa se
+sustituye cuando cambian sus cuentas, y un hallazgo que un escaneo deja de producir se
+retira. Los casos van detrás.
+
+**Lleva un registro de sí mismo.** La cronología del caso anota lo que el caso hizo por su
+cuenta: *añadió 14 respuestas de un seguimiento, vinculó 44 hallazgos a una hipótesis, sacó
+un hallazgo que los escaneos ya no ven*. Un seguimiento que se activa cada pocos minutos se
+lee como una sola línea que crece, no como cientos. Cuando una empresa sale de un caso,
+puedes leer por qué.
+
+## Un vocabulario que se encarga de traducir
+
+El derecho mercantil austriaco está lleno de palabras que no dicen nada a quien no es
+especialista y dicen algo muy preciso a quien lo es. Cargamos **104 conceptos en 11
+esquemas** (formas jurídicas, situación de la empresa, dificultades financieras, actividad
+real, crecimiento, sectores y más), cada uno con su nombre en alemán y en inglés y los
+códigos propios del registro.
+
+Cada hallazgo remite a un concepto. Las preguntas se hacen por concepto y no por cadena de
+texto, así que *«over-indebted»*, *Überschuldung* y el código del registro encuentran los
+mismos registros. Y las empresas y las personas son **entidades**: la mención de un número
+de empresa o de un cargo, en cualquier fuente, lleva a la página de esa empresa o persona.
+El 10 de octubre, el espacio de trabajo conocía 15 260 empresas y 19 400 personas.
+
+![Un tablero con cuatro papeles de cuatro fuentes, todos con el mismo número de registro inventado, unidos con hilos a una sola ficha de entidad de la empresa](/blog/assets/images/company-number-four-sources-one-entity.webp)
+
+## Lo que no pretende afirmar
+
+Una herramienta que insinúa más de lo que tiene es peor que otra que reconoce menos.
+
+**De la mayoría de las empresas no hay beneficios ni ingresos.** Las pequeñas, según el
+§ 278 del código mercantil austriaco (UGB), no están obligadas a publicar la cuenta de
+pérdidas y ganancias. Aquí el crecimiento se lee en el balance a lo largo de los años, y
+el *«resultado del año»* es la variación del beneficio acumulado.
+
+**Una negativa es un hallazgo, no un silencio.** El registro de licencias de actividad
+rechaza las consultas por empresa con nuestra clave. En lugar de enterrarlo en un log, cada
+negativa queda registrada: 5050 consultas llevan el hallazgo *licencia de actividad
+desconocida*, así que ningún caso puede leer «no tiene licencia» donde pone «no nos
+dejaron preguntar».
+
+**El registro solo se ha recorrido en parte.** Para cualquier empresa, la respuesta honesta
+son los datos o *«todavía sin escanear»*, nunca *«no se ha encontrado nada»*.
+
+**Un aviso es un motivo para mirar.** El sobreendeudamiento contable no equivale nunca a
+una insolvencia: si una empresa puede seguir adelante es un pronóstico que no contiene
+ninguna cuenta depositada. La lista de empresas prometedoras es una preselección, no un
+consejo: el registro no dice de quién es una empresa, si está en venta ni quiénes son sus
+clientes.
+
+**Nada en este artículo nombra a una empresa real**, y nada en el espacio de trabajo acusa
+a ninguna. Las empresas que se nombran en el vídeo y en sus fotogramas son inventadas. Un
+aviso se construye con documentos públicos y puede estar equivocado.
+
+## Cómo se construyó
+
+Casi por completo a través del propio servidor MCP de Classifyre. Los seis conectores son
+notebooks, las nueve reglas son archivos de Python, y el glosario, las preguntas, los casos
+y sus hipótesis están declarados en código y se crearon con las mismas herramientas que los
+leen después: crear, enviar, ejecutar, leer, ajustar. Lo único que no reescribimos es la
+parte que habla con el registro; el código de descarga y análisis es el mismo, ya
+comprobado, de la primera versión.
+
+## Míralo tú
+
+El espacio de trabajo, con todas las reglas, preguntas, casos e hipótesis descritos aquí,
+está disponible a petición: escribe a
+**[contact@classifyre.com](mailto:contact@classifyre.com)** y te daremos acceso.
+
+Una vez dentro, abre uno de los casos y mira la cronología: te cuenta qué ha hecho el caso
+desde la última vez que lo viste. Después abre el panel **Seguimientos** y mira qué
+hipótesis alimenta cada pregunta.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  heading="Más casos"
+  locale="es"
+/>

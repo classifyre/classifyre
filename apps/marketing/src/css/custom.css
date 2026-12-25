@@ -2,7 +2,8 @@
 @layer docusaurus.infima, docusaurus.theme-common, docusaurus.theme-classic, docusaurus.core, theme, base, components, utilities;
 
 /* Self-hosted fonts (zero external Google Fonts CDN calls) */
-/* Latin only (it covers German). The full files also carry Cyrillic, Greek and
+/* Latin only: it covers every language here but Polish, which adds
+   latin-ext.css in docusaurus.config.ts. The full files also carry Cyrillic, Greek and
    Vietnamese, and their small subsets get inlined into this stylesheet as base64:
    400 KB of render-blocking CSS. */
 @import "@fontsource/archivo-black/latin-400.css";

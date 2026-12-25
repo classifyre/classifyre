@@ -1,0 +1,516 @@
+---
+slug: /britains-free-cash-flow
+title: "L’utile si dichiara, la cassa si conta: il free cash flow di 385 società britanniche"
+description: "Il free cash flow spiegato, e poi misurato su tutte le società quotate nel Regno Unito con uno storico: 1.823 relazioni annuali con dati taggati da filings.xbrl.org, lette anno per anno. Chi trasforma l’utile in cassa, chi cresce con costanza e che cosa intendono le società quando parlano di free cash flow."
+date: 2026-10-21T00:00:00.000Z
+tags:
+  - free-cash-flow
+  - esef
+  - xbrl
+  - indagini
+  - glossario
+image: /blog/assets/images/britains-free-cash-flow.jpg
+keywords:
+  - free cash flow cos’è
+  - free cash flow società britanniche
+  - flusso di cassa operativo meno capex
+  - cash conversion
+  - relazioni finanziarie annuali ESEF
+  - filings.xbrl.org
+  - bilanci iXBRL
+  - copertura dei dividendi free cash flow
+  - classificazione settore con modello decisionale
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Il free cash flow spiegato, e poi misurato su 1.823 relazioni annuali taggate di società quotate nel Regno Unito. Chi trasforma l’utile in cassa, e che cosa ne fa."
+  tags: ["free cash flow", "ESEF", "XBRL", "società britanniche"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/britains-free-cash-flow.jpg"
+  eyebrow="Appunti sul campo"
+  title="L’utile si dichiara, la cassa si conta: il free cash flow di 385 società britanniche"
+  description="Un’azienda trasforma l’utile in cassa? E che cosa ne fa? Lo abbiamo chiesto a tutte le società quotate nel Regno Unito con uno storico, usando le cifre che taggano loro stesse nelle relazioni annuali."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="L’utile si dichiara, la cassa si conta: il free cash flow di 385 società britanniche"
+  description="Il free cash flow spiegato, e poi misurato su 1.823 relazioni annuali taggate di società quotate nel Regno Unito, da filings.xbrl.org: chi trasforma l’utile in cassa, chi cresce con costanza e che cosa intendono le società quando parlano di free cash flow."
+  path="/it/blog/cases/britains-free-cash-flow"
+  datePublished="2026-10-21T00:00:00.000Z"
+  dateModified="2026-10-21T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Appunti sul campo"
+  about={[
+    "Free cash flow",
+    "Cash conversion",
+    "Relazioni annuali taggate ESEF",
+    "Società quotate nel Regno Unito",
+    "Dividendi e buyback",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Britain's Free Cash Flow workspace"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="L’utile si dichiara, la cassa si conta: il free cash flow di 385 società britanniche"
+  path="/it/blog/cases/britains-free-cash-flow/"
+  tags={["free-cash-flow", "esef", "xbrl", "indagini", "glossario"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kyOa2w6Gxdw"
+  title="L’utile si dichiara, la cassa si conta: il free cash flow di 385 società britanniche"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Una società può dichiarare un utile ogni anno e restare comunque senza soldi.
+
+L’utile è ciò che, secondo i conti, è stato guadagnato. Si regge su valutazioni:
+quando una vendita si considera tale, quanto in fretta si consuma un macchinario,
+quanto vale ancora un credito. La cassa è ciò che è arrivato davvero, e si conta.
+Le due cose si allontanano di continuo, e gran parte delle domande interessanti su
+un’azienda sta proprio in quello scarto.
+
+Così abbiamo fatto una domanda semplice a tutte le società quotate nel Regno Unito
+con uno storico di relazioni annuali digitali: **l’azienda trasforma l’utile in
+cassa? E che cosa fa di quella cassa?** Questo articolo spiega la misura, da dove
+vengono le cifre, com’è costruito il workspace che le legge e che cosa hanno
+fatto, alla prova dei numeri, 385 società.
+
+![Un foglio dattiloscritto su un tavolo nero: utile 90, cassa a inizio anno 50, cassa a fine anno 20; accanto, il display di un registratore di cassa con la scritta CASH NO SALE .00, una striscia di calcolatrice con il timbro COUNTED e la domanda «L’azienda trasforma l’utile in cassa? E che cosa ne fa?»](/blog/assets/images/uk-free-cash-flow-profit-reported-cash-counted.webp)
+
+<Alert>
+  <AlertTitle>Che cosa è reale e che cosa no</AlertTitle>
+  <AlertDescription>
+    Ogni cifra di società in questo articolo è reale: letta dai depositi taggati
+    delle società stesse e contata nel workspace il 21 ottobre 2026. Il foglio
+    della prima immagine (utile 90, cassa scesa a 20) è un esempio inventato. Le
+    immagini sono fotogrammi di un film che abbiamo girato insieme a questo
+    articolo; la lavagna del caso e le schermate dei rilevatori sono del
+    workspace reale, la carta sul tavolo nero è nostra.
+  </AlertDescription>
+</Alert>
+
+## Che cos’è il free cash flow
+
+La misura che risponde a questa domanda è il **free cash flow**, il flusso di cassa
+libero.
+
+- Il **flusso di cassa operativo** è la cassa che l’azienda ha generato con la
+  propria attività, dopo aver pagato personale, fornitori e imposte. È una riga di
+  ogni rendiconto finanziario.
+- Gli **investimenti in conto capitale** (capex) sono quanto ha speso per
+  macchinari, edifici e software: in termini IFRS, gli acquisti di immobili,
+  impianti e macchinari e di attività immateriali.
+- Il **free cash flow** è ciò che resta: flusso di cassa operativo meno capex.
+
+È la cassa che un’azienda lascia dopo aver mantenuto e fatto crescere i propri
+beni. Con quella si pagano i finanziatori, i dividendi e i riacquisti di azioni
+proprie. Quando è negativo un anno dopo l’altro, i soldi arrivano da qualche altra
+parte: riserve, nuove azioni o nuovo debito.
+
+Un anno vero. NEXT plc, la catena di negozi, nell’esercizio chiuso il 31 gennaio
+2026, dal suo stesso deposito taggato:
+
+| Milioni di £ | |
+| --- | ---: |
+| Flusso di cassa operativo | 1.233,6 |
+| − Acquisti di immobili, impianti e macchinari | 135,4 |
+| − Acquisti di attività immateriali | 35,8 |
+| **= Free cash flow** | **1.062,4** |
+| Utile dell’esercizio | 898,0 |
+| Free cash flow in rapporto all’utile | **118%** |
+| Dividendi pagati | 286,5 |
+| Riacquisto di azioni proprie | 131,4 |
+
+Ogni sterlina di utile è arrivata in cassa, e anche di più: l’ammortamento è un
+costo nel conto economico, ma non un pagamento. Circa 420 milioni di sterline sono
+tornati agli azionisti.
+
+![L’esercizio di NEXT plc chiuso a gennaio 2026 su un foglio dattiloscritto: flusso di cassa operativo 1.233,6, capex 171,2, free cash flow 1.062,4 evidenziato in lime, utile 898,0, free cash flow ÷ utile 118%; accanto una cassetta portavalori e linguette per dividendi 286,5, riacquisti 131,4 e circa 420 restituiti agli azionisti](/blog/assets/images/next-plc-free-cash-flow-worked-example.webp)
+
+Una cosa da tenere a mente fin dall’inizio: **il free cash flow non è una voce dei
+bilanci IFRS.** Le società che lo comunicano lo definiscono da sé, come *indicatore
+alternativo di performance*. Questo workspace applica a tutte la semplice formula
+qui sopra, così si possono confrontare, e tratta come una domanda a parte che cosa
+le società chiamano free cash flow (più avanti).
+
+## Da dove vengono le cifre
+
+Per gli esercizi iniziati dal 1° gennaio 2021 in poi, gli emittenti con titoli su
+un mercato regolamentato del Regno Unito pubblicano la relazione finanziaria
+annuale nel formato elettronico unico europeo, l’ESEF (regola FCA DTR 4.1.14). La
+relazione è una pagina web (XHTML) in cui ogni cifra dei prospetti principali porta
+un tag della tassonomia IFRS: il flusso di cassa operativo è
+`ifrs-full:CashFlowsFromUsedInOperatingActivities` in ogni relazione, chiunque
+abbia disegnato la pagina.
+
+![Il disegno di una pagina di relazione annuale con tre cifre cerchiate in lime e sotto i nomi dei loro elementi IFRS, accanto alla stampa di un vecchio archivio e a quella di un deposito di schede perforate](/blog/assets/images/esef-tagged-annual-report-ifrs-elements.webp)
+
+**XBRL International**, l’organizzazione non profit che sta dietro allo standard
+XBRL, raccoglie queste relazioni su [filings.xbrl.org](https://filings.xbrl.org/).
+Per ogni deposito offre un visualizzatore Inline XBRL, tutte le cifre taggate in
+formato xBRL-JSON, il pacchetto della relazione così come è stato depositato e i
+messaggi del validatore. Per usare le sue parole, al momento non ci sono
+«restrizioni sui modi in cui i dati possono essere usati», e «l’archivio non è
+completo». I depositi arrivano dai meccanismi di raccolta nazionali, a volte molto
+dopo l’invio originale.
+
+![L’indice di filings.xbrl.org filtrato per il paese GB, in un browser](/blog/assets/images/filings-xbrl-org-gb-filings-index.webp)
+
+Ecco perché lo leggiamo:
+
+- **Le cifre sono della società**, taggate dalla società, non indovinate da uno
+  scraper a partire da un PDF.
+- **I tag combaciano** tra società e tra anni: gli esercizi si possono affiancare
+  senza una tabella di mappatura per ogni società.
+- **Chiunque può verificarle** sulla stessa pagina che leggiamo noi, cifra per
+  cifra.
+- **Non servono né chiavi né account.** L’API JSON:API su
+  `filings.xbrl.org/api/filings` elenca 500 depositi per richiesta.
+
+## Chi c’è dentro
+
+Una società entra se ha **almeno tre periodi di rendicontazione nell’indice** e **un
+deposito presentato quest’anno**: uno storico, e ancora attuale. A quel punto si
+leggono tutti i suoi depositi, per quanto vecchi, per alcune fino al 2020.
+
+Una sorpresa lungo la strada: **nell’indice «GB» vuol dire depositato presso
+l’autorità britannica, non britannico.** L’elenco della FCA comprende ogni emittente
+con titoli a Londra: gruppi kazaki, russi, coreani, giapponesi, di Hong Kong e delle
+Bermuda, i gruppi irlandesi e un rivenditore britannico con sede legale in
+Lussemburgo. Delle 444 società che rispettavano la regola, **59 indicano nei propri
+depositi una sede o un paese di costituzione fuori dal Regno Unito**, e sono state
+escluse. Un primo filtro ingenuo aveva scartato anche una sessantina di società
+britanniche, perché le relazioni convertite da PDF scrivono il luogo come
+«En gl an d & Wal es»; ora, quando si legge il luogo, gli spazi vengono ignorati.
+
+Restano **385 società britanniche e 1.823 depositi** con periodi chiusi tra il 2020 e
+il 2026, più **12 relazioni annuali in versione stampata** (2.890 pagine) dei
+maggiori gruppi britannici non finanziari, lette pagina per pagina.
+
+![Una scheda con la regola (tre o più periodi di rendicontazione, un deposito quest’anno), una pila di raccoglitori e una stampa del Tower Bridge nella nebbia con la didascalia 385 società britanniche; accanto: 385 società britanniche, 1.823 depositi, 12 relazioni annuali stampate](/blog/assets/images/uk-cash-flow-selection-385-british-companies.webp)
+
+## Il workspace: tre sorgenti e il loro lineage
+
+In Classifyre tutto questo è un solo workspace con tre sorgenti, ognuna un piccolo
+notebook Python:
+
+| Sorgente | Un record per | Che cosa legge |
+| --- | --- | --- |
+| **UK ESEF filings** | deposito | l’indice, dal più recente; lo xBRL-JSON di ogni deposito (rendiconto finanziario, conto economico, stato patrimoniale, anno corrente e anno di confronto) e i suoi messaggi di validazione |
+| **UK company profiles** | società, più un benchmark per esercizio | dati calcolati dai depositi: gli anni di una società affiancati, convertiti in sterline ai cambi incrociati della BCE; un benchmark contiene le mediane di tutte le società in un anno |
+| **UK annual reports** | relazione stampata | i dodici maggiori gruppi britannici non finanziari per fatturato, divisi in pagine perché un rilevamento possa indicarne una |
+
+La prima sorgente controlla l’indice secondo una pianificazione: la prossima
+relazione di una società si aggiunge quindi da sola, e una società che deposita la
+prima relazione di un nuovo anno entra nel workspace.
+
+I connettori **dichiarano anche il lineage**: un profilo indica i depositi da cui è
+stato calcolato, un benchmark indica i profili dietro le sue mediane, un deposito
+indica la relazione stampata da cui è stato letto. Apri il profilo di NEXT: i suoi
+cinque depositi annuali e tutti i benchmark in cui è confluito sono a un clic.
+
+![Il grafo del lineage del profilo di NEXT plc nella pagina dell’asset in Classifyre: i depositi annuali che lo alimentano e i benchmark annuali che alimenta](/blog/assets/images/classifyre-lineage-company-profile-filings-benchmarks.webp)
+
+## Il vocabolario: glossario ed entità
+
+I record contengono cifre. Una domanda ha bisogno di parole, e le parole vivono nel
+glossario: **84 concetti in sei gruppi** (free cash flow, cifre IFRS, data quality,
+settori, tendenze pluriennali, tipi di record), ognuno definito in una frase. Una
+*cash machine*, per esempio, è «free cash flow positivo per due anni di fila, almeno
+il 10% del fatturato e almeno l’80% dell’utile: l’utile arriva come cassa».
+
+Ogni tipo di rilevamento che un rilevatore può produrre è **associato** a uno di
+questi concetti. Il rilevatore dice `cash_machine`; il glossario sa che cosa
+significa e che rientra in *free cash flow solido*. È questa associazione che
+permette di formulare una domanda permanente con le parole invece che con le chiavi
+dei rilevatori.
+
+![Il concetto Cash machine nel glossario di Classifyre: 81 asset, 81 rilevamenti, l’associazione all’output cash_machine del rilevatore](/blog/assets/images/classifyre-glossary-cash-machine-binding.webp)
+
+Nello stesso glossario ci sono anche le società, come **entità**: sono 385,
+dichiarate dalla sorgente dei profili. Un piccolo rilevatore a pattern trova il
+Legal Entity Identifier (LEI) di ogni società in ogni record: depositi, profilo e
+relazione stampata finiscono così sulla stessa pagina dell’entità.
+
+## Chi legge: regole, un modello decisionale, un modello linguistico
+
+A leggere i record sono dieci rilevatori. **Per lo più sono semplici regole Python**
+che chiunque può leggere: il rendiconto finanziario torna? Qual è il free cash flow?
+Che cosa mostrano insieme da tre a sei anni? Dove si colloca una società nel
+suo settore? Per sottrarre un numero da un altro non serve un modello.
+
+Due domande invece lo richiedono, e solo lì il workspace ne usa uno.
+
+### Un modello decisionale per il settore
+
+Un margine di free cash flow dice poco senza termini di paragone: una società di
+software e una società idrica non vanno misurate con lo stesso metro. **Nessun tag
+ESEF dice in che settore opera una società.** Quello che ogni società fornisce, nel
+suo deposito, è una descrizione delle attività principali con parole proprie.
+
+Così un **modello decisionale** legge quel testo e sceglie uno di undici settori, e
+dice anche se la società è un istituto finanziario. Un modello decisionale non è un
+chatbot: riceve la domanda e le opzioni, ognuna con una descrizione, e restituisce
+una probabilità per ogni opzione, nessun testo. Qui è Decider di Perplexity
+(`pplx-decider-v1.2`), usato tramite OpenRouter. (Di
+[che cosa sono i modelli decisionali](/it/blog/articles/decision-models-system-one-explained/)
+abbiamo scritto a parte.)
+
+Per Rio Tinto, che nel deposito descrive la propria attività come «finding, mining,
+and processing mineral resources» (cercare, estrarre e lavorare risorse minerarie),
+la risposta è stata *materiali* al 99,6%. Una regola Python colloca poi il margine di
+free cash flow di ogni società nel suo settore: quarto superiore, quarto inferiore,
+oppure capex molto sopra la media del settore.
+
+![Su un tavolo: la stampa di un ufficio di smistamento con le caselle, la descrizione che Rio Tinto dà della propria attività con evidenziate le parole finding, mining e processing mineral resources, e la probabilità assegnata dal modello decisionale a ciascuno degli undici settori, materiali 99,6](/blog/assets/images/decision-model-industry-probabilities-rio-tinto.webp)
+
+### Un modello linguistico per ciò che le società chiamano free cash flow
+
+Che cosa intenda una società per free cash flow si trova nel **testo** della
+relazione, non nei tag, e le relazioni stampate arrivano fino a 396 pagine (quella
+di BP). Un **modello linguistico**, GLM 5.3 Flash, legge solo le pagine che usano
+l’espressione: a decidere quali è un pattern sul rilevatore (`content_pattern`), in
+diciotto lingue. È risultata circa **una pagina su venti** (142 su 2.890).
+
+Di ogni pagina annota la cifra, il numero di pagina, le parole usate e la
+definizione, e se vengono dedotti leasing, interessi e acquisizioni. Unilever, pagina
+46: «cash flow from operating activities, less income taxes paid, net capital
+expenditure and net interest payments» (flusso di cassa operativo, meno imposte
+pagate, capex netti e interessi netti pagati). Una regola Python confronta poi la
+cifra dichiarata con il flusso di cassa operativo meno capex, calcolato dai tag della
+stessa relazione.
+
+![Una relazione voluminosa accanto a una griglia di centoventi piccole pagine, sei cerchiate in lime e le altre attenuate, con sopra una lente d’ingrandimento e le etichette GLM 5.3 Flash e «solo le pagine che usano l’espressione, circa 1 su 20»](/blog/assets/images/llm-reads-free-cash-flow-pages-one-in-twenty.webp)
+
+## Domande che restano aperte
+
+I rilevamenti sono risposte. Un’indagine ha bisogno di **domande che restano
+aperte**: il workspace ne contiene trenta sotto forma di *monitoraggi*, ognuna
+formulata con i concetti del glossario. *Quali società sono cash machine? Chi guida il
+proprio settore per free cash flow? Di chi non torna il rendiconto finanziario?*
+
+Su queste domande poggiano **otto casi**, ognuno con una sola domanda e una propria
+scrivania:
+
+| Caso | Chiede |
+| --- | --- |
+| Cash machine | Chi trasforma l’utile in cassa, anno dopo anno? |
+| Compounder | Chi ha aumentato capitale e cassa ogni anno? |
+| Distribuire ciò che non si è guadagnato | Chi ha restituito più di quanto ha generato, prendendo in prestito la differenza? |
+| Crescita che costa cassa | Di chi la crescita divora la cassa? Chi è in un ciclo di investimenti? |
+| Utile senza cassa | Di chi gli utili non arrivano mai sotto forma di soldi? |
+| Numeri che non tornano | Quanto sono affidabili le relazioni annuali digitali britanniche? |
+| Che cosa le società chiamano free cash flow | Quanto dista la cifra di una società dalla formula? |
+| La ricerca sa trovare il numero? | Le relazioni taggate possono fare da riferimento per valutare una ricerca? |
+
+Un caso **tira dentro le nuove risposte** appena le scansioni le producono, e lascia
+andare una società quando la relazione successiva non sostiene più il rilevamento.
+Ogni caso formula anche due o tre **ipotesi**, affermazioni che suonano giuste,
+scritte prima di essere messe alla prova. Il workspace le conta una per una sui dati,
+scrive il conteggio in una nota datata sull’ipotesi, collega alcuni rilevamenti a
+favore e contro, e le assegna un esito. Su 23 ipotesi, 12 sono risultate sostenute dai dati, **9
+confutate** e 2 inconcludenti. Le più interessanti sono quelle confutate.
+
+![La lavagna del caso Cash machines in Classifyre: l’ipotesi «Le cash machine trattengono la maggior parte della loro cassa» con il timbro SUPPORTED, i fili verso i rilevamenti cash_machine di sei società e la nota datata: 69 cash machine hanno pagato dividendi; la mediana ha distribuito il 35% del free cash flow](/blog/assets/images/classifyre-case-board-cash-machines-hypothesis.webp)
+
+## Che cosa hanno fatto 385 società con la loro cassa
+
+Tutte le cifre sono i conteggi delle ipotesi al 21 ottobre 2026, sulle società non
+finanziarie.
+
+**Metà è costante.** Su 231 società con quattro o più anni, **117 (51%) non hanno mai
+avuto un anno di free cash flow negativo**. *(La maggior parte delle società
+britanniche genera cassa ogni anno: sostenuta.)*
+
+**L’utile cresce a ritmo composto più spesso della cassa, ma non di molto.** Su 232
+società con tre o più anni, 61 hanno aumentato l’utile di almeno il 10% l’anno; **44
+hanno aumentato altrettanto il free cash flow, positivo in ogni anno.** Il luogo
+comune dice «molto più spesso». *(Confutata.)*
+
+**I veri compounder sono rari e si pagano la crescita da soli.** Dodici società hanno
+aumentato il patrimonio netto del 10% o più ogni anno, **tra cui Greggs, NEXT e Halma;
+undici su dodici lo hanno fatto senza indebitarsi** e senza distribuire più di quanto
+generavano. *(I compounder crescono con la propria cassa, non con il debito:
+sostenuta.)*
+
+![Una scheda dattiloscritta: patrimonio netto in crescita del 10% o più ogni anno, 12 società, 11 autofinanziate, tra cui Greggs, NEXT e Halma, accanto alla stampa di uno studio tecnico; l’ipotesi «I compounder crescono con la propria cassa, non con il debito» con il timbro SUPPORTED](/blog/assets/images/uk-capital-compounders-greggs-next-halma.webp)
+
+**Le cash machine trattengono la maggior parte di ciò che producono.** Tra le 69 cash
+machine che hanno pagato dividendi, la mediana ha distribuito il **35% del free cash
+flow**. *(Sostenuta.)*
+
+**Distribuire più di quanto l’azienda genera, mentre il debito sale, è l’eccezione.** Su
+169 società che hanno pagato dividendi in tre o più anni, **18 (11%)** hanno
+distribuito, tra dividendi e buyback, più di quanto hanno generato nel periodo mentre
+il debito netto saliva. *(Una società britannica su dieci, tra quelle che pagano
+dividendi, si indebita per farlo: sostenuta.)* E il sospettato di sempre non
+c’entra: dove le distribuzioni superano la cassa, **la parte maggiore sono i
+dividendi, non i buyback, in 18 casi su 21.** *(Ad aprire il divario sono i buyback,
+non i dividendi: confutata.)* In un singolo anno succede più spesso: 32 società su 213
+hanno pagato dividendi superiori al free cash flow di quell’anno (15%).
+
+![Una scheda dattiloscritta: 18 società su 169 hanno distribuito più di quanto hanno generato mentre il debito netto saliva, accanto a una stampa di monete da una sterlina; due ipotesi, «Una società britannica su dieci si indebita per pagare i dividendi» con il timbro SUPPORTED e «Ad aprire il divario sono i buyback, non i dividendi» con il timbro REFUTED](/blog/assets/images/uk-dividends-beyond-free-cash-flow-18-of-169.webp)
+
+**Una crescita rapida che brucia cassa non è una fase di investimento.** Otto società
+hanno aumentato il fatturato del 10% o più l’anno bruciando cassa nel periodo;
+**nessuna aveva aumentato la quota di capex**, e cinque su otto hanno fatto salire il
+debito netto di almeno la metà. *(Trainata dagli investimenti: confutata. Pagata con il
+debito: sostenuta.)*
+
+**L’IFRS 16 nasconde meno di quanto si creda.** Dal 2019 gran parte degli affitti è un
+flusso di cassa da attività di finanziamento, fuori dalla formula abituale. Su 191
+società con free cash flow positivo che taggano i pagamenti per leasing, solo **8
+(4%)** vanno in negativo se si deducono quei pagamenti. *(L’IFRS 16 nasconde chi brucia
+cassa: confutata.)*
+
+**Conta dove vengono esposti gli interessi.** Lo IAS 7 consente di esporre gli interessi
+pagati tra i flussi operativi o tra quelli di finanziamento. 102 società su 385 li
+espongono nel finanziamento; per 50 valgono almeno un decimo del free cash flow, e **8
+cash machine scenderebbero sotto il margine del 10%** se li esponessero come le loro
+concorrenti.
+
+**I settori con pochi beni strumentali trattengono una parte maggiore del fatturato.** Il
+margine mediano di free cash flow di tecnologia, sanità e beni di consumo primari è
+dell’**11,5%**, contro il **7,7%** di utility, energia, materiali e telecomunicazioni.
+*(Sostenuta.)*
+
+I maggiori free cash flow dell’ultimo esercizio: Shell (16,65 miliardi di £), BP (8,55
+miliardi di £), AstraZeneca (6,58 miliardi di £), Vodafone (6,03 miliardi di £),
+Unilever (5,79 miliardi di £).
+
+## Che cosa le società chiamano free cash flow
+
+Dieci delle dodici relazioni stampate riportano un proprio free cash flow. Saltano
+all’occhio due cose.
+
+- **Di solito è più severo della formula.** Per 8 su 10 la cifra della società è più
+  bassa del flusso di cassa operativo meno capex calcolato dai tag della stessa
+  relazione: le società britanniche deducono anche interessi, imposte, leasing o
+  investimenti. Per BP e Rio Tinto è più alta. *(Il free cash flow dichiarato dalle
+  società è di solito più alto della formula: confutata.)*
+- **Si presenta con un aggettivo.** Sei su dieci precisano il nome: il free cash flow
+  *adjusted* e *modified* di BP, quello *underlying* di Compass, *retail* di
+  Sainsbury’s, il *free cash flow from operations* di M&S, quello *adjusted* di
+  Vodafone. Già il nome ti dice che è una misura tutta loro.
+
+I «free cash flow» di due società, insomma, sono di rado lo stesso numero. Per questo
+il workspace calcola una sola formula per tutte e tiene accanto le cifre delle
+società, con le loro definizioni.
+
+## Quanto sono affidabili le relazioni digitali?
+
+I tag sono della società stessa, e questo ha pro e contro.
+
+- **Quattro relazioni annuali su cinque** di società non finanziarie taggano flusso di
+  cassa operativo e capex con elementi IFRS standard (1.219 su 1.520); per altre 57 il
+  free cash flow si legge solo attraverso l’elemento capex creato dalla società.
+- **Il 7% dei depositi** (131 su 1.823) ha cifre taggate che si contraddicono: un
+  rendiconto finanziario che non torna, una cifra con due valori, prospetti in
+  disaccordo, un pagamento con il segno invertito, un deposito indicizzato per un anno
+  che ne contiene un altro. La quota è stabile, non in calo: 4%, 9%, 8%, 6%, 8% dal
+  2021 al 2025.
+- **Taggare i capex con un elemento proprio è un’abitudine**, non un problema di
+  rodaggio: il 13% dei depositi nel 2021, tra il 16 e il 17% ogni anno dal 2023. Un
+  filtro che legge solo i tag standard non vede quegli investimenti e sovrastima il
+  free cash flow. Diageo tagga i capex come
+  `PurchaseOfPropertyPlantAndEquipmentAndComputerSoftware`; RELX, Unilever, Diageo e
+  Tesco taggano i buyback con elementi propri. Senza leggerli, il caso sulle
+  distribuzioni si perderebbe la maggior parte dei buyback del FTSE.
+
+## La ricerca sa trovare il numero?
+
+Ogni cifra taggata è una risposta verificata, stampata su una pagina nota: le dodici
+relazioni stampate diventano così un test gratuito per la ricerca nei documenti. Alla
+ricerca del workspace abbiamo fatto 201 domande ricavate dai tag
+(`text-embedding-3-small`, 2.890 pagine):
+
+| Domanda | Relazione giusta al primo posto | Passaggio sulla pagina che stampa la cifra |
+| --- | ---: | ---: |
+| In parole semplici («il flusso di cassa operativo di BP per il 2025») | 97–100% | 23% |
+| Con le parole del prospetto | 91–100% | 29% |
+| Solo la cifra («quale pagina mostra 24.483?»), solo per significato | 10% | 1,6% |
+| Solo la cifra, ricerca ibrida (significato e parole) | 24% | **48%** |
+
+La ricerca per significato trova quasi sempre la relazione giusta (il merito è del
+nome della società), ma preferisce la nota che *commenta* una cifra al prospetto che la
+*stampa*. E gli embedding non leggono le cifre: un numero da solo trovava la propria
+pagina nell’1,6% dei casi, finché la ricerca ibrida non ha imparato a confrontare le
+parole dei passaggi, cifre comprese.
+
+## Che cosa non ti dice
+
+- **Qui il free cash flow è la formula da manuale.** Per una certa società può essere più
+  adatta la sua misura.
+- **Banche, assicurazioni, fondi di investimento quotati, società immobiliari e bilanci
+  della sola capogruppo non vengono giudicati**, in base ai loro tag, alla quota di
+  investimenti immobiliari o al settore letto dal modello.
+- **Il settore è una lettura del modello,** e un modello può sbagliare.
+- **I capex di un elemento proprio della società sono riconosciuti dal nome**;
+  l’ancoraggio richiesto dall’ESEF non c’è nello xBRL-JSON.
+- **«Tre anni» significa tre periodi di rendicontazione nell’indice**, dove i depositi
+  britannici arrivano solo al 2020/21.
+- **Un gruppo e la sua controllata che deposita possono esserci entrambi** (Rolls-Royce
+  Holdings e Rolls-Royce plc, BT Group e British Telecommunications). Le mediane si
+  spostano appena.
+- **Gli importi sono nella valuta della società**, con accanto le sterline ai cambi BCE.
+
+E soprattutto: **un rilevamento è una domanda da fare su una società, non un verdetto
+su di essa.**
+
+![Un foglio dattiloscritto intitolato «What this does not tell you» che elenca i limiti e si chiude con «Un rilevamento è una domanda, non un verdetto», evidenziato in lime](/blog/assets/images/free-cash-flow-limits-question-not-verdict.webp)
+
+## Aprilo di persona
+
+Il workspace è disponibile su richiesta: scrivi a
+[contact@classifyre.com](mailto:contact@classifyre.com) e ti daremo accesso.
+Una volta dentro:
+
+1. Apri il caso **Cash machines** e clicca su un’ipotesi: le sue evidenze si
+   illuminano e la nota datata dice come è stata contata.
+2. Apri **NEXT PLC** tra le entità e segui il suo lineage fino ai depositi.
+3. Apri il rilevatore **Industry from the company's own words** (il settore dalle
+   parole della società) e leggi le undici opzioni tra cui sceglie il modello.
+
+## Fonti
+
+- XBRL International, [filings.xbrl.org](https://filings.xbrl.org/) e
+  [la pagina di presentazione](https://filings.xbrl.org/about.html), lette il 21
+  ottobre 2026.
+- Financial Reporting Council, [UK Structured Reporting Resources](https://www.frc.org.uk/documents/2622/UK_Structured_reporting_Resources.pdf)
+  (DTR 4.1.14).
+- Herbert Smith Freehills, [Delay to implementation of European Single
+  Electronic Format for annual reports](https://www.hsfkramer.com/notes/corporate/2020-11/delay-to-implementation-of-european-single-electronic-format-for-annual-reports),
+  novembre 2020 (FCA PS20/14).
+- ESMA, Orientamenti sugli indicatori alternativi di performance (2015).
+- IAS 7 *Rendiconto finanziario* e IFRS 16 *Leasing*.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/britains-free-cash-flow"
+  heading="Altri casi"
+  locale="it"
+/>

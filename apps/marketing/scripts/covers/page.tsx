@@ -2,7 +2,11 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { BoxGeometry } from "three";
 
-import { FLOOR, openFactory } from "@site/src/components/poster/factory";
+import {
+  FLOOR,
+  LETTERS,
+  openFactory,
+} from "@site/src/components/poster/factory";
 import { BrandMark } from "@site/src/components/poster/brand-mark";
 import { logoOf } from "@site/src/components/poster/logo-image";
 import type { Hall } from "@site/src/components/poster/machine";
@@ -54,8 +58,8 @@ async function show() {
     Array.from(hidden.children).map((holder) => logoOf(holder, ink)),
   );
   await Promise.all([
-    document.fonts.load('100px "League Gothic"'),
-    document.fonts.load('600 40px "IBM Plex Sans"'),
+    document.fonts.load('100px "League Gothic"', LETTERS),
+    document.fonts.load('600 40px "IBM Plex Sans"', LETTERS),
   ]);
   const canvas = document.querySelector("canvas")!;
   const hall: Hall = await openFactory(canvas);

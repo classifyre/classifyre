@@ -3,6 +3,7 @@ import en from "./en.json";
 import es from "./es.json";
 import fr from "./fr.json";
 import it from "./it.json";
+import pl from "./pl.json";
 import sv from "./sv.json";
 import { translate, type Translations } from "./index";
 import type { Locale } from "@/lib/locale-detection";
@@ -19,6 +20,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
   it,
   fr,
   sv,
+  pl,
 };
 
 /**

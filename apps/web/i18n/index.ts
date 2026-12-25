@@ -19,6 +19,7 @@ const LOADERS: Record<
   ITALIAN: () => import("./it.json"),
   FRENCH: () => import("./fr.json"),
   SWEDISH: () => import("./sv.json"),
+  POLISH: () => import("./pl.json"),
 };
 
 const loaded = new Map<string, Translations>([["ENGLISH", enTranslations]]);

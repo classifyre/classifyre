@@ -61,7 +61,7 @@ fi
   -s adminEventsEnabled=true \
   -s adminEventsDetailsEnabled=true \
   -s internationalizationEnabled=true \
-  -s 'supportedLocales=["en","de","es","it","fr","sv"]' \
+  -s 'supportedLocales=["en","de","es","it","fr","sv","pl"]' \
   -s defaultLocale=en
 # The languages are the web app's (apps/web/lib/locale-detection.ts LOCALES):
 # the sign-in pages follow the browser, or the app's language the web passes

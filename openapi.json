@@ -24811,7 +24811,8 @@
               "SPANISH",
               "ITALIAN",
               "FRENCH",
-              "SWEDISH"
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -24885,7 +24886,8 @@
               "SPANISH",
               "ITALIAN",
               "FRENCH",
-              "SWEDISH"
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -24932,7 +24934,8 @@
               "SPANISH",
               "ITALIAN",
               "FRENCH",
-              "SWEDISH"
+              "SWEDISH",
+              "POLISH"
             ],
             "example": "ENGLISH"
           },
@@ -34784,7 +34787,8 @@
               "es",
               "it",
               "fr",
-              "sv"
+              "sv",
+              "pl"
             ],
             "type": "array",
             "items": {

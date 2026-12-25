@@ -80,7 +80,8 @@ export const UpdateInstanceSettingsDtoLanguageEnum = {
     Spanish: 'SPANISH',
     Italian: 'ITALIAN',
     French: 'FRENCH',
-    Swedish: 'SWEDISH'
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type UpdateInstanceSettingsDtoLanguageEnum = typeof UpdateInstanceSettingsDtoLanguageEnum[keyof typeof UpdateInstanceSettingsDtoLanguageEnum];
 

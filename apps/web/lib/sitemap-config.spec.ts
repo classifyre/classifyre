@@ -130,6 +130,7 @@ describe("sitemap-config", () => {
         { hreflang: "it", href: `${base}/it/acme/findings/` },
         { hreflang: "fr", href: `${base}/fr/acme/findings/` },
         { hreflang: "sv", href: `${base}/sv/acme/findings/` },
+        { hreflang: "pl", href: `${base}/pl/acme/findings/` },
         { hreflang: "x-default", href: `${base}/acme/findings/` },
       ]);
       expect(entityAlternates(base, "acme", "case", "c1")).toEqual([
@@ -139,6 +140,7 @@ describe("sitemap-config", () => {
         { hreflang: "it", href: `${base}/it/acme/cases/c1/` },
         { hreflang: "fr", href: `${base}/fr/acme/cases/c1/` },
         { hreflang: "sv", href: `${base}/sv/acme/cases/c1/` },
+        { hreflang: "pl", href: `${base}/pl/acme/cases/c1/` },
         { hreflang: "x-default", href: `${base}/acme/cases/c1/` },
       ]);
     });

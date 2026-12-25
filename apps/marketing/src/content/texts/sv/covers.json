@@ -1,1 +1,220 @@
-{}
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Förnyelser",
+      "1": "i riskzonen"
+    },
+    "days": "90 DAGAR"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Ja. Ja.",
+      "1": "Fråga först."
+    },
+    "orders": "Ordrar",
+    "deliveries": "Leveranser",
+    "accounts": "Bankkonton",
+    "until": "t.o.m. 31 mars",
+    "ask": "en människa avgör"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Tre",
+      "1": "länder,",
+      "2": "en summa"
+    },
+    "countries": {
+      "0": "Österrike",
+      "1": "Tyskland",
+      "2": "UK"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Rader",
+      "1": "live,",
+      "2": "inte filer"
+    },
+    "columns": {
+      "0": "Leverans",
+      "1": "Kund",
+      "2": "Stad"
+    },
+    "notice": "Bara dina rader, t.o.m. 31 mars",
+    "ended": "Åtkomsten har upphört"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Det här får",
+      "1": "AI läsa"
+    },
+    "rows": {
+      "0": {
+        "0": "Ärende"
+      },
+      "1": {
+        "0": "Kund",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "E-post",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "AT61 1904 3002"
+      },
+      "4": {
+        "0": "Problem",
+        "1": "Paket borta"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Ett",
+      "1": "uttag",
+      "2": "för alla"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "Vart",
+      "1": "har den",
+      "2": "spritts?"
+    },
+    "files": {
+      "0": "Kunder",
+      "1": "Offert",
+      "2": "Kopia 2",
+      "3": "Anteckningar",
+      "4": "Plan",
+      "5": "Export",
+      "6": "Foton",
+      "7": "Gammal lista",
+      "8": "Budget",
+      "9": "Meny",
+      "10": "Logotyp",
+      "11": "Protokoll"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "HR-rapporter.",
+      "1": "Inga namn."
+    },
+    "teams": {
+      "0": "Butiker",
+      "1": "IT",
+      "2": "Kontor",
+      "3": "Försäljning"
+    },
+    "salary": "Lön"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "Vem faller",
+      "1": "härnäst?"
+    },
+    "checked": "Kontrollerad"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Alla",
+      "1": "format,",
+      "2": "en regel"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 filtyper.",
+      "1": "En skanning."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Data med",
+      "1": "etikett"
+    },
+    "product": "Ordrar",
+    "sides": {
+      "0": {
+        "title": "Kontrakt",
+        "rows": {
+          "0": {
+            "key": "Ägare",
+            "value": "Försäljning"
+          },
+          "1": {
+            "key": "Version",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Uppdateras",
+            "value": "dagligen"
+          },
+          "3": {
+            "key": "Status",
+            "value": "OK"
+          }
+        }
+      },
+      "1": {
+        "title": "Innehåll",
+        "rows": {
+          "0": {
+            "key": "kund",
+            "value": "hashad"
+          },
+          "1": {
+            "key": "epost",
+            "value": "maskerad"
+          },
+          "2": {
+            "key": "summa",
+            "value": "klartext"
+          }
+        }
+      },
+      "2": {
+        "title": "Åtkomst",
+        "rows": {
+          "0": {
+            "key": "Ekonomi",
+            "value": "t.o.m. juni"
+          },
+          "1": {
+            "key": "Kundtjänst",
+            "value": "bara UK"
+          },
+          "2": {
+            "key": "AI",
+            "value": "maskerat"
+          }
+        }
+      },
+      "3": {
+        "title": "Anslut med",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "ja"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "ja"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "ja"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "ja"
+          }
+        }
+      }
+    },
+    "checked": "Kontrollerad"
+  }
+}

@@ -1,1 +1,436 @@
-{}
+{
+  "accessDemo": {
+    "title": "crm.customers · Gobierno del dato · Acceso",
+    "directory": "Grupos de Entra ID · sincronizados al iniciar sesión",
+    "head": {
+      "group": "Grupo",
+      "grant": "Permiso en esta tabla",
+      "sees": "Qué ve"
+    },
+    "rows": {
+      "0": {
+        "group": "Equipo de Valencia",
+        "people": "12 personas",
+        "grant": "Lector de datos · filas: city = Valencia",
+        "rows": "1140 de 4215 filas",
+        "columns": "enmascarado"
+      },
+      "1": {
+        "group": "Equipo de Bruselas",
+        "people": "9 personas",
+        "grant": "Lector de datos · filas: city = Bruselas",
+        "rows": "980 de 4215 filas",
+        "columns": "enmascarado"
+      },
+      "2": {
+        "group": "Control financiero",
+        "people": "4 personas",
+        "grant": "Lector de datos, sin enmascarar · hasta el 30 de junio",
+        "rows": "4215 de 4215 filas",
+        "columns": "en claro"
+      },
+      "3": {
+        "group": "Administración del espacio de trabajo",
+        "people": "2 personas",
+        "grant": "Lector de datos · filas: todas",
+        "rows": "4215 de 4215 filas",
+        "columns": "enmascarado"
+      }
+    },
+    "save": "Guardar acceso",
+    "saved": "Guardado",
+    "log": "09:02 · Alex Morgan (propietario) dio a Control financiero lectura en claro hasta el 30 de junio"
+  },
+  "agentsDemo": {
+    "governed": "Productos de datos gobernados",
+    "frameTitle": "Configuración · Agentes automatizados · Reglas activas del espacio de trabajo",
+    "tabs": {
+      "access": {
+        "label": "Aprobar o escalar"
+      },
+      "reuse": {
+        "label": "Reutilizar antes de crear"
+      },
+      "quality": {
+        "label": "Triaje de calidad y fuentes"
+      }
+    },
+    "access": {
+      "ruleStrip": "Agentes: Revisor de solicitudes de acceso y de consentimientos de productos de datos · Alcance: todo lo que gobierno · Propietaria: Clara Bauer",
+      "safe": {
+        "badge": "APROBACIÓN AUTOMÁTICA · 30 DÍAS",
+        "requester": "Lukas Weber · /bi-analysts",
+        "request": "data-reader (enmascarado) en shop.public.customers",
+        "reason": "«Panel mensual de retención por cohortes y regiones para el consejo del T4; me sirve con los datos personales enmascarados».",
+        "checks": {
+          "0": "email → personal · con hash en DuckDB",
+          "1": "name → restringido · oculto para analistas",
+          "2": "duración 30 días ≤ máximo de 90 días"
+        },
+        "sqlHead": "Resultado SQL en vivo como Lukas (aplicado por el motor):",
+        "sqlRows": {
+          "0": {
+            "2": "DE",
+            "3": "— oculto"
+          },
+          "1": {
+            "2": "DE",
+            "3": "— oculto"
+          }
+        },
+        "sqlCols": {
+          "0": "id",
+          "1": "email (con hash)",
+          "2": "country",
+          "3": "name"
+        },
+        "provenance": "Canal: Agente · Clara Bauer · mediante el Revisor de solicitudes de acceso"
+      },
+      "risky": {
+        "badge": "ESCALADO AL PROPIETARIO",
+        "requester": "Nina Keller · /finance",
+        "request": "data-reader-unmasked · 180 días en shop.public.customers",
+        "reason": "«Necesito los registros completos de clientes, sin tratar, para exportarlos a una hoja de cálculo».",
+        "checks": {
+          "0": "Pide datos personales sin enmascarar (> 90 días)",
+          "1": "La tabla tiene una columna restringida (name)",
+          "2": "Sin justificación de cumplimiento"
+        },
+        "reviewTitle": "Panel → Pendiente de ti · ALTA",
+        "reviewBody": "Queda PENDIENTE. Se recomienda rechazarla o pedir a Nina una solicitud enmascarada de 30 días.",
+        "actions": {
+          "0": "Aprobar",
+          "1": "Rechazar",
+          "2": "Descartar"
+        }
+      }
+    },
+    "reuse": {
+      "ruleStrip": "Agente: Triaje de propuestas de productos de datos · Buscar antes de crear",
+      "incomingLabel": "PRODUCTO DE DATOS PROPUESTO",
+      "incomingTitle": "Directorio de clientes de la UE y desglose por país para BI",
+      "incomingMeta": "Propuesto por Lukas Weber · Aún sin equipo",
+      "incomingCols": {
+        "0": "shop.public.customers.id",
+        "1": "email (enmascarado)",
+        "2": "country"
+      },
+      "scanLabel": "BUSCAR ANTES DE CREAR · list_data_products()",
+      "matchBadge": "COINCIDENCIA CERTIFICADA",
+      "matchName": "products.customers_eu.metrics",
+      "matchMeta": "Vista SQL en vivo sin copias · Mínimo heredado: email con hash · name excluido",
+      "matchAudience": "Ya compartido con /bi-analysts (data-reader)",
+      "outcomeTitle": "Duplicado evitado: se recomienda reutilizar",
+      "outcomeBody": "En lugar de crear la 6.ª copia de customers, el agente deja una nota en el panel del equipo: products.customers_eu.metrics ya cubre la propuesta.",
+      "auditStrip": "Canal: Agente · flag_for_human_review · 0 tablas duplicadas creadas"
+    },
+    "quality": {
+      "ruleStrip": "Agentes: Vigilante de la calidad del dato + Reparador de escaneos fallidos · 0 escrituras en las bases de datos de la fuente",
+      "odcsLabel": "INCUMPLIMIENTO DE CALIDAD ODCS · 1 CONSULTA",
+      "odcsTitle": "El código de país debe ser AT (eu_country_only_at)",
+      "odcsStat": "4389 filas no válidas · umbral 0 · gravedad ALTA",
+      "lineageLabel": "IMPACTO EN DERIVADOS · list_data_product_uses()",
+      "impacted": "products.customers_eu.metrics",
+      "impactedNote": "Lee shop.public.customers sin filtrar · marcado como degradado en el informe de revisión",
+      "reviewLabel": "Panel → Pendiente de ti · Recomendación reversible",
+      "reviewBody": "El escaneo de origen terminó sin errores: ha cambiado el contenido de los datos, no ha caído el pipeline. Revisa el contrato de país o bloquea la entrada del producto de datos. Ninguna tabla de la fuente modificada.",
+      "scanLabel": "REPARADOR DE ESCANEOS FALLIDOS · scan.failed",
+      "scanSteps": {
+        "0": "1. Leyó los logs de la ejecución: Lab · Broken ERP agotó el tiempo de espera en el puerto 5439",
+        "1": "2. Corrigió la configuración de la fuente en Classifyre: puerto 5439 → 5432",
+        "2": "3. test_source_connection: OK → escaneo de recuperación en cola"
+      },
+      "boundaryBadge": "LÍMITE ESTRICTO · NUNCA ESCRIBE EN LAS BASES DE DATOS DE LA FUENTE"
+    }
+  },
+  "biDemo": {
+    "tableHead": {
+      "0": "Correo",
+      "1": "IBAN",
+      "2": "Total"
+    },
+    "title": "Gateway de productos de datos · Power BI e IA por MCP",
+    "fields": {
+      "0": {
+        "0": "Nombre",
+        "1": "Power BI · Ingresos"
+      },
+      "1": {
+        "0": "Producto",
+        "1": "products.customer_revenue.main"
+      },
+      "2": {
+        "0": "Caduca",
+        "1": "en 90 días"
+      }
+    },
+    "create": "Crear conexión",
+    "created": "Creada",
+    "string": "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+    "report": "Ingresos por cliente v1.0.0 · Certificado · Lena (BI de la UE · enmascarado)",
+    "mcpLabel": "Claude / ChatGPT · MCP",
+    "mcpStatus": "En buen estado · Certificado · Contrato de contexto incluido · mismas máscaras",
+    "log": "09:14 · Lena leyó products.customer_revenue.main con Power BI y MCP"
+  },
+  "crmDemo": {
+    "title": "Consultar datos · Salesforce en vivo",
+    "run": "Ejecutar",
+    "readers": {
+      "0": {
+        "who": "Nora · operaciones de ingresos",
+        "sees": "Todas las regiones · datos personales enmascarados"
+      },
+      "1": {
+        "who": "Caleb · ejecutivo de cuentas",
+        "sees": "Solo West · sin enmascarar"
+      }
+    },
+    "head": {
+      "0": "Empresa",
+      "1": "Correo",
+      "2": "Teléfono",
+      "3": "Región"
+    },
+    "log": "Registrado · Nora y Caleb leyeron contact y account · SQL"
+  },
+  "discoverDemo": {
+    "what": {
+      "0": "IBAN",
+      "1": "Clave de acceso de AWS",
+      "2": "N.º de identidad",
+      "3": "Correo"
+    },
+    "why": {
+      "0": "Suma de control válida en 4211 de 4215 filas",
+      "1": "Clave y secreto en la misma página",
+      "2": "Dígito de control válido, columna llamada national_id",
+      "3": "Direcciones en texto libre, 312 tickets"
+    },
+    "title": "Escaneo · 3 fuentes",
+    "scanning": "Escaneando",
+    "done": "Escaneado",
+    "findings": "Hallazgos, por importancia",
+    "classified": "crm.customers.iban clasificada como personal · enmascarada desde la próxima consulta"
+  },
+  "governDemo": {
+    "title": "crm.customers · Gobierno del dato",
+    "status": {
+      "ungoverned": "Sin gobernar",
+      "draft": "Borrador",
+      "certified": "Certificado"
+    },
+    "done": "{{n}} de 5 completados",
+    "ownership": "Responsables",
+    "assign": "Asignar",
+    "nobody": "Nadie todavía.",
+    "roles": {
+      "0": {
+        "role": "Propietario",
+        "who": "Finanzas",
+        "query": "Fin"
+      },
+      "1": {
+        "role": "Data steward",
+        "who": "Oficina del dato",
+        "query": "Ofi"
+      },
+      "2": {
+        "role": "Custodio",
+        "who": "Plataforma de TI",
+        "query": "Pla"
+      }
+    },
+    "group": "Grupo",
+    "columns": "Columnas",
+    "columnHeads": {
+      "0": "Columna",
+      "1": "Clasificación",
+      "2": "Acceso"
+    },
+    "columnRows": {
+      "0": {
+        "name": "iban",
+        "cls": "Datos personales",
+        "from": "Según la clasificación",
+        "to": "Enmascarada · últimos cuatro"
+      },
+      "1": {
+        "name": "email",
+        "cls": "Datos personales",
+        "from": "Según la clasificación",
+        "to": "Enmascarada · con hash"
+      },
+      "2": {
+        "name": "api_token",
+        "cls": "Secreto",
+        "from": "Según la clasificación",
+        "to": "Oculta"
+      }
+    },
+    "reviewed": "Revisado",
+    "quality": "Calidad",
+    "addRule": "Añadir regla",
+    "rule": "Comprobar una columna · iban · Valores no válidos ≤ 0,5 %",
+    "runNow": "Ejecutar ahora",
+    "result": "0,1 % no válidos · superada",
+    "rules": {
+      "0": {
+        "rule": "email · Valores ausentes = 0"
+      },
+      "1": {
+        "rule": "Número de filas ≥ 4000 (4215 filas)"
+      }
+    },
+    "certify": "Certificar",
+    "usage": "Uso · últimos 30 días",
+    "usageStats": {
+      "0": {
+        "0": "Lecturas",
+        "1": "1284"
+      },
+      "1": {
+        "0": "Exportaciones"
+      },
+      "2": {
+        "0": "Lectores"
+      }
+    },
+    "through": "A través de: conexiones SQL, la aplicación, MCP",
+    "export": "Exportar ODPS + ODCS",
+    "yaml": {
+      "0": "apiVersion: v1.1.0",
+      "1": "kind: DataProduct",
+      "2": "status: active",
+      "3": "outputPorts:",
+      "4": "  - name: main",
+      "5": "    contractId: odcs-v3.2.0",
+      "6": "# Contrato ODCS v3.2.0 vinculado:",
+      "7": "apiVersion: v3.2.0",
+      "8": "kind: DataContract",
+      "9": "schema:",
+      "10": "  - name: customer_revenue",
+      "11": "    quality:",
+      "12": "      - metric: invalidValues",
+      "13": "        mustBeLessThan: 0.5"
+    }
+  },
+  "queryDemo": {
+    "title": "Consultar datos",
+    "run": "Ejecutar",
+    "running": "Ejecutando en 2 fuentes",
+    "rows": "3 filas · 2 fuentes unidas · email con hash"
+  },
+  "shareDemo": {
+    "title": "Productos de datos · SQL en vivo y tablas externas",
+    "tabs": {
+      "liveSql": "SQL en vivo · Lienzo visual",
+      "external": "Creado fuera · dbt / Databricks"
+    },
+    "columnsOnly": "bloqueada · solo columnas",
+    "joinBadge": "INNER",
+    "joinAria": "Inner join de crm.public.customers.id a lake.sales.orders.customer_id",
+    "maskedTag": "con hash",
+    "restrictedTag": "restringida · bloqueada",
+    "filterTag": "= 'paid'",
+    "sqlTape": "SQL en vivo · generado desde el lienzo",
+    "routed": "Visto bueno del propietario · caduca en 90 días",
+    "audience": "Audiencia · Ventas regionales",
+    "floor": "Mínimo estricto: c.email con hash · national_id con bloqueo total en SQL y linaje",
+    "delivered": "Certificado · v1.0.0",
+    "standards": "ODPS v1.1 · ODCS v3.2",
+    "ext": {
+      "sourceLabel": "Tabla Gold externa · dbt / Databricks",
+      "sourceTable": "dbt_gold.customer_orders",
+      "repoPath": "models/marts/customer_orders.sql",
+      "lineageBadge": "Linaje de columnas verificado en 5 saltos",
+      "lineageTrace": "Rastreado hasta crm.public.customers → hereda máscaras y bloqueos",
+      "explicitRule": "Solo columnas explícitas (sin SELECT *)",
+      "cols": {
+        "0": {
+          "name": "order_id"
+        },
+        "1": {
+          "name": "customer_email",
+          "badge": "con hash · heredado"
+        },
+        "2": {
+          "name": "region"
+        },
+        "3": {
+          "name": "order_total_eur"
+        },
+        "4": {
+          "name": "national_id",
+          "badge": "restringida en crm.customers"
+        }
+      },
+      "consent": "Aprobado por el propietario de la tabla · caduca en 180 días",
+      "drift": "Comprobación horaria de cambios en el esquema, activa",
+      "stamp": "Creado fuera · v1.0.0"
+    }
+  },
+  "trustDemo": {
+    "titleCert": "Estado y certificación que se vigilan solos",
+    "titleVer": "Versiones sin interrupciones e impacto de los cambios",
+    "tabs": {
+      "certification": "Certificación que se vigila sola",
+      "versioning": "Paso a v2 sin interrupciones"
+    },
+    "product": "products.commerce.customer_orders",
+    "cert": {
+      "upstream": "Entrada de origen · erp.public.orders",
+      "stages": {
+        "0": {
+          "step": "01 · Todo en orden",
+          "health": "EN BUEN ESTADO",
+          "badge": "CERTIFICADO",
+          "note": "Las reglas de actualidad y calidad se cumplen. Lectores y agentes MCP confían en la v1.0.0."
+        },
+        "1": {
+          "step": "02 · Los datos de origen se quedan atrás (> 24 h)",
+          "health": "DEGRADADO",
+          "badge": "CERTIFICADO · SUSPENDIDO",
+          "note": "La tabla de origen erp.public.orders no cumplió el objetivo de actualidad. El sello se suspende solo."
+        },
+        "2": {
+          "step": "03 · Los datos de origen se recuperan",
+          "health": "EN BUEN ESTADO",
+          "badge": "CERTIFICADO",
+          "note": "El siguiente escaneo supera la comprobación de actualidad. El sello suspendido se restablece solo, sin abrir ningún ticket."
+        },
+        "3": {
+          "step": "04 · La v2.0.0, con cambios incompatibles, pasa a ser la principal",
+          "health": "EN BUEN ESTADO",
+          "badge": "CERTIFICADO · POR REVISAR",
+          "note": "El contrato del esquema ha cambiado en la versión principal. Un data steward tiene que volver a certificarla: nunca se restablece sola."
+        }
+      }
+    },
+    "ver": {
+      "blastTitle": "Quién lo usa · últimos 30 días",
+      "blastStats": {
+        "0": "14 lectores en Power BI",
+        "1": "2 productos de datos derivados",
+        "2": "38 lecturas de IA por MCP"
+      },
+      "v1Addr": "products.commerce.customer_orders",
+      "v2Addr": "products.commerce.customer_orders_v2_0_0",
+      "v1Label": "v1.0.0",
+      "v2Label": "v2.0.0",
+      "mainBadge": "PRINCIPAL",
+      "availBadge": "DISPONIBLE",
+      "sunsetTag": "Termina el 30-6-2027 · usa v2.0.0",
+      "zeroBroken": "0 paneles de Power BI rotos durante la migración",
+      "promoteBtn": "Convertir en la versión principal",
+      "promotedBtn": "✓ v2.0.0 es ahora la principal",
+      "step1": "1. Publica la v2.0.0 en paralelo en _v2_0_0; la v1.0.0 sigue siendo la principal",
+      "step2": "2. Los equipos que usan los datos derivados y MCP validan _v2_0_0 con máscaras reales",
+      "step3": "3. Convierte la v2.0.0 en la principal; la v1.0.0 se puede leer hasta su retirada"
+    }
+  },
+  "player": {
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "replay": "Repetir"
+  }
+}

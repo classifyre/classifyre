@@ -1,0 +1,319 @@
+---
+slug: /search-by-meaning
+title: "Cercare per significato: che cos’è un vettore, dove si ferma la ricerca testuale e come impara a guardare"
+description: Una breve guida ai vettori. Che cos’è un embedding, come funziona la ricerca per significato su un normale processore, dove si ferma (immagini, altre lingue, suoni che nessuna trascrizione riporta) e che cosa cambia con un modello che legge immagini e audio, misurato sul drive condiviso di un’azienda inventata.
+date: 2026-10-22T00:00:00.000Z
+tags:
+  - embedding
+  - vettori
+  - ricerca-semantica
+  - multimodale
+  - audio
+  - approfondimenti
+image: /blog/assets/images/search-by-meaning.jpg
+keywords:
+  - vettori spiegati semplicemente
+  - che cos’è un embedding
+  - ricerca per significato
+  - ricerca semantica su CPU
+  - ricerca immagini senza OCR
+  - ricerca audio senza trascrizione
+  - embedding multimodali
+  - ricerca multilingue
+  - ricerca ibrida
+  - similarità del coseno
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "I vettori in parole semplici, la ricerca testuale su un normale processore con i suoi limiti, e che cosa cambia con un modello che legge immagini e audio."
+  twitterDescription: "I vettori in parole semplici, dove si ferma la ricerca testuale, e una fotografia e un messaggio vocale trovati per quello che mostrano e fanno sentire."
+  tags: ["embedding", "vettori", "ricerca semantica", "multimodale"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/search-by-meaning.jpg"
+  eyebrow="Approfondimento"
+  title="Cercare per significato: che cos’è un vettore, dove si ferma la ricerca testuale e come impara a guardare"
+  description="Che cos’è un vettore, come funziona la ricerca per significato nei testi su un normale processore, dove si ferma e come un modello impara a guardare e ad ascoltare."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Cercare per significato: che cos’è un vettore, dove si ferma la ricerca testuale e come impara a guardare"
+  description="Una breve guida ai vettori. Che cos’è un embedding, come funziona la ricerca per significato su un normale processore, dove si ferma (immagini, altre lingue, suoni che nessuna trascrizione riporta) e che cosa cambia con un modello che legge immagini e audio, misurato sul drive condiviso di un’azienda inventata."
+  path="/it/blog/articles/search-by-meaning"
+  datePublished="2026-10-22T00:00:00.000Z"
+  dateModified="2026-10-22T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={[
+    "Embedding vettoriali",
+    "Ricerca semantica",
+    "Embedding multimodali",
+    "Ricerca multilingue",
+    "Ricerca ibrida",
+    "Embedding audio",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Cercare per significato: che cos’è un vettore, dove si ferma la ricerca testuale e come impara a guardare"
+  path="/it/blog/articles/search-by-meaning/"
+  tags={["embedding", "vettori", "ricerca-semantica", "multimodale", "approfondimenti"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/25SHwzepPKE"
+  title="Cercare per significato: come una ricerca trova il memo vocale e la fotografia, non solo le parole"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Lunedì. Si rompe un tubo, una camera da letto si allaga e la sera l’intervento
+ha già lasciato tracce sul drive condiviso: un rapporto, un memo vocale, delle
+fotografie, una bolla di consegna scansionata.
+
+Tre settimane dopo qualcuno chiede una cosa sola: fammi vedere tutto quello che
+riguarda il soffitto della camera. Una ricerca per parole trova il rapporto,
+perché le parole ci sono. La fotografia del soffitto, di parole, non ne contiene
+nemmeno una.
+
+![Un tavolo nero con un disco rigido, un rapporto di sopralluogo con il timbro «FOUND», un registratore a cassette, una bolla di consegna scansionata e la fotografia di un soffitto macchiato con l’etichetta «no words in it»](/blog/assets/images/photo-with-no-words-search-misses.webp)
+
+Questo articolo parla di ciò che colma quella lacuna: i vettori. Che cosa sono,
+come funziona la ricerca per significato su un normale processore, dove si ferma
+e come un modello impara a guardare un’immagine e ad ascoltare una
+registrazione.
+
+<Alert>
+  <AlertTitle>Che cosa è inventato e che cosa è reale</AlertTitle>
+  <AlertDescription>
+    L’azienda, Hollowmere Restoration, le persone, gli interventi e i file sul
+    suo drive sono inventati. I modelli e tutti i risultati citati qui sono
+    reali: sono le risposte del workspace al 22 ottobre 2026, su una sola
+    macchina. Le immagini vengono da un breve video realizzato insieme a
+    questo articolo; le fotografie che vi compaiono sono generate e non mostrano
+    persone, luoghi o prodotti reali.
+  </AlertDescription>
+</Alert>
+
+## Che cos’è un vettore
+
+Un vettore è un elenco di numeri che rappresenta il significato di qualcosa. Un
+modello legge una frase e scrive quei numeri.
+
+Prendi due numeri soltanto, e ogni frase diventa un punto su una mappa. Le frasi
+che significano la stessa cosa finiscono vicine, anche quando non hanno una
+parola in comune: «a burst pipe», un tubo rotto, e il tedesco *Rohrbruch*
+ricevono quasi gli stessi due numeri, «holiday rota», il piano ferie, due numeri
+molto diversi.
+
+![Tre frasi su linguette di carta, ciascuna con due numeri: a burst pipe −0,79 e 0,61; Rohrbruch −0,80 e 0,60; holiday rota 0,40 e 0,92](/blog/assets/images/vector-two-numbers-alike.webp)
+
+Per cercare, si mette la domanda sulla stessa mappa e si guarda che cosa c’è
+più vicino. La vicinanza si misura come angolo tra due frecce che partono dal
+centro: più piccolo è l’angolo, più vicino è il significato. È la similarità del
+coseno, ed è ciò che Classifyre confronta.
+
+![Una mappa su carta a quadretti con frecce che partono dal centro: un piccolo angolo verde lime tra la domanda e «water through the ceiling», uno ampio e tratteggiato verso «holiday rota»](/blog/assets/images/vector-map-angle-between-arrows.webp)
+
+I modelli veri usano centinaia o migliaia di numeri invece di due, ma l’idea è
+la stessa.
+
+## La ricerca nei testi sul processore
+
+La configurazione più semplice gira su qualsiasi computer, ed è quella che
+Classifyre usa appena installato:
+
+1. Ogni file viene letto come testo: documenti Word, fogli di calcolo ed email
+   così come sono, le immagini tramite un lettore che cerca le lettere (OCR), le
+   registrazioni tramite un sistema di trascrizione.
+2. Il testo viene diviso in passaggi di al massimo 1.200 caratteri, ognuno
+   sovrapposto al precedente per 200.
+3. Un piccolo modello integrato trasforma ogni passaggio in 384 numeri, sul
+   processore della macchina su cui gira Classifyre. Da lì non esce nulla.
+
+È veloce. Su questo drive il modello ha elaborato 716 porzioni di testo in 12
+secondi, e una domanda ha richiesto da 3 a 4 millesimi di secondo.
+
+![Tre passaggi di un rapporto entrano in un chip con l’etichetta «a small model» ed escono come righe di numeri; 716 porzioni di testo in 12 secondi, una domanda in 3-4 ms](/blog/assets/images/text-search-passages-384-numbers.webp)
+
+Chiedi «water coming through the bedroom ceiling», acqua che scende dal soffitto
+della camera, e arrivano per primi il memo vocale registrato sul posto e il
+rapporto di sopralluogo: entrambi contengono le parole. Per il testo è un buon
+punto di partenza.
+
+## Dove si ferma
+
+### La fotografia
+
+Un’immagine diventa testo solo attraverso un lettore che cerca le lettere, e una
+macchia su un soffitto non ne ha. Sulla mappa non arriva niente, quindi nessuna
+domanda la farà mai emergere. Su questo drive tre fotografie su cinque non
+contengono scritte: il soffitto, la muffa nell’angolo dietro l’armadio, il tubo
+sotto il lavello.
+
+![La fotografia del soffitto, una lente con l’etichetta «a reader looks for letters», un foglio vuoto con l’etichetta «no letters» e una piccola mappa con il rapporto, il memo e la bolla ma senza fotografia, con il timbro «NOT ON THE MAP»](/blog/assets/images/gap-photo-not-on-the-map.webp)
+
+### La lingua
+
+Il modello piccolo ha imparato l’inglese. Alla domanda in tedesco «Schimmel im
+Schlafzimmer hinter dem Schrank» (muffa in camera da letto dietro l’armadio) ha
+messo al primo posto il memo in tedesco. Al secondo c’era una frase dei testi di
+esempio del drive, su due persone che dormono su un divano: *Ein Mann und eine
+Frau schlafen auf dem Sofa.* Con *Schlafzimmer* ha in comune le lettere, non il
+significato. Il rapporto di sopralluogo in inglese, che descrive proprio quella
+muffa, non era tra i primi dodici.
+
+![Un foglietto di ricerca con la domanda in tedesco e i risultati: 1. il memo in tedesco, 2. d-030.txt su un divano, evidenziato; sotto, il rapporto in inglese sulla stessa muffa, non tra i primi 12, con il timbro «MISSED»](/blog/assets/images/gap-german-question-sofa-sentence.webp)
+
+## Come un modello impara a guardare
+
+Un modello che legge le immagini colma la prima lacuna. Taglia l’immagine in
+piccoli quadrati, li legge come un modello di testo legge le parole e scrive lo
+stesso tipo di elenco di numeri, sulla stessa mappa del testo. La fotografia di
+un soffitto macchiato finisce accanto alla frase «dal soffitto è scesa acqua».
+
+![La fotografia del soffitto sotto una griglia verde lime, file di quadrati con l’etichetta «read like words», un breve vettore e una mappa in cui la fotografia finisce accanto a «water through the ceiling»](/blog/assets/images/picture-cut-into-squares-same-map.webp)
+
+Lo impara da immagini accompagnate dalle loro didascalie: ogni immagine viene
+avvicinata alla propria didascalia e allontanata da tutte le altre.
+
+![Tre fotografie unite da fili verde lime alle rispettive didascalie, con linee tratteggiate verso le altre: un soffitto macchiato che si incurva; muffa nera in un angolo; un tubo che perde sotto un lavello](/blog/assets/images/pictures-pulled-to-their-captions.webp)
+
+Un modello più grande di questo tipo colma anche la seconda lacuna. Ha imparato
+molte lingue, quindi una domanda in tedesco finisce accanto a una risposta in
+inglese. Con la domanda in tedesco sulla muffa, cercando solo per significato, i
+primi due testi restituiti erano file in inglese sullo stesso armadio: le
+misurazioni («wall behind wardrobe 27.4») e il video del sopralluogo («this is
+the corner behind the wardrobe, where the mould is»). La frase sul divano non
+era tra i primi quaranta.
+
+## I suoni, quando non sono le parole a contare
+
+Con l’audio funziona allo stesso modo. Una registrazione viene trasformata in
+un’immagine del suo suono, tagliata in fette lunghe una frazione di secondo, e
+ogni fetta viene letta come una parola. In Classifyre gli embedding di una
+registrazione si calcolano su clip di dieci secondi: così un suono sotto la voce
+di qualcuno ha una clip, e un vettore, quasi tutti per sé.
+
+Questo conta quando il punto non sono le parole. Alle due di notte una vicina
+lascia un messaggio sul telefono dell’ufficio: *Hello. It's flat one at 14 Alder
+Row. Sorry it's so late. It's started again. Just listen.* Chiama
+dall’appartamento uno, si scusa per l’ora: è ricominciato, ascoltate. Seguono
+quindici secondi di acqua che scorre nel suo ingresso, e poi *Somebody come
+round in the morning, please*: qualcuno passi domattina, per favore.
+
+Una trascrizione riporta le sue parole e nient’altro. Alla domanda «water
+running», acqua che scorre, la ricerca testuale non ha restituito il suo
+messaggio tra i primi dodici. L’acqua è solo nel suono.
+
+![Il messaggio vocale come forma d’onda, con la trascrizione sotto il parlato e «no words» sotto i quindici secondi d’acqua, evidenziati in verde lime; sotto, una ricerca solo testuale di «water running» con il messaggio fuori dai primi 12 e il timbro «MISSED»](/blog/assets/images/voicemail-water-only-in-the-sound.webp)
+
+C’era un secondo messaggio vocale, del custode del palazzo: *Can you hear that?*
+(lo sentite?) con un allarme antincendio in sottofondo. Quello non è emerso. Per
+il modello un allarme che suona nella tromba delle scale somiglia al pianto di un
+neonato e a un gallo, ed entrambi erano tra i suoni di esempio del drive: il suo
+messaggio è finito quindi parecchio in basso. I suoni distinti si trovano; quelli
+che somigliano ad altri dello stesso corpus finiscono in classifica in mezzo a
+loro.
+
+## In Classifyre
+
+È un’impostazione, non un progetto. Sotto **Harness AI → Embedding**:
+
+1. **Modello.** All’inizio è *Inferenza locale* (Local inference): il modello
+   integrato che gira sul processore. Per immagini e audio scegli *Provider
+   remoto* (Remote provider) e seleziona un provider AI salvato il cui modello li
+   accetti. La scheda sotto indica che cos’altro accetta il modello (immagini,
+   audio).
+2. **Per quali contenuti.** Per il testo l’embedding si calcola sempre. Attiva
+   **Immagini** (Pictures), e anche **Audio** (Sound) se vuoi che le
+   registrazioni vengano elaborate anche come suono.
+3. **Scansione.** La scansione successiva di una sorgente rilegge una volta ogni
+   immagine e ogni registrazione, che finiscono sulla mappa accanto al testo.
+
+Se cambi modello, tutti gli embedding vengono ricalcolati da zero; se torni a un
+modello che legge solo testo, quanto salvato per immagini e audio viene
+eliminato. I dettagli completi sono nella documentazione:
+[Settings → Embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+![Le impostazioni degli embedding del workspace con Pictures e Sound attivati e la riga «the next scan reads them again» evidenziata](/blog/assets/images/classifyre-embedding-pictures-switch.webp)
+
+Dopo la scansione questo drive conteneva 802 vettori, 77 dei quali di immagini e
+clip audio. Le stesse domande, prima e dopo:
+
+| Domanda | Modello di testo integrato, primi risultati | Modello che legge immagini e audio, primi risultati |
+| --- | --- | --- |
+| water coming through the bedroom ceiling | il memo vocale, il rapporto | **la fotografia del soffitto**, il memo vocale, il rapporto |
+| black mould in the corner of a room | il rapporto di sopralluogo | **la fotografia dell’angolo** |
+| a leaking pipe under a kitchen sink | una nota sulla perdita di una caldaia | **la fotografia del tubo** |
+| Schimmel im Schlafzimmer hinter dem Schrank | il memo in tedesco, poi il divano | **la fotografia dell’angolo**, il memo in tedesco, il rapporto |
+| Wasserschaden an der Decke im Schlafzimmer | il memo in tedesco | **la fotografia del soffitto**, il rapporto in tedesco |
+| water running | due frasi con quelle parole; il messaggio vocale non è tra i primi dodici | le stesse due frasi, poi **il messaggio vocale** (primo se si cerca solo per significato) |
+
+Nessuna delle tre fotografie contiene una parola, e il messaggio vocale non
+contiene nessuna delle parole con cui è stato trovato.
+
+![L’elenco degli asset con la domanda sul soffitto della camera: la fotografia del soffitto al primo posto, con l’etichetta «the photograph, first, no words in it»](/blog/assets/images/classifyre-search-ceiling-photo-first.webp)
+
+![L’elenco degli asset con la domanda in tedesco sulla muffa: prima la fotografia dell’angolo dietro l’armadio, poi il memo e il rapporto in tedesco](/blog/assets/images/classifyre-search-german-corner-photo-first.webp)
+
+![L’elenco degli asset con la domanda «water running»: prima due frasi di esempio con quelle parole, con l’etichetta «sentences with the words»; poi il messaggio vocale, con l’etichetta «no words matched, found by its sound»](/blog/assets/images/classifyre-search-water-voicemail-by-its-sound.webp)
+
+Le schermate sono catturate dal workspace in funzione. I riquadri e le etichette
+verde lime li abbiamo aggiunti noi, così come le bande nere sulle due righe che
+nominano il modello del provider: qui conta che cosa fa un modello di questo
+tipo, non quale sia.
+
+## Che cosa un vettore non fa
+
+- **Dice che due cose si somigliano, non perché.** Una fotografia vicina alla
+  tua domanda è una pista, non una risposta.
+- **È vago sulle cose esatte**, come un numero di intervento o un nome. Alla
+  richiesta «HR-2242», cercando solo per significato, il drive ha restituito tre
+  immagini che non c’entravano e un messaggio vocale prima della nota
+  sull’intervento HR-2242. Con un nome è andata allo stesso modo. Per questo la
+  casella di ricerca di Classifyre ordina i risultati per significato, per parole
+  contenute nei passaggi e per nomi dei file, e unisce i tre elenchi.
+
+| «HR-2242» | Primo risultato | Posizione della nota sull’intervento |
+| --- | --- | --- |
+| Solo significato | un’immagine che non c’entra | 5ª |
+| Casella di ricerca (significato e parole) | la nota sull’intervento | 1ª |
+
+![Un foglietto di ricerca con HR-2242 e due fogli di risultati: solo per significato, prima immagini e un messaggio vocale e la nota sull’intervento al quinto posto; nella casella di ricerca, la nota al primo posto](/blog/assets/images/vector-vague-about-job-number.webp)
+
+- **Un modello remoto vede ciò di cui calcola l’embedding.** Con il modello di un
+  provider, il testo e, una volta attivate, le immagini e le registrazioni
+  vengono inviati a quel provider. Con il modello integrato tutto resta sulla
+  macchina.
+
+## Una regola pratica
+
+Comincia dal testo, sul tuo processore. Aggiungi un modello che legge immagini e
+audio quando le risposte si trovano lì. E controlla i primi risultati con i tuoi
+occhi, su domande di cui conosci la risposta.
+
+Come si configura:
+[docs.classifyre.com/settings/embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/search-by-meaning"
+  heading="Altri articoli dal blog"
+/>

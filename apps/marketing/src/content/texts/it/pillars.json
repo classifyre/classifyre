@@ -1,1 +1,43 @@
-{}
+{
+  "marker": "Cosa fa Classifyre",
+  "title": "Data governance completa sulla tua infrastruttura",
+  "lede": "Sei funzionalità collegate tra loro, che si integrano con i sistemi e gli strumenti che usi già.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Collegare e rilevare",
+      "title": "Oltre 40 sorgenti e rilevatori flessibili",
+      "body": "Collega database, Iceberg, Delta, Parquet, object storage e piattaforme di collaborazione, oppure aggiungi sorgenti personalizzate. Rileva dati personali, secret e segnali specifici della tua azienda con regex, regole in Python, modelli AI di estrazione locali su CPU o LLM privati.",
+      "hrefLabel": "Esplora i rilevatori"
+    },
+    "1": {
+      "marker": "02 · Accesso per gruppi",
+      "title": "I permessi seguono la tua directory",
+      "body": "Integra Entra ID, Active Directory, Okta o qualsiasi directory OIDC/SAML. Le autorizzazioni valgono per i gruppi, con scadenza facoltativa, richieste di accesso approvate dagli owner e filtri di riga per reparto o area.",
+      "hrefLabel": "Come funziona il controllo degli accessi"
+    },
+    "2": {
+      "marker": "03 · Mascheramento a più livelli",
+      "title": "Colonne e righe protette per ogni gruppo",
+      "body": "Maschera le colonne sensibili (contenuto rimosso, ultime quattro, pseudonimizzazione con hash deterministico, vuoto o nascosto) e blocca del tutto i campi Restricted. Il motore di query applica le regole sia alle tabelle sorgente sia ai data product. Nemmeno gli amministratori vedono di default i valori non mascherati.",
+      "hrefLabel": "Come funziona il mascheramento"
+    },
+    "3": {
+      "marker": "04 · Accesso SQL, BI e MCP",
+      "title": "Power BI, Excel, Tableau, ODBC e agenti AI",
+      "body": "Offri tabelle governate e data product tramite un endpoint TLS compatibile con PostgreSQL, con connessioni personali a scadenza, e contratti di contesto MCP per Claude, ChatGPT e Copilot. Senza password condivise.",
+      "hrefLabel": "Connessioni SQL e BI"
+    },
+    "4": {
+      "marker": "05 · Data product governati",
+      "title": "Data product da SQL live e pipeline esterne",
+      "body": "Proponi, prendi in carico e pubblica data product da SQL live su più sorgenti o da tabelle dbt, Databricks e Spark, con approvazione a tempo degli owner, maschere minime che nessuno può allentare, passaggio alla v2 senza interruzioni e Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Esplora i data product"
+    },
+    "5": {
+      "marker": "06 · Fiducia, audit e contratti",
+      "title": "Certificazione che si verifica da sola e contratti aperti",
+      "body": "Ogni lettura di tabella via SQL, export, modifica dei permessi e approvazione degli owner viene registrata con utente e strumento. Owner con nome e cognome, controlli di qualità pianificati, badge Certificato che si sospendono da soli e contratti Bitol ODCS v3.2 + ODPS v1.1 semplificano gli audit.",
+      "hrefLabel": "Governance e audit"
+    }
+  }
+}

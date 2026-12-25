@@ -51,7 +51,9 @@ export function checkText(
   if (/(?<!\{)\{\w+\}(?!\})/.test(target) && !/(?<!\{)\{\w+\}(?!\})/.test(source))
     add("placeholder", "single braces are never filled in; use {{name}}");
   if (kinds(source, TAG) !== kinds(target, TAG)) add("tag", "tags differ from English");
-  if (/^\s/.test(source) !== /^\s/.test(target) || /\s$/.test(source) !== /\s$/.test(target))
+  // French puts a space before ";" and ":", also where the text starts with one.
+  const start = language === "fr" ? target.replace(/^\s(?=[;:!?»])/, "") : target;
+  if (/^\s/.test(source) !== /^\s/.test(start) || /\s$/.test(source) !== /\s$/.test(target))
     add("whitespace", "space at the start or end differs from English");
   if (source.split("\n").length !== target.split("\n").length)
     add("whitespace", "number of lines differs from English");

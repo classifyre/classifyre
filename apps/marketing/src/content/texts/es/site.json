@@ -15,6 +15,46 @@
         "8": "enmascaramiento dinámico de datos"
       },
       "howTo": "Cómo una tabla se convierte en producto de datos"
+    },
+    "privacy": {
+      "title": "Política de privacidad y cookies | Classifyre",
+      "description": "Cómo tratan tus datos las webs de Classifyre: qué hacen las cookies de analítica, en qué base jurídica se apoyan, cómo retirar el consentimiento y por qué las instalaciones de Classifyre en tus propios servidores no nos envían nada."
+    },
+    "imprint": {
+      "title": "Aviso legal | Classifyre",
+      "description": "Aviso legal de las webs de Classifyre: propietario del medio y objeto de la empresa, según el § 25 de la Ley de Medios de Austria."
+    },
+    "blog": {
+      "title": "Blog y demo en vivo | Classifyre",
+      "description": "Guías prácticas sobre gobierno del dato en tus propios servidores, control de acceso, enmascaramiento y productos de datos, y doce espacios de trabajo en vivo."
+    },
+    "security": {
+      "title": "Seguridad: cómo protege Classifyre tus datos | Classifyre",
+      "description": "Cómo protege tus datos Classifyre en tus propios servidores, qué guarda en tu infraestructura, cómo funcionan las máscaras, los filtros de filas, las bajas de usuarios y el registro de lecturas SQL, y qué no hace Classifyre."
+    },
+    "get": {
+      "title": "Instalar en tus propios servidores | Classifyre",
+      "description": "Usa Classifyre gratis: una sola imagen de Docker con la base de datos, la interfaz y los procesos de escaneo, o el chart de Helm en Kubernetes y OpenShift. Requisitos, comando de arranque, primeros pasos y cómo actualizar."
+    },
+    "sources": {
+      "title": "Fuentes compatibles | Classifyre",
+      "description": "Todos los sistemas que Classifyre puede gobernar: 42 conectores para bases de datos, data warehouses y lakehouses, streaming, almacenamiento de objetos, herramientas de colaboración, analítica y contenido público. Cada conector enlaza con su referencia de configuración."
+    },
+    "support": {
+      "title": "Soporte y contacto: Classifyre para tu empresa",
+      "description": "Adapta Classifyre a tu empresa: pregunta por tus sistemas, el inicio de sesión, las reglas o los servidores y habla directamente con quienes lo desarrollan."
+    },
+    "releaseNotes": {
+      "title": "Notas de la versión | Classifyre",
+      "description": "Qué ha cambiado en cada versión de Classifyre: funciones nuevas, cambios, correcciones y actualizaciones de seguridad, directamente del changelog del repositorio."
+    },
+    "about": {
+      "title": "Sobre Classifyre – Plataforma soberana de gobierno del dato",
+      "description": "Classifyre es una plataforma soberana de gobierno del dato desarrollada en Austria según los estándares europeos de privacidad y seguridad. La usan organizaciones de Europa, Norteamérica y el resto del mundo."
+    },
+    "cases": {
+      "title": "Demo en vivo y casos: 12 espacios de trabajo de gobierno",
+      "description": "Doce espacios de trabajo de gobierno del dato, en vivo y de solo lectura, en showcase.classifyre.com (Salesforce, informes de grupo, intercambio con socios, IA y MCP, RGPD, NIS2, lakehouses, más de 40 tipos de archivo y productos de datos), además de casos archivados bajo petición."
     }
   },
   "menu": {
@@ -31,6 +71,46 @@
     "cases": "Demo en vivo y casos"
   },
   "tagline": "Plataforma soberana de gobierno del dato",
+  "llmsTitle": "Classifyre – Plataforma soberana de gobierno del dato",
+  "feeds": {
+    "journal": "RSS de Classifyre Journal",
+    "articles": "Artículos de Classifyre",
+    "cases": "Casos de Classifyre",
+    "combined": "Classifyre Journal (ES)",
+    "combinedDescription": "Guías prácticas sobre gobierno del dato soberano, control de acceso y enmascaramiento, y casos paso a paso."
+  },
+  "blog": {
+    "articles": "Artículos",
+    "articlesDescription": "Guías prácticas de Classifyre sobre gobierno del acceso a los datos, enmascaramiento dinámico, calidad del dato y analítica en tus propios servidores.",
+    "cases": "Casos",
+    "casesDescription": "Recorridos prácticos con Classifyre y notas de campo sobre datasets públicos reales y situaciones de gobierno del dato.",
+    "casesSidebar": "Casos"
+  },
+  "schema": {
+    "site": "Plataforma soberana de gobierno del dato y productos de datos (Apache-2.0): aplica en cada consulta los productos de datos Bitol ODPS v1.1 y los contratos de datos ODCS v3.2, con SQL en vivo y tablas de dbt, Databricks o Spark, para Power BI, Excel, SQL y agentes de IA por MCP.",
+    "siteLong": "Plataforma soberana de gobierno del dato para los sistemas que ya tienes. Clasifica los datos sensibles, enmascara filas y columnas por grupo, publica productos de datos gobernados y sirve datos a SQL, Power BI y Excel con un registro de auditoría completo.",
+    "organization": "Classifyre desarrolla una plataforma soberana de gobierno del dato con licencia Apache-2.0. Creada en Austria según los estándares europeos de privacidad y seguridad, la usan organizaciones de Europa, Norteamérica y el resto del mundo.",
+    "blog": "Novedades del producto, notas de ingeniería, guías de despliegue y artículos sobre el diseño de detectores de Classifyre.",
+    "softwareName": "Classifyre – Plataforma soberana de gobierno del dato",
+    "softwareCategory": "Plataforma soberana de gobierno del dato",
+    "software": "Plataforma soberana de gobierno del dato y productos de datos, de código abierto con licencia Apache-2.0: aplica en cada consulta los productos de datos Bitol ODPS v1.1 y los contratos de datos ODCS v3.2 en más de 40 fuentes, SQL en vivo y tablas de dbt, Databricks o Spark, para Power BI, Excel, SQL y agentes de IA por MCP.",
+    "features": {
+      "0": "Se integra con los sistemas que ya tienes (más de 40 bases de datos, Iceberg, Delta, Parquet, dbt/Databricks/Spark, almacenamiento en la nube) y con tu IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
+      "1": "Detección flexible: detectores incluidos de datos personales y secretos, linaje a nivel de columna y detectores propios para tu negocio, desde regex hasta modelos de IA locales y LLM",
+      "2": "Control de acceso por grupos con visto bueno del propietario por tiempo limitado, agentes que aprueban por excepción y filtros de filas",
+      "3": "Enmascaramiento de columnas con un mínimo que nadie puede rebajar (tachado, últimos cuatro, seudonimizado con hash, vacío, oculto) y bloqueo total de los campos restringidos, tanto en SQL como en el linaje",
+      "4": "Un único catálogo de productos de datos para SQL en vivo (hasta 8 fuentes) y tablas creadas fuera con dbt, Databricks, Spark y Airflow, con linaje de 5 saltos, certificación que se suspende sola y versiones v2 sin interrupciones",
+      "5": "Acceso gobernado desde Power BI, Excel, Tableau, psql y ODBC, y contratos de contexto MCP para Claude, ChatGPT y Copilot con los permisos del usuario que ha iniciado sesión",
+      "6": "Manifiestos nativos de productos de datos Bitol ODPS v1.1.0 y contratos de datos ODCS v3.2.0 que se aplican en tiempo de ejecución, con registro de auditoría de todas las lecturas de tablas con SQL",
+      "7": "100 % código abierto con licencia Apache-2.0 para Docker, Kubernetes y OpenShift"
+    },
+    "about": "Sobre Classifyre",
+    "contact": "Soporte de Classifyre e instalaciones a medida"
+  },
+  "crumbs": {
+    "get": "Instalar",
+    "sources": "Fuentes"
+  },
   "faqMore": "Más en la documentación",
   "run": "Ejecutar",
   "footer": {
@@ -38,10 +118,71 @@
     "compare": "Comparativas"
   },
   "brandLine": "Gobierno del dato soberano",
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "La página que buscas no existe o ha cambiado de sitio. Prueba con el buscador o vuelve al inicio.",
+    "home": "Volver al inicio"
+  },
+  "workspace": {
+    "label": "Ficha del espacio de trabajo",
+    "eyebrow": "En resumen",
+    "note": "En pausa y solo lectura · Sin cuenta",
+    "question": "Pregunta que responde",
+    "speaksTo": "Para quién es",
+    "systems": "Sistemas conectados",
+    "people": "Personas y roles de esta configuración",
+    "proves": "Qué demuestra",
+    "jump": "Entra directamente en el espacio de trabajo en vivo:",
+    "open": "Abrir en vivo",
+    "faq": "Preguntas frecuentes",
+    "next": "Siguiente paso · Apache-2.0",
+    "headline": "Pruébalo con tus propias fuentes o examina este espacio de trabajo en vivo",
+    "body": "Classifyre es gobierno del dato de código abierto con licencia Apache-2.0. No vendemos nada: no hay precios, planes, pilotos ni soporte de pago. Si tienes preguntas sobre cómo llevar este patrón a tus propios sistemas, escribe a contact@classifyre.com; escribirnos no pone en marcha ningún proceso de venta.",
+    "openWorkspace": "Abrir espacio de trabajo en vivo",
+    "install": "Instalar con Docker o Helm",
+    "mail": "Classifyre con nuestras propias fuentes ({{title}})"
+  },
+  "versus": {
+    "microsoft-purview-alternative": "Frente a Microsoft Purview",
+    "datahub-openmetadata-comparison": "Frente a DataHub y OpenMetadata",
+    "delta-sharing-alternative": "Frente a Delta Sharing",
+    "immuta-alternative": "Frente a Immuta",
+    "unity-catalog-alternative": "Frente a Unity Catalog"
+  },
   "og": {
     "kicker": "Plataforma soberana de gobierno del dato",
     "home": "Decide quién ve qué.\nSe aplica en cada consulta.",
     "dataProducts": "Productos de datos que\nhacen cumplir sus reglas.",
     "incident": "Si se filtran datos sensibles,\nsigue el rastro cuanto antes."
+  },
+  "categories": {
+    "CRM & Revenue": {
+      "label": "CRM e ingresos",
+      "description": "Cruza los datos del CRM, de facturación y de uso del producto sin exponer los datos de contacto ni las condiciones de cada acuerdo."
+    },
+    "AI & Automation": {
+      "label": "IA y automatización",
+      "description": "Menos tickets de acceso rutinarios y datos de empresa que Claude, ChatGPT y Copilot pueden usar por MCP con seguridad."
+    },
+    "Reporting & Sharing": {
+      "label": "Informes e intercambio",
+      "description": "Un único informe de grupo para todos los países sin mover los datos, y tablas en vivo para los socios en lugar de exportaciones CSV."
+    },
+    "Risk & Compliance": {
+      "label": "Riesgo y cumplimiento",
+      "description": "Encuentra datos personales, exportaciones filtradas y secretos en bases de datos, wikis y más de 40 tipos de archivo, y haz su seguimiento en casos."
+    },
+    "DACH & EU Compliance": {
+      "label": "Cumplimiento en DACH y la UE",
+      "description": "Comité de empresa (Betriebsrat), solicitudes del art. 15 del RGPD, controles de la cadena de suministro según NIS2 y registros mercantiles de Austria y Alemania."
+    },
+    "Lakehouses & Sources": {
+      "label": "Lakehouses y fuentes",
+      "description": "Un solo catálogo y un solo juego de reglas de enmascaramiento para Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure, Databricks y carpetas compartidas."
+    },
+    "Data Products": {
+      "label": "Productos de datos",
+      "description": "Productos con propietario, versiones y consentimiento: una dirección SQL para herramientas de BI y agentes de IA, desde SQL en vivo hasta data marts de dbt."
+    }
   }
 }

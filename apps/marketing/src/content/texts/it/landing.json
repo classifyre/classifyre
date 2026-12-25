@@ -320,5 +320,53 @@
         "linkLabel": "Scopri la governance con approvazione per eccezioni"
       }
     }
+  },
+  "incident": {
+    "metaTitle": "Data leak: gestione degli incidenti open source",
+    "metaDescription": "Quando trapelano dati personali o credenziali: rilevamenti in ordine di priorità, impronte tra sistemi, casi con le loro evidenze e triage automatico trasparente.",
+    "breadcrumb": "Gestione degli incidenti",
+    "chip": "Caso d’uso · Gestione degli incidenti",
+    "titleLead": "Se trapelano dati sensibili,",
+    "titleHighlight": "ricostruisci subito i fatti.",
+    "lede": "La governance quotidiana previene la maggior parte delle esposizioni. Quando un export di clienti esce via email o una chiave API compare in un repository condiviso, il motore di rilevamento di Classifyre alimenta una gestione strutturata dell’incidente: monitoraggi sempre attivi, impronte che trovano i duplicati tra sistemi, casi fondati su evidenze e un triage trasparente.",
+    "ctaPrimary": "Esplora un caso live",
+    "ctaSecondary": "Leggi i casi",
+    "points": {
+      "marker": "Funzionalità",
+      "title": "Dal primo avviso a una conclusione solida.",
+      "items": {
+        "0": {
+          "title": "Monitoraggi sempre attivi",
+          "body": "Query salvate (come «dati personali che escono dall’organizzazione») che a ogni scansione segnalano da sole i rilevamenti corrispondenti."
+        },
+        "1": {
+          "title": "Impronte tra sistemi diversi",
+          "body": "Un confronto deterministico dei duplicati, esatti e quasi identici, che ricollega i file trapelati alla sorgente interna da cui provengono, in qualunque sistema si trovi."
+        },
+        "2": {
+          "title": "Casi ed evidenze",
+          "body": "Workspace strutturati in cui raccogliere i reperti, mettere a confronto spiegazioni alternative e documentare come si è arrivati a una conclusione."
+        },
+        "3": {
+          "title": "Autopilot sotto controllo",
+          "body": "Agenti automatici che tra una scansione e l’altra tengono aggiornate le impronte e preparano le bozze di sintesi dei casi. Ogni passaggio finisce nel log e il controllo resta alle persone."
+        }
+      },
+      "linkLabel": "Leggi la documentazione"
+    },
+    "faq": {
+      "0": {
+        "q": "Che rapporto c’è tra la gestione degli incidenti e la piattaforma di data governance Classifyre?",
+        "a": "Usano gli stessi connettori open source e lo stesso motore di rilevamento. La governance controlla ogni giorno chi accede ai dati; la gestione degli incidenti è pronta quando un rilevatore segnala una fuga di dati imprevista o un secret esposto."
+      },
+      "1": {
+        "q": "Autopilot agisce senza l’approvazione di una persona?",
+        "a": "No. In modalità di sola osservazione ogni azione resta una proposta che un revisore accetta o respinge, ogni passaggio viene registrato e gli agenti in background non interrogano mai direttamente le righe delle tabelle."
+      },
+      "2": {
+        "q": "I team di sicurezza possono usarla da sola?",
+        "a": "Sì. Collega repository, bucket, gateway di posta o wiki, attiva i rilevatori di secret e dati personali e inizia subito il triage dei rilevamenti. L’accesso SQL governato e il mascheramento li aggiungi quando vuoi."
+      }
+    }
   }
 }

@@ -1,1 +1,65 @@
-{}
+{
+  "hero": {
+    "mark": "Sorgenti supportate",
+    "titleA": "Governa i sistemi",
+    "titleBLead": "che",
+    "titleBHighlight": "usi già.",
+    "lede": {
+      "count": "connettori integrati",
+      "tail": "per database relazionali, lakehouse (Iceberg, Delta, Parquet), object storage nel cloud, streaming, piattaforme di collaborazione e analytics, più connettori personalizzati per i sistemi proprietari. Ogni sorgente viene scansionata lì dove si trova alla ricerca di dati personali, secret e contenuti definiti dalle tue regole di business. Le tabelle interrogabili sono servite direttamente a SQL, Power BI, Excel e ODBC, con filtri di riga per gruppo e mascheramento delle colonne."
+    },
+    "micro": "{count} connettori · elenco generato live dallo schema",
+    "ctaCatalog": "Sfoglia il catalogo delle sorgenti",
+    "ctaGet": "Installa e collega una sorgente"
+  },
+  "catalog": {
+    "marker": "Catalogo completo",
+    "title": "Tutti i {count} connettori",
+    "lede": "Cerca per nome, categoria o funzionalità. Ogni voce rimanda alla guida di configurazione nella documentazione: campi obbligatori, autenticazione e un esempio completo.",
+    "action": "Guida di configurazione"
+  },
+  "categories": {
+    "marker": "Per categoria",
+    "title": "Dove si trovano i tuoi dati",
+    "lede": "I connettori sono raggruppati per tipo, non per fornitore. I numeri vengono direttamente dallo schema, quindi questa pagina corrisponde sempre a ciò che il prodotto supporta davvero.",
+    "label": "Categoria",
+    "shortLabel": "Connettori"
+  },
+  "capabilities": {
+    "marker": "Ogni connettore",
+    "title": "Cosa hanno in comune",
+    "lede": "Il sistema all’altro capo cambia. Quello che Classifyre fa con ciò che legge, no.",
+    "items": {
+      "0": {
+        "title": "Asset, non solo righe",
+        "body": "Ogni connettore produce asset con i metadati della sorgente (owner, percorso, data e ora), così ogni rilevamento porta sempre con sé la propria origine.",
+        "hrefLabel": "Asset e metadati"
+      },
+      "1": {
+        "title": "Prova prima di scansionare",
+        "body": "Per ogni sorgente puoi avviare una simulazione dall’app: verifichi le credenziali, vedi cosa verrebbe letto e solo dopo lanci una scansione completa.",
+        "hrefLabel": "Provare le sorgenti"
+      },
+      "2": {
+        "title": "Campionamento che limita i costi",
+        "body": "Tabelle e file di grandi dimensioni si leggono a finestre di campionamento, con un cursore per ogni asset: una scansione legge una porzione limitata, non tutto.",
+        "hrefLabel": "Campionamento"
+      },
+      "3": {
+        "title": "Un unico insieme di regole di accesso",
+        "body": "Autorizzazioni per gruppo, filtri di riga, maschere e log delle letture funzionano allo stesso modo, da qualunque sistema arrivi una tabella. Il modello dei permessi si definisce una volta sola, non per ogni database.",
+        "hrefLabel": "Chi può interrogare cosa"
+      }
+    }
+  },
+  "closing": {
+    "titleLead": "Manca quello",
+    "titleHighlight": "che serve a te?",
+    "body": "I connettori sono plugin e il progetto è open source, quindi la risposta è una pull request o una conversazione. Se ti serve un connettore per i sistemi del tuo settore, o aiuto con la configurazione e gli adattamenti, scrivici.",
+    "ctaPrimary": "Richiedi un connettore",
+    "ctaSecondary": "Chiedici aiuto"
+  },
+  "mascots": {
+    "hiddenGem": "L’investigatore di Classifyre osserva con la lente d’ingrandimento una gemma nascosta"
+  }
+}

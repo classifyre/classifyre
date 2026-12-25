@@ -320,5 +320,53 @@
         "linkLabel": "Voir la gouvernance par exception"
       }
     }
+  },
+  "incident": {
+    "metaTitle": "Fuite de données : la réponse aux incidents open source",
+    "metaDescription": "Quand des données personnelles ou des identifiants fuitent : détections classées, empreintes communes à tous les systèmes, dossiers étayés par des preuves et tri automatisé transparent.",
+    "breadcrumb": "Réponse aux incidents",
+    "chip": "Cas d’usage · Réponse aux incidents",
+    "titleLead": "Une fuite de données sensibles ?",
+    "titleHighlight": "Remontez vite la piste.",
+    "lede": "La gouvernance au quotidien évite la plupart des expositions. Mais quand un export de clients part par e-mail ou qu’une clé d’API apparaît dans un dépôt partagé, le moteur de détection de Classifyre alimente une réponse structurée : veilles permanentes, empreintes pour retrouver les doublons d’un système à l’autre, dossiers étayés par des preuves et tri transparent.",
+    "ctaPrimary": "Voir un dossier en ligne",
+    "ctaSecondary": "Lire les dossiers",
+    "points": {
+      "marker": "Fonctions",
+      "title": "De la première alerte à une conclusion solide.",
+      "items": {
+        "0": {
+          "title": "Veilles permanentes",
+          "body": "Des requêtes enregistrées (« données personnelles qui sortent de l’organisation », par exemple) qui font remonter d’elles-mêmes les détections correspondantes à chaque scan."
+        },
+        "1": {
+          "title": "Empreintes communes à tous les systèmes",
+          "body": "Un rapprochement déterministe des doublons et quasi-doublons, qui relie les fichiers divulgués à leur source interne d’un système à l’autre."
+        },
+        "2": {
+          "title": "Dossiers et preuves",
+          "body": "Des espaces de travail structurés pour réunir les pièces, peser les explications possibles et documenter le chemin jusqu’à la conclusion."
+        },
+        "3": {
+          "title": "Autopilot sous supervision",
+          "body": "Entre deux scans, des agents automatisés tiennent les empreintes à jour et rédigent des brouillons de synthèse des dossiers. Chaque étape est journalisée et l’humain garde la main."
+        }
+      },
+      "linkLabel": "Lire la documentation"
+    },
+    "faq": {
+      "0": {
+        "q": "Quel est le lien entre la réponse aux incidents et la plateforme de gouvernance des données ?",
+        "a": "Elle repose sur les mêmes connecteurs open source et le même moteur de détection. La gouvernance contrôle au quotidien qui accède aux données ; la réponse aux incidents prend le relais dès qu’un détecteur signale une fuite inattendue ou un secret exposé."
+      },
+      "1": {
+        "q": "L’Autopilot agit-il sans approbation humaine ?",
+        "a": "Non. En mode observation, chaque action reste une proposition que quelqu’un accepte ou écarte, chaque étape est journalisée, et les agents en arrière-plan n’interrogent jamais directement les lignes des tables."
+      },
+      "2": {
+        "q": "Une équipe sécurité peut-elle l’utiliser seule ?",
+        "a": "Oui. Connectez vos dépôts, buckets, passerelles de messagerie ou wikis, activez les détecteurs de secrets et de données personnelles, et triez les détections aussitôt. L’accès SQL gouverné et le masquage s’ajoutent quand vous le voulez."
+      }
+    }
   }
 }

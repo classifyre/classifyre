@@ -1,1 +1,65 @@
-{}
+{
+  "hero": {
+    "mark": "Källor som stöds",
+    "titleA": "Ta kontroll över systemen",
+    "titleBLead": "du",
+    "titleBHighlight": "redan kör.",
+    "lede": {
+      "count": "inbyggda konnektorer",
+      "tail": "för relationsdatabaser, lakehouse (Iceberg, Delta, Parquet), objektlagring i molnet, strömmande data, samarbetsplattformar och analys, plus egna konnektorer för interna system. Varje källa skannas där den finns efter personuppgifter, hemligheter och dina egna verksamhetsregler. Tabeller som går att fråga blir tillgängliga direkt i SQL, Power BI, Excel och ODBC, med radfilter och kolumnmaskering per grupp."
+    },
+    "micro": "{count} konnektorer · genereras live från schemat",
+    "ctaCatalog": "Bläddra bland källorna",
+    "ctaGet": "Installera och anslut en källa"
+  },
+  "catalog": {
+    "marker": "Hela katalogen",
+    "title": "Alla {count} konnektorer",
+    "lede": "Sök på namn, kategori eller funktion. Varje post länkar till sin konfigurationsreferens i dokumentationen: obligatoriska fält, autentisering och ett färdigt exempel.",
+    "action": "Konfigurationsreferens"
+  },
+  "categories": {
+    "marker": "Per kategori",
+    "title": "Här finns dina data",
+    "lede": "Konnektorerna är grupperade efter vad de är, inte efter leverantör. Siffrorna kommer direkt från schemat, så sidan stämmer alltid med det som produkten faktiskt stöder.",
+    "label": "Kategori",
+    "shortLabel": "Konnektorer"
+  },
+  "capabilities": {
+    "marker": "Varje konnektor",
+    "title": "Det här har alla gemensamt",
+    "lede": "Systemet i andra änden varierar. Det Classifyre gör med det som läses är alltid detsamma.",
+    "items": {
+      "0": {
+        "title": "Tillgångar, inte bara rader",
+        "body": "Varje konnektor ger tillgångar med metadata från källan (ägare, sökväg, tidsstämplar), så en träff visar alltid var den kommer ifrån.",
+        "hrefLabel": "Tillgångar och metadata"
+      },
+      "1": {
+        "title": "Testa innan du skannar",
+        "body": "Varje källa kan testköras från appen: kontrollera inloggningen, se vad som skulle läsas och starta först därefter en full skanning.",
+        "hrefLabel": "Testa källor"
+      },
+      "2": {
+        "title": "Urval som håller nere kostnaden",
+        "body": "Stora tabeller och filer läses i urval, med en markör per tillgång. En skanning läser alltså en avgränsad del i stället för allt.",
+        "hrefLabel": "Urval"
+      },
+      "3": {
+        "title": "En uppsättning åtkomstregler",
+        "body": "Behörigheter per grupp, radfilter, maskering och läsloggen fungerar likadant oavsett vilket system en tabell kommer från. Åtkomstkonceptet skrivs alltså en gång, inte en gång per databas.",
+        "hrefLabel": "Vem får ställa frågor mot vad"
+      }
+    }
+  },
+  "closing": {
+    "titleLead": "Saknar du just den",
+    "titleHighlight": "du behöver?",
+    "body": "Konnektorer är insticksmoduler och projektet är öppen källkod, så svaret är antingen en pull request eller ett samtal. Hör av dig om du behöver en konnektor för systemen i din bransch, eller hjälp med installation och anpassning.",
+    "ctaPrimary": "Önska en konnektor",
+    "ctaSecondary": "Kontakta oss för hjälp"
+  },
+  "mascots": {
+    "hiddenGem": "Classifyres utredare håller ett förstoringsglas över en gömd ädelsten"
+  }
+}

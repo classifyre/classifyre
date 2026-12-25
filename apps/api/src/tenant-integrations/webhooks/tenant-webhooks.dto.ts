@@ -320,7 +320,7 @@ export class TenantWebhookDestinationFieldDto {
   @ApiProperty({
     type: [String],
     description: 'A `choice` field: its values, the first the default.',
-    example: ['en', 'de', 'es', 'it', 'fr', 'sv'],
+    example: ['en', 'de', 'es', 'it', 'fr', 'sv', 'pl'],
   })
   options: string[];
 }

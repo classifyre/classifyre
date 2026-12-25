@@ -41,7 +41,10 @@ export type SampleRow = Record<SampleColumn["key"], string>;
  * page uses neutral European ones so it carries no country-specific context.
  * The city of the first row is the one the texts filter by.
  */
-const ROWS: Record<Locale | "es" | "it" | "fr" | "sv", readonly SampleRow[]> = {
+const ROWS: Record<
+  Locale | "es" | "it" | "fr" | "sv" | "pl",
+  readonly SampleRow[]
+> = {
   en: [
     {
       name: "Emma Clarke",
@@ -243,6 +246,40 @@ const ROWS: Record<Locale | "es" | "it" | "fr" | "sv", readonly SampleRow[]> = {
       email: "noah@example.net",
       city: "Köpenhamn",
       total: "2\u202f015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
+  pl: [
+    {
+      name: "Zofia Wójcik",
+      iban: "PL61 1090 1014 0000 0712 1981 2874",
+      email: "zofia@example.com",
+      city: "Kraków",
+      total: "1240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Jakub Maj",
+      iban: "PL27 1140 2004 0000 3002 0135 5387",
+      email: "jakub@example.com",
+      city: "Gdańsk",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Maja Lis",
+      iban: "PL60 1020 1026 0000 0422 7020 1111",
+      email: "maja@example.org",
+      city: "Wrocław",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Noah Weber",
+      iban: "DE89 3704 0044 0532 0130 00",
+      email: "noah@example.net",
+      city: "Poznań",
+      total: "2015,00",
       token: "tok_Zt4w8c",
     },
   ],

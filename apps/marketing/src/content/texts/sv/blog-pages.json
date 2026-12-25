@@ -1,1 +1,42 @@
-{}
+{
+  "overview": {
+    "title": "Blogg",
+    "lede": "Så fungerar styrd åtkomst till data i praktiken: guider att läsa och arbetsytor att titta runt i live.",
+    "articles": "Artiklar",
+    "cases": "Livedemo",
+    "newest": "De senaste guiderna.",
+    "allArticles": "Alla {{count}} artiklar",
+    "showcaseTitle": "Se det innan du installerar det.",
+    "showcaseLede": "{{count}} arbetsytor med riktiga servrar och riktiga frågor. Läs hur var och en är uppsatt, eller öppna den. Inget konto behövs.",
+    "allCases": "Alla arbetsytor",
+    "older": "Ur arkivet.",
+    "olderLede": "Äldre praktikfall. Arbetsytorna finns inte längre online, men texterna finns kvar."
+  },
+  "articles": {
+    "title": "Artiklar",
+    "back": "Blogg"
+  },
+  "cases": {
+    "title": "Se det innan du installerar det.",
+    "lede": "{{count}} arbetsytor live, var och en en typisk uppsättning från början till slut. Riktiga servrar, riktiga frågor, riktiga maskeringar. Inget konto behövs.",
+    "open": "Öppna livedemon",
+    "self": "Kör det själv",
+    "gridTitle": "Vad vill du se?",
+    "all": "Alla",
+    "topics": "Ämnen",
+    "search": "Sök",
+    "searchHint": "t.ex. Salesforce, MCP, NIS2, Iceberg",
+    "none": "Inget passar. Prova ett annat ord eller visa alla.",
+    "reset": "Visa alla",
+    "shown": "{{count}} av {{all}} arbetsytor",
+    "audience": "För",
+    "systems": "Med",
+    "live": "Öppna arbetsytan",
+    "older": "Ur arkivet.",
+    "olderLede": "De här arbetsytorna finns inte längre online, men vi har sparat dem. Skriv till oss om du vill titta närmare på någon.",
+    "ask": "Be att få se en",
+    "askSubject": "Praktikfall från Classifyre",
+    "endTitle": "Prova med dina egna data.",
+    "endSay": "Ett Docker-kommando, på din egen dator."
+  }
+}

@@ -13,6 +13,7 @@ export const LANGUAGES = [
   { code: "it", setting: "ITALIAN", name: "Italiano", live: false },
   { code: "fr", setting: "FRENCH", name: "Français", live: false },
   { code: "sv", setting: "SWEDISH", name: "Svenska", live: false },
+  { code: "pl", setting: "POLISH", name: "Polski", live: false },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];

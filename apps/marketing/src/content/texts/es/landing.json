@@ -320,5 +320,53 @@
         "linkLabel": "Ver el gobierno con aprobación por excepción"
       }
     }
+  },
+  "incident": {
+    "metaTitle": "Respuesta a fugas de datos con código abierto",
+    "metaDescription": "Cuando se filtran datos personales o credenciales: hallazgos priorizados, huellas entre sistemas, casos con evidencias y un triaje automático transparente.",
+    "breadcrumb": "Respuesta a incidentes",
+    "chip": "Caso de uso · Respuesta a incidentes",
+    "titleLead": "Si se filtran datos sensibles,",
+    "titleHighlight": "sigue el rastro cuanto antes.",
+    "lede": "El gobierno del dato diario evita la mayoría de las exposiciones. Cuando una exportación de clientes sale por correo o una clave de API aparece en un repositorio compartido, el motor de detección de Classifyre alimenta una respuesta estructurada: seguimientos permanentes, huellas que localizan duplicados entre sistemas, casos respaldados con evidencias y un triaje transparente.",
+    "ctaPrimary": "Explorar un caso en vivo",
+    "ctaSecondary": "Leer los casos",
+    "points": {
+      "marker": "Funciones",
+      "title": "De la primera alerta a una conclusión que puedas defender.",
+      "items": {
+        "0": {
+          "title": "Seguimientos permanentes",
+          "body": "Consultas guardadas (como «PII que sale de la organización») que muestran automáticamente los hallazgos que coinciden en cada escaneo."
+        },
+        "1": {
+          "title": "Huellas entre sistemas",
+          "body": "Una comparación determinista de duplicados y casi duplicados que vincula los archivos filtrados con su fuente interna, esté en el sistema que esté."
+        },
+        "2": {
+          "title": "Casos y evidencias",
+          "body": "Espacios de trabajo estructurados que reúnen las evidencias, sopesan las distintas explicaciones y documentan cómo se llegó a una conclusión."
+        },
+        "3": {
+          "title": "Autopilot supervisado",
+          "body": "Agentes automatizados que mantienen al día las huellas y preparan borradores de los resúmenes de cada caso entre un escaneo y otro. Cada paso queda registrado y las personas mantienen el control."
+        }
+      },
+      "linkLabel": "Leer la documentación"
+    },
+    "faq": {
+      "0": {
+        "q": "¿Qué relación tiene la respuesta a incidentes con la plataforma de gobierno del dato de Classifyre?",
+        "a": "Usa exactamente los mismos conectores de código abierto y el mismo motor de detección. El gobierno del dato controla quién accede a los datos cada día; la respuesta a incidentes está lista para cuando un detector avisa de una fuga inesperada o de un secreto expuesto."
+      },
+      "1": {
+        "q": "¿Actúa Autopilot sin que lo apruebe una persona?",
+        "a": "No. En el modo de solo observación, cada acción se queda en una propuesta que un revisor acepta o descarta, cada paso queda registrado y los agentes en segundo plano nunca consultan directamente las filas de una tabla."
+      },
+      "2": {
+        "q": "¿Pueden los equipos de seguridad usarlo por separado?",
+        "a": "Sí. Conecta tus repositorios, buckets, pasarelas de correo o wikis, activa los detectores de secretos y datos personales y empieza enseguida con el triaje de los hallazgos. El acceso SQL gobernado y el enmascaramiento los añades cuando quieras."
+      }
+    }
   }
 }

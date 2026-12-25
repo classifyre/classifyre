@@ -51,7 +51,7 @@ describe("resolveLocaleTag", () => {
     ["en-GB", "ENGLISH"],
     ["fr-FR", "FRENCH"],
     ["es", "SPANISH"],
-    ["pl-PL", "ENGLISH"],
+    ["pl-PL", "POLISH"],
     ["ja-JP", "ENGLISH"],
     ["", "ENGLISH"],
   ] as const)("resolves %s to %s", (tag, expected) => {
@@ -92,7 +92,7 @@ describe("detectBrowserLanguage", () => {
 
   it("returns ENGLISH when no supported language is found", () => {
     Object.defineProperty(globalThis, "navigator", {
-      value: { languages: ["pl-PL", "nl-NL"], language: "pl-PL" },
+      value: { languages: ["fi-FI", "nl-NL"], language: "fi-FI" },
       writable: true,
       configurable: true,
     });
@@ -100,8 +100,9 @@ describe("detectBrowserLanguage", () => {
   });
 
   it.each([
-    [["pl-PL", "de-CH", "en-US"], "GERMAN"],
+    [["fi-FI", "de-CH", "en-US"], "GERMAN"],
     [["sv-SE", "en-US"], "SWEDISH"],
+    [["pl-PL", "de-DE"], "POLISH"],
     [["fr-CA", "es-MX"], "FRENCH"],
     // English counts like any other: who reads it first gets it.
     [["en-US", "es-ES"], "ENGLISH"],
@@ -132,9 +133,10 @@ describe("localeFromAcceptLanguage", () => {
     ["it-IT,it;q=0.9,en;q=0.8", "it"],
     ["en-US,en;q=0.9,de;q=0.8", "en"],
     ["en;q=0.5, fr;q=0.9", "fr"],
-    ["pl,sv;q=0.4", "sv"],
+    ["fi,sv;q=0.4", "sv"],
     ["es;q=0,de;q=0.1", "de"],
-    ["pl", "en"],
+    ["pl", "pl"],
+    ["fi", "en"],
     ["", "en"],
     [null, "en"],
   ])("%j is %s", (header, expected) => {
@@ -341,7 +343,7 @@ describe("locale ↔ language", () => {
 
   it("recognises exactly the supported locales", () => {
     expect(LOCALES.every(isLocale)).toBe(true);
-    expect(isLocale("pl")).toBe(false);
+    expect(isLocale("fi")).toBe(false);
     expect(isLocale("EN")).toBe(false);
     expect(isLocale(undefined)).toBe(false);
   });

@@ -1,0 +1,685 @@
+---
+slug: /from-9601-clinton-email-files-to-eight-open-cases
+title: Come l’AI ha indagato su 9.601 email di Hillary Clinton
+description: Come Classifyre ha esaminato in autonomia 9.601 file con le email di Hillary Clinton, ha messo alla prova 20 rilevatori e ha aperto otto casi basati su evidenze.
+date: 2026-08-11T00:00:00.000Z
+tags:
+  - indagini
+  - progettazione-rilevatori
+  - dati-pubblici
+  - agenti-ai
+image: /blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg
+keywords:
+  - email di Hillary Clinton
+  - indagine email Clinton
+  - indagini con l’AI
+  - agenti AI autonomi
+  - codici omissis FOIA
+  - classificazione dei dati
+  - rilevatori personalizzati
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Come Classifyre ha esaminato in autonomia 9.601 file con le email di Hillary Clinton, ha messo alla prova 20 rilevatori e ha aperto otto casi basati su evidenze."
+  tags: ["indagini con l’AI", "classificazione dei dati", "rilevatori personalizzati", "FOIA"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg"
+  eyebrow="Appunti sul campo"
+  title="Come l’AI ha indagato su 9.601 email di Hillary Clinton"
+  description="Come Classifyre ha esaminato in autonomia 9.601 file con le email di Hillary Clinton, ha messo alla prova 20 rilevatori e ha aperto otto casi basati su evidenze."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Come l’AI ha indagato su 9.601 email di Hillary Clinton"
+  description="Come Classifyre ha esaminato in autonomia 9.601 file con le email di Hillary Clinton, ha messo alla prova 20 rilevatori e ha aperto otto casi basati su evidenze."
+  path="/it/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  datePublished="2026-08-11T00:00:00.000Z"
+  dateModified="2026-08-11T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Appunti sul campo"
+  about={[
+    "Indagine autonoma con l’AI",
+    "Corpus delle email di Hillary Clinton",
+    "Classificazione dei dati",
+    "Analisi degli omissis FOIA",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Hillary Clinton Emails - WikiLeaks",
+      url: "https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Indagine sulle email di Hillary Clinton"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Come l’AI ha indagato su 9.601 email di Hillary Clinton"
+  path="/it/blog/cases/from-9601-clinton-email-files-to-eight-open-cases/"
+  tags={["indagini", "progettazione-rilevatori", "dati-pubblici", "agenti-ai"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+
+
+All’inizio del primo giorno Classifyre ha aperto il suo primo monitoraggio sul
+corpus delle email di Clinton. Non riguardava le classifiche di segretezza, i cabli
+diplomatici o il segreto professionale. Riguardava gli indirizzi email.
+
+Nella prima parte della scansione il sistema aveva trovato uno schema semplice:
+indirizzi ufficiali `state.gov` e indirizzi personali `clintonemail.com` che
+ricorrevano nella stessa corrispondenza. Otto minuti dopo ha aperto un caso per
+capire che cosa significasse quella sovrapposizione. Ha allegato le evidenze, ha
+proposto due ipotesi verificabili e ha aggiunto i primi nomi e alias a un glossario
+di lavoro.
+
+È iniziata così la nostra prima indagine con Classifyre su dati pubblici reali. Nei
+tre giorni successivi la stessa harness AI ha scritto e testato rilevatori, ha
+ritirato le idee che non producevano nulla, ha distinto i timbri di rilascio dai
+contrassegni sostanziali, ha aperto sette monitoraggi permanenti e ha messo insieme
+otto casi da esaminare.
+
+Il workspace che ne è nato, con i rilevatori, i monitoraggi, i casi, le ipotesi, i
+thread di discussione e le cronologie descritti qui sotto, è disponibile su
+richiesta: scrivi a [contact@classifyre.com](mailto:contact@classifyre.com).
+
+> **La risposta breve:** Classifyre ha scansionato in autonomia 9.601 file pubblici
+> con le email di Hillary Clinton, ha messo alla prova 20 idee di rilevatore, ne ha
+> tenute 14 e ritirate sei, ha creato sette monitoraggi e ha aperto otto casi basati
+> su evidenze. Il lavoro di organizzazione dell’indagine lo ha fatto l’AI; le persone
+> continuano a verificare la terminologia e a decidere che cosa significhino, alla
+> fine, le evidenze.
+
+Questo è il resoconto di com’è andata. Non è un verdetto sulle persone presenti nel
+corpus, e la corrispondenza trovata da un rilevatore non è la prova di un illecito. I
+casi aperti sono domande con delle evidenze allegate, non conclusioni a cui si è
+aggiunto dopo un punto interrogativo.
+
+![Panoramica del namespace Classifyre per l’indagine sulle email di Hillary Clinton: il caso hillary-clinton-emails con 9.601 asset email acquisiti, sette monitoraggi attivi e otto casi aperti](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+
+
+
+## Una sola sorgente, per scelta
+
+Abbiamo collegato una sola sorgente:
+[from-our-page/hillary-clinton-emails-wikileaks](https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks),
+un dataset pubblico di testi su Hugging Face. Non abbiamo aggiunto articoli di
+giornale, relazioni del Congresso, biografie o una seconda copia dell’archivio.
+Nell’istantanea usata per questo articolo Classifyre aveva acquisito da quella
+sorgente 9.601 asset di testo. Avevano prodotto 312.733 righe di rilevamenti aperti:
+un volume dominato dal riconoscimento generico di entità e da metadati di rilascio
+ricorrenti, non 312.733 conclusioni distinte.
+
+Il perimetro ristretto è stato utile. Ha costretto il sistema a distinguere ciò che i
+documenti contengono davvero da ciò che se ne dice di solito. Ha posto anche un limite
+importante: questa indagine può stabilire che una stringa, un contrassegno, un
+indirizzo o un codice di rilascio compare in questo corpus. Da questa sola sorgente
+non può stabilire perché compare, se il documento sottostante è autentico sotto ogni
+aspetto o quale conclusione giuridica ne deriva.
+
+La storia dell’acquisizione è registrata nel log delle scansioni del workspace. La
+prima scansione ha usato il rilevatore di dati personali incluso. Ha dato alla harness
+nomi, luoghi, date, indirizzi, URL e altre entità su cui lavorare. E anche una gran
+quantità di spazzatura. Parole comuni come «Thankfully», «OBITUARY», «IRELAND» e
+«Breakthrough» venivano a volte etichettate come persone o luoghi. Espressioni
+relative come «last weekend» comparivano come date. Gli errori dell’OCR trasformavano
+gli indirizzi in varianti come `clintonennail.com` e `clintonemall.co`.
+
+Non era un dettaglio, perché molti di quegli errori finivano in cima alla classifica.
+Un’estrazione sbagliata ma unica può sembrare statisticamente insolita, e insolito non
+vuol dire importante. La harness lo ha imparato presto e lo ha salvato in memoria: in
+questo corpus i rilevamenti generici PERSON, LOCATION, DATE_TIME e NRP andavano presi
+con scetticismo; gli indirizzi email erano il segnale di partenza più pulito.
+
+![Configurazione della sorgente in Classifyre per l’indagine sulle email di Hillary Clinton: il dataset Hugging Face hillary-clinton-emails-wikileaks collegato come sorgente a campionamento automatico, con lo stato della scansione](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
+
+### La classifica delle evidenze ha reso visibile il rumore
+
+Un rilevamento LOCATION mostra perché. Il rilevatore di dati personali aveva segnalato
+la parola `OBITUARY` con una confidenza dell’85%, e la classifica delle evidenze di
+Classifyre le aveva dato importanza 97 e qualità dell’evidenza 88: valori alti, sulla
+carta, spinti da un contesto leggibile e da un valore che nel corpus sembrava unico.
+Il grafo dei rilevamenti simili collegato a quel rilevamento racconta la storia vera. I
+suoi vicini più prossimi sono un’estrazione `LOCATION` della stessa stringa `OBITUARY`
+su un altro asset, un rilevamento `URL` che punta a
+`tnr.com/article/79956/richard-holbrooke-wieseltier-obituary` ed estrazioni
+`PERSON`/`NRP` sparse come `Historian`, `Emeritus` e `Deaths`. Un altro valore,
+`Memorial Day`, ricorreva abbastanza spesso da confluire in un gruppo esplicito di
+duplicati su sei asset. Niente di tutto questo è, in un senso utile, una persona, un
+luogo o una data: è la sezione dei necrologi dell’archivio, riletta più volte da un
+modello generico per i dati personali.
+
+È questo che ha permesso alla harness di ridimensionare il cluster invece di
+inseguirlo: la stessa vista di similarità semantica che fa emergere le vere evidenze
+duplicate tra i documenti fa emergere anche il rumore duplicato. Un rilevatore si può
+così giudicare in base ai suoi vicini: confermano il segnale o ripetono lo stesso
+errore?
+
+![Dettaglio di un rilevamento in Classifyre per un’estrazione LOCATION di OBITUARY, con il grafo semantico dei rilevamenti simili, il punteggio dell’evidenza e i rilevamenti vicini PERSON, NRP e DATE_TIME raggruppati come duplicati, che rivelano un cluster di rumore nel corpus delle email di Hillary Clinton](/blog/assets/images/classifyre-simmilarity-detection-hillary-clinton-case.webp)
+
+
+
+## Che cosa ha fatto davvero la harness
+
+«Ha indagato l’AI» è troppo vago per essere utile. Il lavoro era diviso tra agenti con
+compiti diversi e permessi di modifica diversi:
+
+| Agente | Il suo compito in questa indagine |
+| --- | --- |
+| Inquiry | Trovare gruppi di rilevamenti coerenti e degni di essere seguiti, e creare monitoraggi salvati. |
+| Case | Trasformare i rilevamenti monitorati in casi, allegare evidenze, curare ipotesi e note. |
+| Config | Modificare le impostazioni della sorgente e di correlazione quando emergevano rumore o lacune nella copertura. |
+| Detector author | Proporre una classe mancante alla volta, testarla, crearla, collegarla alla sorgente e controllare il risultato della scansione reale. |
+| Escalation | Avvisare un operatore solo dopo aver verificato che un caso avesse evidenze sostanziali e non testo standard. |
+| Dream | Consolidare la memoria e riscrivere il breve briefing del sistema, una volta che l’indagine aveva accumulato abbastanza storia. |
+
+Un passaggio separato sui duplicati teneva aggiornati fingerprint e cluster man mano che
+il corpus cresceva. Non era un fatto estetico. A un certo punto l’onnipresente timbro di
+rilascio `UNCLASSIFIED` e i valori generici di data facevano sembrare quasi identici
+documenti che non c’entravano nulla. L’agente di configurazione ne ha portato a zero il
+peso nella correlazione: nel confronto hanno così contato di più gli indirizzi in
+comune, i nomi e i valori specifici dei rilevatori.
+
+Al quarto giorno l’audit trail conteneva 743 esecuzioni di agenti, ognuna registrata
+come un volo nel log delle attività della harness AI:
+
+| Tipo di esecuzione | Esecuzioni |
+| --- | ---: |
+| Manutenzione di duplicati e fingerprint | 476 |
+| Revisione dei monitoraggi | 65 |
+| Configurazione di sorgente e correlazione | 61 |
+| Lavoro sui casi | 51 |
+| Revisione delle escalation | 45 |
+| Creazione di rilevatori | 44 |
+| Consolidamento della memoria | 1 |
+
+Quelle esecuzioni hanno prodotto 1.270 azioni registrate e 115 voci di memoria a lungo
+termine. La memoria non era una raccolta di trascrizioni. Conteneva profili della
+sorgente, lezioni sui rilevatori, mappe di entità e precedenti decisionali come «non
+aprire un monitoraggio generico su rilevamenti PERSON rumorosi» e «non segnalare di
+nuovo questo caso, a meno che non aumenti la gravità».
+
+Anche il lavoro di indagine è attribuibile tramite l’API: i sette monitoraggi e gli otto
+casi sono stati creati da `ai-autopilot`, la creazione dei rilevatori e le modifiche alla
+sorgente compaiono come decisioni degli agenti e le evidenze dei casi hanno lo stesso
+audit trail. Le persone non sono state sollevate dalla responsabilità: le voci del
+glossario sono state verificate da operatori, e i casi restano aperti in attesa di
+revisione umana.
+
+### Che cosa voleva dire qui «autonomo»
+
+Nessun operatore ha consegnato alla harness un elenco pronto di otto casi. Gli agenti
+ripetevano un ciclo con memoria dello stato: guardare che cosa sa il namespace, scegliere
+una domanda non ancora coperta, compiere un’azione consentita, testare il risultato,
+registrare la decisione e tornare più tardi, quando la scansione è cambiata. Tra
+un’esecuzione e l’altra il lavoro restava nel namespace, invece di sparire alla fine di
+una risposta in chat.
+
+La differenza si vede nella sequenza degli eventi:
+
+| Quando | Che cosa ha fatto l’AI |
+| --- | --- |
+| Primo giorno, mattina | Ha creato il primo monitoraggio dopo aver individuato negli indirizzi email il segnale utile più pulito in mezzo al rumore dei dati personali. |
+| Primo giorno, mattina | Ha aperto il caso sulle email personali e ufficiali, ha selezionato le evidenze e ha abbozzato due ipotesi. |
+| Primo giorno, tarda mattina | Ha iniziato il primo test per un rilevatore personalizzato, si è ripresa da due input non validi agli strumenti, ha superato i test positivi e i controesempi e ha mandato il rilevatore alla sorgente. |
+| Primo giorno, dal pomeriggio alla sera | Ha aggiunto i monitoraggi su contrassegni di trattamento, reti, cabli e segreto professionale, man mano che i risultati dei rilevatori diventavano esaminabili. |
+| Secondo giorno, poco dopo mezzanotte | Ha aperto il caso Top Secret ad alta gravità, poi si è accorta che il monitoraggio collegato non includeva affatto `regex:top_secret`. |
+| Secondo giorno, prime ore | Ha ampliato il monitoraggio esistente sui contrassegni invece di crearne un doppione. |
+| Secondo giorno, prime ore | È tornata sul caso Top Secret dopo un nuovo passaggio, ha spiegato due nuovi rilevamenti, li ha allegati e ha annotato che altri 427 elementi in cima alla classifica erano rumore da dati personali. |
+| Tra il secondo e il terzo giorno | Ha aperto i casi FOIA e Foundation, ha collegato nuove evidenze e ha individuato nei controlli di rilascio FOIA un gruppo coerente ancora privo di monitoraggio. |
+| Quarto giorno | Ha ricontrollato i temi aperti sull’intero corpus e ha mantenuto le ipotesi irrisolte invece di forzarne la chiusura. |
+
+Ecco che cosa ha portato in pratica l’automazione: costanza. Un agente autore di
+rilevatori poteva creare un nuovo segnale, l’agente dei monitoraggi poteva notarlo,
+l’agente dei casi poteva allegare evidenze scelte e formulare un’ipotesi, e un’esecuzione
+successiva poteva contestare, ampliare o respingere il lavoro precedente. Ogni passo ha
+lasciato nella cronologia una voce che un investigatore può esaminare.
+
+Il tutto è costato poco. Ogni agente (autore di rilevatori, monitoraggi, casi) girava su
+DeepSeek V4 Flash, e l’indagine di quattro giorni su 9.601 asset, 20 rilevatori, sette
+monitoraggi e otto casi è costata in totale **4,91 dollari** di modello. Il grafico
+dell’utilizzo della harness lo mostra esecuzione per esecuzione.
+
+![Ripartizione dei costi di DeepSeek V4 Flash per la harness AI di Classifyre durante l’indagine sulle email di Hillary Clinton](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
+
+
+
+## La prima domanda utile non è stata la più clamorosa
+
+Il primo monitoraggio salvato dall’agente seguiva gli indirizzi email. La motivazione era
+semplice: erano valori leggibili, ad alta confidenza, ricorrenti in più documenti, e
+nessun monitoraggio li copriva.
+
+L’agente dei casi ha poi aperto **Personal email accounts in official State Department
+correspondence** (account email personali nella corrispondenza ufficiale del Dipartimento
+di Stato). Oggi è l’unico caso con stato `IN_PROGRESS`; gli altri sette sono ancora
+`OPEN`. Contiene 17 asset come evidenze e 19 rilevamenti di indirizzi email allegati: tra
+questi, corrispondenti `state.gov`, indirizzi personali `clintonemail.com`, un indirizzo
+`att.blackberry.net` e varianti dovute all’OCR, che il caso tratta come forme danneggiate
+e non come nuove identità.
+
+Al momento due ipotesi risultano sostenute:
+
+- gli account personali `clintonemail.com` trasportavano corrispondenza ufficiale del
+  Dipartimento di Stato: confidenza 0,75;
+- funzionari del Dipartimento di Stato erano tra i corrispondenti di quel traffico:
+  confidenza 0,70.
+
+Quei valori di confidenza descrivono lo stato del caso, non un giudizio legale.
+L’evidenza più forte è la compresenza nel corpus: indirizzi ufficiali e personali negli
+stessi messaggi, e ricorrenti in più documenti.
+
+Questo primo caso ha dato anche il tono al resto dell’indagine. La harness non ha aperto
+un caso per ogni elemento in cima alla classifica. Ha esaminato i gruppi rumorosi non
+ancora monitorati, ha documentato perché erano deboli ed è tornata più volte sullo schema
+degli indirizzi, perché era quello che reggeva alla verifica.
+
+## Come un test è diventato un rilevatore vero
+
+Più tardi, quella stessa mattina, è stato il primo turno dell’agente autore di rilevatori.
+Vedeva un corpus di email del Dipartimento di Stato con i rilevamenti di dati personali
+inclusi, ma senza rilevatori personalizzati. Ha ipotizzato che mancasse una classe: le
+classifiche di segretezza e i contrassegni di trattamento, `SECRET`, `CONFIDENTIAL`,
+`SBU`, `NOFORN`, `FOUO`, `EYES ONLY` e forme affini.
+
+Il test si è svolto in quattro fasi.
+
+1. **Provare un campione positivo.** L’agente ha fornito un testo rappresentativo che
+   doveva corrispondere alle espressioni regolari proposte.
+2. **Provare un controesempio.** Ha fornito prosa comune con parole simili, pensata per
+   smascherare i pattern troppo ampi.
+3. **Provare il rilevatore salvato.** Dopo la creazione lo ha testato tramite l’ID del
+   rilevatore, per assicurarsi che la configurazione salvata si comportasse come la bozza.
+4. **Eseguirlo sul corpus.** Solo allora ha aggiunto il rilevatore alla sorgente, ha
+   chiesto una nuova scansione e ha lasciato in memoria una verifica in sospeso per il
+   ciclo successivo.
+
+Il primo tentativo non è filato liscio. L’agente ha inviato una proprietà di troppo, non
+valida, poi ha annidato lo schema della pipeline al livello sbagliato. Entrambe le
+chiamate sono fallite. Al terzo tentativo il campione positivo ha prodotto nove
+rilevamenti attesi; il controesempio, nessuno. Il rilevatore salvato ha poi trovato sette
+elementi attesi nel campione positivo e zero nel controesempio.
+
+La distinzione tra un test sintetico superato e il controllo successivo sul corpus reale è
+diventata essenziale. Diverse idee superavano gli esempi positivi e negativi ma non
+trovavano nulla nelle email vere. Un pattern corretto per un testo che non c’è resta, sul
+piano dell’indagine, un test fallito.
+
+## Che cosa ha funzionato, e che cosa no
+
+Nei tre giorni di revisione la harness ha creato 20 idee di rilevatore. Oggi quattordici
+sono attivi. Tredici hanno al momento dei rilevamenti; il più recente, sull’accesso
+compartimentato, nessuno. La configurazione di ognuno è conservata nell’elenco dei
+rilevatori personalizzati del workspace.
+
+Questi sono i rilevatori attivi al momento dell’istantanea usata per l’articolo. «Righe di
+rilevamenti» è il conteggio attuale dell’API, non un conteggio di persone, di illeciti o
+di documenti distinti. Testi standard di rilascio e valori ripetuti possono far salire
+molto quel numero.
+
+| Rilevatore attivo | Che cosa cerca | Righe di rilevamenti |
+| --- | --- | ---: |
+| `classified_handling_marks` | SECRET, CONFIDENTIAL, SBU, NOFORN, FOUO, EYES ONLY, UNCLASSIFIED | 10.483 |
+| `classified_network_references` | SIPRNet, NIPRNet, JWICS, STU-III | 4 |
+| `diplomatic_cable_references` | STATE, SECSTATE e riferimenti a cabli delle ambasciate | 4 |
+| `state_dissemination_controls` | LIMDIS, NODIS, SIPDIS, REL TO, riferimenti E.O. | 19 |
+| `legal_privilege_markers` | Contrassegni di segreto professionale, work product e materiale riservato | 28 |
+| `clinton_foundation_references` | Nomi della Clinton Foundation e della Clinton Global Initiative | 24 |
+| `foia_release_control_numbers` | Timbri con caso FOIA, numero di documento e stato di rilascio | 27.655 |
+| `top_secret_handling_marks` | TOP SECRET e forme con compartimento TS | 12 |
+| `foia_case_number` | Numeri dei casi FOIA del Dipartimento di Stato | 9.641 |
+| `classification_authority_markings` | Blocchi con l’autorità di classifica | 8 |
+| `foia_exemption_redaction_codes` | Esenzioni tra parentesi e righe isolate da B1 a B7 | 3.731 |
+| `state_dissemination_control_markings` | EXDIS, ORCON, PROPIN, REL TO e controlli simili | 1 |
+| `classification_reason_codes` | Codici di motivazione dell’E.O. 13526, come 1.4(B) | 602 |
+| `compartmented_access_handling_marks` | SCI, SAR, TALENT KEYHOLE, BYEMAN, controlli di canale | 0 |
+
+Gli zeri sono stati istruttivi quanto le corrispondenze. Sei idee precedenti sono state
+ritirate dall’insieme attivo, perché il corpus reale non le sosteneva:
+
+| Test ritirato | Che cosa è successo |
+| --- | --- |
+| `intelligence_community_markers` | Il test sul campione funzionava, ma la scansione non ha trovato contrassegni del tipo SIGINT/HUMINT/COMINT. |
+| `cable_distribution_markings` | Nessuna vera riga di distribuzione dei cabli. |
+| `foia_exemption_codes` | La prima versione, nel testo o tra parentesi, non ha trovato nulla; il formato utile si è rivelato quello dei codici isolati nei blocchi di rilascio del Dipartimento di Stato. |
+| `declassification_instructions` | Il pattern riconosceva correttamente testi di prova come `DECLASSIFY ON`, ma nel corpus non ha prodotto rilevamenti. |
+| `sipdis_distribution_control_marking` | Il pattern dedicato a SIPDIS ha superato i test e poi non ha trovato nel corpus alcun contrassegno SIPDIS. |
+| `state_cable_tags` | Un test in stile `TAGS: PREL, KDEM` è riuscito, ma senza alcun risultato reale, ed è stato ritirato. |
+
+La harness ha anche rifiutato alcune aggiunte sbagliate prima che entrassero nell’insieme
+attivo. Ha respinto un rilevatore personalizzato per gli indirizzi email, perché il pattern
+EMAIL_ADDRESS incluso copriva già quella classe. Ha respinto rilevatori quasi identici per
+FOIA e autorità di classifica, dicendo all’agente di affinare quello esistente. In un altro
+momento ha bloccato la creazione di nuovi rilevatori finché non fossero stati risolti tre
+rilevatori senza rilevamenti. Questi rifiuti hanno evitato che il catalogo diventasse un
+elenco di nomi leggermente diversi per la stessa idea.
+
+Il più recente rilevatore a zero risultati,
+`compartmented_access_handling_marks`, resta attivo. Cerca i termini di accesso speciale più
+sensibili. In questa istantanea non ha trovato nulla. Il risultato onesto non è «il corpus è
+pulito», ma «questo rilevatore non ha corrispondenze e aspetta ancora che una revisione sia
+completata o che si decida di ritirarlo».
+
+
+## Il glossario è diventato parte del metodo
+
+Gli agenti hanno proposto un glossario man mano che incontravano nomi, alias, grafie
+danneggiate, codici di rilascio e riferimenti istituzionali. Gli operatori hanno verificato
+tutte le 17 voci attuali, conservate nel glossario del workspace.
+
+Il glossario è abbastanza piccolo da poterlo leggere per intero:
+
+| Tipo | Voci |
+| --- | --- |
+| Persone (9) | Hillary Clinton; Huma Abedin; Cheryl Mills; Jacob «Jake» Sullivan; Sidney Blumenthal; Abdullah bin Zayed Al Nahyan; Hamad bin Khalifa Al-Thani; Hamad bin Isa al-Khalifa; Rachel Kleinfeld |
+| Riferimenti (7) | `clintonemail.com`; SIPRNet; casi FOIA F-2014-20439 e F-2016-07895; codici di esenzione FOIA; numero di controllo del rilascio FOIA; codice di motivazione della classifica |
+| Organizzazione (1) | Clinton Foundation, compresi gli alias William J. Clinton Foundation, WJC Foundation, Clinton Global Initiative e CGI |
+
+Era più di un elenco di definizioni. Ha impedito al sistema di trattare `HRC`, `HDR22` e
+«Hillary Rodham Clinton» come cose scollegate; ha collegato `SullivanJJ@state.gov` a Jacob
+Sullivan; e ha annotato che `clintonennail.com` e `clintonemall.co` sono varianti di OCR o
+di grafia trovate nei dati.
+
+Ha anche separato termini che si somigliano ma rispondono a domande diverse. Un codice di
+esenzione FOIA come B1 o B5 spiega un omissis in un documento rilasciato. Un codice di
+motivazione della classifica come 1.4(B) indica la categoria di classifica. Un valore
+`Doc No. C057xxxxx` identifica un documento rilasciato. Trattarli tutti e tre come un unico
+«codice di classifica» distruggerebbe la struttura che serve al caso FOIA.
+
+
+## Sette monitoraggi: che cosa il sistema continua a tenere d’occhio
+
+Un monitoraggio (inquiry) è una domanda salvata che resta attiva, non un caso. Risponde a
+questo: «Quali nuovi rilevamenti appartengono a questa domanda?» I sette monitoraggi attivi
+contengono al momento le righe di corrispondenze seguenti e si trovano nella scheda dei
+monitoraggi del workspace:
+
+| Monitoraggio | Corrispondenze attuali | Che cosa segue |
+| --- | ---: | --- |
+| Indirizzi email dei corrispondenti del Dipartimento di Stato | 16.517 | I rilevamenti EMAIL_ADDRESS inclusi, nella sorgente |
+| Contrassegni di materiale classificato | 1.540 | I rilevatori di trattamento, Top Secret e motivazione della classifica, escluso l’onnipresente timbro UNCLASSIFIED |
+| Riferimenti a reti classificate | 4 | Il rilevatore delle reti classificate, al momento corrispondenze SIPRNet |
+| Riferimenti a cabli diplomatici del Dipartimento di Stato | 4 | I formati dei riferimenti ai cabli |
+| Contrassegni di segreto professionale | 28 | Il rilevatore del segreto professionale |
+| Riferimenti alla Clinton Foundation | 24 | I nomi Foundation e CGI |
+| Codici di esenzione FOIA per gli omissis | 3.731 | Il rilevatore dei codici di esenzione |
+
+Le dimensioni dei monitoraggi non vanno confrontate come se fossero voti. Una sola email può
+contenere più indirizzi. Un codice di rilascio può ricorrere in materiale ripetuto. Un
+monitoraggio con quattro corrispondenze può contare più di uno con migliaia. È utile perché
+conserva una regola precisa e fornisce nuovo materiale al caso collegato.
+
+Quando serviva, l’agente dei monitoraggi cambiava anche idea. Il caso Top Secret ha rivelato
+all’inizio una lacuna: i suoi rilevamenti `regex:top_secret` non erano nel filtro per tipo di
+rilevamento del monitoraggio sui contrassegni. Un aggiornamento successivo ha ampliato il
+monitoraggio esistente invece di crearne un altro sullo stesso tema. Quello attuale include
+anche i codici di motivazione della classifica.
+
+È una differenza utile tra una ricerca e un monitoraggio. Una ricerca risponde in un solo
+momento. Questi monitoraggi conservano sorgente, chiavi dei rilevatori, tipi di rilevamento ed
+esclusioni che definiscono ogni domanda. Quando la scansione della sorgente andava avanti,
+l’agente non doveva riscoprire la domanda: verificava le nuove corrispondenze con la stessa
+regola. Tutti e sette sono stati creati da `ai-autopilot`, e ognuno è collegato al caso o ai
+casi che spiegano perché esiste.
+
+
+## Otto casi: le domande rimaste aperte
+
+I casi sono più circoscritti e più esigenti dei monitoraggi. Contengono evidenze scelte,
+rilevamenti allegati, ipotesi, note e collegamenti ai relativi monitoraggi. Tutti gli otto
+casi attuali li ha aperti la harness, e si trovano nell’elenco dei casi del workspace.
+
+| Caso | Stato | Gravità | Asset come evidenze / rilevamenti allegati |
+| --- | --- | --- | ---: |
+| Account email personali nella corrispondenza ufficiale del Dipartimento di Stato | In corso | Alta | 17 / 19 |
+| Contrassegni di materiale classificato | Aperto | Media | 8 / 9 |
+| Riferimenti a reti classificate | Aperto | Media | 4 / 4 |
+| Contrassegni di segreto professionale | Aperto | Media | 5 / 6 |
+| Riferimenti a cabli diplomatici del Dipartimento di Stato | Aperto | Media | 2 / 4 |
+| Contrassegni Top Secret | Aperto | Alta | 5 / 5 |
+| Codici di esenzione FOIA per gli omissis | Aperto | Media | 7 / 7 |
+| Riferimenti alla Clinton Foundation | Aperto | Media | 2 / 2 |
+
+### L’indice dei casi: ipotesi, thread e cronologie
+
+L’elenco dei casi non è solo una serie di otto titoli generati dai nomi dei rilevatori. In
+questa istantanea i fascicoli dei casi contengono 16 thread creati dall’AI, 41 voci nei thread
+e 158 eventi nelle cronologie. I thread delle ipotesi conservano l’affermazione da verificare e
+il suo stato attuale. I thread di discussione raccolgono note sui nuovi passaggi, lacune nei
+monitoraggi, decisioni sul rumore e lavoro da proseguire. Le cronologie mostrano quando sono
+cambiati evidenze, collegamenti ai monitoraggi, note e relazioni di sostegno.
+
+| Caso | Ipotesi in questa istantanea | Thread / voci | Eventi nella cronologia |
+| --- | --- | ---: | ---: |
+| Account email personali e ufficiali | Due sostenute: confidenza 0,75 e 0,70 | 3 / 7 | 50 |
+| Contrassegni di materiale classificato | Sostenuta a 0,70; spiegazione alternativa del timbro residuo proposta a 0,40 | 3 / 11 | 26 |
+| Riferimenti a reti classificate | Presenza di SIPRNet sostenuta a 0,60; spiegazione del riferimento casuale proposta a 0,40 | 3 / 5 | 16 |
+| Contrassegni di segreto professionale | Presenza di formule sul segreto professionale sostenuta a 0,60 | 1 / 1 | 9 |
+| Riferimenti a cabli diplomatici | Presenza su più asset sostenuta a 0,60 | 1 / 1 | 7 |
+| Contrassegni Top Secret | Interpretazione del timbro autentico proposta a 0,40 | 2 / 4 | 13 |
+| Codici di esenzione FOIA | Interpretazione come omissis di rilascio sostenuta a 0,80 | 2 / 11 | 32 |
+| Riferimenti alla Clinton Foundation | Presenza nella corrispondenza ufficiale sostenuta a 0,70 | 1 / 1 | 5 |
+
+I valori di confidenza sono esposti di proposito, perché rendono i casi verificabili. All’AI era
+consentito dire «sostenuta» quando le evidenze scelte rispondevano all’ipotesi di lavoro, ma
+anche tenere una spiegazione alternativa a 0,40. Nei casi dei contrassegni e di SIPRNet ha fatto
+proprio questo. È più utile di un riassunto dell’AI in una riga, perché chi revisiona può
+esaminare l’affermazione, le evidenze collegate a sostegno, la posizione contraria e la
+cronologia da cui sono nate.
+
+
+### Classifiche di segretezza senza conclusioni affrettate
+
+Il caso generale sui contrassegni ha allegati esempi di `SECRET`, `NOFORN`, `EYES ONLY` e
+`Top Secret`. L’ipotesi sostenuta è limitata: il corpus contiene classifiche e contrassegni di
+trattamento dall’aspetto autentico. Una seconda ipotesi resta proposta: i contrassegni potrebbero
+essere timbri residui su materiale inoltrato o citato, e non classifiche applicate all’email
+stessa.
+
+Il caso separato sui **contrassegni Top Secret** ha gravità `HIGH` perché i rilevamenti allegati
+sono `CRITICAL`. Un rilevamento `Top Secret` aveva un punteggio di importanza di 0,97 e un
+contesto leggibile. Molti altri appartenevano a un gruppo di duplicati, il che può voler dire che
+lo stesso timbro si ripeteva su più asset. L’ipotesi principale del caso resta `PROPOSED`, con
+confidenza 0,40. È l’atteggiamento giusto: la stringa c’è; il suo contesto nel documento e il suo
+significato vanno ancora esaminati.
+
+
+### Riferimenti a reti e cabli
+
+Il rilevatore delle reti ha trovato quattro menzioni di SIPRNet su quattro asset. Il caso sostiene
+l’affermazione ristretta che i riferimenti esistono. Considera anche la possibilità opposta: che
+le menzioni siano casuali, citate o descrittive, e non dimostrino che i corrispondenti usassero la
+rete classificata.
+
+Il caso sui cabli diplomatici contiene al momento quattro riferimenti allegati su due asset:
+`STATE 82581`, `STATE 86734`, `STATE 121442` e `11 STATE 121442`. La domanda è dove compaia il
+materiale dei cabli e come sia entrato o circolato in questa raccolta di email. Anche qui, il numero
+di un cablo è una pista, non la prova che un certo messaggio fosse esso stesso un cablo.
+
+### Il linguaggio del segreto professionale
+
+Il caso sul segreto professionale è iniziato con quattro rilevamenti verificati su tre asset:
+«privileged and confidential», «attorney-client privilege» e «attorney work product», le formule
+inglesi per la riservatezza tra avvocato e cliente e per gli atti di lavoro del legale. Da allora è
+cresciuto a cinque asset come evidenze e sei rilevamenti allegati. Nessuno degli elementi verificati
+all’inizio apparteneva al cluster di testi standard che l’agente ha controllato.
+
+L’ipotesi sostenuta, con confidenza 0,60, dice che il corpus contiene formule autentiche sul segreto
+professionale. Non decide se il segreto si applicasse davvero, se vi si fosse rinunciato o se il
+materiale circostante andasse trattenuto. Sono domande diverse.
+
+### I codici FOIA: una mappa nascosta nei margini
+
+Per un investigatore futuro, il caso FOIA potrebbe essere il risultato più utile. Ha allegati i
+codici B1, B5 e B6. Nella
+[guida di riferimento FOIA del Dipartimento di Giustizia degli Stati Uniti](https://www.justice.gov/oip/department-justice-freedom-information-act-reference-guide),
+le esenzioni corrispondenti riguardano:
+
+- B1, informazioni trattenute per motivi di sicurezza nazionale;
+- B5, il processo deliberativo o il segreto professionale;
+- B6, la riservatezza delle persone.
+
+Il caso si chiede se i documenti con codice B1 si sovrappongano ai casi sulle classifiche, e se quelli
+con codice B5 si sovrappongano al caso sul segreto professionale. A questa domanda, asset per asset,
+non risponde ancora.
+
+La harness ha trovato anche una struttura più grande e ancora poco sfruttata: i controlli dei
+documenti, come `Doc No. C057xxxxx`, i numeri dei casi FOIA e le diciture `RELEASE IN FULL` o
+`RELEASE IN PART`. Il rilevatore dedicato ai controlli di rilascio ha ora 27.655 righe di rilevamenti,
+ma nessuno dei sette monitoraggi attivi lo segue direttamente. La memoria lo indica come il più grande
+gruppo coerente non monitorato. Abbinare i numeri di controllo ai codici B1, B5 e B6 potrebbe
+trasformare una serie sparsa di omissis in una mappa dei rilasci, documento per documento.
+
+È insieme un risultato sorprendente e una lacuna dichiarata. Il sistema ha trovato il materiale per
+l’indice, ma l’indagine attuale non lo ha ancora trasformato in un monitoraggio permanente e in
+un’analisi completa delle sovrapposizioni.
+
+![Codici di esenzione FOIA B1, B5 e B6 allegati come evidenze nel corpus delle email di Clinton, accanto al rilevatore foia_release_control_numbers e a un rilevamento di controllo del rilascio Doc No.](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
+
+### Riferimenti alla Foundation
+
+Il monitoraggio sulla Foundation contiene 24 corrispondenze attuali. Il caso ha due asset scelti come
+evidenze e due rilevamenti allegati: `WJC FOUNDATION` e `Clinton Global initiative`. L’ipotesi sostenuta
+è volutamente modesta: riferimenti alla Foundation e alla CGI compaiono nella corrispondenza ufficiale
+del corpus. Da quelle menzioni il caso non deduce alcuna scorrettezza.
+
+## Che cosa ci ha sorpreso
+
+I termini più clamorosi non sono sempre stati i rilevamenti più utili.
+
+Il valore legato alle classifiche più comune, `UNCLASSIFIED`, era in gran parte un timbro di rilascio
+FOIA. Lasciato com’era, faceva sembrare collegati documenti che non lo erano. La mossa utile è stata
+abbassarne il peso, non festeggiare migliaia di corrispondenze.
+
+La categoria di rilevamenti più numerosa, quella dei dati personali, conteneva sia il primo segnale forte
+dell’indagine sia il rumore più ostinato. EMAIL_ADDRESS collegava corrispondenza personale e ufficiale. La
+stessa famiglia di rilevatori etichettava anche parole comuni come persone e luoghi. La harness doveva
+tenere a mente entrambe le cose.
+
+Un rilevatore può superare ogni test e comunque non servire all’indagine. SIPDIS, istruzioni di
+declassifica, termini della comunità di intelligence e TAGS dei cabli si comportavano tutti bene sugli
+esempi, ma nel corpus reale non hanno trovato nulla.
+
+E il rilevatore meno affascinante potrebbe diventare il miglior strumento di ricerca futuro. I numeri di
+documento e i timbri di rilascio FOIA sono metadati amministrativi, ma possono offrire la chiave di join che
+serve a confrontare i motivi degli omissis, i contrassegni di classifica e i singoli documenti rilasciati.
+
+## Che cosa ha aggiunto davvero l’AI autonoma
+
+Il valore non era che il modello sapesse cercare nel testo delle email. Una persona con le espressioni
+regolari sa farlo. Il contributo utile è stato trasformare migliaia di file e centinaia di migliaia di
+rilevamenti grezzi in uno stato dell’indagine tenuto aggiornato:
+
+- **Ha creato una coda di revisione.** Sette monitoraggi tengono attuali le domande importanti, mentre otto
+  casi separano le evidenze che richiedono un giudizio dalla massa molto più grande delle corrispondenze.
+- **Ha tenuto vive le spiegazioni alternative.** «Il contrassegno esiste» e «il contrassegno potrebbe
+  appartenere a materiale inoltrato» possono convivere come ipotesi separate, invece di ridursi a una sola
+  risposta dal tono sicuro.
+- **Ha messo alla prova i propri strumenti.** Test positivi, controesempi, test sui rilevatori salvati,
+  scansioni del corpus e nuovi passaggi successivi hanno mostrato la differenza tra una buona regex e un
+  rilevatore utile.
+- **Si è ricordata del lavoro scartato.** Rilevatori doppi, test a vuoto, errori sui dati personali ed
+  esclusioni di testi standard sono stati registrati, così il ciclo dopo non ripeteva sempre la stessa
+  proposta.
+- **Ha trovato lacune operative.** L’agente si è accorto che i rilevamenti Top Secret mancavano da un
+  monitoraggio apparentemente pertinente e ha corretto il filtro. Più tardi ha riconosciuto nei controlli dei
+  documenti FOIA un grande gruppo coerente che nessun monitoraggio seguiva.
+- **Ha prodotto un audit trail.** Le cronologie dei casi mostrano evidenze aggiunte, collegamenti alle ipotesi,
+  modifiche ai monitoraggi e note degli agenti. Chi revisiona può ricostruire la strada che porta a
+  un’affermazione, invece di fidarsi di un paragrafo finale ben scritto.
+
+Ecco l’affermazione di marketing che questo esempio può sostenere onestamente: Classifyre non si è limitato a
+etichettare un dataset pubblico. I suoi agenti AI hanno organizzato da soli il lavoro in rilevatori,
+monitoraggi, casi, ipotesi, collegamenti alle evidenze, thread di discussione, cronologie e decisioni
+ricordate. Hanno portato continuità e struttura. Non hanno portato l’autorità di trasformare un’ipotesi aperta
+in un fatto.
+
+## Che cosa questa indagine non dimostra
+
+Senza questo elenco l’articolo sarebbe fuorviante.
+
+- Una corrispondenza per `SECRET`, `Top Secret` o `SIPRNet` non stabilisce da sola lo status dell’email che la
+  contiene. Può essere un timbro di rilascio, materiale citato, un documento inoltrato o un riferimento casuale.
+- I conteggi dei rilevamenti non sono conteggi di documenti distinti. Un documento può contenere più
+  corrispondenze, e i testi di rilascio ricorrenti possono dominare un rilevatore.
+- I punteggi di importanza e di confidenza ordinano le evidenze dentro questo sistema. Non sono la probabilità
+  che un’accusa sia vera.
+- La sorgente è un unico dataset pubblico. In questo namespace non c’è una sorgente indipendente che confermi
+  contesto o provenienza.
+- Nessuno degli otto casi è chiuso. Siamo in una fase di revisione attiva dopo la scansione, non davanti a un
+  giudizio concluso.
+- Il glossario è stato proposto dagli agenti ma verificato da un operatore. Anche le conclusioni finali dei casi
+  restano responsabilità delle persone.
+
+## Che cosa dovrebbe succedere adesso
+
+Ora l’indagine ha una coda di lavoro concreta, non una vaga promessa di «analizzare le email».
+
+Primo: creare o ampliare un monitoraggio per i numeri di controllo del rilascio FOIA, poi mettere in join i
+numeri di documento con il caso sui codici di esenzione. Secondo: fare i controlli di sovrapposizione asset per
+asset già indicati nelle ipotesi FOIA, B1 con i casi sui contrassegni di classifica e B5 con il caso sul segreto
+professionale. Terzo: esaminare nel contesto della sorgente il gruppo Top Secret ripetuto, per distinguere un
+timbro copiato da documenti indipendenti. Quarto: decidere che cosa fare del rilevatore sull’accesso
+compartimentato a zero risultati. Infine, aggiungere una sorgente indipendente solo quando c’è una precisa domanda
+da verificare; aggiungere altri dati per il gusto di farlo renderebbe più difficile seguire le evidenze.
+
+Il risultato utile di questa prima prova su dati reali non è che un’AI abbia «risolto» un archivio famoso. Non lo
+ha fatto. Il risultato è un’indagine verificabile: i test falliti si vedono, il rumore ha motivazioni
+registrate, gli alias hanno una provenienza, i monitoraggi hanno regole esplicite e i casi dicono che cosa resta
+incerto.
+
+Per iniziare un lavoro serio è un punto di partenza molto migliore di una casella di ricerca e 9.601 file.
+
+## Domande su questa indagine con l’AI
+
+### L’AI ha creato da sola i monitoraggi e i casi sulle email di Clinton?
+
+Sì. L’API del namespace attribuisce a `ai-autopilot` tutti e sette i monitoraggi, tutti e otto i casi e tutti i 16
+thread dei casi. Gli agenti hanno scelto temi non coperti, hanno creato o affinato rilevatori, allegato evidenze,
+abbozzato ipotesi e ripreso il lavoro dopo le scansioni successive. Gli operatori hanno verificato le voci del
+glossario e restano responsabili delle conclusioni finali.
+
+### Che cosa ha trovato Classifyre nel dataset delle email di Hillary Clinton?
+
+Ha trovato classifiche di segretezza e contrassegni di trattamento, quattro riferimenti a SIPRNet, quattro
+riferimenti a cabli diplomatici, formule sul segreto professionale, riferimenti alla Foundation, codici di esenzione
+FOIA, relazioni tra indirizzi email e molti metadati di rilascio FOIA. Sono risultati di rilevatori e piste di
+indagine, non l’accertamento di illeciti.
+
+### Perché usare monitoraggi e casi invece di un riassunto dell’AI?
+
+Un monitoraggio è una regola duratura che attende nuove evidenze corrispondenti. Un caso sceglie le evidenze
+rilevanti, formula ipotesi verificabili, conserva i thread di discussione e registra ogni modifica in una cronologia.
+Una struttura così si può controllare, aggiornare o contestare anche dopo che l’esecuzione del modello è finita.
+
+### Dove posso esaminare l’indagine?
+
+Il workspace, con i suoi rilevatori, monitoraggi, casi, ipotesi, thread e cronologie, è disponibile su richiesta:
+scrivi a [contact@classifyre.com](mailto:contact@classifyre.com).
+
+
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  heading="Altri casi"
+  locale="it"
+/>

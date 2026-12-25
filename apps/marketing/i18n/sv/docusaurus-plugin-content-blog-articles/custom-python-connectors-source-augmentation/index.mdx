@@ -1,0 +1,180 @@
+---
+slug: /custom-python-connectors-source-augmentation
+title: "Egna datakonnektorer och berikning av källor direkt i drift, utan att forka ett repo"
+description: "Anslut interna API:er och berika inbyggda källor med Python-notebooks i drift, utan forkar eller nybyggda images, och ställ styrda SQL-frågor mot egna API:er."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - egna-konnektorer
+  - python
+  - data-governance
+  - sql
+  - öppen-källkod
+image: /blog/assets/images/custom-python-connectors-source-augmentation.webp
+keywords:
+  - egen datakonnektor python
+  - data governance öppen källkod egen källa
+  - SQL-frågor mot REST API
+  - berika metadata från källor
+  - DataHub custom source plugin
+  - OpenMetadata custom connector
+  - styrd SQL mot REST API
+  - datakonnektor i notebook
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Så ersätter Python-notebooks i drift paketerade insticksmoduler, berikar inbyggda källor på ett säkert sätt och gör egna API:er till maskerade SQL-tabeller i realtid."
+  twitterTitle: "Egna datakonnektorer i Python och berikning av källor direkt i drift"
+  twitterDescription: "Anslut interna API:er och berika inbyggda källor med Python-notebooks, och läs egna API:er med maskerad SQL i realtid, BI och MCP."
+  tags: ["egna konnektorer", "Python", "berikning av källor", "styrd SQL", "öppen källkod"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  eyebrow="Guide"
+  title="Egna datakonnektorer och berikning av källor direkt i drift, utan att forka ett repo"
+  description="Alla företag har ett internt API eller ett gammalt register som ingen katalog stödjer från början. Så ersätter Python-notebooks i drift paketerade insticksmoduler och gör egna API:er till maskerade SQL-tabeller i realtid."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Egna datakonnektorer och berikning av källor direkt i drift, utan att forka ett repo"
+  description="Anslut interna API:er och berika inbyggda datakällor med Python-notebooks i drift, utan forkar eller nybyggda images, och ställ styrda SQL-frågor mot egna API:er från BI-verktyg och MCP."
+  path="/sv/blog/articles/custom-python-connectors-source-augmentation"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  about={[
+    "Egna datakonnektorer i Python",
+    "Berikning av källor",
+    "Styrd SQL mot REST-API:er",
+    "Utbyggbar data governance med öppen källkod",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Egna datakonnektorer och berikning av källor direkt i drift, utan att forka ett repo"
+  path="/sv/blog/articles/custom-python-connectors-source-augmentation/"
+  tags={["egna-konnektorer", "python", "data-governance", "sql", "öppen-källkod"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+Ingen lista över konnektorer täcker någonsin hela datalandskapet. En plattform kan levereras med 125 insticksmoduler och ändå sakna det nationella bolagsregistret, affärssystemet bakom en intern REST-gateway eller flaggan för legal hold som ligger i en separat mikrotjänst. När luckan dyker upp mitt i ett governance-införande väntar oftast en paketeringsprocess i fem steg, bara för att få in femtio rader Python.
+
+De flesta metadataplattformar med öppen källkod ser utbyggbarhet som en fråga om mjukvaruleverans: skriv ett Python-paket, registrera en entry point eller ett JSON-schema, bygg om containerimagen för inläsningen, driftsätt orkestreringen på nytt och underhåll forken genom varje uppgradering uppströms. Här jämför vi paketerade insticksmoduler med notebooks som körs direkt i drift, och visar hur ett kontrakt som bara tillåter tillägg hindrar egen Python från att någonsin fälla en skanning i produktion.
+
+## Därför fastnar egna konnektorer i traditionella metadataplattformar
+
+I inläsningskoden för [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) och [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`) finns riktiga utbyggnadspunkter i båda, och båda kräver att man bygger och driftsätter:
+
+- **Egna källor i DataHub** implementerar Python-gränssnittet `Source` (`get_workunits_internal()` som levererar Metadata Change Proposals), registreras som en entry point i `setuptools` under `datahub.ingestion.source.plugins` och måste installeras i CLI:t eller i imagen `datahub-actions` innan ett recept kan anropa dem.
+- **Egna konnektorer i OpenMetadata** paketerar en Python-modul tillsammans med ett anslutningsschema som driftsätts i Airflow eller i Kubernetes-körningen OMJob. Berikning nedströms körs som en separat pipeline som är beroende av servern, inte som en del av själva skanningen.
+
+För ett stort plattformsteam med egna CI-pipelines för inläsningsimages fungerar den modellen utmärkt. För ett datateam på fem personer, som bara behöver hämta riskpoäng för leverantörer från ett internt API eller sätta en compliance-tagg från en befintlig JSON-export, blir det snabbt teknisk skuld att bygga om images vid varje ny version.
+
+![Flödesschema med tre rader som jämför fem steg för paketering och driftsättning av DataHubs entry point-moduler och OpenMetadatas egna konnektorer med tre steg i Classifyre: redigera startnotebooken, testkör på ett urval och spara en revision för skanning och SQL i realtid.](/blog/assets/images/custom-python-connectors-packaging-steps.png)
+
+## Två olika uppgifter: ersätta extraheringen eller berika en inbyggd källa
+
+Team bygger ofta en egen konnektor när de egentligen bara vill lägga till metadata i en befintlig databas eller bucket. Om du skiljer uppgifterna åt blir den egna koden liten och säker:
+
+1. **Egen konnektor (ersätter extraheringen):** använd den när själva systemet är okänt, till exempel ett internt REST-API, ett egenbyggt register eller ett eget exportformat.
+2. **Berikning av källor (kompletterar en inbyggd källa):** använd den när en inbyggd konnektor redan extraherar tabellerna eller filerna och du vill beräkna en nyckel för joins, sätta en tagg som källsystemet redan känner till eller dra en lineage-kant till en tillgång i en annan källa.
+
+![Arkitekturdiagram med två spår över hur Python körs i Classifyre. Spår 1 är en notebook för en egen konnektor med test_connection, extract och valfria tables och scan, som körs som ett isolerat Kubernetes-jobb för maskerad SQL, BI och MCP. Spår 2 är berikning av källor, där augment(asset) körs mellan den inbyggda extraheringen och detektorerna, med garantin att bara lägga till och en automatisk säkring efter 10 fel.](/blog/assets/images/custom-python-connectors-flow.png)
+
+## SQL i realtid mot valfritt internt API med tables() och scan()
+
+För en [egen konnektor i Classifyre](https://docs.classifyre.com/sources/custom-connectors/) utgår du från en fungerande startnotebook i appen. Pip-paket, variabler och krypterade hemligheter lägger du till direkt på källan. Två funktioner krävs för skanning: `test_connection()` och `extract()`. Varje gång du sparar får notebooken en ny revision, samtidiga ändringar skrivs aldrig över i tysthet och schemalagda skanningar kör bara sparade revisioner.
+
+Det som går längre än en metadatakatalog är SQL i realtid, som är valfritt. Definiera två funktioner till, `tables()` som beskriver tabellernas scheman och `scan(table, request)` som hämtar rader på begäran. Då syns din Python-källa som `<source>.main.<table>` på sidan [Kör frågor](https://docs.classifyre.com/data-query/) (Query data), i BI-verktyg via [SQL-anslutningar](https://docs.classifyre.com/sql-connections/) och via MCP med token från en inloggad person:
+
+```sql
+-- Koppla ihop två tabeller från en egen Python-konnektor till ett register, med styrd SQL
+SELECT c.name, c.legal_form, o.name AS officer, o.role
+FROM firmenbuch_register.main.companies AS c
+JOIN firmenbuch_register.main.officers AS o USING (fnr)
+WHERE c.fnr IN ('606601k', '247579m')
+  AND o.fnr IN ('606601k', '247579m');
+```
+
+Under körningen får `scan()` veta vilka kolumner och filtervillkor frågan innehåller, så att säkra filter kan skickas vidare till API:et uppströms. Varje rad som kommer tillbaka kontrolleras mot frågan en gång till i workern, så resultatet blir exakt även om API:et struntar i ett filter. En och samma fråga kan koppla ihop API:ets svar med upp till åtta andra källor, till exempel PostgreSQL eller en Delta-tabell i S3, med samma kolumnmaskering och radfilter. På Kubernetes körs varje fråga som läser en egen källa alltid i ett eget isolerat jobb.
+
+Ett verkligt exempel på registerdata som har modellerats i Classifyre är arbetsytan för österrikiska Firmenbuch. Du får tillgång till den på begäran: skriv till [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Berikning som bara lägger till och inte kan fälla en skanning
+
+De flesta team undviker att berika mitt i flödet, eftersom ett enda ohanterat `KeyError` klockan två på natten kan avbryta hela nattens skanning. [Berikning av källor i Classifyre](https://docs.classifyre.com/sources/augmentation/) har därför ett uttryckligt säkerhetskontrakt för `augment(asset)`, som körs efter den inbyggda extraheringen och före detektorerna:
+
+- **Bara tillägg:** notebooken får bara lägga till nycklar under `metadata["augmentation"]`, sätta taggar (som en Tag-detektor tolkar), lägga till hashlänkar, ange en URN om konnektorn lämnade den tom eller skapa lineage-kanter mellan källor med `yield flow(...)`. Den kan inte skriva över konnektorns fält eller ta bort en tillgång.
+- **Innehåll läses först när det behövs:** `asset.text()` kostar ingenting. `asset.payload()` hämtar råa byte eller radinnehåll först vid anropet (som standard högst 32 MiB) och minns dem per tillgång, så att inget laddas ner två gånger.
+- **Cachen ogiltigförklaras automatiskt:** notebookens revision ingår i signaturen för skanningens cache. Om du ändrar notebooken berikas därför cachade tillgångar på nytt vid nästa körning.
+- **Isolering med automatisk säkring:** om en tillgång ger ett undantag eller överskrider `per_asset_timeout_seconds` (30 s som standard) loggar skanningen en varning och läser in tillgången oförändrad. Efter 10 fel i rad (`max_consecutive_failures`) stänger berikningen av sig själv under resten av körningen i stället för att fylla loggen.
+
+Innan du sparar till produktion kör **Run sample** funktionerna `setup()`, `augment()` och `finalize()` i skrivskyddat läge på ett slumpmässigt urval av 5 till 25 riktiga tillgångar från konnektorn. Du ser skillnaderna för varje tillgång utan att en enda post skrivs.
+
+## Jämförelse av utbyggbarhet (december 2026)
+
+| Funktion | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Registrera en egen källa** | Python-paket + entry point i `setuptools` (`datahub.ingestion.source.plugins`) | Python-klass + eget anslutningsschema som driftsätts i Airflow/OMJob | Python-notebook i appen (`test_connection` + `extract`) med versionerade revisioner |
+| **Berika inbyggda källor** | Transformers i YAML-recept eller ett eget transformer-paket i Python | Separat pipeline nedströms eller skript som berikar via API | Notebook med `augment(asset)` för valfri inbyggd källa |
+| **Isolering av fel** | Beror på hur receptets transformers hanterar fel | Isolerad i en separat pipeline; beror på serverns tillstånd | Lägger bara till; kan varken ta bort tillgångar eller fälla en skanning; automatisk säkring vid 10 fel |
+| **SQL i realtid mot eget API** | Nej (läser bara in metadata) | Nej (bara metadata och datakvalitet) | Ja: lägg till `tables()` + `scan()` för maskerad SQL, BI, MCP och joins över flera källor |
+| **Här går gränsen** | Brett ekosystem (125 insticksmoduler) innan du behöver skriva egen kod | 106 öppna konnektorer + OpenLineage och REST-API:er | Högst 128 KB komprimerat recept, 50 celler i en berikningsnotebook och 32 MiB innehåll; isolering i Kubernetes-jobb |
+
+<Alert>
+  <AlertTitle>Gränser att känna till i drift</AlertTitle>
+  <AlertDescription>
+    Notebooks för konnektor och berikning måste tillsammans rymmas inom receptets 128 KB komprimerat (berikningsnotebooks får ha högst 50 celler). <code>timeout_seconds</code> är 900 s per berikningskörning som standard, och SQL-frågor i realtid följer Classifyres vanliga interaktiva gränser (som standard 10 000 rader, 32 MB och 120 s per resultat, och 1 000 000 rader per läsning av en livetabell). Fullständiga signaturer finns i <a href="https://docs.classifyre.com/sources/custom-connectors/reference/">referensen för egna konnektorer</a> och <a href="https://docs.classifyre.com/sources/augmentation/reference/">referensen för berikning</a>.
+  </AlertDescription>
+</Alert>
+
+## Vanliga frågor
+
+### Kan jag ställa SQL-frågor mot ett internt REST-API och koppla ihop det med PostgreSQL?
+Ja. När du implementerar `tables()` och `scan(table, request)` i en egen konnektor i Classifyre blir API:et tillgängligt som `<source>.main.<table>` i Kör frågor, i BI-anslutningar och via MCP. Du kan koppla ihop upp till åtta källor i en och samma styrda fråga.
+
+### Kan en buggig berikningsnotebook fälla min schemalagda skanning i produktion?
+Nej. Berikningen lägger bara till och är isolerad. Undantag och timeouter (`per_asset_timeout_seconds`, 30 s som standard) ger en varning i loggen och tillgången läses in oförändrad. Efter 10 fel i rad (`max_consecutive_failures`) löser säkringen ut och berikningen är avstängd under resten av körningen.
+
+## Byt repot med insticksmoduler mot en versionerad Python-notebook
+
+Före: du underhåller en privat fork, bygger om containrar för inläsningen vid varje ny version och saknar ändå styrd SQL mot ditt interna API. Efter: du redigerar en startnotebook i Python i en Classifyre-instans som är 100 % Apache-2.0, förhandsgranskar tillgångar med **Run sample** och kopplar ihop resultatet med tabeller i PostgreSQL eller Delta, med maskeringen på plats.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Ge Docker minst 4 GB minne (Docker Desktop är ofta inställt på 2 GB), öppna `localhost:3000`, logga in som `classifyre` med det tillfälliga lösenordet `classifyre`, skapa en egen källa och implementera `tables()` och `scan()` mot en intern JSON-endpoint. Följ [guiden för Docker](https://docs.classifyre.com/deployment/docker/), eller driftsätt i ett kluster med [Helm-chartet för Kubernetes och OpenShift](https://docs.classifyre.com/deployment/kubernetes/), så körs varje SQL-fråga mot en egen källa i ett eget isolerat jobb.

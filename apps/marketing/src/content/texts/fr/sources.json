@@ -1,1 +1,65 @@
-{}
+{
+  "hero": {
+    "mark": "Sources prises en charge",
+    "titleA": "Gouvernez les systèmes",
+    "titleBLead": "que vous",
+    "titleBHighlight": "avez déjà.",
+    "lede": {
+      "count": "connecteurs intégrés",
+      "tail": "pour les bases de données relationnelles, les lakehouses (Iceberg, Delta, Parquet), le stockage objet dans le cloud, le streaming, les plateformes collaboratives et l’analytique, plus des connecteurs personnalisés pour vos systèmes propriétaires. Chaque source est scannée sur place à la recherche de données personnelles, de secrets et de ce que définissent vos règles métier. Les tables interrogeables sont servies directement en SQL, dans Power BI, Excel et par ODBC, avec filtres de lignes et masquage de colonnes par groupe."
+    },
+    "micro": "{count} connecteurs · liste générée en direct depuis le schéma",
+    "ctaCatalog": "Parcourir le catalogue des sources",
+    "ctaGet": "Déployer et connecter une source"
+  },
+  "catalog": {
+    "marker": "Catalogue complet",
+    "title": "Les {count} connecteurs",
+    "lede": "Recherchez par nom, catégorie ou fonction. Chaque entrée renvoie à sa référence de configuration dans la documentation : champs obligatoires, authentification et exemple complet.",
+    "action": "Référence de configuration"
+  },
+  "categories": {
+    "marker": "Par catégorie",
+    "title": "Là où se trouvent vos données",
+    "lede": "Les connecteurs sont regroupés selon ce qu’ils sont, pas selon l’éditeur. Les nombres viennent directement du schéma : cette page ne peut donc jamais s’écarter de ce que le produit prend réellement en charge.",
+    "label": "Catégorie",
+    "shortLabel": "Connecteurs"
+  },
+  "capabilities": {
+    "marker": "Chaque connecteur",
+    "title": "Ce qu’ils ont tous en commun",
+    "lede": "Le système d’en face change. Ce que Classifyre fait de ce qu’il lit ne change pas.",
+    "items": {
+      "0": {
+        "title": "Des objets, pas seulement des lignes",
+        "body": "Chaque connecteur fournit des objets avec les métadonnées de la source (propriétaire, chemin, horodatages) : une détection garde donc toujours la trace de son origine.",
+        "hrefLabel": "Objets et métadonnées"
+      },
+      "1": {
+        "title": "Testez avant de scanner",
+        "body": "Chaque source peut être essayée en simulation depuis l’application : vérifiez les identifiants, voyez ce qui serait lu, puis seulement lancez un scan complet.",
+        "hrefLabel": "Tester une source"
+      },
+      "2": {
+        "title": "Un échantillonnage qui limite les coûts",
+        "body": "Les grandes tables et les gros fichiers sont lus par fenêtres d’échantillonnage, avec un curseur par objet : un scan lit une tranche délimitée, pas la totalité.",
+        "hrefLabel": "Échantillonnage"
+      },
+      "3": {
+        "title": "Un seul jeu de règles d’accès",
+        "body": "Autorisations par groupe, filtres de lignes, masques et journal des lectures fonctionnent de la même façon, quel que soit le système d’où vient la table. Vous écrivez donc votre politique d’accès une fois, pas une fois par base de données.",
+        "hrefLabel": "Qui peut interroger quoi"
+      }
+    }
+  },
+  "closing": {
+    "titleLead": "Il vous manque",
+    "titleHighlight": "un connecteur ?",
+    "body": "Les connecteurs sont des plugins et le projet est open source : la réponse est donc une pull request ou une conversation. S’il vous faut un connecteur pour les systèmes de votre secteur, ou de l’aide pour l’installation et l’adaptation, écrivez-nous.",
+    "ctaPrimary": "Demander un connecteur",
+    "ctaSecondary": "Nous écrire"
+  },
+  "mascots": {
+    "hiddenGem": "L’enquêteur de Classifyre tient une loupe au-dessus d’une pierre précieuse cachée"
+  }
+}

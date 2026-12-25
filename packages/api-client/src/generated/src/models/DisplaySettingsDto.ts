@@ -50,7 +50,8 @@ export const DisplaySettingsDtoLanguageEnum = {
     Spanish: 'SPANISH',
     Italian: 'ITALIAN',
     French: 'FRENCH',
-    Swedish: 'SWEDISH'
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type DisplaySettingsDtoLanguageEnum = typeof DisplaySettingsDtoLanguageEnum[keyof typeof DisplaySettingsDtoLanguageEnum];
 

@@ -1,0 +1,223 @@
+---
+slug: /approve-by-exception
+title: "Richieste di accesso ai dati: automatizza la routine, lascia a una persona i dati in chiaro"
+description: "Come funziona la data governance con approvazione per eccezioni: agenti con limiti precisi e regole chiare gestiscono le richieste di routine su dati mascherati, mentre quelle su IBAN e conti in chiaro aspettano l’ok di una persona."
+date: 2026-12-16T10:55:00.000Z
+tags:
+  - richieste-di-accesso
+  - approvazione-per-eccezioni
+  - agenti
+  - data-quality
+  - governance
+  - demo-live
+image: /blog/assets/showcase/covers/approve-by-exception-it.webp
+keywords:
+  - workflow richieste di accesso ai dati
+  - approvazione per eccezioni data governance
+  - accesso ai dati a tempo
+  - revisione automatica richieste di accesso
+  - monitoraggio data quality
+  - agenti data governance self-hosted
+authors:
+  - classifyre
+showcaseSlug: approve-by-exception
+showcaseLive: true
+showcaseOrder: 2
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Chi può leggere quali dati, per quanto tempo, e chi decide?"
+showcaseAudience: "Data governance, ufficio privacy"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Agenti AI
+showcaseAngle: "Basta approvare due volte la stessa richiesta. Decidi solo quelle che contano."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/approve-by-exception-it.webp"
+  eyebrow="Demo live · AI e automazione"
+  title="Richieste di accesso ai dati: automatizza la routine, lascia a una persona i dati in chiaro"
+  description="Regole e agenti con limiti precisi approvano le richieste di routine su dati mascherati, con una data di scadenza; quelle sui conti bancari in chiaro aspettano un owner in carne e ossa. Intanto i controlli di qualità automatici intercettano gli import difettosi."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Richieste di accesso ai dati: automatizza la routine, lascia a una persona i dati in chiaro"
+  description="Come funziona la data governance con approvazione per eccezioni: agenti con limiti precisi e regole chiare gestiscono le richieste di routine su dati mascherati, mentre quelle su IBAN e conti in chiaro aspettano l’ok di una persona."
+  path="/it/blog/cases/approve-by-exception"
+  datePublished="2026-12-16T10:55:00.000Z"
+  dateModified="2026-12-16T10:55:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/approve-by-exception"
+  liveCaseName="Data Access Requests"
+  about={[
+    "Governance dell’accesso ai dati",
+    "Workflow di approvazione per eccezioni",
+    "Agenti di governance con limiti definiti",
+    "Regole di data quality",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/approve-by-exception"
+  caseName="Data Access Requests"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Richieste di accesso ai dati: automatizza la routine, lascia a una persona i dati in chiaro"
+  path="/it/blog/cases/approve-by-exception/"
+  tags={["richieste-di-accesso", "approvazione-per-eccezioni", "agenti", "data-quality"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="approve-by-exception"
+  angle="Basta approvare due volte la stessa richiesta. Decidi solo quelle che contano."
+  question="Chi può leggere quali dati, per quanto tempo, e chi decide?"
+  speaksTo="Data governance, ufficio privacy"
+  systems={["Sistemi operativi (PostgreSQL)", "Data lake analitico (S3)", "Landing zone (S3)", "Agenti di governance"]}
+  people={[
+    "Helena Brandt (Data Governance)",
+    "Miriam Adler (Ufficio privacy)",
+    "Markus Ebner (Controllo di gestione)",
+    "Ana Petrović (BI)",
+    "Yusuf Demir (AI Enablement)",
+    "Nina Vogel e Oliver Grant (Vendite)",
+  ]}
+  proves="L’approvazione per eccezioni all’opera: regole e agenti con limiti precisi sbrigano le richieste di routine su dati mascherati, con scadenza e motivazione scritta, mentre le richieste di valori sensibili in chiaro aspettano una persona."
+  quickLinks={[
+    { label: "Richieste di accesso e di dati", path: "/approve-by-exception/cases" },
+    { label: "Dataset certificati e qualità", path: "/approve-by-exception/assets?tab=governed" },
+    { label: "Rilevamenti e import difettoso", path: "/approve-by-exception/findings" },
+    { label: "Sorgenti collegate", path: "/approve-by-exception/sources" },
+    { label: "Glossario di governance", path: "/approve-by-exception/glossary" },
+  ]}
+/>
+
+## Il punto di partenza
+
+In molte aziende la governance degli accessi ai dati muore sommersa dai ticket. Chi chiede gli ordini mensili mascherati aspetta nella stessa coda di chi vuole i conti bancari in chiaro. E chi clicca «approva» cinquanta volte a settimana su ticket identici e a basso rischio finisce per approvare a occhi chiusi anche quelli rischiosi.
+
+Nel frattempo, i dati a monte raramente si comportano bene. In questo scenario tipico (un database operativo PostgreSQL, un data lake analitico su S3 e una landing zone su S3) nella stessa settimana capitano tre incidenti del tutto ordinari:
+
+1. Un import scrive **cinque ordini due volte** e perde il `customer_id` di **altri quattordici**.
+2. Nella landing zone arriva un file di iscrizioni con **indirizzi email in chiaro**.
+3. Il flusso di un partner rinomina una colonna senza avvisare.
+
+Questo workspace mostra come un team di governance gestisce sia le richieste di routine sia le vere eccezioni, senza affogare nelle approvazioni manuali. Come in tutti i workspace della demo, server e dati sono reali, mentre l’organizzazione e le persone sono state create per la demo; chi la visita trova il workspace in pausa e in sola lettura.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/approve-by-exception](https://showcase.classifyre.com/approve-by-exception), senza bisogno di un account, e dai un’occhiata a:
+
+- **Quattro agenti di governance con limiti precisi e le loro istruzioni complete:** `Access Request Reviewer`, `Data Request Triage`, `Data Quality Watchdog` e `Finding Spike Triage`. Ognuno agisce entro il mandato ristretto del proprio owner e lascia una traccia che puoi controllare.
+- **Due richieste di accesso a confronto:** una per **ordini mascherati**, approvata in automatico dall’agente con motivazione scritta e data di fine; l’altra per **pagamenti con le coordinate bancarie complete**, in attesa che decida una persona.
+- **Tre richieste di dati e i relativi dataset condivisi certificati** (oggi sostituiti dai [data product](/it/data-products/) e dalle proposte di data product; vedi [Creare e proporre data product](https://docs.classifyre.com/data-products/creating-and-proposing/)): ricavi UE per mese (`certified_eu_customer_revenue_v2`), pagamenti con conti bancari e ordini per canale. Mostrano quando si può riutilizzare un dataset certificato esistente invece di rifarlo.
+- **Controlli di qualità falliti e un caso di indagine aperto:** le verifiche che intercettano gli ordini doppi e i clienti mancanti, più il caso **«Sign-up file of 10 December holds e-mails in clear»** (il file di iscrizioni del 10 dicembre contiene email in chiaro).
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/approve-by-exception-cases.webp"
+  alt="Casi e richieste di dati nel workspace Data Access Requests: richieste di accesso, richieste di dati e l’indagine aperta sulle email in chiaro in un file di iscrizioni"
+  caption="Richieste, indagini e decisioni degli agenti stanno in un’unica coda verificabile: le letture mascherate di routine passano in automatico, con motivazione e scadenza; i conti bancari in chiaro aspettano una persona."
+  livePath="/approve-by-exception/cases"
+/>
+
+## Dietro le quinte: dataset certificati e controlli di qualità che bloccano
+
+Quando il controllo di gestione chiede i ricavi UE per mese, non dovrebbe interrogare direttamente le tabelle grezze degli ordini se esiste già un dataset certificato. E quando un import difettoso arriva in `recent_orders`, l’errore deve emergere come violazione di una regola, non come un totale sbagliato che nessuno nota nella presentazione del lunedì per il CdA.
+
+Questo è il controllo SQL che fa emergere subito l’import difettoso in `shared.finance.recent_orders`:
+
+```sql
+SELECT
+  count(*)                           AS orders,
+  count(*) - count(DISTINCT order_id) AS duplicate_orders,
+  count(*) - count(customer_id)       AS missing_customer
+FROM shared.finance.recent_orders;
+```
+
+Accanto a questo controllo, il dataset certificato dei ricavi applica regole esplicite:
+
+- **Il segmento è noto:** `nullValues` su `segment` deve essere `0`.
+- **I ricavi sono positivi:** `SELECT count(*) FROM {object} WHERE revenue_eur <= 0` deve dare `0`.
+- **Solo canali noti:** i valori di canale non validi devono essere `0`.
+- **Unicità e completezza degli ordini:** il conteggio degli `order_id` duplicati e quello dei `customer_id` nulli falliscono entrambi appena arriva l’import difettoso.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/approve-by-exception-assets.webp"
+  alt="Vista Scopri gli asset (Discover Assets) nel workspace Data Access Requests, con asset governati, dataset condivisi certificati e stato delle regole di qualità"
+  caption="I dataset condivisi certificati compaiono accanto alle tabelle sorgente grezze, con lo stato delle regole di qualità in vista: che si possano riutilizzare è chiaro prima che qualcuno apra un altro ticket al team dati."
+  livePath="/approve-by-exception/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Perché l’approvazione per eccezioni resta sicura"
+  title="Gli agenti decidono i casi di routine; le chiavi dei dati in chiaro restano alle persone"
+  pose="explain"
+  poseAlt="Mr. Fyre spiega i limiti dell’approvazione per eccezioni"
+>
+
+Ogni richiesta di accesso porta con sé una motivazione di business e una data di fine esplicita. Gli agenti lavorano con permessi molto limitati: possono approvare richieste a basso rischio su dataset mascherati conformi alla policy, confrontare le richieste di dati in arrivo con i dataset certificati esistenti e aprire casi quando la qualità cala o i rilevamenti si impennano. Non possono mai concedere di nascosto un accesso in chiaro a colonne finanziarie con restrizioni.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **Owner e data steward vedono comunque i valori in chiaro, per scelta.** Non dare per scontato che ogni lettura in chiaro sia a tempo: l’owner designato di una tabella o di una sorgente e i suoi data steward vedono i valori originali, per poter curare la qualità dei dati e risolvere gli incidenti.
+- **Chi lascia l’azienda non perde l’accesso all’istante, a meno che non venga disattivato nel server di identità.** Se rimuovi una persona da una directory aziendale esterna, le connessioni SQL si interrompono entro la finestra di aggiornamento configurata (di default fino a 30 giorni dall’ultimo accesso); se la disattivi nel server di identità, l’accesso viene revocato entro un minuto.
+- **Gli agenti autonomi non leggono da soli le righe delle tabelle.** Solo il token di una persona che ha effettuato l’accesso legge righe tramite il motore di query; gli agenti Autopilot in background lavorano su metadati, regole e stato delle richieste.
+
+## Per approfondire
+
+- [Guida alla data governance con approvazione per eccezioni](/it/data-governance-automatizzata/)
+- [Documentazione: agenti automatici e limiti di sicurezza](https://docs.classifyre.com/agents/)
+- [Data access governance sovrana](/it/data-access-governance/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Un agente automatico può approvare l’accesso a conti bancari o dati personali in chiaro?",
+      answer: "No. In questo schema di approvazione per eccezioni, istruzioni e permessi degli agenti consentono l’approvazione automatica solo per richieste di routine su dataset mascherati che rispettano la policy. Qualsiasi richiesta di dati sensibili in chiaro, come i numeri di conto completi, resta in attesa di un owner in carne e ossa."
+    },
+    {
+      question: "Ogni autorizzazione di accesso approvata scade automaticamente?",
+      answer: "Sì. Ogni richiesta di accesso include una motivazione scritta e una data di scadenza: così i team non accumulano permessi permanenti."
+    },
+    {
+      question: "In che modo Data Request Triage riduce i dataset doppi?",
+      answer: "Prima che il team di data engineering crei una nuova vista SQL, il triage confronta le richieste di business in arrivo con i dataset condivisi certificati esistenti (come i ricavi mensili UE) e segnala quando un dataset approvato risponde già alla domanda."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="approve-by-exception"
+  workspaceTitle="Data Access Requests"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/approve-by-exception/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

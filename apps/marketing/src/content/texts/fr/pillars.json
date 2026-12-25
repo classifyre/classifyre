@@ -1,1 +1,43 @@
-{}
+{
+  "marker": "Ce que fait Classifyre",
+  "title": "La gouvernance des données de bout en bout, sur votre propre infrastructure",
+  "lede": "Six fonctions reliées entre elles, qui s’intègrent aux systèmes et aux outils que vous exploitez déjà.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Connecter et détecter",
+      "title": "Plus de 40 sources et des détecteurs flexibles",
+      "body": "Connectez bases de données, Iceberg, Delta, Parquet, stockage objet et plateformes collaboratives, ou branchez vos propres sources. Détectez données personnelles, secrets et signaux propres à votre métier avec des regex, des règles en Python, des modèles d’extraction IA en local sur CPU ou des LLM privés.",
+      "hrefLabel": "Découvrir les détecteurs"
+    },
+    "1": {
+      "marker": "02 · Accès par groupe",
+      "title": "Des droits pilotés par votre annuaire",
+      "body": "Intégrez Entra ID, Active Directory, Okta ou tout annuaire OIDC/SAML. Les autorisations vont à des groupes, avec une date d’expiration si vous le souhaitez, des demandes d’accès approuvées par le propriétaire et des filtres de lignes par service ou par région.",
+      "hrefLabel": "Comment fonctionne le contrôle d’accès"
+    },
+    "2": {
+      "marker": "03 · Masquage à plusieurs niveaux",
+      "title": "Colonnes et lignes protégées, groupe par groupe",
+      "body": "Masquez les colonnes sensibles (occultées, 4 derniers caractères, pseudonymisées par hachage déterministe, vidées ou cachées) et bloquez totalement les champs « Restreint ». Le moteur de requêtes l’applique aux tables sources comme aux produits de données. Par défaut, les admins n’obtiennent pas les valeurs non masquées.",
+      "hrefLabel": "Comment fonctionne le masquage"
+    },
+    "3": {
+      "marker": "04 · Accès SQL, BI et MCP",
+      "title": "Power BI, Excel, Tableau, ODBC et agents IA",
+      "body": "Ouvrez tables gouvernées et produits de données par un endpoint TLS compatible PostgreSQL, avec des connexions personnelles qui expirent, et donnez à Claude, ChatGPT et Copilot leur contexte via MCP, sans mot de passe partagé.",
+      "hrefLabel": "Connexions SQL et BI"
+    },
+    "4": {
+      "marker": "05 · Produits de données gouvernés",
+      "title": "Des produits de données en SQL direct ou issus de pipelines externes",
+      "body": "Proposez, prenez en charge et publiez des produits de données à partir de SQL en direct sur plusieurs sources ou de tables dbt, Databricks et Spark : accord des propriétaires limité dans le temps, masquage minimal inviolable, passage en v2 sans interruption et Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Découvrir les produits de données"
+    },
+    "5": {
+      "marker": "06 · Confiance, audit et contrats",
+      "title": "Une certification qui se contrôle elle-même et des contrats ouverts",
+      "body": "Chaque table lue en SQL, chaque export, chaque changement de droits et chaque approbation d’un propriétaire est journalisé avec la personne et l’outil. Des propriétaires désignés, des contrôles de qualité planifiés, des badges « Certifié » qui se suspendent d’eux-mêmes et des contrats Bitol ODCS v3.2 + ODPS v1.1 simplifient les audits.",
+      "hrefLabel": "Gouvernance et audit"
+    }
+  }
+}

@@ -25,7 +25,7 @@ const example = {
   "secret": null,
   "required": null,
   "maxLength": null,
-  "options": ["en","de","es","it","fr","sv"],
+  "options": ["en","de","es","it","fr","sv","pl"],
 } satisfies TenantWebhookDestinationFieldDto
 
 console.log(example)

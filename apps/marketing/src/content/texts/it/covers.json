@@ -1,1 +1,220 @@
-{}
+{
+  "crm-revenue-governance": {
+    "title": {
+      "0": "Rinnovi",
+      "1": "a rischio"
+    },
+    "days": "90 GIORNI"
+  },
+  "approve-by-exception": {
+    "title": {
+      "0": "Sì. Sì.",
+      "1": "Prima chiedi."
+    },
+    "orders": "Ordini",
+    "deliveries": "Consegne",
+    "accounts": "Conti bancari",
+    "until": "fino al 31 marzo",
+    "ask": "decide una persona"
+  },
+  "multi-entity-reporting": {
+    "title": {
+      "0": "Tre",
+      "1": "paesi,",
+      "2": "un totale"
+    },
+    "countries": {
+      "0": "Austria",
+      "1": "Germania",
+      "2": "Regno Unito"
+    }
+  },
+  "zero-copy-data-sharing": {
+    "title": {
+      "0": "Righe",
+      "1": "live,",
+      "2": "non file"
+    },
+    "columns": {
+      "0": "Spedizione",
+      "1": "Cliente",
+      "2": "Città"
+    },
+    "notice": "Solo le tue righe, fino al 31 marzo",
+    "ended": "Accesso terminato"
+  },
+  "ai-agent-data-access": {
+    "title": {
+      "0": "Cosa può",
+      "1": "leggere l’AI"
+    },
+    "rows": {
+      "0": {
+        "0": "Ticket"
+      },
+      "1": {
+        "0": "Cliente",
+        "1": "Lena Vogt"
+      },
+      "2": {
+        "0": "Email",
+        "1": "lena@vogt.eu"
+      },
+      "3": {
+        "0": "IBAN",
+        "1": "AT61 1904 3002"
+      },
+      "4": {
+        "0": "Problema",
+        "1": "Pacco smarrito"
+      }
+    }
+  },
+  "mcp-for-every-team": {
+    "title": {
+      "0": "Una",
+      "1": "presa",
+      "2": "per tutti"
+    }
+  },
+  "sensitive-data-leak-triage": {
+    "title": {
+      "0": "Fin dove",
+      "1": "si è",
+      "2": "diffuso?"
+    },
+    "files": {
+      "0": "Clienti",
+      "1": "Offerta",
+      "2": "Copia 2",
+      "3": "Note",
+      "4": "Piano",
+      "5": "Export",
+      "6": "Foto",
+      "7": "Vecchia lista",
+      "8": "Budget",
+      "9": "Menù",
+      "10": "Logo",
+      "11": "Verbale"
+    }
+  },
+  "dach-betriebsrat-dsgvo-bi": {
+    "title": {
+      "0": "Report HR.",
+      "1": "Nessun nome."
+    },
+    "teams": {
+      "0": "Negozi",
+      "1": "IT",
+      "2": "Ufficio",
+      "3": "Vendite"
+    },
+    "salary": "Stipendio"
+  },
+  "dach-supplier-insolvency-nis2": {
+    "title": {
+      "0": "Chi sarà",
+      "1": "il prossimo?"
+    },
+    "checked": "Verificato"
+  },
+  "open-lakehouse-multi-source": {
+    "title": {
+      "0": "Ogni",
+      "1": "formato,",
+      "2": "una regola"
+    }
+  },
+  "file-formats": {
+    "title": {
+      "0": "40 tipi di file.",
+      "1": "Una scansione."
+    }
+  },
+  "data-products": {
+    "title": {
+      "0": "Dati con",
+      "1": "l’etichetta"
+    },
+    "product": "Ordini",
+    "sides": {
+      "0": {
+        "title": "Contratto",
+        "rows": {
+          "0": {
+            "key": "Owner",
+            "value": "Vendite"
+          },
+          "1": {
+            "key": "Versione",
+            "value": "2.1"
+          },
+          "2": {
+            "key": "Freschezza",
+            "value": "ogni giorno"
+          },
+          "3": {
+            "key": "Salute",
+            "value": "buona"
+          }
+        }
+      },
+      "1": {
+        "title": "Dentro",
+        "rows": {
+          "0": {
+            "key": "cliente",
+            "value": "hash"
+          },
+          "1": {
+            "key": "email",
+            "value": "mascherata"
+          },
+          "2": {
+            "key": "totale",
+            "value": "in chiaro"
+          }
+        }
+      },
+      "2": {
+        "title": "Accesso",
+        "rows": {
+          "0": {
+            "key": "Finanza",
+            "value": "fino a giugno"
+          },
+          "1": {
+            "key": "Assistenza",
+            "value": "solo Regno Unito"
+          },
+          "2": {
+            "key": "AI",
+            "value": "mascherato"
+          }
+        }
+      },
+      "3": {
+        "title": "Come si accede",
+        "rows": {
+          "0": {
+            "key": "Excel",
+            "value": "sì"
+          },
+          "1": {
+            "key": "Power BI",
+            "value": "sì"
+          },
+          "2": {
+            "key": "SQL",
+            "value": "sì"
+          },
+          "3": {
+            "key": "MCP",
+            "value": "sì"
+          }
+        }
+      }
+    },
+    "checked": "Verificato"
+  }
+}

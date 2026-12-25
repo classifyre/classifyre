@@ -1,0 +1,180 @@
+---
+slug: /custom-python-connectors-source-augmentation
+title: "Connecteurs sur mesure et enrichissement de sources à l’exécution, sans forker de dépôt"
+description: "Raccordez vos API maison et enrichissez les sources intégrées avec des notebooks Python, sans fork ni reconstruction d’image, puis interrogez ces API en SQL gouverné."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - connecteurs-sur-mesure
+  - python
+  - gouvernance-des-donnees
+  - sql
+  - open-source
+image: /blog/assets/images/custom-python-connectors-source-augmentation.webp
+keywords:
+  - connecteur de données personnalisé Python
+  - gouvernance des données open source source personnalisée
+  - interroger une API REST en SQL
+  - enrichissement de métadonnées
+  - plugin source personnalisée DataHub
+  - connecteur personnalisé OpenMetadata
+  - SQL gouverné sur API REST
+  - connecteur de données notebook Python
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Comment des notebooks Python remplacent l’empaquetage de plugins, enrichissent sans risque les sources intégrées et font d’une API maison des tables SQL masquées, lues en direct."
+  twitterTitle: "Connecteurs Python sur mesure et enrichissement de sources"
+  twitterDescription: "Raccordez vos API maison, enrichissez les sources intégrées avec des notebooks Python et interrogez le tout en SQL masqué, en BI et via MCP."
+  tags: ["connecteurs sur mesure", "Python", "enrichissement de sources", "SQL gouverné", "open source"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  eyebrow="Guide"
+  title="Connecteurs sur mesure et enrichissement de sources à l’exécution, sans forker de dépôt"
+  description="Chaque entreprise a une API interne ou un vieux registre qu’aucun catalogue ne prend en charge d’origine. Comment des notebooks Python remplacent l’empaquetage de plugins et font d’une API maison des tables SQL masquées, lues en direct."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Connecteurs sur mesure et enrichissement de sources à l’exécution, sans forker de dépôt"
+  description="Raccordez vos API maison et enrichissez les sources intégrées avec des notebooks Python, sans fork ni reconstruction d’image, puis interrogez ces API en SQL gouverné depuis vos outils BI et via MCP."
+  path="/fr/blog/articles/custom-python-connectors-source-augmentation"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/custom-python-connectors-source-augmentation.webp"
+  about={[
+    "Connecteurs de données Python sur mesure",
+    "Enrichissement de sources",
+    "SQL gouverné sur des API REST",
+    "Extensibilité de la gouvernance des données open source",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Connecteurs sur mesure et enrichissement de sources à l’exécution, sans forker de dépôt"
+  path="/fr/blog/articles/custom-python-connectors-source-augmentation/"
+  tags={["connecteurs-sur-mesure", "python", "gouvernance-des-donnees", "sql", "open-source"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+Aucune liste de connecteurs ne couvre 100 % d’un système d’information. Une plateforme peut livrer 125 plugins et passer quand même à côté du registre national des entreprises, de l’ERP caché derrière une passerelle REST interne ou de l’indicateur de gel juridique stocké dans un microservice à part. Quand ce manque apparaît en plein déploiement de la gouvernance, l’équipe doit en général boucler un cycle d’empaquetage en cinq étapes pour ajouter cinquante lignes de Python.
+
+La plupart des plateformes de métadonnées open source voient l’extensibilité comme un problème de livraison logicielle : écrire un paquet Python, déclarer un point d’entrée ou un schéma JSON, reconstruire l’image du conteneur d’ingestion, redéployer l’orchestrateur, puis maintenir ce fork à chaque nouvelle version du projet. Voici ce que donne la comparaison entre l’empaquetage de plugins et des notebooks exécutés à la volée, et comment un contrat « ajout seulement » empêche du Python maison de casser un scan de production.
+
+## Pourquoi les connecteurs sur mesure s’enlisent dans les plateformes de métadonnées classiques
+
+Dans le code d’ingestion de [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`) et d’[OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`), on trouve de vrais points d’extension. Tous deux imposent aussi toute une tuyauterie de build et de déploiement :
+
+- **Les sources personnalisées de DataHub** implémentent l’interface Python `Source` (`get_workunits_internal()` produit des Metadata Change Proposals), se déclarent comme point d’entrée `setuptools` sous `datahub.ingestion.source.plugins` et doivent être installées dans la CLI ou dans l’image `datahub-actions` avant qu’une recette puisse les appeler.
+- **Les connecteurs personnalisés d’OpenMetadata** réunissent un module Python et un schéma de connexion, déployés dans le runner Airflow ou Kubernetes OMJob. L’enrichissement en aval tourne dans un pipeline séparé qui dépend du serveur, et non dans la boucle de scan.
+
+Pour une grande équipe plateforme dotée de sa propre CI pour les images d’ingestion, ce modèle convient parfaitement. Pour une équipe data de cinq personnes qui veut seulement récupérer les scores de risque des fournisseurs depuis une API interne, ou rattacher une étiquette de conformité à partir d’un export JSON existant, reconstruire les images à chaque nouvelle version du projet se transforme vite en dette de maintenance.
+
+![Schéma de workflow en trois lignes : cinq étapes d’empaquetage et de déploiement pour les plugins à point d’entrée de DataHub et les connecteurs personnalisés d’OpenMetadata, contre trois étapes à l’exécution dans Classifyre : modifier le notebook de départ, lancer une simulation ou un essai sur échantillon, enregistrer la révision pour les scans et le SQL en direct.](/blog/assets/images/custom-python-connectors-packaging-steps.png)
+
+## Deux besoins distincts : remplacer l’extraction ou enrichir une source intégrée
+
+On se lance souvent dans un connecteur sur mesure alors qu’on veut simplement ajouter des métadonnées à une base ou à un bucket existant. Séparer les deux besoins permet de garder un code maison minuscule et sans danger :
+
+1. **Connecteur personnalisé (remplacer l’extraction) :** à utiliser quand le système lui-même est inconnu, qu’il s’agisse d’une API REST interne, d’un registre maison ou d’un format d’export particulier.
+2. **Enrichissement de source (compléter une source intégrée) :** à utiliser quand un connecteur intégré extrait déjà les tables ou les fichiers et que vous voulez calculer une clé de jointure, poser une étiquette que le système source connaît déjà ou tracer un lien de lineage vers un objet d’une autre source.
+
+![Schéma d’architecture à deux voies des mécanismes Python de Classifyre. Voie 1 : un notebook de connecteur personnalisé avec test_connection et extract, plus tables et scan en option, exécuté dans un job Kubernetes isolé pour le SQL masqué, la BI et MCP. Voie 2 : l’enrichissement de source exécute augment(asset) entre l’extraction intégrée et les détecteurs, avec une garantie « ajout seulement » et un disjoncteur après 10 échecs.](/blog/assets/images/custom-python-connectors-flow.png)
+
+## Du SQL en direct sur n’importe quelle API interne avec tables() et scan()
+
+Avec les [connecteurs personnalisés de Classifyre](https://docs.classifyre.com/sources/custom-connectors/), vous partez d’un notebook de départ qui fonctionne, directement dans l’application. Les paquets pip, les variables et les secrets chiffrés se déclarent sur la source elle-même. Deux fonctions sont obligatoires pour scanner : `test_connection()` et `extract()`. Chaque enregistrement crée une nouvelle révision du notebook, deux modifications simultanées ne s’écrasent jamais en silence, et les scans planifiés n’exécutent que des révisions enregistrées.
+
+Là où la conception va plus loin qu’un catalogue de métadonnées, c’est avec le SQL en direct, facultatif. Définissez deux fonctions de plus, `tables()` pour déclarer les schémas des tables et `scan(table, request)` pour aller chercher les lignes à la demande : votre source Python apparaît alors sous le nom `<source>.main.<table>` dans la page [Interroger les données](https://docs.classifyre.com/data-query/) (*Query data*), dans les outils BI via les [connexions SQL](https://docs.classifyre.com/sql-connections/), et via MCP avec le token d’une personne connectée :
+
+```sql
+-- Joindre en SQL gouverné deux tables exposées par un connecteur Python vers un registre
+SELECT c.name, c.legal_form, o.name AS officer, o.role
+FROM firmenbuch_register.main.companies AS c
+JOIN firmenbuch_register.main.officers AS o USING (fnr)
+WHERE c.fnr IN ('606601k', '247579m')
+  AND o.fnr IN ('606601k', '247579m');
+```
+
+Pendant l’exécution, `scan()` reçoit les colonnes demandées et les conditions de filtre de la requête, et peut donc transmettre à l’API les filtres qui s’y prêtent. Chaque ligne renvoyée est ensuite vérifiée à nouveau par rapport à la requête dans le worker : le résultat reste exact même si l’API ignore un filtre. Une même requête peut joindre la sortie de cette API à huit autres sources au maximum, par exemple PostgreSQL ou une table Delta dans S3, avec les mêmes masques de colonnes et les mêmes filtres de lignes. Sur Kubernetes, toute requête qui lit une source personnalisée s’exécute dans son propre job isolé.
+
+Un exemple réel de données de registre modélisées dans Classifyre, l’espace de travail sur le Firmenbuch autrichien (le registre des entreprises), est accessible sur demande : écrivez à [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Un enrichissement qui ne fait qu’ajouter et ne peut pas faire échouer un scan
+
+La plupart des équipes évitent les hooks d’enrichissement au fil de l’eau : un seul `KeyError` non géré à 2 heures du matin peut interrompre tout le scan de nuit. [L’enrichissement de source de Classifyre](https://docs.classifyre.com/sources/augmentation/) impose un contrat de sécurité explicite à `augment(asset)`, qui s’exécute après l’extraction intégrée et avant les détecteurs :
+
+- **Ajout seulement :** le notebook peut uniquement ajouter des clés sous `metadata["augmentation"]`, poser des étiquettes (résolues par un détecteur Tag), ajouter des liens par hachage, définir un URN si le connecteur l’a laissé vide ou créer des liens de lineage entre sources avec `yield flow(...)`. Il ne peut ni écraser les champs du connecteur ni écarter un objet.
+- **Lecture du contenu à la demande :** appeler `asset.text()` ne coûte rien. `asset.payload()` va chercher les octets bruts ou les lignes seulement au moment voulu (32 Mio au maximum par défaut) et les garde en mémoire pour chaque objet : rien n’est téléchargé deux fois.
+- **Invalidation automatique du cache :** la révision du notebook fait partie de la signature du cache de scan. Modifier le notebook relance donc l’enrichissement des objets en cache dès l’exécution suivante.
+- **Isolation par disjoncteur :** si un objet lève une exception ou dépasse `per_asset_timeout_seconds` (30 s par défaut), le scan consigne un avertissement et ingère l’objet tel quel. Après 10 échecs consécutifs (`max_consecutive_failures`), l’enrichissement se désactive pour le reste de l’exécution au lieu de saturer le journal.
+
+Avant l’enregistrement en production, **Run sample** exécute `setup()`, `augment()` et `finalize()` en lecture seule sur un échantillon aléatoire de 5 à 25 objets réels du connecteur et montre les différences objet par objet, sans écrire un seul enregistrement.
+
+## Comparatif de l’extensibilité (décembre 2026)
+
+| Capacité | DataHub (v1.9+) | OpenMetadata (v2.1+) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Déclaration d’une source personnalisée** | Paquet Python + point d’entrée `setuptools` (`datahub.ingestion.source.plugins`) | Classe Python + schéma de connexion personnalisé, déployés vers Airflow/OMJob | Notebook Python dans l’application (`test_connection` + `extract`) ; révisions versionnées |
+| **Enrichissement des sources intégrées** | Transformers dans la recette YAML ou paquet Python de transformers maison | Pipeline séparé en aval ou script d’enrichissement via l’API | Notebook d’enrichissement `augment(asset)` sur toute source intégrée |
+| **Isolation des échecs** | Dépend de la gestion d’erreurs du transformer pendant l’exécution de la recette | Isolation par pipeline séparé ; dépend de l’état du serveur | Ajout seulement ; ne peut ni écarter un objet ni faire échouer un scan ; disjoncteur après 10 échecs |
+| **SQL en direct sur une API maison** | Non (ingestion de métadonnées uniquement) | Non (métadonnées et qualité des données uniquement) | Oui : ajoutez `tables()` + `scan()` pour le SQL masqué, la BI, MCP et les jointures entre sources |
+| **Limite, en toute franchise** | Large écosystème (125 plugins) avant de devoir écrire du code | 106 connecteurs open source + OpenLineage et API REST | Recette compressée limitée à 128 Ko, 50 cellules pour l’enrichissement, contenu limité à 32 Mio, isolation par job Kubernetes |
+
+<Alert>
+  <AlertTitle>Limites d’exploitation à connaître</AlertTitle>
+  <AlertDescription>
+    Les notebooks de connecteur et d’enrichissement réunis doivent tenir dans les 128 Ko de la recette compressée (50 cellules au maximum pour l’enrichissement). <code>timeout_seconds</code> vaut par défaut 900 s par exécution d’enrichissement, et les requêtes SQL en direct restent soumises aux plafonds interactifs de Classifyre (par défaut 10 000 lignes, 32 Mo et 120 s par résultat, et 1 000 000 de lignes par lecture de table en direct). Les signatures complètes se trouvent dans la <a href="https://docs.classifyre.com/sources/custom-connectors/reference/">référence des connecteurs personnalisés</a> et la <a href="https://docs.classifyre.com/sources/augmentation/reference/">référence de l’enrichissement</a>.
+  </AlertDescription>
+</Alert>
+
+## Questions fréquentes
+
+### Peut-on interroger une API REST interne en SQL et la joindre à PostgreSQL ?
+Oui. En implémentant `tables()` et `scan(table, request)` dans un notebook de connecteur personnalisé Classifyre, vous exposez l’API sous le nom `<source>.main.<table>` dans Interroger les données, dans les connexions BI et via MCP. Vous pouvez joindre jusqu’à huit sources dans une seule requête gouvernée.
+
+### Un notebook d’enrichissement bogué peut-il casser mon scan de production planifié ?
+Non. L’enrichissement de source ne fait qu’ajouter, et il est isolé : en cas d’exception ou de dépassement de délai (`per_asset_timeout_seconds`, 30 s par défaut), le scan consigne un avertissement et ingère l’objet tel quel. Après 10 échecs consécutifs (`max_consecutive_failures`), le disjoncteur désactive l’enrichissement pour le reste de l’exécution.
+
+## Remplacez un dépôt de plugins maison par un seul notebook Python versionné
+
+Avant : un fork privé à maintenir, des conteneurs d’ingestion à reconstruire à chaque version, et toujours pas de SQL gouverné sur votre API interne. Après : un notebook Python de départ à modifier dans une instance Classifyre 100 % Apache-2.0, des objets à prévisualiser avec **Run sample**, et un résultat à joindre à des tables PostgreSQL ou Delta, masques appliqués en direct.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Donnez au moins 4 Go de mémoire à Docker (Docker Desktop se limite souvent à 2 Go par défaut), ouvrez `localhost:3000`, connectez-vous avec `classifyre` et le mot de passe temporaire `classifyre`, créez une source personnalisée et implémentez `tables()` et `scan()` sur un endpoint JSON interne. Suivez le [guide de déploiement Docker](https://docs.classifyre.com/deployment/docker/) ou déployez sur un cluster avec le [chart Helm pour Kubernetes et OpenShift](https://docs.classifyre.com/deployment/kubernetes/) : chaque requête SQL sur une source personnalisée y tourne dans son propre job isolé.

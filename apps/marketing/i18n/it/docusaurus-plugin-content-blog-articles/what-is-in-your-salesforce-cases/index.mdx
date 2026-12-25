@@ -1,0 +1,277 @@
+---
+slug: /what-is-in-your-salesforce-cases
+title: "Che cosa c’è nei tuoi case Salesforce? Quattro controlli da fare"
+description: Gli aggressori hanno cercato chiavi AWS e password nei dati Salesforce rubati. Quattro controlli per il tuo CRM, provati su una vera org Salesforce, compresa la ricerca di chiavi nel testo dei case.
+date: 2026-11-30T00:00:00.000Z
+tags:
+  - salesforce
+  - crm
+  - mascheramento-dinamico
+  - secret
+  - sql
+image: /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+keywords:
+  - Salesforce data governance
+  - mascheramento dati Salesforce
+  - secret nei ticket di assistenza
+  - utente di integrazione in sola lettura Salesforce
+  - ricerca SOSL chiavi AWS
+  - relazioni tra oggetti Salesforce
+  - schema oggetti Salesforce
+  - data governance CRM
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Gli aggressori hanno cercato chiavi AWS e password nei dati Salesforce rubati. Quattro controlli per il tuo CRM, provati su una vera org Salesforce, compresa la ricerca di chiavi nel testo dei case."
+---
+
+<ArticleHero
+  image="/blog/assets/images/what-is-in-your-salesforce-cases.jpg"
+  eyebrow="Guida"
+  title="Che cosa c’è nei tuoi case Salesforce? Quattro controlli da fare"
+  description="Nel 2025 gli aggressori hanno cercato chiavi e password nei dati Salesforce rubati. Ecco quattro controlli per il tuo CRM, e come continuare a usare i dati."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Che cosa c’è nei tuoi case Salesforce? Quattro controlli da fare"
+  description="Gli aggressori hanno cercato chiavi AWS e password nei dati Salesforce rubati. Quattro controlli per il tuo CRM, provati su una vera org Salesforce, compresa la ricerca di chiavi nel testo dei case."
+  path="/it/blog/articles/what-is-in-your-salesforce-cases"
+  datePublished="2026-11-30T00:00:00.000Z"
+  dateModified="2026-11-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={["Salesforce data governance", "Mascheramento dei dati Salesforce", "Secret nei case di assistenza", "Utente di integrazione in sola lettura"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Che cosa c’è nei tuoi case Salesforce? Quattro controlli da fare"
+  path="/it/blog/articles/what-is-in-your-salesforce-cases/"
+  tags={["salesforce", "crm", "mascheramento-dinamico", "secret", "sql"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+/>
+
+Nell’agosto 2025 alcuni aggressori hanno usato token di accesso rubati a un’app
+collegata per copiare dati dalle org Salesforce di molte aziende. Secondo [Google Threat
+Intelligence](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift)
+hanno poi cercato in quei dati chiavi AWS, password e token Snowflake. Google precisa
+anche che la causa **non** è stata una falla nella piattaforma Salesforce in sé.
+
+[Cloudflare](https://blog.cloudflare.com/response-to-salesloft-drift-incident/), una
+delle aziende colpite, ha cercato nei dati che le erano stati sottratti e ha trovato
+**104 dei propri token API**. Li ha sostituiti tutti, senza riscontrare attività
+sospette con quei token. Ha anche fatto notare che i clienti possono incollare chiavi e
+log nei case di assistenza.
+
+Ecco quattro controlli per la tua org. Li abbiamo eseguiti su una vera org Salesforce,
+con dati demo di **Quillmere Payroll**, la nostra azienda dimostrativa.
+
+## 1. Cerca le chiavi nel testo dei case
+
+La prima idea può essere filtrare sulla descrizione del case. Salesforce rifiuta:
+
+```sql
+SELECT COUNT() FROM Case WHERE Description LIKE '%AKIA%'
+-- field 'Description' can not be filtered in a query
+```
+
+Il linguaggio di ricerca di Salesforce, **SOSL**, sa invece guardare dentro quel campo.
+Molte chiavi di accesso AWS iniziano con `AKIA`:
+
+```sql
+FIND {AKIA*} IN ALL FIELDS RETURNING Case(Id, CaseNumber, Subject)
+```
+
+Nella nostra org ha trovato entrambi i case che contenevano una chiave. Mostra solo ciò
+che può vedere il tuo utente, limita il numero di risultati e trova solo questo tipo di
+chiave. **Un risultato vuoto non dimostra che non ci siano chiavi.** Cerca anche gli
+altri tipi. Se trovi una chiave vera, **sostituiscila**. Eliminare il testo non basta,
+perché qualcuno potrebbe averla copiata.
+
+Classifyre scansiona interi oggetti alla ricerca di molti tipi di dati personali e
+secret. Nei nostri 218 case ha trovato entrambe le chiavi AWS e alcuni Social Security
+number, i codici previdenziali statunitensi. Un’analista vede che cosa è stato trovato,
+ma non i valori:
+
+![Rilevamenti critici nei case Salesforce, tra cui chiavi AWS, Social Security number e codici per il cambio di conto, con tutti i valori nascosti all’analista](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+
+## 2. Controlla l’utente di ogni app
+
+Con questo tipo di accesso, un’app può raggiungere tutto ciò che può raggiungere il suo
+utente Salesforce. **Vale anche per la nostra.** La nostra stessa configurazione è
+andata storta due volte:
+
+| Utente di test | Configurato con | Risultato |
+| --- | --- | --- |
+| 1 | Profilo System Administrator | Poteva modificare i record |
+| 2 | Profilo Standard User e un permission set in sola lettura | **Poteva ancora modificare i record** |
+| 3 | Profilo Minimum Access e accesso in lettura a cinque oggetti | Sola lettura |
+
+I permission set possono solo **aggiungere** diritti. Non possono togliere quelli
+concessi dal profilo. Per controllare un accesso, autenticati come l’app e richiama
+`/services/data/<version>/sobjects/Case/describe`. Per un utente in sola lettura,
+`createable`, `updateable` e `deletable` devono essere tutti `false`. Controlla ogni
+oggetto usato dall’app. I passaggi sono nella [guida alla configurazione di
+Salesforce](https://docs.classifyre.com/sources/salesforce/).
+
+## 3. Aggiungi rilevatori per i tuoi codici
+
+I clienti di Quillmere usano **codici per il cambio di conto** come `BCA-7XNE-UNMD`. Chi
+ha il codice di un cliente può chiedere di spostare l’accredito dei suoi stipendi su un
+altro conto. I rilevatori integrati non conoscono questi codici, perciò Quillmere ha
+aggiunto un proprio pattern.
+
+**Trovare un codice non lo protegge.** Senza un livello di sensibilità sul rilevatore,
+l’analista poteva leggere tutti i 60 codici. Quando l’owner dei dati ha impostato il
+livello *Sensibile* (Sensitive), tutti e 60 sono stati mascherati, **senza una nuova scansione**:
+
+![La stessa query della stessa analista: codici leggibili prima che il rilevatore fosse impostato su Sensitive, e quattro asterischi in ogni riga dopo](/blog/assets/images/salesforce-codes-before-and-after.webp)
+
+Anche altri rilevatori possono impostare un livello. Che cosa proteggono dipende da che
+cosa trovano:
+
+| Rilevatore | Che cosa protegge il suo livello |
+| --- | --- |
+| Dati personali e secret integrati | La colonna di ogni rilevamento, in automatico |
+| Regex, o GLiNER in cerca di entità | La colonna di ogni rilevamento |
+| Il tuo codice | La colonna che indica, o l’intera tabella |
+| AI, decisionale, classificazione del testo o GLiNER con sole categorie | L’intera tabella |
+| Tag | L’intera tabella a cui è applicato |
+
+Dove c’è scritto *l’intera tabella*, puoi invece elencare le colonne da proteggere. Una
+tabella che non ne contiene nessuna resta comunque protetta per intero, quindi un errore
+di battitura o una colonna rinominata non possono disattivare la protezione.
+
+L’owner può alzare quel livello, ma per abbassarlo serve l’accesso in chiaro all’intero
+workspace. La data steward ha poi classificato la colonna come **Restricted**. Ora solo
+l’owner e gli steward vedono i codici, nemmeno l’admin del tenant può farlo. È
+importante, perché risolvere i rilevamenti di un rilevatore può togliere il livello che
+aveva impostato. L’impostazione di uno steward, invece, resta. La [guida ai rilevatori
+personalizzati](https://docs.classifyre.com/detectors/custom-detectors/) spiega come
+impostare un livello e scegliere le colonne.
+
+## 4. Proteggi le copie
+
+Un case Salesforce può mostrare anche l’email e i numeri di telefono del suo contatto, in
+`ContactEmail`, `ContactPhone` e `ContactMobile`. **Se proteggi solo i contatti, queste
+copie ti sfuggono.**
+
+Anche il rilevamento va controllato da una persona. Il nostro si è lasciato sfuggire dei
+cognomi. Ha scambiato alcuni codici di routing bancario per codici fiscali australiani,
+quindi la data steward ha etichettato di persona coordinate bancarie e cognomi.
+
+## Come sono collegati i tuoi oggetti Salesforce
+
+Prima di mettere in join qualsiasi cosa, devi sapere come sono collegati gli oggetti.
+Salesforce lo registra nei suoi campi lookup. Classifyre li legge durante la scansione, e
+**Schema visuale** (Visual Schema) disegna ogni collegamento sul campo che lo crea. I
+nostri cinque oggetti hanno otto collegamenti. Tre di questi, come `ConvertedAccountId`,
+legano un lead convertito al suo account, al contatto e all’opportunità:
+
+![Gli oggetti Salesforce lead, case, opportunity, contact e account, con i collegamenti disegnati su campi come AccountId e ContactId](/blog/assets/images/salesforce-object-relationships.webp)
+
+Scegli le colonne che ti servono e lo strumento scrive l’SQL. Un’icona a forma di
+maschera indica le colonne mascherate. Le colonne nascoste sono **contate, ma mai
+nominate**. Qui, *+1 hidden by governance* su Account è il codice per il cambio di conto.
+La [guida allo schema visuale](https://docs.classifyre.com/visual-schema/) spiega anche le
+join con altre sorgenti e l’esportazione del diagramma.
+
+## I dati restano utilizzabili
+
+Quillmere deve comunque sapere **quali rinnovi sono a rischio**. Una sola query mette in
+join trattative e case Salesforce live con l’uso del prodotto in PostgreSQL e le fatture
+in Iceberg. Trova 12 rinnovi per un valore di 659.000. L’analista può contare i case, ma
+non leggere il testo che contengono:
+
+![Dodici rinnovi a rischio, con case aperti, fatture scadute e calo nell’uso del prodotto](/blog/assets/images/salesforce-renewals-at-risk-results.webp)
+
+Due persone possono eseguire **lo stesso SQL** e ottenere risultati diversi. L’analista
+vede tutte le regioni, con i dati di contatto mascherati. Il commerciale della regione
+West vede solo i contatti West, con i dati reali:
+
+![La stessa query eseguita da due persone: dieci contatti mascherati da quattro regioni, poi quattro contatti West in chiaro](/blog/assets/images/salesforce-same-query-masked-and-clear.webp)
+
+Se l’analista cerca un indirizzo email che già conosce, non trova nulla. Il filtro vede
+solo i valori mascherati e non viene mai inviato a Salesforce. Un hash nasconde
+l’indirizzo ma permette ancora di mettere in join le tabelle. È pseudonimizzazione, **non
+anonimizzazione**.
+
+### Chiedere dati da una tabella che non puoi aprire
+
+Il commerciale della regione West non ha accesso ai case di assistenza. Prima di una
+telefonata per un rinnovo gli sarebbe utile sapere quali clienti ne hanno di urgenti. Una
+copia della tabella dei case conterrebbe però anche tutto ciò che le persone ci hanno
+incollato.
+
+Richiede invece un **dataset** (oggi sostituito dalle [proposte di data
+product](/it/data-products/), vedi [Creating & proposing Data
+Products](https://docs.classifyre.com/data-products/creating-and-proposing/)). Può vedere
+quali colonne ha la tabella dei case, ma nessuna delle sue righe. Ne sceglie quattro, le
+mette in join con i suoi account West e invia la richiesta al team dell’analista:
+
+![Visual Schema con la tabella dei case bloccata messa in join con gli account su AccountId, l’SQL generato e un pulsante per richiederla come dataset](/blog/assets/images/salesforce-dataset-request-locked-table.webp)
+
+Una delle quattro colonne è il testo del case. La scansione vi aveva trovato chiavi AWS,
+quindi Classifyre le assegna il livello *Secret*, e **il dataset la nasconde**. Un dataset
+può essere più restrittivo delle tabelle da cui legge, ma non può mai mostrare di più.
+Prima di pubblicarlo, l’analista vede che cosa eredita ogni colonna, e che l’owner delle
+due tabelle verrà avvisato:
+
+![La pubblicazione del dataset: la colonna Description eredita Secret ed è nascosta ai lettori, e l’owner delle due tabelle verrà avvisato](/blog/assets/images/salesforce-dataset-hides-secret-column.webp)
+
+Il commerciale ottiene **51 case della regione West** con numero, stato, priorità, cliente
+e regione. **La tabella dei case continua a non poterla aprire.** Il dataset è una query
+salvata, non una copia, quindi ogni lettura restituisce i dati attuali. Legge le tabelle
+con i permessi del team che lo pubblica, non con quelli del commerciale. Scegli quel team
+con attenzione e controlla quali righe restituisce il dataset. Qui un filtro nella
+richiesta lascia solo West. La [guida a data product e
+proposte](https://docs.classifyre.com/data-products/creating-and-proposing/) (che ha
+sostituito le richieste di dati separate) spiega ogni passaggio.
+
+### Le stesse regole negli altri strumenti
+
+Le stesse regole valgono sulla connessione SQL usata dagli strumenti di BI, e per un
+agente AI che lavora con i permessi di quella persona. **Ogni lettura di tabella via SQL
+viene registrata**, con chi l’ha fatta e come:
+
+![L’attività di una tabella: la stessa analista l’ha letta tramite un agente AI, una connessione SQL e l’app web](/blog/assets/images/salesforce-read-record-three-ways.webp)
+
+## Che cosa resta fuori
+
+Le regole di Classifyre valgono per i dati letti **attraverso Classifyre**. Non cambiano
+ciò che le persone vedono in Salesforce. E non possono fermare un’app che legge
+direttamente da Salesforce, quindi **non avrebbero impedito il furto del 2025**. Tieni
+stretti i permessi di Salesforce, sostituisci le chiavi che trovi e togli gli accessi
+diretti che non servono più. Le query live consumano la quota API della tua org
+Salesforce.
+
+Classifyre si collega anche a HubSpot, Dynamics 365 e Attio. È open source e lo gestisci
+tu. Per approfondire: [data governance per
+Salesforce](/it/mascheramento-dati-salesforce/) e [data governance per tutti i
+CRM](/it/controllo-accessi-dati-crm/).
+
+<Button asChild size="lg">
+  <a href="/it/get/">Installa Classifyre</a>
+</Button>
+
+*Verificato il 30 novembre 2026. Gli screenshot mostrano l’app in funzione. Alcuni sono
+ritagliati o combinati. Salesforce, HubSpot, Dynamics 365 e Attio sono marchi dei
+rispettivi titolari, che non sono affiliati a Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/what-is-in-your-salesforce-cases"
+  heading="Altri articoli dal blog"
+/>

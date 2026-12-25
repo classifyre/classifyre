@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Duplicated because next.config.mjs is loaded by the Next CLI before any
 // TypeScript path aliases exist; `lib/locale-detection.spec.ts` pins the two
 // lists together.
-const LOCALES = ["en", "de", "es", "it", "fr", "sv"];
+const LOCALES = ["en", "de", "es", "it", "fr", "sv", "pl"];
 const DEFAULT_LOCALE = "en";
 const LOCALE_ALTERNATION = LOCALES.join("|");
 

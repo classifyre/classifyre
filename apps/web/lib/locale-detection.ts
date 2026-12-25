@@ -6,7 +6,8 @@ export type ResolvedLanguage =
   | "SPANISH"
   | "ITALIAN"
   | "FRENCH"
-  | "SWEDISH";
+  | "SWEDISH"
+  | "POLISH";
 export type LanguageSetting = "AUTOMATIC" | ResolvedLanguage;
 
 /**
@@ -16,7 +17,7 @@ export type LanguageSetting = "AUTOMATIC" | ResolvedLanguage;
  * `LOCALE_PREFIXES` in `packages/api-client/src/client.ts`.
  * `packages/i18n` checks that every such list names the same languages.
  */
-export const LOCALES = ["en", "de", "es", "it", "fr", "sv"] as const;
+export const LOCALES = ["en", "de", "es", "it", "fr", "sv", "pl"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /**
@@ -37,6 +38,7 @@ const LOCALE_LANGUAGE: Record<Locale, ResolvedLanguage> = {
   it: "ITALIAN",
   fr: "FRENCH",
   sv: "SWEDISH",
+  pl: "POLISH",
 };
 
 const LANGUAGE_LOCALE = Object.fromEntries(
@@ -57,6 +59,7 @@ export const LANGUAGE_NAMES: Record<ResolvedLanguage, string> = {
   ITALIAN: "Italiano",
   FRENCH: "Français",
   SWEDISH: "Svenska",
+  POLISH: "Polski",
 };
 
 /** Languages in the order the switchers list them. */
@@ -69,6 +72,7 @@ const LOCALE_OPEN_GRAPH: Record<Locale, string> = {
   it: "it_IT",
   fr: "fr_FR",
   sv: "sv_SE",
+  pl: "pl_PL",
 };
 
 export function isLocale(value: unknown): value is Locale {

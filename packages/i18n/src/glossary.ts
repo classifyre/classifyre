@@ -25,6 +25,8 @@ export type Glossary = {
   terms: Term[];
   /** Never translated, in any language. */
   keep: string[];
+  /** Names of others, and of our agent templates, that contain one of the terms. */
+  names: string[];
   /** Words (or whole texts) that are the same in that language as in English. */
   identical: Partial<Record<TargetLanguage, string[]>>;
   /** Wording that is wrong whatever the English says: the wrong form of address. */
@@ -60,14 +62,16 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * What is code is not a word: the names inside {{…}}, `asset.findings`,
- * `Finding(…)`, `"findings":` in an example, `^entity:` in a pattern.
+ * `Finding(…)`, `detect(asset, ctx)`, `"findings":` in an example, `^entity:` in a pattern.
  */
-const words = (text: string) =>
-  text
+const words = (text: string, glossary: Glossary = GLOSSARY) =>
+  glossary.names
+    .reduce((left, name) => left.replaceAll(name, "…"), text)
     .replace(/\{\{\w+\}\}/g, "…")
     .replace(/`[^`]*`/g, "…")
     .replace(/\b[a-z]\w*(\.[a-z]\w*)+\b(\(\))?/g, "…")
     .replace(/\b[A-Z]\w*\((?:[^)]*(?:=|\.\.\.)[^)]*)?\)/g, "…")
+    .replace(/\b[a-z]\w*\((?:\w+(?:, \w+)+)?\)/g, "…")
     .replace(/"\w+"(?=\s*:)/g, "…")
     .replace(/\^\w+:/g, "…");
 

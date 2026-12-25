@@ -1,1 +1,42 @@
-{}
+{
+  "overview": {
+    "title": "Blog",
+    "lede": "L’accès gouverné aux données en pratique : des guides à lire et des espaces de travail en ligne à explorer.",
+    "articles": "Articles",
+    "cases": "Démo en ligne",
+    "newest": "Les derniers guides.",
+    "allArticles": "Les {{count}} articles",
+    "showcaseTitle": "Voyez-le avant de l’installer.",
+    "showcaseLede": "{{count}} espaces de travail avec de vrais serveurs et de vraies requêtes. Lisez comment chacun est configuré, ou ouvrez-le. Sans compte.",
+    "allCases": "Tous les espaces de travail",
+    "older": "Dans les archives.",
+    "olderLede": "D’anciens dossiers. Leurs espaces de travail ne sont plus en ligne, mais les articles le sont."
+  },
+  "articles": {
+    "title": "Articles",
+    "back": "Blog"
+  },
+  "cases": {
+    "title": "Voyez-le avant de l’installer.",
+    "lede": "{{count}} espaces de travail en ligne, chacun avec une configuration typique, du début à la fin. De vrais serveurs, de vraies requêtes, de vrais masques. Sans compte.",
+    "open": "Ouvrir la démo",
+    "self": "L’exécuter chez vous",
+    "gridTitle": "Que voulez-vous voir ?",
+    "all": "Tous",
+    "topics": "Thèmes",
+    "search": "Rechercher",
+    "searchHint": "Salesforce, MCP, NIS2, Iceberg",
+    "none": "Rien ne correspond. Essayez un autre mot ou affichez tout.",
+    "reset": "Tout afficher",
+    "shown": "{{count}} espaces de travail sur {{all}}",
+    "audience": "Pour",
+    "systems": "Avec",
+    "live": "Ouvrir l’espace de travail",
+    "older": "Dans les archives.",
+    "olderLede": "Ces espaces de travail ne sont plus en ligne, mais nous les avons gardés. Écrivez-nous si vous souhaitez en explorer un.",
+    "ask": "En demander un",
+    "askSubject": "Dossier Classifyre",
+    "endTitle": "Essayez avec vos propres données.",
+    "endSay": "Une commande Docker, sur votre propre ordinateur."
+  }
+}
