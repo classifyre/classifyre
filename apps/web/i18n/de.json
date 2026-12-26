@@ -9508,6 +9508,7 @@
       "theNext": "der neuen Version",
       "unpublishedIn": "Unveröffentlichte Änderungen in {{ports}}",
       "unpublishedNote": "Unveröffentlichte Änderungen in {{ports}}. Lesende erhalten weiter v{{version}}.",
+      "readyNote": "Die Tabelle von {{ports}} ist fertig. Lesende erhalten sie, sobald Sie sie veröffentlichen.",
       "seeChanges": "Änderungen ansehen",
       "notYet": "Nicht veröffentlicht. Lesende erhalten weiter v{{version}}.",
       "notYetFirst": "Noch nicht veröffentlicht. Niemand kann sie lesen.",

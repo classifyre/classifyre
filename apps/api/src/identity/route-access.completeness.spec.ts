@@ -124,6 +124,7 @@ describe('route access completeness', () => {
       'WorkflowRunCallbackController.readResult',
       'WorkflowRunCallbackController.readState',
       'WorkflowRunCallbackController.result',
+      'WorkflowRunCallbackController.rows',
       'WorkflowRunCallbackController.stage',
     ]);
   });

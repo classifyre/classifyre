@@ -1406,6 +1406,136 @@ test.describe.serial("smoke with sign-in", () => {
     expect(exported.body.code).toBe("EXPORT_NOT_ALLOWED");
   });
 
+  test("a run does not publish a Data Product until the owner of its table agrees", async () => {
+    const { page, api } = admin;
+    const storagePlaceId = await storagePlace();
+    test.skip(!storagePlaceId, "needs storage (SMOKE_S3_ENDPOINT)");
+    // The table belongs to one person, the workflow and the product to another.
+    const orders = await ordersTable(api);
+    const { actor } = await viewer.api.ok<{ actor: { id: string } }>(
+      "GET",
+      `/${SLUG}/me`,
+    );
+    type Governance = {
+      roles: Array<{ id: string; role: string }>;
+    };
+    const governance = await api.ok<Governance>(
+      "POST",
+      `/${SLUG}/assets/${orders.assetId}/governance/roles`,
+      { role: "OWNER", principalRef: actor.id },
+    );
+    const owner = governance.roles.find(({ role }) => role === "OWNER")!;
+    try {
+      const made = await api.ok<Workflow>("POST", `/${SLUG}/workflows`, {
+        name: `Agreed ${RUN}`,
+      });
+      await api.ok("PATCH", `/${SLUG}/workflows/${made.id}`, {
+        revision: made.revision,
+        storagePlaceId,
+        inputs: [{ name: "orders", assetId: orders.assetId }],
+        outputs: [{ name: "agreed_total" }],
+        cells: [
+          {
+            id: "main",
+            type: "code",
+            source:
+              'ctx.write("agreed_total", ctx.sql("SELECT count(*) AS orders FROM orders"))',
+          },
+        ],
+      });
+      const slug = `agreed_${RUN}`.replace(/[^a-z0-9_]/g, "_");
+      type Product = {
+        id: string;
+        outputPorts: Array<{
+          id: string;
+          isPublished: boolean;
+          workflow: { heldBecause: string | null };
+        }>;
+      };
+      const { id } = await api.ok<Product>("POST", `/${SLUG}/data-products`, {
+        ...(await productBasics(api)),
+        name: `Agreed ${RUN}`,
+        slug,
+        description: "Published once the owner of the orders agreed.",
+        buildKind: "workflow",
+        initialPort: {
+          portName: "main",
+          workflow: {
+            workflowId: made.id,
+            output: "agreed_total",
+            publishOnFirstRun: true,
+          },
+        },
+      });
+      const port = async () =>
+        (await api.ok<Product>("GET", `/${SLUG}/data-products/${id}`))
+          .outputPorts[0]!;
+
+      // 1. The run makes the table; nobody gets it yet, and both are told.
+      const run = await runWorkflow(api, made.id, "RUN");
+      expect(run.status, JSON.stringify(run.error)).toBe("SUCCESS");
+      await expect
+        .poll(async () => (await port()).workflow.heldBecause, {
+          timeout: 60_000,
+        })
+        .toContain("have to agree first");
+      expect((await port()).isPublished).toBe(false);
+      const toldOf = async (who: Api) =>
+        JSON.stringify(await who.ok("GET", `/${SLUG}/notifications?limit=50`));
+      await expect
+        .poll(() => toldOf(api), { timeout: 60_000 })
+        .toContain(`products.${slug}.main was not published`);
+      await expect
+        .poll(() => toldOf(viewer.api), { timeout: 60_000 })
+        .toContain(`Agreed ${RUN} asks to use`);
+      await page.goto(`/${SLUG}/data-products/${id}`);
+      await expect(page.getByTestId("dp-port-held").first()).toBeVisible({
+        timeout: 60_000,
+      });
+
+      // 2. Trying again changes nothing, and owning a table is no right to
+      //    publish somebody else's product.
+      const publish = `/${SLUG}/data-products/${id}/output-ports/${(await port()).id}/publish`;
+      await api.ok("POST", publish);
+      expect((await port()).isPublished).toBe(false);
+      expect((await viewer.api.call("POST", publish)).status).toBe(403);
+
+      // 3. The owner agrees on their dashboard.
+      await viewer.page.goto(`/${SLUG}/dashboard/`);
+      const request = viewer.page.getByTestId(`dp-consent-request-${slug}`);
+      await request
+        .getByTestId("dp-consent-approve")
+        .click({ timeout: 60_000 });
+      await viewer.page.getByTestId("dp-consent-approve-confirm").click();
+      await expect(
+        viewer.page.getByTestId("dp-consent-approve-confirm"),
+      ).toBeHidden({ timeout: 60_000 });
+
+      // 4. Now it can be published, and read.
+      await page.reload();
+      await expect(page.getByTestId("dp-unpublished")).toBeVisible({
+        timeout: 60_000,
+      });
+      await expect(page.getByTestId("dp-port-held")).toHaveCount(0);
+      await page.getByTestId("dp-unpublished-publish").click({
+        timeout: 60_000,
+      });
+      await page.getByTestId("dp-publish-version-confirm").click();
+      await expect
+        .poll(async () => (await port()).isPublished, { timeout: 60_000 })
+        .toBe(true);
+      expect((await port()).workflow.heldBecause ?? null).toBeNull();
+      expect(
+        await csv(`SELECT orders FROM ${await resultTable(`${slug}.main`)}`),
+      ).toEqual(["orders", "6"]);
+    } finally {
+      await api.call(
+        "DELETE",
+        `/${SLUG}/assets/${orders.assetId}/governance/roles/${owner.id}`,
+      );
+    }
+  });
+
   test("a viewer proposes a Data Product, a data team claims and publishes it, and the viewer queries it", async () => {
     const table = await ordersTable(admin.api);
 

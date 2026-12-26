@@ -23,6 +23,7 @@ Classifyre governs every **Data Product** at query time rather than by conventio
 | If you want to… | Jump to |
 | --- | --- |
 | Understand Owning team vs. Owner & Stewards vs. Reader groups | [Keep the three roles separate](#keep-the-three-roles-separate) |
+| Know who may build, publish and approve | [Who may publish](#who-may-publish) |
 | Review, approve, or reject a Data Product using your table | [How upstream owner approval works](#how-upstream-owner-approval-works) |
 | Automate safe masked approvals with guardrails | [Automate approvals with the Consent Reviewer agent](#automate-approvals-with-the-consent-reviewer-agent) |
 | Transfer a product to another team | [Move a Data Product to another owning team](#move-a-data-product-to-another-owning-team) |
@@ -38,8 +39,35 @@ Every Data Product assigns three distinct roles so operational maintenance, acco
 | Role | Assigned to | Responsibilities | Permissions boundary |
 | --- | --- | --- | --- |
 | **Owning team** | Directory group | Builds and edits Output Ports, receives expiry and consent alerts, and serves as the group evaluated for upstream row filters | Runs the ports; owns approvals tied to this group |
-| **Owner & Stewards** | Named people | Listed as contacts on the product, in **Dashboard → Mine**, and for Automated Agents | Naming a contact alone does not grant editing rights outside the owning team or `data_product.manage` |
+| **Owner & Stewards** | Named people | Listed as contacts on the product, in **Dashboard → Mine**, and for Automated Agents | May edit, publish and manage this one Data Product, also from outside the owning team. Being named gives no approval for its input tables |
 | **Reader groups** | Directory groups (optional end date) | Query published Output Ports over Browser SQL, SQL Gateway, and MCP | Strictly read-only; can never edit SQL, columns, or product settings |
+
+---
+
+## Who may publish
+
+Publishing takes two yeses: one from the people behind the Data Product, one from the people behind each table it reads. They are often different people, and neither can answer for the other.
+
+| Step | Who may do it |
+| --- | --- |
+| **Write a workflow** that builds a table | **Code author**, **Workspace admin** or **Workspace manager** (`workflow.manage`) |
+| **Create a Data Product** for a team | A member of that team with **Data product publisher** (`data_product.publish`) |
+| **Publish it**, or a new version | The same members, its **Owner** and **Stewards**, and anyone with `data_product.manage` |
+| **Agree that it reads a table** | The **Owner** or a **Steward** of that table or its source, or a holder of `asset.govern` |
+| **Read it** | Its **Reader groups**, once it is published |
+
+A table with no Owner and no Steward needs no approval. Neither does one that you or the owning team own, steward or keep as custodian. Anyone who can see Data Products may still **propose** one; a team then claims it.
+
+**Example.** Ines writes a workflow over `orders` and wraps it into a Data Product. Omar owns `orders`.
+
+1. Ines clicks publish, or the first run does it for her. The port stays a draft, because Omar has not agreed. He is notified.
+2. Ines cannot approve it herself, unless she also governs `orders`. Omar cannot publish it, unless he is also in the owning team.
+3. Omar approves in **Dashboard → Waiting on you**. This does not publish anything yet.
+4. Ines opens the Data Product. It says that the table is ready. She clicks **Publish next version**, and the reader groups get it.
+
+### When a run publishes for you
+
+With **Publish when the first run succeeds**, the run publishes in the name of whoever switched it on, with the rights that person has **when the run ends**. A schedule or a colleague who starts the run lends it no rights. See [Publishing with the first run](./workflow-data-products.mdx#publishing-with-the-first-run).
 
 ---
 
@@ -228,6 +256,7 @@ Every check below appears live on the product's **Overview** tab and must pass t
 | `data_product.certify` | Workspace | Grant or renew the **Certified** badge once the Certification Gate passes |
 | **Data product publisher** (`data-product-publisher`) | Add-on role | Grants `data_product.view` + `data_product.publish` so a team can build and publish without workspace admin rights |
 | **Data consumer** (`data-consumer`) | Workspace role | Opens the workspace strictly for the Data Products and granted tables a user may read—no raw sources, findings, or activity |
+| **Code author** (`code-author`) | Add-on role | Writes the workflows a Data Product is built by. Does not include publishing: add **Data product publisher** for that |
 
 **Workspace admin**, **Workspace manager**, and **Tenant admin** hold all four `data_product.*` capabilities. Approving upstream input consent requires **no workspace role**—the table's **Owner** and **Stewards** decide directly.
 

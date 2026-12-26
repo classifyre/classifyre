@@ -1388,7 +1388,7 @@ function normalizeAbsoluteUrl(value?: string | null): string | null {
     return null;
   }
 
-  return /^https?:\/\//i.test(trimmed) ? trimmed.replace(/\/+$/, "") : null;
+  return /^https?:\/\//i.test(trimmed) ? withoutTrailingSlashes(trimmed) : null;
 }
 
 function getServerApiBaseUrl(): string {
@@ -1486,12 +1486,18 @@ export function getActiveNamespaceSlug(): string | undefined {
   return namespaceSlugFromPath(window.location.pathname);
 }
 
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
+}
+
 /**
  * API base for hand-written `fetch` calls that bypass the generated client:
  * the configured URL, or the `/api` proxy.
  */
 export function getApiBaseUrl(): string {
-  return getBaseUrl().replace(/\/+$/, "");
+  return withoutTrailingSlashes(getBaseUrl());
 }
 
 /**
@@ -1519,7 +1525,7 @@ function isReservedApiPath(pathAfterBase: string): boolean {
 // API configuration
 function createConfiguration(baseUrl?: string): Configuration {
   const basePath = baseUrl || getBaseUrl();
-  const trimmedBase = basePath.replace(/\/+$/, "");
+  const trimmedBase = withoutTrailingSlashes(basePath);
 
   return new Configuration({
     basePath,
@@ -1673,7 +1679,7 @@ class NamespacesApi {
   constructor(private readonly basePath: string) {}
 
   private url(suffix = ""): string {
-    return `${this.basePath.replace(/\/+$/, "")}/namespaces${suffix}`;
+    return `${withoutTrailingSlashes(this.basePath)}/namespaces${suffix}`;
   }
 
   /**
@@ -1685,7 +1691,7 @@ class NamespacesApi {
     if (ns.thumbnail && ns.thumbnail.startsWith("/")) {
       return {
         ...ns,
-        thumbnail: `${this.basePath.replace(/\/+$/, "")}${ns.thumbnail}`,
+        thumbnail: `${withoutTrailingSlashes(this.basePath)}${ns.thumbnail}`,
       };
     }
     return ns;
@@ -2089,7 +2095,7 @@ class ApiClient {
    * fetches bypass that middleware, so the slug is appended here instead.
    */
   private searchBase(): string {
-    const base = this.config.basePath.replace(/\/+$/, "");
+    const base = withoutTrailingSlashes(this.config.basePath);
     const slug = getActiveNamespaceSlug();
     return slug ? `${base}/${slug}` : base;
   }

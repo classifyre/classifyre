@@ -93,7 +93,7 @@ Tables made ready for others to use, with a contract and masks that stay on.
 - **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
-- **Actions:** request access · edit · add output port · publish next version · lifecycle and certify · export
+- **Actions:** request access · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · export
 - **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`
 
 ## Workflow

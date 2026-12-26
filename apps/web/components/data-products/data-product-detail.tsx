@@ -228,8 +228,14 @@ export function DataProductDetail({ id }: { id: string }) {
   const served = product.outputPorts.some((port) => port.isPublished);
   const showsGate =
     !retired && !proposed && product.certificationGate.checks.length > 0;
+  // Before the first version only a workflow's port shows here: its table came
+  // without anybody at the builder, where the others are published.
   const unpublished =
-    product.canEdit && served && !retired ? changedPorts(product) : [];
+    product.canEdit && !retired && !proposed
+      ? changedPorts(product).filter(
+          (port) => served || port.workflow?.hasResult,
+        )
+      : [];
   const addPortHref = href(`/data-products/new?product=${product.id}`);
 
   const handleRemovePort = async (port: DataProductOutputPortDto) => {
@@ -446,10 +452,15 @@ export function DataProductDetail({ id }: { id: string }) {
           data-testid="dp-unpublished"
         >
           <p className="min-w-0">
-            {t("dataProducts.versions.unpublishedNote", {
-              ports: unpublished.map((one) => one.portName).join(", "),
-              version: product.currentVersion,
-            })}
+            {t(
+              served
+                ? "dataProducts.versions.unpublishedNote"
+                : "dataProducts.versions.readyNote",
+              {
+                ports: unpublished.map((one) => one.portName).join(", "),
+                version: product.currentVersion,
+              },
+            )}
           </p>
           <div className="flex items-center gap-2">
             <Button

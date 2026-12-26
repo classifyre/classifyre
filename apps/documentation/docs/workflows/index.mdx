@@ -204,7 +204,7 @@ Click **Test and use** and Classifyre writes, reads and deletes a small file or 
 
 Results are read through Classifyre as before, with masks, rules and the read log. You can change the place later in **Settings**; the next run writes to the new one.
 
-In a database each table also gets a view with a stable name, such as `orders_by_country_3f9a1c`. Whoever may read the schema `classifyre_results` in the database itself can use it, past the rules in Classifyre, so [limit who may](../deployment/storage.mdx#who-may-use-which-source).
+In a database each table also gets a view with a stable name, such as `orders_by_country_3f9a1c`. Whoever may read the schema `classifyre_results` in the database itself can use it, without masks and without the read log, so [limit who may](../deployment/storage.mdx#who-can-read-past-classifyre).
 
 ---
 

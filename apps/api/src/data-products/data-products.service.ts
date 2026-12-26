@@ -2357,6 +2357,7 @@ export class DataProductsService implements OnModuleInit {
         owningGroupId: next.owningGroupId,
         revision: { increment: 1 },
         sqlDefinition: prepared.sqlDefinition,
+        publishHeld: null,
         ...(next.draft
           ? {
               draft: next.draft as unknown as Prisma.InputJsonValue,
@@ -3199,9 +3200,28 @@ export class DataProductsService implements OnModuleInit {
       body.note ?? null,
       body.expiresAt ? new Date(body.expiresAt) : null,
     );
+    if (body.decision === 'approve') await this.forgetHeld(row.id);
     await this.reconcileProductAccess(row.id);
     const [view] = await this.consentRequestViews([{ product: row, assetId }]);
     return view;
+  }
+
+  /**
+   * The last owner agreed: ports a first run could not publish no longer wait
+   * for one. Publishing says so should something else be in the way.
+   */
+  private async forgetHeld(productId: string): Promise<void> {
+    const open = await this.prisma.dataProductInputConsent.count({
+      where: {
+        dataProductId: productId,
+        status: { in: ['pending', 'rejected'] },
+      },
+    });
+    if (open) return;
+    await this.prisma.dataProductOutputPort.updateMany({
+      where: { dataProductId: productId, publishHeld: { not: null } },
+      data: { publishHeld: null },
+    });
   }
 
   /**

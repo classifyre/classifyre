@@ -57,8 +57,9 @@ This is checked again at every run, as the owner of the workflow. If the owner l
 
 <Callout type="warning">
   Whoever can open the bucket or the schema outside Classifyre can read what is
-  in it, without masks and without a trace in Classifyre. Limit that access, and
-  give Classifyre a sign-in of its own.
+  in it, without masks and without a trace in Classifyre. [Limit that
+  access](#who-can-read-past-classifyre), and give Classifyre a sign-in of its
+  own.
 </Callout>
 
 ### Change it later
@@ -74,6 +75,42 @@ Deleting a file, source or workflow deletes what it kept. A deleted workspace ke
 - Certificate checks must be on.
 - **PostgreSQL** with a user name and password; tested with version 16. The TLS settings are those of the source.
 - **Databricks** with Unity Catalog and a SQL warehouse, signed in with a token or a service principal. Its column names take no spaces and none of `,;{}()=`; such a run stops and names the column.
+
+---
+
+## Who can read past Classifyre
+
+Masks, row filters, approvals and the read log work in Classifyre. They are not copied into your bucket or database. The tables a workflow writes there hold the full values, so the rights in that system decide who can read them directly:
+
+| Read through | Masks and row filters | In the read log |
+| --- | --- | --- |
+| Classifyre: Browser SQL, the SQL Gateway, exports, MCP | applied | yes |
+| The database or bucket itself: `classifyre_results`, `classifyre/` | **none** | no |
+
+So send readers to the Data Product, and open the place itself only to Classifyre and the people who run it.
+
+**PostgreSQL.** A new schema is closed to everyone but its owner and superusers, as long as nobody grants more. List who can open it:
+
+```sql
+SELECT rolname FROM pg_roles
+WHERE rolcanlogin AND has_schema_privilege(rolname, 'classifyre_results', 'USAGE');
+```
+
+Members of `pg_read_all_data`, often reporting or backup users, are in that list too, and stay in it until they leave that role. To take back a right that was granted on the schema:
+
+```sql
+REVOKE ALL ON SCHEMA classifyre_results FROM PUBLIC, reporting;
+```
+
+**Databricks.** Rights on a catalog reach every schema in it: a group with `USE CATALOG`, `USE SCHEMA` and `SELECT` on `main` can read `main.classifyre_results`, and that cannot be taken back for one schema. Give the results a catalog of their own, and check it with:
+
+```sql
+SHOW GRANTS ON SCHEMA results.classifyre_results;
+```
+
+**S3.** Leave the folder `classifyre/` out of the policies of other users, or use a bucket of its own.
+
+A team that needs to work on the full values in the database can be given the schema on purpose. Classifyre then neither masks nor logs what it reads.
 
 ---
 

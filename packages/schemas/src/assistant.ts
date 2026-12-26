@@ -48,6 +48,24 @@ export type AssistantPageContextInput = z.input<
   typeof assistantPageContextSchema
 >;
 
+/** The text without the dots, exclamation marks and spaces it ends with. */
+function withoutEnding(text: string): string {
+  let end = text.length;
+  while (end > 0 && /[.!\s]/.test(text[end - 1]!)) end -= 1;
+  return text.slice(0, end);
+}
+
+/** "Yes, please" says no more than "yes". */
+function withoutPlease(text: string): string {
+  const word = ["please", "bitte"].find((polite) => text.endsWith(polite));
+  if (!word) return text;
+  const before = text.slice(0, -word.length);
+  const rest = before.trimEnd();
+  // "Yesplease" is no such word.
+  if (rest === before) return text;
+  return rest.endsWith(",") ? rest.slice(0, -1) : rest;
+}
+
 /**
  * Whether a message is nothing but a yes or a no to the pending proposal.
  * "Yes, but call it Revenue" is an instruction, and must not apply anything.
@@ -55,11 +73,7 @@ export type AssistantPageContextInput = z.input<
 export function confirmationIntent(
   message: string,
 ): "confirm" | "cancel" | null {
-  const text = message
-    .trim()
-    .toLowerCase()
-    .replace(/[.!\s]+$/, "")
-    .replace(/,?\s+(please|bitte)$/, "");
+  const text = withoutPlease(withoutEnding(message.trim().toLowerCase()));
   if (
     /^(confirm(ed)?|yes|y|yep|ok|okay|do it|yes,? do it|go ahead|yes,? go ahead|continue|apply|apply it|ship it|ja|ja,? mach das|bestätigen|bestätigt|los)$/.test(
       text,

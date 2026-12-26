@@ -2034,6 +2034,36 @@ describe('DataProductsService', () => {
     });
   });
 
+  describe('a port the first run could not publish', () => {
+    const answer = async (decision: 'approve' | 'reject', open: number) => {
+      const h = createHarness();
+      h.prisma.dataProduct.findFirst.mockResolvedValue({ id: 'dp-1' });
+      jest
+        .spyOn(h.service as never, 'consentRequestViews')
+        .mockResolvedValue([{}] as never);
+      jest
+        .spyOn(h.service as never, 'reconcileProductAccess')
+        .mockResolvedValue(undefined as never);
+      Object.assign(h.prisma.dataProductInputConsent, {
+        count: () => Promise.resolve(open),
+      });
+      await h.service.decideConsent('dp-1', 'asset-1', { decision });
+      return h.tx.dataProductOutputPort.updateMany;
+    };
+
+    it('no longer waits once the last owner agreed', async () => {
+      expect(await answer('approve', 0)).toHaveBeenCalledWith({
+        where: { dataProductId: 'dp-1', publishHeld: { not: null } },
+        data: { publishHeld: null },
+      });
+    });
+
+    it('still waits for another owner, and after a no', async () => {
+      expect(await answer('approve', 1)).not.toHaveBeenCalled();
+      expect(await answer('reject', 0)).not.toHaveBeenCalled();
+    });
+  });
+
   describe('an agent answering for an owner', () => {
     const asAgent = (h: ReturnType<typeof createHarness>) => {
       h.actors.current.mockReturnValue({
