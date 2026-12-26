@@ -11,6 +11,7 @@
 import * as fs from 'fs';
 import { resolveSchemaFile } from '../utils/schema-path';
 import { stripLiteralsAndComments } from './sql-precheck';
+import { trimBothOf } from '../utils/trim-ends';
 
 /** How a table's SQL name and location are made from its asset. */
 export type AddressStrategy =
@@ -187,8 +188,8 @@ export function sqlIdentifier(text: string, fallback = 't'): string {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9_]+/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_+|_+$/g, '');
+    .replace(/_+/g, '_');
+  id = trimBothOf(id, /_/);
   if (!id) id = fallback;
   if (/^[0-9]/.test(id)) id = `${fallback}_${id}`;
   return id.slice(0, 63);

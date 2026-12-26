@@ -248,6 +248,21 @@ describe('RunnerLogStorageService (local filesystem backend)', () => {
     return service;
   }
 
+  it('stays in its folder, whatever the IDs say', async () => {
+    const service = await createService();
+    const beside = path.join(tmpDir, '..', `${path.basename(tmpDir)}-beside`);
+    await fsp.mkdir(beside);
+    try {
+      await fsp.writeFile(path.join(beside, 'run.ndjson'), 'keep');
+      await service
+        .deleteRunnerLogs(`../${path.basename(beside)}`, 'run')
+        .catch(() => undefined);
+      expect(await fsp.readdir(beside)).toEqual(['run.ndjson']);
+    } finally {
+      await fsp.rm(beside, { recursive: true, force: true });
+    }
+  });
+
   // On Kubernetes the CLI reports completion over REST while the API is still
   // reading the Job's output, so the run is finalised before the last log read.
   // Those lines used to vanish: 2 to 19 missing from the tail of every run.

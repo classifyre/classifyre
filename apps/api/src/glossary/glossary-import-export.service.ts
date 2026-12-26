@@ -36,6 +36,7 @@ import {
 } from './glossary-formats';
 import { validateRelationKinds } from './glossary-relations.service';
 import { glossaryEvents } from './glossary-events';
+import { trimEndOf } from '../utils/trim-ends';
 
 /** R12 limits. */
 export const IMPORT_MAX_TERMS = 20_000;
@@ -818,11 +819,12 @@ export class GlossaryImportExportService {
       };
     }
     const slug = this.cls.get(CLS_SLUG) ?? 'workspace';
-    const host = (
+    const host = trimEndOf(
       params.baseUrl ??
-      process.env.CLASSIFYRE_PUBLIC_URL ??
-      'https://classifyre.local'
-    ).replace(/\/+$/, '');
+        process.env.CLASSIFYRE_PUBLIC_URL ??
+        'https://classifyre.local',
+      /\//,
+    );
     return {
       fileName: `glossary-${stamp}.jsonld`,
       contentType: 'application/ld+json; charset=utf-8',

@@ -1,5 +1,6 @@
 import { DetectorType, Prisma } from '@prisma/client';
 import { TermMatcher, termMatcherFor } from '../semantic/term-snapshot';
+import { compileUserPattern, type UserPattern } from '../utils/user-pattern';
 
 /** A question's matcher configuration (which findings the query selects). */
 export interface InquiryMatchers {
@@ -64,8 +65,8 @@ export class CompiledMatcher {
   private readonly detectorTypes: Set<string>;
   private readonly customDetectorKeys: Set<string>;
   private readonly findingTypes: Set<string>;
-  private readonly typeRegexes: RegExp[];
-  private readonly valueRegexes: RegExp[];
+  private readonly typeRegexes: UserPattern[];
+  private readonly valueRegexes: UserPattern[];
   private readonly terms: TermMatcher | null;
 
   constructor(m: InquiryMatchers) {
@@ -216,12 +217,6 @@ export function needsMatchedContent(m: InquiryMatchers): boolean {
   return Boolean(terms?.needsContent);
 }
 
-function compilePatterns(patterns: string[]): RegExp[] {
-  return patterns.flatMap((p) => {
-    try {
-      return [new RegExp(p)];
-    } catch {
-      return [];
-    }
-  });
+function compilePatterns(patterns: string[]): UserPattern[] {
+  return patterns.flatMap((p) => compileUserPattern(p) ?? []);
 }

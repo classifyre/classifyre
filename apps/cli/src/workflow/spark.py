@@ -181,6 +181,7 @@ def _why_unreachable(settings: SparkSettings) -> str:
             if not settings.use_tls:
                 return f"{where} does not answer as Spark Connect. Does it expect TLS?"
             context = ssl.create_default_context(cadata=settings.ca_certificate)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             context.set_alpn_protocols(["h2"])
             with context.wrap_socket(plain, server_hostname=host):
                 return f"{where} answers, but not as Spark Connect."

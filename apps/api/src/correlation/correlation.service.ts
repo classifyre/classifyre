@@ -57,6 +57,11 @@ import {
   valueHash,
   weightForLabel,
 } from './value-normalizer';
+import {
+  compileUserPattern,
+  type UserPattern,
+  userPatternProblem,
+} from '../utils/user-pattern';
 
 const ASSET_REL = 'asset';
 const REL_RELATED = 'related';
@@ -2963,13 +2968,7 @@ function normalizeRule(rule: {
 function isUsableRule(r: ExclusionRule): boolean {
   if (r.mode === 'label') return !!r.label;
   if (r.mode === 'regex') {
-    if (!r.value) return false;
-    try {
-      new RegExp(r.value);
-      return true;
-    } catch {
-      return false;
-    }
+    return !!r.value && userPatternProblem(r.value) === null;
   }
   return !!r.value;
 }
@@ -2980,18 +2979,15 @@ function buildExclusionPredicate(
 ): (label: string, value: string) => boolean {
   const labelSet = new Set<string>();
   const exact: Array<{ label: string | null; value: string }> = [];
-  const regexes: Array<{ label: string | null; re: RegExp }> = [];
+  const regexes: Array<{ label: string | null; re: UserPattern }> = [];
   for (const r of rules) {
     if (!isUsableRule(r)) continue;
     if (r.mode === 'label' && r.label) labelSet.add(r.label);
     else if (r.mode === 'value' && r.value)
       exact.push({ label: r.label, value: r.value });
     else if (r.mode === 'regex' && r.value) {
-      try {
-        regexes.push({ label: r.label, re: new RegExp(r.value, 'i') });
-      } catch {
-        // skip invalid pattern
-      }
+      const re = compileUserPattern(r.value, 'i');
+      if (re) regexes.push({ label: r.label, re });
     }
   }
   if (labelSet.size === 0 && exact.length === 0 && regexes.length === 0)
