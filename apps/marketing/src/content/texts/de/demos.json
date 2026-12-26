@@ -1,0 +1,436 @@
+{
+  "accessDemo": {
+    "title": "crm.customers · Governance · Zugriff",
+    "directory": "Gruppen aus Entra ID · bei der Anmeldung abgeglichen",
+    "head": {
+      "group": "Gruppe",
+      "grant": "Freigabe auf diese Tabelle",
+      "sees": "Was sie sieht"
+    },
+    "rows": {
+      "0": {
+        "group": "Bezirk Graz",
+        "people": "12 Personen",
+        "grant": "Data reader · Zeilen: city = Graz",
+        "rows": "1.140 von 4.215 Zeilen",
+        "columns": "maskiert"
+      },
+      "1": {
+        "group": "Bezirk Linz",
+        "people": "9 Personen",
+        "grant": "Data reader · Zeilen: city = Linz",
+        "rows": "980 von 4.215 Zeilen",
+        "columns": "maskiert"
+      },
+      "2": {
+        "group": "Finanzcontrolling",
+        "people": "4 Personen",
+        "grant": "Data reader, unmasked · bis 30. Juni",
+        "rows": "4.215 von 4.215 Zeilen",
+        "columns": "Klartext"
+      },
+      "3": {
+        "group": "Admins des Arbeitsbereichs",
+        "people": "2 Personen",
+        "grant": "Data reader · Zeilen: alle",
+        "rows": "4.215 von 4.215 Zeilen",
+        "columns": "maskiert"
+      }
+    },
+    "save": "Zugriff speichern",
+    "saved": "Gespeichert",
+    "log": "09:02 · Maria Huber (Eigentümer) gab Finanzcontrolling Klartext bis 30. Juni frei"
+  },
+  "agentsDemo": {
+    "governed": "Geregelte Datenprodukte",
+    "frameTitle": "Einstellungen · Automatisierte Agenten · Live-Regeln",
+    "tabs": {
+      "access": {
+        "label": "Genehmigen oder eskalieren"
+      },
+      "reuse": {
+        "label": "Wiederverwenden statt kopieren"
+      },
+      "quality": {
+        "label": "Qualitäts- & Quellen-Triage"
+      }
+    },
+    "access": {
+      "ruleStrip": "Agenten: Access Request & Consent Reviewer · Bereich: Alles, was ich verwalte · Eigentümer: Clara Bauer",
+      "safe": {
+        "badge": "AUTO-GENEHMIGT · 30 TAGE",
+        "requester": "Lukas Weber · /bi-analysts",
+        "request": "data-reader (maskiert) auf shop.public.customers",
+        "reason": "„Monatliches Kohorten-Dashboard nach Ländern für Q4; maskierte PII reichen aus.“",
+        "checks": {
+          "0": "email → personenbezogen · in DuckDB gehasht",
+          "1": "name → Restricted · für Analysten verborgen",
+          "2": "Laufzeit 30 Tage ≤ 90-Tage-Grenze"
+        },
+        "sqlHead": "Live-SQL-Ergebnis als Lukas (Engine-erzwungen):",
+        "sqlRows": {
+          "0": {
+            "2": "DE",
+            "3": "– verborgen"
+          },
+          "1": {
+            "2": "DE",
+            "3": "– verborgen"
+          }
+        },
+        "sqlCols": {
+          "0": "id",
+          "1": "email (gehasht)",
+          "2": "country",
+          "3": "name"
+        },
+        "provenance": "Kanal: Agent · Clara Bauer · über Access Request Reviewer"
+      },
+      "risky": {
+        "badge": "AN EIGENTÜMER ESKALIERT",
+        "requester": "Nina Keller · /finance",
+        "request": "data-reader-unmasked · 180 Tage auf shop.public.customers",
+        "reason": "„Benötige vollständige Rohdaten für einen Ad-hoc-Tabellenexport.“",
+        "checks": {
+          "0": "Unmaskierte PII angefragt (> 90 Tage)",
+          "1": "Tabelle enthält Restricted-Spalte (name)",
+          "2": "Keine Compliance-Begründung angegeben"
+        },
+        "reviewTitle": "Dashboard → Wartet auf Sie · HOCH",
+        "reviewBody": "Bleibt OFFEN. Empfehlung: Ablehnen oder auf maskierten 30-Tage-Zugriff verweisen.",
+        "actions": {
+          "0": "Genehmigen",
+          "1": "Ablehnen",
+          "2": "Verwerfen"
+        }
+      }
+    },
+    "reuse": {
+      "ruleStrip": "Agent: Data Product Proposal Triage · Prüfen vor Erstellen",
+      "incomingLabel": "VORGESCHLAGENES DATENPRODUKT",
+      "incomingTitle": "EU-Kundenverzeichnis & Länderverteilung für BI",
+      "incomingMeta": "Vorgeschlagen von Lukas Weber · Noch kein Team",
+      "incomingCols": {
+        "0": "shop.public.customers.id",
+        "1": "email (maskiert)",
+        "2": "country"
+      },
+      "scanLabel": "PRÜFEN VOR ERSTELLEN · list_data_products()",
+      "matchBadge": "ZERTIFIZIERTER TREFFER",
+      "matchName": "products.customers_eu.metrics",
+      "matchMeta": "Zero-Copy Live-SQL-View · Vererbte Untergrenze: email gehasht · name ausgeschlossen",
+      "matchAudience": "Bereits für /bi-analysts freigegeben (data-reader)",
+      "outcomeTitle": "Duplikat verhindert: Wiederverwendung empfohlen",
+      "outcomeBody": "Statt einer 6. Kopie von customers legt der Agent dem Team einen Hinweis ins Dashboard, dass products.customers_eu.metrics den Vorschlag bereits abdeckt.",
+      "auditStrip": "Kanal: Agent · flag_for_human_review · 0 doppelte Tabellen erzeugt"
+    },
+    "quality": {
+      "ruleStrip": "Agenten: Data Quality Watchdog + Failed Scan Auto-Fixer · 0 Schreibzugriffe auf Quellen",
+      "odcsLabel": "ODCS-QUALITÄTSVERSTOSS · 1 ABFRAGE",
+      "odcsTitle": "Ländercode muss AT sein (eu_country_only_at)",
+      "odcsStat": "4.389 ungültige Zeilen · Schwellwert 0 · Schwere HOCH",
+      "lineageLabel": "AUSWIRKUNG · list_data_product_uses()",
+      "impacted": "products.customers_eu.metrics",
+      "impactedNote": "Liest shop.public.customers ungefiltert · im Prüfbericht als beeinträchtigt markiert",
+      "reviewLabel": "Dashboard → Wartet auf Sie · Reversibler Vorschlag",
+      "reviewBody": "Quell-Scan lief sauber durch: Der Dateninhalt weicht ab, die Pipeline läuft. Vertrag prüfen oder Input des Datenprodukts vorübergehend sperren. Keine Quelltabellen verändert.",
+      "scanLabel": "FAILED SCAN AUTO-FIXER · scan.failed",
+      "scanSteps": {
+        "0": "1. Run-Logs gelesen: Lab · Broken ERP Timeout auf Port 5439",
+        "1": "2. Classifyre-Quellenkonfig korrigiert: Port 5439 → 5432",
+        "2": "3. test_source_connection: OK → Wiederherstellungs-Scan gestartet"
+      },
+      "boundaryBadge": "HARTE GRENZE · SCHREIBT NIEMALS IN QUELLDATENBANKEN ZURÜCK"
+    }
+  },
+  "biDemo": {
+    "tableHead": {
+      "0": "E-Mail",
+      "1": "IBAN",
+      "2": "Summe"
+    },
+    "title": "Datenprodukt-Gateway · Power BI & MCP-KI",
+    "fields": {
+      "0": {
+        "0": "Name",
+        "1": "Power BI · Umsatz"
+      },
+      "1": {
+        "0": "Produkt",
+        "1": "products.customer_revenue.main"
+      },
+      "2": {
+        "0": "Läuft ab",
+        "1": "in 90 Tagen"
+      }
+    },
+    "create": "Verbindung anlegen",
+    "created": "Angelegt",
+    "string": "Server=sql.example.at:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+    "report": "Kundenumsatz v1.0.0 · Certified · Lena (EU-BI · maskiert)",
+    "mcpLabel": "Claude / ChatGPT · MCP",
+    "mcpStatus": "Healthy · Certified · Kontextvertrag aktiv · gleiche Masken",
+    "log": "09:14 · Lena las products.customer_revenue.main über Power BI & MCP"
+  },
+  "crmDemo": {
+    "title": "Daten abfragen · Salesforce live",
+    "run": "Ausführen",
+    "readers": {
+      "0": {
+        "who": "Nora · Revenue Operations",
+        "sees": "Alle Regionen · Personenbezogenes maskiert"
+      },
+      "1": {
+        "who": "Caleb · Account Executive",
+        "sees": "Nur West · im Klartext"
+      }
+    },
+    "head": {
+      "0": "Firma",
+      "1": "E-Mail",
+      "2": "Telefon",
+      "3": "Region"
+    },
+    "log": "Protokolliert · Nora und Caleb haben contact und account gelesen · SQL"
+  },
+  "discoverDemo": {
+    "what": {
+      "0": "IBAN",
+      "1": "AWS-Schlüssel",
+      "2": "AT SVNR",
+      "3": "E-Mail"
+    },
+    "why": {
+      "0": "Gültige Prüfsumme in 4.211 von 4.215 Zeilen",
+      "1": "Schlüssel und Secret auf derselben Seite",
+      "2": "Prüfziffer gültig, Spalte heißt svnr",
+      "3": "Adressen im Freitext, 312 Tickets"
+    },
+    "title": "Scan · 3 Quellen",
+    "scanning": "Scannt",
+    "done": "Gescannt",
+    "findings": "Befunde, gewichtet",
+    "classified": "crm.customers.iban als personenbezogen klassifiziert · ab der nächsten Abfrage maskiert"
+  },
+  "governDemo": {
+    "title": "crm.customers · Governance",
+    "status": {
+      "ungoverned": "Nicht verwaltet",
+      "draft": "Entwurf",
+      "certified": "Zertifiziert"
+    },
+    "done": "{{n}} von 5 erledigt",
+    "ownership": "Verantwortung",
+    "assign": "Zuweisen",
+    "nobody": "Noch niemand.",
+    "roles": {
+      "0": {
+        "role": "Eigentümer",
+        "who": "Finanzen",
+        "query": "Fin"
+      },
+      "1": {
+        "role": "Steward",
+        "who": "Datenbüro",
+        "query": "Daten"
+      },
+      "2": {
+        "role": "Custodian",
+        "who": "IT-Plattform",
+        "query": "IT"
+      }
+    },
+    "group": "Gruppe",
+    "columns": "Spalten",
+    "columnHeads": {
+      "0": "Spalte",
+      "1": "Klassifizierung",
+      "2": "Zugriff"
+    },
+    "columnRows": {
+      "0": {
+        "name": "iban",
+        "cls": "Personenbezogen",
+        "from": "Der Klassifizierung folgen",
+        "to": "Maskiert · letzte vier"
+      },
+      "1": {
+        "name": "email",
+        "cls": "Personenbezogen",
+        "from": "Der Klassifizierung folgen",
+        "to": "Maskiert · gehasht"
+      },
+      "2": {
+        "name": "api_token",
+        "cls": "Secret",
+        "from": "Der Klassifizierung folgen",
+        "to": "Ausgeblendet"
+      }
+    },
+    "reviewed": "Geprüft",
+    "quality": "Qualität",
+    "addRule": "Regel hinzufügen",
+    "rule": "Spalte prüfen · iban · Ungültige Werte ≤ 0,5 %",
+    "runNow": "Jetzt ausführen",
+    "result": "0,1 % ungültig · bestanden",
+    "rules": {
+      "0": {
+        "rule": "email · Fehlende Werte = 0"
+      },
+      "1": {
+        "rule": "Zeilenzahl ≥ 4.000 (4.215 Zeilen)"
+      }
+    },
+    "certify": "Zertifizieren",
+    "usage": "Nutzung · letzte 30 Tage",
+    "usageStats": {
+      "0": {
+        "0": "Lesezugriffe",
+        "1": "1.284"
+      },
+      "1": {
+        "0": "Exporte"
+      },
+      "2": {
+        "0": "Lesende"
+      }
+    },
+    "through": "Über: SQL-Verbindungen, die App, MCP",
+    "export": "ODPS + ODCS exportieren",
+    "yaml": {
+      "0": "apiVersion: v1.1.0",
+      "1": "kind: DataProduct",
+      "2": "status: active",
+      "3": "outputPorts:",
+      "4": "  - name: main",
+      "5": "    contractId: odcs-v3.2.0",
+      "6": "# Verknüpfter ODCS v3.2.0 Vertrag:",
+      "7": "apiVersion: v3.2.0",
+      "8": "kind: DataContract",
+      "9": "schema:",
+      "10": "  - name: customer_revenue",
+      "11": "    quality:",
+      "12": "      - metric: invalidValues",
+      "13": "        mustBeLessThan: 0.5"
+    }
+  },
+  "queryDemo": {
+    "title": "Daten abfragen",
+    "run": "Ausführen",
+    "running": "Läuft auf 2 Quellen",
+    "rows": "3 Zeilen · 2 Quellen verknüpft · E-Mail gehasht"
+  },
+  "shareDemo": {
+    "title": "Datenprodukte · Live-SQL & externe Tabellen",
+    "tabs": {
+      "liveSql": "Live-SQL · Arbeitsfläche",
+      "external": "Built elsewhere · dbt / Databricks"
+    },
+    "columnsOnly": "gesperrt · nur Spalten",
+    "joinBadge": "INNER",
+    "joinAria": "Inner Join von crm.public.customers.id auf lake.sales.orders.customer_id",
+    "maskedTag": "gehasht",
+    "restrictedTag": "restricted · gesperrt",
+    "filterTag": "= 'paid'",
+    "sqlTape": "Live-SQL · aus der Arbeitsfläche erzeugt",
+    "routed": "Eigentümerfreigabe · 90 Tage",
+    "audience": "Zielgruppe · Vertrieb Regionen",
+    "floor": "Strikte Untergrenze: c.email gehasht · national_id über SQL & Lineage gesperrt",
+    "delivered": "Zertifiziert · v1.0.0",
+    "standards": "ODPS v1.1 · ODCS v3.2",
+    "ext": {
+      "sourceLabel": "Externe Gold-Tabelle · dbt / Databricks",
+      "sourceTable": "dbt_gold.customer_orders",
+      "repoPath": "models/marts/customer_orders.sql",
+      "lineageBadge": "5-Hop Spalten-Lineage verifiziert",
+      "lineageTrace": "Rückverfolgt bis crm.public.customers → erbt Masken & Sperren",
+      "explicitRule": "Nur explizite Spalten (kein SELECT *)",
+      "cols": {
+        "0": {
+          "name": "order_id"
+        },
+        "1": {
+          "name": "customer_email",
+          "badge": "gehasht · vererbt"
+        },
+        "2": {
+          "name": "region"
+        },
+        "3": {
+          "name": "order_total_eur"
+        },
+        "4": {
+          "name": "national_id",
+          "badge": "restricted in crm.customers"
+        }
+      },
+      "consent": "Tabelleneigentümer hat genehmigt · 180 Tage",
+      "drift": "Stündliche Schema-Drift-Prüfung aktiv",
+      "stamp": "Anderswo gebaut · v1.0.0"
+    }
+  },
+  "trustDemo": {
+    "titleCert": "Sich selbst prüfender Zustand & Zertifizierung",
+    "titleVer": "Unterbrechungsfreies v2-Versioning & Blast-Radius",
+    "tabs": {
+      "certification": "Sich selbst prüfende Zertifizierung",
+      "versioning": "Unterbrechungsfreies v2-Rollout"
+    },
+    "product": "products.commerce.customer_orders",
+    "cert": {
+      "upstream": "Upstream-Input · erp.public.orders",
+      "stages": {
+        "0": {
+          "step": "01 · Regelbetrieb",
+          "health": "IN ORDNUNG",
+          "badge": "ZERTIFIZIERT",
+          "note": "Aktualitäts- und Qualitätsregeln bestanden. Teams und MCP-Agenten vertrauen v1.0.0."
+        },
+        "1": {
+          "step": "02 · Upstream veraltet (> 24 Std.)",
+          "health": "EINGESCHRÄNKT",
+          "badge": "ZERTIFIZIERT · AUSGESETZT",
+          "note": "erp.public.orders verfehlt das Aktualitätsziel. Das Certified-Siegel pausiert automatisch."
+        },
+        "2": {
+          "step": "03 · Upstream erholt sich",
+          "health": "IN ORDNUNG",
+          "badge": "ZERTIFIZIERT",
+          "note": "Der nächste Scan besteht die Prüfung. Das pausierte Siegel wird automatisch reaktiviert."
+        },
+        "3": {
+          "step": "04 · Breaking v2.0.0 auf Main geschaltet",
+          "health": "IN ORDNUNG",
+          "badge": "ZERTIFIZIERT · PRÜFUNG NÖTIG",
+          "note": "Schema-Vertrag auf Main geändert. Fachliche Re-Zertifizierung durch Menschen erforderlich."
+        }
+      }
+    },
+    "ver": {
+      "blastTitle": "Wer nutzt das · letzte 30 Tage",
+      "blastStats": {
+        "0": "14 Power-BI-Lesende",
+        "1": "2 nachgelagerte Datenprodukte",
+        "2": "38 MCP-KI-Abfragen"
+      },
+      "v1Addr": "products.commerce.customer_orders",
+      "v2Addr": "products.commerce.customer_orders_v2_0_0",
+      "v1Label": "v1.0.0",
+      "v2Label": "v2.0.0",
+      "mainBadge": "MAIN",
+      "availBadge": "VERFÜGBAR",
+      "sunsetTag": "Endet 30.06.2027 · v2.0.0 nutzen",
+      "zeroBroken": "0 defekte Power-BI-Dashboards während der Umstellung",
+      "promoteBtn": "Zur Hauptversion machen",
+      "promotedBtn": "✓ v2.0.0 ist jetzt Main",
+      "step1": "1. v2.0.0 parallel unter _v2_0_0 veröffentlichen – v1.0.0 bleibt Main",
+      "step2": "2. Fachbereiche & MCP testen _v2_0_0 mit echten Masken",
+      "step3": "3. v2.0.0 auf Main schalten; v1.0.0 bleibt bis zum Sunset lesbar"
+    }
+  },
+  "player": {
+    "pause": "Pause",
+    "play": "Abspielen",
+    "replay": "Nochmal"
+  }
+}

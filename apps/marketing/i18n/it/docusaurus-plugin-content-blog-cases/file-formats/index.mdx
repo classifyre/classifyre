@@ -1,0 +1,247 @@
+---
+slug: /file-formats
+title: "Dati personali in ogni tipo di file: una sola scansione su oltre 40 formati, dai documenti all’audio, dagli archivi alle mappe"
+description: "Che cosa trova una sola scansione di Classifyre in 55 file di oltre 40 formati, in un file share aziendale realistico: PDF, documenti scansionati letti con l’OCR, vecchi Word, fogli di calcolo, allegati email, registrazioni trascritte, archivi, codice, mappe e tabelle lakehouse."
+date: 2026-12-16T10:10:00.000Z
+tags:
+  - formati-di-file
+  - ocr
+  - trascrizione
+  - data-discovery
+  - secret
+  - lakehouse
+  - demo-live
+image: /blog/assets/showcase/covers/file-formats-it.webp
+keywords:
+  - trovare dati personali nei file
+  - OCR PDF scansionati dati personali
+  - trascrizione WAV M4A MP4 compliance
+  - scansione archivi ZIP TAR allegati email secret
+  - Parquet Avro JSON Delta SQL mascheramento file share
+  - data discovery file share self-hosted
+authors:
+  - classifyre
+showcaseSlug: file-formats
+showcaseLive: true
+showcaseOrder: 11
+showcaseCategories:
+  - Risk & Compliance
+  - Lakehouses & Sources
+showcaseQuestion: "Quali dati personali ci sono nel file share, in qualsiasi formato?"
+showcaseAudience: "DPO, security, IT"
+showcaseSystems:
+  - Un solo file share
+  - 55 file in oltre 40 formati
+showcaseAngle: "Quaranta formati. Una scansione. Niente resta fuori per il tipo di file."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/file-formats-it.webp"
+  eyebrow="Demo live · Rischio e compliance"
+  title="Dati personali in ogni tipo di file: una sola scansione su oltre 40 formati, dai documenti all’audio, dagli archivi alle mappe"
+  description="Una cartella condivisa, 55 file, oltre quaranta formati: da vecchi documenti Word, immagini lette con l’OCR e messaggi vocali trascritti fino ad archivi ZIP, configurazioni Terraform, mappe GeoJSON e tabelle Parquet e Delta, che diventano direttamente viste SQL mascherate."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Dati personali in ogni tipo di file: una sola scansione su oltre 40 formati, dai documenti all’audio, dagli archivi alle mappe"
+  description="Che cosa trova una sola scansione di Classifyre in 55 file di oltre 40 formati, in un file share aziendale realistico: PDF, documenti scansionati letti con l’OCR, vecchi Word, fogli di calcolo, allegati email, registrazioni trascritte, archivi, codice, mappe e tabelle lakehouse."
+  path="/it/blog/cases/file-formats"
+  datePublished="2026-12-16T10:10:00.000Z"
+  dateModified="2026-12-16T10:10:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/file-formats"
+  liveCaseName="Personal Data in Every File Type"
+  about={[
+    "Individuazione dei dati personali in più formati",
+    "OCR e trascrizione del parlato per la governance",
+    "Scansione di archivi e allegati email",
+    "Mascheramento SQL automatico sui file di analisi",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/file-formats"
+  caseName="Personal Data in Every File Type"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Dati personali in ogni tipo di file: una sola scansione su oltre 40 formati, dai documenti all’audio, dagli archivi alle mappe"
+  path="/it/blog/cases/file-formats/"
+  tags={["formati-di-file", "ocr", "trascrizione", "data-discovery", "secret"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="file-formats"
+  angle="Quaranta formati. Una scansione. Niente resta fuori per il tipo di file."
+  question="Quali dati personali ci sono nel file share, in qualsiasi formato?"
+  speaksTo="DPO, security, IT"
+  systems={["Un solo file share (S3)", "55 file in oltre 40 formati", "OCR + trascrizione del parlato + motore SQL"]}
+  proves="Una copertura davvero ampia in una sola scansione: documenti, scansioni lette con l’OCR, registrazioni audio e video trascritte, archivi annidati, allegati email, file di codice e configurazione, mappe geospaziali e formati di tabelle per l’analisi. I file tabellari diventano automaticamente tabelle SQL mascherate."
+  quickLinks={[
+    { label: "Oltre 1.050 rilevamenti in 55 file", path: "/file-formats/findings" },
+    { label: "Caso: dati dei clienti per tipo di file", path: "/file-formats/cases" },
+    { label: "Dataset SQL governato su 5 formati", path: "/file-formats/assets?tab=governed" },
+    { label: "Rilevatore personalizzato: Project Nightjar", path: "/file-formats/detectors" },
+  ]}
+/>
+
+## Il punto di partenza
+
+Dopo vent’anni, il file share di un’azienda vera non assomiglia mai a un ordinato bucket da manuale. È uno scavo archeologico: contratti firmati conservati come PDF e come semplici scansioni, un promemoria Word `.doc` del 2011, fogli di calcolo salvati in quattro formati diversi, email `.eml` con allegati PDF, messaggi vocali dei clienti e una telefonata registrata, esportazioni zippate che nessuno ricorda di aver creato, file `.env` e Terraform con dentro credenziali, percorsi di consegna salvati come GeoJSON, GPX e Shapefile, ed estrazioni per l’analisi depositate in Parquet, Avro, ORC, JSON Lines, SQLite, DuckDB, Delta, Lance e Paimon.
+
+La maggior parte degli scanner salta metà di questo elenco senza dirlo: tralascia gli archivi, ignora gli allegati `.eml`, si blocca sui vecchi file binari `.doc` e `.xls`, o non estrae mai il testo da immagini e registrazioni. Ciò che uno scanner salta diventa il tuo punto cieco più grande nella compliance.
+
+Questo workspace (nuovo da dicembre 2026) riproduce proprio la cartella condivisa di un’azienda commerciale di quel tipo. Lo storage e i file sono reali; le persone e i dati commerciali sono stati creati per la demo, che è in pausa e in sola lettura per chi la visita.
+
+## Che cosa contengono i 55 file (oltre 40 formati)
+
+| Gruppo di formati | Formati coperti in una sola scansione |
+| --- | --- |
+| **Documenti** | PDF, PDF scansionati, Word (`.docx` e il vecchio `.doc`), OpenDocument, RTF, PowerPoint, HTML, Markdown, testo semplice |
+| **Fogli di calcolo** | Excel (`.xlsx`, `.xls`), OpenDocument, CSV, TSV |
+| **Email** | `.eml`, compresi gli allegati PDF |
+| **Immagini (OCR)** | PNG, JPEG, WebP, TIFF, GIF |
+| **Registrazioni (trascritte)** | WAV, M4A, MP4 |
+| **Archivi** | ZIP, TAR.GZ, GZ |
+| **Codice e configurazione** | Python, YAML, `.env`, Terraform |
+| **Mappe e GIS** | GeoJSON, KML, GPX, Shapefile |
+| **File di dati** | Parquet, Avro, ORC, Arrow, JSON Lines, JSON, XML, SQLite, DuckDB |
+| **Formati di tabella** | Delta, Lance, Paimon |
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats), senza accedere, e dai un’occhiata a:
+
+- **Circa 1.050 rilevamenti in 55 file da una sola scansione**, ordinati per gravità, tra documenti, fogli di calcolo, archivi, file di configurazione, mappe, immagini lette con l’OCR, registrazioni trascritte e tabelle di dati.
+- **Tre monitoraggi salvati (domande permanenti):**
+  1. Quali chiavi e password ci sono nei file?
+  2. Dove si trovano coordinate bancarie fuori dall’esportazione della banca?
+  3. Dove viene citato il progetto riservato **«Project Nightjar»**? (intercettato da un rilevatore personalizzato in documenti, testi e file)
+- **Il caso «Customer data outside the systems, by file type»** (dati dei clienti fuori dai sistemi, per tipo di file)**:** raggruppa per formato i dati personali sparsi, così DPO e IT possono stabilire le priorità e fare pulizia con metodo.
+- **Un dataset SQL condiviso e live** (oggi sostituito dai [data product](/it/data-products/); vedi la [documentazione sui data product](https://docs.classifyre.com/data-products/)) che mette in join i record dei clienti direttamente tra **Parquet, Avro, JSON Lines, JSON e Delta** dentro il file share, con i nomi mascherati e le email con hash deterministico in base al nome della colonna.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/file-formats-findings.webp"
+  alt="Vista Rilevamenti (Findings) nel workspace Personal Data in Every File Type, con 1.052 rilevamenti in totale (154 critici, 715 alti, 183 medi) in 55 file di oltre 40 formati"
+  caption="Una sola scansione della cartella condivisa con 55 file produce oltre 1.050 rilevamenti ordinati per gravità, tra documenti, archivi, codice, mappe, OCR, trascrizioni e formati per l’analisi."
+  livePath="/file-formats/findings"
+/>
+
+## Dietro le quinte: i file di dati diventano automaticamente tabelle SQL mascherate
+
+La scansione trova dove si trovano i file sensibili; l’SQL governato permette ai team di lavorare con i file tabellari sul posto, senza copiarli in un data warehouse. In questo workspace i file tabellari su S3 diventano da soli tabelle interrogabili, e le colonne vengono pseudonimizzate in base al loro nome:
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  coalesce(o.orders, 0)     AS orders,
+  coalesce(o.spent_eur, 0)  AS spent_eur,
+  coalesce(w.page_views, 0) AS page_views,
+  l.tier                    AS loyalty_tier,
+  coalesce(ch.changes, 0)   AS profile_changes
+FROM file_share_data.customers c                  -- Parquet
+LEFT JOIN (
+  SELECT customer_id,
+         count(*) AS orders,
+         CAST(sum(total_eur) AS DECIMAL(12, 2)) AS spent_eur
+  FROM file_share_data.orders                     -- Avro
+  WHERE status <> 'refunded'
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS page_views
+  FROM file_share_data.web_events                 -- JSON Lines
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN file_share_data.loyalty_accounts l      -- JSON
+  ON l.member = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS changes
+  FROM file_share_delta.customer_changes          -- Delta
+  GROUP BY 1
+) ch ON ch.customer_id = c.customer_id;
+```
+
+Cinque formati diversi per l’analisi dentro la stessa cartella condivisa, uniti live in un’unica vista SQL governata, con `full_name` mascherato e `email` sottoposta a hash prima che una sola riga lasci il worker di query.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/file-formats-cases.webp"
+  alt="Vista dei casi nel workspace Personal Data in Every File Type, con il caso «Customer data outside the systems, by file type»"
+  caption="Il caso di indagine raggruppa per formato i dati personali trovati fuori dai database principali, così IT e DPO possono sistemare ogni categoria con metodo."
+  livePath="/file-formats/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Copertura ampia, senza punti ciechi"
+  title="Un solo scanner per vecchi file, registrazioni, archivi e formati lakehouse moderni"
+  pose="aha"
+  poseAlt="Mr. Fyre indica gli oltre 40 formati coperti in una sola scansione"
+>
+
+I file share veri contengono vent’anni di formati mescolati. Applicare l’OCR a immagini e PDF scansionati, trascrivere registrazioni audio e video, aprire gli archivi e trasformare i file Parquet, Avro, JSON e Delta in tabelle SQL mascherate, tutto in un unico motore con licenza Apache-2.0, chiude le falle in cui si nascondono le fughe di dati.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **La scansione copre tutti gli oltre 40 formati; l’SQL live sui bucket ne copre una parte precisa.** Parquet, Avro, JSON Lines, JSON, CSV e le tabelle Delta e Iceberg si possono interrogare direttamente in SQL dall’object storage. I file di database DuckDB, ORC, Arrow IPC, Lance e Paimon vengono scansionati per la classificazione e i rilevamenti, ma non si possono ancora interrogare in SQL da un bucket.
+- **Mascherare è pseudonimizzare, non anonimizzare.** Mascherare i nomi e applicare un hash alle email nei file tabellari protegge il lavoro degli analisti e mantiene integri i join; non rende legalmente anonimi i file sottostanti su disco.
+- **OCR e trascrizione dipendono dalla qualità di partenza.** Audio rumoroso o scansioni a bassa risoluzione peggiorano l’estrazione del testo; le evidenze critiche vanno riviste direttamente nei rilevamenti e nei casi collegati.
+
+## Per approfondire
+
+- [Tutte le sorgenti e i connettori supportati](/it/sources/)
+- [Caso d’uso: fuga di dati e gestione degli incidenti](/it/use-cases/incident-response/)
+- [Il workspace sulla ricerca di dati personali e secret](/it/blog/cases/sensitive-data-leak-triage/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Classifyre scansiona anche dentro gli archivi ZIP e gli allegati email?",
+      answer: "Sì. Classifyre apre gli archivi ZIP, TAR.GZ e GZ ed estrae gli allegati dai file email .eml: le copie nascoste vengono così scansionate insieme ai documenti principali."
+    },
+    {
+      question: "Come si scansionano immagini e registrazioni audio e video senza inviare dati a un cloud di terzi?",
+      answer: "Classifyre applica l’OCR a immagini e PDF scansionati e trascrive le registrazioni WAV, M4A e MP4 dentro la tua installazione self-hosted: i file sensibili restano nella tua infrastruttura."
+    },
+    {
+      question: "Possiamo cercare in tutti gli oltre 40 formati il nome di un progetto interno riservato?",
+      answer: "Sì. Questo workspace mostra un rilevatore personalizzato per «Project Nightjar» abbinato a un monitoraggio permanente, che fa emergere ogni file del file share in cui compare il nome in codice."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="file-formats"
+  workspaceTitle="Personal Data in Every File Type"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/file-formats/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

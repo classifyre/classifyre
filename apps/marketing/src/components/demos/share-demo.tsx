@@ -3,6 +3,7 @@ import { GitBranch, Lock, ShieldCheck } from "lucide-react";
 
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   Caret,
@@ -38,112 +39,6 @@ const SQL_LINES = [
 const LIVE_SQL_PORT = "products.customer_revenue.main";
 const EXTERNAL_PORT = "products.customer_orders.main";
 const CPS = 54;
-
-const L = {
-  en: {
-    title: "Data Products · Live SQL & External Tables",
-    tabs: {
-      liveSql: "Live SQL · Visual Canvas",
-      external: "Built Elsewhere · dbt / Databricks",
-    },
-    columnsOnly: "locked · columns only",
-    joinBadge: "INNER",
-    joinAria:
-      "Inner join from crm.public.customers.id to lake.sales.orders.customer_id",
-    maskedTag: "hashed",
-    restrictedTag: "restricted · blocked",
-    filterTag: "= 'paid'",
-    sqlTape: "Live SQL · generated from canvas",
-    routed: "Owner sign-off · 90d expiry",
-    audience: "Audience · Regional sales",
-    floor:
-      "Strict floor: c.email hashed · national_id hard-blocked across SQL & lineage",
-    delivered: "Certified · v1.0.0",
-    standards: "ODPS v1.1 · ODCS v3.2",
-    ext: {
-      sourceLabel: "External Gold table · dbt / Databricks",
-      sourceTable: "dbt_gold.customer_orders",
-      repoPath: "models/marts/customer_orders.sql",
-      lineageBadge: "5-hop Column lineage verified",
-      lineageTrace: "Traced to crm.public.customers → inherits masks & blocks",
-      explicitRule: "Explicit columns only (no SELECT *)",
-      cols: [
-        { name: "order_id", type: "bigint", checked: true },
-        {
-          name: "customer_email",
-          type: "text",
-          checked: true,
-          badge: "hashed · inherited",
-          kind: "masked" as const,
-        },
-        { name: "region", type: "text", checked: true },
-        { name: "order_total_eur", type: "numeric", checked: true },
-        {
-          name: "national_id",
-          type: "text",
-          checked: false,
-          badge: "restricted in crm.customers",
-          kind: "restricted" as const,
-        },
-      ],
-      consent: "Table owner approved · 180d expiry",
-      drift: "Hourly schema drift check active",
-      stamp: "Built elsewhere · v1.0.0",
-    },
-  },
-  de: {
-    title: "Data Products · Live-SQL & externe Tabellen",
-    tabs: {
-      liveSql: "Live-SQL · Visueller Canvas",
-      external: "Built elsewhere · dbt / Databricks",
-    },
-    columnsOnly: "gesperrt · nur Spalten",
-    joinBadge: "INNER",
-    joinAria:
-      "Inner Join von crm.public.customers.id auf lake.sales.orders.customer_id",
-    maskedTag: "gehasht",
-    restrictedTag: "restricted · gesperrt",
-    filterTag: "= 'paid'",
-    sqlTape: "Live-SQL · vom Canvas erzeugt",
-    routed: "Owner-Freigabe · 90 Tage",
-    audience: "Zielgruppe · Vertrieb Regionen",
-    floor:
-      "Strikte Untergrenze: c.email gehasht · national_id über SQL & Lineage gesperrt",
-    delivered: "Certified · v1.0.0",
-    standards: "ODPS v1.1 · ODCS v3.2",
-    ext: {
-      sourceLabel: "Externe Gold-Tabelle · dbt / Databricks",
-      sourceTable: "dbt_gold.customer_orders",
-      repoPath: "models/marts/customer_orders.sql",
-      lineageBadge: "5-Hop Spalten-Lineage verifiziert",
-      lineageTrace:
-        "Rückverfolgt bis crm.public.customers → erbt Masken & Sperren",
-      explicitRule: "Nur explizite Spalten (kein SELECT *)",
-      cols: [
-        { name: "order_id", type: "bigint", checked: true },
-        {
-          name: "customer_email",
-          type: "text",
-          checked: true,
-          badge: "gehasht · vererbt",
-          kind: "masked" as const,
-        },
-        { name: "region", type: "text", checked: true },
-        { name: "order_total_eur", type: "numeric", checked: true },
-        {
-          name: "national_id",
-          type: "text",
-          checked: false,
-          badge: "restricted in crm.customers",
-          kind: "restricted" as const,
-        },
-      ],
-      consent: "Tabellen-Owner freigegeben · 180 Tage",
-      drift: "Stündliche Schema-Drift-Prüfung aktiv",
-      stamp: "Built elsewhere · v1.0.0",
-    },
-  },
-} as const;
 
 interface ColumnSpec {
   name: string;
@@ -322,7 +217,7 @@ export function ShareDemo({
   caption?: string;
   initialMode?: ShareDemoMode;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).shareDemo;
   const [mode, setMode] = React.useState<ShareDemoMode>(initialMode);
 
   const leftCardAt = 150;

@@ -1,0 +1,363 @@
+---
+slug: /data-governance-on-your-laptop-docker
+title: "La gouvernance des données sur votre portable : démarrer Classifyre avec Docker"
+description: "Lancez Classifyre avec un seul docker run : cherchez les données personnelles dans Databricks, joignez MySQL et Salesforce en SQL, connectez pgAdmin et Metabase, puis mettez à jour avec une commande de plus."
+date: 2026-12-05T00:00:00.000Z
+tags:
+  - docker
+  - auto-hebergement
+  - sql
+  - pgadmin
+  - metabase
+image: /blog/assets/images/data-governance-on-your-laptop-docker.jpg
+keywords:
+  - gouvernance des données auto-hébergée Docker
+  - gouvernance des données open source en local
+  - Classifyre Docker tout-en-un
+  - détecter des données personnelles dans Databricks
+  - interroger Salesforce en SQL
+  - connecter pgAdmin à Classifyre
+  - connexion Metabase PostgreSQL
+  - host.docker.internal
+  - mettre à jour un conteneur Docker sans perdre ses données
+authors:
+  - classifyre
+social:
+  description: "Lancez Classifyre avec un seul docker run : cherchez les données personnelles dans Databricks, joignez MySQL et Salesforce en SQL, connectez pgAdmin et Metabase, puis mettez à jour avec une commande de plus."
+---
+
+<ArticleHero
+  image="/blog/assets/images/data-governance-on-your-laptop-docker.jpg"
+  eyebrow="Guide"
+  title="La gouvernance des données sur votre portable : démarrer Classifyre avec Docker"
+  description="Un docker run, de vraies sources cloud, du SQL depuis pgAdmin et Metabase, et une mise à jour en une commande. Chaque étape telle que nous l’avons faite, avec les chiffres et les réglages."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="La gouvernance des données sur votre portable : démarrer Classifyre avec Docker"
+  description="Lancez Classifyre avec un seul docker run : cherchez les données personnelles dans Databricks, joignez MySQL et Salesforce en SQL, connectez pgAdmin et Metabase, puis mettez à jour avec une commande de plus."
+  path="/fr/blog/articles/data-governance-on-your-laptop-docker"
+  datePublished="2026-12-05T00:00:00.000Z"
+  dateModified="2026-12-05T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={["gouvernance des données auto-hébergée", "Docker", "protocole PostgreSQL", "détection de données personnelles"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+  video={{
+    name: "Run Classifyre on Your Laptop: Docker All-in-One Quick Start",
+    description:
+      "Installer Classifyre avec une commande Docker, connecter Databricks, MySQL et Salesforce, trouver les données personnelles, tout interroger en SQL, dans pgAdmin et dans Metabase, puis mettre à jour avec une commande de plus. Enregistré en direct sur un MacBook avec Docker Desktop. En anglais.",
+    youtubeId: "rdN2UWs3a0o",
+    uploadDate: "2026-12-05",
+    duration: "PT6M50S",
+  }}
+/>
+
+<ArticleSideRail
+  title="La gouvernance des données sur votre portable : démarrer Classifyre avec Docker"
+  path="/fr/blog/articles/data-governance-on-your-laptop-docker/"
+  tags={["docker", "auto-hebergement", "sql", "pgadmin", "metabase"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/rdN2UWs3a0o"
+  title="Run Classifyre on Your Laptop: Docker All-in-One Quick Start"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Pour essayer un outil de gouvernance des données, il faut en général un cluster, un compte cloud ou un rendez-vous commercial. L’image Docker de Classifyre vous épargne les trois. **Un seul `docker run` démarre tout le produit sur une machine :** l’application web, la connexion, les workers de scan, PostgreSQL et un port SQL pour vos propres outils.
+
+Nous l’avons fait tourner sur un MacBook avec Docker Desktop les 4 et 5 décembre 2026. Nous avons connecté Databricks, MySQL et Salesforce, cherché les données personnelles, joint les sources en SQL depuis pgAdmin et Metabase, puis mis à jour de la version 0.9.16 à la 0.9.18. Voici chaque étape, avec les réglages qui ont marché, le temps que cela a pris et les erreurs à éviter.
+
+## À quoi sert cette image
+
+C’est le même produit que la version Kubernetes, réuni dans un seul conteneur. Elle est prévue pour **une personne sur une machine** : explorer, tester une source ou faire tourner une petite installation à un seul nœud. Elle ne passe pas à l’échelle. Pour une équipe, ou pour tout ce qui doit survivre à la panne d’une machine, prenez le [chart Helm sur Kubernetes](https://docs.classifyre.com/deployment/kubernetes/). Il exécute les mêmes images sous forme de charges de travail séparées.
+
+Ce qu’il faut à votre machine :
+
+| | |
+| --- | --- |
+| Mémoire | **4 Go au minimum, 8 Go de préférence.** Le conteneur refuse de démarrer en dessous de 4 Go. |
+| Processeur | 2 cœurs au minimum. Les scans utilisent le CPU. |
+| Disque | Environ 10 Go pour l’image et la base, plus ce que vous scannez. |
+| Système | Linux, macOS ou Windows. L’image existe pour `amd64` et `arm64` : les Mac Apple Silicon la font tourner sans émulation. |
+
+**Sur Mac ou Windows, vérifiez d’abord la mémoire de Docker Desktop.** Il n’accorde souvent que 2 Go aux conteneurs. Augmentez-la dans **Settings → Resources → Memory**, puis redémarrez Docker.
+
+## 1. Démarrer
+
+Copiez la commande depuis [www.classifyre.com/fr/get](https://www.classifyre.com/fr/get/) ou le [guide Docker](https://docs.classifyre.com/deployment/docker/) et collez-la dans un terminal :
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+À quoi sert chaque partie :
+
+- `-p 3000:3000` est l’application web. `-p 5433:5433` est le port SQL pour les outils BI. C’est bien **5433, et non 5432**, pour éviter tout conflit avec un PostgreSQL déjà en service.
+- `--shm-size=1g` donne assez de mémoire partagée à la base. Sans cela, les grosses requêtes échouent avec `could not resize shared memory segment`.
+- Les trois volumes `-v` contiennent vos données. **Gardez-les.** On peut jeter le conteneur et le recréer, pas les volumes.
+
+L’image occupe environ 6 Go sur le disque. Avec notre connexion, le téléchargement a pris à peu près quatre minutes. Le premier démarrage prépare ensuite la base, la connexion et un premier espace de travail nommé `default`. Vous pouvez suivre l’opération avec `docker logs -f classifyre`. Le journal se termine ainsi :
+
+```text
+[classifyre]  Classifyre is ready at http://localhost:3000
+[classifyre]  Sign in as classifyre, password classifyre.
+[classifyre]  The password is temporary — you will be asked to choose a new one on first sign-in.
+```
+
+Rien ne vous oblige à surveiller les journaux. Ouvrez tout de suite localhost:3000 dans un navigateur. Tant que tout n’est pas prêt, la page indique ce qui reste à installer, et elle se recharge toute seule :
+
+![La page « Preparing Classifyre » sur localhost:3000 : la base et l’API, le service d’identité et de connexion, le tenant et l’espace de travail initiaux sont encore en préparation](/blog/assets/images/docker-all-in-one-preparing-screen.webp)
+
+## 2. Se connecter et choisir un mot de passe
+
+Connectez-vous avec l’identifiant **`classifyre`** et le mot de passe **`classifyre`**. Classifyre vous demande alors d’en choisir un nouveau. Il est conservé par le serveur d’identité : ni les redémarrages ni les mises à jour ne le réinitialisent. Ce compte est l’admin du premier tenant. Il voit tous les espaces de travail et peut donner accès à d’autres personnes.
+
+![La page de connexion de Classifyre sur localhost:3000, pendant la saisie de l’identifiant classifyre](/blog/assets/images/docker-all-in-one-sign-in.webp)
+
+## 3. Chercher les données personnelles dans une première source
+
+Ouvrez **Sources** et choisissez **Ajouter une source** (*Add source*). Le catalogue propose bases de données, lakehouses, buckets, CRM, wikis et bien d’autres ([toutes les sources](https://www.classifyre.com/fr/sources/)). Nous avons commencé par **Databricks** : l’URL du workspace, l’ID d’un SQL warehouse et un token d’accès personnel. Le [guide de la source Databricks](https://docs.classifyre.com/sources/databricks/) indique les droits nécessaires au token.
+
+Avant d’enregistrer, nous avons activé le détecteur intégré **PII**, qui cherche les données personnelles comme les adresses e-mail, les numéros de téléphone et les IBAN. Puis **Enregistrer et scanner** (*Save & Scan*).
+
+Le scan a lu 14 tables en une minute et demie environ. Il a trouvé **152 détections, dont 95 critiques ou élevées** :
+
+![Un scan de Databricks dans Classifyre : terminé, 152 détections, dont 95 critiques ou élevées, 14 objets, 14 objets traités sur 14](/blog/assets/images/docker-all-in-one-databricks-scan-results.webp)
+
+La page **Détections** (*Findings*) affiche chacune avec son type, sa table et sa gravité. Vous voyez ainsi où se trouvent les IBAN et les adresses e-mail :
+
+![La liste des détections de la source Databricks : des IBAN et des adresses e-mail dans des tables comme lineage_cross.staged.customers, de gravité critique ou élevée](/blog/assets/images/docker-all-in-one-databricks-findings.webp)
+
+La page **Explorer les objets** (*Assets*) montre tout ce que le scan a extrait : chaque table avec son catalogue, son format, son emplacement de stockage et ses colonnes.
+
+## 4. Ajouter un détecteur pour vos propres codes
+
+Les détecteurs intégrés connaissent les types courants de données personnelles, mais pas les codes propres à votre entreprise. Notre société de démonstration utilise des codes de changement de coordonnées bancaires comme `BCA-JDXY-VFLV`, qu’un client communique pour faire verser son argent sur un autre compte. Voilà qui mérite d’être repéré.
+
+Dans **Détecteurs personnalisés** (*Custom Detectors*), un détecteur regex se définit par un nom, un motif et une priorité :
+
+```text
+\bBCA-[A-Z0-9]{4}-[A-Z0-9]{4}\b
+```
+
+Collez une ligne de texte dans **Test** pour vérifier que le motif fonctionne, puis créez le détecteur. Ajoutez-le à une source : le scan suivant l’utilisera. La [documentation des détecteurs personnalisés](https://docs.classifyre.com/detectors/custom-detectors/) décrit aussi ceux qui reposent sur du code, un modèle de langage ou un classifieur entraîné.
+
+![Création d’un détecteur regex nommé bank_change_code, avec le motif des codes BCA et une priorité](/blog/assets/images/docker-all-in-one-custom-regex-detector.webp)
+
+Nous avons ensuite ajouté **MySQL** (une base cloud Aiven, avec son certificat CA) et **Salesforce** (un utilisateur d’intégration en lecture seule) de la même manière. À chaque fois, un formulaire et un scan.
+
+## 5. Joindre des sources en SQL, dans le navigateur
+
+**Interroger les données** (*Query data*) est l’atelier SQL dans le navigateur. Il exécute du SQL sur toutes les tables que vous avez le droit de lire. Pour l’admin, ce sont toutes les tables ; les autres personnes ont besoin du rôle « Data reader ». Les tables se nomment `source.schéma.table`. Cette requête joint les comptes Salesforce aux factures de MySQL :
+
+```sql
+SELECT a.name,
+  count(*) AS overdue_invoices,
+  CAST(sum(i.amount) AS DOUBLE) AS overdue_total
+FROM salesforce.objects.account a
+JOIN mysql.billing.invoices i ON i.customer_ref = a.customer_ref__c
+WHERE i.status = 'overdue'
+GROUP BY a.name
+ORDER BY overdue_total DESC
+```
+
+Rien n’est copié au préalable. Salesforce est lu en direct par son API pendant l’exécution, et une requête peut joindre des tables provenant de huit sources au maximum. La [documentation sur les requêtes](https://docs.classifyre.com/data-query/) explique comment.
+
+![La page Query data avec une jointure SQL entre les comptes Salesforce et les factures MySQL, et le total des impayés par client](/blog/assets/images/docker-all-in-one-cross-source-query.webp)
+
+## 6. Connecter pgAdmin, Metabase ou tout outil PostgreSQL
+
+Sur le port 5433, Classifyre répond comme s’il était une base PostgreSQL. **L’espace de travail est la base, chaque schéma d’une source est un schéma, chaque table que vous pouvez interroger est une table.** Tout outil doté d’un pilote PostgreSQL peut donc se connecter : pgAdmin, DBeaver, `psql`, Metabase, Power BI, Excel.
+
+Rien n’est accessible par ce chemin tant que vous ne l’avez pas ouvert. Dans l’onglet **Gouvernance** (*Governance*) de chaque source, autorisez les connexions SQL (nous l’avons fait pour MySQL et Salesforce). Puis, dans **Paramètres → Connexions SQL → Nouvelle connexion** (*Settings → SQL connections → New connection*), donnez à la connexion le nom de l’outil, indiquez à quoi elle sert et quand elle expire. Le mot de passe ne s’affiche **qu’une fois** :
+
+![La nouvelle connexion SQL pour pgAdmin : hôte localhost, port 5433, base default, utilisateur classifyre_pgadmin, mode SSL disable et une ligne psql prête à l’emploi. Le mot de passe est flouté ici.](/blog/assets/images/docker-all-in-one-sql-connection.webp)
+
+Voici les réglages pour l’image Docker :
+
+| Réglage | Outil installé sur votre machine | Outil dans un autre conteneur |
+| --- | --- | --- |
+| Hôte | `localhost` | `host.docker.internal` |
+| Port | `5433` | `5433` |
+| Base | votre espace de travail, p. ex. `default` | la même |
+| Utilisateur et mot de passe | ceux de la fenêtre de création | les mêmes |
+| SSL | désactivé (`sslmode=disable`) | désactivé |
+
+Les masques et les filtres de lignes sont les mêmes que dans l’application. Chaque table lue en SQL est enregistrée, avec la personne qui l’a lue. Pour TLS et pour chaque outil, voyez les [connexions SQL](https://docs.classifyre.com/sql-connections/).
+
+### pgAdmin
+
+Dans pgAdmin, choisissez **Add New Server**. Dans l’onglet **Connection**, saisissez l’hôte `localhost`, le port `5433`, la base de maintenance `default`, l’utilisateur et le mot de passe. Une fois le serveur enregistré, l’arborescence affiche les schémas de l’espace de travail, comme `mysql.billing` et `salesforce.objects`, et leurs tables.
+
+![La fenêtre Register Server de pgAdmin avec l’hôte localhost, le port 5433, la base de maintenance default et l’utilisateur classifyre_pgadmin](/blog/assets/images/docker-all-in-one-pgadmin-register-server.webp)
+
+Dans le SQL écrit à la main, deux choses changent par rapport au navigateur :
+
+- **Mettez le schéma entre guillemets**, car son nom contient un point : `"salesforce.objects".account`. Sans guillemets, PostgreSQL lit `salesforce.objects.account` comme base, schéma et table, et répond `cross-database references are not implemented`.
+- **Mettez entre guillemets les noms qui mêlent majuscules et minuscules.** Les champs Salesforce gardent leurs majuscules : `a."Name"`, `"Customer_Ref__c"`, `c."IsClosed"`. Sans guillemets, `a.name` échoue avec `column a.name does not exist`. `case` est un mot réservé : guillemets là aussi.
+
+Cette requête compte les factures en retard et les tickets de support ouverts de chaque client :
+
+```sql
+SELECT a."Name",
+  count(DISTINCT i.invoice_no) AS overdue_invoices,
+  count(DISTINCT c."Id") AS open_cases
+FROM "salesforce.objects".account a
+JOIN "mysql.billing".invoices i
+  ON i.customer_ref = a."Customer_Ref__c" AND i.status = 'overdue'
+LEFT JOIN "salesforce.objects"."case" c
+  ON c."AccountId" = a."Id" AND NOT c."IsClosed"
+GROUP BY a."Name"
+ORDER BY overdue_invoices DESC, open_cases DESC;
+```
+
+Elle a renvoyé **34 clients** en cinq secondes environ, avec Salesforce lu en direct :
+
+![Le Query Tool de pgAdmin avec une jointure de trois tables entre Salesforce et MySQL, qui renvoie 34 lignes de clients ayant des factures en retard et des tickets ouverts](/blog/assets/images/docker-all-in-one-pgadmin-join-result.webp)
+
+Ouvrir la base dans l’arborescence de pgAdmin demande **Classifyre 0.9.18 ou une version ultérieure**. Avant, l’opération échouait avec « password authentication failed », même avec le bon mot de passe. La section 8 explique comment mettre à jour.
+
+### Metabase
+
+Metabase tournait lui aussi dans Docker. À l’intérieur d’un conteneur, `localhost` désigne ce conteneur. Metabase passe donc par **`host.docker.internal`** pour atteindre le port 5433 de votre machine. Dans **Admin → Databases → Add database → PostgreSQL**, saisissez cet hôte, le port `5433`, la base `default`, puis l’utilisateur et le mot de passe d’une deuxième connexion SQL. Laissez SSL désactivé.
+
+Metabase garde plusieurs connexions ouvertes en même temps. Or une connexion SQL accepte 4 sessions simultanées : définissez donc `MB_JDBC_DATA_WAREHOUSE_MAX_CONNECTION_POOL_SIZE=4` sur le conteneur Metabase. Après la synchronisation, **Browse data** liste les tables. Voici les factures de démonstration, comptées par statut :
+
+![Un diagramme en barres Metabase des factures lues par la connexion Classifyre, comptées par statut : 25 ouvertes, 39 en retard, 122 payées](/blog/assets/images/docker-all-in-one-metabase-chart.webp)
+
+## 7. Utiliser les données de votre propre machine
+
+Les sources cloud ne demandent rien de particulier. Pour des données qui se trouvent sur votre portable, il y a deux cas.
+
+**Une base de données sur votre portable.** Depuis l’intérieur du conteneur, utilisez le nom d’hôte `host.docker.internal` et le port habituel de la base. Docker Desktop fournit ce nom sur macOS et Windows. **Sous Linux, ajoutez-le vous-même** avec `--add-host` dans le `docker run` :
+
+```bash
+--add-host=host.docker.internal:host-gateway
+```
+
+Nous l’avons vérifié depuis le conteneur avec un PostgreSQL installé sur notre Mac. Les détails figurent dans le [guide réseau](https://docs.docker.com/desktop/features/networking/) de Docker.
+
+**Un dossier de fichiers.** Montez-le dans le conteneur en lecture seule, puis ajoutez une source **Mounted Folder** avec le chemin tel qu’il est vu dans le conteneur :
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME/Documents/case-files:/data/case-files:ro" \
+  classifyre/all-in-one:latest
+```
+
+Dans l’application : **Sources → Nouveau → Mounted Folder**, chemin `/data/case-files`. Le suffixe `:ro` met le dossier en lecture seule pour tout le conteneur. L’article [Des secrets en fuite sur votre portable](/fr/blog/articles/leaked-secrets-on-your-laptop/) montre ce que révèle le scan d’un dossier personnel.
+
+## 8. Mettre à jour avec une seule commande
+
+Quand une nouvelle version sort, la barre latérale affiche **Update Available**. **View release notes** montre ce qui a changé et **How to update** vous donne la commande avec le numéro de version déjà rempli :
+
+![Le panneau Update Available indique la version 0.9.16 et la dernière, 0.9.18, à côté de la fenêtre How to update avec la commande de mise à jour et ce qu’elle conserve](/blog/assets/images/docker-all-in-one-update-available.webp)
+
+La commande est la même sous Linux, macOS et Windows (PowerShell), quelle que soit la façon dont vous avez démarré le conteneur :
+
+```bash
+docker run --rm --pull always \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  classifyre/all-in-one:latest upgrade
+```
+
+Elle lit la configuration de démarrage de votre conteneur, l’arrête, copie la base, puis lance la nouvelle version avec les mêmes réglages. Voici notre vraie mise à jour de 0.9.16 à 0.9.18 :
+
+```text
+classifyre: 0.9.16 -> 0.9.18
+Kept as they are:
+  -p 3000:3000
+  -p 5433:5433
+  -v classifyre-uv-cache:/cache/uv
+  -v classifyre-data:/var/lib/classifyre
+  -v classifyre-pgdata:/var/lib/postgresql/data
+  --shm-size=1024m
+Stopping classifyre (running scans are interrupted)…
+Copying the database, so this can be undone…
+  saved as /var/lib/classifyre/backups/pgdata-0.9.16-20261205-065759.tar.gz
+Starting 0.9.18 with your settings…
+  still starting (31s); database updates can take a while
+  still starting (62s); database updates can take a while
+  still starting (93s); database updates can take a while
+
+Classifyre 0.9.18 is ready at http://localhost:3000
+```
+
+Le téléchargement a pris environ cinq minutes, le redémarrage moins de deux. Si la nouvelle version ne démarre pas, la commande remet en place la copie de la base et relance l’ancienne. Classifyre est indisponible pendant quelques minutes et les scans en cours s’arrêtent.
+
+De retour dans le navigateur, nous étions **toujours connectés**, avec toutes nos sources et connexions en place. Les paramètres indiquaient la nouvelle version :
+
+![Le panneau Software version des paramètres : version actuelle 0.9.18, à jour](/blog/assets/images/docker-all-in-one-version-after-upgrade.webp)
+
+Options utiles après `upgrade` :
+
+| Vous voulez | Ajoutez |
+| --- | --- |
+| Voir ce qui serait conservé, sans rien changer | `--dry-run` |
+| Mettre à jour un conteneur qui porte un autre nom | son nom, p. ex. `upgrade classifyre` |
+| Plus de 30 minutes pour une très grosse base | `--timeout 120` |
+
+La commande monte le socket de Docker, ce qui lui permet de piloter Docker pendant son exécution. Si vous préférez l’éviter, le [guide Docker](https://docs.classifyre.com/deployment/docker/) explique la mise à jour manuelle. **Ne supprimez jamais** les volumes pour mettre à jour : ce sont vos données.
+
+## Quand quelque chose ne marche pas
+
+| Ce que vous voyez | Ce qu’il faut faire |
+| --- | --- |
+| Le conteneur s’arrête juste après le démarrage | Donnez au moins 4 Go de mémoire à Docker. |
+| Un outil ne parvient pas à se connecter sur le port 5432 | Utilisez **5433**. |
+| `cross-database references are not implemented` | Mettez le schéma entre guillemets : `"salesforce.objects".account`. |
+| `column a.name does not exist` sur une table Salesforce | Mettez le champ entre guillemets, avec ses majuscules : `a."Name"`. |
+| Un outil dans un autre conteneur n’atteint pas `localhost:5433` | Utilisez `host.docker.internal:5433`. |
+| `host.docker.internal` est inconnu sous Linux | Ajoutez `--add-host=host.docker.internal:host-gateway`. |
+| pgAdmin répond « password authentication failed » à l’ouverture de la base | Passez à la version 0.9.18 ou à une version ultérieure. |
+| Metabase perd parfois la connexion | Fixez la taille de son pool à 4. |
+| `could not resize shared memory segment` | Démarrez le conteneur avec `--shm-size=1g`. |
+
+## Quand passer à Kubernetes
+
+L’installation sur un portable est faite pour une personne. Dès que d’autres en ont besoin, ou que le service doit survivre à la panne d’une machine, installez le [chart Helm](https://docs.classifyre.com/deployment/kubernetes/) sur un cluster Kubernetes. Vous y retrouvez les mêmes fonctions, mais chaque composant tourne et passe à l’échelle séparément, et vous pouvez apporter votre propre PostgreSQL.
+
+## Essayez avec vos propres données
+
+Vous connaissez maintenant tout le parcours : démarrer, scanner, interroger, connecter un outil, mettre à jour. La question utile, à présent, c’est de savoir lesquelles de **vos** tables contiennent des données personnelles et qui les lit. Classifyre est open source (Apache-2.0) et tourne sur votre machine : vous pouvez le découvrir dès cet après-midi, sans envoyer de données ailleurs.
+
+Donnez 4 Go à Docker, lancez la commande de l’étape 1, ouvrez localhost:3000 et connectez la base ou le bucket qui vous inquiète le plus. Activez le détecteur PII, lancez le scan et ouvrez **Détections**.
+
+<Button asChild size="lg">
+  <a href="/fr/get/">Lancer Classifyre avec Docker</a>
+</Button>
+
+*Vérifié le 5 décembre 2026 avec Classifyre 0.9.16 et 0.9.18, Docker Desktop sur macOS, pgAdmin 9 et Metabase 0.65. Les comptes Databricks, MySQL et Salesforce sont des comptes de test avec des données de démonstration. Les captures montrent l’application en fonctionnement ; certaines sont recadrées, et le mot de passe de connexion est flouté. pgAdmin, Metabase, Databricks, MySQL, Salesforce et Docker sont des marques de leurs propriétaires respectifs, qui ne sont pas affiliés à Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/data-governance-on-your-laptop-docker"
+  heading="Autres articles du blog"
+  locale="fr"
+/>

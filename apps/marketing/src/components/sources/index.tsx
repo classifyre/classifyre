@@ -1,3 +1,4 @@
+import { getSite } from "@site/src/content/site";
 import {
   SOURCE_CATEGORY_META,
   resolveSourceCatalogMeta,
@@ -7,7 +8,7 @@ import {
 import { getPosters } from "@site/src/content/posters";
 import { getSourcesCopy } from "@site/src/content/sources";
 import type { Locale } from "@site/src/lib/locale";
-import { withLocalePrefix } from "@site/src/lib/locale";
+import { pagePath } from "@site/src/lib/locale";
 import {
   JsonLdScripts,
   generateBreadcrumbSchema,
@@ -75,13 +76,10 @@ export function SourcesPage({ locale }: { locale: Locale }) {
   const words = getPosters(locale);
   const total = sourceCount();
   /** Localized marketing routes keep the site's trailing-slash convention. */
-  const getHref =
-    locale === "de"
-      ? `${withLocalePrefix("de", routes.get)}/`
-      : `${routes.get}/`;
-  const homePath = locale === "de" ? "/de/" : "/";
-  const sourcesPath = locale === "de" ? "/de/sources/" : "/sources/";
-  const name = locale === "de" ? "Quellen" : "Sources";
+  const getHref = pagePath(locale, routes.get);
+  const homePath = pagePath(locale, "/");
+  const sourcesPath = pagePath(locale, "/sources/");
+  const name = getSite(locale).crumbs.sources;
 
   return (
     <>

@@ -97,7 +97,7 @@ showcaseAngle: "Vierzig Formate. Ein Scan. Nichts bleibt wegen seines Dateityps 
     { label: "1.050+ Befunde aus 55 Dateien", path: "/file-formats/findings" },
     { label: "Fall: Kundendaten nach Dateityp", path: "/file-formats/cases" },
     { label: "SQL-Datensatz über 5 Formate", path: "/file-formats/assets?tab=governed" },
-    { label: "Eigener Detektor: Project Nightjar", path: "/file-formats/detectors" },
+    { label: "Custom-Detektor: Project Nightjar", path: "/file-formats/detectors" },
   ]}
 />
 
@@ -127,9 +127,9 @@ Viele Scanner lassen stillschweigend die Hälfte davon aus — und genau in dies
 Öffnen Sie [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats) ohne Anmeldung und prüfen Sie:
 
 - **Rund 1.050 Befunde aus 55 Dateien in einem einzigen Scan** — nach Dringlichkeit gereiht über Dokumente, Archive, Code, Karten, OCR, Transkriptionen und Datendateien.
-- **Drei gespeicherte Anfragen (stehende Fragen):** Welche Schlüssel und Passwörter liegen in Dateien? Wo tauchen Bankverbindungen außerhalb des Bank-Exports auf? Wo wird das vertrauliche **„Project Nightjar“** erwähnt (eigener Detektor)?
+- **Drei gespeicherte Beobachtungen (stehende Fragen):** Welche Schlüssel und Passwörter liegen in Dateien? Wo tauchen Bankverbindungen außerhalb des Bank-Exports auf? Wo wird das vertrauliche **„Project Nightjar“** erwähnt (Custom-Detektor)?
 - **Den Fall „Customer data outside the systems, by file type“:** bündelt verstreute Kundendaten sauber nach Dateityp für IT und Datenschutz.
-- **Einen Live-SQL-Datensatz**, der Kundendaten direkt aus **Parquet, Avro, JSON Lines, JSON und Delta** auf der Dateifreigabe verknüpft — mit maskierten Namen und gehashten E-Mails nach Spaltenname.
+- **Einen Live-SQL-Datensatz** (inzwischen ersetzt durch [Datenprodukte](/de/data-products/), siehe die [Dokumentation zu Datenprodukten](https://docs.classifyre.com/data-products/)), der Kundendaten direkt aus **Parquet, Avro, JSON Lines, JSON und Delta** auf der Dateifreigabe verknüpft — mit maskierten Namen und gehashten E-Mails nach Spaltenname.
 
 <WorkspaceScreen
   locale="de"
@@ -220,7 +220,7 @@ OCR für Bilder und Scans, Transkription für Audio und Video, Entpacken von Arc
     },
     {
       question: "Lässt sich die gesamte Dateifreigabe nach einem internen Projektnamen durchsuchen?",
-      answer: "Ja. Dieser Workspace zeigt einen eigenen Detektor für 'Project Nightjar' samt stehender Anfrage, die jede Erwähnung quer über die Dateifreigabe findet."
+      answer: "Ja. Dieser Workspace zeigt einen Custom-Detektor für 'Project Nightjar' samt laufender Beobachtung, die jede Erwähnung quer über die Dateifreigabe findet."
     }
   ]}
 />

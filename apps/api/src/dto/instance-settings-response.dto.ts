@@ -4,6 +4,11 @@ export const INSTANCE_LANGUAGE_VALUES = [
   'AUTOMATIC',
   'ENGLISH',
   'GERMAN',
+  'SPANISH',
+  'ITALIAN',
+  'FRENCH',
+  'SWEDISH',
+  'POLISH',
 ] as const;
 export type InstanceLanguageValue = (typeof INSTANCE_LANGUAGE_VALUES)[number];
 

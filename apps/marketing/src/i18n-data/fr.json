@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "product": "Produit",
+    "get": "Déploiement",
+    "sources": "Sources",
+    "support": "Support",
+    "blog": "Blog",
+    "overview": "Toutes les publications",
+    "articles": "Articles",
+    "cases": "Dossiers",
+    "documentation": "Doc",
+    "getCta": "Déployer",
+    "showcase": "Démo en ligne",
+    "githubLabel": "Classifyre sur GitHub"
+  },
+  "footer": {
+    "tagline": "Gouvernance souveraine des données",
+    "blurb": "Une gouvernance des données souveraine, de bout en bout, sur les systèmes que vous avez déjà. Connectez vos sources, classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et donnez à vos équipes un accès en direct via SQL, Power BI et Excel. Chaque lecture de table en SQL est journalisée.",
+    "navHeading": "Navigation",
+    "navHome": "Accueil",
+    "navAbout": "À propos",
+    "navGet": "Déploiement",
+    "navSources": "Sources",
+    "navSupport": "Support et sur-mesure",
+    "navBlog": "Blog",
+    "navDocumentation": "Documentation",
+    "navShowcase": "Démo en ligne",
+    "navGithub": "GitHub",
+    "legalHeading": "Informations légales et contact",
+    "security": "Sécurité",
+    "privacy": "Confidentialité et cookies",
+    "imprint": "Mentions légales",
+    "releaseNotes": "Notes de version",
+    "cookieSettings": "Paramètres des cookies",
+    "contact": "Contact",
+    "madeIn": "Conçu en Autriche",
+    "baselineTagline": "Conçu en Autriche · Apache-2.0 · Déployé dans le monde entier",
+    "topicsHeading": "Gouvernance et comparatifs"
+  },
+  "cookie": {
+    "message": "Nous utilisons des cookies de mesure d’audience pour savoir quelles pages sont lues, rien d’autre. Pas de publicité, pas de profilage, aucune donnée vendue. Si vous refusez, le site fonctionne exactement de la même façon.",
+    "policyLabel": "Confidentialité et cookies",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "regionLabel": "Cookies",
+    "ariaLabel": "Consentement aux cookies"
+  },
+  "blog": {
+    "caseFile": "Dossier",
+    "article": "Blog",
+    "openCaseFile": "Ouvrir le dossier",
+    "readArticle": "Lire l’article",
+    "backToOverview": "Retour aux publications"
+  },
+  "catalog": {
+    "heading": "Catalogue des sources",
+    "subheading": "Choisir un connecteur par catégorie",
+    "matches": "Résultats",
+    "sources": "Sources",
+    "searchPlaceholder": "Rechercher une source, une catégorie ou une fonction",
+    "clear": "Effacer",
+    "queryable": "Interrogeable en SQL",
+    "queryableHint": "Classifyre scanne cette source et permet de l’interroger en SQL : données masquées, accès contrôlés, lectures journalisées.",
+    "scanOnly": "Scan uniquement",
+    "scanOnlyHint": "Classifyre scanne cette source. Elle n’est pas encore interrogeable en SQL.",
+    "emptyTitle": "Aucune source trouvée",
+    "emptyDescription": "Essayez un autre mot-clé, comme SQL, BI, web ou chat."
+  },
+  "docker": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyCommand": "Copier la commande",
+    "notes": [
+      "l’application, l’API et cette documentation",
+      "connexions SQL pour Power BI, Excel, psql (pas 5432 : le PostgreSQL du conteneur l’occupe déjà)",
+      "indispensable à Postgres ; la valeur par défaut est trop faible",
+      "vos données",
+      "journaux des scans + clé de chiffrement des identifiants",
+      "conservé lors des mises à jour"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Changer de thème"
+  },
+  "liveCase": {
+    "ariaLabel": "Ouvrir l’espace de travail {{caseName}} dans la démo en ligne de Classifyre (nouvel onglet)",
+    "liveNamespace": "Espace de travail de démo · en pause et en lecture seule, sans inscription",
+    "inspect": "Voir {{caseName}} en ligne",
+    "open": "Ouvrir l’espace de travail",
+    "openLive": "Ouvrir l’espace de travail en ligne",
+    "requestLabel": "Espace de travail sur demande",
+    "requestTitle": "{{caseName}} : accès sur demande",
+    "requestAction": "Nous écrire",
+    "requestPill": "Demander l’accès",
+    "requestAriaLabel": "Demander l’accès à {{caseName}} : écrire à contact@classifyre.com"
+  },
+  "evidence": {
+    "ariaLabel": "Le pipeline Classifyre : les sources deviennent des objets, les détecteurs produisent des détections, qui alimentent les veilles et les doublons, et le tout converge vers des dossiers. L’Autopilot se charge de la partie enquête.",
+    "autopilotSide": "CÔTÉ AUTOPILOT",
+    "nodes": {
+      "sources": {
+        "label": "SOURCES",
+        "sub": "bases · fichiers · SaaS"
+      },
+      "assets": {
+        "label": "OBJETS",
+        "sub": "éléments + métadonnées"
+      },
+      "detectors": {
+        "label": "DÉTECTEURS",
+        "sub": "intégrés + les vôtres"
+      },
+      "findings": {
+        "label": "DÉTECTIONS",
+        "sub": "classées par importance"
+      },
+      "inquiries": {
+        "label": "VEILLES",
+        "sub": "questions permanentes"
+      },
+      "duplicates": {
+        "label": "DOUBLONS",
+        "sub": "repérés après chaque scan"
+      },
+      "cases": {
+        "label": "DOSSIERS",
+        "sub": "preuves + hypothèses"
+      }
+    }
+  },
+  "matchWeight": {
+    "title": "Poids de correspondance",
+    "perfect": "Correspondance parfaite = 1,00",
+    "barsPrefix": "total des barres ci-dessous = ",
+    "weight": "poids",
+    "footerA": "À gauche de la ligne, les preuves ",
+    "footerEm": "contraires",
+    "footerB": ", ici une adresse et un numéro de téléphone présents sur un objet et absents de l’autre. Elles comptent dans la somme, elles n’en sont pas exclues."
+  },
+  "share": {
+    "share": "Partager",
+    "shareThis": "Partager ce dossier",
+    "filedUnder": "Classé dans",
+    "x": "Partager sur X",
+    "linkedIn": "Partager sur LinkedIn",
+    "email": "Partager par e-mail",
+    "copy": "Copier le lien",
+    "copied": "Lien copié"
+  },
+  "chrome": {
+    "tocTitle": "Sur cette page",
+    "backToTop": "Retour en haut",
+    "language": "Langue"
+  },
+  "site": {
+    "title": "Classifyre – Plateforme souveraine de gouvernance des données",
+    "description": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "websiteDescription": "Plateforme souveraine de gouvernance des données pour les systèmes que vous avez déjà. Classifiez les données sensibles, filtrez les lignes et masquez les colonnes par groupe, publiez des produits de données gouvernés et alimentez SQL, Power BI et Excel, avec un journal d’audit complet.",
+    "blogDescription": "Nouveautés du produit, architecture de la gouvernance des données, guides de déploiement et articles sur les détecteurs de Classifyre.",
+    "orgDescription": "Classifyre développe une plateforme souveraine de gouvernance des données sous licence Apache-2.0. Conçue en Autriche selon les standards européens de protection des données et de sécurité, elle est déployée par des organisations en Europe, en Amérique du Nord et dans le reste du monde."
+  },
+  "findingTags": [
+    "e-mail divulgué",
+    "carte bancaire",
+    "solde incohérent",
+    "secret exposé",
+    "adresse erronée",
+    "identifiants divulgués",
+    "insolvabilité",
+    "facture impayée",
+    "contrat expiré",
+    "entité sous sanctions",
+    "export périmé",
+    "compte orphelin",
+    "consentement manquant",
+    "fournisseur en double"
+  ],
+  "closingBoard": {
+    "exhibitA": "Masqué par défaut",
+    "confirmed": "Toute lecture de table en SQL est journalisée"
+  },
+  "caseGraph": {
+    "ariaLabel": "Graphe du dossier 42, une fuite de documents classifiés par e-mail : les hypothèses sur l’expéditeur et sur l’impact sont reliées aux détections (e-mail, identité, marquage de classification, doublon), avec un lien posé par l’analyste et la mention d’Autopilot",
+    "analystLink": "LIEN DE L’ANALYSTE",
+    "duplicateMatch": "DOUBLON · FICHIER ENVOYÉ = FICHIER INTERNE",
+    "caseOpen": "DOSSIER N° 42 · OUVERT",
+    "caseTitle": "Fuite de documents classifiés par e-mail",
+    "hypothesis1": "HYPOTHÈSE 1",
+    "hypothesis1Text": "Expéditeur identifié : A. Novak",
+    "hypothesis2": "HYPOTHÈSE 2",
+    "hypothesis2Text": "214 enregistrements exposés",
+    "autopilot": "PAR AUTOPILOT"
+  },
+  "governanceTags": [
+    "groupe : ventes nord",
+    "groupes entra id synchronisés",
+    "filtre de lignes : nord",
+    "finance : en clair jusqu’au 30 juin",
+    "analystes : 90 jours",
+    "iban détecté 0,99",
+    "n° de sécu classifié",
+    "colonne masquée",
+    "secret caché",
+    "propriétaire : finance",
+    "data steward désigné",
+    "produit de données partagé",
+    "commandes + clients",
+    "masquage minimal garanti",
+    "power bi en odbc",
+    "excel connecté",
+    "lecture mcp journalisée",
+    "lecture journalisée"
+  ]
+}

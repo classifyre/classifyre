@@ -10,6 +10,8 @@ describe("sign-in language", () => {
   it("else the language chosen in the app", () => {
     expect(signInLocale("/acme/findings", "GERMAN")).toBe("de");
     expect(signInLocale("/", "ENGLISH")).toBe("en");
+    expect(signInLocale("/", "SWEDISH")).toBe("sv");
+    expect(signInLocale("/", "POLISH")).toBe("pl");
   });
 
   it("else leaves it to the identity server", () => {

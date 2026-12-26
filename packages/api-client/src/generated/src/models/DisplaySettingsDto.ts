@@ -46,7 +46,12 @@ export interface DisplaySettingsDto {
 export const DisplaySettingsDtoLanguageEnum = {
     Automatic: 'AUTOMATIC',
     English: 'ENGLISH',
-    German: 'GERMAN'
+    German: 'GERMAN',
+    Spanish: 'SPANISH',
+    Italian: 'ITALIAN',
+    French: 'FRENCH',
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type DisplaySettingsDtoLanguageEnum = typeof DisplaySettingsDtoLanguageEnum[keyof typeof DisplaySettingsDtoLanguageEnum];
 

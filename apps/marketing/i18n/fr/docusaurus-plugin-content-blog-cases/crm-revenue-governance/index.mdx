@@ -1,0 +1,243 @@
+---
+slug: /crm-revenue-governance
+title: "Gouvernance du CRM Salesforce : voir les renouvellements à risque sans exposer les données clients"
+description: "Comment une équipe commerciale réunit une organisation Salesforce en direct, un lakehouse de facturation Iceberg et une base d’usage PostgreSQL dans une liste de suivi des renouvellements à 90 jours, avec des contacts clients masqués et des comptes filtrés par région de vente."
+date: 2026-12-16T11:00:00.000Z
+tags:
+  - salesforce
+  - gouvernance-crm
+  - masquage-dynamique
+  - filtrage-des-lignes
+  - iceberg
+  - démo-en-ligne
+image: /blog/assets/showcase/covers/crm-revenue-governance-fr.webp
+keywords:
+  - gouvernance CRM Salesforce
+  - masquage de données Salesforce
+  - sécurité au niveau des lignes CRM
+  - jointure SQL Salesforce Iceberg PostgreSQL
+  - masquer téléphone e-mail client Salesforce
+  - détecteurs personnalisés notes de support CRM
+  - gouvernance des données CRM auto-hébergée
+authors:
+  - classifyre
+showcaseSlug: crm-revenue-governance
+showcaseLive: true
+showcaseOrder: 1
+showcaseCategories:
+  - CRM & Revenue
+showcaseQuestion: "Quels renouvellements sont à risque, sans montrer les données clients à tout le monde ?"
+showcaseAudience: "RevOps, directions commerciales, admins CRM"
+showcaseSystems:
+  - Salesforce (en direct)
+  - PostgreSQL
+  - Iceberg
+showcaseAngle: "Votre liste de renouvellements, sans les numéros de téléphone de vos clients."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/crm-revenue-governance-fr.webp"
+  eyebrow="Démo en ligne · CRM et chiffre d’affaires"
+  title="Gouvernance du CRM Salesforce : voir les renouvellements à risque sans exposer les données clients"
+  description="Réunissez une organisation Salesforce en direct, des soldes de facturation dans Iceberg et l’usage du produit dans PostgreSQL en une seule liste de suivi gouvernée, avec des contacts clients pseudonymisés et des régions de vente qui ne voient que leurs propres comptes."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Gouvernance du CRM Salesforce : voir les renouvellements à risque sans exposer les données clients"
+  description="Comment une équipe commerciale réunit une organisation Salesforce en direct, un lakehouse de facturation Iceberg et une base d’usage PostgreSQL dans une liste de suivi des renouvellements à 90 jours, avec des contacts clients masqués et des comptes filtrés par région de vente."
+  path="/fr/blog/cases/crm-revenue-governance"
+  datePublished="2026-12-16T11:00:00.000Z"
+  dateModified="2026-12-16T11:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Démo en ligne"
+  liveCaseUrl="https://showcase.classifyre.com/crm-revenue-governance"
+  liveCaseName="Salesforce CRM Governance"
+  about={[
+    "Gouvernance des données Salesforce",
+    "Masquage dynamique des colonnes",
+    "Sécurité au niveau des lignes",
+    "SQL multi-sources",
+    "Détecteurs personnalisés",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de gouvernance des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/crm-revenue-governance"
+  caseName="Salesforce CRM Governance"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Gouvernance du CRM Salesforce : voir les renouvellements à risque sans exposer les données clients"
+  path="/fr/blog/cases/crm-revenue-governance/"
+  tags={["salesforce", "gouvernance-crm", "masquage-dynamique", "filtrage-des-lignes", "iceberg"]}
+  backHref="/fr/blog/cases/"
+  backLabel="Tous les espaces de travail de démo"
+  locale="fr"
+/>
+
+<WorkspaceDossier
+  locale="fr"
+  slug="crm-revenue-governance"
+  angle="Votre liste de renouvellements, sans les numéros de téléphone de vos clients."
+  question="Quels renouvellements sont à risque, sans montrer les données clients à tout le monde ?"
+  speaksTo="RevOps, directions commerciales, admins CRM"
+  systems={["Salesforce (en direct)", "Lakehouse de facturation (Iceberg)", "Usage du produit (PostgreSQL)"]}
+  people={[
+    "Clara Hofer (Revenue Operations, propriétaire de Salesforce)",
+    "Nina Vogel (ventes Ouest)",
+    "David Okafor (service client)",
+    "Markus Ebner (contrôle de gestion du groupe)",
+  ]}
+  proves="La pseudonymisation des colonnes et des filtres de lignes sur un CRM SaaS, sans en extraire les données ; une seule vue SQL sur un CRM, un lakehouse Iceberg et PostgreSQL ; des détecteurs personnalisés pour votre propre vocabulaire métier."
+  quickLinks={[
+    { label: "Objets gouvernés et liste de suivi", path: "/crm-revenue-governance/assets?tab=governed" },
+    { label: "Détecteurs personnalisés", path: "/crm-revenue-governance/detectors" },
+    { label: "Détections dans les notes du CRM", path: "/crm-revenue-governance/findings" },
+    { label: "Sources connectées", path: "/crm-revenue-governance/sources" },
+    { label: "Glossaire commercial", path: "/crm-revenue-governance/glossary" },
+  ]}
+/>
+
+## Le contexte
+
+La plupart des rapports sur les renouvellements à risque échouent avant le premier graphique. Les opportunités et les tickets ouverts sont dans **Salesforce**, les factures en retard dans un **lakehouse de facturation (Iceberg)**, les connexions mensuelles des utilisateurs actifs dans une **base produit (PostgreSQL)**. L’équipe RevOps veut une seule liste de suivi des renouvellements à 90 jours, que le contrôle de gestion, le service client et les directions régionales des ventes puissent lire sans attendre une fusion hebdomadaire de fichiers CSV.
+
+Le problème, c’est tout ce que le CRM transporte avec. Les fiches de comptes contiennent des e-mails de facturation et des lignes directes. Les notes de support renferment des codes de vérification pour changement de compte bancaire, des noms de concurrents et des remises confidentielles. Exportez les trois systèmes dans un seul extrait BI, et chaque analyste qui consulte l’état des renouvellements se retrouve avec des listes de contacts clients et des notes de négociation sensibles.
+
+Cet espace de travail reproduit cette configuration typique. L’organisation Salesforce, le catalogue Iceberg et le serveur PostgreSQL sont réels ; les comptes et les personnes ont été créés pour cette démo et n’appartiennent à personne. Les visiteurs le consultent en pause et en lecture seule : aucun clic ne modifie les données.
+
+## Ce que vous pouvez ouvrir dès maintenant
+
+Ouvrez [showcase.classifyre.com/crm-revenue-governance](https://showcase.classifyre.com/crm-revenue-governance), sans vous connecter, et examinez cinq éléments concrets :
+
+- **Trois sources en direct côte à côte :** une organisation Salesforce en direct, lue avec un compte en lecture seule, à côté du lakehouse de facturation Iceberg et de la base PostgreSQL d’usage du produit.
+- **Des détections dans les champs Salesforce et les notes de support :** la détection intégrée des données personnelles, complétée par trois détecteurs personnalisés, **Bank-change code**, **Competitors and discounts in deal notes** et **Data owner**. Les noms d’entreprises pris à tort pour des noms de personnes sont explicitement marqués comme faux positifs.
+- **Le même compte Salesforce vu par deux rôles :** quand on interroge `account` avec `Customer_Ref__c = 'QM-1001'`, Nina Vogel (ventes Ouest) voit les comptes de l’Ouest avec e-mail et téléphone, tandis que David Okafor (service client) voit l’e-mail haché de façon déterministe et le téléphone masqué en `••••0112`.
+- **Le jeu de données partagé et certifié `Renewal risk: 90-day watchlist`** (remplacé depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)) : joint en direct entre les trois systèmes, avec des règles de qualité automatiques qui vérifient que chaque renouvellement n’apparaît qu’une fois et que la liste n’est jamais vide.
+- **La demande de données d’origine** (remplacée depuis par les [propositions de produits de données](https://docs.classifyre.com/data-products/creating-and-proposing/)) **et le glossaire commercial :** la demande à l’origine de la liste de suivi, et les définitions communes des termes liés au chiffre d’affaires.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/crm-revenue-governance-assets.webp"
+  alt="Vue Explorer les objets de Classifyre dans l’espace de travail Salesforce CRM Governance : 11 objets gouvernés, 7 objets certifiés, 1 jeu de données partagé et les statistiques de lecture SQL pour Account, Case, Opportunity, les factures et renewal_risk_90_day_watchlist"
+  caption="Objets gouvernés et statistiques de lecture SQL dans l’espace de travail Salesforce CRM Governance : objets Salesforce, tables de facturation Iceberg, tables d’usage PostgreSQL et liste de suivi certifiée des renouvellements à 90 jours, sous une même gouvernance."
+  livePath="/crm-revenue-governance/assets?tab=governed"
+/>
+
+## Sous le capot : une seule vue SQL sur un CRM SaaS, Iceberg et PostgreSQL
+
+Plutôt que de construire un pipeline ETL qui réplique Salesforce dans un entrepôt de données, pour y supprimer ensuite des colonnes, Classifyre lit les objets Salesforce en direct via l’API Salesforce pendant l’exécution de la requête. Il les joint sur place à Iceberg et à PostgreSQL dans un worker DuckDB éphémère.
+
+Voici la jointure au cœur du jeu de données partagé **Renewal risk: 90-day watchlist** :
+
+```sql
+SELECT
+  o."Name"              AS opportunity_name,
+  o."Customer_Ref__c"   AS customer_ref,
+  o."Amount"            AS renewal_amount,
+  o."CloseDate"         AS renewal_date,
+  c.open_cases,
+  u.avg_monthly_logins,
+  b.overdue_amount
+FROM salesforce.opportunity o
+JOIN (
+  SELECT "Customer_Ref__c", count(*) AS open_cases
+  FROM salesforce."case"
+  WHERE NOT "IsClosed"
+  GROUP BY 1
+) c ON c."Customer_Ref__c" = o."Customer_Ref__c"
+JOIN (
+  SELECT customer_ref, avg(active_users) AS avg_monthly_logins
+  FROM product_usage.monthly_usage
+  GROUP BY 1
+) u ON u.customer_ref = o."Customer_Ref__c"
+JOIN billing.overdue_balances b
+  ON b.customer_ref = o."Customer_Ref__c";
+```
+
+Deux règles valent chaque fois qu’une personne ou un outil BI interroge ce jeu de données ou les tables sous-jacentes :
+
+1. **Les filtres de lignes s’appliquent avant `WHERE`, `JOIN` ou `GROUP BY`.** Quand Nina Vogel interroge `salesforce.account`, le filtre régional la limite à `Region__c = 'West'` avant l’exécution de ses propres conditions. Elle ne peut ni compter ni sonder les comptes de l’Est ou de la région DACH.
+2. **Les masques sont un minimum que personne ne peut abaisser, et ils agissent avant le filtrage.** Grâce au hachage déterministe des e-mails, `COUNT(DISTINCT)` et les jointures entre tables fonctionnent toujours sans révéler les adresses, et une condition sur une colonne masquée n’est jamais transmise à Salesforce.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/crm-revenue-governance-detectors.webp"
+  alt="Page Détecteurs personnalisés (Custom Detectors) dans l’espace de travail Salesforce CRM Governance, avec les détecteurs propres à l’entreprise : codes de changement de compte bancaire, concurrents et remises dans les notes de négociation, propriétaires de données"
+  caption="Les détecteurs personnalisés repèrent les risques propres à l’entreprise dans les champs du CRM et les notes de support, comme les codes internes de vérification bancaire ou les remises et concurrents cités, en plus de la classification intégrée des données personnelles."
+  livePath="/crm-revenue-governance/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="Ce que cela démontre"
+  title="La gouvernance suit la requête, pas une copie en CSV"
+  pose="compare"
+  poseAlt="Mr. Fyre compare deux vues du même compte Salesforce"
+>
+
+Pas besoin d’un entrepôt intermédiaire ni d’une deuxième copie pour la BI : Salesforce se joint à Iceberg et à PostgreSQL selon les règles de chaque groupe. La pseudonymisation des colonnes et les filtres régionaux s’appliquent directement à la lecture en direct, et chaque lecture de table en SQL est consignée avec la personne qui l’a lancée.
+
+</WorkspaceCallout>
+
+## Les limites à connaître avant de déployer
+
+Une bonne gouvernance commence par savoir où passe la limite :
+
+- **Les règles s’appliquent aux lectures qui passent par Classifyre, pas à l’interface de Salesforce.** Classifyre ne change rien à ce qu’une personne voit quand elle se connecte directement à Salesforce. Les droits sur les rapports et les exports CSV du CRM doivent toujours être réglés dans Salesforce.
+- **Le quota d’API de Salesforce s’applique.** Chaque scan et chaque requête SQL en direct lit Salesforce via son API et compte dans le quota quotidien de l’organisation.
+- **Les grands rapports Salesforce sont tronqués.** Si vous avez besoin de toutes les lignes, interrogez directement les objets Salesforce (`Account`, `Opportunity`, `Case`) plutôt que des rapports.
+- **Le masquage est une pseudonymisation, pas une anonymisation.** Hacher une adresse e-mail ou réduire un numéro de téléphone à ses quatre derniers chiffres limite l’exposition dans le reporting quotidien ; l’enregistrement n’en devient pas anonyme au sens du RGPD.
+
+## À lire aussi
+
+- [Guide : gouvernance des données CRM et Salesforce](/fr/masquage-donnees-salesforce/)
+- [Gouvernance des données CRM avec Salesforce, HubSpot, Dynamics 365 et Attio](/fr/controle-acces-donnees-crm/)
+- [Note de terrain : ce que cachent vos tickets de support Salesforce](/fr/blog/articles/what-is-in-your-salesforce-cases/)
+- [Le lineage au niveau des colonnes, à travers vues SQL et CRM](/fr/blog/articles/column-level-lineage-sql-views-crms/)
+
+<WorkspaceFaq
+  locale="fr"
+  items={[
+    {
+      question: "Classifyre copie-t-il les données Salesforce dans une base à part avant de les masquer ?",
+      answer: "Non. Les requêtes SQL en direct lisent les objets Salesforce via l’API Salesforce, avec un compte en lecture seule, et les joignent sur place à Iceberg et à PostgreSQL dans un worker éphémère. Les détections des scans et les résultats de requêtes, gardés 24 heures, sont stockés sur votre propre infrastructure, jamais dans un SaaS multi-tenant."
+    },
+    {
+      question: "Un responsable régional des ventes peut-il deviner des comptes d’une autre région avec une clause WHERE ?",
+      answer: "Non. Les filtres de lignes sont injectés avant l’exécution de toute clause WHERE, JOIN ou GROUP BY, et les conditions sur des colonnes masquées ne sont jamais transmises au système source. Les ventes Ouest ne voient que les lignes de l’Ouest."
+    },
+    {
+      question: "Que se passe-t-il quand un nom d’entreprise est pris pour un nom de personne ?",
+      answer: "Les data stewards peuvent marquer un faux positif directement dans la vue Détections, comme on le voit dans cet espace de travail. Ils peuvent aussi définir des détecteurs personnalisés, avec leur propre niveau de sensibilité, pour des motifs propres à l’entreprise comme les codes de changement de compte bancaire ou les conditions de remise."
+    },
+    {
+      question: "Peut-on connecter Power BI ou Excel directement à cette liste de suivi ?",
+      answer: "Oui. Classifyre expose un endpoint TLS compatible PostgreSQL, avec des connexions personnelles qui expirent. Les masques et les filtres régionaux s’appliquent dans Power BI (mode Import recommandé) et dans Excel exactement comme dans la vue Interroger les données."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="fr"
+  slug="crm-revenue-governance"
+  workspaceTitle="Salesforce CRM Governance"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/crm-revenue-governance/"
+  limit={2}
+  heading="Autres espaces de travail de démo"
+  locale="fr"
+/>

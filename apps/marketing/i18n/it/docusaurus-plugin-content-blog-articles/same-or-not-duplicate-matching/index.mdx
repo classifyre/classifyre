@@ -1,0 +1,312 @@
+---
+slug: /same-or-not-duplicate-matching
+title: "Uguali o no? Come si pesano gli indizi nella ricerca dei duplicati"
+description: La ricerca dei duplicati spiegata in parole semplici. Come si confrontano due documenti valore per valore, che cos’è un peso e come si calcola il punteggio, che cosa decidono le due soglie, come eliminare il rumore una modifica alla volta e che cosa fare quando una corrispondenza conta davvero, sul drive condiviso di un’azienda inventata.
+date: 2026-10-23T00:00:00.000Z
+tags:
+  - duplicati
+  - matching
+  - pesi
+  - data-quality
+  - indagini
+  - approfondimenti
+image: /blog/assets/images/same-or-not-duplicate-matching.jpg
+keywords:
+  - ricerca duplicati come funziona
+  - matching pesato
+  - punteggio di similarità
+  - rilevamento automatico dei duplicati
+  - soglia di corrispondenza
+  - entity resolution
+  - fatture fornitori duplicate
+  - riconoscere testo ripetuto nei documenti
+  - deduplica dei dati
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Valori, pesi e due soglie in parole semplici, il rumore eliminato in un workspace reale e due fatture fornitore pagate sullo stesso conto corrente."
+  twitterDescription: "Che cos’è un peso, che cosa decidono le due soglie e come una corrispondenza importante passa dal punteggio a un caso."
+  tags: ["duplicati", "matching", "pesi", "data quality"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/same-or-not-duplicate-matching.jpg"
+  eyebrow="Approfondimento"
+  title="Uguali o no? Come si pesano gli indizi nella ricerca dei duplicati"
+  description="Come si confrontano due documenti, che cos’è un peso, che cosa decidono le due soglie e che cosa fare quando una corrispondenza conta davvero."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Uguali o no? Come si pesano gli indizi nella ricerca dei duplicati"
+  description="La ricerca dei duplicati spiegata in parole semplici. Come si confrontano due documenti valore per valore, che cos’è un peso e come si calcola il punteggio, che cosa decidono le due soglie, come eliminare il rumore una modifica alla volta e che cosa fare quando una corrispondenza conta davvero, sul drive condiviso di un’azienda inventata."
+  path="/it/blog/articles/same-or-not-duplicate-matching"
+  datePublished="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={[
+    "Ricerca dei duplicati",
+    "Matching pesato",
+    "Soglie di corrispondenza",
+    "Testo ripetuto",
+    "Data quality",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Uguali o no? Come si pesano gli indizi nella ricerca dei duplicati"
+  path="/it/blog/articles/same-or-not-duplicate-matching/"
+  tags={["duplicati", "matching", "pesi", "data-quality", "approfondimenti"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/YAx7i_Yr63w"
+  title="Uguali o no? Come si pesano gli indizi nella ricerca dei duplicati"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Due fatture per lo stesso lavoro. Due deumidificatori, un ventilatore
+industriale, nove giorni. Una da 612,00 sterline, l’altra da 598,50, a un
+giorno di distanza. In alto, nomi diversi: Wexcombe Drying Hire Ltd e Wexcomb
+Dry Hire Ltd. In basso, lo stesso conto corrente.
+
+![Due fatture su un tavolo nero, con i nomi dei fornitori e le righe del conto corrente evidenziati in verde lime, le etichette «two names» e «one bank account» e il timbro «same or not?»](/blog/assets/images/two-invoices-one-bank-account.webp)
+
+Un fornitore che fattura due volte o due fornitori distinti? Prima che
+qualcuno possa chiederselo, qualcosa deve accorgersi che queste due fatture
+vanno guardate insieme. Qui spieghiamo come fa una macchina a decidere che due
+documenti sono la stessa cosa, come si regola e che cosa fare quando ha
+ragione.
+
+<Alert>
+  <AlertTitle>Che cosa è inventato e che cosa è reale</AlertTitle>
+  <AlertDescription>
+    L’azienda, Hollowmere Restoration, i suoi clienti, i suoi fornitori, le
+    persone, i conti correnti e i numeri di telefono sono inventati. Il
+    confronto e tutti i numeri citati qui sono reali: sono le risposte del
+    workspace al 23 ottobre 2026. Le immagini vengono da un breve video
+    realizzato insieme a questo articolo; i riquadri e le etichette verde lime
+    sulle schermate li abbiamo aggiunti noi.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Aggiornato a dicembre 2026</AlertTitle>
+  <AlertDescription>
+    Quando abbiamo scritto questo articolo, le corrispondenze incerte finivano
+    in una coda di revisione. Quella coda non esiste più: Classifyre trova i
+    duplicati da solo dopo ogni scansione e a decidere è il punteggio. Che cosa
+    viene confrontato, i pesi e il calcolo del punteggio sono rimasti uguali.
+    Quanto essere severi si imposta in Impostazioni → Duplicati. Il video e
+    alcune immagini mostrano ancora le schermate precedenti.
+  </AlertDescription>
+</Alert>
+
+## Che cosa confronta una macchina
+
+Una macchina non legge le due fatture come le leggi tu. I rilevatori ne
+estraggono i valori: nomi, date, numeri di telefono, conti correnti. Poi si
+confrontano i due elenchi.
+
+Un valore presente in entrambi i documenti è un filo che li unisce. Un valore
+presente in uno solo è un filo che pende. Prima del confronto i valori vengono
+ripuliti (tutto minuscolo, spazi ridotti, numeri di telefono ridotti alle sole
+cifre), quindi `020 7946 0588` e `02079460588` sono lo stesso valore. «Orrin
+Fairweather» e «Oren Fairwether» invece no: sono scritti in modo diverso, e
+quindi sono valori diversi.
+
+![I valori estratti dalle due fatture in due colonne, con fili verde lime tra telefono, conto corrente e «nine days» e fili sciolti per tutto il resto](/blog/assets/images/values-threads-and-loose-ends.webp)
+
+## I pesi, in parole semplici
+
+Non tutti i fili valgono uguale. Due lettere che dicono entrambe «nove giorni»
+non ti dicono niente. Due fatture da pagare sullo stesso conto ti dicono molto.
+Per questo ogni tipo di valore ha un peso. Questi sono i valori predefiniti, e
+si possono cambiare tutti:
+
+| In comune | Peso |
+| --- | --- |
+| data, luogo, organizzazione e tutto ciò che non è in elenco | 1 |
+| nome | 2 |
+| indirizzo | 3 |
+| numero di telefono | 4 |
+| indirizzo email | 5 |
+| conto corrente (IBAN), numero di carta, passaporto | 6 |
+
+Il punteggio è la quota di tutto questo peso, sui due lati, che ha trovato un
+corrispondente. Per le due fatture, con i pesi predefiniti:
+
+| Tipo | Peso | Valori (una + altra) | In gioco | Corrispondenti |
+| --- | --- | --- | --- | --- |
+| Conto corrente | 6 | 1 + 1 | 12 | 12 |
+| Telefono | 4 | 1 + 1 | 8 | 8 |
+| Date | 1 | 3 + 3 | 6 | 2 |
+| Nomi | 2 | 2 + 1 | 6 | 0 |
+| Aziende | 1 | 1 + 2 | 3 | 0 |
+| **Totale** | | | **35** | **22** |
+
+22 ÷ 35 = **0,63**. I nomi delle persone e quelli delle aziende abbassano il
+punteggio: erano in gioco e non hanno trovato un corrispondente.
+
+![L’esempio svolto su carta: una bilancia, la scala dei pesi e la tabella che finisce con 22 diviso 35 uguale a 0,63, con un timbro: quanta parte degli indizi concorda](/blog/assets/images/match-weight-worked-example.webp)
+
+Il punteggio quindi non dice quanto due file si assomigliano a prima vista.
+Dice quanta parte dei loro indizi concorda. È anche il motivo per cui un record
+breve con due valori corrispondenti può superare un lungo report che ne
+condivide venti su quattrocento: il record breve ha davvero più probabilità di
+essere la stessa cosa.
+
+## Il secondo motore: il testo ripetuto
+
+I valori intercettano un numero di conto. Si lasciano però sfuggire un
+paragrafo scritto due volte. Per quello c’è un secondo motore, che trasforma il
+testo in elenchi di numeri e lo colloca in base al significato; [il nostro
+articolo sui vettori](/it/blog/articles/search-by-meaning/) (e [il
+video](https://www.youtube.com/watch?v=25SHwzepPKE)) mostra come.
+
+Qui ha un solo compito: riconoscere lo stesso passaggio in più documenti. Può
+essere una lettera che qualcuno ha copiato, oppure una carta intestata, un piè
+di pagina, un modello. Nel secondo caso è arredamento, non un indizio, e se i
+tuoi file ne sono pieni puoi disattivare questo motore.
+
+## Due soglie
+
+Due soglie decidono che cosa succede a un punteggio:
+
+| Sotto la soglia inferiore | Tra le due soglie | Sopra la soglia superiore |
+| --- | --- | --- |
+| Scartato | Correlato: mostrato come documento con valori in comune | Un duplicato: trattato come la stessa cosa |
+
+Le soglie predefinite sono 0,30 e 0,60. Le due fatture, con 0,63, finiscono
+appena sopra quella superiore: la stessa cosa. Nelle impostazioni, invece dei
+numeri, scegli **Rigoroso** (Strict), **Equilibrato** (Balanced) o **Ampio**
+(Loose); i numeri sono in Avanzate.
+
+## Eliminare il rumore, una modifica alla volta
+
+Dopo la scansione, il drive condiviso dell’azienda contava in Classifyre 146
+coppie con una corrispondenza, 100 delle quali sopra la soglia superiore. Molte
+erano rumore: 38 coppie di fatture emesse dall’azienda stessa, a sei clienti
+diversi.
+
+**1. I valori dell’azienda stessa.** Una di queste coppie aveva un punteggio di
+0,86. Clienti diversi, lavori diversi; in comune c’erano il conto corrente
+dell’azienda, il suo telefono, il suo indirizzo e le sue condizioni di
+pagamento, ciascuno presente in otto o nove documenti. Gli stessi quattro
+valori avevano generato altre 25 coppie. Basta aggiungerli sotto **Da
+ignorare** (Ignore these) nelle impostazioni per escluderli, e si escludono
+solo quelli: il conto dell’azienda non genera più corrispondenze, quello di un
+fornitore su due fatture sì.
+
+**2. Il piè di pagina.** Dopo il ricalcolo quei valori erano spariti, e restava
+il piè di pagina delle fatture: il motore del testo ripetuto aveva trovato lo
+stesso passaggio in otto fatture. Un motore dice che cosa corrisponde; l’altro
+dice che era arredamento. In un drive come questo, **Testo ripetuto** (Repeated
+text) si può disattivare.
+
+**3. I pesi.** Abbiamo provato a portare le date a zero. Sette coppie che
+avevano in comune solo il nome di un luogo sono balzate a un perfetto 1,00.
+Zero non significa «ignora una data quando non concorda». Significa che la data
+non c’è, e con lei sparisce anche l’indizio contrario:
+
+| Un nome di luogo in comune, tre date per lato, nessuna in comune | Punteggio |
+| --- | --- |
+| Date a 1 | 2 ÷ 8 = 0,25 |
+| Date a 0 | 2 ÷ 2 = 1,00 |
+
+Le date sono tornate a 1. Sono stati invece i nomi a scendere da 2 a 1: una
+firma mette lo stesso nome in fondo a ogni lettera. Le coppie legate solo da un
+nome sono passate da 23, con una media di 0,65, a 21, con una media di 0,58.
+
+![La schermata di regolazione con le date a 0 e un riquadro che calcola una coppia passo per passo: 0,25 con le date a 1, 1,00 con le date a 0](/blog/assets/images/dates-at-zero-worked-example.webp)
+
+**4. Le soglie.** Correlato da 0,40, duplicato da 0,85, salvato. Sotto 0,40 non
+si conserva più nulla. Le due fatture dell’inizio, ora a 0,71, non vengono più
+archiviate come la stessa cosa; sono due documenti che condividono un conto
+corrente, ed è proprio questo a renderle interessanti.
+
+| | Coppie corrispondenti | Duplicati |
+| --- | --- | --- |
+| Dopo la scansione, soglie predefinite | 146 | 100 |
+| Dopo i quattro passaggi | 141 | 36 |
+
+## Leggere una coppia
+
+La coppia del fornitore dopo la regolazione, letta dall’alto:
+
+- **Peso della corrispondenza** (Match weight), 0,71: la quota degli indizi
+  pesati che corrisponde.
+- **Verde e rosso**: i valori verdi sono su entrambi i lati, quelli rossi solo
+  su uno.
+- **Perché il punteggio è 0,71** (Why it scored): una barra per ogni tipo di
+  valore. La somma delle barre dà il numero in alto; nulla si perde in una
+  media. Il conto corrente (+0,39) e il telefono (+0,26) lo sostengono; i nomi
+  lo abbassano.
+- **Documenti collegati**: una richiesta di nuovo fornitore corrisponde a
+  entrambe, con 0,77 e 0,67.
+- **I valori dietro questa corrispondenza**: ogni tipo, il suo peso, il suo
+  contributo e i valori in comune.
+
+![Perché il punteggio è 0,71: le barre del conto corrente e del telefono lo sostengono, nomi e aziende lo abbassano; accanto, la richiesta di nuovo fornitore collegata a entrambe le fatture](/blog/assets/images/classifyre-why-it-scored.webp)
+
+Dove altro compare quel conto corrente? Un rilevamento elenca **dove altro si
+trova** (Where else found) il suo valore: qui, in quattro documenti. Uno è
+l’elenco dei fornitori approvati, in cui appartiene dal 2 novembre 2022 al
+fornitore S-007, Wexcombe Drying Hire Ltd. Il «nuovo» fornitore, insomma, viene
+pagato sul conto di uno vecchio, ed entrambi hanno fatturato le stesse macchine,
+gli stessi nove giorni, lo stesso lavoro.
+
+![Dove altro compare questo valore: il conto corrente in quattro documenti, tra cui l’elenco dei fornitori approvati](/blog/assets/images/classifyre-where-else-supplier-list.webp)
+
+## Dove va a finire la corrispondenza
+
+Apri una delle fatture: i suoi collegamenti mostrano l’altra fattura e la
+richiesta di nuovo fornitore, e ogni linea dice che cosa hanno in comune. Da lì
+passano in un caso. Questo conteneva 3 documenti e i loro 23 rilevamenti. Per
+le coppie sopra la soglia superiore è il caso stesso a cercare: propone le copie
+delle sue evidenze.
+
+Per continuare a sorvegliare, salva il conto corrente e il numero di telefono
+come monitoraggio. Quel giorno aveva otto corrispondenze (entrambi i valori in
+ognuno dei quattro documenti). La prossima fattura che li contiene finirà lì.
+
+![Un monitoraggio sui rilevamenti il cui valore è il conto corrente o il numero di telefono, con otto corrispondenze](/blog/assets/images/classifyre-inquiry-watches-values.webp)
+
+## Che cosa non fa
+
+- **Non unisce e non elimina nulla.** Ti mostra che ce ne sono due; i tuoi file
+  restano come sono.
+- **Non può dirti perché esistono due schede fornitore**: un errore, un cambio
+  di nome o altro. A questo serve il caso.
+- **Pesa quello che gli dici di pesare.** I pesi li decidi tu; quelli
+  predefiniti sono un punto di partenza, non una risposta sui tuoi dati.
+
+## Due abitudini
+
+Leggi i valori in comune prima del punteggio. E cambia una cosa alla volta, poi
+guarda il risultato.
+
+Come funziona e che cosa puoi impostare è spiegato nella documentazione:
+[docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/it/blog/articles/same-or-not-duplicate-matching"
+  heading="Altri articoli dal blog"
+/>

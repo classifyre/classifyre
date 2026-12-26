@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const scope = `openid organization${tenant && /^[a-z0-9-]+$/i.test(tenant) ? `:${tenant}` : ""}`;
 
   // The sign-in pages open in the app's language (the identity server has
-  // English and German, like the app, and offers a switch).
+  // the same languages and offers a switch).
   const locale = signInLocale(returnTo, request.cookies.get(LANGUAGE_COOKIE)?.value);
 
   const authorize = new URL(`${config.issuerUrl}/protocol/openid-connect/auth`);

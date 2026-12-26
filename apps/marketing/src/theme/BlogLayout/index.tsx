@@ -1,3 +1,4 @@
+import { siteLocale } from "@site/src/lib/locale";
 import * as React from "react";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
@@ -12,7 +13,7 @@ import { translate } from "@site/src/i18n-data";
  */
 export default function BlogLayout({ toc, children, ...layoutProps }: Props) {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
 
   return (
     <Layout {...layoutProps}>

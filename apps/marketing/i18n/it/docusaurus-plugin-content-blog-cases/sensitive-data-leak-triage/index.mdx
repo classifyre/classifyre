@@ -1,0 +1,223 @@
+---
+slug: /sensitive-data-leak-triage
+title: "Trovare dati personali e secret: export sparsi, chiavi esposte e contratti con i fornitori"
+description: "Come i team di sicurezza e il DPO ricostruiscono dove è finito, tra le cartelle condivise, un export dei clienti dal CRM, trovano chiavi di accesso incollate in un wiki tecnico e in un bucket di configurazione e fanno l’inventario dei dati personali in quaranta contratti con i fornitori."
+date: 2026-12-16T10:30:00.000Z
+tags:
+  - data-discovery
+  - rilevamento-secret
+  - incident-response
+  - rilevamento-copie
+  - contratti
+  - demo-live
+image: /blog/assets/showcase/covers/sensitive-data-leak-triage-it.webp
+keywords:
+  - trovare dati personali e secret nei file
+  - export clienti CSV cartelle condivise
+  - trovare chiavi API esposte wiki S3
+  - rilevamento copie export clienti
+  - inventario dati personali contratti fornitori
+  - gestione data breach open source
+authors:
+  - classifyre
+showcaseSlug: sensitive-data-leak-triage
+showcaseLive: true
+showcaseOrder: 7
+showcaseCategories:
+  - Risk & Compliance
+showcaseQuestion: "Dove è finito un export dei clienti, e quali chiavi sono in giro?"
+showcaseAudience: "Sicurezza, incident response, DPO"
+showcaseSystems:
+  - PostgreSQL
+  - Cartelle S3
+  - Wiki
+  - Bucket di configurazione
+showcaseAngle: "La tua lista clienti non sta solo nel CRM."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/sensitive-data-leak-triage-it.webp"
+  eyebrow="Demo live · Rischio e compliance"
+  title="Trovare dati personali e secret: export sparsi, chiavi esposte e contratti con i fornitori"
+  description="Scansiona in un solo passaggio il database clienti, le cartelle condivise, il wiki tecnico e gli export di configurazione: distingui le vere copie di un export del CRM dai file che ci somigliano e raccogli ogni rilevamento in un caso con un owner."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Trovare dati personali e secret: export sparsi, chiavi esposte e contratti con i fornitori"
+  description="Come i team di sicurezza e il DPO ricostruiscono dove è finito, tra le cartelle condivise, un export dei clienti dal CRM, trovano chiavi di accesso incollate in un wiki tecnico e in un bucket di configurazione e fanno l’inventario dei dati personali in quaranta contratti con i fornitori."
+  path="/it/blog/cases/sensitive-data-leak-triage"
+  datePublished="2026-12-16T10:30:00.000Z"
+  dateModified="2026-12-16T10:30:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo live"
+  liveCaseUrl="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  liveCaseName="Personal Data & Secrets Discovery"
+  about={[
+    "Rilevamento dei dati personali",
+    "Rilevamento dei secret in file e wiki",
+    "Rilevamento delle copie di export trapelati",
+    "Gestione dei casi nell’incident response",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/sensitive-data-leak-triage"
+  caseName="Personal Data & Secrets Discovery"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Trovare dati personali e secret: export sparsi, chiavi esposte e contratti con i fornitori"
+  path="/it/blog/cases/sensitive-data-leak-triage/"
+  tags={["data-discovery", "rilevamento-secret", "incident-response", "rilevamento-copie"]}
+  backHref="/it/blog/cases/"
+  backLabel="Tutti i workspace della demo"
+  locale="it"
+/>
+
+<WorkspaceDossier
+  locale="it"
+  slug="sensitive-data-leak-triage"
+  angle="La tua lista clienti non sta solo nel CRM."
+  question="Dove è finito un export dei clienti, e quali chiavi sono in giro?"
+  speaksTo="Sicurezza, incident response, DPO"
+  systems={["Gestione clienti (PostgreSQL)", "File condivisi (S3)", "Wiki tecnico (S3)", "Export di configurazione (S3)"]}
+  people={[
+    "Stefan Reiter (Sicurezza)",
+    "David Okafor (Customer Care)",
+    "Jakob Lindner (Platform Engineering)",
+  ]}
+  proves="Un’unica ricerca su database, cartelle condivise, wiki e bucket di configurazione; dati personali e secret esposti trovati nella stessa scansione; rilevamento delle copie e join SQL live che dimostrano quali clienti coincidono, dentro casi con un owner."
+  quickLinks={[
+    { label: "Casi aperti: incidente e inventario", path: "/sensitive-data-leak-triage/cases" },
+    { label: "Tutti i rilevamenti in 4 sorgenti", path: "/sensitive-data-leak-triage/findings" },
+    { label: "Verifica di duplicati e copie", path: "/sensitive-data-leak-triage/duplicates" },
+    { label: "Sorgenti collegate", path: "/sensitive-data-leak-triage/sources" },
+  ]}
+/>
+
+## Il punto di partenza
+
+Un incidente di sicurezza raramente si annuncia con una sirena. Comincia da una comodità qualsiasi:
+
+- Il 12 ottobre qualcuno ha esportato la tabella dei clienti dal database del CRM. Nel giro di qualche settimana le copie erano sparse tra le cartelle condivise. Una, rinominata senza dire niente a nessuno `customers_q3_final (1).csv`, stava in una cartella di backup del CdA.
+- Durante una sessione di debug a tarda notte, alcuni sviluppatori hanno incollato chiavi di accesso attive e credenziali in una pagina del wiki e in un bucket con gli export di configurazione.
+- Nello stesso trimestre, l’ufficio acquisti e il DPO hanno bisogno di un inventario affidabile: quali dei **quaranta contratti con i fornitori** comportano il trattamento di dati personali senza che agli atti ci sia un accordo sul trattamento (DPA)?
+
+Quasi tutte le organizzazioni affrontano questi tre problemi con tre strumenti separati (uno scanner di secret, un classificatore di file e verifiche a mano sui fogli di calcolo) e continuano a non saper rispondere alla prima domanda del CdA: **quanti clienti attivi del nostro database principale ci sono in quel CSV vagante?**
+
+Questo workspace riproduce quello scenario tipico. Il database PostgreSQL e i bucket S3 sono reali; i record e le persone sono stati creati per la demo, che è in pausa e in sola lettura per chi la visita.
+
+## Cosa puoi aprire subito
+
+Apri [showcase.classifyre.com/sensitive-data-leak-triage](https://showcase.classifyre.com/sensitive-data-leak-triage), senza bisogno di un account, e dai un’occhiata a:
+
+- **Quattro sorgenti scansionate in un solo workspace:** `Customer operations` (PostgreSQL), `Shared files` (S3), `Engineering wiki` (S3) e `Config exports` (S3).
+- **Tre monitoraggi salvati (domande permanenti):**
+  1. Dove sono in giro chiavi e password?
+  2. Quali contratti prevedono il trattamento di dati personali senza un accordo?
+  3. Dove si trovano i conti bancari dei clienti fuori dal database?
+- **Due casi di indagine, ognuno con un owner e con tutte le evidenze:**
+  - **«Exposed customer export and access keys in shared folders»** (export dei clienti e chiavi di accesso esposti nelle cartelle condivise; 198 rilevamenti)
+  - **«Q4 inventory: personal data in forty supplier contracts»** (inventario del quarto trimestre: dati personali in quaranta contratti con i fornitori; 23 rilevamenti)
+- **Rilevamento automatico delle copie:** distingue i file che sono davvero copie della tabella clienti da quelli che hanno solo una struttura simile.
+- **La prova esatta della sovrapposizione, in SQL:** un join live tra il CSV vagante su S3 e la tabella principale in PostgreSQL dimostra che **60 clienti** compaiono in entrambi.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-cases.webp"
+  alt="Vista dei casi nel workspace Personal Data & Secrets Discovery, con «Exposed customer export and access keys in shared folders» (198 rilevamenti) e «Q4 inventory: personal data in forty supplier contracts» (23 rilevamenti)"
+  caption="I rilevamenti non si perdono in un interminabile elenco di avvisi in CSV: confluiscono direttamente in casi con un owner, una cronologia, gli asset collegati e i monitoraggi salvati."
+  livePath="/sensitive-data-leak-triage/cases"
+/>
+
+## Dietro le quinte: dai rilevamenti alla prova in SQL, nello stesso workspace
+
+Trovare un file che si chiama `customers_q3_final (1).csv` è solo il primo passo. Per dimostrare quanti clienti coinvolge, quando valuti una violazione ai sensi dell’art. 33 GDPR, basta una query SQL live che mette in join il file su S3 direttamente con la tabella principale in PostgreSQL:
+
+```sql
+SELECT count(*) AS overlapping_customers
+FROM shared_files.board_backup.customers_q3_final_1 f
+JOIN customer_operations.crm.customers c
+  USING (customer_id);
+-- Risultato: 60 clienti compaiono sia nell’export vagante sia nella tabella principale
+```
+
+Nota che cosa succede nello stesso momento:
+
+- **I rilevatori inclusi e quelli personalizzati lavorano insieme.** Chiavi di accesso AWS, password, IBAN e identificativi personali vengono trovati accanto a ciò che cercano i rilevatori personalizzati: le clausole contrattuali sul trattamento dei dati e i nomi in codice dei progetti interni.
+- **Il rilevamento delle copie toglie di mezzo le supposizioni.** Il fingerprinting confronta struttura e valori dei file: chi gestisce l’incidente può così separare le copie esatte o quasi esatte dell’export trapelato dai fogli di calcolo che non c’entrano e hanno solo intestazioni di colonna simili.
+- **Le evidenze restano legate a una persona.** L’owner del caso sulla fuga di dati è Stefan Reiter; rilevamenti e monitoraggi restano collegati, così la correzione si verifica alla scansione successiva invece di perdersi in una chat.
+
+<WorkspaceScreen
+  locale="it"
+  src="/blog/assets/showcase/screens/sensitive-data-leak-triage-findings.webp"
+  alt="Vista Rilevamenti (Findings) nel workspace Personal Data & Secrets Discovery, con rilevamenti critici, alti e medi ordinati per priorità tra database, cartelle condivise, pagine wiki ed export di configurazione"
+  caption="Secret, conti bancari esposti e dati personali nei contratti: i rilevamenti di tutte e quattro le sorgenti in un’unica vista, ordinati per priorità."
+  livePath="/sensitive-data-leak-triage/findings"
+/>
+
+<WorkspaceCallout
+  eyebrow="Perché trovare i dati non basta"
+  title="Un rilevamento senza un caso e senza un owner è solo l’ennesimo avviso"
+  pose="stop"
+  poseAlt="Mr. Fyre alza una mano per segnalare export e chiavi di accesso esposti"
+>
+
+Trovare i dati è solo il primo passo della governance. Appena Classifyre segnala dove conti bancari e chiavi di accesso sono usciti dal database, puoi contare subito in SQL i clienti coinvolti, separare le vere copie dai file che ci somigliano e seguire la correzione in un caso verificabile.
+
+</WorkspaceCallout>
+
+## I limiti, detti con chiarezza
+
+- **Classifyre conserva i rilevamenti sulla tua infrastruttura.** I rilevamenti possono contenere i valori trovati, perché chi li esamina possa verificarli e fare il triage: tieni Classifyre dentro il perimetro della tua rete e proteggi di conseguenza l’accesso al workspace.
+- **La scansione individua l’esposizione; non cancella i file dal tuo storage.** `customers_q3_final (1).csv` si elimina nel tuo storage e una chiave esposta si ruota nel tuo sistema IAM; una nuova scansione conferma poi che il rilevamento è risolto.
+
+## Per approfondire
+
+- [Caso d’uso: fuga di dati e gestione degli incidenti](/it/use-cases/incident-response/)
+- [DataHub, OpenMetadata e Classifyre a confronto](/it/confronto-datahub-openmetadata/)
+- [Come il confronto dei duplicati separa le vere copie dai file che ci somigliano](/it/blog/articles/same-or-not-duplicate-matching/)
+- [Trovare i secret esposti sul tuo portatile](/it/blog/articles/leaked-secrets-on-your-laptop/)
+
+<WorkspaceFaq
+  locale="it"
+  items={[
+    {
+      question: "Classifyre può cercare dati personali e credenziali esposte nella stessa scansione?",
+      answer: "Sì. I rilevatori di dati personali già inclusi, quelli per secret e chiavi (come chiavi di accesso AWS e password) e i rilevatori personalizzati della tua azienda lavorano nella stessa scansione del workspace su database, object storage, wiki ed export di configurazione."
+    },
+    {
+      question: "Come fa Classifyre a confermare che un CSV rinominato in una cartella di backup viene dal CRM?",
+      answer: "In due modi che si completano: il rilevamento delle copie basato su fingerprint riconosce copie esatte e parziali anche dopo un cambio di nome, e il motore SQL di Classifyre può mettere in join il CSV vagante su S3 direttamente con la tabella principale in PostgreSQL e contare gli ID cliente che coincidono (60 in questo workspace)."
+    },
+    {
+      question: "Classifyre invia i documenti scansionati o i secret a un cloud esterno?",
+      answer: "No. Classifyre è un software self-hosted con licenza Apache-2.0 che gira sulla tua infrastruttura Docker o Kubernetes. I rilevatori inclusi e quelli locali su CPU lavorano dentro il tuo ambiente."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="it"
+  slug="sensitive-data-leak-triage"
+  workspaceTitle="Personal Data & Secrets Discovery"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/sensitive-data-leak-triage/"
+  limit={2}
+  heading="Altri workspace della demo live"
+  locale="it"
+/>

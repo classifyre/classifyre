@@ -1,3 +1,4 @@
+import { siteLocale } from "@site/src/lib/locale";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { ArrowUpRight } from "lucide-react";
 import { docsSiteUrl } from "@workspace/ui/lib/site-links";
@@ -9,7 +10,7 @@ import { translate } from "@site/src/i18n-data";
  */
 export default function DocsLinkNavbarItem({ mobile }: { mobile?: boolean }) {
   const { i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
   const label = translate(locale, "nav.documentation");
   const href = `${docsSiteUrl}/`;
 

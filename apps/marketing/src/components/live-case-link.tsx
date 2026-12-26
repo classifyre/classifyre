@@ -4,6 +4,7 @@ import { cn } from "@workspace/ui/lib/utils";
 
 import { translate } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
+import { useLocale } from "@site/src/lib/use-locale";
 
 type LiveCaseLinkProps = {
   /** The live workspace. Without it the workspace is on request, by e-mail. */
@@ -59,8 +60,9 @@ function ArrowIcon({ className }: { className?: string }) {
 export function LiveCaseLink({
   href,
   caseName,
-  locale = "en",
+  locale: given,
 }: LiveCaseLinkProps) {
+  const locale = useLocale(given);
   const t = (key: string): string => translate(locale, key, { caseName });
   const [slabVisible, setSlabVisible] = useState(true);
   const sentinelRef = useRef<HTMLDivElement>(null);

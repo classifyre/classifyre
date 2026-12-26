@@ -1,0 +1,65 @@
+{
+  "hero": {
+    "mark": "Obsługiwane źródła",
+    "titleA": "Obejmij regułami systemy,",
+    "titleBLead": "które",
+    "titleBHighlight": "już masz.",
+    "lede": {
+      "count": "– tyle konektorów jest w zestawie:",
+      "tail": "do relacyjnych baz danych, lakehouse’ów (Iceberg, Delta, Parquet), magazynów obiektowych w chmurze, strumieni, platform do współpracy i analityki. Do systemów własnych dopiszesz własny konektor. Każde źródło jest skanowane na miejscu w poszukiwaniu danych osobowych, sekretów i danych opisanych własnymi regułami, a tabele, które można odpytywać, trafiają bezpośrednio do SQL, Power BI, Excela i ODBC z filtrami wierszy i maskowaniem kolumn według grup."
+    },
+    "micro": "Konektory: {count} · lista generowana na żywo ze schematu",
+    "ctaCatalog": "Przeglądaj katalog źródeł",
+    "ctaGet": "Wdróż i podłącz źródło"
+  },
+  "catalog": {
+    "marker": "Pełny katalog",
+    "title": "Wszystkie konektory: {count}",
+    "lede": "Szukaj po nazwie, kategorii lub możliwościach. Każda pozycja prowadzi do opisu konfiguracji w dokumentacji: wymagane pola, uwierzytelnianie i gotowy przykład.",
+    "action": "Opis konfiguracji"
+  },
+  "categories": {
+    "marker": "Według kategorii",
+    "title": "Tam, gdzie są twoje dane",
+    "lede": "Konektory są pogrupowane według rodzaju, a nie dostawcy. Liczby pochodzą wprost ze schematu, więc ta strona zawsze zgadza się z tym, co produkt naprawdę obsługuje.",
+    "label": "Kategoria",
+    "shortLabel": "Konektory"
+  },
+  "capabilities": {
+    "marker": "Każdy konektor",
+    "title": "Co je łączy",
+    "lede": "System po drugiej stronie się zmienia. To, co Classifyre robi z odczytanymi danymi, nie.",
+    "items": {
+      "0": {
+        "title": "Zasoby, a nie tylko wiersze",
+        "body": "Każdy konektor zwraca zasoby z metadanymi źródła (właściciel, ścieżka, znaczniki czasu), więc przy każdym wykryciu wiadomo, skąd pochodzi.",
+        "hrefLabel": "Zasoby i metadane"
+      },
+      "1": {
+        "title": "Najpierw test, potem skan",
+        "body": "Każde źródło możesz wypróbować w aplikacji: sprawdź dane logowania, zobacz, co zostałoby odczytane, i dopiero wtedy uruchom pełny skan.",
+        "hrefLabel": "Testowanie źródeł"
+      },
+      "2": {
+        "title": "Próbkowanie, które ogranicza koszty",
+        "body": "Duże tabele i pliki są czytane w oknach próbkowania, z osobnym kursorem dla każdego zasobu. Skan czyta więc ograniczony wycinek, a nie wszystko.",
+        "hrefLabel": "Próbkowanie"
+      },
+      "3": {
+        "title": "Jeden zestaw reguł dostępu",
+        "body": "Uprawnienia grup, filtry wierszy, maski i log odczytów działają tak samo, niezależnie od systemu, z którego pochodzi tabela. Zasady dostępu ustalasz raz, a nie dla każdej bazy osobno.",
+        "hrefLabel": "Kto może co odpytywać"
+      }
+    }
+  },
+  "closing": {
+    "titleLead": "Brakuje tego,",
+    "titleHighlight": "którego potrzebujesz?",
+    "body": "Konektory to wtyczki, a projekt jest open source, więc odpowiedzią jest pull request albo rozmowa. Jeśli potrzebujesz konektora do systemów w swojej branży albo pomocy w konfiguracji i dopasowaniu, napisz do nas.",
+    "ctaPrimary": "Poproś o konektor",
+    "ctaSecondary": "Napisz do nas po pomoc"
+  },
+  "mascots": {
+    "hiddenGem": "Śledczy Classifyre z lupą nad ukrytym klejnotem"
+  }
+}

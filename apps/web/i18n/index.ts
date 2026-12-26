@@ -1,34 +1,65 @@
+import { use } from "react";
+
 import enTranslations from "./en";
-import deTranslations from "./de";
-import { localeToLanguage, type Locale } from "@/lib/locale-detection";
+import type { ResolvedLanguage } from "@/lib/locale-detection";
 
-type Translations = typeof enTranslations;
+export type Translations = typeof enTranslations;
 
-const translationMap: Record<string, Translations> = {
-  ENGLISH: enTranslations,
-  GERMAN: deTranslations,
+/**
+ * English is built in; it is also the type and the fallback. Every other
+ * language is a file of its own (about 500 KB) that the browser fetches only
+ * when someone reads the app in it. Server code uses `./server` instead.
+ */
+const LOADERS: Record<
+  Exclude<ResolvedLanguage, "ENGLISH">,
+  () => Promise<{ default: Translations }>
+> = {
+  GERMAN: () => import("./de.json"),
+  SPANISH: () => import("./es.json"),
+  ITALIAN: () => import("./it.json"),
+  FRENCH: () => import("./fr.json"),
+  SWEDISH: () => import("./sv.json"),
+  POLISH: () => import("./pl.json"),
 };
 
-export function getTranslationsForLanguage(language: string): Translations {
-  return translationMap[language] ?? enTranslations;
-}
+const loaded = new Map<string, Translations>([["ENGLISH", enTranslations]]);
+const loading = new Map<string, Promise<Translations>>();
 
-/** Translations for a URL locale segment (`"en"` / `"de"`). */
-export function getTranslationsForLocale(locale: Locale): Translations {
-  return getTranslationsForLanguage(localeToLanguage(locale));
+/** Fetches a language once. A failed download falls back to English and is tried again next time. */
+export function loadTranslations(
+  language: ResolvedLanguage,
+): Promise<Translations> {
+  const running = loading.get(language);
+  if (running) return running;
+  const promise =
+    language === "ENGLISH"
+      ? Promise.resolve(enTranslations)
+      : LOADERS[language]()
+          .then((file) => {
+            loaded.set(language, file.default);
+            return file.default;
+          })
+          .catch((error: unknown) => {
+            console.error(`Could not load the ${language} texts`, error);
+            loading.delete(language);
+            return enTranslations;
+          });
+  loading.set(language, promise);
+  return promise;
 }
 
 /**
- * Translate a key in a route locale. This is what server components (every
- * `generateMetadata`) use, so no metadata file has to reach for `@/i18n/en`
- * and hardwire English.
+ * The texts of a language, for client components. Suspends the first render
+ * until they are there: on the server that means the HTML already has them, in
+ * the browser that HTML stays on screen meanwhile.
  */
-export function translateFor(
-  locale: Locale,
-  key: string,
-  params?: Record<string, string | number>,
-): string {
-  return translate(getTranslationsForLocale(locale), key, params);
+export function useTranslations(language: ResolvedLanguage): Translations {
+  return loaded.get(language) ?? use(loadTranslations(language));
+}
+
+/** The texts if they are here already, else English. */
+export function getTranslationsForLanguage(language: string): Translations {
+  return loaded.get(language) ?? enTranslations;
 }
 
 type PathsOf<T, Prefix extends string = ""> = {

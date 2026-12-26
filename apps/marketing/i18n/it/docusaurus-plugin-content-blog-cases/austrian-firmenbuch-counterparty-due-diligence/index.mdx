@@ -1,0 +1,414 @@
+---
+slug: /austrian-firmenbuch-counterparty-due-diligence
+title: Un registro delle imprese che si sorveglia da solo
+description: Tre casi sul registro delle imprese austriaco che aggiungono e tolgono società da soli, man mano che arrivano i depositi. Nelle prime sette ore live hanno raccolto 123 risposte senza che nessuno li toccasse. Ecco come li abbiamo costruiti, e che cosa non pretendono di sapere.
+date: 2026-09-08T00:00:00.000Z
+tags:
+  - indagini
+  - progettazione-rilevatori
+  - dati-pubblici
+  - casi-vivi
+image: /blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg
+keywords:
+  - Firmenbuch
+  - registro delle imprese austriaco
+  - segnali di allerta insolvenza
+  - individuare società di comodo
+  - analisi di bilancio
+  - due diligence controparti
+  - rilevatori personalizzati
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Tre casi sul registro delle imprese austriaco che aggiungono e tolgono società da soli, man mano che arrivano i depositi. Nelle prime sette ore live hanno raccolto 123 risposte senza che nessuno li toccasse."
+  twitterDescription: "Tre casi sul registro delle imprese austriaco che aggiungono e tolgono società da soli, man mano che arrivano i depositi."
+  tags: ["registro delle imprese", "allerta insolvenza", "casi vivi", "rilevatori personalizzati"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg"
+  eyebrow="Appunti sul campo"
+  title="Un registro delle imprese che si sorveglia da solo"
+  description="Tre casi sul registro delle imprese austriaco che aggiungono e tolgono società da soli, man mano che arrivano i depositi. Nessuno aggiunge una società. Nessuno la toglie. Ecco come funziona, e che cosa non pretendono di sapere."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un registro delle imprese che si sorveglia da solo"
+  description="Tre casi sul registro delle imprese austriaco che aggiungono e tolgono società da soli, man mano che arrivano i depositi: allerta precoce sulle insolvenze, iscrizioni senza un’attività e crescite che meritano uno sguardo più attento."
+  path="/it/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  datePublished="2026-09-08T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Appunti sul campo"
+  about={[
+    "Allerta precoce sulle insolvenze",
+    "Registro delle imprese austriaco (Firmenbuch)",
+    "Individuazione di società di comodo",
+    "Analisi di bilancio",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Firmenbuch HVD - FBW-WebServices (justizonline.gv.at)",
+      url: "https://justizonline.gv.at/jop/web/firmenbuchabfrage",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Austrian Company Watch"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Un registro delle imprese che si sorveglia da solo"
+  path="/it/blog/cases/austrian-firmenbuch-counterparty-due-diligence/"
+  tags={["indagini", "progettazione-rilevatori", "dati-pubblici", "casi-vivi"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+Abbiamo acceso lo scheduler e ce ne siamo andati.
+
+Sette ore dopo, il workspace aveva eseguito **260 scansioni** e letto
+**8.346 record** mai visti prima. Tre casi avevano raccolto **123 risposte** alle
+loro domande permanenti senza che nessuno premesse un pulsante. E venticinque
+minuti dopo la partenza, il rilevamento di una società era sparito dalla lista di
+allerta, perché la scansione successiva non lo produceva più: nessuno l’ha
+tolto, e nessuno ha dovuto farlo.
+
+L’idea di questo workspace è tutta qui. Un caso che qualcuno deve continuare a
+riempire è un foglio di calcolo con un titolo. Noi volevamo casi che **si
+tengono aggiornati da soli**: una società entra quando lo dicono i suoi depositi
+ed esce quando smettono di dirlo.
+
+> **La risposta breve:** il registro delle imprese austriaco, letto per tre
+> domande che non si chiudono mai. *Chi va verso l’insolvenza? Quali iscrizioni
+> non sono vere imprese? Quali società meritano lo sguardo attento di un
+> investitore?* Sei sorgenti pubbliche, nove rilevatori e tre casi che aggiungono
+> e tolgono società da soli. Ogni segnalazione è un fatto del registro o una
+> cifra depositata, e ognuna dice che cosa non può sapere.
+
+I numeri di questo articolo vengono da due giorni diversi. L’apertura racconta le
+prime sette ore di attività live, il 7 ottobre. Tutto il resto è stato contato il
+**10 ottobre 2026**, dopo quattro giorni, quando il workspace conteneva **89.274
+record** e i tre casi avevano raccolto da soli **929 risposte**. Quando leggerai
+queste righe il workspace live sarà già più avanti, ed è proprio questo il punto.
+
+## La stessa storia in un film
+
+*Before you sign* racconta questo workspace in sei minuti e mezzo, partendo dalla
+prima domanda che si fanno un fornitore, un locatore o una banca: con chi sto per
+firmare?
+
+![Titolo del film Before you sign: un contratto e una visura del registro su un tavolo scuro, con il titolo in sovrimpressione](/blog/assets/images/before-you-sign-counterparty-due-diligence-film.webp)
+
+<Alert>
+  <AlertTitle>A proposito delle immagini</AlertTitle>
+  <AlertDescription>
+    Le immagini di questo articolo sono fotogrammi del film. Tutte le società
+    che vi compaiono sono inventate, come i loro numeri di registro e le loro
+    cifre, e ogni nome è stato cercato nel registro ufficiale senza trovare
+    corrispondenze. Le schermate del prodotto, le regole, i conteggi e i
+    risultati delle ipotesi sono reali.
+  </AlertDescription>
+</Alert>
+
+## Perché lo abbiamo costruito una seconda volta
+
+La prima versione di questo workspace, a settembre, leggeva lo stesso registro e
+non produceva casi su cui si potesse lavorare. C’erano quattro cose sbagliate, ed
+erano tutte lo stesso errore:
+
+- **I rilevamenti li scrivevano i connettori.** Ventuno rilevatori su 23 erano
+  semplici etichette. L’analisi viveva dentro i notebook, dove non si poteva
+  leggere, testare o cambiare una regola senza modificare un connettore.
+- **Un rilevamento per ogni esercizio depositato, non per ogni società.** Una
+  società con un brutto 2023 restava segnalata per sempre, e la regola sulla
+  «crisi» scattava su metà dei depositi.
+- **I casi erano immobili.** Le società venivano agganciate a mano e non uscivano
+  più. Il caso era la fotografia di un martedì qualsiasi.
+- **Leggeva tutto.** Ogni deposito fino agli anni Novanta: decine di gigabyte per
+  una frazione del registro, e quasi niente che servisse a una domanda
+  sull’*oggi*.
+
+La nuova versione segue una regola sola: **i record riportano fatti, le regole
+giudicano.** Il compito di una sorgente è dire che cosa dice il registro. Decidere
+se è preoccupante spetta a una regola che puoi leggere.
+
+## Com’è fatto
+
+| Livello | Che cos’è qui |
+|---|---|
+| **Sei sorgenti** | Il registro delle imprese, i bilanci depositati, i profili finanziari, la piattaforma delle pubblicazioni, le licenze commerciali, gli elenchi degli istituti della banca nazionale |
+| **Record** | Uno per società (e per ogni persona con una carica), uno per deposito, uno per profilo finanziario |
+| **Nove rilevatori** | Otto semplici regole Python che leggono un record e calcolano ogni cifra dei propri rilevamenti, e una che collega ogni società e ogni titolare di cariche, ovunque siano nominati |
+| **Un vocabolario** | 104 concetti in 11 schemi: che cosa significano *sovraindebitata*, *cancellata d’ufficio* o *indizio di società di comodo*, in inglese e in tedesco |
+| **Domande permanenti** | 16 domande salvate che continuano a trovare corrispondenze man mano che arrivano i record |
+| **Tre casi** | Le indagini, alimentate da quelle domande e tenute in ordine dalle proprie regole |
+
+Il registro è pubblico, e lo sono anche le sorgenti. Quello che altrimenti
+dovresti costruirti è la parte in mezzo.
+
+### Solo gli anni recenti
+
+La vecchia versione leggeva ogni deposito fino agli anni Novanta. La nuova legge i
+bilanci degli esercizi chiusi negli ultimi tre anni solari, più le iscrizioni e le
+pubblicazioni dello stesso periodo. Di una società uscita prima dal registro resta
+un record di una riga, e non si scarica altro.
+
+È grazie a questa sola decisione che una prima scansione dura pochi minuti e che
+il workspace resta abbastanza piccolo da girare su un unico server modesto.
+
+### Un profilo per società, non un rilevamento per anno
+
+Ogni società ha **un solo profilo finanziario**: i suoi anni recenti, uno accanto
+all’altro. Una regola che vuole sapere se il patrimonio netto sta calando vede che
+sta calando, invece di giudicare ogni anno per conto suo. Quando arriva il
+bilancio dell’anno dopo, il profilo cambia e viene giudicato di nuovo.
+
+In un dato anno una società austriaca su cinque ha un patrimonio netto negativo,
+spesso perché i soci la finanziano con prestiti. Il patrimonio netto negativo da
+solo, quindi, non è ciò che le regole cercano. Cercano la **direzione**.
+
+![Un foglio con cinquanta cartellini, uno per società, undici dei quali segnati con un meno, accanto al conteggio: di 584 società con patrimonio netto negativo e debiti reali, 289 sono stabili o in ripresa e 295 stanno peggiorando](/blog/assets/images/negative-equity-half-stable-half-getting-worse.webp)
+
+## Regole che si possono leggere
+
+Ogni regola sta in una pagina e dichiara i propri presupposti. Ecco, in parole
+semplici, la regola di allerta precoce:
+
+| Rilevamento | Quando scatta |
+|---|---|
+| **Rischio acuto di insolvenza** | patrimonio netto negativo da due anni di fila e ancora in calo, con liquidità quasi nulla a fronte dei debiti |
+| **Nuovo sovraindebitamento** | patrimonio netto diventato negativo nell’ultimo anno |
+| **Necessità di riorganizzazione** | patrimonio netto sotto l’8% del totale di bilancio *e* debiti che il risultato dell’anno non basterebbe a ripagare in 15 anni (la presunzione della legge austriaca sulla riorganizzazione delle imprese, URG §§ 22–24) |
+| **Erosione del patrimonio netto** | patrimonio netto ancora positivo, ma ridotto di oltre la metà |
+| **Sovraindebitamento persistente** | negativo ma stabile o in ripresa: *un motivo per guardare, non un allarme* |
+
+Vengono giudicate solo le società con debiti rilevanti (di default da 250.000
+euro in su). Banche e assicurazioni restano fuori perché i loro bilanci seguono
+altre regole, e una società uscita dal registro non viene giudicata affatto. Ogni
+società riceve un solo rilevamento: quello della regola più grave che si applica.
+
+Le soglie sono **variabili, non codice**. Alza la soglia dei debiti e il caso si
+accorcia, senza toccare una regola.
+
+Gli altri rilevatori leggono il registro allo stesso modo:
+
+- **Stato nel registro**: nuova iscrizione, cancellazione, cancellazione d’ufficio
+  da parte del tribunale, liquidazione, procedura di insolvenza.
+- **Verifica della sostanza**: assegna punti a otto osservazioni (nessun bilancio
+  benché dovuto, bilanci interrotti, nessun indirizzo a cui notificare, un
+  amministratore che gestisce cinque o più società, un indirizzo condiviso e
+  alcune altre più deboli). Da quattro punti una società è una *sospetta società di
+  comodo*, con tre è *sotto osservazione*. Ogni segnale ha una spiegazione
+  innocente; solo più segnali insieme fanno risaltare una società.
+- **Verifica delle società promettenti**: attivo e patrimonio netto cresciuti
+  ciascuno di almeno il 10% in entrambi gli ultimi due anni, almeno il 70% della
+  crescita guadagnato e non versato, un bilancio solido (patrimonio netto pari ad
+  almeno un quarto), un attivo di almeno 500.000 euro, e non una holding.
+- **Puntualità dei depositi**, **bilanci vuoti**, **pubblicazioni**, **ricerca
+  delle licenze commerciali**, più una regola che collega alla stessa pagina ogni
+  numero di registro e ogni titolare di cariche, ovunque siano nominati.
+
+Il 10 ottobre, su **5.198 profili finanziari**, le regole avevano segnalato 208
+società a rischio acuto, 87 entrate da poco in sovraindebitamento, 180 da
+riorganizzare e 289 in sovraindebitamento persistente. Ottantadue società erano
+promettenti e altre 103 erano sotto osservazione per la crescita. Tra le 14.499
+società attive nei record del registro, 152 erano sospette società di comodo e
+altre 203 erano sotto osservazione.
+
+![La scheda a punti della verifica della sostanza per una società inventata: nessun bilancio depositato benché dovuto, tre punti; il suo unico amministratore gestisce cinque o più società, due punti; cinque punti in tutto, con il timbro di sospetta società di comodo](/blog/assets/images/substance-check-points-suspected-shell.webp)
+
+## Tre casi che si tengono aggiornati da soli
+
+Ogni caso è una domanda che non finisce, con una regola propria per chi entra e
+chi esce.
+
+| Caso | Chiede | Una società entra quando | ed esce quando |
+|---|---|---|---|
+| **Allerta precoce: società avviate verso l’insolvenza** | Chi è sulla strada dell’insolvenza, individuato abbastanza presto perché serva? | il patrimonio netto è negativo per il secondo anno e ancora in calo con liquidità quasi nulla, oppure è diventato negativo nell’ultimo anno, con debiti di almeno 250.000 euro; o è intervenuto un tribunale fallimentare | il bilancio dell’anno dopo mostra che il patrimonio netto si è ripreso, la procedura si chiude o la società esce dal registro |
+| **Iscrizioni senza un’attività: sospette società di comodo** | Quali società attive sono un’iscrizione e non un’impresa? | raccoglie quattro punti sui fatti del registro | deposita un bilancio, ottiene un indirizzo o viene cancellata |
+| **Società promettenti: crescita pagata con i propri utili** | Quali società meritano lo sguardo attento di un investitore? | attivo e patrimonio netto sono cresciuti di almeno il 10% in ciascuno degli ultimi due anni, almeno il 70% guadagnato, con un bilancio solido | un anno delude, l’indice di patrimonializzazione scende o la società non è più in regola |
+
+Nessuno aggiunge o toglie una società a mano. Lo fanno due meccanismi:
+
+**Domande permanenti che tirano dentro.** *Quali società sono a rischio acuto di
+insolvenza? Quali sono già davanti al tribunale fallimentare?* Ognuna è una
+domanda salvata che intercetta i nuovi rilevamenti appena le scansioni li
+producono. Il caso è collegato alla domanda, con l’**aggiunta automatica** attiva,
+e raccoglie ogni nuova risposta.
+
+**Regole che lasciano andare.** Quando una scansione smette di produrre un
+rilevamento, il caso che lo aveva richiesto toglie la società da solo. La
+cronologia dice perché: *rilevamento sparito, ritirato dalla scansione*.
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/7AH3xZX0wk4"
+  title="La lavagna del caso sulle sospette società di comodo: una società inventata deposita il bilancio, il suo rilevamento sparisce, la società lascia la lavagna e la cronologia registra un rilevamento tolto dalla scansione"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Il 10 ottobre il caso di allerta precoce aveva **748 record** sulla lavagna,
+quello sulle società di comodo 152 e quello sulle società promettenti 82.
+
+### La lavagna si organizza intorno alle teorie
+
+Un elenco di società è un risultato, non un’indagine. Ogni caso formula anche
+delle **ipotesi**, affermazioni verificabili sui segnali di allarme stessi, e la
+lavagna è organizzata intorno a loro: un riquadro per ipotesi, con dentro le
+evidenze.
+
+La novità è che ora **sono i monitoraggi ad alimentare le ipotesi**. A un
+monitoraggio si può dire: *le tue risposte vanno a questa ipotesi, a favore, contro
+o come neutre.* Da quel momento ogni risposta che arriva viene collegata con
+quella posizione e finisce nel riquadro dell’ipotesi, accanto alla sua scheda. La
+lavagna non diventa mai un mucchio, e il bilancio delle evidenze di ogni ipotesi
+si sposta da solo a ogni scansione. La regola appartiene al caso, non al
+monitoraggio: un altro caso può quindi leggere lo stesso monitoraggio in modo
+diverso. [Come funziona](https://docs.classifyre.com/investigations/cases/hypothesis-rules/).
+
+![La lavagna del caso di allerta precoce: un riquadro per l’ipotesi «Un secondo anno di patrimonio netto negativo in calo finisce davanti al tribunale fallimentare», con collegati i rilevamenti di quattro società inventate, e il conteggio del film: 295 società a rischio, di cui 21 anche davanti al tribunale](/blog/assets/images/classifyre-case-board-hypothesis-insolvency-court.webp)
+
+### Che cosa dicono le ipotesi, oggi
+
+Ne abbiamo formulate nove e le abbiamo ricontate tutte il 10 ottobre. Alcuni
+risultati spiegano da soli perché vale la pena averle.
+
+- **«Un patrimonio netto negativo, da solo, non è un allarme.»** Su 584 società
+  con patrimonio netto negativo e debiti rilevanti, 289 sono stabili o in ripresa e
+  295 stanno peggiorando. Una regola che segnalasse ogni bilancio negativo darebbe
+  l’allarme per circa il doppio delle società del dovuto. Per questo le regole
+  confrontano gli anni.
+- **«Un secondo anno di patrimonio netto in calo finisce davanti al tribunale
+  fallimentare.»** Delle 295 società a rischio in base ai bilanci, 21 sono anche
+  davanti a un tribunale. Le società davanti a un tribunale sono però 363 in tutto,
+  quindi 342 ci sono arrivate senza quel segnale. I bilanci vanno depositati entro
+  nove mesi dalla fine dell’anno che descrivono: il tribunale è spesso più veloce
+  del bilancio. Per chi verifica una controparte la conseguenza è semplice: leggi i
+  bilanci *e* gli avvisi del tribunale.
+- **«Un indirizzo condiviso, da solo, non indica una società di comodo.»** 365
+  società attive hanno sede a un indirizzo condiviso da cinque o più. Sette sono
+  sospette società di comodo. Visti dal registro, un centro direzionale o uno
+  studio che costituisce società hanno lo stesso aspetto.
+- **«Le società in difficoltà depositano i bilanci in ritardo.»** 58 società su 475
+  con un rilevamento di crisi hanno depositato in ritardo almeno una volta (12%),
+  contro 359 su 4.723 tra le altre società con un profilo (8%). Nelle prime ore
+  sembrava il doppio; con dieci volte le società è una volta e mezza.
+- **«A due anni buoni ne segue un terzo.»** Oggi 92 società hanno quattro anni
+  consecutivi depositati. Otto sono cresciute due volte, e tre di queste una terza.
+  È troppo presto per dirlo, e il caso dice anche questo.
+
+Qui un’ipotesi porta con sé la frase che la mette alla prova, i conteggi e la data
+della verifica. Le note salvate sui casi live sono più vecchie di questi conteggi;
+quando la costruzione verrà rieseguita saranno sostituite, e i numeri si
+sposteranno.
+
+## È vivo
+
+Tre cose ne fanno un workspace vivo e non un report finito.
+
+**Continua a leggere.** Ogni sorgente percorre il registro a porzioni, che può
+riprendere da dove si era fermata, e **dichiara di averne visto solo una parte**:
+una società fuori dalla porzione di questa esecuzione non viene mai scambiata per
+una cancellata. Il feed delle modifiche del registro porta nuove iscrizioni,
+variazioni e cancellazioni entro un giorno; un passaggio su tutti i numeri di
+registro raggiunge le società dormienti che in un feed non compaiono mai.
+
+**Continua a giudicare.** Un record che cambia viene giudicato di nuovo. Il
+rilevamento di una società viene sostituito quando cambia il suo bilancio, e un
+rilevamento che una scansione smette di produrre viene ritirato. I casi si
+adeguano.
+
+**Tiene traccia di sé.** La cronologia del caso annota ciò che il caso ha fatto da
+solo: *aggiunte 14 risposte da un monitoraggio, collegati 44 rilevamenti a
+un’ipotesi, tolto un rilevamento che le scansioni non vedono più*. Un monitoraggio
+che scansiona ogni pochi minuti compare come una sola riga che cresce, non come
+centinaia. Quando una società esce da un caso, puoi leggere perché.
+
+## Un vocabolario che fa da traduttore
+
+Il diritto societario austriaco è pieno di parole che a un profano non dicono
+nulla e a uno specialista dicono una cosa precisa. Abbiamo caricato **104 concetti
+in 11 schemi** (forme giuridiche, stato della società, crisi finanziaria, sostanza
+dell’impresa, crescita, settori e altro), ognuno con il nome in tedesco e in
+inglese e i codici propri del registro.
+
+Ogni rilevamento rimanda a un concetto. Le domande si fanno per concetto, non per
+stringa: *«over-indebted»*, *Überschuldung* e il codice del registro trovano gli
+stessi record. E società e persone sono **entità**: quando un numero di registro o
+un titolare di cariche viene nominato, in qualsiasi sorgente, la menzione finisce
+sulla pagina di quella società o di quella persona. Il 10 ottobre il workspace
+conosceva 15.260 società e 19.400 persone.
+
+![Una lavagna con quattro cartellini da quattro sorgenti, ognuno con lo stesso numero di registro inventato, legati da fili a un’unica scheda entità della società](/blog/assets/images/company-number-four-sources-one-entity.webp)
+
+## Che cosa non pretende di sapere
+
+Uno strumento che lascia intendere più di quanto ha è peggio di uno che ammette di
+avere meno.
+
+**Per la maggior parte delle società, niente utile e niente fatturato.** Le piccole
+società ai sensi del § 278 UGB, il codice austriaco delle imprese, non sono tenute
+a pubblicare il conto economico. Qui la crescita si legge dallo stato patrimoniale,
+anno dopo anno, e il *«risultato dell’anno»* è la variazione degli utili
+accumulati.
+
+**Un rifiuto è un rilevamento, non un silenzio.** Il registro delle licenze
+commerciali nega alla nostra chiave le ricerche per singola società. Invece di
+finire in un log, ogni rifiuto viene registrato: 5.050 ricerche hanno il
+rilevamento *licenza commerciale sconosciuta*, così nessun caso può leggere «nessuna
+licenza» dove c’è «non ci è stato permesso chiedere».
+
+**Il registro è stato percorso solo in parte.** Per qualsiasi società la risposta
+onesta sono i dati, oppure *«non ancora scansionata»*, mai *«nessun risultato»*.
+
+**Una segnalazione è un motivo per guardare.** Il sovraindebitamento contabile non
+equivale mai a un accertamento di insolvenza: se una società possa andare avanti è
+una previsione che nessun deposito contiene. L’elenco delle società promettenti è
+una rosa di candidate, non una consulenza: il registro non dice di chi è una
+società, se è in vendita o chi sono i suoi clienti.
+
+**Questo articolo non nomina nessuna società reale**, e niente nel workspace ne
+accusa una. Le società citate nel film e nei suoi fotogrammi sono inventate. Una
+segnalazione nasce da depositi pubblici e può essere sbagliata.
+
+## Come è stato costruito
+
+Quasi interamente attraverso il server MCP di Classifyre. I sei connettori sono
+notebook, le nove regole sono file Python, e il glossario, le domande, i casi e le
+loro ipotesi sono tutti dichiarati nel codice e creati con gli stessi strumenti
+che poi li rileggono: crea, carica, esegui, leggi, correggi. L’unica cosa che non
+abbiamo riscritto è la parte che parla con il registro: il codice di scaricamento
+e parsing è lo stesso, già collaudato, della prima versione.
+
+## Guardalo di persona
+
+Il workspace, con ogni regola, domanda, caso e ipotesi descritti qui sopra, è
+disponibile su richiesta: scrivi a
+**[contact@classifyre.com](mailto:contact@classifyre.com)** e ti daremo accesso.
+
+Una volta dentro, apri uno dei casi e guarda la cronologia: ti dice che cosa ha
+fatto il caso dall’ultima volta che l’hai aperto. Poi apri il pannello
+**Monitoraggi** (Watches) e guarda quale ipotesi alimenta ogni domanda.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  heading="Altri casi"
+  locale="it"
+/>

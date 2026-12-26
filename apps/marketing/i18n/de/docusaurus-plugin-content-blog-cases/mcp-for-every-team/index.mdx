@@ -158,7 +158,19 @@ LEFT JOIN service_crm.contracts s
 GROUP BY 1, 2, 3, 4, 5, 6, 7;
 ```
 
-Sobald Manon diesen Datensatz über ChatGPT abfragt, greift ihr Frankreich-Zeilenfilter automatisch, E-Mail und IBAN bleiben pseudonymisiert, und der SQL-Tabellenzugriff wird unter ihrem Namen protokolliert.
+Danach führt Manons ChatGPT genau die Auswertung aus, die sie brauchte:
+
+```sql
+SELECT country, contract_tier,
+       count(*) AS accounts,
+       sum(orders) AS orders,
+       sum(net_eur) AS net_eur
+FROM shared.commerce.accounts_with_orders
+GROUP BY 1, 2
+ORDER BY net_eur DESC;
+```
+
+Ihr MCP-Token gehört zu **Manon Girard**. Deshalb greift ihr Frankreich-Zeilenfilter automatisch, `customer_email` erscheint als Hash, von `iban` bleiben die letzten vier Stellen, und der SQL-Tabellenzugriff wird unter ihrem Namen protokolliert.
 
 <WorkspaceScreen
   locale="de"

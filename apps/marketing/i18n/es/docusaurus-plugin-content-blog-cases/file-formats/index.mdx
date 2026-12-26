@@ -1,0 +1,247 @@
+---
+slug: /file-formats
+title: "Datos personales en cualquier tipo de archivo: un escaneo para más de 40 formatos, de documentos y audios a mapas y tablas"
+description: "Qué encuentra un solo escaneo de Classifyre en 55 archivos de más de 40 formatos en una carpeta compartida de empresa realista: PDF, documentos digitalizados leídos con OCR, archivos de Word antiguos, hojas de cálculo, adjuntos de correo, grabaciones transcritas, archivos comprimidos, código, mapas y tablas de lakehouse."
+date: 2026-12-16T10:10:00.000Z
+tags:
+  - formatos-de-archivo
+  - ocr
+  - transcripción
+  - detección-de-datos
+  - secretos
+  - lakehouse
+  - demo-en-vivo
+image: /blog/assets/showcase/covers/file-formats-es.webp
+keywords:
+  - buscar datos personales en archivos
+  - OCR PDF escaneado datos personales
+  - transcribir audio y vídeo RGPD
+  - escanear ZIP y adjuntos de correo en busca de contraseñas
+  - enmascarar Parquet Avro JSON Delta con SQL
+  - detectar datos personales en carpetas compartidas
+authors:
+  - classifyre
+showcaseSlug: file-formats
+showcaseLive: true
+showcaseOrder: 11
+showcaseCategories:
+  - Risk & Compliance
+  - Lakehouses & Sources
+showcaseQuestion: "¿Qué datos personales hay en la carpeta compartida, sea cual sea el formato?"
+showcaseAudience: "DPO, seguridad, TI"
+showcaseSystems:
+  - Una carpeta compartida
+  - 55 archivos en más de 40 formatos
+showcaseAngle: "Cuarenta formatos. Un escaneo. Nada se queda fuera por su tipo de archivo."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/file-formats-es.webp"
+  eyebrow="Demo en vivo · Riesgo y cumplimiento"
+  title="Datos personales en cualquier tipo de archivo: un escaneo para más de 40 formatos, de documentos y audios a mapas y tablas"
+  description="Una unidad compartida, 55 archivos, más de cuarenta formatos: desde documentos de Word antiguos, imágenes leídas con OCR y mensajes de voz transcritos hasta archivos ZIP, configuraciones de Terraform, mapas GeoJSON y tablas Parquet y Delta que se convierten directamente en vistas SQL enmascaradas."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Datos personales en cualquier tipo de archivo: un escaneo para más de 40 formatos, de documentos y audios a mapas y tablas"
+  description="Qué encuentra un solo escaneo de Classifyre en 55 archivos de más de 40 formatos en una carpeta compartida de empresa realista: PDF, documentos digitalizados leídos con OCR, archivos de Word antiguos, hojas de cálculo, adjuntos de correo, grabaciones transcritas, archivos comprimidos, código, mapas y tablas de lakehouse."
+  path="/es/blog/cases/file-formats"
+  datePublished="2026-12-16T10:10:00.000Z"
+  dateModified="2026-12-16T10:10:00.000Z"
+  authorName="Classifyre"
+  articleSection="Demo en vivo"
+  liveCaseUrl="https://showcase.classifyre.com/file-formats"
+  liveCaseName="Personal Data in Every File Type"
+  about={[
+    "Detección de datos personales en múltiples formatos",
+    "OCR y transcripción de voz para el gobierno del dato",
+    "Escaneo de archivos comprimidos y adjuntos de correo",
+    "Enmascaramiento SQL automático en archivos analíticos",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de gobierno del dato",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/file-formats"
+  caseName="Personal Data in Every File Type"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Datos personales en cualquier tipo de archivo: un escaneo para más de 40 formatos, de documentos y audios a mapas y tablas"
+  path="/es/blog/cases/file-formats/"
+  tags={["formatos-de-archivo", "ocr", "transcripción", "detección-de-datos", "secretos"]}
+  backHref="/es/blog/cases/"
+  backLabel="Todos los espacios de trabajo de la demo"
+  locale="es"
+/>
+
+<WorkspaceDossier
+  locale="es"
+  slug="file-formats"
+  angle="Cuarenta formatos. Un escaneo. Nada se queda fuera por su tipo de archivo."
+  question="¿Qué datos personales hay en la carpeta compartida, sea cual sea el formato?"
+  speaksTo="DPO, seguridad, TI"
+  systems={["Una carpeta compartida (S3)", "55 archivos en más de 40 formatos", "OCR + transcripción de voz + motor SQL"]}
+  proves="Un solo escaneo que de verdad lo abarca todo: documentos, páginas digitalizadas leídas con OCR, audios y vídeos transcritos, archivos comprimidos anidados, adjuntos de correo, código y configuración, mapas y formatos de tablas analíticas. Y los archivos tabulares se convierten solos en tablas SQL enmascaradas."
+  quickLinks={[
+    { label: "Más de 1050 hallazgos en 55 archivos", path: "/file-formats/findings" },
+    { label: "Caso: datos de clientes por tipo de archivo", path: "/file-formats/cases" },
+    { label: "Dataset SQL gobernado sobre 5 formatos", path: "/file-formats/assets?tab=governed" },
+    { label: "Detector personalizado: Project Nightjar", path: "/file-formats/detectors" },
+  ]}
+/>
+
+## El punto de partida
+
+Después de veinte años, la carpeta compartida de una empresa real nunca se parece al bucket ordenado de los manuales. Es una excavación arqueológica: contratos firmados guardados como PDF o como simples imágenes digitalizadas, una circular de 2011 en un `.doc` de Word, hojas de cálculo en cuatro formatos distintos, correos `.eml` con PDF adjuntos, mensajes de voz de clientes y una llamada grabada, exportaciones comprimidas que nadie recuerda haber creado, archivos `.env` y de Terraform con credenciales, rutas de reparto en GeoJSON, GPX y Shapefile, y exportaciones analíticas en Parquet, Avro, ORC, JSON Lines, SQLite, DuckDB, Delta, Lance y Paimon.
+
+La mayoría de los escáneres se salta la mitad de esa lista sin avisar: no abren los archivos comprimidos, ignoran los adjuntos de los `.eml`, fallan con los antiguos binarios `.doc` y `.xls` o nunca extraen el texto de imágenes y grabaciones. Todo lo que un escáner se salta acaba siendo tu mayor punto ciego de cumplimiento.
+
+Este espacio de trabajo (nuevo desde diciembre de 2026) reproduce justo esa unidad compartida, la de una empresa comercial. El almacenamiento y los archivos son reales; las personas y los datos comerciales se han creado para la demo, que está en pausa y es de solo lectura para quien la visita.
+
+## Qué hay en los 55 archivos (más de 40 formatos)
+
+| Grupo de formatos | Formatos que cubre un solo escaneo |
+| --- | --- |
+| **Documentos** | PDF, PDF digitalizado, Word (`.docx` y el antiguo `.doc`), OpenDocument, RTF, PowerPoint, HTML, Markdown, texto plano |
+| **Hojas de cálculo** | Excel (`.xlsx`, `.xls`), OpenDocument, CSV, TSV |
+| **Correo** | `.eml`, incluidos los PDF adjuntos |
+| **Imágenes (OCR)** | PNG, JPEG, WebP, TIFF, GIF |
+| **Grabaciones (transcritas)** | WAV, M4A, MP4 |
+| **Archivos comprimidos** | ZIP, TAR.GZ, GZ |
+| **Código y configuración** | Python, YAML, `.env`, Terraform |
+| **Mapas y SIG** | GeoJSON, KML, GPX, Shapefile |
+| **Archivos de datos** | Parquet, Avro, ORC, Arrow, JSON Lines, JSON, XML, SQLite, DuckDB |
+| **Formatos de tabla** | Delta, Lance, Paimon |
+
+## Qué puedes abrir ahora mismo
+
+Abre [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats) sin iniciar sesión y échale un vistazo a esto:
+
+- **Unos 1050 hallazgos en 55 archivos con un solo escaneo**, ordenados por criticidad, en documentos, hojas de cálculo, archivos comprimidos, configuraciones, mapas, imágenes leídas con OCR, grabaciones transcritas y tablas de datos.
+- **Tres seguimientos guardados (preguntas permanentes):**
+  1. ¿Qué claves y contraseñas hay en los archivos?
+  2. ¿Dónde hay cuentas bancarias fuera de la exportación del banco?
+  3. ¿Dónde se menciona el proyecto confidencial **«Project Nightjar»**? (Lo encuentra un detector personalizado en documentos, textos y archivos.)
+- **El caso «Customer data outside the systems, by file type»** (datos de clientes fuera de los sistemas, por tipo de archivo): agrupa por formato los datos personales dispersos para que el DPO y TI prioricen la limpieza con método.
+- **Un dataset SQL compartido en vivo** (hoy sustituido por los [productos de datos](/es/data-products/); consulta la [documentación de productos de datos](https://docs.classifyre.com/data-products/)) que une registros de clientes directamente desde **Parquet, Avro, JSON Lines, JSON y Delta** dentro de la carpeta compartida, con los nombres enmascarados y un hash determinista en los correos, según el nombre de la columna.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/file-formats-findings.webp"
+  alt="Vista Hallazgos del espacio de trabajo Personal Data in Every File Type con 1052 hallazgos en total (154 críticos, 715 altos y 183 medios) en 55 archivos de más de 40 formatos"
+  caption="Un solo escaneo de la unidad compartida, con 55 archivos, da más de 1050 hallazgos ordenados por prioridad en documentos, archivos comprimidos, código, mapas, OCR, transcripciones y formatos analíticos."
+  livePath="/file-formats/findings"
+/>
+
+## Por dentro: los archivos de datos se convierten solos en tablas SQL enmascaradas
+
+El escaneo dice dónde están los archivos sensibles; el SQL gobernado permite trabajar con los tabulares allí donde están, sin copiarlos a un data warehouse. En este espacio de trabajo, los archivos tabulares de S3 pasan a ser tablas consultables de forma automática y las columnas se seudonimizan según su nombre:
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  coalesce(o.orders, 0)     AS orders,
+  coalesce(o.spent_eur, 0)  AS spent_eur,
+  coalesce(w.page_views, 0) AS page_views,
+  l.tier                    AS loyalty_tier,
+  coalesce(ch.changes, 0)   AS profile_changes
+FROM file_share_data.customers c                  -- Parquet
+LEFT JOIN (
+  SELECT customer_id,
+         count(*) AS orders,
+         CAST(sum(total_eur) AS DECIMAL(12, 2)) AS spent_eur
+  FROM file_share_data.orders                     -- Avro
+  WHERE status <> 'refunded'
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS page_views
+  FROM file_share_data.web_events                 -- JSON Lines
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN file_share_data.loyalty_accounts l      -- JSON
+  ON l.member = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS changes
+  FROM file_share_delta.customer_changes          -- Delta
+  GROUP BY 1
+) ch ON ch.customer_id = c.customer_id;
+```
+
+Cinco formatos analíticos distintos en una misma unidad compartida, unidos en vivo en una sola vista SQL gobernada, con `full_name` enmascarado y un hash en `email` antes de que una sola fila salga del worker de consultas.
+
+<WorkspaceScreen
+  locale="es"
+  src="/blog/assets/showcase/screens/file-formats-cases.webp"
+  alt="Vista de casos del espacio de trabajo Personal Data in Every File Type con el caso «Customer data outside the systems, by file type»"
+  caption="El caso de investigación agrupa por formato los datos personales encontrados fuera de las bases de datos centrales, para que TI y el DPO corrijan cada categoría con método."
+  livePath="/file-formats/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Amplitud sin puntos ciegos"
+  title="Un solo escáner para archivos antiguos, audio y vídeo, comprimidos y formatos modernos de lakehouse"
+  pose="aha"
+  poseAlt="Mr. Fyre señala los más de 40 formatos que cubre un escaneo"
+>
+
+Las carpetas compartidas de verdad acumulan veinte años de formatos mezclados. Un único motor con licencia Apache-2.0 aplica OCR a imágenes y PDF digitalizados, transcribe audio y vídeo, abre los archivos comprimidos y convierte archivos Parquet, Avro, JSON y Delta en tablas SQL enmascaradas. Así desaparecen los huecos donde se esconden las filtraciones.
+
+</WorkspaceCallout>
+
+## Límites que conviene conocer
+
+- **El escaneo cubre los más de 40 formatos; el SQL en vivo sobre buckets, solo una parte.** Las tablas Parquet, Avro, JSON Lines, JSON, CSV y Delta/Iceberg se pueden consultar con SQL directamente en el almacenamiento de objetos. Los archivos de base de datos DuckDB, ORC, Arrow IPC, Lance y Paimon se escanean para clasificarlos y obtener hallazgos, pero todavía no se pueden consultar con SQL desde un bucket.
+- **Enmascarar es seudonimizar, no anonimizar.** Enmascarar nombres y aplicar un hash a los correos en archivos tabulares protege el trabajo de los analistas y conserva los cruces entre tablas, pero no anonimiza legalmente los archivos guardados en el disco.
+- **El OCR y la transcripción dependen de la calidad del original.** Un audio con ruido o una digitalización de baja resolución empeoran la extracción del texto; conviene revisar la evidencia crítica directamente en los hallazgos y casos vinculados.
+
+## Para seguir leyendo
+
+- [Todas las fuentes y conectores compatibles](/es/sources/)
+- [Caso de uso: fugas de datos y respuesta a incidentes](/es/use-cases/incident-response/)
+- [Espacio de trabajo sobre detección de datos personales y secretos](/es/blog/cases/sensitive-data-leak-triage/)
+
+<WorkspaceFaq
+  locale="es"
+  items={[
+    {
+      question: "¿Escanea Classifyre el interior de los ZIP y los adjuntos de correo?",
+      answer: "Sí. Classifyre abre los archivos ZIP, TAR.GZ y GZ y extrae los adjuntos de los correos .eml, de modo que las copias escondidas se escanean igual que los documentos que están a la vista."
+    },
+    {
+      question: "¿Cómo se escanean imágenes, audios y vídeos sin enviar datos a una nube de terceros?",
+      answer: "Classifyre aplica OCR a las imágenes y los PDF digitalizados y transcribe las grabaciones WAV, M4A y MP4 dentro de tu propia instalación, así que los archivos sensibles no salen de tu infraestructura."
+    },
+    {
+      question: "¿Podemos buscar el nombre de un proyecto confidencial en los más de 40 formatos?",
+      answer: "Sí. Este espacio de trabajo muestra un detector personalizado para «Project Nightjar» junto a un seguimiento permanente que saca a la luz todos los archivos de la carpeta compartida que mencionan ese nombre en clave."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="es"
+  slug="file-formats"
+  workspaceTitle="Personal Data in Every File Type"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/file-formats/"
+  limit={2}
+  heading="Más espacios de trabajo de la demo en vivo"
+  locale="es"
+/>

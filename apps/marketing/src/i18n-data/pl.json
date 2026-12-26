@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "product": "Produkt",
+    "get": "Wdrożenie",
+    "sources": "Źródła",
+    "support": "Pomoc",
+    "blog": "Blog",
+    "overview": "Wszystkie publikacje",
+    "articles": "Artykuły",
+    "cases": "Akta spraw",
+    "documentation": "Dokumentacja",
+    "getCta": "Wdrożenie",
+    "showcase": "Zobacz na żywo",
+    "githubLabel": "Classifyre na GitHubie"
+  },
+  "footer": {
+    "tagline": "Suwerenne data governance",
+    "blurb": "Suwerenne data governance dla systemów, które już masz, od początku do końca. Podłącz źródła, sklasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i daj zespołom dostęp na żywo z SQL, Power BI i Excela. Każdy odczyt tabeli przez SQL trafia do logu.",
+    "navHeading": "Nawigacja",
+    "navHome": "Strona główna",
+    "navAbout": "O nas",
+    "navGet": "Wdrożenie",
+    "navSources": "Źródła",
+    "navSupport": "Pomoc i dopasowanie",
+    "navBlog": "Blog",
+    "navDocumentation": "Dokumentacja",
+    "navShowcase": "Wersja pokazowa na żywo",
+    "navGithub": "GitHub",
+    "legalHeading": "Informacje prawne i kontakt",
+    "security": "Bezpieczeństwo",
+    "privacy": "Polityka prywatności i cookies",
+    "imprint": "Nota prawna",
+    "releaseNotes": "Informacje o wydaniach",
+    "cookieSettings": "Ustawienia cookies",
+    "contact": "Kontakt",
+    "madeIn": "Tworzone w Austrii",
+    "baselineTagline": "Tworzone w Austrii · Apache-2.0 · Wdrażane na całym świecie",
+    "topicsHeading": "Data governance i porównania"
+  },
+  "cookie": {
+    "message": "Używamy analitycznych plików cookie tylko po to, by wiedzieć, które strony są czytane. Bez reklam, bez profilowania, bez sprzedaży danych. Po odrzuceniu strona działa dokładnie tak samo.",
+    "policyLabel": "Polityka prywatności i cookies",
+    "accept": "Akceptuj",
+    "decline": "Odrzuć",
+    "regionLabel": "Cookies",
+    "ariaLabel": "Zgoda na pliki cookie"
+  },
+  "blog": {
+    "caseFile": "Akta sprawy",
+    "article": "Blog",
+    "openCaseFile": "Otwórz akta sprawy",
+    "readArticle": "Czytaj artykuł",
+    "backToOverview": "Wróć do listy publikacji"
+  },
+  "catalog": {
+    "heading": "Katalog źródeł",
+    "subheading": "Wybierz konektor według kategorii",
+    "matches": "Pasujące",
+    "sources": "Źródła",
+    "searchPlaceholder": "Szukaj źródeł, kategorii lub funkcji",
+    "clear": "Wyczyść",
+    "queryable": "Zapytania SQL",
+    "queryableHint": "Classifyre skanuje to źródło i pozwala odpytywać je w SQL: z maskowaniem, kontrolą dostępu i zapisem w logu.",
+    "scanOnly": "Tylko skanowanie",
+    "scanOnlyHint": "Classifyre skanuje to źródło. Zapytania SQL nie są tu jeszcze możliwe.",
+    "emptyTitle": "Nie znaleziono źródeł",
+    "emptyDescription": "Spróbuj innego słowa, np. SQL, BI, web albo czat."
+  },
+  "docker": {
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "copyCommand": "Kopiuj polecenie",
+    "notes": [
+      "aplikacja, API i ta dokumentacja",
+      "połączenia SQL dla Power BI, Excela i psql (nie 5432: ten port zajmuje PostgreSQL w kontenerze)",
+      "Postgres tego potrzebuje; wartość domyślna jest za mała",
+      "twoje dane",
+      "logi skanów + klucz do danych logowania",
+      "zostaje po aktualizacji"
+    ]
+  },
+  "a11y": {
+    "toggleTheme": "Zmień motyw"
+  },
+  "liveCase": {
+    "ariaLabel": "Otwórz działający obszar roboczy {{caseName}} w wersji pokazowej Classifyre (otwiera się w nowej karcie)",
+    "liveNamespace": "Pokazowy obszar roboczy na żywo · wstrzymany, tylko do odczytu, bez rejestracji",
+    "inspect": "Otwórz na żywo: {{caseName}}",
+    "open": "Otwórz obszar roboczy",
+    "openLive": "Otwórz obszar roboczy na żywo",
+    "requestLabel": "Obszar roboczy na życzenie",
+    "requestTitle": "Zapytaj nas o {{caseName}}",
+    "requestAction": "Napisz do nas",
+    "requestPill": "Poproś o dostęp",
+    "requestAriaLabel": "Poproś o dostęp do {{caseName}}: napisz na contact@classifyre.com"
+  },
+  "evidence": {
+    "ariaLabel": "Schemat działania Classifyre: źródła zamieniają się w zasoby, detektory zgłaszają wykrycia, wykrycia zasilają obserwacje i duplikaty, a jedne i drugie trafiają do spraw. Autopilot przejmuje część związaną z analizą",
+    "autopilotSide": "TU PRACUJE AUTOPILOT",
+    "nodes": {
+      "sources": {
+        "label": "ŹRÓDŁA",
+        "sub": "bazy danych · pliki · SaaS"
+      },
+      "assets": {
+        "label": "ZASOBY",
+        "sub": "obiekty + metadane"
+      },
+      "detectors": {
+        "label": "DETEKTORY",
+        "sub": "wbudowane + własne"
+      },
+      "findings": {
+        "label": "WYKRYCIA",
+        "sub": "od najważniejszych"
+      },
+      "inquiries": {
+        "label": "OBSERWACJE",
+        "sub": "stałe pytania"
+      },
+      "duplicates": {
+        "label": "DUPLIKATY",
+        "sub": "szukane po każdym skanie"
+      },
+      "cases": {
+        "label": "SPRAWY",
+        "sub": "dowody + hipotezy"
+      }
+    }
+  },
+  "matchWeight": {
+    "title": "Waga dopasowania",
+    "perfect": "Idealne dopasowanie = 1,00",
+    "barsPrefix": "słupki poniżej sumują się do ",
+    "weight": "waga",
+    "footerA": "Po lewej stronie linii są dowody ",
+    "footerEm": "przeciw",
+    "footerB": ": adres i telefon jednego zasobu, których drugi nie ma. Są wliczone w sumę, a nie pominięte."
+  },
+  "share": {
+    "share": "Udostępnij",
+    "shareThis": "Udostępnij te akta sprawy",
+    "filedUnder": "Kategoria",
+    "x": "Udostępnij na X",
+    "linkedIn": "Udostępnij na LinkedIn",
+    "email": "Wyślij e-mailem",
+    "copy": "Kopiuj link",
+    "copied": "Link skopiowany"
+  },
+  "chrome": {
+    "tocTitle": "Na tej stronie",
+    "backToTop": "Przewiń do góry",
+    "language": "Język"
+  },
+  "site": {
+    "title": "Classifyre – suwerenna platforma data governance",
+    "description": "Suwerenna platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
+    "websiteDescription": "Suwerenna platforma data governance dla systemów, które już masz. Klasyfikuj dane wrażliwe, maskuj wiersze i kolumny według grup, publikuj produkty danych z jasnymi regułami i udostępniaj je w SQL, Power BI i Excelu z pełnym logiem audytowym.",
+    "blogDescription": "Nowości w produkcie, architektura data governance, poradniki wdrożeniowe i opisy detektorów od Classifyre.",
+    "orgDescription": "Classifyre rozwija suwerenną platformę data governance na licencji Apache-2.0. Powstaje w Austrii według europejskich standardów prywatności i bezpieczeństwa, a wdrażają ją organizacje w Europie, Ameryce Północnej i na całym świecie."
+  },
+  "findingTags": [
+    "wyciek adresu e-mail",
+    "karta płatnicza",
+    "błędne saldo",
+    "ujawniony sekret",
+    "błędny adres",
+    "wyciek danych logowania",
+    "upadłość",
+    "niezapłacona faktura",
+    "wygasła umowa",
+    "podmiot na liście sankcji",
+    "nieaktualny eksport",
+    "osierocone konto",
+    "brak zgody",
+    "zdublowany dostawca"
+  ],
+  "closingBoard": {
+    "exhibitA": "Domyślnie maskowane",
+    "confirmed": "Każdy odczyt tabeli przez SQL w logu"
+  },
+  "caseGraph": {
+    "ariaLabel": "Graf sprawy 42, wyciek niejawnych dokumentów e-mailem: hipotezy o nadawcy i skutkach połączone z wykryciami typu e-mail, tożsamość, klauzula i duplikat, z powiązaniem dodanym przez analityka i oznaczeniem pracy Autopilota",
+    "analystLink": "POWIĄZANIE ANALITYKA",
+    "duplicateMatch": "DUPLIKAT · WYSŁANY PLIK = PLIK WEWNĘTRZNY",
+    "caseOpen": "SPRAWA #42 · OTWARTA",
+    "caseTitle": "Wyciek niejawnych dokumentów e-mailem",
+    "hypothesis1": "HIPOTEZA 1",
+    "hypothesis1Text": "Nadawca ustalony: A. Novak",
+    "hypothesis2": "HIPOTEZA 2",
+    "hypothesis2Text": "Ujawnione rekordy: 214",
+    "autopilot": "PRZEZ AUTOPILOTA"
+  },
+  "governanceTags": [
+    "grupa: sprzedaż północ",
+    "grupy entra id zsynchronizowane",
+    "filtr wierszy: północ",
+    "finanse: jawnie do 30.06",
+    "analitycy: 90 dni",
+    "wykryto iban 0,99",
+    "pesel sklasyfikowany",
+    "kolumna zamaskowana",
+    "sekret ukryty",
+    "właściciel: finanse",
+    "data steward wyznaczony",
+    "produkt danych udostępniony",
+    "zamówienia + klienci",
+    "maski jako minimum",
+    "power bi przez odbc",
+    "excel połączony",
+    "odczyt przez mcp w logu",
+    "odczyt w logu"
+  ]
+}

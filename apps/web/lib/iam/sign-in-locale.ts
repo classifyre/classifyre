@@ -1,9 +1,9 @@
-import { isLocale, type Locale } from "@/lib/locale-detection";
-
-const COOKIE_LANGUAGES: Record<string, Locale> = {
-  ENGLISH: "en",
-  GERMAN: "de",
-};
+import {
+  isLocale,
+  LANGUAGES,
+  languageToLocale,
+  type Locale,
+} from "@/lib/locale-detection";
 
 /**
  * The language the sign-in pages should open in: the one of the page the
@@ -17,5 +17,6 @@ export function signInLocale(
 ): Locale | null {
   const first = returnTo.split(/[/?#]/).filter(Boolean)[0];
   if (isLocale(first)) return first;
-  return (languageCookie && COOKIE_LANGUAGES[languageCookie]) || null;
+  const chosen = LANGUAGES.find((language) => language === languageCookie);
+  return chosen ? languageToLocale(chosen) : null;
 }

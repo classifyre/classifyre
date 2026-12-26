@@ -1,5 +1,10 @@
 import enTranslations from "./en.json";
 import deTranslations from "./de.json";
+import esTranslations from "./es.json";
+import itTranslations from "./it.json";
+import frTranslations from "./fr.json";
+import svTranslations from "./sv.json";
+import plTranslations from "./pl.json";
 import type { Locale } from "@site/src/lib/locale";
 
 type Translations = typeof enTranslations;
@@ -7,6 +12,11 @@ type Translations = typeof enTranslations;
 const translationMap: Record<Locale, Translations> = {
   en: enTranslations,
   de: deTranslations,
+  es: esTranslations,
+  it: itTranslations,
+  fr: frTranslations,
+  sv: svTranslations,
+  pl: plTranslations,
 };
 
 export function getTranslationsForLocale(locale: Locale): Translations {

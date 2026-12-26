@@ -75,6 +75,11 @@ export const RESERVED_WEB_PREFIXES = new Set<string>([
   // namespace resolution rather than bypassing it.
   'en',
   'de',
+  'es',
+  'it',
+  'fr',
+  'sv',
+  'pl',
   // The identity server is served under `/iam` on the same host as the web
   // app (helm `iam.path`), so a workspace named `iam` could never be opened.
   'iam',

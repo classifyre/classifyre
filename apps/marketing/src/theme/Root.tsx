@@ -1,3 +1,4 @@
+import { pagePath, siteLocale } from "@site/src/lib/locale";
 import * as React from "react";
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
@@ -142,7 +143,7 @@ function ConsentGatedPostHog({
 export default function Root({ children }: { children: React.ReactNode }) {
   useSyncDarkClass();
   const { siteConfig, i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
+  const locale = siteLocale(i18n.currentLocale);
   const fields = (siteConfig.customFields ?? {}) as AnalyticsFields;
 
   const cookieCopy = {
@@ -163,7 +164,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
       <LocaleRedirect />
       {children}
       <CookieConsentBanner
-        policyHref={locale === "de" ? "/de/privacy/" : "/privacy/"}
+        policyHref={pagePath(locale, "/privacy/")}
         copy={cookieCopy}
       />
     </ConsentGatedPostHog>

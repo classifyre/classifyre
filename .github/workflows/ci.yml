@@ -326,6 +326,11 @@ jobs:
             bun install --frozen-lockfile
           fi
 
+      - name: Translations
+        run: |
+          bun run --cwd packages/i18n test
+          bun run --cwd apps/marketing test
+
       - name: Lint
         run: bun run lint
 

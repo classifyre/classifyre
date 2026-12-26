@@ -3,54 +3,99 @@
     "id": "data-access-governance",
     "en": "data-access-governance",
     "de": "berechtigungskonzept-umsetzen",
+    "es": "gobernanza-del-acceso-a-datos",
+    "it": "data-access-governance",
+    "fr": "gouvernance-acces-donnees",
+    "sv": "atkomststyrning-for-data",
+    "pl": "zarzadzanie-dostepem-do-danych",
     "updated": "2026-11-22"
   },
   {
     "id": "automated-data-governance",
     "en": "automated-data-governance",
     "de": "automatisierte-data-governance",
+    "es": "gobierno-del-dato-automatizado",
+    "it": "data-governance-automatizzata",
+    "fr": "gouvernance-des-donnees-automatisee",
+    "sv": "automatiserad-data-governance",
+    "pl": "automatyzacja-data-governance",
     "updated": "2026-12-10"
   },
   {
     "id": "microsoft-purview-alternative",
     "en": "microsoft-purview-alternative",
     "de": "microsoft-purview-alternative",
+    "es": "alternativa-a-microsoft-purview",
+    "it": "alternativa-a-microsoft-purview",
+    "fr": "alternative-microsoft-purview",
+    "sv": "alternativ-till-microsoft-purview",
+    "pl": "alternatywa-dla-microsoft-purview",
     "updated": "2026-12-21"
   },
   {
     "id": "immuta-alternative",
     "en": "immuta-alternative",
     "de": "immuta-alternative",
+    "es": "alternativa-a-immuta",
+    "it": "alternativa-a-immuta",
+    "fr": "alternative-immuta",
+    "sv": "alternativ-till-immuta",
+    "pl": "alternatywa-dla-immuta",
     "updated": "2026-11-22"
   },
   {
     "id": "unity-catalog-alternative",
     "en": "unity-catalog-alternative",
     "de": "unity-catalog-alternative",
+    "es": "alternativa-a-unity-catalog",
+    "it": "alternativa-a-unity-catalog",
+    "fr": "alternative-unity-catalog",
+    "sv": "alternativ-till-unity-catalog",
+    "pl": "alternatywa-dla-unity-catalog",
     "updated": "2026-11-22"
   },
   {
     "id": "datahub-openmetadata-comparison",
     "en": "datahub-openmetadata-comparison",
     "de": "datahub-openmetadata-comparison",
+    "es": "comparativa-datahub-openmetadata",
+    "it": "confronto-datahub-openmetadata",
+    "fr": "comparatif-datahub-openmetadata",
+    "sv": "jamforelse-datahub-openmetadata",
+    "pl": "porownanie-datahub-openmetadata",
     "updated": "2026-11-22"
   },
   {
     "id": "delta-sharing-alternative",
     "en": "delta-sharing-alternative",
     "de": "delta-sharing-alternative",
+    "es": "alternativa-a-delta-sharing",
+    "it": "alternativa-a-delta-sharing",
+    "fr": "alternative-delta-sharing",
+    "sv": "alternativ-till-delta-sharing",
+    "pl": "alternatywa-dla-delta-sharing",
     "updated": "2026-12-08"
   },
   {
     "id": "salesforce-data-governance",
     "en": "salesforce-data-governance",
     "de": "salesforce-daten-maskieren",
+    "es": "enmascaramiento-datos-salesforce",
+    "it": "mascheramento-dati-salesforce",
+    "fr": "masquage-donnees-salesforce",
+    "sv": "datamaskering-salesforce",
+    "pl": "maskowanie-danych-salesforce",
     "updated": "2026-11-22"
   },
   {
     "id": "crm-data-governance",
     "en": "crm-data-governance",
     "de": "crm-datenzugriff-steuern",
+    "es": "control-acceso-datos-crm",
+    "it": "controllo-accessi-dati-crm",
+    "fr": "controle-acces-donnees-crm",
+    "sv": "atkomststyrning-crm-data",
+    "pl": "kontrola-dostepu-do-danych-crm",
     "updated": "2026-11-22"
   }
 ]

@@ -4,14 +4,13 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 import {
   autoRedirectTarget,
-  detectBrowserLanguage,
-  localeToLanguage,
+  detectBrowserLocale,
   readLocaleCookie,
 } from "@site/src/lib/locale";
 
 /**
- * Post-hydration language redirect for unprefixed URLs when the user has
- * an explicit `NEXT_LOCALE=de` cookie or German browser preference.
+ * Post-hydration language redirect for unprefixed URLs when the reader has
+ * chosen a language before, or reads another one first in their browser.
  * Disabled in single-locale `docusaurus start` dev mode so `/de/` never 404-loops.
  */
 export function LocaleRedirect() {
@@ -21,9 +20,7 @@ export function LocaleRedirect() {
 
   React.useEffect(() => {
     if (isDev || !pathname) return;
-    const cookie = readLocaleCookie();
-    const resolved =
-      cookie != null ? localeToLanguage(cookie) : detectBrowserLanguage();
+    const resolved = readLocaleCookie() ?? detectBrowserLocale();
     const target = autoRedirectTarget(pathname, resolved);
     if (!target) return;
     window.location.replace(`${target}${search}${hash}`);

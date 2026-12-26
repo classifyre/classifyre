@@ -1,9 +1,11 @@
+import { siteLocale } from "@site/src/lib/locale";
+import { getSite } from "@site/src/content/site";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 export default function Logo() {
   const { i18n } = useDocusaurusContext();
-  const de = i18n.currentLocale === "de";
+  const locale = siteLocale(i18n.currentLocale);
 
   return (
     <Link
@@ -24,7 +26,7 @@ export default function Logo() {
           Classifyre
         </span>
         <span className="truncate font-mono text-[10px] text-muted-foreground">
-          {de ? "Souveräne Data Governance" : "Sovereign Data Governance"}
+          {getSite(locale).brandLine}
         </span>
       </div>
     </Link>

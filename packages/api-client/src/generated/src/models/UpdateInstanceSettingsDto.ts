@@ -76,7 +76,12 @@ export interface UpdateInstanceSettingsDto {
 export const UpdateInstanceSettingsDtoLanguageEnum = {
     Automatic: 'AUTOMATIC',
     English: 'ENGLISH',
-    German: 'GERMAN'
+    German: 'GERMAN',
+    Spanish: 'SPANISH',
+    Italian: 'ITALIAN',
+    French: 'FRENCH',
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type UpdateInstanceSettingsDtoLanguageEnum = typeof UpdateInstanceSettingsDtoLanguageEnum[keyof typeof UpdateInstanceSettingsDtoLanguageEnum];
 

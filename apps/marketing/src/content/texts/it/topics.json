@@ -1,0 +1,2182 @@
+{
+  "chrome": {
+    "home": "Home",
+    "chip": "Piattaforma di data governance sovrana",
+    "marks": {
+      "points": "Come funziona",
+      "detail": "In pratica",
+      "architecture": "Architetture a confronto",
+      "scorecard": "Funzionalità a confronto",
+      "tradeoffs": "Punti di forza e limiti, detti chiaramente",
+      "decision": "Guida alla scelta",
+      "compare": "Confronto dettagliato",
+      "notDo": "Ambito e limiti",
+      "run": "Installa o collabora",
+      "faq": "Domande comuni",
+      "related": "Per approfondire"
+    },
+    "runTitle": "Installalo sulla tua infrastruttura",
+    "runBody": "Provalo in locale con un solo container Docker o installalo su Kubernetes e OpenShift con Helm. 100% open source, Apache-2.0: i tuoi dati restano nella tua rete.",
+    "runDocs": "Guida all’installazione",
+    "runKubernetes": "Documentazione Kubernetes",
+    "runOpenshift": "Documentazione OpenShift",
+    "tailoringTitle": "Domande sul tuo ambiente?",
+    "tailoringBody": "Se stai valutando Classifyre e le tue sorgenti, il tuo identity provider o la tua infrastruttura non corrispondono del tutto a ciò che copre la documentazione, scrivici. Rispondiamo volentieri alle domande e ci interessano gli ambienti che non abbiamo ancora visto.",
+    "tailoringCta": "Contattaci",
+    "relatedTitle": "Altri confronti e guide",
+    "faqTitle": "Domande comuni",
+    "sourcesLabel": "Fonti"
+  },
+  "topics": {
+    "data-access-governance": {
+      "name": "Governance degli accessi ai dati",
+      "metaTitle": "Governance degli accessi ai dati, sovrana e self-hosted",
+      "metaDescription": "Controlla chi vede quali tabelle, righe e colonne in oltre 40 sistemi: gruppi della directory, mascheramento a più livelli, accesso SQL/BI governato e audit log verificabile, Apache-2.0.",
+      "keywords": {
+        "0": "data governance e sovranità dei dati",
+        "1": "piattaforma di data governance sovrana",
+        "2": "governance degli accessi ai dati",
+        "3": "accesso ai dati governato",
+        "4": "controllo degli accessi ai dati basato sui ruoli",
+        "5": "sicurezza a livello di riga su più sorgenti",
+        "6": "mascheramento dinamico dei dati",
+        "7": "data governance self-hosted"
+      },
+      "h1": "Governance degli accessi ai dati: le tue regole applicate a ogni query",
+      "lede": "La governance degli accessi ai dati stabilisce chi può accedere a quali dati e fa valere quella decisione ovunque i dati vengano interrogati. Classifyre si integra con i database, i lakehouse e la directory che hai già e applica permessi di gruppo, filtri di riga e mascheramento delle colonne in SQL, Power BI, Excel, ODBC e nei data product governati.",
+      "demoCaption": "Dai gruppi della directory alle autorizzazioni sulle tabelle: i team regionali vedono righe filtrate, la finanza legge in chiaro per un periodo limitato.",
+      "mascotAlt": "Panoramica della governance degli accessi ai dati con Classifyre",
+      "pointsTitle": "Come Classifyre controlla l’accesso ai dati",
+      "points": {
+        "0": {
+          "title": "Gruppi sincronizzati dalla tua directory",
+          "body": "Collega Entra ID, Active Directory, Okta o qualsiasi provider OIDC/SAML. I permessi si danno sempre ai gruppi, mai con eccezioni per singole persone: chi cambia reparto ha i permessi aggiornati al prossimo accesso.",
+          "linkLabel": "Collega una directory aziendale"
+        },
+        "1": {
+          "title": "Sicurezza a livello di riga per gruppo",
+          "body": "I filtri di riga mostrano a ogni gruppo solo le righe selezionate dalla sua regola (per esempio una regione o una società controllata). Se nessuna regola corrisponde, l’accesso resta chiuso.",
+          "linkLabel": "Righe filtrate"
+        },
+        "2": {
+          "title": "Mascheramento delle colonne a più livelli",
+          "body": "Maschera le colonne personali e sensibili: contenuto rimosso, ultime quattro cifre, pseudonimizzazione con hash deterministico, vuote o nascoste. Il mascheramento agisce dentro il motore di query, sulle tabelle sorgente come sui data product.",
+          "linkLabel": "Colonne mascherate e nascoste"
+        },
+        "3": {
+          "title": "Audit log SQL verificabile per tutti gli strumenti",
+          "body": "Ogni lettura di tabella via SQL registra la persona che ha eseguito l’accesso, la tabella o il data product, data e ora e il canale: workbench SQL, export, Power BI, Excel, ODBC o agente AI via MCP.",
+          "linkLabel": "Chi può interrogare cosa"
+        }
+      },
+      "detail": {
+        "title": "Dalle policy sulla carta alle query di ogni giorno",
+        "paragraphs": {
+          "0": "La maggior parte delle organizzazioni ha già un modello formale dei permessi, che stabilisce quali reparti possono leggere quali dataset e per quale scopo. In pratica però i dati sono sparsi tra decine di database relazionali, lakehouse Iceberg e Delta e condivisioni di rete, ognuno con le proprie credenziali. E così l’accesso si riduce a ticket manuali, export CSV di cui si perde traccia e account di servizio BI condivisi.",
+          "1": "Classifyre colma questo divario senza imporre un cambio di piattaforma. I gruppi restano nel tuo identity provider, la classificazione segnala lì dove si trovano le colonne sensibili e quelle specifiche del tuo business, e ogni query passa dagli stessi filtri di riga, dalle stesse maschere e dallo stesso log delle letture SQL, che arrivi da Power BI, Excel, SQL o da un data product pubblicato.",
+          "2": "Questa architettura è un aiuto diretto per i principi del GDPR di minimizzazione dei dati, responsabilizzazione (art. 5) e protezione dei dati fin dalla progettazione (art. 25), oltre che per i requisiti di governance di NIS2 e DORA. Nessun software rende conforme un’organizzazione da solo, ma regole applicate in modo tecnico e log verificabili delle letture SQL permettono di dimostrare la conformità."
+        }
+      },
+      "notDo": {
+        "title": "Ambito, limiti e uso in produzione",
+        "body": "Classifyre applica le regole alle letture che passano da Classifyre (workbench SQL, gateway Power BI/Excel/ODBC, export, data product e MCP). In produzione, per impedire scorciatoie, le organizzazioni revocano agli analisti le credenziali dirette ai database e a livello di rete o firewall limitano le porte di lettura delle sorgenti all’account di servizio dedicato di Classifyre: così BI, SQL e strumenti AI passano solo dal gateway TLS di Classifyre. Classifyre non sostituisce né il tuo identity provider né i tuoi strumenti ETL."
+      },
+      "faq": {
+        "0": {
+          "q": "Che cos’è la governance degli accessi ai dati?",
+          "a": "Governance degli accessi ai dati significa definire chi può leggere o condividere determinati asset di dati, applicare queste regole in modo dinamico in fase di query (con autorizzazioni di gruppo, filtri di riga e maschere di colonna) e conservare una traccia verificabile di ogni lettura di tabella via SQL e di ogni approvazione."
+        },
+        "1": {
+          "q": "Classifyre supporta RBAC e ABAC?",
+          "a": "Sì. I permessi si assegnano tramite gruppi e ruoli della directory (RBAC), mentre condizioni sulle righe e classificazioni delle colonne determinano in modo dinamico quali righe sono visibili e come vengono mascherate le colonne (ABAC)."
+        },
+        "2": {
+          "q": "Serve una gestione utenti duplicata in Classifyre?",
+          "a": "No. Collega Entra ID, Active Directory, Okta o qualsiasi directory OIDC/SAML per sincronizzare i gruppi in automatico. Quando un utente cambia team o se ne va, i suoi permessi sui dati si aggiornano al prossimo accesso."
+        }
+      }
+    },
+    "automated-data-governance": {
+      "name": "Governance con approvazione per eccezioni",
+      "metaTitle": "Data governance con approvazione per eccezioni: agenti con limiti e mascheramento live",
+      "metaDescription": "Data governance per oltre 300 dataset, senza approvazioni a raffica né duplicati: accessi mascherati e consensi per i data product approvati in automatico grazie alle maschere in DuckDB, riuso dei data product certificati e triage della qualità ODCS con una persona che decide sui casi delicati.",
+      "keywords": {
+        "0": "data governance automatizzata",
+        "1": "data governance con approvazione per eccezioni",
+        "2": "approvazione automatica delle richieste di accesso ai dati",
+        "3": "evitare la proliferazione dei dataset",
+        "4": "data governance human in the loop",
+        "5": "triage qualità dei dati ODCS",
+        "6": "agente di governance open source"
+      },
+      "h1": "Data governance con approvazione per eccezioni: mascheramento live, e l’ultima parola a una persona.",
+      "lede": "Le code di ticket manuali non reggono più quando governi centinaia di dataset e di assistenti AI. Con Classifyre i tuoi agenti di governance self-hosted approvano in automatico gli accessi mascherati di routine e i consensi degli owner per data product mascherati e sicuri, perché le maschere le applica il motore. Controllano i data product certificati già esistenti prima che si creino duplicati ed eseguono il triage di sorgenti guaste e regole di qualità ODCS non rispettate. Ogni caso non mascherato, Restricted o ambiguo passa a un owner in carne e ossa, e nei database sorgente non viene mai scritto nulla.",
+      "demoCaption": "Passa da un flusso live all’altro: (1) approvare in automatico gli accessi mascherati e passare a una persona le richieste non mascherate, (2) controllare i data product certificati prima di creare duplicati, (3) risalire alle cause di regole di qualità ODCS non rispettate e scansioni fallite senza toccare i database sorgente.",
+      "mascotAlt": "Mr. Fyre esamina un foglio di regole per la governance con approvazione per eccezioni",
+      "pointsTitle": "Perché la governance manuale non scala, e come rimedia un’automazione con dei limiti.",
+      "points": {
+        "0": {
+          "title": "Basta approvazioni a raffica, grazie al mascheramento deterministico",
+          "body": "Se i data steward devono esaminare a mano ogni richiesta di routine, finiscono per approvare senza guardare, mentre gli analisti aspettano giorni ed esportano CSV di nascosto. Classifyre applica le maschere di colonna (hash, ultime quattro, contenuto rimosso, nascosto) e i filtri di riga dentro il motore di query DuckDB: le richieste mascherate di routine si possono quindi approvare in automatico senza rischi, e le persone esaminano solo le eccezioni non mascherate o Restricted.",
+          "linkLabel": "Documentazione sugli agenti automatizzati"
+        },
+        "1": {
+          "title": "Prima cerca, poi crea: basta dataset che si moltiplicano",
+          "body": "Quando un team dati cresce, si ritrova con cinque versioni leggermente diverse di customers e una coda infinita di richieste estemporanee. Quando qualcuno propone un data product, il tuo agente controlla prima quelli già certificati, consiglia quello adatto e verifica le maschere di colonna ereditate prima che venga pubblicato qualcosa di nuovo.",
+          "linkLabel": "Data product"
+        },
+        "2": {
+          "title": "Triage controllato di sorgenti e qualità ODCS, senza mai modificare i dati di nascosto",
+          "body": "Chi si occupa di dati diffida giustamente dei sistemi opachi che promettono dati «che si riparano da soli» e intanto alterano le tabelle di produzione o allentano i test falliti. Quando un controllo di qualità ODCS fallisce o una scansione si interrompe, gli agenti di Classifyre esaminano i log degli errori, ricostruiscono il lineage delle colonne e i data product a valle interessati, correggono le impostazioni di scansione di Classifyre che si possono cambiare senza rischi (dopo aver provato la connessione) oppure lasciano nella tua dashboard una proposta di intervento reversibile. Nei database sorgente non scrivono mai.",
+          "linkLabel": "Modelli e prova in simulazione"
+        },
+        "3": {
+          "title": "Permessi attuali dell’owner e tracce di audit separate",
+          "body": "Ogni agente appartiene a una persona reale e a ogni esecuzione ne verifica i ruoli IAM attuali e gli asset di cui è owner: se le revochi l’accesso o non è più owner, l’agente si ferma subito. Gli strumenti distruttivi (eliminare sorgenti, svuotare i rilevamenti, aumentare i privilegi) sono bloccati del tutto, un limite orario di esecuzioni contiene i costi e in Impostazioni → Attività ogni azione è registrata nel canale Agent come Owner · tramite nome dell’agente.",
+          "linkLabel": "Permessi, sicurezza e attività"
+        }
+      },
+      "visualExhibits": {
+        "mark": "Architettura e confini di fiducia",
+        "title": "Limiti deterministici nel motore, fuori dall’LLM",
+        "lede": "Approvare in automatico è sicuro solo perché mascheramento, filtri di riga, controllo dei permessi e sola lettura sulle sorgenti sono imposti dal codice, mai affidati al giudizio di un modello.",
+        "figures": {
+          "0": {
+            "alt": "Diagramma dell’architettura: gli eventi del workspace passano dal controllo dei permessi attuali dell’owner e arrivano ad agenti di governance con un ambito limitato. Da lì si dividono tra azioni sicure garantite dal motore e casi passati a una persona nella dashboard, registrati nel canale Agent e senza scritture nei database sorgente.",
+            "caption": "Approvazione per eccezioni guidata dagli eventi: permessi IAM ricontrollati a ogni esecuzione, strumenti distruttivi bloccati del tutto, un canale di audit separato per gli agenti e accesso in sola lettura ai database sorgente."
+          },
+          "1": {
+            "alt": "Diagramma dell’autonomia in tre fasi: fase 01 Simulazione (sola lettura), fase 02 Leggi e segnala per la revisione di una persona, fase 03 Agisci entro un ambito, per eccezioni. Alla base ci sono cinque limiti deterministici fuori dall’LLM.",
+            "caption": "Procedi per gradi: verifica le regole in simulazione (nessuna modifica), poi passa a un’esecuzione in modalità Leggi e segnala, con i casi raccolti in Dashboard → In attesa di te, e infine consenti l’azione solo nelle aree che scegli tu."
+          }
+        },
+        "note": "Verificato live su Classifyre v0.10.x con le tabelle PostgreSQL e S3 di Lakehouse Lab, con esecuzioni reali di agenti automatizzati: approvazione degli accessi, triage per il riuso dei data product, errori di qualità ODCS e ripristino di scansioni fallite.",
+        "linkLabel": "Leggi la guida agli agenti automatizzati"
+      },
+      "detail": {
+        "title": "Come funziona in pratica l’introduzione per gradi",
+        "paragraphs": {
+          "0": "Inizia senza rischi, in simulazione. Scegli un modello di partenza (Access Request Reviewer, Data Product Proposal Triage, Data Quality Watchdog, Failed Scan Auto-Fixer o Finding Spike Triage), scrivi le tue regole in parole semplici e avvia una prova in sola lettura sul contesto reale del workspace. Gli strumenti che modificano qualcosa restano disattivati mentre verifichi cosa controlla e cosa consiglia l’agente.",
+          "1": "Poi passa alla modalità Leggi e segnala: ogni evento del workspace che corrisponde alle regole produce una breve sintesi in Dashboard → In attesa di te, con un badge di urgenza, l’impatto sui data product a valle e il link diretto all’elemento. L’ultima parola su ogni ticket resta tua, mentre il tempo di indagine scende da venti minuti a dieci secondi.",
+          "2": "Quando il team si fida delle regole, attiva «Agisci» solo per ambiti ristretti su cui hai già i permessi: per esempio approvare richieste mascherate di 90 giorni per i lettori o consensi per data product mascherati e sicuri sulle tabelle di cui sei owner, collegare data product certificati corrispondenti, o correggere errori di configurazione delle scansioni che non comportano rischi, dopo un test di connessione riuscito. Ogni modifica ha un limite orario, viene misurata in token e in costo in USD ed è registrata a parte in Impostazioni → Attività."
+        },
+        "linkLabel": "Vedi il modello di sicurezza completo e gli strumenti bloccati"
+      },
+      "notDo": {
+        "title": "Cosa non fanno gli agenti di governance di Classifyre",
+        "body": "Limiti dichiarati contano più dell’entusiasmo per l’AI. Gli agenti automatizzati non scrivono mai nei tuoi database sorgente, non ne modificano le righe e non le «riparano»: lavorano solo dentro il livello di governance, dataset e scansioni di Classifyre. Non possono approvare in automatico l’accesso non mascherato alle colonne Restricted (i valori Restricted in chiaro li vedono solo gli owner e i data steward di una tabella o di una sorgente; owner e data steward vedono sempre i valori in chiaro degli asset che governano). Classifyre registra nel log ogni lettura di tabella via SQL, non ogni pagina aperta nell’interfaccia. Se colleghi un provider LLM esterno per gli agenti, i prompt e i risultati degli strumenti inviati a quel provider escono dalla tua rete: se ogni token deve restare on-premise, collega un modello compatibile con OpenAI in locale o nel tuo VPC. Al momento Classifyre non ha certificazioni SOC 2 o ISO 27001."
+      },
+      "faq": {
+        "0": {
+          "q": "Perché qui è sicuro approvare in automatico l’accesso mascherato, e in un catalogo passivo no?",
+          "a": "I cataloghi di metadati passivi non stanno nel percorso della query: approvare un ticket lì dipende comunque da script separati o da autorizzazioni date a mano nel database. Classifyre applica le maschere di colonna (contenuto rimosso, ultime quattro, hash, vuoto, nascosto) e i filtri di riga, che in caso di errore bloccano l’accesso, dentro il suo motore di query DuckDB: nel workbench SQL, nelle connessioni BI, nei data product e via MCP. Così nemmeno un’autorizzazione mascherata approvata in automatico può rivelare dati personali grezzi o valori Restricted."
+        },
+        "1": {
+          "q": "Un agente automatizzato può ottenere più privilegi o continuare ad agire quando qualcuno lascia il team?",
+          "a": "No. Ogni agente appartiene solo alla persona che ha eseguito l’accesso e lo ha creato (nemmeno un admin del workspace può creare o modificare un agente che agisce al posto di altri). A ogni esecuzione Classifyre verifica i ruoli IAM attuali dell’owner e gli asset di cui è responsabile: se perde il ruolo Agent author, lascia un gruppo o non è più owner di una tabella, il suo agente si ferma subito. Le operazioni distruttive, come eliminare sorgenti o svuotare i rilevamenti, sono bloccate del tutto."
+        },
+        "2": {
+          "q": "In che modo cercare prima di creare evita data product duplicati?",
+          "a": "Quando qualcuno propone un data product, l’agente Data Product Proposal Triage cerca prima tra quelli già presenti nel workspace. Se un prodotto certificato copre già quelle tabelle e colonne, l’agente lascia una nota con il suo nome nella dashboard del team, così non si crea un duplicato."
+        },
+        "3": {
+          "q": "Il triage di qualità o sorgenti modifica mai i nostri database sorgente in produzione?",
+          "a": "Mai. Classifyre si collega ai database sorgente in sola lettura. Quando un controllo di qualità ODCS fallisce, il Data Quality Watchdog esamina le ultime esecuzioni delle scansioni, ricostruisce il lineage delle colonne e tutti i data product a valle che leggono quella tabella, e pubblica nella tua dashboard una sintesi in parole semplici. Il Failed Scan Auto-Fixer corregge solo le impostazioni della sorgente in Classifyre che si possono cambiare senza rischi (per esempio una porta sbagliata), dopo aver verificato la connessione con un test."
+        },
+        "4": {
+          "q": "Possiamo usare gli agenti di governance completamente self-hosted, senza inviare dati a OpenAI o Anthropic?",
+          "a": "Sì. Gli agenti usano il provider che configuri in Impostazioni → AI e modelli, compreso qualsiasi endpoint compatibile con OpenAI locale o self-hosted (come vLLM, Ollama o un gateway di inferenza nel tuo VPC). Se scegli un’API LLM esterna, i prompt che le invii escono dalla tua infrastruttura."
+        }
+      }
+    },
+    "microsoft-purview-alternative": {
+      "name": "Classifyre vs Microsoft Purview",
+      "metaTitle": "Alternativa a Microsoft Purview Data Governance (chiude a nov. 2027) | Classifyre",
+      "metaDescription": "Microsoft Purview Data Governance (Unified Catalog e Data Map) chiude il 12 novembre 2027 e già ora non accetta nuovi account. Confronta Microsoft Fabric con Classifyre, l’alternativa 100% Apache-2.0, self-hosted e senza Fabric per SQL Server, Entra ID, Power BI e data product Bitol ODPS/ODCS.",
+      "keywords": {
+        "0": "alternativa a Microsoft Purview",
+        "1": "dismissione Microsoft Purview Data Governance",
+        "2": "alternativa a Microsoft Purview Unified Catalog",
+        "3": "alternativa a Microsoft Purview Data Map",
+        "4": "migrazione da Purview senza Fabric",
+        "5": "alternativa open source a Microsoft Purview",
+        "6": "data governance SQL Server Power BI",
+        "7": "data product self-hosted Apache-2.0"
+      },
+      "h1": "Microsoft Purview Data Governance chiude il 12 novembre 2027: la via d’uscita open source, senza Fabric",
+      "lede": "Il 12 novembre 2026 Microsoft ha annunciato la dismissione di Microsoft Purview Data Governance (Unified Catalog e Data Map): il supporto termina il 12 novembre 2027 e i nuovi account sono bloccati da subito. Microsoft 365 Purview Security e Compliance non sono interessati. Per i team con SQL Server ibrido, PostgreSQL, CRM e Power BI che non vogliono spostare tutto il patrimonio dati in Microsoft Fabric, Classifyre offre una piattaforma self-hosted 100% Apache-2.0, con sincronizzazione nativa di Entra ID, mascheramento dei dati personali in fase di query e data product Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2.",
+      "demoCaption": "I gruppi di Entra ID danno accesso diretto a SQL Server, PostgreSQL, CRM e Power BI, con filtri di riga e mascheramento delle colonne live.",
+      "mascotAlt": "Panoramica del confronto tra Classifyre e Microsoft Purview",
+      "pointsTitle": "Perché chi ha un ambiente Microsoft ibrido, dopo Purview, guarda oltre Fabric",
+      "points": {
+        "0": {
+          "title": "Una distinzione chiara: Data Governance chiude, la compliance di M365 resta",
+          "body": "L’annuncio di Microsoft riguarda solo Microsoft Purview Data Governance (Unified Catalog e Data Map), che chiude il 12 novembre 2027, senza un percorso di migrazione automatica e con una copertura solo parziale delle sorgenti fuori da Fabric. Microsoft 365 Information Protection, DLP ed eDiscovery sono prodotti separati e non sono interessati.",
+          "linkLabel": "FAQ sulla dismissione di Microsoft Purview"
+        },
+        "1": {
+          "title": "Tieni Entra ID, SQL Server, Dynamics 365 e Power BI, senza vincolarti a Fabric",
+          "body": "Classifyre si sincronizza direttamente con Microsoft Entra ID e Active Directory, interroga SQL Server con pushdown nativo insieme a PostgreSQL, MySQL, Dynamics 365, Salesforce, tabelle Gold dbt/Databricks e Parquet, e serve Power BI ed Excel con credenziali TLS personali.",
+          "linkLabel": "Collega Entra ID e AD"
+        },
+        "2": {
+          "title": "Data product applicati a runtime, non etichette passive in un catalogo",
+          "body": "Purview Data Map catalogava i metadati, ma non mascherava le query SQL live su più sorgenti. Classifyre applica in fase di query i data product Linux Foundation / Bitol ODPS v1.1.0 e i data contract ODCS v3.2.0, con maschere minime sui dati personali che nessuno può allentare, blocchi Restricted, consenso degli owner e una certificazione che si verifica da sola.",
+          "linkLabel": "Esplora i data product"
+        },
+        "3": {
+          "title": "100% open source, Apache-2.0, sui tuoi server",
+          "body": "Usalo con Docker per una prova in locale, oppure su Kubernetes / OpenShift via Helm nel tuo VPC Azure, in un data center privato o su un cluster on-premise. Nessun costo per utente, nessun lock-in dei metadati in un SaaS ed export YAML convalidato con gli schemi ufficiali.",
+          "linkLabel": "Installazione self-hosted"
+        }
+      },
+      "detail": {
+        "title": "Cosa significa in pratica la chiusura di Purview il 12 novembre 2027",
+        "paragraphs": {
+          "0": "Molte medie e grandi aziende su tecnologia Microsoft hanno adottato Purview Data Map e Unified Catalog per censire istanze SQL Server on-premise, database Azure, Dynamics 365 e ambienti Power BI senza portare tutto in un unico lakehouse cloud. Ora che Microsoft ha bloccato da subito i nuovi account Purview Data Governance e chiuderà il servizio il 12 novembre 2027, questi team devono fare una scelta architetturale concreta, ben prima dell’art. 10 dell’EU AI Act (2 dicembre 2027).",
+          "1": "La destinazione consigliata da Microsoft, cioè Microsoft Fabric OneLake e la governance nativa di Fabric, è interessante se la tua organizzazione è pronta a riunire calcolo, storage e BI nel SaaS Fabric. È molto più difficile da giustificare se il tuo patrimonio dati comprende SQL Server on-premise, PostgreSQL, ERP legacy, bucket AWS/GCP, Salesforce, HubSpot o pipeline dbt/Databricks, oppure se devi rispettare regole severe sulla sovranità europea dei dati e sull’acquisto di software open source.",
+          "2": "Classifyre offre ai team ibridi una via d’uscita senza Fabric e senza migrazione. Tieni i gruppi in Entra ID, lasci SQL Server e Power BI dove sono, colleghi 41 sorgenti integrate più connettori Python personalizzati (42 tipi di sorgente), avvii scansioni che cercano 42 tipi di dati personali di 10 giurisdizioni in locale su CPU e pubblichi data product Bitol ODPS v1.1 + ODCS v3.2 versionati per Power BI, Excel, SQL e assistenti AI via MCP con token personale, con un unico audit log self-hosted."
+        }
+      },
+      "comparison": {
+        "title": "Classifyre vs Microsoft Purview Data Governance e Fabric OneLake",
+        "asOf": "In base alla FAQ di Microsoft Learn sulla dismissione di Purview Data Governance (12 novembre 2026) e alla documentazione pubblica a dicembre 2026.",
+        "columns": {
+          "aspect": "Funzionalità",
+          "them": "Microsoft Purview Data Governance / Fabric",
+          "us": "Classifyre"
+        },
+        "architecture": {
+          "title": "Tutto in una suite cloud o un livello self-hosted e indipendente dal fornitore",
+          "lede": "Purview Data Governance chiude e confluisce nell’ecosistema cloud di Microsoft Fabric. Classifyre gira sulla tua infrastruttura, con sistemi Microsoft e non Microsoft.",
+          "them": {
+            "name": "Microsoft Purview Data Governance → Fabric",
+            "badge": "Chiude il 12 nov. 2027 · Consolidamento in un SaaS cloud",
+            "flow": {
+              "0": {
+                "step": "01 · Data Map e Unified Catalog in dismissione",
+                "detail": "Nuovi account Purview Data Governance bloccati da novembre 2026; per quelli esistenti il supporto termina il 12 nov. 2027, senza migrazione automatica"
+              },
+              "1": {
+                "step": "02 · Consolidamento in Microsoft Fabric",
+                "detail": "La governance si sposta verso OneLake e i carichi di lavoro nativi di Fabric, con una copertura parziale dei motori esterni o on-premise fuori da Fabric"
+              },
+              "2": {
+                "step": "03 · Regole applicate nel mondo Microsoft",
+                "detail": "Integrazione migliore quando storage, calcolo e BI stanno tutti in Microsoft Fabric e nei SaaS di Azure"
+              }
+            },
+            "takeaway": "Adatto se la tua organizzazione sta portando tutto il patrimonio di analytics e storage in Microsoft Fabric (e tiene M365 Purview per il DLP di email e SharePoint)."
+          },
+          "us": {
+            "name": "Classifyre",
+            "badge": "100% Apache-2.0 · Self-hosted · Senza Fabric",
+            "flow": {
+              "0": {
+                "step": "01 · I sistemi esistenti restano dove sono",
+                "detail": "Collega SQL Server (pushdown), PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt/Databricks, Parquet, S3/Azure/GCS e connettori Python personalizzati"
+              },
+              "1": {
+                "step": "02 · Entra ID + dati personali e maschere minime live",
+                "detail": "Sincronizza i gruppi Entra ID / AD, avvia scansioni per 42 tipi di dati personali su CPU locale, applica 5 modalità di mascheramento, blocchi Restricted e filtri di riga che in caso di errore bloccano l’accesso"
+              },
+              "2": {
+                "step": "03 · Data product certificati per BI e MCP",
+                "detail": "Serve data product Bitol ODPS v1.1 + ODCS v3.2 su products.<slug>.<port> a Power BI, Excel, SQL e a 13 strumenti MCP con token personale"
+              }
+            },
+            "takeaway": "Ideale se vuoi tenere SQL Server, Entra ID e Power BI accanto a sistemi non Microsoft, senza migrare a Fabric e senza il lock-in di un SaaS con costi per utente."
+          }
+        },
+        "scorecard": {
+          "title": "Le funzionalità a colpo d’occhio",
+          "lede": "Un’analisi onesta: dove vince l’ecosistema Microsoft e dove Classifyre è la scelta più adatta.",
+          "items": {
+            "0": {
+              "dimension": "Sicurezza e compliance di Microsoft 365 (DLP per email/SharePoint, eDiscovery)",
+              "them": {
+                "label": "M365 Purview (non interessato)"
+              },
+              "us": {
+                "label": "Per questo tieni M365 Purview"
+              }
+            },
+            "1": {
+              "dimension": "Una roadmap a lungo termine oltre il 12 nov. 2027, senza migrare a Fabric",
+              "them": {
+                "label": "Data Gov. chiude a nov. 2027"
+              },
+              "us": {
+                "label": "100% Apache-2.0 · nessuna dismissione"
+              }
+            },
+            "2": {
+              "dimension": "Governance di tutto il patrimonio dati (SQL Server on-premise, Postgres, CRM, dbt, Iceberg)",
+              "them": {
+                "label": "Copertura parziale fuori da Fabric"
+              },
+              "us": {
+                "label": "41 integrati + SDK Python"
+              }
+            },
+            "3": {
+              "dimension": "Mascheramento dei dati personali in fase di query e filtri di riga sicuri anche in caso di errore, su sorgenti miste",
+              "them": {
+                "label": "Dipende dal motore / legato a Fabric"
+              },
+              "us": {
+                "label": "Un unico motore a ogni lettura"
+              }
+            },
+            "4": {
+              "dimension": "Data product su standard aperti (Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2)",
+              "them": {
+                "label": "Modello proprietario Fabric/Purview"
+              },
+              "us": {
+                "label": "Export/import ZIP convalidato con gli schemi"
+              }
+            },
+            "5": {
+              "dimension": "Integrazione nativa con Entra ID / Active Directory e Power BI",
+              "them": {
+                "label": "Ecosistema Microsoft nativo"
+              },
+              "us": {
+                "label": "Sincronizzazione Entra ID + Power BI via TLS"
+              }
+            },
+            "6": {
+              "dimension": "Sovranità self-hosted (on-premise, VPC Azure, Kubernetes, OpenShift, offline)",
+              "them": {
+                "label": "Solo SaaS nel cloud Microsoft"
+              },
+              "us": {
+                "label": "Tutto lo stack su Docker, K8s e OpenShift"
+              }
+            },
+            "7": {
+              "dimension": "Accesso AI via MCP con token personale (Claude, ChatGPT, Copilot) e maschere attive",
+              "them": {
+                "label": "Limitato a Copilot / Fabric"
+              },
+              "us": {
+                "label": "13 strumenti MCP · bearer token personale"
+              }
+            }
+          }
+        },
+        "tradeoffs": {
+          "title": "Punti di forza e limiti, da entrambe le parti",
+          "lede": "Chiariamo cosa resta in Microsoft 365 e cosa passa a un livello di data governance sovrana.",
+          "themPros": {
+            "heading": "Dove Microsoft Purview / Fabric eccelle",
+            "items": {
+              "0": "Microsoft 365 Purview Security e Compliance (etichette di riservatezza in Office/SharePoint, DLP per email, rischio insider, eDiscovery) non è interessato dalla chiusura di Data Governance e resta il riferimento per chi lavora con M365.",
+              "1": "Integrazione profonda con un unico fornitore, se la tua organizzazione ha già deciso di portare calcolo, storage e BI in Microsoft Fabric OneLake.",
+              "2": "La consueta fatturazione con Microsoft Enterprise Agreement per ambienti cloud interamente Microsoft."
+            }
+          },
+          "themCons": {
+            "heading": "Dove Purview Data Governance / Fabric mostra i suoi limiti",
+            "items": {
+              "0": "Microsoft Purview Data Governance (Unified Catalog e Data Map) chiude il 12 novembre 2027; i nuovi account sono bloccati da novembre 2026 e non esiste uno strumento di migrazione automatica.",
+              "1": "Passare a Fabric significa lock-in in un SaaS cloud e una copertura parziale per SQL Server ibrido e on-premise, PostgreSQL, Salesforce, dbt, Databricks o patrimoni dati fuori da Azure.",
+              "2": "Modello di metadati proprietario, senza applicazione nativa a runtime di Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 e senza installazione self-hosted o air-gapped."
+            }
+          },
+          "usPros": {
+            "heading": "Dove Classifyre eccelle",
+            "items": {
+              "0": "100% open source, Apache-2.0, self-hosted su Docker, Kubernetes o OpenShift (anche nel tuo VPC Azure o in un data center on-premise): nessun rischio che un fornitore lo dismetta.",
+              "1": "Sincronizzazione nativa dei gruppi Microsoft Entra ID / Active Directory, predicate pushdown su SQL Server, SQL live su Dynamics 365 e connessioni TLS personali per Power BI ed Excel, senza bisogno di Fabric.",
+              "2": "42 tipi di dati personali integrati (10 giurisdizioni), 5 modalità di mascheramento compatibili con i join, colonne Restricted bloccate del tutto, consenso a tempo degli owner, v2 in parallelo e certificazione che si verifica da sola, sia per Live SQL sia per le tabelle Gold dbt/Databricks.",
+              "3": "Export e import Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 senza perdite e 13 strumenti MCP con token personale per Claude, ChatGPT, Copilot e Cursor."
+            }
+          },
+          "usCons": {
+            "heading": "I limiti di Classifyre, detti chiaramente",
+            "items": {
+              "0": "Non sostituisce Microsoft 365 Purview per il DLP delle email di Outlook, le etichette di riservatezza dei documenti SharePoint, il DLP degli endpoint o l’eDiscovery legale.",
+              "1": "È pensato per query interattive da BI, SQL e AI (Live SQL fino a 1 milione di righe per tabella), non per ETL batch da molti terabyte: lascia le pipeline batch pesanti in SQL Server, dbt, Databricks o Spark e collega le tabelle Gold come data product esterni.",
+              "2": "Governa le letture che passano da Classifyre: in produzione l’IT deve quindi revocare agli analisti le credenziali condivise per l’accesso diretto ai database."
+            }
+          }
+        },
+        "chooseWhen": {
+          "title": "Come decidere dopo la chiusura di Purview Data Governance",
+          "them": {
+            "heading": "Passa a Microsoft Fabric (e tieni M365 Purview) se…",
+            "items": {
+              "0": "Stai già portando il 100% dei dati analitici, delle pipeline e della BI in Microsoft Fabric OneLake.",
+              "1": "La tua esigenza principale è il DLP di documenti ed email in Microsoft 365 e l’etichettatura di riservatezza in SharePoint (che non cambia e resta in M365 Purview).",
+              "2": "Un SaaS multi-tenant nel cloud Microsoft soddisfa i tuoi requisiti di residenza dei dati, budget e sovranità."
+            }
+          },
+          "us": {
+            "heading": "Scegli Classifyre come via d’uscita da Purview se…",
+            "items": {
+              "0": "Usi SQL Server ibrido, PostgreSQL, CRM (Dynamics 365, Salesforce, HubSpot), dbt/Databricks o ERP locali e vuoi la governance di Power BI e AI senza migrare a Fabric.",
+              "1": "Ti servono davvero mascheramento dei dati personali in fase di query, filtri di riga che in caso di errore bloccano l’accesso e audit log, non solo un catalogo di metadati passivo.",
+              "2": "Vuoi un software 100% open source, Apache-2.0, sulla tua infrastruttura, con data contract aperti Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2 che nessun fornitore cloud può dismettere."
+            }
+          }
+        },
+        "rows": {
+          "0": {
+            "aspect": "Ciclo di vita del prodotto e rischio di dismissione",
+            "them": "Purview Data Governance (Unified Catalog e Data Map) chiude il 12 nov. 2027; nuovi account bloccati da nov. 2026; nessuna migrazione automatica",
+            "us": "100% open source, Apache-2.0; self-hosted sulla tua infrastruttura, con piena portabilità Bitol ODPS/ODCS"
+          },
+          "1": {
+            "aspect": "Sicurezza e DLP di Microsoft 365",
+            "them": "Suite M365 Purview separata (non interessata dalla chiusura di Data Governance)",
+            "us": "Non viene sostituita: Classifyre affianca M365 Purview senza sovrapporsi, per la governance di dati strutturati, lakehouse, BI e AI"
+          },
+          "2": {
+            "aspect": "Integrazione con lo stack Microsoft",
+            "them": "Integrazione profonda con Azure e con il SaaS Microsoft Fabric",
+            "us": "Sincronizzazione nativa dei gruppi Entra ID / AD, pushdown su SQL Server, SQL live su Dynamics 365, Azure Blob/ADLS, gateway TLS per Power BI ed Excel"
+          },
+          "3": {
+            "aspect": "Sorgenti ibride e non Microsoft",
+            "them": "Copertura parziale fuori da Fabric; tutto ruota intorno al consolidamento in OneLake",
+            "us": "41 connettori integrati + SDK Python per connettori personalizzati (42 tipi di sorgente): Postgres, MySQL, Oracle/ODBC, dbt/Databricks, Iceberg, Delta, Salesforce, HubSpot, ERP locali"
+          },
+          "4": {
+            "aspect": "Mascheramento in fase di query e filtri di riga",
+            "them": "Metadati di catalogo; l’applicazione dipende da Fabric o dalle policy del database sottostante",
+            "us": "Regole applicate a runtime da un unico motore: 5 modalità di mascheramento compatibili con i join, campi Restricted bloccati del tutto e filtri di riga per gruppo che in caso di errore bloccano l’accesso"
+          },
+          "5": {
+            "aspect": "Standard aperti per i data product",
+            "them": "Schema di metadati proprietario Purview / Fabric",
+            "us": "Export ZIP e import in simulazione nativi, Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0"
+          },
+          "6": {
+            "aspect": "Assistenti AI (MCP) e audit",
+            "them": "Governance limitata a Microsoft Copilot / Fabric",
+            "us": "13 strumenti MCP con token personale (Claude, ChatGPT, Copilot, Cursor), contesto AI ODPS v1.1 e un unico log delle letture SQL/MCP per persona"
+          }
+        },
+        "note": "L’annuncio di Microsoft sulla dismissione di Purview Data Governance riguarda Unified Catalog e Data Map (con effetto dal 12 novembre 2027); i prodotti Microsoft 365 Purview Security e Compliance non sono interessati. Verifica la roadmap attuale su Microsoft Learn. Per correzioni scrivi a contact@classifyre.com.",
+        "sources": {
+          "0": {
+            "label": "Microsoft Learn: FAQ sulla dismissione di Purview Data Governance (12 nov. 2026)"
+          },
+          "1": {
+            "label": "Linux Foundation / Bitol: ODPS v1.1.0 e ODCS v3.2.0"
+          },
+          "2": {
+            "label": "Classifyre: panoramica dei data product su standard aperti"
+          },
+          "3": {
+            "label": "Classifyre: documentazione su Entra ID, SQL Server e Power BI"
+          }
+        }
+      },
+      "notDo": {
+        "title": "Cosa Classifyre non sostituisce nel tuo stack Microsoft",
+        "body": "Classifyre sostituisce Purview Data Governance (Unified Catalog e Data Map), ormai in chiusura, per database, lakehouse, CRM, Power BI e agenti AI, non Microsoft 365 Purview Security e Compliance. Tieni M365 Purview per il DLP delle email di Outlook, le etichette di riservatezza dei documenti SharePoint, il DLP degli endpoint e l’eDiscovery legale, e usa Classifyre per SQL su più sorgenti, mascheramento, data product e MCP."
+      },
+      "faq": {
+        "0": {
+          "q": "Microsoft Purview chiude del tutto?",
+          "a": "No. Chiude solo Microsoft Purview Data Governance (Unified Catalog e Data Map): il supporto termina il 12 novembre 2027 e i nuovi account sono bloccati da novembre 2026. Microsoft 365 Purview Security e Compliance (Information Protection, DLP, eDiscovery, Insider Risk) non è interessato e continua separatamente."
+        },
+        "1": {
+          "q": "Possiamo lasciare Purview Data Governance senza spostare i dati in Microsoft Fabric?",
+          "a": "Sì. Classifyre si collega ai database SQL Server on-premise o su Azure, a PostgreSQL, Dynamics 365, allo storage di Azure, alle tabelle Gold dbt/Databricks e ai sistemi non Microsoft lì dove si trovano, senza copiare dati in Fabric OneLake. I gruppi di Entra ID si sincronizzano direttamente e Power BI ed Excel si collegano con credenziali TLS personali."
+        },
+        "2": {
+          "q": "Possiamo usare Classifyre nel nostro tenant Azure o nel nostro data center on-premise?",
+          "a": "Sì. Classifyre è 100% Apache-2.0 ed è disponibile come immagine Docker, per una valutazione in un giorno, e come chart Helm per Kubernetes (compreso AKS) e OpenShift. Ogni scansione, maschera, data product e audit log resta nell’infrastruttura che controlli tu."
+        },
+        "3": {
+          "q": "Come ci protegge Classifyre da un’altra dismissione in futuro?",
+          "a": "In due modi: l’intera piattaforma è 100% open source, Apache-2.0 (nessuna dipendenza da un SaaS chiuso), e ogni data product e ogni data contract di un output port si esporta come pacchetto YAML Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0, convalidato con gli schemi ufficiali."
+        }
+      }
+    },
+    "immuta-alternative": {
+      "name": "Classifyre vs Immuta",
+      "metaTitle": "Classifyre vs Immuta: confronto open source onesto (2026)",
+      "metaDescription": "Confronto tecnico e obiettivo tra Classifyre e Immuta: pushdown delle policy o governance delle query su più sorgenti, open source o licenza commerciale, punti di forza, limiti e quando scegliere l’uno o l’altro.",
+      "keywords": {
+        "0": "alternativa a Immuta",
+        "1": "Classifyre vs Immuta",
+        "2": "alternativa open source a Immuta",
+        "3": "concorrenti di Immuta",
+        "4": "governance degli accessi ai dati open source",
+        "5": "mascheramento dinamico dei dati open source",
+        "6": "data governance self-hosted"
+      },
+      "h1": "Classifyre vs Immuta: un confronto tecnico onesto",
+      "lede": "Immuta è una piattaforma commerciale affermata, nata per portare le policy di accesso in modo nativo dentro data warehouse cloud come Snowflake e Databricks. Classifyre è una piattaforma di governance self-hosted, 100% open source (Apache-2.0), che riunisce in un unico livello database on-premise, lakehouse (Iceberg, Delta, Parquet), file e strumenti di BI. Entrambi risolvono problemi reali di governance, con architetture e compromessi molto diversi.",
+      "demoCaption": "Classifyre classifica le colonne lì dove si trovano e applica a ogni gruppo filtri di riga e maschere a più livelli in modo dinamico.",
+      "mascotAlt": "Panoramica del confronto tra Classifyre e Immuta",
+      "pointsTitle": "Le principali differenze architetturali",
+      "points": {
+        "0": {
+          "title": "Un livello di query su più sorgenti o il pushdown nel data warehouse",
+          "body": "Immuta traduce le policy in regole native dentro le piattaforme cloud supportate (Snowflake, Databricks, Redshift, BigQuery). Classifyre applica filtri di riga e maschere di colonna nel proprio livello di query, su oltre 40 sorgenti eterogenee: PostgreSQL e MySQL on-premise, database ODBC, file Parquet/Iceberg/Delta e data product.",
+          "linkLabel": "Come funzionano le query di Classifyre"
+        },
+        "1": {
+          "title": "Rilevamento flessibile integrato o ricerca limitata alla piattaforma",
+          "body": "Classifyre include pacchetti pronti per dati personali e secret, più rilevatori personalizzati per il business (regex, codice Python, modelli AI zero-shot in locale su CPU e LLM privati), sia per le tabelle strutturate sia per wiki, ticket e file non strutturati. I risultati attivano in automatico le maschere di colonna.",
+          "linkLabel": "Esplora i rilevatori"
+        },
+        "2": {
+          "title": "100% open source, Apache-2.0, o licenza SaaS commerciale",
+          "body": "Ogni funzione di Classifyre è Apache-2.0 e senza costi per utente: SSO, ruoli, filtri di riga, mascheramento dinamico, gateway SQL/BI, data product Live SQL ed esterni (Bitol ODPS v1.1 e ODCS v3.2) e audit log. Immuta richiede un contratto enterprise commerciale.",
+          "linkLabel": "Installazione self-hosted"
+        },
+        "3": {
+          "title": "Gateway BI integrato e data product governati",
+          "body": "Classifyre dà agli analisti connessioni PostgreSQL/ODBC personali e a scadenza per Power BI, Excel e Tableau, più un flusso in parole semplici con cui gli utenti di business richiedono e pubblicano data product governati, live o in Delta.",
+          "linkLabel": "Connessioni SQL e BI"
+        }
+      },
+      "detail": {
+        "title": "Il compromesso di fondo: pushdown nativo nel cloud o un livello self-hosted universale",
+        "paragraphs": {
+          "0": "La scelta tra Immuta e Classifyre dipende da dove si trovano davvero i tuoi dati e da come li interrogano gli utenti. Il punto di forza di Immuta è l’integrazione nativa e profonda con le grandi piattaforme dati cloud: se il 95% dei tuoi dati analitici sta in Snowflake e Databricks e i data scientist eseguono carichi Spark o SQL pesanti direttamente lì, il pushdown nativo delle policy applica le regole senza aggiungere un passaggio alla query.",
+          "1": "Classifyre è pensato per la realtà della maggior parte delle medie e grandi organizzazioni: dati sparsi tra database on-premise (PostgreSQL, MySQL, SQL Server, Oracle), bucket S3/Azure/GCS con tabelle Parquet, Iceberg e Delta, Databricks, documenti e strumenti di collaborazione, spesso con requisiti severi su residenza dei dati, Kubernetes/OpenShift o acquisto di software open source. A tutti questi sistemi Classifyre dà un unico livello di governance coerente, un unico motore di mascheramento e un unico gateway di accesso BI/SQL.",
+          "2": "Nessuno dei due approcci fa miracoli. Classifyre non porta le policy dentro il motore di calcolo di Snowflake o Databricks: chi si collega direttamente a Snowflake o ai notebook Databricks con le proprie credenziali è governato da quelle piattaforme, non da Classifyre. Immuta, d’altra parte, non può unificare con una licenza open source la governance di database on-premise, file Parquet su object storage, wiki non strutturati e ambienti air-gapped."
+        }
+      },
+      "comparison": {
+        "title": "Classifyre vs Immuta: confronto tecnico",
+        "asOf": "In base alla documentazione pubblica dei fornitori a novembre 2026.",
+        "columns": {
+          "aspect": "Funzionalità",
+          "them": "Immuta",
+          "us": "Classifyre"
+        },
+        "architecture": {
+          "title": "Come vengono applicate le regole, dietro le quinte",
+          "lede": "Immuta porta le policy dentro i data warehouse cloud supportati. Classifyre le applica in un livello self-hosted di governance e di query che copre tutto il tuo patrimonio dati.",
+          "them": {
+            "name": "Immuta",
+            "badge": "Pushdown nativo nel cloud · Commerciale",
+            "flow": {
+              "0": {
+                "step": "01 · Definizione delle policy",
+                "detail": "Policy ABAC/RBAC definite centralmente nel SaaS di Immuta o in un control plane gestito in proprio"
+              },
+              "1": {
+                "step": "02 · Traduzione nativa",
+                "detail": "Le policy vengono compilate e portate in Snowflake, Databricks, Redshift o BigQuery"
+              },
+              "2": {
+                "step": "03 · Esecuzione nel data warehouse",
+                "detail": "Gli utenti interrogano direttamente il data warehouse cloud, che applica maschere e filtri tradotti"
+              }
+            },
+            "takeaway": "Ideale quando i carichi di lavoro girano in modo nativo nei data warehouse cloud supportati (Snowflake, Databricks), senza passaggi in più per le query."
+          },
+          "us": {
+            "name": "Classifyre",
+            "badge": "Livello di governance su più sorgenti · Apache-2.0",
+            "flow": {
+              "0": {
+                "step": "01 · Collega e classifica",
+                "detail": "Scansione di oltre 40 database on-premise, lake Iceberg/Delta/Parquet, bucket e sorgenti personalizzate, lì dove si trovano"
+              },
+              "1": {
+                "step": "02 · Regole di gruppo e maschere",
+                "detail": "I gruppi della directory (Entra ID, AD, Okta) determinano filtri di riga, maschere di colonna a più livelli e data product"
+              },
+              "2": {
+                "step": "03 · Utilizzo governato",
+                "detail": "Gli utenti lanciano query da SQL, Power BI, Excel, ODBC, MCP o data product governati, e ogni lettura di tabella via SQL finisce nel log"
+              }
+            },
+            "takeaway": "Ideale se i dati sono sparsi tra sorgenti eterogenee, on-premise e cloud, se servono open source e sovranità, o una governance unica per BI e data product."
+          }
+        },
+        "scorecard": {
+          "title": "Le funzionalità a colpo d’occhio",
+          "lede": "Una visione obiettiva su otto aspetti pratici dell’architettura, compresi quelli in cui Immuta è più forte.",
+          "items": {
+            "0": {
+              "dimension": "Trasparenza open source e nessun vincolo di licenza",
+              "them": {
+                "label": "Codice sorgente chiuso · commerciale"
+              },
+              "us": {
+                "label": "100% Apache-2.0"
+              }
+            },
+            "1": {
+              "dimension": "Pushdown nativo delle policy nel motore di calcolo di Snowflake / Databricks",
+              "them": {
+                "label": "Pushdown nativo"
+              },
+              "us": {
+                "label": "Governa solo l’accesso via Classifyre"
+              }
+            },
+            "2": {
+              "dimension": "Sorgenti eterogenee e on-premise (Postgres, MySQL, ODBC, Iceberg, file)",
+              "them": {
+                "label": "Orientato ai data warehouse cloud"
+              },
+              "us": {
+                "label": "Oltre 40 connettori, più i tuoi"
+              }
+            },
+            "3": {
+              "dimension": "Mascheramento dinamico delle colonne e sicurezza a livello di riga",
+              "them": {
+                "label": "ABAC e mascheramento maturi"
+              },
+              "us": {
+                "label": "5 tipi di maschera + filtri di riga"
+              }
+            },
+            "4": {
+              "dimension": "Rilevatori integrati e personalizzati con AI/ML/regex/Python (tabelle e documenti)",
+              "them": {
+                "label": "Ricerca nelle piattaforme cloud"
+              },
+              "us": {
+                "label": "Dati personali, secret, AI locale e LLM"
+              }
+            },
+            "5": {
+              "dimension": "Gateway governato per Power BI, Excel e ODBC (nessuna password condivisa)",
+              "them": {
+                "label": "Tramite il data warehouse sottostante"
+              },
+              "us": {
+                "label": "Endpoint TLS personale a scadenza"
+              }
+            },
+            "6": {
+              "dimension": "Proposte che partono dal disegno e data product governati (ODPS v1.1 + ODCS v3.2)",
+              "them": {
+                "label": "Marketplace dei dati / flussi di accesso"
+              },
+              "us": {
+                "label": "Proposte + data product con regole applicate"
+              }
+            },
+            "7": {
+              "dimension": "Self-hosting air-gapped, on-premise e su OpenShift / Kubernetes",
+              "them": {
+                "label": "SaaS prima di tutto, self-managed per aziende"
+              },
+              "us": {
+                "label": "Docker, K8s e OpenShift offline"
+              }
+            }
+          }
+        },
+        "tradeoffs": {
+          "title": "Punti di forza e limiti, da entrambe le parti",
+          "lede": "Per una vera scelta architetturale bisogna vedere sia cosa fa bene ogni piattaforma, sia dove sono i suoi limiti.",
+          "themPros": {
+            "heading": "Dove Immuta eccelle",
+            "items": {
+              "0": "Pushdown nativo e profondo delle policy in Snowflake, Databricks, Redshift, Starburst e BigQuery: le regole valgono anche per i notebook e le query lanciati direttamente nel data warehouse.",
+              "1": "Anni di esperienza con policy ABAC in grandi aziende, controlli di accesso basati sullo scopo e installazioni su larga scala nelle piattaforme dati cloud.",
+              "2": "L’opzione SaaS gestita toglie il peso dell’infrastruttura ai team che usano già solo piattaforme dati cloud statunitensi."
+            }
+          },
+          "themCons": {
+            "heading": "Dove Immuta mostra i suoi limiti",
+            "items": {
+              "0": "Licenza proprietaria e codice sorgente chiuso, con costi commerciali significativi e dipendenza dal fornitore.",
+              "1": "Ottimizzato soprattutto per le grandi piattaforme dati cloud; meno adatto a database on-premise eterogenei, file Parquet/Iceberg grezzi nei bucket, wiki o reti air-gapped.",
+              "2": "Non offre un gateway SQL/BI unico per più sorgenti, né una pipeline di rilevatori personalizzati con AI locale su CPU o Python che valga sia per i dati strutturati sia per quelli non strutturati."
+            }
+          },
+          "usPros": {
+            "heading": "Dove Classifyre eccelle",
+            "items": {
+              "0": "100% open source con licenza Apache-2.0: codice interamente verificabile, nessuna licenza per utente e nessuna funzione riservata a piani Enterprise.",
+              "1": "Riunisce oltre 40 sorgenti eterogenee (database on-premise, Iceberg, Delta, Parquet, Databricks, S3/Azure/GCS, wiki, sorgenti personalizzate) in un unico livello di mascheramento, filtri di riga e audit.",
+              "2": "Unisce pacchetti integrati per dati personali e secret, rilevatori personalizzati per il business (regex, Python, estrazione AI locale su CPU, LLM privati), connessioni personali Power BI/Excel/ODBC e richieste di data product in parole semplici.",
+              "3": "Gira ovunque: Docker, Kubernetes, OpenShift, on-premise air-gapped o nel tuo cloud, con piena sovranità sui dati."
+            }
+          },
+          "usCons": {
+            "heading": "I limiti di Classifyre, detti chiaramente",
+            "items": {
+              "0": "Non porta le policy di mascheramento dentro il motore di calcolo di Snowflake o Databricks; le query dirette che non passano da Classifyre seguono i permessi della piattaforma sottostante.",
+              "1": "Le query SQL su più sorgenti girano nei worker di Classifyre (DuckDB), che gestiscono bene decine di milioni di righe ma non sostituiscono Spark o Snowflake per l’ETL su scala di petabyte.",
+              "2": "È un progetto più giovane, con un ecosistema di partner più piccolo rispetto a un fornitore commerciale attivo da dieci anni."
+            }
+          }
+        },
+        "chooseWhen": {
+          "title": "Come scegliere tra Immuta e Classifyre",
+          "them": {
+            "heading": "Scegli Immuta se…",
+            "items": {
+              "0": "Quasi tutti i tuoi dati analitici sono già in Snowflake, Databricks o BigQuery.",
+              "1": "Gli utenti devono eseguire notebook pesanti o carichi di lavoro del data warehouse direttamente in quelle piattaforme, con un pushdown centralizzato delle policy.",
+              "2": "Preferisci un fornitore SaaS commerciale con partnership cloud consolidate a un software open source self-hosted."
+            }
+          },
+          "us": {
+            "heading": "Scegli Classifyre se…",
+            "items": {
+              "0": "I tuoi dati sono sparsi tra database on-premise, lake Iceberg/Delta/Parquet, object storage e strumenti SaaS, non in un solo data warehouse cloud.",
+              "1": "Ti serve un software 100% open source (Apache-2.0), senza costi per utente, o una sovranità dei dati rigorosa su Kubernetes/OpenShift o server air-gapped.",
+              "2": "Vuoi in un’unica piattaforma self-hosted ricerca dei dati sensibili, rilevatori personalizzati per il business, mascheramento a più livelli, accesso personale da Power BI/Excel/ODBC e data product governati (Live SQL + dbt/Databricks)."
+            }
+          }
+        },
+        "rows": {
+          "0": {
+            "aspect": "Licenza",
+            "them": "Commerciale, proprietaria",
+            "us": "Open source, Apache-2.0 (tutte le funzioni incluse)"
+          },
+          "1": {
+            "aspect": "Modello di installazione",
+            "them": "SaaS di Immuta o self-managed con licenza commerciale",
+            "us": "Self-hosted su Docker, Kubernetes e OpenShift: on-premise, cloud privato o AWS/Azure/GCP; funziona anche offline"
+          },
+          "2": {
+            "aspect": "Come vengono applicate le regole",
+            "them": "Pushdown nativo delle policy in Snowflake, Databricks, Redshift, BigQuery, Starburst",
+            "us": "In fase di query, dentro Classifyre, su database, Iceberg, Delta, Parquet, ODBC e data product"
+          },
+          "3": {
+            "aspect": "Sorgenti supportate",
+            "them": "I principali data warehouse e lakehouse cloud",
+            "us": "Oltre 40 sorgenti strutturate e non strutturate (PostgreSQL, MySQL, Databricks, ODBC, Iceberg, Delta, S3/Azure/GCS, wiki, ticket) + plugin personalizzati"
+          },
+          "4": {
+            "aspect": "Rilevamento di dati sensibili e specifici",
+            "them": "Ricerca dei dati sensibili nelle piattaforme cloud collegate",
+            "us": "Pacchetti integrati per dati personali e secret + regex e Python personalizzati, estrazione AI locale su CPU, classificatori di testo e immagini e LLM privati"
+          },
+          "5": {
+            "aspect": "Mascheramento e sicurezza delle righe",
+            "them": "Mascheramento dinamico, differential privacy, filtri di riga ABAC",
+            "us": "5 tipi di maschera di colonna (contenuto rimosso, ultime quattro, hash deterministico, vuoto, nascosto) + filtri di riga per gruppo che in caso di errore bloccano l’accesso"
+          },
+          "6": {
+            "aspect": "Accesso BI e SQL",
+            "them": "Gli strumenti di BI si collegano al data warehouse cloud sottostante",
+            "us": "Gateway TLS PostgreSQL/ODBC integrato, con connessioni personali a scadenza per Power BI, Excel, Tableau e agenti MCP"
+          },
+          "7": {
+            "aspect": "Data product e condivisione",
+            "them": "Marketplace dei dati con flussi di accesso sulle piattaforme collegate",
+            "us": "Proposte che partono dal disegno, approvazione a tempo degli owner e data product live ed esterni, con maschere minime che nessuno può allentare"
+          },
+          "8": {
+            "aspect": "Licenza e costi",
+            "them": "Abbonamento enterprise commerciale",
+            "us": "100% Apache-2.0, nessuna licenza per utente e nessuna funzione bloccata; self-hosted dal tuo team o dal tuo system integrator, con il supporto della community su GitHub"
+          }
+        },
+        "note": "Le funzionalità dei fornitori cambiano spesso: verifica le specifiche attuali di Immuta nella documentazione ufficiale. Per correzioni scrivi a contact@classifyre.com.",
+        "sources": {
+          "0": {
+            "label": "Immuta: opzioni di installazione"
+          },
+          "1": {
+            "label": "Immuta: piattaforme dati supportate"
+          },
+          "2": {
+            "label": "Classifyre: SQL, mascheramento e data product"
+          },
+          "3": {
+            "label": "Classifyre: guida ai rilevatori"
+          }
+        }
+      },
+      "notDo": {
+        "title": "Cosa Classifyre non fa, e come in produzione si impedisce di aggirarlo",
+        "body": "Classifyre non riscrive le policy di mascheramento dentro i motori di calcolo di Snowflake, Redshift o Databricks, né ce le porta. In produzione, per evitare che qualcuno aggiri le regole nelle letture analitiche, le organizzazioni revocano agli analisti le credenziali dirette ai database e limitano l’accesso di rete alle sorgenti al service principal di Classifyre: così Power BI, Excel, SQL e gli agenti MCP passano solo dal gateway TLS di Classifyre."
+      },
+      "faq": {
+        "0": {
+          "q": "Classifyre può sostituire Immuta se usiamo PostgreSQL on-premise, Iceberg e Power BI?",
+          "a": "Sì, è proprio il punto di forza di Classifyre. Si collega direttamente ai database on-premise, allo storage Iceberg/Delta/Parquet e alla tua directory (Entra ID / AD / Okta), applica filtri di riga e mascheramento delle colonne a più livelli lì dove si trovano i dati e serve Power BI ed Excel con connessioni personali a scadenza, senza costi di licenza commerciale."
+        },
+        "1": {
+          "q": "E se usiamo già molto i notebook di Snowflake o Databricks?",
+          "a": "Se l’esigenza principale è applicare le policy direttamente nei worksheet di Snowflake o nei notebook Spark di Databricks, il pushdown nativo di Immuta è fatto apposta. Classifyre è più adatto se ti serve una governance open source per sorgenti eterogenee, dati on-premise, rilevatori personalizzati e accesso governato a BI e data product."
+        },
+        "2": {
+          "q": "Possiamo migrare le policy esistenti da Immuta?",
+          "a": "Non con un convertitore automatico in un clic. In pratica si inizia con una scansione delle sorgenti con i rilevatori integrati e i rilevatori personalizzati di Classifyre (che di default mascherano le colonne sensibili), poi si mappano i gruppi della directory e si configurano filtri di riga e autorizzazioni a leggere in chiaro. Il nostro team può aiutarti a mappare l’architettura, con accordi individuali."
+        },
+        "3": {
+          "q": "Come cambia il costo totale con più di 500 utenti?",
+          "a": "La piattaforma Classifyre è 100% open source, Apache-2.0, e senza licenze per utente. I tuoi costi sono l’infrastruttura su cui gira e il tempo che il tuo team o il tuo system integrator dedica alla gestione. Immuta ha una licenza commerciale, in base alla piattaforma e alle dimensioni."
+        }
+      }
+    },
+    "unity-catalog-alternative": {
+      "name": "Classifyre vs Unity Catalog",
+      "metaTitle": "Classifyre vs Unity Catalog: confronto onesto sulla governance (2026)",
+      "metaDescription": "Confronto tecnico e obiettivo tra Classifyre e Databricks Unity Catalog: governance del lakehouse nativa di Databricks o data governance sovrana per database, Iceberg, Delta e strumenti di BI.",
+      "keywords": {
+        "0": "alternativa a Unity Catalog",
+        "1": "Classifyre vs Unity Catalog",
+        "2": "alternativa open source a Unity Catalog",
+        "3": "data governance oltre Databricks",
+        "4": "governance del lakehouse open source",
+        "5": "governance Iceberg e Delta",
+        "6": "mascheramento delle colonne su più sorgenti"
+      },
+      "h1": "Classifyre vs Unity Catalog: governance dentro Databricks o di tutti i tuoi dati",
+      "lede": "Databricks Unity Catalog è il livello di governance naturale e profondamente integrato per i team che lavorano nel lakehouse Databricks. Classifyre è una piattaforma di governance open source (Apache-2.0), indipendente dal fornitore, che governa tutto ciò che sta intorno e accanto a Databricks: database on-premise, Iceberg, Delta, Parquet, cloud storage, wiki e strumenti di BI, da un unico control plane self-hosted.",
+      "demoCaption": "Una tabella Delta di Databricks unita live con un database PostgreSQL on-premise, con le stesse maschere per gruppo.",
+      "mascotAlt": "Panoramica del confronto tra Classifyre e Unity Catalog",
+      "pointsTitle": "Dove le due piattaforme si distinguono",
+      "points": {
+        "0": {
+          "title": "Governance di tutto il patrimonio dati o centrata su Databricks",
+          "body": "Unity Catalog eccelle dentro Databricks (e nei motori che adottano le sue API di catalogo). Classifyre governa oltre 40 tipi di sorgente (database relazionali, sistemi ODBC, cataloghi Iceberg REST, bucket Parquet/Delta grezzi, tabelle Delta di Databricks e piattaforme di collaborazione) con un unico insieme di regole di gruppo e di audit log.",
+          "linkLabel": "Documentazione su lakehouse e più sorgenti"
+        },
+        "1": {
+          "title": "Mascheramento guidato dalla classificazione o UDF SQL per ogni colonna",
+          "body": "In Classifyre le maschere di colonna (contenuto rimosso, ultime quattro, hash deterministico, vuoto, nascosto) seguono in automatico le classificazioni rilevate, oppure si modificano in una finestra. Non devi mantenere funzioni SQL di mascheramento scritte a mano per decine di tabelle.",
+          "linkLabel": "Come funziona il mascheramento"
+        },
+        "2": {
+          "title": "100% open source o piattaforma commerciale con una parte open source",
+          "body": "Databricks ha reso open source un server Unity Catalog sotto LF AI & Data, mentre le funzionalità enterprise complete (interfaccia gestita, classificazione automatica, lineage, tabelle di sistema per l’audit, governance del calcolo serverless) stanno nella versione commerciale di Databricks. Classifyre offre ogni funzione di governance con licenza Apache-2.0.",
+          "linkLabel": "Installazione open source"
+        },
+        "3": {
+          "title": "Complementari: non devi per forza scegliere",
+          "body": "Classifyre legge le tabelle Delta di Databricks tramite l’accesso esterno ai dati di Unity Catalog ed esegue la scansione dei cataloghi Iceberg REST. Puoi quindi tenere Unity Catalog per i notebook Databricks e usare Classifyre per la BI su più sorgenti, il mascheramento e i sistemi fuori da Databricks.",
+          "linkLabel": "Documentazione sull’integrazione con Databricks"
+        }
+      },
+      "detail": {
+        "title": "Un solo lakehouse al meglio o una governance indipendente dal fornitore",
+        "paragraphs": {
+          "0": "Unity Catalog è davvero eccellente quando l’intera piattaforma dati gira su Databricks. Governa in modo nativo tabelle Delta, notebook Spark e Python, modelli MLflow, volumi e SQL warehouse, senza latenza aggiuntiva, con un lineage automatico ricco e Delta Sharing integrato direttamente nel workspace cloud.",
+          "1": "I problemi nascono quando i dati di un’organizzazione non stanno solo in Databricks, cioè per quasi tutte le aziende e gli enti pubblici in Europa e Nord America. Database operativi PostgreSQL, MySQL, Oracle e SQL Server, tabelle Iceberg su S3 o MinIO on-premise, condivisioni di rete dei reparti, wiki Confluence e utenti Excel/Power BI sono tutti fuori dal motore di calcolo di Databricks.",
+          "2": "Classifyre risolve questo problema più ampio senza chiederti di migrare tutto in un unico cloud commerciale. Si collega a database, bucket, cataloghi Iceberg e tabelle Delta di Databricks lì dove si trovano, classifica in automatico i dati sensibili e quelli specifici del tuo business, applica filtri di riga e maschere di colonna per gruppo in SQL su più sorgenti e negli strumenti di BI, e permette ai team di proporre e pubblicare data product versionati (Live SQL o tabelle Gold dbt/Databricks). Il tutto sulla tua infrastruttura Docker, Kubernetes o OpenShift."
+        }
+      },
+      "comparison": {
+        "title": "Classifyre vs Unity Catalog: confronto tecnico",
+        "asOf": "In base alla documentazione pubblica di Databricks e di LF AI & Data Unity Catalog a novembre 2026.",
+        "columns": {
+          "aspect": "Funzionalità",
+          "them": "Unity Catalog (Databricks)",
+          "us": "Classifyre"
+        },
+        "architecture": {
+          "title": "Dove si colloca ogni livello di governance nel tuo stack",
+          "lede": "Unity Catalog è il metastore e il motore di sicurezza nativo di Databricks. Classifyre è un livello di governance indipendente e self-hosted che copre database, lakehouse e strumenti di BI.",
+          "them": {
+            "name": "Unity Catalog",
+            "badge": "Metastore nativo di Databricks · Cloud + server OSS",
+            "flow": {
+              "0": {
+                "step": "01 · Metastore e catalogo",
+                "detail": "Cataloghi, schemi, tabelle, volumi e modelli AI/ML registrati in Unity Catalog"
+              },
+              "1": {
+                "step": "02 · Funzioni SQL e ABAC",
+                "detail": "Autorizzazioni, funzioni SQL per i filtri di riga, UDF per le maschere di colonna o policy basate su tag, definite per catalogo"
+              },
+              "2": {
+                "step": "03 · Motore di calcolo Databricks",
+                "detail": "Regole applicate in modo nativo in cluster Spark, notebook Databricks, SQL Warehouse e Delta Sharing"
+              }
+            },
+            "takeaway": "Ideale se dati, pipeline, notebook e carichi ML stanno soprattutto nel lakehouse Databricks."
+          },
+          "us": {
+            "name": "Classifyre",
+            "badge": "Livello di governance indipendente dal fornitore · Apache-2.0",
+            "flow": {
+              "0": {
+                "step": "01 · Oltre 40 sorgenti, più le tue",
+                "detail": "Collega Postgres, MySQL, ODBC, Iceberg, Databricks Delta, bucket Parquet, wiki e sistemi proprietari lì dove si trovano"
+              },
+              "1": {
+                "step": "02 · Rilevatori e regole di gruppo",
+                "detail": "La classificazione automatica di dati personali e secret, e quella personalizzata con AI/regex, attiva 5 modalità di mascheramento e filtri di riga che in caso di errore bloccano l’accesso"
+              },
+              "2": {
+                "step": "03 · SQL, BI e condivisioni governate",
+                "detail": "Connessioni personali Power BI, Excel, ODBC e SQL, più data product governati, Live SQL ed esterni (ODPS v1.1)"
+              }
+            },
+            "takeaway": "Ideale se il tuo patrimonio dati va oltre Databricks, se ti serve sovranità on-premise / OpenShift / Kubernetes o una governance interamente open source."
+          }
+        },
+        "scorecard": {
+          "title": "Le funzionalità a colpo d’occhio",
+          "lede": "Un’analisi onesta: dove vince Unity Catalog e dove Classifyre è la scelta più adatta.",
+          "items": {
+            "0": {
+              "dimension": "Governance nativa di notebook Databricks, ETL Spark e modelli ML",
+              "them": {
+                "label": "Profondamente integrata"
+              },
+              "us": {
+                "label": "Fuori dall’ambito di Classifyre"
+              }
+            },
+            "1": {
+              "dimension": "Governance di più sistemi (database on-premise, ODBC, Iceberg, file, SaaS)",
+              "them": {
+                "label": "Tramite Lakehouse Federation"
+              },
+              "us": {
+                "label": "Oltre 40 connettori, più i tuoi"
+              }
+            },
+            "2": {
+              "dimension": "Open source completo (interfaccia, mascheramento, SSO, audit, lineage)",
+              "them": {
+                "label": "Il server OSS è solo una parte"
+              },
+              "us": {
+                "label": "100% Apache-2.0"
+              }
+            },
+            "3": {
+              "dimension": "Mascheramento delle colonne senza codice (contenuto rimosso, ultime 4, hash, vuoto, nascosto)",
+              "them": {
+                "label": "UDF SQL / ABAC con tag"
+              },
+              "us": {
+                "label": "Dall’interfaccia, in base alla classificazione"
+              }
+            },
+            "4": {
+              "dimension": "Rilevatori integrati e personalizzati con AI/ML/regex/Python (tabelle e documenti)",
+              "them": {
+                "label": "Classificazione delle tabelle Databricks"
+              },
+              "us": {
+                "label": "Dati personali, secret, AI locale e LLM"
+              }
+            },
+            "5": {
+              "dimension": "Accesso da Power BI, Excel e ODBC senza costi di data warehouse cloud",
+              "them": {
+                "label": "Tramite Databricks SQL Warehouse"
+              },
+              "us": {
+                "label": "Gateway Postgres TLS integrato"
+              }
+            },
+            "6": {
+              "dimension": "Proposte che partono dal disegno e data product governati",
+              "them": {
+                "label": "Richieste di accesso e Delta Sharing"
+              },
+              "us": {
+                "label": "Richieste e condivisioni in parole semplici"
+              }
+            },
+            "7": {
+              "dimension": "Self-hosting on-premise, air-gapped e su Kubernetes / OpenShift",
+              "them": {
+                "label": "Interfaccia e funzioni complete solo nel cloud"
+              },
+              "us": {
+                "label": "Stack completo su K8s e OpenShift"
+              }
+            }
+          }
+        },
+        "tradeoffs": {
+          "title": "Punti di forza e limiti, da entrambe le parti",
+          "lede": "Conoscere i limiti di entrambe le piattaforme evita di dover rifare tutto più avanti, a caro prezzo.",
+          "themPros": {
+            "heading": "Dove Unity Catalog eccelle",
+            "items": {
+              "0": "Governance integrata e senza passaggi aggiuntivi in job Spark, notebook Python/SQL e SQL Warehouse di Databricks e nei modelli Mosaic AI / MLflow.",
+              "1": "Esecuzione nativa su scala di petabyte, con Delta Sharing integrato e lineage automatico a livello di colonna in tutte le pipeline Databricks.",
+              "2": "Il server open source di Unity Catalog (LF AI & Data) offre API aperte per far dialogare motori lakehouse diversi."
+            }
+          },
+          "themCons": {
+            "heading": "Dove Unity Catalog mostra i suoi limiti",
+            "items": {
+              "0": "La governance completa (interfaccia gestita, classificazione automatica, tabelle di sistema per l’audit, lineage dettagliato) richiede il cloud commerciale di Databricks: il solo server OSS non basta.",
+              "1": "La sua architettura è legata all’ecosistema Databricks: governare database on-premise, file fuori da Databricks, wiki o ambienti air-gapped comporta complicazioni e costi cloud.",
+              "2": "Per mascherare colonne e filtrare righe in genere bisogna scrivere e gestire UDF SQL o tag ABAC specifici di Databricks."
+            }
+          },
+          "usPros": {
+            "heading": "Dove Classifyre eccelle",
+            "items": {
+              "0": "Indipendente dal fornitore e 100% open source, Apache-2.0: interfaccia completa, SSO, ruoli, mascheramento, gateway SQL/BI, data product (ODPS v1.1 + ODCS v3.2) e audit log inclusi, senza lock-in commerciale.",
+              "1": "Governa da un unico posto oltre 40 sorgenti eterogenee: PostgreSQL/MySQL/ODBC on-premise, Iceberg, Delta, Parquet, Databricks, bucket cloud, wiki e documenti non strutturati.",
+              "2": "I pacchetti integrati per dati personali e secret e i rilevatori personalizzati per il business (regex, Python, estrazione AI locale su CPU, LLM privati) attivano in automatico il mascheramento delle colonne a più livelli.",
+              "3": "Self-hosted su Docker, Kubernetes o OpenShift, anche in ambienti sovrani completamente offline, in Europa o in Nord America."
+            }
+          },
+          "usCons": {
+            "heading": "I limiti di Classifyre, detti chiaramente",
+            "items": {
+              "0": "Non governa notebook Databricks, cluster ETL Spark o registri di modelli MLflow che girano direttamente nel motore di calcolo di Databricks.",
+              "1": "Legge le tabelle Delta di Databricks tramite l’accesso esterno ai dati di Unity Catalog (solo tabelle, non le viste SQL di Databricks).",
+              "2": "Non sostituisce un motore Spark distribuito su scala di petabyte per le trasformazioni pesanti di data engineering."
+            }
+          }
+        },
+        "chooseWhen": {
+          "title": "Come scegliere tra Unity Catalog e Classifyre",
+          "them": {
+            "heading": "Scegli Unity Catalog se…",
+            "items": {
+              "0": "La tua organizzazione ha adottato Databricks come piattaforma cloud principale per dati e AI.",
+              "1": "Ti serve una governance nativa di notebook Spark, modelli ML e pipeline Databricks su scala di petabyte.",
+              "2": "Il cloud di Databricks è compatibile con il tuo budget e con le tue regole sulla residenza dei dati."
+            }
+          },
+          "us": {
+            "heading": "Scegli Classifyre se…",
+            "items": {
+              "0": "I tuoi dati sono sparsi tra database on-premise, storage Iceberg/Delta/Parquet, strumenti SaaS ed eventualmente anche Databricks.",
+              "1": "Vuoi una piattaforma di governance self-hosted e 100% open source su Kubernetes, OpenShift o hardware on-premise, senza vincoli con un fornitore cloud.",
+              "2": "Ti servono, su tutte le tue sorgenti, rilevamento automatico, mascheramento delle colonne senza codice, connessioni personali Power BI/Excel/ODBC e richieste di data product in parole semplici."
+            }
+          }
+        },
+        "rows": {
+          "0": {
+            "aspect": "Licenza e ambito open source",
+            "them": "Piattaforma commerciale Databricks; il server OSS di LF AI & Data copre solo una parte essenziale del catalogo",
+            "us": "100% open source, Apache-2.0: interfaccia completa, SSO, mascheramento, filtri di riga, gateway e audit"
+          },
+          "1": {
+            "aspect": "Dati coperti",
+            "them": "Lakehouse Databricks, Delta/Iceberg tramite UniForm e Lakehouse Federation",
+            "us": "Oltre 40 sorgenti eterogenee (database on-premise, ODBC, Iceberg, Delta, Parquet, Databricks, bucket, wiki) + plugin personalizzati"
+          },
+          "2": {
+            "aspect": "Mascheramento delle colonne",
+            "them": "Funzioni SQL di mascheramento per colonna o policy ABAC basate su tag",
+            "us": "In base alla classificazione o da una finestra per ogni colonna: contenuto rimosso, ultime quattro, hash deterministico, vuoto, nascosto"
+          },
+          "3": {
+            "aspect": "Sicurezza a livello di riga",
+            "them": "Funzioni SQL per i filtri di riga su ogni tabella o policy ABAC",
+            "us": "Filtri di riga per gruppo che in caso di errore bloccano l’accesso, identici in SQL, BI, export e data product"
+          },
+          "4": {
+            "aspect": "Rilevamento e classificazione",
+            "them": "Classificazione dei dati per le tabelle Databricks (piattaforma commerciale)",
+            "us": "Rilevatori integrati per dati personali e secret + rilevatori personalizzati con regex, Python, estrazione AI locale su CPU e LLM privati, su tabelle e documenti"
+          },
+          "5": {
+            "aspect": "Governance di notebook e ML",
+            "them": "Nativa per notebook Spark, volumi, feature store e modelli MLflow",
+            "us": "Nel motore di calcolo di Databricks non è governato; governa SQL, BI, agenti MCP e data product"
+          },
+          "6": {
+            "aspect": "Installazione e sovranità",
+            "them": "Control plane cloud di Databricks (AWS, Azure, GCP); solo il server OSS minimo si può gestire in autonomia",
+            "us": "Intera piattaforma self-hosted su Docker, Kubernetes e OpenShift: on-premise, cloud privato o pubblico; funziona anche offline"
+          }
+        },
+        "note": "Databricks e il progetto LF AI & Data Unity Catalog pubblicano aggiornamenti di continuo: verifica i dettagli attuali nella documentazione ufficiale. Per correzioni scrivi a contact@classifyre.com.",
+        "sources": {
+          "0": {
+            "label": "Databricks: filtri di riga e maschere di colonna"
+          },
+          "1": {
+            "label": "Repository open source di Unity Catalog (LF AI & Data)"
+          },
+          "2": {
+            "label": "Classifyre: sorgenti lakehouse e Databricks"
+          },
+          "3": {
+            "label": "Classifyre: SQL, mascheramento e data product"
+          }
+        }
+      },
+      "notDo": {
+        "title": "Cosa Classifyre non fa, e come funziona l’applicazione delle regole in un ambiente ibrido",
+        "body": "Classifyre non applica maschere dentro i cluster di calcolo di Databricks e non sostituisce Unity Catalog per notebook Databricks e job Spark. Negli ambienti ibridi Unity Catalog governa il lavoro di data engineering in Databricks, mentre le organizzazioni revocano agli analisti le credenziali dirette su PostgreSQL, Oracle, ODBC e sorgenti di storage: così l’accesso da BI, SQL e AI via MCP passa solo dal gateway TLS di Classifyre."
+      },
+      "faq": {
+        "0": {
+          "q": "Classifyre può affiancare Unity Catalog invece di sostituirlo?",
+          "a": "Sì, molti team ibridi li usano entrambi. Tieni Unity Catalog per pipeline Spark e notebook dentro Databricks e collega a Classifyre le tabelle Delta di Databricks (tramite l’accesso esterno ai dati) insieme alle sorgenti PostgreSQL, Iceberg, Parquet e ODBC: i team di business hanno così un unico accesso da Power BI/Excel, mascheramento e audit log."
+        },
+        "1": {
+          "q": "Classifyre può leggere le tabelle Delta e Iceberg di Unity Catalog?",
+          "a": "Sì. Classifyre può interrogare le tabelle Delta di Databricks Unity Catalog con le tue query (se l’accesso esterno ai dati è attivo) ed esegue la scansione dei cataloghi Iceberg REST, compreso l’endpoint Iceberg REST di Unity Catalog. Le viste SQL di Databricks compaiono nell’elenco ma non si possono interrogare direttamente, perché non hanno file sottostanti."
+        },
+        "2": {
+          "q": "In cosa si distingue Classifyre dal server open source di Unity Catalog?",
+          "a": "Il server open source di Unity Catalog punta su API di catalogo aperte e sull’interoperabilità tra motori, mentre interfaccia di governance enterprise, classificazione automatica e funzioni di audit complete stanno nella versione commerciale di Databricks. Classifyre offre l’intera piattaforma di governance con licenza Apache-2.0: interfaccia web, SSO, rilevatori, mascheramento, filtri di riga, gateway BI, data product e audit log."
+        }
+      }
+    },
+    "datahub-openmetadata-comparison": {
+      "name": "DataHub vs OpenMetadata vs Classifyre",
+      "metaTitle": "DataHub vs OpenMetadata vs Classifyre: confronto open source (dic. 2026)",
+      "metaDescription": "DataHub vs OpenMetadata vs Classifyre, a confronto sugli stessi dati in un test live (dic. 2026) e nel codice sorgente: query per tabella, valori campione, dati personali e secret, lineage, costi di profilazione e SQL/BI/MCP mascherati live.",
+      "keywords": {
+        "0": "DataHub vs OpenMetadata",
+        "1": "confronto data catalog open source",
+        "2": "alternativa a DataHub",
+        "3": "alternativa a OpenMetadata",
+        "4": "licenza OpenMetadata Collate Community License",
+        "5": "DataHub Great Expectations rimosso",
+        "6": "piattaforma di data governance open source",
+        "7": "accesso SQL ai dati governato",
+        "8": "DataHub vs OpenMetadata vs Classifyre",
+        "9": "costi data profiling Snowflake"
+      },
+      "h1": "DataHub vs OpenMetadata vs Classifyre: tre architetture open source a confronto",
+      "lede": "Confrontare DataHub e OpenMetadata a fine 2026 significa in realtà scegliere fra tre tipi di architettura. DataHub è un grafo di metadati Apache-2.0 basato sullo streaming. OpenMetadata unisce un catalogo alla qualità dei dati open source (con Collate Community License 1.0 per l’ingestion). Classifyre è una piattaforma 100% Apache-2.0 che va oltre i metadati: rilevamento con più motori, lineage dettagliato delle colonne in SQL e CRM e accesso SQL, BI e MCP mascherato live.",
+      "demoCaption": "SQL live governato: unisce tabelle lì dove si trovano e applica le maschere di colonna in WHERE, JOIN e GROUP BY. È il punto in cui i semplici cataloghi di metadati si fermano.",
+      "mascotAlt": "Le architetture di DataHub, OpenMetadata e Classifyre a confronto",
+      "pointsTitle": "Dove le tre architetture si distinguono",
+      "points": {
+        "0": {
+          "title": "Anteprime nel catalogo di metadati o accesso live governato ai dati",
+          "body": "Di default DataHub copia in Elasticsearch 20 valori campione non nulli per colonna (senza mascherarli in lettura) e OpenMetadata salva fino a 50 righe campione in JSON con la classificazione automatica (con PIIMasker solo nell’interfaccia). Nessuno dei due governa SQL o BI a valle. Classifyre legge le tabelle lì dove si trovano, con worker DuckDB di breve durata, e applica maschere di colonna e filtri di riga che in caso di errore bloccano l’accesso in SQL, nelle connessioni BI compatibili con PostgreSQL e via MCP.",
+          "linkLabel": "Documentazione su SQL governato e mascheramento"
+        },
+        "1": {
+          "title": "100% Apache-2.0 da cima a fondo o licenze miste, commerciali e community",
+          "body": "Il codice open source di DataHub è tutto Apache-2.0 (Observe e le asserzioni stanno in DataHub Cloud). Server e interfaccia di OpenMetadata sono Apache-2.0, ma openmetadata-ingestion usa la Collate Community License 1.0 (che vieta SaaS concorrenti) e circa 30 schemi di connettori sono disponibili solo in Collate. Classifyre è 100% Apache-2.0 in ogni funzione e nel chart Helm, senza piani a pagamento e senza SaaS.",
+          "linkLabel": "Installazione Docker e Helm, Apache-2.0"
+        },
+        "2": {
+          "title": "Gestione operativa: un container o un chart Helm, oppure uno stack di molti servizi",
+          "body": "DataHub richiede Kafka, Elasticsearch/OpenSearch e un RDBMS. OpenMetadata fa a meno di Kafka e usa RDBMS, Elasticsearch/OpenSearch e Airflow oppure OMJob. Classifyre parte con una sola immagine Docker (minimo 4 GB) e scala su Kubernetes 1.28+ o OpenShift 4.15+ con PostgreSQL e Job temporanei per scansioni e query, che tra un’esecuzione e l’altra scendono a zero.",
+          "linkLabel": "Guida a Kubernetes e OpenShift"
+        },
+        "3": {
+          "title": "Connettori Python a runtime, arricchimento delle sorgenti e lineage delle colonne nei CRM",
+          "body": "Invece di impacchettare plugin e ricostruire le immagini di ingestion, Classifyre offre notebook Python versionati nell’app (con tables() + scan() per SQL live su API interne), un arricchimento delle sorgenti che può solo aggiungere informazioni e il lineage a livello di colonna su viste SQL e CRM (Salesforce, HubSpot, Dynamics 365, Attio).",
+          "linkLabel": "Leggi l’analisi del codice sorgente di dicembre 2026"
+        }
+      },
+      "detail": {
+        "title": "Scegli il livello su cui il tuo team ha davvero bisogno di intervenire",
+        "paragraphs": {
+          "0": "Molti confronti tra DataHub e OpenMetadata ripetono ancora fatti del 2023 che non corrispondono più ai repository. L’analisi statica di DataHub master@a627803 (4 dicembre 2026) e OpenMetadata main@156ea637 (5 dicembre 2026) mostra che DataHub ha rimosso Great Expectations nella v1.8.0 (sostituito da un proprio profiler SQLAlchemy che raggruppa le query con greenlet) e il classificatore integrato di dati personali. Il framework di ingestion di OpenMetadata ha invece la licenza Collate Community License 1.0 e profila le tabelle in sequenza, senza raggruppare le query (~1 + 3 query per colonna, per ogni tabella).",
+          "1": "Entrambe restano solide piattaforme di metadati open source, con oltre 100 connettori. DataHub è più forte per ampiezza dei connettori (125 plugin, compresi Iceberg e Delta), flussi di metadati su Kafka e profilazione dei data warehouse attenta ai costi. OpenMetadata è più forte per le suite open source integrate di test sulla qualità dei dati, i tag sui dati personali con Presidio + spaCy e il mascheramento nell’interfaccia del catalogo.",
+          "2": "Classifyre risolve il problema successivo, quello che quasi tutti i team di medie dimensioni e dei settori regolamentati incontrano subito dopo aver creato un catalogo: trasformare i rilevamenti di dati sensibili in mascheramento live delle colonne e filtri di riga su PostgreSQL, MySQL, SQL Server, tabelle Delta e Iceberg su S3/Azure/GCS, CRM, strumenti di BI e agenti AI via MCP. Senza gestire Kafka, Elasticsearch o Airflow."
+        },
+        "linkLabel": "Analisi completa del codice, riferita a commit precisi (dic. 2026)"
+      },
+      "comparison": {
+        "title": "Cataloghi di metadati (DataHub / OpenMetadata) vs Classifyre",
+        "asOf": "In base all’analisi statica del codice di DataHub master@a627803 (4 dicembre 2026), OpenMetadata main@156ea637 (5 dicembre 2026) e Classifyre v0.9.20, più un’esecuzione live di tutti e tre sugli stessi dati il 6 dicembre 2026.",
+        "columns": {
+          "aspect": "Aspetto",
+          "them": "DataHub e OpenMetadata",
+          "us": "Classifyre (v0.9.20)"
+        },
+        "liveTest": {
+          "mark": "Test live · 6 dic. 2026",
+          "title": "Li abbiamo provati tutti e tre sugli stessi dati",
+          "lede": "Stesso database Postgres, stessa org Salesforce, stesso workspace Databricks, stesso bucket di storage. Impostazioni predefinite, un accesso in sola lettura per ogni strumento e Postgres che registrava ogni query. DataHub v1.9.1 quickstart, OpenMetadata 2.1.1, Classifyre 0.9.18 con correzioni. Una sola esecuzione ciascuno su un portatile: un’indicazione di massima, non un benchmark.",
+          "columns": {
+            "0": "Cosa abbiamo controllato",
+            "1": "DataHub",
+            "2": "OpenMetadata",
+            "3": "Classifyre"
+          },
+          "rows": {
+            "0": {
+              "aspect": "Query sul database del negozio (prima esecuzione)",
+              "cells": {
+                "1": "8.327"
+              }
+            },
+            "1": {
+              "aspect": "Query su una tabella clienti di 13 colonne"
+            },
+            "2": {
+              "aspect": "Query per ogni colonna in più",
+              "cells": {
+                "0": "+1",
+                "1": "+3",
+                "2": "+0: una sola lettura della tabella"
+              }
+            },
+            "3": {
+              "aspect": "Valori conservati",
+              "cells": {
+                "0": "20 valori in chiaro per colonna, per chiunque apra la tabella",
+                "1": "Di default nessuna riga campione",
+                "2": "Ciò che ha trovato, visibile in base al ruolo"
+              }
+            },
+            "4": {
+              "aspect": "Chiave AWS incollata nel ticket di assistenza 418",
+              "cells": {
+                "0": "Non trovata (nessun tag)",
+                "1": "Intera colonna dei ticket con tag PII.Sensitive",
+                "2": "Trovata: AWS Access Key, critica"
+              }
+            },
+            "5": {
+              "aspect": "Come si ottiene lifetime_value",
+              "cells": {
+                "0": "Collegamenti tra colonne",
+                "1": "Collegamenti tra colonne",
+                "2": "CASE → SUM → ROUND"
+              }
+            },
+            "6": {
+              "aspect": "Delta e Iceberg in un bucket",
+              "cells": {
+                "0": "Delta con una sorgente separata",
+                "1": "27 file di log e di dati in elenco",
+                "2": "3 tabelle interrogabili con query"
+              }
+            },
+            "7": {
+              "aspect": "Serve i dati",
+              "cells": {
+                "0": "No",
+                "1": "No",
+                "2": "Sì: LIKE 'anna%' su un’email mascherata restituisce 0 (reale: 19)"
+              }
+            },
+            "8": {
+              "aspect": "Memoria a riposo, una macchina",
+              "cells": {
+                "0": "~4,7 GB, 6 container",
+                "1": "~5,7 GB, 4 container",
+                "2": "~1,95 GB, 1 container"
+              }
+            }
+          },
+          "figures": {
+            "0": {
+              "alt": "Tabella dei risultati del test live: query su crm.customers 14, 39 e 1; query per ogni colonna in più +1, +3 e +0; valori conservati; la chiave AWS nel ticket 418; come si ottiene un valore; Delta e Iceberg in un bucket; e se lo strumento serve i dati.",
+              "caption": "La tabella dei risultati del video. Ogni cella è un risultato dell’esecuzione live."
+            },
+            "1": {
+              "alt": "Il profiler di OpenMetadata ha inviato tre query per ognuna delle 13 colonne di crm.customers, 39 in totale. Su Snowflake, BigQuery o Databricks ogni query consuma calcolo che paghi tu.",
+              "caption": "La profilazione ha un costo: 3 query per colonna su una tabella, e in un data warehouse cloud ogni query si paga."
+            },
+            "2": {
+              "alt": "Classifyre: i rilevatori lavorano su una sola lettura (regex, GLiNER2 sulla tua CPU, rilevatore AI, modelli decisionali, modelli per testo e immagini, controlli in Python); le regole di qualità diventano una sola query per tabella; con l’arricchimento aggiungi a qualsiasi sorgente un tuo passaggio in Python.",
+              "caption": "I controlli di Classifyre: rilevatori su una sola lettura, regole di qualità come una sola query per tabella e arricchimento dove ti serve di più."
+            },
+            "3": {
+              "alt": "Il pannello Sample Values di DataHub per la colonna email di crm.customers, con i valori campione salvati resi illeggibili nell’immagine.",
+              "caption": "Di default DataHub salva 20 valori campione in chiaro per colonna (qui sfocati)."
+            },
+            "4": {
+              "alt": "L’elenco delle colonne di crm.customers in OpenMetadata, con i tag PII.Sensitive suggeriti per email, first_name, last_name e iban.",
+              "caption": "La classificazione automatica di OpenMetadata suggerisce per ogni colonna i tag dei dati personali."
+            },
+            "5": {
+              "alt": "Dettagli di un rilevamento in Classifyre: AWS Access Key in fernhollow.support.tickets, critico, confidenza 95%.",
+              "caption": "Classifyre segnala la chiave AWS nel ticket 418 come rilevamento critico."
+            },
+            "6": {
+              "alt": "«Interroga i dati» in Classifyre: la query di un’utente del marketing su vip_mailing_list restituisce full_name ed email mascherati con ****.",
+              "caption": "La lettura vera e propria: colonne mascherate, e nessun filtro che permetta di indovinarne i valori."
+            },
+            "7": {
+              "alt": "Canvas del lineage delle colonne in Classifyre: lifetime_value ricostruito attraverso CASE, SUM e ROUND fino alle colonne sorgente.",
+              "caption": "Lineage delle colonne con tutta la catena di trasformazioni, non solo un collegamento."
+            },
+            "8": {
+              "alt": "OpenMetadata elenca come tabelle separate i file JSON del log Delta e i file Parquet presenti nel bucket.",
+              "caption": "OpenMetadata sul bucket: 40 voci, di cui 27 sono file di log e di dati del lakehouse."
+            },
+            "9": {
+              "alt": "Una query di Classifyre sulla tabella Delta nel bucket restituisce 4 righe: quella eliminata in un commit Delta successivo non c’è più.",
+              "caption": "Classifyre legge la tabella Delta come tabella, e tiene conto di un’eliminazione successiva."
+            },
+            "10": {
+              "alt": "Classifyre su Kubernetes con il chart Helm: API, worker, web, worker delle query, gateway SQL, Keycloak e PostgreSQL con la memoria che usano, circa 3,1 GiB in totale; a riposo i job di scansione non consumano nulla.",
+              "caption": "Classifyre su Kubernetes (showcase live, chart 0.9.20, dati caricati): ~3,1 GiB su 7 componenti; le scansioni girano come Job."
+            }
+          },
+          "note": "Fernhollow Outfitters è una configurazione di riferimento, modellata su casi che abbiamo visto. Il numero di query viene dal log delle istruzioni di Postgres, per ogni accesso; la memoria da docker stats e kubectl top.",
+          "linkLabel": "Leggi l’articolo completo con l’analisi del codice sorgente"
+        },
+        "architecture": {
+          "title": "Grafo di metadati o accesso live governato ai dati",
+          "lede": "DataHub e OpenMetadata indicizzano i metadati, profilano le colonne e copiano righe campione statiche in archivi di ricerca o JSON. Classifyre legge un campione limitato una volta per scansione e lo affianca a worker per query live governate.",
+          "them": {
+            "name": "DataHub / OpenMetadata",
+            "badge": "Cataloghi di metadati · Stack Kafka/ES/Airflow",
+            "flow": {
+              "0": {
+                "step": "01 · Pipeline di metadati e profilazione",
+                "detail": "125 plugin OSS (DataHub) o 106 OSS + ~30 schemi Collate (OpenMetadata) indicizzano schemi e statistiche"
+              },
+              "1": {
+                "step": "02 · Copie statiche di campioni",
+                "detail": "20 valori per colonna in ES (default di DataHub) o fino a 50 righe in JSON nel database (classificazione automatica di OpenMetadata)"
+              },
+              "2": {
+                "step": "03 · Ricerca nel catalogo e qualità dei dati",
+                "detail": "Glossario, lineage e test open source sulla qualità dei dati (OpenMetadata); le query SQL/BI a valle restano fuori"
+              }
+            },
+            "takeaway": "Ideale se il tuo obiettivo principale è un ampio grafo di metadati aziendali su oltre 100 strumenti, o suite open source di test sulla qualità dei dati."
+          },
+          "us": {
+            "name": "Classifyre",
+            "badge": "Rilevamento + accesso governato · 100% Apache-2.0",
+            "flow": {
+              "0": {
+                "step": "01 · Una lettura limitata per scansione",
+                "detail": "Più recenti (di default le ultime 100 righe), Casuale o Tutte + pacchetti pronti per dati personali, secret e YARA e rilevatori personalizzati Regex/GLiNER2/LLM/Python"
+              },
+              "1": {
+                "step": "02 · Policy guidate dalla classificazione",
+                "detail": "I rilevamenti attivano in automatico il mascheramento delle colonne o le nascondono, insieme ai gruppi della directory e a filtri di riga che in caso di errore bloccano l’accesso"
+              },
+              "2": {
+                "step": "03 · SQL, BI e MCP mascherati live",
+                "detail": "Worker DuckDB di breve durata applicano le maschere prima di WHERE/JOIN/GROUP BY in SQL, BI su PG TLS e MCP"
+              }
+            },
+            "takeaway": "Ideale se vuoi che il rilevamento di dati personali e secret si traduca subito in SQL, BI e MCP mascherati live, con un’installazione semplice su Docker o K8s/OpenShift."
+          }
+        },
+        "scorecard": {
+          "title": "Le funzionalità a colpo d’occhio",
+          "lede": "Dove DataHub e OpenMetadata sono più forti, e dove Classifyre è la scelta più adatta.",
+          "items": {
+            "0": {
+              "dimension": "Ampiezza dei connettori di metadati integrati (oltre 100 strumenti)",
+              "them": {
+                "label": "125 (DataHub) / 106 (OM)"
+              },
+              "us": {
+                "label": "~40+ più notebook Python nell’app"
+              }
+            },
+            "1": {
+              "dimension": "Accesso SQL, BI (PG TLS) e MCP mascherato live",
+              "them": {
+                "label": "Solo anteprime nel catalogo"
+              },
+              "us": {
+                "label": "Maschere prima di WHERE/JOIN/GROUP BY"
+              }
+            },
+            "2": {
+              "dimension": "Rilevamento integrato di dati personali e secret, senza plugin",
+              "them": {
+                "label": "OM Presidio; rimosso in DataHub"
+              },
+              "us": {
+                "label": "Pacchetti pronti + GLiNER2/LLM in locale"
+              }
+            },
+            "3": {
+              "dimension": "100% Apache-2.0 per ingestion, funzioni e Helm",
+              "them": {
+                "label": "DataHub OSS sì; ingestion di OM Collate 1.0"
+              },
+              "us": {
+                "label": "100% Apache-2.0, nessun piano a pagamento"
+              }
+            },
+            "4": {
+              "dimension": "Semplicità di gestione (senza Kafka, ES o Airflow)",
+              "them": {
+                "label": "Stack di molti servizi"
+              },
+              "us": {
+                "label": "1 container Docker o Helm su K8s/OpenShift"
+              }
+            },
+            "5": {
+              "dimension": "Controlli senza query di profilazione per ogni colonna",
+              "them": {
+                "label": "Profilazione: +1 (DataHub) / +3 (OM) query per colonna"
+              },
+              "us": {
+                "label": "1 lettura; regole di qualità = 1 query per tabella"
+              }
+            },
+            "6": {
+              "dimension": "Lineage a livello di colonna su viste SQL e CRM",
+              "them": {
+                "label": "Forte su SQL di data warehouse e dbt"
+              },
+              "us": {
+                "label": "Catene SQL + Salesforce/HubSpot/Dynamics"
+              }
+            }
+          }
+        },
+        "tradeoffs": {
+          "title": "Punti di forza e compromessi, detti chiaramente",
+          "lede": "Ogni piattaforma di governance open source accetta dei compromessi architetturali. Meglio conoscerli prima di un POC.",
+          "themPros": {
+            "heading": "Dove DataHub e OpenMetadata sono più forti",
+            "items": {
+              "0": "125 plugin OSS (DataHub) e 106 connettori OSS (OpenMetadata) per data warehouse, orchestratori e BI",
+              "1": "Il raggruppamento delle query con greenlet e i conteggi distinti approssimati di DataHub tengono bassi i costi di profilazione nei data warehouse cloud",
+              "2": "OpenMetadata include suite open source di test sulla qualità dei dati e lo storico dei profili in un database relazionale",
+              "3": "Lineage maturo da log delle query e dbt, anche in grandi ambienti analitici"
+            }
+          },
+          "themCons": {
+            "heading": "Dove DataHub e OpenMetadata mostrano i loro limiti",
+            "items": {
+              "0": "Nessuno dei due applica mascheramento dinamico delle colonne o filtri di riga a query live da SQL, BI o MCP",
+              "1": "DataHub ha rimosso il classificatore integrato di dati personali e di default copia in ES 20 valori campione per colonna",
+              "2": "Il pacchetto di ingestion di OpenMetadata usa la Collate Community License 1.0 e invia ~1 + 3 query SQL per colonna, per ogni tabella",
+              "3": "Stack più pesanti da gestire (Kafka, Elasticsearch/OpenSearch, Airflow/OMJob)"
+            }
+          },
+          "usPros": {
+            "heading": "Dove Classifyre è più forte",
+            "items": {
+              "0": "100% Apache-2.0 in ogni funzione e nel chart Helm, self-hosted, senza piani a pagamento né SaaS",
+              "1": "SQL live governato, gateway BI PostgreSQL su TLS e MCP (con il token di chi ha eseguito l’accesso), con le maschere applicate prima di WHERE",
+              "2": "Stack semplice: un’immagine Docker (minimo 4 GB) o un chart Helm OCI per Kubernetes 1.28+ e OpenShift 4.15+",
+              "3": "Connettori personalizzati in Python nell’app (anche con SQL live tramite tables()/scan()) e arricchimento delle sorgenti che può solo aggiungere informazioni",
+              "4": "Nessun costo di profilazione per colonna: i rilevatori lavorano su una sola lettura limitata, e le regole di qualità ODCS (valori vuoti, mancanti, non validi o duplicati, numero di righe, freschezza, il tuo SQL) diventano una sola query per tabella"
+            }
+          },
+          "usCons": {
+            "heading": "I limiti di Classifyre, detti chiaramente",
+            "items": {
+              "0": "Meno connettori di metadati integrati (~40+ contro 100+)",
+              "1": "Profilazione delle colonne più leggera (niente istogrammi o percentili) e meno tipi di test di qualità già pronti rispetto a OpenMetadata",
+              "2": "Limiti per l’SQL interattivo (di default 10.000 righe, 32 MB, 120 s; massimo 1.000.000 di righe in lettura live): non è un motore ETL per grandi volumi",
+              "3": "Le query SQL su Snowflake, BigQuery e Redshift sono in anteprima e disattivate di default; nessun SQL governato su Athena, Trino, Dremio, Hive, ES, OpenSearch o Kafka",
+              "4": "Salva i rilevamenti delle scansioni (che possono contenere i valori trovati) e i risultati delle query per 24 ore; owner e data steward vedono i valori in chiaro; le credenziali dirette ai database vanno revocate"
+            }
+          }
+        },
+        "chooseWhen": {
+          "title": "Quale mettere nella rosa dei candidati?",
+          "them": {
+            "heading": "Scegli DataHub o OpenMetadata se",
+            "items": {
+              "0": "Ti servono subito ricerca passiva nei metadati e lineage dai log delle query su oltre 100 strumenti (DataHub)",
+              "1": "Vuoi suite open source pronte all’uso per i test di qualità dei dati e tag dei dati personali a livello di catalogo (OpenMetadata)",
+              "2": "Controlli già altrove l’accesso a righe e colonne e non ti serve un gateway SQL/BI/MCP governato"
+            }
+          },
+          "us": {
+            "heading": "Scegli Classifyre se",
+            "items": {
+              "0": "Vuoi collegare direttamente il rilevamento di dati personali e secret a SQL, strumenti di BI e agenti MCP mascherati live",
+              "1": "Vuoi una licenza 100% Apache-2.0 da cima a fondo, senza un’edizione Enterprise a pagamento",
+              "2": "Vuoi usare Docker, Kubernetes o OpenShift senza gestire Kafka, Elasticsearch o Airflow"
+            }
+          }
+        },
+        "rows": {
+          "0": {
+            "aspect": "Licenza dell’ingestion",
+            "them": "DataHub: Apache-2.0 (Cloud aggiunge Observe) · OpenMetadata: Collate Community License 1.0 (server e interfaccia Apache-2.0)",
+            "us": "100% Apache-2.0 per ogni funzione, connettore e per il chart Helm; nessun piano a pagamento"
+          },
+          "1": {
+            "aspect": "Infrastruttura di runtime",
+            "them": "DataHub: Kafka + ES + RDBMS · OpenMetadata: RDBMS + ES + Airflow/OMJob",
+            "us": "Una sola immagine Docker (minimo 4 GB) oppure Helm su K8s 1.28+ / OpenShift 4.15+ (PostgreSQL + Job temporanei)"
+          },
+          "2": {
+            "aspect": "Profilazione e scansione",
+            "them": "DataHub: profiler SQLAlchemy proprio (GX rimosso nella v1.8.0) + raggruppamento · OpenMetadata: sequenziale, ~1+3 per colonna, distinti esatti",
+            "us": "Campione Più recenti (di default le ultime 100 righe), Casuale o Tutte; 1 query su una tabella di 13 colonne nel test live; regole di qualità ODCS riunite in una sola query per tabella"
+          },
+          "3": {
+            "aspect": "Rilevamento di dati personali e secret",
+            "them": "DataHub: classificatore integrato rimosso · OpenMetadata: Presidio + spaCy (50–1.000 righe)",
+            "us": "Pacchetti pronti (dati personali, secret, YARA, link non funzionanti, sicurezza del codice) + regex, GLiNER2 locale su CPU, LLM"
+          },
+          "4": {
+            "aspect": "Accesso live via SQL, BI e MCP",
+            "them": "Non supportato (solo anteprime dei metadati)",
+            "us": "Worker DuckDB di breve durata, connessioni BI PostgreSQL su TLS, MCP con l’identità di chi ha eseguito l’accesso; maschere prima di WHERE"
+          },
+          "5": {
+            "aspect": "Cosa copre l’audit log",
+            "them": "Attività nel catalogo e storico dei profili",
+            "us": "Ogni lettura di tabella via SQL è registrata con la persona che l’ha eseguita (le altre letture non sono registrate)"
+          }
+        },
+        "note": "I dati su architettura e licenze vengono dall’analisi statica dei commit pubblici a627803 e 156ea637. I numeri di runtime vengono da un’esecuzione live del 6 dicembre 2026 (DataHub v1.9.1, OpenMetadata 2.1.1, impostazioni predefinite). I dati su Classifyre si riferiscono alla release v0.9.20.",
+        "sources": {
+          "0": {
+            "label": "Repository di DataHub (commit a627803)"
+          },
+          "1": {
+            "label": "Repository di OpenMetadata e ingestion/LICENSE (156ea637)"
+          },
+          "2": {
+            "label": "Documentazione di DataHub sulla profilazione SQL"
+          },
+          "3": {
+            "label": "Documentazione di OpenMetadata sul flusso di profilazione"
+          },
+          "4": {
+            "label": "Classifyre: analisi del codice sorgente, dicembre 2026"
+          }
+        }
+      },
+      "notDo": {
+        "title": "Cosa Classifyre non sostituisce",
+        "body": "Classifyre non sostituisce un motore ETL per grandi volumi (di default i risultati SQL si fermano a 10.000 righe / 32 MB / 120 s, con un massimo di 1.000.000 di righe in lettura live), né un puro grafo di metadati con 125 plugin, se il tuo obiettivo è catalogare decine di orchestratori di nicchia senza controllo live degli accessi. Le query SQL su Snowflake, BigQuery e Redshift sono in anteprima e disattivate di default (la scansione di Snowflake è un’altra cosa), e Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch e Kafka non hanno SQL governato. Nel log delle letture finiscono solo le righe lette via SQL; i rilevamenti delle scansioni vengono salvati, e così i risultati delle query, per 24 ore; owner e data steward vedono i valori originali; e le credenziali dirette ai database vanno revocate per evitare che qualcuno aggiri le regole."
+      },
+      "faq": {
+        "0": {
+          "q": "DataHub usa ancora Great Expectations per la profilazione SQL?",
+          "a": "No. DataHub ha rimosso Great Expectations nella v1.8.0 e lo ha sostituito con un proprio profiler SQLAlchemy che raggruppa le query con greenlet. La profilazione dei file su S3, GCS e Azure Blob usa ora PyArrow e Apache DataSketches."
+        },
+        "1": {
+          "q": "OpenMetadata ha una licenza 100% Apache-2.0?",
+          "a": "Server e interfaccia di OpenMetadata sono Apache-2.0, mentre openmetadata-ingestion (ingestion/LICENSE) ha la Collate Community License 1.0: consente l’uso interno e le modifiche, ma vieta di offrire un SaaS concorrente."
+        },
+        "2": {
+          "q": "Classifyre profila ogni colonna come OpenMetadata?",
+          "a": "No, ed è una scelta. Nel nostro test live il profiler di OpenMetadata ha inviato 3 query per colonna (39 per una tabella di 13 colonne) e DataHub 1 per colonna; su Snowflake, BigQuery o Databricks ognuna di quelle query consuma calcolo che paghi tu. Classifyre legge un campione limitato una volta per scansione e ci fa lavorare sopra i suoi rilevatori (regex, GLiNER2 sulla tua CPU, rilevatori AI, controlli in Python). Dove ti servono controlli di qualità aggiungi regole ODCS a una tabella: girano come una sola query, dopo una scansione o secondo una pianificazione. L’arricchimento delle sorgenti aggiunge a qualsiasi sorgente un tuo passaggio in Python per leggere di più, assegnare tag agli asset o completare il lineage dove serve."
+        },
+        "3": {
+          "q": "Classifyre può affiancare DataHub o OpenMetadata?",
+          "a": "Sì. Alcune organizzazioni tengono un ampio grafo di metadati per il catalogo passivo di oltre 100 sistemi e usano Classifyre, 100% Apache-2.0, per il rilevamento e per l’accesso SQL, BI e MCP mascherato live."
+        }
+      }
+    },
+    "delta-sharing-alternative": {
+      "name": "Delta Sharing vs Classifyre, o entrambi",
+      "metaTitle": "Delta Sharing vs Classifyre, o entrambi? Il test (2026)",
+      "metaDescription": "Delta Sharing invia file, Classifyre risposte governate. Provati sulle stesse tabelle Delta. Dalla v0.9.23 Classifyre legge anche i Delta Share come sorgente, con scansione dei dati personali, mascheramento e lineage. 100% Apache-2.0.",
+      "keywords": {
+        "0": "alternativa a Delta Sharing",
+        "1": "Classifyre vs Delta Sharing",
+        "2": "Delta Sharing senza Databricks",
+        "3": "Delta Sharing self-hosted",
+        "4": "alternativa a OpenSharing server",
+        "5": "Delta Sharing sicurezza a livello di riga",
+        "6": "Delta Sharing mascheramento colonne",
+        "7": "condivisione dati zero-copy governata open source",
+        "8": "OpenSharing 0.1.1 audit",
+        "9": "Delta Sharing come sorgente",
+        "10": "query SQL su tabelle Delta Sharing",
+        "11": "mascherare dati Delta Sharing",
+        "12": "scansione dati personali Delta Sharing",
+        "13": "lineage Delta Sharing",
+        "14": "Delta Sharing e Classifyre insieme"
+      },
+      "h1": "Delta Sharing vs Classifyre, o entrambi? File, risposte governate e come lavorano insieme",
+      "lede": "Delta Sharing (con il suo successore open source OpenSharing, in corso di presentazione a LF AI & Data) è un solido protocollo aperto per trasferire grandi volumi di file, senza copie, dall’object storage ai client Spark o Python. Classifyre risolve l’altra metà della condivisione zero-copy: SQL live governato e data product su Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, SQL Server e CRM, con mascheramento automatico dei dati personali, filtri di riga che in caso di errore bloccano l’accesso, connessioni BI/Excel/ODBC, agenti AI via MCP e un log delle letture SQL per ogni tabella. 100% Apache-2.0, sulla tua infrastruttura. E non è solo una sfida: dalla v0.9.23 Classifyre legge i Delta Share anche come sorgente, così chi riceve i dati di un partner può farne la scansione, mascherarli, interrogarli con query e ricostruirne la provenienza.",
+      "demoCaption": "Un utente di business propone di unire i clienti del CRM agli ordini del lakehouse senza vedere le righe originali; il data team pubblica un data product governato, con un livello minimo di mascheramento ereditato che nessuno può allentare.",
+      "mascotAlt": "Confronto tra le architetture di Classifyre e Delta Sharing",
+      "pointsTitle": "Dove Delta Sharing e Classifyre risolvono problemi diversi",
+      "points": {
+        "0": {
+          "title": "Usali entrambi: leggi un Delta Share come sorgente di Classifyre",
+          "body": "Dalla v0.9.23 incolli l’endpoint e il bearer token di un file di profilo e Classifyre elenca le tabelle condivise, ne esegue la scansione alla ricerca di dati personali e secret, maschera le colonne che trova e permette ai tuoi di interrogare lo share live con query SQL, con i tuoi filtri di riga, data product e connessioni SQL. Se il server di condivisione indica dove si trova una tabella (OpenSharing lo fa), il lineage collega la tabella condivisa alla tabella Delta nel tuo bucket. Testato dall’inizio alla fine con OpenSharing e il client ufficiale delta-sharing.",
+          "linkLabel": "Delta Sharing come sorgente"
+        },
+        "1": {
+          "title": "Filtri di riga e mascheramento delle colonne in ogni lettura",
+          "body": "Il protocollo di Delta Sharing non prevede sicurezza a livello di riga o di colonna; Databricks rifiuta di condividere direttamente tabelle con filtri di riga o maschere di colonna e richiede viste dinamiche a carico del provider. Classifyre applica dentro il motore di query il mascheramento automatico di dati personali e secret (contenuto rimosso, ultime quattro, hash deterministico, NULL o rimozione degli identificativi dal testo libero) e filtri di riga che in caso di errore bloccano l’accesso. I data product li ereditano come livello minimo vincolante, che nemmeno un amministratore del tenant può allentare.",
+          "linkLabel": "Come funzionano i data product"
+        },
+        "2": {
+          "title": "Self-hosted e Apache-2.0, pronto oggi: non un server demo in YAML",
+          "body": "L’analisi statica di delta-io/delta-sharing (commit e65eb45) e OpenSharing (commit f8287e3) mostra che il vecchio server di riferimento è obsoleto (di default senza autenticazione, con dipendenze del 2010–2021 come Jackson 2.6.7 e slf4j 1.6.1), mentre OpenSharing Server 0.1.1 offre solo un catalogo demo in YAML, serve soltanto Delta, non ha TLS e su Azure e GCS rilascia URL SAS/OAuth validi per l’intero prefisso. Classifyre include con licenza Apache-2.0 l’interfaccia completa, la sincronizzazione della directory, il mascheramento, il gateway SQL e il chart Helm per Kubernetes/OpenShift.",
+          "linkLabel": "Leggi l’analisi del codice di dicembre 2026"
+        },
+        "3": {
+          "title": "Zero-copy su database, lakehouse e CRM, non solo su Delta",
+          "body": "Classifyre legge le tabelle lì dove si trovano, senza prima copiarle, e unisce fino a otto sorgenti in una sola query live: tabelle Delta e Iceberg su S3/MinIO/R2/Azure/GCS, cataloghi Iceberg REST, tabelle Delta di Databricks Unity Catalog, Parquet/CSV/JSON/Avro, PostgreSQL, MySQL, SQL Server, Salesforce, HubSpot, Dynamics 365, Attio, ODBC e connettori personalizzati in Python.",
+          "linkLabel": "Sorgenti interrogabili e SQL"
+        },
+        "4": {
+          "title": "Risultati SQL mirati invece di interi file da scaricare",
+          "body": "In Delta Sharing i filtri sono solo indicazioni per scartare file: chi riceve scarica interi file Parquet e filtra in locale, con costi di traffico in uscita tra region o tra cloud. Classifyre legge solo le colonne e i row group Parquet necessari, filtra e aggrega dentro la tua infrastruttura e invia via TLS solo il risultato mascherato a Power BI, Excel, Tableau, DBeaver, ODBC o agenti AI via MCP.",
+          "linkLabel": "Connessioni SQL per gli strumenti di BI"
+        }
+      },
+      "detail": {
+        "title": "Consegnare file fuori dal percorso dei dati o governare le query al suo interno",
+        "paragraphs": {
+          "0": "Tutti i punti di forza e i limiti dei due strumenti nascono da un’unica scelta architetturale. Delta Sharing tiene il server fuori dal percorso dei dati: il server controlla un bearer token, legge il log Delta e restituisce URL prefirmati o credenziali di storage temporanee, così chi riceve scarica i file Parquet direttamente da S3, ADLS o GCS. Per questo Delta Sharing è ideale quando un cluster Spark esterno deve acquisire decine di gigabyte o terabyte e pagare il proprio calcolo.",
+          "1": "La stessa scelta pone però limiti di governance netti alla condivisione di ogni giorno per analisi, BI e altri reparti. Il server di condivisione non vede mai le righe: quindi non può mascherare le colonne personali, non può applicare filtri di riga senza tabelle separate o viste dinamiche a carico del provider, non può unire una tabella Delta con PostgreSQL o Salesforce e non può sapere quali file chi riceve abbia davvero scaricato dall’object storage. Nel mondo open source il vecchio server di riferimento è obsoleto e OpenSharing Server 0.1.1 è ancora agli inizi e solo per Delta: in produzione, la governance di Delta Sharing resta legata alla versione commerciale di Databricks Unity Catalog.",
+          "2": "Classifyre sta nel percorso dei dati per scelta. Ogni query gira in un proprio worker DuckDB di breve durata, sulla tua infrastruttura, e legge le tabelle lì dove si trovano, senza prima copiarle. Maschere di colonna e filtri di riga valgono in WHERE, JOIN e GROUP BY, le condizioni sulle colonne mascherate non arrivano mai al sistema sorgente e ogni lettura di tabella via SQL viene registrata con chi l’ha eseguita e con quale strumento. Quando un data product legge una tabella, il suo owner dà un’approvazione a tempo e può bloccare l’accesso con un clic."
+        },
+        "linkLabel": "Leggi l’analisi del codice di Delta Sharing e OpenSharing, riferita a commit precisi"
+      },
+      "comparison": {
+        "title": "Classifyre vs Delta Sharing / OpenSharing: confronto tecnico",
+        "asOf": "In base all’analisi statica di delta-io/delta-sharing (1.5.0, commit e65eb45) e OpenSharing Server (0.1.1, commit f8287e3), alla documentazione pubblica di Databricks e a Classifyre v0.9.21, a dicembre 2026.",
+        "columns": {
+          "aspect": "Funzionalità",
+          "them": "Delta Sharing / OpenSharing",
+          "us": "Classifyre (v0.9.21)"
+        },
+        "liveTest": {
+          "mark": "Test live · 8 dic. 2026",
+          "title": "Abbiamo provato OpenSharing e Classifyre sulle stesse tabelle Delta",
+          "lede": "Una situazione molto comune: un rivenditore condivide ordini e clienti con il partner che cura le consegne. Le stesse tabelle Delta su S3, servite una volta dal server open source OpenSharing e una volta da Classifyre, con le impostazioni predefinite. Il partner ha letto entrambe con gli strumenti previsti da ciascuno. Una sola esecuzione su un portatile: un’indicazione di massima, non un benchmark.",
+          "columns": {
+            "0": "Cosa abbiamo controllato",
+            "1": "OpenSharing (Delta Sharing)",
+            "2": "Classifyre"
+          },
+          "rows": {
+            "0": {
+              "aspect": "Chi è il partner",
+              "cells": {
+                "0": "Chiunque abbia il bearer token del file di profilo",
+                "1": "Una persona con nome e cognome, che ha eseguito l’accesso tramite il server di identità"
+              }
+            },
+            "1": {
+              "aspect": "Cosa legge un solo accesso",
+              "cells": {
+                "0": "L’intero share: 2.400 clienti, 8 colonne, 2.400 email e 2.027 IBAN in chiaro",
+                "1": "Un solo data product; le tabelle che lo alimentano rispondono table_not_available"
+              }
+            },
+            "2": {
+              "aspect": "Solo righe UE",
+              "cells": {
+                "0": "Non previsto dal protocollo. Un’indicazione JSON sulla colonna di partizione ha ridotto la lettura a un file; con quella SQL sono arrivati tutti e tre",
+                "1": "Filtro di riga nel motore: UE 248.763 ordini, Regno Unito e USA mai visibili"
+              }
+            },
+            "3": {
+              "aspect": "Email dei clienti",
+              "cells": {
+                "0": "In chiaro",
+                "1": "Hash deterministico, ancora utilizzabile nei JOIN; WHERE email LIKE '%@%' restituisce 0"
+              }
+            },
+            "4": {
+              "aspect": "Byte per ottenere un totale mensile UE di 24 righe",
+              "cells": {
+                "0": "da 2.901.179 a 4.436.497 byte di Parquet",
+                "1": "760 byte"
+              }
+            },
+            "5": {
+              "aspect": "Trasporto",
+              "cells": {
+                "0": "HTTP semplice; il TLS davanti devi aggiungerlo tu",
+                "1": "TLS 1.3; connessioni non cifrate rifiutate"
+              }
+            },
+            "6": {
+              "aspect": "Dopo la revoca dell’accesso",
+              "cells": {
+                "0": "Il protocollo risponde 404, ma un link a un file già rilasciato continua a funzionare (i link durano circa un’ora)",
+                "1": "La query successiva viene rifiutata"
+              }
+            },
+            "7": {
+              "aspect": "Registro delle letture",
+              "cells": {
+                "0": "Nessun log delle richieste; i file si scaricano da S3 senza passare dal server",
+                "1": "Ogni lettura di tabella via SQL, con la persona e il dataset da cui è passata"
+              }
+            },
+            "8": {
+              "aspect": "Grandi volumi, time travel, change data feed",
+              "cells": {
+                "0": "Sì: scala con l’object storage, il calcolo lo paga chi riceve",
+                "1": "No: di default 10.000 righe / 32 MB / 120 s per query"
+              }
+            },
+            "9": {
+              "aspect": "Usati insieme",
+              "cells": {
+                "0": "Serve lo share",
+                "1": "Lo legge come sorgente: 1.496 rilevamenti, maschere impostate alla prima scansione, SQL live in circa 2 s"
+              }
+            }
+          },
+          "figures": {
+            "0": {
+              "alt": "Stessa domanda, fatturato UE mensile: Delta Sharing ha scaricato, nel migliore dei casi, 2.901.179 byte di Parquet; Classifyre ha inviato al partner 760 byte, le 24 righe del risultato.",
+              "caption": "File o risposte: la stessa domanda da 24 righe, misurata sulla rete."
+            },
+            "1": {
+              "alt": "Compiti diversi. Delta Sharing dà al partner tabelle intere: il calcolo lo fa il partner, su qualsiasi scala, con un bearer token e senza regole su righe o maschere nel protocollo. Classifyre dà risposte, calcolate dalla tua parte entro i limiti predefiniti, a una persona in un gruppo fino a una certa data, con le maschere dentro il motore di query.",
+              "caption": "File per i grandi volumi, risposte per il controllo."
+            },
+            "2": {
+              "alt": "Pagina dei rilevamenti di Classifyre nel workspace del partner: 1.496 rilevamenti dalla prima scansione di un Delta Share, 421 critici, 771 alti, 304 medi.",
+              "caption": "Entrambi insieme: lo share letto come sorgente di Classifyre, 1.496 rilevamenti alla prima scansione."
+            },
+            "3": {
+              "alt": "Vista del lineage in Classifyre: partner_share.sales.customers, la tabella condivisa, collegata con VIEW OF alla tabella Delta customers nel data lake S3 del rivenditore.",
+              "caption": "Da dove viene una tabella condivisa: il lineage dallo share fino alla tabella Delta nel bucket."
+            }
+          },
+          "note": "Ogni cella è un risultato dell’esecuzione live (OpenSharing 0.1.1, client Python delta-sharing 1.5.0, Classifyre con il codice di questa release). Partner e rivenditore seguono una configurazione tipica; server, query e schermate sono reali.",
+          "linkLabel": "L’analisi del codice da cui vengono i risultati statici"
+        },
+        "architecture": {
+          "title": "Come arrivano i dati a chi li usa",
+          "lede": "Delta Sharing rilascia URL di storage a file interi; Classifyre esegue SQL governato lì dove si trovano i dati e restituisce solo righe mascherate e filtrate.",
+          "them": {
+            "name": "Delta Sharing / OpenSharing",
+            "badge": "Fuori dal percorso dei dati · Consegna di file",
+            "flow": {
+              "0": {
+                "step": "1. Autenticazione",
+                "detail": "Chi riceve presenta un bearer token valido per l’intero share (profile.json) o un token OIDC di Databricks."
+              },
+              "1": {
+                "step": "2. Elenco e firma dei file",
+                "detail": "Il server ripercorre il log Delta, applica se possibile le indicazioni sulle partizioni e firma URL Parquet o rilascia credenziali per un prefisso."
+              },
+              "2": {
+                "step": "3. Download diretto dallo storage",
+                "detail": "Il client scarica interi file Parquet direttamente da S3/ADLS/GCS (invisibile nei log del server di condivisione) e li filtra di nuovo in locale."
+              }
+            },
+            "takeaway": "Il calcolo lo paga chi riceve e scala con l’object storage, ma il protocollo non prevede mascheramento né filtri di riga, e in uscita vanno file interi."
+          },
+          "us": {
+            "name": "Classifyre",
+            "badge": "Nel percorso dei dati · Broker SQL governato",
+            "flow": {
+              "0": {
+                "step": "1. Accesso e autorizzazione",
+                "detail": "Identità personale (OIDC/SAML/gruppi della directory), connessione SQL personale su TLS o token MCP di un utente che ha eseguito l’accesso."
+              },
+              "1": {
+                "step": "2. Query DuckDB lì dove sono i dati",
+                "detail": "Un worker di breve durata legge solo le colonne e i row group Parquet necessari, o righe live, da un massimo di 8 sorgenti, e applica maschere e filtri di riga."
+              },
+              "2": {
+                "step": "3. Risultato mascherato e audit SQL",
+                "detail": "Il risultato, compatto e filtrato, torna a SQL nel browser, Power BI, Excel, Tableau, ODBC o a un agente AI; la lettura SQL della tabella viene registrata con utente e strumento."
+              }
+            },
+            "takeaway": "Applica mascheramento dei dati personali, data product con un livello minimo vincolante, join su più sorgenti e log delle letture SQL. Pensato per letture di analisi e BI, non per ETL di grandi volumi."
+          }
+        },
+        "visualExhibits": {
+          "mark": "Analisi del codice e misurazioni · Dic. 2026",
+          "title": "In sintesi: architettura, maturità open source e velocità sui Parquet letti sul posto",
+          "lede": "I risultati principali dell’analisi di delta-io/delta-sharing (e65eb45) e OpenSharing (f8287e3), accanto alle misurazioni del worker DuckDB di Classifyre, che esegue le query lì dove sono i dati.",
+          "figures": {
+            "0": {
+              "alt": "Diagramma dell’architettura in due colonne: da un lato la consegna di file fuori dal percorso dei dati in Delta Sharing e OpenSharing, dall’altro i data product SQL governati nel percorso dei dati in Classifyre.",
+              "caption": "La posizione del server decide chi paga il calcolo, e se filtri di riga e mascheramento siano possibili."
+            },
+            "1": {
+              "alt": "Tabella di confronto tra il vecchio delta-sharing-server (obsoleto, di default senza autenticazione, Jackson 2.6.7), OpenSharing Server 0.1.1 (solo Delta, YAML demo, niente TLS, URL Azure/GCS validi per l’intero prefisso) e Classifyre v0.9.21 (100% Apache-2.0, TLS 1.3, 5 modalità di mascheramento, join su 8 sorgenti).",
+              "caption": "Analisi statica del codice sorgente: quanto sono pronte le soluzioni open source self-hosted, a dicembre 2026."
+            },
+            "2": {
+              "alt": "Grafico a barre orizzontali con i tempi delle query del worker DuckDB sullo stack di sviluppo di Classifyre, su un file Parquet da 60 milioni di righe e 2,5 GB: SELECT * (limite 10.000 righe) 3 s, GROUP BY con 2 milioni di gruppi 5 s, COUNT e SUM completi 6 s, Top 20 7 s, GROUP BY con 60 milioni di gruppi e scrittura su disco 51 s, nessun OOM.",
+              "caption": "Lettura selettiva dei Parquet sul posto con un solo worker da 1 CPU / 2 GiB (misurazione sullo stack di sviluppo, non un benchmark presso un cliente): letture analitiche interattive senza che il client scarichi file interi."
+            }
+          },
+          "note": "I risultati sul vecchio server vengono da un’analisi statica in sola lettura. A dicembre 2026 abbiamo anche provato OpenSharing live accanto a Classifyre, sulle stesse tabelle Delta: HTTP semplice senza TLS, solo tabelle Delta, nessun log delle letture e link firmati ai file che funzionano ancora dopo una revoca. Tutto confermato. Vuoi i percorsi dei file, i numeri di riga e l’analisi del client Python?",
+          "linkLabel": "Leggi l’analisi completa del codice sorgente"
+        },
+        "scorecard": {
+          "title": "Le funzionalità a colpo d’occhio",
+          "lede": "Il confronto riguarda le funzionalità open source self-hosted e segnala dove Delta Sharing dipende dalla versione commerciale di Databricks Unity Catalog.",
+          "items": {
+            "0": {
+              "dimension": "Zero-copy (nessuna copia delle tabelle)",
+              "them": {
+                "label": "Letture dirette dall’object storage"
+              },
+              "us": {
+                "label": "SQL sul posto e data product con regole applicate"
+              }
+            },
+            "1": {
+              "dimension": "Filtri di riga e mascheramento delle colonne",
+              "them": {
+                "label": "Assenti nel protocollo (viste dinamiche UC)"
+              },
+              "us": {
+                "label": "Mascheramento automatico, livello minimo e RLS"
+              }
+            },
+            "2": {
+              "dimension": "Maturità open source self-hosted",
+              "them": {
+                "label": "Vecchio server obsoleto; OS 0.1.x agli inizi"
+              },
+              "us": {
+                "label": "100% Apache-2.0, Docker e Helm"
+              }
+            },
+            "3": {
+              "dimension": "Join su più sorgenti (DB + lake + CRM)",
+              "them": {
+                "label": "Solo Delta in OSS (Iceberg in UC)"
+              },
+              "us": {
+                "label": "Join fino a 8 sorgenti eterogenee"
+              }
+            },
+            "4": {
+              "dimension": "BI, Excel, Tableau e agenti AI via MCP",
+              "them": {
+                "label": "Importazione in PBI; Tableau obsoleto"
+              },
+              "us": {
+                "label": "Protocollo PostgreSQL su TLS + server MCP"
+              }
+            },
+            "5": {
+              "dimension": "ETL Spark da molti TB e streaming CDF",
+              "them": {
+                "label": "Scala con S3/ADLS + CDF"
+              },
+              "us": {
+                "label": "Solo letture analitiche governate"
+              }
+            }
+          }
+        },
+        "tradeoffs": {
+          "title": "Punti di forza e compromessi, detti chiaramente",
+          "lede": "Nessuno dei due sostituisce l’altro in ogni situazione: scegli in base a ciò che ti serve, trasferire grandi volumi di file o dare un accesso governato per le analisi.",
+          "themPros": {
+            "heading": "Dove Delta Sharing / OpenSharing eccelle",
+            "items": {
+              "0": "Il server resta fuori dal percorso dei dati: la velocità di trasferimento scala direttamente con l’object storage e il calcolo lo paga chi riceve.",
+              "1": "Supporta time travel, Change Data Feed (CDF) e Spark Structured Streaming in modalità pull per sincronizzazioni incrementali a valle.",
+              "2": "Ecosistema commerciale maturo dentro Databricks Unity Catalog, con condivisione D2D, SAP BDC Connect e Snowflake tramite Iceberg REST."
+            }
+          },
+          "themCons": {
+            "heading": "Dove Delta Sharing / OpenSharing mostra i suoi limiti",
+            "items": {
+              "0": "Nel protocollo non ci sono sicurezza a livello di riga né mascheramento delle colonne; Databricks rifiuta di condividere direttamente tabelle mascherate o con filtri di riga.",
+              "1": "L’open source self-hosted è frammentato: il vecchio server è obsoleto (di default senza autenticazione, dipendenze del 2010–2021) e OpenSharing Server 0.1.1 offre solo un catalogo demo in YAML, serve soltanto Delta, non ha TLS e su Azure e GCS rilascia URL SAS/OAuth validi per l’intero prefisso.",
+              "2": "Si scaricano interi file Parquet (i filtri sono solo indicazioni), con il rischio di costi di traffico in uscita tra cloud, log di audit incompleti sui download e un supporto a Tableau ormai obsoleto."
+            }
+          },
+          "usPros": {
+            "heading": "Dove Classifyre eccelle",
+            "items": {
+              "0": "Open source 100% Apache-2.0, senza funzioni riservate a un’edizione Enterprise: interfaccia completa, sincronizzazione della directory, rilevamento automatico di dati personali e secret, mascheramento, filtri di riga, data product (ODPS v1.1 + ODCS v3.2) e chart Helm per Kubernetes/OpenShift.",
+              "1": "I data product eseguono SQL live su un massimo di 8 sorgenti (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM), oppure si collegano a tabelle dbt/Databricks create altrove, ed ereditano le maschere delle sorgenti come livello minimo che nessuno può allentare.",
+              "2": "Connessioni TLS compatibili con PostgreSQL, personali, con scadenza e revocabili, per Power BI, Excel, Tableau, DBeaver e ODBC, più agenti AI via MCP che non leggono mai più dell’utente che ha eseguito l’accesso.",
+              "3": "Ogni lettura di tabella via SQL è registrata con utente, connessione o strumento e data product; gli owner delle tabelle coinvolte danno un consenso a tempo e possono bloccare un data product con un clic."
+            }
+          },
+          "usCons": {
+            "heading": "I limiti di Classifyre, detti chiaramente",
+            "items": {
+              "0": "Nasce per letture governate di analisi, BI, export e agenti AI, non per ETL Spark da molti TB. I limiti SQL predefiniti sono 10.000 righe / 32 MB e 120 s (configurabili; export da 1 a 10 milioni di righe), e i worker DuckDB girano sull’infrastruttura del provider.",
+              "1": "Legge i Delta Share come destinatario (dalla v0.9.23), ma non espone il protocollo Delta Sharing: nessun profile.json per i tuoi destinatari, niente Change Data Feed, time travel o streaming Spark. Una ricetta per un bridge fai da te può servire piccole risposte governate tramite il protocollo, ma non fa parte del prodotto.",
+              "2": "Su Databricks si possono interrogare solo le tabelle Delta di Unity Catalog (non le viste). Motori come Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch e Kafka non hanno SQL governato."
+            }
+          }
+        },
+        "chooseWhen": {
+          "title": "Come scegliere tra Delta Sharing e Classifyre",
+          "them": {
+            "heading": "Scegli Delta Sharing / OpenSharing se…",
+            "items": {
+              "0": "Usi già la versione commerciale di Databricks Unity Catalog e devi scambiare gigabyte o terabyte direttamente con sistemi esterni Spark, Databricks, Snowflake o SAP BDC.",
+              "1": "Chi riceve deve pagare il 100% del calcolo delle query e ha bisogno di sincronizzazioni incrementali con Change Data Feed (CDF) o del time travel.",
+              "2": "Per te va bene curare tabelle separate, già filtrate e non mascherate, o pagare la materializzazione delle viste dinamiche di Databricks.",
+              "3": "Un partner ti invia un Delta Share. E allora aggiungi Classifyre dalla tua parte, per la scansione, il mascheramento e la governance di ciò che hai ricevuto."
+            }
+          },
+          "us": {
+            "heading": "Scegli Classifyre se…",
+            "items": {
+              "0": "Ti serve una condivisione zero-copy con mascheramento automatico dei dati personali, join su hash deterministici e filtri di riga che in caso di errore bloccano l’accesso, applicati a ogni lettura.",
+              "1": "Vuoi una piattaforma pronta per la produzione, 100% Apache-2.0 e self-hosted su Docker, Kubernetes o OpenShift, senza acquistare Databricks.",
+              "2": "Chi usa i dati lavora con Power BI, Excel, Tableau, SQL o agenti AI via MCP e ha bisogno di dataset curati che uniscono tabelle Delta o Iceberg con PostgreSQL, SQL Server, MySQL o CRM."
+            }
+          }
+        },
+        "rows": {
+          "0": {
+            "aspect": "Open source in autonomia",
+            "them": "Vecchio server obsoleto; OpenSharing Server 0.1.1 serve solo Delta, con catalogo demo in YAML e senza TLS",
+            "us": "100% Apache-2.0, una sola immagine Docker (minimo 4 GB) e chart Helm per Kubernetes/OpenShift, con sincronizzazione dell’IdP e TLS 1.3"
+          },
+          "1": {
+            "aspect": "Filtri di riga e mascheramento delle colonne",
+            "them": "Assenti nel protocollo; Databricks blocca la condivisione di tabelle mascherate o con RLS (alternativa: viste dinamiche a carico del provider)",
+            "us": "Maschere automatiche in base alla classificazione (5 modalità) + filtri di riga che in caso di errore bloccano l’accesso; i data product le ereditano come livello minimo vincolante"
+          },
+          "2": {
+            "aspect": "Sorgenti supportate per la condivisione",
+            "them": "Tabelle Delta in OSS 0.1.1 (Iceberg, volumi e modelli nella versione commerciale di Databricks)",
+            "us": "Delta, Iceberg, Parquet/CSV/JSON/Avro, Iceberg REST, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRM, ODBC, Python personalizzato"
+          },
+          "3": {
+            "aspect": "Join su più sorgenti",
+            "them": "Nessuno nel server (chi riceve unisce in locale i file scaricati)",
+            "us": "Fino a 8 sorgenti eterogenee unite in una sola query live o in un data product"
+          },
+          "4": {
+            "aspect": "Trasferimento dati e traffico in uscita",
+            "them": "Interi file Parquet scaricati direttamente dall’object storage; i filtri sono solo indicazioni",
+            "us": "Lettura delle sole colonne e dei soli row group Parquet necessari + filtri e aggregazioni lato server; escono solo le righe mascherate del risultato"
+          },
+          "5": {
+            "aspect": "Accesso per BI, SQL e agenti AI",
+            "them": "Spark, Python, Power BI (importazione, 1 milione di righe di default); Tableau obsoleto; nessun MCP governato",
+            "us": "Endpoint PostgreSQL su TLS (Power BI in importazione, Excel, Tableau, DBeaver, JDBC/ODBC) + agenti AI governati via MCP"
+          },
+          "6": {
+            "aspect": "Audit trail",
+            "them": "Il server registra solo le chiamate per query e metadati; per i download reali dei file bisogna incrociare i log dell’object storage",
+            "us": "Ogni lettura di tabella via SQL è registrata con l’utente che ha eseguito l’accesso, la connessione o lo strumento e il data product"
+          },
+          "7": {
+            "aspect": "Grandi volumi e CDF",
+            "them": "Scala con l’object storage; time travel, CDF e streaming Spark; il calcolo lo paga chi riceve",
+            "us": "Letture analitiche con limiti (di default 10.000 righe / 32 MB, export da 1 a 10 milioni di righe); solo lo stato attuale, live; i worker girano presso il provider"
+          }
+        },
+        "note": "Usati insieme: dalla v0.9.23 Classifyre legge i Delta Share come sorgente (dal lato di chi riceve). Classifyre governa le query che passano da Classifyre (le credenziali dirette degli analisti e quelle BI condivise sui sistemi sorgente vanno revocate). Classifyre salva i rilevamenti delle scansioni (che possono contenere i valori trovati) e, per 24 ore, i risultati delle query sulla tua infrastruttura.",
+        "sources": {
+          "0": {
+            "label": "delta-io/delta-sharing (commit e65eb45)"
+          },
+          "1": {
+            "label": "OpenSharing-IO/OpenSharing (commit f8287e3)"
+          },
+          "2": {
+            "label": "Classifyre: analisi del codice, dicembre 2026"
+          },
+          "3": {
+            "label": "Documentazione di Classifyre: data product"
+          },
+          "4": {
+            "label": "Documentazione di Classifyre: connessioni SQL"
+          },
+          "5": {
+            "label": "Documentazione di Classifyre: Delta Sharing come sorgente"
+          },
+          "6": {
+            "label": "Ricetta per un bridge Delta Sharing (non fa parte del prodotto)"
+          }
+        }
+      },
+      "notDo": {
+        "title": "Cosa Classifyre non fa",
+        "body": "Classifyre non è un trasporto ETL per molti terabyte e non espone il protocollo REST di Delta Sharing verso l’esterno (file profile.json, Change Data Feed, time travel o Spark Structured Streaming); dalla v0.9.23 legge i Delta Share come destinatario, e un bridge gestito da te può servire piccole risposte governate tramite il protocollo. Su Databricks si possono interrogare solo le tabelle Delta di Unity Catalog (non le viste). Motori come Athena, Trino, Dremio, Hive, Elasticsearch, OpenSearch e Kafka non hanno SQL governato. L’aggiornamento pianificato verso lo storage del workspace (Parquet/Delta) e il supporto ai protocolli di condivisione esterni sono previsti nella sezione «Prossimamente»: oggi non ci sono ancora. Nel log delle letture finiscono solo le righe di tabella lette via SQL, non ogni visualizzazione di metadati. Power BI funziona al meglio in modalità Import (DirectQuery richiede secondi per ogni oggetto visivo). Se un account viene rimosso solo dalla directory, le connessioni SQL si fermano entro 30 giorni; se viene disattivato nel server di identità, entro un minuto."
+      },
+      "faq": {
+        "0": {
+          "q": "Delta Sharing o Classifyre: devo scegliere o posso usarli entrambi?",
+          "a": "Entrambi. Delta Sharing è lo strumento giusto per inviare tabelle intere in grandi volumi; Classifyre è quello giusto per inviare risposte governate, con maschere e filtri di riga. Dalla v0.9.23 Classifyre legge i Delta Share anche come sorgente: chi riceve uno share può farne la scansione alla ricerca di dati personali, mascherarlo e dare ai propri colleghi solo ciò che serve."
+        },
+        "1": {
+          "q": "Classifyre può leggere un Delta Share?",
+          "a": "Sì, dalla v0.9.23. Aggiungi una sorgente Delta Sharing con l’endpoint e il bearer token del file di profilo che hai ricevuto. Classifyre elenca tutte le tabelle condivise visibili al token, ne esegue la scansione alla ricerca di dati personali e secret e le interroga live con SQL; ogni query chiede al server di condivisione i file attuali della tabella e legge solo le colonne e i row group necessari. Di default la sorgente rifiuta server e link ai file in HTTP semplice, link a indirizzi privati o interni e reindirizzamenti. Funziona con Databricks, OpenSharing e altri server Delta Sharing, ed è stata testata dall’inizio alla fine con OpenSharing."
+        },
+        "2": {
+          "q": "Posso vedere quali delle mie tabelle espone un Delta Share?",
+          "a": "Sì, se il server di condivisione indica dove si trova ogni tabella condivisa, come fa OpenSharing. Aggiungi il tuo share come sorgente Delta Sharing nel workspace che esegue già la scansione del tuo bucket: nel lineage Classifyre collega ogni tabella condivisa alla tabella Delta da cui viene servita, con i rilevamenti di entrambe. Un destinatario senza accesso al tuo bucket vede solo dove si trovano i dati."
+        },
+        "3": {
+          "q": "Uno strumento che conosce solo Delta Sharing può leggere dati mascherati da Classifyre?",
+          "a": "Sì, con un piccolo bridge che gestisci tu: non è integrato in Classifyre. Il bridge risponde al protocollo Delta Sharing usando la connessione SQL di Classifyre di una persona. Così il client ufficiale delta-sharing (per esempio load_as_pandas con pandas) riceve solo righe mascherate e filtrate, e ogni lettura di tabella viene registrata con quella connessione. Ogni tabella è la risposta a una query, entro i limiti della connessione (di default 10.000 righe), senza time travel né change data feed. Per i grandi volumi usa direttamente Delta Sharing."
+        },
+        "4": {
+          "q": "Classifyre può sostituire Delta Sharing se usiamo già Databricks?",
+          "a": "Dipende da cosa devi fare. Tieni Delta Sharing di Databricks per trasferimenti da Spark a Spark di molti terabyte, pipeline con Change Data Feed o condivisione tramite Marketplace. Affianca Classifyre a Databricks quando team di business, strumenti di BI (Power BI, Excel, Tableau) o agenti AI hanno bisogno di dataset mascherati e filtrati per riga che uniscono tabelle Delta di Databricks Unity Catalog con PostgreSQL, SQL Server o CRM, senza pagare la materializzazione delle viste dinamiche di Databricks e senza copiare tabelle."
+        },
+        "5": {
+          "q": "Possiamo già condividere un dataset di Classifyre con un revisore o un partner esterno?",
+          "a": "Sì, con partner, clienti o revisori esterni che conosci. Crea nel server di identità un gruppo isolato (come /partners o /auditors) con un’autorizzazione a tempo su un solo workspace o data product, e rilascia connessioni SQL personali con scadenza o un accesso web. Maschere di colonna e filtri di riga valgono in automatico, e se disattivi l’account nel server di identità l’accesso si ferma entro un minuto. Per grandi marketplace di dati pubblici, con migliaia di utenti anonimi, usa un protocollo pensato per distribuire file."
+        },
+        "6": {
+          "q": "Classifyre copia le nostre tabelle quando creiamo un data product?",
+          "a": "No. I data product in SQL live vengono eseguiti direttamente sulle tue tabelle ogni volta che qualcuno li interroga con una query, e quelli esterni si collegano a tabelle già materializzate da dbt, Databricks o Spark: nulla viene copiato in un altro data warehouse. Classifyre salva però sulla tua infrastruttura i rilevamenti delle scansioni (che possono contenere i valori trovati) e i risultati delle query (che scadono dopo 24 ore)."
+        },
+        "7": {
+          "q": "Un amministratore del tenant o chi pubblica un data product può togliere una maschera?",
+          "a": "No. I data product ereditano dalle tabelle di partenza classificazioni delle colonne, maschere, blocchi delle colonne Restricted e filtri di riga come livello minimo vincolante. Nessuno, nemmeno un amministratore del tenant, può far mostrare a una colonna di un data product più di quanto eredita. Quando un data product legge una tabella, il suo owner dà un’approvazione a tempo e può fare clic su «Blocca» in qualsiasi momento."
+        }
+      }
+    },
+    "salesforce-data-governance": {
+      "name": "Data governance per Salesforce",
+      "metaTitle": "Dati Salesforce in SQL e BI, mascherati",
+      "metaDescription": "Interroga i dati Salesforce live con query SQL e BI. Maschera i dati personali, limita le righe per team, registra le letture SQL. Open source, self-hosted.",
+      "keywords": {
+        "0": "data governance Salesforce",
+        "1": "mascheramento dati Salesforce",
+        "2": "query SQL Salesforce",
+        "3": "controllo accessi Salesforce Power BI",
+        "4": "rilevamento dati personali Salesforce",
+        "5": "join Salesforce e PostgreSQL",
+        "6": "relazioni tra oggetti Salesforce",
+        "7": "diagramma schema Salesforce",
+        "8": "data product Salesforce"
+      },
+      "h1": "Usa i dati Salesforce in SQL e BI, con i dati personali mascherati",
+      "lede": "Agli analisti Salesforce serve accanto ai dati di prodotto e fatturazione. Esportarlo crea un’altra copia di ogni nome, numero di telefono e caso di assistenza, fuori dai permessi di Salesforce. Classifyre legge gli oggetti Salesforce live, li unisce ai tuoi database e al tuo lakehouse e applica le tue maschere e regole di riga a ogni query che esegue.",
+      "demoCaption": "Due persone eseguono lo stesso SQL. L’analista delle revenue operations riceve tutte le aree, con email e telefono mascherati. L’account executive dell’area West riceve solo West, in chiaro.",
+      "mascotAlt": "La mascotte di Classifyre ti guarda dritto negli occhi",
+      "pointsTitle": "Da un foglio esportato a una sola query governata",
+      "points": {
+        "0": {
+          "title": "Una sola domanda su tre sistemi",
+          "body": "Quali rinnovi sono a rischio? Nel nostro workspace demo, Quillmere Payroll, una sola query unisce trattative e casi live di Salesforce con l’uso del prodotto in PostgreSQL e le fatture in Iceberg. Trova i rinnovi in scadenza entro 90 giorni in cui l’uso è calato, una fattura è scaduta e ci sono almeno tre casi aperti.",
+          "linkLabel": "Come funzionano le query"
+        },
+        "1": {
+          "title": "Proteggi ciò che solo la tua azienda riconosce",
+          "body": "I rilevatori integrati cercano dati personali e secret comuni, come indirizzi email e chiavi incollate. Per il resto, aggiungi i tuoi. Nella demo, un pattern trova i codici con cui i clienti cambiano il conto bancario per gli stipendi. Imposta quel rilevatore su «Sensibile» e le colonne con quei rilevamenti vengono mascherate senza un’altra scansione. Anche i rilevatori AI e i tag possono assegnare un livello, a tutta la tabella o solo alle colonne che scegli. I rilevatori integrati per dati personali e secret etichettano le colonne in automatico.",
+          "linkLabel": "Sensibilità delle colonne"
+        },
+        "2": {
+          "title": "Vedi come sono collegati i tuoi oggetti Salesforce",
+          "body": "Schema visuale disegna i tuoi oggetti Salesforce e i campi di ricerca che li collegano. Nella demo mostra cinque oggetti e otto collegamenti, compresi i tre che legano un lead convertito al suo account, contatto e opportunità. Tu scegli le colonne, lui scrive l’SQL. Le colonne mascherate sono segnalate. Quelle nascoste vengono contate, ma mai nominate.",
+          "linkLabel": "Schema visuale"
+        },
+        "3": {
+          "title": "Proponi un data product da una tabella che non puoi aprire",
+          "body": "Nella demo, un venditore dell’area West non può aprire i casi di assistenza, ma vede quali colonne hanno. Sceglie quelle che gli servono, le unisce agli account e propone un data product. Un data team lo prende in carico e lo pubblica con 51 casi dell’area West. Era richiesto anche il testo dei casi, ma Classifyre ci aveva trovato delle chiavi AWS: quella colonna resta nascosta.",
+          "linkLabel": "Data product"
+        },
+        "4": {
+          "title": "Trova le copie dentro Salesforce",
+          "body": "Un caso può mostrare anche email e numeri di telefono del contatto, e nella descrizione le persone incollano di tutto. Classifyre etichetta ogni colonna in cui trova dati sensibili e mostra come viene mascherata. Un data steward controlla poi le etichette, corregge gli errori e aggiunge ciò che è sfuggito al rilevamento.",
+          "linkLabel": "Colonne mascherate e nascoste"
+        },
+        "5": {
+          "title": "Le stesse regole in ogni strumento",
+          "body": "Le stesse regole di accesso valgono nell’editor SQL, in Power BI o Excel con una connessione SQL personale e quando un agente AI usa il token di quella persona. Ogni lettura di tabella via SQL viene registrata: chi l’ha fatta, e se dall’app, da una connessione o da un agente.",
+          "linkLabel": "Connessioni SQL e BI"
+        }
+      },
+      "detail": {
+        "title": "Chi vede cosa",
+        "paragraphs": {
+          "0": "L’analista delle revenue operations vede tutte le aree. I nomi dei contatti appaiono come ****, gli indirizzi email come un hash che si può ancora unire ai dati di fatturazione, e i numeri di telefono con le sole ultime quattro cifre. Il testo dei casi è oscurato. Sconti minimi e codici per il cambio del conto bancario non compaiono affatto.",
+          "1": "L’account executive deve chiamare i clienti: vede quindi contatti e trattative in chiaro, ma solo per l’area West. I codici per il cambio del conto bancario sono Restricted e restano nascosti anche a chi può leggere la tabella in chiaro. L’account executive non ha accesso alle tabelle di casi, fatture e uso del prodotto. Con un data product che ha proposto può vedere numero, stato e priorità dei casi dell’area West, ma non il testo. L’owner dei dati e i data steward vedono i valori originali in ogni riga.",
+          "2": "Ogni colonna ha una sola maschera per tutti quelli che non possono leggerla in chiaro. Da persona a persona cambia quali tabelle e righe riceve, e se le legge in chiaro. Le regole di riga valgono anche per gli amministratori: senza una regola per uno dei loro gruppi, non vedono nessuna riga.",
+          "3": "Collegati con un utente Salesforce che può solo leggere. Salesforce applica i permessi di quell’utente su oggetti e campi e, nella maggior parte dei casi, le regole di condivisione: nessuno può quindi leggere di più tramite Classifyre. Quando è sicuro farlo, Classifyre passa i filtri a Salesforce per ricevere meno record. Non passa mai un filtro su una colonna mascherata per chi fa la richiesta."
+        },
+        "linkLabel": "Configura un utente Salesforce in sola lettura"
+      },
+      "notDo": {
+        "title": "I limiti da tenere in conto",
+        "body": "Le regole di Classifyre valgono per le letture che passano da Classifyre. Non cambiano ciò che le persone vedono in Salesforce: togli quindi anche gli accessi diretti ad API, report o export che non servono più. Scansioni e query consumano le chiamate API della tua org Salesforce. Di un report grande Salesforce restituisce solo una parte delle righe: se ti servono tutte, usa una query sugli oggetti. Il rilevamento non trova tutto: nella demo un data steward ha dovuto etichettare a mano cognomi, numeri di conto e codici bancari. La maschera che toglie gli identificativi dai testi non riconosce i tuoi codici interni: in quel caso rimuovi il contenuto dell’intera colonna o nascondila. L’hash è pseudonimizzazione, non anonimizzazione. Classifyre non è affiliato a Salesforce né approvato da Salesforce."
+      },
+      "faq": {
+        "0": {
+          "q": "Dobbiamo prima copiare i dati di Salesforce in un data warehouse?",
+          "a": "No. Le query leggono gli oggetti Salesforce nel momento in cui vengono eseguite. Classifyre salva però alcuni dati: i rilevamenti delle scansioni, che possono contenere i valori trovati, e i risultati delle query, che scadono dopo 24 ore. Chi ha i permessi di export può anche salvare copie, con le stesse maschere e regole di riga."
+        },
+        "1": {
+          "q": "Di quale accesso ha bisogno Classifyre in Salesforce?",
+          "a": "Di un utente con accesso API che possa leggere solo gli oggetti e i campi che scegli tu. Per includere i report, consenti a quell’utente anche di eseguirli. Non usare un amministratore né il profilo Standard User: entrambi possono modificare i record. La guida alla configurazione elenca tutti i permessi."
+        },
+        "2": {
+          "q": "I permessi di Salesforce valgono ancora?",
+          "a": "Sì, ma solo per l’unico utente con cui Classifyre accede. Salesforce controlla i permessi di quell’utente su oggetti e campi e, di norma, le regole di condivisione. Con View All Records e View All Data può leggere anche oltre quelle regole. Le query di tutti usano questo unico accesso: a decidere cosa vede ogni persona sono quindi le regole di Classifyre."
+        },
+        "3": {
+          "q": "Posso vedere come sono collegati tra loro gli oggetti Salesforce?",
+          "a": "Sì. Schema visuale mostra gli oggetti di cui Classifyre ha eseguito la scansione e i campi di ricerca che li collegano. Puoi affiancare tabelle di altre sorgenti, disegnare i tuoi join e aprire l’SQL generato. Puoi anche esportare il diagramma come immagine, SVG, JSON o DBML. I collegamenti vengono dall’ultima scansione: se modifichi i campi di ricerca, eseguine un’altra."
+        },
+        "4": {
+          "q": "Quali rilevatori possono etichettare una colonna come sensibile?",
+          "a": "I rilevatori integrati per dati personali e secret lo fanno in automatico. Puoi anche impostare un livello sui rilevatori regex, GLiNER, di codice, AI, decisionali e di classificazione del testo, e sui tag. Un rilevamento che indica la sua colonna, come una corrispondenza regex, etichetta quella colonna. Un rilevamento sull’intera tabella, come una risposta AI o un tag, etichetta tutte le colonne o solo quelle che elenchi. Vince il livello più severo, ma l’impostazione di un data steward ha la precedenza."
+        },
+        "5": {
+          "q": "Come si ottengono dati da una tabella che non si può aprire?",
+          "a": "Si può richiedere l’accesso alla tabella oppure proporre un data product con le sole colonne che servono. Un team prende in carico la proposta e pubblica il data product, e gli owner delle tabelle governate che legge danno un’approvazione a tempo. Le maschere ereditate sono un livello minimo vincolante, controllato a ogni lettura: una colonna può essere più protetta che nella tabella da cui viene, ma non può mai mostrare di più. I lettori non ottengono alcun accesso alle tabelle di partenza."
+        },
+        "6": {
+          "q": "Gli agenti AI possono interrogare Salesforce con query tramite Classifyre?",
+          "a": "Sì, via MCP con il token di una persona che ha eseguito l’accesso. L’agente riceve le tabelle, le righe e le maschere di quella persona, e le sue letture vengono registrate. Gli agenti non hanno un’identità propria. Se un agente usa un modello AI esterno, i risultati che riceve possono essere inviati a quel provider."
+        }
+      }
+    },
+    "crm-data-governance": {
+      "name": "Data governance per il CRM",
+      "metaTitle": "Data governance per CRM e database",
+      "metaDescription": "Lo stesso tipo di regole per Salesforce, HubSpot, Dynamics 365, Attio e i tuoi database: autorizzazioni, maschere e regole di riga. Open source, self-hosted.",
+      "keywords": {
+        "0": "data governance CRM",
+        "1": "controllo accessi dati CRM",
+        "2": "mascheramento dati CRM",
+        "3": "query su più CRM",
+        "4": "data governance HubSpot",
+        "5": "data governance Dynamics 365"
+      },
+      "h1": "Le stesse regole di accesso per tutti i tuoi CRM e database",
+      "lede": "Dopo una fusione, l’avvio in una nuova area o un cambio di strumenti, lo stesso cliente può ritrovarsi in più CRM e database. Per confrontarli, i team esportano ogni sistema in un foglio di calcolo. Con Classifyre li interroghi insieme con una sola query e gestisci gli accessi in un unico posto, con lo stesso tipo di autorizzazioni, maschere e regole di riga.",
+      "demoCaption": "Una sola query unisce i clienti ai loro ordini in un altro sistema. Gli indirizzi email restano sotto forma di hash.",
+      "mascotAlt": "La mascotte di Classifyre si guarda intorno",
+      "pointsTitle": "Cosa legge Classifyre in ogni CRM",
+      "points": {
+        "0": {
+          "title": "Salesforce: oggetti, report e dashboard",
+          "body": "Interroga live con query oggetti standard e personalizzati, e anche i report salvati. Le scansioni coprono pure le dashboard e mostrano quali oggetti alimentano i report, e quali report le dashboard. Classifyre si collega tramite un’app che opera come un unico utente Salesforce, che dovrebbe essere in sola lettura.",
+          "linkLabel": "Collega Salesforce"
+        },
+        "1": {
+          "title": "HubSpot: oggetti ed elenchi",
+          "body": "Interroga con query contatti, aziende, trattative, ticket, oggetti personalizzati e gli elenchi che ne derivano. Collegati con il token di un’app privata limitato alla sola lettura, oppure con OAuth. Per gli account ospitati nell’UE puoi impostare l’indirizzo UE di HubSpot.",
+          "linkLabel": "Collega HubSpot"
+        },
+        "2": {
+          "title": "Dynamics 365: tabelle e viste salvate",
+          "body": "Interroga con query le tabelle standard e personalizzate di Dataverse e le sue viste salvate pubbliche, che mantengono i filtri con cui sono state salvate. Consigliamo di collegarsi con un utente applicazione in sola lettura, registrato in Entra ID.",
+          "linkLabel": "Collega Dynamics 365"
+        },
+        "3": {
+          "title": "Attio: oggetti ed elenchi di workflow",
+          "body": "Interroga con query oggetti standard e personalizzati e gli elenchi di workflow che ne derivano, compresi i campi con più di un valore. Classifyre si collega con un token API limitato alla sola lettura.",
+          "linkLabel": "Collega Attio"
+        }
+      },
+      "detail": {
+        "title": "CRM diversi, lo stesso modo di decidere",
+        "paragraphs": {
+          "0": "Ogni CRM ha nomi dei campi, permessi e credenziali propri. Se li gestisci uno per uno, in ogni sistema devi riprendere le stesse decisioni: questo è un indirizzo email? A chi serve? Per quale area? Classifyre ti dà un solo modo per fissare le risposte: etichetti la colonna, scegli una maschera e dai accesso a un gruppo della directory aziendale.",
+          "1": "Se mascheri gli indirizzi email con un hash, lo stesso indirizzo ha lo stesso hash in tutto il workspace, anche se cambiano maiuscole e minuscole. Un analista può abbinare un contatto di un CRM a un cliente di un altro, o contare ogni persona una volta sola, senza vedere nessun indirizzo. L’abbinamento riguarda gli indirizzi, non le persone: chi ne usa due viene contato due volte.",
+          "2": "Le regole si impostano comunque tabella per tabella, perché i nomi dei campi sono diversi. Una regola di riga può usare l’area in un CRM e il marchio in un altro. I rilevatori integrati suggeriscono le etichette, e per i codici interni puoi aggiungere rilevatori tuoi. Un data steward controlla le etichette e aggiunge ciò che è sfuggito ai rilevatori.",
+          "3": "Ogni CRM ha i propri limiti API e supporta filtri diversi. Quando è sicuro farlo, Classifyre passa un filtro al CRM, ma mai su una colonna mascherata per chi fa la richiesta. Altrimenti legge i record e applica lui il filtro, e così deve leggere più dati. Una query può usare fino a otto sorgenti: può quindi includere anche un database o un lakehouse."
+        }
+      },
+      "notDo": {
+        "title": "Cosa non sostituisce",
+        "body": "Classifyre legge i dati dei tuoi CRM. Non unisce, ripulisce o aggiorna i record, e non sostituisce il CRM né una migrazione. Le sue regole valgono per le letture che passano da Classifyre e non cambiano ciò che le persone vedono in ogni CRM: togli quindi anche gli accessi diretti e gli export che non servono più. Scansioni e query consumano le chiamate API di ogni CRM, e ogni connessione ha i suoi limiti, elencati nella relativa guida. Il rilevamento non trova tutto, owner e data steward vedono i valori originali, e l’hash è pseudonimizzazione, non anonimizzazione. Classifyre non è affiliato a nessuno di questi fornitori né approvato da loro."
+      },
+      "faq": {
+        "0": {
+          "q": "Una sola query può unire due CRM?",
+          "a": "Sì. Se puoi leggere entrambe le tabelle, puoi unirle in una sola query SQL. Puoi aggiungere anche database e tabelle del lakehouse, fino a otto sorgenti in totale. Le tue maschere e regole di riga si applicano a ogni tabella prima del join."
+        },
+        "1": {
+          "q": "Dobbiamo prima passare a un unico CRM?",
+          "a": "No. Puoi interrogare i tuoi CRM con query lì dove si trovano, mentre decidi se unificarli. Classifyre può aiutarti a vedere quali clienti hanno in comune, ma non sposta i dati."
+        },
+        "2": {
+          "q": "Persone diverse possono vedere maschere diverse?",
+          "a": "Ogni colonna ha una sola maschera per tutti quelli che non possono leggerla in chiaro. Puoi permettere ad alcuni gruppi di leggerla in chiaro, e le regole di riga possono cambiare da gruppo a gruppo. Puoi anche limitare una colonna in modo che la vedano solo l’owner dei dati e i data steward."
+        },
+        "3": {
+          "q": "Quali permessi deve avere l’accesso a ogni CRM?",
+          "a": "Usa per Classifyre credenziali separate, con accesso in lettura ai soli dati che vuoi includere. Tramite Classifyre nessuno può leggere più di quanto consentono quelle credenziali. La guida di ogni CRM elenca ciò che serve."
+        }
+      }
+    }
+  }
+}

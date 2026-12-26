@@ -37,11 +37,14 @@ export const SAMPLE_COLUMNS: readonly SampleColumn[] = [
 export type SampleRow = Record<SampleColumn["key"], string>;
 
 /**
- * Rows per locale. The German page keeps Austrian customers (AT IBANs,
- * Graz, Linz, Wien); the English page uses neutral European ones so it
- * carries no country-specific context.
+ * Rows per locale: customers from where the language is spoken. The English
+ * page uses neutral European ones so it carries no country-specific context.
+ * The city of the first row is the one the texts filter by.
  */
-const ROWS: Record<Locale, readonly SampleRow[]> = {
+const ROWS: Record<
+  Locale | "es" | "it" | "fr" | "sv" | "pl",
+  readonly SampleRow[]
+> = {
   en: [
     {
       name: "Emma Clarke",
@@ -110,11 +113,181 @@ const ROWS: Record<Locale, readonly SampleRow[]> = {
       token: "tok_Zt4w8c",
     },
   ],
+  es: [
+    {
+      name: "Lucía Ortega",
+      iban: "ES91 2100 0418 4502 0005 1332",
+      email: "lucia@example.com",
+      city: "Valencia",
+      total: "1240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Marcos Vidal",
+      iban: "ES09 0049 0001 5027 1000 0012",
+      email: "marcos@example.com",
+      city: "Sevilla",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Sofía Navarro",
+      iban: "ES89 0182 1234 5012 3456 7891",
+      email: "sofia@example.org",
+      city: "Bilbao",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Daniel Costa",
+      iban: "PT50 0002 0123 1234 5678 9015 4",
+      email: "daniel@example.net",
+      city: "Lisboa",
+      total: "2015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
+  it: [
+    {
+      name: "Giulia Ferri",
+      iban: "IT60 X054 2811 1010 0000 0123 456",
+      email: "giulia@example.com",
+      city: "Milano",
+      total: "1.240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Luca Marino",
+      iban: "IT02 Z030 0203 2802 8497 5661 141",
+      email: "luca@example.com",
+      city: "Torino",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Sofia Greco",
+      iban: "IT57 K010 0003 2450 0000 0009 876",
+      email: "sofia@example.org",
+      city: "Bologna",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Nora Keller",
+      iban: "DE89 3704 0044 0532 0130 00",
+      email: "nora@example.net",
+      city: "Verona",
+      total: "2.015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
+  fr: [
+    {
+      name: "Camille Laurent",
+      iban: "FR14 2004 1010 0505 0001 3M02 606",
+      email: "camille@example.com",
+      city: "Lyon",
+      total: "1\u202f240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Hugo Marchand",
+      iban: "FR76 3000 6000 0112 3456 7890 189",
+      email: "hugo@example.com",
+      city: "Nantes",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Inès Garnier",
+      iban: "FR76 1010 7001 0112 3456 7890 129",
+      email: "ines@example.org",
+      city: "Lille",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Noah Peeters",
+      iban: "BE68 5390 0754 7034",
+      email: "noah@example.net",
+      city: "Bruxelles",
+      total: "2\u202f015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
+  sv: [
+    {
+      name: "Elsa Lindqvist",
+      iban: "SE45 5000 0000 0583 9825 7466",
+      email: "elsa@example.com",
+      city: "Göteborg",
+      total: "1\u202f240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Lukas Ekström",
+      iban: "SE64 1200 0000 0121 7014 5230",
+      email: "lukas@example.com",
+      city: "Malmö",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Sara Nyberg",
+      iban: "SE72 8000 0810 3400 0978 3242",
+      email: "sara@example.org",
+      city: "Uppsala",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Noah Jensen",
+      iban: "DK50 0040 0440 1162 43",
+      email: "noah@example.net",
+      city: "Köpenhamn",
+      total: "2\u202f015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
+  pl: [
+    {
+      name: "Zofia Wójcik",
+      iban: "PL61 1090 1014 0000 0712 1981 2874",
+      email: "zofia@example.com",
+      city: "Kraków",
+      total: "1240,00",
+      token: "tok_7Qe2x9",
+    },
+    {
+      name: "Jakub Maj",
+      iban: "PL27 1140 2004 0000 3002 0135 5387",
+      email: "jakub@example.com",
+      city: "Gdańsk",
+      total: "312,50",
+      token: "tok_m81Kp3",
+    },
+    {
+      name: "Maja Lis",
+      iban: "PL60 1020 1026 0000 0422 7020 1111",
+      email: "maja@example.org",
+      city: "Wrocław",
+      total: "88,90",
+      token: "tok_x0Pd5a",
+    },
+    {
+      name: "Noah Weber",
+      iban: "DE89 3704 0044 0532 0130 00",
+      email: "noah@example.net",
+      city: "Poznań",
+      total: "2015,00",
+      token: "tok_Zt4w8c",
+    },
+  ],
 };
 
 /** The invented customers for a locale. */
 export function sampleRows(locale: Locale): readonly SampleRow[] {
-  return ROWS[locale] ?? ROWS.en;
+  return ROWS[locale];
 }
 
 /** The city the hero's regional analyst is filtered to: the first row's. */

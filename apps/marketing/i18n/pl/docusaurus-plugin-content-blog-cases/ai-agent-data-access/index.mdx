@@ -1,0 +1,218 @@
+---
+slug: /ai-agent-data-access
+title: "Data governance dla asystentów AI: zdecyduj, co AI może czytać, zanim to przeczyta"
+description: "Zobacz, jak zespoły AI i bezpieczeństwa ustalają, co Claude, ChatGPT i Copilot mogą czytać przez MCP. Adresy e-mail i numery IBAN znikają ze zgłoszeń, a tabele z pensjami pozostają zamknięte, zanim do modelu trafi choćby jeden token."
+date: 2026-12-16T10:40:00.000Z
+tags:
+  - ai-governance
+  - mcp
+  - maskowanie
+  - prywatność
+  - dane-obsługi-klienta
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/ai-agent-data-access-pl.webp
+keywords:
+  - data governance dla asystentów AI
+  - kontrola tego, co czyta asystent AI
+  - maskowanie danych MCP Claude ChatGPT Copilot
+  - usuwanie danych osobowych przed wysłaniem do LLM
+  - audyt prywatności przed wdrożeniem AI
+  - MCP self-hosted data governance
+authors:
+  - classifyre
+showcaseSlug: ai-agent-data-access
+showcaseLive: true
+showcaseOrder: 5
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Co asystent AI może czytać, a czego nigdy?"
+showcaseAudience: "Zespoły AI, CISO, zespół ochrony danych"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - MCP
+showcaseAngle: "Zdecyduj, co twoja AI może czytać, zanim to przeczyta."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/ai-agent-data-access-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · AI i automatyzacja"
+  title="Data governance dla asystentów AI: zdecyduj, co AI może czytać, zanim to przeczyta"
+  description="Usuń adresy e-mail i numery kont bankowych ze zgłoszeń, zanim trafią do modelu językowego, zostaw tabele z pensjami zamknięte i daj Claude, ChatGPT i Copilotowi kontrolowane współdzielone zbiory danych przez MCP."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance dla asystentów AI: zdecyduj, co AI może czytać, zanim to przeczyta"
+  description="Zobacz, jak zespoły AI i bezpieczeństwa ustalają, co Claude, ChatGPT i Copilot mogą czytać przez MCP. Adresy e-mail i numery IBAN znikają ze zgłoszeń, a tabele z pensjami pozostają zamknięte, zanim do modelu trafi choćby jeden token."
+  path="/pl/blog/cases/ai-agent-data-access"
+  datePublished="2026-12-16T10:40:00.000Z"
+  dateModified="2026-12-16T10:40:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/ai-agent-data-access"
+  liveCaseName="Data Governance for AI Assistants"
+  about={[
+    "Data governance dla asystentów AI",
+    "Model Context Protocol (MCP)",
+    "Maskowanie danych osobowych przed modelem",
+    "audyt prywatności przed wdrożeniem AI",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/ai-agent-data-access"
+  caseName="Data Governance for AI Assistants"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Data governance dla asystentów AI: zdecyduj, co AI może czytać, zanim to przeczyta"
+  path="/pl/blog/cases/ai-agent-data-access/"
+  tags={["ai-governance", "mcp", "maskowanie", "prywatność"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="ai-agent-data-access"
+  angle="Zdecyduj, co twoja AI może czytać, zanim to przeczyta."
+  question="Co asystent AI może czytać, a czego nigdy?"
+  speaksTo="Zespoły AI, CISO, zespół ochrony danych"
+  systems={["Dane klientów (PostgreSQL)", "Baza wiedzy (S3)", "Analityka przychodów (S3)", "Serwer MCP pod kontrolą reguł"]}
+  people={[
+    "Yusuf Demir (wdrażanie AI)",
+    "David Okafor (obsługa klienta)",
+    "Ana Petrović (BI)",
+    "Lena Brunner (People & Culture)",
+    "Jakob Lindner (zespół platformy)",
+  ]}
+  proves="Asystenta AI obowiązują przez MCP dokładnie te same reguły dostępu i maskowania co człowieka, niezależnie od tego, czy ktoś używa Claude, ChatGPT czy Copilota. Dane osobowe są usuwane, zanim trafią do modelu, a nie po fakcie."
+  quickLinks={[
+    { label: "Współdzielone zbiory danych bezpieczne dla AI", path: "/ai-agent-data-access/assets?tab=governed" },
+    { label: "Sprawa: audyt przed uruchomieniem", path: "/ai-agent-data-access/cases" },
+    { label: "Glosariusz dla ludzi i AI", path: "/ai-agent-data-access/glossary" },
+    { label: "Wykrycia w zgłoszeniach", path: "/ai-agent-data-access/findings" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+Każdy CISO i każdy inspektor ochrony danych słyszy w tym kwartale tę samą prośbę: *„Czy możemy podłączyć asystenta AI do zgłoszeń i wskaźników kondycji klientów, żeby opiekunowie szybciej przygotowywali się do rozmów?”*
+
+Przeszkoda jest oczywista: to, co siedzi w swobodnym tekście zgłoszeń i w sąsiednich tabelach operacyjnych. Klienci wklejają numery IBAN i prywatne adresy e-mail prosto do próśb o zwrot pieniędzy. Ta sama baza PostgreSQL zawiera też tabelę `employees` z pensjami, których może dotykać tylko People & Culture. Prośba do asystenta AI w prompcie systemowym, *„nie powtarzaj danych osobowych”*, to nie kontrola dostępu: gdy prompt zaczyna działać, surowe wartości opuściły już twój serwer i są w oknie kontekstu modelu.
+
+W tej typowej konfiguracji zespół AI musi pokazać CISO i zespołowi ochrony danych, **zanim włączy asystentów**, co dokładnie asystent może czytać, a co pozostaje zamknięte. Bazy danych i buckety S3 są prawdziwe. Organizacja i osoby powstały na potrzeby wersji pokazowej, która jest wstrzymana i tylko do odczytu.
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/ai-agent-data-access](https://showcase.classifyre.com/ai-agent-data-access) bez zakładania konta i obejrzyj:
+
+- **Dwa współdzielone zbiory danych bezpieczne dla AI** (dziś ich miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)): `AI-safe support themes` (`shared.assistants.ai_safe_support_themes`) i `AI-safe account health` (`shared.assistants.ai_safe_account_health`). To je odpytują asystenci zamiast surowych tabel klientów i HR.
+- **Sprawę audytu przed uruchomieniem:** **„Pre-launch audit: may assistants read support data?”** (czy asystenci mogą czytać dane obsługi klienta?), z dowodami, że dane osobowe są usuwane z treści zgłoszeń, a pensje pozostają zamknięte dla wszystkich spoza HR.
+- **Wspólny glosariusz biznesowy dla ludzi i asystentów:** dzięki niemu asystent AI, który pyta o kondycję klientów, używa dokładnie tej samej definicji ryzyka odejścia i rocznej wartości umowy co BI i controlling.
+- **Dostęp do `employees` rozdzielony według ról:** Lena Brunner (People & Culture) może w razie potrzeby czytać pensje. Osoby z BI i zespołu AI widzą tylko liczbę osób w zespołach, a przy `salary_eur` dostają twardą odmowę.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/ai-agent-data-access-assets.webp"
+  alt="Widok zasobów objętych nadzorem w obszarze roboczym Data Governance for AI Assistants: zbiory danych AI-safe support themes i AI-safe account health obok źródeł Customer hub, Knowledge base i Revenue analytics"
+  caption="Zamiast kierować asystenta do surowych schematów operacyjnych, zespoły publikują współdzielone zbiory danych bezpieczne dla AI. Maski i ograniczenia ustawione na źródle działają, zanim wróci choćby jeden wiersz."
+  livePath="/ai-agent-data-access/assets?tab=governed"
+/>
+
+## Jak to działa: dane znikają, zanim model zobaczy pierwszy token
+
+Classifyre egzekwuje reguły **wewnątrz silnika zapytań**, zanim wyniki opuszczą twoją infrastrukturę przez MCP. Działa to na dwóch poziomach:
+
+1. **Zastrzeżone tabele pozostają zamknięte.** Gdy analityk albo asystent działający z jego tokenem próbuje odpytać `salary_eur` w `customer_hub.employees`, silnik zapytań odmawia, bo token tej osoby nie ma uprawnień People & Culture.
+2. **Dane osobowe w tekście i w kolumnach są najpierw usuwane lub pseudonimizowane.** W treści zgłoszeń adresy e-mail i numery IBAN są zaczernione, a współdzielone zbiory danych agregują lub udostępniają tylko bezpieczne pola, których asystent potrzebuje:
+
+```sql
+-- Zapytanie asystenta AI przez MCP przy ocenie zgłoszeń:
+SELECT product, sum(tickets) AS tickets
+FROM shared.assistants.ai_safe_support_themes
+GROUP BY 1
+ORDER BY 2 DESC;
+
+-- Zapytanie asystenta AI przed odnowieniem i rozmową z klientem:
+SELECT health, count(*) AS accounts, sum(annual_value_eur) AS value
+FROM shared.assistants.ai_safe_account_health
+GROUP BY 1;
+```
+
+Asystent AI łączy się przez serwer MCP Classifyre **tokenem zalogowanej osoby**, więc nigdy nie przeczyta więcej, niż mogłaby przeczytać ona sama. Przejście z Claude na ChatGPT lub Microsoft Copilot nie wymaga zmiany ani jednej reguły: reguły są w Classifyre, a nie w szablonach promptów.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/ai-agent-data-access-cases.webp"
+  alt="Widok spraw w obszarze roboczym Data Governance for AI Assistants ze sprawą audytu prywatności i bezpieczeństwa przed włączeniem asystentów AI"
+  caption="Sprawa audytu zawiera dokładnie te kontrole, które ochrona danych i bezpieczeństwo sprawdziły, zanim zatwierdziły dostęp asystentów do zgłoszeń i danych o klientach."
+  livePath="/ai-agent-data-access/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Granica niezależna od modelu"
+  title="Dane osobowe znikają, zanim trafią do modelu, a nie w prompcie po fakcie"
+  pose="guard"
+  poseAlt="Mr. Fyre z tarczą, która symbolizuje ochronę danych przed modelem"
+>
+
+Prompt systemowy to uprzejma prośba, a maskowanie w silniku zapytań to egzekwowanie. Gdy Classifyre stoi przed PostgreSQL i S3 i udostępnia je przez MCP, te same uprawnienia grup, maski kolumn i definicje z glosariusza obowiązują tak samo Claude, ChatGPT, Copilota i każdego przyszłego asystenta.
+
+</WorkspaceCallout>
+
+## Uczciwie o ograniczeniach
+
+- **Asystent dziedziczy uprawnienia prawdziwej osoby. Nie ma osobnej tożsamości bota do odczytów SQL.** Wiersze przez Classifyre czyta tylko token zalogowanej osoby. Jeśli podłączysz asystenta tokenem data stewarda, który widzi dane bez masek, asystent zobaczy to samo co on.
+- **Maskowanie to pseudonimizacja, nie anonimizacja.** Usunięcie adresów e-mail i numerów IBAN z tematów zgłoszeń bardzo ogranicza ekspozycję danych, ale w swobodnym tekście nadal może być nietypowy kontekst. Zespół powinien go przejrzeć, zanim dopuści modele hostowane na zewnątrz.
+- **Log odczytów SQL zapisuje odczyty tabel.** Każdy odczyt tabeli przez SQL, także wykonany przez MCP, jest zapisany razem z osobą, której token go uruchomił.
+
+## Czytaj dalej
+
+- [MCP pod kontrolą reguł dla Claude, ChatGPT i Copilota](/pl/blog/articles/governed-mcp-across-claude-chatgpt-copilot/)
+- [Dlaczego przykładowe wartości to nie bezpieczny dostęp do danych](/pl/blog/articles/sample-values-are-not-data-access/)
+- [Dokumentacja: podłącz asystenta przez MCP](https://docs.classifyre.com/settings/mcp-server/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Czy to działa z Claude, ChatGPT i Microsoft Copilot bez przepisywania reguł?",
+      answer: "Tak. Każdy asystent zgodny z MCP łączy się z tym samym serwerem MCP Classifyre na twojej infrastrukturze. Uprawnienia grup, filtry wierszy i maskowanie kolumn są egzekwowane w Classifyre, zanim jakikolwiek wynik zapytania wróci do modelu."
+    },
+    {
+      question: "Czy asystent AI może obejść maski kolumn, filtrując warunkiem WHERE?",
+      answer: "Nie. Maski działają w całym zapytaniu, także w WHERE, JOIN i GROUP BY, a warunki na zamaskowanych kolumnach nigdy nie są wysyłane do bazy źródłowej. Bezpośrednie czytanie plików, na przykład przez read_csv lub ścieżki s3://, jest w kontrolowanym SQL zablokowane."
+    },
+    {
+      question: "Po co glosariusz biznesowy w tym samym obszarze roboczym co zbiory danych dla AI?",
+      answer: "Asystenci czytają przez MCP definicje z glosariusza razem ze schematami tabel. Gdy pojęcia „aktywne konto” czy „ryzyko odejścia” są zdefiniowane raz, w glosariuszu obszaru roboczego, analitycy i asystenci liczą według tego samego znaczenia biznesowego."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="ai-agent-data-access"
+  workspaceTitle="Data Governance for AI Assistants"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/ai-agent-data-access/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

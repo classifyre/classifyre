@@ -1,0 +1,310 @@
+---
+slug: /governed-mcp-across-claude-chatgpt-copilot
+title: "Un seul endpoint MCP gouverné pour Claude Code, ChatGPT et Microsoft Copilot"
+description: "Comment trois services (exploitation informatique, ventes France, propriétaires de données en Allemagne) utilisent chacun leur assistant IA approuvé avec le serveur MCP de Classifyre : droits par personne, masquage dynamique, filtres de lignes, webhooks Slack et jeux de données partagés en direct."
+date: 2026-12-09T00:00:00.000Z
+tags:
+  - mcp
+  - gouvernance-des-donnees
+  - agents-ia
+  - rgpd
+  - jeux-de-données-partagés
+  - open-source
+image: /blog/assets/images/governed-mcp-across-claude-chatgpt-copilot.webp
+keywords:
+  - serveur MCP gouverné
+  - Model Context Protocol gouvernance des données
+  - Claude Code MCP PostgreSQL
+  - ChatGPT for Business MCP
+  - Microsoft Copilot MCP gouvernance
+  - droits MCP par utilisateur
+  - masquage dynamique des colonnes MCP
+  - RGPD jeu de données partagé produit de données
+  - passerelle MCP auto-hébergée
+  - Classifyre MCP
+authors:
+  - classifyre
+social:
+  description: "Trois services, trois outils d’IA, une seule couche de gouvernance auto-hébergée : tokens MCP personnels, alertes par webhook Slack, masquage RGPD minimal garanti et jeux de données partagés en direct."
+  twitterTitle: "Un seul endpoint MCP gouverné : Claude Code, ChatGPT, Copilot"
+  twitterDescription: "Tokens MCP personnels, masquage dynamique, filtres de lignes, webhooks Slack et jeux de données partagés conformes au RGPD, dans le travail réel de trois services."
+  tags: ["MCP", "gouvernance des données", "agents IA", "RGPD", "jeux de données partagés"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/governed-mcp-across-claude-chatgpt-copilot.webp"
+  eyebrow="Guide"
+  title="Un seul endpoint MCP gouverné pour Claude Code, ChatGPT et Microsoft Copilot"
+  description="Rares sont les organisations qui s’en tiennent à un seul assistant IA. L’informatique préfère Claude Code, les commerciaux travaillent dans ChatGPT for Business et les équipes conformité ont déjà leurs habitudes dans Microsoft 365 Copilot. Voici comment un seul endpoint MCP Classifyre, auto-hébergé, gouverne les trois, sans clés partagées ni dépendance envers un fournisseur d’IA."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un seul endpoint MCP gouverné pour Claude Code, ChatGPT et Microsoft Copilot"
+  description="Visite guidée d’une gouvernance MCP par personne dans trois services : l’exploitation informatique avec Claude Code et des alertes par webhook Slack, l’administration des ventes en France avec ChatGPT for Business, et des propriétaires de données en Allemagne qui appliquent la minimisation du RGPD avec Microsoft Copilot et des jeux de données partagés en direct."
+  path="/fr/blog/articles/governed-mcp-across-claude-chatgpt-copilot"
+  datePublished="2026-12-09T00:00:00.000Z"
+  dateModified="2026-12-09T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/governed-mcp-across-claude-chatgpt-copilot.webp"
+  about={[
+    "Gouvernance des données via Model Context Protocol (MCP)",
+    "Droits des agents IA par utilisateur",
+    "Masquage dynamique des colonnes et sécurité au niveau des lignes",
+    "Minimisation des données RGPD pour les jeux de données partagés",
+    "Gouvernance des données open source et auto-hébergée",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+  video={{
+    name: "Claude Code, ChatGPT & Copilot on One Governed MCP Server (No Lock-In)",
+    description:
+      "Comment l’exploitation informatique (Claude Code), les ventes France (ChatGPT for Business) et les propriétaires de données en Allemagne (Microsoft Copilot) partagent un seul serveur MCP Classifyre auto-hébergé, avec des droits par personne, des webhooks Slack, un masquage dynamique des colonnes conforme au RGPD, des filtres de lignes et des jeux de données partagés en direct.",
+    youtubeId: "_J7CZHQDWiw",
+    uploadDate: "2026-12-10",
+    duration: "PT4M24S",
+  }}
+/>
+
+<ArticleSideRail
+  title="Un seul endpoint MCP gouverné pour Claude Code, ChatGPT et Microsoft Copilot"
+  path="/fr/blog/articles/governed-mcp-across-claude-chatgpt-copilot/"
+  tags={["mcp", "gouvernance-des-donnees", "agents-ia", "rgpd", "jeux-de-données-partagés"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/_J7CZHQDWiw"
+  title="Claude Code, ChatGPT & Copilot on One Governed MCP Server (No Lock-In)"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Les entreprises choisissent rarement un seul assistant IA. Les ingénieurs travaillent dans **Claude Code** ou Cursor. Les équipes commerciales régionales utilisent **ChatGPT for Business**. La finance et la gouvernance disposent déjà de **Microsoft Copilot**, approuvé dans Microsoft 365.
+
+Les ennuis commencent quand ces assistants doivent regarder les vraies données de l’entreprise. Si chaque équipe bricole son connecteur de base de données avec un compte de service partagé, les droits divergent aussitôt, des colonnes sensibles se glissent dans les prompts, et personne n’a de journal d’audit fiable.
+
+**Model Context Protocol (MCP)** est le standard ouvert qui permet aux assistants IA d’appeler des outils externes et d’interroger des données en HTTP. Avec Classifyre, vous exposez **un seul endpoint MCP, auto-hébergé** (`POST https://<votre-hôte>/mcp/`), qui fonctionne avec tout client IA compatible MCP approuvé par votre organisation : Claude, ChatGPT, Microsoft Copilot, Cursor, Codex CLI, Gemini CLI ou un agent interne.
+
+Chacun crée son propre token MCP. Ce token agit strictement au nom de *cette personne* : ses groupes d’annuaire, ses rôles dans l’espace de travail, ses masques de colonnes dynamiques et ses filtres de lignes s’appliquent à chaque appel d’outil, sans exception.
+
+<Alert>
+  <AlertTitle>Données de démonstration et vérification en direct (9 décembre 2026)</AlertTitle>
+  <AlertDescription>
+    <strong>Alpenwerk</strong> (<code>alpenwerk.example.com</code>) est un fabricant européen d’outillage de précision inventé, avec des tables de démonstration synthétiques : 1 200 clients (540 DE, 420 FR, 240 AT) et 18 000 commandes dans Delta Lake sur S3, plus 1 200 contrats de service dans PostgreSQL. Tout ce qui suit a été exécuté en direct sur Classifyre : appels d’outils MCP, refus de droits, masques de colonnes dynamiques, filtres de lignes, demande de données, requêtes sur le jeu de données partagé (ces deux dernières fonctions sont désormais remplacées par les <a href="/fr/data-products/">produits de données</a>, voir la <a href="https://docs.classifyre.com/data-products/">documentation des produits de données</a>) et captures d’écran.
+  </AlertDescription>
+</Alert>
+
+## Une entreprise, trois services, un seul endpoint MCP
+
+Dans notre visite guidée chez Alpenwerk, trois services partagent un même espace de travail Classifyre (`Alpenwerk Commerce`) avec trois clients IA différents :
+
+| Personne | Service et groupe | Client IA approuvé | Rôles dans l’espace de travail | Outils MCP visibles (sur 193) |
+| --- | --- | --- | --- | --- |
+| **Tomasz Nowak** | Exploitation informatique (`/it-ops`) | **Claude Code** | `Source manager` | **68** (50 en lecture · 17 en modification + `list_workspaces`) |
+| **Camille Laurent** | Administration des ventes, France (`/sales-france`) | **ChatGPT for Business** | `Viewer` + `Data reader` sur `commerce.orders` (filtre de lignes `country = 'FR'`) | **93** (89 en lecture · 3 en modification + `list_workspaces`) |
+| **Hannah Weber** | Propriétaires de données, Allemagne (`/data-owners-de`) | **Microsoft Copilot** | `Curator` + `Data reader` + `Dataset publisher` + propriétaire de source | **116** (89 en lecture · 26 en modification + `list_workspaces`) |
+
+Chacun ouvre le menu de son compte (**Connexions MCP**, `/account/mcp`) et crée un token personnel (`cfmcp_<id>.<secret>`). Aucun compte de service partagé à renouveler entre les équipes.
+
+![La page personnelle des connexions MCP de Camille Laurent dans Classifyre, avec l’endpoint /mcp/ unique du tenant et son token personnel pour ChatGPT for Business](/blog/assets/images/governed-mcp-personal-token.webp)
+
+Dans l’espace de travail (**Paramètres → Connexions MCP**, en anglais *Settings → MCP Connections*), les admins voient tous les tokens actifs qui y donnent accès, à qui ils appartiennent, quels rôles s’appliquent, et combien d’outils de lecture et de modification exactement chaque personne peut appeler :
+
+![La page Settings, MCP Connections de Classifyre avec les trois tokens personnels de Camille Laurent, Hannah Weber et Tomasz Nowak, leurs rôles exacts et leur nombre d’outils](/blog/assets/images/governed-mcp-workspace-connections.webp)
+
+Quand une personne change d’équipe dans Entra ID, Active Directory, Okta ou Keycloak, les droits de son assistant IA suivent dès l’appel suivant.
+
+---
+
+## Service 1 : l’exploitation informatique répare un scan en échec avec Claude Code et Slack
+
+Classifyre fournit des webhooks de messagerie natifs pour **Slack**, **Microsoft Teams**, **Telegram** et **Discord**. Au lieu d’enveloppes JSON brutes, les alertes arrivent sous forme de cartes Block Kit mises en page, avec des couleurs de priorité, les faits et un lien **Open in Classifyre**.
+
+![La page des webhooks du tenant dans Classifyre, avec trois webhooks Slack pour l’exploitation informatique, les propriétaires de données en Allemagne et les ventes France](/blog/assets/images/governed-mcp-slack-webhooks.webp)
+
+### Ce qui s’est passé
+
+1. Un scan planifié d’**Alpenwerk CRM (PostgreSQL)** a échoué parce que la source pointait vers le mauvais port (`5439` au lieu de `5432`).
+2. Classifyre a émis `scan.failed` et publié une alerte rouge dans le canal Slack `#it-data-ops`, avec l’erreur exacte (`connection to server at "lab-shop-pg.classifyre-dev.svc", port 5439 failed: timeout expired`).
+3. **Tomasz Nowak** a ouvert **Claude Code**, connecté à Classifyre avec son token personnel :
+
+```bash
+claude mcp add --transport http classifyre-mcp \
+  --url https://classifyre.alpenwerk.example/mcp/ \
+  --header "Authorization: Bearer cfmcp_<id>.<secret>"
+```
+
+4. Il a demandé à Claude Code de diagnostiquer la panne, de corriger le port, de tester la connexion et de relancer le scan. Comme Tomasz a le rôle `Source manager`, son token a pu dérouler toute la réparation via MCP :
+   - `search_sources` → a trouvé `Alpenwerk CRM (PostgreSQL)`
+   - `list_source_runs` → a trouvé l’exécution en échec `d1bc6917` (`ERROR`)
+   - `get_run_logs` → a lu le délai d’attente dépassé, avec le port PostgreSQL exact
+   - `get_source` et `update_source` → ont changé le port `5439 → 5432`
+   - `test_source_connection` → `SUCCESS: Successfully connected to PostgreSQL. Reachable databases: 1.`
+   - `start_source_run` → a lancé l’exécution de rattrapage `9beae50e`, terminée en 49,6 secondes, qui a ajouté `alpenwerk_crm_postgresql.crm.service_contracts` au catalogue.
+5. Classifyre a émis `scan.recovered` et publié une carte de confirmation verte dans `#it-data-ops`.
+
+![La page Sources de Classifyre : Alpenwerk CRM (PostgreSQL) et Alpenwerk Lakehouse (Delta on S3) sont tous deux en bon état, sans erreur, après la réparation faite par Tomasz via MCP](/blog/assets/images/governed-mcp-sources-recovered.webp)
+
+La boucle s’est refermée en moins d’une minute, sans quitter le terminal. Et Tomasz ne pouvait toujours ni démasquer les données personnelles des clients ni publier de jeux de données partagés : son rôle ne le permet pas.
+
+---
+
+## Service 2 : les ventes France explorent les données et demandent un jeu de données partagé dans ChatGPT
+
+À Lyon, **Camille Laurent** relie son token MCP personnel (`ChatGPT for Business — Sales FR`) à l’espace ChatGPT approuvé par son entreprise.
+
+Ses droits sont volontairement étroits :
+- `Viewer` lui permet de parcourir le catalogue et de voir **où** se trouvent les détections sensibles, sans lire les valeurs trouvées (`Viewer` ne comprend pas `finding.content`).
+- `Data reader` ne lui est accordé **que** sur `commerce.orders`, avec un filtre de lignes qui limite son groupe (`/sales-france`) à `country = 'FR'`.
+
+Nous avons testé ces limites avec son token MCP réel :
+- L’appel à `update_source` a été refusé sur-le-champ : `Not allowed: update_source needs the source.manage permission, which you do not have in workspace alpenwerk.` D’ailleurs, `tools/list` ne présente même pas les outils de modification des sources à son assistant.
+- L’appel à `search_findings` n’a renvoyé aucune adresse e-mail `@example.com` en clair.
+- La requête directe sur `commerce.customers` a été refusée (`table_not_available`).
+
+### Exploration gouvernée et commandes du 4ᵉ trimestre
+
+Camille demande à ChatGPT quelles données existent sur les comptes français au 4ᵉ trimestre 2026. ChatGPT appelle `search_assets`, `search_findings`, `list_queryable_tables`, puis `query_data` sur `commerce.orders`. Classifyre applique automatiquement `country is one of FR` (6 297 lignes françaises sur 18 000) et renvoie les totaux français du trimestre, lus en direct :
+
+| Gamme de produits | Commandes T4 2026 (FR) | Chiffre d’affaires (EUR) |
+| --- | ---: | ---: |
+| CNC Probes | 311 | 3 381 535,14 € |
+| Laser Levels | 305 | 1 991 685,15 € |
+| Torque Wrenches | 304 | 1 396 676,17 € |
+| Battery Packs | 301 | 634 934,93 € |
+| Safety Kits | 326 | 495 787,14 € |
+
+### Demander un jeu de données partagé et gouverné via MCP
+
+Les commandes ne suffisent pas pour les revues de comptes du trimestre. Camille a besoin des noms des entreprises françaises, des totaux de commandes 2026 et des niveaux de contrat de service du CRM, le tout joint, sans toucher aux coordonnées des personnes.
+
+Elle demande donc à ChatGPT de solliciter un **jeu de données partagé** et gouverné (remplacé depuis par les [produits de données](/fr/data-products/) et les propositions de produits de données) auprès des propriétaires de données en Allemagne. Son assistant appelle deux outils MCP intégrés :
+1. `create_data_request` prépare la jointure des trois tables (`commerce.customers`, `commerce.orders`, `crm.service_contracts`), filtrée sur `country = 'FR'`, adressée à `/data-owners-de` pour le public `/sales-france`.
+2. `submit_data_request` fait passer le dossier (`62eb4f3c`) à l’état `SUBMITTED` et déclenche `data_request.submitted`.
+
+Aucun ticket recopié dans un e-mail. Aucun export SQL improvisé, réclamé par messagerie.
+
+---
+
+## Service 3 : les propriétaires de données en Allemagne appliquent le RGPD avec Microsoft Copilot
+
+À Munich, le canal Slack `#de-data-governance` reçoit l’alerte du webhook `data_request.submitted`.
+
+**Hannah Weber**, propriétaire des deux sources (le lakehouse et le CRM), ouvre **Microsoft Copilot** avec son propre token MCP (`Microsoft Copilot — Data Owners DE`). Elle demande à Copilot de résumer la demande et de passer en revue les données personnelles de `commerce.customers`.
+
+Copilot appelle :
+- `list_data_requests(scope="team")` et `get_data_request` → lit la jointure exacte et les colonnes demandées par Camille.
+- `search_findings` et `get_asset_governance` → signale **1 682 détections de données personnelles ouvertes** sur `commerce.customers` : 500 IBAN critiques, 984 e-mails et numéros de téléphone de priorité haute, et 198 noms de personnes.
+
+### Appliquer la minimisation des données du RGPD (DSGVO)
+
+Avant d’approuver quoi que ce soit, Hannah vérifie dans Classifyre les règles de colonnes de `commerce.customers`. Les masques dynamiques s’appliquent dans le moteur de requêtes lui-même (pas seulement à l’affichage) et constituent un minimum strict pour tout jeu de données partagé en aval :
+
+![Les colonnes de commerce.customers dans la gouvernance des objets de Classifyre, avec leurs masques dynamiques : contact_name occulté, email haché mais joignable, phone occulté, iban réduit aux quatre derniers caractères](/blog/assets/images/governed-mcp-gdpr-column-masks.webp)
+
+Selon le principe de minimisation des données du RGPD (article 5, paragraphe 1, point c), les ventes France n’ont besoin ni des noms des contacts, ni des numéros de téléphone, ni des IBAN pour mener leurs revues de comptes du 4ᵉ trimestre. Hannah ouvre la demande de données dans Classifyre, retouche la requête pour retirer complètement ces colonnes, garde `email` sous son hachage déterministe obligatoire et limite les lignes à `country = 'FR'` :
+
+```sql
+SELECT
+  c.customer_id,
+  c.company_name,
+  c.email                     AS customer_email,
+  c.segment,
+  c.country,
+  s.contract_tier,
+  s.renewal_quarter,
+  s.nps_score,
+  COUNT(o.order_id)           AS order_count_2026,
+  ROUND(SUM(o.amount_eur), 2) AS revenue_2026_eur
+FROM alpenwerk_lakehouse_delta_on_s3.commerce.customers c
+JOIN alpenwerk_lakehouse_delta_on_s3.commerce.orders o
+  ON o.customer_id = c.customer_id
+LEFT JOIN alpenwerk_crm_postgresql.crm.service_contracts s
+  ON s.customer_id = c.customer_id
+WHERE c.country = 'FR'
+  AND o.quarter LIKE '2026-%'
+GROUP BY
+  c.customer_id,
+  c.company_name,
+  c.email,
+  c.segment,
+  c.country,
+  s.contract_tier,
+  s.renewal_quarter,
+  s.nps_score
+```
+
+Elle publie `shared.sales.fr_q4_accounts` comme **jeu de données partagé en direct** (une vue gouvernée qui s’exécute sur place, sur Delta Lake et PostgreSQL, jamais une copie en CSV) pour le public `/sales-france` (`data-reader`), attache un filtre de lignes explicite `country IN ('FR')` au jeu de données lui-même, puis clique sur **Deliver**.
+
+![Le canevas de jointure de la demande de données dans Classifyre : le jeu de données pour la revue des comptes français du 4ᵉ trimestre est livré sous le nom shared.sales.fr_q4_accounts](/blog/assets/images/governed-mcp-data-request-canvas.webp)
+
+Classifyre envoie `data_request.delivered` et `dataset.published` dans `#fr-sales-ops`.
+
+---
+
+## La boucle est bouclée : les ventes France lisent leurs chiffres en direct via MCP
+
+De retour à Lyon, Camille voit l’alerte verte dans Slack. Sans ouvrir un nouvel outil ni demander d’autres identifiants, elle demande à ChatGPT son rapport du 4ᵉ trimestre sur les grands comptes français.
+
+ChatGPT appelle `list_queryable_tables` (où figure désormais `shared.sales.fr_q4_accounts`) et lance `query_data`. Classifyre renvoie des résultats joints en direct entre Delta Lake et PostgreSQL. Les masques et les filtres de lignes appliqués sont indiqués noir sur blanc dans les métadonnées de la réponse :
+
+```json
+"masks": [
+  { "table": "shared.sales.fr_q4_accounts", "action": "mask", "column": "customer_email", "mask": "hash" }
+],
+"rowFilters": [
+  { "table": "shared.sales.fr_q4_accounts", "rows": "country is one of FR" }
+]
+```
+
+### Le bilan français 2026, renvoyé en direct via MCP
+
+| Niveau de contrat | Comptes français | Commandes 2026 | Chiffre d’affaires 2026 (EUR) |
+| --- | ---: | ---: | ---: |
+| Gold | 201 | 2 577 | 12 257 283,60 € |
+| Platinum | 94 | 1 159 | 11 617 668,86 € |
+| Standard | 125 | 1 575 | 3 761 393,82 € |
+| **Total (FR seulement)** | **420** | **5 311** | **27 636 346,28 €** |
+
+Les premiers grands comptes français de cette requête MCP :
+
+| Entreprise | Niveau | Renouvellement | NPS | Chiffre d’affaires 2026 | `customer_email` (hachage salé) |
+| --- | --- | --- | ---: | ---: | --- |
+| Loire Mécanique SAS (21) | Platinum | 2026-Q4 | 96 | 250 937,78 € | `a626865ad04361e8` |
+| Savoie Robotique SAS (7) | Platinum | 2026-Q4 | 96 | 199 553,61 € | `eeb71159635a382c` |
+| Provence Outillage SARL (37) | Platinum | 2027-Q2 | 61 | 197 597,89 € | `6e8b5241d2737de6` |
+| Garonne Systèmes SAS (5) | Platinum | 2027-Q1 | 78 | 196 490,76 € | `5de5453a5f265010` |
+
+Pas une seule ligne allemande ou autrichienne. Pas un e-mail en clair, pas un numéro de téléphone, pas un nom de contact, pas un IBAN n’a quitté la source. Et sur la page **Vue d’ensemble** (*Overview*) du jeu de données partagé, Hannah voit aussitôt l’utilisation réelle, canal par canal : **Camille Laurent · Through: MCP**.
+
+![La vue d’ensemble du jeu de données partagé dans Classifyre : shared.sales.fr_q4_accounts, propriété de Hannah Weber, avec l’utilisation en direct de Camille Laurent via MCP](/blog/assets/images/governed-mcp-shared-dataset-usage.webp)
+
+---
+
+## Venez avec le client IA que votre organisation approuve
+
+Le principal gain, en pratique, c’est la liberté de choix sans perte de contrôle :
+
+- **Pas de dépendance envers un fournisseur d’IA :** connectez Claude Code, Claude Desktop, ChatGPT for Business, Microsoft Copilot, Cursor, Codex CLI, Gemini CLI ou vos propres agents internes au même endpoint `POST /mcp/`.
+- **Pas de clés de service partagées :** chaque token appartient à une personne et suit en temps réel ses groupes d’annuaire, ses rôles, ses masques de colonnes dynamiques et ses filtres de lignes.
+- **Une gouvernance où l’humain garde la main :** les assistants IA explorent les objets, consultent les détections de données personnelles et préparent les demandes ; les propriétaires de données gardent le pouvoir d’approuver la minimisation RGPD et la publication des jeux de données partagés.
+- **Un seul journal d’audit :** chaque lecture et chaque écriture de chaque client IA apparaît dans **Paramètres → Activité** (*Settings → Activity*), avec la mention **MCP** et le vrai nom de la personne.
+
+### Pour continuer
+
+- Lisez la [documentation du serveur MCP](https://docs.classifyre.com/settings/mcp-server/) : vous y trouverez les extraits de configuration exacts (Claude Desktop, Claude Code, VS Code Copilot, Cursor, Codex CLI et Gemini CLI).
+- Découvrez les [produits de données](https://docs.classifyre.com/data-products/), qui ont remplacé les demandes de données et les jeux de données partagés (voir [Créer et proposer des produits de données](https://docs.classifyre.com/data-products/creating-and-proposing/) et [Contrats ODPS et ODCS](https://docs.classifyre.com/data-products/odps-and-contracts/)), ainsi que les [webhooks de messagerie (Slack, Teams, Telegram, Discord)](https://docs.classifyre.com/webhooks/chat/).
+- Parcourez un espace de travail réel sur [showcase.classifyre.com](https://showcase.classifyre.com/) ou lancez Classifyre sur votre portable avec Docker (Apache-2.0, auto-hébergé).

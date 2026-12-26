@@ -1,0 +1,191 @@
+---
+slug: /what-is-in-your-salesforce-cases
+title: Co kryją twoje zgłoszenia w Salesforce? Cztery rzeczy do sprawdzenia
+description: Atakujący przeszukiwali skradzione dane z Salesforce pod kątem kluczy AWS i haseł. Cztery rzeczy do sprawdzenia we własnym CRM, przetestowane w prawdziwej organizacji Salesforce, w tym wyszukiwanie kluczy w treści zgłoszeń.
+date: 2026-11-30T00:00:00.000Z
+tags:
+  - salesforce
+  - crm
+  - dynamiczne-maskowanie
+  - sekrety
+  - sql
+image: /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+keywords:
+  - Salesforce data governance
+  - maskowanie danych Salesforce
+  - sekrety w zgłoszeniach serwisowych
+  - użytkownik integracyjny tylko do odczytu Salesforce
+  - SOSL wyszukiwanie kluczy AWS
+  - relacje obiektów Salesforce
+  - schemat obiektów Salesforce
+  - kontrola dostępu do danych CRM
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Atakujący przeszukiwali skradzione dane z Salesforce pod kątem kluczy AWS i haseł. Cztery rzeczy do sprawdzenia we własnym CRM, przetestowane w prawdziwej organizacji Salesforce, w tym wyszukiwanie kluczy w treści zgłoszeń."
+---
+
+<ArticleHero
+  image="/blog/assets/images/what-is-in-your-salesforce-cases.jpg"
+  eyebrow="Poradnik"
+  title="Co kryją twoje zgłoszenia w Salesforce? Cztery rzeczy do sprawdzenia"
+  description="W 2025 roku atakujący szukali kluczy i haseł w skradzionych danych z Salesforce. Oto cztery rzeczy do sprawdzenia we własnym CRM i sposób, by nadal korzystać z tych danych."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Co kryją twoje zgłoszenia w Salesforce? Cztery rzeczy do sprawdzenia"
+  description="Atakujący przeszukiwali skradzione dane z Salesforce pod kątem kluczy AWS i haseł. Cztery rzeczy do sprawdzenia we własnym CRM, przetestowane w prawdziwej organizacji Salesforce, w tym wyszukiwanie kluczy w treści zgłoszeń."
+  path="/pl/blog/articles/what-is-in-your-salesforce-cases"
+  datePublished="2026-11-30T00:00:00.000Z"
+  dateModified="2026-11-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  about={["Data governance dla Salesforce", "Maskowanie danych z Salesforce", "Sekrety w zgłoszeniach", "Użytkownik integracyjny tylko do odczytu"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Co kryją twoje zgłoszenia w Salesforce? Cztery rzeczy do sprawdzenia"
+  path="/pl/blog/articles/what-is-in-your-salesforce-cases/"
+  tags={["salesforce", "crm", "dynamiczne-maskowanie", "sekrety", "sql"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+W sierpniu 2025 atakujący użyli skradzionych tokenów dostępu podłączonej aplikacji i skopiowali dane z organizacji Salesforce wielu firm. Według [Google Threat Intelligence](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) szukali w nich potem kluczy AWS, haseł i tokenów Snowflake. Google podaje też, że przyczyną **nie** była luka w samej platformie Salesforce.
+
+[Cloudflare](https://blog.cloudflare.com/response-to-salesloft-drift-incident/), jedna z poszkodowanych firm, przeszukała dane, które jej skradziono, i znalazła w nich **104 własne tokeny API**. Wymieniła wszystkie i nie zauważyła żadnej podejrzanej aktywności z ich użyciem. Zwróciła też uwagę, że klienci potrafią wklejać do zgłoszeń klucze i logi.
+
+Oto cztery rzeczy do sprawdzenia w twojej organizacji. Przetestowaliśmy je w prawdziwej organizacji Salesforce, na danych demonstracyjnych naszej pokazowej firmy **Quillmere Payroll**.
+
+## 1. Poszukaj kluczy w treści zgłoszeń
+
+Pierwszy pomysł to pewnie filtr po opisie zgłoszenia. Salesforce odmawia:
+
+```sql
+SELECT COUNT() FROM Case WHERE Description LIKE '%AKIA%'
+-- field 'Description' can not be filtered in a query
+```
+
+Do tego pola potrafi zajrzeć **SOSL**, język wyszukiwania Salesforce. Wiele kluczy dostępu AWS zaczyna się od `AKIA`:
+
+```sql
+FIND {AKIA*} IN ALL FIELDS RETURNING Case(Id, CaseNumber, Subject)
+```
+
+W naszej organizacji znalazło to oba zgłoszenia z kluczem. Takie wyszukiwanie pokazuje tylko to, co widzi twój użytkownik, ogranicza liczbę wyników i znajduje tylko ten jeden rodzaj klucza. **Pusty wynik nie dowodzi, że kluczy nie ma.** Szukaj też innych rodzajów. Jeśli znajdziesz prawdziwy klucz, **wymień go**. Usunięcie tekstu nie wystarczy, bo ktoś mógł go już skopiować.
+
+Classifyre skanuje całe obiekty pod kątem wielu rodzajów danych osobowych i sekretów. W naszych 218 zgłoszeniach znalazł oba klucze AWS i kilka amerykańskich numerów Social Security. Analityczka widzi, co zostało znalezione, ale nie widzi wartości:
+
+![Krytyczne wykrycia w zgłoszeniach Salesforce, w tym klucze AWS, numery Social Security i kody zmiany konta bankowego; każda wartość jest ukryta przed analityczką](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+
+## 2. Sprawdź login każdej aplikacji
+
+Przy takim logowaniu aplikacja ma dostęp do wszystkiego, do czego ma dostęp jej użytkownik Salesforce. **Nasza też.** Nam samym konfiguracja nie udała się dwa razy:
+
+| Użytkownik testowy | Konfiguracja | Wynik |
+| --- | --- | --- |
+| 1 | Profil System Administrator | Mógł zmieniać rekordy |
+| 2 | Profil Standard User i zestaw uprawnień tylko do odczytu | **Nadal mógł zmieniać rekordy** |
+| 3 | Profil Minimum Access i prawo odczytu pięciu obiektów | Tylko odczyt |
+
+Zestawy uprawnień tylko **dodają** prawa. Nie mogą odebrać tych, które daje profil. Żeby sprawdzić login, zaloguj się jako aplikacja i wywołaj `/services/data/<version>/sobjects/Case/describe`. U użytkownika tylko do odczytu `createable`, `updateable` i `deletable` powinny mieć wartość `false`. Sprawdź każdy obiekt, z którego korzysta aplikacja. Kolejne kroki opisuje [przewodnik po konfiguracji Salesforce](https://docs.classifyre.com/sources/salesforce/).
+
+## 3. Dodaj detektory dla własnych kodów
+
+Klienci Quillmere używają **kodów zmiany konta bankowego**, takich jak `BCA-7XNE-UNMD`. Kto ma kod klienta, może poprosić o przekierowanie jego wypłat na inne konto. Wbudowane detektory nie znają takich kodów, więc Quillmere dodało własny wzorzec.
+
+**Znalezienie kodu jeszcze go nie chroni.** Dopóki detektor nie miał poziomu wrażliwości, analityczka mogła przeczytać wszystkie 60 kodów. Gdy właściciel danych ustawił poziom *Wrażliwe* (Sensitive), wszystkie 60 zostało zamaskowanych, **bez nowego skanu**:
+
+![To samo zapytanie tej samej analityczki: czytelne kody zmiany konta przed ustawieniem detektora na Sensitive i cztery gwiazdki w każdym wierszu po zmianie](/blog/assets/images/salesforce-codes-before-and-after.webp)
+
+Poziom mogą ustawiać też inne detektory. To, co chronią, zależy od tego, co znajdują:
+
+| Detektor | Co chroni jego poziom |
+| --- | --- |
+| Wbudowane: dane osobowe i sekrety | Automatycznie kolumnę każdego wykrycia |
+| Wyrażenie regularne lub GLiNER, który szuka encji | Kolumnę każdego wykrycia |
+| Własny kod | Kolumnę, którą wskaże, albo całą tabelę |
+| AI, model decyzyjny, klasyfikacja tekstu lub GLiNER z samymi kategoriami | Całą tabelę |
+| Tag | Całą tabelę, do której jest przypięty |
+
+Tam, gdzie chroniona jest *cała tabela*, możesz zamiast tego podać listę kolumn. Tabela, w której nie ma żadnej z nich, nadal jest chroniona w całości, więc literówka ani zmiana nazwy kolumny tej ochrony nie wyłączy.
+
+Właściciel może ten poziom podnieść, ale do obniżenia potrzeba dostępu bez masek do całego obszaru roboczego. Data steward ustawił potem kolumnę jako **zastrzeżoną**. Teraz kody widzą tylko właściciel i data stewardzi, a nie widzi ich nawet administrator tenanta. To ważne, bo rozwiązanie wykryć detektora może usunąć poziom, który z nich wynikał. Ustawienie data stewarda zostaje. Jak ustawić poziom i wybrać kolumny, wyjaśnia [przewodnik po własnych detektorach](https://docs.classifyre.com/detectors/custom-detectors/).
+
+## 4. Chroń kopie
+
+Zgłoszenie w Salesforce może też pokazywać adres e-mail i numery telefonów osoby kontaktowej: w polach `ContactEmail`, `ContactPhone` i `ContactMobile`. **Kto chroni tylko kontakty, przeoczy te kopie.**
+
+Wykrywanie też musi sprawdzić człowiek. Nasze przeoczyło nazwiska, a część amerykańskich numerów rozliczeniowych banków wzięło za australijskie numery podatkowe. Dlatego dane bankowe i nazwiska data steward oznaczył ręcznie.
+
+## Zobacz, jak łączą się twoje obiekty Salesforce
+
+Zanim cokolwiek złączysz, musisz wiedzieć, jak obiekty są ze sobą powiązane. Salesforce zapisuje to w polach lookup. Classifyre odczytuje je podczas skanu, a **Schemat wizualny** (Visual Schema) rysuje każde połączenie przy polu, które je tworzy. Między naszymi pięcioma obiektami jest osiem połączeń. Trzy z nich, na przykład `ConvertedAccountId`, wiążą przekonwertowany lead z jego kontem, kontaktem i szansą sprzedaży:
+
+![Obiekty Salesforce Lead, Case, Opportunity, Contact i Account z połączeniami narysowanymi przy polach takich jak AccountId i ContactId](/blog/assets/images/salesforce-object-relationships.webp)
+
+Wybierasz potrzebne kolumny, a SQL pisze się sam. Ikona maski oznacza kolumny zamaskowane. Ukryte kolumny są **policzone, ale ich nazw nigdy nie widać**. Tutaj *+1 hidden by governance* przy obiekcie Account to kod zmiany konta bankowego. [Przewodnik po schemacie wizualnym](https://docs.classifyre.com/visual-schema/) opisuje też złączenia z innymi źródłami i eksport diagramu.
+
+## Z danych nadal można korzystać
+
+Quillmere wciąż musi wiedzieć, **które odnowienia umów są zagrożone**. Jedno zapytanie łączy na żywo transakcje i zgłoszenia z Salesforce z użyciem produktu w PostgreSQL i fakturami w Iceberg. Znajduje 12 odnowień o wartości 659 000. Analityczka może policzyć zgłoszenia, ale nie może przeczytać ich treści:
+
+![Dwanaście zagrożonych odnowień z otwartymi zgłoszeniami, zaległymi fakturami i spadkiem użycia produktu](/blog/assets/images/salesforce-renewals-at-risk-results.webp)
+
+Dwie osoby mogą uruchomić **ten sam SQL** i dostać różne wyniki. Analityczka widzi wszystkie regiony, z zamaskowanymi danymi. Handlowiec z regionu West widzi tylko kontakty z tego regionu, ale z prawdziwymi danymi:
+
+![To samo zapytanie dwóch osób: dziesięć zamaskowanych kontaktów z czterech regionów, a niżej cztery kontakty z regionu West w postaci jawnej](/blog/assets/images/salesforce-same-query-masked-and-clear.webp)
+
+Jeśli analityczka wyszuka adres e-mail, który już zna, nie znajdzie nic. Filtr widzi tylko zamaskowane wartości i nigdy nie jest wysyłany do Salesforce. Hash ukrywa adres, ale nadal pozwala łączyć tabele. To pseudonimizacja, **a nie anonimizacja**.
+
+### Poproś o dane z tabeli, której nie możesz otworzyć
+
+Handlowiec z regionu West nie ma dostępu do zgłoszeń. Przed rozmową o odnowieniu umowy przydałoby mu się wiedzieć, którzy klienci mają pilne zgłoszenia. Kopia tabeli zgłoszeń zawierałaby jednak także wszystko, co ludzie do nich wkleili.
+
+Zamiast tego prosi o **zbiór danych** (dziś jego miejsce zajmują [propozycje produktów danych](/pl/data-products/), zobacz [Tworzenie i proponowanie produktów danych](https://docs.classifyre.com/data-products/creating-and-proposing/)). Widzi, jakie kolumny ma tabela zgłoszeń, ale nie widzi ani jednego wiersza. Wybiera cztery z nich, łączy je ze swoimi kontami z regionu West i wysyła wniosek do zespołu analityczki:
+
+![Schemat wizualny z zablokowaną tabelą zgłoszeń połączoną z kontami po AccountId, wygenerowany SQL i przycisk, którym można o nią poprosić jako o zbiór danych](/blog/assets/images/salesforce-dataset-request-locked-table.webp)
+
+Jedna z czterech kolumn to treść zgłoszenia. Skan znalazł w niej klucze AWS, więc Classifyre oznacza tę kolumnę jako *Sekret* (Secret), a **zbiór danych ją ukrywa**. Zbiór danych może być bardziej restrykcyjny niż tabele, które czyta, ale nigdy nie pokaże więcej niż one. Przed publikacją analityczka widzi, co dziedziczy każda kolumna, i że właściciel obu tabel dostanie powiadomienie:
+
+![Publikowanie zbioru danych: kolumna Description dziedziczy poziom Secret i jest ukryta przed odbiorcami, a właściciel obu tabel dostanie powiadomienie](/blog/assets/images/salesforce-dataset-hides-secret-column.webp)
+
+Handlowiec dostaje **51 zgłoszeń z regionu West** z numerem, statusem, priorytetem, klientem i regionem. **Samej tabeli zgłoszeń nadal nie może otworzyć.** Zbiór danych to zapisane zapytanie, a nie kopia, więc każdy odczyt daje aktualne dane. Czyta tabele z uprawnieniami zespołu, który go opublikował, a nie handlowca. Wybierz ten zespół z rozwagą i sprawdź, jakie wiersze zwraca zbiór. Tutaj filtr we wniosku zostawia tylko region West. Każdy krok opisuje [przewodnik po produktach danych i propozycjach](https://docs.classifyre.com/data-products/creating-and-proposing/) (zastąpiły osobne wnioski o dane).
+
+### Te same reguły w innych narzędziach
+
+Te same reguły działają w połączeniu SQL, z którego korzystają narzędzia BI, i dla agenta AI, który używa dostępu tej osoby. **Każdy odczyt tabeli przez SQL jest zapisywany**, razem z tym, kto i jak ją czytał:
+
+![Aktywność tabeli: ta sama analityczka czyta ją przez agenta AI, połączenie SQL i aplikację webową](/blog/assets/images/salesforce-read-record-three-ways.webp)
+
+## Czego to nie obejmuje
+
+Reguły Classifyre obejmują dane czytane **przez Classifyre**. Nie zmieniają tego, co ludzie widzą w Salesforce. Nie zatrzymają też aplikacji, która czyta Salesforce bezpośrednio, więc **nie powstrzymałyby kradzieży z 2025 roku**. Przyznawaj w Salesforce tylko niezbędne uprawnienia, wymieniaj znalezione klucze i odbieraj bezpośredni dostęp, którego nikt już nie potrzebuje. Zapytania na żywo zużywają limit API twojej organizacji Salesforce.
+
+Classifyre łączy się też z HubSpot, Dynamics 365 i Attio. Jest open source i uruchamiasz go u siebie. Więcej o [danych z Salesforce pod kontrolą reguł](/pl/maskowanie-danych-salesforce/) i o [kontroli dostępu do danych w systemach CRM](/pl/kontrola-dostepu-do-danych-crm/).
+
+<Button asChild size="lg">
+  <a href="/pl/get/">Uruchom Classifyre</a>
+</Button>
+
+*Stan sprawdzony 30 listopada 2026. Zrzuty ekranu pokazują działającą aplikację. Niektóre są przycięte lub połączone. Salesforce, HubSpot, Dynamics 365 i Attio to znaki towarowe ich właścicieli, którzy nie są powiązani z Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/what-is-in-your-salesforce-cases"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

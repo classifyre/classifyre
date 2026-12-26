@@ -1,0 +1,247 @@
+---
+slug: /file-formats
+title: "Dane osobowe w każdym typie pliku: jeden skan, ponad 40 formatów, od dokumentów i skanów po nagrania, archiwa, mapy i tabele"
+description: "Zobacz, co jeden skan Classifyre znajduje w 55 plikach w ponad 40 formatach na realistycznym zasobie plikowym firmy: w plikach PDF, skanach czytanych przez OCR, starych dokumentach Worda, arkuszach, załącznikach e-maili, transkrypcjach nagrań, archiwach, kodzie, mapach i tabelach lakehouse’u."
+date: 2026-12-16T10:10:00.000Z
+tags:
+  - formaty-plików
+  - ocr
+  - transkrypcja
+  - wykrywanie-danych
+  - sekrety
+  - lakehouse
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/file-formats-pl.webp
+keywords:
+  - skanowanie danych osobowych 40 formatów plików
+  - OCR skanów PDF wykrywanie danych osobowych
+  - transkrypcja WAV M4A MP4 skan zgodności
+  - skanowanie archiwów ZIP TAR i załączników e-mail
+  - Parquet Avro JSON Delta SQL maskowanie zasób plikowy
+  - wykrywanie danych osobowych na zasobach plikowych self-hosted
+authors:
+  - classifyre
+showcaseSlug: file-formats
+showcaseLive: true
+showcaseOrder: 11
+showcaseCategories:
+  - Risk & Compliance
+  - Lakehouses & Sources
+showcaseQuestion: "Jakie dane osobowe są na zasobie plikowym, niezależnie od formatu?"
+showcaseAudience: "Inspektor ochrony danych, bezpieczeństwo, IT"
+showcaseSystems:
+  - Jeden zasób plikowy
+  - 55 plików w ponad 40 formatach
+showcaseAngle: "Czterdzieści formatów. Jeden skan. Nic nie wypada przez typ pliku."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/file-formats-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · Ryzyko i zgodność"
+  title="Dane osobowe w każdym typie pliku: jeden skan, ponad 40 formatów, od dokumentów i skanów po nagrania, archiwa, mapy i tabele"
+  description="Jeden dysk współdzielony, 55 plików, ponad czterdzieści formatów: od starych dokumentów Worda, obrazów po OCR i transkrypcji wiadomości głosowych po archiwa ZIP, konfiguracje Terraform, mapy GeoJSON oraz tabele Parquet i Delta, które od razu stają się zamaskowanymi widokami SQL."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Dane osobowe w każdym typie pliku: jeden skan, ponad 40 formatów, od dokumentów i skanów po nagrania, archiwa, mapy i tabele"
+  description="Zobacz, co jeden skan Classifyre znajduje w 55 plikach w ponad 40 formatach na realistycznym zasobie plikowym firmy: w plikach PDF, skanach czytanych przez OCR, starych dokumentach Worda, arkuszach, załącznikach e-maili, transkrypcjach nagrań, archiwach, kodzie, mapach i tabelach lakehouse’u."
+  path="/pl/blog/cases/file-formats"
+  datePublished="2026-12-16T10:10:00.000Z"
+  dateModified="2026-12-16T10:10:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/file-formats"
+  liveCaseName="Personal Data in Every File Type"
+  about={[
+    "Wykrywanie danych osobowych w wielu formatach",
+    "OCR i transkrypcja mowy w data governance",
+    "Skanowanie archiwów i załączników e-mail",
+    "Automatyczne maskowanie plików analitycznych w SQL",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/file-formats"
+  caseName="Personal Data in Every File Type"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Dane osobowe w każdym typie pliku: jeden skan, ponad 40 formatów, od dokumentów i skanów po nagrania, archiwa, mapy i tabele"
+  path="/pl/blog/cases/file-formats/"
+  tags={["formaty-plików", "ocr", "transkrypcja", "wykrywanie-danych", "sekrety"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="file-formats"
+  angle="Czterdzieści formatów. Jeden skan. Nic nie wypada przez typ pliku."
+  question="Jakie dane osobowe są na zasobie plikowym, niezależnie od formatu?"
+  speaksTo="Inspektor ochrony danych, bezpieczeństwo, IT"
+  systems={["Jeden zasób plikowy (S3)", "55 plików w ponad 40 formatach", "OCR + transkrypcja mowy + silnik SQL"]}
+  proves="Pełna szerokość w jednym skanie: dokumenty, skany czytane przez OCR, transkrypcje nagrań audio i wideo, zagnieżdżone archiwa, załączniki e-maili, kod i konfiguracje, mapy i formaty tabel analitycznych. Pliki z tabelami automatycznie stają się zamaskowanymi tabelami SQL."
+  quickLinks={[
+    { label: "Ponad 1050 wykryć w 55 plikach", path: "/file-formats/findings" },
+    { label: "Sprawa: dane klientów według typu pliku", path: "/file-formats/cases" },
+    { label: "Kontrolowany zbiór danych SQL z 5 formatów", path: "/file-formats/assets?tab=governed" },
+    { label: "Własny detektor: Project Nightjar", path: "/file-formats/detectors" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+Prawdziwy firmowy zasób plikowy po dwudziestu latach nigdy nie wygląda jak wzorowy bucket z podręcznika. To wykopalisko archeologiczne: podpisane umowy jako pliki PDF i płaskie skany, notatka w starym formacie Worda `.doc` z 2011 roku, arkusze zapisane w czterech różnych formatach, e-maile `.eml` z załącznikami PDF, wiadomości głosowe od klientów i nagrana rozmowa, spakowane eksporty, o których nikt już nie pamięta, pliki `.env` i Terraform z danymi logowania, trasy dostaw w GeoJSON, GPX i Shapefile oraz eksporty analityczne w Parquet, Avro, ORC, JSON Lines, SQLite, DuckDB, Delta, Lance i Paimon.
+
+Większość skanerów po cichu pomija połowę tej listy: omija archiwa, ignoruje załączniki `.eml`, wykłada się na starych binarnych plikach `.doc` i `.xls` albo w ogóle nie wyciąga tekstu z obrazów i nagrań. To, co skaner pominie, staje się twoim największym martwym punktem w kwestii zgodności.
+
+Ten obszar roboczy (nowy od grudnia 2026) odwzorowuje dokładnie taki dysk współdzielony firmy handlowej. Magazyn i pliki są prawdziwe. Osoby i dane handlowe powstały na potrzeby wersji pokazowej, która jest wstrzymana i tylko do odczytu.
+
+## Co jest na zasobie z 55 plikami (ponad 40 formatów)
+
+| Grupa formatów | Formaty objęte jednym skanem |
+| --- | --- |
+| **Dokumenty** | PDF, zeskanowany PDF, Word (`.docx` i stary `.doc`), OpenDocument, RTF, PowerPoint, HTML, Markdown, zwykły tekst |
+| **Arkusze** | Excel (`.xlsx`, `.xls`), OpenDocument, CSV, TSV |
+| **E-mail** | `.eml`, razem z załączonymi plikami PDF |
+| **Obrazy (OCR)** | PNG, JPEG, WebP, TIFF, GIF |
+| **Nagrania (transkrypcja)** | WAV, M4A, MP4 |
+| **Archiwa** | ZIP, TAR.GZ, GZ |
+| **Kod i konfiguracja** | Python, YAML, `.env`, Terraform |
+| **Mapy i GIS** | GeoJSON, KML, GPX, Shapefile |
+| **Pliki danych** | Parquet, Avro, ORC, Arrow, JSON Lines, JSON, XML, SQLite, DuckDB |
+| **Formaty tabel** | Delta, Lance, Paimon |
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats) bez logowania i obejrzyj:
+
+- **Około 1050 wykryć w 55 plikach z jednego skanu**, ułożonych według priorytetu: z dokumentów, arkuszy, archiwów, plików konfiguracyjnych, map, obrazów po OCR, transkrypcji nagrań i tabel danych.
+- **Trzy zapisane obserwacje (stałe pytania):**
+  1. Jakie klucze i hasła są w plikach?
+  2. Gdzie poza eksportem z banku są konta bankowe?
+  3. Gdzie pojawia się poufna nazwa **„Project Nightjar”**? (własny detektor znajduje ją w dokumentach, tekstach i plikach)
+- **Sprawę „Customer data outside the systems, by file type”** (dane klientów poza systemami, według typu pliku): grupuje rozproszone dane osobowe według formatu, żeby inspektor ochrony danych i IT mogli po kolei ustalić priorytety porządków.
+- **Jeden współdzielony zbiór danych SQL na żywo** (dziś jego miejsce zajmują [produkty danych](/pl/data-products/), zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)), który łączy rekordy klientów bezpośrednio z plików **Parquet, Avro, JSON Lines, JSON i Delta** na zasobie plikowym. Nazwiska klientów są zamaskowane, a e-maile zamienione na deterministyczny hash na podstawie nazwy kolumny.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/file-formats-findings.webp"
+  alt="Widok wykryć w obszarze roboczym Personal Data in Every File Type: 1052 wykrycia (154 krytyczne, 715 wysokich, 183 średnie) w 55 plikach w ponad 40 formatach"
+  caption="Jeden skan dysku z 55 plikami daje ponad 1050 wykryć ułożonych według priorytetu: z dokumentów, archiwów, kodu, map, OCR, transkrypcji i formatów analitycznych."
+  livePath="/file-formats/findings"
+/>
+
+## Jak to działa: pliki danych automatycznie stają się zamaskowanymi tabelami SQL
+
+Skan pokazuje, gdzie leżą wrażliwe pliki. Kontrolowany SQL pozwala zespołom pracować z plikami tabelarycznymi na miejscu, bez kopiowania ich do hurtowni. W tym obszarze roboczym takie pliki w S3 automatycznie stają się tabelami gotowymi do zapytań, a kolumny są pseudonimizowane na podstawie nazwy:
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  coalesce(o.orders, 0)     AS orders,
+  coalesce(o.spent_eur, 0)  AS spent_eur,
+  coalesce(w.page_views, 0) AS page_views,
+  l.tier                    AS loyalty_tier,
+  coalesce(ch.changes, 0)   AS profile_changes
+FROM file_share_data.customers c                  -- Parquet
+LEFT JOIN (
+  SELECT customer_id,
+         count(*) AS orders,
+         CAST(sum(total_eur) AS DECIMAL(12, 2)) AS spent_eur
+  FROM file_share_data.orders                     -- Avro
+  WHERE status <> 'refunded'
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS page_views
+  FROM file_share_data.web_events                 -- JSON Lines
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN file_share_data.loyalty_accounts l      -- JSON
+  ON l.member = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS changes
+  FROM file_share_delta.customer_changes          -- Delta
+  GROUP BY 1
+) ch ON ch.customer_id = c.customer_id;
+```
+
+Pięć różnych formatów analitycznych z jednego dysku współdzielonego, połączonych na żywo w jednym kontrolowanym widoku SQL. `full_name` jest zamaskowane, a `email` zamieniony na hash, zanim choćby jeden wiersz opuści workera zapytań.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/file-formats-cases.webp"
+  alt="Widok spraw w obszarze roboczym Personal Data in Every File Type ze sprawą „Customer data outside the systems, by file type”"
+  caption="Sprawa grupuje dane osobowe znalezione poza głównymi bazami według formatu pliku, więc IT i inspektor ochrony danych mogą porządkować kategorię po kategorii."
+  livePath="/file-formats/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Szeroko i bez martwych punktów"
+  title="Jeden skaner dla starych plików, nagrań, archiwów i nowoczesnych formatów lakehouse’u"
+  pose="aha"
+  poseAlt="Mr. Fyre pokazuje ponad 40 formatów w jednym skanie"
+>
+
+Na prawdziwych zasobach plikowych leży dwadzieścia lat pomieszanych formatów. Jeden silnik na licencji Apache-2.0 robi OCR obrazów i zeskanowanych plików PDF, transkrybuje nagrania audio i wideo, rozpakowuje archiwa i zamienia pliki Parquet, Avro, JSON i Delta w zamaskowane tabele SQL. Znikają luki, w których kryją się wycieki.
+
+</WorkspaceCallout>
+
+## Uczciwie o ograniczeniach
+
+- **Skan obejmuje wszystkie ponad 40 formatów, a SQL na żywo z bucketu tylko część z nich.** Tabele Parquet, Avro, JSON Lines, JSON, CSV oraz Delta i Iceberg można odpytywać w SQL bezpośrednio z magazynu obiektowego. Pliki baz DuckDB, ORC, Arrow IPC, Lance i Paimon są skanowane, klasyfikowane i dają wykrycia, ale nie da się ich jeszcze odpytać w SQL z bucketu.
+- **Maskowanie to pseudonimizacja, nie anonimizacja.** Maskowanie nazwisk i hashowanie e-maili w plikach tabelarycznych chroni pracę analityków i pozwala nadal łączyć dane, ale nie anonimizuje w sensie prawnym plików na dysku.
+- **OCR i transkrypcja zależą od jakości źródła.** Zaszumione nagrania i skany o niskiej rozdzielczości pogarszają odczyt tekstu. Najważniejsze dowody warto sprawdzić bezpośrednio w powiązanych wykryciach i sprawach.
+
+## Czytaj dalej
+
+- [Wszystkie obsługiwane źródła i konektory](/pl/sources/)
+- [Zastosowanie: reakcja na wyciek danych i incydenty](/pl/use-cases/incident-response/)
+- [Obszar roboczy: wykrywanie danych osobowych i sekretów](/pl/blog/cases/sensitive-data-leak-triage/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Czy Classifyre skanuje wnętrze archiwów ZIP i załączniki e-maili?",
+      answer: "Tak. Classifyre rozpakowuje archiwa ZIP, TAR.GZ i GZ oraz wyciąga załączniki z plików .eml, więc ukryte kopie są skanowane razem z dokumentami z najwyższego poziomu."
+    },
+    {
+      question: "Jak skanowane są obrazy oraz nagrania audio i wideo bez wysyłania danych do zewnętrznej chmury?",
+      answer: "Classifyre robi OCR obrazów i zeskanowanych plików PDF oraz transkrybuje nagrania WAV, M4A i MP4 wewnątrz twojej instalacji self-hosted. Wrażliwe pliki pozostają w twojej infrastrukturze."
+    },
+    {
+      question: "Czy możemy szukać we wszystkich ponad 40 formatach poufnej wewnętrznej nazwy projektu?",
+      answer: "Tak. Ten obszar roboczy pokazuje własny detektor dla „Project Nightjar” ze stałą obserwacją, która wyświetla każdy plik na całym zasobie plikowym, w którym pada ten kryptonim."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="file-formats"
+  workspaceTitle="Personal Data in Every File Type"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/file-formats/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

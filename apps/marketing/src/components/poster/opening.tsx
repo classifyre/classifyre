@@ -272,14 +272,21 @@ function Tool({
   );
 }
 
+const EUROS: Record<Locale, { mark: string; before: string; after: string }> = {
+  en: { mark: ",", before: "\u20ac", after: "" },
+  de: { mark: ".", before: "", after: " \u20ac" },
+  es: { mark: ".", before: "", after: " \u20ac" },
+  it: { mark: ".", before: "", after: " \u20ac" },
+  fr: { mark: "\u202f", before: "", after: "\u00a0\u20ac" },
+  sv: { mark: "\u00a0", before: "", after: "\u00a0\u20ac" },
+  pl: { mark: "\u00a0", before: "", after: "\u00a0\u20ac" },
+};
+
 /** Whole euros. Written out by hand, so server and browser always agree. */
 function euros(locale: Locale, amount: number) {
-  const [mark, sign] = locale === "de" ? [".", " \u20ac"] : [",", "\u20ac"];
-  const digits = String(Math.round(amount)).replace(
-    /\B(?=(\d{3})+$)/g,
-    mark ?? "",
-  );
-  return locale === "de" ? digits + sign : sign + digits;
+  const { mark, before, after } = EUROS[locale];
+  const digits = String(Math.round(amount)).replace(/\B(?=(\d{3})+$)/g, mark);
+  return before + digits + after;
 }
 
 /** The AI agent, cut from the same black paper. */

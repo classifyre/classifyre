@@ -1,0 +1,190 @@
+{
+  "crumb": "Support och kontakt",
+  "hero": {
+    "title": "Anpassat för ditt företag.",
+    "lede": "Classifyre är öppen källkod och körs på dina egna servrar. Berätta vad ditt företag behöver. De som bygger det hjälper dig att få det att passa.",
+    "write": "Skriv till oss",
+    "see": "Se det i arbete",
+    "label": "Det här får vi att passa",
+    "sceneLabel": "En maskin fräser en stålnyckel, med ett hack för varje behov i företaget. Till slut öppnar nyckeln låset.",
+    "cuts": {
+      "0": "System",
+      "1": "Inloggning",
+      "2": "Regler",
+      "3": "Servrar"
+    },
+    "lock": "Ditt företag",
+    "fits": "Den passar",
+    "steps": {
+      "0": {
+        "name": "System",
+        "say": "Databaser, lakehouse, CRM, filservrar, wikier. Saknas ditt system, eller har ni byggt det själva? Berätta, så ser vi hur det går att ansluta."
+      },
+      "1": {
+        "name": "Inloggning",
+        "say": "Entra ID, Active Directory, Okta eller Keycloak, med grupperna du redan har. Nästlade grupper och flera katalogtjänster är goda skäl att höra av sig."
+      },
+      "2": {
+        "name": "Regler",
+        "say": "Vem som får se vad, hur länge och vem som bestämmer. Facket, revisorerna och era egna begrepp avgör hur reglerna ser ut."
+      },
+      "3": {
+        "name": "Servrar",
+        "say": "Docker, Kubernetes eller OpenShift. I ditt datacenter, i ditt molnkonto eller helt utan internet."
+      },
+      "4": {
+        "name": "Det passar",
+        "say": "Du driftar det själv, eller så gör partnern du redan arbetar med det. Och du vet vem du ska fråga."
+      }
+    }
+  },
+  "write": {
+    "title": "Sätt ihop ditt meddelande.",
+    "lede": "Klicka på det som stämmer. Vi ser ingenting förrän du skickar det.",
+    "groups": {
+      "0": {
+        "name": "Jag är",
+        "line": "Jag är: ",
+        "options": {
+          "0": "VD eller i ledningen",
+          "1": "CIO eller CTO",
+          "2": "Datachef",
+          "3": "Säkerhet eller dataskydd",
+          "4": "Avdelningschef"
+        }
+      },
+      "1": {
+        "name": "Vi vill",
+        "line": "Vi vill:",
+        "options": {
+          "0": "Ge team data som de får använda",
+          "1": "Låta AI läsa företagets data på ett säkert sätt",
+          "2": "Förbereda oss för en revision",
+          "3": "Hitta personuppgifter och hemligheter",
+          "4": "Dela data med partner",
+          "5": "Ersätta ett annat verktyg"
+        }
+      },
+      "2": {
+        "name": "Våra data finns i",
+        "line": "Våra data finns i:",
+        "options": {
+          "0": "Databaser",
+          "1": "Ett datalager eller lakehouse",
+          "2": "Salesforce eller ett annat CRM",
+          "3": "Filservrar eller S3",
+          "4": "Confluence eller Jira",
+          "5": "Något vi har byggt själva"
+        }
+      },
+      "3": {
+        "name": "Det ska köras",
+        "line": "Det ska köras: ",
+        "options": {
+          "0": "I vårt datacenter",
+          "1": "I vårt molnkonto",
+          "2": "På Kubernetes eller OpenShift",
+          "3": "Utan internet",
+          "4": "Inte bestämt än"
+        }
+      }
+    },
+    "hello": "Hej Classifyre-teamet!",
+    "more": "Bra för er att veta:",
+    "subject": "Classifyre för vårt företag",
+    "to": "Till",
+    "letter": "Ditt meddelande",
+    "send": "Öppna i mitt mejlprogram",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "or": "Eller skriv bara till"
+  },
+  "decide": {
+    "title": "För dig som ska fatta beslutet.",
+    "items": {
+      "0": {
+        "q": "Vad blir vi beroende av?",
+        "a": "Inte av oss. Hela produkten är öppen källkod under Apache 2.0, med alla funktioner. Den körs på dina servrar, dina data stannar i dina system och du får ändra i koden."
+      },
+      "1": {
+        "q": "Vad måste vi byta ut?",
+        "a": "Ingenting. Databricks, dbt, Snowflake, Power BI och Excel blir kvar. Classifyre ligger mellan dina data och de människor och den AI som läser dem."
+      },
+      "2": {
+        "q": "Vem sköter driften?",
+        "a": "Ditt eget team eller integratören du redan litar på. Vi svarar på deras frågor och på dina."
+      },
+      "3": {
+        "q": "Vad gör det inte?",
+        "a": "Det har vi också skrivit ner: vad som lagras, vad som inte loggas och vilka certifieringar som saknas.",
+        "link": "Läs sidan om säkerhet"
+      }
+    }
+  },
+  "after": {
+    "title": "Det här händer när du har skrivit.",
+    "steps": {
+      "0": {
+        "name": "En utvecklare läser det",
+        "say": "Ditt meddelande går direkt till dem som skriver koden. Inget ärendenummer och inget callcenter."
+      },
+      "1": {
+        "name": "Du får ett ärligt svar",
+        "say": "Vad som fungerar i dag, vad som kräver arbete och vad vi inte skulle använda Classifyre till."
+      },
+      "2": {
+        "name": "Vi får det att passa",
+        "say": "En konnektor, en detektor, en regel eller en konfiguration. Det som är till nytta för andra blir öppen källkod. Det som bara är ditt kan förbli ditt."
+      }
+    },
+    "asking": "Att fråga förbinder dig inte till något."
+  },
+  "self": {
+    "title": "Vill du hellre titta först?",
+    "links": {
+      "0": {
+        "name": "Dokumentation",
+        "say": "Installation, inloggning, maskering, anslutningar."
+      },
+      "1": {
+        "name": "Livedemo",
+        "say": "Tolv arbetsytor att titta runt i, inget konto behövs."
+      },
+      "2": {
+        "name": "GitHub",
+        "say": "Rapportera ett fel eller önska en funktion, öppet för alla."
+      },
+      "3": {
+        "name": "Versionsnyheter",
+        "say": "Vad som har ändrats och vad du bör veta före en uppdatering."
+      }
+    }
+  },
+  "faqTitle": "Innan du skriver.",
+  "faq": {
+    "0": {
+      "q": "Kan Classifyre anpassas till vårt företag?",
+      "a": "Ja. Konnektorer och detektorer är insticksmoduler, regler och roller är inställningar och koden är öppen under Apache-2.0. Skriv till oss om vad du behöver, så hjälper vi dig att få det att passa."
+    },
+    "1": {
+      "q": "Finns det funktioner som bara ingår i en betald utgåva?",
+      "a": "Nej. Allt ingår i den öppna källkoden: SSO, roller, radfilter, kolumnmaskering, SQL-gateway för BI-verktyg, dataprodukter, MCP-server, granskningslogg och Helm-chart. Det finns ingen Enterprise-utgåva."
+    },
+    "2": {
+      "q": "Finns Classifyre som SaaS?",
+      "a": "Nej. Classifyre körs i din egen infrastruktur: Docker för att prova, Kubernetes eller OpenShift med Helm för produktion. Ditt eget team sköter driften, eller integratören du redan arbetar med."
+    },
+    "3": {
+      "q": "Kan vi hålla våra egna konnektorer och detektorer privata?",
+      "a": "Ja. Allmänna förbättringar kan du bidra med till det öppna kodförrådet, och integrationer och verksamhetsregler som bara är dina behåller du i din egen miljö."
+    },
+    "4": {
+      "q": "Var rapporterar vi fel eller önskar funktioner?",
+      "a": "Skapa ett issue i det publika kodförrådet på GitHub, så att andra kan följa det och bidra. Är detaljerna konfidentiella skriver du till contact@classifyre.com."
+    },
+    "5": {
+      "q": "Hur rapporterar vi en säkerhetsbrist?",
+      "a": "Skriv till contact@classifyre.com med ”Security” i ämnesraden eller rapportera den privat på GitHub. Skapa inte ett publikt issue."
+    }
+  }
+}

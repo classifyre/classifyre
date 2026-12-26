@@ -1,0 +1,232 @@
+---
+slug: /dach-betriebsrat-dsgvo-bi
+title: "Data governance w HR (RODO): raporty Power BI, które zaakceptuje rada zakładowa, i żądania z art. 15"
+description: "Zobacz, jak HR, controlling i rada zakładowa (Betriebsrat) sprawdzają raporty rotacji według działów w Power BI: zablokowane pensje, hash zamiast numeru pracownika, kontrola minimalnej wielkości grupy i komplet danych do żądania dostępu z art. 15 RODO."
+date: 2026-12-16T10:25:00.000Z
+tags:
+  - hr-governance
+  - dsgvo
+  - rodo
+  - betriebsrat
+  - power-bi
+  - dach
+  - wersja-pokazowa
+image: /blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-pl.webp
+keywords:
+  - data governance HR RODO
+  - Betriebsrat Power BI data governance
+  - rada zakładowa raporty HR dowód techniczny
+  - art. 15 RODO żądanie dostępu do danych wyszukiwanie
+  - maskowanie pensji hash numeru pracownika Power BI
+  - analityka HR kraje DACH data governance
+authors:
+  - classifyre
+showcaseSlug: dach-betriebsrat-dsgvo-bi
+showcaseLive: true
+showcaseOrder: 8
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Raporty HR w Power BI, pod którymi rada zakładowa może się podpisać"
+showcaseAudience: "HR, rada zakładowa, inspektor ochrony danych (kraje DACH)"
+showcaseSystems:
+  - PostgreSQL
+  - Zasób plikowy HR
+  - Service desk
+showcaseAngle: "Uprawnienia, które rada zakładowa może sprawdzić sama."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-pl.webp"
+  eyebrow="Wersja pokazowa na żywo · Zgodność: UE i kraje DACH"
+  title="Data governance w HR (RODO): raporty Power BI, które zaakceptuje rada zakładowa, i żądania z art. 15"
+  description="Przygotowane po niemiecku dla HR, controllingu i rad zakładowych (Betriebsrat) w krajach DACH: wskaźniki rotacji według działów w Power BI, z których nie da się nikogo wskazać, techniczny dowód dla każdego punktu porozumienia zakładowego (Betriebsvereinbarung) i komplet danych do żądania z art. 15 RODO."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance w HR (RODO): raporty Power BI, które zaakceptuje rada zakładowa, i żądania z art. 15"
+  description="Zobacz, jak HR, controlling i rada zakładowa (Betriebsrat) sprawdzają raporty rotacji według działów w Power BI: zablokowane pensje, hash zamiast numeru pracownika, kontrola minimalnej wielkości grupy i komplet danych do żądania dostępu z art. 15 RODO."
+  path="/pl/blog/cases/dach-betriebsrat-dsgvo-bi"
+  datePublished="2026-12-16T10:25:00.000Z"
+  dateModified="2026-12-16T10:25:00.000Z"
+  authorName="Classifyre"
+  articleSection="Wersja pokazowa na żywo"
+  liveCaseUrl="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  liveCaseName="HR Data Governance (DSGVO)"
+  about={[
+    "Data governance w HR",
+    "Art. 15 RODO (DSGVO)",
+    "Techniczna weryfikacja przez radę zakładową (Betriebsrat)",
+    "Raporty Power BI pod kontrolą reguł",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  caseName="HR Data Governance (DSGVO)"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Data governance w HR (RODO): raporty Power BI, które zaakceptuje rada zakładowa, i żądania z art. 15"
+  path="/pl/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  tags={["hr-governance", "dsgvo", "betriebsrat", "power-bi", "dach"]}
+  backHref="/pl/blog/cases/"
+  backLabel="Wszystkie pokazowe obszary robocze"
+  locale="pl"
+/>
+
+<WorkspaceDossier
+  locale="pl"
+  slug="dach-betriebsrat-dsgvo-bi"
+  angle="Uprawnienia, które rada zakładowa może sprawdzić sama."
+  question="Raporty HR w Power BI, pod którymi rada zakładowa może się podpisać"
+  speaksTo="HR, rada zakładowa (Betriebsrat), inspektor ochrony danych (kraje DACH)"
+  systems={["Dane kadrowe (PostgreSQL)", "Dysk współdzielony HR (S3 / Excel)", "Service desk (PostgreSQL)", "Power BI (endpoint SQL z TLS)"]}
+  people={[
+    "Lena Brunner (People & Culture)",
+    "Thomas Gruber (rada zakładowa / Betriebsrat)",
+    "Ana Petrović (BI)",
+    "Markus Ebner (controlling)",
+  ]}
+  proves="Raporty HR zgodne z ustaleniami z radą zakładową, które można sprawdzić technicznie, a nie tylko obiecać na papierze; odpowiedzi na żądania z art. 15 RODO oparte na prawdziwych wykryciach z baz danych, list w Excelu i zgłoszeń; Power BI podłączony do danych pod kontrolą reguł."
+  quickLinks={[
+    { label: "Sprawy: Betriebsvereinbarung i art. 15 (DE)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Wskaźniki działów zatwierdzone przez radę zakładową", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
+    { label: "Własny detektor Personalnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
+    { label: "Glosariusz HR (DE)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
+  ]}
+/>
+
+## Punkt wyjścia
+
+*(Uwaga: ten obszar roboczy powstał po niemiecku dla firm z krajów DACH. Sprawy, wniosek o dane i glosariusz są po niemiecku. Możesz też przeczytać pełny [opis po niemiecku](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+
+Controlling chce mieć w **Power BI** dane o rotacji i urlopach według działów. W Austrii i w Niemczech **rada zakładowa (Betriebsrat)** ma prawo współdecydowania i podpisuje porozumienie zakładowe (*Betriebsvereinbarung*) tylko wtedy, gdy żaden raport nie pozwala wskazać konkretnego pracownika. Coraz częściej chce też **zobaczyć skonfigurowane zabezpieczenie**, a nie tylko przeczytać akapit w dokumencie Worda.
+
+W tym samym czasie ktoś z załogi (`PNR-104217`) korzysta z prawa dostępu na podstawie **art. 15 RODO** (po niemiecku DSGVO) i pyta, gdzie w firmie są jego dane osobowe. W praktyce dane pracowników nigdy nie są tylko w głównej bazie HR: rozchodzą się po grafikach w Excelu na zasobie plikowym HR i po zgłoszeniach w service desku.
+
+Ten obszar roboczy odwzorowuje taką typową konfigurację z krajów DACH. Bazy PostgreSQL i zasób plikowy działają na żywo. Rekordy kadrowe i osoby powstały na potrzeby wersji pokazowej, która jest wstrzymana i tylko do odczytu.
+
+## Co możesz otworzyć od razu
+
+Otwórz [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi) bez logowania i obejrzyj:
+
+- **Trzy źródła związane z HR:** `HR core` (PostgreSQL), `HR shared drive` (listy pracowników w Excelu) i `Service desk` (zgłoszenia w PostgreSQL), skanowane własnym detektorem numerów pracowników (`Personalnummer`).
+- **Zablokowane pensje i hash zamiast numeru pracownika:** `gehalt_brutto` pozostaje zamknięte dla BI i controllingu (`Ana Petrović` przy próbie zapytania dostaje twardą blokadę, a `Lena Brunner` z People & Culture zachowuje prawa właścicielki danych HR), a `personalnummer` jest zamieniany na deterministyczny hash.
+- **Certyfikowany współdzielony zbiór danych `Betriebsrat-approved department KPIs`** i wniosek o dane, z którego powstał (dziś zastąpiły je [produkty danych](/pl/data-products/) i ich propozycje, zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)), **„Fluktuation je Abteilung für das Controlling”** (rotacja według działów dla controllingu). Automatyczna reguła jakości gwarantuje, że nie ma ani jednego wiersza z grupą mniejszą niż 5 osób (`beschaeftigte < 5` musi dać `0`).
+- **Sprawa 1: „Betriebsvereinbarung: technischer Nachweis für Power BI”** (techniczny dowód dla Power BI) łączy każdy punkt porozumienia zakładowego z ustawieniem, które go egzekwuje, i z dowodem.
+- **Sprawa 2: „Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (żądanie dostępu z art. 15) wymienia każdą tabelę, każdy plik Excela i każde zgłoszenie, w których znaleziono dane osoby `PNR-104217`.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
+  alt="Widok spraw w obszarze roboczym HR Data Governance (DSGVO) z trzema kartami po niemiecku: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI oraz zrealizowany wniosek o dane Fluktuation je Abteilung für das Controlling"
+  caption="Wszystko w jednym obszarze roboczym: sprawa żądania dostępu z art. 15 RODO, techniczny dowód punkt po punkcie dla rady zakładowej i zrealizowany wniosek o zbiór danych dla Power BI."
+  livePath="/dach-betriebsrat-dsgvo-bi/cases"
+/>
+
+## Jak to działa: sprawdzalna minimalna wielkość grupy i ścisłe maskowanie kolumn
+
+Współdzielony zbiór danych `shared.people.betriebsrat_approved_department_kpis` łączy na miejscu liczbę pracowników, nieobecności i centra kosztów. Agreguje je do `(abteilung, standort)`, więc w wyniku nie ma nazwisk, pensji ani jawnych numerów pracowników:
+
+```sql
+WITH koepfe AS (
+  SELECT abteilung, standort,
+         count(*)        AS beschaeftigte,
+         count(austritt) AS austritte
+  FROM hr_core.employees
+  GROUP BY 1, 2
+),
+urlaub AS (
+  SELECT e.abteilung, e.standort,
+         round(avg(a.urlaubstage), 1) AS urlaubstage_je_monat
+  FROM hr_core.employees e
+  JOIN hr_core.shift_absences a
+    ON a.personalnummer = e.personalnummer
+  GROUP BY 1, 2
+)
+SELECT k.abteilung, k.standort, c.kostenstelle,
+       k.beschaeftigte, k.austritte, u.urlaubstage_je_monat
+FROM koepfe k
+JOIN hr_core.payroll_cost_centers c ON c.abteilung = k.abteilung
+LEFT JOIN urlaub u ON u.abteilung = k.abteilung AND u.standort = k.standort;
+```
+
+Dwa techniczne dowody sprawiają, że rada zakładowa ma co sprawdzać:
+
+1. **Złączenia po deterministycznym hashu utrzymują pseudonimizację `personalnummer`.** Nawet przy łączeniu `employees` z `shift_absences` hashe numerów pracowników pasują do siebie, a BI nie widzi jawnych identyfikatorów.
+2. **Zaplanowana reguła jakości w SQL sprawdza wielkość grupy:** `SELECT count(*) FROM {object} WHERE beschaeftigte < 5` musi dać `0`, a `Thomas Gruber` (rada zakładowa) może sam sprawdzić `SELECT min(beschaeftigte) AS kleinste_gruppe` bezpośrednio w obszarze roboczym.
+
+<WorkspaceScreen
+  locale="pl"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-assets.webp"
+  alt="Widok zasobów objętych nadzorem w obszarze roboczym HR Data Governance (DSGVO): certyfikowany zbiór danych Betriebsrat-approved department KPIs oraz tabele HR core i service desku"
+  caption="Power BI łączy się z certyfikowanym współdzielonym zbiorem danych przez endpoint TLS Classifyre zgodny z PostgreSQL. Dziedziczy każdą maskę i każde ograniczenie, a wszystkie odczyty tabel przez SQL trafiają do logu."
+  livePath="/dach-betriebsrat-dsgvo-bi/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Z myślą o wymaganiach w krajach DACH"
+  title="Pokaż radzie zakładowej prawdziwe ustawienie, a nie prezentację"
+  pose="guard"
+  poseAlt="Mr. Fyre pilnuje zabezpieczeń uzgodnionych z HR i radą zakładową"
+>
+
+Zgoda rady zakładowej grzęźnie, gdy IT prosi, by po prostu uwierzyć, że nikt później nie zmieni skoroszytu Power BI. Maski ustawione na źródle wyznaczają twardy poziom minimalny i żaden zależny zbiór danych nie może ich zdjąć. Dlatego Thomas Gruber może w każdej chwili sprawdzić techniczny dowód w sprawie dotyczącej porozumienia zakładowego.
+
+</WorkspaceCallout>
+
+## Uczciwie o ograniczeniach
+
+- **Wspiera zgodność z RODO, ale nie jest certyfikatem prawnym.** Classifyre daje zabezpieczenia techniczne (maskowanie kolumn, filtry wierszy, własne detektory, log odczytów SQL), które wspierają zgodność z RODO i porozumieniami zakładowymi. Ocena prawna należy do inspektora ochrony danych i rady zakładowej.
+- **Maskowanie to pseudonimizacja, nigdy anonimizacja.** Nawet zagregowane wskaźniki działów wymagają reguły minimalnej wielkości grupy (takiej jak `beschaeftigte >= 5`), żeby w małych zespołach nie dało się nikogo pośrednio zidentyfikować.
+- **Zalecamy tryb importu w Power BI.** Połączenie Power BI przez endpoint TLS Classifyre zgodny z PostgreSQL egzekwuje wszystkie maski i filtry wierszy. Zamiast DirectQuery zalecamy tryb importu.
+
+## Czytaj dalej
+
+- [Berechtigungskonzept technisch umsetzen (przewodnik po niemiecku)](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/)
+- [Kontrola dostępu do danych (przewodnik po polsku)](/pl/zarzadzanie-dostepem-do-danych/)
+- [Tworzone w Europie, uruchamiane na twoich serwerach](/pl/made-in-europe/)
+- [Przeczytaj ten opis po niemiecku](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/)
+
+<WorkspaceFaq
+  locale="pl"
+  items={[
+    {
+      question: "Jak ten obszar roboczy pomaga odpowiedzieć na żądanie dostępu z art. 15 RODO?",
+      answer: "Własny detektor Personalnummer skanuje razem tabele HR core, pliki Excela na dysku HR i zgłoszenia w service desku. Gdy osoba PNR-104217 składa żądanie z art. 15, każdy zasób z jej identyfikatorem trafia do jednej sprawy, którą można skontrolować."
+    },
+    {
+      question: "Czy analityk BI może zmienić zapytanie w Power BI, żeby pobrać pensje z hr_core.employees?",
+      answer: "Nie. Pensje (gehalt_brutto) są zastrzeżone na poziomie tabeli źródłowej. Gdy BI wyśle zapytanie o gehalt_brutto, bezpośrednio lub z Power BI, Classifyre je zablokuje. Dostęp zachowują tylko właściciele danych HR (People & Culture)."
+    },
+    {
+      question: "Czy Classifyre działa w naszym własnym centrum danych w UE?",
+      answer: "Tak. Classifyre to oprogramowanie self-hosted tworzone w Austrii, w 100% na licencji Apache-2.0. Wdrażasz je na własnym Kubernetes, OpenShift lub w Dockerze, nigdy jako SaaS dla wielu klientów."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="pl"
+  slug="dach-betriebsrat-dsgvo-bi"
+  workspaceTitle="HR Data Governance (DSGVO)"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  limit={2}
+  heading="Więcej pokazowych obszarów roboczych na żywo"
+  locale="pl"
+/>

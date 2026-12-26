@@ -1,0 +1,259 @@
+---
+slug: /five-surprises-in-governed-sql
+title: "Ten sam SQL, pięć niespodzianek: jak naprawdę wygląda kontrolowany dostęp w pięciu silnikach"
+description: Administratorka tenanta uruchamia SELECT count(*) na tabeli klientów i dostaje zero wierszy. Marketing łączy dwa systemy CRM po adresie e-mail i nie widzi ani jednego adresu. Pięć prawdziwych mechanizmów data governance w silniku zapytań, sprawdzonych na żywo w PostgreSQL, S3 Delta, Iceberg, DuckLake i starszym systemie dostępnym przez ODBC.
+date: 2026-11-27T00:00:00.000Z
+tags:
+  - data-governance
+  - dynamiczne-maskowanie
+  - filtry-wierszy
+  - sql
+  - bi
+image: /blog/assets/images/five-surprises-in-governed-sql.jpg
+keywords:
+  - kontrola dostępu do danych
+  - dynamiczne maskowanie danych
+  - row level security SQL
+  - pseudonimizacja hash JOIN
+  - data governance self-hosted
+  - współdzielony zbiór danych produkt danych
+  - minimalizacja danych RODO
+  - Metabase maskowanie danych SQL
+  - ODBC data governance
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Dlaczego administratorka tenanta widzi zero wierszy, jak marketing łączy dwa systemy CRM bez wglądu w adresy e-mail i dlaczego dwa wklejone klucze API nie psują tabeli zgłoszeń."
+  twitterTitle: "Ten sam SQL, pięć niespodzianek: kontrolowany SQL w pięciu silnikach"
+  twitterDescription: "Dlaczego administratorka tenanta dostaje zero wierszy, jak zahaszowane adresy e-mail łączą Postgres z Delta i jak te same reguły idą za danymi do Metabase i ODBC."
+  tags: ["kontrola dostępu do danych", "dynamiczne maskowanie danych", "filtry wierszy", "współdzielony zbiór danych", "SQL"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/five-surprises-in-governed-sql.jpg"
+  eyebrow="Poradnik"
+  title="Ten sam SQL, pięć niespodzianek: jak naprawdę wygląda kontrolowany dostęp w pięciu silnikach"
+  description="Administratorka tenanta uruchamia SELECT count(*) na tabeli klientów i dostaje zero wierszy. Marketing łączy dwa systemy CRM po adresie e-mail i żadnego adresu nie widzi. Pięć mechanizmów, których większość zespołów nie spodziewa się po data governance w silniku zapytań."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Ten sam SQL, pięć niespodzianek: jak naprawdę wygląda kontrolowany dostęp w pięciu silnikach"
+  description="Administratorka tenanta uruchamia SELECT count(*) na tabeli klientów i dostaje zero wierszy. Marketing łączy dwa systemy CRM po adresie e-mail i nie widzi ani jednego adresu. Pięć prawdziwych mechanizmów data governance w silniku zapytań: PostgreSQL, S3 Delta, Iceberg, DuckLake i starszy system dostępny przez ODBC."
+  path="/pl/blog/articles/five-surprises-in-governed-sql"
+  datePublished="2026-11-27T00:00:00.000Z"
+  dateModified="2026-11-27T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  about={[
+    "Kontrola dostępu do danych",
+    "Dynamiczne maskowanie danych",
+    "Filtry wierszy (row-level security)",
+    "Pseudonimizacja",
+    "Współdzielone zbiory danych",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Ten sam SQL, pięć niespodzianek: jak naprawdę wygląda kontrolowany dostęp w pięciu silnikach"
+  path="/pl/blog/articles/five-surprises-in-governed-sql/"
+  tags={["data-governance", "dynamiczne-maskowanie", "filtry-wierszy", "sql", "bi"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+Problem z danymi po fuzji pewnie już znasz. Dwie firmy się łączą, nikt nie migruje starych systemów, a każdy zespół chce odpowiedzi o tych samych klientach, bez czekania w kolejce zgłoszeń i bez rozsyłania plików CSV e-mailem.
+
+Zamiast opisywać ten problem po raz kolejny, przyjrzyjmy się pięciu rzeczom, które naprawdę zaskakują inżynierów i inspektorów ochrony danych, gdy reguły dostępu, dynamiczne maskowanie kolumn i filtry wierszy działają **wewnątrz samego silnika zapytań**.
+
+## Obszar roboczy demo (w 20 sekund)
+
+Żeby sprawdzić wszystkie pięć mechanizmów od początku do końca, przygotowaliśmy w Classifyre obszar roboczy demo dla fikcyjnego europejskiego biura podróży **Kestrel & Finch Journeys**, które powstało z połączenia Kestrel Reisen (Innsbruck) i Finch Tours (Edynburg). Pięć systemów zostaje na swoim miejscu, bez migracji:
+
+| System | Silnik | Co zawiera |
+| --- | --- | --- |
+| **Kestrel CRM** | PostgreSQL | 189 kontaktów (e-mail, telefon, data urodzenia, austriacki numer SVNR, zgoda marketingowa), transakcje, notatki |
+| **Finch CRM** | Delta Lake w S3 | 156 kontaktów (po jednym usunięciu w Delta na podstawie art. 17 RODO), numery paszportów, wymagania dietetyczne, szanse sprzedaży |
+| **Wayfarer Club** | Apache Iceberg (Polaris) | 186 uczestników programu lojalnościowego z numerami IBAN, poziomami i punktami |
+| **Support desk** | DuckLake | 181 zgłoszeń, w tym dwa, w których pracownicy wkleili do notatek klucz AWS i produkcyjny klucz Stripe |
+| **Legacy billing** | PostgreSQL, tylko przez ODBC | 510 faktur z numerami IBAN i stara tabela kart płatniczych |
+
+Jedna klientka, **Margarethe Albrecht** z Innsbrucka, występuje we wszystkich pięciu systemach, a jej adres e-mail jest zapisany na trzy sposoby, różnie małymi i wielkimi literami (`margarethe.albrecht@…`, `Margarethe.Albrecht@…`, `MARGARETHE.ALBRECHT@…`). W Kestrel wycofała zgodę na e-maile marketingowe, w Wayfarer ma poziom Falcon, a w zgłoszeniu poprosiła o bezglutenowe posiłki podczas rejsu.
+
+Dziesięcioro pracowników w organizacji Keycloak i zewnętrzna agencja marketingowa odpytują ten obszar roboczy zwykłym SQL, przez Metabase albo ODBC.
+
+![Schemat z filmu: pięć silników Kestrel & Finch, czyli PostgreSQL, S3 Delta Lake, Iceberg przez Polaris, DuckLake i starszy system ODBC, przypiętych wokół profilu jednej klientki, Margarethe Albrecht](/blog/assets/images/five-surprises-kestrel-finch-systems-map.webp)
+
+<Alert>
+  <AlertTitle>O danych i zrzutach ekranu</AlertTitle>
+  <AlertDescription>
+    Kestrel &amp; Finch Journeys, Margarethe Albrecht oraz wszystkie dane pracowników, klientów, zgłoszeń i faktur to fikcyjne dane demonstracyjne. Classifyre, zapytania SQL, maski kolumn, filtry wierszy, dashboard w Metabase i logi audytowe są prawdziwe, sprawdzone na żywo 27.11.2026. Kadry z filmu poniżej zawierają jego limonkowe wyróżnienia.
+  </AlertDescription>
+</Alert>
+
+---
+
+## Niespodzianka 1: administratorka tenanta dostaje zero wierszy, a jawny dostęp i tak nie odsłania zastrzeżonych kolumn
+
+Większość platform zakłada, że administrator tenanta automatycznie widzi każdy wiersz każdej tabeli. W Classifyre **filtry wierszy są fail-closed: bez pasującej reguły nie ma wierszy, i dotyczy to także administratorów**.
+
+Ines Kovač jest administratorką tenanta w grupie `/admins`. Gdy liczy wiersze w `kestrel_crm_hubspot_sync.crm.contacts`, żadna reguła filtra nie wymienia grupy `/admins`, więc zapytanie zwraca **0**:
+
+```sql
+SELECT count(*) AS contacts
+FROM kestrel_crm_hubspot_sync.crm.contacts;
+-- Wynik dla Ines Kovač (/admins): 0
+```
+
+![Edytor SQL Classifyre, zalogowana administratorka tenanta Ines Kovač: 0 wierszy z crm.contacts i wyróżniony komunikat filtra wierszy fail-closed (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-tenant-admin-zero-rows.webp)
+
+Nie jest to też cicha pułapka. W ustawieniach governance tabeli, w kroku **Wiersze** (Rows), Classifyre wprost ostrzega jej właściciela, że grupa `/admins` może odpytywać tabelę, ale nie ma pasującej reguły, więc nie zobaczy żadnych wierszy.
+
+![Widok governance dla crm.contacts w Classifyre: kolumna SVNR oznaczona jako Restricted (tylko właściciele i stewardzi) oraz ostrzeżenie w kroku Rows, które wymienia /admins (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-rows-warning-and-restricted-svnr.webp)
+
+Tuż nad tym ostrzeżeniem kryje się druga połowa niespodzianki. **Lukas Brandner** ze sprzedaży w regionie DACH ma rolę `Data reader, unmasked` i filtr wierszy na region DACH. Pyta o Margarethe Albrecht i dostaje jej prawdziwy e-mail i austriacki numer telefonu (`+43 664 2718281`) w postaci jawnej, bo to jego klientka.
+
+A jednak jej austriacki numer ubezpieczenia społecznego (`svnr`) **nadal jest przed nim ukryty** (`1 column(s) hidden from you`). Inspektor ochrony danych oznaczył `svnr` jako **zastrzeżoną** (Restricted), więc nie widzą jej nawet osoby z dostępem bez masek. Zastrzeżone kolumny czytają jawnie tylko właściciel tabeli i jej stewardzi.
+
+![Edytor SQL Classifyre, zalogowany Lukas Brandner ze sprzedaży DACH: dane Margarethe Albrecht są jawne w regionie DACH, a SVNR pozostaje ukryty jako kolumna zastrzeżona (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-sales-clear-without-svnr.webp)
+
+---
+
+## Niespodzianka 2: złączenie dwóch systemów CRM po adresie e-mail bez wglądu w żaden adres, a `WHERE` nie pomoże oszukać
+
+Teraz **Amélie Fontaine** z marketingu uruchamia SQL na dokładnie tej samej tabeli `crm.contacts`:
+
+```sql
+SELECT first_name, email, phone, birth_date, region, marketing_opt_in
+FROM kestrel_crm_hubspot_sync.crm.contacts
+LIMIT 20;
+```
+
+Naraz działają dwie reguły:
+
+- **Zgoda to filtr wierszy.** Amélie widzi 114 wierszy osób, które wyraziły zgodę (`marketing_opt_in = true`). Margarethe Albrecht ją wycofała, więc w wynikach Amélie w ogóle nie istnieje.
+- **Dynamiczne maski kolumn działają wewnątrz silnika.** Imiona zmieniają się w `****`, numery telefonów pokazują tylko cztery ostatnie cyfry (`••••3799`), daty urodzenia stają się `NULL`, kolumna `svnr` znika całkowicie, a adresy e-mail zmieniają się w deterministyczny token złożony z 16 znaków szesnastkowych (`6ad2bb6e9636693b`).
+
+![Edytor SQL Classifyre, zalogowana Amélie Fontaine z marketingu: adresy e-mail zamienione na hash, cztery ostatnie cyfry telefonów, daty urodzenia jako NULL i filtr wierszy według zgody marketingowej (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-marketing-masked-contacts.webp)
+
+W narzędziach, które maskują tylko wynik, ukryte wartości nadal można odgadnąć, sprawdzając je w klauzuli `WHERE` (`WHERE email LIKE 'm%'`). W Classifyre **maskowanie działa przed filtrami i złączeniami**. Gdy Amélie próbuje:
+
+```sql
+SELECT count(*) AS matches
+FROM kestrel_crm_hubspot_sync.crm.contacts
+WHERE email LIKE '%@%' OR phone LIKE '+43%';
+-- Wynik: 0
+```
+
+Dostaje **0**. To samo dzieje się, gdy szuka konkretnego, prawdziwego adresu e-mail.
+
+Zespoły analityczne zaskakuje jednak co innego: **Amélie nadal może znaleźć powtarzających się klientów w PostgreSQL i S3 Delta.** Deterministyczne haszowanie najpierw ujednolica wielkość liter, więc `margarethe.albrecht@…`, `Margarethe.Albrecht@…` i `MARGARETHE.ALBRECHT@…` dają dokładnie ten sam token (`aa7969be165fa500`) w każdym źródle obszaru roboczego:
+
+```sql
+SELECT k.region, count(*) AS in_both_crms
+FROM kestrel_crm_hubspot_sync.crm.contacts k
+JOIN finch_crm_salesforce_export.kestrel_finch_finch_salesforce.contact f
+  ON k.email = f."Email"
+GROUP BY 1
+ORDER BY 2 DESC;
+```
+
+![Edytor SQL Classifyre, zalogowana Amélie Fontaine: złączenie Kestrel CRM w PostgreSQL z Finch CRM w S3 Delta po zahaszowanych adresach e-mail zwraca 22 wspólnych klientów w czterech regionach i ani jednego jawnego adresu (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-cross-crm-hash-join.webp)
+
+Znajduje wszystkich **22** klientów, którzy wyrazili zgodę i są w obu systemach CRM (11 w regionie DACH, 7 w UK & Ireland, 3 w Nordics, 1 w Benelux), i nie widzi przy tym ani jednego prawdziwego adresu.
+
+*(Ważne rozróżnienie przy pracy z RODO: deterministyczne haszowanie z solą to **pseudonimizacja**, a nie anonimizacja. Wspiera minimalizację danych w codziennej analityce, a klucze złączeń nadal działają.)*
+
+---
+
+## Niespodzianka 3: dwa wklejone klucze API nie psują tabeli zgłoszeń
+
+Na kolumnach ze swobodnym tekstem statyczne maskowanie zwykle się wykłada. W systemie zgłoszeń w DuckLake (`support_desk.support.tickets`) dwoje pracowników wkleiło do wewnętrznych notatek klucz dostępu AWS i produkcyjny tajny klucz Stripe. Klienci z kolei wklejali numery kart, paszportów i telefonów komórkowych oraz numery IBAN.
+
+Jeśli oznaczysz `body` jako sekret i zwyczajnie zaczernisz całą kolumnę (`****`), obsługa klienta straci treść wszystkich 181 zgłoszeń i nie będzie mogła pracować.
+
+Classifyre potrafi zamiast tego **oczyścić swobodny tekst w miejscu** (maska „usunięte identyfikatory”, na zrzucie `identifiers removed`). Gdy **Kwame Mensah** z obsługi klienta odpytuje zgłoszenia:
+
+```sql
+SELECT ticket_id, subject, body
+FROM support_desk.support.tickets
+WHERE ticket_id IN (90001, 90002, 90005, 90007, 90011)
+ORDER BY ticket_id;
+```
+
+Classifyre usuwa z tekstu tylko wykryte sekrety i identyfikatory osób, wstawia w ich miejsce `[phone]`, `[card number]`, `[document number]`, `[iban]` i `[key] / [secret]`, a resztę zdania zostawia czytelną.
+
+![Edytor SQL Classifyre, zalogowany Kwame Mensah z obsługi klienta: zgłoszenia z DuckLake oczyszczone w miejscu. Prośba Margarethe o posiłki dla osoby z celiakią pozostaje czytelna, a numery kart, paszportów, IBAN i klucze API zastępują znaczniki (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-support-tickets-scrubbed.webp)
+
+Kwame od razu widzi prośbę Margarethe (*„I am coeliac; please make sure the boat kitchen knows. Mobile [phone].”*, czyli: mam celiakię, proszę uprzedzić kuchnię na statku), a nie widzi numeru telefonu, numeru karty ani klucza do chmury.
+
+---
+
+## Niespodzianka 4: zewnętrzna agencja widzi jeden zbiór danych, a właściciel tabeli i tak wie, że go czytała
+
+Northlight, zewnętrzna agencja marketingowa, potrzebuje liczb dla regionów i poziomów lojalnościowych z obu systemów CRM i z Wayfarer Club. Zwykle kończy się to arkuszem wysyłanym co tydzień e-mailem.
+
+Tutaj **Tomasz Wierzbicki**, właściciel platformy danych, publikuje **współdzielony zbiór danych** (dziś ich miejsce zajmują [produkty danych](/pl/data-products/) pod adresem `products.<slug>.<port>`, zobacz [dokumentację produktów danych](https://docs.classifyre.com/data-products/)) o nazwie `shared.marketing.traveller_360`. Łączy on wszystkie trzy systemy, uwzględnia zgody i zachowuje maski ze źródeł jako twardy poziom minimalny (`email` i `first_name` zaczernione do `****`).
+
+**Jonas Eklund** z Northlight loguje się z rolą **Data consumer** i uprawnieniem do tego jednego zbioru danych:
+
+- W menu bocznym ma tylko **Zapytania SQL** (Query data) i **Sprawy** (Cases). Nie ma wykryć, źródeł, zasobów ani skanów.
+- W katalogu tabel widzi wyłącznie `shared.marketing.traveller_360` (197 klientów, którzy wyrazili zgodę).
+- Bezpośrednie wywołania API o wykrycia, źródła lub logi audytowe zwracają `403 Forbidden`.
+
+![Edytor SQL Classifyre, zalogowany Jonas Eklund, analityk zewnętrznej agencji z rolą Data consumer: skrócone menu boczne, jeden współdzielony zbiór danych w katalogu i zaczernione kolumny z adresem e-mail i imieniem (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-agency-data-consumer.webp)
+
+Oto druga połowa niespodzianki: gdy Jonas odpytuje `shared.marketing.traveller_360`, Classifyre nie zapisuje tylko odczytu zbioru danych. Przypisuje ten odczyt także **tabelom źródłowym, z których zbiór powstał**.
+
+Gdy Tomasz otwiera `kestrel_crm.crm.contacts`, karta **Użycie** (Usage) pokazuje `Jonas Eklund · 9 reads · 0 exports` tuż obok zespołów wewnętrznych, razem z dokładnym podziałem na kanały: `Through: the app 69 · shared datasets 41 · SQL connections 9`.
+
+![Strona zasobu crm.contacts w Classifyre, zalogowany Tomasz Wierzbicki: karta Usage przypisuje odczyty Jonasa Eklunda ze współdzielonych zbiorów danych do tabeli źródłowej, więc widzi je jej właściciel (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-owner-audit-via-dataset.webp)
+
+---
+
+## Niespodzianka 5: dokładnie te same reguły idą za danymi do Metabase, starego ODBC i na stronę wykryć
+
+Data governance rozsypuje się w chwili, gdy narzędzie BI łączy się przez wspólne konto serwisowe. W Classifyre każda osoba tworzy własne, wygasające **połączenie SQL przez TLS**, zgodne z protokołem PostgreSQL i ograniczone do tego, co wolno jej czytać.
+
+- **Metabase:** analityk BI **Ravi Iyer** podłącza Metabase przez swoje osobiste połączenie SQL. Cztery karty agregują przychody, wyjazdy, regiony i poziomy Wayfarer z PostgreSQL, S3 Delta i Iceberg, a piąta (`Traveller 360`) wyświetla `****` w miejscu adresu e-mail i imienia, już w samym Metabase.
+
+![Dashboard Metabase połączony z Classifyre przez osobiste połączenie SQL Raviego Iyera (TLS): pięć kart z wielu źródeł i zamaskowane wartości w tabeli Traveller 360 (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-metabase-masked-card.webp)
+
+- **Starszy system przez ODBC:** analityczka finansowa **Olga Lindqvist** odpytuje starą bazę rozliczeń w PostgreSQL, do której dociera tylko sterownik ODBC. Działają dokładnie te same maski w silniku: `customer_name` to `****`, `iban` pokazuje tylko cztery ostatnie cyfry (`••••5864`), a `customer_email` jest zamieniony na hash, więc można po nim połączyć faktury z kartami płatniczymi.
+
+![Edytor SQL Classifyre, zalogowana analityczka finansowa Olga Lindqvist: faktury ze starego systemu rozliczeń czytane przez ODBC, z numerów IBAN widać cztery ostatnie cyfry, adresy e-mail zamienione na hash (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-odbc-billing-iban-masked.webp)
+
+- **Strona wykryć:** na wielu platformach data governance dane wyciekają mniej oczywistą drogą, przez sam widok wyników skanowania. SQL ukrywa e-mail lub IBAN, a ekran wykryć pokazuje potem surową znalezioną wartość każdej osobie z rolą Viewer. W Classifyre **znalezione wartości podlegają dokładnie tym samym maskom kolumn**. Gdy Amélie otwiera stronę Wykrycia (Findings) z rolą Viewer, każda zamaskowana kolumna pokazuje `••••` zamiast surowego adresu e-mail, numeru IBAN lub klucza.
+
+![Strona Findings w Classifyre, zalogowana Amélie Fontaine z rolą Viewer: w kolumnie Matched Content są kropki (••••) zamiast surowych adresów e-mail (kadr z filmu z wyróżnieniem)](/blog/assets/images/five-surprises-findings-values-masked.webp)
+
+---
+
+## Pięć silników, jeden zestaw reguł
+
+Żaden z tych pięciu mechanizmów nie wymagał kopiowania tabel do nowej hurtowni, pisania osobnych widoków bazy danych dla każdego działu ani rozdawania wspólnych haseł do BI. Każda reguła, czyli filtr wierszy, maska kolumny, oczyszczanie tekstu, poziom minimalny współdzielonego zbioru danych i wpis w logu, działa w jednym miejscu: w silniku zapytań.
+
+Classifyre działa na twoich serwerach i jest open source na licencji Apache-2.0. Możesz uruchomić je lokalnie w Dockerze albo zajrzeć do [dokumentacji produktów danych](https://docs.classifyre.com/data-products/) i [przewodnika po zapytaniach SQL](https://docs.classifyre.com/data-query/), żeby podłączyć własne grupy użytkowników i źródła danych.
+
+<Button asChild size="lg">
+  <a href="/pl/get/">Zainstaluj Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/five-surprises-in-governed-sql"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

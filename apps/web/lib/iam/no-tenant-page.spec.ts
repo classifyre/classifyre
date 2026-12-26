@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { GET } from "@/app/auth/no-tenant/route";
+import { LOCALES } from "@/lib/locale-detection";
 import { REFUSED_REASONS } from "./refused-reasons";
 
 const page = (reason: string, language: string) =>
@@ -10,9 +11,10 @@ const page = (reason: string, language: string) =>
   ).text();
 
 describe("the page for people sign-in lets no further", () => {
-  it.each(REFUSED_REASONS)("says why and what to do, in both languages: %s", async (reason) => {
-    for (const language of ["en", "de"]) {
+  it.each(REFUSED_REASONS)("says why and what to do, in every language: %s", async (reason) => {
+    for (const language of LOCALES) {
       const html = await page(reason, language);
+      expect(html).toContain(`<html lang="${language}">`);
       expect(html).toMatch(/<h1>[^<]+<\/h1>\s*<p>[^<]+<\/p>\s*<p>[^<]+<\/p>/);
     }
   });

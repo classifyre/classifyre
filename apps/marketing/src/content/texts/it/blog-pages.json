@@ -1,0 +1,42 @@
+{
+  "overview": {
+    "title": "Blog",
+    "lede": "Come funziona in pratica l’accesso governato ai dati: guide da leggere e workspace live da esplorare.",
+    "articles": "Articoli",
+    "cases": "Showcase live",
+    "newest": "Le guide più recenti.",
+    "allArticles": "Tutti gli articoli ({{count}})",
+    "showcaseTitle": "Guardalo prima di installarlo.",
+    "showcaseLede": "{{count}} workspace con server reali e query reali. Leggi com’è configurato ognuno, oppure aprilo. Non serve un account.",
+    "allCases": "Tutti i workspace",
+    "older": "Dall’archivio.",
+    "olderLede": "Casi precedenti. I loro workspace non sono più online, gli articoli sì."
+  },
+  "articles": {
+    "title": "Articoli",
+    "back": "Blog"
+  },
+  "cases": {
+    "title": "Guardalo prima di installarlo.",
+    "lede": "{{count}} workspace live, ognuno una configurazione tipica dall’inizio alla fine. Server reali, query reali, maschere reali. Non serve un account.",
+    "open": "Apri lo showcase",
+    "self": "Provalo sul tuo computer",
+    "gridTitle": "Cosa vuoi vedere?",
+    "all": "Tutti",
+    "topics": "Argomenti",
+    "search": "Cerca",
+    "searchHint": "Salesforce, MCP, NIS2, Iceberg",
+    "none": "Nessun risultato. Prova un’altra parola o mostra tutto.",
+    "reset": "Mostra tutto",
+    "shown": "{{count}} workspace su {{all}}",
+    "audience": "Per",
+    "systems": "Con",
+    "live": "Apri il workspace",
+    "older": "Dall’archivio.",
+    "olderLede": "Questi workspace non sono più online, ma li abbiamo conservati. Scrivici se vuoi esplorarne uno.",
+    "ask": "Chiedine uno",
+    "askSubject": "Caso Classifyre",
+    "endTitle": "Provalo con i tuoi dati.",
+    "endSay": "Un solo comando Docker, sul tuo computer."
+  }
+}

@@ -11,6 +11,7 @@ import { getAllSourceDocs } from "@workspace/schemas/source-docs";
 import { translate, type TranslationKey } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
 import { docs } from "@site/src/lib/site";
+import { useLocale } from "@site/src/lib/use-locale";
 
 /**
  * The connector catalogue, shared by the landing page's Sources section and
@@ -73,7 +74,8 @@ export function SourceMarquee() {
   );
 }
 
-export function SourceCatalogSection({ locale = "en" }: { locale?: Locale }) {
+export function SourceCatalogSection({ locale: given }: { locale?: Locale }) {
+  const locale = useLocale(given);
   const t = (key: TranslationKey): string => translate(locale, key);
   return (
     <SourceCatalog

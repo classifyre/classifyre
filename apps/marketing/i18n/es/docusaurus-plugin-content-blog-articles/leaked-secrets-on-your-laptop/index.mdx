@@ -1,0 +1,273 @@
+---
+slug: /leaked-secrets-on-your-laptop
+title: "Tu portátil no olvida: cómo encontrar secretos filtrados en capturas, archivos .env y notas viejas"
+description: Una clave de API en una captura de pantalla, un .env en un proyecto abandonado, una nota llena de contraseñas. Cómo encontrar paso a paso los secretos filtrados en tu propio portátil con un comando de Docker, en modo de solo lectura y sin que nada salga del equipo.
+date: 2026-10-10T00:00:00.000Z
+tags:
+  - secretos
+  - seguridad
+  - guía-práctica
+  - investigaciones
+  - docker
+image: /blog/assets/images/leaked-secrets-on-your-laptop.jpg
+keywords:
+  - encontrar contraseñas guardadas en el portátil
+  - escanear secretos en archivos locales
+  - clave de API en captura de pantalla
+  - secretos en archivo .env
+  - clave de acceso de AWS filtrada
+  - escáner de secretos open source
+  - buscar contraseñas en archivos
+  - detectar secretos con OCR
+  - escáner de secretos Docker
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Una clave de API en una captura de pantalla, un .env en un proyecto abandonado, una nota llena de contraseñas. Encuentra los secretos filtrados en tu propio portátil con un comando de Docker y en modo de solo lectura."
+  twitterDescription: "Encuentra los secretos filtrados en tu propio portátil con un comando de Docker, en modo de solo lectura y sin que nada salga del equipo."
+  tags: ["detección de secretos", "credenciales filtradas", "archivos locales", "Docker"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/leaked-secrets-on-your-laptop.jpg"
+  eyebrow="Guía"
+  title="Tu portátil no olvida: cómo encontrar secretos filtrados en capturas, archivos .env y notas viejas"
+  description="Una clave de API en una captura de pantalla, un .env en un proyecto abandonado, una nota llena de contraseñas. Cómo encontrar los secretos filtrados en tu propio portátil, en modo de solo lectura y sin que nada salga del equipo."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Tu portátil no olvida: cómo encontrar secretos filtrados en capturas, archivos .env y notas viejas"
+  description="Una clave de API en una captura de pantalla, un .env en un proyecto abandonado, una nota llena de contraseñas. Cómo encontrar paso a paso los secretos filtrados en tu propio portátil con un comando de Docker, en modo de solo lectura y sin que nada salga del equipo."
+  path="/es/blog/articles/leaked-secrets-on-your-laptop"
+  datePublished="2026-10-10T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  about={[
+    "Detección de secretos",
+    "Credenciales filtradas",
+    "Exposición de claves de API",
+    "Escaneo de archivos locales",
+    "Gestión de casos de investigación",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Tu portátil no olvida: cómo encontrar secretos filtrados en capturas, archivos .env y notas viejas"
+  path="/es/blog/articles/leaked-secrets-on-your-laptop/"
+  tags={["secretos", "seguridad", "guía-práctica", "investigaciones", "docker"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+Hace tiempo hiciste una captura de pantalla. Se veía una clave de API: era el único momento en que la consola de la nube te la enseña, y justo por eso hiciste la captura.
+
+Hay un archivo `.env` en un proyecto personal que dejaste a medias. Y en alguna parte, una nota con contraseñas que ibas a pasar a un gestor de contraseñas.
+
+Tú te olvidaste de todo eso. Tu portátil, no.
+
+![El escritorio de un portátil con una ventana del Finder que muestra un .env en un proyecto abandonado, una nota de texto abierta llena de contraseñas y una captura de pantalla en el escritorio](/blog/assets/images/leaked-secrets-laptop-forgotten-env-file-and-password-note.webp)
+
+Aquí te contamos cómo encontrar todo eso en tu propio equipo con Classifyre: un comando de Docker, tus archivos montados en modo de solo lectura y nada que se suba a ningún sitio. Te pedirá unos quince minutos de atención. El escaneo hace el resto por su cuenta.
+
+<Alert>
+  <AlertTitle>Sobre las capturas</AlertTitle>
+  <AlertDescription>
+    El portátil de estas imágenes es un montaje. Todas las claves que contiene son ejemplos de la documentación de un proveedor o textos de relleno evidentes, y la persona a la que pertenece no existe. Las pantallas del producto son las de verdad.
+  </AlertDescription>
+</Alert>
+
+## Lo que tendrás al final
+
+- **Todos los secretos que los detectores saben ver**, en todas las carpetas que les indiques: claves de la nube, tokens, claves privadas y contraseñas en archivos de configuración y notas, incluido el texto que solo existe dentro de una imagen.
+- **Una pregunta permanente** que se responde después de cada escaneo: *¿dónde hay secretos filtrados en mi portátil?*
+- **Un tablero de caso que se llena solo** y se vuelve a vaciar a medida que limpias.
+
+---
+
+## 1. Un comando y una línea más
+
+El arranque rápido de [classifyre.com](https://www.classifyre.com/es) es un único `docker run`. Antes de pegarlo, añádele una línea: tu carpeta personal, montada en el contenedor en modo de **solo lectura**.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 \
+  -p 5433:5433 \
+  --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+![Un terminal con el comando docker run de Classifyre, el montaje de la carpeta personal resaltado como de solo lectura y un diagrama que muestra que Classifyre lee la carpeta pero no puede escribir en ella y que todo se queda en el equipo](/blog/assets/images/classifyre-docker-run-home-folder-read-only-mount.webp)
+
+De esa línea conviene saber dos cosas.
+
+**`:ro` lo garantiza el sistema de archivos, no nosotros.** Classifyre solo lee de una fuente de tipo carpeta. Al montarla en modo de solo lectura, ni siquiera un fallo del programa podría cambiar, mover o eliminar uno de tus archivos: el contenedor no tiene forma de escribir ahí.
+
+**Nada sale del portátil.** La imagen contiene la aplicación, su base de datos y su escáner. Abre dos puertos en tu propio equipo: el `3000` para la aplicación y el `5433` para las conexiones SQL, que puede usar una herramienta de BI como Power BI o Excel y que solo responden a una conexión que crees tú en la aplicación. No hay que registrarse ni crear una cuenta, y lo que encuentran los escaneos se guarda en un volumen de Docker, junto a tus demás contenedores.
+
+Necesita Docker y unos 4 GB de memoria. En macOS, el sistema puede preguntarte si Docker tiene permiso para leer las carpetas Escritorio, Documentos y Descargas: acepta las que quieras escanear. Si montar toda la carpeta personal te parece demasiado, monta solo lo que quieras revisar, por ejemplo `-v "$HOME/Desktop:/my-laptop/Desktop:ro"`. El resto está en la [guía de Docker](https://docs.classifyre.com/deployment/docker/).
+
+## 2. Un espacio de trabajo, con el Escritorio como primera fuente
+
+Abre `http://localhost:3000` y crea un espacio de trabajo. Un espacio de trabajo es una investigación con sus propias fuentes, hallazgos y casos; ponle un nombre que diga lo que es.
+
+Después dile dónde mirar. En **Fuentes** (Sources), elige **Añadir fuente** (Add Source) y luego **Carpeta montada** (Mounted Folder). Casi todo acaba en el Escritorio tarde o temprano, así que empieza por ahí.
+
+![El formulario de Classifyre para una nueva fuente de tipo Mounted Folder, llamada Desktop, mientras se escribe la ruta /my-laptop/Desktop en el campo Path](/blog/assets/images/classifyre-mounted-folder-source-path.webp)
+
+La ruta es lo que más se equivoca la gente. Es la ruta **tal como la ve el escaneo**, dentro del contenedor, no como la muestra el Finder. Has montado tu carpeta personal en `/my-laptop`, así que tu Escritorio es `/my-laptop/Desktop`.
+
+### Elige leerlo todo y deja la programación nocturna
+
+Las fuentes nuevas vienen con el muestreo **Lo más reciente** (Latest) y una **programación nocturna a una hora aleatoria** (entre las 00:00 y las 01:59). Si quieres revisar una carpeta de tu portátil de arriba abajo, cambia el [muestreo](https://docs.classifyre.com/sources/sampling/) a **Todo** (All): en la primera pasada se escanean todos los archivos de la carpeta y los que no cambian quedan en caché, de modo que las siguientes ejecuciones solo leen lo que ha cambiado o se ha añadido.
+
+Deja activada la programación periódica (o elige una frecuencia cron que coincida con las horas en que tu portátil está encendido) para que las capturas y notas nuevas se revisen automáticamente.
+
+### Activa dos detectores incluidos
+
+No tienes que escribir ninguna regla. Los [detectores incluidos](https://docs.classifyre.com/detectors/pre-built/) vienen con la imagen. Para esto bastan dos:
+
+- **Secretos** (Secrets), con todos los patrones activados: AWS, GitHub, Stripe, Slack, OpenAI, claves privadas, JSON Web Tokens, URL con autenticación básica, cadenas de alta entropía, palabras clave de contraseñas y unos veinte más.
+- **YARA**, para archivos con aspecto de malware. No tiene que ver con los secretos, pero cuesta poco ejecutarlo, y la carpeta Descargas de un portátil es justo donde lo querrías.
+
+![El detector Secrets activado en una fuente de Classifyre, con el ajuste predefinido Enterprise Full Sweep y todos los patrones activados, como aws, github, private key, slack y stripe](/blog/assets/images/classifyre-secrets-detector-enabled-patterns.webp)
+
+Pulsa **Guardar y escanear** (Save & Scan). Y ve a por un café: no hay nada que hacer hasta que lleguen los primeros resultados.
+
+## 3. El primer hallazgo no está en el código
+
+Cuando vuelvas, la fuente Desktop habrá hecho varios escaneos y la página **Hallazgos** (Findings) tendrá algo que contarte. Los hallazgos están ordenados, así que el que más importa aparece arriba.
+
+![La tabla de hallazgos de Classifyre con doce secretos encontrados en el Escritorio, ordenados por importancia; el primero es una clave de acceso de AWS encontrada en una captura de pantalla](/blog/assets/images/classifyre-findings-leaked-secrets-on-desktop.webp)
+
+Aquí es una **clave de acceso de AWS**. No está en un repositorio ni en un archivo de configuración. Está en una captura de pantalla.
+
+![La página de detalle de un hallazgo de Classifyre para una clave de acceso de AWS: la captura en la que se encontró, la clave detectada y los metadatos que indican que el activo es una imagen cuyo texto se leyó con OCR](/blog/assets/images/classifyre-aws-access-key-found-in-screenshot.webp)
+
+Classifyre [lee el texto que hay dentro de las imágenes](https://docs.classifyre.com/sources/content-extraction/) antes de ejecutar los detectores. Para un explorador de archivos, la captura de una consola en la nube es `Screenshot 2024-03-14 at 09.41.12.png`. Para el detector de secretos son dos líneas de texto, y una de ellas es una credencial.
+
+Este es el hallazgo que cambia la pregunta. Si hay una clave en una imagen del Escritorio, lo interesante ya no es esa clave.
+
+Es esto: **¿dónde más?**
+
+## 4. Convierte la pregunta en un seguimiento
+
+En Classifyre, una pregunta permanente se llama [seguimiento](https://docs.classifyre.com/investigations/inquiry/) (inquiry watch): una consulta guardada sobre tus hallazgos que sigue buscando coincidencias con cada escaneo nuevo.
+
+En **Investigaciones** (Investigations), crea un **Nuevo seguimiento** (New inquiry watch). Ponle la pregunta como nombre, *¿Dónde hay secretos filtrados en mi portátil?*, y elige el detector **Secretos**. Deja las fuentes en *Todas las fuentes* (All sources): de eso se trata.
+
+![La vista previa de un nuevo seguimiento en Classifyre con los doce hallazgos que coinciden ahora mismo, cada uno con su tipo, gravedad, valor detectado y archivo, todos del Escritorio](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
+
+La vista previa responde antes de que guardes nada. En el portátil del montaje: doce secretos filtrados, solo en el Escritorio.
+
+Guárdalo. A partir de ahora, el seguimiento vuelve a responder después de cada escaneo de cualquier fuente, también de las que aún no has añadido.
+
+## 5. Abre un caso que se mantiene solo
+
+Un seguimiento necesita un sitio donde dejar lo que encuentra. Abre un [caso](https://docs.classifyre.com/investigations/cases/), vincula el seguimiento como el que lo alimenta y activa **Mantener este caso al día** (Keep this case topped up): los próximos escaneos añadirán al caso, por sí solos, las nuevas respuestas del seguimiento.
+
+Después baja hasta **Limpieza automática** (Automatic clean-up) y activa dos reglas:
+
+- **Quitar los hallazgos que desaparecen** (Remove findings that disappear). Si un escaneo ya no detecta un hallazgo, o se ha eliminado su archivo, el hallazgo sale del caso.
+- **Quitar los hallazgos resueltos** (Remove resolved findings). Un hallazgo marcado como resuelto sale del caso.
+
+![La sección «Automatic clean-up» de un caso nuevo de Classifyre, con las reglas «Remove findings that disappear» y «Remove resolved findings» activadas](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+
+Las dos están desactivadas por defecto, y es a propósito: que un caso pierda su propia evidencia es una sorpresa si no lo has pedido. Aquí lo estás pidiendo. El caso es una lista de tareas, y una lista de tareas debe acortarse cuando el trabajo está hecho. Todo lo que sale queda escrito en la cronología del caso: qué hallazgo y por qué.
+
+## 6. Escribe la hipótesis
+
+Todos los casos se abren en su tablero: los archivos son círculos y sus hallazgos, círculos más pequeños con el color de su gravedad.
+
+Añade una hipótesis y escribe lo que sospechas de verdad: *Hay secretos filtrados más allá del Escritorio.* Después, en el panel **Seguimientos** (Watches), añade una [regla de hipótesis](https://docs.classifyre.com/investigations/cases/hypothesis-rules/): todo lo que encuentre este seguimiento va a esa hipótesis como evidencia **a favor**.
+
+![Un tablero de caso en Classifyre con la hipótesis «Secrets are leaked beyond the Desktop» unida por líneas verdes de apoyo a doce hallazgos en once archivos, y el panel Watches con la regla que vincula a la hipótesis todas las respuestas del seguimiento](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+
+Nadie arrastra nada. Cada respuesta que trae el seguimiento se vincula a la hipótesis en cuanto llega y aparece a su lado en el tablero.
+
+Para poner a prueba la hipótesis, dale la oportunidad de equivocarse. Añade tres fuentes más de tipo Carpeta montada, `/my-laptop/Documents`, `/my-laptop/Downloads` y la carpeta donde viven tus proyectos, con los mismos dos detectores. Después deja el portátil encendido y vete a dormir.
+
+## 7. A la mañana siguiente
+
+Nadie ha tocado el tablero, y ha crecido. En el portátil del montaje: 38 archivos y 47 hallazgos, todos ya vinculados a la hipótesis.
+
+![Un tablero de caso en Classifyre a la mañana siguiente, con 38 archivos y 47 hallazgos en cuatro grupos etiquetados Desktop, Documents, Downloads y Projects, todos vinculados a una hipótesis](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+
+Las etiquetas de carpeta de la imagen las hemos puesto nosotros para el artículo; el tablero coloca la evidencia nueva a la derecha de la hipótesis, en el orden en que llega. Lo que encontró es lo que tiene cualquier portátil de trabajo:
+
+| Dónde | Qué |
+| --- | --- |
+| Un proyecto antiguo de infraestructura | Dos claves de acceso de AWS en un archivo `credentials` |
+| El `.env` de un proyecto personal abandonado | Una contraseña de base de datos, una clave de Stripe y un token de OpenAI |
+| Una nota de texto en Documentos | El acceso al portal del dentista y el código del candado de la bicicleta |
+| Descargas | Una clave de cuenta de servicio y un `credentials.csv` exportado una vez y nunca eliminado |
+
+![Detalle del tablero del caso en Classifyre, con el archivo budget-bot/.env y tres hallazgos: una palabra clave de secreto para una contraseña de base de datos, una clave de acceso de Stripe y un token de OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+
+La hipótesis se sostiene. Y, lo que es más útil, ahora sabes exactamente dónde está todo: en qué archivo, en qué línea, qué tipo de secreto es y cómo de grave.
+
+## 8. Limpia y mira cómo se encoge el tablero
+
+Lo que viene ahora te toca a ti, y ninguna herramienta debería hacerlo en tu lugar.
+
+1. **Rota las claves.** Una clave que lleva dos años en un archivo está comprometida, al menos mientras no puedas demostrar lo contrario. Crea una nueva y elimina la antigua.
+2. **Elimina los archivos** que ya no necesitas: la captura, el CSV exportado y el `.env` de ese proyecto al que no vas a volver.
+3. **Lleva las contraseñas** a donde deben estar. A un gestor de contraseñas, no a un archivo de texto.
+
+Después, no hagas nada. El siguiente escaneo ve que los archivos ya no están, los hallazgos pasan a resueltos y el caso, al que le pediste que soltara lo resuelto, los suelta.
+
+El seguimiento sigue activo. Semanas después, cuando un nuevo archivo de credenciales cae en Descargas, no espera a que te acuerdes de todo esto:
+
+![Un tablero de caso en Classifyre después de la limpieza: una hipótesis y un único archivo nuevo, aws-cli-setup.txt, con un nuevo hallazgo de clave de acceso de AWS que el seguimiento ha añadido solo](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+
+## Lo que esto no hace
+
+Una guía así solo sirve si es sincera sobre sus límites.
+
+- **No rota claves ni elimina archivos.** Solo lectura significa solo lectura. Encontrar es cosa de la herramienta; decidir es cosa tuya.
+- **Encuentra lo que sus patrones saben ver.** Una clave de la nube tiene una forma reconocible. Un código de cuatro cifras solo en una línea, no: se encuentra cuando la línea dice lo que es (`password:`, `secret=`) o cuando añades un [detector personalizado](https://docs.classifyre.com/detectors/custom-detectors/) para tus propios formatos.
+- **Un hallazgo no es una sentencia.** A veces, una cadena de alta entropía es solo una suma de comprobación. Para eso está la revisión en el tablero.
+- **Escanea mientras el portátil está despierto.** Si el portátil entra en reposo, Docker se detiene y, con él, los escaneos.
+
+## Empieza por tu Escritorio
+
+Un comando, en tu propio equipo:
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+Y cuando un portátil se quede corto (la unidad compartida de un equipo, un servidor de archivos, los buckets que nadie ha mirado desde la migración), el mismo Classifyre funciona en un clúster, con las mismas fuentes, detectores, seguimientos y casos.
+
+<Button asChild size="lg">
+  <a href="/es/get/">Conseguir Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/leaked-secrets-on-your-laptop"
+  heading="Más del blog"
+/>

@@ -1,0 +1,18 @@
+{
+  "eyebrow": "Registro de cambios",
+  "titleLead": "Notas de",
+  "titleMark": "versión",
+  "lede": "Todos los cambios visibles de cada versión de Classifyre, los más recientes primero.",
+  "intro": "Estas notas se generan a partir del registro de cambios del repositorio de Classifyre al crear cada versión: lo que lees aquí es lo que se publicó.",
+  "latest": "Última versión",
+  "languageNote": "Las entradas se muestran en inglés, tal como están escritas en el repositorio.",
+  "githubReleases": "Todas las versiones en GitHub",
+  "types": {
+    "Added": "Novedades",
+    "Changed": "Cambios",
+    "Deprecated": "Obsoleto",
+    "Removed": "Eliminado",
+    "Fixed": "Correcciones",
+    "Security": "Seguridad"
+  }
+}

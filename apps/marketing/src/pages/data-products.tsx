@@ -1,3 +1,4 @@
+import { pagePath, siteLocale } from "@site/src/lib/locale";
 import Layout from "@theme/Layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
@@ -13,8 +14,7 @@ import {
 
 export default function DataProductsRoutePage() {
   const { siteConfig, i18n } = useDocusaurusContext();
-  const locale = i18n.currentLocale === "de" ? "de" : "en";
-  const de = locale === "de";
+  const locale = siteLocale(i18n.currentLocale);
   const copy = getDataProductsCopy(locale);
   const origin = siteConfig.url.replace(/\/$/, "");
   const img = ogImage(locale, "data-products", copy.meta.title);
@@ -24,8 +24,7 @@ export default function DataProductsRoutePage() {
       <MarketingHead
         title={`${copy.meta.title} | Classifyre`}
         description={copy.meta.description}
-        enPath="/data-products/"
-        dePath="/de/data-products/"
+        path="/data-products/"
         locale={locale}
         keywords={copy.meta.keywords}
         ogImagePath={img.url}
@@ -33,10 +32,10 @@ export default function DataProductsRoutePage() {
         ogDescription={copy.meta.description}
         schemas={[
           generateBreadcrumbSchema(origin, [
-            { name: "Classifyre", path: de ? "/de/" : "/" },
+            { name: "Classifyre", path: pagePath(locale, "/") },
             {
               name: copy.meta.breadcrumb,
-              path: de ? "/de/data-products/" : "/data-products/",
+              path: pagePath(locale, "/data-products/"),
             },
           ]),
           generateSoftwareSchema(origin, locale),

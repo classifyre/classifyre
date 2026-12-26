@@ -20,7 +20,6 @@ What is known to be wrong with the structure. Add a row when you find something 
 
 | ID | Gap | Evidence | Priority | Status |
 | --- | --- | --- | --- | --- |
-| IA-9 | German mixes words for one thing | "Datenprodukte" and "Data Product"; "Befunde" and "Findings bereinigen"; "Beweismittel" and "Belege"; "Steward" and "Verantwortlich" | 2 | open |
 | IA-11 | The heading of an asset and of a finding names the kind, not the record | "Asset Details", "Finding Details" in `assets/[id]`, `findings/[id]` | 1 | open |
 | IA-12 | The detector page has no `h1`; its name is a card title | `detectors/[id]/page.tsx` | 2 | open |
 | IA-13 | Shared tabs come in a different order per record | assets: Governance, Findings; sources: Findings, Governance | 3 | open |
@@ -37,6 +36,7 @@ What is known to be wrong with the structure. Add a row when you find something 
 
 | ID | Gap | Fixed | Status |
 | --- | --- | --- | --- |
+| IA-9 | German mixed words for one thing: "Datenprodukte" and "Data Product", "Beweismittel" and "Belege", "Fund" and "Befund" | 2026-12-25, `packages/i18n/glossary.json`, checked for every text | fixed |
 | IA-32 | The tables a workflow built could not be reached from its page, except under Scans | 2026-12-24, `workflow-facts.tsx` | fixed |
 | IA-33 | "Run scan" was offered on the results of a workflow, and failed; Spark sources could be selected for changes they do not have | 2026-12-24, `/sources/[id]`, `sources-table.tsx` | fixed |
 | IA-30 | Scans had a sidebar entry and a second way to start one, away from the source they belong to | 2026-12-24, Scans tab on `/sources` and `/sources/[id]` | fixed |

@@ -1,0 +1,241 @@
+---
+slug: /dach-supplier-insolvency-nis2
+title: "Leverantörsrisk och NIS2: sammanfoga leverantörsskulder, varningar från företagsregistret och avtal live"
+description: "Så sammanfogar CFO, inköp och NIS2-ansvariga öppna leverantörsskulder i affärssystemet, uppgifter ur österrikiska och tyska företagsregister och undertecknade leverantörsavtal till en bevakningslista över stora exponeringar och en säkerhetsgranskning av leveranskedjan."
+date: 2026-12-16T10:20:00.000Z
+tags:
+  - nis2
+  - leverantörsrisk
+  - firmenbuch
+  - python-konnektor
+  - egna-detektorer
+  - dach
+  - livedemo
+image: /blog/assets/showcase/covers/dach-supplier-insolvency-nis2-sv.webp
+keywords:
+  - leverantörsrisk NIS2
+  - koppla leverantörsskulder till företagsregister och avtal
+  - bevaka leverantörers konkursrisk SQL Firmenbuch
+  - NIS2 leveranskedja säkerhetsbilaga i avtal
+  - upptäcka fakturabedrägeri ändrat bankkonto
+  - bevakningslista leverantörer CFO
+authors:
+  - classifyre
+showcaseSlug: dach-supplier-insolvency-nis2
+showcaseLive: true
+showcaseOrder: 9
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Vilka leverantörer riskerar konkurs, och hur mycket pengar har vi utestående hos dem?"
+showcaseAudience: "CFO, inköp, NIS2-ansvariga"
+showcaseSystems:
+  - Affärssystem (PostgreSQL)
+  - Företagsregister
+  - Avtal
+showcaseAngle: "Se vilken leverantör som vacklar innan förskottet är borta."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-supplier-insolvency-nis2-sv.webp"
+  eyebrow="Livedemo · Regelefterlevnad i DACH och EU"
+  title="Leverantörsrisk och NIS2: sammanfoga leverantörsskulder, varningar från företagsregistret och avtal live"
+  description="Kombinera förskott i affärssystemet, ett flöde med varningar från företagsregistret via en Python-konnektor och undertecknade leverantörsavtal. Hitta konkursrisker, bedrägliga begäranden om ändrat bankkonto och saknade säkerhetsbilagor enligt NIS2 i en och samma arbetsyta."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Leverantörsrisk och NIS2: sammanfoga leverantörsskulder, varningar från företagsregistret och avtal live"
+  description="Så sammanfogar CFO, inköp och NIS2-ansvariga öppna leverantörsskulder i affärssystemet, uppgifter ur österrikiska och tyska företagsregister och undertecknade leverantörsavtal till en bevakningslista över stora exponeringar och en säkerhetsgranskning av leveranskedjan."
+  path="/sv/blog/cases/dach-supplier-insolvency-nis2"
+  datePublished="2026-12-16T10:20:00.000Z"
+  dateModified="2026-12-16T10:20:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  liveCaseName="Supplier Risk & NIS2"
+  about={[
+    "Bevakning av konkursrisk hos leverantörer",
+    "NIS2 i leveranskedjan",
+    "Koppling till österrikiska och tyska företagsregister",
+    "Egna detektorer för verksamheten",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  caseName="Supplier Risk & NIS2"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Leverantörsrisk och NIS2: sammanfoga leverantörsskulder, varningar från företagsregistret och avtal live"
+  path="/sv/blog/cases/dach-supplier-insolvency-nis2/"
+  tags={["nis2", "leverantörsrisk", "firmenbuch", "egna-detektorer", "dach"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="dach-supplier-insolvency-nis2"
+  angle="Se vilken leverantör som vacklar innan förskottet är borta."
+  question="Vilka leverantörer riskerar konkurs, och hur mycket pengar har vi utestående hos dem?"
+  speaksTo="CFO, inköp, NIS2-ansvariga (Österrike och Tyskland)"
+  systems={["Leverantörsskulder i affärssystemet (PostgreSQL)", "Flöde från företagsregistret (Python-konnektor)", "Leverantörsavtal (S3)"]}
+  people={[
+    "Sofia Marino (inköp)",
+    "Markus Ebner (controlling)",
+    "Jakob Lindner (plattformsteamet)",
+  ]}
+  proves="Svar på dyra affärsrisker genom att sammanfoga strukturerade tabeller i affärssystemet med ostrukturerade leverantörsavtal och externa registeruppgifter, med egna detektorer skrivna för hur din organisation talar om risk."
+  quickLinks={[
+    { label: "Ärenden: CFO:ns bevakningslista och NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Egna detektorer för risk och bedrägeri", path: "/dach-supplier-insolvency-nis2/detectors" },
+    { label: "Dataset med CFO:ns bevakningslista", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
+    { label: "Anslutna källor", path: "/dach-supplier-insolvency-nis2/sources" },
+  ]}
+/>
+
+## Utgångsläget
+
+En leverantör går sällan omkull i total tystnad. Flera veckor innan leveranserna upphör syns varningstecknen på tre helt skilda ställen:
+
+1. **Offentliga uppgifter i företagsregistret** (*Firmenbuch* / *Handelsregister*): sena årsredovisningar, plötsliga byten i ledningen eller meddelanden om rekonstruktion.
+2. **Leverantörsskulderna i affärssystemet:** öppna inköpsordrar och förskott utan leverans som växer i det tysta hos leverantören.
+3. **Undertecknade leverantörsavtal och korrespondens:** saknade **säkerhetsbilagor enligt NIS2** för kritiska leverantörer, eller ett plötsligt meddelande som ber ekonomiavdelningen att betala nästa faktura till ett annat bankkonto. Det är ett av Europas dyraste mönster för fakturabedrägeri.
+
+De tre uppgifterna finns i ett affärssystem, i ett externt registerflöde och i en mapp med PDF-filer. Därför upptäcker CFO och inköp ofta sambandet först när förskottet redan har lämnat banken.
+
+Arbetsytan är byggd efter den typiska uppsättningen i Österrike och Tyskland. Affärssystemets databas, Python-konnektorn till registret och avtalslagringen körs live. Företagen och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2), utan konto, och titta på:
+
+- **Tre sammanfogade källor:** `ERP payables` (PostgreSQL), ett **flöde från företagsregistret** som läses in via en liten egen Python-konnektor och `Supplier contracts` (S3).
+- **Fyra egna detektorer för verksamheten:**
+  1. `Insolvency signals` (tecken på obestånd i uppgifter från företagsregistret)
+  2. `Requests to change bank details` (begäran om ändrade bankuppgifter, ett tecken på bedrägeri i leverantörernas korrespondens och avtal)
+  3. `NIS2 security addendum` (flaggar kritiska avtal som saknar de klausuler som krävs)
+  4. `Approval codes` (markerar affärssystemets interna godkännandekoder som känsliga, så att de maskeras för vanliga läsare)
+- **Tre sparade bevakningar (stående frågor)**, bland annat **”Did a supplier ask us to pay to another account?”** (har någon leverantör bett oss betala till ett annat konto?)
+- **Det certifierade delade datasetet `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist`, numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)) med en kvalitetsregel som bekräftar att varje leverantör på listan ligger över tröskeln på 50 000 euro.
+- **Två ärenden med ägare:** **”CFO watchlist: suppliers with warning signs and open payments”** (leverantörer med varningstecken och öppna betalningar) och **”NIS2 supply chain: critical suppliers without a security addendum”** (kritiska leverantörer utan säkerhetsbilaga).
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
+  alt="Ärendevyn i arbetsytan Supplier Risk & NIS2 med CFO:ns bevakningslista över leverantörer med varningstecken och öppna betalningar bredvid ärendet om NIS2 i leveranskedjan och kritiska leverantörer utan säkerhetsbilaga"
+  caption="Ekonomisk exponering ur strukturerade data och brister i enskilda dokument möts i två ärenden med ägare: ett för CFO och controlling, ett för dem som ansvarar för NIS2 i leveranskedjan."
+  livePath="/dach-supplier-insolvency-nis2/cases"
+/>
+
+## Under huven: exponeringen i affärssystemet möter registrets varningar i SQL
+
+I stället för att varje kvartal jämföra PDF-filer från Firmenbuch med affärssystemets leverantörslista för hand räcker det med en styrd SQL-fråga. Den sammanfogar öppna inköpsordrar, förskott utan leverans och registeruppgifter live på `firmenbuchnummer`:
+
+```sql
+SELECT
+  s.supplier_id,
+  s.supplier_name,
+  s.firmenbuchnummer,
+  po.open_orders,
+  po.open_amount_eur,
+  coalesce(ap.advance_eur, 0)                      AS undelivered_advance_eur,
+  po.open_amount_eur + coalesce(ap.advance_eur, 0) AS exposure_eur,
+  f.warnings
+FROM erp_payables.suppliers s
+JOIN (
+  SELECT supplier_id, count(*) AS open_orders, sum(open_amount_eur) AS open_amount_eur
+  FROM erp_payables.open_purchase_orders
+  GROUP BY 1
+) po ON po.supplier_id = s.supplier_id
+LEFT JOIN (
+  SELECT supplier_id, sum(amount_eur) AS advance_eur
+  FROM erp_payables.advance_payments
+  WHERE NOT delivered
+  GROUP BY 1
+) ap ON ap.supplier_id = s.supplier_id
+JOIN company_register.companies r
+  ON r.fnr = s.firmenbuchnummer
+JOIN (
+  SELECT fnr, string_agg(DISTINCT kind, ', ' ORDER BY kind) AS warnings
+  FROM company_register.filings
+  GROUP BY 1
+) f ON f.fnr = r.fnr
+ORDER BY exposure_eur DESC;
+```
+
+Samtidigt går egna detektorer igenom affärssystemet och leverantörsavtalen. Känsliga interna värden i `approval_code` och leverantörernas `iban`-kolumner förblir skyddade, medan tecken på bedrägeri och saknade säkerhetsbilagor dyker upp direkt i sparade bevakningar och ärenden.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
+  alt="Sidan Egna detektorer (Custom Detectors) i arbetsytan Supplier Risk & NIS2, med egna detektorer för tecken på obestånd, begäranden om ändrade bankuppgifter, säkerhetsbilagor enligt NIS2 och interna godkännandekoder"
+  caption="Egna detektorer gör verksamhetens riskkontroller till skanningar som kan upprepas: meddelanden om obestånd, bedrägerimönster vid byte av bankkonto och NIS2-klausuler, vid sidan av den vanliga klassificeringen av personuppgifter."
+  livePath="/dach-supplier-insolvency-nis2/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="Fokus på DACH och EU"
+  title="Data governance handlar inte bara om att stoppa. Det ger också ledningen svar på frågor om risk"
+  pose="tirol-tip"
+  poseAlt="Mr. Fyre lyfter på sin alphatt för leverantörsrisk och NIS2 i DACH-länderna"
+>
+
+När leverantörsskulderna sammanfogas med offentliga registervarningar och skannade avtal i ett verktyg på egna servrar får CFO:n direkt en siffra på exponeringen. De NIS2-ansvariga får en leverantörsförteckning som går att kontrollera, utan att konfidentiella avtal skickas till en extern SaaS-tjänst för riskbedömning.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Ett stöd för NIS2 i leveranskedjan, inget juridiskt godkännande.** Att se vilka avtal med kritiska leverantörer som saknar säkerhetsbilaga ger den NIS2-ansvariga konkreta bevis. Om avtalstexten räcker juridiskt måste fortfarande bedömas av en jurist.
+- **Externa registerflöden är beroende av källan du ansluter.** Med Classifyres egna Python-konnektorer kan du läsa in offentliga eller licensierade registerflöden (till exempel API:er för österrikiska Firmenbuch eller tyska Handelsregister) inne i ditt eget nätverk.
+
+## Läs mer
+
+- [Fältanteckning ur arkivet: bevakning av det österrikiska företagsregistret (Firmenbuch)](/sv/blog/cases/austrian-firmenbuch-counterparty-due-diligence/)
+- [Egna Python-konnektorer för lokala affärssystem och externa flöden](/sv/blog/articles/custom-python-connectors-source-augmentation/)
+- [Byggt i Europa och säkerhet på egna servrar](/sv/made-in-europe/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Hur ansluter Classifyre till ett nationellt företagsregister som österrikiska Firmenbuch?",
+      answer: "Med en liten Python-konnektor som hämtar registerflödet och gör företag och registeruppgifter till typade tabeller i arbetsytan. Sedan kan tabellerna sammanfogas direkt med affärssystemets PostgreSQL-tabeller i SQL."
+    },
+    {
+      question: "Kan egna detektorer markera interna fält som inte är personuppgifter, till exempel godkännandekoder, som känsliga?",
+      answer: "Ja. En egen detektor kan ha en egen känslighetsnivå, så att företagsspecifika koder, till exempel affärssystemets godkännandekoder för betalningar, maskeras eller spärras precis som personuppgifter."
+    },
+    {
+      question: "Hur fångar arbetsytan fakturabedrägerier där någon ber om att få byta bankkonto?",
+      answer: "En egen detektor letar i inkommande leverantörsdokument och avtal efter formuleringar om ändrade bankuppgifter. Träffarna går till en stående bevakning (”Did a supplier ask us to pay to another account?”) som inköp och ekonomi kan gå igenom direkt."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="dach-supplier-insolvency-nis2"
+  workspaceTitle="Supplier Risk & NIS2"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/dach-supplier-insolvency-nis2/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

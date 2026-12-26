@@ -1,11 +1,17 @@
-import type { Locale } from "@site/src/lib/locale";
+import { localized } from "@site/src/content/localized";
+import de from "@site/src/content/texts/de/support.json";
+import es from "@site/src/content/texts/es/support.json";
+import it from "@site/src/content/texts/it/support.json";
+import fr from "@site/src/content/texts/fr/support.json";
+import sv from "@site/src/content/texts/sv/support.json";
+import pl from "@site/src/content/texts/pl/support.json";
 
 /**
  * The words of /support/: for companies that want Classifyre to fit them.
  * No prices, plans or promises about time: nothing is for sale here yet.
  */
 
-const en = {
+export const en = {
   crumb: "Support & contact",
   hero: {
     title: "Made to fit your company.",
@@ -208,207 +214,11 @@ const en = {
 
 export type SupportCopy = typeof en;
 
-const de: SupportCopy = {
-  crumb: "Support & Kontakt",
-  hero: {
-    title: "Passend für Ihr Unternehmen.",
-    lede: "Classifyre ist Open Source und läuft auf Ihren eigenen Servern. Sagen Sie uns, was Ihr Unternehmen braucht. Die Menschen, die es entwickeln, helfen Ihnen beim Anpassen.",
-    write: "Schreiben Sie uns",
-    see: "Live ansehen",
-    label: "Was wir anpassen",
-    sceneLabel:
-      "Eine Maschine fräst einen Schlüssel aus Stahl, eine Kerbe für jede Anforderung eines Unternehmens. Am Ende öffnet er das Schloss.",
-    cuts: ["Systeme", "Anmeldung", "Regeln", "Server"],
-    lock: "Ihr Unternehmen",
-    fits: "Es passt",
-    steps: [
-      {
-        name: "Systeme",
-        say: "Datenbanken, Lakehouses, CRM, Dateiablagen, Wikis. Ihres fehlt, oder Sie haben es selbst gebaut? Sagen Sie es uns, und wir sehen uns an, wie es sich anbinden lässt.",
-      },
-      {
-        name: "Anmeldung",
-        say: "Entra ID, Active Directory, Okta oder Keycloak, mit den Gruppen, die Sie schon haben. Verschachtelte Gruppen und mehrere Verzeichnisse sind ein guter Grund zu schreiben.",
-      },
-      {
-        name: "Regeln",
-        say: "Wer was sehen darf, wie lange, und wer entscheidet. Betriebsrat, Prüfer und Ihre eigenen Begriffe geben die Regeln vor.",
-      },
-      {
-        name: "Server",
-        say: "Docker, Kubernetes oder OpenShift. In Ihrem Rechenzentrum, in Ihrem Cloud-Konto oder ganz ohne Internet.",
-      },
-      {
-        name: "Es passt",
-        say: "Sie betreiben es selbst, oder Ihr bestehender Partner tut es. Und Sie wissen, wen Sie fragen können.",
-      },
-    ],
-  },
-  write: {
-    title: "Stellen Sie Ihre Nachricht zusammen.",
-    lede: "Klicken Sie an, was auf Sie zutrifft. Wir sehen nichts davon, bevor Sie es abschicken.",
-    groups: [
-      {
-        id: "role",
-        name: "Ich bin",
-        many: false,
-        line: "Ich bin: ",
-        options: [
-          "Geschäftsführung oder Vorstand",
-          "CIO oder CTO",
-          "Leitung Daten",
-          "Sicherheit oder Datenschutz",
-          "Leitung eines Fachbereichs",
-        ],
-      },
-      {
-        id: "goal",
-        name: "Wir möchten",
-        many: true,
-        line: "Wir möchten:",
-        options: [
-          "Teams Daten geben, die sie nutzen dürfen",
-          "KI sicher Firmendaten lesen lassen",
-          "Uns auf eine Prüfung vorbereiten",
-          "Personendaten und Secrets finden",
-          "Daten mit Partnern teilen",
-          "Ein anderes Werkzeug ablösen",
-        ],
-      },
-      {
-        id: "systems",
-        name: "Unsere Daten liegen in",
-        many: true,
-        line: "Unsere Daten liegen in:",
-        options: [
-          "Datenbanken",
-          "Warehouse oder Lakehouse",
-          "Salesforce oder anderem CRM",
-          "Dateiablagen oder S3",
-          "Confluence oder Jira",
-          "Etwas Selbstgebautem",
-        ],
-      },
-      {
-        id: "place",
-        name: "Es muss laufen",
-        many: false,
-        line: "Es muss laufen: ",
-        options: [
-          "In unserem Rechenzentrum",
-          "In unserem Cloud-Konto",
-          "Auf Kubernetes oder OpenShift",
-          "Ohne Internet",
-          "Noch nicht entschieden",
-        ],
-      },
-    ],
-    hello: "Hallo Classifyre-Team,",
-    blank: "…",
-    more: "Was Sie noch wissen sollten:",
-    subject: "Classifyre für unser Unternehmen",
-    to: "An",
-    letter: "Ihre Nachricht",
-    send: "Im Mailprogramm öffnen",
-    copy: "Kopieren",
-    copied: "Kopiert",
-    or: "Oder schreiben Sie einfach an",
-  },
-  decide: {
-    title: "Für alle, die entscheiden müssen.",
-    items: [
-      {
-        q: "Wovon wären wir abhängig?",
-        a: "Nicht von uns. Das ganze Produkt ist Open Source unter Apache 2.0, mit allen Funktionen. Es läuft auf Ihren Servern, Ihre Daten bleiben in Ihren Systemen, und den Code dürfen Sie ändern.",
-      },
-      {
-        q: "Was müssen wir ersetzen?",
-        a: "Nichts. Databricks, dbt, Snowflake, Power BI und Excel bleiben. Classifyre steht zwischen Ihren Daten und den Menschen und KI-Assistenten, die sie lesen.",
-      },
-      {
-        q: "Wer betreibt es?",
-        a: "Ihr eigenes Team oder der Integrator, dem Sie schon vertrauen. Wir beantworten deren Fragen und Ihre.",
-      },
-      {
-        q: "Was kann es nicht?",
-        a: "Auch das haben wir aufgeschrieben: was es speichert, was es nicht protokolliert und welche Zertifikate es nicht hat.",
-        href: "/security",
-        link: "Zur Sicherheitsseite",
-      },
-    ],
-  },
-  after: {
-    title: "Was nach Ihrer Nachricht passiert.",
-    steps: [
-      {
-        name: "Ein Mensch aus der Entwicklung liest sie",
-        say: "Ihre Nachricht geht direkt an die Menschen, die den Code schreiben. Ohne Ticketnummer und ohne Callcenter.",
-      },
-      {
-        name: "Sie bekommen eine ehrliche Antwort",
-        say: "Was heute geht, was noch Arbeit braucht und was wir mit Classifyre nicht machen würden.",
-      },
-      {
-        name: "Wir machen es passend",
-        say: "Ein Konnektor, ein Detektor, eine Regel oder ein Setup. Was anderen hilft, kommt in den offenen Code. Was nur Ihnen gehört, kann bei Ihnen bleiben.",
-      },
-    ],
-    asking: "Eine Frage verpflichtet Sie zu nichts.",
-  },
-  self: {
-    title: "Lieber erst umsehen?",
-    links: [
-      {
-        name: "Dokumentation",
-        say: "Installation, Anmeldung, Maskierung, Verbindungen.",
-        to: "docs",
-      },
-      {
-        name: "Live-Showcase",
-        say: "Zwölf Workspaces zum Hineinsehen, ohne Konto.",
-        to: "showcase",
-      },
-      {
-        name: "GitHub",
-        say: "Fehler melden oder öffentlich eine Funktion vorschlagen.",
-        to: "issues",
-      },
-      {
-        name: "Release Notes",
-        say: "Was sich geändert hat und was vor einem Update wichtig ist.",
-        to: "releases",
-      },
-    ],
-  },
-  faqTitle: "Bevor Sie schreiben.",
-  faq: [
-    {
-      q: "Lässt sich Classifyre an unser Unternehmen anpassen?",
-      a: "Ja. Konnektoren und Detektoren sind Plugins, Regeln und Rollen sind Einstellungen, und der Code ist offen unter Apache-2.0. Schreiben Sie uns, was Sie brauchen, und wir helfen beim Anpassen.",
-    },
-    {
-      q: "Gibt es Funktionen nur in einer kostenpflichtigen Edition?",
-      a: "Nein. Alle Funktionen sind im offenen Code: SSO, Rollen, Zeilenfilter, Spaltenmaskierung, das SQL-Gateway für BI-Werkzeuge, Data Products, der MCP-Server, das Audit-Log und das Helm-Chart. Es gibt keine Enterprise-Edition.",
-    },
-    {
-      q: "Gibt es Classifyre als SaaS?",
-      a: "Nein. Classifyre läuft auf Ihrer eigenen Infrastruktur: mit Docker zum Ausprobieren, mit Helm auf Kubernetes oder OpenShift im Betrieb. Betrieben wird es von Ihrem Team oder dem Integrator, mit dem Sie schon arbeiten.",
-    },
-    {
-      q: "Können eigene Konnektoren oder Detektoren privat bleiben?",
-      a: "Ja. Allgemeine Verbesserungen können Sie zum Open-Source-Repository beitragen. Integrationen und Geschäftsregeln, die nur Sie betreffen, bleiben in Ihrer Umgebung.",
-    },
-    {
-      q: "Wo melden wir Fehler oder Funktionswünsche?",
-      a: "Als Issue im öffentlichen GitHub-Repository, damit andere mitlesen und ergänzen können. Sind die Details vertraulich, schreiben Sie an contact@classifyre.com.",
-    },
-    {
-      q: "Wie melden wir eine Sicherheitslücke?",
-      a: "Bitte schreiben Sie an contact@classifyre.com mit „Security“ im Betreff, oder melden Sie sie vertraulich auf GitHub. Bitte kein öffentliches Issue.",
-    },
-  ],
-};
-
-export function getSupport(locale: Locale): SupportCopy {
-  return locale === "de" ? de : en;
-}
+export const getSupport = localized<SupportCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

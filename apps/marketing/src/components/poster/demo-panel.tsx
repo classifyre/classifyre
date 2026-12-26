@@ -1,3 +1,4 @@
+import { siteLocale } from "@site/src/lib/locale";
 import type { CSSProperties, ReactNode } from "react";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { Pause, Play } from "lucide-react";
@@ -49,7 +50,7 @@ export function DemoPanel({
     holdMs,
   );
   const { i18n } = useDocusaurusContext();
-  const words = getHome(i18n.currentLocale === "de" ? "de" : "en").chain;
+  const words = getHome(siteLocale(i18n.currentLocale)).chain;
   const Icon = auto ? Pause : Play;
   return (
     <div

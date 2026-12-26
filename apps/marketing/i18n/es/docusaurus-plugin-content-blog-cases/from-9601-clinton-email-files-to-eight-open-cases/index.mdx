@@ -1,0 +1,708 @@
+---
+slug: /from-9601-clinton-email-files-to-eight-open-cases
+title: Cómo la IA investigó 9601 correos de Hillary Clinton
+description: Classifyre investigó por su cuenta 9601 archivos de correo de Hillary Clinton, puso a examen 20 detectores y abrió ocho casos respaldados con evidencia.
+date: 2026-08-11T00:00:00.000Z
+tags:
+  - investigaciones
+  - diseño-de-detectores
+  - datos-públicos
+  - agentes-de-ia
+image: /blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg
+keywords:
+  - correos de Hillary Clinton
+  - investigación de los correos de Clinton
+  - investigación con IA
+  - agentes de IA autónomos
+  - códigos de exención FOIA
+  - clasificación de datos
+  - detectores personalizados
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Classifyre investigó por su cuenta 9601 archivos de correo de Hillary Clinton, puso a examen 20 detectores y abrió ocho casos respaldados con evidencia."
+  tags: ["investigación con IA", "clasificación de datos", "detectores personalizados", "FOIA"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/from-9601-clinton-email-files-to-eight-open-cases.jpg"
+  eyebrow="Notas de campo"
+  title="Cómo la IA investigó 9601 correos de Hillary Clinton"
+  description="Classifyre investigó por su cuenta 9601 archivos de correo de Hillary Clinton, puso a examen 20 detectores y abrió ocho casos respaldados con evidencia."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Cómo la IA investigó 9601 correos de Hillary Clinton"
+  description="Classifyre investigó por su cuenta 9601 archivos de correo de Hillary Clinton, puso a examen 20 detectores y abrió ocho casos respaldados con evidencia."
+  path="/es/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  datePublished="2026-08-11T00:00:00.000Z"
+  dateModified="2026-08-11T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notas de campo"
+  about={[
+    "Investigación autónoma con IA",
+    "Corpus de correos de Hillary Clinton",
+    "Clasificación de datos",
+    "Análisis de los tachados de la FOIA",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Hillary Clinton Emails - WikiLeaks",
+      url: "https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es/",
+      applicationCategory: "Software de clasificación de datos",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Investigación de los correos de Hillary Clinton"
+  locale="es"
+/>
+
+<ArticleSideRail
+  title="Cómo la IA investigó 9601 correos de Hillary Clinton"
+  path="/es/blog/cases/from-9601-clinton-email-files-to-eight-open-cases/"
+  tags={["investigaciones", "diseño-de-detectores", "datos-públicos", "agentes-de-ia"]}
+  backHref="/es/blog/cases"
+  backLabel="Todos los casos"
+  locale="es"
+/>
+
+
+
+A primera hora del primer día, Classifyre creó su primer seguimiento sobre el
+corpus de correos de Clinton. No trataba de marcas de clasificación, cables
+diplomáticos ni secreto profesional. Trataba de direcciones de correo.
+
+El sistema había encontrado un patrón sencillo en la primera parte del escaneo:
+direcciones oficiales de `state.gov` y direcciones personales de
+`clintonemail.com` que se repetían en la misma correspondencia. Ocho minutos
+después abrió un caso para preguntar qué significaba esa mezcla. Adjuntó
+evidencia, propuso dos hipótesis comprobables y anotó los primeros nombres y
+alias en un glosario de trabajo.
+
+Así empezó nuestra primera investigación con datos públicos reales en Classifyre.
+Durante los tres días siguientes, el mismo sistema de agentes, Harness AI,
+escribió y puso a examen detectores, retiró las ideas que no daban nada, separó
+los sellos de publicación de las marcas con contenido, creó siete seguimientos
+permanentes y preparó ocho casos para su revisión.
+
+El espacio de trabajo resultante, con los detectores, seguimientos, casos,
+hipótesis, hilos de discusión y cronologías que se describen más abajo, se puede
+ver si lo pides: escribe a [contact@classifyre.com](mailto:contact@classifyre.com).
+
+> **La respuesta corta:** Classifyre escaneó de forma autónoma 9601 archivos
+> públicos de correo de Hillary Clinton, ensayó 20 ideas de detector, conservó 14,
+> retiró seis, creó siete seguimientos y abrió ocho casos respaldados con
+> evidencia. La IA organizó por sí misma la investigación; las personas siguen
+> verificando la terminología y decidiendo qué significa la evidencia en último
+> término.
+
+Este es el relato de cómo ocurrió. No es un veredicto sobre las personas que
+aparecen en el corpus, y que un detector encuentre una coincidencia no demuestra
+ninguna conducta indebida. Los casos abiertos son preguntas con evidencia adjunta,
+no conclusiones a las que se les ha añadido después un signo de interrogación.
+
+![Resumen del espacio de trabajo de Classifyre para la investigación de los correos de Hillary Clinton, con el caso hillary-clinton-emails, 9601 activos de correo incorporados, siete seguimientos activos y ocho casos abiertos](/blog/assets/images/hillary-clinton-emails-classifyre-case.webp)
+
+
+
+## Una sola fuente, a propósito
+
+Conectamos una fuente:
+[from-our-page/hillary-clinton-emails-wikileaks](https://huggingface.co/datasets/from-our-page/hillary-clinton-emails-wikileaks),
+un dataset público de texto en Hugging Face. No añadimos noticias de prensa,
+informes del Congreso, biografías ni una segunda copia del archivo. En el momento
+al que se refieren las cifras de este artículo, Classifyre había incorporado 9601
+activos de texto de esa fuente. Habían generado 312 733 filas de hallazgos
+abiertos, un volumen que se debe sobre todo a la detección amplia de entidades y a
+los metadatos de publicación que se repiten, no a 312 733 conclusiones distintas.
+
+Ese alcance tan estrecho resultó útil. Obligó al sistema a distinguir lo que los
+documentos contienen de verdad de lo que se suele decir de ellos. También marcó un
+límite importante: esta investigación puede establecer que una cadena de texto, una
+marca, una dirección o un código de publicación aparece en este corpus. Con esta
+única fuente no puede aclarar por qué aparece, si el documento original es auténtico
+en todos sus aspectos ni qué conclusión jurídica se desprende de él.
+
+El registro de escaneos del espacio de trabajo recoge el historial de carga. El
+primer escaneo usó el detector de datos personales (PII) integrado. Eso le dio a
+Harness AI nombres, lugares, fechas, direcciones, URL y otras entidades con las que
+trabajar. También le dio mucha basura. Palabras corrientes como «Thankfully»,
+«OBITUARY», «IRELAND» y «Breakthrough» aparecían a veces etiquetadas como personas o
+lugares. Expresiones relativas como «last weekend» figuraban como fechas. Los errores
+de OCR convertían las direcciones en variantes como `clintonennail.com` y
+`clintonemall.co`.
+
+Esto importaba porque muchos de esos errores quedaban muy arriba en el ranking. Una
+mala extracción que solo aparece una vez puede parecer estadísticamente inusual, e
+inusual no es lo mismo que importante. Harness AI aprendió pronto esa lección y la
+guardó en su memoria: en este corpus, los hallazgos genéricos PERSON, LOCATION,
+DATE_TIME y NRP exigían escepticismo; las direcciones de correo eran la señal más
+limpia para empezar.
+
+![Configuración de la fuente en Classifyre para la investigación de los correos de Hillary Clinton, con el dataset hillary-clinton-emails-wikileaks de Hugging Face conectado como fuente con muestreo automático y el estado de su escaneo](/blog/assets/images/classifyre_hillary-clinton-emails_investigation-wikileaks-hugging-face-source.webp)
+
+### El ranking de la evidencia dejó el ruido a la vista
+
+Un
+hallazgo LOCATION
+muestra por qué. El detector de datos personales había marcado la palabra `OBITUARY`
+con una confianza del 85 %, y el ranking de evidencia de Classifyre le dio una
+importancia de 97 y una calidad de la evidencia de 88: mucho sobre el papel, gracias
+a un contexto legible y a un valor que parecía único en el corpus. El grafo de
+hallazgos similares de ese hallazgo cuenta la historia de verdad. Sus vecinos más
+cercanos son una extracción `LOCATION` de la misma cadena `OBITUARY` en otro activo,
+un hallazgo `URL` que apunta a
+`tnr.com/article/79956/richard-holbrooke-wieseltier-obituary` y extracciones sueltas
+de tipo `PERSON`/`NRP` como `Historian`, `Emeritus` y `Deaths`. Otro valor,
+`Memorial Day`, se repetía tanto que acabó reunido en un grupo explícito de
+duplicados repartido entre seis activos. Nada de eso es una persona, un lugar o una
+fecha en ningún sentido útil: es una sección de obituarios del archivo, que un modelo
+genérico de datos personales analiza una y otra vez.
+
+Eso es lo que permitió a Harness AI restar valor al grupo en lugar de perseguirlo: la
+misma vista de similitud semántica que saca a la luz evidencia realmente duplicada
+entre documentos saca también el ruido duplicado. Así se puede juzgar un detector
+según si sus vecinos corroboran la señal o repiten el mismo error.
+
+![Detalle de un hallazgo en Classifyre para una extracción LOCATION de OBITUARY, con el grafo semántico de hallazgos similares, la puntuación del ranking de evidencia y los hallazgos vecinos PERSON, NRP y DATE_TIME agrupados por duplicados, que delatan un grupo de ruido de datos personales en el corpus de correos de Hillary Clinton](/blog/assets/images/classifyre-simmilarity-detection-hillary-clinton-case.webp)
+
+
+
+## Qué hizo Harness AI en realidad
+
+«Lo investigó la IA» es demasiado vago para servir de algo. El trabajo se repartió
+entre agentes con tareas distintas y con permisos distintos para hacer cambios:
+
+| Agente | Su trabajo en esta investigación |
+| --- | --- |
+| Seguimientos | Encontrar grupos coherentes de hallazgos que merezca la pena seguir y crear seguimientos guardados. |
+| Casos | Convertir en casos los hallazgos de los seguimientos, adjuntar evidencia y mantener las hipótesis y las notas. |
+| Configuración | Ajustar la fuente y la correlación cuando se hacía visible el ruido o faltaba cobertura. |
+| Autor de detectores | Proponer una clase que falta cada vez, ensayarla, crearla, conectarla a la fuente y comprobar el resultado real del escaneo. |
+| Escalada | Avisar a un operador solo después de comprobar que un caso tenía evidencia de peso y no texto repetitivo. |
+| Dream | Consolidar la memoria y reescribir el breve resumen del sistema cuando la investigación ya había acumulado historia suficiente. |
+
+Aparte, un proceso de duplicados mantenía las huellas digitales y los grupos a medida
+que crecía el corpus. No era un adorno. En cierto momento, el omnipresente sello de
+publicación `UNCLASSIFIED` y unos valores de fecha genéricos hacían que documentos sin
+relación parecieran casi idénticos. El agente de configuración redujo a cero su peso
+en la correlación, y así las direcciones, los nombres y los valores concretos de los
+detectores que tenían en común pudieron contar más en la comparación.
+
+Al cuarto día, el registro de auditoría contenía 743 ejecuciones de agentes, cada una
+anotada como un vuelo («flight») en el
+registro de actividad de Harness AI:
+
+| Tipo de ejecución | Ejecuciones |
+| --- | ---: |
+| Mantenimiento de duplicados y huellas digitales | 476 |
+| Revisión de seguimientos | 65 |
+| Configuración de la fuente y de la correlación | 61 |
+| Trabajo en los casos | 51 |
+| Revisión de escaladas | 45 |
+| Creación de detectores | 44 |
+| Consolidación de la memoria | 1 |
+
+Esas ejecuciones produjeron 1270 acciones de negocio registradas y 115 entradas de
+memoria duraderas. La memoria no era un volcado de conversaciones. Guardaba perfiles
+de la fuente, lecciones sobre detectores, mapas de entidades y precedentes de decisión
+como «no abrir un seguimiento general sobre hallazgos PERSON con ruido» y «no volver a
+avisar de este caso salvo que suba su prioridad».
+
+El trabajo de investigación también se puede atribuir en la API: los siete
+seguimientos y los ocho casos los creó `ai-autopilot`, la creación de detectores y los
+cambios en la fuente aparecen como decisiones de los agentes, y la evidencia de los
+casos tiene el mismo registro de auditoría. Las personas no quedaron exentas de
+responsabilidad. Los operadores verificaron las entradas del glosario, y los casos
+siguen abiertos a la revisión humana.
+
+### Qué quería decir aquí «autónomo»
+
+Ningún operador le entregó a Harness AI una lista preparada de ocho casos. Los agentes
+repetían un ciclo con memoria: mirar qué sabe el espacio de trabajo, elegir una
+pregunta sin cubrir, hacer algo que tengan permitido, comprobar el resultado, anotar la
+decisión y volver más tarde, cuando el escaneo haya cambiado. El trabajo se conservaba
+entre ejecuciones en el espacio de trabajo, en lugar de desaparecer al final de una
+respuesta de chat.
+
+Esa diferencia se ve en el orden de los hechos:
+
+| Cuándo | Qué hizo la IA |
+| --- | --- |
+| Primer día, por la mañana | Creó el primer seguimiento tras identificar las direcciones de correo como la señal útil más limpia entre el ruido de los datos personales detectados. |
+| Primer día, por la mañana | Abrió el caso del correo personal frente al oficial, eligió evidencia y redactó dos hipótesis. |
+| Primer día, a última hora de la mañana | Empezó el primer ensayo de un detector personalizado, se recuperó de dos llamadas no válidas a herramientas, superó los ensayos con ejemplo positivo y contraejemplo y envió el detector a la fuente. |
+| Primer día, de la tarde a la noche | Añadió los seguimientos de marcas de manejo, redes, cables y secreto profesional a medida que los resultados de sus detectores se podían revisar. |
+| Segundo día, justo después de medianoche | Abrió el caso de Top Secret, de prioridad alta, y después advirtió que el seguimiento relacionado no incluía en realidad `regex:top_secret`. |
+| Segundo día, de madrugada | Amplió el seguimiento de marcas de manejo que ya existía en lugar de crear otro duplicado. |
+| Segundo día, de madrugada | Volvió al caso de Top Secret tras un nuevo barrido, explicó dos hallazgos nuevos, los adjuntó y anotó que otros 427 elementos con puntuación alta eran ruido de datos personales. |
+| Del segundo al tercer día | Abrió los casos de la FOIA (la ley estadounidense de acceso a la información) y de la Fundación, vinculó evidencia nueva e identificó los controles de publicación de la FOIA como un grupo coherente que aún no tenía seguimiento. |
+| Cuarto día | Revisó de nuevo los temas abiertos con todo el corpus ya cubierto y mantuvo las hipótesis sin resolver en lugar de forzar un cierre. |
+
+Eso es lo que aportó la automatización en la práctica: constancia. El autor de detectores
+podía crear una señal nueva; el agente de seguimientos, verla; el agente de casos,
+adjuntar evidencia escogida y formular una hipótesis; y una ejecución posterior,
+cuestionar, ampliar o rechazar el trabajo anterior. Cada paso dejó una entrada en la
+cronología que cualquier investigador puede consultar.
+
+Todo el proceso salió barato. Todos los agentes (el autor de detectores, el de
+seguimientos, el de casos) funcionaron con DeepSeek V4 Flash, y los cuatro días de
+investigación sobre 9601 activos, con 20 detectores, siete seguimientos y ocho casos,
+costaron **4,91 $** en total en uso del modelo. El gráfico de uso de Harness AI
+lo desglosa ejecución por ejecución.
+
+![Desglose del coste de DeepSeek V4 Flash para Harness AI de Classifyre en la investigación de los correos de Hillary Clinton](/blog/assets/images/deepseek-v4-ai-harness-classifyre-investigation.webp)
+
+
+
+## La primera pregunta útil no fue la más llamativa
+
+El primer seguimiento que guardó el agente vigilaba direcciones de correo. Su
+razonamiento era sencillo: eran valores legibles, con confianza alta, que se repetían
+en varios documentos, y ningún seguimiento los cubría.
+
+El agente de casos abrió entonces **Cuentas de correo personales en la correspondencia
+oficial del Departamento de Estado**. Hoy es el único caso marcado como `IN_PROGRESS`;
+los otros siete siguen en `OPEN`. Contiene 17 activos como evidencia y 19 hallazgos
+adjuntos de direcciones de correo. Entre ellos hay corresponsales de `state.gov`,
+direcciones personales de `clintonemail.com`, una dirección de `att.blackberry.net` y
+variantes de OCR que el caso trata como formas dañadas y no como identidades nuevas.
+
+Dos hipótesis figuran ahora como respaldadas:
+
+- por cuentas personales de `clintonemail.com` circuló correspondencia oficial del
+  Departamento de Estado: confianza de 0,75;
+- en ese intercambio participaron funcionarios del Departamento de Estado: confianza de
+  0,70.
+
+Esos valores de confianza describen el estado del caso, no un juicio jurídico. La
+evidencia más sólida es que ambas cosas coinciden en el corpus: direcciones oficiales y
+personales en los mismos mensajes, y repetidas en varios documentos.
+
+Este primer caso marcó además la pauta para el resto de la investigación. Harness AI no
+abrió un caso por cada elemento con puntuación alta. Revisó los grupos con ruido que
+nadie seguía, documentó por qué eran débiles y volvió una y otra vez al patrón de las
+direcciones, porque era el que resistía esa revisión.
+
+## Cómo un ensayo se convirtió en un detector de verdad
+
+Más tarde, esa misma mañana, le tocó el primer turno al agente autor de detectores. Vio
+un corpus de correos del Departamento de Estado con hallazgos del detector de datos
+personales integrado, pero sin detectores personalizados. Su hipótesis fue que faltaba
+una clase, la de las marcas de clasificación y de manejo: `SECRET`, `CONFIDENTIAL`,
+`SBU`, `NOFORN`, `FOUO`, `EYES ONLY` y formas parecidas.
+
+El ensayo tenía cuatro fases.
+
+1. **Ensayar un ejemplo positivo.** El agente aportó un texto representativo con el que
+   debían coincidir las expresiones regulares propuestas.
+2. **Ensayar un contraejemplo.** Aportó prosa corriente con palabras cercanas, pensada
+   para detectar patrones demasiado amplios.
+3. **Ensayar el detector guardado.** Una vez creado, lo ensayó por su ID para asegurarse
+   de que la configuración guardada se comportaba como el borrador.
+4. **Ejecutarlo sobre el corpus.** Solo entonces añadió el detector a la fuente, pidió un
+   nuevo escaneo y dejó en la memoria una nota de verificación pendiente para el ciclo
+   siguiente.
+
+El primer intento no fue como la seda. El agente envió una propiedad de más, no válida, y
+después envolvió el esquema del pipeline en el nivel equivocado. Las dos llamadas
+fallaron. Al tercer intento, el ejemplo positivo produjo los nueve hallazgos esperados. El
+contraejemplo no produjo ninguno. El detector guardado encontró después siete elementos
+esperados en el ejemplo positivo y cero en el contraejemplo.
+
+Esa distinción, entre superar un ensayo sintético y comprobarlo después con el corpus
+real, resultó esencial. Varias ideas superaron sus ejemplos positivos y negativos, pero
+no produjeron ningún hallazgo en los correos de verdad. Un patrón correcto para un texto
+que no está sigue siendo un ensayo fallido para la investigación.
+
+## Qué funcionó y qué no
+
+Harness AI creó 20 conceptos de detector durante los tres días de revisión. Catorce están
+activos ahora. Trece tienen hallazgos en este momento; el más reciente, el de acceso
+compartimentado, no tiene ninguno. La configuración de cada uno se conserva en la
+lista de detectores personalizados
+del espacio de trabajo.
+
+Estos son los detectores activos en el momento del artículo. «Filas de hallazgos» es el
+recuento actual de la API, no un número de personas, de infracciones ni de documentos
+únicos. El texto repetitivo de publicación y los valores que se repiten pueden inflar esa
+cifra.
+
+| Detector activo | Qué busca | Filas de hallazgos |
+| --- | --- | ---: |
+| `classified_handling_marks` | SECRET, CONFIDENTIAL, SBU, NOFORN, FOUO, EYES ONLY, UNCLASSIFIED | 10 483 |
+| `classified_network_references` | SIPRNet, NIPRNet, JWICS, STU-III | 4 |
+| `diplomatic_cable_references` | Referencias a cables STATE, SECSTATE y de embajadas | 4 |
+| `state_dissemination_controls` | LIMDIS, NODIS, SIPDIS, REL TO, referencias a E.O. (órdenes ejecutivas) | 19 |
+| `legal_privilege_markers` | Marcas de secreto entre abogado y cliente, de documentos de trabajo del abogado y de «privileged/confidential» | 28 |
+| `clinton_foundation_references` | Nombres de la Clinton Foundation y de la Clinton Global Initiative | 24 |
+| `foia_release_control_numbers` | Sellos con el expediente FOIA, el número de documento y el estado de publicación | 27 655 |
+| `top_secret_handling_marks` | TOP SECRET y formas de compartimentos TS | 12 |
+| `foia_case_number` | Números de expediente FOIA del Departamento de Estado | 9641 |
+| `classification_authority_markings` | Bloques con la autoridad de clasificación | 8 |
+| `foia_exemption_redaction_codes` | Exenciones entre paréntesis y líneas sueltas B1–B7 | 3731 |
+| `state_dissemination_control_markings` | EXDIS, ORCON, PROPIN, REL TO y controles similares | 1 |
+| `classification_reason_codes` | Códigos de motivo de la E.O. 13526, como 1.4(B) | 602 |
+| `compartmented_access_handling_marks` | SCI, SAR, TALENT KEYHOLE, BYEMAN, controles de canal | 0 |
+
+Los ceros decían tanto como los aciertos. Seis conceptos anteriores se retiraron del
+grupo activo cuando el corpus real no los respaldó:
+
+| Ensayo retirado | Qué pasó |
+| --- | --- |
+| `intelligence_community_markers` | El ensayo con el ejemplo funcionó, pero el escaneo no encontró marcas del estilo SIGINT/HUMINT/COMINT. |
+| `cable_distribution_markings` | No se encontró ninguna línea real de distribución de cables. |
+| `foia_exemption_codes` | La primera versión, dentro del texto o entre paréntesis, no encontró nada; el formato útil resultó ser el de los códigos sueltos de los bloques de publicación del Departamento de Estado. |
+| `declassification_instructions` | El patrón reconocía bien textos de ensayo como `DECLASSIFY ON`, pero el corpus no produjo hallazgos. |
+| `sipdis_distribution_control_marking` | El patrón específico para SIPDIS superó sus ensayos y después no encontró ninguna marca SIPDIS en el corpus. |
+| `state_cable_tags` | Un ensayo del tipo `TAGS: PREL, KDEM` salió bien, pero no hubo resultados reales y se retiró. |
+
+Harness AI también rechazó algunas malas incorporaciones antes de que llegaran al grupo
+activo. Rechazó un detector personalizado de direcciones de correo porque el patrón
+integrado EMAIL_ADDRESS ya cubría esa clase. Rechazó detectores casi duplicados de FOIA y
+de autoridad de clasificación, y le dijo al agente que afinara el que ya existía. En otro
+momento bloqueó la creación de detectores hasta que se resolvieran tres que no tenían
+hallazgos. Esos rechazos evitaron que el catálogo se convirtiera en una lista de nombres
+ligeramente distintos para la misma idea.
+
+El detector más reciente sin resultados,
+`compartmented_access_handling_marks`, sigue activo. Busca los términos más sensibles de
+acceso especial. En este momento no ha encontrado nada. El resultado honesto no es «el
+corpus está limpio», sino «este detector no tiene coincidencias y todavía hay que terminar
+de revisarlo o decidir si se retira».
+
+
+## El glosario pasó a formar parte del método
+
+Los agentes fueron proponiendo un glosario a medida que encontraban nombres, alias, grafías
+dañadas, códigos de publicación y referencias a instituciones. Los operadores verificaron
+las 17 entradas actuales, que se conservan en el
+glosario
+del espacio de trabajo.
+
+El glosario es lo bastante pequeño para verlo entero:
+
+| Tipo | Entradas |
+| --- | --- |
+| Personas (9) | Hillary Clinton; Huma Abedin; Cheryl Mills; Jacob «Jake» Sullivan; Sidney Blumenthal; Abdullah bin Zayed Al Nahyan; Hamad bin Khalifa Al-Thani; Hamad bin Isa al-Khalifa; Rachel Kleinfeld |
+| Referencias (7) | `clintonemail.com`; SIPRNet; expedientes FOIA F-2014-20439 y F-2016-07895; códigos de exención de la FOIA; número de control de publicación de la FOIA; código de motivo de clasificación |
+| Organización (1) | Clinton Foundation, con los alias William J. Clinton Foundation, WJC Foundation, Clinton Global Initiative y CGI |
+
+Era más que una lista de definiciones. Evitó que el sistema tratara `HRC`, `HDR22` y
+«Hillary Rodham Clinton» como cosas sin relación; vinculó `SullivanJJ@state.gov` con Jacob
+Sullivan; y dejó anotado que `clintonennail.com` y `clintonemall.co` son variantes de OCR o
+de grafía encontradas en los datos.
+
+También separó términos que se parecen pero responden a preguntas distintas. Un código de
+exención de la FOIA como B1 o B5 explica por qué se tachó algo al publicar. Un código de motivo de clasificación como 1.4(B) indica
+la categoría de clasificación. Un valor como `Doc No. C057xxxxx` identifica un documento
+publicado. Tratar los tres como un único «código de clasificación» destruiría la estructura
+que necesita el caso de la FOIA.
+
+
+## Siete seguimientos: lo que el sistema sigue vigilando
+
+Un seguimiento es un monitor guardado, no un caso. Responde a: «¿Qué hallazgos nuevos
+pertenecen a esta pregunta?». Los siete seguimientos activos contienen ahora las siguientes
+filas de coincidencias y aparecen en la
+pestaña Seguimientos
+del espacio de trabajo:
+
+| Seguimiento | Coincidencias actuales | Qué vigila |
+| --- | ---: | --- |
+| Direcciones de correo de los corresponsales del Departamento de Estado | 16 517 | Los hallazgos EMAIL_ADDRESS que el detector integrado encuentra en la fuente |
+| Marcas de manejo de información clasificada | 1540 | Los detectores de marcas de manejo, de Top Secret y de motivo de clasificación, sin el omnipresente sello UNCLASSIFIED |
+| Referencias a redes clasificadas | 4 | El detector de redes clasificadas, por ahora con coincidencias de SIPRNet |
+| Referencias a cables diplomáticos del Departamento de Estado | 4 | Los formatos de referencia de cables |
+| Marcas de secreto profesional | 28 | El detector de secreto profesional |
+| Referencias a la Clinton Foundation | 24 | Los nombres de la Fundación y de la CGI |
+| Códigos de exención de la FOIA en los tachados | 3731 | El detector de códigos de exención |
+
+El tamaño de los seguimientos no debe compararse como si fueran votos. Un correo puede
+contener varias direcciones. Un código de publicación puede repetirse en material repetido.
+Un seguimiento con cuatro coincidencias puede ser más importante que uno con miles. El
+seguimiento es útil porque conserva una regla estrecha y aporta material nuevo al caso
+vinculado.
+
+El agente de seguimientos también cambió de opinión cuando hizo falta. El caso de Top Secret
+dejó al principio al descubierto una laguna: sus hallazgos `regex:top_secret` no estaban en
+el filtro de tipos de hallazgo del seguimiento de marcas de manejo. Una actualización
+posterior amplió ese seguimiento en lugar de crear otro para el mismo tema de clasificación.
+Hoy incluye también los códigos de motivo de clasificación.
+
+Esa es una diferencia útil entre una búsqueda y un seguimiento. Una búsqueda da una respuesta
+para un momento. Estos seguimientos conservan la fuente, las claves de los detectores, los
+tipos de hallazgo y las exclusiones que definen cada pregunta. Cuando avanzó el escaneo de la
+fuente, el agente no tuvo que volver a encontrar la pregunta: comprobó las coincidencias
+nuevas con la misma regla. Los siete los creó `ai-autopilot`, y cada uno está vinculado al
+caso o los casos que explican por qué existe.
+
+
+## Ocho casos: las preguntas que quedan abiertas
+
+Los casos son más estrechos y más exigentes que los seguimientos. Contienen evidencia
+escogida, hallazgos adjuntos, hipótesis, notas y vínculos a sus seguimientos. Harness AI abrió
+los ocho casos actuales, que aparecen en la
+lista de casos del espacio de trabajo.
+
+| Caso | Estado | Prioridad | Activos como evidencia / hallazgos adjuntos |
+| --- | --- | --- | ---: |
+| Cuentas de correo personales en la correspondencia oficial del Departamento de Estado | En curso | Alta | 17 / 19 |
+| Marcas de manejo de información clasificada | Abierto | Media | 8 / 9 |
+| Referencias a redes clasificadas | Abierto | Media | 4 / 4 |
+| Marcas de secreto profesional | Abierto | Media | 5 / 6 |
+| Referencias a cables diplomáticos del Departamento de Estado | Abierto | Media | 2 / 4 |
+| Marcas de manejo Top Secret | Abierto | Alta | 5 / 5 |
+| Códigos de exención de la FOIA en los tachados | Abierto | Media | 7 / 7 |
+| Referencias a la Clinton Foundation | Abierto | Media | 2 / 2 |
+
+### El índice de casos: hipótesis, hilos y cronologías
+
+La lista de casos no son solo ocho títulos generados a partir de los nombres de los
+detectores. En este momento, los expedientes contienen 16 hilos creados por la IA, 41 entradas
+en esos hilos y 158 eventos en las cronologías. Los hilos de hipótesis conservan la afirmación
+que se está poniendo a examen y su estado actual. Los hilos de discusión recogen notas de los
+nuevos barridos, lagunas de cobertura, decisiones sobre el ruido y trabajo pendiente. Las
+cronologías muestran cuándo cambiaron la evidencia, los vínculos con seguimientos, las notas y
+las relaciones de apoyo.
+
+| Caso | Hipótesis en este momento | Hilos / entradas | Eventos en la cronología |
+| --- | --- | ---: | ---: |
+| Cuentas de correo personales y oficiales | Dos respaldadas: confianza de 0,75 y 0,70 | 3 / 7 | 50 |
+| Marcas de manejo de información clasificada | Respaldada con 0,70; explicación alternativa de los sellos residuales, propuesta con 0,40 | 3 / 11 | 26 |
+| Referencias a redes clasificadas | Presencia de SIPRNet, respaldada con 0,60; explicación de referencia incidental, propuesta con 0,40 | 3 / 5 | 16 |
+| Marcas de secreto profesional | Lenguaje propio del secreto profesional, respaldada con 0,60 | 1 / 1 | 9 |
+| Referencias a cables diplomáticos | Presencia en varios activos, respaldada con 0,60 | 1 / 1 | 7 |
+| Marcas de manejo Top Secret | Interpretación como sello auténtico, propuesta con 0,40 | 2 / 4 | 13 |
+| Códigos de exención de la FOIA | Interpretación como tachado al publicar, respaldada con 0,80 | 2 / 11 | 32 |
+| Referencias a la Clinton Foundation | Presencia en la correspondencia oficial, respaldada con 0,70 | 1 / 1 | 5 |
+
+Las cifras de confianza se muestran a propósito, porque hacen que los casos se puedan revisar.
+La IA podía decir «respaldada» cuando la evidencia escogida satisfacía la hipótesis de trabajo,
+pero también podía mantener una explicación alternativa con 0,40. En los casos de las marcas de
+manejo y de SIPRNet hizo justo eso. Es más útil que un resumen de IA de una línea, porque quien
+revisa puede examinar la afirmación, la evidencia vinculada a su favor, la postura contraria y la
+cronología que llevó a ellas.
+
+
+### Marcas de clasificación, sin conclusiones prematuras
+
+El caso general de marcas de manejo contiene ejemplos adjuntos de `SECRET`, `NOFORN`,
+`EYES ONLY` y `Top Secret`. Su hipótesis respaldada es limitada: el corpus contiene marcas de
+clasificación y de manejo con aspecto auténtico. Una segunda hipótesis sigue propuesta: las
+marcas pueden ser sellos residuales en material reenviado o citado, y no clasificaciones
+aplicadas al propio correo.
+
+El caso aparte **Marcas de manejo Top Secret** tiene prioridad `HIGH` porque sus hallazgos
+adjuntos son `CRITICAL`. Un hallazgo `Top Secret` tenía una puntuación de importancia de 0,97 y
+un contexto legible. Varios de los demás pertenecían a un grupo de duplicados, lo que puede
+significar que el mismo sello se repetía en varios activos. La hipótesis principal del caso
+sigue en `PROPOSED`, con una confianza de 0,40. Es la postura correcta: la cadena está ahí; su
+contexto en el documento y su significado aún están por revisar.
+
+
+### Referencias a redes y a cables
+
+El detector de referencias a redes encontró cuatro menciones de SIPRNet en cuatro activos. El
+caso respalda la afirmación estricta de que las referencias existen. Recoge también la
+posibilidad contraria: que las menciones sean incidentales, citadas o descriptivas, y no
+evidencia de que los corresponsales usaran la red clasificada.
+
+El caso de los cables diplomáticos contiene ahora cuatro referencias adjuntas en dos activos:
+`STATE 82581`, `STATE 86734`, `STATE 121442` y
+`11 STATE 121442`. La pregunta es dónde aparece material de cables y cómo entró o circuló en
+esta colección de correos. También aquí, un número de cable es una pista y no demuestra que un
+mensaje concreto fuera en sí un cable.
+
+### Lenguaje de secreto profesional
+
+El caso del secreto profesional empezó con cuatro hallazgos verificados en tres activos:
+«privileged and confidential» (reservado y confidencial), «attorney-client privilege» (secreto
+entre abogado y cliente) y «attorney work product» (documentos de trabajo del abogado). Desde
+entonces ha crecido hasta cinco activos como evidencia y seis hallazgos adjuntos. Ninguno de los
+elementos verificados al principio pertenecía al grupo de texto repetitivo que comprobó el
+agente.
+
+La hipótesis respaldada, con una confianza de 0,60, dice que el corpus contiene un lenguaje
+auténtico de secreto profesional. No decide si el secreto profesional se aplicaba jurídicamente,
+si se renunció a él ni si el material que lo rodea debería haberse retenido. Son preguntas
+distintas.
+
+### Códigos de la FOIA: un mapa escondido en los márgenes
+
+El caso de la FOIA puede ser el resultado más útil para quien investigue en el futuro. Contiene
+códigos B1, B5 y B6 adjuntos. Según la
+[guía de referencia de la FOIA del Departamento de Justicia de EE. UU.](https://www.justice.gov/oip/department-justice-freedom-information-act-reference-guide),
+las exenciones correspondientes son estas:
+
+- B1 se asocia a la retención por seguridad nacional;
+- B5, a los procesos internos de deliberación o al secreto profesional;
+- B6, a la privacidad de las personas.
+
+El caso pregunta si los documentos con código B1 se solapan con los casos de clasificación, y si
+los que llevan B5 se solapan con el de secreto profesional. Todavía no responde a esa pregunta
+activo por activo.
+
+Harness AI encontró además una estructura más grande y aún poco aprovechada: controles de
+documentos como `Doc No. C057xxxxx`, números de expediente FOIA y `RELEASE IN FULL` o
+`RELEASE IN PART` (publicación íntegra o parcial). El detector específico de controles de
+publicación tiene ya 27 655 filas de hallazgos, pero ninguno de los siete seguimientos activos
+lo sigue directamente. La memoria lo señala como el mayor grupo coherente sin seguimiento.
+Emparejar los números de control de los documentos con los códigos B1/B5/B6 podría convertir unas
+marcas de tachado sueltas en un mapa de lo publicado, documento por documento.
+
+Es a la vez un resultado sorprendente y una laguna reconocida. El sistema encontró el material
+con el que hacer un índice, pero la investigación aún no lo ha convertido en un seguimiento
+permanente ni ha terminado el análisis de solapamientos.
+
+![Códigos de exención B1, B5 y B6 de la FOIA adjuntos como evidencia en el corpus de correos de Clinton, junto al detector foia_release_control_numbers y un hallazgo de control de publicación con Doc No.](/blog/assets/images/foia-exemption-redaction-codes-b1b5b6-in-the-clinton-emails-corpus.webp)
+
+### Referencias a la Fundación
+
+El seguimiento de la Fundación contiene 24 coincidencias en este momento. El caso tiene dos
+activos escogidos como evidencia y dos hallazgos adjuntos: `WJC FOUNDATION` y
+`Clinton Global initiative`. Su hipótesis respaldada es modesta a propósito: en la
+correspondencia oficial del corpus aparecen referencias a la Fundación y a la CGI. El caso no
+deduce de esas menciones ninguna irregularidad.
+
+## Lo que nos sorprendió
+
+Los términos más llamativos no siempre fueron los hallazgos más útiles.
+
+El valor más frecuente relacionado con la clasificación, `UNCLASSIFIED`, era en su mayor parte un
+sello de publicación de la FOIA. Si no se trataba, hacía que documentos sin relación parecieran
+conectados. Lo útil fue restarle peso, no celebrar miles de coincidencias.
+
+La categoría con más hallazgos, la de datos personales, contenía a la vez la primera señal fuerte
+de la investigación y su ruido más persistente. EMAIL_ADDRESS conectaba la correspondencia personal
+con la oficial. La misma familia de detectores etiquetaba también palabras corrientes como personas
+y lugares. Harness AI tenía que recordar las dos cosas a la vez.
+
+Un detector puede superar todos los ensayos y aun así no servir a la investigación. SIPDIS, las
+instrucciones de desclasificación, los términos de la comunidad de inteligencia y las TAGS de los
+cables se comportaron bien con los ejemplos, pero no encontraron nada en el corpus real.
+
+Y el detector menos vistoso quizá dé la mejor herramienta para seguir investigando. Los números de
+documento y los sellos de publicación de la FOIA son metadatos administrativos, pero pueden aportar
+la clave de unión que hace falta para comparar los motivos de los tachados, las marcas de
+clasificación y documentos publicados concretos.
+
+## Qué aportó de verdad la IA autónoma
+
+El valor no estaba en que el modelo pudiera buscar en el texto de los correos. Eso lo hace
+cualquiera con expresiones regulares. Lo útil fue convertir miles de archivos y cientos de miles de
+hallazgos en bruto en una investigación con un estado que se mantiene al día:
+
+- **Creó una cola de revisión.** Siete seguimientos mantienen al día las preguntas importantes,
+  mientras que ocho casos separan la evidencia que requiere criterio del montón, mucho mayor, de
+  coincidencias.
+- **Mantuvo vivas las explicaciones alternativas.** «La marca existe» y «la marca puede pertenecer a
+  material reenviado» pueden convivir como hipótesis separadas, en lugar de fundirse en una
+  respuesta que suene segura.
+- **Puso a examen sus propios instrumentos.** Los ensayos positivos, los contraejemplos, los ensayos
+  del detector guardado, los escaneos del corpus y los barridos posteriores mostraron la diferencia
+  entre una buena expresión regular y un detector útil.
+- **Recordó el trabajo rechazado.** Los detectores duplicados, los ensayos sin resultados, los
+  errores de datos personales y las exclusiones de texto repetitivo quedaron anotados, así que el
+  ciclo siguiente no volvía a proponer lo mismo.
+- **Encontró lagunas de funcionamiento.** El agente advirtió que faltaban hallazgos de Top Secret en
+  un seguimiento en el que se esperaban y corrigió el filtro. Más tarde identificó los controles de
+  documentos de la FOIA como un grupo grande y coherente que ningún seguimiento cubría.
+- **Dejó un registro de auditoría.** Las cronologías de los casos muestran la evidencia añadida, los
+  vínculos con hipótesis, los cambios en los seguimientos y las notas de los agentes. Quien revisa
+  puede reconstruir el camino hasta una afirmación en lugar de fiarse de un párrafo final bien
+  pulido.
+
+Ese es el mensaje de marketing que este ejemplo puede sostener con honestidad: Classifyre no se
+limitó a etiquetar un dataset público. Sus agentes de IA organizaron por su cuenta el trabajo en
+detectores, seguimientos, casos, hipótesis, vínculos con la evidencia, hilos de discusión,
+cronologías y decisiones recordadas. Lo que aportaron fue continuidad y estructura. Lo que no
+aportaron fue la autoridad para convertir una hipótesis abierta en un hecho.
+
+## Lo que esta investigación no establece
+
+Sin esta lista, el artículo sería engañoso.
+
+- Una coincidencia con `SECRET`, `Top Secret` o `SIPRNet` no establece por sí sola la condición del
+  correo que la contiene. Puede ser un sello de publicación, material citado, un documento reenviado o
+  una referencia incidental.
+- El número de hallazgos no es el número de documentos únicos. Un documento puede contener varias
+  coincidencias, y el texto de publicación que se repite puede dominar un detector.
+- Las puntuaciones de importancia y de confianza ordenan la evidencia dentro de este sistema. No son
+  la probabilidad de que una acusación sea cierta.
+- La fuente es un único dataset público. En este espacio de trabajo no hay ninguna fuente independiente
+  que corrobore el contexto o la procedencia.
+- Ninguno de los ocho casos está cerrado. La situación actual es de revisión activa tras el escaneo, no
+  de valoración terminada.
+- El glosario lo propusieron los agentes, pero lo verificó un operador. Las conclusiones finales de los
+  casos también siguen siendo responsabilidad de las personas.
+
+## Qué debería pasar ahora
+
+La investigación tiene ahora una cola concreta en lugar de una vaga promesa de «analizar los correos».
+
+Primero, crear o ampliar un seguimiento para los números de control de publicación de la FOIA y unir
+después los números de documento con el caso de los códigos de exención. Segundo, hacer las
+comprobaciones de solapamiento, activo por activo, que ya nombran las hipótesis de la FOIA: B1 frente a
+los casos de marcas de clasificación, B5 frente al de secreto profesional. Tercero, revisar en su
+contexto original el grupo repetido de Top Secret para separar un mismo sello copiado de los documentos
+independientes. Cuarto, resolver el detector de acceso compartimentado, que no tiene resultados. Por
+último, añadir una fuente independiente solo cuando haya una pregunta concreta que corroborar; añadir
+más datos porque sí haría más difícil de leer el rastro de la evidencia.
+
+El resultado útil de esta primera vez con datos reales no es que una IA «resolviera» un archivo famoso.
+No lo hizo. El resultado es una investigación que se puede revisar: los ensayos fallidos están a la
+vista, el ruido tiene motivos anotados, los alias tienen procedencia, los seguimientos tienen reglas
+explícitas y los casos dicen lo que sigue siendo incierto.
+
+Es un punto de partida mucho mejor para un trabajo serio que un buscador y 9601 archivos.
+
+## Preguntas sobre esta investigación con IA
+
+### ¿Creó la IA por su cuenta los seguimientos y los casos sobre los correos de Clinton?
+
+Sí. La API del espacio de trabajo atribuye a `ai-autopilot` los siete seguimientos, los ocho casos y los
+16 hilos de los casos. Los agentes eligieron temas sin cubrir, crearon o afinaron detectores, adjuntaron
+evidencia, redactaron hipótesis y volvieron sobre el trabajo tras los escaneos posteriores. Los operadores
+verificaron las entradas del glosario y conservan la responsabilidad sobre las conclusiones finales.
+
+### ¿Qué encontró Classifyre en el dataset de correos de Hillary Clinton?
+
+Encontró marcas de clasificación y de manejo, cuatro referencias a SIPRNet, cuatro referencias a cables
+diplomáticos, lenguaje de secreto profesional, referencias a la Fundación, códigos de exención de la FOIA,
+relaciones entre direcciones de correo y abundantes metadatos de publicación de la FOIA. Son resultados de
+detectores y pistas para investigar; no establecen ninguna conducta indebida.
+
+### ¿Por qué usar seguimientos y casos en lugar de un resumen de IA?
+
+Un seguimiento es una regla duradera que está atenta a la evidencia nueva que coincide con ella. Un caso
+escoge la evidencia relevante, formula hipótesis comprobables, conserva los hilos de discusión y anota cada
+cambio en una cronología. Esa estructura se puede comprobar, actualizar o cuestionar cuando el modelo ya ha
+terminado.
+
+### ¿Dónde puedo examinar la investigación?
+
+El espacio de trabajo, con sus detectores, seguimientos, casos, hipótesis, hilos y cronologías, se puede ver
+si lo pides: escribe a
+[contact@classifyre.com](mailto:contact@classifyre.com).
+
+
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/es/blog/cases/from-9601-clinton-email-files-to-eight-open-cases"
+  heading="Más casos"
+  locale="es"
+/>

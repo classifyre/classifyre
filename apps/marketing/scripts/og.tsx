@@ -7,57 +7,26 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { getSite } from "../src/content/site";
+import { LOCALES } from "../src/lib/locale";
 import { TOPIC_IDS, getTopic } from "../src/content/topics";
 import { renderOgPng } from "../src/lib/og";
 import { ogImageName } from "../src/lib/og-image";
 
-const KICKER = {
-  en: "Sovereign Data Governance Platform",
-  de: "Souveräne Data-Governance-Plattform",
-};
-
-const cards: { name: string; title: string; kicker: string }[] = [
-  {
-    name: ogImageName("en", "home"),
-    title: "Control who sees what.\nEnforced on every query.",
-    kicker: KICKER.en,
-  },
-  {
-    name: ogImageName("de", "home"),
-    title: "Klare Datenregeln.\nDurchgesetzt bei jeder Abfrage.",
-    kicker: KICKER.de,
-  },
-  {
-    name: ogImageName("en", "data-products"),
-    title: "Data Products That\nEnforce Themselves.",
-    kicker: "Bitol ODPS v1.1 · ODCS v3.2 · Apache-2.0",
-  },
-  {
-    name: ogImageName("de", "data-products"),
-    title: "Data Products,\ndie sich selbst\ndurchsetzen.",
-    kicker: "Bitol ODPS v1.1 · ODCS v3.2 · Apache-2.0",
-  },
-  {
-    name: ogImageName("en", "incident-response"),
-    title: "When sensitive data leaks,\ntrace it fast.",
-    kicker: KICKER.en,
-  },
-  {
-    name: ogImageName("de", "incident-response"),
-    title: "Wenn sensible Daten abfließen,\nschnell aufklären.",
-    kicker: KICKER.de,
-  },
-];
-
-for (const locale of ["en", "de"] as const) {
-  for (const id of TOPIC_IDS) {
-    cards.push({
-      name: ogImageName(locale, id),
+const cards = LOCALES.flatMap((locale) => {
+  const words = getSite(locale).og;
+  const standards = "Bitol ODPS v1.1 · ODCS v3.2 · Apache-2.0";
+  return [
+    { page: "home", title: words.home, kicker: words.kicker },
+    { page: "data-products", title: words.dataProducts, kicker: standards },
+    { page: "incident-response", title: words.incident, kicker: words.kicker },
+    ...TOPIC_IDS.map((id) => ({
+      page: id,
       title: getTopic(locale, id).name,
-      kicker: KICKER[locale],
-    });
-  }
-}
+      kicker: words.kicker,
+    })),
+  ].map(({ page, ...card }) => ({ ...card, name: ogImageName(locale, page) }));
+});
 
 const outDir = path.join(process.cwd(), "static", "og");
 fs.mkdirSync(outDir, { recursive: true });

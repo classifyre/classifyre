@@ -1,0 +1,221 @@
+{
+  "crumb": "Sicurezza",
+  "pageName": "Come Classifyre protegge i tuoi dati, e cosa non fa",
+  "pageDescription": "Dove gira Classifyre self-hosted, cosa salva, chi vede cosa, cosa registra nel log, come termina un accesso e cosa non fa.",
+  "hero": {
+    "title": "Come Classifyre protegge i tuoi dati, e cosa non fa.",
+    "lede": "Per CISO, DPO e chiunque debba verificarlo. In parole chiare, limiti compresi.",
+    "policy": "Leggi SECURITY.md",
+    "report": "Segnala una vulnerabilità",
+    "label": "Guarda dentro la cassaforte",
+    "sceneLabel": "Una cassaforte d’acciaio: dove si trova, cosa contiene, cosa può vedere chi ha una tessera, cosa annota e cosa succede alla tessera di chi se n’è andato.",
+    "safe": {
+      "place": "I tuoi server",
+      "stored": {
+        "0": "Rilevamenti",
+        "1": "Risultati, 24 ore",
+        "2": "Credenziali, cifrate"
+      },
+      "outside": "Le tue tabelle",
+      "column": "IBAN",
+      "cards": {
+        "0": {
+          "who": "Analista"
+        },
+        "1": {
+          "who": "Owner",
+          "sees": "AT61 1904 1234"
+        }
+      },
+      "log": {
+        "0": {
+          "0": "Anna",
+          "1": "Ordini",
+          "2": "Power BI"
+        },
+        "1": {
+          "0": "Tom",
+          "1": "Stipendi",
+          "2": "Export"
+        },
+        "2": {
+          "0": "Lena",
+          "1": "Ticket",
+          "2": "AI, MCP"
+        }
+      },
+      "left": {
+        "who": "Max",
+        "stamp": "Uscito",
+        "sees": "Nessun accesso"
+      }
+    },
+    "steps": {
+      "0": {
+        "name": "Luogo",
+        "say": "Sui tuoi server, con Docker, Kubernetes o OpenShift. Non esiste un cloud di Classifyre, e ogni riga di codice è aperta a chi deve verificarla.",
+        "link": "Guida all’installazione"
+      },
+      "1": {
+        "name": "Contenuto",
+        "say": "Le tue tabelle restano dove sono. Classifyre conserva ciò che una scansione ha trovato, a volte compresi i valori stessi, e i risultati delle query per 24 ore.",
+        "link": "Come funzionano le query"
+      },
+      "2": {
+        "name": "Accesso",
+        "say": "Stessa query, due persone: l’analista vede la maschera, l’owner della tabella l’originale.",
+        "link": "Accesso e ruoli"
+      },
+      "3": {
+        "name": "Log",
+        "say": "Ogni lettura di tabella via SQL: chi, quale tabella e con quale strumento. La semplice consultazione del catalogo non viene annotata.",
+        "link": "Il log delle letture"
+      },
+      "4": {
+        "name": "Uscita",
+        "say": "Disattiva l’account nell’identity server e le connessioni aperte si chiudono entro un minuto.",
+        "link": "Guida all’offboarding"
+      }
+    }
+  },
+  "rules": {
+    "title": "Sei regole che nessuno aggira.",
+    "lede": "Valgono nell’app, in Power BI ed Excel, negli export e per l’AI.",
+    "items": {
+      "0": {
+        "title": "Decidono i tuoi gruppi",
+        "body": "Entra ID, Active Directory, Okta, Keycloak, OIDC o SAML. L’accesso si dà ai gruppi, per un workspace, una sorgente o una singola tabella. L’accesso ai valori non mascherati può avere una scadenza."
+      },
+      "1": {
+        "title": "Mascherati dentro la query",
+        "body": "Le colonne personali e sensibili sono mascherate di default, i secret sono nascosti. La maschera vale già in WHERE, JOIN e GROUP BY, quindi nessuno può indovinare un valore usandolo come filtro. Le maschere sono cinque, da **** a un hash che si può ancora usare nei join."
+      },
+      "2": {
+        "title": "Nessuna regola, nessuna riga",
+        "body": "In una query i filtri di riga vengono prima di tutto il resto. Se uno non si può applicare, la query viene rifiutata. Leggere file o indirizzi direttamente in SQL è bloccato."
+      },
+      "3": {
+        "title": "Restricted vuol dire bloccato",
+        "body": "Una colonna Restricted resta nascosta anche a chi può leggere dati non mascherati. La vedono solo gli owner e i data steward della tabella o della sua sorgente."
+      },
+      "4": {
+        "title": "Un data product non mostra mai di più",
+        "body": "Eredita maschere, filtri e blocchi delle tabelle da cui è composto. Nessuno può allentarli, nemmeno un admin del tenant. L’owner di una tabella può bloccare le letture in qualsiasi momento."
+      },
+      "5": {
+        "title": "L’AI legge come una persona",
+        "body": "Claude, ChatGPT o Copilot leggono via MCP con il token di chi ha eseguito l’accesso e non vedono mai più di quella persona. Gli agenti che lavorano da soli non leggono le righe delle tabelle."
+      }
+    }
+  },
+  "leaving": {
+    "title": "Quando qualcuno se ne va.",
+    "lede": "Dipende da dove lo rimuovi. In entrambi i casi i tempi sono certi, e nessuno dei due dipende da un nuovo accesso di quella persona.",
+    "ways": {
+      "0": {
+        "time": "1 minuto",
+        "action": "Disattivato nell’identity server",
+        "effect": "Le connessioni di quella persona da Power BI, Excel, ODBC e AI si chiudono. È la strada giusta quando è urgente."
+      },
+      "1": {
+        "time": "30 giorni",
+        "action": "Rimosso solo dalla directory aziendale",
+        "effect": "All’inizio le connessioni aperte continuano. Si chiudono al più tardi 30 giorni dopo l’ultimo accesso tramite la directory. Puoi impostare un tempo più breve."
+      }
+    },
+    "link": "Offboarding passo per passo"
+  },
+  "limits": {
+    "title": "Cosa non fa.",
+    "lede": "Meglio leggerlo qui che accorgersene dopo.",
+    "items": {
+      "0": {
+        "title": "Ancora nessuna certificazione",
+        "body": "Classifyre non ha un report SOC 2 né un certificato ISO 27001. Puoi controllare tu stesso codice e immagini, ed eseguirlo nel tuo ambiente certificato."
+      },
+      "1": {
+        "title": "Non blocca gli accessi diretti",
+        "body": "Le regole valgono per tutto ciò che passa da Classifyre. Chi ha credenziali per il database, lo storage o Salesforce vede ciò che quelle credenziali consentono. Revocale."
+      },
+      "2": {
+        "title": "Gli owner vedono gli originali",
+        "body": "Di default gli admin del workspace non vedono i valori non mascherati. Gli owner e i data steward di una tabella sì, comprese le colonne Restricted."
+      },
+      "3": {
+        "title": "Non ogni consultazione finisce nel log",
+        "body": "Le letture di righe via SQL sì, e anche le modifiche degli admin. L’apertura di una pagina del catalogo no."
+      },
+      "4": {
+        "title": "Una tabella nuova non ha ancora rilevamenti",
+        "body": "Fino alla prima scansione valgono solo le maschere impostate a mano. Quelle basate sui rilevamenti arrivano con la scansione."
+      },
+      "5": {
+        "title": "Un’AI esterna riceve ciò che le invii",
+        "body": "Il rilevamento funziona anche senza, sui tuoi processori. Se colleghi un provider AI esterno, i dati che gli invii escono dal tuo ambiente.",
+        "link": "Impostazioni dei provider AI"
+      },
+      "6": {
+        "title": "I tuoi server restano compito tuo",
+        "body": "Host, rete, certificati, Kubernetes e il database dietro Classifyre deve metterli in sicurezza il tuo team."
+      }
+    }
+  },
+  "check": {
+    "title": "Non fidarti di noi. Controlla.",
+    "lede": "Puoi verificare ogni release prima di installarla.",
+    "items": {
+      "0": {
+        "title": "Firmate",
+        "body": "Le nostre immagini e il chart Helm sono firmati con Cosign. Un comando dimostra che nessuno li ha sostituiti."
+      },
+      "1": {
+        "title": "Elencate",
+        "body": "Ogni release ha l’elenco di tutti i pacchetti di ogni immagine, in un file SPDX per il tuo scanner."
+      },
+      "2": {
+        "title": "Controllate",
+        "body": "Ogni notte l’ultima release viene confrontata con le vulnerabilità appena pubblicate.",
+        "link": "Verifica una release"
+      }
+    }
+  },
+  "tell": {
+    "title": "Hai trovato una falla? Dillo prima a noi.",
+    "body": "Non aprire una issue pubblica. Scrivici con «Security» nell’oggetto, oppure segnalala in privato su GitHub. Il nostro obiettivo è confermare entro 2 giorni lavorativi e concordare con te quando pubblicarla.",
+    "mail": "Scrivici",
+    "github": "Segnala su GitHub",
+    "policy": "Versioni supportate e policy completa: SECURITY.md"
+  },
+  "talk": {
+    "title": "Domande dalla tua verifica di sicurezza?",
+    "cta": "Chiedi agli sviluppatori",
+    "privacy": "Informativa sulla privacy di questo sito"
+  },
+  "faqTitle": "Le domande delle verifiche di sicurezza.",
+  "faq": {
+    "0": {
+      "q": "Classifyre conserva dati dei clienti?",
+      "a": "Sì, sulla tua infrastruttura. Classifyre legge le tabelle dove si trovano, senza copiarle per intero. Salva però, nel database e nello storage della tua installazione, i rilevamenti delle scansioni, che possono contenere i valori trovati da un rilevatore, e i risultati delle query, che scadono dopo 24 ore."
+    },
+    "1": {
+      "q": "In quanto tempo viene revocato l’accesso a chi lascia l’azienda?",
+      "a": "Se disattivi l’utente nell’identity server, le connessioni SQL e i token MCP smettono di funzionare entro un minuto. Se lo rimuovi solo dalla directory aziendale, le connessioni SQL attive non si chiudono subito: si chiudono al più tardi 30 giorni (valore modificabile) dopo l’ultimo accesso tramite la directory, anche se la persona non accede mai più."
+    },
+    "2": {
+      "q": "Classifyre è certificato SOC 2 o ISO 27001?",
+      "a": "No. Al momento Classifyre non ha certificazioni SOC 2 o ISO 27001. È un software open source self-hosted con licenza Apache-2.0, mai un SaaS multi-tenant: il tuo team di sicurezza può esaminare tutto il codice sorgente ed eseguirlo nel tuo ambiente certificato."
+    },
+    "3": {
+      "q": "Ogni lettura viene registrata nell’audit log?",
+      "a": "No. Viene registrata la lettura di righe di tabella via SQL: query, export, connessioni SQL come Power BI ed Excel, data product e letture via MCP, insieme alle modifiche degli admin del workspace e del tenant. La consultazione dei metadati non compare nel log delle letture."
+    },
+    "4": {
+      "q": "Possiamo verificare che un’immagine sia davvero vostra?",
+      "a": "Sì. Le immagini dei container e il chart Helm sono firmati con Cosign, e ogni release ha l’elenco dei pacchetti di ogni immagine in un file SPDX. I comandi per verificare entrambi sono nella documentazione. Le immagini di Keycloak e PostgreSQL vengono dai rispettivi progetti e non sono coperte dalla nostra firma."
+    },
+    "5": {
+      "q": "Come segnalo una vulnerabilità di sicurezza?",
+      "a": "Scrivi a contact@classifyre.com con «Security» nell’oggetto oppure segnalala in privato su GitHub, invece di aprire una issue pubblica. Nel file SECURITY.md del repository trovi le versioni supportate, il tempo di risposta previsto di 2 giorni lavorativi e come viene coordinata la divulgazione."
+    }
+  }
+}

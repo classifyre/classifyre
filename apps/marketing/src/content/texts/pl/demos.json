@@ -1,0 +1,436 @@
+{
+  "accessDemo": {
+    "title": "crm.customers · Governance · Dostęp",
+    "directory": "Grupy z Entra ID · synchronizacja przy logowaniu",
+    "head": {
+      "group": "Grupa",
+      "grant": "Uprawnienie w tej tabeli",
+      "sees": "Co widzą"
+    },
+    "rows": {
+      "0": {
+        "group": "Zespół Kraków",
+        "people": "12 osób",
+        "grant": "Data reader · wiersze: city = Kraków",
+        "rows": "Wiersze: 1140 z 4215",
+        "columns": "z maskami"
+      },
+      "1": {
+        "group": "Zespół Wrocław",
+        "people": "9 osób",
+        "grant": "Data reader · wiersze: city = Wrocław",
+        "rows": "Wiersze: 980 z 4215",
+        "columns": "z maskami"
+      },
+      "2": {
+        "group": "Kontroling finansowy",
+        "people": "4 osoby",
+        "grant": "Data reader, unmasked · do 30 czerwca",
+        "rows": "Wiersze: 4215 z 4215",
+        "columns": "jawne"
+      },
+      "3": {
+        "group": "Administratorzy obszaru roboczego",
+        "people": "2 osoby",
+        "grant": "Data reader · wiersze: wszystkie",
+        "rows": "Wiersze: 4215 z 4215",
+        "columns": "z maskami"
+      }
+    },
+    "save": "Zapisz dostęp",
+    "saved": "Zapisano",
+    "log": "09:02 · Alex Morgan (właściciel): kontroling finansowy z odczytem jawnym do 30 czerwca"
+  },
+  "agentsDemo": {
+    "governed": "Produkty danych pod kontrolą reguł",
+    "frameTitle": "Ustawienia · Zautomatyzowani agenci · Reguły obszaru roboczego na żywo",
+    "tabs": {
+      "access": {
+        "label": "Zatwierdza czy przekazuje"
+      },
+      "reuse": {
+        "label": "Najpierw użyj istniejącego"
+      },
+      "quality": {
+        "label": "Triage jakości i źródeł"
+      }
+    },
+    "access": {
+      "ruleStrip": "Agenci: Access Request Reviewer i Data Product Consent Reviewer · Zakres: Wszystko, za co odpowiadam · Właściciel: Clara Bauer",
+      "safe": {
+        "badge": "ZATWIERDZONE AUTOMATYCZNIE · 30 DNI",
+        "requester": "Lukas Weber · /bi-analysts",
+        "request": "data-reader (z maskami) do shop.public.customers",
+        "reason": "„Miesięczny dashboard retencji kohort według regionów do prezentacji dla zarządu za Q4; zamaskowane dane osobowe wystarczą”.",
+        "checks": {
+          "0": "email → dane osobowe · hash w DuckDB",
+          "1": "name → zastrzeżone · ukryte przed analitykami",
+          "2": "czas 30 dni ≤ limit 90 dni"
+        },
+        "sqlHead": "Wynik Live SQL dla Lukasa (reguły egzekwuje silnik):",
+        "sqlRows": {
+          "0": {
+            "2": "DE",
+            "3": "– ukryte"
+          },
+          "1": {
+            "2": "DE",
+            "3": "– ukryte"
+          }
+        },
+        "sqlCols": {
+          "0": "id",
+          "1": "email (hash)",
+          "2": "country",
+          "3": "name"
+        },
+        "provenance": "Kanał: Agent · Clara Bauer · przez Access Request Reviewer"
+      },
+      "risky": {
+        "badge": "PRZEKAZANE WŁAŚCICIELOWI",
+        "requester": "Nina Keller · /finance",
+        "request": "data-reader-unmasked · 180 dni do shop.public.customers",
+        "reason": "„Potrzebuję pełnych, surowych rekordów klientów do doraźnego eksportu do arkusza”.",
+        "checks": {
+          "0": "Wniosek o dane osobowe bez maskowania (> 90 dni)",
+          "1": "Tabela zawiera kolumnę Zastrzeżoną (name)",
+          "2": "Brak uzasadnienia zgodnego z przepisami"
+        },
+        "reviewTitle": "Dashboard → Czeka na ciebie · WYSOKI",
+        "reviewBody": "Wstrzymane, OCZEKUJE. Zalecenie: odrzuć albo poproś Ninę o wniosek na 30 dni z maskami.",
+        "actions": {
+          "0": "Zatwierdź",
+          "1": "Odrzuć",
+          "2": "Ukryj"
+        }
+      }
+    },
+    "reuse": {
+      "ruleStrip": "Agent: Data Product Proposal Triage · Najpierw szukaj, potem twórz",
+      "incomingLabel": "ZAPROPONOWANY PRODUKT DANYCH",
+      "incomingTitle": "Katalog klientów w UE z podziałem na kraje dla BI",
+      "incomingMeta": "Propozycja: Lukas Weber · Jeszcze bez zespołu",
+      "incomingCols": {
+        "0": "shop.public.customers.id",
+        "1": "email (z maską)",
+        "2": "country"
+      },
+      "scanLabel": "NAJPIERW SZUKAJ, POTEM TWÓRZ · list_data_products()",
+      "matchBadge": "ZNALEZIONO CERTYFIKOWANY ODPOWIEDNIK",
+      "matchName": "products.customers_eu.metrics",
+      "matchMeta": "Widok Live SQL zero-copy · Odziedziczone minimum: email jako hash · bez name",
+      "matchAudience": "Już udostępniony grupie /bi-analysts (data-reader)",
+      "outcomeTitle": "Bez duplikatu: zalecane ponowne użycie",
+      "outcomeBody": "Zamiast tworzyć szóstą kopię tabeli klientów, agent umieszcza na dashboardzie zespołu notatkę, że products.customers_eu.metrics obejmuje już tę propozycję.",
+      "auditStrip": "Kanał: Agent · flag_for_human_review · Utworzone zduplikowane tabele: 0"
+    },
+    "quality": {
+      "ruleStrip": "Agenci: Data Quality Watchdog + Failed Scan Auto-Fixer · Zapisy do źródłowych baz danych: 0",
+      "odcsLabel": "NARUSZENIE JAKOŚCI ODCS · KONTROLA JEDNYM ZAPYTANIEM",
+      "odcsTitle": "Kod kraju musi mieć wartość AT (eu_country_only_at)",
+      "odcsStat": "Nieprawidłowe wiersze: 4389 · próg 0 · priorytet WYSOKI",
+      "lineageLabel": "SKUTKI DLA ZALEŻNYCH PRODUKTÓW · list_data_product_uses()",
+      "impacted": "products.customers_eu.metrics",
+      "impactedNote": "Czyta shop.public.customers bez filtra · w podsumowaniu oznaczony „Z problemami”",
+      "reviewLabel": "Dashboard → Czeka na ciebie · Zalecenie, które można cofnąć",
+      "reviewBody": "Skan źródła się udał, więc zmieniła się treść danych, a pipeline działa. Sprawdź kontrakt dla kraju albo zablokuj wejście produktu danych. Zmienione tabele źródłowe: 0.",
+      "scanLabel": "FAILED SCAN AUTO-FIXER · scan.failed",
+      "scanSteps": {
+        "0": "1. Odczytano logi: Lab · Broken ERP, przekroczony czas na porcie 5439",
+        "1": "2. Zmieniono konfigurację źródła w Classifyre: port 5439 → 5432",
+        "2": "3. test_source_connection: PASS → skan naprawczy w kolejce"
+      },
+      "boundaryBadge": "TWARDA GRANICA · NIGDY NIE ZAPISUJE DO ŹRÓDŁOWYCH BAZ DANYCH"
+    }
+  },
+  "biDemo": {
+    "tableHead": {
+      "0": "E-mail",
+      "1": "IBAN",
+      "2": "Suma"
+    },
+    "title": "Brama produktów danych · Power BI i AI przez MCP",
+    "fields": {
+      "0": {
+        "0": "Nazwa",
+        "1": "Power BI · Przychody"
+      },
+      "1": {
+        "0": "Produkt",
+        "1": "products.customer_revenue.main"
+      },
+      "2": {
+        "0": "Wygasa",
+        "1": "za 90 dni"
+      }
+    },
+    "create": "Utwórz połączenie",
+    "created": "Utworzono",
+    "string": "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
+    "report": "Customer Revenue v1.0.0 · Certyfikowany · Lena (BI w UE · z maskami)",
+    "mcpLabel": "Claude / ChatGPT · MCP",
+    "mcpStatus": "Sprawny · Certyfikowany · Dołączony kontrakt kontekstu · te same maski",
+    "log": "09:14 · Lena: odczyt products.customer_revenue.main przez Power BI i MCP"
+  },
+  "crmDemo": {
+    "title": "Zapytania SQL · Salesforce na żywo",
+    "run": "Uruchom",
+    "readers": {
+      "0": {
+        "who": "Nora · Revenue Operations",
+        "sees": "Wszystkie regiony · dane osobowe zamaskowane"
+      },
+      "1": {
+        "who": "Caleb · opiekun klientów",
+        "sees": "Tylko West · w postaci jawnej"
+      }
+    },
+    "head": {
+      "0": "Firma",
+      "1": "E-mail",
+      "2": "Telefon",
+      "3": "Region"
+    },
+    "log": "Zapisano · odczyt contact i account: Nora i Caleb · SQL"
+  },
+  "discoverDemo": {
+    "what": {
+      "0": "IBAN",
+      "1": "Klucz dostępu AWS",
+      "2": "PESEL",
+      "3": "E-mail"
+    },
+    "why": {
+      "0": "Poprawna suma kontrolna w 4211 z 4215 wierszy",
+      "1": "Klucz i sekret na tej samej stronie",
+      "2": "Cyfra kontrolna poprawna, nazwa kolumny national_id",
+      "3": "Adresy w tekście, w 312 zgłoszeniach"
+    },
+    "title": "Skan · 3 źródła",
+    "scanning": "Skanowanie",
+    "done": "Przeskanowano",
+    "findings": "Wykrycia według ważności",
+    "classified": "crm.customers.iban: klasyfikacja „Dane osobowe” · z maską od następnego zapytania"
+  },
+  "governDemo": {
+    "title": "crm.customers · Governance",
+    "status": {
+      "ungoverned": "Bez nadzoru",
+      "draft": "Wersja robocza",
+      "certified": "Certyfikowany"
+    },
+    "done": "Gotowe: {{n}} z 5",
+    "ownership": "Odpowiedzialność",
+    "assign": "Przypisz",
+    "nobody": "Jeszcze nikt.",
+    "roles": {
+      "0": {
+        "role": "Właściciel",
+        "who": "Finanse",
+        "query": "Fin"
+      },
+      "1": {
+        "role": "Data steward",
+        "who": "Biuro danych",
+        "query": "Biu"
+      },
+      "2": {
+        "role": "Data custodian",
+        "who": "Platforma IT",
+        "query": "Pla"
+      }
+    },
+    "group": "Grupa",
+    "columns": "Kolumny",
+    "columnHeads": {
+      "0": "Kolumna",
+      "1": "Klasyfikacja",
+      "2": "Dostęp"
+    },
+    "columnRows": {
+      "0": {
+        "name": "iban",
+        "cls": "Dane osobowe",
+        "from": "Zgodnie z klasyfikacją",
+        "to": "Maskowana · widoczne ostatnie cztery znaki"
+      },
+      "1": {
+        "name": "email",
+        "cls": "Dane osobowe",
+        "from": "Zgodnie z klasyfikacją",
+        "to": "Maskowana · widoczny hash"
+      },
+      "2": {
+        "name": "api_token",
+        "cls": "Sekret",
+        "from": "Zgodnie z klasyfikacją",
+        "to": "Ukryta"
+      }
+    },
+    "reviewed": "Sprawdzono",
+    "quality": "Jakość",
+    "addRule": "Dodaj regułę",
+    "rule": "Sprawdź kolumnę · iban · Nieprawidłowe wartości ≤ 0,5%",
+    "runNow": "Sprawdź teraz",
+    "result": "0,1% nieprawidłowych · spełniona",
+    "rules": {
+      "0": {
+        "rule": "email · Brakujące wartości = 0"
+      },
+      "1": {
+        "rule": "Liczba wierszy ≥ 4000 (jest 4215)"
+      }
+    },
+    "certify": "Certyfikuj",
+    "usage": "Użycie · ostatnie 30 dni",
+    "usageStats": {
+      "0": {
+        "0": "Odczyty",
+        "1": "1284"
+      },
+      "1": {
+        "0": "Eksporty"
+      },
+      "2": {
+        "0": "Odbiorcy"
+      }
+    },
+    "through": "Przez: połączenia SQL, aplikację, MCP",
+    "export": "Eksportuj ODPS + ODCS",
+    "yaml": {
+      "0": "apiVersion: v1.1.0",
+      "1": "kind: DataProduct",
+      "2": "status: active",
+      "3": "outputPorts:",
+      "4": "  - name: main",
+      "5": "    contractId: odcs-v3.2.0",
+      "6": "# Powiązany kontrakt ODCS v3.2.0:",
+      "7": "apiVersion: v3.2.0",
+      "8": "kind: DataContract",
+      "9": "schema:",
+      "10": "  - name: customer_revenue",
+      "11": "    quality:",
+      "12": "      - metric: invalidValues",
+      "13": "        mustBeLessThan: 0.5"
+    }
+  },
+  "queryDemo": {
+    "title": "Zapytania SQL",
+    "run": "Uruchom",
+    "running": "Działa na 2 źródłach",
+    "rows": "3 wiersze · połączone 2 źródła · e-mail jako hash"
+  },
+  "shareDemo": {
+    "title": "Produkty danych · Live SQL i tabele zewnętrzne",
+    "tabs": {
+      "liveSql": "Live SQL · kanwa",
+      "external": "Zbudowany gdzie indziej · dbt / Databricks"
+    },
+    "columnsOnly": "zablokowana · tylko kolumny",
+    "joinBadge": "INNER",
+    "joinAria": "Inner join z crm.public.customers.id do lake.sales.orders.customer_id",
+    "maskedTag": "hash",
+    "restrictedTag": "zastrzeżona · blokada",
+    "filterTag": "= 'paid'",
+    "sqlTape": "Live SQL · wygenerowany z kanwy",
+    "routed": "Zgoda właściciela · wygasa po 90 dniach",
+    "audience": "Odbiorcy · Sprzedaż regionalna",
+    "floor": "Nieobniżalne minimum: c.email jako hash · national_id zablokowane w SQL i lineage",
+    "delivered": "Certyfikowany · v1.0.0",
+    "standards": "ODPS v1.1 · ODCS v3.2",
+    "ext": {
+      "sourceLabel": "Zewnętrzna tabela Gold · dbt / Databricks",
+      "sourceTable": "dbt_gold.customer_orders",
+      "repoPath": "models/marts/customer_orders.sql",
+      "lineageBadge": "Lineage kolumn sprawdzony przez 5 kroków",
+      "lineageTrace": "Początek w crm.public.customers → dziedziczy maski i blokady",
+      "explicitRule": "Tylko kolumny wymienione z nazwy (bez SELECT *)",
+      "cols": {
+        "0": {
+          "name": "order_id"
+        },
+        "1": {
+          "name": "customer_email",
+          "badge": "hash · odziedziczony"
+        },
+        "2": {
+          "name": "region"
+        },
+        "3": {
+          "name": "order_total_eur"
+        },
+        "4": {
+          "name": "national_id",
+          "badge": "zastrzeżona w crm.customers"
+        }
+      },
+      "consent": "Zatwierdzone przez właściciela tabeli · wygasa po 180 dniach",
+      "drift": "Zmiany schematu sprawdzane co godzinę",
+      "stamp": "Zbudowany gdzie indziej · v1.0.0"
+    }
+  },
+  "trustDemo": {
+    "titleCert": "Stan i certyfikacja, które same się pilnują",
+    "titleVer": "Wersje bez przestojów i zasięg zmian",
+    "tabs": {
+      "certification": "Certyfikacja, która sama się pilnuje",
+      "versioning": "Wdrożenie v2 bez przestoju"
+    },
+    "product": "products.commerce.customer_orders",
+    "cert": {
+      "upstream": "Wejście ze źródła · erp.public.orders",
+      "stages": {
+        "0": {
+          "step": "01 · Wszystko działa",
+          "health": "SPRAWNY",
+          "badge": "CERTYFIKOWANY",
+          "note": "Reguły świeżości i jakości są spełnione. Odbiorcy i agenci MCP mogą polegać na v1.0.0."
+        },
+        "1": {
+          "step": "02 · Dane w źródle są nieaktualne (> 24 h)",
+          "health": "Z PROBLEMAMI",
+          "badge": "CERTYFIKOWANY · ZAWIESZONY",
+          "note": "Źródłowa tabela erp.public.orders nie spełnia wymaganej świeżości. Certyfikat zawiesza się sam."
+        },
+        "2": {
+          "step": "03 · Źródło znów działa",
+          "health": "SPRAWNY",
+          "badge": "CERTYFIKOWANY",
+          "note": "Następny skan potwierdza świeżość. Zawieszony certyfikat wraca sam, bez żadnego zgłoszenia."
+        },
+        "3": {
+          "step": "04 · Niezgodna wersja v2.0.0 zostaje główną",
+          "health": "SPRAWNY",
+          "badge": "CERTYFIKOWANY · WYMAGA PRZEGLĄDU",
+          "note": "W wersji głównej zmienił się kontrakt schematu. Data steward musi certyfikować ją ponownie. To nigdy nie dzieje się samo."
+        }
+      }
+    },
+    "ver": {
+      "blastTitle": "Kto z tego korzysta · ostatnie 30 dni",
+      "blastStats": {
+        "0": "Odbiorcy w Power BI: 14",
+        "1": "Zależne produkty danych: 2",
+        "2": "Odczyty AI przez MCP: 38"
+      },
+      "v1Addr": "products.commerce.customer_orders",
+      "v2Addr": "products.commerce.customer_orders_v2_0_0",
+      "v1Label": "v1.0.0",
+      "v2Label": "v2.0.0",
+      "mainBadge": "GŁÓWNA",
+      "availBadge": "DOSTĘPNA",
+      "sunsetTag": "Do 2027-06-30 · użyj v2.0.0",
+      "zeroBroken": "Dashboardy Power BI uszkodzone podczas migracji: 0",
+      "promoteBtn": "Ustaw jako wersję główną",
+      "promotedBtn": "✓ v2.0.0 jest teraz główna",
+      "step1": "1. Opublikuj v2.0.0 obok, pod adresem _v2_0_0. Główną pozostaje v1.0.0",
+      "step2": "2. Zależne zespoły i MCP sprawdzają _v2_0_0 z prawdziwymi maskami",
+      "step3": "3. Ustaw v2.0.0 jako główną; v1.0.0 można czytać do dnia wycofania"
+    }
+  },
+  "player": {
+    "pause": "Wstrzymaj",
+    "play": "Odtwórz",
+    "replay": "Powtórz"
+  }
+}

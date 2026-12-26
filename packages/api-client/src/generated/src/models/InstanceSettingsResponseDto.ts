@@ -100,7 +100,12 @@ export interface InstanceSettingsResponseDto {
 export const InstanceSettingsResponseDtoLanguageEnum = {
     Automatic: 'AUTOMATIC',
     English: 'ENGLISH',
-    German: 'GERMAN'
+    German: 'GERMAN',
+    Spanish: 'SPANISH',
+    Italian: 'ITALIAN',
+    French: 'FRENCH',
+    Swedish: 'SWEDISH',
+    Polish: 'POLISH'
 } as const;
 export type InstanceSettingsResponseDtoLanguageEnum = typeof InstanceSettingsResponseDtoLanguageEnum[keyof typeof InstanceSettingsResponseDtoLanguageEnum];
 

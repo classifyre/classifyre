@@ -1,0 +1,184 @@
+---
+slug: /sample-values-are-not-data-access
+title: "Des valeurs d’exemple ne donnent pas accès aux données : de la copie de métadonnées à la requête gouvernée en direct"
+description: "Pourquoi copier des lignes d’exemple dans un catalogue fait fuiter des données personnelles, ce que stockent DataHub et OpenMetadata, et comment lire en direct des données masquées en SQL, en BI et via MCP."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - masquage-dynamique
+  - accès-aux-données
+  - mcp
+  - catalogue-de-donnees
+  - protection-des-données
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - données d’exemple data catalog données personnelles
+  - accès aux données SQL gouverné
+  - masquage de données MCP
+  - masquage dynamique des données open source
+  - DataHub valeurs d’exemple données personnelles
+  - OpenMetadata sampleData masquage
+  - échantillonnage de données borné
+  - masquage PostgreSQL BI
+  - sécurité au niveau des lignes SQL
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Les catalogues de données copient 20 à 50 lignes de valeurs de production dans un index de recherche ou un blob JSON. Pourquoi cela fait fuiter des données personnelles, et comment un scan borné et du SQL masqué en direct règlent le problème."
+  twitterTitle: "Valeurs d’exemple ≠ accès aux données : SQL, BI et MCP masqués"
+  twitterDescription: "Pourquoi copier 20 à 50 lignes de production dans un catalogue fait fuiter des données personnelles, le test WHERE qui met en échec un masquage naïf, et comment la lecture gouvernée en direct applique les règles sur place."
+  tags: ["masquage dynamique des données", "gouvernance des accès aux données", "MCP", "catalogue de données", "protection des données"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Guide"
+  title="Des valeurs d’exemple ne donnent pas accès aux données : de la copie de métadonnées à la requête gouvernée en direct"
+  description="Les catalogues de données copient 20 à 50 lignes de vraies valeurs de production dans un index de recherche ou un blob JSON, et appellent cela un aperçu. Voici pourquoi des données personnelles fuitent ainsi, et comment un scan borné et du SQL masqué en direct règlent le problème."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Des valeurs d’exemple ne donnent pas accès aux données : de la copie de métadonnées à la requête gouvernée en direct"
+  description="Pourquoi copier des lignes d’exemple dans un catalogue fait fuiter des données personnelles, comment DataHub et OpenMetadata gèrent ces aperçus, le test de la clause WHERE qui met en échec un masquage limité au résultat, et comment un scan borné et une lecture gouvernée en direct (SQL, BI et MCP) fonctionnent sur place."
+  path="/fr/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Masquage dynamique des données",
+    "Données d’exemple des catalogues et vie privée",
+    "Accès gouverné aux données en SQL",
+    "Gouvernance des données via MCP",
+    "Échantillonnage de données borné",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Des valeurs d’exemple ne donnent pas accès aux données : de la copie de métadonnées à la requête gouvernée en direct"
+  path="/fr/blog/articles/sample-values-are-not-data-access/"
+  tags={["masquage-dynamique", "accès-aux-données", "mcp", "catalogue-de-donnees", "protection-des-données"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+Lundi, une équipe data déploie un catalogue de données open source. Mardi, elle active le profilage de `crm.customers`. Mercredi, elle découvre que vingt vrais IBAN et adresses e-mail de clients se trouvent dans Elasticsearch, à la portée de quiconque consulte le catalogue. Personne n’a lancé d’export. Personne n’a contourné l’IAM. Le collecteur de valeurs d’exemple du catalogue a simplement exécuté, par défaut, `SELECT col ... WHERE col IS NOT NULL LIMIT 20` et copié les vingt premières lignes venues.
+
+Copier un morceau de la production dans un référentiel de métadonnées résout un problème étroit : aider quelqu’un à deviner le format d’une colonne. Cela en crée deux autres, plus sérieux : des copies non masquées qui ne suivent pas les suppressions, et aucune protection dès qu’un analyste quitte le catalogue pour ouvrir Metabase, écrire du SQL ou brancher un agent IA via MCP. Voici comment les grands catalogues open source traitent aujourd’hui les données d’exemple, la requête SQL qui suffit à démasquer un mauvais masquage, et comment fonctionne une lecture gouvernée en direct.
+
+## Ce que les catalogues open source copient et stockent vraiment
+
+La lecture du code actuel de [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`, décembre 2026) et d’[OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`, décembre 2026) montre concrètement ce qui sépare un aperçu de métadonnées d’un accès gouverné :
+
+- **Le profileur par défaut de DataHub** fixe `include_field_sample_values: true` dans [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py). Pour chaque colonne profilée, il stocke jusqu’à 20 valeurs non nulles dans l’aspect temporel `datasetProfile`, dans Elasticsearch ou OpenSearch. Sur les sources SQL classiques, ce sont les premières valeurs dans l’ordre de stockage, pas un tirage aléatoire. Les lecteurs qui ont le droit `VIEW_DATASET_PROFILE` les voient sans aucun masquage à la lecture, et les profils n’ont pas de durée de vie automatique : pour retirer d’anciens instantanés, il faut une suppression explicite en ligne de commande.
+- **Le workflow de classification automatique d’OpenMetadata** lit jusqu’à 1 000 lignes pour y appliquer les modules de reconnaissance de données personnelles de Presidio et spaCy. Quand `storeSampleData` est activé, il stocke jusqu’à 50 lignes, les premières de la table, en JSON non masqué dans la table relationnelle `entity_extension` ([documentation de la classification automatique d’OpenMetadata](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). À la lecture dans l’interface, `PIIMasker` cache les colonnes étiquetées `PII.Sensitive` à qui n’est ni propriétaire ni admin, tandis que le droit `ViewAll`, accordé par défaut, ouvre à tout le monde les colonnes sans étiquette.
+
+Les deux mécanismes s’arrêtent à l’onglet du catalogue. Dès qu’un analyste régional a besoin d’un vrai décompte, d’une jointure entre systèmes ou d’un tableau de bord à jour, il demande toujours à l’informatique un mot de passe de base de données ou un export CSV. Le catalogue a vu vingt lignes ; la règle de gouvernance, elle, n’a jamais suivi l’analyste jusque dans son SQL.
+
+![Schéma d’architecture à deux voies. Modèle A, la copie statique d’exemples : les 20 à 50 premières lignes sont copiées dans Elasticsearch ou dans du JSON en base, pendant que la BI, le SQL et MCP passent à côté du catalogue. Modèle B, la lecture gouvernée en direct : un worker DuckDB éphémère applique les filtres de lignes, qui bloquent en cas de doute, et les masques de colonnes avant le WHERE, pour l’interface de requête, la BI via PostgreSQL TLS et MCP.](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Pourquoi un masquage limité au résultat échoue sur une clause WHERE
+
+Même les équipes qui ajoutent un proxy de masquage tombent souvent dans un piège discret, celui de l’ordre d’exécution : les colonnes du résultat sont masquées une fois que la base a déjà évalué la requête. Prenons un analyste qui n’a pas accès aux e-mails en clair et qui lance cette requête sur `crm.customers` :
+
+```sql
+-- Le test : le moteur évalue-t-il WHERE avant ou après le masquage ?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+Si le proxy transmet `WHERE email LIKE 'anna.m%'` à PostgreSQL ou à SQL Server et ne masque la colonne qu’au retour, `matches = 1` confirme le début exact de l’adresse. En répétant l’opération une dizaine de fois, un caractère après l’autre, un lecteur sans droits particuliers reconstitue la valeur complète sans avoir jamais vu une cellule en clair. La même fuite passe par `JOIN` et `GROUP BY` sur des clés non masquées.
+
+Une vraie gouvernance dans le moteur de requêtes suit un ordre strict : évaluer d’abord le filtre de lignes de la personne, appliquer les masques de colonnes avant l’exécution de `WHERE`, `JOIN` ou `GROUP BY`, et refuser de transmettre au système source la moindre condition portant sur une colonne masquée ou cachée.
+
+## Séparer le scan maîtrisé de la lecture en direct
+
+Pour régler les deux moitiés du problème, il faut séparer deux tâches que les catalogues mélangent souvent : **trouver où se trouvent les données sensibles** (de façon bornée, asynchrone, à un coût prévisible) et **servir des lignes en direct aux personnes, aux outils BI et aux agents IA** (sur place, masquées, filtrées et journalisées).
+
+Côté détection, les profileurs classiques imposent un compromis peu satisfaisant : parcourir les tables en entier à chaque exécution, ou fixer des seuils qui écartent d’office les grandes tables (comme la limite de DataHub, 5 Go ou 5 millions de lignes). [L’échantillonnage de Classifyre](https://docs.classifyre.com/sources/sampling/), lui, borne chaque scan : par défaut, il lit d’abord les éléments les plus récents (Récents, *Latest* : les 100 dernières lignes d’une table), ou bien un échantillon aléatoire, ou encore la totalité quand la source est petite, et tous les détecteurs travaillent sur cette seule lecture. Dans notre [test réel sur les mêmes données](/fr/blog/articles/datahub-openmetadata-source-code-audit/), cela a représenté une requête sur une table de clients de 13 colonnes, là où DataHub en a envoyé 14 et OpenMetadata 39. Là où vous avez besoin de contrôles de qualité, les règles ODCS d’une table s’exécutent en une seule requête, après un scan ou selon une planification.
+
+![Classifyre : les détecteurs travaillent sur une seule lecture bornée (regex, GLiNER2 sur votre CPU, détecteur par IA, décision, modèles de texte et d’image, contrôles Python) ; les règles de qualité sont compilées en une requête par table ; l’enrichissement de source ajoute votre propre étape Python à n’importe quelle source.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
+
+Côté accès, [le moteur SQL gouverné de Classifyre](https://docs.classifyre.com/data-query/) exécute chaque requête dans son propre worker DuckDB éphémère et lit les tables là où elles sont : PostgreSQL, MySQL, SQL Server, tables Delta et Iceberg sur S3, Azure ou GCS, fichiers Parquet, ou API de CRM en direct comme Salesforce et HubSpot. Rien n’est d’abord copié dans un entrepôt. Une requête peut joindre des tables provenant de huit sources au maximum. Les filtres de lignes s’appliquent avant tout `WHERE`, `JOIN` ou `GROUP BY`. Les masques suivent par défaut la classification (colonnes personnelles et sensibles masquées, secrets cachés) et valent pour toute la requête : une condition sur une colonne masquée n’est jamais envoyée à la source. Une requête ne peut pas non plus appeler `read_csv` ni une adresse `s3://` directe pour contourner les règles d’une table.
+
+Surtout, les mêmes règles s’appliquent partout où l’on consomme réellement des données :
+
+1. **SQL interactif et exports** dans la page Interroger les données (voyez comment ces règles se comportent sur cinq moteurs réels dans [Même SQL, cinq surprises](https://www.classifyre.com/fr/blog/articles/five-surprises-in-governed-sql/)).
+2. **Outils BI via PostgreSQL TLS** ([connexions SQL](https://docs.classifyre.com/sql-connections/)) : Metabase, Power BI, Excel et `psql` se connectent avec des identifiants personnels qui expirent, et héritent des mêmes masques de colonnes et des mêmes filtres de lignes.
+3. **Agents IA via MCP :** quand un agent IA lit des lignes via MCP avec le token d’une personne connectée, il ne peut jamais lire plus qu’elle. Les agents qui travaillent seuls, sans le token d’une personne connectée, ne lisent aucune ligne.
+
+Chaque table lue en SQL est consignée une fois, avec la personne qui a lancé la requête ([documentation des accès](https://docs.classifyre.com/access/)). Ce journal ne contient que les lignes de tables lues en SQL ; les autres lectures n’y figurent pas.
+
+## Côte à côte : aperçus stockés et lecture gouvernée en direct
+
+| Question | DataHub (par défaut) | OpenMetadata (classification automatique) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Quelles valeurs sont stockées ?** | Les 20 premières valeurs non nulles par colonne, dans des séries temporelles Elasticsearch (activé par défaut) | Jusqu’à 50 lignes, les premières, en JSON non masqué dans `entity_extension` (si activé) | Détections du scan (valeurs trouvées possibles) + résultats de requêtes conservés 24 h |
+| **Qui voit les valeurs en clair ?** | Tout lecteur ayant `VIEW_DATASET_PROFILE` (aucun masquage à la lecture) | Tout le monde via `ViewAll`, sauf les colonnes `PII.Sensitive` (en clair pour propriétaires, admins et bots) | Propriétaires et data stewards voient les valeurs d’origine ; les « Data readers », des lignes masquées et filtrées |
+| **Le SQL en direct et la BI sont-ils gouvernés ?** | Non : métadonnées du catalogue et aperçu des profils seulement | Non : aperçu du catalogue et suites de tests de qualité seulement | Oui : workers DuckDB en direct + passerelle BI PostgreSQL TLS + MCP au nom de la personne connectée |
+| **Masquage dans `WHERE` / `JOIN`** | Sans objet | Aperçu du catalogue seulement (`PIIMasker`) | Les masques valent pour `WHERE`, `JOIN` et `GROUP BY` ; les conditions sur colonnes masquées ne partent jamais vers la source |
+| **Journal et conservation** | Pas de durée de vie automatique des profils ; suppression manuelle en ligne de commande | Tâche de purge hebdomadaire (1 440 jours par défaut) dans la base relationnelle | Chaque table lue en SQL est consignée avec la personne ; les résultats expirent au bout de 24 h |
+| **Limite d’exploitation** | Désactiver les valeurs d’exemple ou définir `tags_to_ignore_sampling` | Les étiquettes de classification automatique doivent exister avant que `PIIMasker` ne cache les colonnes | Résultats limités à 10 000 lignes / 32 Mo / 120 s, 1 million de lignes lues en direct ; les accès directs aux bases sont à révoquer |
+
+## Compromis et limites, en toute franchise
+
+<Alert>
+  <AlertTitle>Les limites à prévoir dans votre conception</AlertTitle>
+  <AlertDescription>
+    Premièrement, la gouvernance ne couvre que les requêtes qui passent par la passerelle : les accès directs des analystes et les comptes BI partagés doivent être révoqués séparément. Deuxièmement, Classifyre conserve les détections du scan (qui peuvent contenir les valeurs trouvées) et, pendant 24 heures, les résultats des requêtes ; le propriétaire et les data stewards d’une table continuent de voir les valeurs d’origine. Troisièmement, les objets nouvellement découverts à l’état <code>Skipped</code> (trouvés, mais pas encore lus par un scan) sont interrogeables tout de suite ; les masques issus des détections s’appliquent une fois l’objet scanné, alors que les règles de colonnes explicites et celles des data stewards valent immédiatement. Quatrièmement, le SQL interactif se limite par défaut à 10 000 lignes, 32 Mo et 120 secondes par résultat, avec un plafond de 1 000 000 de lignes lues en direct ; les requêtes SQL sur Snowflake, BigQuery et Redshift sont des aperçus désactivés par défaut ; et Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch et Kafka ne prennent pas en charge le SQL gouverné.
+  </AlertDescription>
+</Alert>
+
+Si vous voulez voir comment les détections se traduisent en tables masquées avant d’installer quoi que ce soit, nous pouvons vous montrer l’espace de travail Kestrel & Finch sur demande : écrivez à [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Questions fréquentes
+
+### Pourquoi les valeurs d’exemple d’un catalogue sont-elles un risque pour la vie privée ?
+Par défaut, les collecteurs copient les 20 à 50 premières lignes non nulles des tables de production dans un index de recherche (Elasticsearch ou OpenSearch) ou dans des blobs JSON en base relationnelle. Ces copies peuvent contenir des données personnelles non masquées, ne suivent pas les suppressions exigées par le RGPD et échappent aux journaux d’accès de votre base.
+
+### Comment un agent IA peut-il interroger des tables via MCP sans divulguer de colonnes sensibles ?
+Dans Classifyre, un agent IA ne peut lire des lignes via MCP qu’avec le token d’une personne connectée, jamais de lui-même. Chaque requête s’exécute dans le même type de worker DuckDB éphémère, qui applique les filtres de lignes et les masques de colonnes de cette personne avant `WHERE`, `JOIN` et `GROUP BY`.
+
+### Classifyre copie-t-il mes tables pour les masquer ?
+Non. Chaque requête lit les tables là où elles sont (PostgreSQL, MySQL, SQL Server, Delta sur S3, Azure ou GCS, Iceberg, Parquet ou API de CRM), sans copie préalable. Classifyre conserve en revanche les détections du scan (qui peuvent contenir les valeurs trouvées) et, pendant 24 heures, les résultats des requêtes.
+
+## Faites le test du préfixe WHERE sur votre propre table masquée
+
+La requête `WHERE email LIKE 'anna.m%'` de la section 2 est le moyen le plus rapide de vérifier qu’un masquage résiste aux déductions. Dans Classifyre, une condition sur une colonne masquée n’est jamais envoyée à la source, et les mêmes masques et filtres de lignes suivent vos utilisateurs dans les outils BI et via MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Donnez au moins 4 Go de mémoire à Docker (Docker Desktop se limite souvent à 2 Go par défaut), ouvrez `localhost:3000`, connectez-vous avec `classifyre` et le mot de passe temporaire `classifyre`, raccordez une copie de test de votre table PostgreSQL ou S3, scannez-la, puis lancez le test du préfixe en tant que « Data reader ». Suivez le [guide de déploiement Docker](https://docs.classifyre.com/deployment/docker/) ou, pour une équipe entière, déployez avec le [chart Helm pour Kubernetes et OpenShift](https://docs.classifyre.com/deployment/kubernetes/), 100 % Apache-2.0.

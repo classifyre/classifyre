@@ -1,0 +1,18 @@
+{
+  "eyebrow": "Historia zmian",
+  "titleLead": "Informacje",
+  "titleMark": "o wydaniach",
+  "lede": "Wszystkie zmiany widoczne dla użytkowników w każdym wydaniu Classifyre, od najnowszych.",
+  "intro": "Te informacje powstają z pliku changelog w repozytorium Classifyre w chwili przygotowania wydania, więc czytasz tu dokładnie o tym, co zostało wydane.",
+  "latest": "Najnowsze wydanie",
+  "languageNote": "Same wpisy są po angielsku, tak jak zapisano je w repozytorium.",
+  "githubReleases": "Wszystkie wydania na GitHubie",
+  "types": {
+    "Added": "Dodano",
+    "Changed": "Zmieniono",
+    "Deprecated": "Wycofywane",
+    "Removed": "Usunięto",
+    "Fixed": "Naprawiono",
+    "Security": "Bezpieczeństwo"
+  }
+}

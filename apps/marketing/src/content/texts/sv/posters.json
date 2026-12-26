@@ -1,0 +1,603 @@
+{
+  "sources": {
+    "title": "Kan den läsa dina system?",
+    "lede": "{{n}} konnektorer är inbyggda. De läser dina data där de ligger, utan att flytta dem.",
+    "label": "Sök bland konnektorerna",
+    "placeholder": "Skriv ett system, till exempel Oracle",
+    "found": {
+      "one": "1 matchning",
+      "other": "{{n}} matchningar"
+    },
+    "none": "Inte inbyggd än. Du kan skriva den i Python med vårt SDK, eller berätta för oss om den.",
+    "sdk": "Skriv en egen",
+    "ask": "Berätta för oss",
+    "all": "Alla källor"
+  },
+  "scan": {
+    "title": "Klistra in något. Se vad som finns i det.",
+    "lede": "En kolumn som heter ”anteckningar” kan innehålla vad som helst, så Classifyre läser värdena och inte bara namnen. Prova idén här: rutan körs i din webbläsare och skickar ingenting.",
+    "examples": {
+      "0": {
+        "name": "Ett supportärende",
+        "text": "Hej, Emma Clarke här. Betala tillbaka till NL91 ABNA 0417 1643 00, inte till mitt gamla kort 4111 1111 1111 1111. Jag nås på emma@example.com eller +31 20 555 0142.\n\nOrdernummer 4111 1111 1111 1112"
+      },
+      "1": {
+        "name": "En konfigurationsfil",
+        "text": "DB_HOST=10.0.0.12\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\npassword=vinter-2026\nowner=ops@example.com"
+      },
+      "2": {
+        "name": "En tabellexport",
+        "text": "17;Lucas Martin;ring +32 2 555 01 88\n18;Sofia Rossi;IBAN DK50 0040 0440 1162 43\n19;Noah Jensen;IBAN NL69 INGB 0123 4567 88"
+      }
+    },
+    "examplesLabel": "Börja med ett exempel",
+    "inputLabel": "Text att kontrollera",
+    "outputLabel": "Det här hittades",
+    "count": {
+      "one": "1 träff",
+      "other": "{{n}} träffar"
+    },
+    "nothing": "Inget hittades. Prova med en e-postadress eller ett IBAN.",
+    "kinds": {
+      "iban": {
+        "name": "IBAN",
+        "why": "Kontrollsiffrorna stämmer."
+      },
+      "card": {
+        "name": "Kortnummer",
+        "why": "Kontrollsiffran stämmer."
+      },
+      "email": {
+        "name": "E-post",
+        "why": "En fullständig adress."
+      },
+      "phone": {
+        "name": "Telefon",
+        "why": "Ett internationellt nummer."
+      },
+      "ssn": {
+        "name": "Amerikanskt personnummer (SSN)",
+        "why": "Ett nummer som kan ha utfärdats."
+      },
+      "cloudKey": {
+        "name": "Molnnyckel",
+        "why": "Börjar som en AWS-nyckel och är lika lång."
+      },
+      "token": {
+        "name": "GitHub-token",
+        "why": "Börjar som en sådan och är lika lång."
+      },
+      "password": {
+        "name": "Lösenord",
+        "why": "Det står precis framför."
+      }
+    },
+    "lookalike": "Ser rätt ut, men kontrollsiffrorna är fel. Lämnas orört.",
+    "factsTitle": "De riktiga detektorerna går längre",
+    "facts": {
+      "0": {
+        "small": "typer av personuppgifter, från 10 jurisdiktioner"
+      },
+      "1": {
+        "big": "Hemligheter",
+        "small": "nycklar, token och lösenord i filer och tabeller"
+      },
+      "2": {
+        "big": "Dina egna",
+        "small": "kundnummer, projektnamn: med ett mönster, Python eller en lokal AI-modell"
+      }
+    },
+    "more": "Mer om detektorer"
+  },
+  "masks": {
+    "title": "Dölj värdet. Behåll nyttan.",
+    "lede": "Maskeringen sker i själva frågan, så inget filter och ingen join tar sig runt den. Välj en och se vad en analytiker fortfarande kan göra.",
+    "label": "Välj maskering för kolumnen IBAN",
+    "column": "iban",
+    "gone": "Kolumnen finns inte",
+    "questions": {
+      "0": "Läsa värdet",
+      "1": "Koppla ihop tabeller",
+      "2": "Räkna unika värden",
+      "3": "Hitta en kund"
+    },
+    "clearLabel": "De som ändå ser det riktiga värdet",
+    "kinds": {
+      "0": {
+        "name": "I klartext",
+        "say": "Ingen maskering. Går bra för en stad, inte för ett kontonummer.",
+        "clear": "Alla som får ställa frågor mot tabellen."
+      },
+      "1": {
+        "name": "Fyra sista",
+        "say": "Räcker för att bekräfta ett konto på telefon.",
+        "clear": "De som får läsa omaskerat, ägaren och tabellens stewards."
+      },
+      "2": {
+        "name": "Helt maskerad",
+        "say": "Kolumnen finns där, men inte innehållet.",
+        "clear": "De som får läsa omaskerat, ägaren och tabellens stewards."
+      },
+      "3": {
+        "name": "Hashad",
+        "say": "Samma värde ger alltid samma kod. Analytiker kan koppla ihop och räkna kunder utan att veta vilka de är.",
+        "clear": "De som får läsa omaskerat, ägaren och tabellens stewards."
+      },
+      "4": {
+        "name": "Dold",
+        "say": "Kolumnen saknas i tabellen. Den som frågar efter den vid namn får ett fel.",
+        "clear": "De som får läsa omaskerat, ägaren och tabellens stewards."
+      },
+      "5": {
+        "name": "Spärrad",
+        "say": "För personnummer: dolt även för den som får läsa resten av tabellen i klartext.",
+        "clear": "Bara ägaren och tabellens stewards."
+      }
+    },
+    "yes": "ja",
+    "no": "nej",
+    "rows": "Rader fungerar likadant. En regel ger kontoret i Göteborg dess kunder i Göteborg. Utan en regel för din grupp får du inga rader.",
+    "note": "Maskering är inte anonymisering: den som kan läsa de andra kolumnerna kan kanske ändå räkna ut vem det är.",
+    "more": "Mer om åtkomst och maskering"
+  },
+  "plug": {
+    "title": "Behåll verktyget. Byt adress.",
+    "lede": "För dina verktyg ser Classifyre ut som en PostgreSQL-databas. För en AI-assistent är det en MCP-server. Välj ditt verktyg och följ stegen.",
+    "label": "Välj verktyg",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "tools": {
+      "0": {
+        "name": "Power BI",
+        "steps": {
+          "0": "Öppna Inställningar, SQL-anslutningar i Classifyre och välj Ny anslutning. Lösenordet visas bara en gång.",
+          "1": "I Power BI: Hämta data, PostgreSQL-databas. Klistra in server och databas.",
+          "2": "Logga in med anslutningens användare och lösenord. Läget Importera fungerar bäst."
+        },
+        "code": "Server:  sql.example.com:5432\nDatabas: finance"
+      },
+      "1": {
+        "name": "Excel",
+        "steps": {
+          "0": "Skapa en SQL-anslutning i Classifyre och kalla den Excel.",
+          "1": "Installera ODBC-drivrutinen för PostgreSQL.",
+          "2": "I Excel: Data, Hämta data, Från andra källor, Från ODBC. Klistra in raden."
+        },
+        "code": "Driver={PostgreSQL Unicode};Server=sql.example.com;Port=5432;Database=finance;Uid=lena_excel;Pwd=…;SSLMode=verify-full;"
+      },
+      "2": {
+        "name": "SQL",
+        "steps": {
+          "0": "Skapa en SQL-anslutning i Classifyre. Den läser det du får läsa och inget annat.",
+          "1": "Klistra in raden i en terminal. DBeaver, Tableau och Metabase använder samma server, användare och lösenord.",
+          "2": "Ställ frågor som vanligt. Maskerade kolumner förblir maskerade."
+        },
+        "code": "psql \"host=sql.example.com port=5432 dbname=finance user=lena_sql sslmode=verify-full sslrootcert=system\""
+      },
+      "3": {
+        "name": "AI-agent",
+        "steps": {
+          "0": "Öppna kontomenyn i Classifyre, välj MCP-anslutningar och skapa en token. Den agerar i ditt namn.",
+          "1": "Lägg in adressen och token i Claude, ChatGPT, Copilot eller Cursor.",
+          "2": "Fråga med vanliga ord. Agenten får dina rättigheter, dina rader och dina maskeringar."
+        },
+        "code": "https://din-server/mcp/\nAuthorization: Bearer cfmcp_…"
+      }
+    },
+    "guide": "Hela guiden",
+    "more": "Mer om anslutningar"
+  },
+  "start": {
+    "title": "Vad använder du i dag?",
+    "lede": "Hitta din situation. Varje svar säger när Classifyre passar och när det andra verktyget är ett bättre val.",
+    "toolsTitle": "Ett verktyg för governance eller delning",
+    "tools": {
+      "0": {
+        "name": "Microsoft Purview"
+      },
+      "1": {
+        "name": "DataHub eller OpenMetadata"
+      },
+      "2": {
+        "name": "Unity Catalog"
+      },
+      "3": {
+        "name": "Immuta"
+      },
+      "4": {
+        "name": "Delta Sharing"
+      }
+    },
+    "topicsTitle": "Inget verktyg än, men ett problem",
+    "topics": {
+      "0": {
+        "name": "Alla kan läsa allt"
+      },
+      "1": {
+        "name": "Åtkomstbegäranden hopar sig"
+      },
+      "2": {
+        "name": "Vi exporterar från Salesforce"
+      },
+      "3": {
+        "name": "Vi har flera CRM-system"
+      },
+      "4": {
+        "name": "Ingen litar på tabellerna"
+      },
+      "5": {
+        "name": "Något har läckt"
+      }
+    },
+    "more": "Exempel per bransch"
+  },
+  "run": {
+    "title": "Prova på din egen dator.",
+    "lede": "Ett kommando startar allt. Ingen registrering, ingen licensnyckel, inget är låst.",
+    "steps": {
+      "0": "Kör det här. Du behöver Docker.",
+      "1": "Öppna localhost:3000 och logga in som classifyre med lösenordet classifyre. Du får välja ett nytt direkt.",
+      "2": "Anslut en källa och starta en skanning. Träffarna visar vad som behöver en regel."
+    },
+    "clusterTitle": "Flytta det sedan till ditt kluster",
+    "clusterSay": "Samma programvara, installerad med Helm på Kubernetes eller OpenShift: i din egen drift eller i ditt eget molnkonto.",
+    "askTitle": "Osäker på om det passar?",
+    "askSay": "Fråga oss om dina källor, din katalogtjänst eller en uppsättning som dokumentationen inte tar upp. Du får ett ärligt svar, även när det är nej.",
+    "ask": "Ställ en fråga",
+    "guide": "Installationsguide",
+    "github": "Koden på GitHub",
+    "fyreAlt": "Mr. Fyre vinkar"
+  },
+  "access": {
+    "label": "Välj vem som öppnar tabellen",
+    "sceneLabel": "Ett stålskåp med en tabell över betalningar. En grupp sätter in sitt nyckelkort, och jalusier fälls ner över raderna den inte får läsa och plattor över de maskerade kolumnerna.",
+    "table": "betalningar",
+    "groups": {
+      "0": {
+        "name": "Kontoret i Göteborg",
+        "cities": {
+          "0": "Göteborg"
+        },
+        "say": "Radregeln ger gruppen dess egen stad. Namn och IBAN är maskerade."
+      },
+      "1": {
+        "name": "Ekonomi",
+        "say": "En behörighet att läsa i klartext, med slutdatum. Efter den 30 juni är maskeringen tillbaka."
+      },
+      "2": {
+        "name": "AI-agent åt Göteborgskontoret",
+        "cities": {
+          "0": "Göteborg"
+        },
+        "say": "Den frågar med samma rättigheter som personen bakom den. Samma rader, samma maskeringar."
+      },
+      "3": {
+        "name": "Ny grupp, ingen regel än",
+        "say": "Radregler är på och ingen gäller den här gruppen, så den får inget."
+      }
+    },
+    "count": "{{n}} av {{all}} rader"
+  },
+  "sorter": {
+    "label": "Välj en begäran",
+    "sceneLabel": "En liten stålrobot vid ett löpande band läser åtkomstbegäranden, stämplar dem och godkänner dem eller skickar dem vidare till en människa.",
+    "agent": "Din agent",
+    "requests": {
+      "0": {
+        "name": "Ordrar, maskerat, i 90 dagar",
+        "why": "Det står i loggen, med slutdatum."
+      },
+      "1": {
+        "name": "Ordrar, med e-post i klartext",
+        "why": "Personuppgifter i klartext kräver en människa."
+      },
+      "2": {
+        "name": "Ordrar, men alla kolumner",
+        "why": "Begäran anger inte vilka kolumner det gäller."
+      },
+      "3": {
+        "name": "Ordrar, utan slutdatum",
+        "why": "Åtkomsten måste upphöra inom ett år."
+      }
+    },
+    "checks": {
+      "0": "Säger vad den ska användas till",
+      "1": "Anger varje kolumn",
+      "2": "Inga personuppgifter i klartext",
+      "3": "Upphör inom ett år",
+      "4": "Teamet får se vissa rader"
+    },
+    "approved": "Godkänt",
+    "approvedSay": "Din agent sa ja, i ditt namn. Det står i loggen.",
+    "asked": "Du bestämmer",
+    "askedSay": "Det här får agenten inte avgöra. Det hamnar hos ägaren, med motivering.",
+    "note": "Gränserna sitter i koden, inte i prompten. Agenten kan godkänna eller skicka vidare. Den kan aldrig avslå."
+  },
+  "scrub": {
+    "label": "Välj var du läser ärendet",
+    "sceneLabel": "Ett supportärende på ett stålstativ. En ljusstrimma sveper ner över texten, och plattor fälls ner över kortnumret, IBAN, telefonnumret, e-postadressen och lösenordet.",
+    "views": {
+      "0": {
+        "name": "I Salesforce",
+        "say": "Ärendet som supporten skrev in det. Classifyre ändrar ingenting i Salesforce."
+      },
+      "1": {
+        "name": "I SQL och Power BI",
+        "say": "Texten går fortfarande att läsa, så du kan räkna varför kunder ringer. Namnen är också kvar: den här maskeringen tar bort identifierare, den anonymiserar inte."
+      }
+    },
+    "field": "Ärende 00184, beskrivning",
+    "parts": {
+      "0": "Emma ringde om en dubbel debitering. Kort ",
+      "1": {
+        "tag": "kortnummer"
+      },
+      "2": ", återbetalning till ",
+      "3": {
+        "value": "NL91 ABNA 0417 1643 00",
+        "tag": "iban"
+      },
+      "4": ". Ring tillbaka på ",
+      "5": {
+        "value": "+31 20 555 0142",
+        "tag": "telefon"
+      },
+      "6": " eller skriv till ",
+      "7": {
+        "value": "emma@example.com",
+        "tag": "e-post"
+      },
+      "8": ". Lösenordet till portalen är ",
+      "9": {
+        "value": "vinter-2026",
+        "tag": "hemlighet"
+      }
+    }
+  },
+  "same": {
+    "label": "Välj hur du ser på posterna",
+    "sceneLabel": "Fyra stålplåtar med en post från varje CRM. De vänds från e-postadress till kod, och de tre som har samma kod glider ihop till en person.",
+    "records": {
+      "0": {
+        "crm": "Salesforce",
+        "email": "emma@example.com"
+      },
+      "1": {
+        "crm": "HubSpot",
+        "email": "Emma@Example.com"
+      },
+      "2": {
+        "crm": "Dynamics",
+        "email": "lucas@example.com"
+      },
+      "3": {
+        "crm": "Attio",
+        "email": "EMMA@example.com"
+      }
+    },
+    "views": {
+      "0": {
+        "name": "Som de lagras",
+        "say": "Fyra CRM-system, fyra poster. Är det fyra kunder?"
+      },
+      "1": {
+        "name": "Som en analytiker ser dem",
+        "say": "Hashningen gör om varje adress till en kod. Stora och små bokstäver spelar ingen roll."
+      },
+      "2": {
+        "name": "Sammankopplade",
+        "say": "Lika koder kopplas ihop, så tre av posterna är samma person. Ingen behövde läsa en adress."
+      }
+    },
+    "yes": "Samma person",
+    "note": "Koderna här är förenklade. Classifyre lägger till ett hemligt salt."
+  },
+  "drums": {
+    "label": "Välj en typ av system",
+    "sceneLabel": "Ståltunnor med logotyper för databaser, lakehouse, fillagring och affärssystem rullar in på ett löpande band. En lampa lyser över dem, och en skylt visar vad Classifyre kan göra med var och en.",
+    "scan": "Skanning",
+    "sql": "Skanning + SQL",
+    "families": {
+      "0": {
+        "name": "Databaser",
+        "say": "Classifyre läser tabellerna där de ligger och granskar ett urval av värdena, inte bara kolumnnamnen.",
+        "drums": {
+          "0": {
+            "name": "PostgreSQL"
+          },
+          "1": {
+            "name": "SQL Server"
+          },
+          "2": {
+            "name": "Oracle"
+          },
+          "3": {
+            "name": "MySQL"
+          },
+          "4": {
+            "name": "MongoDB"
+          }
+        }
+      },
+      "1": {
+        "name": "Lakehouse",
+        "say": "Även Iceberg-, Delta- och Parquet-tabeller. Inget kopieras till Classifyre först.",
+        "drums": {
+          "0": {
+            "name": "Snowflake"
+          },
+          "1": {
+            "name": "Databricks"
+          },
+          "2": {
+            "name": "BigQuery"
+          },
+          "3": {
+            "name": "Iceberg"
+          },
+          "4": {
+            "name": "Trino"
+          }
+        }
+      },
+      "2": {
+        "name": "Fillagring",
+        "say": "Dokument, kalkylark och exporter öppnas och läses, även de som alla har glömt.",
+        "drums": {
+          "1": {
+            "name": "Azure Blob"
+          },
+          "2": {
+            "name": "Google Cloud"
+          },
+          "3": {
+            "name": "Dropbox"
+          },
+          "4": {
+            "name": "Mapp"
+          }
+        }
+      },
+      "3": {
+        "name": "CRM-system",
+        "say": "Standardobjekt och egna objekt, med det som folk har skrivit i fritextfälten.",
+        "drums": {
+          "0": {
+            "name": "Salesforce"
+          },
+          "1": {
+            "name": "HubSpot"
+          },
+          "2": {
+            "name": "Dynamics"
+          },
+          "3": {
+            "name": "Attio"
+          }
+        }
+      },
+      "4": {
+        "name": "Wikier, ärenden, kod",
+        "say": "Lösenord på en wikisida, en API-nyckel i en commit: skanningen hittar dem också.",
+        "drums": {
+          "0": {
+            "name": "Confluence"
+          },
+          "1": {
+            "name": "Jira"
+          },
+          "2": {
+            "name": "Git"
+          },
+          "3": {
+            "name": "Microsoft 365"
+          },
+          "4": {
+            "name": "Kafka"
+          }
+        }
+      }
+    }
+  },
+  "rack": {
+    "label": "Välj ett steg",
+    "sceneLabel": "En läckt fil faller ner i en stålhylla. En lampa går längs en låda och lyfter fram tre kopior. De läggs ihop med den läckta filen till ett ärende, och ett rapportutkast landar på det.",
+    "short": "En kundlista är på drift, eller så ligger en nyckel öppet. Classifyre hittar kopiorna och samlar bevisen, och du avgör vad de betyder.",
+    "steps": {
+      "0": "Larm",
+      "1": "Kopior",
+      "2": "Ärende",
+      "3": "Rapport"
+    },
+    "leaked": "Kundexport",
+    "tag": "Läckt",
+    "files": {
+      "0": {
+        "name": "Avtal 2025"
+      },
+      "1": {
+        "name": "Kundlista"
+      },
+      "2": {
+        "name": "Kunder gammal"
+      },
+      "3": {
+        "name": "Meny"
+      },
+      "4": {
+        "name": "Kunder test"
+      }
+    },
+    "caseName": "Ärende 042",
+    "draft": "Utkastet är klart. Du bestämmer."
+  },
+  "making": {
+    "label": "Välj ett steg",
+    "sceneLabel": "En dataprodukt blir till på en produktionslinje: en konservburk tecknad i ljus, som fylls från två tabeller, förseglas under en stålklocka och kopplas till Power BI, SQL och en AI-agent.",
+    "proposal": "Önskas: 5 kolumner",
+    "tables": {
+      "0": {
+        "name": "ordrar",
+        "source": "PostgreSQL"
+      },
+      "1": {
+        "name": "konton",
+        "source": "Salesforce"
+      }
+    },
+    "agreed": "Ägaren säger ja"
+  },
+  "versus": {
+    "fits": "Vilket passar dig?",
+    "follow": "Följ data",
+    "step": "Steg",
+    "calendar": {
+      "month": "november 2027",
+      "say": "Purview Data Governance avvecklas"
+    }
+  },
+  "topics": {
+    "data-access-governance": "Du bestämmer vilken grupp som får läsa vilka rader och kolumner. Classifyre tillämpar det i varje fråga, i alla verktyg.",
+    "automated-data-governance": "Ofarliga begäranden får svar direkt. De som kräver en människa får en människa.",
+    "salesforce-data-governance": "Ställ frågor mot Salesforce tillsammans med dina andra data, live och utan export. Det som supporten har skrivit i ett ärende förblir skyddat.",
+    "crm-data-governance": "Ställ frågor mot Salesforce, HubSpot, Dynamics 365 och Attio samtidigt, och känn igen samma kund utan att läsa kundens adress.",
+    "microsoft-purview-alternative": "Unified Catalog och Data Map avvecklas, men efterlevnadsdelen i Microsoft 365 blir kvar. Här ser du vem som bör flytta till Fabric och vem som bör titta på Classifyre.",
+    "immuta-alternative": "Immuta skriver in dina policyer i datalagret. Classifyre står framför alla dina system och är öppen källkod.",
+    "unity-catalog-alternative": "Unity Catalog styr det som ligger i Databricks. Classifyre styr även det som ligger bredvid.",
+    "datahub-openmetadata-comparison": "Kataloger beskriver dina data. Classifyre lämnar också ut dem, med maskeringen på. Ofta är frågan vilken del du saknar.",
+    "delta-sharing-alternative": "Delta Sharing lämnar ut filer. Classifyre lämnar ut svar, med maskeringen på. De fungerar också ihop."
+  },
+  "longer": "Det längre svaret",
+  "docs": "Läs dokumentationen",
+  "products": {
+    "short": "En dataprodukt är ett dataset med ägare, kontrakt och regler som håller. Team hittar den, begär åtkomst och använder den i Power BI, i SQL eller via en AI-agent.",
+    "buildLabel": "Välj hur den byggs",
+    "live": "Sätt ihop den här, med SQL",
+    "external": "Behåll din tabell i dbt eller Databricks",
+    "guaranteesLabel": "Välj vad du vill veta",
+    "guarantees": {
+      "0": "Kan någon ta bort en maskering?",
+      "1": "Vem har godkänt det här?",
+      "2": "Är den fortfarande bra i dag?",
+      "3": "Vad går sönder om vi ändrar den?",
+      "4": "Hur använder en AI-agent den?"
+    },
+    "steps": {
+      "0": "En skiss",
+      "1": "Fylld, och godkänd",
+      "2": "Förseglad",
+      "3": "Öppen för alla som får"
+    },
+    "marks": {
+      "full": "Ja",
+      "partial": "Delvis",
+      "missing": "Nej"
+    }
+  },
+  "try": "Prova själv",
+  "practice": "Mer om det här",
+  "table": "Varje punkt i detalj",
+  "sourcesLabel": "Källor",
+  "notDo": "Det här gör den inte",
+  "next": "Läs härnäst"
+}

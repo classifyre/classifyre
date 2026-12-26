@@ -7,8 +7,10 @@ import {
   MascotPose,
   type MascotPoseName,
 } from "@site/src/components/mascot-pose";
-import type { Locale } from "@site/src/lib/locale";
+import { getSite } from "@site/src/content/site";
+import { pagePath, type Locale } from "@site/src/lib/locale";
 import { safeJsonLdStringify } from "@site/src/lib/seo";
+import { useLocale } from "@site/src/lib/use-locale";
 
 const SHOWCASE_ORIGIN = "https://showcase.classifyre.com";
 const CONTACT_EMAIL = "contact@classifyre.com";
@@ -28,7 +30,7 @@ export type FaqItem = {
  * Built for both C-level skimmers and AI answer engines (clear semantic dl/dt/dd).
  */
 export function WorkspaceDossier({
-  locale = "en",
+  locale: given,
   slug,
   question,
   speaksTo,
@@ -48,16 +50,17 @@ export function WorkspaceDossier({
   angle?: string;
   quickLinks?: QuickLink[];
 }) {
-  const de = locale === "de";
+  const locale = useLocale(given);
+  const words = getSite(locale).workspace;
   return (
     <section
-      aria-label={de ? "Workspace-Steckbrief" : "Workspace brief"}
+      aria-label={words.label}
       className="not-prose my-8 overflow-hidden rounded-[6px] border-2 border-foreground/85 bg-card shadow-[5px_5px_0_0_#0a0a0a] dark:border-white/25 dark:shadow-[5px_5px_0_0_#b7ff00]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-foreground/85 bg-[#0a0a0a] px-5 py-3 text-white dark:border-white/20">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 bg-[#b7ff00] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-black">
-            {de ? "Auf einen Blick" : "Executive brief"}
+            {words.eyebrow}
           </span>
           <span className="font-mono text-[11px] text-white/75">
             showcase.classifyre.com/{slug}
@@ -65,9 +68,7 @@ export function WorkspaceDossier({
         </div>
         <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/70">
           <Lock className="size-3 text-[#b7ff00]" aria-hidden="true" />
-          {de
-            ? "Pausiert & Read-Only · Kein Konto nötig"
-            : "Paused & read-only · No account needed"}
+          {words.note}
         </span>
       </div>
 
@@ -81,7 +82,7 @@ export function WorkspaceDossier({
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink dark:text-[#b7ff00]">
-              {de ? "Frage, die es beantwortet" : "Question it answers"}
+              {words.question}
             </dt>
             <dd className="m-0 text-sm font-semibold leading-6 text-foreground">
               {question}
@@ -90,7 +91,7 @@ export function WorkspaceDossier({
 
           <div className="space-y-1">
             <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink dark:text-[#b7ff00]">
-              {de ? "Spricht an" : "Speaks to"}
+              {words.speaksTo}
             </dt>
             <dd className="m-0 text-sm leading-6 text-foreground/90">
               {speaksTo}
@@ -99,7 +100,7 @@ export function WorkspaceDossier({
 
           <div className="space-y-1.5 sm:col-span-2">
             <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink dark:text-[#b7ff00]">
-              {de ? "Verbundene Systeme" : "Connected systems"}
+              {words.systems}
             </dt>
             <dd className="m-0 flex flex-wrap gap-1.5">
               {systems.map((sys) => (
@@ -116,9 +117,7 @@ export function WorkspaceDossier({
           {people && people.length > 0 ? (
             <div className="space-y-1 sm:col-span-2">
               <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink dark:text-[#b7ff00]">
-                {de
-                  ? "Rollen in diesem Setup"
-                  : "People & roles in this setup"}
+                {words.people}
               </dt>
               <dd className="m-0 text-sm leading-6 text-muted-foreground">
                 {people.join(" · ")}
@@ -128,20 +127,16 @@ export function WorkspaceDossier({
 
           <div className="space-y-1 sm:col-span-2">
             <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink dark:text-[#b7ff00]">
-              {de ? "Was dieser Workspace beweist" : "What it proves"}
+              {words.proves}
             </dt>
-            <dd className="m-0 text-sm leading-6 text-foreground">
-              {proves}
-            </dd>
+            <dd className="m-0 text-sm leading-6 text-foreground">{proves}</dd>
           </div>
         </dl>
 
         {quickLinks.length > 0 ? (
           <div className="border-t border-foreground/15 pt-4 dark:border-white/15">
             <p className="mb-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-              {de
-                ? "Direkt im Live-Workspace öffnen:"
-                : "Jump straight into the live workspace:"}
+              {words.jump}
             </p>
             <div className="flex flex-wrap gap-2">
               {quickLinks.map((ql) => (
@@ -173,7 +168,7 @@ export function WorkspaceScreen({
   alt,
   caption,
   livePath,
-  locale = "en",
+  locale: given,
 }: {
   src: string;
   alt: string;
@@ -181,7 +176,8 @@ export function WorkspaceScreen({
   livePath: string;
   locale?: Locale;
 }) {
-  const de = locale === "de";
+  const locale = useLocale(given);
+  const words = getSite(locale).workspace;
   const href = `${SHOWCASE_ORIGIN}${livePath}`;
   return (
     <figure className="not-prose my-8 overflow-hidden rounded-[6px] border-2 border-foreground/85 bg-card shadow-[4px_4px_0_0_#0a0a0a] dark:border-white/25 dark:shadow-[4px_4px_0_0_rgba(183,255,0,0.45)]">
@@ -198,7 +194,7 @@ export function WorkspaceScreen({
           rel="noopener noreferrer"
           className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#b7ff00] no-underline hover:underline"
         >
-          {de ? "Live öffnen" : "Open live"}
+          {words.open}
           <ExternalLink className="size-3" aria-hidden="true" />
         </a>
       </div>
@@ -302,7 +298,7 @@ export function WorkspaceCallout({
  * Visible FAQ cards + FAQPage JSON-LD schema for SEO & GEO (AI answer engines).
  */
 export function WorkspaceFaq({
-  locale = "en",
+  locale: given,
   heading,
   items,
 }: {
@@ -310,7 +306,8 @@ export function WorkspaceFaq({
   heading?: string;
   items: FaqItem[];
 }) {
-  const de = locale === "de";
+  const locale = useLocale(given);
+  const words = getSite(locale).workspace;
   if (!items || items.length === 0) return null;
 
   const faqSchema = {
@@ -336,10 +333,7 @@ export function WorkspaceFaq({
         FAQ
       </span>
       <h2 className="mt-2 font-serif text-2xl font-black uppercase tracking-[0.02em] text-foreground sm:text-3xl">
-        {heading ??
-          (de
-            ? "Häufige Fragen aus der Praxis"
-            : "Frequently asked questions")}
+        {heading ?? words.faq}
       </h2>
 
       <div className="mt-5 divide-y divide-foreground/15 rounded-[6px] border-2 border-foreground/85 bg-card dark:divide-white/15 dark:border-white/20">
@@ -365,7 +359,7 @@ export function WorkspaceFaq({
  * 3) Email contact@classifyre.com (explicitly no sales process)
  */
 export function WorkspaceClosingCta({
-  locale = "en",
+  locale: given,
   slug,
   workspaceTitle,
   headline,
@@ -377,13 +371,12 @@ export function WorkspaceClosingCta({
   headline?: string;
   body?: string;
 }) {
-  const de = locale === "de";
+  const locale = useLocale(given);
+  const words = getSite(locale).workspace;
   const liveUrl = `${SHOWCASE_ORIGIN}/${slug}`;
-  const deployHref = de ? "/de/get/" : "/get/";
+  const deployHref = pagePath(locale, "/get/");
   const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-    de
-      ? `Classifyre auf unseren Quellen (${workspaceTitle})`
-      : `Classifyre on our own sources (${workspaceTitle})`,
+    words.mail(workspaceTitle),
   )}`;
 
   return (
@@ -392,23 +385,15 @@ export function WorkspaceClosingCta({
         <div className="landing-grid absolute inset-0 opacity-20" />
         <div className="relative space-y-5">
           <span className="inline-flex items-center border border-[#b7ff00] bg-[#b7ff00] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-black">
-            {de
-              ? "Nächster Schritt · Apache-2.0"
-              : "Next step · Apache-2.0"}
+            {words.next}
           </span>
 
           <h2 className="font-hero text-3xl font-normal uppercase leading-[0.95] tracking-[0.02em] text-white sm:text-4xl">
-            {headline ??
-              (de
-                ? "Auf Ihren eigenen Quellen testen — oder direkt live ansehen"
-                : "Test it on your own sources — or inspect this workspace live")}
+            {headline ?? words.headline}
           </h2>
 
           <p className="max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
-            {body ??
-              (de
-                ? "Classifyre ist vollständig Open Source unter Apache-2.0. Es gibt nichts zu kaufen — keine Tarife, keine Pilotpakete, keinen bezahlten Support. Wenn Sie Fragen zu Ihrer eigenen Systemlandschaft haben, schreiben Sie direkt an contact@classifyre.com (das startet keinen Vertriebsprozess)."
-                : "Classifyre is open-source data governance under Apache-2.0. Nothing is for sale: no prices, plans, pilots, or paid support. If you have questions about running this pattern on your own systems, email contact@classifyre.com — writing does not start a sales process.")}
+            {body ?? words.body}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -418,7 +403,7 @@ export function WorkspaceClosingCta({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 border-2 border-[#b7ff00] bg-[#b7ff00] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.13em] text-black no-underline transition-colors hover:bg-[#ccff4d]"
             >
-              {de ? "Live-Workspace öffnen" : "Open live workspace"}
+              {words.openWorkspace}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
 
@@ -427,7 +412,7 @@ export function WorkspaceClosingCta({
               className="inline-flex items-center gap-2 border-2 border-white/35 bg-white/5 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.13em] text-white no-underline transition-colors hover:border-[#b7ff00] hover:text-[#b7ff00]"
             >
               <Terminal className="size-4" aria-hidden="true" />
-              {de ? "Docker & Helm installieren" : "Install with Docker or Helm"}
+              {words.install}
             </Link>
 
             <a

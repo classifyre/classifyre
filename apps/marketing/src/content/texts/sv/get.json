@@ -1,0 +1,354 @@
+{
+  "code": {
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "yours": "Byt ut det gröna mot dina egna värden.",
+    "steps": "Steg"
+  },
+  "docker": {
+    "title": "Ett kommando. Sedan kör den.",
+    "lede": "Allt finns i en container: appen, databasen, inloggningen och skannern. Klistra in det här i en terminal på en dator med Mac, Windows eller Linux och Docker.",
+    "steps": {
+      "0": {
+        "name": "Klistra in",
+        "say": "Ett Docker-kommando. Inget konto, ingen licensnyckel, inget att konfigurera."
+      },
+      "1": {
+        "name": "Den startar",
+        "say": "Första starten tar en minut eller två. Databasen, inloggningen och en första arbetsyta ställs in av sig själva."
+      },
+      "2": {
+        "name": "Logga in",
+        "say": "Öppna localhost:3000 och logga in med classifyre / classifyre. Du får välja ett nytt lösenord direkt."
+      }
+    },
+    "needs": "Kräver Docker med 4 GB minne, gärna 8, och 2 CPU-kärnor. Körs på Intel, AMD och Apple Silicon.",
+    "guide": "Guide för Docker",
+    "sceneLabel": "En bärbar dator av stål. Kommandot skrivs på skärmen, en container med fem delar sänks ner på tangentbordet och startar, och skärmen visar Classifyre med personuppgifter som har hittats och maskerats.",
+    "scene": {
+      "parts": {
+        "0": "Webbapp",
+        "1": "API",
+        "2": "Databas",
+        "3": "Inloggning",
+        "4": "Skanner"
+      },
+      "typed": "docker run classifyre",
+      "starting": "Förbereder",
+      "ready": {
+        "0": "Databas",
+        "1": "Inloggning",
+        "2": "Arbetsyta"
+      },
+      "app": {
+        "title": "Ordrar",
+        "head": {
+          "0": "kund",
+          "1": "epost",
+          "2": "summa"
+        },
+        "rows": {
+          "0": {
+            "1": "m•••@•••.com",
+            "2": "129 €"
+          },
+          "1": {
+            "1": "l•••@•••.com",
+            "2": "58 €"
+          },
+          "2": {
+            "1": "s•••@•••.com",
+            "2": "310 €"
+          }
+        },
+        "note": "2 kolumner maskerade"
+      }
+    },
+    "moreTitle": "Sedan vill du ha det här.",
+    "moreLede": "Dina data ligger i tre Docker-volymer. De finns kvar när du uppdaterar eller tar bort containern.",
+    "more": {
+      "0": {
+        "name": "Läsa en mapp",
+        "file": "Terminal, i stället för det första kommandot",
+        "say": "Ger Classifyre en av dina mappar, skrivskyddat. Lägg till en källa av typen Mounted Folder i appen, med sökvägen /data/documents."
+      },
+      "1": {
+        "name": "Ställa frågor med SQL",
+        "say": "Power BI, Excel, DBeaver och psql ansluter till port 5433. Användare och lösenord hittar du under Inställningar, SQL-anslutningar."
+      },
+      "2": {
+        "name": "Uppdatera",
+        "say": "Hämtar den senaste versionen och startar om med samma inställningar och data."
+      },
+      "3": {
+        "name": "Titta in",
+        "say": "Visar vad den håller på med. Bra att ha vid första starten."
+      },
+      "4": {
+        "name": "Stoppa och starta",
+        "say": "Ger databasen två minuter att stängas ordentligt och startar den sedan igen."
+      }
+    }
+  },
+  "kubernetes": {
+    "title": "Samma sak, för hela företaget.",
+    "lede": "På Kubernetes körs varje del för sig och får fler kopior när det finns mer att göra. Se vad som händer i klustret en vanlig arbetsdag.",
+    "demoLabel": "Vad är det som händer?",
+    "sceneLabel": "Fyra ställ med containrar: webbapp, API, SQL-frågor och skanningar. Fler containrar kommer till när folk öppnar rapporter eller skanningar körs, och de försvinner igen efteråt. När en går sönder tar en ny dess plats.",
+    "bays": {
+      "0": {
+        "name": "Webbapp"
+      },
+      "1": {
+        "name": "API"
+      },
+      "2": {
+        "name": "SQL-frågor"
+      },
+      "3": {
+        "name": "Skanningar"
+      }
+    },
+    "of": "av",
+    "loads": {
+      "0": {
+        "name": "En lugn timme",
+        "say": "Det finns alltid två kopior av webbappen och API:et, så en kan gå sönder eller uppdateras medan den andra svarar. Ingen skanning körs, så det finns ingen skanner."
+      },
+      "1": {
+        "name": "Alla öppnar rapporten",
+        "say": "Måndag, klockan nio. Klustret lägger till kopior av sig självt: upp till tio av webbappen, tio av API:et och fem för frågor. Du kan sätta andra gränser."
+      },
+      "2": {
+        "name": "Nattens skanningar",
+        "say": "Varje skanning är ett eget Kubernetes Job. Det får eget minne och egen CPU, gör sitt arbete och försvinner."
+      },
+      "3": {
+        "name": "En går sönder",
+        "say": "Den andra kopian fortsätter att svara. Kubernetes startar en ny i stället för den trasiga, och ingen behöver gå upp ur sängen."
+      }
+    },
+    "installTitle": "Installera med Helm.",
+    "ways": {
+      "0": {
+        "name": "Prova först",
+        "say": "En liten installation på k3s, k3d eller kind, med databas inkluderad. För att testa, inte för produktion.",
+        "snippets": {
+          "0": {
+            "name": "Eget namespace",
+            "say": "En egen plats i ditt kluster."
+          },
+          "1": {
+            "name": "Values-fil",
+            "say": "Ingen ingress, en öppen port och en liten PostgreSQL inkluderad. Spara filen med det här namnet."
+          },
+          "2": {
+            "name": "Installera",
+            "say": "Charten kommer direkt från Docker Hub. Du behöver inte lägga till något repository."
+          },
+          "3": {
+            "name": "Kontrollera",
+            "say": "Väntar tills allt är igång. Öppna sedan port 30100 på din nod."
+          }
+        }
+      },
+      "1": {
+        "name": "Produktion",
+        "say": "Din egen PostgreSQL 15 eller senare, TLS och två kopior av allt som någon väntar på.",
+        "snippets": {
+          "0": {
+            "name": "Verifiera",
+            "say": "Images och chart är signerade. Cosign kontrollerar att de verkligen kommer från oss innan något körs."
+          },
+          "1": {
+            "name": "Hemligheter",
+            "say": "Lösenorden till två databaser på din PostgreSQL-server: en för Classifyre och en för inloggningen."
+          },
+          "2": {
+            "name": "Values-fil",
+            "say": "Din adress, ditt certifikat och din databas. Autoskalning är på utan att du skriver en rad till."
+          },
+          "3": {
+            "name": "Installera",
+            "say": "När du ska uppgradera kör du helm upgrade med samma fil. Databasen migrerar sig själv."
+          },
+          "4": {
+            "name": "Kontrollera",
+            "say": "Väntar tills allt är igång. Öppna sedan din adress."
+          }
+        }
+      },
+      "2": {
+        "name": "En rad",
+        "say": "För ett kluster som redan har ingress, med databas inkluderad.",
+        "snippets": {
+          "0": {
+            "name": "Installera",
+            "say": "Adressen som folk ska öppna är det enda värde som charten inte klarar sig utan."
+          }
+        }
+      }
+    },
+    "needsTitle": "Det här krävs",
+    "needs": {
+      "0": {
+        "name": "Kubernetes",
+        "value": "1.28 eller senare"
+      },
+      "1": {
+        "name": "Helm",
+        "value": "3.12 eller senare"
+      },
+      "2": {
+        "name": "PostgreSQL",
+        "value": "15 eller senare, eller CloudNativePG"
+      },
+      "3": {
+        "name": "Körs på",
+        "value": "EKS, GKE, AKS, k3s, k3d, kind"
+      },
+      "4": {
+        "name": "Processorer",
+        "value": "amd64 och arm64"
+      },
+      "5": {
+        "name": "Användare",
+        "value": "aldrig root"
+      }
+    },
+    "links": {
+      "0": {
+        "label": "Guide för Kubernetes"
+      },
+      "1": {
+        "label": "Databas"
+      },
+      "2": {
+        "label": "Objektlagring"
+      },
+      "3": {
+        "label": "Uppgraderingar"
+      }
+    }
+  },
+  "openshift": {
+    "title": "OpenShift. Inga undantag behövs.",
+    "lede": "Samma chart och samma images, under de strikta regler som OpenShift har från början. Plattformsteamet behöver inte lätta på något.",
+    "demoLabel": "Det här kommer plattformsteamet att fråga",
+    "sceneLabel": "En container med OpenShift-logotypen i en press. Pressen stämplar fyra plåtar på den, en för varje garanti.",
+    "stamps": {
+      "0": {
+        "name": "Vilken säkerhetspolicy?",
+        "say": "restricted-v2, som är standard. Varje pod körs med de användar-ID:n som OpenShift ger projektet. Du behöver inte lägga till någon Security Context Constraint.",
+        "plate": {
+          "0": "restricted-v2",
+          "1": "egna användar-ID:n"
+        }
+      },
+      "1": {
+        "name": "Vem måste vara admin?",
+        "say": "Ingen i klustret. Den som administrerar projektet kan installera, för charten skapar inga objekt som gäller hela klustret.",
+        "plate": {
+          "0": "Projektadmin",
+          "1": "räcker"
+        }
+      },
+      "2": {
+        "name": "Hur kommer folk in?",
+        "say": "Via OpenShifts egna Routes. En för webbappen och en för SQL-verktyg på port 443, där TLS går hela vägen fram till Classifyre.",
+        "plate": {
+          "0": "Routes",
+          "1": "med TLS"
+        }
+      },
+      "3": {
+        "name": "Har någon provat?",
+        "say": "Ja, vi, vid varje ändring: Classifyre installeras på MicroShift, OpenShift för en enda server, och en webbläsare loggar in och använder det.",
+        "plate": {
+          "0": "Testat",
+          "1": "vid varje ändring"
+        }
+      }
+    },
+    "installTitle": "Steg för steg med oc och Helm.",
+    "snippets": {
+      "0": {
+        "name": "Projekt",
+        "say": "Du behöver ungefär 4 CPU:er, 10 GiB minne och en standardklass för lagring (StorageClass)."
+      },
+      "1": {
+        "name": "Values-fil",
+        "say": "Din adress och klustrets två nätverk. Det här kommandot visar nätverken: oc get network.config cluster -o jsonpath='{.spec}'"
+      },
+      "2": {
+        "name": "Installera",
+        "say": "Samma chart som på Kubernetes. En liten databas ingår så att du kan prova."
+      },
+      "3": {
+        "name": "Skapa en Route",
+        "say": "Öppnar webbappen på din adress, med routerns certifikat. Den längre tidsgränsen är till för stora exporter."
+      },
+      "4": {
+        "name": "Kontrollera",
+        "say": "Väntar tills allt är igång och frågar sedan webbappen, API:et och inloggningen om de svarar."
+      },
+      "5": {
+        "name": "Logga in",
+        "say": "Visar det första lösenordet för användaren admin. Du byter det vid första inloggningen."
+      },
+      "6": {
+        "name": "SQL-verktyg",
+        "file": "Terminal, om du vill ha det",
+        "say": "En andra Route för Power BI, DBeaver och psql. Guiden visar de två inställningarna som hör till."
+      }
+    },
+    "needs": "OpenShift 4.15 eller senare, OKD eller MicroShift.",
+    "guide": "Guide för OpenShift"
+  },
+  "which": {
+    "title": "Vilken ska jag välja?",
+    "docker": {
+      "heading": "Docker, när",
+      "items": {
+        "0": "du vill se det med dina egna data i dag",
+        "1": "ett team använder det, på en dator eller en virtuell maskin",
+        "2": "det går bra med en omstart då och då"
+      }
+    },
+    "cluster": {
+      "heading": "Kubernetes eller OpenShift, när",
+      "items": {
+        "0": "flera avdelningar är beroende av det",
+        "1": "skanningar och dataprodukter körs dygnet runt",
+        "2": "det måste vara igång även när en server går ner eller en uppdatering körs"
+      }
+    },
+    "note": "Det är samma programvara med alla funktioner, under licensen Apache 2.0, och samma images körs på båda."
+  },
+  "first": {
+    "title": "Den är igång. Vad gör jag nu?",
+    "steps": {
+      "0": {
+        "title": "Anslut en källa",
+        "say": "En databas, ett lakehouse, en bucket, en wiki eller en mapp. Lösenord lagras krypterade."
+      },
+      "1": {
+        "title": "Skanna den",
+        "say": "Slå på detektorerna du behöver. Varje träff visar var den finns och hur säker Classifyre är."
+      },
+      "2": {
+        "title": "Bestäm vem som ser vad",
+        "say": "Ge en grupp tabellen, välj vilka rader den får och maskera kolumner. Ställ sedan frågor i SQL eller från Excel."
+      }
+    },
+    "video": {
+      "title": "Kör Classifyre på din egen dator: kom igång med Docker",
+      "caption": "Sju minuter, inspelat live: installationen, en första skanning, SQL från pgAdmin och Metabase, och uppdateringen."
+    },
+    "guide": "Varje steg i detalj",
+    "helpTitle": "Har du kört fast, eller planerar du något större?",
+    "help": "Skriv till dem som bygger det: om din inloggning, dina säkerhetsregler eller en källa som saknas.",
+    "helpCta": "Fråga oss",
+    "showcase": "Titta runt först"
+  }
+}

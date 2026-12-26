@@ -1,3 +1,4 @@
+import { pagePath, type Locale } from "@site/src/lib/locale";
 import Head from "@docusaurus/Head";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
@@ -7,8 +8,7 @@ import { safeJsonLdStringify } from "@site/src/lib/seo";
 export function MarketingHead({
   title,
   description,
-  enPath,
-  dePath,
+  path,
   locale,
   keywords,
   ogImagePath,
@@ -18,9 +18,9 @@ export function MarketingHead({
 }: {
   title: string;
   description: string;
-  enPath: string;
-  dePath: string;
-  locale: "en" | "de";
+  /** The English path; the canonical address follows from the language. */
+  path: string;
+  locale: Locale;
   keywords?: readonly string[];
   ogImagePath?: string;
   ogTitle?: string;
@@ -29,8 +29,7 @@ export function MarketingHead({
 }) {
   const { siteConfig } = useDocusaurusContext();
   const origin = siteConfig.url.replace(/\/$/, "");
-  const canonicalPath = locale === "de" ? dePath : enPath;
-  const canonicalUrl = `${origin}${canonicalPath}`;
+  const canonicalUrl = `${origin}${pagePath(locale, path)}`;
   const socialTitle = ogTitle ?? title;
   const socialDesc = ogDescription ?? description;
   const absoluteOgImage = ogImagePath

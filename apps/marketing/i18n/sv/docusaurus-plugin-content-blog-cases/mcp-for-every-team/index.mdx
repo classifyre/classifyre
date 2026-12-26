@@ -1,0 +1,239 @@
+---
+slug: /mcp-for-every-team
+title: "MCP-åtkomst för varje team: Claude Code, ChatGPT och Copilot på en styrd server"
+description: "Följ tre personer som under en förmiddag använder tre olika AI-assistenter mot en enda MCP-server i Classifyre. Var och en får sin egen uppsättning verktyg och bara de rader och kolumner som rollen tillåter."
+date: 2026-12-16T10:35:00.000Z
+tags:
+  - mcp
+  - claude-code
+  - chatgpt
+  - copilot
+  - säkerhet-på-radnivå
+  - livedemo
+image: /blog/assets/showcase/covers/mcp-for-every-team-sv.webp
+keywords:
+  - MCP-server rollbaserad åtkomst
+  - Claude Code ChatGPT Copilot samma MCP-server
+  - styrd dataåtkomst via MCP
+  - behörigheter för MCP-verktyg per användare
+  - MCP-server på egna servrar PostgreSQL S3
+  - MCP governance för företag
+authors:
+  - classifyre
+showcaseSlug: mcp-for-every-team
+showcaseLive: true
+showcaseOrder: 6
+showcaseCategories:
+  - AI & Automation
+showcaseQuestion: "Kan varje team använda sin egen assistent mot en och samma styrda server?"
+showcaseAudience: "IT, försäljning, dataägare"
+showcaseSystems:
+  - Lakehouse-filer på S3
+  - PostgreSQL
+  - Claude Code
+  - ChatGPT
+  - Copilot
+showcaseAngle: "Låt varje team välja assistent. Behåll en uppsättning regler."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/mcp-for-every-team-sv.webp"
+  eyebrow="Livedemo · AI och automatisering"
+  title="MCP-åtkomst för varje team: Claude Code, ChatGPT och Copilot på en styrd server"
+  description="IT kör Claude Code, försäljning kör ChatGPT och dataägarna kör Copilot mot en MCP-server på egna servrar. Varje assistent får bara sin användares verktyg och datarättigheter, och varje steg går att följa i efterhand."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="MCP-åtkomst för varje team: Claude Code, ChatGPT och Copilot på en styrd server"
+  description="Följ tre personer som under en förmiddag använder tre olika AI-assistenter mot en enda MCP-server i Classifyre. Var och en får sin egen uppsättning verktyg och bara de rader och kolumner som rollen tillåter."
+  path="/sv/blog/cases/mcp-for-every-team"
+  datePublished="2026-12-16T10:35:00.000Z"
+  dateModified="2026-12-16T10:35:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/mcp-for-every-team"
+  liveCaseName="MCP Access for Every Team"
+  about={[
+    "MCP-server med styrd åtkomst",
+    "AI-verktyg efter roll",
+    "Data governance för Claude Code, ChatGPT och Copilot",
+    "Databegäranden via MCP",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/mcp-for-every-team"
+  caseName="MCP Access for Every Team"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="MCP-åtkomst för varje team: Claude Code, ChatGPT och Copilot på en styrd server"
+  path="/sv/blog/cases/mcp-for-every-team/"
+  tags={["mcp", "claude-code", "chatgpt", "copilot", "säkerhet-på-radnivå"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="mcp-for-every-team"
+  angle="Låt varje team välja assistent. Behåll en uppsättning regler."
+  question="Kan varje team använda sin egen assistent mot en och samma styrda server?"
+  speaksTo="IT, försäljning, dataägare"
+  systems={["Lakehouse för handel (S3)", "Service-CRM (PostgreSQL)", "Claude Code (IT)", "ChatGPT (försäljning)", "Copilot (dataägare)"]}
+  people={[
+    "Petr Novotny (IT, Claude Code, 81 MCP-verktyg)",
+    "Manon Girard (försäljning Frankrike, ChatGPT, 99 MCP-verktyg)",
+    "Karin Schubert (dataägare, Copilot, 124 MCP-verktyg)",
+  ]}
+  proves="En styrd MCP-server för hela organisationen. Varje persons assistent får bara de MCP-verktyg och tabellbehörigheter som personen själv har, aldrig mer, och varje begäran och publicerat dataset lämnar ett fullständigt spår."
+  quickLinks={[
+    { label: "Styrt dataset: Accounts with orders", path: "/mcp-for-every-team/assets?tab=governed" },
+    { label: "Databegäran via MCP, från fråga till leverans", path: "/mcp-for-every-team/cases" },
+    { label: "Anslutna källor", path: "/mcp-for-every-team/sources" },
+    { label: "Ordlista för MCP-åtkomst", path: "/mcp-for-every-team/glossary" },
+  ]}
+/>
+
+## Utgångsläget
+
+Att tvinga ett helt företag att använda samma AI-assistent brukar inte överleva mötet med verkligheten. Utvecklarna vill ha **Claude Code** i terminalen. De regionala säljteamen lever redan i **ChatGPT**. Dataägare och verksamhetsanalytiker använder **Microsoft Copilot**. Mardrömmen för IT och säkerhet är att behöva bygga tre separata databaskopplingar, var och en med egna inloggningsuppgifter, egna promptknep och egna blinda fläckar.
+
+Arbetsytan är byggd efter en vanlig förmiddag, där tre personer med tre assistenter arbetar mot **en** MCP-server i Classifyre:
+
+1. **Petr Novotny (IT · Claude Code)** ser att en skanning av PostgreSQL-källan **Service CRM** har misslyckats. Hans assistent hittar den felaktiga porten, rättar den, testar anslutningen och startar skanningen igen.
+2. **Manon Girard (försäljning Frankrike · ChatGPT)** ber sin assistent om franska kunder med ordrar och avtalsnivå. När assistenten försöker ställa en fråga direkt mot den ursprungliga tabellen `customers` säger Classifyre nej. Manon får läsa tillåtna tabeller och skicka in begäranden, men inte kringgå behörigheter eller ändra källor. Assistenten anropar i stället `create_data_request`, så att begäran går till dataägarna.
+3. **Karin Schubert (dataägare · Copilot)** tar hand om begäran genom sin assistent, bygger det styrda delade datasetet `shared.commerce.accounts_with_orders` och publicerar det med ett regionalt radfilter, så att försäljning Frankrike bara ser Frankrike.
+
+Alla system och MCP-anrop i arbetsytan är riktiga. Personerna och företagsuppgifterna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/mcp-for-every-team](https://showcase.classifyre.com/mcp-for-every-team), utan konto, och titta på:
+
+- **Databegäran som skickades in via MCP** (numera ersatt av [förslag på dataprodukter](https://docs.classifyre.com/data-products/creating-and-proposing/)): **”French accounts with orders and contract tier”** (franska kunder med ordrar och avtalsnivå), som gick direkt till dataägarnas grupp med prioritet och verksamhetens skäl.
+- **Det publicerade delade datasetet `Accounts with orders`** (`shared.commerce.accounts_with_orders`, numera ersatt av [dataprodukter](/sv/data-products/) under `products.<slug>.<port>`, se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): begränsat till Frankrike för försäljning Frankrike, med kundernas e-postadresser deterministiskt hashade och IBAN maskerade till de fyra sista tecknen.
+- **Hela kedjan av MCP-åtgärder:** från IT:s reparation av källan till Manons databegäran, Karins publicerade dataset och Manons efterföljande styrda SQL-fråga.
+- **Antalet MCP-verktyg per roll:** varför IT får **81 verktyg**, försäljning **99** och dataägarna **124** från exakt samma MCP-endpoint.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-assets.webp"
+  alt="Vyn med styrda tillgångar i arbetsytan MCP Access for Every Team, med det publicerade delade datasetet Accounts with orders bredvid tabeller ur Commerce lakehouse och Service CRM"
+  caption="Det delade datasetet som byggdes efter begäran via MCP från försäljning Frankrike: bara franska rader, hashade e-postadresser och IBAN som bara visar de fyra sista tecknen."
+  livePath="/mcp-for-every-team/assets?tab=governed"
+/>
+
+## Under huven: en MCP-server, tre olika gränser för behörighet
+
+När Manons ChatGPT-session först försöker läsa de ursprungliga kundraderna (`SELECT * FROM commerce_lakehouse.customers LIMIT 5`) avvisar Classifyre frågan direkt, eftersom försäljning Frankrike inte har läsbehörighet till kundposterna. Assistenten använder i stället MCP-verktyget `create_data_request` och ber dataägarnas grupp om en sammanfogad vy.
+
+Karins Copilot-session bygger och publicerar vyn över lakehouse-filerna på S3 och Service CRM i PostgreSQL:
+
+```sql
+SELECT
+  c.customer_id,
+  c.company_name,
+  c.country,
+  c.customer_email,
+  c.iban,
+  s.contract_tier,
+  s.renews_on,
+  count(o.order_id) AS orders,
+  sum(o.net_eur)    AS net_eur
+FROM commerce_lakehouse.customers c
+JOIN commerce_lakehouse.orders o
+  ON o.customer_id = c.customer_id
+LEFT JOIN service_crm.contracts s
+  ON s.customer_id = c.customer_id
+GROUP BY 1, 2, 3, 4, 5, 6, 7;
+```
+
+När vyn är publicerad kör Manons ChatGPT precis den analysfråga som hon behövde:
+
+```sql
+SELECT country, contract_tier,
+       count(*) AS accounts,
+       sum(orders) AS orders,
+       sum(net_eur) AS net_eur
+FROM shared.commerce.accounts_with_orders
+GROUP BY 1, 2
+ORDER BY net_eur DESC;
+```
+
+Eftersom MCP-token tillhör **Manon Girard** lägger Classifyre automatiskt in radfiltret för Frankrike, hashar `customer_email`, kortar `iban` till de fyra sista tecknen och sparar tabelläsningen i åtkomstloggen.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/mcp-for-every-team-cases.webp"
+  alt="Vyn med ärenden och databegäranden i arbetsytan MCP Access for Every Team, med begäran om franska kunder med ordrar och avtalsnivå som skickades via ChatGPT och uppfylldes av dataägarna"
+  caption="Hela kedjan via MCP: försäljning Frankrike skickar en strukturerad databegäran genom ChatGPT, och dataägarna publicerar det styrda datasetet genom Copilot."
+  livePath="/mcp-for-every-team/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Därför räcker en MCP-server"
+  title="81 verktyg för IT, 99 för försäljning, 124 för dataägarna och inga dubbla regler"
+  pose="spread"
+  poseAlt="Mr. Fyre visar en styrd MCP-server för tre olika assistenter"
+>
+
+Behörigheterna i Classifyre filtrerar inte bara rader. De avgör också vilka MCP-verktyg en assistent över huvud taget får se. IT kan rätta porten i en källa utan att läsa kundavtal. Försäljning kan begära dataset och ställa frågor om franska kunder utan att röra källans inställningar. Dataägarna publicerar styrda vyer utan att någonsin ta bort källans kolumnmaskeringar.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Varje MCP-fråga ställs strikt som den inloggade personen.** Det finns ingen separat tjänstidentitet utan ägare för att läsa rader via MCP. Reglerna följer användarens verkliga gruppmedlemskap.
+- **SQL-loggen registrerar läsningar av tabeller, inte hela chattar.** Classifyre loggar varje tabelläsning med SQL som görs via MCP och vem som gjorde den. Samtalen i Claude, ChatGPT eller Copilot styrs av hur du har ställt in de klienterna.
+- **Maskering är pseudonymisering, inte anonymisering.** Hashade e-postadresser och IBAN med bara de fyra sista tecknen skyddar direkta identifierare i försäljningsanalysen, men gör inte posterna anonyma i juridisk mening.
+
+## Läs mer
+
+- [MCP med styrd åtkomst för Claude, ChatGPT och Copilot](/sv/blog/articles/governed-mcp-across-claude-chatgpt-copilot/)
+- [Dokumentation: anslut en assistent till Classifyre via MCP](https://docs.classifyre.com/settings/mcp-server/)
+- [Arbetsytan om data governance för AI-assistenter](/sv/blog/cases/ai-agent-data-access/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Varför ser IT, försäljning och dataägare olika många MCP-verktyg?",
+      answer: "Classifyre filtrerar listan över MCP-verktyg dynamiskt efter den inloggade användarens roller och behörigheter i arbetsytan. IT får 81 verktyg för drift, försäljning får 99 verktyg för att läsa och begära data och dataägarna får 124 verktyg för governance och publicering, allt från en och samma server."
+    },
+    {
+      question: "Vad händer om någon på försäljning ber sin AI-assistent att ändra en databaskälla eller avmaskera en kolumn?",
+      answer: "MCP-servern nekar åtgärden, eftersom försäljningens grupp varken har de verktygen eller de behörigheterna. Assistenten kan i stället skicka en strukturerad databegäran till dataägarnas grupp."
+    },
+    {
+      question: "Kan besökare ändra porten för Service CRM i livedemon?",
+      answer: "Nej. Alla offentliga arbetsytor i livedemon är pausade och skrivskyddade för besökare, så att du kan titta på det färdiga datasetet, begäran och ordlistan utan att ändra några data."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="mcp-for-every-team"
+  workspaceTitle="MCP Access for Every Team"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/mcp-for-every-team/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

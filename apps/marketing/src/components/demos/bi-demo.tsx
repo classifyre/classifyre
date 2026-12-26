@@ -1,4 +1,5 @@
 import { maskValue, sampleRows } from "@site/src/content/sample-data";
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   Caret,
@@ -17,43 +18,6 @@ import {
  * with the tool's name.
  */
 
-const L = {
-  en: {
-    title: "Data Product Gateway · Power BI & MCP AI",
-    fields: [
-      ["Name", "Power BI · Revenue"],
-      ["Product", "products.customer_revenue.main"],
-      ["Expires", "in 90 days"],
-    ],
-    create: "Create connection",
-    created: "Created",
-    string:
-      "Server=sql.example.com:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
-    report:
-      "Customer Revenue v1.0.0 · Certified · Lena (EU BI · masked)",
-    mcpLabel: "Claude / ChatGPT · MCP",
-    mcpStatus: "Healthy · Certified · Context contract attached · same masks",
-    log: "09:14 · Lena read products.customer_revenue.main via Power BI & MCP",
-  },
-  de: {
-    title: "Data-Product-Gateway · Power BI & MCP-KI",
-    fields: [
-      ["Name", "Power BI · Umsatz"],
-      ["Product", "products.customer_revenue.main"],
-      ["Läuft ab", "in 90 Tagen"],
-    ],
-    create: "Verbindung anlegen",
-    created: "Angelegt",
-    string:
-      "Server=sql.example.at:5432;Database=revenue;User=lena_power_bi;SSL=verify-full",
-    report:
-      "Kundenumsatz v1.0.0 · Certified · Lena (EU-BI · maskiert)",
-    mcpLabel: "Claude / ChatGPT · MCP",
-    mcpStatus: "Healthy · Certified · Kontextvertrag aktiv · gleiche Masken",
-    log: "09:14 · Lena las products.customer_revenue.main über Power BI & MCP",
-  },
-} as const;
-
 /** Bar heights, one per sample row's city. */
 const BAR_VALUES = [0.82, 0.46, 0.95, 0.58];
 
@@ -64,7 +28,7 @@ export function BiDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).biDemo;
   let at = 300;
   const fields = l.fields.map(([label, value]) => {
     const start = at;
@@ -167,10 +131,7 @@ export function BiDemo({
           <table className="mt-3 w-full border-collapse font-mono text-[11.5px]">
             <thead className="sr-only">
               <tr>
-                {(locale === "de"
-                  ? ["E-Mail", "IBAN", "Summe"]
-                  : ["Email", "IBAN", "Total"]
-                ).map((heading) => (
+                {l.tableHead.map((heading) => (
                   <th key={heading} scope="col">
                     {heading}
                   </th>

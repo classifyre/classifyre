@@ -1,5 +1,6 @@
 import { cn } from "@workspace/ui/lib/utils";
 
+import { getDemos } from "@site/src/content/demos";
 import type { Locale } from "@site/src/lib/locale";
 import {
   Caret,
@@ -24,159 +25,6 @@ import {
  * Invalid values, Run now, Certify, Reads / Exports / Readers.
  */
 
-const L = {
-  en: {
-    title: "crm.customers · Governance",
-    status: {
-      ungoverned: "Ungoverned",
-      draft: "Draft",
-      certified: "Certified",
-    },
-    done: (n: number) => `${n} of 5 done`,
-    ownership: "Ownership",
-    assign: "Assign",
-    nobody: "Nobody yet.",
-    roles: [
-      { role: "Owner", who: "Finance", query: "Fin" },
-      { role: "Steward", who: "Data office", query: "Data" },
-      { role: "Custodian", who: "IT platform", query: "IT" },
-    ],
-    group: "Group",
-    columns: "Columns",
-    columnHeads: ["Column", "Classification", "Access"],
-    columnRows: [
-      {
-        name: "iban",
-        cls: "Personal data",
-        from: "Follow the classification",
-        to: "Masked · shown as last four",
-      },
-      {
-        name: "email",
-        cls: "Personal data",
-        from: "Follow the classification",
-        to: "Masked · shown as hashed",
-      },
-      {
-        name: "api_token",
-        cls: "Secret",
-        from: "Follow the classification",
-        to: "Hidden",
-      },
-    ],
-    reviewed: "Reviewed",
-    quality: "Quality",
-    addRule: "Add rule",
-    rule: "Check a column · iban · Invalid values ≤ 0.5 %",
-    runNow: "Run now",
-    result: "0.1 % invalid · passed",
-    rules: [
-      { rule: "email · Missing values = 0", ok: true },
-      { rule: "Row count ≥ 4,000 (4,215 rows)", ok: true },
-    ],
-    certify: "Certify",
-    usage: "Usage · last 30 days",
-    usageStats: [
-      ["Reads", "1,284"],
-      ["Exports", "37"],
-      ["Readers", "14"],
-    ],
-    through: "Through: SQL connections, the app, MCP",
-    export: "Export ODPS + ODCS",
-    yaml: [
-      "apiVersion: v1.1.0",
-      "kind: DataProduct",
-      "status: active",
-      "outputPorts:",
-      "  - name: main",
-      "    contractId: odcs-v3.2.0",
-      "# Linked ODCS v3.2.0 contract:",
-      "apiVersion: v3.2.0",
-      "kind: DataContract",
-      "schema:",
-      "  - name: customer_revenue",
-      "    quality:",
-      "      - metric: invalidValues",
-      "        mustBeLessThan: 0.5",
-    ],
-  },
-  de: {
-    title: "crm.customers · Governance",
-    status: {
-      ungoverned: "Nicht verwaltet",
-      draft: "Entwurf",
-      certified: "Zertifiziert",
-    },
-    done: (n: number) => `${n} von 5 erledigt`,
-    ownership: "Verantwortung",
-    assign: "Zuweisen",
-    nobody: "Noch niemand.",
-    roles: [
-      { role: "Owner", who: "Finanzen", query: "Fin" },
-      { role: "Steward", who: "Datenbüro", query: "Daten" },
-      { role: "Custodian", who: "IT-Plattform", query: "IT" },
-    ],
-    group: "Gruppe",
-    columns: "Spalten",
-    columnHeads: ["Spalte", "Klassifizierung", "Zugriff"],
-    columnRows: [
-      {
-        name: "iban",
-        cls: "Personenbezogen",
-        from: "Der Klassifizierung folgen",
-        to: "Maskiert · letzte vier",
-      },
-      {
-        name: "email",
-        cls: "Personenbezogen",
-        from: "Der Klassifizierung folgen",
-        to: "Maskiert · gehasht",
-      },
-      {
-        name: "api_token",
-        cls: "Secret",
-        from: "Der Klassifizierung folgen",
-        to: "Ausgeblendet",
-      },
-    ],
-    reviewed: "Geprüft",
-    quality: "Qualität",
-    addRule: "Regel hinzufügen",
-    rule: "Spalte prüfen · iban · Ungültige Werte ≤ 0,5 %",
-    runNow: "Jetzt ausführen",
-    result: "0,1 % ungültig · bestanden",
-    rules: [
-      { rule: "email · Fehlende Werte = 0", ok: true },
-      { rule: "Zeilenzahl ≥ 4.000 (4.215 Zeilen)", ok: true },
-    ],
-    certify: "Zertifizieren",
-    usage: "Nutzung · letzte 30 Tage",
-    usageStats: [
-      ["Lesezugriffe", "1.284"],
-      ["Exporte", "37"],
-      ["Lesende", "14"],
-    ],
-    through: "Über: SQL-Verbindungen, die App, MCP",
-    export: "ODPS + ODCS exportieren",
-    yaml: [
-      "apiVersion: v1.1.0",
-      "kind: DataProduct",
-      "status: active",
-      "outputPorts:",
-      "  - name: main",
-      "    contractId: odcs-v3.2.0",
-      "# Verknüpfter ODCS v3.2.0 Vertrag:",
-      "apiVersion: v3.2.0",
-      "kind: DataContract",
-      "schema:",
-      "  - name: customer_revenue",
-      "    quality:",
-      "      - metric: invalidValues",
-      "        mustBeLessThan: 0.5",
-    ],
-  },
-} as const;
-
 /* The script, in milliseconds. */
 const ROLE_AT = [300, 1500, 2600];
 const ROLE_PICK_MS = 750;
@@ -197,7 +45,7 @@ export function GovernDemo({
   locale: Locale;
   caption?: string;
 }) {
-  const l = L[locale];
+  const l = getDemos(locale).governDemo;
   const yamlAt = EXPORT_AT + 300;
   const yamlEnd = yamlAt + l.yaml.length * 110 + 600;
   const timeline = useTimeline(yamlEnd + 400);

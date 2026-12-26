@@ -1,0 +1,340 @@
+---
+slug: /why-germanys-official-numbers-tell-the-wrong-story
+title: Dlaczego oficjalne liczby z Niemiec wciąż opowiadają nieprawdziwą historię
+description: Każda liczba się zgadza, a historia i tak jest fałszywa. Zebraliśmy prawdziwe dane z Destatis, BKA i UE w jednym systemie i szukaliśmy miejsc, w których prawdziwa liczba mówi nieprawdę. Znaleźliśmy sześć.
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - analizy
+  - statystyka-publiczna
+  - jakość-danych
+  - glosariusz
+  - encje
+image: /blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg
+keywords:
+  - statystyka publiczna
+  - Destatis
+  - spis powszechny w Niemczech 2022
+  - jak kłamią statystyki
+  - ranking przestępczości w Niemczech
+  - wskaźniki na mieszkańca pułapki
+  - wczesne ostrzeganie w gospodarce
+  - glosariusz biznesowy
+  - entity resolution
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Każda liczba się zgadza, a historia i tak jest fałszywa. Sześć miejsc, w których prawdziwa liczba mówi nieprawdę, znalezionych w prawdziwych danych z Destatis, BKA i UE."
+  twitterDescription: "Każda liczba się zgadza, a historia i tak jest fałszywa. Sześć miejsc, w których prawdziwa liczba mówi nieprawdę."
+  tags: ["statystyka publiczna", "spis powszechny", "jakość danych", "mylące statystyki"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg"
+  eyebrow="Notatki z praktyki"
+  title="Dlaczego oficjalne liczby z Niemiec wciąż opowiadają nieprawdziwą historię"
+  description="Kolonia straciła jednego dnia 64 000 mieszkańców i nikt się nie wyprowadził. W Saarze „nie ma cudzoziemców”. Jeden powiat jest „drugi wśród najniebezpieczniejszych w Niemczech”. Sprawdziliśmy sześć historii na oficjalnych danych samych Niemiec."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Dlaczego oficjalne liczby z Niemiec wciąż opowiadają nieprawdziwą historię"
+  description="Każda liczba się zgadza, a historia i tak jest fałszywa. Zebraliśmy prawdziwe dane z Destatis, BKA i UE w jednym systemie i szukaliśmy miejsc, w których prawdziwa liczba mówi nieprawdę. Znaleźliśmy sześć."
+  path="/pl/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-05T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notatki z praktyki"
+  about={[
+    "Statystyka publiczna",
+    "Spis powszechny 2022",
+    "Wskaźniki na mieszkańca",
+    "Statystyki przestępczości",
+    "Wczesne ostrzeganie w gospodarce",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="obszar roboczy Germany's Official Numbers"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Dlaczego oficjalne liczby z Niemiec wciąż opowiadają nieprawdziwą historię"
+  path="/pl/blog/cases/why-germanys-official-numbers-tell-the-wrong-story/"
+  tags={["analizy", "statystyka-publiczna", "jakość-danych", "glosariusz", "encje"]}
+  backHref="/pl/blog/cases"
+  backLabel="Wszystkie akta spraw"
+  locale="pl"
+/>
+
+15 maja 2022 roku Kolonia straciła około 64 000 mieszkańców. W jeden dzień.
+
+Nikt się nie wyprowadził. Nikt nie umarł. W Niemczech odbył się spis powszechny, naliczył mniej ludzi, niż wykazywały
+rejestry, i oficjalną liczbę ustawiono od nowa. Kolonia zaskarżyła to później w sądzie.
+
+A teraz zobacz, co ten jeden dzień robi z dziesięcioletnim trendem. Według Destatis, niemieckiego Federalnego Urzędu
+Statystycznego, w latach 2015–2025 Kolonia straciła 3,3% mieszkańców. Trewir stracił 8,6%. Halle 4,6%. Zestaw to razem i po
+minucie masz nagłówek:
+
+> **Niemieckie miasta się kurczą.**
+
+Każda liczba w tym zdaniu jest oficjalna. A zdanie jest nieprawdziwe. Mierzona tak samo na początku i na końcu okresu,
+**Kolonia urosła, o około 3%.**
+
+Problemem nie są liczby. Problemem jest to, co z nich wyczytujemy. Liczba może być prawdziwa i mimo to mówić coś odwrotnego
+do tego, co się wydarzyło.
+
+Poszukaliśmy więc pozostałych takich przypadków.
+
+Zebraliśmy w jednym systemie prawdziwe dane z Destatis, z Federalnego Urzędu Kryminalnego (BKA) i z prawa UE: ludność
+wszystkich 400 powiatów z dziesięciu lat, a do tego przestępczość, migracje, miesięczne dane gospodarcze 16 krajów
+związkowych, komunikaty prasowe i katalog tabel samego urzędu statystycznego. Potem każdej historii, którą łatwo z tych
+danych zbudować, zadaliśmy proste pytanie: *co musiałoby być prawdą, żeby to się zgadzało, i czy nią jest?*
+
+Żadna z sześciu nie wyszła z tego bez szwanku. Oto, co się w nich kryło.
+
+| | Historia | Oficjalna liczba, na której stoi | Co się naprawdę dzieje |
+|---|---|---|---|
+| **1** | Niemieckie miasta się kurczą | Kolonia −3,3%, Trewir −8,6%, Halle −4,6% | W każdej z tych liczb kryje się korekta po spisie |
+| **2** | Wschód znów się wyludnia, a przedmieścia Berlina rosną dzięki przyjezdnym z zagranicy | Wschód −8596 netto w 2025 r. | Prawda, ale nie taka, jak brzmi |
+| **3** | Frankfurt nad Odrą to drugi najniebezpieczniejszy powiat w Niemczech | 14 303 zarejestrowane przypadki na 100 000 mieszkańców | 73. miejsce, gdy pominąć granicę |
+| **4** | W Saarze prawie nie ma cudzoziemców | Kreska w pięciu z sześciu powiatów | Kreska to adres, a nie zero |
+| **5** | Bilans ludności Bawarii się nie zgadza, więc statystyka jest zepsuta | 24 814 osób bez wyjaśnienia w 2024 r. | Luka jest prawdziwa. „Zepsuta” już nie |
+| **6** | W Szlezwiku-Holsztynie gwałtownie rośnie liczba upadłości, przez budownictwo, a za nią pójdzie bezrobocie | +36,6% | Wzrost jest prawdziwy. Oba wyjaśnienia zawodzą |
+
+**Czyje to liczby?** Poniżej pojawiają się dwa rodzaje liczb i trzymamy je osobno. *Oficjalne* odczytaliśmy prosto
+z opublikowanej tabeli lub komunikatu prasowego. *Nasze szacunki* obliczyliśmy z tych tabel: 57 powiatów, skorygowane miejsca
+w rankingu przestępczości, wielkość bawarskiej luki. Gdy liczba jest nasza, tekst to mówi. Źródła są na końcu.
+
+## Jak miasto może stracić 64 000 ludzi w jeden dzień?
+
+15 maja 2022 roku w Niemczech odbył się spis powszechny. Naliczył około **1,4 miliona osób mniej**, niż zakładały bieżące
+szacunki: 82,7 miliona. Siedem na dziesięć brakujących osób to cudzoziemcy, bo łatwo wyjechać za granicę bez wymeldowania.
+Wszystkie oficjalne szeregi danych o ludności ustawiono potem na nowy stan, od 2022 roku wzwyż. Lata wcześniejsze zostawiono
+bez zmian.
+
+Każda liczba, która porównuje lata przed 2022 rokiem z latami po nim, zawiera więc dwie rzeczy naraz: przeprowadzki ludzi
+i korektę.
+
+Dla Kolonii oficjalna korekta to **około 63 800 mieszkańców**, 5,9% miasta. Cały opublikowany spadek z lat 2015–2025 wynosi
+35 059. Po odjęciu korekty wynik Kolonii zmienia się z −3,3% na mniej więcej +2,7%. Własny rejestr mieszkańców miasta wskazuje
+ten sam kierunek: na koniec 2025 roku miał 1 092 607 osób z głównym miejscem zamieszkania, około 67 000 więcej niż liczba
+oficjalna. W czerwcu 2025 roku miasto wniosło skargę na wynik spisu.
+
+Kolonia ma oficjalną wartość swojej korekty. Większość powiatów jej nie ma. Oszacowaliśmy ją więc dla każdego powiatu,
+wyłącznie z jego własnych opublikowanych liczb. Dane o cudzoziemcach pochodzą z rejestru, którego spis nie skorygował.
+Bierzemy zatem liczbę mieszkańców pomniejszoną o zarejestrowanych cudzoziemców i patrzymy na skok między 2021 a 2022 rokiem,
+ponad zwykłą roczną zmianę w tym powiecie. To nasza metoda, a nie metoda Destatis.
+
+Według tego szacunku w **57 powiatach** opublikowany spadek znika, gdy odjąć korektę. Można by sądzić, że to duże miasta.
+Nie: tylko 22 z 57 to miasta. Halle przechodzi z −4,6% na +2,1%. Trewir z −8,6% na +0,1%: nie rośnie, ale stoi w miejscu.
+Bywa też odwrotnie. W Pforzheim spis *dodał* według szacunku 6354 osoby, więc opublikowane +10,0% to w rzeczywistości +4,8%.
+
+Czy ten szacunek jest coś wart? Sprawdziliśmy go dwa razy. Zsumowany dla całego kraju daje −1,48 miliona wobec 1,4 miliona
+podanych przez Destatis: różnica 5,8%. Dla Kolonii, jedynego powiatu, w którym możemy to porównać, daje −74 346 wobec
+oficjalnych 63 800. Tam jest więc zawyżony, a nasz wzrost Kolonii (+3,7%) jest o punkt wyższy od tego, który opiera się na
+oficjalnej korekcie (+2,7%). Wystarczająco dokładnie, by odwrócić znak. Za mało dokładnie, by cytować do ostatniej cyfry.
+
+> **Kto więc naprawdę się kurczy?** Według naszego szacunku 59 powiatów kurczy się także po korekcie. 56 z nich jednocześnie
+> szybko się starzeje, a 42 z tych 56 leżą na wschodzie.
+
+Na jedno pytanie nie umiemy odpowiedzieć: czy największe korekty mają miasta uniwersyteckie. Żadna tabela nie mówi, w których
+powiatach jest uniwersytet, a zgadywać nie będziemy.
+
+## Czy wschód znów się wyludnia?
+
+Pierwsza połowa tej historii jest prawdziwa. Wschodnie Niemcy, liczone bez Berlina, straciły w 2025 roku na rzecz zachodu
+**8596 osób netto**. Destatis podaje tę samą liczbę, zaokrągloną do 8600. To trzecia strata z rzędu po sześciu latach
+niewielkich zysków.
+
+Zajrzyj do środka tej liczby. Samych obywateli Niemiec *przybyło* 3511. W 2000 roku wschód stracił 75 951 osób, z czego 68 806,
+dziewięć na dziesięć, to byli Niemcy. Tak wyglądał dawny exodus. Ten dzisiejszy jest inny. Trasy, które składają się na obecną
+stratę, to głównie cudzoziemcy jadący dalej: z Saksonii-Anhaltu do Nadrenii Północnej-Westfalii **58%**, z Turyngii **53%**,
+z Saksonii **49%**.
+
+Jedno zastrzeżenie, żeby nie zamienić jednej łatwej historii na drugą. Nadwyżka wśród Niemców maleje: +15 743 w 2021 roku,
++3511 w 2025. Jeśli spadnie poniżej zera, stary nagłówek znów stanie się prawdziwy, a ta sama tabela pokaże to jako pierwsza.
+
+Druga połowa, czyli że przedmieścia Berlina rosną dzięki przyjazdom z zagranicy, nie przechodzi tego samego testu. Wszystkie
+osiem rosnących powiatów wokół Berlina urosło o 5% do 13%, a **po odjęciu przyrostu cudzoziemców wszystkie osiem nadal rośnie,
+o 1,8% do 5,1%.** Berlin wysyła do Brandenburgii 31 071 osób, a z powrotem dostaje 18 619. To zwykła suburbanizacja.
+
+I jeszcze sprostowanie własnego błędu. Nasz pierwszy odczyt mówił, że w dziewięciu powiatach brakuje mieszkań, bo mieszkańców
+przybywa szybciej niż lokali. Po sprawdzeniu surowych danych zgadza się to w **jednym**. W pozostałych ośmiu „niedobór” to znów
+korekta po spisie: spis budynków ustawił od nowa także zasób mieszkaniowy. System trzyma to jako osobne wykrycie, *presja
+stworzona przez spis*, tuż obok tego prawdziwego.
+
+## Czy Frankfurt nad Odrą to naprawdę drugie najniebezpieczniejsze miejsce w Niemczech?
+
+Według głównej liczby tak. W tabeli powiatów BKA za 2025 rok Frankfurt nad Odrą, 57-tysięczne miasto przy polskiej granicy, ma
+14 303 zarejestrowane przypadki na 100 000 mieszkańców. Uszereguj 400 powiatów według tego wskaźnika, a będzie drugi, przed
+Berlinem.
+
+Jednak **48%** wszystkiego, co tam zarejestrowano, 3935 z 8168 przypadków, to jeden rodzaj czynu: wjazd lub pobyt w kraju bez
+dokumentów. Takie czyny rejestruje się tam, gdzie policja je *wykrywa*, a wykrywa je na granicy. W całych Niemczech to 3,8%
+zarejestrowanej przestępczości. BKA publikuje też sumę bez nich. Według niej Frankfurt nad Odrą jest na **73. miejscu**.
+
+Nie jest wyjątkiem. Freising, tuż obok monachijskiego lotniska, spada ze 119. miejsca na 324. Berchtesgadener Land z 62. na 236.
+Dahme-Spreewald, gdzie leży lotnisko Berlina, z 18. na 100. Łącznie osiem powiatów.
+
+Po korekcie pierwsza dziesiątka to wyłącznie miasta na prawach powiatu, z Bremą, Berlinem i Halle na czele. W 391 powiatach
+skorygowany wskaźnik przestępczości idzie w parze z gęstością zaludnienia i napięciami społecznymi. Miejsca w rankingu są
+nasze, obliczone z tabeli BKA. A na każdej mapie z tych danych powinno się znaleźć jedno zdanie: *te liczby mówią, gdzie
+przestępstwo zarejestrowano, a nie kto je popełnia.*
+
+## Co znaczy kreska w tabeli statystycznej?
+
+Według legendy: **nic tu nie ma**.
+
+Pięć z sześciu powiatów Saary ma kreskę w kolumnie cudzoziemców. Jeśli wierzyć tabeli dosłownie, prawie ich tam nie ma.
+
+Szósty powiat, Saarlouis, pokazuje **164 395 cudzoziemców** na 204 087 mieszkańców. To 81%. Jeśli znów wierzyć tabeli
+dosłownie, cztery na pięć osób w Saarlouis to cudzoziemcy.
+
+Jedno i drugie jest nieprawdą. Saara ma jeden urząd do spraw cudzoziemców na cały kraj związkowy i mieści się on w powiecie
+Saarlouis. Rejestr przypisuje pod ten adres wszystkich cudzoziemców w całym kraju związkowym. 164 395 to cała Saara, która ma
+nieco ponad milion mieszkańców: **16%**, a nie 81%. Kreska nie oznacza zera. Oznacza: *policzono w siedzibie urzędu.* Destatis
+wyjaśnia to w przypisie. Tabela pokazuje kreskę.
+
+To samo dotyczy powiatu Kassel, który dzieli urząd z miastem Kassel i tam jest ujęty. Spree-Neiße ma z kolei kreskę bez przypisu,
+który mówiłby, gdzie podziali się jego ludzie. Oczywistym podejrzanym jest sąsiednie Cottbus (Chociebuż). Nie udało nam się tego
+potwierdzić, więc to też mówimy.
+
+W tę samą pułapkę wpadają samochody. Trewir ma 1511 aut na 1000 mieszkańców, więcej aut niż ludzi. Trewir nie jest miastem
+kolekcjonerów. Dzieli urząd rejestracji pojazdów z otaczającym go powiatem Trier-Saarburg, dla którego w ogóle nie podano liczby
+aut. Policz oba razem, a wyjdzie 626. Wolfsburg, z wynikiem 954, to inna odmiana: floty służbowe zarejestrowane w siedzibie
+producenta.
+
+Wniosek praktyczny: **dziewięć powiatów trzeba wyłączyć ze wszystkich wskaźników na mieszkańca dotyczących cudzoziemców**,
+Trewir i Trier-Saarburg ze wskaźników dotyczących aut, a wciąż nie wiemy, czy nie ma takich więcej, ukrytych bez kreski.
+
+## Czy bilans ludności Niemiec się zgadza?
+
+Liczba ludności na koniec roku powinna być równa liczbie na początku, plus urodzenia, minus zgony, plus saldo migracji. Cztery
+opublikowane tabele, jedno równanie. Policzyliśmy je dla każdego kraju związkowego i każdego roku od 2000.
+
+Nie zgadza się w **27** przypadkach (kraj związkowy i rok), wszystkich z lat 2011 i 2022, czyli lat spisowych. Tak musi być.
+
+Poza latami spisowymi zmierzyliśmy to, co zostaje, względem urodzeń z danego roku. W **kolejnych 33** przypadkach reszta
+przekracza 5% urodzeń. Bawaria w 2024: ludność wzrosła o 72 502, a urodzenia, zgony i migracje wyjaśniają 47 688. Zostaje
+**24 814 osób**, jakby urodziło się o 21,7% więcej dzieci niż naprawdę. Saksonia w 2025: 4957 osób. Meklemburgia-Pomorze
+Przednie w 2025: 7421, tam z tabel wynika spadek o 7333, a liczba ludności się nie ruszyła. Berlin i Brema mają resztę większą
+niż 5% urodzeń w dziewięciu latach każde.
+
+Miej jednak na uwadze skalę. 24 814 osób to 0,19% Bawarii. To luka między czterema tabelami, a nie zepsuta statystyka.
+
+Na stole leżą dwa wyjaśnienia: migracje zaniżono i zostaną skorygowane albo po spisie wyczyszczono rejestry. Oficjalna liczba
+ludności rzeczywiście uwzględnia korekty rejestrów, a nie ma ich w czterech tabelach, które połączyliśmy, więc wczytane dane nie
+pozwalają rozróżnić tych dwóch możliwości. „Statystyka jest zepsuta” to mocniejsze zdanie niż wszystko, co z tych danych
+wynika. „To przez spis” jest dla 2024 roku po prostu błędne.
+
+Jest i wątek poboczny o zaufaniu. Tabele znikają. 13 września 118 tabel Destatis było na liście, ale pustych. Cztery dni później
+tylko dwie. 19 września zgasły 62 *inne* tabele. 116 z pierwszych 118 okazało się ponownym wczytywaniem, a nie wycofaniem,
+i jednym spojrzeniem nie da się tego odróżnić. Potrzebna jest historia z datami.
+
+## Czy da się ostrzec przed kryzysem na danych sprzed kilku miesięcy?
+
+Liczba upadłości firm w Szlezwiku-Holsztynie wzrosła o **28,6%**, potem o **31,8%**, a potem o **36,6%** w trzymiesięcznych
+okresach kończących się w styczniu, lutym i czerwcu 2026 roku: 291 przypadków wobec 213 rok wcześniej. Wzrost jest prawdziwy.
+Ogólnoniemiecki nagłówek zgadza się z tabelą co do cyfry: 2266 upadłości w czerwcu, wzrost o 15,8%.
+
+Potem przychodzi wyjaśnienie i rozsypuje się w dwóch miejscach.
+
+*Czy winne jest budownictwo?* W lutym tak: odpowiadało za 45% wzrostu. Do czerwca żaden sektor nie przekracza 40%, a największy,
+handel i naprawa pojazdów, ma 24%. W cztery miesiące historia się zmieniła.
+
+*Czy bezrobocie idzie za upadłościami?* Sprawdziliśmy to na ostatnim zwrocie koniunktury. W styczniu 2024 roku bezrobocie
+zaczęło rosnąć w Hamburgu, Bremie, Nadrenii-Palatynacie, Berlinie i Saksonii **jednocześnie**. Skoki upadłości przyszły tam dwa,
+trzy miesiące *później*. Pierwszy ruszył rynek pracy.
+
+A każdy z tych sygnałów jest stary, i to podwójnie. Dane za czerwiec opublikowano 11 września, dziesięć tygodni po końcu
+miesiąca. Do tego Destatis zaznacza, że sprawa trafia do statystyki dopiero przy pierwszej decyzji sądu, a ta w wielu
+przypadkach zapada około trzech miesięcy po złożeniu wniosku. „Czerwcowa” upadłość to zwykle wniosek z marca, o którym czytamy
+we wrześniu. Ostrzeżenie zbudowane na takich danych to wypowiedź o wiośnie.
+
+## Jak to wszystko wyłapaliśmy?
+
+Pracę wykonują cztery pomysły i żaden z nich nie jest dashboardem.
+
+**Kontrole, które oceniają, a nie tagi.** Siedem kontroli czyta rekordy i samo oblicza każde wykrycie: efekt spisu dla każdego
+powiatu, kreskę, która nie jest zerem, skok w miesiącu, w którym zaczyna się seria. Zmień liczbę w danych, a wykrycie zmieni się
+razem z nią. Niczego nie wpisuje się ręcznie.
+
+**Glosariusz, który nadaje znaczenie każdemu wykryciu.** „Efekt spisu”, „policzono w siedzibie” i „presja stworzona przez spis” są
+zdefiniowane raz, prostym językiem (w obszarze roboczym po angielsku), a każdy rodzaj wykrycia jest przypisany do pojęcia, które
+oznacza. Te powiązania wykraczają poza etykiety: kierunek zmian w powiecie odczytuje się z *wartości* wykrycia, wzmianka
+o Saksonii oznacza *wschodnie Niemcy*, a kreskę w komórce tabeli odczytuje się przez definicję, która wyjaśnia, dlaczego nie
+zawsze jest zerem.
+
+**Nazwane obiekty, a nie ciągi znaków.** 416 krajów związkowych i powiatów, 23 tabele i kilku wydawców to encje. Strona Kolonii
+zbiera jej profil, dane o przestępczości i notatki, które o niej wspominają, z czterech różnych źródeł, i pokazuje, z których
+tabel pochodzą jej liczby.
+
+**Pytania, które podążają za znaczeniem.** *Które liczby policzono w niewłaściwym miejscu?* definiuje jedno pojęcie, a wynikiem jest
+19 wykryć z czterech różnych kontroli. Nikt nie pisał do tego wyszukiwania.
+
+Do tego każda historia stała się sprawą z konkurencyjnymi wyjaśnieniami, dowodami za i przeciw oraz werdyktem, który może się
+zmienić. Sześć spraw, 32 hipotezy. Część jest potwierdzona, wiele obalonych, a kilka pozostaje otwartych, bo na tyle naprawdę
+pozwalają dane.
+
+## Trzy pytania, które wyłapałyby całą szóstkę
+
+*Od kiedy?* Czy w tym okresie jest korekta, nowa definicja albo opóźnienie publikacji? To przypadek Kolonii i upadłości
+zgłoszonej w marcu.
+
+*Gdzie policzono?* W miejscu zamieszkania czy w urzędzie? To przypadek Saary, Trewiru i wskaźnika przestępczości w mieście przy
+granicy.
+
+*Kto jest w tej sumie?* To przypadek wschodu, gdzie suma i liczba obywateli Niemiec wskazują przeciwne kierunki, oraz Bawarii,
+gdzie suma zawiera kolumnę, której tabele nie pokazują.
+
+## Czego nie możemy powiedzieć
+
+Efekt spisu to szacunek, a nie pomiar, i dla jedynego miasta, w którym możemy go sprawdzić, jest zawyżony. Odjęcie korekty
+porównuje oba lata na starej podstawie. Rejestry rozjeżdżały się przez dekadę, więc część nadwyżki była zapewne już w liczbach
+z 2015 roku, a żadna tabela nie mówi, jak duża. Kierunek jest pewny, ostatnia cyfra nie. Zarejestrowana przestępczość liczy to,
+co odnotuje policja, i zależy od zgłoszeń oraz od aktywności policji. Skorygowany ranking jest lepszy, ale nie neutralny.
+Korelację między przestępczością a udziałem cudzoziemców opisujemy i nigdy nie robimy z niej przyczyny. A pytanie, którego dane
+nie rozstrzygają, jak to o miasta uniwersyteckie, pozostaje otwarte, zamiast dostać zgadywaną odpowiedź.
+
+## Sprawdź samodzielnie
+
+Obszar roboczy ze wszystkimi opisanymi tu źródłami, kontrolami, pojęciami, stałymi pytaniami i sprawami udostępniamy na życzenie. Napisz na **[contact@classifyre.com](mailto:contact@classifyre.com)**, a damy ci dostęp.
+
+Trzyminutowa wycieczka na początek:
+
+1. Otwórz sprawę **Are Germany's big cities really shrinking?** (czy duże niemieckie miasta naprawdę się kurczą?) i kliknij pierwszą hipotezę. Zobacz, jak podświetlają się Kolonia, Trewir i Halle.
+2. Otwórz encję **Köln** i sprawdź, gdzie jest wymieniona.
+3. Otwórz sprawę **Whose people and cars are counted in the wrong place?** (czyich ludzi i czyje auta policzono w złym miejscu?)
+   i znajdź na tablicy Saarlouis. To powiat, który dźwiga cały kraj związkowy.
+
+## Źródła
+
+Oficjalne liczby i miejsca, w których możesz je sprawdzić:
+
+- Spis 2022, 82,7 miliona i około 1,4 miliona osób mniej: [komunikat prasowy Destatis](https://www.destatis.de/EN/Press/Census2022_press_releases/PM_census2022_44.html) i [przeliczenie szeregów danych o ludności](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Bevoelkerungsstand/aktuell-neuberechnung.html).
+- Kolonia, 1 017 355 mieszkańców i około 63 800 mniej: [pytania i odpowiedzi miasta o spisie](https://www.stadt-koeln.de/politik-und-verwaltung/statistik/fragen-antworten-zum-zensus-2022), [skarga na jego wynik](https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/klage-gegen-zensus) i [dane z miejskiego rejestru za 2025 rok](https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-einwohner-und-haushalte/ksn_3_2026_bev%C3%B6lkerung_in_k%C3%B6ln_2025.pdf).
+- Dlaczego rejestru cudzoziemców nie skorygowano: [Destatis, różnice między oboma źródłami](https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Methods/differences-between-the-data-on-the-foreign-population.html).
+- Wschód i zachód, −8600 w 2025 roku: [Destatis, migracje między wschodem a zachodem](https://www.destatis.de/DE/Themen/Querschnitt/Demografischer-Wandel/Aspekte/demografie-wanderungen.html); podział według obywatelstwa jest w [tabeli GENESIS 12711-0022](https://genesis.destatis.de/datenbank/online/statistic/12711/table/12711-0022).
+- Przestępczość: tabela powiatów BKA z Polizeiliche Kriminalstatistik 2025 oraz [raport policji Brandenburgii za 2025 rok](https://polizei.brandenburg.de/pressemeldung/erneut-weniger-straftaten-in-brandenburg/5700657), którego 15 384 naruszenia prawa pobytowego odpowiadają 15 368 w naszych wierszach powiatów.
+- Jeden urząd do spraw cudzoziemców w Saarze i wspólny urząd w Kassel: [Destatis, ludność cudzoziemska według spisu i rejestru](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-kreise-pdf.pdf?__blob=publicationFile), przypisy 1 i 2; suma 164 395 dla kraju związkowego jest w tabeli [ludność cudzoziemska według krajów związkowych](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-bundeslaender.html).
+- Wspólny urząd rejestracji pojazdów Trewiru i Trier-Saarburg: [Stadt Trier](https://www.trier.de/service/dienstleistungen-a-z/15763.Aemter-und-Dienststellen.html?detID=1105).
+- Upadłości, 2266 w czerwcu 2026 roku i uwaga o trzech miesiącach: [Destatis](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Gewerbemeldungen-Insolvenzen/_inhalt.html) i [komunikat prasowy 325](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_325_52411.html).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  heading="Więcej akt spraw"
+  locale="pl"
+/>

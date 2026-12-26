@@ -1,0 +1,221 @@
+{
+  "crumb": "Sécurité",
+  "pageName": "Comment Classifyre protège vos données, et ce qu’il ne fait pas",
+  "pageDescription": "Où tourne un Classifyre auto-hébergé, ce qu’il stocke, qui voit quoi, ce qu’il journalise, comment un accès prend fin et ce qu’il ne fait pas.",
+  "hero": {
+    "title": "Comment Classifyre protège vos données, et ce qu’il ne fait pas.",
+    "lede": "Pour les RSSI, les DPO et toutes les personnes qui doivent vérifier. En mots simples, limites comprises.",
+    "policy": "Lire SECURITY.md",
+    "report": "Signaler une faille",
+    "label": "Regarder dans le coffre",
+    "sceneLabel": "Un coffre-fort en acier : où il se trouve, ce qu’il contient, ce qu’une carte donne à voir à son propriétaire, ce qu’il note, et ce que devient la carte d’une personne qui est partie.",
+    "safe": {
+      "place": "Vos propres serveurs",
+      "stored": {
+        "0": "Détections",
+        "1": "Résultats, 24 heures",
+        "2": "Identifiants, chiffrés"
+      },
+      "outside": "Vos tables",
+      "column": "IBAN",
+      "cards": {
+        "0": {
+          "who": "Analyste"
+        },
+        "1": {
+          "who": "Propriétaire",
+          "sees": "FR76 3000 6000"
+        }
+      },
+      "log": {
+        "0": {
+          "0": "Anna",
+          "1": "Commandes",
+          "2": "Power BI"
+        },
+        "1": {
+          "0": "Tom",
+          "1": "Paie",
+          "2": "Export"
+        },
+        "2": {
+          "0": "Lena",
+          "1": "Tickets",
+          "2": "IA, MCP"
+        }
+      },
+      "left": {
+        "who": "Max",
+        "stamp": "Parti",
+        "sees": "Aucun accès"
+      }
+    },
+    "steps": {
+      "0": {
+        "name": "Lieu",
+        "say": "Sur vos propres serveurs, avec Docker, Kubernetes ou OpenShift. Il n’y a pas de cloud Classifyre, et chaque ligne de code est ouverte à vos auditeurs.",
+        "link": "Guide de déploiement"
+      },
+      "1": {
+        "name": "Contenu",
+        "say": "Vos tables restent où elles sont. Classifyre conserve ce qu’un scan a trouvé, parfois les valeurs elles-mêmes, et les résultats des requêtes pendant 24 heures.",
+        "link": "Comment fonctionnent les requêtes"
+      },
+      "2": {
+        "name": "Accès",
+        "say": "La même requête, deux personnes : l’analyste reçoit le masque, le propriétaire de la table l’original.",
+        "link": "Accès et rôles"
+      },
+      "3": {
+        "name": "Journal",
+        "say": "Chaque table lue en SQL : par qui, laquelle, avec quel outil. Consulter le catalogue ne laisse pas de trace.",
+        "link": "Le journal des lectures"
+      },
+      "4": {
+        "name": "Départ",
+        "say": "Désactivez le compte dans le serveur d’identité : les connexions ouvertes s’arrêtent en moins d’une minute.",
+        "link": "Guide des départs"
+      }
+    }
+  },
+  "rules": {
+    "title": "Six règles que personne ne contourne.",
+    "lede": "Elles valent dans l’application, dans Power BI et Excel, dans les exports et pour l’IA.",
+    "items": {
+      "0": {
+        "title": "Vos groupes décident",
+        "body": "Entra ID, Active Directory, Okta, Keycloak, OIDC ou SAML. L’accès se donne à des groupes, pour un espace de travail, une source ou une seule table. L’accès aux valeurs non masquées peut avoir une date de fin."
+      },
+      "1": {
+        "title": "Masqué dans la requête",
+        "body": "Les colonnes personnelles et sensibles sont masquées par défaut, les secrets sont cachés. Le masque agit déjà dans WHERE, JOIN et GROUP BY : personne ne peut deviner une valeur à coups de filtres. Il existe cinq masques, de **** au hachage qui permet encore les jointures."
+      },
+      "2": {
+        "title": "Pas de règle, pas de lignes",
+        "body": "Dans une requête, les filtres de lignes passent avant tout le reste. Si l’un d’eux ne peut pas s’appliquer, la requête est refusée. Lire des fichiers ou des adresses directement en SQL est bloqué."
+      },
+      "3": {
+        "title": "Restreint, c’est restreint",
+        "body": "Une colonne « Restreint » reste cachée même aux personnes qui peuvent lire les données non masquées. Seuls les propriétaires et les data stewards de la table ou de sa source la voient."
+      },
+      "4": {
+        "title": "Un produit de données n’en montre jamais plus",
+        "body": "Il reprend les masques, les filtres et les blocages des tables dont il est fait. Personne ne peut les assouplir, pas même un admin du tenant. Le propriétaire d’une table peut bloquer les lectures à tout moment."
+      },
+      "5": {
+        "title": "L’IA lit au nom d’une personne",
+        "body": "Claude, ChatGPT ou Copilot lisent via MCP avec le token d’une personne connectée, et n’en voient jamais plus qu’elle. Les agents qui tournent de façon autonome ne lisent pas les lignes des tables."
+      }
+    }
+  },
+  "leaving": {
+    "title": "Quand quelqu’un s’en va.",
+    "lede": "Tout dépend de l’endroit où vous retirez la personne. Les deux délais sont exacts, et aucun ne suppose qu’elle se reconnecte.",
+    "ways": {
+      "0": {
+        "time": "1 minute",
+        "action": "Désactivée dans le serveur d’identité",
+        "effect": "Les connexions Power BI, Excel, ODBC et IA de cette personne s’arrêtent. C’est la voie à suivre en cas d’urgence."
+      },
+      "1": {
+        "time": "30 jours",
+        "action": "Retirée seulement de l’annuaire de l’entreprise",
+        "effect": "Les connexions ouvertes continuent d’abord. Elles s’arrêtent au plus tard 30 jours après la dernière connexion via l’annuaire. Vous pouvez fixer un délai plus court."
+      }
+    },
+    "link": "Gérer un départ pas à pas"
+  },
+  "limits": {
+    "title": "Ce qu’il ne fait pas.",
+    "lede": "Mieux vaut le lire ici que le découvrir plus tard.",
+    "items": {
+      "0": {
+        "title": "Pas encore de certifications",
+        "body": "Classifyre n’a ni rapport SOC 2 ni certificat ISO 27001. Vous pouvez vérifier vous-même le code et les images, et l’exploiter dans votre propre environnement certifié."
+      },
+      "1": {
+        "title": "Il ne bloque pas les accès directs",
+        "body": "Les règles valent pour tout ce qui passe par Classifyre. Une personne qui possède un identifiant pour la base de données, le stockage ou Salesforce voit ce que cet identifiant autorise. Retirez ces identifiants."
+      },
+      "2": {
+        "title": "Les propriétaires voient les originaux",
+        "body": "Par défaut, les admins de l’espace de travail ne voient pas les valeurs non masquées. Les propriétaires et les data stewards d’une table, si, colonnes « Restreint » comprises."
+      },
+      "3": {
+        "title": "Tout n’est pas journalisé",
+        "body": "Les lectures de lignes en SQL le sont, ainsi que les modifications faites par les admins. Ouvrir une page du catalogue ne l’est pas."
+      },
+      "4": {
+        "title": "Une nouvelle table n’a pas encore de détections",
+        "body": "Jusqu’à son premier scan, seuls valent les masques posés à la main. Ceux qui découlent des détections arrivent avec le scan."
+      },
+      "5": {
+        "title": "Une IA externe reçoit ce que vous lui envoyez",
+        "body": "La détection fonctionne sans elle, sur vos propres processeurs. Si vous connectez un fournisseur d’IA externe, les données qui lui sont envoyées quittent votre environnement.",
+        "link": "Paramètres du fournisseur d’IA"
+      },
+      "6": {
+        "title": "Vos serveurs restent votre affaire",
+        "body": "Les hôtes, le réseau, les certificats, Kubernetes et la base de données de Classifyre doivent être sécurisés par votre équipe."
+      }
+    }
+  },
+  "check": {
+    "title": "Ne nous croyez pas. Vérifiez.",
+    "lede": "Chaque version peut être vérifiée avant l’installation.",
+    "items": {
+      "0": {
+        "title": "Signé",
+        "body": "Nos images et le chart Helm sont signés avec Cosign. Une commande suffit pour voir que personne ne les a remplacés."
+      },
+      "1": {
+        "title": "Inventorié",
+        "body": "Chaque version est accompagnée de la liste de tous les paquets de chaque image, sous forme de fichier SPDX pour votre scanner."
+      },
+      "2": {
+        "title": "Surveillé",
+        "body": "Chaque nuit, la dernière version est confrontée aux vulnérabilités nouvellement publiées.",
+        "link": "Vérifier une version"
+      }
+    }
+  },
+  "tell": {
+    "title": "Vous avez trouvé une faille ? Dites-le-nous d’abord.",
+    "body": "N’ouvrez pas d’issue publique. Écrivez-nous avec « Security » dans l’objet, ou signalez la faille en privé sur GitHub. Nous visons une confirmation sous 2 jours ouvrés, et convenons avec vous de la date de publication.",
+    "mail": "Nous écrire",
+    "github": "Signaler sur GitHub",
+    "policy": "Versions prises en charge et politique complète : SECURITY.md"
+  },
+  "talk": {
+    "title": "Des questions issues de votre audit de sécurité ?",
+    "cta": "Demander aux développeurs",
+    "privacy": "Politique de confidentialité de ce site"
+  },
+  "faqTitle": "Les questions des audits de sécurité.",
+  "faq": {
+    "0": {
+      "q": "Classifyre stocke-t-il des données clients ?",
+      "a": "Oui, sur votre propre infrastructure. Classifyre lit les tables sur place, sans les copier en entier, mais il enregistre dans la base de données et le stockage de votre déploiement les détections des scans, qui peuvent contenir les valeurs trouvées par un détecteur, ainsi que les résultats des requêtes, qui expirent au bout de 24 heures."
+    },
+    "1": {
+      "q": "En combien de temps l’accès est-il révoqué quand quelqu’un quitte l’entreprise ?",
+      "a": "Désactiver le compte dans le serveur d’identité arrête les connexions SQL et les tokens MCP en moins d’une minute. Le retirer seulement de l’annuaire de l’entreprise ne met pas fin tout de suite aux connexions SQL actives : elles s’arrêtent au plus tard 30 jours (délai réglable) après la dernière connexion de la personne via l’annuaire, même si elle ne se reconnecte jamais."
+    },
+    "2": {
+      "q": "Classifyre est-il certifié SOC 2 ou ISO 27001 ?",
+      "a": "Non. Classifyre n’a pas à ce jour de certification SOC 2 ou ISO 27001. C’est un logiciel open source auto-hébergé, sous Apache-2.0, jamais un SaaS multi-tenant : votre équipe sécurité peut examiner tout le code source et l’exploiter dans votre propre environnement certifié."
+    },
+    "3": {
+      "q": "Chaque lecture figure-t-elle au journal d’audit ?",
+      "a": "Non. Les lignes de table lues en SQL y figurent : requêtes, exports, connexions SQL comme Power BI et Excel, produits de données et lectures via MCP, ainsi que les modifications faites par les admins des espaces de travail et du tenant. La consultation de métadonnées n’est pas inscrite au journal des lectures."
+    },
+    "4": {
+      "q": "Peut-on vérifier qu’une image vient bien de vous ?",
+      "a": "Oui. Les images de conteneur et le chart Helm sont signés avec Cosign, et chaque version est accompagnée de la liste des paquets de chaque image, en fichier SPDX. La documentation donne les commandes pour vérifier les deux. Les images de Keycloak et de PostgreSQL viennent de leurs propres projets et ne sont pas couvertes par notre signature."
+    },
+    "5": {
+      "q": "Comment signaler une faille de sécurité ?",
+      "a": "Écrivez à contact@classifyre.com avec « Security » dans l’objet, ou signalez-la en privé sur GitHub plutôt que d’ouvrir une issue publique. Le fichier SECURITY.md du dépôt indique les versions prises en charge, le délai de réponse visé de 2 jours ouvrés et la façon dont la divulgation est coordonnée."
+    }
+  }
+}

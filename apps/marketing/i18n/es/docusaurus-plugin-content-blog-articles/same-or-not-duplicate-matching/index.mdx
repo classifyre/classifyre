@@ -1,0 +1,225 @@
+---
+slug: /same-or-not-duplicate-matching
+title: "¿Es lo mismo o no? Cómo sopesa la evidencia la detección de duplicados"
+description: La detección de duplicados, explicada con palabras sencillas. Cómo se comparan dos documentos valor a valor, qué es un peso y cómo se calcula la puntuación, qué deciden los dos umbrales, cómo quitar el ruido cambiando una sola cosa cada vez y qué hacer con una coincidencia que resulta importante, con la unidad compartida de una empresa inventada.
+date: 2026-10-23T00:00:00.000Z
+tags:
+  - duplicados
+  - coincidencias
+  - pesos
+  - calidad-de-datos
+  - investigaciones
+  - conceptos
+image: /blog/assets/images/same-or-not-duplicate-matching.jpg
+keywords:
+  - cómo funciona la detección de duplicados
+  - coincidencia ponderada de registros
+  - puntuación de coincidencia
+  - detección automática de duplicados
+  - umbral de coincidencia
+  - resolución de entidades
+  - facturas de proveedor duplicadas
+  - detectar texto repetitivo en documentos
+  - deduplicación de datos
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Valores, pesos y dos umbrales con palabras sencillas, el ruido eliminado en un espacio de trabajo real y dos facturas de proveedor que se pagan en la misma cuenta."
+  twitterDescription: "Qué es un peso, qué deciden los dos umbrales y cómo pasa una coincidencia importante de una puntuación a un caso."
+  tags: ["duplicados", "coincidencias", "pesos", "calidad de datos"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/same-or-not-duplicate-matching.jpg"
+  eyebrow="Conceptos"
+  title="¿Es lo mismo o no? Cómo sopesa la evidencia la detección de duplicados"
+  description="Cómo se comparan dos documentos, qué es un peso, qué deciden los dos umbrales y qué hacer con una coincidencia que importa."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="¿Es lo mismo o no? Cómo sopesa la evidencia la detección de duplicados"
+  description="La detección de duplicados, explicada con palabras sencillas. Cómo se comparan dos documentos valor a valor, qué es un peso y cómo se calcula la puntuación, qué deciden los dos umbrales, cómo quitar el ruido cambiando una sola cosa cada vez y qué hacer con una coincidencia que resulta importante, con la unidad compartida de una empresa inventada."
+  path="/es/blog/articles/same-or-not-duplicate-matching"
+  datePublished="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  about={[
+    "Detección de duplicados",
+    "Coincidencia ponderada",
+    "Umbrales de coincidencia",
+    "Texto repetitivo",
+    "Calidad de datos",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="¿Es lo mismo o no? Cómo sopesa la evidencia la detección de duplicados"
+  path="/es/blog/articles/same-or-not-duplicate-matching/"
+  tags={["duplicados", "coincidencias", "pesos", "calidad-de-datos", "conceptos"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/YAx7i_Yr63w"
+  title="Same or not? How duplicate matching weighs the evidence"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Dos facturas por el mismo trabajo. Dos deshumidificadores, un ventilador de secado, nueve días. Una de 612,00 £ y otra de 598,50 £, con un día de diferencia. Arriba, nombres distintos: Wexcombe Drying Hire Ltd y Wexcomb Dry Hire Ltd. Abajo, la misma cuenta bancaria.
+
+![Dos facturas sobre una mesa negra, con los nombres del proveedor y las líneas de la cuenta bancaria repasados en verde lima, las etiquetas «two names» y «one bank account» y un sello: «same or not?»](/blog/assets/images/two-invoices-one-bank-account.webp)
+
+¿Un proveedor que factura dos veces o dos proveedores? Antes de que nadie pueda preguntarlo, algo tiene que darse cuenta de que estas dos facturas van juntas. Este artículo trata de cómo decide una máquina que dos documentos son lo mismo, cómo se ajusta y qué hacer cuando acierta.
+
+<Alert>
+  <AlertTitle>Qué es inventado y qué es real</AlertTitle>
+  <AlertDescription>
+    La empresa, Hollowmere Restoration, sus clientes, sus proveedores, las personas que trabajan en ellos, las cuentas bancarias y los teléfonos son inventados. La detección de coincidencias y todas las cifras que se citan son reales: son las respuestas del propio espacio de trabajo el 23 de octubre de 2026. Las imágenes son de un cortometraje que hicimos para acompañar este artículo; los recuadros y las etiquetas en verde lima de las pantallas son nuestros.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Actualizado en diciembre de 2026</AlertTitle>
+  <AlertDescription>
+    Cuando se escribió esto, las coincidencias dudosas esperaban en una cola de revisión. Esa cola ya no existe: Classifyre busca duplicados por su cuenta después de cada escaneo y decide la puntuación. Lo que compara, los pesos y la puntuación son los mismos. Lo estricto que es se define en Configuración → Duplicados (Settings → Duplicates). El vídeo y algunas imágenes muestran todavía las pantallas anteriores.
+  </AlertDescription>
+</Alert>
+
+## Qué compara una máquina
+
+Una máquina no lee las dos facturas como tú. Los detectores extraen los valores que contienen: nombres, fechas, teléfonos, cuentas bancarias. Después se comparan las dos listas.
+
+Un valor que está en los dos documentos es un hilo que los une. Un valor que solo está en uno es un cabo suelto. Antes de comparar, los valores se normalizan (minúsculas, espacios repetidos reducidos a uno, teléfonos solo con sus cifras), así que `020 7946 0588` y `02079460588` son el mismo valor. «Orrin Fairweather» y «Oren Fairwether», no: se escriben distinto y son valores distintos.
+
+![Los valores extraídos de ambas facturas en dos columnas, con hilos en verde lima entre el teléfono, la cuenta bancaria y los nueve días, y cabos sueltos en el resto](/blog/assets/images/values-threads-and-loose-ends.webp)
+
+## Los pesos, con palabras sencillas
+
+No todos los hilos valen lo mismo. Que dos cartas digan «nueve días» no te dice nada. Que dos facturas se paguen en la misma cuenta te dice mucho. Por eso cada tipo de valor tiene un peso. Estos son los que vienen por defecto, y todos se pueden cambiar:
+
+| Compartir… | pesa |
+| --- | --- |
+| fecha, lugar, organización y todo lo que no está en la lista | 1 |
+| nombre | 2 |
+| dirección | 3 |
+| número de teléfono | 4 |
+| dirección de correo | 5 |
+| cuenta bancaria (IBAN), número de tarjeta, pasaporte | 6 |
+
+La puntuación es la parte de todo ese peso, sumando ambos lados, que ha encontrado pareja. Para las dos facturas, con los pesos por defecto:
+
+| Tipo | Peso | Valores (una + otra) | En juego | Con pareja |
+| --- | --- | --- | --- | --- |
+| Cuenta bancaria | 6 | 1 + 1 | 12 | 12 |
+| Teléfono | 4 | 1 + 1 | 8 | 8 |
+| Fechas | 1 | 3 + 3 | 6 | 2 |
+| Nombres | 2 | 2 + 1 | 6 | 0 |
+| Empresas | 1 | 1 + 2 | 3 | 0 |
+| **Total** | | | **35** | **22** |
+
+22 ÷ 35 = **0,63**. Los nombres de personas y de empresas restan puntuación: estaban en juego y no han encontrado pareja.
+
+![El ejemplo resuelto en papel: una balanza, la escala de pesos y la tabla que termina en 22 dividido entre 35 igual a 0,63, con el sello «how much of the evidence agrees»](/blog/assets/images/match-weight-worked-example.webp)
+
+Así que la puntuación no dice cuánto se parecen dos archivos a simple vista. Dice qué parte de su evidencia concuerda. Por eso un registro corto con dos valores iguales puede superar a un informe largo que comparte veinte de cuatrocientos: es más probable, de verdad, que el registro corto sea lo mismo.
+
+## El segundo motor: el texto repetido
+
+Los valores detectan un número de cuenta, pero se les escapa un párrafo escrito dos veces. Para eso hay un segundo motor que convierte el texto en listas de números que lo sitúan según su significado; lo explica [nuestro artículo sobre los vectores](/es/blog/articles/search-by-meaning/) (y [el vídeo](https://www.youtube.com/watch?v=25SHwzepPKE)).
+
+Aquí tiene una sola tarea: localizar el mismo pasaje en más de un documento. Puede ser una carta que alguien ha copiado, o bien un membrete, un pie de página o una plantilla. Lo segundo es decorado, no evidencia, y si tus archivos están llenos de eso, puedes desactivar este motor.
+
+## Dos líneas
+
+Dos líneas deciden qué pasa con una puntuación:
+
+| Por debajo de la línea inferior | Entre las dos líneas | Por encima de la línea superior |
+| --- | --- | --- |
+| Se descarta | Relacionados: se muestran como documentos que comparten valores | Un duplicado: se tratan como lo mismo |
+
+Por defecto, las líneas están en 0,30 y 0,60. Las dos facturas, con 0,63, quedan justo por encima de la superior: son lo mismo. En la configuración eliges **Estricto**, **Equilibrado** o **Flexible** (Strict, Balanced o Loose) en lugar de números; los números están en el apartado avanzado.
+
+## Quitar el ruido, un cambio cada vez
+
+La unidad compartida de la empresa tenía en Classifyre 146 pares de coincidencias después del escaneo, 100 de ellos por encima de la línea superior. Muchos eran ruido: 38 pares de facturas de la propia empresa, a seis clientes distintos.
+
+**1. Los valores propios de la empresa.** Uno de esos pares tenía 0,86. Clientes distintos, trabajos distintos; lo que compartían era la cuenta bancaria de la propia empresa, su teléfono, su dirección y sus condiciones de pago, cada cosa en ocho o nueve documentos. Esos mismos cuatro valores habían creado otros 25 pares. Al añadirlos en **Ignorar estos** (Ignore these), en la configuración, desaparecen ellos y nada más: la cuenta de la propia empresa deja de coincidir, y la de un proveedor en dos facturas sigue coincidiendo.
+
+**2. El pie de página.** Tras recalcular, los valores habían desaparecido y lo que quedaba era el propio pie de las facturas: el motor de texto repetido había encontrado el mismo pasaje en ocho. Un motor dice qué ha coincidido; el otro dice que era decorado. En una unidad como esta, **Texto repetido** (Repeated text) se puede desactivar.
+
+**3. Los pesos.** Probamos a poner las fechas a cero. Siete pares que no compartían más que el nombre de un lugar saltaron a un 1,00 perfecto. Cero no significa «ignora una fecha cuando no concuerda». Significa que la fecha no está, y con ella se va la evidencia en contra:
+
+| Un nombre de lugar en común, tres fechas en cada lado, ninguna en común | Puntuación |
+| --- | --- |
+| Fechas en 1 | 2 ÷ 8 = 0,25 |
+| Fechas en 0 | 2 ÷ 2 = 1,00 |
+
+Las fechas volvieron a 1. A cambio, los nombres pasaron de 2 a 1: una firma pone el mismo nombre en todas las cartas. Los pares que coincidían solo por un nombre pasaron de 23, con una media de 0,65, a 21, con 0,58.
+
+![La pantalla de ajuste con las fechas en 0 y un panel que calcula un par paso a paso: 0,25 con las fechas en 1 y 1,00 con las fechas en 0](/blog/assets/images/dates-at-zero-worked-example.webp)
+
+**4. Las líneas.** Relacionados desde 0,40, duplicados desde 0,85, y guardado. Ya no se conserva nada por debajo de 0,40. Las dos facturas del principio, ahora con 0,71, dejan de archivarse como una sola cosa: son dos documentos que comparten una cuenta bancaria, y eso es precisamente lo interesante.
+
+| | Pares de coincidencias | Duplicados |
+| --- | --- | --- |
+| Después del escaneo, líneas por defecto | 146 | 100 |
+| Después de los cuatro pasos | 141 | 36 |
+
+## Cómo se lee un par
+
+El par del proveedor, ya ajustado, leído de arriba abajo:
+
+- **Peso de la coincidencia** (Match weight), 0,71: la parte de la evidencia ponderada que ha coincidido.
+- **Verde y rojo**: los valores en verde están en los dos lados; los que están en rojo, solo en uno.
+- **Por qué esa puntuación** (Why it scored): una barra por cada tipo de valor. Las barras suman la cifra de arriba; no hay nada escondido en una mezcla. La sostienen la cuenta bancaria (+0,39) y el teléfono (+0,26); los nombres la bajan.
+- **Documentos vinculados** (Linked documents): una solicitud de alta de proveedor coincide con las dos, con 0,77 y 0,67.
+- **Los valores de esta coincidencia** (The values behind this match): cada tipo, su peso, lo que ha aportado y los valores compartidos.
+
+![Por qué ha obtenido 0,71: lo sostienen las barras de la cuenta bancaria y del teléfono, y lo bajan los nombres y las empresas; al lado, la solicitud de alta de proveedor, vinculada a las dos facturas](/blog/assets/images/classifyre-why-it-scored.webp)
+
+¿Dónde más aparece la cuenta bancaria? Un hallazgo indica **dónde más** se ha **encontrado** su valor: aquí, en cuatro documentos. Uno es la lista de proveedores aprobados, donde pertenece al proveedor S-007, Wexcombe Drying Hire Ltd, desde el 2 de noviembre de 2022. Es decir, al proveedor «nuevo» se le paga en la cuenta de uno antiguo, y los dos han facturado las mismas máquinas, los mismos nueve días y el mismo trabajo.
+
+![Dónde más aparece este valor: la cuenta bancaria en cuatro documentos, entre ellos la lista de proveedores aprobados](/blog/assets/images/classifyre-where-else-supplier-list.webp)
+
+## Adónde va la coincidencia
+
+Abre una de las facturas: en sus conexiones aparecen la otra y la solicitud de alta de proveedor, y cada línea dice qué comparten. Desde ahí se llevan a un caso. Este reunió 3 documentos y sus 23 hallazgos. Con los pares que están por encima de la línea superior, el caso busca por su cuenta: te propone las copias de su evidencia.
+
+Para seguir vigilando, guarda la cuenta bancaria y el número de teléfono como un seguimiento (inquiry). Aquel día tenía ocho coincidencias (los dos valores en cada uno de los cuatro documentos). La próxima factura que los lleve aparecerá ahí.
+
+![Un seguimiento: hallazgos cuyo valor es la cuenta bancaria o el número de teléfono, ocho coincidencias](/blog/assets/images/classifyre-inquiry-watches-values.webp)
+
+## Lo que esto no hace
+
+- **No fusiona ni elimina nada.** Te enseña que hay dos; tus archivos se quedan como están.
+- **No puede decirte por qué hay dos fichas de proveedor**: un error, un cambio de nombre u otra cosa. Para eso está el caso.
+- **Pesa lo que le dices que pese.** Los pesos los pones tú; los que vienen por defecto son un punto de partida, no una respuesta sobre tus datos.
+
+## Dos costumbres
+
+Lee los valores compartidos antes que la puntuación. Y cambia una sola cosa cada vez, y luego mira.
+
+Cómo funciona y qué puedes configurar está en la documentación: [docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/same-or-not-duplicate-matching"
+  heading="Más del blog"
+/>

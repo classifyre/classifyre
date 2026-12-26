@@ -1,0 +1,188 @@
+{
+  "pages": {
+    "home": {
+      "title": "Classifyre – data governance med digital suveränitet",
+      "description": "Data governance med öppen källkod på egna servrar: hitta personuppgifter i databaser och filer, maskera dem i SQL, Power BI, Excel och AI-agenter via MCP.",
+      "keywords": {
+        "0": "data governance digital suveränitet",
+        "1": "plattform för dataprodukter öppen källkod",
+        "2": "dataprodukter data governance",
+        "3": "Bitol ODPS v1.1",
+        "4": "ODCS v3.2 datakontrakt",
+        "5": "behörighetsstyrning data governance",
+        "6": "data governance på egna servrar",
+        "7": "säkerhet på radnivå",
+        "8": "dynamisk datamaskering"
+      },
+      "howTo": "Så blir en tabell en dataprodukt"
+    },
+    "privacy": {
+      "title": "Integritets- och cookiepolicy | Classifyre",
+      "description": "Så hanterar Classifyres webbplatser dina data: vad analyscookies gör, den rättsliga grunden, hur du återkallar ditt samtycke och varför Classifyre på egna servrar inte skickar något alls till oss."
+    },
+    "imprint": {
+      "title": "Juridisk information | Classifyre",
+      "description": "Juridisk information om Classifyres webbplatser: ägare och verksamhet enligt 25 § i den österrikiska medielagen."
+    },
+    "blog": {
+      "title": "Blogg och livedemo | Classifyre",
+      "description": "Praktiska guider om data governance på egna servrar, åtkomststyrning, maskering och dataprodukter, plus tolv arbetsytor i livedemon."
+    },
+    "security": {
+      "title": "Säkerhet: så skyddar Classifyre dina data | Classifyre",
+      "description": "Så skyddar Classifyre på egna servrar dina data, vad som lagras i din infrastruktur, hur maskering, radfilter, avslutade konton och loggning av SQL-läsningar fungerar och vad Classifyre inte gör."
+    },
+    "get": {
+      "title": "Installera på egna servrar | Classifyre",
+      "description": "Kör Classifyre gratis: en Docker-image med databas, gränssnitt och skanningsworkers, eller Helm-chart på Kubernetes och OpenShift. Krav, startkommando, första stegen och uppgradering."
+    },
+    "sources": {
+      "title": "Källor som stöds | Classifyre",
+      "description": "Alla system Classifyre fungerar med: 42 konnektorer för databaser, datalager och lakehouse, strömmande data, objektlagring, samarbetsverktyg, analys och publikt innehåll. Varje konnektor länkar till sin konfigurationsreferens."
+    },
+    "support": {
+      "title": "Support och kontakt: Classifyre för ditt företag",
+      "description": "Få Classifyre att passa ditt företag: fråga om dina system, inloggning, regler och servrar och prata direkt med dem som bygger det."
+    },
+    "releaseNotes": {
+      "title": "Versionsnyheter | Classifyre",
+      "description": "Det här har ändrats i varje version av Classifyre: nya funktioner, ändringar, rättningar och säkerhetsuppdateringar, direkt från ändringsloggen i kodförrådet."
+    },
+    "about": {
+      "title": "Om Classifyre – data governance med digital suveränitet",
+      "description": "Classifyre är en plattform för data governance med digital suveränitet, utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen."
+    },
+    "cases": {
+      "title": "Livedemo och praktikfall – 12 arbetsytor för governance",
+      "description": "Tolv öppna arbetsytor för data governance på showcase.classifyre.com, i skrivskyddat läge (Salesforce, koncernrapportering, delning med partner, AI och MCP, GDPR, NIS2, lakehouse, över 40 filtyper, dataprodukter), plus äldre praktikfall på begäran."
+    }
+  },
+  "menu": {
+    "product": "Produkt",
+    "dataProducts": "Dataprodukter",
+    "access": "Behörighetsstyrning för data",
+    "automated": "Governance med undantagsgranskning",
+    "crm": "Data governance för CRM",
+    "salesforce": "Data governance för Salesforce",
+    "sources": "Källor som stöds",
+    "incident": "Incidenthantering (tillägg)",
+    "allPosts": "Alla inlägg",
+    "articles": "Artiklar",
+    "cases": "Livedemo och praktikfall"
+  },
+  "tagline": "Plattform för data governance med digital suveränitet",
+  "llmsTitle": "Classifyre – plattform för data governance med digital suveränitet",
+  "feeds": {
+    "journal": "Classifyre Journal RSS (SV)",
+    "articles": "Artiklar från Classifyre",
+    "cases": "Praktikfall från Classifyre",
+    "combined": "Classifyre Journal (SV)",
+    "combinedDescription": "Praktiska guider om data governance med digital suveränitet, åtkomststyrning och maskering, och praktikfall att följa steg för steg."
+  },
+  "blog": {
+    "articles": "Artiklar",
+    "articlesDescription": "Praktiska guider från Classifyre om governance för dataåtkomst, dynamisk maskering, datakvalitet och analys på egna servrar.",
+    "cases": "Praktikfall",
+    "casesDescription": "Praktiska genomgångar av Classifyre och anteckningar från arbete med riktiga publika dataset och governance-scenarier.",
+    "casesSidebar": "Praktikfall"
+  },
+  "schema": {
+    "site": "Plattform för data governance och dataprodukter med digital suveränitet (Apache-2.0): dataprodukter enligt Bitol ODPS v1.1 och datakontrakt enligt ODCS v3.2 upprätthålls i varje fråga, för Live SQL och tabeller från dbt/Databricks/Spark, i Power BI, Excel, SQL och AI-agenter via MCP.",
+    "siteLong": "Plattform för data governance med digital suveränitet, för systemen du redan kör. Klassificera känsliga data, maskera rader och kolumner per grupp, publicera styrda dataprodukter och ge åtkomst via SQL, Power BI och Excel med fullständig granskningslogg.",
+    "organization": "Classifyre utvecklar en plattform för data governance med digital suveränitet under Apache-2.0. Utvecklad i Österrike enligt europeiska krav på integritet och säkerhet och använd av organisationer i Europa, Nordamerika och resten av världen.",
+    "blog": "Produktnyheter, tekniska anteckningar, installationsråd och artiklar om hur detektorerna är byggda, från Classifyre.",
+    "softwareName": "Classifyre – plattform för data governance med digital suveränitet",
+    "softwareCategory": "Plattform för data governance med digital suveränitet",
+    "software": "Plattform med öppen källkod (Apache-2.0) för data governance och dataprodukter med digital suveränitet: dataprodukter enligt Bitol ODPS v1.1 och datakontrakt enligt ODCS v3.2 upprätthålls i varje fråga, för över 40 källor, Live SQL och tabeller från dbt/Databricks/Spark, i Power BI, Excel, SQL och AI-agenter via MCP.",
+    "features": {
+      "0": "Fungerar med befintliga system (över 40 databaser, Iceberg, Delta, Parquet, dbt/Databricks/Spark, molnlagring) och befintlig IAM (Entra ID, Active Directory, Okta, OIDC/SAML)",
+      "1": "Flexibel upptäckt: inbyggda detektorer för personuppgifter och hemligheter, lineage på kolumnnivå och egna detektorer för verksamheten, från regex till lokala AI-modeller och LLM:er",
+      "2": "Gruppbaserad åtkomststyrning med tidsbegränsade godkännanden från ägaren, agenter med undantagsgranskning och filtrering på radnivå",
+      "3": "Kolumnmaskering med en lägstanivå som inte går att kringgå (helt maskerad, fyra sista, hashad pseudonymisering, tom, dold) och Restricted-fält som är helt spärrade i SQL och lineage",
+      "4": "En gemensam katalog för dataprodukter från Live SQL (upp till 8 källor) och tabeller byggda i dbt, Databricks, Spark och Airflow, med lineage i 5 steg, certifiering som dras in av sig själv och ny v2 utan avbrott",
+      "5": "Styrd åtkomst från Power BI, Excel, Tableau, psql och ODBC plus MCP-kontextkontrakt för Claude, ChatGPT och Copilot, med den inloggade användarens rättigheter",
+      "6": "Inbyggda manifest för dataprodukter enligt Bitol ODPS v1.1.0 och datakontrakt enligt ODCS v3.2.0 som upprätthålls vid körning, med fullständig logg över tabelläsningar i SQL",
+      "7": "100 % öppen källkod under Apache-2.0 för Docker, Kubernetes och OpenShift"
+    },
+    "about": "Om Classifyre",
+    "contact": "Support och anpassad driftsättning av Classifyre"
+  },
+  "crumbs": {
+    "get": "Installation",
+    "sources": "Källor"
+  },
+  "faqMore": "Mer i dokumentationen",
+  "run": "Kör",
+  "footer": {
+    "governance": "Data governance",
+    "compare": "Jämför"
+  },
+  "brandLine": "Data governance med digital suveränitet",
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "body": "Sidan finns inte eller har flyttats. Sök efter den eller gå till startsidan.",
+    "home": "Till startsidan"
+  },
+  "workspace": {
+    "label": "Om arbetsytan",
+    "eyebrow": "Sammanfattning",
+    "note": "Pausad och skrivskyddad · Inget konto behövs",
+    "question": "Frågan den besvarar",
+    "speaksTo": "Riktar sig till",
+    "systems": "Anslutna system",
+    "people": "Personer och roller i uppsättningen",
+    "proves": "Vad den visar",
+    "jump": "Gå direkt till arbetsytan i livedemon:",
+    "open": "Öppna live",
+    "faq": "Vanliga frågor",
+    "next": "Nästa steg · Apache-2.0",
+    "headline": "Prova på dina egna källor, eller titta runt i arbetsytan live",
+    "body": "Classifyre är data governance med öppen källkod under Apache-2.0. Inget är till salu: inga priser, abonnemang, piloter eller betald support. Har du frågor om att köra det här upplägget på dina egna system? Skriv till contact@classifyre.com. Det startar ingen säljprocess.",
+    "openWorkspace": "Öppna arbetsytan live",
+    "install": "Installera med Docker eller Helm",
+    "mail": "Classifyre på våra egna källor ({{title}})"
+  },
+  "versus": {
+    "microsoft-purview-alternative": "jämfört med Microsoft Purview",
+    "datahub-openmetadata-comparison": "jämfört med DataHub och OpenMetadata",
+    "delta-sharing-alternative": "jämfört med Delta Sharing",
+    "immuta-alternative": "jämfört med Immuta",
+    "unity-catalog-alternative": "jämfört med Unity Catalog"
+  },
+  "og": {
+    "kicker": "Data governance med digital suveränitet",
+    "home": "Bestäm vem som ser vad.\nDet gäller i varje fråga.",
+    "dataProducts": "Dataprodukter som\nhåller sina regler.",
+    "incident": "När känsliga data läcker,\nspåra det snabbt."
+  },
+  "categories": {
+    "CRM & Revenue": {
+      "label": "CRM och intäkter",
+      "description": "Koppla ihop CRM, fakturering och användningsdata medan kundernas kontaktuppgifter och avtalsvillkor förblir skyddade."
+    },
+    "AI & Automation": {
+      "label": "AI och automatisering",
+      "description": "Färre rutinärenden om åtkomst, och företagsdata som är trygga att använda i Claude, ChatGPT och Copilot via MCP."
+    },
+    "Reporting & Sharing": {
+      "label": "Rapportering och delning",
+      "description": "En koncernrapport för flera länder utan att flytta data, och livetabeller till partner i stället för CSV-exporter."
+    },
+    "Risk & Compliance": {
+      "label": "Risk och regelefterlevnad",
+      "description": "Hitta personuppgifter, läckta exporter och hemligheter i databaser, wikier och över 40 filtyper, och följ upp dem i ärenden."
+    },
+    "DACH & EU Compliance": {
+      "label": "Regelefterlevnad i DACH och EU",
+      "description": "Företagsråd (Betriebsrat), begäranden enligt artikel 15 i GDPR, kontroller av leveranskedjan enligt NIS2 och österrikiska och tyska bolagsregister."
+    },
+    "Lakehouses & Sources": {
+      "label": "Lakehouse och källor",
+      "description": "En katalog och en uppsättning maskeringsregler för Delta, Iceberg, DuckLake, PostgreSQL, S3, Azure, Databricks och filservrar."
+    },
+    "Data Products": {
+      "label": "Dataprodukter",
+      "description": "Produkter med ägare, versioner och samtycke: en SQL-adress för BI-verktyg och AI-agenter, från Live SQL till marts i dbt."
+    }
+  }
+}

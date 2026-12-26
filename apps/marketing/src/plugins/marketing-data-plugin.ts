@@ -3,6 +3,14 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { LoadContext, Plugin } from "@docusaurus/types";
 
+import { getSite } from "../content/site";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_INFO,
+  localePrefix,
+  siteLocale,
+  type Locale,
+} from "../lib/locale";
 import { parseChangelog, type Release } from "../lib/changelog";
 import type { BlogPostSection, BlogPostSummary } from "../lib/posts";
 
@@ -15,11 +23,11 @@ type MarketingData = {
 export function scanBlogSection(
   dir: string,
   section: BlogPostSection,
-  locale: "en" | "de",
+  locale: Locale,
 ): BlogPostSummary[] {
   if (!fs.existsSync(dir)) return [];
   const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const prefix = locale === "de" ? "/de" : "";
+  const prefix = localePrefix(locale);
   const results: BlogPostSummary[] = [];
 
   for (const entry of entries) {
@@ -90,15 +98,12 @@ function sortNewestFirst(posts: BlogPostSummary[]): BlogPostSummary[] {
 }
 
 /** Every post of a locale, articles and case files, newest first. */
-export function scanPosts(
-  siteDir: string,
-  locale: "en" | "de",
-): BlogPostSummary[] {
+export function scanPosts(siteDir: string, locale: Locale): BlogPostSummary[] {
   const dirFor = (section: BlogPostSection) =>
     path.join(
       siteDir,
-      locale === "de"
-        ? `i18n/de/docusaurus-plugin-content-blog-${section}`
+      locale !== DEFAULT_LOCALE
+        ? `i18n/${locale}/docusaurus-plugin-content-blog-${section}`
         : `content/blog/${section}`,
     );
   return sortNewestFirst([
@@ -118,20 +123,14 @@ function escapeXml(value: string): string {
 
 function renderRssXml(
   siteUrl: string,
-  locale: "en" | "de",
+  locale: Locale,
   posts: BlogPostSummary[],
 ): string {
   const cleanSite = siteUrl.replace(/\/$/, "");
-  const selfUrl =
-    locale === "de" ? `${cleanSite}/de/rss.xml` : `${cleanSite}/rss.xml`;
-  const linkUrl =
-    locale === "de" ? `${cleanSite}/de/blog/` : `${cleanSite}/blog/`;
-  const title =
-    locale === "de" ? "Classifyre Journal (DE)" : "Classifyre Journal";
-  const description =
-    locale === "de"
-      ? "Praxisleitfäden zu souveräner Data Governance, Zugriffskontrolle, Datenmaskierung und Fallakten."
-      : "Practical guides on sovereign data governance, access control, masking, and hands-on case files.";
+  const selfUrl = `${cleanSite}${localePrefix(locale)}/rss.xml`;
+  const linkUrl = `${cleanSite}${localePrefix(locale)}/blog/`;
+  const { combined: title, combinedDescription: description } =
+    getSite(locale).feeds;
 
   const items = posts
     .map((post) => {
@@ -153,7 +152,7 @@ function renderRssXml(
     <title>${escapeXml(title)}</title>
     <link>${escapeXml(linkUrl)}</link>
     <description>${escapeXml(description)}</description>
-    <language>${locale === "de" ? "de-DE" : "en-US"}</language>
+    <language>${LOCALE_INFO[locale].tag}</language>
     <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
@@ -165,14 +164,13 @@ ${items}
  * Build-time data plugin for Classifyre Marketing:
  * 1. Parses monorepo root CHANGELOG.md for /release-notes/
  * 2. Indexes the locale's articles and case files so RelatedCasePosts and /blog/ render synchronously
- * 3. Emits combined RSS 2.0 feeds at /rss.xml (EN) and /de/rss.xml (DE)
+ * 3. Emits combined RSS 2.0 feeds at /rss.xml and, for the other languages, /<lang>/rss.xml
  */
 export default function marketingDataPlugin(
   context: LoadContext,
 ): Plugin<MarketingData> {
   const siteDir = context.siteDir;
-  const locale = (context.i18n.currentLocale === "de" ? "de" : "en") as
-    "en" | "de";
+  const locale = siteLocale(context.i18n.currentLocale);
 
   return {
     name: "classifyre-marketing-data-plugin",

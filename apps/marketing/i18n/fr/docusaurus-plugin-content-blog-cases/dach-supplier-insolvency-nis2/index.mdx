@@ -1,0 +1,241 @@
+---
+slug: /dach-supplier-insolvency-nis2
+title: "Risque fournisseur et NIS2 : croiser en direct les dettes fournisseurs de l’ERP, les alertes du registre du commerce et les contrats"
+description: "Comment une direction financière, les achats et les responsables NIS2 croisent les encours de l’ERP, les avis des registres du commerce autrichien et allemand et les contrats signés, pour obtenir une liste des fournisseurs les plus exposés et un audit de sécurité de la chaîne d’approvisionnement."
+date: 2026-12-16T10:20:00.000Z
+tags:
+  - nis2
+  - risque-fournisseur
+  - firmenbuch
+  - connecteur-python
+  - détecteurs-personnalisés
+  - dach
+  - démo-en-ligne
+image: /blog/assets/showcase/covers/dach-supplier-insolvency-nis2-fr.webp
+keywords:
+  - risque fournisseur NIS2
+  - croiser ERP registre du commerce contrats
+  - surveillance insolvabilité Firmenbuch SQL
+  - avenant sécurité NIS2 chaîne d’approvisionnement
+  - fraude au changement de RIB fournisseur
+  - suivi exposition fournisseurs DAF
+authors:
+  - classifyre
+showcaseSlug: dach-supplier-insolvency-nis2
+showcaseLive: true
+showcaseOrder: 9
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "Quels fournisseurs risquent la défaillance, et combien d’argent est engagé chez eux ?"
+showcaseAudience: "DAF, achats, responsables NIS2"
+showcaseSystems:
+  - ERP (PostgreSQL)
+  - Registre du commerce
+  - Contrats
+showcaseAngle: "Sachez quel fournisseur risque de tomber avant que votre acompte ne parte."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-supplier-insolvency-nis2-fr.webp"
+  eyebrow="Démo en ligne · Conformité DACH et UE"
+  title="Risque fournisseur et NIS2 : croiser en direct les dettes fournisseurs de l’ERP, les alertes du registre du commerce et les contrats"
+  description="Réunissez les acomptes de l’ERP, un flux d’alertes du registre du commerce via un connecteur Python et les contrats fournisseurs signés : risques d’insolvabilité, tentatives de fraude au changement de RIB et avenants de sécurité NIS2 manquants apparaissent dans un seul espace de travail."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Risque fournisseur et NIS2 : croiser en direct les dettes fournisseurs de l’ERP, les alertes du registre du commerce et les contrats"
+  description="Comment une direction financière, les achats et les responsables NIS2 croisent les encours de l’ERP, les avis des registres du commerce autrichien et allemand et les contrats signés, pour obtenir une liste des fournisseurs les plus exposés et un audit de sécurité de la chaîne d’approvisionnement."
+  path="/fr/blog/cases/dach-supplier-insolvency-nis2"
+  datePublished="2026-12-16T10:20:00.000Z"
+  dateModified="2026-12-16T10:20:00.000Z"
+  authorName="Classifyre"
+  articleSection="Démo en ligne"
+  liveCaseUrl="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  liveCaseName="Supplier Risk & NIS2"
+  about={[
+    "Suivi du risque d’insolvabilité des fournisseurs",
+    "Gouvernance NIS2 de la chaîne d’approvisionnement",
+    "Intégration des registres du commerce autrichien et allemand",
+    "Détecteurs métier personnalisés",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de gouvernance des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-supplier-insolvency-nis2"
+  caseName="Supplier Risk & NIS2"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Risque fournisseur et NIS2 : croiser en direct les dettes fournisseurs de l’ERP, les alertes du registre du commerce et les contrats"
+  path="/fr/blog/cases/dach-supplier-insolvency-nis2/"
+  tags={["nis2", "risque-fournisseur", "firmenbuch", "détecteurs-personnalisés", "dach"]}
+  backHref="/fr/blog/cases/"
+  backLabel="Tous les espaces de travail de démo"
+  locale="fr"
+/>
+
+<WorkspaceDossier
+  locale="fr"
+  slug="dach-supplier-insolvency-nis2"
+  angle="Sachez quel fournisseur risque de tomber avant que votre acompte ne parte."
+  question="Quels fournisseurs risquent la défaillance, et combien d’argent est engagé chez eux ?"
+  speaksTo="DAF, achats, responsables NIS2 (Autriche et Allemagne)"
+  systems={["Comptes fournisseurs de l’ERP (PostgreSQL)", "Flux du registre du commerce (connecteur Python)", "Contrats fournisseurs (S3)"]}
+  people={[
+    "Sofia Marino (achats)",
+    "Markus Ebner (contrôle de gestion)",
+    "Jakob Lindner (ingénierie plateforme)",
+  ]}
+  proves="Des questions de risque à fort enjeu trouvent leur réponse en croisant les tables structurées de l’ERP, des contrats fournisseurs non structurés et les avis externes du registre du commerce, avec des détecteurs personnalisés écrits pour le vocabulaire de risque de votre organisation."
+  quickLinks={[
+    { label: "Liste de suivi du DAF et dossiers NIS2", path: "/dach-supplier-insolvency-nis2/cases" },
+    { label: "Détecteurs personnalisés de risque et de fraude", path: "/dach-supplier-insolvency-nis2/detectors" },
+    { label: "Jeu de données de suivi pour le DAF", path: "/dach-supplier-insolvency-nis2/assets?tab=governed" },
+    { label: "Sources connectées", path: "/dach-supplier-insolvency-nis2/sources" },
+  ]}
+/>
+
+## Le contexte
+
+Un fournisseur s’effondre rarement sans un bruit. Des semaines avant l’arrêt des livraisons, des signaux apparaissent à trois endroits qui n’ont rien à voir entre eux :
+
+1. **Les avis publics du registre du commerce** (*Firmenbuch* / *Handelsregister*) : comptes annuels déposés en retard, changements de direction soudains, avis de restructuration.
+2. **Les comptes fournisseurs de votre ERP :** des commandes ouvertes et des acomptes sans livraison qui s’accumulent discrètement chez ce fournisseur.
+3. **Les contrats signés et la correspondance :** des **avenants de sécurité NIS2** absents chez des fournisseurs critiques, ou un message soudain qui demande à la comptabilité de virer le prochain paiement sur un autre compte, l’un des schémas de fraude à la facture les plus coûteux d’Europe.
+
+Comme ces trois faits se trouvent dans une base ERP, un flux de registre externe et un dossier de PDF, les DAF et les équipes achats ne font en général le lien qu’une fois l’acompte parti de la banque.
+
+Cet espace de travail reproduit cette configuration typique en Autriche et en Allemagne. La base ERP, le connecteur Python du registre et le stockage des contrats fonctionnent réellement ; les entreprises et les personnes ont été créées pour cette démo, en pause et en lecture seule pour les visiteurs.
+
+## Ce que vous pouvez ouvrir dès maintenant
+
+Ouvrez [showcase.classifyre.com/dach-supplier-insolvency-nis2](https://showcase.classifyre.com/dach-supplier-insolvency-nis2), sans compte, et examinez :
+
+- **Trois sources croisées :** `ERP payables` (PostgreSQL), un **flux du registre du commerce** ingéré par un petit connecteur Python sur mesure, et `Supplier contracts` (S3).
+- **Quatre détecteurs métier personnalisés :**
+  1. `Insolvency signals` (sur les dépôts au registre du commerce)
+  2. `Requests to change bank details` (signal de fraude dans la correspondance et les contrats des fournisseurs)
+  3. `NIS2 security addendum` (signale les contrats critiques sans les clauses exigées)
+  4. `Approval codes` (marque comme sensibles les codes d’approbation internes de l’ERP, pour les masquer au plus grand nombre)
+- **Trois veilles enregistrées (des questions permanentes)**, dont **« Did a supplier ask us to pay to another account? »** (un fournisseur nous a-t-il demandé de payer sur un autre compte ?)
+- **Le jeu de données partagé et certifié `CFO watchlist: high-exposure suppliers`** (`shared.finance.cfo_high_exposure_suppliers_watchlist` ; remplacé depuis par les [produits de données](/fr/data-products/), voir la [documentation des produits de données](https://docs.classifyre.com/data-products/)), avec une règle de qualité qui vérifie que chaque fournisseur affiché dépasse le seuil d’exposition de 50 000 €.
+- **Deux dossiers, chacun avec un propriétaire :** **« CFO watchlist: suppliers with warning signs and open payments »** et **« NIS2 supply chain: critical suppliers without a security addendum »**.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-cases.webp"
+  alt="Vue des dossiers dans l’espace de travail Supplier Risk & NIS2 : le dossier du DAF sur les fournisseurs avec signaux d’alerte et paiements ouverts, à côté du dossier NIS2 sur les fournisseurs critiques sans avenant de sécurité"
+  caption="L’exposition financière, structurée, et les lacunes de conformité trouvées dans les documents se rejoignent dans deux dossiers avec propriétaire : l’un pour le DAF et le contrôle de gestion, l’autre pour les responsables NIS2 de la chaîne d’approvisionnement."
+  livePath="/dach-supplier-insolvency-nis2/cases"
+/>
+
+## Sous le capot : croiser en SQL l’exposition de l’ERP et les alertes du registre
+
+Au lieu de comparer à la main, chaque trimestre, des PDF du Firmenbuch avec la liste des fournisseurs de l’ERP, une seule requête SQL gouvernée joint en direct les commandes ouvertes, les acomptes sans livraison et les dépôts au registre sur `firmenbuchnummer` :
+
+```sql
+SELECT
+  s.supplier_id,
+  s.supplier_name,
+  s.firmenbuchnummer,
+  po.open_orders,
+  po.open_amount_eur,
+  coalesce(ap.advance_eur, 0)                      AS undelivered_advance_eur,
+  po.open_amount_eur + coalesce(ap.advance_eur, 0) AS exposure_eur,
+  f.warnings
+FROM erp_payables.suppliers s
+JOIN (
+  SELECT supplier_id, count(*) AS open_orders, sum(open_amount_eur) AS open_amount_eur
+  FROM erp_payables.open_purchase_orders
+  GROUP BY 1
+) po ON po.supplier_id = s.supplier_id
+LEFT JOIN (
+  SELECT supplier_id, sum(amount_eur) AS advance_eur
+  FROM erp_payables.advance_payments
+  WHERE NOT delivered
+  GROUP BY 1
+) ap ON ap.supplier_id = s.supplier_id
+JOIN company_register.companies r
+  ON r.fnr = s.firmenbuchnummer
+JOIN (
+  SELECT fnr, string_agg(DISTINCT kind, ', ' ORDER BY kind) AS warnings
+  FROM company_register.filings
+  GROUP BY 1
+) f ON f.fnr = r.fnr
+ORDER BY exposure_eur DESC;
+```
+
+En parallèle, des détecteurs personnalisés parcourent l’ERP et les contrats fournisseurs : les valeurs internes sensibles d’`approval_code` et les colonnes `iban` des fournisseurs restent protégées, tandis que les signaux de fraude et les avenants NIS2 manquants remontent directement dans les veilles et les dossiers.
+
+<WorkspaceScreen
+  locale="fr"
+  src="/blog/assets/showcase/screens/dach-supplier-insolvency-nis2-detectors.webp"
+  alt="Page Détecteurs personnalisés (Custom Detectors) dans l’espace de travail Supplier Risk & NIS2 : signaux d’insolvabilité, demandes de changement de coordonnées bancaires, avenants de sécurité NIS2 et codes d’approbation internes"
+  caption="Les détecteurs personnalisés transforment des contrôles de risque propres au métier (avis d’insolvabilité, fraude au changement de RIB, clauses NIS2) en scans reproductibles, à côté de la classification standard des données personnelles."
+  livePath="/dach-supplier-insolvency-nis2/detectors"
+/>
+
+<WorkspaceCallout
+  eyebrow="Regard sur la région DACH et l’UE"
+  title="La gouvernance ne sert pas qu’à bloquer : elle répond aux questions de risque des directions"
+  pose="tirol-tip"
+  poseAlt="Mr. Fyre soulève son chapeau alpin pour la gouvernance NIS2 et le risque fournisseur dans la région DACH"
+>
+
+Croisez les comptes fournisseurs de votre ERP, les alertes publiques du registre et les scans de contrats dans un seul outil auto-hébergé : la direction financière obtient aussitôt un montant d’exposition, et les responsables NIS2 un inventaire vérifiable des fournisseurs, sans envoyer de contrats confidentiels à un SaaS externe d’analyse des risques.
+
+</WorkspaceCallout>
+
+## Les limites, en toute franchise
+
+- **Une aide à la gouvernance NIS2 de la chaîne d’approvisionnement, pas une validation d’audit juridique.** Savoir quels contrats de fournisseurs critiques n’ont pas d’avenant de sécurité donne des preuves concrètes à votre responsable NIS2 ; la portée juridique de leur rédaction doit toujours être examinée par un juriste.
+- **Les flux de registres externes dépendent de la source que vous connectez.** Classifyre fournit le mécanisme de connecteur Python sur mesure pour ingérer, dans votre propre réseau, des flux de registres publics ou sous licence (comme les API du Firmenbuch autrichien ou du Handelsregister allemand).
+
+## À lire aussi
+
+- [Note de terrain archivée : surveiller le registre du commerce autrichien (Firmenbuch)](/fr/blog/cases/austrian-firmenbuch-counterparty-due-diligence/)
+- [Des connecteurs Python sur mesure pour les ERP locaux et les flux externes](/fr/blog/articles/custom-python-connectors-source-augmentation/)
+- [Conçu en Europe, sécurité auto-hébergée](/fr/made-in-europe/)
+
+<WorkspaceFaq
+  locale="fr"
+  items={[
+    {
+      question: "Comment Classifyre se connecte-t-il à un registre national du commerce comme le Firmenbuch autrichien ?",
+      answer: "Par un connecteur Python léger, qui récupère le flux du registre et expose les entreprises et leurs dépôts sous forme de tables typées dans l’espace de travail. Une fois enregistrées, ces tables se joignent directement en SQL aux tables PostgreSQL de l’ERP."
+    },
+    {
+      question: "Les détecteurs personnalisés peuvent-ils marquer comme sensibles des champs internes, comme des codes d’approbation, qui ne sont pas des données personnelles ?",
+      answer: "Oui. Un détecteur personnalisé peut avoir son propre niveau de sensibilité : des identifiants propres à l’entreprise, comme les codes d’approbation des paiements de l’ERP, sont alors masqués ou restreints exactement comme des données personnelles."
+    },
+    {
+      question: "Comment l’espace de travail repère-t-il les fraudes au changement de compte bancaire ?",
+      answer: "Un détecteur personnalisé cherche dans les documents et les contrats reçus des fournisseurs les formulations qui annoncent un changement de coordonnées bancaires. Il alimente une veille (« Did a supplier ask us to pay to another account? ») que les achats et la finance peuvent examiner aussitôt."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="fr"
+  slug="dach-supplier-insolvency-nis2"
+  workspaceTitle="Supplier Risk & NIS2"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/dach-supplier-insolvency-nis2/"
+  limit={2}
+  heading="Autres espaces de travail de démo"
+  locale="fr"
+/>

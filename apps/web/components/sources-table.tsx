@@ -11,7 +11,12 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { formatDate, formatRelative, formatShortUTC } from "@/lib/date";
+import {
+  clockHour,
+  formatDate,
+  formatRelative,
+  formatShortUTC,
+} from "@/lib/date";
 import {
   ArrowDown,
   ArrowUp,
@@ -164,19 +169,19 @@ function formatCronSchedule(
   const isWeekdays = dayOfWeek === "1-5";
   const isWeekly = dayOfWeek === "0";
   if (isWeekdays && hour && hour !== "*" && minute && minute !== "*") {
-    const h = parseInt(hour, 10);
-    const suffix = h >= 12 ? "pm" : "am";
-    const displayH = h > 12 ? h - 12 : h === 0 ? 12 : h;
-    return t("sources.scheduleWeekdays", { hour: displayH, suffix });
+    return t(
+      "sources.scheduleWeekdays",
+      clockHour(parseInt(hour, 10), parseInt(minute, 10)),
+    );
   }
   if (isWeekly) {
     return t("sources.scheduleWeekly");
   }
   if (hour && hour !== "*" && minute && minute !== "*" && dayOfWeek === "*") {
-    const h = parseInt(hour, 10);
-    const suffix = h >= 12 ? "pm" : "am";
-    const displayH = h > 12 ? h - 12 : h === 0 ? 12 : h;
-    return t("sources.scheduleDaily", { hour: displayH, suffix });
+    return t(
+      "sources.scheduleDaily",
+      clockHour(parseInt(hour, 10), parseInt(minute, 10)),
+    );
   }
   return t("sources.scheduleLabel");
 }

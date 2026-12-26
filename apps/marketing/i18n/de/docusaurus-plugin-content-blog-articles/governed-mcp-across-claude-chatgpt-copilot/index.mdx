@@ -201,7 +201,7 @@ Sie bittet ChatGPT, einen geteilten Datensatz (inzwischen ersetzt durch [Data Pr
 
 In München landet der Webhook `data_request.submitted` im Slack-Kanal `#de-data-governance`.
 
-**Hannah Weber** (Data Owner für Lakehouse und CRM) öffnet **Microsoft Copilot** mit ihrem persönlichen MCP-Token (`Microsoft Copilot — Data Owners DE`). Sie bittet Copilot, die Anfrage zusammenzufassen und alle personenbezogenen Fundstellen auf `commerce.customers` zu prüfen.
+**Hannah Weber** (Data Owner für Lakehouse und CRM) öffnet **Microsoft Copilot** mit ihrem persönlichen MCP-Token (`Microsoft Copilot — Data Owners DE`). Sie bittet Copilot, die Anfrage zusammenzufassen und alle Befunde zu personenbezogenen Daten auf `commerce.customers` zu prüfen.
 
 Copilot ruft auf:
 - `list_data_requests(scope="team")` und `get_data_request` – liest Camilles Join-Entwurf und angefragte Spalten.
@@ -296,7 +296,7 @@ Mit einer zentralen MCP-Governance-Schicht müssen sich Unternehmen nicht zwisch
 
 - **Keine Anbieterbindung:** Verbinden Sie Claude Code, Claude Desktop, ChatGPT for Business, Microsoft Copilot, Cursor, Codex CLI, Gemini CLI oder eigene Agenten mit demselben selbst gehosteten Endpunkt `POST /mcp/`.
 - **Kein geteiltes Dienstkonto:** Jeder Token gehört genau einer Person und übernimmt Gruppen, Rollen, Spaltenmaskierung und Zeilenfilter in Echtzeit.
-- **Data Owner behalten die Freigabe:** KI-Assistenten recherchieren, prüfen Fundstellen und entwerfen Datenanfragen – die fachliche und DSGVO-Prüfung bleibt beim Data Owner.
+- **Data Owner behalten die Freigabe:** KI-Assistenten recherchieren, prüfen Befunde und entwerfen Datenanfragen – die fachliche und DSGVO-Prüfung bleibt beim Data Owner.
 - **Einheitliche Protokollierung:** Jeder Lesezugriff und jede Änderung landet im Aktivitätsprotokoll mit Kennzeichnung **MCP** unter dem echten Namen.
 
 ### Nächste Schritte

@@ -1,0 +1,43 @@
+{
+  "marker": "Qué hace Classifyre",
+  "title": "Gobierno del dato de principio a fin en tu propia infraestructura",
+  "lede": "Seis funciones conectadas que se integran con los sistemas y herramientas que ya usas.",
+  "pillars": {
+    "0": {
+      "marker": "01 · Conectar y detectar",
+      "title": "Más de 40 fuentes y detectores flexibles",
+      "body": "Conecta bases de datos, Iceberg, Delta, Parquet, almacenamiento de objetos y plataformas de colaboración, o añade fuentes propias. Detecta datos personales, secretos y señales propias de tu negocio con regex, reglas en Python, modelos de extracción con IA en CPU local o LLM privados.",
+      "hrefLabel": "Explorar detectores"
+    },
+    "1": {
+      "marker": "02 · Acceso por grupos",
+      "title": "Los permisos salen de tu directorio",
+      "body": "Integra Entra ID, Active Directory, Okta o cualquier directorio OIDC/SAML. Los permisos se dan a grupos, con fecha de caducidad opcional, solicitudes de acceso que aprueban los propietarios y filtros de filas por departamento o región.",
+      "hrefLabel": "Cómo funciona el control de acceso"
+    },
+    "2": {
+      "marker": "03 · Enmascaramiento de varios niveles",
+      "title": "Protección de columnas y filas por grupo",
+      "body": "Enmascara las columnas sensibles con tachado, últimos cuatro, seudonimización con hash determinista, vacío u oculto, y bloquea por completo los campos restringidos. Se aplica dentro del motor de consultas, tanto en las tablas de la fuente como en los productos de datos. Quien administra no recibe por defecto valores sin enmascarar.",
+      "hrefLabel": "Cómo funciona el enmascaramiento"
+    },
+    "3": {
+      "marker": "04 · Acceso con SQL, BI y MCP",
+      "title": "Power BI, Excel, Tableau, ODBC y agentes de IA",
+      "body": "Ofrece tablas gobernadas y productos de datos en un endpoint TLS compatible con PostgreSQL, con conexiones personales que caducan, además de contratos de contexto MCP para Claude, ChatGPT y Copilot, sin contraseñas compartidas.",
+      "hrefLabel": "Conexiones SQL y de BI"
+    },
+    "4": {
+      "marker": "05 · Productos de datos gobernados",
+      "title": "Productos de datos con SQL en vivo y pipelines externos",
+      "body": "Propón, asume y publica productos de datos a partir de SQL en vivo entre fuentes o de tablas de dbt, Databricks y Spark, con visto bueno del propietario por tiempo limitado, un mínimo de enmascaramiento que nadie puede rebajar, paso a v2 sin interrupciones y Bitol ODPS v1.1 + ODCS v3.2.",
+      "hrefLabel": "Explorar productos de datos"
+    },
+    "5": {
+      "marker": "06 · Confianza, auditoría y contratos",
+      "title": "Certificación que se vigila sola y contratos abiertos",
+      "body": "Cada tabla leída con SQL, cada exportación, cada cambio de permisos y cada aprobación de un propietario queda registrada con la persona y la herramienta. Propietarios con nombre, controles de calidad programados, sellos de certificado que se suspenden solos y contratos Bitol ODCS v3.2 + ODPS v1.1 simplifican las auditorías.",
+      "hrefLabel": "Gobierno del dato y auditoría"
+    }
+  }
+}

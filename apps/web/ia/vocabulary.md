@@ -1,6 +1,8 @@
 # Vocabulary
 
-One word per thing, in the interface, the documentation and error messages. Code may keep its own names: `inquiry` is a watch, `runner` a scan, `severity` a priority. Texts live in `i18n/en.json` and `i18n/de.json`.
+One word per thing, in the interface, the documentation and error messages. Code may keep its own names: `inquiry` is a watch, `runner` a scan, `severity` a priority. Texts live in `i18n/<language>.json`.
+
+This page decides the English word and what it means. The word in every other language is in [packages/i18n/glossary.json](../../../packages/i18n/glossary.json), together with words never to use; the German column below repeats it. The app, the messages of the API, the website and its posts all use the same words.
 
 `agreed`: use it. `proposed`: in use today beside other words; the choice waits for a person ([gaps.md](gaps.md)). Until then follow the screen you are on, and add no third word.
 
@@ -31,7 +33,11 @@ One word per thing, in the interface, the documentation and error messages. Code
 | Version | Version | one saved state of a workflow, that can be put back | revision, commit, history | agreed |
 | AI chat | KI-Chat | the assistant beside a page | assistant, copilot | proposed, IA-7 |
 
-`lib/vocabulary.spec.ts` fails when a label brings back a word that was replaced. Add the old word there when you rename something.
+`lib/vocabulary.spec.ts` fails when a label brings back a word that was replaced. When you rename something: add the old English word to `replaced` in `glossary.json` (checked in the app, the API, the website and the posts), change its term there in all languages, and add rules that only fit the app to the spec.
+
+## A changed or new text
+
+It is not finished until every language has it: `bun run i18n sync`, then follow [packages/i18n/README.md](../../../packages/i18n/README.md). The commit hook and CI fail otherwise.
 
 ## How to write a label
 

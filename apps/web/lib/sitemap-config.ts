@@ -16,7 +16,7 @@ import { GLOSSARY_TABS } from "./glossary-tabs";
 import {
   DEFAULT_LOCALE,
   LOCALES,
-  localePathPrefix,
+  joinLocale,
   type Locale,
 } from "./locale-detection";
 
@@ -250,7 +250,7 @@ export function appUrl(
   // A tab address keeps its query after the slash: `/glossary/?tab=entities`.
   const [pathname = "", query] = path.split("?", 2);
   const suffix = pathname === "" || pathname === "/" ? "" : pathname;
-  return `${baseUrl}${localePathPrefix(locale)}${namespace}${suffix}/${query ? `?${query}` : ""}`;
+  return `${baseUrl}${joinLocale(locale, `${namespace}${suffix}`).replace(/\/$/, "")}/${query ? `?${query}` : ""}`;
 }
 
 /** Absolute URL of an entity's detail page. */

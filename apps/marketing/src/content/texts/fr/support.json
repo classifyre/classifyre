@@ -1,0 +1,190 @@
+{
+  "crumb": "Support et contact",
+  "hero": {
+    "title": "Ajusté à votre entreprise.",
+    "lede": "Classifyre est open source et tourne sur vos propres serveurs. Dites-nous ce qu’il faut à votre entreprise. Les personnes qui le développent vous aident à l’adapter.",
+    "write": "Nous écrire",
+    "see": "Le voir en action",
+    "label": "Ce que nous ajustons ensemble",
+    "sceneLabel": "Une machine taille une clé en acier, un cran pour chaque besoin d’une entreprise. À la fin, la clé ouvre la serrure.",
+    "cuts": {
+      "0": "Systèmes",
+      "1": "Connexion",
+      "2": "Règles",
+      "3": "Serveurs"
+    },
+    "lock": "Votre entreprise",
+    "fits": "C’est ajusté",
+    "steps": {
+      "0": {
+        "name": "Systèmes",
+        "say": "Bases de données, lakehouses, CRM, partages de fichiers, wikis. Le vôtre manque, ou vous l’avez développé vous-même ? Dites-le-nous, et nous verrons comment le connecter."
+      },
+      "1": {
+        "name": "Connexion",
+        "say": "Entra ID, Active Directory, Okta ou Keycloak, avec les groupes que vous avez déjà. Des groupes imbriqués ou plusieurs annuaires sont une bonne raison de nous écrire."
+      },
+      "2": {
+        "name": "Règles",
+        "say": "Qui peut voir quoi, pendant combien de temps, et qui décide. Votre CSE, vos auditeurs et votre propre vocabulaire fixent les règles."
+      },
+      "3": {
+        "name": "Serveurs",
+        "say": "Docker, Kubernetes ou OpenShift. Dans votre centre de données, dans votre compte cloud, ou sans aucun accès à Internet."
+      },
+      "4": {
+        "name": "C’est ajusté",
+        "say": "Vous l’exploitez vous-même, ou votre prestataire habituel s’en charge. Et vous savez à qui vous adresser."
+      }
+    }
+  },
+  "write": {
+    "title": "Composez votre message.",
+    "lede": "Cliquez sur ce qui vous correspond. Nous ne voyons rien tant que vous n’envoyez pas le message.",
+    "groups": {
+      "0": {
+        "name": "Mon rôle",
+        "line": "Mon rôle : ",
+        "options": {
+          "0": "Direction générale",
+          "1": "DSI ou direction technique",
+          "2": "Responsable data",
+          "3": "Sécurité ou protection des données",
+          "4": "Responsable de service"
+        }
+      },
+      "1": {
+        "name": "Nous voulons",
+        "line": "Nous voulons :",
+        "options": {
+          "0": "Donner aux équipes des données qu’elles ont le droit d’utiliser",
+          "1": "Laisser l’IA lire nos données sans risque",
+          "2": "Préparer un audit",
+          "3": "Trouver les données personnelles et les secrets",
+          "4": "Partager des données avec des partenaires",
+          "5": "Remplacer un autre outil"
+        }
+      },
+      "2": {
+        "name": "Nos données se trouvent dans",
+        "line": "Nos données se trouvent dans :",
+        "options": {
+          "0": "Bases de données",
+          "1": "Entrepôt de données ou lakehouse",
+          "2": "Salesforce ou un autre CRM",
+          "3": "Partages de fichiers ou S3",
+          "4": "Confluence ou Jira",
+          "5": "Un système maison"
+        }
+      },
+      "3": {
+        "name": "Classifyre doit tourner",
+        "line": "Classifyre doit tourner : ",
+        "options": {
+          "0": "Dans notre centre de données",
+          "1": "Dans notre compte cloud",
+          "2": "Sur Kubernetes ou OpenShift",
+          "3": "Sans accès à Internet",
+          "4": "Pas encore décidé"
+        }
+      }
+    },
+    "hello": "Bonjour à l’équipe Classifyre,",
+    "more": "Ce qu’il faut savoir en plus :",
+    "subject": "Classifyre pour notre entreprise",
+    "to": "À",
+    "letter": "Votre message",
+    "send": "Ouvrir dans ma messagerie",
+    "copy": "Copier",
+    "copied": "Copié",
+    "or": "Ou écrivez simplement à"
+  },
+  "decide": {
+    "title": "Pour les personnes qui décident.",
+    "items": {
+      "0": {
+        "q": "De quoi dépendrions-nous ?",
+        "a": "Pas de nous. Tout le produit est open source sous Apache 2.0, avec toutes ses fonctions. Il tourne sur vos serveurs, vos données restent dans vos systèmes, et vous avez le droit de modifier le code."
+      },
+      "1": {
+        "q": "Que faut-il remplacer ?",
+        "a": "Rien. Databricks, dbt, Snowflake, Power BI et Excel restent. Classifyre se place entre vos données et les personnes ou les IA qui les lisent."
+      },
+      "2": {
+        "q": "Qui l’exploite ?",
+        "a": "Votre propre équipe, ou l’intégrateur auquel vous faites déjà confiance. Nous répondons à ses questions et aux vôtres."
+      },
+      "3": {
+        "q": "Que ne fait-il pas ?",
+        "a": "Cela aussi, nous l’avons écrit : ce qu’il stocke, ce qu’il ne journalise pas et les certifications qu’il n’a pas.",
+        "link": "Lire la page Sécurité"
+      }
+    }
+  },
+  "after": {
+    "title": "Ce qui se passe quand vous écrivez.",
+    "steps": {
+      "0": {
+        "name": "Un développeur vous lit",
+        "say": "Votre message arrive directement chez les personnes qui écrivent le code. Ni numéro de ticket, ni centre d’appels."
+      },
+      "1": {
+        "name": "Vous recevez une réponse honnête",
+        "say": "Ce qui marche aujourd’hui, ce qui demande du travail, et ce que nous ne ferions pas avec Classifyre."
+      },
+      "2": {
+        "name": "Nous l’ajustons",
+        "say": "Un connecteur, un détecteur, une règle ou une installation. Ce qui sert à d’autres rejoint le code open source. Ce qui n’appartient qu’à vous peut le rester."
+      }
+    },
+    "asking": "Poser une question ne vous engage à rien."
+  },
+  "self": {
+    "title": "Vous préférez d’abord regarder ?",
+    "links": {
+      "0": {
+        "name": "Documentation",
+        "say": "Installation, connexion, masquage, accès SQL et MCP."
+      },
+      "1": {
+        "name": "Démo en ligne",
+        "say": "Douze espaces de travail à explorer, sans compte."
+      },
+      "2": {
+        "name": "GitHub",
+        "say": "Signalez un bug ou demandez une fonction publiquement."
+      },
+      "3": {
+        "name": "Notes de version",
+        "say": "Ce qui a changé, et ce qu’il faut savoir avant une mise à jour."
+      }
+    }
+  },
+  "faqTitle": "Avant de nous écrire.",
+  "faq": {
+    "0": {
+      "q": "Peut-on adapter Classifyre à notre entreprise ?",
+      "a": "Oui. Les connecteurs et les détecteurs sont des plugins, les règles et les rôles sont des paramètres, et le code est ouvert sous Apache-2.0. Écrivez-nous ce dont vous avez besoin, et nous vous aidons à l’adapter."
+    },
+    "1": {
+      "q": "Des fonctions sont-elles réservées à une édition payante ?",
+      "a": "Non. Tout est dans la version open source : SSO, rôles, filtres de lignes, masquage des colonnes, passerelle SQL pour les outils BI, produits de données, serveur MCP, journal d’audit et chart Helm. Il n’existe pas d’édition Enterprise."
+    },
+    "2": {
+      "q": "Classifyre existe-t-il en SaaS ?",
+      "a": "Non. Classifyre tourne sur votre propre infrastructure : Docker pour l’essayer, Kubernetes ou OpenShift avec Helm pour la production. Il est exploité par votre équipe, ou par l’intégrateur avec lequel vous travaillez déjà."
+    },
+    "3": {
+      "q": "Nos propres connecteurs et détecteurs peuvent-ils rester privés ?",
+      "a": "Oui. Vous pouvez proposer les améliorations générales au dépôt open source et garder dans votre environnement les intégrations et les règles métier qui n’appartiennent qu’à vous."
+    },
+    "4": {
+      "q": "Où signaler un bug ou demander une fonction ?",
+      "a": "Ouvrez une issue dans le dépôt GitHub public : d’autres pourront la suivre et la compléter. Si les détails sont confidentiels, écrivez à contact@classifyre.com."
+    },
+    "5": {
+      "q": "Comment signaler une faille de sécurité ?",
+      "a": "Écrivez à contact@classifyre.com avec « Security » dans l’objet, ou signalez-la en privé sur GitHub. N’ouvrez pas d’issue publique."
+    }
+  }
+}

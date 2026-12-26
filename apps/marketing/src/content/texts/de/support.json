@@ -1,0 +1,190 @@
+{
+  "crumb": "Support & Kontakt",
+  "hero": {
+    "title": "Passend für Ihr Unternehmen.",
+    "lede": "Classifyre ist Open Source und läuft auf Ihren eigenen Servern. Sagen Sie uns, was Ihr Unternehmen braucht. Die Menschen, die es entwickeln, helfen Ihnen beim Anpassen.",
+    "write": "Schreiben Sie uns",
+    "see": "Live ansehen",
+    "label": "Was wir anpassen",
+    "sceneLabel": "Eine Maschine fräst einen Schlüssel aus Stahl, eine Kerbe für jede Anforderung eines Unternehmens. Am Ende öffnet er das Schloss.",
+    "cuts": {
+      "0": "Systeme",
+      "1": "Anmeldung",
+      "2": "Regeln",
+      "3": "Server"
+    },
+    "lock": "Ihr Unternehmen",
+    "fits": "Es passt",
+    "steps": {
+      "0": {
+        "name": "Systeme",
+        "say": "Datenbanken, Lakehouses, CRM, Dateiablagen, Wikis. Ihres fehlt, oder Sie haben es selbst gebaut? Sagen Sie es uns, und wir sehen uns an, wie es sich anbinden lässt."
+      },
+      "1": {
+        "name": "Anmeldung",
+        "say": "Entra ID, Active Directory, Okta oder Keycloak, mit den Gruppen, die Sie schon haben. Verschachtelte Gruppen und mehrere Verzeichnisse sind ein guter Grund zu schreiben."
+      },
+      "2": {
+        "name": "Regeln",
+        "say": "Wer was sehen darf, wie lange, und wer entscheidet. Betriebsrat, Prüfer und Ihre eigenen Begriffe geben die Regeln vor."
+      },
+      "3": {
+        "name": "Server",
+        "say": "Docker, Kubernetes oder OpenShift. In Ihrem Rechenzentrum, in Ihrem Cloud-Konto oder ganz ohne Internet."
+      },
+      "4": {
+        "name": "Es passt",
+        "say": "Sie betreiben es selbst, oder Ihr bestehender Partner tut es. Und Sie wissen, wen Sie fragen können."
+      }
+    }
+  },
+  "write": {
+    "title": "Stellen Sie Ihre Nachricht zusammen.",
+    "lede": "Klicken Sie an, was auf Sie zutrifft. Wir sehen nichts davon, bevor Sie es abschicken.",
+    "groups": {
+      "0": {
+        "name": "Ich bin",
+        "line": "Ich bin: ",
+        "options": {
+          "0": "Geschäftsführung oder Vorstand",
+          "1": "CIO oder CTO",
+          "2": "Leitung Daten",
+          "3": "Sicherheit oder Datenschutz",
+          "4": "Leitung eines Fachbereichs"
+        }
+      },
+      "1": {
+        "name": "Wir möchten",
+        "line": "Wir möchten:",
+        "options": {
+          "0": "Teams Daten geben, die sie nutzen dürfen",
+          "1": "KI sicher Firmendaten lesen lassen",
+          "2": "Uns auf eine Prüfung vorbereiten",
+          "3": "Personendaten und Secrets finden",
+          "4": "Daten mit Partnern teilen",
+          "5": "Ein anderes Werkzeug ablösen"
+        }
+      },
+      "2": {
+        "name": "Unsere Daten liegen in",
+        "line": "Unsere Daten liegen in:",
+        "options": {
+          "0": "Datenbanken",
+          "1": "Warehouse oder Lakehouse",
+          "2": "Salesforce oder anderem CRM",
+          "3": "Dateiablagen oder S3",
+          "4": "Confluence oder Jira",
+          "5": "Etwas Selbstgebautem"
+        }
+      },
+      "3": {
+        "name": "Es muss laufen",
+        "line": "Es muss laufen: ",
+        "options": {
+          "0": "In unserem Rechenzentrum",
+          "1": "In unserem Cloud-Konto",
+          "2": "Auf Kubernetes oder OpenShift",
+          "3": "Ohne Internet",
+          "4": "Noch nicht entschieden"
+        }
+      }
+    },
+    "hello": "Hallo Classifyre-Team,",
+    "more": "Was Sie noch wissen sollten:",
+    "subject": "Classifyre für unser Unternehmen",
+    "to": "An",
+    "letter": "Ihre Nachricht",
+    "send": "Im Mailprogramm öffnen",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "or": "Oder schreiben Sie einfach an"
+  },
+  "decide": {
+    "title": "Für alle, die entscheiden müssen.",
+    "items": {
+      "0": {
+        "q": "Wovon wären wir abhängig?",
+        "a": "Nicht von uns. Das ganze Produkt ist Open Source unter Apache 2.0, mit allen Funktionen. Es läuft auf Ihren Servern, Ihre Daten bleiben in Ihren Systemen, und den Code dürfen Sie ändern."
+      },
+      "1": {
+        "q": "Was müssen wir ersetzen?",
+        "a": "Nichts. Databricks, dbt, Snowflake, Power BI und Excel bleiben. Classifyre steht zwischen Ihren Daten und den Menschen und KI-Assistenten, die sie lesen."
+      },
+      "2": {
+        "q": "Wer betreibt es?",
+        "a": "Ihr eigenes Team oder der Integrator, dem Sie schon vertrauen. Wir beantworten deren Fragen und Ihre."
+      },
+      "3": {
+        "q": "Was kann es nicht?",
+        "a": "Auch das haben wir aufgeschrieben: was es speichert, was es nicht protokolliert und welche Zertifikate es nicht hat.",
+        "link": "Zur Sicherheitsseite"
+      }
+    }
+  },
+  "after": {
+    "title": "Was nach Ihrer Nachricht passiert.",
+    "steps": {
+      "0": {
+        "name": "Ein Mensch aus der Entwicklung liest sie",
+        "say": "Ihre Nachricht geht direkt an die Menschen, die den Code schreiben. Ohne Ticketnummer und ohne Callcenter."
+      },
+      "1": {
+        "name": "Sie bekommen eine ehrliche Antwort",
+        "say": "Was heute geht, was noch Arbeit braucht und was wir mit Classifyre nicht machen würden."
+      },
+      "2": {
+        "name": "Wir machen es passend",
+        "say": "Ein Konnektor, ein Detektor, eine Regel oder ein Setup. Was anderen hilft, kommt in den offenen Code. Was nur Ihnen gehört, kann bei Ihnen bleiben."
+      }
+    },
+    "asking": "Eine Frage verpflichtet Sie zu nichts."
+  },
+  "self": {
+    "title": "Lieber erst umsehen?",
+    "links": {
+      "0": {
+        "name": "Dokumentation",
+        "say": "Installation, Anmeldung, Maskierung, Verbindungen."
+      },
+      "1": {
+        "name": "Live-Showcase",
+        "say": "Zwölf Arbeitsbereiche zum Hineinsehen, ohne Konto."
+      },
+      "2": {
+        "name": "GitHub",
+        "say": "Fehler melden oder öffentlich eine Funktion vorschlagen."
+      },
+      "3": {
+        "name": "Release Notes",
+        "say": "Was sich geändert hat und was vor einem Update wichtig ist."
+      }
+    }
+  },
+  "faqTitle": "Bevor Sie schreiben.",
+  "faq": {
+    "0": {
+      "q": "Lässt sich Classifyre an unser Unternehmen anpassen?",
+      "a": "Ja. Konnektoren und Detektoren sind Plugins, Regeln und Rollen sind Einstellungen, und der Code ist offen unter Apache-2.0. Schreiben Sie uns, was Sie brauchen, und wir helfen beim Anpassen."
+    },
+    "1": {
+      "q": "Gibt es Funktionen nur in einer kostenpflichtigen Edition?",
+      "a": "Nein. Alle Funktionen sind im offenen Code: SSO, Rollen, Zeilenfilter, Spaltenmaskierung, das SQL-Gateway für BI-Werkzeuge, Datenprodukte, der MCP-Server, das Audit-Log und das Helm-Chart. Es gibt keine Enterprise-Edition."
+    },
+    "2": {
+      "q": "Gibt es Classifyre als SaaS?",
+      "a": "Nein. Classifyre läuft auf Ihrer eigenen Infrastruktur: mit Docker zum Ausprobieren, mit Helm auf Kubernetes oder OpenShift im Betrieb. Betrieben wird es von Ihrem Team oder dem Integrator, mit dem Sie schon arbeiten."
+    },
+    "3": {
+      "q": "Können eigene Konnektoren oder Detektoren privat bleiben?",
+      "a": "Ja. Allgemeine Verbesserungen können Sie zum Open-Source-Repository beitragen. Integrationen und Geschäftsregeln, die nur Sie betreffen, bleiben in Ihrer Umgebung."
+    },
+    "4": {
+      "q": "Wo melden wir Fehler oder Funktionswünsche?",
+      "a": "Als Issue im öffentlichen GitHub-Repository, damit andere mitlesen und ergänzen können. Sind die Details vertraulich, schreiben Sie an contact@classifyre.com."
+    },
+    "5": {
+      "q": "Wie melden wir eine Sicherheitslücke?",
+      "a": "Bitte schreiben Sie an contact@classifyre.com mit „Security“ im Betreff, oder melden Sie sie vertraulich auf GitHub. Bitte kein öffentliches Issue."
+    }
+  }
+}
