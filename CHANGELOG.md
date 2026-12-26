@@ -5,6 +5,13 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.2.1] - 2026-12-25
+
+### Security
+
+- Classifyre's images no longer contain the two remaining critical vulnerabilities, for which Debian offers no fix yet: SSH connections of the Git source use a newer OpenSSH, and Office documents and database XML are read with a patched library.
+- Scans use newer versions of two Python libraries, fsspec and transformers, which close two vulnerabilities rated high. Sources and detectors work as before.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added
