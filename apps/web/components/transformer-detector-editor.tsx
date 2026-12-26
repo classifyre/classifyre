@@ -23,7 +23,10 @@ import {
   Switch,
   Textarea,
 } from "@workspace/ui/components";
-import { VerticalCustomDetectorStepperNav } from "@/components/custom-detector-stepper";
+import {
+  HorizontalCustomDetectorStepperNav,
+  VerticalCustomDetectorStepperNav,
+} from "@/components/custom-detector-stepper";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
 import { useTranslation } from "@/hooks/use-translation";
 import { preserveDetectorScope } from "@/lib/detector-scope";
@@ -31,9 +34,7 @@ import { preserveDetectorScope } from "@/lib/detector-scope";
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export type TransformerPipelineType =
-  | "TEXT_CLASSIFICATION"
-  | "IMAGE_CLASSIFICATION"
-  | "OBJECT_DETECTION";
+  "TEXT_CLASSIFICATION" | "IMAGE_CLASSIFICATION" | "OBJECT_DETECTION";
 
 type TransformerStepId = "identity" | "model" | "severity";
 
@@ -351,154 +352,289 @@ export const TransformerDetectorEditor = React.forwardRef<
     (pipelineType === "IMAGE_CLASSIFICATION" || form.model.trim().length > 0);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_200px]">
-      {/* ── Left: all sections ── */}
-      <div className="space-y-6 min-w-0">
-        {/* ── Section: identity ── */}
-        <div ref={identityRef} id="section-identity">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.transformer.identityTitle")}
-            </h2>
+    <div>
+      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+        <HorizontalCustomDetectorStepperNav
+          activeStepId={activeStep}
+          onNavigate={(id) => scrollToSection(id as TransformerStepId)}
+          steps={steps}
+        />
+      </div>
+      <div className="flex gap-8 lg:gap-12">
+        {/* ── Left: all sections ── */}
+        <div className="min-w-0 flex-1 space-y-6">
+          {/* ── Section: identity ── */}
+          <div ref={identityRef} id="section-identity" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.transformer.identityTitle")}
+              </h2>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="tx-name">
-                {t("detectors.transformer.name")} *
-              </Label>
-              <Input
-                id="tx-name"
-                value={form.name}
-                onChange={(e) =>
-                  patch({
-                    name: e.target.value,
-                    key: mode === "create" ? toSlug(e.target.value) : form.key,
-                  })
-                }
-                placeholder={t("detectors.transformer.namePlaceholder")}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="tx-key">
-                {t("detectors.transformer.keyLabel")}
-              </Label>
-              <Input
-                id="tx-key"
-                value={form.key}
-                onChange={(e) => patch({ key: e.target.value })}
-                placeholder="e.g. spam_classifier"
-                className="font-mono text-sm"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("detectors.transformer.keyHint")}
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="tx-description">
-                {t("detectors.transformer.descriptionLabel")}
-              </Label>
-              <Textarea
-                id="tx-description"
-                value={form.description}
-                onChange={(e) => patch({ description: e.target.value })}
-                placeholder={t("detectors.transformer.descriptionPlaceholder")}
-                rows={3}
-              />
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Switch
-                id="tx-active"
-                checked={form.isActive}
-                onCheckedChange={(v) => patch({ isActive: v })}
-              />
-              <Label htmlFor="tx-active">
-                {t("detectors.transformer.activeLabel")}
-              </Label>
-            </div>
-          </Card>
-        </div>
-
-        {/* ── Section: model ── */}
-        <div ref={modelRef} id="section-model">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.transformer.modelTitle")}
-            </h2>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="tx-model">
-                {t("detectors.transformer.modelLabel")}
-                {pipelineType !== "IMAGE_CLASSIFICATION" ? " *" : ""}
-              </Label>
-              <Input
-                id="tx-model"
-                value={form.model}
-                onChange={(e) => patch({ model: e.target.value })}
-                placeholder={defaultModelPlaceholder(pipelineType)}
-                className="font-mono text-sm"
-              />
-              {pipelineType === "IMAGE_CLASSIFICATION" && (
-                <p className="text-xs text-muted-foreground">
-                  {t("detectors.transformer.imageClassificationModelHint")}
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="tx-revision">
-                  {t("detectors.transformer.modelRevisionLabel")}{" "}
-                  <span className="text-muted-foreground text-xs">
-                    {t("detectors.transformer.modelRevisionOptional")}
-                  </span>
+                <Label htmlFor="tx-name">
+                  {t("detectors.transformer.name")} *
                 </Label>
                 <Input
-                  id="tx-revision"
-                  value={form.modelRevision}
-                  onChange={(e) => patch({ modelRevision: e.target.value })}
-                  placeholder={t(
-                    "detectors.transformer.modelRevisionPlaceholder",
-                  )}
-                  className="font-mono text-sm"
+                  id="tx-name"
+                  value={form.name}
+                  onChange={(e) =>
+                    patch({
+                      name: e.target.value,
+                      key:
+                        mode === "create" ? toSlug(e.target.value) : form.key,
+                    })
+                  }
+                  placeholder={t("detectors.transformer.namePlaceholder")}
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label>{t("detectors.transformer.deviceLabel")}</Label>
-                <Select
-                  value={form.device}
-                  onValueChange={(v) => patch({ device: v })}
-                >
-                  <SelectTrigger className="font-mono text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DEVICE_OPTIONS.map((d) => (
-                      <SelectItem
-                        key={d}
-                        value={d}
-                        className="font-mono text-sm"
-                      >
-                        {d}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
 
-            {/* Classification-specific fields */}
-            {(pipelineType === "TEXT_CLASSIFICATION" ||
-              pipelineType === "IMAGE_CLASSIFICATION") && (
-              <>
+              <div className="space-y-1.5">
+                <Label htmlFor="tx-key">
+                  {t("detectors.transformer.keyLabel")}
+                </Label>
+                <Input
+                  id="tx-key"
+                  value={form.key}
+                  onChange={(e) => patch({ key: e.target.value })}
+                  placeholder="e.g. spam_classifier"
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t("detectors.transformer.keyHint")}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="tx-description">
+                  {t("detectors.transformer.descriptionLabel")}
+                </Label>
+                <Textarea
+                  id="tx-description"
+                  value={form.description}
+                  onChange={(e) => patch({ description: e.target.value })}
+                  placeholder={t(
+                    "detectors.transformer.descriptionPlaceholder",
+                  )}
+                  rows={3}
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="tx-active"
+                  checked={form.isActive}
+                  onCheckedChange={(v) => patch({ isActive: v })}
+                />
+                <Label htmlFor="tx-active">
+                  {t("detectors.transformer.activeLabel")}
+                </Label>
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Section: model ── */}
+          <div ref={modelRef} id="section-model" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.transformer.modelTitle")}
+              </h2>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="tx-model">
+                  {t("detectors.transformer.modelLabel")}
+                  {pipelineType !== "IMAGE_CLASSIFICATION" ? " *" : ""}
+                </Label>
+                <Input
+                  id="tx-model"
+                  value={form.model}
+                  onChange={(e) => patch({ model: e.target.value })}
+                  placeholder={defaultModelPlaceholder(pipelineType)}
+                  className="font-mono text-sm"
+                />
+                {pipelineType === "IMAGE_CLASSIFICATION" && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("detectors.transformer.imageClassificationModelHint")}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="tx-revision">
+                    {t("detectors.transformer.modelRevisionLabel")}{" "}
+                    <span className="text-muted-foreground text-xs">
+                      {t("detectors.transformer.modelRevisionOptional")}
+                    </span>
+                  </Label>
+                  <Input
+                    id="tx-revision"
+                    value={form.modelRevision}
+                    onChange={(e) => patch({ modelRevision: e.target.value })}
+                    placeholder={t(
+                      "detectors.transformer.modelRevisionPlaceholder",
+                    )}
+                    className="font-mono text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>{t("detectors.transformer.deviceLabel")}</Label>
+                  <Select
+                    value={form.device}
+                    onValueChange={(v) => patch({ device: v })}
+                  >
+                    <SelectTrigger className="font-mono text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DEVICE_OPTIONS.map((d) => (
+                        <SelectItem
+                          key={d}
+                          value={d}
+                          className="font-mono text-sm"
+                        >
+                          {d}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Classification-specific fields */}
+              {(pipelineType === "TEXT_CLASSIFICATION" ||
+                pipelineType === "IMAGE_CLASSIFICATION") && (
+                <>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="tx-conf">
+                        {t("detectors.transformer.confidenceThreshold")}
+                      </Label>
+                      <Input
+                        id="tx-conf"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value={form.confidenceThreshold}
+                        onChange={(e) =>
+                          patch({ confidenceThreshold: e.target.value })
+                        }
+                        placeholder={
+                          pipelineType === "TEXT_CLASSIFICATION" ? "0.7" : "0.0"
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="tx-topk">
+                        {t("detectors.transformer.topK")}
+                      </Label>
+                      <Input
+                        id="tx-topk"
+                        type="number"
+                        min="1"
+                        value={form.topK}
+                        onChange={(e) => patch({ topK: e.target.value })}
+                        placeholder="all"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>
+                      {t("detectors.transformer.scoreNormalization")}
+                    </Label>
+                    <Select
+                      value={form.functionToApply || "default"}
+                      onValueChange={(v) =>
+                        patch({ functionToApply: v === "default" ? "" : v })
+                      }
+                    >
+                      <SelectTrigger className="font-mono text-sm">
+                        <SelectValue
+                          placeholder={t(
+                            "detectors.transformer.scoreNormalizationDefault",
+                          )}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem
+                          value="default"
+                          className="font-mono text-sm"
+                        >
+                          {t("detectors.transformer.scoreNormalizationDefault")}
+                        </SelectItem>
+                        {FUNCTION_TO_APPLY_OPTIONS.map((o) => (
+                          <SelectItem
+                            key={o}
+                            value={o}
+                            className="font-mono text-sm"
+                          >
+                            {o}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )}
+
+              {/* Text-classification chunking */}
+              {pipelineType === "TEXT_CLASSIFICATION" && (
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="tx-chunk">
+                      {t("detectors.transformer.chunkSize")}
+                    </Label>
+                    <Input
+                      id="tx-chunk"
+                      type="number"
+                      min="1"
+                      value={form.chunkSize}
+                      onChange={(e) => patch({ chunkSize: e.target.value })}
+                      placeholder={t(
+                        "detectors.transformer.chunkSizeNoChunking",
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="tx-overlap">
+                      {t("detectors.transformer.chunkOverlap")}
+                    </Label>
+                    <Input
+                      id="tx-overlap"
+                      type="number"
+                      min="0"
+                      value={form.chunkOverlap}
+                      onChange={(e) => patch({ chunkOverlap: e.target.value })}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="tx-maxlen">
+                      {t("detectors.transformer.maxTokenLength")}
+                    </Label>
+                    <Input
+                      id="tx-maxlen"
+                      type="number"
+                      min="1"
+                      value={form.maxLength}
+                      onChange={(e) => patch({ maxLength: e.target.value })}
+                      placeholder={t(
+                        "detectors.transformer.maxTokenLengthDefault",
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Object detection fields */}
+              {pipelineType === "OBJECT_DETECTION" && (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="tx-conf">
+                    <Label htmlFor="od-conf">
                       {t("detectors.transformer.confidenceThreshold")}
                     </Label>
                     <Input
-                      id="tx-conf"
+                      id="od-conf"
                       type="number"
                       min="0"
                       max="1"
@@ -507,17 +643,15 @@ export const TransformerDetectorEditor = React.forwardRef<
                       onChange={(e) =>
                         patch({ confidenceThreshold: e.target.value })
                       }
-                      placeholder={
-                        pipelineType === "TEXT_CLASSIFICATION" ? "0.7" : "0.0"
-                      }
+                      placeholder="0.5"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="tx-topk">
+                    <Label htmlFor="od-topk">
                       {t("detectors.transformer.topK")}
                     </Label>
                     <Input
-                      id="tx-topk"
+                      id="od-topk"
                       type="number"
                       min="1"
                       value={form.topK}
@@ -525,270 +659,162 @@ export const TransformerDetectorEditor = React.forwardRef<
                       placeholder="all"
                     />
                   </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="od-nms">
+                      {t("detectors.transformer.nmsThreshold")}
+                    </Label>
+                    <Input
+                      id="od-nms"
+                      type="number"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={form.nmsThreshold}
+                      onChange={(e) => patch({ nmsThreshold: e.target.value })}
+                      placeholder={t(
+                        "detectors.transformer.nmsThresholdDefault",
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="od-box">
+                      {t("detectors.transformer.minBoxArea")}
+                    </Label>
+                    <Input
+                      id="od-box"
+                      type="number"
+                      min="0"
+                      value={form.minBoxArea}
+                      onChange={(e) => patch({ minBoxArea: e.target.value })}
+                      placeholder={t("detectors.transformer.minBoxAreaNoMin")}
+                    />
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t("detectors.transformer.scoreNormalization")}</Label>
-                  <Select
-                    value={form.functionToApply || "default"}
-                    onValueChange={(v) =>
-                      patch({ functionToApply: v === "default" ? "" : v })
-                    }
-                  >
-                    <SelectTrigger className="font-mono text-sm">
-                      <SelectValue
-                        placeholder={t(
-                          "detectors.transformer.scoreNormalizationDefault",
-                        )}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="default" className="font-mono text-sm">
-                        {t("detectors.transformer.scoreNormalizationDefault")}
-                      </SelectItem>
-                      {FUNCTION_TO_APPLY_OPTIONS.map((o) => (
-                        <SelectItem
-                          key={o}
-                          value={o}
-                          className="font-mono text-sm"
-                        >
-                          {o}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
-            )}
-
-            {/* Text-classification chunking */}
-            {pipelineType === "TEXT_CLASSIFICATION" && (
-              <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="tx-chunk">
-                    {t("detectors.transformer.chunkSize")}
-                  </Label>
-                  <Input
-                    id="tx-chunk"
-                    type="number"
-                    min="1"
-                    value={form.chunkSize}
-                    onChange={(e) => patch({ chunkSize: e.target.value })}
-                    placeholder={t("detectors.transformer.chunkSizeNoChunking")}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="tx-overlap">
-                    {t("detectors.transformer.chunkOverlap")}
-                  </Label>
-                  <Input
-                    id="tx-overlap"
-                    type="number"
-                    min="0"
-                    value={form.chunkOverlap}
-                    onChange={(e) => patch({ chunkOverlap: e.target.value })}
-                    placeholder="0"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="tx-maxlen">
-                    {t("detectors.transformer.maxTokenLength")}
-                  </Label>
-                  <Input
-                    id="tx-maxlen"
-                    type="number"
-                    min="1"
-                    value={form.maxLength}
-                    onChange={(e) => patch({ maxLength: e.target.value })}
-                    placeholder={t(
-                      "detectors.transformer.maxTokenLengthDefault",
-                    )}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Object detection fields */}
-            {pipelineType === "OBJECT_DETECTION" && (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="od-conf">
-                    {t("detectors.transformer.confidenceThreshold")}
-                  </Label>
-                  <Input
-                    id="od-conf"
-                    type="number"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={form.confidenceThreshold}
-                    onChange={(e) =>
-                      patch({ confidenceThreshold: e.target.value })
-                    }
-                    placeholder="0.5"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="od-topk">
-                    {t("detectors.transformer.topK")}
-                  </Label>
-                  <Input
-                    id="od-topk"
-                    type="number"
-                    min="1"
-                    value={form.topK}
-                    onChange={(e) => patch({ topK: e.target.value })}
-                    placeholder="all"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="od-nms">
-                    {t("detectors.transformer.nmsThreshold")}
-                  </Label>
-                  <Input
-                    id="od-nms"
-                    type="number"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={form.nmsThreshold}
-                    onChange={(e) => patch({ nmsThreshold: e.target.value })}
-                    placeholder={t("detectors.transformer.nmsThresholdDefault")}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="od-box">
-                    {t("detectors.transformer.minBoxArea")}
-                  </Label>
-                  <Input
-                    id="od-box"
-                    type="number"
-                    min="0"
-                    value={form.minBoxArea}
-                    onChange={(e) => patch({ minBoxArea: e.target.value })}
-                    placeholder={t("detectors.transformer.minBoxAreaNoMin")}
-                  />
-                </div>
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* ── Section: severity map ── */}
-        {hasSeverityMap(pipelineType) && (
-          <div ref={severityRef} id="section-severity">
-            <Card className="p-6 space-y-4 border-2 border-border">
-              <h2 className="font-serif font-black uppercase tracking-wide text-base">
-                {t("detectors.transformer.severityTitle")}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {t("detectors.transformer.severityMapHint")}{" "}
-                <Badge variant="secondary" className="font-mono text-xs">
-                  info
-                </Badge>{" "}
-                by default.
-              </p>
-
-              {form.severityRules.map((rule, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2 rounded-[4px] border border-border p-3"
-                >
-                  <Input
-                    value={rule.pattern}
-                    onChange={(e) => {
-                      const rules = [...form.severityRules];
-                      rules[idx] = { ...rules[idx]!, pattern: e.target.value };
-                      patch({ severityRules: rules });
-                    }}
-                    placeholder={t("detectors.transformer.labelPattern")}
-                    className="font-mono text-sm flex-1"
-                  />
-                  <Select
-                    value={rule.severity}
-                    onValueChange={(v) => {
-                      const rules = [...form.severityRules];
-                      rules[idx] = {
-                        ...rules[idx]!,
-                        severity: v as SeverityLevel,
-                      };
-                      patch({ severityRules: rules });
-                    }}
-                  >
-                    <SelectTrigger className="w-[110px] font-mono text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SEVERITY_LEVELS.map((s) => (
-                        <SelectItem
-                          key={s}
-                          value={s}
-                          className="font-mono text-sm"
-                        >
-                          {s}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("detectors.transformer.removeRule")}
-                    onClick={() =>
-                      patch({
-                        severityRules: form.severityRules.filter(
-                          (_, i) => i !== idx,
-                        ),
-                      })
-                    }
-                  >
-                    <Trash2 className="h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </div>
-              ))}
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  patch({
-                    severityRules: [
-                      ...form.severityRules,
-                      { pattern: "", severity: "medium" },
-                    ],
-                  })
-                }
-                className="rounded-[4px] border-2 border-border"
-              >
-                <Plus className="mr-2 h-3.5 w-3.5" />
-                {t("detectors.transformer.addRule")}
-              </Button>
+              )}
             </Card>
           </div>
-        )}
 
-        {/* ── Sticky toolbar — shared with source create/edit ── */}
-        {!embedded && (
-          <StickyActionToolbar
-            onSaveAndRun={() => void handleSubmit()}
-            saveAndRunLabel={
-              isSubmitting ? t("detectors.transformer.saving") : submitLabel
-            }
-            isBusy={isSubmitting}
-            saveAndRunDisabled={!canSubmit}
-          />
-        )}
-      </div>
+          {/* ── Section: severity map ── */}
+          {hasSeverityMap(pipelineType) && (
+            <div
+              ref={severityRef}
+              id="section-severity"
+              className="scroll-mt-20"
+            >
+              <Card className="p-6 space-y-4 border-2 border-border">
+                <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                  {t("detectors.transformer.severityTitle")}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {t("detectors.transformer.severityMapHint")}{" "}
+                  <Badge variant="secondary" className="font-mono text-xs">
+                    info
+                  </Badge>{" "}
+                  by default.
+                </p>
 
-      {/* ── Right: stepper nav ── */}
-      <aside className="hidden lg:block">
-        <div className="sticky top-6">
+                {form.severityRules.map((rule, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 rounded-[4px] border border-border p-3"
+                  >
+                    <Input
+                      value={rule.pattern}
+                      onChange={(e) => {
+                        const rules = [...form.severityRules];
+                        rules[idx] = {
+                          ...rules[idx]!,
+                          pattern: e.target.value,
+                        };
+                        patch({ severityRules: rules });
+                      }}
+                      placeholder={t("detectors.transformer.labelPattern")}
+                      className="font-mono text-sm flex-1"
+                    />
+                    <Select
+                      value={rule.severity}
+                      onValueChange={(v) => {
+                        const rules = [...form.severityRules];
+                        rules[idx] = {
+                          ...rules[idx]!,
+                          severity: v as SeverityLevel,
+                        };
+                        patch({ severityRules: rules });
+                      }}
+                    >
+                      <SelectTrigger className="w-[110px] font-mono text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SEVERITY_LEVELS.map((s) => (
+                          <SelectItem
+                            key={s}
+                            value={s}
+                            className="font-mono text-sm"
+                          >
+                            {s}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("detectors.transformer.removeRule")}
+                      onClick={() =>
+                        patch({
+                          severityRules: form.severityRules.filter(
+                            (_, i) => i !== idx,
+                          ),
+                        })
+                      }
+                    >
+                      <Trash2 className="h-4 w-4 text-muted-foreground" />
+                    </Button>
+                  </div>
+                ))}
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    patch({
+                      severityRules: [
+                        ...form.severityRules,
+                        { pattern: "", severity: "medium" },
+                      ],
+                    })
+                  }
+                  className="rounded-[4px] border-2 border-border"
+                >
+                  <Plus className="mr-2 h-3.5 w-3.5" />
+                  {t("detectors.transformer.addRule")}
+                </Button>
+              </Card>
+            </div>
+          )}
+
+          {/* ── Sticky toolbar — shared with source create/edit ── */}
+          {!embedded && (
+            <StickyActionToolbar
+              onSaveAndRun={() => void handleSubmit()}
+              saveAndRunLabel={
+                isSubmitting ? t("detectors.transformer.saving") : submitLabel
+              }
+              isBusy={isSubmitting}
+              saveAndRunDisabled={!canSubmit}
+            />
+          )}
+        </div>
+
+        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
           <VerticalCustomDetectorStepperNav
             activeStepId={activeStep}
             onNavigate={(id) => scrollToSection(id as TransformerStepId)}
             steps={steps}
           />
-        </div>
-      </aside>
+        </aside>
+      </div>
     </div>
   );
 });

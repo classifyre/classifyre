@@ -1,10 +1,12 @@
 """The staged results of one workflow run, scanned before anyone may read them.
 
 A built-in source (docs/prd/WF-workflows.md): nobody configures it, and the
-recipe lists the files. Each is a Parquet table reached through a link signed
+recipe lists the results. Each is a Parquet table reached through a link signed
 for that one object, or a path in the all-in-one image, so the scan holds no
-key to the platform's storage. Everything else is the object storage family's:
-columns, row counts and the scan of every row.
+key to the platform's storage; or a table of a database, which the recipe has
+the sign-in of. That is copied to a file first, and scanned like one. Everything
+else is the object storage family's: columns, row counts and the scan of every
+row.
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from ...models.generated_input import SandboxInput, SandboxRequired
 from ...models.generated_single_asset_scan_results import SingleAssetScanResults
 from ...utils.file_transfer import fetch_file
 from ...utils.range_reader import HttpRangeReader, open_buffered
+from ...workflow.tables import read_table
 from ..object_storage.base import ObjectRef, ObjectStorageSourceBase
 
 logger = logging.getLogger(__name__)
@@ -31,7 +34,9 @@ logger = logging.getLogger(__name__)
 class WorkflowResultFile(BaseModel):
     name: str
     #: https:// link signed for this object, or a local path.
-    uri: str
+    uri: str = ""
+    #: Or the table it is, opened with ``required.storage``.
+    table: dict[str, str] | None = None
     size: int = 0
     #: Changes with every run, so a result is never taken as scanned already.
     version: str = ""
@@ -40,11 +45,14 @@ class WorkflowResultFile(BaseModel):
 class WorkflowRequired(SandboxRequired):
     model_config = ConfigDict(extra="forbid")
     files: list[WorkflowResultFile] = Field(default_factory=list)
+    #: The source the tables are in, without its secrets: those are ``masked``.
+    storage: dict[str, Any] | None = None
 
 
 class WorkflowInput(SandboxInput):
     type: Literal["WORKFLOW"]  # type: ignore[assignment]
     required: WorkflowRequired
+    masked: dict[str, Any] | None = None  # type: ignore[assignment]
 
 
 class _ResultReader(HttpRangeReader):
@@ -68,8 +76,30 @@ class WorkflowSource(ObjectStorageSourceBase):
     # Every run makes new files, so there is never one that was checked before.
     SUPPORTS_SCAN_CACHE = False
 
+    _copies: tempfile.TemporaryDirectory[str] | None = None
+
     def _files(self) -> dict[str, WorkflowResultFile]:
         return {file.name: file for file in self.config.required.files}
+
+    def _file(self, ref: ObjectRef) -> WorkflowResultFile:
+        return self._copied(self._files()[ref.key])
+
+    def _copied(self, file: WorkflowResultFile) -> WorkflowResultFile:
+        """A table as a local file, copied the first time it is asked for."""
+        if file.table is None or file.uri:
+            return file
+        if self._copies is None:
+            self._copies = tempfile.TemporaryDirectory(prefix="workflow-tables-")
+        storage = {**(self.config.required.storage or {}), "masked": self.config.masked or {}}
+        copy = read_table(storage, file.table, Path(self._copies.name) / f"{file.name}.parquet")
+        file.uri, file.size = str(copy), copy.stat().st_size
+        return file
+
+    def cleanup(self) -> None:
+        super().cleanup()
+        if self._copies is not None:
+            self._copies.cleanup()
+            self._copies = None
 
     def _scope_option(self, key: str, default: Any = None) -> Any:
         return default
@@ -82,7 +112,7 @@ class WorkflowSource(ObjectStorageSourceBase):
         return 64 * 1024 * 1024
 
     def _list_objects(self) -> Iterator[ObjectRef]:
-        for file in self._files().values():
+        for file in map(self._copied, self._files().values()):
             yield ObjectRef(
                 key=file.name,
                 size=file.size,
@@ -92,7 +122,7 @@ class WorkflowSource(ObjectStorageSourceBase):
             )
 
     def _download_object(self, ref: ObjectRef) -> tuple[bytes, str | None]:
-        file = self._files()[ref.key]
+        file = self._file(ref)
         if "://" not in file.uri:
             return Path(file.uri).read_bytes(), "application/parquet"
         try:
@@ -109,7 +139,7 @@ class WorkflowSource(ObjectStorageSourceBase):
         return response.content, "application/parquet"
 
     def _open_object_range_reader(self, ref: ObjectRef) -> Any | None:
-        file = self._files()[ref.key]
+        file = self._file(ref)
         if "://" not in file.uri:
             return Path(file.uri).open("rb")
         if not ref.size:
@@ -122,7 +152,7 @@ class WorkflowSource(ObjectStorageSourceBase):
 
     def _stream_object(self, ref: ObjectRef) -> Iterator[bytes]:
         with tempfile.TemporaryDirectory(prefix="workflow-") as folder:
-            path = fetch_file(self._files()[ref.key].uri, Path(folder) / "result")
+            path = fetch_file(self._file(ref).uri, Path(folder) / "result")
             with path.open("rb") as handle:
                 while chunk := handle.read(4 * 1024 * 1024):
                     yield chunk

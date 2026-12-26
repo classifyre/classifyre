@@ -24,8 +24,12 @@
 {{- fail "ingress.host is required when ingress.enabled=true" -}}
 {{- end -}}
 
-{{- if and .Values.objectStorage.enabled (not .Values.objectStorage.existingSecret) (not .Values.objectStorage.accessKeyId) -}}
-{{- fail "objectStorage.accessKeyId is required when objectStorage.enabled=true and objectStorage.existingSecret is not set" -}}
+{{- if .Values.objectStorage -}}
+{{- fail "objectStorage is gone: scan logs are configured in logStorage; uploaded files and workflow results are kept in an S3 source added in the app (https://docs.classifyre.com/deployment/storage/)" -}}
+{{- end -}}
+
+{{- if and .Values.logStorage.enabled (not .Values.logStorage.existingSecret) (not .Values.logStorage.accessKeyId) -}}
+{{- fail "logStorage.accessKeyId is required when logStorage.enabled=true and logStorage.existingSecret is not set" -}}
 {{- end -}}
 
 {{- /* Production reminder: when postgres.mode=external, set postgres.connection.sslMode to

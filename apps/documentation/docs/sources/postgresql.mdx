@@ -114,6 +114,14 @@ is ever scanned — see [Lineage & Relationships](/sources/lineage/).
 - **Row-count estimates** come from the planner's statistics rather than a
   `COUNT(*)`, so a huge table costs nothing to describe.
 
+## Keep results of workflows in it
+
+Besides reading a database, Classifyre can write to it: [workflows](/workflows/#where-results-are-kept) can keep the tables they build here. Choose the source and a database under **Keep results in** of a workflow.
+
+- Tables land in a schema of their own, `classifyre_results`, which scans of this source skip. Classifyre writes nowhere else.
+- The sign-in needs [more rights](/deployment/storage/#rights-the-sign-in-needs) than for scanning.
+- **Storage** on the source's page lists the workflows that keep results here. The switch **Workflows may keep results here** lets people who may query the source use it.
+
 ## Configuration
 
 <SharedSettingsNote />

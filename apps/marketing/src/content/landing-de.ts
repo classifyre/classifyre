@@ -263,7 +263,7 @@ const de: LandingCopy = {
         verb: "Bündeln",
         examples: [
           "Versionierte Data Products",
-          "Live-SQL oder dbt / Databricks",
+          "Live-Abfragen oder dbt / Databricks",
           "Sich selbst prüfendes Zertifikat",
           "Bitol ODPS v1.1 + ODCS v3.2",
         ],
@@ -442,14 +442,14 @@ const de: LandingCopy = {
         id: "share",
         step: "Gesteuerte Data Products",
         title:
-          "Live-SQL oder externe Pipeline-Tabellen als zertifizierte Data Products bereitstellen",
+          "Live-Abfragen oder externe Pipeline-Tabellen als zertifizierte Data Products bereitstellen",
         body: [
           "Erstellen Sie revisionssichere, selbstprüfende Datenprodukte an einem Ort – ohne Ticket-Stau und ohne bestehende Pipelines neu zu schreiben. Verbinden Sie bis zu 8 Systeme live auf dem visuellen ER-/Vertrags-Canvas (inkl. In-App-KI-Assistent) oder binden Sie fertige Gold-Tabellen aus dbt, Databricks, Spark oder Airflow mit expliziter Spaltenwahl und automatischer 5-Hop-Spalten-Lineage an.",
           "Quelltabellen-Owner sehen exakt Spalten, Masken-Untergrenze und Zielgruppe, bevor sie befristet freigeben (oder sichere maskierte Fälle per Approve-by-Exception delegieren). Breaking Changes laufen als v2 parallel bis zur Umschaltung, und jedes Datenprodukt exportiert als Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 mit KI-Kontext.",
         ],
         facts: [
           "Revisionssichere, selbstprüfende Datenprodukte",
-          "Live-SQL & Tabellen aus dbt / Databricks / Spark",
+          "Live-Abfragen & Tabellen aus dbt / Databricks / Spark",
           "Befristete Owner-Freigabe & sicheres v2-Versioning",
           "Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2",
         ],
@@ -459,7 +459,7 @@ const de: LandingCopy = {
         secondaryLinkLabel: "Zur Data-Products-Doku",
         media: "share",
         caption:
-          "Live-SQL am visuellen Canvas erstellen oder externe dbt-/Databricks-Gold-Tabellen anbinden – beides erbt Masken, Owner-Freigaben und eine einheitliche Adresse products.<slug>.<port>.",
+          "Live-Abfragen am visuellen Canvas erstellen oder externe dbt-/Databricks-Gold-Tabellen anbinden – beides erbt Masken, Owner-Freigaben und eine einheitliche Adresse products.<slug>.<port>.",
       },
       {
         id: "bi",
@@ -512,7 +512,7 @@ const de: LandingCopy = {
     title: "Einblick in den echten Data-Products-Katalog.",
     lede: "Ein durchsuchbarer Katalog, in dem Fachbereiche, Data Engineers und KI-Assistenten zertifizierte Datenprodukte finden – egal ob live in SQL gebaut oder in dbt, Databricks bzw. Spark materialisiert.",
     points: [
-      "Eine gesteuerte SQL-Adresse (products.<slug>.<port>) für Live-SQL- und externe Pipeline-Tabellen.",
+      "Eine gesteuerte SQL-Adresse (products.<slug>.<port>) für Live-Abfrage- und externe Pipeline-Tabellen.",
       "Live-Zustand, 30-Tage-Nutzungskurven, Abkündigungshinweise und sich selbst prüfende Certified-Siegel.",
       "Native Bitol ODPS v1.1 + ODCS v3.2 Dateien und maschinenlesbarer KI-Kontext für MCP eingebaut.",
     ],
@@ -523,7 +523,7 @@ const de: LandingCopy = {
     imageAlt:
       "Classifyre Data-Products-Katalog mit Regional Revenue (Certified, Healthy, v2.0.0), Daily Revenue Mart (Built elsewhere, Promoted), EU Retention Cohort (Proposed) und Legacy Regional Pipeline mit Abkündigungshinweis",
     caption:
-      "Live-SQL- und extern erstellte Data Products Seite an Seite in Classifyre – mit Vertrauensstatus, Live-Zustand, Nutzungskurven und Auslaufhinweisen.",
+      "Live-Abfrage- und extern erstellte Data Products Seite an Seite in Classifyre – mit Vertrauensstatus, Live-Zustand, Nutzungskurven und Auslaufhinweisen.",
   },
 
   tin: {
@@ -808,7 +808,7 @@ const de: LandingCopy = {
       },
       {
         q: "Gibt es eine kostenpflichtige Enterprise-Edition oder ist wirklich alles Open Source?",
-        a: "Alle Funktionen stehen unter Apache-2.0 im offenen Quellcode: SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-SQL- und externe Data Products, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, Audit-Log und Helm-Chart. Wir sperren keine Sicherheitsfunktionen hinter einer Enterprise-Lizenz und betreiben kein Multi-Tenant-SaaS. Sie betreiben es selbst – mit Ihrem eigenen Team oder dem Integrator, mit dem Sie bereits arbeiten.",
+        a: "Alle Funktionen stehen unter Apache-2.0 im offenen Quellcode: SSO, Rollen, Zeilenfilter, dynamische Maskierung, SQL/BI-Gateway, Live-Abfrage- und externe Data Products, Bitol ODPS v1.1 & ODCS v3.2 Export/Import, Audit-Log und Helm-Chart. Wir sperren keine Sicherheitsfunktionen hinter einer Enterprise-Lizenz und betreiben kein Multi-Tenant-SaaS. Sie betreiben es selbst – mit Ihrem eigenen Team oder dem Integrator, mit dem Sie bereits arbeiten.",
       },
       {
         q: "Wo läuft Classifyre – verlassen Daten jemals unsere Infrastruktur?",

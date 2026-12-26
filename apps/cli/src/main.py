@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, cast
 
@@ -383,6 +384,28 @@ def _declares_relationships(source: Any) -> bool:
     return hasattr(source, "collect_relationships")
 
 
+def _check_storage(check: dict[str, Any], recipe: dict[str, Any], result: dict[str, Any]) -> None:
+    """Store a small file where the API says, the way jobs store results; or
+    read the table it made in a database, the way queries read them."""
+    from .utils.file_transfer import TransferError, put_file
+
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "check"
+        if check.get("table"):
+            from .workflow.tables import read_table
+
+            try:
+                read_table(recipe, check["table"], file)
+            except RuntimeError as exc:
+                result.update(status="FAILURE", message=f"A table cannot be read back: {exc}")
+            return
+        file.write_text(str(check["text"]), encoding="utf-8")
+        try:
+            put_file(lambda: check["target"], file)
+        except TransferError as exc:
+            result.update(status="FAILURE", message=str(exc))
+
+
 async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) -> None:
     """Initialize the source and execute the specified command."""
     runner_id = args.runner_id or os.environ.get("RUNNER_ID") or "local-run"
@@ -405,6 +428,7 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
     # touches the recipe, a driver error, or a notebook verdict goes through
     # it, so secrets never reach runner logs or stored run errors.
     redactor = Redactor.from_recipe(recipe)
+    storage_check = getattr(args, "storage_check", None)
 
     try:
         try:
@@ -416,6 +440,8 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
         try:
             if args.command == "test":
                 result = source.test_connection()
+                if storage_check and result.get("status") == "SUCCESS":
+                    _check_storage(storage_check, recipe, result)
                 logger.info("Validating test connection output...")
                 try:
                     validate_test_connection(result)
@@ -1516,6 +1542,8 @@ def main() -> None:
 
     recipe = load_recipe(args.recipe)
     consume_request_file(args.recipe)
+    # Not part of any source's settings: only the test of a bucket has it.
+    args.storage_check = recipe.pop("storage_check", None)
 
     # Resolve resource overrides from recipe when CLI args / env vars are not set
     recipe_resources = recipe.get("resources") or {}

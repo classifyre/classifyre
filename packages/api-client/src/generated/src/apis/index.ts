@@ -39,6 +39,7 @@ export { SemanticApi } from './SemanticApi';
 export { SettingsApi } from './SettingsApi';
 export { SitemapApi } from './SitemapApi';
 export { SourcesApi } from './SourcesApi';
+export { StorageApi } from './StorageApi';
 export { ThreadsApi } from './ThreadsApi';
 export { WebhooksApi } from './WebhooksApi';
 export { WorkerQueuesApi } from './WorkerQueuesApi';

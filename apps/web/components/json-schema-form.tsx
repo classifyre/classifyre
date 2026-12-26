@@ -1,5 +1,6 @@
 "use client";
 
+import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useTranslation } from "@/hooks/use-translation";
@@ -67,10 +68,7 @@ import {
   isIngestionSourceType,
   type IngestionSourceType,
 } from "@workspace/ui/components/source-icon";
-import {
-  ScheduleCard,
-  type ScheduleValue,
-} from "@/components/schedule-card";
+import { ScheduleCard, type ScheduleValue } from "@/components/schedule-card";
 import { SamplingCard, type SamplingValue } from "@/components/sampling-card";
 import {
   AugmentationAccordionBody,
@@ -622,7 +620,10 @@ function collectDefaults(schema: JSONSchema7): unknown {
       // this partial default gets set. A required property is always kept:
       // the caller's explicit overrides (name/type/sampling, ...) are
       // expected to complete it, not the schema defaults alone.
-      if (!required.includes(key) && !satisfiesOwnRequired(propSchema, defaults)) {
+      if (
+        !required.includes(key) &&
+        !satisfiesOwnRequired(propSchema, defaults)
+      ) {
         continue;
       }
       obj[key] = defaults;
@@ -2592,6 +2593,7 @@ export const JsonSchemaForm = React.forwardRef<
           hasRenderableFields(value as JSONSchema7),
       )
     : [];
+  const isEngine = isEngineSourceType(sourceType);
   const optionalRequiredKeys = new Set(optionalBlock?.schema.required || []);
   const hasOptionalParameters =
     optionalBlockEntries.length > 0 || legacyOptionalEntries.length > 0;
@@ -2610,8 +2612,10 @@ export const JsonSchemaForm = React.forwardRef<
           (() => {
             return (
               <AiAssistedCard
-                title={t("forms.sourceName")}
-                description={t("forms.sourceNameDesc")}
+                title={t(isEngine ? "sources.engine.name" : "forms.sourceName")}
+                description={t(
+                  isEngine ? "sources.engine.nameHint" : "forms.sourceNameDesc",
+                )}
               >
                 <div className="space-y-4">
                   <SchemaField

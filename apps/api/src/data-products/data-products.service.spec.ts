@@ -433,6 +433,7 @@ describe('DataProductsService', () => {
       dataProductInputLinked: jest.fn(() => Promise.resolve()),
       dataProductBlocked: jest.fn(() => Promise.resolve()),
       dataProductUnavailable: jest.fn(() => Promise.resolve()),
+      dataProductHeld: jest.fn(() => Promise.resolve()),
       dataProductAccessRequested: jest.fn(() => Promise.resolve()),
       dataProductAccessDecided: jest.fn(() => Promise.resolve()),
       dataProductClaimed: jest.fn(() => Promise.resolve()),
@@ -526,6 +527,12 @@ describe('DataProductsService', () => {
       ),
     };
 
+    const identity = {
+      principalFor: jest.fn((): Promise<unknown> =>
+        Promise.resolve({ refused: 'gone' }),
+      ),
+    };
+
     const service = new DataProductsService(
       prisma as never,
       cls as never,
@@ -543,10 +550,13 @@ describe('DataProductsService', () => {
       policy as never,
       events as never,
       quality as never,
+      undefined,
+      identity as never,
     );
 
     return {
       service,
+      identity,
       cls,
       prisma,
       tx,
@@ -2883,6 +2893,249 @@ describe('DataProductsService', () => {
             inputs: ['asset-orders'],
           }),
         }),
+      });
+    });
+
+    describe('built by a workflow', () => {
+      const WORKFLOW = '7d9c1f0a-0000-4000-8000-000000000001';
+      const waiting = (over: Record<string, unknown> = {}) => ({
+        ...productRow({ draft: null }).outputPorts[0],
+        dataProductId: 'dp-1',
+        workflowId: WORKFLOW,
+        workflowOutput: 'orders',
+        publishAs: null,
+        dataProduct: productRow({}, { buildKind: 'workflow' }),
+        ...over,
+      });
+      /** `ran`: a run made the table "orders" of it. */
+      const world = (ran: boolean) => {
+        const h = createHarness({
+          capabilities: [
+            'data_product.publish',
+            'data_product.view',
+            'workflow.view',
+          ],
+        });
+        external(h);
+        (h.prisma as unknown as Record<string, unknown>).workflow = {
+          findUnique: jest.fn(() =>
+            Promise.resolve({
+              id: WORKFLOW,
+              name: 'Nightly',
+              sourceId: 'src-erp',
+              outputs: [{ name: 'orders' }],
+            }),
+          ),
+          findMany: jest.fn(() =>
+            Promise.resolve([
+              { id: WORKFLOW, name: 'Nightly', sourceId: 'src-erp' },
+            ]),
+          ),
+        };
+        if (ran) {
+          h.prisma.asset.findMany.mockResolvedValue([
+            {
+              id: 'asset-orders',
+              sourceId: 'src-erp',
+              metadata: { object_key: 'orders' },
+            },
+          ] as never);
+          const tables = h.catalog.tables as jest.Mock;
+          const before = tables.getMockImplementation()!;
+          tables.mockImplementation(async () => ({
+            ...((await before()) as object),
+            published: new Map([
+              [
+                'src-erp',
+                { outputs: new Set(['orders']), inputs: [], rules: [] },
+              ],
+            ]),
+          }));
+        }
+        return h;
+      };
+      const drafts = (h: ReturnType<typeof createHarness>) =>
+        h.tx.dataProductOutputPort.updateMany.mock.calls
+          .map(
+            ([args]: unknown[]) => (args as { data: { draft?: unknown } }).data,
+          )
+          .filter((data) => data.draft);
+
+      it('waits for the first run, then gets every column', async () => {
+        const h = world(false);
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([waiting()]);
+        await h.service.fillWaitingPorts(WORKFLOW);
+        expect(drafts(h)).toEqual([]);
+
+        const done = world(true);
+        done.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+          waiting(),
+        ]);
+        await done.service.fillWaitingPorts(WORKFLOW);
+        expect(drafts(done)).toEqual([
+          expect.objectContaining({
+            draft: expect.objectContaining({
+              sql: 'SELECT "id", "Total" FROM erp.public.orders',
+            }),
+          }),
+        ]);
+        // Nobody asked for it to be published.
+        expect(done.identity.principalFor).not.toHaveBeenCalled();
+      });
+
+      it('leaves out what may not be shared', async () => {
+        const h = world(true);
+        h.prisma.assetColumnAnnotation.findMany.mockResolvedValue([
+          { assetId: 'asset-orders', columnName: 'Total' },
+        ]);
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([waiting()]);
+        await h.service.fillWaitingPorts(WORKFLOW);
+        expect(drafts(h)).toEqual([
+          expect.objectContaining({
+            draft: expect.objectContaining({
+              sql: 'SELECT "id" FROM erp.public.orders',
+            }),
+          }),
+        ]);
+      });
+
+      it('publishes for whoever asked, once, and says why not', async () => {
+        const h = world(true);
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+          waiting({ publishAs: 'user:zoe' }),
+        ]);
+        await h.service.fillWaitingPorts(WORKFLOW);
+        expect(h.identity.principalFor).toHaveBeenCalledWith(
+          'zoe',
+          expect.anything(),
+          { kind: 'workflow', id: WORKFLOW },
+        );
+        expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+          where: { id: 'port-1', publishAs: 'user:zoe' },
+          data: { publishAs: null },
+        });
+        expect(h.tx.dataProductOutputPort.update).toHaveBeenCalledWith({
+          where: { id: 'port-1' },
+          data: { publishHeld: expect.stringContaining('no longer sign in') },
+        });
+        expect(h.notifier.dataProductHeld).toHaveBeenCalledWith(
+          expect.objectContaining({
+            workflowName: 'Nightly',
+            ownerRefs: ['user:alice', 'user:zoe'],
+          }),
+        );
+      });
+
+      it('takes only an output there is, of a workflow one may see', async () => {
+        const h = world(false);
+        open(h, productRow({ draft: null }, { buildKind: 'workflow' }));
+        const save = (output: string) =>
+          h.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            workflow: { workflowId: WORKFLOW, output, publishOnFirstRun: true },
+          });
+        await expect(save('nope')).rejects.toThrow(/has no output "nope"/);
+        await save('orders');
+        expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+          where: { dataProductId: 'dp-1', portName: 'main', versionId: null },
+          data: {
+            workflowId: WORKFLOW,
+            workflowOutput: 'orders',
+            publishAs: 'user:alice',
+            publishHeld: null,
+          },
+        });
+
+        const blind = world(false);
+        blind.service['policy'].check = () => Promise.resolve({ allow: false });
+        open(blind, productRow({ draft: null }, { buildKind: 'workflow' }));
+        await expect(
+          blind.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            workflow: { workflowId: WORKFLOW, output: 'orders' },
+          }),
+        ).rejects.toThrow(/no such workflow/);
+      });
+
+      it('takes no workflow that builds another product already', async () => {
+        const save = (holder: string) => {
+          const h = world(false);
+          open(h, productRow({ draft: null }, { buildKind: 'workflow' }));
+          h.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+            {
+              workflowId: WORKFLOW,
+              dataProduct: { id: holder, name: 'Sales', slug: 'sales' },
+            },
+          ]);
+          return h.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            workflow: { workflowId: WORKFLOW, output: 'orders' },
+          });
+        };
+        await expect(save('dp-2')).rejects.toThrow(
+          'The workflow "Nightly" already builds the Data Product "Sales".',
+        );
+        // Another output for the same product is fine.
+        await expect(save('dp-1')).resolves.toMatchObject({ version: 5 });
+      });
+
+      it('keeps a port a draft when asked to, though it could be published', async () => {
+        const h = world(true);
+        open(h, productRow({ portName: 'other' }, { buildKind: 'workflow' }));
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([]);
+        await h.service.addOutputPort(principal, 'dp-1', {
+          portName: 'orders',
+          workflow: { workflowId: WORKFLOW, output: 'orders' },
+          publish: false,
+        });
+        expect(h.prisma.dataProductOutputPort.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({
+            portName: 'orders',
+            draft: expect.objectContaining({
+              sql: 'SELECT "id", "Total" FROM erp.public.orders',
+            }),
+          }),
+        });
+        expect(h.consents.record).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.anything(),
+          expect.anything(),
+          expect.objectContaining({ ask: false }),
+        );
+      });
+
+      it('shares no other table than the one of its workflow', async () => {
+        const h = world(true);
+        open(
+          h,
+          productRow(
+            { draft: null, workflowId: WORKFLOW, workflowOutput: 'orders' },
+            { buildKind: 'workflow' },
+          ),
+        );
+        const save = (targetAssetId: string, columns: string[]) =>
+          h.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            external: { targetAssetId, columns },
+          });
+        await expect(save('asset-customers', ['svnr'])).rejects.toThrow(
+          /shares what its workflow builds/,
+        );
+        await expect(save('asset-orders', ['id'])).resolves.toMatchObject({
+          version: 5,
+        });
       });
     });
 

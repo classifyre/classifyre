@@ -294,9 +294,7 @@ export function DataProductStorefront() {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-3">
             <Package className="size-7 shrink-0" aria-hidden />
-            <PageHeading>
-              {t("dataProducts.storefront.title")}
-            </PageHeading>
+            <PageHeading>{t("dataProducts.storefront.title")}</PageHeading>
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">
             {t("dataProducts.storefront.subtitle")}
@@ -468,6 +466,9 @@ export function DataProductStorefront() {
             </SelectItem>
             <SelectItem value="live_sql">
               {t("dataProducts.external.kindLive")}
+            </SelectItem>
+            <SelectItem value="workflow">
+              {t("dataProducts.external.kindWorkflow")}
             </SelectItem>
             <SelectItem value="external">
               {t("dataProducts.external.kindExternal")}

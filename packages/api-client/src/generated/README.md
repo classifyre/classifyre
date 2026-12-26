@@ -550,6 +550,12 @@ All URIs are relative to *http://localhost*
 *SourcesApi* | [**sourcesControllerTestConnection**](docs/SourcesApi.md#sourcescontrollertestconnection) | **POST** /sources/{id}/test | Test source connection
 *SourcesApi* | [**sourcesControllerUpdateSource**](docs/SourcesApi.md#sourcescontrollerupdatesource) | **PUT** /sources/{id} | Update a data source
 *SourcesApi* | [**sourcesControllerUpdateStatus**](docs/SourcesApi.md#sourcescontrollerupdatestatusoperation) | **PATCH** /sources/{id}/status | Update runner status
+*StorageApi* | [**storageControllerCancel**](docs/StorageApi.md#storagecontrollercancel) | **POST** /storage/places/{id}/test/cancel | Stop the test of a place
+*StorageApi* | [**storageControllerGet**](docs/StorageApi.md#storagecontrollerget) | **GET** /storage/places/{id} | A place files or results are kept in, and its last test
+*StorageApi* | [**storageControllerOfSource**](docs/StorageApi.md#storagecontrollerofsource) | **GET** /sources/{id}/storage | What keeps files or results in a source
+*StorageApi* | [**storageControllerOptions**](docs/StorageApi.md#storagecontrolleroptions) | **GET** /storage/options | Where the person asking may keep files
+*StorageApi* | [**storageControllerSetWorkflowStorage**](docs/StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in a source, or stop it
+*StorageApi* | [**storageControllerTest**](docs/StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket, database or catalog of a source, writing included
 *ThreadsApi* | [**caseThreadsControllerAddEntry**](docs/ThreadsApi.md#casethreadscontrolleraddentry) | **POST** /threads/{id}/entries | Add a note, statement revision, or status entry to a thread
 *ThreadsApi* | [**caseThreadsControllerCreate**](docs/ThreadsApi.md#casethreadscontrollercreate) | **POST** /cases/{caseId}/threads | Create a thread (hypothesis or discussion)
 *ThreadsApi* | [**caseThreadsControllerGetEntries**](docs/ThreadsApi.md#casethreadscontrollergetentries) | **GET** /threads/{id}/entries | Paginated thread entry history
@@ -661,6 +667,7 @@ All URIs are relative to *http://localhost*
 - [AssetSeverityCountsRequestDto](docs/AssetSeverityCountsRequestDto.md)
 - [AssetSeverityCountsResponseDto](docs/AssetSeverityCountsResponseDto.md)
 - [AssetSimilarityDto](docs/AssetSimilarityDto.md)
+- [AssetType](docs/AssetType.md)
 - [AssetUsageDto](docs/AssetUsageDto.md)
 - [AssetsOverviewDataProductsDto](docs/AssetsOverviewDataProductsDto.md)
 - [AssetsOverviewDto](docs/AssetsOverviewDto.md)
@@ -987,7 +994,6 @@ All URIs are relative to *http://localhost*
 - [GraphNodeDto](docs/GraphNodeDto.md)
 - [GraphResponseDto](docs/GraphResponseDto.md)
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
-- [HealthControllerGetHealth200ResponseFileUploads](docs/HealthControllerGetHealth200ResponseFileUploads.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
 - [ImportOdpsDto](docs/ImportOdpsDto.md)
@@ -1052,6 +1058,7 @@ All URIs are relative to *http://localhost*
 - [PivotGraphDto](docs/PivotGraphDto.md)
 - [PlatformMeDto](docs/PlatformMeDto.md)
 - [PlatformTenantDto](docs/PlatformTenantDto.md)
+- [PortWorkflowDto](docs/PortWorkflowDto.md)
 - [PreviewCaseFindingFiltersDto](docs/PreviewCaseFindingFiltersDto.md)
 - [PreviewDiagnosticDto](docs/PreviewDiagnosticDto.md)
 - [PreviewInquiryDto](docs/PreviewInquiryDto.md)
@@ -1217,6 +1224,7 @@ All URIs are relative to *http://localhost*
 - [SetDataConnectionExposureDto](docs/SetDataConnectionExposureDto.md)
 - [SetInquiryAutoPullDto](docs/SetInquiryAutoPullDto.md)
 - [SetWorkerQueuePausedDto](docs/SetWorkerQueuePausedDto.md)
+- [SetWorkflowStorageDto](docs/SetWorkflowStorageDto.md)
 - [SimilarFindingAssetDto](docs/SimilarFindingAssetDto.md)
 - [SimilarFindingDto](docs/SimilarFindingDto.md)
 - [SimilarFindingEvidenceAnalysisDto](docs/SimilarFindingEvidenceAnalysisDto.md)
@@ -1232,11 +1240,17 @@ All URIs are relative to *http://localhost*
 - [SourceGovernanceDto](docs/SourceGovernanceDto.md)
 - [SourceInfoDto](docs/SourceInfoDto.md)
 - [SourceResponseDto](docs/SourceResponseDto.md)
+- [SourceStorageDto](docs/SourceStorageDto.md)
 - [SourcesControllerGetSchedule200Response](docs/SourcesControllerGetSchedule200Response.md)
 - [SourcesControllerUpdateStatusRequest](docs/SourcesControllerUpdateStatusRequest.md)
 - [StartRunnerDto](docs/StartRunnerDto.md)
 - [StartWorkflowRunDto](docs/StartWorkflowRunDto.md)
 - [StopRunnerResponseDto](docs/StopRunnerResponseDto.md)
+- [StorageOptionsDto](docs/StorageOptionsDto.md)
+- [StoragePlaceDetailDto](docs/StoragePlaceDetailDto.md)
+- [StoragePlaceDto](docs/StoragePlaceDto.md)
+- [StorageSourceDto](docs/StorageSourceDto.md)
+- [StorageUserDto](docs/StorageUserDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
 - [TenantAdminDto](docs/TenantAdminDto.md)
 - [TenantDto](docs/TenantDto.md)
@@ -1271,6 +1285,7 @@ All URIs are relative to *http://localhost*
 - [TestAgentResultDto](docs/TestAgentResultDto.md)
 - [TestAgentToolCallDto](docs/TestAgentToolCallDto.md)
 - [TestConnectionResponseDto](docs/TestConnectionResponseDto.md)
+- [TestStoragePlaceDto](docs/TestStoragePlaceDto.md)
 - [TextCoverageDto](docs/TextCoverageDto.md)
 - [ThreadEntriesResponseDto](docs/ThreadEntriesResponseDto.md)
 - [ThreadEntryDto](docs/ThreadEntryDto.md)
@@ -1335,14 +1350,18 @@ All URIs are relative to *http://localhost*
 - [WorkflowAgentAccessDto](docs/WorkflowAgentAccessDto.md)
 - [WorkflowCellDto](docs/WorkflowCellDto.md)
 - [WorkflowChangeDto](docs/WorkflowChangeDto.md)
+- [WorkflowDataProductDto](docs/WorkflowDataProductDto.md)
 - [WorkflowDetailDto](docs/WorkflowDetailDto.md)
 - [WorkflowDraftDto](docs/WorkflowDraftDto.md)
 - [WorkflowDto](docs/WorkflowDto.md)
 - [WorkflowEngineDto](docs/WorkflowEngineDto.md)
 - [WorkflowInputDto](docs/WorkflowInputDto.md)
 - [WorkflowLatestRunDto](docs/WorkflowLatestRunDto.md)
+- [WorkflowOutputColumnDto](docs/WorkflowOutputColumnDto.md)
 - [WorkflowOutputDto](docs/WorkflowOutputDto.md)
 - [WorkflowOwnerDto](docs/WorkflowOwnerDto.md)
+- [WorkflowPortSpecDto](docs/WorkflowPortSpecDto.md)
+- [WorkflowProductDto](docs/WorkflowProductDto.md)
 - [WorkflowResultTableDto](docs/WorkflowResultTableDto.md)
 - [WorkflowRunDetailDto](docs/WorkflowRunDetailDto.md)
 - [WorkflowRunDto](docs/WorkflowRunDto.md)
@@ -1351,10 +1370,12 @@ All URIs are relative to *http://localhost*
 - [WorkflowRunOutputDto](docs/WorkflowRunOutputDto.md)
 - [WorkflowRunStatus](docs/WorkflowRunStatus.md)
 - [WorkflowScanDto](docs/WorkflowScanDto.md)
+- [WorkflowScanSettingsDto](docs/WorkflowScanSettingsDto.md)
 - [WorkflowScanStartedDto](docs/WorkflowScanStartedDto.md)
 - [WorkflowSnapshotDto](docs/WorkflowSnapshotDto.md)
 - [WorkflowSnapshotScheduleDto](docs/WorkflowSnapshotScheduleDto.md)
 - [WorkflowStateDto](docs/WorkflowStateDto.md)
+- [WorkflowStorageDetectorsDto](docs/WorkflowStorageDetectorsDto.md)
 - [WorkflowVersionDetailDto](docs/WorkflowVersionDetailDto.md)
 - [WorkflowVersionDto](docs/WorkflowVersionDto.md)
 - [WorkflowVersionNoteDto](docs/WorkflowVersionNoteDto.md)

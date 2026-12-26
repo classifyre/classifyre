@@ -7,14 +7,19 @@ import { seoEntityName } from "@/lib/seo-entity";
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; namespaceSlug: string; id: string }>;
+  params: Promise<{
+    locale: string;
+    namespaceSlug: string;
+    id: string;
+    scanId: string;
+  }>;
 }): Promise<Metadata> {
-  const { locale, namespaceSlug, id } = await params;
+  const { locale, namespaceSlug, id, scanId } = await params;
   if (!isLocale(locale)) return {};
-  const name = await seoEntityName("scan", namespaceSlug, id);
+  const name = await seoEntityName("scan", namespaceSlug, scanId);
   return entityMetadata(locale, "seo.scanDetail", name, {
     namespaceSlug,
-    path: `/scans/${id}`,
+    path: `/sources/${id}/scans/${scanId}`,
   });
 }
 

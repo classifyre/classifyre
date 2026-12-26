@@ -40,6 +40,8 @@ describe('SourceService', () => {
       uploadedSourceFile: {
         findMany: jest.fn().mockResolvedValue([]),
       },
+      workflowRun: { findMany: jest.fn().mockResolvedValue([]) },
+      storagePlace: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       governanceRole: {
         findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
@@ -60,14 +62,6 @@ describe('SourceService', () => {
     const correlationJobs = { scheduleFull: jest.fn() };
     const sourceFileStorage = {
       delete: jest.fn().mockResolvedValue(undefined),
-      deletePrefix: jest.fn().mockResolvedValue(undefined),
-      sourcePrefix: jest.fn(
-        (schema: string, sourceId: string) => `${schema}/${sourceId}/`,
-      ),
-    };
-    const cls = {
-      isActive: () => true,
-      get: (key: string) => (key === 'schemaName' ? 'ns_test' : undefined),
     };
     const service = new SourceService(
       prisma as any,
@@ -75,7 +69,6 @@ describe('SourceService', () => {
       runnerLogStorage as any,
       correlationJobs as any,
       sourceFileStorage as any,
-      cls as any,
     );
     return {
       service,
@@ -310,10 +303,17 @@ describe('SourceService', () => {
   it('removes stored uploaded source files when a source is deleted', async () => {
     const { service, prisma, sourceFileStorage } = createService();
     prisma.source.findUnique.mockResolvedValue({ id: 'source-1' });
-    prisma.uploadedSourceFile.findMany.mockResolvedValue([
-      { storageKey: 'ns_test/source-1/file-1' },
-      { storageKey: 'ns_test/source-1/file-2' },
-    ]);
+    prisma.uploadedSourceFile.findMany.mockImplementation(
+      ({ where }: { where: { sourceId?: string } }) =>
+        Promise.resolve(
+          where.sourceId
+            ? [
+                { storageKey: 'ns_test/source-1/file-1' },
+                { storageKey: 'ns_test/source-1/file-2' },
+              ]
+            : [],
+        ),
+    );
     prisma.source.delete.mockResolvedValue({ id: 'source-1' });
 
     await service.deleteSource({ id: 'source-1' });
@@ -324,9 +324,25 @@ describe('SourceService', () => {
     expect(sourceFileStorage.delete).toHaveBeenCalledWith(
       'ns_test/source-1/file-2',
     );
-    expect(sourceFileStorage.deletePrefix).toHaveBeenCalledWith(
-      'ns_test/source-1/',
+    expect(prisma.storagePlace.deleteMany).toHaveBeenCalledWith({
+      where: { sourceId: 'source-1' },
+    });
+  });
+
+  it('keeps an S3 source that files are still kept in, and says whose', async () => {
+    const storagePlace = { bucket: 'results' };
+    const { service, prisma } = createService();
+    prisma.source.findUnique.mockResolvedValue({ id: 'source-1' });
+    prisma.workflowRun.findMany.mockResolvedValue([
+      { workflow: { id: 'w1', name: 'Revenue' }, storagePlace },
+    ]);
+    prisma.uploadedSourceFile.findMany.mockResolvedValue([
+      { source: { id: 's2', name: 'Contracts' }, storagePlace },
+    ]);
+    await expect(service.deleteSource({ id: 'source-1' })).rejects.toThrow(
+      'results of Revenue; uploads of Contracts',
     );
+    expect(prisma.source.delete).not.toHaveBeenCalled();
   });
 
   it('removes the edges that named the source assets with the source', async () => {

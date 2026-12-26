@@ -61,7 +61,7 @@
 | api.cliJobs.uvCache.storageClassName | string | `""` | Storage class for uv cache PVC. |
 | api.cliJobs.waitTimeoutSeconds | int | `87300` | Max time API waits for job completion (seconds). Should exceed activeDeadlineSeconds. |
 | api.cliJobs.workDir | string | `"/app/apps/cli"` | Working directory inside CLI job container. |
-| api.cliJobs.workflow | object | `{"cpu":"2","cpuRequest":"250m","ephemeralStorageLimit":"40Gi","ephemeralStorageRequest":"6Gi","maxTableBytes":5000000000,"memory":"4Gi","readTimeoutSeconds":1200,"timeoutSeconds":3600}` | Workflow jobs (docs/prd/WF-workflows.md): people's code that builds tables. Runs, tests and single cells are one short-lived Job each. Results are kept in objectStorage; without it only tests and cells run. |
+| api.cliJobs.workflow | object | `{"cpu":"2","cpuRequest":"250m","ephemeralStorageLimit":"40Gi","ephemeralStorageRequest":"6Gi","maxTableBytes":5000000000,"memory":"4Gi","readTimeoutSeconds":1200,"timeoutSeconds":3600}` | Workflow jobs (docs/prd/WF-workflows.md): people's code that builds tables. Runs, tests and single cells are one short-lived Job each. Results are kept in an S3 source that the workflow's owner chooses. |
 | api.cliJobs.workflow.cpu | string | `"2"` | CPU limit of one workflow Job. |
 | api.cliJobs.workflow.cpuRequest | string | `"250m"` | CPU request of one workflow Job. |
 | api.cliJobs.workflow.ephemeralStorageLimit | string | `"40Gi"` | The most disk one workflow Job may use: the tables it opened, the one it is writing, and what its packages take. |
@@ -77,6 +77,7 @@
 | api.database.connectionTimeoutMs | int | `10000` | Give up acquiring a connection after this long (ms). |
 | api.database.idleTimeoutMs | int | `10000` | Close a pooled connection after this much idle time (ms). |
 | api.database.interactivePoolMax | int | `10` | Connections reserved for interactive requests in API-capable pods, so a scan cannot occupy every connection needed to render the UI. The remainder of `poolMax` serves authenticated CLI callbacks and in-process workers. Capped at `poolMax - 1` so the background lane always keeps one. |
+| api.database.jobQueuePoolMax | int | `8` | Connections the job queues of all workspaces of one tenant share, per pod. |
 | api.database.maxResidentNamespaces | int | `20` | Max workspace pools kept in memory; least-recently-used pools beyond this are disconnected. |
 | api.database.poolMax | int | `16` | Total Postgres connections per workspace, split across the interactive and background pools. Background-only worker pods use the full value as a single pool. Raised from 10 to 16 when the background lane was added, so that the lane is funded on top of the interactive budget rather than carved out of it: at 10 total the UI was left with 4, near the 3 that made overview pages fail with `P2028`. |
 | api.database.retryAttempts | int | `3` | Attempts (including the first) for read-only requests that fail with a transient database error. Set to 1 to disable retrying. |
@@ -328,6 +329,17 @@
 | ingress.enabled | bool | `false` | Enable ingress resources for web/api/socket routes. |
 | ingress.host | string | `""` | Hostname for all ingress rules. Required when ingress.enabled=true. |
 | ingress.tls | list | `[]` | TLS configuration for ingress. |
+| logStorage.accessKeyId | string | `""` | Inline access key ID. Prefer existingSecret for production. |
+| logStorage.bucket | string | `"classifyre-logs"` | Bucket for the logs. Created when missing, if the keys may do so. |
+| logStorage.enabled | bool | `false` | Keep the logs of finished scans in an S3-compatible bucket. |
+| logStorage.endpoint | string | `""` | S3 endpoint URL. Leave empty for AWS S3 (SDK auto-resolves). Required for all other providers. |
+| logStorage.existingSecret | string | `""` | Name of a pre-created Kubernetes Secret with S3 credentials. When set, accessKeyId/secretAccessKey are ignored. |
+| logStorage.existingSecretAccessKeyIdKey | string | `"access-key-id"` | Key inside existingSecret that holds the access key ID. |
+| logStorage.existingSecretSecretAccessKeyKey | string | `"secret-access-key"` | Key inside existingSecret that holds the secret access key. |
+| logStorage.forcePathStyle | bool | `false` | Force path-style S3 URLs. Required for SeaweedFS, MinIO, Garage, and most non-AWS providers. |
+| logStorage.prefix | string | `"runner-logs/"` | Folder of the logs in the bucket. |
+| logStorage.region | string | `"us-east-1"` | AWS region. Required for AWS S3; ignored by most self-hosted providers. |
+| logStorage.secretAccessKey | string | `""` | Inline secret access key. Prefer existingSecret for production. |
 | nameOverride | string | `"classifyre"` | Override chart name used in resource names. |
 | networkPolicy.cliJobs.blockedCidrs | list | `["169.254.0.0/16","100.100.100.200/32"]` | IPv4 networks CLI Jobs must not reach. The default is where clouds serve credentials of the node. |
 | networkPolicy.cliJobs.blockedCidrsV6 | list | `["fe80::/10","fd00:ec2::254/128"]` | The same for IPv6. |
@@ -336,19 +348,7 @@
 | networkPolicy.enabled | bool | `false` | Enable network policies for Classifyre pods (API, worker, web, IAM, SQL gateway, and embedded PostgreSQL). |
 | networkPolicy.ingressNamespaceSelector | object | `{}` | Namespace selector allowed to reach API, web, and SQL gateway when network policy is enabled: the namespace of your ingress controller, e.g. `matchLabels: {kubernetes.io/metadata.name: ingress-nginx}`. With `openshift.enabled`, empty means OpenShift's router. |
 | networkPolicy.kubeApiCidrs | list | `[]` | Optional CIDRs restricting outbound Kubernetes API egress (port 6443) from API, worker, and SQL gateway. Empty allows port 6443 to any destination. |
-| objectStorage.accessKeyId | string | `""` | Inline access key ID. Prefer existingSecret for production. |
-| objectStorage.bucket | string | `"classifyre-logs"` | S3 bucket used for runner logs, uploaded source files and workflow results. |
-| objectStorage.enabled | bool | `false` | Set to true to enable S3-compatible object storage (persists runner logs, enables source file uploads and the results of workflows). |
-| objectStorage.endpoint | string | `""` | S3 endpoint URL. Leave empty for AWS S3 (SDK auto-resolves). Required for all other providers. |
-| objectStorage.existingSecret | string | `""` | Name of a pre-created Kubernetes Secret with S3 credentials. When set, accessKeyId/secretAccessKey are ignored. |
-| objectStorage.existingSecretAccessKeyIdKey | string | `"access-key-id"` | Key inside existingSecret that holds the access key ID. |
-| objectStorage.existingSecretSecretAccessKeyKey | string | `"secret-access-key"` | Key inside existingSecret that holds the secret access key. |
-| objectStorage.forcePathStyle | bool | `false` | Force path-style S3 URLs. Required for MinIO, Garage, Backblaze B2, and most non-AWS providers. |
-| objectStorage.logPrefix | string | `"runner-logs/"` | S3 object key prefix for runner logs. |
-| objectStorage.region | string | `"us-east-1"` | AWS region. Required for AWS S3; ignored by most self-hosted providers. |
-| objectStorage.secretAccessKey | string | `""` | Inline secret access key. Prefer existingSecret for production. |
-| objectStorage.uploadsPrefix | string | `"source-files/"` | S3 object key prefix for uploaded source files (Sandbox and custom notebook uploads). |
-| objectStorage.workflowsPrefix | string | `"workflows/"` | S3 object key prefix for the results of workflows. |
+| networkPolicy.s3Ports | list | `[]` | TCP ports besides 443 on which the API and the worker reach S3 servers: those of S3 sources that keep uploaded files or workflow results, and `logStorage`. E.g. `[9000]` for a SeaweedFS or MinIO inside the network. |
 | openshift.enabled | bool | `false` | Set to `true` on OpenShift. Leaves the fixed user and group IDs out of every pod, scan job and query, so OpenShift assigns them from the namespace's own range. Start from `values-openshift.example.yaml`. |
 | postgres.cnpg.appPassword | string | `""` | Application password for generated CNPG secret. |
 | postgres.cnpg.bootstrapSecretName | string | `""` | Existing CNPG app secret name. |

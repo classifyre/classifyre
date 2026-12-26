@@ -1,6 +1,11 @@
+import {
+  VISUAL_QUERY_RESULT_TYPES,
+  type VisualQueryResultType,
+} from '@workspace/schemas/visual-query';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkflowRunKind, WorkflowRunStatus } from '@prisma/client';
 import { ENGINE_SOURCE_TYPES } from '@workspace/schemas/engine-sources';
+import { StoragePlaceDto } from '../storage/storage.dto';
 import {
   ArrayMaxSize,
   IsArray,
@@ -36,6 +41,20 @@ export class WorkflowInputDto {
   assetId: string;
 }
 
+export class WorkflowOutputColumnDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiPropertyOptional({ enum: VISUAL_QUERY_RESULT_TYPES })
+  type?: VisualQueryResultType;
+
+  @ApiPropertyOptional()
+  description?: string;
+
+  @ApiPropertyOptional({ description: 'Id of its glossary term.' })
+  termId?: string;
+}
+
 export class WorkflowOutputDto {
   @ApiProperty({
     description: 'What the code writes: ctx.write("monthly_revenue", …).',
@@ -44,6 +63,20 @@ export class WorkflowOutputDto {
 
   @ApiPropertyOptional()
   description?: string;
+
+  @ApiPropertyOptional({
+    type: () => [WorkflowOutputColumnDto],
+    description:
+      'The columns the table must have. A run that misses one, or returns another type, fails before it is published. Without any, the code decides.',
+  })
+  columns?: WorkflowOutputColumnDto[];
+
+  @ApiPropertyOptional({
+    type: Object,
+    description:
+      'The canvas the table was drawn on, as the web app keeps it. Runs do not look at it.',
+  })
+  design?: Record<string, unknown>;
 }
 
 export class WorkflowOwnerDto {
@@ -144,6 +177,18 @@ export class WorkflowRunDetailDto extends WorkflowRunDto {
   result: Record<string, unknown> | null;
 }
 
+export class WorkflowProductDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null for people who may not see Data Products.',
+  })
+  name: string | null;
+}
+
 export class WorkflowDto {
   @ApiProperty()
   id: string;
@@ -173,6 +218,14 @@ export class WorkflowDto {
   })
   engineSourceId: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet.',
+  })
+  storagePlaceId: string | null;
+
   @ApiProperty({
     description: 'The source its results are kept in: their scans and assets.',
   })
@@ -192,6 +245,14 @@ export class WorkflowDto {
 
   @ApiPropertyOptional({ type: Date, nullable: true })
   publishedAt: Date | null;
+
+  @ApiProperty({
+    type: WorkflowProductDto,
+    nullable: true,
+    description:
+      'The Data Product it builds. No other can share its outputs while that one is in use.',
+  })
+  builds: WorkflowProductDto | null;
 
   @ApiProperty()
   updatedAt: Date;
@@ -219,6 +280,43 @@ export class WorkflowResultTableDto {
   reason: string | null;
 }
 
+/** A Data Product that shares or reads what the workflow builds. */
+export class WorkflowDataProductDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({
+    description:
+      '`proposed` | `draft` | `active` | `deprecated`: how far the product is.',
+  })
+  lifecycleStatus: string;
+
+  @ApiProperty()
+  portName: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The output its port shares; null: its SQL reads a result of the workflow.',
+  })
+  output: string | null;
+
+  @ApiProperty({ description: 'Readers can query the port.' })
+  published: boolean;
+
+  @ApiProperty({
+    description: 'It is published as soon as the first run succeeds.',
+  })
+  publishOnFirstRun: boolean;
+}
+
 export class WorkflowDetailDto extends WorkflowDto {
   @ApiProperty()
   revision: number;
@@ -242,8 +340,15 @@ export class WorkflowDetailDto extends WorkflowDto {
   results: WorkflowResultTableDto[];
 
   @ApiProperty({
+    type: [WorkflowDataProductDto],
     description:
-      'False without object storage: cells and tests work, runs do not.',
+      'The Data Products built on it, for people who may see Data Products.',
+  })
+  dataProducts: WorkflowDataProductDto[];
+
+  @ApiProperty({
+    description:
+      'False until storage is chosen: cells and tests work, runs with outputs do not.',
   })
   canKeepResults: boolean;
 
@@ -258,6 +363,14 @@ export class WorkflowDetailDto extends WorkflowDto {
     description: 'What that source is called; null when it is gone.',
   })
   engineName: string | null;
+
+  @ApiPropertyOptional({
+    type: StoragePlaceDto,
+    nullable: true,
+    description:
+      'Where its results are kept; null: on this server, or not chosen yet.',
+  })
+  storage: StoragePlaceDto | null;
 }
 
 /** How the results are scanned. */
@@ -292,6 +405,31 @@ export class WorkflowScanDto {
   @Min(10)
   @Max(10000)
   rows: number | null;
+}
+
+/** Detectors of the S3 source the results are kept in. */
+export class WorkflowStorageDetectorsDto {
+  @ApiProperty()
+  sourceId: string;
+
+  @ApiProperty()
+  sourceName: string;
+
+  @ApiProperty({ type: [String], description: 'Types of built-in detectors.' })
+  detectors: string[];
+
+  @ApiProperty({ description: 'How many custom detectors.' })
+  customDetectors: number;
+}
+
+export class WorkflowScanSettingsDto extends WorkflowScanDto {
+  @ApiPropertyOptional({
+    type: WorkflowStorageDetectorsDto,
+    nullable: true,
+    description:
+      'What the S3 source the results are kept in adds, with its own settings. Only changed there. Null: they stay on this server, or nothing was chosen.',
+  })
+  storage: WorkflowStorageDetectorsDto | null;
 }
 
 export class WorkflowScanStartedDto {
@@ -390,6 +528,14 @@ export class WorkflowSnapshotDto {
     description: 'The Spark source it ran on; missing or null: in Classifyre.',
   })
   engineSourceId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Where its results went; missing or null: this server, or none.',
+  })
+  storagePlaceId?: string | null;
 
   @ApiProperty({ type: [String] })
   secretNames: string[];
@@ -514,6 +660,16 @@ export class WorkflowDraftDto {
   @IsOptional()
   @IsString()
   engineSourceId?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible.',
+  })
+  @IsOptional()
+  @IsString()
+  storagePlaceId?: string | null;
 }
 
 export class UpdateWorkflowDto extends WorkflowDraftDto {

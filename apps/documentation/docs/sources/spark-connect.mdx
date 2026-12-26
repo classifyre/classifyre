@@ -20,7 +20,7 @@ import { Callout } from "@site/src/components/doc-components";
   }}
 />
 
-This source is different from the others: it holds no data of its own, so Classifyre does not scan what is in your Spark. It is a place where [workflows](../workflows/index.mdx#run-on-spark) can run their code. You set up the address and the sign-in once, and every workflow that may use it picks it under **Runs on**.
+A **Spark engine** is where [workflows](../workflows/index.mdx#run-on-spark) can run their code. It holds no data of its own, so Classifyre does not scan it: there are no detectors, no schedule and no sampling to set, only the address, the sign-in and a test. You set it up once, and every workflow that may use it picks it under **Runs on**.
 
 ## What you need
 
@@ -31,11 +31,11 @@ This source is different from the others: it holds no data of its own, so Classi
 
 ## Add it
 
-1. Open **Sources → Add source → Spark**.
+1. Open **Sources → Add source → Spark**, or click **Set up a Spark engine** where a workflow or a Data Product asks what it runs on.
 2. Enter the **address**, such as `spark.company.com:443`, and the **Spark version** of the server, such as `4.3.0`. Workflows use the client of exactly this version.
 3. Enter the **token**. It is stored encrypted and never shown again.
 4. If your server's certificate comes from your own authority, paste that **CA certificate**.
-5. Click **Test source**. It signs in, runs `SELECT 1` and compares the version.
+5. Click **Test and use**. It saves the engine, signs in, runs `SELECT 1` and compares the version.
 6. On the source's page, under **Who may run workflows on it**, give access to the groups that need it.
 
 <Callout type="warning">
@@ -46,14 +46,7 @@ This source is different from the others: it holds no data of its own, so Classi
 
 ## What was built on it
 
-The page of the source shows everything the workflows on it have built, together:
-
-| Tab                     | What it shows                                                    |
-| ----------------------- | ---------------------------------------------------------------- |
-| **Overview**            | The connection, the workflows that run on it, and who may use it |
-| **Scans**, **Findings** | The scans of the tables they built, and what was found           |
-| **Assets**              | Those tables                                                     |
-| **Connections**         | Which tables, in any source, they were built from                |
+Spark only computes, so its page has no assets, findings or scans. The **Overview** shows the connection, who may use it and the workflows that run on it, each with a link to its **Results**. The tables themselves are kept where the workflow says under [**Keep results in**](../workflows/index.mdx#where-results-are-kept), and the page of that source lists them too.
 
 You see the tables you may see anyway: access to the Spark source alone opens none. Which detectors read a table is chosen for each workflow, under [**Scans**](../workflows/index.mdx#scan-the-results).
 

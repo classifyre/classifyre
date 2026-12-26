@@ -159,8 +159,9 @@ model {
   classifyre.cliJob.engine -> objectStorage 'Workflows: writes masked input files' { technology 'signed links' }
   classifyre.cliJob -> packageHubs 'Installs packages, downloads models' { technology 'HTTPS' }
   classifyre.cliJob -> classifyre.packageCache 'Reuses packages and models'
-  classifyre.api.runs -> objectStorage 'Keeps scan logs and uploads' { technology 'S3' }
-  classifyre.api.workflows -> objectStorage 'Publishes result tables' { technology 'S3' }
+  classifyre.api.runs -> objectStorage 'Keeps scan logs' { technology 'S3' }
+  classifyre.api.resultStorage -> objectStorage 'Keeps uploads and result tables' { technology 'S3' }
+  classifyre.api.resultStorage -> dataSources 'Keeps result tables, in PostgreSQL or Databricks' { technology 'PostgreSQL, HTTPS' }
   classifyre.api.ai -> aiProvider 'Asks a model' { technology 'HTTPS' }
   classifyre.worker.queues -> aiProvider 'Agents ask a model' { technology 'HTTPS' }
   classifyre.worker.analysis -> aiProvider 'Embeddings, if not computed locally' { technology 'HTTPS' }

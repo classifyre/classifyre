@@ -52,18 +52,53 @@ spec:
       labels:
         app.kubernetes.io/name: {{ .Release.Name }}
     spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        {{- with .Values.runAsUser }}
+        runAsUser: {{ . }}
+        runAsGroup: {{ . }}
+        fsGroup: {{ . }}
+        {{- end }}
       containers:
         - name: seaweedfs
           image: {{ .Values.image }}
           imagePullPolicy: IfNotPresent
+          command: [weed]
+          # Only the S3 port has sign-in. Everything else stays on loopback.
           args:
             - server
             - -dir=/data
+            - -ip=127.0.0.1
+            - -ip.bind=127.0.0.1
             - -s3
+            - -s3.ip.bind=0.0.0.0
             - -s3.port=9000
             - -s3.config=/etc/seaweedfs/s3.json
-            - -ip.bind=0.0.0.0
+            - -s3.iam=false
+            - -s3.port.iceberg=0
+            - -s3.port.lance=0
             - -master.volumeSizeLimitMB=256
+            - -volume.max=0
+          env:
+            - name: HOME
+              value: /tmp
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - |
+                    for bucket in {{ join " " .Values.buckets }}; do
+                      for try in $(seq 60); do
+                        echo "s3.bucket.create -name $bucket" |
+                          weed shell -master=127.0.0.1:9333 -filer=127.0.0.1:8888 2>&1 |
+                          grep -qE "created bucket|already exist" && break
+                        sleep 1
+                      done
+                    done
           ports:
             - name: s3
               containerPort: 9000
@@ -78,7 +113,14 @@ spec:
               memory: 64Mi
             limits:
               memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           volumeMounts:
+            - name: tmp
+              mountPath: /tmp
             - name: config
               mountPath: /etc/seaweedfs/s3.json
               subPath: s3.json
@@ -86,6 +128,8 @@ spec:
             - name: data
               mountPath: /data
       volumes:
+        - name: tmp
+          emptyDir: {}
         - name: config
           configMap:
             name: {{ .Release.Name }}-config

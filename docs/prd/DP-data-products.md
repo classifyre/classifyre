@@ -1,11 +1,11 @@
 # DP — Governed Data Products (RFC-DP-001)
 
-| Field | Value |
-| --- | --- |
-| **ID** | `DP` / `RFC-DP-001` |
-| **Status** | Phases 0 and 1 implemented; design-first flow, input consent and ODPS v1.1.0 / ODCS v3.2.0 implemented 2026-12-17 ([design](../superpowers/specs/2026-12-17-data-products-design-first-design.md)); safer consent, trust signals and safe breaking changes 2026-12-19 ([design](../superpowers/specs/2026-12-19-data-products-feedback-round-2-design.md)); external Data Products (tables built by dbt, Databricks, Spark) and strict consent after a team move 2026-12-19 ([design](../superpowers/specs/2026-12-19-external-data-products-design.md)); the canvas result table as the port's contract, checked at publish, descriptions into the column notes 2026-12-20 ([design](../superpowers/specs/2026-12-20-canvas-result-table-design.md)). Next: OpenLineage receiver, Python and materialized ports |
-| **Supersedes** | [DQ §5.12 Shared datasets](DQ-data-query.md#512-shared-datasets-superseded-by-dp--governed-data-products), [DR · Data requests](DR-data-requests.md) |
-| **Related** | [DQ · Data query](DQ-data-query.md), [GOV · Governed data assets](GOV-governed-data-assets.md), [IAM · Access management](IAM-access-management.md) |
+| Field          | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ID**         | `DP` / `RFC-DP-001`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Status**     | Phases 0 and 1 implemented; design-first flow, input consent and ODPS v1.1.0 / ODCS v3.2.0 implemented 2026-12-17 ([design](../superpowers/specs/2026-12-17-data-products-design-first-design.md)); safer consent, trust signals and safe breaking changes 2026-12-19 ([design](../superpowers/specs/2026-12-19-data-products-feedback-round-2-design.md)); external Data Products (tables built by dbt, Databricks, Spark) and strict consent after a team move 2026-12-19 ([design](../superpowers/specs/2026-12-19-external-data-products-design.md)); the canvas result table as the port's contract, checked at publish, descriptions into the column notes 2026-12-20 ([design](../superpowers/specs/2026-12-20-canvas-result-table-design.md)). Next: OpenLineage receiver, Python and materialized ports |
+| **Supersedes** | [DQ §5.12 Shared datasets](DQ-data-query.md#512-shared-datasets-superseded-by-dp--governed-data-products), [DR · Data requests](DR-data-requests.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Related**    | [DQ · Data query](DQ-data-query.md), [GOV · Governed data assets](GOV-governed-data-assets.md), [IAM · Access management](IAM-access-management.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## 1. Overview
 
@@ -34,10 +34,12 @@ Core workspace tables (`apps/api/prisma/schema.prisma`):
 ## 3. Input Ports, Strict-Floor Inheritance & Blocking (§4)
 
 ### 3.1 Input Port Auto-Derivation (§4.1)
+
 - `live_sql` ports parse the SQL AST, enforce forbidden file/URL checks and source caps, detect cycles via DFS (`400`), reconcile `data_product_input_ports` (applying any active `data_product_blocks` to newly added inputs), write column-level `FLOW` lineage, and notify upstream owners (`data_product.input_linked` notification + domain event).
 - The builder (`/data-products/:id/build`) draws a port on the workbench canvas from catalog assets, governed assets and other Data Products. Joins write the SQL; SQL edited by hand wins over the canvas. Tables on the canvas count as inputs, joined or not.
 
 ### 3.2 Input consent
+
 - A table nobody owns needs no consent. A governed table is `auto_approved` when the person or the owning group answers for it; otherwise its owners are asked when somebody asks for approval or publishes, not while a draft is edited.
 - A port is not published while an input is `pending` or `rejected`. Rejecting an approved input stops the live port.
 - Consent lets the product read the table, masked as for an ordinary data reader. Nobody gets access to the table itself.
@@ -51,15 +53,30 @@ Core workspace tables (`apps/api/prisma/schema.prisma`):
 - **Restricted columns never reach a product.** A port is refused when an output column comes from a `restrict` column, or when a column cannot be traced and an input has restricted columns; a person who does not govern the table is not told the column's name. Filtering, joining or grouping on one is refused too, since the rows would tell its values: the SQL is described a second time as the owning group reads it, without restricted columns, and must still work. On every read, an owning group reads restricted columns hidden, even on a table it owns, at every step of a chain. A port's output columns are fixed when it is published, so a column restricted later is not passed on; the port then fails closed if its SQL names it.
 
 ### 3.3 Strict-Floor Mask & Row-Filter Inheritance (§4.2)
+
 - Output Ports execute under their owning group (`DEFINER`), re-verifying its live read access, or the consent given to the product, on every read.
 - Each output column inherits `MAX_SEVERITY` classification and mask floor from its contributing upstream columns (transitively across chained Data Products). Explicit policies on an Output Port may only raise protection — lowering an inherited floor is rejected (`403 INHERITED_FLOOR`), even for Tenant Admins.
 - Any upstream table or source owner/steward may **Block** a consuming Data Product at any time. Blocking persists in `data_product_blocks` and marks all matching Input Ports blocked; reads fail closed (`output_port_blocked`) across Web SQL, SQL Gateway, Exports, and MCP.
 - Reads through chained Data Products log audit events transitively for every upstream table in the chain.
 - A chain of Data Products (this one included) is warned about from 3 products and refused above 5: every query reads the whole chain. The chain counts the products a port reads and those built on it, so changing a product in the middle cannot make a chain below it too long.
 
+## 3a. Built by a workflow
+
+`build_kind` is `live_sql`, `workflow` or `external`, the same for all ports of a product and fixed once it exists.
+
+- **The link.** A port of a `workflow` product stores `workflow_id` and `workflow_output`. There is no foreign key: a workflow with linked ports cannot be deleted, and the services say which products hold it.
+- **Before the first run** the port has no table and says that it waits.
+- **One product per workflow.** A product may take tables of several workflows; a workflow builds one product, so it is clear whose approvals and rules hold for its next run. A second product is refused with 409 (`apps/api/src/workflows/workflow-products.ts`) until the first is retired. Lists show a taken workflow with the product that has it; the name only to people who may see it.
+- **Several ports at once.** With `publish: false` a port is added without going live. The form adds all chosen tables this way, then publishes those that are built in one version; the rest wait for their first run.
+- **After a run is published**, `WorkflowPublisher` calls `DataProductsService.fillWaitingPorts`. It gives the port its table and every column that is not restricted. From then on it is an `external_table` port like any other: contract, drift check, lineage, masks and approvals are the same code. An hourly job repeats this, so a missed call heals.
+- **Publish when the first run succeeds** stores who asked in `publish_as`. The port is published with the rights that person has at that moment, tried once. A failure is kept in `publish_held`, shown on the port and sent to the owner and to that person.
+- **Which workflow** builds a table is shown only to people who may see workflows.
+- **Results of workflows are not offered under "Built elsewhere"**, so each has one way to be shared.
+
 ## 4. Deterministic Health & Certification Gate (§5)
 
 ### 4.1 Health State Machine (§5.1)
+
 Computed deterministically (never manually edited) whenever product/port definitions change, Input Ports are blocked/unblocked, ODCS quality runs finish, or owning-group IAM grants change:
 
 1. `lifecycle_status = 'retired'` → `retired`
@@ -69,7 +86,9 @@ Computed deterministically (never manually edited) whenever product/port definit
 5. Otherwise → `healthy`
 
 ### 4.2 Certification Gate (§5.2)
+
 Transitioning badge to `certified` (requires `data_product.certify`) passes only when:
+
 1. Named Product Owner is assigned.
 2. Non-empty business purpose description is present.
 3. At least one Output Port exists.
@@ -80,6 +99,7 @@ Transitioning badge to `certified` (requires `data_product.certify`) passes only
 While certified, the badge decays by itself: health other than `healthy` → `suspended` (back to `active` when health recovers); a new major version made main (not when it is only served beside the main one), or a new input nobody governs → `recertify`, which only `data_product.certify` clears by certifying again through the gate. Precedence `recertify` > `suspended` > `active`: health moves the state only from the state it was worked out from, so it never clears a `recertify` that landed meanwhile. The ODPS export carries `classifyre.certificationState` and `classifyre.certificationReason`; MCP gives `certification`.
 
 ### 4.3 Deprecation and versions
+
 - Deprecating needs an end date (future, at most two years); a replacement product and a note are optional. Reader groups and the owners of products built on it hear at once and a week before; at the end date an hourly job retires it. The end date shows on the storefront, the product page, SQL connections, MCP and the ODPS export (`deprecated: true`, `classifyre.sunsetAt`, `classifyre.replacedBy`).
 - A breaking change never moves readers by itself: it is published beside the main version (`<port>_v2_0_0`) until the owner makes it main. Readers and downstream teams hear when the main version changes.
 - `GET /data-products/:id/consumers` (owners, stewards, managers): products built on it, SQL connections that read it and MCP readers, over 30 days. Shown when publishing a breaking version, deprecating or retiring, and in the Versions tab.
@@ -93,4 +113,4 @@ While certified, the badge decays by itself: health other than `healthy` → `su
 - **Proposing**: anyone with `data_product.view` may propose a product; a group that may publish claims it.
 - **Bitol ODPS v1.1.0 and ODCS v3.2.0 (§9)**: `GET /data-products/:id/odps` and `POST /data-products/import-odps` (dry-run & apply with live strict-floor recomputation), checked against the official JSON Schemas; `GET /data-products/:id/bundle` has the product file and one contract per port in a ZIP.
 - **Not now** (2026-12-19): `executionMode` / `protocol` fields on ports (add them when a second mode lands); approvals scoped to particular reader groups; row filters per reader group on a port.
-- **Phase 2 / Phase 3 follow-ups**: Product-scoped MCP bearer tokens (`scoped_data_product_ids[]`), dbt models and Python transformations, materialized Parquet/Delta Output Ports, and external Delta Sharing delivery ports.
+- **Phase 2 / Phase 3 follow-ups**: Product-scoped MCP bearer tokens (`scoped_data_product_ids[]`), dbt models, materialized Parquet/Delta Output Ports, and external Delta Sharing delivery ports.

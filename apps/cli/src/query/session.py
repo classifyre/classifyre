@@ -480,10 +480,14 @@ class QuerySession:
         location = entry.get("location")
         if name.source not in self._bindings or not isinstance(location, dict):
             return None
+        place = TableLocation.from_dict(location)
+        alias = place.stored_in or name.source
+        if alias not in self._bindings:
+            return None
         return _Table(
             name,
-            name.source,
-            TableLocation.from_dict(location),
+            alias,
+            place,
             ColumnMask.parse(entry.get("columns")),
             _known_columns(entry.get("knownColumns")),
             RowFilter.parse(entry.get("rows")),

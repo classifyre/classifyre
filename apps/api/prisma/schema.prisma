@@ -63,11 +63,43 @@ model Source {
   uploadedFiles              UploadedSourceFile[]
   notebookExecutions         NotebookExecution[]
   workflow                   Workflow?
+  /// Workflows of people who may query this S3 source may keep their results
+  /// in it (docs/prd/WF-workflows.md §5a). Whoever manages sources always may.
+  workflowStorage            Boolean                     @default(false) @map("workflow_storage")
+  /// Where its uploaded files go; null: this server, in the all-in-one image.
+  storagePlaceId             String?                     @map("storage_place_id")
+  storagePlace               StoragePlace?               @relation("SourceUploads", fields: [storagePlaceId], references: [id], onDelete: Restrict)
+  /// The buckets of this S3 source that files are kept in.
+  storagePlaces              StoragePlace[]              @relation("PlaceSource")
 
   @@index([currentRunnerId])
   @@index([scheduleEnabled])
   @@index([lastRunAt])
+  @@index([storagePlaceId])
   @@map("sources")
+}
+
+/// A bucket of an S3 source where Classifyre keeps files: results of workflows
+/// and uploads, always under `classifyre/`. Keys of files start with its id, so
+/// it stays as long as something is kept there.
+model StoragePlace {
+  id        String   @id @default(uuid())
+  sourceId  String   @map("source_id")
+  /// The bucket, database or catalog.
+  container String
+  /// The last test, as in `Source.connectionTest`.
+  test      Json?    @db.JsonB
+  createdBy String?  @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  source       Source               @relation("PlaceSource", fields: [sourceId], references: [id], onDelete: Restrict)
+  uploads      Source[]             @relation("SourceUploads")
+  files        UploadedSourceFile[]
+  workflows    Workflow[]
+  workflowRuns WorkflowRun[]
+
+  @@unique([sourceId, container])
+  @@map("storage_places")
 }
 
 /**
@@ -303,16 +335,20 @@ model Workflow {
   agentAccess      Boolean   @default(false) @map("agent_access")
   /// The source whose Spark runs its code; null runs it here (WF §5b).
   engineSourceId   String?   @map("engine_source_id")
+  /// Where its results are kept; null: this server, in the all-in-one image.
+  storagePlaceId   String?   @map("storage_place_id")
   createdBy        String?   @map("created_by")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
 
-  source   Source            @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  runs     WorkflowRun[]
-  versions WorkflowVersion[]
+  source       Source            @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  storagePlace StoragePlace?     @relation(fields: [storagePlaceId], references: [id], onDelete: Restrict)
+  runs         WorkflowRun[]
+  versions     WorkflowVersion[]
 
   @@index([ownerSub])
   @@index([engineSourceId])
+  @@index([storagePlaceId])
   @@map("workflows")
 }
 
@@ -373,14 +409,18 @@ model WorkflowRun {
   copiesDeletedAt DateTime?      @map("copies_deleted_at")
   /// When its result files were deleted, as a version nobody reads any more.
   filesDeletedAt  DateTime?      @map("files_deleted_at")
+  /// Where its files are, while it has any.
+  storagePlaceId  String?        @map("storage_place_id")
   createdAt    DateTime          @default(now()) @map("created_at")
 
-  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflow     Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  storagePlace StoragePlace? @relation(fields: [storagePlaceId], references: [id], onDelete: Restrict)
 
   // One active run per workflow and kind: a partial unique index, which Prisma
   // cannot say (migration 20261224200000_workflow_run_limits).
   @@index([workflowId, createdAt(sort: Desc)])
   @@index([status])
+  @@index([storagePlaceId])
   @@map("workflow_runs")
 }
 
@@ -473,15 +513,19 @@ model UploadedSourceFile {
   fileSizeBytes    Int      @map("file_size_bytes")
   contentHash      String   @map("content_hash") @db.VarChar(64)
   data             Bytes?
+  /// `<place>:<key>`, or a key alone for this server's own folder.
   storageKey       String?  @map("storage_key")
+  storagePlaceId   String?  @map("storage_place_id")
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
-  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  source       Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  storagePlace StoragePlace? @relation(fields: [storagePlaceId], references: [id], onDelete: Restrict)
 
   @@unique([sourceId, contentHash])
   @@index([sourceId, createdAt(sort: Desc)])
   @@index([contentHash])
+  @@index([storagePlaceId])
   @@map("source_files")
 }
 
@@ -754,8 +798,9 @@ model DataProduct {
   deprecationNote      String?   @map("deprecation_note") @db.Text
   sunsetRemindedAt     DateTime? @map("sunset_reminded_at")
   /// How its ports are built: `live_sql` (Classifyre runs the SQL on every
-  /// read) or `external` (each port reads one table that a pipeline outside
-  /// Classifyre builds). Set when it is created; ports never mix the two.
+  /// read), `external` (each port reads one table that a pipeline outside
+  /// Classifyre builds) or `workflow` (one table a workflow builds). Set when
+  /// it is created; ports never mix them.
   buildKind            String    @default("live_sql") @map("build_kind")
   /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
   certificationState   String?   @map("certification_state")
@@ -807,6 +852,15 @@ model DataProductOutputPort {
   /// published (`[{ name, type }]`). A rescan is compared with these, never
   /// with the query engine's types.
   targetColumns       Json?     @map("target_columns") @db.JsonB
+  /// The workflow that builds its table, and which of its outputs. No foreign
+  /// key: a retired product must not keep a workflow from being deleted.
+  workflowId          String?   @map("workflow_id")
+  workflowOutput      String?   @map("workflow_output")
+  /// Who wants it published when the workflow's first run succeeds
+  /// (`user:<sub>`); null: nobody, or it was tried.
+  publishAs           String?   @map("publish_as")
+  /// Why it was not published then.
+  publishHeld         String?   @map("publish_held") @db.Text
   /// The table readers query; null until the port is first published.
   backingAssetId      String?   @unique @map("backing_asset_id")
   owningGroupId       String?   @map("owning_group_id")
@@ -851,6 +905,7 @@ model DataProductOutputPort {
   @@index([inputs], type: Gin)
   @@index([versionId])
   @@index([targetAssetId])
+  @@index([workflowId])
   @@map("data_product_output_ports")
 }
 

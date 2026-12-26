@@ -17,6 +17,35 @@ const externalSchema = z
     'For an external Data Product (buildKind "external") instead of SQL: the scanned table a pipeline outside Classifyre builds, and the columns readers get. Never a whole row.',
   );
 
+const workflowSchema = z
+  .object({
+    workflowId: z.string().uuid(),
+    output: z.string().min(1).max(63),
+    publishOnFirstRun: z
+      .boolean()
+      .optional()
+      .describe(
+        'Before its first run: publish the port when that run succeeds, with the rights the person has then.',
+      ),
+  })
+  .optional()
+  .describe(
+    'For a Data Product built by a workflow (buildKind "workflow") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it. A product may take tables of several workflows, one port each; a workflow that builds another product already is refused.',
+  );
+
+const workflowOf = (
+  value: unknown,
+):
+  | { workflowId: string; output: string; publishOnFirstRun?: boolean }
+  | undefined =>
+  value && typeof value === 'object'
+    ? (value as {
+        workflowId: string;
+        output: string;
+        publishOnFirstRun?: boolean;
+      })
+    : undefined;
+
 const externalOf = (
   value: unknown,
 ):
@@ -404,14 +433,15 @@ export function registerDataProductMcpTools(
           .describe('A team from get_data_product_options.'),
         audienceGroupIds: z.array(z.string()).optional(),
         buildKind: z
-          .enum(['live_sql', 'external'])
+          .enum(['live_sql', 'workflow', 'external'])
           .optional()
           .describe(
-            '"live_sql" (default): Classifyre runs SQL on every read. "external": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.',
+            '"live_sql" (default): Classifyre runs SQL on every read. "workflow": each port shares a table that a workflow in Classifyre builds. "external": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.',
           ),
         portName: z.string().max(63).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
         external: externalSchema,
+        workflow: workflowSchema,
       },
       annotations: {
         readOnlyHint: false,
@@ -423,7 +453,9 @@ export function registerDataProductMcpTools(
     async (args) => {
       try {
         const hasInitial =
-          typeof args.sqlDefinition === 'string' || Boolean(args.external);
+          typeof args.sqlDefinition === 'string' ||
+          Boolean(args.external) ||
+          Boolean(args.workflow);
         const audience = Array.isArray(args.audienceGroupIds)
           ? (args.audienceGroupIds as string[]).map((groupId) => ({
               groupId,
@@ -449,7 +481,10 @@ export function registerDataProductMcpTools(
             typeof args.owningGroupId === 'string'
               ? args.owningGroupId
               : undefined,
-          buildKind: args.buildKind === 'external' ? 'external' : 'live_sql',
+          buildKind:
+            args.buildKind === 'external' || args.buildKind === 'workflow'
+              ? args.buildKind
+              : 'live_sql',
           audience,
           ...(hasInitial
             ? {
@@ -461,6 +496,7 @@ export function registerDataProductMcpTools(
                       ? args.sqlDefinition
                       : undefined,
                   external: externalOf(args.external),
+                  workflow: workflowOf(args.workflow),
                 },
               }
             : {}),
@@ -566,6 +602,7 @@ export function registerDataProductMcpTools(
         description: z.string().max(4000).optional(),
         sqlDefinition: z.string().max(100_000).optional(),
         external: externalSchema,
+        workflow: workflowSchema,
       },
       annotations: {
         readOnlyHint: false,
@@ -594,6 +631,7 @@ export function registerDataProductMcpTools(
                 ? args.sqlDefinition
                 : undefined,
             external: externalOf(args.external),
+            workflow: workflowOf(args.workflow),
           },
         );
         return ok(updated);

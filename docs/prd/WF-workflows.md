@@ -8,7 +8,7 @@
 
 ## 1. Why
 
-A Data Product is live SQL, or a table an outside tool such as dbt builds. Nobody can build one with their own code inside Classifyre, although custom sources already have a notebook editor, package installs, secrets and managed jobs.
+A Data Product is a live query, or a table an outside tool such as dbt builds. Nobody can build one with their own code inside Classifyre, although custom sources already have a notebook editor, package installs, secrets and managed jobs.
 
 A **workflow** is Python that reads tables its owner has access to, by name, and writes result tables. Each result is an asset: it has lineage, masks and quality checks, and can become a Data Product.
 
@@ -36,6 +36,24 @@ ctx.write("monthly_revenue", result)         # a declared output: Arrow, pandas,
 
 Inputs map a name to a table in the workflow's settings; outputs are declared by name and description. `ctx.var`, `ctx.secret`, `ctx.log` and packages work as in custom sources; there is no `ctx.file` yet. `ctx.is_test` tells a test run apart, so code can skip calls that change something outside.
 
+## 3a. Starting from the canvas
+
+An empty notebook is the hardest part, so a workflow starts with the canvas Data Products and queries use. Each output has one: tables, joins, filters and result columns. From it come
+
+- the **inputs**: a table on a canvas is one, under a name that can be changed;
+- the **code**: one cell per output, `ctx.sql` and `ctx.write`, or `ctx.spark_read` with `ctx.spark.sql` on Spark (`apps/web/lib/workflow-starter.ts`). Tables that are not linked yet are read, with a comment that says so;
+- the **columns**, when somebody sets a description, type or fixed order.
+
+**Whose code it is.** The cell starts with `# From the canvas` and is written again as long as it is exactly what the canvas would write. One edit makes it the author's: from then on the canvas only offers to replace it.
+
+**Stored** on the output, in the `outputs` of the workflow and its versions: `design` (the canvas) and `columns`. Lists and agents do not get `design`; an agent that saves outputs keeps it.
+
+**Columns are a promise, and optional.** If they are declared, a run or test that misses one or returns another type fails before anything is published and names the column. More columns than declared are fine.
+
+**No outputs** is allowed: such a run ends after its code and needs no storage.
+
+**The chat beside the canvas** (surface `workflow-table`) looks for tables, writes the SQL and sets columns, as on a Data Product. Its SQL is tried with one row before the proposal is shown, and becomes tables and joins on the canvas, not text. The notebook has its own chat (§6).
+
 ## 4. Rules
 
 1. **Runs as its owner.** Rights are worked out again on every run (`IdentityService.principalFor`). An owner who lost access stops the run with the reason.
@@ -51,17 +69,17 @@ Inputs map a name to a table in the workflow's settings; outputs are declared by
 
 A workflow has a hidden built-in source of type `WORKFLOW`, as Data Products have one of their own, so scans, assets, SQL names, lineage and quality apply.
 
-| Need                                 | Reused                                                      | New                                                                                                                                                                                                |
-| ------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Editor, packages, secrets, files     | `components/notebook/*`, `src/notebook/*`                   | scope `workflow`                                                                                                                                                                                   |
-| Isolated job                         | `runNotebookJob` (no callback key, no database URL)         | own memory and time limit, no automatic retry, picked up again after an API restart                                                                                                                |
-| Governed reads                       | `QueryRunService`, `QueryCatalogService.catalog(principal)` | channel `workflow`, a principal that never reads in clear                                                                                                                                          |
-| Result files                         | the S3 or local folder object store of uploaded files       | prefix `workflows/<workspace>/<workflow>/<run>/<output>.parquet`; the last 3 published versions are kept                                                                                           |
-| Personal data check, columns, assets | scan runner                                                 | source type `workflow` over the staged files                                                                                                                                                       |
-| SQL on results                       | `object_storage.py`                                         | location `<workflow>.main.<output>` → the published file                                                                                                                                           |
-| Schedule                             | pg-boss, `schedule-card.tsx`                                | queue `workflows-tick`                                                                                                                                                                             |
-| Data Product                         | any port that reads a result, by SQL or as a finished table | no build kind of its own: the tables behind the result become Input Ports, so their owners are asked, for all columns. The workflow cannot run with an input the Data Product was not approved for |
-| Chat                                 | the embedded assistant (`apps/api/src/assistant`)           | surface `workflow` (§6)                                                                                                                                                                            |
+| Need                                 | Reused                                                                                                     | New                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Editor, packages, secrets, files     | `components/notebook/*`, `src/notebook/*`                                                                  | scope `workflow`                                                                                                                                                                                                                                                                                                                                             |
+| Isolated job                         | `runNotebookJob` (no callback key, no database URL)                                                        | own memory and time limit, no automatic retry, picked up again after an API restart                                                                                                                                                                                                                                                                          |
+| Governed reads                       | `QueryRunService`, `QueryCatalogService.catalog(principal)`                                                | channel `workflow`, a principal that never reads in clear                                                                                                                                                                                                                                                                                                    |
+| Results                              | an S3, PostgreSQL or Databricks source (§5e)                                                               | prefix `workflows/<workspace>/<workflow>/<run>/<output>.parquet`; the last 3 published versions are kept                                                                                                                                                                                                                                                     |
+| Personal data check, columns, assets | scan runner                                                                                                | source type `workflow` over the staged files                                                                                                                                                                                                                                                                                                                 |
+| SQL on results                       | `object_storage.py`                                                                                        | location `<workflow>.main.<output>` → the published file                                                                                                                                                                                                                                                                                                     |
+| Schedule                             | pg-boss, `schedule-card.tsx`                                                                               | queue `workflows-tick`                                                                                                                                                                                                                                                                                                                                       |
+| Data Product                         | build kind `workflow`: a port with `workflow_id` and `workflow_output`; a table port once the table exists | filled after the first run, published then if asked ([DP §3a](DP-data-products.md#3a-built-by-a-workflow)). The tables behind the result become Input Ports, so their owners are asked, for all columns. The workflow cannot run with an input the Data Product was not approved for. A shared output cannot be renamed or removed, nor its workflow deleted |
+| Chat                                 | the embedded assistant (`apps/api/src/assistant`)                                                          | surfaces `workflow` (§6) and `workflow-table` (§3a)                                                                                                                                                                                                                                                                                                          |
 
 **Tables:** `workflows` (owner, source, inputs, outputs, schedule, published run) and `workflow_runs` (status, code as it ran, inputs read with their masks and row filters, outputs, error).
 
@@ -93,6 +111,32 @@ Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.w
 
 Test runs, and installations without object storage, get their rows as Arrow through the API as before: they are small. In the all-in-one image a "link" is a path. There too the API copies the file, from the one it has opened and checked, and does not follow links.
 
+## 5e. Where results are kept
+
+People choose a source they already have, and the part of it that takes the tables. Three types, so that each is tested end to end (`packages/schemas/src/storage-sources.ts`, the one list that API, web and catalogue read):
+
+| Source     | Part     | Kept as                                                     | Rows arrive                                               |
+| ---------- | -------- | ----------------------------------------------------------- | --------------------------------------------------------- |
+| S3         | bucket   | Parquet under `classifyre/workflows/…`                      | uploaded by the job through a signed link (§5a)           |
+| PostgreSQL | database | tables in the schema `classifyre_results`                   | streamed by the job to the API, which `COPY`s them        |
+| Databricks | catalog  | managed tables in `classifyre_results`, through one volume  | the same, as a Parquet file the SQL warehouse reads       |
+
+Uploaded files go to S3 only: they are not tables.
+
+**The job never gets the sign-in.** For S3 a signed link is enough. A database has no such thing, so `POST outputs/:name/upload` answers `{ rows: "csv" | "parquet" }`, and the job sends the rows to `PUT outputs/:name/rows` with its run token. The API pipes them through without keeping them, and holds the sign-in. Handing it to the job would hand it to the author's code, and with it every raw table of that database.
+
+**Staged, checked, published**, as for files. A run fills tables of its own, which the scan reads. A table is named by a hash of its key (`r_…`), and its comment holds the key, so that everything of a run or a workflow can be found and dropped. The three last versions stay. Publishing points a view at the new table, `<output>_<six characters of the workflow>`, for people who read the database itself.
+
+**One schema is ours.** Scans leave `classifyre_results` out, or a result would be an asset twice, and queries refuse it for tables of the source itself: only a result's own entry in the catalogue opens it (`storedIn`), with the masks and rules of that result.
+
+**Reading** goes through the connector of the source, like any of its tables: Classifyre applies masks and row filters. So SQL on such results follows the limits of that connector.
+
+**Who may write there:** as for S3 (§5a), a manager of sources, or somebody who may query the source once a manager opened it for workflows. Checked on every run.
+
+**What outsiders see.** Whoever may read the schema in the database itself reads rows without masks of theirs, only with those the owner had. The form says so.
+
+**Tried:** S3 (SeaweedFS) and PostgreSQL 16 against real servers, by the smoke test; Databricks only against a stand-in of its HTTP interface.
+
 ## 5d. Waiting for a place
 
 A workflow job reserves 4 GB, so not all of them may start at once. `MAX_CONCURRENT_WORKFLOWS` holds for the installation (2; the chart sets 4), `MAX_CONCURRENT_WORKFLOWS_PER_WORKSPACE` for one workspace (no limit; the chart sets 2); 0 means no limit. Tests and single cells are counted apart, with the same limits, so that people who edit do not wait for schedules: at most twice the limit runs at once. A place is taken while the job runs; the scan after it counts against the limit for scans. The others stay `PENDING` and the page says they wait: first what a person started, then what a schedule did, each in the order they came. They start when a job of the same workspace ends, or at the next tick. A paused workspace starts nothing.
@@ -103,7 +147,9 @@ A run gets its token when it starts, not while it waits. The database allows one
 
 The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, over Spark Connect.
 
-**A source, not a new kind of setting.** `SPARK_CONNECT` keeps the address, version, token and TLS like every source: encrypted, tested, granted, audited. It runs code instead of holding data, so `packages/schemas/src/engine-sources.ts` lists it, and scans, schedules, sampling, bulk changes and the count of connected sources leave it out. A source in use cannot be deleted; the refusal names the workflows.
+**Two choices.** What a workflow runs on, and where its results are kept (§5e): Spark computes and keeps nothing.
+
+**A source, not a new kind of setting.** `SPARK_CONNECT` keeps the address, version, token and TLS like every source: encrypted, tested, granted, audited. It runs code instead of holding data, so `packages/schemas/src/engine-sources.ts` lists it, and scans, schedules, sampling, bulk changes and the count of connected sources leave it out. People meet it as a **Spark engine**: one form with its settings and a test (`apps/web/components/engines/engine-form.tsx`), without detectors, schedule or sampling, the same under Sources, in a workflow and in a Data Product. A source in use cannot be deleted; the refusal names the workflows.
 
 **The sign-in of a data source is never reused for code.** With Query data our SQL check stands between the person and the sign-in. Code has no such check: with the token of a Databricks source it could read every raw table in clear. Spark therefore has a sign-in of its own, for an account that may only compute.
 
@@ -117,7 +163,7 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 
 **The end.** The session is closed before the result is handed in, and when the run fails or is stopped (SIGTERM). Spark drops one that was left behind by itself after an hour. The masked pieces stay on Spark's disk until its next clean-up, by default every 30 minutes (`spark.cleaner.periodicGC.interval`).
 
-**Its page.** The source has no assets of its own, but people look there for what was built on it. Asked for a Spark source, the lists of assets, findings and scans and the connections answer for the results of the workflows on it (`apps/api/src/workflows/engine-results.ts`). Rights are those of the results: access to the Spark opens none of them.
+**Its page.** The source holds no data, so its page has the connection, the workflows that run on it and who may use it, with a link from each workflow to its results. What was built is shown where it is kept: asked for an S3 source, the lists of assets and findings, the export and the connections also answer for the results whose published run is in one of its buckets (`apps/api/src/workflows/stored-results.ts`). Scans stay with the workflow. Rights are those of the results: access to the S3 source or the Spark opens none of them.
 
 **Memory.** Spark's Java takes as much again outside its heap as inside unless told otherwise. A 1.5 GB heap in a 2.5 GB container was killed after a few large runs; with `-XX:MaxDirectMemorySize=512m` five in a row stayed at or below 2.3 GB. When the server restarts, the run says so (`spark.explain`).
 
@@ -128,6 +174,8 @@ The notebook stays in its own job. Only `ctx.spark` talks to a Spark server, ove
 Results are scanned like any source: by every run before it publishes, and by hand (`POST workflows/:id/scan`) for what is published now, never for tables of a run that is still being checked. There is no other way: starting a scan on the hidden source itself is refused, since that would go past the owner. If a run ends during a scan by hand, its own scan waits for it.
 
 The owner chooses the detectors, custom ones included, and how many rows they read (`PUT workflows/:id/scan`, `WorkflowScanService`): 200 from a random place at first, up to 10,000, or every row. They are kept on the hidden source, validated like those of uploaded files, recorded in the audit log, and not part of the versions, so a restore cannot weaken them.
+
+The detectors of the S3 source the results are kept in are added when a scan starts (`apps/api/src/storage/storage-detectors.ts`), with that source's settings where both name one. The owner sees them and cannot take them away. Results on this server have no such source.
 
 Findings of earlier versions stay open until somebody closes them, as with every random sample. One that fits no column keeps the result closed; its owner sets it to false positive.
 

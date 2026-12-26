@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { DatabaseLane } from '../namespace/namespace.constants';
+import { jobQueuePoolMax } from '../scheduler/job-queue-pools';
 import { serviceRole } from '../service-role';
 import { workspaceDatabaseUrl } from '../tenant-databases';
 
@@ -52,8 +53,8 @@ export class PrismaClientManager implements OnModuleDestroy {
   /**
    * Worst-case arithmetic these pools are sized against. The rule lives in the
    * chart values ("poolMax × maxResidentNamespaces per pod, summed over API +
-   * worker replicas, under max_connections, plus 5 pg-boss connections per
-   * active workspace") — but nothing enforced it, and dev violated it until a
+   * worker replicas, under max_connections, plus the job queue pool of each
+   * tenant") — but nothing enforced it, and dev violated it until a
    * stuck queue led back here. Verified once per process at boot (see
    * {@link verifyConnectionBudget}); loud, never fatal.
    */
@@ -274,6 +275,7 @@ export class PrismaClientManager implements OnModuleDestroy {
           this.poolMax,
           this.maxResidentNamespaces,
           maxConnections,
+          jobQueuePoolMax(),
         );
         if (verdict) this.logger.error(verdict);
       } catch (error) {
@@ -308,8 +310,8 @@ export class PrismaClientManager implements OnModuleDestroy {
 
 /**
  * The chart's pool rule as a checkable verdict. Worst case per pod is
- * `poolMax × maxResidentNamespaces`, plus pg-boss's 5 connections per active
- * workspace outside these pools; keep that, summed over API + worker
+ * `poolMax × maxResidentNamespaces`, plus one pool per tenant for its job
+ * queues (scheduler/job-queue-pools.ts), counted here for one tenant; keep that, summed over API + worker
  * replicas, under the server's `max_connections`.
  *
  * Returns the loud boot message when the worst case exceeds the server, or
@@ -320,16 +322,16 @@ export function connectionBudgetVerdict(
   poolMax: number,
   maxResidentNamespaces: number,
   maxConnections: number,
+  jobQueuePool: number,
 ): string | null {
   if (!Number.isFinite(maxConnections) || maxConnections < 1) return null;
   const prismaWorst = poolMax * maxResidentNamespaces;
-  const pgBossExtra = 5 * maxResidentNamespaces;
-  const worst = prismaWorst + pgBossExtra;
+  const worst = prismaWorst + jobQueuePool;
   if (worst <= maxConnections) return null;
   return (
     `Postgres connection budget violated: worst case ${worst} per pod ` +
     `(${poolMax} × ${maxResidentNamespaces} pooled + ` +
-    `${pgBossExtra} pg-boss) exceeds max_connections=${maxConnections}. ` +
+    `${jobQueuePool} for the job queues of each tenant) exceeds max_connections=${maxConnections}. ` +
     `Sum over API + worker replicas. Pools open lazily, so this may never ` +
     `bite — but when it does, the symptom is a stuck queue ("too many ` +
     `clients"), not this message. Fix: raise the server's max_connections ` +

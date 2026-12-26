@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `status` | string
 `tenantReady` | boolean
-`fileUploads` | [HealthControllerGetHealth200ResponseFileUploads](HealthControllerGetHealth200ResponseFileUploads.md)
 `timestamp` | string
 `service` | string
 `version` | string
@@ -22,7 +21,6 @@ import type { HealthControllerGetHealth200Response } from '@workspace/api-client
 const example = {
   "status": ok,
   "tenantReady": true,
-  "fileUploads": null,
   "timestamp": 2026-01-31T10:00:00.000Z,
   "service": Classifyre API,
   "version": 1.0.0,

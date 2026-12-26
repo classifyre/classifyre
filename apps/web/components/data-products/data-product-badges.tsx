@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Code2,
+  NotebookPen,
   Package,
   PencilRuler,
   ShieldCheck,
@@ -24,27 +25,13 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 
 export type DataProductHealthStatus =
-  | "draft"
-  | "healthy"
-  | "degraded"
-  | "blocked"
-  | "unavailable"
-  | "retired";
+  "draft" | "healthy" | "degraded" | "blocked" | "unavailable" | "retired";
 
 export type OutputPortRuntimeStatus =
-  | "draft"
-  | "ok"
-  | "degraded"
-  | "blocked"
-  | "unavailable"
-  | "retired";
+  "draft" | "ok" | "degraded" | "blocked" | "unavailable" | "retired";
 
 export type DataProductLifecycleStatus =
-  | "proposed"
-  | "draft"
-  | "active"
-  | "deprecated"
-  | "retired";
+  "proposed" | "draft" | "active" | "deprecated" | "retired";
 
 export type DataProductBadge = "none" | "promoted" | "certified";
 
@@ -89,8 +76,8 @@ export function DataProductHealthPill({ status }: { status: string }) {
       : key === "draft"
         ? PencilRuler
         : key === "blocked"
-        ? Ban
-        : AlertTriangle;
+          ? Ban
+          : AlertTriangle;
   return (
     <ToneBadge tone={tone} data-testid="dp-health-pill">
       <Icon className="mr-1 inline h-3 w-3" aria-hidden />
@@ -129,7 +116,11 @@ export function DataProductBadgePill({
       );
     }
     return (
-      <ToneBadge tone="done" data-testid="dp-certified-badge" data-state="active">
+      <ToneBadge
+        tone="done"
+        data-testid="dp-certified-badge"
+        data-state="active"
+      >
         <ShieldCheck className="mr-1 inline h-3 w-3" aria-hidden />
         {t("dataProducts.badge.certified")}
       </ToneBadge>
@@ -157,31 +148,56 @@ export function DataProductLifecycleBadge({ status }: { status: string }) {
   );
 }
 
-/** How a port is built: SQL Classifyre runs, or a table built elsewhere. */
+const BUILT = {
+  live_sql: { icon: Code2, label: "dataProducts.portType.live_sql" },
+  workflow: { icon: NotebookPen, label: "dataProducts.portType.workflow" },
+  external_table: {
+    icon: Workflow,
+    label: "dataProducts.portType.external_table",
+  },
+} as const;
+
+/**
+ * How a port is built: SQL Classifyre runs, a table one of its workflows
+ * builds, or a table built elsewhere.
+ */
 export function OutputPortTypeBadge({
   portType = "live_sql",
+  byWorkflow = false,
 }: {
   portType?: string;
+  byWorkflow?: boolean;
 }) {
   const { t } = useTranslation();
-  const external = portType === "external_table";
-  const Icon = external ? Workflow : Code2;
+  const { icon: Icon, label } =
+    BUILT[
+      byWorkflow
+        ? "workflow"
+        : portType === "external_table"
+          ? "external_table"
+          : "live_sql"
+    ];
   return (
     <ToneBadge tone="fresh" data-testid="dp-port-type">
       <Icon className="mr-1 inline h-3 w-3" aria-hidden />
-      {t(
-        external
-          ? "dataProducts.portType.external_table"
-          : "dataProducts.portType.live_sql",
-      )}
+      {t(label)}
     </ToneBadge>
   );
 }
 
-/** Only for a product built elsewhere: live SQL is what one expects. */
-export function DataProductBuildKindBadge({ buildKind }: { buildKind?: string }) {
-  if (buildKind !== "external") return null;
-  return <OutputPortTypeBadge portType="external_table" />;
+/** Only for a product that shares tables: live query is what one expects. */
+export function DataProductBuildKindBadge({
+  buildKind,
+}: {
+  buildKind?: string;
+}) {
+  if (buildKind !== "external" && buildKind !== "workflow") return null;
+  return (
+    <OutputPortTypeBadge
+      portType="external_table"
+      byWorkflow={buildKind === "workflow"}
+    />
+  );
 }
 
 export function DataProductTypeBadge() {

@@ -13,6 +13,7 @@ graph LR
   Workflow -->|builds| Asset
   Workflow -->|runs on| Source
   Asset -->|feeds| DataProduct[Data Product]
+  Workflow -->|builds| DataProduct
   Term -->|gives meaning to| Asset
   Term -->|gives meaning to| Finding
   Inquiry[Watch] -->|matches| Finding
@@ -35,9 +36,10 @@ A connected system: a database, a bucket, Confluence.
 - **Has:** assets, scans, findings, detectors, a schedule, owners
 - **Fields:** name · type · status of the last scan · its numbers (new, updated, findings) · last scan · created
 - **Status:** that of its latest scan
+- **S3, PostgreSQL and Databricks sources can also be written to:** they keep results of workflows, S3 uploaded files too, in a folder or schema of their own that scans skip. Its Overview names what is kept there and lets managers open it for workflows; its assets, findings and connections include the results, its scans do not. Its detectors read them too. It cannot be deleted while it holds any
 - **Actions:** run scan · edit · full rescan · purge findings · purge assets · delete
-- **A source that runs code (Spark)** holds no data itself and is never scanned: no detectors, no schedule. **Has:** the workflows that run on it, and through them the assets, scans, findings and connections of the tables they built. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
-- **The results of a workflow** are a source of their own, found from the workflow, its Spark or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
+- **A source that runs code, called a Spark engine,** holds no data itself and is never scanned. It is added and edited in one short form with a test (`engines/engine-form.tsx`), without detectors, schedule or sampling, also from where a workflow or Data Product asks for one (`engines/add-engine.tsx`). **Has:** the workflows that run on it, each with a link to its results, which are shown where they are kept. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
+- **The results of a workflow** are a source of their own, found from the workflow, the source they are kept in or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
 - **Code:** `sources-table.tsx`, `/sources/[id]`, `engine-source-view.tsx`
 
 ## Scan
@@ -47,10 +49,11 @@ One pass over a source. The code calls it a `runner`.
 - **Belongs to:** a source. **Has:** assets, findings, a log
 - **Fields:** started · source · status · trigger · duration · assets · findings
 - **Status:** pending → running → completed / warning / error / stopped
-- **Actions:** scan again · stop · open the source
-- **Exception to "name first":** a scan has no name; its start time stands in for one, with the source next to it
+- **Actions:** stop · go to the older or newer one. The next scan is started from the source above it
+- **Page:** inside its source (`/sources/[id]/scans/[scanId]`), or inside the workflow whose results it read: header and tabs of the owner stay, Scans is the open tab. Link with `scanPath` or `workflowScanPath`; `/scans/[id]` is for links that know only the scan
+- **Exception to "name first":** a scan has no name; its start time stands in for one, below the name of its source
 - **Lists:** the Scans tab of `/sources` (all) and of `/sources/[id]` (that source only, without the source column and filter); the Scans tab of `/workflows/[id]` (its results). A scan is started from its source, one of a workflow's results from the workflow
-- **Code:** `scans-view.tsx`, `runners-table.tsx`, `runner-status-badge.tsx`
+- **Code:** `scans-view.tsx`, `runners-table.tsx`, `runner-status-badge.tsx`, `scans/`, `sources/source-header.tsx`
 
 ## Asset
 
@@ -87,6 +90,7 @@ A rule or model that reports findings. Built-in ones are chosen on a source; the
 Tables made ready for others to use, with a contract and masks that stay on.
 
 - **Has:** output ports, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
+- **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
 - **Actions:** request access · edit · add output port · publish next version · lifecycle and certify · export
@@ -96,14 +100,15 @@ Tables made ready for others to use, with a contract and masks that stay on.
 
 Someone's own Python that reads tables they may query and builds new ones.
 
-- **Has:** a notebook, inputs, outputs (assets), runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose
+- **Has:** a notebook, inputs, outputs (assets), each drawn on a canvas of its own, runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket, database or catalog of an S3, PostgreSQL or Databricks source; asked once it has an output. **Builds:** at most one Data Product; **Make it a Data Product** on its page starts one or adds to one (`make-data-product.tsx`)
+- **Tables:** the canvas of an output writes the cell that builds it, until somebody edits that cell; then it only offers to replace it. Inputs come from the canvases, more can be added below. Columns are optional; once set, every run is checked against them. A workflow may have no tables at all
 - **A version:** note or what changed · version number · who, and through which agent · when. Every save is one; a run names the version it ran
 - **Fields:** name · what it builds · last run · schedule · owner · updated
 - **Below its name:** who it runs as · what it runs on · its results: assets, findings, connections (`workflow-facts.tsx`)
 - **Run status:** pending → running → checking → success / error / cancelled. Pending means it waits for other workflows to finish, and the page says so
 - **Actions:** run · test · stop · save · scan the results · choose detectors · connect an agent · restore a version · take over
 - **Without a schedule** it says "Manual only", as a source does
-- **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
+- **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-tables.tsx`, `workflow-canvas.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
 
 ## Case
 
@@ -147,6 +152,6 @@ An AI worker that reacts to events and leaves review items. It lives in the sett
 
 ## Around them
 
-- **Workspace:** the walls around all of the above. In code: *namespace*. Filed under **categories**.
+- **Workspace:** the walls around all of the above. In code: _namespace_. Filed under **categories**.
 - **Tenant:** the organisation that owns workspaces.
 - **Connections:** SQL connections, MCP connections and webhooks let other tools in or out. Always say which kind.

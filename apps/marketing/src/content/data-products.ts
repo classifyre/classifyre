@@ -200,7 +200,7 @@ const en = {
     title: "Two ways to build. One governed storefront.",
     lede: "Combine live cross-source SQL and externally materialized pipeline tables side by side under the exact same masking floor, owner sign-off, certification gates, and products.<slug>.<port> addressing.",
     liveSql: {
-      badge: "BUILT IN CLASSIFYRE · LIVE SQL",
+      badge: "BUILT IN CLASSIFYRE · LIVE QUERY",
       title: "Cross-source SQL & visual canvas — zero data movement",
       summary:
         "Join up to 8 databases, lakehouses, and CRMs live in DuckDB without copying data. Ideal for cross-domain analytics, rapid prototyping, and curated business views.",
@@ -225,7 +225,7 @@ const en = {
     },
     picture: {
       sources: "Your scanned sources",
-      liveCore: "Live SQL",
+      liveCore: "Live query",
       liveCoreSub: "Joins sources on every read, no copies",
       guardCore: "Classifyre",
       guardCoreSub: "Guards every read of your table",
@@ -238,12 +238,12 @@ const en = {
       pipeline: "Your pipeline",
       pipelineTable: "Your Gold table",
       liveDescription:
-        "Your scanned databases, lakehouses and CRMs are joined by live SQL on every read, without copying data. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+        "Your scanned databases, lakehouses and CRMs are joined by a live query on every read, without copying data. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
       externalDescription:
         "Your pipeline, such as dbt, Databricks, Spark or Airflow, keeps building its Gold table. Classifyre guards every read of that table with the same masks, row rules and read log, for the same tools.",
     },
     demoCaption:
-      "Switch between Live SQL (visual join canvas) and Built Elsewhere (dbt / Databricks Gold table) — both enforce strict mask floors, block Restricted fields, capture owner sign-off, and publish under products.<slug>.<port>.",
+      "Switch between Live query (visual join canvas) and Built Elsewhere (dbt / Databricks Gold table) — both enforce strict mask floors, block Restricted fields, capture owner sign-off, and publish under products.<slug>.<port>.",
   },
   guarantees: {
     marker: "The 5 production guarantees",
@@ -368,7 +368,7 @@ const en = {
       {
         num: "02",
         title: "Build & consent",
-        body: "A data team claims it, connects Live SQL or a dbt/Databricks table, and secures time-bound owner sign-off (or auto-approval for safe masked use).",
+        body: "A data team claims it, connects a live query or a dbt/Databricks table, and secures time-bound owner sign-off (or auto-approval for safe masked use).",
       },
       {
         num: "03",
@@ -382,9 +382,9 @@ const en = {
       },
     ],
     imageAlt:
-      "Classifyre Data Products storefront showing Certified Live SQL products, Built elsewhere dbt tables, Proposed drafts, and Deprecated sunset banners",
+      "Classifyre Data Products storefront showing Certified Live query products, Built elsewhere dbt tables, Proposed drafts, and Deprecated sunset banners",
     caption:
-      "The Data Products storefront brings Proposed drafts, Certified Live SQL products, Built-elsewhere dbt marts, and sunset notices into one view.",
+      "The Data Products storefront brings Proposed drafts, Certified Live query products, Built-elsewhere dbt marts, and sunset notices into one view.",
   },
   standards: {
     marker: "Open standards & zero lock-in",
@@ -453,7 +453,7 @@ const en = {
         cells: [
           { level: "full" as const, label: "100% Apache-2.0" },
           { level: "full" as const, label: "ODPS 1.1 + ODCS 3.2" },
-          { level: "full" as const, label: "Live SQL + External" },
+          { level: "full" as const, label: "Live query + External" },
           { level: "full" as const, label: "5-hop + hourly drift" },
           { level: "full" as const, label: "Auto-suspend + v2" },
           { level: "full" as const, label: "13 tools (user token)" },
@@ -532,7 +532,7 @@ const en = {
     items: [
       {
         title: "Interactive BI, reporting & AI — not multi-TB batch ETL",
-        body: "Live SQL Data Products run in stateless DuckDB workers for interactive BI, SQL, and AI queries. Keep heavy multi-terabyte batch ETL in dbt, Databricks, or Spark, then govern the materialized Gold output as an External Data Product.",
+        body: "Live query Data Products run in stateless DuckDB workers for interactive BI, SQL, and AI queries. Keep heavy multi-terabyte batch ETL in dbt, Databricks, or Spark, then govern the materialized Gold output as an External Data Product.",
       },
       {
         title: "Fail-closed blocking governs reads through Classifyre",
@@ -560,7 +560,7 @@ const en = {
       },
       {
         q: "Do we have to migrate away from dbt, Databricks, Spark, or Airflow?",
-        a: "No. Keep building heavy transformations in dbt, Databricks, Spark, or Airflow. Bind any scanned Gold table as an External Data Product ('Built elsewhere') with explicit column selection: Classifyre traces up to 5 hops of column-level lineage back to upstream sources, inherits masks and Restricted locks automatically, monitors hourly schema drift, and serves the table through the exact same storefront as Live SQL products.",
+        a: "No. Keep building heavy transformations in dbt, Databricks, Spark, or Airflow. Bind any scanned Gold table as an External Data Product ('Built elsewhere') with explicit column selection: Classifyre traces up to 5 hops of column-level lineage back to upstream sources, inherits masks and Restricted locks automatically, monitors hourly schema drift, and serves the table through the exact same storefront as Live query products.",
       },
       {
         q: "How does Classifyre enforce Bitol ODPS v1.1 and ODCS v3.2 at runtime?",
@@ -584,7 +584,7 @@ const en = {
       },
       {
         q: "Is there an Enterprise paywall, or are all Data Product features open source?",
-        a: "Every Data Product capability — Live SQL visual canvas, in-app AI canvas chat, External Data Products (dbt/Databricks/Spark), strict-floor masking, Restricted column blocking, owner consent, Approve-by-Exception agents, safe versioning, Bitol ODPS v1.1 & ODCS v3.2 export/import, SQL/BI gateway, MCP server, and Kubernetes/OpenShift Helm chart — is 100% Apache-2.0 open source with zero per-seat fees.",
+        a: "Every Data Product capability — Live query visual canvas, in-app AI canvas chat, External Data Products (dbt/Databricks/Spark), strict-floor masking, Restricted column blocking, owner consent, Approve-by-Exception agents, safe versioning, Bitol ODPS v1.1 & ODCS v3.2 export/import, SQL/BI gateway, MCP server, and Kubernetes/OpenShift Helm chart — is 100% Apache-2.0 open source with zero per-seat fees.",
       },
     ],
   },

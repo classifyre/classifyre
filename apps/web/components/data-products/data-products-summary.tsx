@@ -23,6 +23,7 @@ const ATTENTION = new Set(NEEDS_ATTENTION.split(","));
 export type ProductTotals = {
   products: number;
   live: number;
+  workflow: number;
   external: number;
   reads: number;
   previous: number;
@@ -46,6 +47,7 @@ export function productTotals(
   const totals: ProductTotals = {
     products: products.length,
     live: 0,
+    workflow: 0,
     external: 0,
     reads: 0,
     previous: 0,
@@ -61,6 +63,7 @@ export function productTotals(
   };
   for (const product of products) {
     if (product.buildKind === "external") totals.external++;
+    else if (product.buildKind === "workflow") totals.workflow++;
     else totals.live++;
     if (product.usage) {
       totals.reads += product.usage.reads;
@@ -129,6 +132,7 @@ export function DataProductsSummary({
           totals &&
           t("dataProducts.summary.productsSub", {
             live: totals.live.toLocaleString(),
+            workflow: totals.workflow.toLocaleString(),
             external: totals.external.toLocaleString(),
           })
         }

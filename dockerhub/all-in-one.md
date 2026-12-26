@@ -102,9 +102,9 @@ Leave these unset to use the PostgreSQL server inside the image.
 | `PGDATA` | `/var/lib/postgresql/data` | Data directory (bundled server only). |
 | `CLASSIFYRE_AUTO_MIGRATE` | `true` | `false` skips migrations at startup (only if you run them yourself). |
 
-### Object storage (S3, MinIO, R2, …)
+### Scan logs in S3 (SeaweedFS, MinIO, R2, …)
 
-Scan logs go to disk by default; set `S3_BUCKET` to store them in object storage instead.
+Scan logs go to disk by default; set `S3_BUCKET` to keep them in a bucket instead. Uploaded files and workflow results stay on disk too, unless you choose an S3 source for them in the app.
 
 | Variable | Default | Purpose |
 |---|---|---|

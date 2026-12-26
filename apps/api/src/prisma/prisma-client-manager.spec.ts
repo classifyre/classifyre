@@ -85,20 +85,20 @@ describe('PrismaClientManager workload lanes', () => {
 
 describe('connectionBudgetVerdict', () => {
   it('stays quiet when the worst case fits the server', () => {
-    // 16 × 8 pooled + 40 pg-boss = 168 ≤ 200.
-    expect(connectionBudgetVerdict(16, 8, 200)).toBeNull();
+    // 16 × 8 pooled + 8 for job queues = 136 ≤ 200.
+    expect(connectionBudgetVerdict(16, 8, 200, 8)).toBeNull();
   });
 
   it('names the numbers when the chart arithmetic is violated', () => {
-    // The dev outage shape: 16 × 8 + 40 = 168 against the 100 default.
-    const verdict = connectionBudgetVerdict(16, 8, 100);
-    expect(verdict).toContain('168');
+    // 16 × 8 + 8 = 136 against the 100 default.
+    const verdict = connectionBudgetVerdict(16, 8, 100, 8);
+    expect(verdict).toContain('136');
     expect(verdict).toContain('max_connections=100');
     expect(verdict).toMatch(/too many clients/);
     expect(verdict).toMatch(/PRISMA_POOL_MAX/);
   });
 
   it('stays quiet when the server value is unreadable', () => {
-    expect(connectionBudgetVerdict(16, 20, NaN)).toBeNull();
+    expect(connectionBudgetVerdict(16, 20, NaN, 8)).toBeNull();
   });
 });

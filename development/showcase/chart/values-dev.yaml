@@ -6,4 +6,6 @@ credentials:
   lakekeeperEncryptionKey: showcase-dev-encryption-key
   # Azurite's published development key.
   azureAccountKey: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
+  filesKeyId: showcase-files
+  filesKey: showcase-files-dev-only-0123456789
 allowFromNamespaces: [classifyre-dev]

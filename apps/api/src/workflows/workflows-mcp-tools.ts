@@ -1,3 +1,4 @@
+import { VISUAL_QUERY_RESULT_TYPES } from '@workspace/schemas/visual-query';
 import { z } from 'zod';
 import type { WorkflowAgentService } from './workflow-agent.service';
 import { MAX_WAIT_SECONDS } from './workflow-agent.service';
@@ -194,6 +195,19 @@ export function registerWorkflowMcpTools(
             z.strictObject({
               name: z.string().describe('What the code calls it in ctx.write'),
               description: z.string().max(1000).optional(),
+              columns: z
+                .array(
+                  z.strictObject({
+                    name: z.string(),
+                    type: z.enum(VISUAL_QUERY_RESULT_TYPES).optional(),
+                    description: z.string().max(2000).optional(),
+                  }),
+                )
+                .max(200)
+                .optional()
+                .describe(
+                  'The columns it must have. A run that misses one or returns another type fails before it is published. Left out, it keeps those it has; [] removes them.',
+                ),
             }),
           )
           .max(10)

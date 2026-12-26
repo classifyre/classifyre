@@ -9,7 +9,11 @@ import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
  * Adding a surface means: its name here, its prompt and read tools in the API
  * (`apps/api/src/assistant/surfaces.ts`), and an `EmbeddedSurface` on the page.
  */
-export const ASSISTANT_SURFACES = ["data-product", "workflow"] as const;
+export const ASSISTANT_SURFACES = [
+  "data-product",
+  "workflow",
+  "workflow-table",
+] as const;
 
 export const assistantSurfaceSchema = z.enum(ASSISTANT_SURFACES);
 
@@ -219,6 +223,17 @@ const assistantSetWorkflowActionSchema = z.object({
       z.object({
         name: z.string().min(1).max(63),
         description: z.string().max(1000).optional(),
+        /** What the table must have; a run that returns something else fails. */
+        columns: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(255),
+              type: z.enum(RESULT_TYPES).optional(),
+              description: z.string().max(2000).optional(),
+            }),
+          )
+          .max(200)
+          .optional(),
       }),
     )
     .max(10)

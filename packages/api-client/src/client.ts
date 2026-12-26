@@ -46,6 +46,7 @@ export { InquiriesApi } from "./generated/src/apis/InquiriesApi";
 export { GraphApi } from "./generated/src/apis/GraphApi";
 export { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 export { AgentsApi } from "./generated/src/apis/AgentsApi";
+export { StorageApi } from "./generated/src/apis/StorageApi";
 export { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
 export { WorkflowRunKind } from "./generated/src/models/WorkflowRunKind";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
@@ -134,6 +135,10 @@ export type {
   WorkflowDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
+  WorkflowDataProductDto,
+  WorkflowOutputColumnDto,
+  WorkflowPortSpecDto,
+  PortWorkflowDto,
   WorkflowInputDto,
   WorkflowOutputDto,
   WorkflowOwnerDto,
@@ -141,8 +146,16 @@ export type {
   WorkflowRunDto,
   WorkflowRunDetailDto,
   WorkflowChangeDto,
+  SourceStorageDto,
+  StorageOptionsDto,
+  StoragePlaceDetailDto,
+  StoragePlaceDto,
+  StorageSourceDto,
+  StorageUserDto,
   WorkflowEngineDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
+  WorkflowStorageDetectorsDto,
   WorkflowSnapshotDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -892,17 +905,9 @@ export type SearchFindingsChartsRequestInputDto =
   GeneratedSearchFindingsChartsRequestDto;
 
 export type SearchRunnersStatus =
-  | "PENDING"
-  | "RUNNING"
-  | "COMPLETED"
-  | "WARNING"
-  | "ERROR"
-  | "STOPPED";
+  "PENDING" | "RUNNING" | "COMPLETED" | "WARNING" | "ERROR" | "STOPPED";
 export type SearchRunnersTriggerType =
-  | "MANUAL"
-  | "SCHEDULED"
-  | "WEBHOOK"
-  | "API";
+  "MANUAL" | "SCHEDULED" | "WEBHOOK" | "API";
 
 export const SearchRunnersSortByEnum = {
   TriggeredAt: "TRIGGERED_AT",
@@ -962,11 +967,7 @@ export type SearchRunnersChartsRequestInputDto = {
 // ── Runner Assets search ──────────────────────────────────────────────────────
 
 export type RunnerAssetStatus =
-  | "PENDING"
-  | "PROCESSING"
-  | "PROCESSED"
-  | "SKIPPED"
-  | "ERROR";
+  "PENDING" | "PROCESSING" | "PROCESSED" | "SKIPPED" | "ERROR";
 
 export const RunnerAssetStatusEnum = {
   Pending: "PENDING",
@@ -1366,6 +1367,7 @@ import { GraphApi } from "./generated/src/apis/GraphApi";
 import { ExploreApi } from "./generated/src/apis/ExploreApi";
 import { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 import { AgentsApi } from "./generated/src/apis/AgentsApi";
+import { StorageApi } from "./generated/src/apis/StorageApi";
 import { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
 import { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 import { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
@@ -2023,6 +2025,8 @@ class ApiClient {
   public threads: ThreadsApi;
   public agents: AgentsApi;
   public workflows: WorkflowsApi;
+  /** Buckets of S3 sources that files are kept in. */
+  public storage: StorageApi;
   public correlation: CorrelationApi;
   public embeddings: EmbeddingsApi;
   public glossary: GlossaryApi;
@@ -2066,6 +2070,7 @@ class ApiClient {
     this.threads = new ThreadsApi(this.config);
     this.agents = new AgentsApi(this.config);
     this.workflows = new WorkflowsApi(this.config);
+    this.storage = new StorageApi(this.config);
     this.correlation = new CorrelationApi(this.config);
     this.embeddings = new EmbeddingsApi(this.config);
     this.glossary = new GlossaryApi(this.config);

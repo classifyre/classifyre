@@ -54,6 +54,7 @@ export const WorkflowChangeDtoWhatEnum = {
     Variable: 'variable',
     Secret: 'secret',
     Engine: 'engine',
+    Storage: 'storage',
     Schedule: 'schedule',
     Owner: 'owner'
 } as const;

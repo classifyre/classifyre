@@ -14,12 +14,14 @@ Name | Type
 `inputs` | [Array&lt;WorkflowInputDto&gt;](WorkflowInputDto.md)
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
 `engineSourceId` | string
+`storagePlaceId` | string
 `sourceId` | string
 `scheduleEnabled` | boolean
 `scheduleCron` | string
 `scheduleTimezone` | string
 `lastRun` | [WorkflowRunDto](WorkflowRunDto.md)
 `publishedAt` | Date
+`builds` | [WorkflowProductDto](WorkflowProductDto.md)
 `updatedAt` | Date
 `revision` | number
 `cells` | [Array&lt;WorkflowCellDto&gt;](WorkflowCellDto.md)
@@ -27,9 +29,11 @@ Name | Type
 `variables` | object
 `secretNames` | Array&lt;string&gt;
 `results` | [Array&lt;WorkflowResultTableDto&gt;](WorkflowResultTableDto.md)
+`dataProducts` | [Array&lt;WorkflowDataProductDto&gt;](WorkflowDataProductDto.md)
 `canKeepResults` | boolean
 `agentAccess` | boolean
 `engineName` | string
+`storage` | [StoragePlaceDto](StoragePlaceDto.md)
 
 ## Example
 
@@ -46,12 +50,14 @@ const example = {
   "inputs": null,
   "outputs": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "sourceId": null,
   "scheduleEnabled": null,
   "scheduleCron": null,
   "scheduleTimezone": null,
   "lastRun": null,
   "publishedAt": null,
+  "builds": null,
   "updatedAt": null,
   "revision": null,
   "cells": null,
@@ -59,9 +65,11 @@ const example = {
   "variables": null,
   "secretNames": null,
   "results": null,
+  "dataProducts": null,
   "canKeepResults": null,
   "agentAccess": null,
   "engineName": null,
+  "storage": null,
 } satisfies WorkflowDetailDto
 
 console.log(example)

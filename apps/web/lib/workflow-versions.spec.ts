@@ -61,6 +61,7 @@ describe("compareSnapshots", () => {
       compareSnapshots(base, next({ engineSourceId: "s-1" }), {
         table: () => "a table",
         engine: () => "Analytics Spark",
+        storage: () => "Lake: results",
       }).parts,
     ).toEqual([
       expect.objectContaining({
@@ -69,6 +70,23 @@ describe("compareSnapshots", () => {
         after: "Analytics Spark",
       }),
     ]);
+  });
+
+  it("names the bucket results moved to", () => {
+    expect(
+      compareSnapshots(base, next({ storagePlaceId: "p-1" }), {
+        table: () => "a table",
+        engine: () => "Analytics Spark",
+        storage: () => "Lake: results",
+      }).parts,
+    ).toEqual([
+      { what: "storage", change: "added", after: "Lake: results" },
+    ]);
+  });
+
+  it("keeps results where they are when a version had not chosen yet", () => {
+    const now = next({ storagePlaceId: "p-1" });
+    expect(afterRestoring(base, now, () => true).storagePlaceId).toBe("p-1");
   });
 
   it("tells a new order from a new cell", () => {
@@ -91,6 +109,7 @@ describe("compareSnapshots", () => {
         table: (id) =>
           ({ "t-1": "shop.orders", "t-2": "shop.orders_v2" })[id] ?? id,
         engine: (id) => id,
+        storage: (id) => id,
       },
     );
     expect(parts).toEqual([

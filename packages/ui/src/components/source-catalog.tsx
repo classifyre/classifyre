@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Code2, ScanLine, Search, SquareTerminal } from "lucide-react";
+import {
+  Code2,
+  Database,
+  ScanLine,
+  Search,
+  SquareTerminal,
+} from "lucide-react";
 import { Badge } from "./badge";
 import { Button } from "./button";
 import { Card, CardContent } from "./card";
@@ -10,6 +16,7 @@ import { SourceIcon } from "./source-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 import { isQueryableSourceType } from "@workspace/schemas/queryable-sources";
+import { isStorageSourceType } from "@workspace/schemas/storage-sources";
 import { cn } from "@workspace/ui/lib/utils";
 import {
   SOURCE_CATEGORY_META,
@@ -32,6 +39,8 @@ export interface SourceCatalogCopy {
   /** One that is not read at all: workflows run their code on it. */
   runsCode: string;
   runsCodeHint: string;
+  /** One that workflows can write to. */
+  keepsResults: string;
 }
 
 const DEFAULT_COPY: SourceCatalogCopy = {
@@ -50,6 +59,7 @@ const DEFAULT_COPY: SourceCatalogCopy = {
   runsCode: "Runs code",
   runsCodeHint:
     "Workflows run their code here. Classifyre neither scans nor queries it.",
+  keepsResults: "Workflows can keep results here",
 };
 
 function sourceUsage(type: string, text: SourceCatalogCopy) {
@@ -220,10 +230,7 @@ export function SourceCatalog({
                       );
 
                       const innerContent = (
-                        <Card
-                          clickable
-                          className="h-full p-3"
-                        >
+                        <Card clickable className="h-full p-3">
                           <div className="flex items-center gap-3">
                             <div className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-black bg-card">
                               <SourceIcon source={entry.icon} size="sm" />
@@ -238,16 +245,17 @@ export function SourceCatalog({
                                   data-queryable={queryable}
                                 >
                                   {isEngineSourceType(entry.type) ? (
-                                    <Code2 className="size-4 text-muted-foreground" aria-hidden />
+                                    <Code2
+                                      className="size-4 text-muted-foreground"
+                                      aria-hidden
+                                    />
                                   ) : (
                                     <QueryMark queryable={queryable} />
                                   )}
                                   <span className="sr-only">{use}</span>
                                 </span>
                               </TooltipTrigger>
-                              <TooltipContent>
-                                {useHint}
-                              </TooltipContent>
+                              <TooltipContent>{useHint}</TooltipContent>
                             </Tooltip>
                           </div>
 
@@ -255,6 +263,12 @@ export function SourceCatalog({
                             <div className="mt-1 text-xs text-muted-foreground leading-relaxed">
                               {entry.description}
                             </div>
+                            {isStorageSourceType(entry.type) && (
+                              <div className="mt-2 flex items-center gap-1.5 text-xs font-medium">
+                                <Database className="size-3.5" aria-hidden />
+                                {text.keepsResults}
+                              </div>
+                            )}
                           </div>
                         </Card>
                       );

@@ -134,6 +134,9 @@ _FILE_EXTENSION_HINTS: dict[str, OutputAssetType] = {
     **dict.fromkeys(TABULAR_FILE_EXTENSIONS, OutputAssetType.TABLE),
 }
 
+#: Where the platform keeps files (apps/api/src/storage/storage.service.ts).
+PLATFORM_FOLDER = "classifyre/"
+
 
 @dataclass(frozen=True)
 class ObjectRef:
@@ -1368,6 +1371,7 @@ class ObjectStorageSourceBase(BaseSource, ABC):
         try:
             count = sum(1 for _ in itertools.islice(self._list_objects(), 100))
             result["status"] = "SUCCESS"
+            result["object_count"] = count
             result["message"] = (
                 f"Connected to {self.provider_label}. "
                 f"Found {'100+' if count >= 100 else count} object(s) in current scope."
@@ -1893,6 +1897,14 @@ class ObjectStorageSourceBase(BaseSource, ABC):
     @abstractmethod
     def _list_objects(self) -> Iterator[ObjectRef]:
         raise NotImplementedError
+
+    def _is_platform_file(self, key: str) -> bool:
+        """Files Classifyre keeps in a bucket itself: results and uploads.
+
+        They have their own sources, with the rights of whoever owns them.
+        Scanned here too, they would open to everybody who sees this source.
+        """
+        return key.startswith(PLATFORM_FOLDER)
 
     @abstractmethod
     def _download_object(self, ref: ObjectRef) -> tuple[bytes, str | None]:

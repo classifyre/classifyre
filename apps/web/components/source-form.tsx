@@ -77,7 +77,9 @@ export interface SourceFormHandle {
     mode: "cell" | "all" | "test_connection" | "preview_extract",
     targetCellId?: string,
     scope?: "connector" | "augmentation",
-  ) => Promise<import("./notebook/use-notebook-execution").ExecutionRecord | null>;
+  ) => Promise<
+    import("./notebook/use-notebook-execution").ExecutionRecord | null
+  >;
 }
 
 export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
@@ -120,6 +122,7 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
       React.useRef<AugmentationEditorHandle | null>(null);
     const schema = getSourceSchema(sourceType);
     const isCustom = sourceType === "CUSTOM";
+    const isEngine = isEngineSourceType(sourceType);
 
     // A CUSTOM source's config is a notebook plus two key/value maps, none of
     // which the schema-driven renderer can express, so those sections are
@@ -198,8 +201,14 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
         properties: {
           name: {
             type: "string" as const,
-            title: t("sources.form.nameLabel"),
-            description: t("sources.form.nameHelp"),
+            title: t(
+              isEngine ? "sources.engine.name" : "sources.form.nameLabel",
+            ),
+            description: t(
+              isEngine
+                ? "sources.engine.namePlaceholder"
+                : "sources.form.nameHelp",
+            ),
             ...(existingName as JSONSchema7 | undefined),
           },
           description: {
@@ -222,7 +231,7 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
           ]),
         ) as string[],
       };
-    }, [schema, isSectionless, t]);
+    }, [schema, isSectionless, isEngine, t]);
 
     const formDefaultValues = React.useMemo(
       () => ({
@@ -365,7 +374,7 @@ export const SourceForm = React.forwardRef<SourceFormHandle, SourceFormProps>(
               onRunCell={onRunCell}
               sectionRef={customSectionRef}
             />
-          ) : isEngineSourceType(sourceType) ? (
+          ) : isEngine ? (
             <EngineFormNotice />
           ) : (
             afterNameContent

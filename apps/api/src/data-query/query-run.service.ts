@@ -366,6 +366,13 @@ function tableEntry(
 /** How long the link to a workflow's result file works: a query starts at once. */
 const RESULT_LINK_SECONDS = 60 * 60;
 
+/** One entry of a job request's `sources`. */
+interface JobSource {
+  alias: string;
+  sourceId: string;
+  recipe: Record<string, unknown> | undefined;
+}
+
 @Injectable()
 export class QueryRunService {
   private readonly logger = new Logger(QueryRunService.name);
@@ -869,28 +876,48 @@ export class QueryRunService {
 
   /**
    * A workflow's results in a job request, wherever they are (a Data
-   * Product's inputs too): the key becomes a link to that one file, made here
-   * so that no catalog, cache or browser ever holds one.
+   * Product's inputs too): the key becomes a link to that one file, or the
+   * table and an entry in `sources` that opens the database it is in. Made
+   * here so that no catalog, cache or browser ever holds one.
    */
-  private async withResultLinks<T>(value: T): Promise<T> {
+  private async withResults<T>(
+    value: T,
+    sources: JobSource[],
+    /** Storage source → its entry's alias. */
+    opened = new Map<string, string>(),
+  ): Promise<T> {
     if (Array.isArray(value)) {
-      return (await Promise.all(
-        value.map((entry: unknown) => this.withResultLinks(entry)),
-      )) as T;
+      const out: unknown[] = [];
+      for (const entry of value as unknown[]) {
+        out.push(await this.withResults(entry, sources, opened));
+      }
+      return out as T;
     }
     if (!value || typeof value !== 'object') return value;
     const entry = value as Record<string, unknown>;
     if (entry.kind === 'result' && typeof entry.key === 'string') {
       if (!this.results) throw new Error('No workflow result store.');
-      return {
-        kind: 'file',
-        format: 'parquet',
-        objectKey: await this.results.link(entry.key, RESULT_LINK_SECONDS),
-      } as T;
+      const result = await this.results.locate(entry.key, RESULT_LINK_SECONDS);
+      if (result.kind === 'file') {
+        return {
+          kind: 'file',
+          format: 'parquet',
+          objectKey: result.uri,
+        } as T;
+      }
+      const { sourceId, recipe, place } = result;
+      let alias = opened.get(sourceId);
+      if (!alias) {
+        // No source has such a name: SQL cannot say it (sqlNameOf).
+        alias = `:results:${opened.size}`;
+        opened.set(sourceId, alias);
+        sources.push({ alias, sourceId, recipe });
+      }
+      return { kind: 'catalog', ...place, storedIn: alias } as T;
     }
     const out: Record<string, unknown> = {};
     for (const [key, inner] of Object.entries(entry)) {
-      out[key] = await this.withResultLinks(inner);
+      out[key] = await this.withResults(inner, sources, opened);
     }
     return out as T;
   }
@@ -1152,6 +1179,11 @@ export class QueryRunService {
         return [source.id, { ...config, type: config.type ?? source.type }];
       }),
     );
+    const jobSources: JobSource[] = attached.map((source) => ({
+      alias: source.sqlName,
+      sourceId: source.id,
+      recipe: recipes.get(source.id),
+    }));
     const request = {
       runId: run.id,
       sql: input.sql,
@@ -1168,12 +1200,8 @@ export class QueryRunService {
         : {}),
       callbackUrl: `${this.cliRunner.queryCallbackBaseUrl(this.actors.workspaceId())}/query-runs/${run.id}/result`,
       callbackToken: token,
-      sources: attached.map((source) => ({
-        alias: source.sqlName,
-        sourceId: source.id,
-        recipe: recipes.get(source.id),
-      })),
-      tables: await this.withResultLinks(
+      sources: jobSources,
+      tables: await this.withResults(
         input.tables
           .map(({ entrySourceSqlName, table }) => {
             const port = resolved.find((d) => d.assetId === table.assetId);
@@ -1187,6 +1215,7 @@ export class QueryRunService {
             return tableEntry(entrySourceSqlName, table);
           })
           .filter((entry) => entry !== null),
+        jobSources,
       ),
       ...(input.tables.some(({ table }) => table.masks?.length) ||
       resolvedHasMasks(resolved)
@@ -1322,6 +1351,11 @@ export class QueryRunService {
       );
       return { ...config, type: config.type ?? row?.type };
     };
+    const jobSources: JobSource[] = attach.map((a) => ({
+      alias: a.sqlName,
+      sourceId: a.id,
+      recipe: recipeOf(a.id),
+    }));
     const request = {
       runId: run.id,
       sql: input.sql,
@@ -1333,30 +1367,29 @@ export class QueryRunService {
       workspaceId: this.actors.workspaceId(),
       callbackUrl: `${this.cliRunner.queryCallbackBaseUrl(this.actors.workspaceId())}/query-runs/${run.id}/result`,
       callbackToken: token,
-      sources: attach.map((a) => ({
-        alias: a.sqlName,
-        sourceId: a.id,
-        recipe: recipeOf(a.id),
-      })),
-      tables: await this.withResultLinks([
-        port
-          ? {
-              source: source.sqlName,
-              schema: table.schema,
-              table: table.table,
-              assetId: table.assetId,
-              location: table.location,
-              knownColumns: port.columns,
-              dataset: buildDatasetPayload(port),
-            }
-          : {
-              source: source.sqlName,
-              schema: table.schema,
-              table: table.table,
-              assetId: table.assetId,
-              location: table.location,
-            },
-      ]),
+      sources: jobSources,
+      tables: await this.withResults(
+        [
+          port
+            ? {
+                source: source.sqlName,
+                schema: table.schema,
+                table: table.table,
+                assetId: table.assetId,
+                location: table.location,
+                knownColumns: port.columns,
+                dataset: buildDatasetPayload(port),
+              }
+            : {
+                source: source.sqlName,
+                schema: table.schema,
+                table: table.table,
+                assetId: table.assetId,
+                location: table.location,
+              },
+        ],
+        jobSources,
+      ),
       ...(port && resolvedHasMasks([port])
         ? { maskSalt: this.maskSalt() }
         : {}),

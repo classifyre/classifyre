@@ -7,7 +7,7 @@ date: 2026-12-24
 
 ## Context and Problem Statement
 
-A Data Product is live SQL or a table built elsewhere. Customers without an ETL tool cannot build a table at all. Workflows were built to solve this ([WF](../prd/WF-workflows.md)) before this decision was written. The [review](../architecture/reviews/2026-12-24-workflows.md) compares the options in detail.
+A Data Product is a live query or a table built elsewhere. Customers without an ETL tool cannot build a table at all. Workflows were built to solve this ([WF](../prd/WF-workflows.md)) before this decision was written. The [review](../architecture/reviews/2026-12-24-workflows.md) compares the options in detail.
 
 ## Decision Drivers
 

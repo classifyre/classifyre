@@ -4,7 +4,7 @@ import { ExploreService } from './explore.service';
 function harness() {
   const prisma = {
     // No workflow runs on these sources: each shows only itself.
-    workflow: { findMany: () => Promise.resolve([]) },
+    workflowRun: { findMany: () => Promise.resolve([]) },
     asset: {
       findMany: jest.fn(
         ({

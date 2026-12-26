@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { GitBranch, Loader2, PackagePlus, Plus, RefreshCw, Send } from "lucide-react";
+import {
+  GitBranch,
+  Loader2,
+  PackagePlus,
+  Plus,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
@@ -42,8 +49,10 @@ import {
   type DataProductInputOptionDto,
   type DataProductInputPortDto,
   type DataProductOutputPortDto,
+  type ExternalPortSpecDto,
   type SavedOutputPortDraftDto,
   type UpdateDataProductDto,
+  type WorkflowPortSpecDto,
 } from "@/lib/data-products";
 import { fetchCatalog, type QueryCatalog } from "@/lib/data-query";
 import { createDraftAutosave, type DraftSaveState } from "@/lib/draft-autosave";
@@ -54,6 +63,7 @@ import { DataProductLifecycleBadge } from "../data-product-badges";
 import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPortTabs } from "../output-port-tabs";
 import { OutputPreview, useOutputPreview } from "../output-preview";
+import { PortWorkflowNote, PublishOnFirstRun } from "../workflow-port";
 import {
   describedOf,
   resultContractOf,
@@ -66,6 +76,12 @@ import {
   NameAndDomains,
   SqlAddress,
 } from "./basics-fields";
+import {
+  EMPTY_EXTERNAL,
+  ExternalTableDesigner,
+  externalSpecOf,
+  type ExternalDraft,
+} from "./external-table-designer";
 import { PortDesigner } from "./port-designer";
 import { StepCard, StepSection } from "./step-card";
 import { TryOutput } from "./try-output";
@@ -80,13 +96,28 @@ interface DraftContent {
   spec: VisualQuerySpec;
   sql: string;
   sqlEdited: boolean;
+  /** A port that shares a table: which one, and its columns. */
+  external?: ExternalPortSpecDto;
+  /** A port that waits for its workflow's first run. */
+  workflow?: WorkflowPortSpecDto;
 }
+
+const NO_SQL = {
+  spec: EMPTY_VISUAL_QUERY_SPEC,
+  sql: "",
+  sqlEdited: false,
+} as const;
+/** A canvas nobody sees has nothing wrong with it. */
+const NO_ERRORS: ReturnType<typeof usePortDesign>["errors"] = [];
 
 /** 409 from saving a draft means a newer one; a retired product is 409 too. */
 async function isDraftConflict(error: unknown): Promise<boolean> {
   const response = (error as { response?: Response })?.response;
   if (response?.status !== 409) return false;
-  const body = (await response.clone().json().catch(() => null)) as {
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as {
     code?: string;
   } | null;
   return body?.code === "DRAFT_CHANGED";
@@ -115,7 +146,10 @@ const listOf = (text: string, separator: string) =>
     .filter(Boolean);
 
 /** Only what changed: a colleague may be editing the rest. */
-function changesTo(product: DataProductDto, next: Details): UpdateDataProductDto {
+function changesTo(
+  product: DataProductDto,
+  next: Details,
+): UpdateDataProductDto {
   const last = detailsOf(product);
   const changed = (...keys: (keyof Details)[]) =>
     keys.some((key) => JSON.stringify(next[key]) !== JSON.stringify(last[key]));
@@ -125,9 +159,7 @@ function changesTo(product: DataProductDto, next: Details): UpdateDataProductDto
     ...(changed("glossaryTerms")
       ? { glossaryTermIds: next.glossaryTerms.map((term) => term.id) }
       : {}),
-    ...(changed("description")
-      ? { description: next.description.trim() }
-      : {}),
+    ...(changed("description") ? { description: next.description.trim() } : {}),
     ...(changed("intendedAudience")
       ? { intendedAudience: next.intendedAudience.trim() }
       : {}),
@@ -191,7 +223,9 @@ export function EditDataProduct({
   }, [loaded]);
 
   const port =
-    product?.outputPorts.find((p) => p.id === portId || p.portName === portId) ??
+    product?.outputPorts.find(
+      (p) => p.id === portId || p.portName === portId,
+    ) ??
     product?.outputPorts[0] ??
     null;
 
@@ -301,7 +335,33 @@ function Editor({
     };
   });
   const design = usePortDesign(catalog, initial);
-  const { spec, sql, typed } = design;
+  const { spec, typed } = design;
+
+  // ── A port that shares a table ────────────────────────────────────────────
+  const sharesTable = product.buildKind !== "live_sql";
+  const byWorkflow = port?.workflow ?? null;
+  /** Its workflow has not run yet: there is no table to choose columns of. */
+  const waitsForRun = byWorkflow !== null && !byWorkflow.hasResult;
+  const [table, setTable] = React.useState<ExternalDraft>(() =>
+    port?.external
+      ? {
+          targetAssetId: port.external.targetAssetId,
+          columns: port.external.columns,
+          transformationUrl: port.external.transformationUrl ?? "",
+          linkedAssetId: port.external.linkedAsset?.assetId ?? "",
+        }
+      : EMPTY_EXTERNAL,
+  );
+  const [publishOnRun, setPublishOnRun] = React.useState(
+    byWorkflow?.publishOnFirstRun ?? false,
+  );
+  const external = React.useMemo(
+    () => (sharesTable && !waitsForRun ? externalSpecOf(table) : null),
+    [sharesTable, waitsForRun, table],
+  );
+  const sql = sharesTable ? "" : design.sql;
+  const defined = Boolean(external || sql.trim());
+  const errors = sharesTable ? NO_ERRORS : design.errors;
 
   const [inputs, setInputs] = React.useState<DataProductInputPortDto[]>(
     initial.inputs,
@@ -321,7 +381,10 @@ function Editor({
       onState: setSaveState,
       onSaved: (saved) => {
         const ids = (list: DataProductInputPortDto[]) =>
-          list.map((input) => input.assetId).sort().join();
+          list
+            .map((input) => input.assetId)
+            .sort()
+            .join();
         // A table used for the first time may have been approved just now.
         if (ids(shownInputs.current) !== ids(saved.inputs)) {
           inputsChanged.current();
@@ -335,35 +398,54 @@ function Editor({
   // who sees other columns. Only a canvas without any SQL yet gets it written.
   const seen = React.useRef({ spec, typed, hasSql: Boolean(initial.sql) });
   React.useEffect(() => {
-    if (!canEdit || !portId) return;
+    if (!canEdit || !portId || sharesTable) return;
     const last = seen.current;
     const changed = last.spec !== spec || last.typed !== typed;
     if (!changed && (last.hasSql || !sql)) return;
     seen.current = { spec, typed, hasSql: true };
     autosave.change({ spec, sql, sqlEdited: typed !== null });
-  }, [autosave, canEdit, portId, spec, sql, typed]);
+  }, [autosave, canEdit, portId, sharesTable, spec, sql, typed]);
+
+  // The same for a table: what is stored already is not written again.
+  const externalKey = external ? JSON.stringify(external) : "";
+  const storedTable = React.useRef(externalKey);
+  React.useEffect(() => {
+    if (!canEdit || !portId || !externalKey) return;
+    if (storedTable.current === externalKey) return;
+    storedTable.current = externalKey;
+    autosave.change({
+      ...NO_SQL,
+      external: JSON.parse(externalKey) as ExternalPortSpecDto,
+    });
+  }, [autosave, canEdit, portId, externalKey]);
 
   // Leaving the page writes what is still waiting.
   React.useEffect(() => () => void autosave.flush(), [autosave]);
 
   const resultContract = React.useMemo(() => resultContractOf(spec), [spec]);
-  const resultDescriptions = React.useMemo(() => resultDescriptionsOf(spec), [spec]);
+  const resultDescriptions = React.useMemo(
+    () => resultDescriptionsOf(spec),
+    [spec],
+  );
   const output = useOutputPreview({
     enabled: Boolean(port),
-    sql: design.errors.length > 0 ? "" : sql,
+    sql: errors.length > 0 ? "" : sql,
+    external,
     productId: product.id,
     existingPortId: port?.id,
     result: resultContract,
   });
-  const described = React.useMemo(() => describedOf(output.preview), [output.preview]);
+  const described = React.useMemo(
+    () => describedOf(output.preview),
+    [output.preview],
+  );
 
   const waiting = inputs.filter(
     (input) =>
       input.consent.status === "pending" || input.consent.status === "rejected",
   );
   const unasked = inputs.filter(
-    (input) =>
-      input.consent.status === "pending" && !input.consent.requestedAt,
+    (input) => input.consent.status === "pending" && !input.consent.requestedAt,
   );
 
   const takeProduct = (next: DataProductDto) => {
@@ -444,7 +526,7 @@ function Editor({
   const missingFields = [
     ...(!details.name.trim() ? ["name"] : []),
     ...(details.domains.length === 0 ? ["domains"] : []),
-    ...(port && !sql.trim() ? ["sql"] : []),
+    ...(port && !defined ? [sharesTable ? "table" : "sql"] : []),
   ];
 
   const assistant = useDataProductAssistant({
@@ -493,12 +575,16 @@ function Editor({
       } else if (path === "constraints") {
         update(
           "constraints",
-          Array.isArray(value) ? value.map(String).join("\n") : String(value ?? ""),
+          Array.isArray(value)
+            ? value.map(String).join("\n")
+            : String(value ?? ""),
         );
       } else if (path === "tags") {
         update(
           "tags",
-          Array.isArray(value) ? value.map(String).join(", ") : String(value ?? ""),
+          Array.isArray(value)
+            ? value.map(String).join(", ")
+            : String(value ?? ""),
         );
       } else if (path === "domains") {
         const matched = resolveDomains(value, options?.domains ?? []);
@@ -570,6 +656,29 @@ function Editor({
     </div>
   );
 
+  const portTabs = (active: DataProductOutputPortDto) => (
+    <OutputPortTabs
+      ports={portsInOrder(product.outputPorts)}
+      activeId={active.id}
+      onOpen={(next) =>
+        router.replace(href(editPath(product, next)), { scroll: false })
+      }
+    >
+      {canEdit && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-8"
+          onClick={addPort}
+          data-testid="dp-builder-add-port"
+        >
+          <Plus className="mr-1 size-4" aria-hidden />
+          {t("dataProducts.ports.addButton")}
+        </Button>
+      )}
+    </OutputPortTabs>
+  );
+
   const steps: GovernanceStep[] = [
     {
       id: "basics",
@@ -599,9 +708,7 @@ function Editor({
             onChange={(glossaryTerms) => set("glossaryTerms", glossaryTerms)}
             disabled={!canEdit}
           />
-          <SqlAddress
-            sqlName={port?.sqlName ?? `products.${product.slug}`}
-          />
+          <SqlAddress sqlName={port?.sqlName ?? `products.${product.slug}`} />
         </StepCard>
       ),
     },
@@ -620,7 +727,10 @@ function Editor({
           description={t("dataProducts.context.hint")}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            {field("intendedAudience", t("dataProducts.fields.intendedAudience"))}
+            {field(
+              "intendedAudience",
+              t("dataProducts.fields.intendedAudience"),
+            )}
             {field(
               "tags",
               t("dataProducts.fields.tags"),
@@ -654,11 +764,17 @@ function Editor({
       id: "design",
       title: t("dataProducts.create.design"),
       description: t("dataProducts.create.stepDesign"),
-      complete: Boolean(port && sql.trim() && design.errors.length === 0),
+      complete: Boolean(port && defined && errors.length === 0),
       content: (
         <StepSection
           title={t("dataProducts.create.design")}
-          description={t("dataProducts.create.designDesc")}
+          description={t(
+            byWorkflow
+              ? "dataProducts.workflow.chosenColumns"
+              : sharesTable
+                ? "dataProducts.external.designDesc"
+                : "dataProducts.create.designDesc",
+          )}
           actions={
             port && (
               <div className="flex flex-wrap items-center gap-2">
@@ -677,7 +793,10 @@ function Editor({
         >
           {!port ? (
             <div className="flex flex-col items-center gap-3 rounded-[4px] border-2 border-dashed border-border px-6 py-10 text-center">
-              <PackagePlus className="size-8 text-muted-foreground" aria-hidden />
+              <PackagePlus
+                className="size-8 text-muted-foreground"
+                aria-hidden
+              />
               <p className="max-w-sm text-sm text-muted-foreground">
                 {t("dataProducts.builder.noPort")}
               </p>
@@ -688,34 +807,45 @@ function Editor({
                 </Button>
               )}
             </div>
+          ) : sharesTable ? (
+            <div className="space-y-4">
+              <div className="rounded-[4px] border-2 border-border">
+                {portTabs(port)}
+              </div>
+              {byWorkflow && <PortWorkflowNote workflow={byWorkflow} />}
+              {waitsForRun ? (
+                <PublishOnFirstRun
+                  checked={publishOnRun}
+                  disabled={!canEdit || proposed}
+                  onChange={(on) => {
+                    setPublishOnRun(on);
+                    autosave.change({
+                      ...NO_SQL,
+                      workflow: {
+                        workflowId: byWorkflow.id,
+                        output: byWorkflow.output,
+                        publishOnFirstRun: on,
+                      },
+                    });
+                  }}
+                />
+              ) : (
+                <ExternalTableDesigner
+                  fixed={byWorkflow !== null}
+                  catalog={catalog}
+                  catalogFailed={catalogFailed}
+                  onRefreshCatalog={onRefreshCatalog}
+                  value={table}
+                  onChange={setTable}
+                  disabled={!canEdit}
+                />
+              )}
+            </div>
           ) : (
             <PortDesigner
               assistant={assistant}
               described={described}
-              header={
-                <OutputPortTabs
-                  ports={portsInOrder(product.outputPorts)}
-                  activeId={port.id}
-                  onOpen={(next) =>
-                    router.replace(href(editPath(product, next)), {
-                      scroll: false,
-                    })
-                  }
-                >
-                  {canEdit && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8"
-                      onClick={addPort}
-                      data-testid="dp-builder-add-port"
-                    >
-                      <Plus className="mr-1 size-4" aria-hidden />
-                      {t("dataProducts.ports.addButton")}
-                    </Button>
-                  )}
-                </OutputPortTabs>
-              }
+              header={portTabs(port)}
               design={design}
               catalog={catalog}
               catalogFailed={catalogFailed}
@@ -780,20 +910,27 @@ function Editor({
                     })}
                   </p>
                 )}
-                {sql.trim() && design.errors.length === 0 ? (
+                {defined && errors.length === 0 ? (
                   <>
-                    <OutputPreview {...output} descriptions={resultDescriptions}>
+                    <OutputPreview
+                      {...output}
+                      descriptions={resultDescriptions}
+                    >
                       {inputs.length > 0 && (
                         <OutputPortInputsList inputs={inputs} />
                       )}
                     </OutputPreview>
-                    <TryOutput sql={sql} />
+                    {!sharesTable && <TryOutput sql={sql} />}
                   </>
                 ) : (
                   <p className="rounded-[4px] border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                    {design.errors.length > 0 && spec.tables.length > 0
-                      ? design.errors.map((d) => d.message).join(" ")
-                      : t("dataProducts.create.nothingYet")}
+                    {errors.length > 0 && spec.tables.length > 0
+                      ? errors.map((d) => d.message).join(" ")
+                      : t(
+                          waitsForRun
+                            ? "dataProducts.workflow.reviewExisting"
+                            : "dataProducts.create.nothingYet",
+                        )}
                   </p>
                 )}
               </StepCard>
@@ -882,15 +1019,17 @@ function Editor({
               saveAndRunDisabled={
                 saveState === "conflict" ||
                 !named ||
-                !sql.trim() ||
-                design.errors.length > 0
+                !defined ||
+                errors.length > 0
               }
               hint={
                 !named
                   ? t("dataProducts.create.needsName")
-                  : design.errors.length > 0 && spec.tables.length > 0
-                    ? design.errors[0]!.message
-                    : undefined
+                  : errors.length > 0 && spec.tables.length > 0
+                    ? errors[0]!.message
+                    : waitsForRun
+                      ? t("dataProducts.workflow.waiting")
+                      : undefined
               }
               notice={
                 saveState === "conflict" ? (

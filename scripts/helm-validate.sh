@@ -359,6 +359,19 @@ assert_template_fails \
   --set postgres.embedded.majorUpgrade.rollback=true
 
 echo ""
+echo "── Storage ──"
+rendered_plain="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" --set networkPolicy.enabled=true)"
+assert_not_contains "Installs without a bucket for scan logs" "name: S3_BUCKET" "${rendered_plain}"
+assert_not_contains "Opens no extra port for S3 by itself" "port: 9000" "$(sed -n '/component: worker/,/^---/p' <<<"${rendered_plain}")"
+rendered_logs="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" --set networkPolicy.enabled=true \
+  --set logStorage.enabled=true --set logStorage.existingSecret=logs --set 'networkPolicy.s3Ports={9100}')"
+assert_contains "Keeps scan logs in the bucket of logStorage" "name: S3_BUCKET" "${rendered_logs}"
+assert_count_at_least "API and worker reach S3 on the named ports" "port: 9100" 2 "${rendered_logs}"
+assert_template_fails \
+  "Says what replaced objectStorage" \
+  --set objectStorage.enabled=true
+
+echo ""
 echo "── OpenShift ──"
 # OpenShift refuses pods that ask for a user ID outside the namespace's range.
 rendered_openshift="$(helm template classifyre "${CHART_DIR}" -f "${CHART_DIR}/values-openshift.example.yaml" \

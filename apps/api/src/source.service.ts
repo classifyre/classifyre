@@ -7,7 +7,6 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { ClsService } from 'nestjs-cls';
 import { PrismaService } from './prisma.service';
 import { AssetType, Source, Prisma, RunnerStatus } from '@prisma/client';
 import * as crypto from 'crypto';
@@ -17,7 +16,7 @@ import { normalizeSourceConfig } from './utils/source-config-normalizer';
 import { RunnerLogStorageService } from './cli-runner/runner-log-storage.service';
 import { CorrelationJobScheduler } from './correlation/correlation-job-scheduler.service';
 import { SourceFileStorageService } from './source-file-storage.service';
-import { CLS_SCHEMA } from './namespace/namespace.constants';
+import { storageUse, storageUseRefusal } from './storage/storage-use';
 import {
   governedAssetWhere,
   protectedAssetWhere,
@@ -98,7 +97,6 @@ export class SourceService {
     private runnerLogStorage: RunnerLogStorageService,
     private correlationJobs: CorrelationJobScheduler,
     @Optional() private sourceFileStorage?: SourceFileStorageService,
-    @Optional() private cls?: ClsService,
   ) {}
 
   generateId(data: any): string {
@@ -157,6 +155,7 @@ export class SourceService {
     type: string;
     name?: string;
     description?: string;
+    storagePlaceId?: string | null;
   }): Promise<Source> {
     const { config, type, name: providedName, description } = createSourceDto;
     const assetType = this.asAssetType(type);
@@ -189,6 +188,7 @@ export class SourceService {
         description: description ?? null,
         type: assetType,
         config: assertSerializableConfig(encryptedConfig),
+        storagePlaceId: createSourceDto.storagePlaceId ?? null,
       },
     });
   }
@@ -200,9 +200,14 @@ export class SourceService {
       description?: string;
       type?: string;
       config?: Record<string, any>;
+      storagePlaceId?: string | null;
     },
   ): Promise<Source> {
-    const updateData: Prisma.SourceUpdateInput = {};
+    const updateData: Prisma.SourceUncheckedUpdateInput = {};
+
+    if (updateSourceDto.storagePlaceId !== undefined) {
+      updateData.storagePlaceId = updateSourceDto.storagePlaceId;
+    }
 
     if (updateSourceDto.name !== undefined) {
       updateData.name = updateSourceDto.name;
@@ -359,6 +364,8 @@ export class SourceService {
         `Workflows run on this source: ${running.map(({ name }) => name).join(', ')}. Choose another place under "Runs on" in their settings first.`,
       );
     }
+    const kept = storageUseRefusal(await storageUse(this.prisma, sourceId));
+    if (kept) throw new ConflictException(kept);
     const governed = await governedAssetWhere(this.prisma);
     if (!governed) return;
     const [sourceOwners, assets] = await Promise.all([
@@ -451,6 +458,8 @@ export class SourceService {
       // it; its tags are findings and cascade through their own foreign key.
       await tx.$executeRaw`
         DELETE FROM edges WHERE asserted_by_source_id = ${sourceId}`;
+      // Buckets of it that were tested once and hold nothing.
+      await tx.storagePlace.deleteMany({ where: { sourceId } });
       return tx.source.delete({ where });
     });
 
@@ -459,17 +468,6 @@ export class SourceService {
         await this.sourceFileStorage.delete(key).catch((error) => {
           this.logger.warn(
             `Failed to delete uploaded source file ${key} for deleted source ${sourceId}: ${String(error)}`,
-          );
-        });
-      }
-      const schema = this.cls?.isActive()
-        ? this.cls.get<string>(CLS_SCHEMA)
-        : undefined;
-      if (schema) {
-        const prefix = this.sourceFileStorage.sourcePrefix(schema, sourceId);
-        await this.sourceFileStorage.deletePrefix(prefix).catch((error) => {
-          this.logger.warn(
-            `Failed to clean uploaded file prefix ${prefix}: ${String(error)}`,
           );
         });
       }

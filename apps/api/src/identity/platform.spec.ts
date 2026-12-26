@@ -109,7 +109,10 @@ describe('PlatformService', () => {
         return Promise.resolve();
       },
     };
-    const registry = { sourceIdsOf: () => Promise.resolve(['s1']) };
+    const registry = {
+      sourceIdsOf: () => Promise.resolve(['s1']),
+      storagePlacesOf: () => Promise.resolve([]),
+    };
     return new PlatformService(
       identity,
       tenancy,
@@ -186,6 +189,7 @@ describe('PlatformService', () => {
       id: `id-${schemaName}`,
       schemaName,
       sourceIds: ['s1'],
+      places: [],
     }));
     // Once before the tenant goes, once for what was written meanwhile.
     expect(deletedFiles).toEqual([...both, ...both]);

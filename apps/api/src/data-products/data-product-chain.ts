@@ -1,5 +1,5 @@
 /**
- * How long a chain of Data Products gets (design 2026-12-19). Live SQL reads
+ * How long a chain of Data Products gets (design 2026-12-19). Live query reads
  * every product of a chain at query time, so a long chain is slow and fragile
  * for the dashboards on top: warned from 3, refused above 5.
  */

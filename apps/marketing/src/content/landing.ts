@@ -13,7 +13,7 @@ import { docs, routes } from "@site/src/lib/site";
  * that integrates with the tools an organisation already runs (existing ETL,
  * dbt, Databricks, IAM, databases, lakehouses, and BI tools). Connect known or
  * custom sources, detect PII and business-specific signals, enforce group
- * access plus row and column masking, package Live SQL and externally built
+ * access plus row and column masking, package live queries and externally built
  * tables into versioned, open-standard Data Products (Bitol ODPS v1.1 + ODCS
  * v3.2), and serve Power BI, Excel, SQL, and MCP AI agents with every table
  * read logged.
@@ -172,7 +172,7 @@ const enPath = {
       verb: "Package",
       examples: [
         "Versioned Data Products",
-        "Live SQL or dbt / Databricks",
+        "Live queries or dbt / Databricks",
         "Self-policing Certified badge",
         "Bitol ODPS v1.1 + ODCS v3.2",
       ],
@@ -349,14 +349,14 @@ const enJourney = {
       id: "share",
       step: "Governed Data Products",
       title:
-        "Package live SQL or external pipeline tables into certified Data Products",
+        "Package live queries or external pipeline tables into certified Data Products",
       body: [
         "Propose, claim, and publish Data Products in one place — no separate request ticket queue and zero pipeline rewrites. Combine up to 8 systems live on a visual ER/Result-table canvas (with an in-app AI canvas assistant), or bind pre-built Gold tables from dbt, Databricks, Spark, Snowflake, or Airflow with explicit columns and automatic 5-hop column lineage.",
         "Upstream table owners see the exact columns, mask floor, and audience before granting time-bound sign-off (or delegating safe masked use to an Approve-by-Exception agent). Breaking schema changes run side-by-side at _v2_0_0 so Power BI dashboards never break on Monday morning, and every product exports as Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 with AI context.",
       ],
       facts: [
         "Zero pipeline rewrites for dbt, Databricks & Snowflake",
-        "Live SQL & Built-elsewhere Gold tables",
+        "Live queries & Built-elsewhere Gold tables",
         "Side-by-side v2 versioning — zero broken dashboards",
         "Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2",
       ],
@@ -366,7 +366,7 @@ const enJourney = {
       secondaryLinkLabel: "Read Data Products docs",
       media: "share",
       caption:
-        "Build with Live SQL on the visual canvas or bind an external dbt/Databricks Gold table — both inherit masks, owner consent, and a single products.<slug>.<port> address.",
+        "Build a live query on the visual canvas or bind an external dbt/Databricks Gold table — both inherit masks, owner consent, and a single products.<slug>.<port> address.",
     },
     {
       id: "bi",
@@ -420,7 +420,7 @@ const enSpotlight = {
   title: "Inside the real Data Products storefront.",
   lede: "One searchable catalog where analysts, data engineers, and AI assistants find certified metrics — whether built live in SQL or materialized in dbt, Databricks, or Spark.",
   points: [
-    "One governed SQL address (products.<slug>.<port>) across Live SQL and Built-elsewhere tables.",
+    "One governed SQL address (products.<slug>.<port>) across live queries and Built-elsewhere tables.",
     "Live health indicators, 30-day usage sparklines, deprecation banners, and self-policing Certified badges.",
     "Native Bitol ODPS v1.1 + ODCS v3.2 manifests and machine-readable AI context ready for MCP.",
   ],
@@ -431,7 +431,7 @@ const enSpotlight = {
   imageAlt:
     "Classifyre Data Products storefront showing Regional Revenue (Certified, Healthy, v2.0.0), Daily Revenue Mart (Built elsewhere, Promoted), EU Retention Cohort (Proposed), and Legacy Regional Pipeline with deprecation sunset banner",
   caption:
-    "Live SQL and externally built Data Products governed side by side in Classifyre — showing trust badges, live health, usage trends, and sunset notices.",
+    "Live queries and externally built Data Products governed side by side in Classifyre — showing trust badges, live health, usage trends, and sunset notices.",
 } as const;
 
 /* ── The tin (Data Products) ─────────────────────────────────────────────── */
@@ -817,7 +817,7 @@ const enFaq = {
     },
     {
       q: "Is there a separate Enterprise edition, or is everything truly open source?",
-      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL and External Data Products, Bitol ODPS v1.1 & ODCS v3.2 export/import, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
+      a: "Everything is open source under Apache-2.0 — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live query and External Data Products, Bitol ODPS v1.1 & ODCS v3.2 export/import, audit logging, and the Helm chart. We do not gate security features behind an enterprise tier or offer multi-tenant SaaS. You run it yourself, with your own team or the integrator you already work with.",
     },
     {
       q: "Where does Classifyre run? Does data ever leave our environment?",

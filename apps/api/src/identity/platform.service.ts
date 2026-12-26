@@ -227,6 +227,7 @@ export class PlatformService implements OnModuleDestroy {
       gone.push({
         ...one,
         sourceIds: (await this.registry?.sourceIdsOf(one.schemaName)) ?? [],
+        places: (await this.registry?.storagePlacesOf(one.schemaName)) ?? [],
       });
     }
     // Before the tenant goes: while it is there, a failure can be repeated.

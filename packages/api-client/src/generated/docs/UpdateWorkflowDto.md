@@ -12,6 +12,7 @@ Name | Type
 `packages` | Array&lt;string&gt;
 `variables` | object
 `engineSourceId` | string
+`storagePlaceId` | string
 `revision` | number
 `note` | string
 `name` | string
@@ -34,6 +35,7 @@ const example = {
   "packages": null,
   "variables": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "revision": null,
   "note": null,
   "name": null,

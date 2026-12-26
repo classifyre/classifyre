@@ -212,36 +212,32 @@ Leave these unset to use the PostgreSQL server inside the image.
 | `PGDATA` | `/var/lib/postgresql/data` | Data directory (bundled server only). |
 | `CLASSIFYRE_AUTO_MIGRATE` | `true` | `false` skips migrations at startup. Only useful if you run them yourself. |
 
-### Object storage (S3, MinIO, R2, …)
+### Storage for files
 
-Scan logs and uploaded source files are written to the `/var/lib/classifyre`
-volume by default (after verifying that `UPLOADED_FILES_DIR` is writable).
-Set `S3_BUCKET` to store them in S3-compatible object storage instead — useful
-when the container is disposable or shared across hosts.
+Uploaded files, results of workflows and scan logs are kept in the
+`/var/lib/classifyre` volume. To keep uploads or results in a bucket instead,
+add an S3 source in the app and choose it under **Keep files in**.
+`S3_BUCKET` and the settings below it are for scan logs only.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `S3_BUCKET` | unset | Setting this switches scan logs and uploaded source files from disk to S3. |
-| `S3_ENDPOINT` | AWS | Required for MinIO, R2, Backblaze, Garage, and anything else non-AWS. |
+| `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Folder for uploaded files. **This server** is only offered while it can be written to. |
+| `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Folder for the results of workflows, likewise. |
+| `S3_BUCKET` | unset | Keeps scan logs in this bucket instead of the volume. |
+| `S3_ENDPOINT` | AWS | Required for SeaweedFS, MinIO, R2, Backblaze, and anything else non-AWS. |
 | `S3_REGION` | `us-east-1` | |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | unset | Omit both to use the instance/ambient credential chain. |
-| `S3_FORCE_PATH_STYLE` | `true` | Required by MinIO and most self-hosted providers. Set `false` for AWS. |
+| `S3_FORCE_PATH_STYLE` | `true` | Required by most self-hosted servers. Set `false` for AWS. |
 | `S3_LOG_PREFIX` | `runner-logs/` | Key prefix for scan logs. |
-| `S3_UPLOADS_PREFIX` | `source-files/` | Key prefix for uploaded source files. |
-| `S3_WORKFLOWS_PREFIX` | `workflows/` | Key prefix for the results of workflows. |
-| `UPLOADED_FILES_DIR` | `/var/lib/classifyre/uploads` | Local directory for uploaded source files when `S3_BUCKET` is not set. Checked for writability on boot; uploads are disabled if it cannot be written. |
-| `WORKFLOW_RESULTS_DIR` | `/var/lib/classifyre/workflows` | Local directory for the results of workflows when `S3_BUCKET` is not set. |
+
+### Workflows
+
+| Variable | Default | Purpose |
+|---|---|---|
 | `WORKFLOW_TIMEOUT_SECONDS` | `3600` | How long one run of a workflow may take. |
 | `WORKFLOW_MAX_TABLE_BYTES` | `5000000000` | The most bytes one table read or written by a workflow may have, as a Parquet file. Can only be lowered. |
 | `WORKFLOW_READ_TIMEOUT_SECONDS` | `1200` | How long one read of a workflow may take, at most 1380. |
 | `MAX_CONCURRENT_WORKFLOWS` | `2` | Runs of workflows going on at once; further ones wait. Tests and single cells are counted on their own, with the same limit. `0`: no limit. |
-
-```bash
--e S3_BUCKET=classifyre-logs \
--e S3_ENDPOINT=http://minio.local:9000 \
--e S3_ACCESS_KEY_ID=… -e S3_SECRET_ACCESS_KEY=… \
--e S3_FORCE_PATH_STYLE=true
-```
 
 ### Embeddings
 

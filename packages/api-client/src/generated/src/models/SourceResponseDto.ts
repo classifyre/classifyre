@@ -38,6 +38,12 @@ export interface SourceResponseDto {
      */
     description?: string | null;
     /**
+     * The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible.
+     * @type {string}
+     * @memberof SourceResponseDto
+     */
+    storagePlaceId?: string | null;
+    /**
      * 
      * @type {string}
      * @memberof SourceResponseDto
@@ -149,6 +155,7 @@ export function SourceResponseDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'id': json['id'],
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'type': json['type'],
         'config': json['config'],
         'currentRunnerId': json['currentRunnerId'],
@@ -179,6 +186,7 @@ export function SourceResponseDtoToJSONTyped(value?: SourceResponseDto | null, i
         'id': value['id'],
         'name': value['name'],
         'description': value['description'],
+        'storagePlaceId': value['storagePlaceId'],
         'type': value['type'],
         'config': value['config'],
         'currentRunnerId': value['currentRunnerId'],

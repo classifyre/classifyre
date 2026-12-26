@@ -74,9 +74,6 @@ worker:
       cpu: 100m
       memory: 256Mi
 
-objectStorage:
-  enabled: false
-
 iam:
   appUrl: http://localhost:3100
   resources:

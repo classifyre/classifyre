@@ -7,7 +7,6 @@ import { Progress } from "@workspace/ui/components/progress";
 import { cn } from "@workspace/ui/lib/utils";
 import { toast } from "sonner";
 import { useTranslation } from "@/hooks/use-translation";
-import { useServerConfig } from "@/components/server-config-provider";
 import {
   deleteSourceFile,
   uploadSourceFileWithProgress,
@@ -69,6 +68,10 @@ type UploadedFilesProps = {
   onPendingRemovalIdsChange?: (ids: Set<string>) => void;
   /** SANDBOX: its files *are* the source, so the last one may not be removed. */
   requireAtLeastOne?: boolean;
+  /** No storage is chosen, and none can be used as it is: nothing is taken. */
+  needsStorage?: boolean;
+  /** Live mode: asked before files are sent; false keeps them from it. */
+  beforeUpload?: () => Promise<boolean>;
 };
 
 /**
@@ -90,11 +93,12 @@ export function UploadedFiles({
   onPendingFilesChange,
   onPendingRemovalIdsChange,
   requireAtLeastOne = false,
+  needsStorage = false,
+  beforeUpload,
 }: UploadedFilesProps) {
   const { t } = useTranslation();
-  const { fileUploadsEnabled, fileUploadsDisabledReason } = useServerConfig();
-  const uploadsBlocked = !fileUploadsEnabled;
-  const dropzoneDisabled = disabled || uploadsBlocked;
+  const [preparing, setPreparing] = useState(false);
+  const dropzoneDisabled = disabled || needsStorage || preparing;
   const [dragging, setDragging] = useState(false);
   const [uploads, setUploads] = useState<ActiveUpload[]>([]);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
@@ -163,7 +167,7 @@ export function UploadedFiles({
   );
 
   const append = useCallback(
-    (incoming: File[]) => {
+    async (incoming: File[]) => {
       if (dropzoneDisabled) return;
       const oversized = incoming.filter(
         (file) => file.size > MAX_UPLOADED_FILE_BYTES,
@@ -178,6 +182,11 @@ export function UploadedFiles({
       );
 
       if (live) {
+        if (beforeUpload && accepted.length > 0) {
+          setPreparing(true);
+          const ready = await beforeUpload().finally(() => setPreparing(false));
+          if (!ready) return;
+        }
         accepted.forEach(startUpload);
         return;
       }
@@ -189,6 +198,7 @@ export function UploadedFiles({
       onPendingFilesChange?.([...next.values()]);
     },
     [
+      beforeUpload,
       dropzoneDisabled,
       live,
       onPendingFilesChange,
@@ -302,18 +312,14 @@ export function UploadedFiles({
         </div>
       )}
 
-      {uploadsBlocked && (
+      {needsStorage && (
         <div
           role="status"
           data-testid="uploaded-files-disabled-notice"
           className="flex items-start gap-2.5 rounded-[6px] border-2 border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-foreground"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <p>
-            {fileUploadsDisabledReason === "local_dir_unwritable"
-              ? t("sources.uploadedFiles.disabledLocalUnwritable")
-              : t("sources.uploadedFiles.disabledNoS3")}
-          </p>
+          <p>{t("sources.uploadedFiles.needsStorage")}</p>
         </div>
       )}
 
@@ -343,7 +349,7 @@ export function UploadedFiles({
           dragDepth.current = 0;
           setDragging(false);
           if (dropzoneDisabled) return;
-          append(Array.from(event.dataTransfer.files));
+          void append(Array.from(event.dataTransfer.files));
         }}
       >
         <UploadCloud className="mx-auto mb-3 h-8 w-8" />
@@ -360,7 +366,7 @@ export function UploadedFiles({
           disabled={dropzoneDisabled}
           className="hidden"
           onChange={(event) => {
-            append(Array.from(event.target.files ?? []));
+            void append(Array.from(event.target.files ?? []));
             event.target.value = "";
           }}
         />

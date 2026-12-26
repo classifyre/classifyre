@@ -58,7 +58,7 @@ class PostgresBinding(QueryBinding):
 
     def relation(self, conn: Any, location: TableLocation) -> str:
         database, schema, table = self.require(location, "database", "schema", "table")
-        if is_internal_schema(schema):
+        if not location.stored_in and is_internal_schema(schema):
             # Also for a table a scan listed before these were left out.
             raise BindingError(
                 f"Tables of the database's own schema {schema} cannot be queried with SQL."

@@ -27,11 +27,19 @@ One run works on a single machine, with tables of up to 5 GB each ([large tables
 
 Open **Workflows** and click **New workflow**. Only the name is needed. You need a role that lets you manage workflows, write code and export data.
 
-### Name what it reads and writes
+### Draw the table
 
-Under **Inputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is. You can also set a schedule and, where your workspace has a Spark, what it **runs on**. Everything here can be changed later, under **Inputs and outputs** and **Settings**.
+Click **Build a table**. Pick tables from the catalog on the left, link them, and choose the columns of the result, on the same canvas as in [Visual schema](../visual-schema.mdx). Give the table a name, such as `orders_by_country`. Or click **Ask AI** and say what you need: it finds tables you may query, links them and sets the columns, and you apply what you like.
+
+Each table on the canvas becomes an input with a short name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Everything can be changed later, under **Inputs and outputs** and **Settings**.
+
+Once there is a table, choose where it is kept under [**Keep results in**](#where-results-are-kept).
+
+You do not have to draw anything. A workflow without tables is fine too, for example to call another service on a schedule.
 
 ### Write the code
+
+The notebook already holds the code of your canvas. It might look like this:
 
 ```python
 from classifyre import ctx
@@ -46,11 +54,19 @@ ctx.write("orders_by_country", totals)
 
 ### Test, then run
 
-**Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
+[Change it](#the-canvas-and-your-code) as you like. **Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
 
 </Steps>
 
 The result is a table like any other: it has columns, lineage and quality checks, and its SQL name is `<workflow>.main.<output>`.
+
+---
+
+## The canvas and your code
+
+**The canvas writes one cell per table**, the one that starts with `# From the canvas`. Change the canvas and the cell follows. Edit the cell yourself and it is yours: the canvas leaves it alone and offers **Replace the cell**, in case you want its version back.
+
+**Fix the columns, if others rely on them.** Add descriptions and types to the result, and every run is checked against them. If a column is missing or has another type, the run fails, says which one, and readers keep the previous table. Leave it out, and the table has whatever columns your code writes.
 
 ---
 
@@ -174,9 +190,32 @@ How many rows a workflow may read from one table is set by an admin under **Sett
 
 ---
 
+## Where results are kept
+
+A workflow writes its tables into a source you already have. Three types can take them:
+
+| Source | You choose | What is made there |
+| --- | --- | --- |
+| [S3](../sources/s3-compatible-storage.mdx) | a **bucket** | Parquet files in the folder `classifyre/` |
+| [PostgreSQL](../sources/postgresql.mdx) | a **database** | tables in the schema `classifyre_results` |
+| [Databricks](../sources/databricks.mdx) | a **catalog** | managed tables in the schema `classifyre_results` |
+
+Click **Test and use** and Classifyre writes, reads and deletes a small file or table there. Your code is the same for all three: `ctx.write` hands the table over, and never sees the sign-in of the source. The [rights the source needs](../deployment/storage.mdx#rights-the-sign-in-needs) are more than those for scanning.
+
+Results are read through Classifyre as before, with masks, rules and the read log. You can change the place later in **Settings**; the next run writes to the new one.
+
+In a database each table also gets a view with a stable name, such as `orders_by_country_3f9a1c`. Whoever may read the schema `classifyre_results` in the database itself can use it, past the rules in Classifyre, so [limit who may](../deployment/storage.mdx#who-may-use-which-source).
+
+---
+
 ## Run on Spark
 
-When a table is too much work for one machine, let your own Spark do it. Somebody who manages sources adds the [Spark source](../sources/spark-connect.mdx) once. Whoever has access to it then finds it under **Runs on**, when creating a workflow and in its **Settings**.
+When a table is too much work for one machine, let your own Spark do it. That takes two choices:
+
+1. **Runs on:** the [Spark engine](../sources/spark-connect.mdx) that does the work. Whoever manages sources sets one up right there, and every other workflow can use it too.
+2. **Keep results in:** the source that holds the finished table, as [for any workflow](#where-results-are-kept). Spark itself keeps nothing.
+
+Both are asked when you create a workflow, and can be changed in its **Settings**.
 
 ```python
 orders = ctx.spark_read("orders")     # masked, as a Spark DataFrame
@@ -212,6 +251,7 @@ If the check takes a harmless column for personal data, such as a country, other
 Results are assets like any other, with findings, scans, quality checks and lineage. Every run scans them before it publishes. Under **Scans** you decide how:
 
 - **Choose detectors** adds built-in or your own [custom detectors](../detectors/index.mdx). Personal data and secrets are always looked for, because that decides who may read a column.
+- **Detectors of the storage** are shown with a lock. The detectors of the [source the results are kept in](#where-results-are-kept) read them as well, and only that source can change them.
 - **Rows per table** is how many rows the detectors read, from a random place: 200 at first, up to 10,000, or **Every row**. Detectors read a row at a time, so every row of a large table can take hours or days, and a run publishes only after its scan.
 - **Run scan** scans the current tables again without running the workflow, for example after you added a detector.
 
@@ -223,9 +263,13 @@ The same detectors are used by every run from then on. If one of them fails, the
 
 ---
 
-## Share a result
+## Make it a Data Product
 
-Click **Share as Data Product** next to an output. The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
+Once the workflow does what you want, click **Make it a Data Product** at the top of its page. Start a **New Data Product**, or add the tables to one that workflows build already. **Share as Data Product** next to an output does the same for that table alone. You can also start [from the Data Product](../data-products/workflow-data-products.mdx).
+
+A workflow builds one Data Product, and a Data Product can take tables of several workflows. Both pages link to each other, and the output keeps its name while a Data Product shares it.
+
+The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
 
 If you later give the workflow another input, its runs are refused until the Data Product was published again and the owner of that table agreed.
 
@@ -244,5 +288,7 @@ Only so many workflows run at once; an admin decides how many ([all-in-one image
 - A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. Nothing is cut off silently.
 - `ctx.spark_read` takes up to 1 GB per input. Amazon EMR Serverless is not supported, and Databricks is untested.
 - Results are copies. A row deleted in the original leaves the result with the next run.
-- Results need [object storage](../deployment/storage.mdx) on Kubernetes. Without it, cells and tests work, and runs explain what is missing.
+- Results are kept in an S3, PostgreSQL or Databricks source ([where results are kept](#where-results-are-kept)); the all-in-one image can keep them itself. Until you choose, cells and tests work, and so do runs without outputs.
+- We test S3 and PostgreSQL with real servers. Databricks follows its documented interface and was tested against a stand-in, not a real workspace.
+- SQL on results in a database counts against the limit for exports, like any table of that database.
 - How far code can reach on the network depends on your cluster's network policy.

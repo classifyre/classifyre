@@ -45,6 +45,23 @@ denylists if you want to narrow it further.
 
 <FileHandlingNote what="Objects from this bucket" />
 
+## Keep files in it
+
+An S3 source can also store what Classifyre makes: uploaded files and the
+results of workflows. Give it an access key that may write and delete, and
+choose it under **Keep results in** where you create a workflow, or **Keep files in** where you upload files.
+
+- **Storage** on the source's page lists the workflows and sources that keep
+  files in it. The switch **Workflows may keep results here** lets people who may
+  query the source use it for their workflows.
+- **Assets**, **Findings** and **Connections** of the source also show the results kept in it. Opening a table still needs access to that table.
+- The detectors chosen for the source read every result kept in it. A workflow can add more, but not take these away.
+- Everything lies in the folder `classifyre/`, which scans of the bucket skip.
+- While it holds files, the source cannot be deleted.
+
+[Storage for files and results](/deployment/storage/) has the rights the keys
+need and examples for common providers.
+
 ## Metadata on every asset
 
 <SourceMetadata type="S3_COMPATIBLE_STORAGE" />

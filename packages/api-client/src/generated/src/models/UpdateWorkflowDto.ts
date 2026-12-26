@@ -78,6 +78,12 @@ export interface UpdateWorkflowDto {
      */
     engineSourceId?: string | null;
     /**
+     * Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible.
+     * @type {string}
+     * @memberof UpdateWorkflowDto
+     */
+    storagePlaceId?: string | null;
+    /**
      * The revision this changes; refused when it is not the latest.
      * @type {number}
      * @memberof UpdateWorkflowDto
@@ -151,6 +157,7 @@ export function UpdateWorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'packages': json['packages'] == null ? undefined : json['packages'],
         'variables': json['variables'] == null ? undefined : json['variables'],
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'revision': json['revision'],
         'note': json['note'] == null ? undefined : json['note'],
         'name': json['name'] == null ? undefined : json['name'],
@@ -179,6 +186,7 @@ export function UpdateWorkflowDtoToJSONTyped(value?: UpdateWorkflowDto | null, i
         'packages': value['packages'],
         'variables': value['variables'],
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
         'revision': value['revision'],
         'note': value['note'],
         'name': value['name'],

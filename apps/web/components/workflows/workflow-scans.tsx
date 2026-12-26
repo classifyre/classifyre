@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Loader2, Play } from "lucide-react";
+import { Loader2, Lock, Play } from "lucide-react";
 import { toast } from "sonner";
 import {
   api,
   type WorkflowDetailDto,
-  type WorkflowScanDto,
+  type WorkflowScanSettingsDto,
 } from "@workspace/api-client";
 import {
   Button,
@@ -31,6 +31,7 @@ import {
 import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
+import { workflowScanPath } from "@/lib/scan-path";
 
 const DEFAULT_ROWS = 200;
 
@@ -51,7 +52,7 @@ export function WorkflowScans({
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
-  const [scan, setScan] = React.useState<WorkflowScanDto | null>(null);
+  const [scan, setScan] = React.useState<WorkflowScanSettingsDto | null>(null);
   const [failed, setFailed] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
   const [starting, setStarting] = React.useState(false);
@@ -144,7 +145,11 @@ export function WorkflowScans({
       )}
 
       <React.Suspense>
-        <ScansView key={scans} sourceId={workflow.sourceId} />
+        <ScansView
+          key={scans}
+          sourceId={workflow.sourceId}
+          scanHref={(one) => workflowScanPath(workflow.id, one.id)}
+        />
       </React.Suspense>
     </div>
   );
@@ -157,11 +162,12 @@ function ScanSettings({
   onSaved,
 }: {
   workflowId: string;
-  scan: WorkflowScanDto;
+  scan: WorkflowScanSettingsDto;
   disabled: boolean;
-  onSaved: (scan: WorkflowScanDto) => void;
+  onSaved: (scan: WorkflowScanSettingsDto) => void;
 }) {
   const { t } = useTranslation();
+  const href = useNsPath();
   const nameOf = useDetectorLabel();
   const editor = React.useRef<SourceScanConfigHandle>(null);
   const [choosing, setChoosing] = React.useState(false);
@@ -179,8 +185,23 @@ function ScanSettings({
     everyRow ||
     (Number.isInteger(count) && count >= MIN_ROWS && count <= MAX_ROWS);
   const rowsChanged = (everyRow ? null : count) !== scan.rows;
+  // Those of the storage come first, and count for one that both name.
+  const storage = scan.storage ?? null;
+  const fromStorage = storage
+    ? [
+        ...storage.detectors.map((type) => nameOf(type)),
+        ...(storage.customDetectors
+          ? [t("workflows.scans.custom", { count: storage.customDetectors })]
+          : []),
+      ]
+    : [];
   const active = [
-    ...saved.filter((one) => one.enabled).map((one) => nameOf(one.type)),
+    ...saved
+      .filter(
+        (one) =>
+          one.enabled && !storage?.detectors.includes(one.type.toUpperCase()),
+      )
+      .map((one) => nameOf(one.type)),
     ...(scan.customDetectors.length
       ? [t("workflows.scans.custom", { count: scan.customDetectors.length })]
       : []),
@@ -237,6 +258,30 @@ function ScanSettings({
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {storage && fromStorage.length > 0 && (
+          <div className="space-y-2" data-testid="workflow-storage-detectors">
+            <div className="flex flex-wrap items-center gap-2">
+              {fromStorage.map((name) => (
+                <span
+                  key={name}
+                  className="inline-flex items-center gap-1 rounded-[4px] border bg-muted px-2 py-0.5 text-xs"
+                >
+                  <Lock className="size-3" aria-hidden />
+                  {name}
+                </span>
+              ))}
+            </div>
+            <p className="max-w-[80ch] text-sm text-muted-foreground">
+              {t("workflows.scans.fromStorage")}{" "}
+              <Link
+                href={href(`/sources/${storage.sourceId}`)}
+                className="text-foreground underline underline-offset-4"
+              >
+                {storage.sourceName}
+              </Link>
+            </p>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {active.map((name) => (
             <span

@@ -9,6 +9,7 @@ import {
   ASSET_TERMS_SQL,
   FINDING_TERMS_SQL,
 } from '../semantic/export-terms-sql';
+import { resultsKeptInSql } from '../workflows/stored-results';
 
 export interface ExportQuery {
   sql: string;
@@ -416,7 +417,7 @@ function pushEnumArray(
 
 /**
  * Assets and findings of a source, with those it shows for others: the rows of
- * `sourcesShownFor` (workflows/engine-results.ts), so the file holds what the
+ * `sourcesShownFor` (workflows/stored-results.ts), so the file holds what the
  * page listed.
  */
 function pushSources(
@@ -429,7 +430,7 @@ function pushSources(
   if (!arr.length) return;
   const ids = arr.map((v) => b.add(v)).join(', ');
   where.push(
-    `(${column} IN (${ids}) OR ${column} IN (SELECT source_id FROM workflows WHERE engine_source_id IN (${ids})))`,
+    `(${column} IN (${ids}) OR ${column} IN (${resultsKeptInSql(ids)}))`,
   );
 }
 
