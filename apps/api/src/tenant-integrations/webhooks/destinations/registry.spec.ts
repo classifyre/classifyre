@@ -93,9 +93,9 @@ describe('destination registry', () => {
         expect(() =>
           destination.parse({
             ...config,
-            settings: { ...config.settings, language: 'pl' },
+            settings: { ...config.settings, language: 'xx' },
           }),
-        ).toThrow('language must be one of en, de, es, it, fr, sv.');
+        ).toThrow(`language must be one of ${CHAT_LANGUAGES.join(', ')}.`);
       });
 
       it('never describes or logs a secret', () => {

@@ -175,7 +175,9 @@ export function isAllowedIdentical(
     .replace(/https?:\/\/\S+/g, " ")
     // Code people see in examples: an address, a path, a column, a setting.
     .replace(/\S+@\S+\.\w+/g, " ")
-    .replace(/(?<![\p{L}\p{N}])[\w-]+(?:[._/][\w-]+)+(?![\p{L}\p{N}])/gu, " ");
+    .replace(/[\p{L}\p{N}_./-]+/gu, (word) =>
+      /^[\w./-]+$/.test(word) && /[\w-][._/][\w-]/.test(word) ? " " : word,
+    );
   if (/^\s*[{[]/.test(rest)) return true; // a JSON example
   if (/^[ -]*\w+:(?: [\w.-]+)?$/.test(text)) return true; // a line of YAML
   const names = [...glossary.keep, ...same].sort((a, b) => b.length - a.length);

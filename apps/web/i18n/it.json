@@ -2511,7 +2511,7 @@
       "active": "Attivo",
       "ruleTitle": "Rilevamenti",
       "severity": "Priorità massima",
-      "severityHint": "Un rilevamento può chiedere una gravità inferiore; una richiesta superiore viene ridotta a questo valore e annotata sul rilevamento.",
+      "severityHint": "Un rilevamento può chiedere una priorità inferiore; una richiesta superiore viene ridotta a questo valore e annotata sul rilevamento.",
       "category": "Categoria",
       "needsFindings": "Leggi i rilevamenti di altri rilevatori",
       "needsFindingsHint": "Rende disponibile asset.findings: ciò che gli altri rilevatori della sorgente hanno trovato in questo asset durante questa scansione. I rilevatori in codice non vedono mai i rilevamenti degli altri rilevatori in codice.",
@@ -2673,7 +2673,7 @@
     },
     "runTimeline": {
       "title": "Cronologia della scansione",
-      "description": "Date e ore dell’esecuzione",
+      "description": "Date e ore della scansione",
       "triggered": "Richiesta",
       "started": "Avviata",
       "completed": "Completata",

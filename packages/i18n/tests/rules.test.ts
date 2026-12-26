@@ -19,6 +19,9 @@ const glossary: Glossary = {
   identical: { de: ["Status"] },
   never: { de: [{ find: "\\b(du|dein)\\b", say: "address people as Sie" }] },
   exceptions: { de: { "a.excused": "a pun" } },
+  names: [],
+  replaced: [],
+  replacedExceptions: {},
 };
 
 const source: Json = {

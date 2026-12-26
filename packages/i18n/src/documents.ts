@@ -65,7 +65,7 @@ function neutral(link: string): string {
   if (!/^(https?:|mailto:|\/|#)/.test(link)) return "…"; // an expression in TSX
   const [, origin = "", rest = ""] = /^(https?:\/\/[^/]+)?(.*)$/.exec(link) ?? [];
   // Elsewhere the page in the reader's own language is the better link.
-  if (origin && !origin.endsWith("classifyre.com")) return origin;
+  if (origin && !/^https?:\/\/(?:[\w-]+\.)*classifyre\.com$/.test(origin)) return origin;
   if (!origin && !rest.startsWith("/")) return link.split(":")[0]!;
   const bare = rest.replace(LANGUAGE_PREFIX, "").replace(/^\/|\/$/g, "");
   return `${origin}/${topics().get(bare) ?? bare}`;

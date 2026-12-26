@@ -3762,24 +3762,40 @@
       {
         "find": "—",
         "say": "use a comma, a colon or \"–\""
+      },
+      {
+        "find": "Schweregrad\\p{L}*",
+        "say": "Priorität"
       }
     ],
     "es": [
       {
         "find": "\\b[Uu]sted(es)?\\b",
         "say": "address people as \"tú\""
+      },
+      {
+        "find": "\\b[Gg]ravedad(es)?\\b",
+        "say": "prioridad"
       }
     ],
     "it": [
       {
         "find": "(?<![.!?:] |^)\\b(Lei|Suo|Sua|Suoi|Sue|La preghiamo)\\b",
         "say": "address people as \"tu\""
+      },
+      {
+        "find": "\\b[Gg]ravità\\b",
+        "say": "priorità"
       }
     ],
     "fr": [
       {
         "find": "\\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\\b",
         "say": "address people as \"vous\""
+      },
+      {
+        "find": "\\b([Gg]ravité|[Ss]évérité)s?\\b",
+        "say": "priorité"
       }
     ],
     "sv": [
@@ -3790,6 +3806,10 @@
       {
         "find": "—",
         "say": "use a comma, a colon or \"–\""
+      },
+      {
+        "find": "[Aa]llvarlighetsgrad\\p{L}*",
+        "say": "prioritet"
       }
     ],
     "pl": [
@@ -3837,7 +3857,9 @@
       "errors.validation.assetsArray": "\"assets\" is the name of the field.",
       "workflows.agent.prompt.wish": "Written to the AI agent, not to a person.",
       "workflows.agent.prompt.how": "Written to the AI agent, not to a person.",
-      "notebook.conflictBody": "Names the revision a conflict was found in."
+      "notebook.conflictBody": "Names the revision a conflict was found in.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
     },
     "es": {
       "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
@@ -3845,7 +3867,9 @@
       "errors.validation.assetsArray": "\"assets\" is the name of the field.",
       "demos.agentsDemo.access.risky.request": "Name of a role.",
       "imprint.rows.0.0": "Legal term for the media owner.",
-      "detectors.decision.findingDefault": "Names \"that of the question\" without repeating the word."
+      "detectors.decision.findingDefault": "Names \"that of the question\" without repeating the word.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
     },
     "it": {
       "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
@@ -3859,7 +3883,9 @@
       "posters.sourcesLabel": "References, not data sources.",
       "topics.chrome.sourcesLabel": "References, not data sources.",
       "posters.same.note": "\"Secret\" is an adjective here.",
-      "topics.topics.automated-data-governance.points.3.body": "Names the Activity tab."
+      "topics.topics.automated-data-governance.points.3.body": "Names the Activity tab.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
     },
     "fr": {
       "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
@@ -3878,7 +3904,9 @@
       "topics.topics.microsoft-purview-alternative.points.0.title": "Name of Microsoft's product.",
       "topics.topics.microsoft-purview-alternative.comparison.tradeoffs.themPros.items.0": "Name of Microsoft's product.",
       "topics.topics.microsoft-purview-alternative.comparison.rows.1.them": "Name of Microsoft's product.",
-      "gantry.microsoft-purview-alternative.tools.1.say": "Name of Microsoft's product."
+      "gantry.microsoft-purview-alternative.tools.1.say": "Name of Microsoft's product.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
     },
     "sv": {
       "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",
@@ -3906,7 +3934,9 @@
       "blog-pages.cases.askSubject": "A published case study (\"praktikfall\"), not a case in the app.",
       "topics.topics.data-access-governance.name": "\"Behörighetsstyrning\" is the established term people search for.",
       "topics.topics.data-access-governance.metaTitle": "\"Behörighetsstyrning\" is the established term people search for.",
-      "topics.topics.data-access-governance.mascotAlt": "\"Behörighetsstyrning\" is the established term people search for."
+      "topics.topics.data-access-governance.mascotAlt": "\"Behörighetsstyrning\" is the established term people search for.",
+      "findings.metadata.banditSeverity": "Bandit's own field.",
+      "demos.agentsDemo.quality.odcsStat": "A field of the Open Data Contract Standard."
     },
     "pl": {
       "posters.scan.examples.1.text": "Lines of a settings file; owner= is code.",

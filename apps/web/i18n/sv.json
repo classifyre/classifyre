@@ -2673,7 +2673,7 @@
     },
     "runTimeline": {
       "title": "Skanningens tidslinje",
-      "description": "Tidpunkter för körningen",
+      "description": "Tidpunkter för skanningen",
       "triggered": "Utlöst",
       "started": "Startad",
       "completed": "Slutförd",

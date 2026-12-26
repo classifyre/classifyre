@@ -89,8 +89,8 @@ for (const [page, html] of listed) {
   const image = metas.find((m) => m.property === "og:image")?.content;
   if (!image) say("no og:image");
   else if (
-    image.startsWith(origin) &&
-    !fs.existsSync(path.join(build, new URL(image).pathname))
+    new URL(image, origin).origin === origin &&
+    !fs.existsSync(path.join(build, new URL(image, origin).pathname))
   )
     say(`og:image ${image} does not exist`);
   if (!sitemaps.includes(`<loc>${origin}${page}</loc>`))

@@ -2511,7 +2511,7 @@
       "active": "Actif",
       "ruleTitle": "Détections",
       "severity": "Priorité maximale",
-      "severityHint": "Une détection peut demander moins ; si elle demande plus, sa gravité est ramenée à ce niveau et la demande est notée sur la détection.",
+      "severityHint": "Une détection peut demander moins ; si elle demande plus, sa priorité est ramenée à ce niveau et la demande est notée sur la détection.",
       "category": "Catégorie",
       "needsFindings": "Lire les détections des autres détecteurs",
       "needsFindingsHint": "Donne accès à asset.findings : ce que les autres détecteurs de la source ont trouvé sur cet objet pendant ce scan. Les détecteurs par code ne voient jamais leurs détections respectives.",

@@ -2673,7 +2673,7 @@
     },
     "runTimeline": {
       "title": "Zeitlicher Ablauf des Scans",
-      "description": "Zeitpunkte des Laufs",
+      "description": "Zeitpunkte des Scans",
       "triggered": "Ausgelöst",
       "started": "Gestartet",
       "completed": "Abgeschlossen",
@@ -3828,7 +3828,7 @@
       },
       "empty": {
         "search": "Dazu wurde nichts gefunden.",
-        "critical": "Keine offenen Befunde mit Schweregrad „Kritisch“ oder „Hoch“.",
+        "critical": "Keine offenen Befunde mit Priorität „Kritisch“ oder „Hoch“.",
         "lineage": "Noch keine Lineage.",
         "duplicates": "Noch keine Duplikate gefunden.",
         "links": "Noch keine gezogenen Verbindungen."
