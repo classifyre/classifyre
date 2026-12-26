@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { WorkflowProductDto } from './WorkflowProductDto';
+import {
+    WorkflowProductDtoFromJSON,
+    WorkflowProductDtoFromJSONTyped,
+    WorkflowProductDtoToJSON,
+    WorkflowProductDtoToJSONTyped,
+} from './WorkflowProductDto';
 import type { WorkflowInputDto } from './WorkflowInputDto';
 import {
     WorkflowInputDtoFromJSON,
@@ -97,7 +104,7 @@ export interface WorkflowDto {
      */
     engineSourceId?: string | null;
     /**
-     * The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.
+     * Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet.
      * @type {string}
      * @memberof WorkflowDto
      */
@@ -139,6 +146,12 @@ export interface WorkflowDto {
      */
     publishedAt?: Date | null;
     /**
+     * The Data Product it builds. No other can share its outputs while that one is in use.
+     * @type {WorkflowProductDto}
+     * @memberof WorkflowDto
+     */
+    builds: WorkflowProductDto | null;
+    /**
      * 
      * @type {Date}
      * @memberof WorkflowDto
@@ -158,6 +171,7 @@ export function instanceOfWorkflowDto(value: object): value is WorkflowDto {
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('scheduleEnabled' in value) || value['scheduleEnabled'] === undefined) return false;
+    if (!('builds' in value) || value['builds'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     return true;
 }
@@ -187,6 +201,7 @@ export function WorkflowDtoFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
         'lastRun': json['lastRun'] == null ? undefined : WorkflowRunDtoFromJSON(json['lastRun']),
         'publishedAt': json['publishedAt'] == null ? undefined : (new Date(json['publishedAt'])),
+        'builds': WorkflowProductDtoFromJSON(json['builds']),
         'updatedAt': (new Date(json['updatedAt'])),
     };
 }
@@ -217,6 +232,7 @@ export function WorkflowDtoToJSONTyped(value?: WorkflowDto | null, ignoreDiscrim
         'scheduleTimezone': value['scheduleTimezone'],
         'lastRun': WorkflowRunDtoToJSON(value['lastRun']),
         'publishedAt': value['publishedAt'] == null ? value['publishedAt'] : value['publishedAt'].toISOString(),
+        'builds': WorkflowProductDtoToJSON(value['builds']),
         'updatedAt': value['updatedAt'].toISOString(),
     };
 }

@@ -21,6 +21,7 @@ Name | Type
 `scheduleTimezone` | string
 `lastRun` | [WorkflowRunDto](WorkflowRunDto.md)
 `publishedAt` | Date
+`builds` | [WorkflowProductDto](WorkflowProductDto.md)
 `updatedAt` | Date
 `revision` | number
 `cells` | [Array&lt;WorkflowCellDto&gt;](WorkflowCellDto.md)
@@ -56,6 +57,7 @@ const example = {
   "scheduleTimezone": null,
   "lastRun": null,
   "publishedAt": null,
+  "builds": null,
   "updatedAt": null,
   "revision": null,
   "cells": null,

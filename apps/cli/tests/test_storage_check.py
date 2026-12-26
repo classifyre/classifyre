@@ -50,7 +50,7 @@ def test_scans_skip_the_files_classifyre_keeps_there(monkeypatch: pytest.MonkeyP
 def test_the_job_stores_a_file_where_the_api_says(tmp_path: Path) -> None:
     target = tmp_path / "file"
     result: dict[str, Any] = {"status": "SUCCESS", "message": "ok"}
-    main._check_storage({"target": {"path": str(target)}, "text": "hello"}, result)
+    main._check_storage({"target": {"path": str(target)}, "text": "hello"}, {}, result)
     assert target.read_text() == "hello"
     assert result == {"status": "SUCCESS", "message": "ok"}
 
@@ -63,7 +63,7 @@ def test_a_refused_upload_fails_the_test_without_showing_the_link(
     )
     result: dict[str, Any] = {"status": "SUCCESS", "message": "ok"}
     check = {"target": {"url": "https://s3/put?signature=secret"}, "text": "hello"}
-    main._check_storage(check, result)
+    main._check_storage(check, {}, result)
     assert result["status"] == "FAILURE"
     assert "HTTP 403" in result["message"]
     assert "secret" not in result["message"]

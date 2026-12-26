@@ -20,17 +20,17 @@ import { mapValues } from '../runtime';
  */
 export interface TestStoragePlaceDto {
     /**
-     * The S3 source whose connection is used.
+     * The S3, PostgreSQL or Databricks source whose connection is used.
      * @type {string}
      * @memberof TestStoragePlaceDto
      */
     sourceId: string;
     /**
-     * A bucket its keys open. It must exist.
+     * A bucket, database or catalog its sign-in opens. It must exist.
      * @type {string}
      * @memberof TestStoragePlaceDto
      */
-    bucket: string;
+    container: string;
 }
 
 /**
@@ -38,7 +38,7 @@ export interface TestStoragePlaceDto {
  */
 export function instanceOfTestStoragePlaceDto(value: object): value is TestStoragePlaceDto {
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
+    if (!('container' in value) || value['container'] === undefined) return false;
     return true;
 }
 
@@ -53,7 +53,7 @@ export function TestStoragePlaceDtoFromJSONTyped(json: any, ignoreDiscriminator:
     return {
         
         'sourceId': json['sourceId'],
-        'bucket': json['bucket'],
+        'container': json['container'],
     };
 }
 
@@ -69,7 +69,7 @@ export function TestStoragePlaceDtoToJSONTyped(value?: TestStoragePlaceDto | nul
     return {
         
         'sourceId': value['sourceId'],
-        'bucket': value['bucket'],
+        'container': value['container'],
     };
 }
 

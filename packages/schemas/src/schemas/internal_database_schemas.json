@@ -1,5 +1,5 @@
 {
-  "description": "Schemas PostgreSQL and the databases that speak its protocol keep for themselves, some with people's data in them: TimescaleDB's chunks, CockroachDB's statement texts. Never scanned (apps/cli/src/utils/postgres_relatives.py), never offered for SQL (apps/api/src/data-query/sql-names.ts) and refused by the query itself. Lower case. prefixes: what a schema's name may start with.",
+  "description": "Schemas PostgreSQL and the databases that speak its protocol keep for themselves, some with people's data in them: TimescaleDB's chunks, CockroachDB's statement texts; and Classifyre's own, where workflows keep their results (apps/api/src/storage/result-tables.ts). Never scanned (apps/cli/src/utils/postgres_relatives.py), never offered for SQL (apps/api/src/data-query/sql-names.ts) and refused by the query itself. Lower case. prefixes: what a schema's name may start with.",
   "schemas": [
     "information_schema",
     "pg_catalog",
@@ -8,7 +8,8 @@
     "pg_extension",
     "timescaledb_information",
     "timescaledb_experimental",
-    "toolkit_experimental"
+    "toolkit_experimental",
+    "classifyre_results"
   ],
   "prefixes": ["_timescaledb_", "pg_temp_", "pg_toast_temp_"]
 }

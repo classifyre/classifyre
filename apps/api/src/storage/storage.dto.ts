@@ -1,6 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsString, Matches, MaxLength } from 'class-validator';
+import { AssetType } from '@prisma/client';
+import { IsBoolean, IsString, MaxLength } from 'class-validator';
 import { ConnectionTestStatusDto } from '../dto/test-connection-response.dto';
+import type { StorageArea, StorageContainer } from './storage-kinds';
+
+const CONTAINERS: StorageContainer[] = ['bucket', 'database', 'catalog'];
+const AREAS: StorageArea[] = ['uploads', 'workflows'];
 
 export class StorageSourceDto {
   @ApiProperty()
@@ -9,13 +14,34 @@ export class StorageSourceDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty({ description: 'The bucket the source itself reads.' })
-  bucket: string;
+  @ApiProperty({ enum: AssetType, enumName: 'AssetType' })
+  type: AssetType;
+
+  @ApiProperty({
+    enum: CONTAINERS,
+    description:
+      'What has to be named in it: a bucket (S3), a database (PostgreSQL) or a catalog (Databricks).',
+  })
+  containerKind: StorageContainer;
+
+  @ApiProperty({
+    description:
+      'The bucket, database or catalog the source itself reads; empty when it names none.',
+  })
+  container: string;
+
+  @ApiProperty({
+    enum: AREAS,
+    isArray: true,
+    description:
+      'What it can keep: results of workflows, and in S3 uploaded files too.',
+  })
+  keeps: StorageArea[];
 
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    description: 'Why files cannot be kept in it, as it is set up now.',
+    description: 'Why nothing can be kept in it, as it is set up now.',
   })
   reason: string | null;
 }
@@ -34,13 +60,14 @@ export class StorageOptionsDto {
 
   @ApiProperty({
     type: [StorageSourceDto],
-    description: 'The S3 sources the person asking may keep files in.',
+    description:
+      'The S3, PostgreSQL and Databricks sources the person asking may keep files or results in.',
   })
   sources: StorageSourceDto[];
 
   @ApiProperty({
     description:
-      'S3 sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them.',
+      'Such sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them.',
   })
   closed: number;
 }
@@ -55,8 +82,11 @@ export class StoragePlaceDto {
   @ApiProperty()
   sourceName: string;
 
-  @ApiProperty()
-  bucket: string;
+  @ApiProperty({ enum: AssetType, enumName: 'AssetType' })
+  sourceType: AssetType;
+
+  @ApiProperty({ description: 'The bucket, database or catalog.' })
+  container: string;
 }
 
 export class StoragePlaceDetailDto extends StoragePlaceDto {
@@ -69,21 +99,21 @@ export class StoragePlaceDetailDto extends StoragePlaceDto {
 }
 
 export class TestStoragePlaceDto {
-  @ApiProperty({ description: 'The S3 source whose connection is used.' })
+  @ApiProperty({
+    description:
+      'The S3, PostgreSQL or Databricks source whose connection is used.',
+  })
   @IsString()
   sourceId: string;
 
   @ApiProperty({
-    description: 'A bucket its keys open. It must exist.',
+    description:
+      'A bucket, database or catalog its sign-in opens. It must exist.',
     example: 'analytics-results',
   })
   @IsString()
   @MaxLength(255)
-  @Matches(/^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]+$/, {
-    message:
-      'A bucket name has letters, digits, dots, hyphens and underscores only.',
-  })
-  bucket: string;
+  container: string;
 }
 
 export class StorageUserDto {
@@ -93,11 +123,11 @@ export class StorageUserDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
-  bucket: string;
+  @ApiProperty({ description: 'The bucket, database or catalog.' })
+  container: string;
 
   @ApiProperty({
-    description: 'False: only files from before it kept them elsewhere.',
+    description: 'False: only what is from before it kept them elsewhere.',
   })
   now: boolean;
 }
@@ -112,7 +142,7 @@ export class SourceStorageDto {
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    description: 'Why files cannot be kept in it, as it is set up now.',
+    description: 'Why nothing can be kept in it, as it is set up now.',
   })
   reason: string | null;
 

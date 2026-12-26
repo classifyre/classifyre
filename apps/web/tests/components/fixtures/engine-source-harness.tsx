@@ -6,6 +6,7 @@ import type {
 import { EngineSourceView } from "@/components/engine-source-view";
 import { NamespaceProvider } from "@/components/namespace-provider";
 import { SourcesTable } from "@/components/sources-table";
+import { MakeDataProduct } from "@/components/workflows/make-data-product";
 import { WorkflowFacts } from "@/components/workflows/workflow-facts";
 
 /** A Spark source; without `address` as the API sends it to a viewer. */
@@ -51,9 +52,46 @@ export function WorkflowFactsHarness({ onSpark }: { onSpark: boolean }) {
             engineSourceId: onSpark ? "spark-1" : null,
             engineName: onSpark ? "Analytics" : null,
             publishedAt: onSpark ? new Date("2026-12-24") : null,
-          } as WorkflowDetailDto
+            dataProducts: [],
+          } as unknown as WorkflowDetailDto
         }
       />
+    </NamespaceProvider>
+  );
+}
+
+export function MakeDataProductHarness({
+  builds,
+}: {
+  builds: WorkflowDetailDto["builds"];
+}) {
+  return (
+    <NamespaceProvider slug="shop">
+      <div>
+        <MakeDataProduct
+          workflow={{
+            id: "w-1",
+            outputs: [{ name: "orders" }, { name: "totals" }],
+            builds,
+            dataProducts: builds
+              ? [
+                  {
+                    ...builds,
+                    name: "Sales",
+                    slug: "sales",
+                    lifecycleStatus: "active",
+                    portName: "orders",
+                    output: "orders",
+                    published: true,
+                    publishOnFirstRun: false,
+                  },
+                ]
+              : [],
+            // As the client gives it where there is none.
+            engineSourceId: undefined,
+          }}
+        />
+      </div>
     </NamespaceProvider>
   );
 }

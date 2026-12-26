@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { AssetType } from './AssetType';
+import {
+    AssetTypeFromJSON,
+    AssetTypeFromJSONTyped,
+    AssetTypeToJSON,
+    AssetTypeToJSONTyped,
+} from './AssetType';
+
 /**
  * 
  * @export
@@ -32,18 +40,57 @@ export interface StorageSourceDto {
      */
     name: string;
     /**
-     * The bucket the source itself reads.
+     * 
+     * @type {AssetType}
+     * @memberof StorageSourceDto
+     */
+    type: AssetType;
+    /**
+     * What has to be named in it: a bucket (S3), a database (PostgreSQL) or a catalog (Databricks).
      * @type {string}
      * @memberof StorageSourceDto
      */
-    bucket: string;
+    containerKind: StorageSourceDtoContainerKindEnum;
     /**
-     * Why files cannot be kept in it, as it is set up now.
+     * The bucket, database or catalog the source itself reads; empty when it names none.
+     * @type {string}
+     * @memberof StorageSourceDto
+     */
+    container: string;
+    /**
+     * What it can keep: results of workflows, and in S3 uploaded files too.
+     * @type {Array<string>}
+     * @memberof StorageSourceDto
+     */
+    keeps: Array<StorageSourceDtoKeepsEnum>;
+    /**
+     * Why nothing can be kept in it, as it is set up now.
      * @type {string}
      * @memberof StorageSourceDto
      */
     reason?: string | null;
 }
+
+
+/**
+ * @export
+ */
+export const StorageSourceDtoContainerKindEnum = {
+    Bucket: 'bucket',
+    Database: 'database',
+    Catalog: 'catalog'
+} as const;
+export type StorageSourceDtoContainerKindEnum = typeof StorageSourceDtoContainerKindEnum[keyof typeof StorageSourceDtoContainerKindEnum];
+
+/**
+ * @export
+ */
+export const StorageSourceDtoKeepsEnum = {
+    Uploads: 'uploads',
+    Workflows: 'workflows'
+} as const;
+export type StorageSourceDtoKeepsEnum = typeof StorageSourceDtoKeepsEnum[keyof typeof StorageSourceDtoKeepsEnum];
+
 
 /**
  * Check if a given object implements the StorageSourceDto interface.
@@ -51,7 +98,10 @@ export interface StorageSourceDto {
 export function instanceOfStorageSourceDto(value: object): value is StorageSourceDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
+    if (!('type' in value) || value['type'] === undefined) return false;
+    if (!('containerKind' in value) || value['containerKind'] === undefined) return false;
+    if (!('container' in value) || value['container'] === undefined) return false;
+    if (!('keeps' in value) || value['keeps'] === undefined) return false;
     return true;
 }
 
@@ -67,7 +117,10 @@ export function StorageSourceDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         
         'id': json['id'],
         'name': json['name'],
-        'bucket': json['bucket'],
+        'type': AssetTypeFromJSON(json['type']),
+        'containerKind': json['containerKind'],
+        'container': json['container'],
+        'keeps': json['keeps'],
         'reason': json['reason'] == null ? undefined : json['reason'],
     };
 }
@@ -85,7 +138,10 @@ export function StorageSourceDtoToJSONTyped(value?: StorageSourceDto | null, ign
         
         'id': value['id'],
         'name': value['name'],
-        'bucket': value['bucket'],
+        'type': AssetTypeToJSON(value['type']),
+        'containerKind': value['containerKind'],
+        'container': value['container'],
+        'keeps': value['keeps'],
         'reason': value['reason'],
     };
 }

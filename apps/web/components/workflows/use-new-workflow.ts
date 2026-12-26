@@ -56,7 +56,7 @@ export function useNewWorkflow({
       setDraft((current) => ({ ...current, ...change })),
     [],
   );
-  const engines = useWorkflowEngines(enabled);
+  const { engines, reload: reloadEngines } = useWorkflowEngines(enabled);
   // Only results are kept: without outputs there is nothing to choose.
   const keeps = draft.outputs.length > 0;
   const storage = useStorageChoice({
@@ -121,6 +121,7 @@ export function useNewWorkflow({
     draft,
     patch,
     engines,
+    reloadEngines,
     keeps,
     storage,
     catalog,

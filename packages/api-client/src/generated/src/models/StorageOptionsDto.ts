@@ -40,13 +40,13 @@ export interface StorageOptionsDto {
      */
     localWorkflows: boolean;
     /**
-     * The S3 sources the person asking may keep files in.
+     * The S3, PostgreSQL and Databricks sources the person asking may keep files or results in.
      * @type {Array<StorageSourceDto>}
      * @memberof StorageOptionsDto
      */
     sources: Array<StorageSourceDto>;
     /**
-     * S3 sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them.
+     * Such sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them.
      * @type {number}
      * @memberof StorageOptionsDto
      */

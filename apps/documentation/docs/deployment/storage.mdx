@@ -1,79 +1,100 @@
 ---
 title: Storage for Files and Results
 sidebar_label: File Storage (S3)
-description: Where Classifyre keeps uploaded files, workflow results and scan logs, how to add an S3 source for them, the rights its keys need, and how to run SeaweedFS yourself.
+description: Where Classifyre keeps uploaded files, workflow results and scan logs, which S3, PostgreSQL and Databricks sources can take them, the rights they need, and how to run SeaweedFS yourself.
 ---
 
 import { Callout, Steps } from "@site/src/components/doc-components";
 
 # Storage for Files and Results
 
-Classifyre keeps almost everything in PostgreSQL. Three things are files, and they live elsewhere:
+Classifyre keeps almost everything in PostgreSQL. Three things live elsewhere:
 
 | What | Where on Kubernetes | Where in the all-in-one image |
 | --- | --- | --- |
 | **Uploaded files** ([Sandbox](/sources/sandbox/), [custom connectors](/sources/custom-connectors/)) | an S3 source you choose | the data volume, or an S3 source you choose |
-| **Results of [workflows](/workflows/)** | an S3 source you choose | the data volume, or an S3 source you choose |
+| **Results of [workflows](/workflows/)** | an S3, PostgreSQL or Databricks source you choose | the data volume, or such a source |
 | **Logs of finished scans** | `logStorage` in the Helm chart, off by default | the data volume, or a bucket set by `S3_BUCKET` |
 
-There is nothing to set up for the first two when you install Classifyre. People add an [S3 source](/sources/s3-compatible-storage/) in the app, like any other source, and pick it where files are kept. Classifyre ships no S3 server of its own.
+There is nothing to set up for the first two when you install Classifyre. People add a source in the app, like any other, and pick it where files or results are kept. The same source can be scanned and queried. Classifyre ships no S3 server of its own.
 
 ---
 
-## Keep files in an S3 source
+## Choose a source
+
+Files go to an [S3 source](/sources/s3-compatible-storage/). Results of workflows also fit into a [PostgreSQL](/sources/postgresql/) or [Databricks](/sources/databricks/) source, as tables of a schema named `classifyre_results`.
 
 <Steps>
 
-### Add the S3 source
+### Add the source
 
-**Sources → New source → S3-Compatible Storage.** Enter the bucket, an access key and its secret, and for anything but AWS the endpoint. Use keys that may write, and see [the rights they need](#rights-the-keys-need).
+**Sources → New source.** For S3-Compatible Storage enter the bucket, an access key and its secret, and for anything but AWS the endpoint. Use keys that may write, and see [the rights they need](#rights-the-sign-in-needs).
 
-You can scan the same bucket. Classifyre keeps its own files in the folder `classifyre/`, which scans skip.
+You can scan the same source. Classifyre keeps its own files in the folder `classifyre/` and its tables in the schema `classifyre_results`, which scans skip.
 
 ### Choose it where files are kept
 
-The form asks under **Keep files in** when you
+The form asks when you
 
-- create a workflow that builds a table (later: **Settings** of the workflow),
-- create a source from uploaded files, or
-- add files to a custom connector.
+- create a workflow that builds a table (**Keep results in**; later under **Settings** of the workflow),
+- create a source from uploaded files (**Keep files in**), or
+- add files to a custom connector (**Keep files in**).
 
-Pick the S3 source and a bucket. It starts with the source's own bucket; any other bucket the same keys open works too. The bucket must exist: Classifyre does not create buckets.
+Pick the source, then a bucket, database or catalog. It starts with the one the source itself reads; any other its sign-in opens works too. It must exist: Classifyre makes only its own folder or schema.
 
 ### Test it
 
-**Test and use** lists the bucket, then writes, reads and deletes a small file. It runs as a job in the cluster, the way a real run does, so it also finds a blocked network. If you skip the test, the form runs it before it saves.
+**Test and use** writes, reads and deletes a small file, or a small table. It reads from a job in the cluster, the way a real run does, so it also finds a blocked network. If you skip the test, the form runs it before it saves.
 
 </Steps>
 
 ### Who may use which source
 
-- People who can manage sources may keep files in any S3 source.
-- Everyone else who writes workflows may use an S3 source when they have access to query it **and** a manager switched on **Workflows may keep results here** on the page of that source. The switch covers every bucket its keys open.
+- People who can manage sources may keep files or results in any of these sources.
+- Everyone else who writes workflows may use one when they have access to query it **and** a manager switched on **Workflows may keep results here** on the page of that source. The switch covers everything its sign-in can write to.
 
 This is checked again at every run, as the owner of the workflow. If the owner loses access, the next run is refused and says why; tables already published stay readable.
 
 <Callout type="warning">
-  Whoever can open the bucket outside Classifyre can read the files in it, without masks and without a trace in Classifyre. Give it keys of its own.
+  Whoever can open the bucket or the schema outside Classifyre can read what is
+  in it, without masks and without a trace in Classifyre. Limit that access, and
+  give Classifyre a sign-in of its own.
 </Callout>
 
 ### Change it later
 
-Choose another source or bucket whenever you like. New files go there; older ones stay where they are and keep working, because each file remembers its place. An S3 source that still holds files cannot be deleted. The message names the workflows and sources that use it.
+Choose another place whenever you like. New files and tables go there; older ones stay where they are and keep working, because each remembers its place. A source that still holds any cannot be deleted. The message names the workflows and sources that use it.
 
-Deleting a file, source, workflow or workspace deletes its files from the bucket. If the bucket cannot be reached at that moment, the deletion goes ahead and the API log names the folder that was left behind.
+Deleting a file, source or workflow deletes what it kept. A deleted workspace keeps its files and tables as long as it can be restored; they go when it is removed for good. If the bucket or database cannot be reached at that moment, the deletion goes ahead and the API log names what was left behind.
 
 ### What works
 
 - Any server that speaks the S3 API: AWS S3, Backblaze B2, Cloudflare R2, SeaweedFS, MinIO, Garage, Ceph. Google Cloud Storage and Azure Blob Storage sources cannot keep files.
 - The source needs its own access key and secret. Without them Classifyre would sign in as the server it runs on, so such a source is refused. Temporary keys with a session token are refused too, because they run out.
 - Certificate checks must be on.
+- **PostgreSQL** with a user name and password; tested with version 16. The TLS settings are those of the source.
+- **Databricks** with Unity Catalog and a SQL warehouse, signed in with a token or a service principal. Its column names take no spaces and none of `,;{}()=`; such a run stops and names the column.
 
 ---
 
-## Rights the keys need
+## Rights the sign-in needs
 
-Reading is enough to scan a bucket. To keep files in it, the keys also need to write and delete:
+Reading is enough to scan a source. To keep files or results in it, its sign-in also needs to write and delete.
+
+**PostgreSQL.** Make the schema once and give it to the user of the source. Without the schema, that user needs `CREATE` on the database.
+
+```sql
+CREATE SCHEMA classifyre_results AUTHORIZATION classifyre;
+```
+
+**Databricks.** The service principal needs `USE CATALOG` and `CREATE SCHEMA` on the catalog, and `CAN USE` on the SQL warehouse. Rows arrive through a volume in the schema `classifyre_results`, which Classifyre makes and empties itself. If you make the schema yourself, grant this on it instead of `CREATE SCHEMA`:
+
+```sql
+GRANT USE SCHEMA, CREATE TABLE, CREATE VOLUME, SELECT, MODIFY, READ VOLUME, WRITE VOLUME
+  ON SCHEMA main.classifyre_results TO `classifyre-service-principal`;
+```
+
+**S3.** A policy for one bucket:
 
 ```json
 {
@@ -111,14 +132,14 @@ Add `s3:GetObject` on the rest of the bucket if you also scan it.
 
 ## Network on Kubernetes
 
-Two parts of Classifyre talk to the bucket: the **API and worker** pods, which check, move and delete files, and the **jobs**, which upload and download through signed links for one file each. Both must reach the endpoint under the same address, so use one that resolves inside the cluster.
+Two parts of Classifyre talk to the storage: the **API and worker** pods, which check, move and delete, and write rows into databases; and the **jobs**, which move files through signed links for one file each, and read tables for queries and scans. Both must reach it under the same address, so use one that resolves inside the cluster.
 
-With `networkPolicy.enabled: true` the API and the worker reach other systems on port 443 only. Name the ports of S3 servers that use another one:
+With `networkPolicy.enabled: true` the API and the worker reach other systems on port 443 only. Name the ports of S3 servers and PostgreSQL databases that keep files or results:
 
 ```yaml
 networkPolicy:
   enabled: true
-  s3Ports: [9000]
+  s3Ports: [9000, 5432]
 ```
 
 If you also block networks for jobs (`networkPolicy.cliJobs.blockedCidrs`), leave the S3 server's out of the list.
@@ -262,7 +283,7 @@ An S3 source with the bucket `classifyre`, your two keys, and the endpoint `http
 
 ## Back up
 
-PostgreSQL knows which files exist; the bucket holds them. Back up both, the database first: a file without an entry is only waste, an entry without its file is a broken table. Versioning or replication on the bucket is the simplest way.
+Classifyre's own PostgreSQL knows which files and results exist; your sources hold them. Back up both, the database first: a file without an entry is only waste, an entry without its file is a broken table. Versioning or replication on the bucket is the simplest way.
 
 Workflow results can be built again by running the workflow. Uploaded files cannot.
 

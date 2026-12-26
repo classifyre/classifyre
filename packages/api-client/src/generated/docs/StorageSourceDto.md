@@ -8,7 +8,10 @@ Name | Type
 ------------ | -------------
 `id` | string
 `name` | string
-`bucket` | string
+`type` | [AssetType](AssetType.md)
+`containerKind` | string
+`container` | string
+`keeps` | Array&lt;string&gt;
 `reason` | string
 
 ## Example
@@ -20,7 +23,10 @@ import type { StorageSourceDto } from '@workspace/api-client'
 const example = {
   "id": null,
   "name": null,
-  "bucket": null,
+  "type": null,
+  "containerKind": null,
+  "container": null,
+  "keeps": null,
   "reason": null,
 } satisfies StorageSourceDto
 

@@ -75,6 +75,7 @@ async function mockApi(
     inputs: [],
   });
   const live = product({}, { outputPorts: [livePort()] });
+  const ports: typeof draft.outputPorts = [];
   await page.route("**/data-query/catalog", (route) =>
     route.fulfill(json(CATALOG)),
   );
@@ -155,7 +156,7 @@ async function mockApi(
     if (path.endsWith("/draft")) {
       return route.fulfill(json({ version: 2, inputs: [] }));
     }
-    if (path.endsWith("/publish")) {
+    if (path.endsWith("/publish") || path.endsWith("/publish-version")) {
       return route.fulfill(
         json({ published: true, waitingFor: [], product: live }),
       );
@@ -163,6 +164,14 @@ async function mockApi(
     if (path.endsWith("/grants")) return route.fulfill(json([]));
     // SQL from the editor is live at once; a canvas starts as a draft.
     const port = (body?.initialPort ?? body) as Body | null;
+    if (port?.publish === false) {
+      ports.push({
+        ...draft.outputPorts[0]!,
+        id: `port-${ports.length + 1}`,
+        portName: String(port.portName),
+      });
+      return route.fulfill(json({ ...draft, outputPorts: ports }, 201));
+    }
     return route.fulfill(json(port?.sqlDefinition ? live : draft, 201));
   });
   const to = (path: string) => calls.filter((call) => call.path === path);
@@ -412,7 +421,7 @@ test("asks how a new product is built before the form, and can be asked again", 
   await page.getByTestId("dp-kind-change").click();
   await expect(page.getByTestId("dp-kind-chooser")).toBeVisible();
   await choose(page, "live_sql");
-  await expect(page.getByTestId("dp-kind-chosen")).toContainText("Live SQL");
+  await expect(page.getByTestId("dp-kind-chosen")).toContainText("Live query");
   // Adding to an existing product lives on that product's page now.
   await expect(page.getByTestId("dp-mode-add-port")).toHaveCount(0);
 });
@@ -438,7 +447,33 @@ const WORKFLOW = {
     },
   ],
   scheduleEnabled: false,
+  engineSourceId: null,
+  lastRun: null,
+  builds: null,
 };
+const TAKEN = {
+  ...WORKFLOW,
+  id: "7d9c1f0a-0000-4000-8000-000000000002",
+  name: "Weekly sales",
+  outputs: [{ name: "sales" }],
+  results: [],
+  builds: { id: "dp-9", name: "Sales overview" },
+};
+const ON_SPARK = {
+  ...WORKFLOW,
+  id: "7d9c1f0a-0000-4000-8000-000000000003",
+  name: "Big joins",
+  outputs: [{ name: "totals" }],
+  results: [{ ...WORKFLOW.results[0], assetId: "a-big" }],
+  engineSourceId: "sp-1",
+};
+const FREE = {
+  ...ON_SPARK,
+  id: "7d9c1f0a-0000-4000-8000-000000000004",
+  name: "Country totals",
+  engineSourceId: null,
+};
+const ALL_WORKFLOWS = [TAKEN, WORKFLOW, ON_SPARK, FREE];
 
 /** The product's API, storage on this server, and one workflow. */
 async function mockWorkflows(
@@ -462,9 +497,11 @@ async function mockWorkflows(
       return route.fulfill(json(options.engines ?? []));
     }
     if (path === "/workflows" && request.method() === "GET") {
-      return route.fulfill(json([WORKFLOW]));
+      return route.fulfill(json(ALL_WORKFLOWS));
     }
-    return route.fulfill(json(WORKFLOW));
+    return route.fulfill(
+      json(ALL_WORKFLOWS.find(({ id }) => path.endsWith(id)) ?? WORKFLOW),
+    );
   });
   return { ...api, workflows };
 }
@@ -549,12 +586,11 @@ test("shares a table a workflow has built already, and chosen columns of it", as
   await pickDomain(page, "Finance");
   await page.getByTestId("dp-workflow-existing").click();
   await expect(page.getByTestId("dp-submit")).toBeDisabled();
-  await page.getByTestId("dp-workflow-pick").click();
-  await page.getByRole("option", { name: "Nightly orders" }).click();
-  // The first output has no table yet: that port would wait for a run.
+  const row = `dp-workflow-${WORKFLOW.id}`;
+  await page.getByTestId(row).click();
+  // Both of its tables, one of which would wait for a run.
   await expect(page.getByTestId("dp-publish-on-run")).toBeVisible();
-  await page.getByTestId("dp-workflow-output").click();
-  await page.getByRole("option", { name: "totals" }).click();
+  await page.getByTestId(`${row}-orders`).click();
   await expect(page.getByTestId("dp-publish-on-run")).toHaveCount(0);
   // Every column that may be shared, until somebody takes one away.
   await expect(page.getByTestId("dp-external-col-country")).toBeChecked();
@@ -565,7 +601,11 @@ test("shares a table a workflow has built already, and chosen columns of it", as
 
   await expect.poll(() => pushed(page)).toMatch(/\/data-products\/dp-1/);
   expect(to("/data-products")[0]!.body).toMatchObject({
-    initialPort: { workflow: { workflowId: WORKFLOW.id, output: "totals" } },
+    initialPort: {
+      portName: "main",
+      publish: false,
+      workflow: { workflowId: WORKFLOW.id, output: "totals" },
+    },
   });
   expect(calls.find(({ path }) => path.endsWith("/draft"))!.body).toMatchObject(
     {
@@ -573,6 +613,101 @@ test("shares a table a workflow has built already, and chosen columns of it", as
     },
   );
   expect(calls.at(-1)!.path).toMatch(/\/publish$/);
+});
+
+test("takes tables of several workflows, but of none that builds another product", async ({
+  mount,
+  page,
+}) => {
+  const { calls, to } = await mockWorkflows(page);
+  await mount(<CreateDataProductHarness />);
+  await choose(page, "workflow");
+  await page.getByTestId("dp-name").fill("Totals");
+  await pickDomain(page, "Finance");
+  await page.getByTestId("dp-workflow-existing").click();
+  const list = page.getByTestId("dp-workflow-list");
+  await expect(list).not.toContainText("Big joins");
+  await expect(page.getByTestId(`dp-workflow-${TAKEN.id}`)).toBeDisabled();
+  await expect(page.getByTestId(`dp-workflow-${TAKEN.id}-taken`)).toHaveText(
+    "Builds Sales overview",
+  );
+  await page.getByTestId(`dp-workflow-${WORKFLOW.id}`).click();
+  await page.getByTestId(`dp-workflow-${FREE.id}`).click();
+  await expect(
+    page
+      .getByTestId("dp-workflow-designer")
+      .getByTestId("dp-workflow-ports")
+      .getByRole("listitem"),
+  ).toHaveText([/^orders.*first run/, /^totals.*Built/, /^totals_2.*Built/]);
+  await page.getByTestId("dp-submit").click();
+
+  await expect.poll(() => pushed(page)).toMatch(/\/data-products\/dp-1/);
+  expect(to("/data-products")[0]!.body).toMatchObject({
+    initialPort: {
+      portName: "orders",
+      publish: false,
+      workflow: { workflowId: WORKFLOW.id, publishOnFirstRun: true },
+    },
+  });
+  expect(
+    calls
+      .filter(({ path }) => path.endsWith("/output-ports"))
+      .map(({ body }) => body),
+  ).toMatchObject([
+    {
+      portName: "totals",
+      publish: false,
+      workflow: { workflowId: WORKFLOW.id },
+    },
+    { portName: "totals_2", publish: false, workflow: { workflowId: FREE.id } },
+  ]);
+  // What is there already goes into one version; the other waits for a run.
+  expect(calls.filter(({ path }) => /publish/.test(path))).toMatchObject([
+    {
+      path: "/data-products/dp-1/publish-version",
+      body: { portIds: ["port-2", "port-3"] },
+    },
+  ]);
+});
+
+test("a Spark engine is set up without leaving the question", async ({
+  mount,
+  page,
+}) => {
+  const engines: object[] = [];
+  const saved: Body[] = [];
+  await mockWorkflows(page, {
+    engines,
+    capabilities: ["workflow.view", "workflow.manage", "source.manage"],
+  });
+  await page.route(/\/sources(\/sp-1.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === "POST" && request.url().endsWith("/sources")) {
+      saved.push(request.postDataJSON() as Body);
+      engines.push({ id: "sp-1", name: "Lake Spark", address: "spark:15002" });
+      return route.fulfill(json({ id: "sp-1" }));
+    }
+    return route.fulfill(json({ status: "SUCCESS", logs: [] }));
+  });
+  await mount(<CreateDataProductHarness />);
+  await page.getByTestId("dp-kind-workflow_spark").click();
+  await page.getByTestId("add-engine").click();
+  const form = page.getByTestId("engine-form");
+  await expect(form).not.toContainText(/detector|schedule|sampling/i);
+  await form.getByRole("textbox", { name: /^name/i }).fill("Lake Spark");
+  await form.getByRole("textbox", { name: /address/i }).fill("spark:15002");
+  await form.getByRole("textbox", { name: /spark version/i }).fill("4.0.1");
+  await form.getByTestId("engine-test-and-use").click();
+  await expect(form).toHaveCount(0);
+  expect(saved).toMatchObject([
+    {
+      name: "Lake Spark",
+      type: "SPARK_CONNECT",
+      config: { required: { address: "spark:15002", spark_version: "4.0.1" } },
+    },
+  ]);
+  await page.getByTestId("dp-kind-continue").click();
+  await expect(page.getByTestId("runs-on-sp-1")).toBeChecked();
 });
 
 test("says what a way needs before it can be chosen", async ({
@@ -585,7 +720,7 @@ test("says what a way needs before it can be chosen", async ({
   await page.getByTestId("dp-kind-workflow_spark").click();
   await expect(next).toBeDisabled();
   await expect(page.getByTestId("dp-kind-chooser")).toContainText(
-    "no Spark source",
+    "no Spark engine",
   );
   await page.getByTestId("dp-kind-workflow").click();
   await expect(next).toBeEnabled();

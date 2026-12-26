@@ -22,8 +22,12 @@ export function WorkflowStorage({
   return (
     <Card data-testid="workflow-storage">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("storage.title")}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t("storage.results")}</p>
+        <CardTitle className="text-base">
+          {t("storage.workflows.title")}
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {t("storage.workflows.hint")}
+        </p>
       </CardHeader>
       <CardContent>
         <StoragePicker storage={storage} disabled={disabled} />

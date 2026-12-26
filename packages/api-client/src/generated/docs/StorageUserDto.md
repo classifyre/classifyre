@@ -8,7 +8,7 @@ Name | Type
 ------------ | -------------
 `id` | string
 `name` | string
-`bucket` | string
+`container` | string
 `now` | boolean
 
 ## Example
@@ -20,7 +20,7 @@ import type { StorageUserDto } from '@workspace/api-client'
 const example = {
   "id": null,
   "name": null,
-  "bucket": null,
+  "container": null,
   "now": null,
 } satisfies StorageUserDto
 

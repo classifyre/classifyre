@@ -66,6 +66,7 @@ docs/AssetSeverityCountsItemDto.md
 docs/AssetSeverityCountsRequestDto.md
 docs/AssetSeverityCountsResponseDto.md
 docs/AssetSimilarityDto.md
+docs/AssetType.md
 docs/AssetUsageDto.md
 docs/AssetsApi.md
 docs/AssetsOverviewDataProductsDto.md
@@ -797,6 +798,7 @@ docs/WorkflowOutputColumnDto.md
 docs/WorkflowOutputDto.md
 docs/WorkflowOwnerDto.md
 docs/WorkflowPortSpecDto.md
+docs/WorkflowProductDto.md
 docs/WorkflowResultTableDto.md
 docs/WorkflowRunDetailDto.md
 docs/WorkflowRunDto.md
@@ -924,6 +926,7 @@ src/models/AssetSeverityCountsItemDto.ts
 src/models/AssetSeverityCountsRequestDto.ts
 src/models/AssetSeverityCountsResponseDto.ts
 src/models/AssetSimilarityDto.ts
+src/models/AssetType.ts
 src/models/AssetUsageDto.ts
 src/models/AssetsOverviewDataProductsDto.ts
 src/models/AssetsOverviewDto.ts
@@ -1617,6 +1620,7 @@ src/models/WorkflowOutputColumnDto.ts
 src/models/WorkflowOutputDto.ts
 src/models/WorkflowOwnerDto.ts
 src/models/WorkflowPortSpecDto.ts
+src/models/WorkflowProductDto.ts
 src/models/WorkflowResultTableDto.ts
 src/models/WorkflowRunDetailDto.ts
 src/models/WorkflowRunDto.ts

@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
 import requests
 
 from ..utils.file_transfer import TransferError, fetch_file, put_file
+from .tables import rows_as
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +29,9 @@ RETRY_SECONDS = 300.0
 #: The API answers a wait for a read within 25 s, finished or not.
 CALL_TIMEOUT = (10, 90)
 TRANSFER_TIMEOUT = (10, 600)
+#: The API answers once a database has the rows; a warehouse may start first.
+ROWS_TIMEOUT = (10, 1800)
+ROWS_MEDIA_TYPE = "application/vnd.classifyre.rows"
 #: A read that waits for a free query slot is asked for again.
 BUSY_STATUS = 409
 #: How long a read waits for others to finish when every query job is taken.
@@ -80,13 +86,25 @@ class WorkflowClient:
     def stage(self, name: str, file: Path, meta: dict[str, Any]) -> None:
         """Store one output for the check that comes before it is published."""
         size = {"bytes": file.stat().st_size}
-        try:
-            put_file(
-                lambda: self._json("POST", f"/outputs/{name}/upload", json_body=size),
-                file,
+        announced = {**size, "columns": meta.get("columns")}
+
+        def ask() -> dict[str, Any]:
+            return self._json("POST", f"/outputs/{name}/upload", json_body=announced)
+
+        place = ask()
+        if place.get("rows"):
+            self._call(
+                "PUT",
+                f"/outputs/{name}/rows",
+                body=rows_as(str(place["rows"]), file),
+                timeout=ROWS_TIMEOUT,
             )
-        except TransferError as exc:
-            raise WorkflowError(f"{name}: {exc}") from None
+        else:
+            places = chain([place], iter(ask, None))
+            try:
+                put_file(lambda: next(places), file)
+            except TransferError as exc:
+                raise WorkflowError(f"{name}: {exc}") from None
         self._call("POST", f"/outputs/{name}", json_body={**meta, **size})
 
     def finish(self, payload: dict[str, Any]) -> None:
@@ -103,6 +121,7 @@ class WorkflowClient:
         path: str,
         *,
         json_body: dict[str, Any] | None = None,
+        body: Callable[[], Any] | None = None,
         timeout: tuple[int, int] = CALL_TIMEOUT,
     ) -> requests.Response:
         deadline = time.monotonic() + self._retry_seconds
@@ -114,6 +133,8 @@ class WorkflowClient:
                     method,
                     f"{self._base}{path}",
                     json=json_body,
+                    data=body() if body else None,
+                    headers={"Content-Type": ROWS_MEDIA_TYPE} if body else None,
                     timeout=timeout,
                 )
                 if response.status_code < 400:

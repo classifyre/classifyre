@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type {
   WorkflowDataProductDto,
+  WorkflowDto,
   WorkflowInputDto,
   WorkflowOutputDto,
   WorkflowResultTableDto,
@@ -44,6 +45,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import { useNsPath } from "@/lib/ns-path";
+import { sharePath } from "@/lib/workflow-ports";
 import {
   changeTables,
   hasOwnCode,
@@ -356,6 +358,7 @@ export function WorkflowTablesEditor({
   onRefreshCatalog,
   results = [],
   products = [],
+  builds = null,
   written,
   canKeepResults = true,
   onChooseStorage,
@@ -372,6 +375,8 @@ export function WorkflowTablesEditor({
   onRefreshCatalog: () => void;
   results?: WorkflowResultTableDto[];
   products?: WorkflowDataProductDto[];
+  /** The one Data Product its outputs may be shared in; null: a new one. */
+  builds?: WorkflowDto["builds"];
   /** The columns the last run or test wrote, by output. */
   written?: ReadonlyMap<string, DescribedColumn[]>;
   canKeepResults?: boolean;
@@ -523,7 +528,16 @@ export function WorkflowTablesEditor({
                   products={products.filter(
                     (product) => product.output === output.name,
                   )}
-                  canShare={canShare}
+                  shareLink={
+                    canShare && workflowId
+                      ? sharePath({
+                          workflowId,
+                          output: output.name,
+                          spark: Boolean(tables.engineSourceId),
+                          productId: builds?.id,
+                        })
+                      : null
+                  }
                   disabled={locked}
                   onChange={patch}
                   onRemove={() =>
@@ -595,7 +609,7 @@ function OutputBar({
   result,
   workflowId,
   products,
-  canShare,
+  shareLink,
   disabled,
   onChange,
   onRemove,
@@ -606,7 +620,8 @@ function OutputBar({
   /** The Data Products that share it: it keeps its name for them. */
   products: WorkflowDataProductDto[];
   result?: WorkflowResultTableDto;
-  canShare: boolean;
+  /** Where it is made an output port; null for whoever may not. */
+  shareLink: string | null;
   disabled: boolean;
   onChange: (output: WorkflowOutputDto) => void;
   onRemove: () => void;
@@ -650,7 +665,7 @@ function OutputBar({
           </Button>
         )}
       </div>
-      {workflowId && (result || canShare || products.length > 0) && (
+      {workflowId && (result || shareLink || products.length > 0) && (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           {result?.sqlName && (
             <code className="font-mono">{result.sqlName}</code>
@@ -682,15 +697,9 @@ function OutputBar({
               ))}
             </span>
           )}
-          {canShare && (
+          {shareLink && products.length === 0 && (
             <Link
-              href={href(
-                `/data-products/new?${new URLSearchParams({
-                  kind: "workflow",
-                  workflow: workflowId,
-                  output: output.name,
-                })}`,
-              )}
+              href={href(shareLink)}
               className="underline"
               data-testid="workflow-share"
             >

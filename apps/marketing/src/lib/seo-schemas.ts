@@ -23,8 +23,8 @@ export function generateBlogSiteSchema(
     name: "Classifyre",
     description:
       locale === "de"
-        ? "Souveräne Data-Governance- & Data-Products-Plattform (Apache-2.0): Live-SQL und Tabellen aus dbt, Databricks oder Spark als versionierte Data Products mit Bitol ODPS v1.1 & ODCS v3.2 durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP."
-        : "Sovereign data governance & Data Products platform (Apache-2.0): enforce Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across Live SQL and dbt/Databricks/Spark tables for Power BI, Excel, SQL, and MCP AI agents.",
+        ? "Souveräne Data-Governance- & Data-Products-Plattform (Apache-2.0): Live-Abfragen und Tabellen aus dbt, Databricks oder Spark als versionierte Data Products mit Bitol ODPS v1.1 & ODCS v3.2 durchsetzen – für Power BI, Excel, SQL und KI-Agenten via MCP."
+        : "Sovereign data governance & Data Products platform (Apache-2.0): enforce Bitol ODPS v1.1 Data Products and ODCS v3.2 Data Contracts at query time across live queries and dbt/Databricks/Spark tables for Power BI, Excel, SQL, and MCP AI agents.",
     url: siteUrl,
     inLanguage: locale === "de" ? "de-DE" : "en-US",
   };

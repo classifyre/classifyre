@@ -2,12 +2,12 @@ import type { PrismaClient } from '@prisma/client';
 
 export interface StorageUse {
   /** Workflows that keep results there, or still have earlier ones there. */
-  workflows: { id: string; name: string; bucket: string; now: boolean }[];
+  workflows: { id: string; name: string; container: string; now: boolean }[];
   /** Sources whose uploaded files are there, or go there. */
-  sources: { id: string; name: string; bucket: string; now: boolean }[];
+  sources: { id: string; name: string; container: string; now: boolean }[];
 }
 
-/** What keeps files in an S3 source. */
+/** What keeps files in a source. */
 export async function storageUse(
   db: Pick<
     PrismaClient,
@@ -16,7 +16,7 @@ export async function storageUse(
   sourceId: string,
 ): Promise<StorageUse> {
   const there = { storagePlace: { sourceId } };
-  const place = { storagePlace: { select: { bucket: true } } };
+  const place = { storagePlace: { select: { container: true } } };
   const named = { select: { id: true, name: true } };
   const [workflows, runs, sources, files] = await Promise.all([
     db.workflow.findMany({
@@ -43,7 +43,7 @@ export async function storageUse(
   type Row = {
     id: string;
     name: string;
-    storagePlace: { bucket: string } | null;
+    storagePlace: { container: string } | null;
   };
   const merged = (now: Row[], before: Row[]) => {
     const out = new Map<string, StorageUse['workflows'][number]>();
@@ -52,9 +52,9 @@ export async function storageUse(
       [before, false],
     ] as const) {
       for (const { id, name, storagePlace } of rows) {
-        const bucket = storagePlace?.bucket ?? '';
-        const key = `${id} ${bucket}`;
-        if (!out.has(key)) out.set(key, { id, name, bucket, now: current });
+        const container = storagePlace?.container ?? '';
+        const key = `${id} ${container}`;
+        if (!out.has(key)) out.set(key, { id, name, container, now: current });
       }
     }
     return [...out.values()];
@@ -71,7 +71,7 @@ export async function storageUse(
   };
 }
 
-/** Why an S3 source cannot go yet, or null. */
+/** Why a source cannot go yet, or null. */
 export function storageUseRefusal(use: StorageUse): string | null {
   const names = (rows: StorageUse['workflows']) =>
     [...new Set(rows.map(({ name }) => name))].slice(0, 5).join(', ');

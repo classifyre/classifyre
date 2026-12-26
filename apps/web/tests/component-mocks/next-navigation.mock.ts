@@ -4,12 +4,14 @@
  * Playwright CT renders outside the Next app router, where `useRouter()` and
  * friends throw ("invariant expected app router to be mounted"). Mounted
  * components only need inert navigation, so nothing navigates and the pathname
- * is fixed. `window.__ctPushed` keeps the last path a component went to.
+ * is fixed. `window.__ctPushed` and `window.__ctReplaced` keep the last path a
+ * component went to, or replaced the address with.
  */
 type CtWindow = {
   __ctPathname?: string;
   __ctSearch?: string;
   __ctPushed?: string;
+  __ctReplaced?: string;
 };
 
 export function useRouter() {
@@ -17,7 +19,9 @@ export function useRouter() {
     push: (path: string) => {
       (window as CtWindow).__ctPushed = path;
     },
-    replace: () => {},
+    replace: (path: string) => {
+      (window as CtWindow).__ctReplaced = path;
+    },
     back: () => {},
     forward: () => {},
     refresh: () => {},

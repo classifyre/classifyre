@@ -17,7 +17,7 @@ import {
  * Interactive 2-mode Data Products builder demo:
  * - Mode A (`live-sql`): Visual canvas joining `crm.public.customers` and
  *   `lake.sales.orders` (columns only, `email` hashed, `national_id`
- *   hard-blocked Restricted), live SQL tape, 90d owner sign-off, and
+ *   hard-blocked Restricted), live query tape, 90d owner sign-off, and
  *   `Certified · v1.0.0` + `ODPS v1.1 · ODCS v3.2` stamp.
  * - Mode B (`external`): Bind an externally materialized Gold table
  *   (`dbt_gold.customer_orders`) with explicit column checkboxes (no SELECT *),
@@ -41,9 +41,9 @@ const CPS = 54;
 
 const L = {
   en: {
-    title: "Data Products · Live SQL & External Tables",
+    title: "Data Products · Live query & External Tables",
     tabs: {
-      liveSql: "Live SQL · Visual Canvas",
+      liveSql: "Live query · Visual Canvas",
       external: "Built Elsewhere · dbt / Databricks",
     },
     columnsOnly: "locked · columns only",
@@ -53,7 +53,7 @@ const L = {
     maskedTag: "hashed",
     restrictedTag: "restricted · blocked",
     filterTag: "= 'paid'",
-    sqlTape: "Live SQL · generated from canvas",
+    sqlTape: "Live query · generated from canvas",
     routed: "Owner sign-off · 90d expiry",
     audience: "Audience · Regional sales",
     floor:
@@ -92,9 +92,9 @@ const L = {
     },
   },
   de: {
-    title: "Data Products · Live-SQL & externe Tabellen",
+    title: "Data Products · Live-Abfragen & externe Tabellen",
     tabs: {
-      liveSql: "Live-SQL · Visueller Canvas",
+      liveSql: "Live-Abfrage · Visueller Canvas",
       external: "Built elsewhere · dbt / Databricks",
     },
     columnsOnly: "gesperrt · nur Spalten",
@@ -104,7 +104,7 @@ const L = {
     maskedTag: "gehasht",
     restrictedTag: "restricted · gesperrt",
     filterTag: "= 'paid'",
-    sqlTape: "Live-SQL · vom Canvas erzeugt",
+    sqlTape: "Live-Abfrage · vom Canvas erzeugt",
     routed: "Owner-Freigabe · 90 Tage",
     audience: "Zielgruppe · Vertrieb Regionen",
     floor:
@@ -492,7 +492,7 @@ export function ShareDemo({
               </div>
             </div>
 
-            {/* Live SQL tape */}
+            {/* Live query tape */}
             <div className="mt-3 border-2 border-[#0a0a0a] bg-[#f6f6f6]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0a0a0a]/20 px-3 py-1.5">
                 <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#0a0a0a]/60">

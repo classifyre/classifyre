@@ -61,6 +61,7 @@ import {
 } from "@/components/storage/use-storage-choice";
 import { loadScaffold } from "@/components/notebook/custom-source-config";
 import { PageHeading } from "@/components/page-title";
+import { EngineForm } from "@/components/engines/engine-form";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
 
 /**
@@ -166,7 +167,8 @@ export default function NewSourcePage() {
     setIsSavingConfig(true);
     try {
       const notebook = (
-        config as { required?: { notebook?: { cells?: unknown[] } } } | undefined
+        config as
+          { required?: { notebook?: { cells?: unknown[] } } } | undefined
       )?.required?.notebook;
       // A blank start still gets the scaffold: the starter cells already
       // satisfy the connector contract, so the first edit is a change to
@@ -393,9 +395,7 @@ export default function NewSourcePage() {
       ...(detectorPayload.length > 0 ? { detectors: detectorPayload } : {}),
     };
 
-    const scheduleFields = isEngineSourceType(selectedSourceType)
-      ? {}
-      : scheduleFieldsFor(schedule);
+    const scheduleFields = scheduleFieldsFor(schedule);
 
     if (
       selectedSourceType === "SANDBOX" &&
@@ -412,7 +412,8 @@ export default function NewSourcePage() {
       const place = await storage.ensure();
       if (place === undefined) {
         // A test that failed has said so itself.
-        if (!storage.possible) toast.error(t("sources.uploadedFiles.needsStorage"));
+        if (!storage.possible)
+          toast.error(t("sources.uploadedFiles.needsStorage"));
         return null;
       }
       storageFields = { storagePlaceId: place?.id ?? null };
@@ -585,6 +586,11 @@ export default function NewSourcePage() {
 
       {!selectedSourceType ? (
         <SourceTypeSelector onSelect={handleSelectSourceType} />
+      ) : isEngineSourceType(selectedSourceType) ? (
+        <EngineForm
+          type={selectedSourceType}
+          onDone={(id) => router.push(nsPath(`/sources/${id}`))}
+        />
       ) : showExamples && !formDefaultValues ? (
         <SourceExampleSelector
           selectedSourceType={selectedSourceType}
@@ -603,13 +609,7 @@ export default function NewSourcePage() {
           isTestingConfig={isTestingConfig}
           sourceFormRef={sourceFormRef}
           onSave={async (data) => {
-            const savedId = await persistSource(data);
-            if (!savedId) return;
-            toast.success(t("sources.saved"));
-            // Nothing is left to do here: there is no scan to set up.
-            if (isEngineSourceType(selectedSourceType)) {
-              router.push(nsPath(`/sources/${savedId}`));
-            }
+            if (await persistSource(data)) toast.success(t("sources.saved"));
           }}
           onTestConfig={handleTestConfig}
           onSaveAndRun={handleSaveAndRun}
@@ -731,8 +731,6 @@ function SourceStepperContent({
   };
 
   const scanConfigRef = useRef<SourceScanConfigHandle>(null);
-  // It runs code and is never scanned: a connection, and nothing after it.
-  const isEngine = isEngineSourceType(selectedSourceType);
   const hasRequiredFiles =
     selectedSourceType !== "SANDBOX" ||
     uploadedFiles.filter((file) => !pendingRemovalIds.has(file.id)).length +
@@ -765,15 +763,13 @@ function SourceStepperContent({
   return (
     <div>
       {/* Mobile sticky horizontal nav */}
-      {!isEngine && (
-        <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
-          <HorizontalStepperNav
-            activeStepId={activeStepId}
-            configSaved={true}
-            onNavigate={scrollToSection}
-          />
-        </div>
-      )}
+      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+        <HorizontalStepperNav
+          activeStepId={activeStepId}
+          configSaved={true}
+          onNavigate={scrollToSection}
+        />
+      </div>
 
       {/* Desktop: content + right sticky sidebar */}
       <div className="flex gap-8 lg:gap-12">
@@ -790,7 +786,7 @@ function SourceStepperContent({
               mode="create"
               disabled={isSavingConfig || isTestingConfig}
               showActions={false}
-              schedule={isEngine ? undefined : schedule}
+              schedule={schedule}
               onScheduleChange={onScheduleChange}
               afterNameContent={
                 // SANDBOX only. A CUSTOM source is saved the moment its
@@ -826,7 +822,7 @@ function SourceStepperContent({
             />
           </section>
 
-          {!isEngine && <section ref={detectorsRef}>
+          <section ref={detectorsRef}>
             <SourceDetectorConfigCard
               visibleCount={scanSummary.visibleCount}
               enabledCount={scanSummary.enabledCount}
@@ -846,39 +842,29 @@ function SourceStepperContent({
                 mode="create"
               />
             </SourceDetectorConfigCard>
-          </section>}
+          </section>
           <StickyActionToolbar
-            onSave={
-              isEngine ? undefined : () => void withValidFormData(onSave)
-            }
+            onSave={() => void withValidFormData(onSave)}
             onTest={() => void withValidFormData(onTestConfig)}
-            onSaveAndRun={() =>
-              void withValidFormData(isEngine ? onSave : onSaveAndRun)
-            }
+            onSaveAndRun={() => void withValidFormData(onSaveAndRun)}
             saveLabel={t("common.save")}
             testLabel={t("sources.edit.testSource")}
-            saveAndRunLabel={
-              isEngine ? t("common.save") : t("sources.edit.saveAndScan")
-            }
+            saveAndRunLabel={t("sources.edit.saveAndScan")}
             isBusy={isSavingConfig || isTestingConfig}
             disabled={!hasRequiredFiles}
-            saveAndRunTestId={
-              isEngine ? "btn-save-source" : "btn-save-and-scan"
-            }
+            saveAndRunTestId="btn-save-and-scan"
             className="mt-0"
           />
         </div>
 
         {/* Right sticky sidebar — desktop only */}
-        {!isEngine && (
-          <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
-            <VerticalStepperNav
-              activeStepId={activeStepId}
-              configSaved={true}
-              onNavigate={scrollToSection}
-            />
-          </aside>
-        )}
+        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
+          <VerticalStepperNav
+            activeStepId={activeStepId}
+            configSaved={true}
+            onNavigate={scrollToSection}
+          />
+        </aside>
       </div>
     </div>
   );

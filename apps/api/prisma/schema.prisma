@@ -85,7 +85,8 @@ model Source {
 model StoragePlace {
   id        String   @id @default(uuid())
   sourceId  String   @map("source_id")
-  bucket    String
+  /// The bucket, database or catalog.
+  container String
   /// The last test, as in `Source.connectionTest`.
   test      Json?    @db.JsonB
   createdBy String?  @map("created_by")
@@ -97,7 +98,7 @@ model StoragePlace {
   workflows    Workflow[]
   workflowRuns WorkflowRun[]
 
-  @@unique([sourceId, bucket])
+  @@unique([sourceId, container])
   @@map("storage_places")
 }
 

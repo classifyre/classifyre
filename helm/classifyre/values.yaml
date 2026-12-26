@@ -179,8 +179,7 @@ api:
   # these are ceilings rather than allocations — a ceiling nobody reaches costs
   # nothing. Worst case per pod is `poolMax × maxResidentNamespaces`; keep that
   # (summed over API + worker replicas) under the server's `max_connections`.
-  # pg-boss holds a further 5 connections per active workspace outside these
-  # pools.
+  # The job queues use a pool of their own, `jobQueuePoolMax`, one per tenant.
   database:
     # -- Total Postgres connections per workspace, split across the interactive
     # and background pools. Background-only worker pods use the full value as a
@@ -194,6 +193,9 @@ api:
     # of `poolMax` serves authenticated CLI callbacks and in-process workers.
     # Capped at `poolMax - 1` so the background lane always keeps one.
     interactivePoolMax: 10
+    # -- Connections the job queues of all workspaces of one tenant share, per
+    # pod.
+    jobQueuePoolMax: 8
     # -- Max workspace pools kept in memory; least-recently-used pools beyond
     # this are disconnected.
     maxResidentNamespaces: 20

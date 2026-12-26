@@ -384,12 +384,21 @@ def _declares_relationships(source: Any) -> bool:
     return hasattr(source, "collect_relationships")
 
 
-def _check_storage(check: dict[str, Any], result: dict[str, Any]) -> None:
-    """Store a small file where the API says, the way jobs store results."""
+def _check_storage(check: dict[str, Any], recipe: dict[str, Any], result: dict[str, Any]) -> None:
+    """Store a small file where the API says, the way jobs store results; or
+    read the table it made in a database, the way queries read them."""
     from .utils.file_transfer import TransferError, put_file
 
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder) / "check"
+        if check.get("table"):
+            from .workflow.tables import read_table
+
+            try:
+                read_table(recipe, check["table"], file)
+            except RuntimeError as exc:
+                result.update(status="FAILURE", message=f"A table cannot be read back: {exc}")
+            return
         file.write_text(str(check["text"]), encoding="utf-8")
         try:
             put_file(lambda: check["target"], file)
@@ -432,7 +441,7 @@ async def run_command_async(args: argparse.Namespace, recipe: dict[str, Any]) ->
             if args.command == "test":
                 result = source.test_connection()
                 if storage_check and result.get("status") == "SUCCESS":
-                    _check_storage(storage_check, result)
+                    _check_storage(storage_check, recipe, result)
                 logger.info("Validating test connection output...")
                 try:
                     validate_test_connection(result)

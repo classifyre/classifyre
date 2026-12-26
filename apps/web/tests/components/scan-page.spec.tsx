@@ -56,6 +56,7 @@ async function serve(page: CtPage) {
           inputs: [],
           cells: [],
           results: [],
+          dataProducts: [],
         }),
       );
     if (/\/runners\/scan-2$/.test(path)) return route.fulfill(json(OPEN));

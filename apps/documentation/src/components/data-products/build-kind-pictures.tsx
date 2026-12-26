@@ -17,7 +17,7 @@ import {
 
 const LABELS: BuildPictureLabels = {
   sources: "Your scanned sources",
-  liveCore: "Live SQL",
+  liveCore: "Live query",
   liveCoreSub: "Joins your tables on every read",
   guardCore: "Classifyre",
   guardCoreSub: "Guards every read of the table",
@@ -30,7 +30,7 @@ const LABELS: BuildPictureLabels = {
   pipeline: "Your pipeline",
   pipelineTable: "The table it builds",
   liveDescription:
-    "Live SQL: your scanned sources are joined by live SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+    "Live query: your scanned sources are joined by SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
   externalDescription:
     "Built elsewhere: your pipeline, such as dbt, Databricks, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with the same masks, row rules and read log, for the same readers.",
 };
@@ -75,8 +75,8 @@ export function BuildKindPictures() {
   return (
     <div className="not-prose my-6 grid gap-4">
       <Panel
-        title="Live SQL"
-        caption="Live SQL joins your scanned sources each time someone reads the product."
+        title="Live query"
+        caption="A live query joins your scanned sources each time someone reads the product."
       >
         <LiveBuildPicture labels={LABELS} sources={SOURCES} />
       </Panel>

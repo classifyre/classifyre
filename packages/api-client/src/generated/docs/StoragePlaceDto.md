@@ -9,7 +9,8 @@ Name | Type
 `id` | string
 `sourceId` | string
 `sourceName` | string
-`bucket` | string
+`sourceType` | [AssetType](AssetType.md)
+`container` | string
 
 ## Example
 
@@ -21,7 +22,8 @@ const example = {
   "id": null,
   "sourceId": null,
   "sourceName": null,
-  "bucket": null,
+  "sourceType": null,
+  "container": null,
 } satisfies StoragePlaceDto
 
 console.log(example)

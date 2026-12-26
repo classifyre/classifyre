@@ -84,6 +84,7 @@ import {
   type SchemaBreakingChangeSummary,
 } from '../data-query/dataset-floor';
 import { outputNames } from '../workflows/workflow-rules';
+import { workflowProducts } from '../workflows/workflow-products';
 import { zipFiles } from '../standards/zip';
 import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
 import { DomainEventsService } from '../events/domain-events.service';
@@ -318,7 +319,7 @@ interface PortDraft {
 
 /**
  * Governed Data Products (RFC-DP-001): multi-port consumption packages
- * exposing 1..N live SQL Output Ports under `products.<slug>.<port_name>` with
+ * exposing 1..N live query Output Ports under `products.<slug>.<port_name>` with
  * auto-derived Input Ports, owner consent, strict-floor mask inheritance,
  * unified product grants, certification gate, health rollup, upstream owner
  * Block controls, and Bitol ODPS ↔ ODCS interoperability.
@@ -1310,6 +1311,7 @@ export class DataProductsService implements OnModuleInit {
     } | null = null;
     // What the owners are asked about, also when the port waits for them.
     let initialUsage: PreparedPort['usage'] | undefined;
+    let askOwners = false;
     let initialWorkflow: PortWorkflow | undefined;
 
     if (body.initialPort) {
@@ -1327,9 +1329,11 @@ export class DataProductsService implements OnModuleInit {
       const definition = await this.portDefinition(buildKind, body.initialPort);
       initialWorkflow = definition.workflow;
       const sql = definition.sql;
-      if (owningGroupId && !sql) await this.assertMayPublish();
+      const publish = Boolean(sql) && body.initialPort.publish !== false;
+      askOwners = publish;
+      if (owningGroupId && !publish) await this.assertMayPublish();
       const prepared =
-        owningGroupId && sql
+        owningGroupId && publish
           ? await this.preparePort(sql, {
               product: null,
               owningGroupId,
@@ -1485,7 +1489,7 @@ export class DataProductsService implements OnModuleInit {
         preparedInitial?.prepared.inputIds ?? draftInputs,
         person,
         {
-          ask: Boolean(initialDraft?.draft.sql),
+          ask: askOwners && Boolean(initialDraft),
           usage: initialUsage,
         },
       );
@@ -1781,13 +1785,14 @@ export class DataProductsService implements OnModuleInit {
         `Output Port "products.${row.slug}.${portName}" already exists.`,
       );
     }
-    const definition = await this.portDefinition(row.buildKind, body);
+    const definition = await this.portDefinition(row.buildKind, body, row.id);
     const sql = definition.sql;
+    const publish = Boolean(sql) && body.publish !== false;
     const owningGroupId = this.portTeam(row, body.owningGroupId);
     const displayName = body.displayName?.trim() || portName;
     const description = this.validateDescription(body.description);
     const prepared =
-      sql && owningGroupId
+      publish && owningGroupId
         ? await this.preparePort(sql, {
             product: row,
             owningGroupId,
@@ -1823,7 +1828,7 @@ export class DataProductsService implements OnModuleInit {
       await this.linkWorkflow(row.id, portName, definition.workflow);
       if (owningGroupId) {
         await this.consents.record(row, draft.inputs, person, {
-          ask: Boolean(sql),
+          ask: publish,
           usage: prepared?.usage,
         });
       }
@@ -2951,10 +2956,11 @@ export class DataProductsService implements OnModuleInit {
           'This Output Port is published: its workflow and output stay. Add another port for another output.',
         );
       }
-      const definition = await this.portDefinition(row.buildKind, {
-        workflow: body.workflow,
-        external: body.external,
-      });
+      const definition = await this.portDefinition(
+        row.buildKind,
+        { workflow: body.workflow, external: body.external },
+        row.id,
+      );
       external = definition.external ?? undefined;
       await this.linkWorkflow(row.id, port.portName, definition.workflow);
     } else if (port.workflowId && external) {
@@ -3441,6 +3447,8 @@ export class DataProductsService implements OnModuleInit {
       external?: unknown;
       workflow?: WorkflowPortSpecDto;
     },
+    /** The product the port belongs to; none while it is created. */
+    productId?: string,
   ): Promise<{
     sql: string;
     external: ExternalSpec | null;
@@ -3462,7 +3470,7 @@ export class DataProductsService implements OnModuleInit {
         );
       }
       if (body.workflow) {
-        const workflow = await this.portWorkflow(body.workflow);
+        const workflow = await this.portWorkflow(body.workflow, productId);
         const { resultAssetId } = workflow;
         const given = hasExternal ? this.externalSpec(body.external) : null;
         if (given && given.targetAssetId !== resultAssetId) {
@@ -3491,8 +3499,15 @@ export class DataProductsService implements OnModuleInit {
     return { sql: body.sqlDefinition?.trim() ?? '', external: null };
   }
 
-  /** The output of a workflow somebody wants to share, if there is such a one. */
-  private async portWorkflow(spec: WorkflowPortSpecDto): Promise<PortWorkflow> {
+  /**
+   * The output of a workflow somebody wants to share, if there is such a one.
+   * A workflow builds one Data Product: its owners answer for all it makes.
+   * Others read that product.
+   */
+  private async portWorkflow(
+    spec: WorkflowPortSpecDto,
+    productId?: string,
+  ): Promise<PortWorkflow> {
     const workflow = (await this.can('workflow.view'))
       ? await this.prisma.workflow.findUnique({
           where: { id: spec.workflowId },
@@ -3502,6 +3517,17 @@ export class DataProductsService implements OnModuleInit {
     if (!workflow) {
       throw new BadRequestException(
         'There is no such workflow, or you may not see it.',
+      );
+    }
+    const taken = (await workflowProducts(this.prisma, [workflow.id])).get(
+      workflow.id,
+    );
+    if (taken && taken.id !== productId) {
+      const other = (await this.can('data_product.view'))
+        ? `the Data Product "${taken.name}"`
+        : 'another Data Product';
+      throw new ConflictException(
+        `The workflow "${workflow.name}" already builds ${other}. Read that product instead, or build a workflow of your own.`,
       );
     }
     const output = spec.output.trim();
@@ -3837,7 +3863,7 @@ export class DataProductsService implements OnModuleInit {
     }
     if (table.location?.kind === 'dataset') {
       throw new BadRequestException(
-        `${table.sqlName} is a Data Product port. An external Data Product shares a table built outside Classifyre; to build on another product, create a live SQL Data Product.`,
+        `${table.sqlName} is a Data Product port. An external Data Product shares a table built outside Classifyre; to build on another product, create a live query Data Product.`,
       );
     }
     if (!table.queryable) {
@@ -8669,7 +8695,7 @@ const workflowFields = (workflow: PortWorkflow | undefined) =>
 
 const resultKey = (sourceId: string, output: string) => `${sourceId}/${output}`;
 
-/** What an external port reads and where it is built; null for live SQL. */
+/** What an external port reads and where it is built; null for a live query. */
 function externalView(
   op: Pick<
     PortRow,

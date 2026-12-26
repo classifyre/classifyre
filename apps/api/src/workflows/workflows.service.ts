@@ -34,6 +34,7 @@ import type {
   StartWorkflowRunDto,
   UpdateWorkflowDto,
   WorkflowDataProductDto,
+  WorkflowProductDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
   WorkflowDto,
@@ -63,6 +64,7 @@ import {
   type WorkflowSnapshot,
 } from './workflow-versions';
 import { StorageAccessService } from '../storage/storage-access.service';
+import { workflowProducts } from './workflow-products';
 import { WorkflowEnginesService } from './workflow-engines.service';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import { WorkflowResultStore } from './workflow-result.store';
@@ -118,7 +120,7 @@ export class WorkflowsService {
       orderBy: { updatedAt: 'desc' },
     });
     const ids = workflows.map((workflow) => workflow.id);
-    const [last, published] = await Promise.all([
+    const [last, published, builds] = await Promise.all([
       this.prisma.workflowRun.findMany({
         where: { workflowId: { in: ids }, kind: 'RUN' },
         orderBy: { createdAt: 'desc' },
@@ -131,6 +133,7 @@ export class WorkflowsService {
         },
         select: { id: true, publishedAt: true },
       }),
+      this.builds(ids),
     ]);
     const people = await this.people([
       ...workflows.map((workflow) => userRef(workflow.ownerSub)),
@@ -144,13 +147,14 @@ export class WorkflowsService {
       this.toDto(workflow, people, {
         lastRun: lastOf.get(workflow.id) ?? null,
         publishedAt: publishedAt.get(workflow.publishedRunId ?? '') ?? null,
+        builds: builds.get(workflow.id) ?? null,
       }),
     );
   }
 
   async get(id: string): Promise<WorkflowDetailDto> {
     const workflow = await this.byId(id);
-    const [lastRun, published, results, engine, storage, products] =
+    const [lastRun, published, results, engine, storage, products, builds] =
       await Promise.all([
         this.prisma.workflowRun.findFirst({
           where: { workflowId: id, kind: 'RUN' },
@@ -173,6 +177,7 @@ export class WorkflowsService {
               ? this.products(workflow)
               : [],
           ),
+        this.builds([id]),
       ]);
     const people = await this.people([
       userRef(workflow.ownerSub),
@@ -182,6 +187,7 @@ export class WorkflowsService {
       ...this.toDto(workflow, people, {
         lastRun,
         publishedAt: published?.publishedAt ?? null,
+        builds: builds.get(id) ?? null,
       }),
       outputs: workflow.outputs as unknown as WorkflowDetailDto['outputs'],
       revision: workflow.revision,
@@ -196,6 +202,23 @@ export class WorkflowsService {
       engineName: engine?.name ?? null,
       storage,
     };
+  }
+
+  /** The Data Product each builds, named to who may see Data Products. */
+  private async builds(
+    ids: readonly string[],
+  ): Promise<Map<string, WorkflowProductDto>> {
+    const [products, { capabilities }] = await Promise.all([
+      workflowProducts(this.prisma, ids),
+      this.catalog.requestPrincipal(),
+    ]);
+    const named = capabilities.has('data_product.view');
+    return new Map(
+      [...products].map(([workflow, { id, name }]) => [
+        workflow,
+        { id, name: named ? name : null },
+      ]),
+    );
   }
 
   /** The Data Products in use whose ports share or read what it builds. */
@@ -400,7 +423,7 @@ export class WorkflowsService {
       await this.engines.assertUsable(engineSourceId);
     }
     if (storagePlaceId && storagePlaceId !== workflow.storagePlaceId) {
-      await this.storage.assertUsable(storagePlaceId);
+      await this.storage.assertUsable(storagePlaceId, 'workflows');
     }
     const secrets = { ...(workflow.secrets as Record<string, string>) };
     const replaced: WorkflowChange[] = [];
@@ -887,7 +910,9 @@ export class WorkflowsService {
   private toDto(
     workflow: Workflow,
     people: Map<string, WorkflowOwnerDto>,
-    runs: { lastRun: RunRow | null; publishedAt: Date | null },
+    more: Pick<WorkflowDto, 'publishedAt' | 'builds'> & {
+      lastRun: RunRow | null;
+    },
   ): WorkflowDto {
     const ref = userRef(workflow.ownerSub);
     return {
@@ -907,10 +932,11 @@ export class WorkflowsService {
       scheduleEnabled: workflow.scheduleEnabled,
       scheduleCron: workflow.scheduleCron,
       scheduleTimezone: workflow.scheduleTimezone,
-      lastRun: runs.lastRun
-        ? this.toRunDto(runs.lastRun, workflow, people)
+      lastRun: more.lastRun
+        ? this.toRunDto(more.lastRun, workflow, people)
         : null,
-      publishedAt: runs.publishedAt,
+      publishedAt: more.publishedAt,
+      builds: more.builds,
       updatedAt: workflow.updatedAt,
     };
   }

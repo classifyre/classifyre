@@ -39,7 +39,9 @@ describe('WorkflowResultStore', () => {
     await expect(store.put('a', Buffer.from('x'))).rejects.toThrow(
       ServiceUnavailableException,
     );
-    await expect(store.link('a', 60)).rejects.toThrow('S3 source');
+    await expect(store.link('a', 60)).rejects.toThrow(
+      'Choose where the results are kept',
+    );
     // Deleting a workflow must still work then.
     await expect(store.deletePrefix('a/')).resolves.toBeUndefined();
   });

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import {
   ArrowRight,
   Code2,
@@ -22,8 +21,8 @@ import {
 } from "@workspace/ui/components/data-product-build-picture";
 import { cn } from "@workspace/ui/lib/utils";
 import { Can } from "@/hooks/use-me";
+import { AddEngine } from "@/components/engines/add-engine";
 import { tileActiveClass, tileIdleClass } from "@/components/panel-card";
-import { useNsPath } from "@/lib/ns-path";
 import { useTranslation } from "@/hooks/use-translation";
 
 /** What the API knows; every port of a product is built the same way. */
@@ -120,19 +119,20 @@ function useBuildPictureLabels(yours: boolean): BuildPictureLabels {
  * guards the read is the same in all of them.
  */
 export function BuildKindChooser({
-  sparkSources,
+  sparkEngines,
+  onEngineAdded,
   maySeeWorkflows,
   mayBuildWorkflows,
   onChoose,
 }: {
-  /** The Spark sources this person may use; null while they load. */
-  sparkSources: number | null;
+  /** How many Spark engines this person may use; null while they load. */
+  sparkEngines: number | null;
+  onEngineAdded: () => void | Promise<void>;
   maySeeWorkflows: boolean;
   mayBuildWorkflows: boolean;
   onChoose: (choice: BuildChoice) => void;
 }) {
   const { t } = useTranslation();
-  const href = useNsPath();
   const [picked, setPicked] = React.useState<BuildChoice>("live_sql");
   const scanned = useScannedSources();
   const labels = useBuildPictureLabels(scanned !== null && scanned.length > 0);
@@ -153,7 +153,7 @@ export function BuildKindChooser({
     // Somebody else's workflow can be used without the right to build one.
     (picked === "workflow" && !maySeeWorkflows) || (spark && !mayBuildWorkflows)
       ? t("dataProducts.chooser.noWorkflowRight")
-      : spark && sparkSources === 0
+      : spark && sparkEngines === 0
         ? t("dataProducts.chooser.noSpark")
         : null;
 
@@ -263,7 +263,7 @@ export function BuildKindChooser({
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 className="rounded-[4px]"
-                disabled={blocked !== null || (spark && sparkSources === null)}
+                disabled={blocked !== null || (spark && sparkEngines === null)}
                 onClick={() => onChoose(picked)}
                 data-testid="dp-kind-continue"
               >
@@ -272,18 +272,13 @@ export function BuildKindChooser({
               </Button>
               {blocked && (
                 <p className="text-sm text-muted-foreground" role="status">
-                  {blocked}{" "}
-                  {spark && mayBuildWorkflows && (
-                    <Can capability="source.manage">
-                      <Link
-                        href={href("/sources/new")}
-                        className="underline underline-offset-2"
-                      >
-                        {t("dataProducts.chooser.addSpark")}
-                      </Link>
-                    </Can>
-                  )}
+                  {blocked}
                 </p>
+              )}
+              {blocked && spark && mayBuildWorkflows && (
+                <Can capability="source.manage">
+                  <AddEngine onAdded={onEngineAdded} />
+                </Can>
               )}
             </div>
           </div>

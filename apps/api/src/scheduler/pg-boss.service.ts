@@ -9,6 +9,7 @@ import {
 } from '../namespace/namespace.constants';
 
 import type { Job, QueueStats } from 'pg-boss';
+import { JobQueuePools, type JobQueueDatabase } from './job-queue-pools';
 import { NamespaceJobConcurrencyService } from './namespace-job-concurrency.service';
 import {
   WorkerQueueRegistryService,
@@ -150,6 +151,9 @@ const MAINTENANCE_INTERVAL_SECONDS = 600;
 export class PgBossService implements OnApplicationShutdown {
   private readonly logger = new Logger(PgBossService.name);
   private readonly bosses = new Map<string, PgBossInstance>();
+  private readonly pools = new JobQueuePools();
+  /** What each boss runs its statements on, to give back when it stops. */
+  private readonly databases = new Map<PgBossInstance, JobQueueDatabase>();
   /** In-flight starts, so concurrent callers share one boss per schema. */
   private readonly starting = new Map<string, Promise<PgBossInstance>>();
   /**
@@ -215,9 +219,9 @@ export class PgBossService implements OnApplicationShutdown {
     namespaceId: string,
   ): Promise<PgBossInstance> {
     const { PgBoss } = await import('pg-boss');
+    const db = this.pools.open(workspaceDatabaseUrl(schema));
     const boss = new PgBoss({
-      connectionString: workspaceDatabaseUrl(schema),
-      max: 5,
+      db,
       schema: pgBossSchemaForId(namespaceId),
       // How often finished jobs are actually collected.
       //
@@ -245,12 +249,18 @@ export class PgBossService implements OnApplicationShutdown {
           this.bosses.delete(schema);
         }
         this.subscriptions.delete(schema);
-        void boss.stop().catch(() => undefined);
+        void this.close(boss).catch(() => undefined);
         return;
       }
       this.logger.error(`pg-boss error [${schema}]:`, error);
     });
-    await boss.start();
+    this.databases.set(boss, db);
+    try {
+      await boss.start();
+    } catch (error) {
+      await this.close(boss).catch(() => undefined);
+      throw error;
+    }
     this.bosses.set(schema, boss);
     await this.releaseAbandonedJobs(boss, schema, namespaceId);
     await this.normalizeJobRetention(boss, schema, namespaceId);
@@ -454,8 +464,21 @@ export class PgBossService implements OnApplicationShutdown {
     if (!boss) return;
     this.bosses.delete(schema);
     this.subscriptions.delete(schema);
-    await boss.stop({ graceful: true, timeout: 10_000 });
+    await this.close(boss, { graceful: true, timeout: 10_000 });
     this.logger.log(`pg-boss stopped for namespace schema '${schema}'`);
+  }
+
+  private async close(
+    boss: PgBossInstance,
+    options?: { graceful: boolean; timeout: number },
+  ): Promise<void> {
+    try {
+      await boss.stop(options);
+    } finally {
+      const db = this.databases.get(boss);
+      this.databases.delete(boss);
+      await db?.release();
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {

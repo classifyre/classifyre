@@ -302,6 +302,7 @@ helm upgrade --install classifyre ./helm/classifyre \
 | api.database.connectionTimeoutMs | int | `10000` | Give up acquiring a connection after this long (ms). |
 | api.database.idleTimeoutMs | int | `10000` | Close a pooled connection after this much idle time (ms). |
 | api.database.interactivePoolMax | int | `10` | Connections reserved for interactive requests in API-capable pods, so a scan cannot occupy every connection needed to render the UI. The remainder of `poolMax` serves authenticated CLI callbacks and in-process workers. Capped at `poolMax - 1` so the background lane always keeps one. |
+| api.database.jobQueuePoolMax | int | `8` | Connections the job queues of all workspaces of one tenant share, per pod. |
 | api.database.maxResidentNamespaces | int | `20` | Max workspace pools kept in memory; least-recently-used pools beyond this are disconnected. |
 | api.database.poolMax | int | `16` | Total Postgres connections per workspace, split across the interactive and background pools. Background-only worker pods use the full value as a single pool. Raised from 10 to 16 when the background lane was added, so that the lane is funded on top of the interactive budget rather than carved out of it: at 10 total the UI was left with 4, near the 3 that made overview pages fail with `P2028`. |
 | api.database.retryAttempts | int | `3` | Attempts (including the first) for read-only requests that fail with a transient database error. Set to 1 to disable retrying. |

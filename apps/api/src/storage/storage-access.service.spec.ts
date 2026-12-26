@@ -1,6 +1,6 @@
 import { WorkflowRefused } from '../workflows/workflow-identity.service';
 import { StorageAccessService } from './storage-access.service';
-import { StorageProblem } from './storage.service';
+import { StorageProblem } from './storage-errors';
 
 const s3 = (id: string, over: Record<string, unknown> = {}) => ({
   id,
@@ -14,6 +14,16 @@ const s3 = (id: string, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+const postgres = (id: string) =>
+  s3(id, {
+    type: 'POSTGRESQL',
+    config: {
+      required: { host: 'db', port: 5432 },
+      masked: { username: 'enc:u', password: 'enc:p' },
+      optional: { scope: { database: 'analytics' } },
+    },
+  });
+
 const w1 = { id: 'w1', name: 'Totals' };
 
 function setup(
@@ -23,12 +33,19 @@ function setup(
     queries = [],
   }: { can?: string[]; queries?: string[] } = {},
 ) {
-  const place = (id: string, sourceId = id.slice(2), bucket = 'results') => ({
+  const place = (
+    id: string,
+    sourceId = id.slice(2),
+    container = 'results',
+  ) => ({
     id,
     sourceId,
-    bucket,
+    container,
     test: null,
-    source: { name: `Lake ${sourceId}` },
+    source: {
+      name: `Lake ${sourceId}`,
+      type: sources.find((one) => one.id === sourceId)?.type,
+    },
   });
   const none = { findMany: jest.fn().mockResolvedValue([]) };
   const prisma = {
@@ -57,7 +74,7 @@ function setup(
       findUniqueOrThrow: jest.fn().mockResolvedValue({ test: null }),
       upsert: jest.fn(({ create }) =>
         Promise.resolve(
-          place(`p-${create.sourceId}`, create.sourceId, create.bucket),
+          place(`p-${create.sourceId}`, create.sourceId, create.container),
         ),
       ),
       update: jest.fn().mockResolvedValue({}),
@@ -80,6 +97,14 @@ function setup(
       },
     }),
     check: jest.fn().mockResolvedValue(undefined),
+    tables: jest.fn().mockResolvedValue({
+      check: (read: (place: object) => Promise<void>) =>
+        read({
+          database: 'results',
+          schema: 'classifyre_results',
+          table: 'r_1',
+        }),
+    }),
     checkPlace: jest.fn().mockResolvedValue(undefined),
   };
   const cli = {
@@ -130,17 +155,78 @@ describe('who may keep files in an S3 source', () => {
 
   it('refuses a choice of one that is closed, gone or cannot keep files', async () => {
     const { service } = setup(both(), { queries: ['open', 'shut'] });
-    await expect(service.assertUsable('p-open')).resolves.toBeUndefined();
-    await expect(service.assertUsable('p-shut')).rejects.toThrow('cannot keep');
-    await expect(service.assertUsable('x')).rejects.toThrow('no such storage');
+    await expect(
+      service.assertUsable('p-open', 'uploads'),
+    ).resolves.toBeUndefined();
+    await expect(service.assertUsable('p-shut', 'uploads')).rejects.toThrow(
+      'cannot keep',
+    );
+    await expect(service.assertUsable('x', 'uploads')).rejects.toThrow(
+      'no such storage',
+    );
     const bare = setup([s3('a', { config: { masked: {} } })], {
       can: ['source.manage'],
     });
-    await expect(bare.service.assertUsable('p-a')).rejects.toThrow(
+    await expect(bare.service.assertUsable('p-a', 'workflows')).rejects.toThrow(
       'no access keys',
     );
     expect((await bare.service.options()).sources[0].reason).toContain(
       'no access keys',
+    );
+  });
+});
+
+describe('databases', () => {
+  it('are offered with what they are divided into, for results only', async () => {
+    const { service } = setup([postgres('a')], { can: ['source.manage'] });
+    expect((await service.options()).sources).toEqual([
+      {
+        id: 'a',
+        name: 'Lake a',
+        type: 'POSTGRESQL',
+        containerKind: 'database',
+        container: 'analytics',
+        keeps: ['workflows'],
+        reason: null,
+      },
+    ]);
+    await expect(
+      service.assertUsable('p-a', 'workflows'),
+    ).resolves.toBeUndefined();
+    await expect(service.assertUsable('p-a', 'uploads')).rejects.toThrow(
+      'only be kept in an S3 source',
+    );
+  });
+
+  it('are tested by a table a job reads back', async () => {
+    const { service, cli } = setup([postgres('a')], {
+      can: ['source.manage'],
+    });
+    await service.test('a', 'results');
+    const [test] = cli.startRecordedTest.mock.calls[0];
+    await expect(test.run({})).resolves.toMatchObject({ status: 'SUCCESS' });
+    const [, , { change }] = cli.testConnection.mock.calls[0];
+    expect(change({ type: 'POSTGRESQL' })).toEqual({
+      type: 'POSTGRESQL',
+      storage_check: {
+        table: {
+          database: 'results',
+          schema: 'classifyre_results',
+          table: 'r_1',
+        },
+      },
+    });
+    cli.testConnection.mockResolvedValue({ status: 'FAILURE', message: 'no' });
+    await expect(test.run({})).resolves.toMatchObject({
+      status: 'FAILURE',
+      message: 'no',
+    });
+  });
+
+  it('take no name that would break out of a path or a quote', async () => {
+    const { service } = setup([postgres('a')], { can: ['source.manage'] });
+    await expect(service.test('a', 'x"; drop')).rejects.toThrow(
+      'A database name has',
     );
   });
 });
@@ -159,7 +245,7 @@ describe('before a run', () => {
         entityId: 'a',
         changes: [
           { field: 'workflow', to: 'Totals' },
-          { field: 'bucket', to: 'results' },
+          { field: 'container', to: 'results' },
         ],
       }),
     );
@@ -196,7 +282,8 @@ describe('testing a bucket', () => {
     const { answer } = await started();
     expect(answer).toMatchObject({
       id: 'p-a',
-      bucket: 'results',
+      container: 'results',
+      sourceType: 'S3_COMPATIBLE_STORAGE',
       test: { status: 'RUNNING', logs: ['[api] Starting'] },
     });
   });
@@ -253,7 +340,7 @@ describe('testing a bucket', () => {
 describe('the S3 source’s own page', () => {
   it('names what is kept there, workflows only to who may see them', async () => {
     const { service, prisma } = setup([s3('a')], { can: ['workflow.view'] });
-    const storagePlace = { bucket: 'results' };
+    const storagePlace = { container: 'results' };
     prisma.workflow.findMany = jest
       .fn()
       .mockResolvedValue([{ id: 'w1', name: 'Totals', storagePlace }]);
@@ -262,8 +349,8 @@ describe('the S3 source’s own page', () => {
       { workflow: { id: 'w2', name: 'Moved' }, storagePlace },
     ]);
     expect((await service.ofSource('a')).workflows).toEqual([
-      { id: 'w1', name: 'Totals', bucket: 'results', now: true },
-      { id: 'w2', name: 'Moved', bucket: 'results', now: false },
+      { id: 'w1', name: 'Totals', container: 'results', now: true },
+      { id: 'w2', name: 'Moved', container: 'results', now: false },
     ]);
     const other = setup([s3('a')], { can: ['source.view'] });
     other.prisma.workflow.findMany = prisma.workflow.findMany;

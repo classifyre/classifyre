@@ -191,7 +191,7 @@ export function buildOdpsManifest(input: {
       ...(input.intendedAudience ? { usage: input.intendedAudience } : {}),
       limitations: external
         ? `Read live from tables ${input.buildKind === 'workflow' ? 'a workflow builds' : 'built outside Classifyre'}, within the query limits of the workspace. Sensitive columns are masked.`
-        : 'Read as live SQL within the query limits of the workspace. Sensitive columns are masked.',
+        : 'Read as a live query within the query limits of the workspace. Sensitive columns are masked.',
     },
     ...(input.tags.length ? { tags: input.tags } : {}),
     ...(context ? { context } : {}),
@@ -353,7 +353,7 @@ export interface ParsedOdpsImport {
   guidance: DataProductGuidance;
   tags: string[];
   supportChannel?: string;
-  /** `classifyre.buildKind`; live SQL when not said. */
+  /** `classifyre.buildKind`; live query when not said. */
   buildKind: 'live_sql' | 'external';
   outputPorts: {
     portName: string;

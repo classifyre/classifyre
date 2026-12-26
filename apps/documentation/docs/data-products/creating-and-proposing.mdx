@@ -1,7 +1,7 @@
 ---
 title: Creating & Proposing a Data Product
 sidebar_label: Creating & Proposing
-description: Propose a design-first Data Product without raw table access, claim proposals, publish Live SQL products from the SQL Workbench in one click, and manage lifecycle states.
+description: Propose a design-first Data Product without raw table access, claim proposals, publish Live query products from the SQL Workbench in one click, and manage lifecycle states.
 keywords:
   - create data product
   - propose data product
@@ -14,7 +14,7 @@ import { Callout, Steps } from "@site/src/components/doc-components";
 
 # Creating & Proposing a Data Product
 
-Anyone with `data_product.view` can propose a design-first **Data Product** without reading restricted rows, and any publisher (`data_product.publish`) can claim proposals or launch Live SQL and External Data Products in four guided steps. Classifyre manages every product through five clear lifecycle states—from **Proposed** and **Draft** through **Active**, **Deprecated**, and **Retired**—without ever deleting its audit history.
+Anyone with `data_product.view` can propose a design-first **Data Product** without reading restricted rows, and any publisher (`data_product.publish`) can claim proposals or launch Live query and External Data Products in four guided steps. Classifyre manages every product through five clear lifecycle states—from **Proposed** and **Draft** through **Active**, **Deprecated**, and **Retired**—without ever deleting its audit history.
 
 ---
 
@@ -68,7 +68,7 @@ Members of publishing groups see the request in **Dashboard → Waiting on you �
 
 ---
 
-## Publish a Live SQL Data Product from the SQL Workbench in 1 minute
+## Publish a Live query Data Product from the SQL Workbench in 1 minute
 
 When you already have a working SQL query in **Query data**, you can turn it into a governed Data Product without rewriting it:
 
@@ -84,7 +84,7 @@ Click **Publish as Data Product** in the SQL toolbar. Classifyre carries your SQ
 
 ### Fill in Basics and Access
 
-On **How is it built?**, choose **Live SQL** (when you start from **Query data** or the **Visual Schema** canvas, this is already chosen). In **Basics**, enter a **Name**, pick one or more **Domains**, set the **SQL slug** and **Port name** (default `main`), and select your **Owning group**. In **Access**, optionally pick **Initial consumer groups** (your **Reader groups**).
+On **How is it built?**, choose **Live query** (when you start from **Query data** or the **Visual Schema** canvas, this is already chosen). In **Basics**, enter a **Name**, pick one or more **Domains**, set the **SQL slug** and **Port name** (default `main`), and select your **Owning group**. In **Access**, optionally pick **Initial consumer groups** (your **Reader groups**).
 
 ### Review masks, approvals, and publish
 
@@ -101,9 +101,9 @@ In **Review**, check every output column's inherited mask floor and every Input 
 
 Creating a new Data Product uses a 4-step wizard (**Basics → Design → Access → Review**). Editing an existing product (`Edit`) opens a matching 4-step workspace (**Basics → How to use it → Design → Review**), keeping reader access management on the product's **Access** tab.
 
-![How is it built chooser showing In Classifyre Live SQL and Elsewhere pipeline cards with live data-flow diagrams](./images/create-how-built.webp)
+![How is it built chooser showing In Classifyre Live query and Elsewhere pipeline cards with live data-flow diagrams](./images/create-how-built.webp)
 
-_Clicking New Data Product opens the How is it built? chooser first, pairing In Classifyre (Live SQL) and Elsewhere (dbt, Databricks, Snowflake, Spark, or Airflow) with how data reaches readers._
+_Clicking New Data Product opens the How is it built? chooser first, pairing In Classifyre (Live query) and Elsewhere (dbt, Databricks, Snowflake, Spark, or Airflow) with how data reaches readers._
 
 ![New Data Product Basics step showing How it is built with Change link, Domains picker, SQL slug address preview, and Owning group selector](./images/create-basics-step.webp)
 
@@ -113,9 +113,9 @@ _The Basics step shows your chosen build kind (with a Change link), assigns glos
 
 | Step                 | What you configure                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **How is it built?** | Asked first, before the steps: **Live SQL**, **Workflow**, **Workflow on Spark** or **Built elsewhere** (a table your pipeline builds). Skipped when you start from **Query data** or the canvas.                                                                                                                                                                    |
+| **How is it built?** | Asked first, before the steps: **Live query**, **Workflow**, **Workflow on Spark** or **Built elsewhere** (a table your pipeline builds). Skipped when you start from **Query data** or the canvas.                                                                                                                                                                    |
 | **Basics**           | The chosen build kind (with **Change**), **Name**, **Domains**, **Description**, **Glossary terms**, **SQL slug**, **Port name**, and **Owning group** (or **No team yet, propose it**)                                                                                                                                                                              |
-| **Design**           | Visual canvas + SQL editor for Live SQL ([Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)), canvas & storage for a new workflow, or a workflow you have ([Built by a workflow](/data-products/workflow-data-products/)), or table & explicit column picker for external tables ([External Data Products](/data-products/external-data-products/)) |
+| **Design**           | Visual canvas + SQL editor for Live query ([Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)), canvas & storage for a new workflow, or a workflow you have ([Built by a workflow](/data-products/workflow-data-products/)), or table & explicit column picker for external tables ([External Data Products](/data-products/external-data-products/)) |
 | **Access**           | **Initial consumer groups (optional)** granted read-only SQL and MCP access                                                                                                                                                                                                                                                                                          |
 | **Review**           | Output columns with inherited masks, contract validation problems, and Input Ports with consent status                                                                                                                                                                                                                                                               |
 

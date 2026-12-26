@@ -86,6 +86,25 @@ export function PortWorkflowNote({ workflow }: { workflow: PortWorkflowDto }) {
   );
 }
 
+/** Each workflow that builds a product once: first the port that waits for it. */
+export function ProductWorkflows({
+  ports,
+}: {
+  ports: readonly { workflow?: PortWorkflowDto | null }[];
+}) {
+  const byWorkflow = new Map<string, PortWorkflowDto>();
+  for (const { workflow } of ports) {
+    if (!workflow) continue;
+    const shown = byWorkflow.get(workflow.id);
+    if (!shown || (shown.hasResult && !shown.heldBecause)) {
+      byWorkflow.set(workflow.id, workflow);
+    }
+  }
+  return [...byWorkflow.values()].map((workflow) => (
+    <PortWorkflowNote key={workflow.id} workflow={workflow} />
+  ));
+}
+
 /** Publishing without coming back: asked before a workflow has run. */
 export function PublishOnFirstRun({
   checked,

@@ -21,6 +21,7 @@ Name | Type
 `scheduleTimezone` | string
 `lastRun` | [WorkflowRunDto](WorkflowRunDto.md)
 `publishedAt` | Date
+`builds` | [WorkflowProductDto](WorkflowProductDto.md)
 `updatedAt` | Date
 
 ## Example
@@ -45,6 +46,7 @@ const example = {
   "scheduleTimezone": null,
   "lastRun": null,
   "publishedAt": null,
+  "builds": null,
   "updatedAt": null,
 } satisfies WorkflowDto
 

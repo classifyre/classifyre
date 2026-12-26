@@ -17,12 +17,20 @@ import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
+import type { StorageSourceType } from "@workspace/schemas/storage-sources";
 
 /**
- * On the page of an S3 source: what Classifyre keeps in it, and whether people
+ * On the page of a source Classifyre can write to: what Classifyre keeps in it, and whether people
  * who may query it may keep the results of their workflows there.
  */
-export function SourceStorage({ sourceId }: { sourceId: string }) {
+export function SourceStorage({
+  sourceId,
+  type,
+}: {
+  sourceId: string;
+  type: StorageSourceType;
+}) {
+  const files = type === "S3_COMPATIBLE_STORAGE";
   const { t } = useTranslation();
   const href = useNsPath();
   const canManage = useCan("source.manage");
@@ -70,22 +78,26 @@ export function SourceStorage({ sourceId }: { sourceId: string }) {
     <Card data-testid="source-storage">
       <CardHeader>
         <CardTitle>{t("storage.ofSource")}</CardTitle>
-        <CardDescription>{t("storage.ofSourceHint")}</CardDescription>
+        <CardDescription>
+          {t(
+            files ? "storage.ofSourceHintFiles" : "storage.ofSourceHintTables",
+          )}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {failed && (
-          <p className="text-sm text-destructive">
-            {t("storage.usesFailed")}
-          </p>
+          <p className="text-sm text-destructive">{t("storage.usesFailed")}</p>
         )}
         {storage && !users.length && (
-          <p className="text-sm text-muted-foreground">{t("storage.unused")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(files ? "storage.unusedFiles" : "storage.unusedTables")}
+          </p>
         )}
         {users.length > 0 && (
           <ul className="divide-y">
-            {users.map(({ id, name, bucket, now, to }) => (
+            {users.map(({ id, name, container, now, to }) => (
               <li
-                key={`${id} ${bucket}`}
+                key={`${id} ${container}`}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 first:pt-0"
               >
                 <Link
@@ -99,7 +111,7 @@ export function SourceStorage({ sourceId }: { sourceId: string }) {
                     ? t("storage.usedForResults")
                     : t("storage.usedForUploads")}
                   {" · "}
-                  <span className="font-mono">{bucket}</span>
+                  <span className="font-mono">{container}</span>
                   {!now && ` · ${t("storage.earlierOnly")}`}
                 </span>
               </li>

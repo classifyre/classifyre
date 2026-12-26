@@ -498,6 +498,9 @@ sqlGateway:
       memory: 512Mi
     limits:
       memory: 3Gi
+  catalog:
+    image:
+      tag: "develop"
 
 worker:
   replicaCount: 1
@@ -644,11 +647,7 @@ telemetry:
   enabled: false
   instanceId:
     enabled: false
-sqlGateway:
-  catalog:
-    image:
-      tag: "develop"
-  # Sign-in on the k3d dev stack, as everywhere (it is always on).
+# Sign-in on the k3d dev stack, as everywhere (it is always on).
 # The web app is not deployed in-cluster for local dev (`frontend.enabled:
 # false`), so the browser cannot use the ingress for sign-in: no ingress
 # routes `/iam` without the web service behind it. Instead the browser opens

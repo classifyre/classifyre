@@ -7,7 +7,7 @@
 Name | Type
 ------------ | -------------
 `sourceId` | string
-`bucket` | string
+`container` | string
 
 ## Example
 
@@ -17,7 +17,7 @@ import type { TestStoragePlaceDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "sourceId": null,
-  "bucket": analytics-results,
+  "container": analytics-results,
 } satisfies TestStoragePlaceDto
 
 console.log(example)

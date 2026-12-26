@@ -108,7 +108,7 @@ export function ExternalTableDesigner({
   const [error, setError] = React.useState<string | null>(null);
 
   // Tables built outside Classifyre: scanned ones it can read, never the
-  // ports of other products (that is a chain, built in live SQL) nor what a
+  // ports of other products (that is a chain, built as a live query) nor what a
   // workflow builds (which is a way of its own, tied to the workflow).
   const tables = React.useMemo(
     () =>

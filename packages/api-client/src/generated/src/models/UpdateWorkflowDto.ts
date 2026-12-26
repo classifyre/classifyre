@@ -78,7 +78,7 @@ export interface UpdateWorkflowDto {
      */
     engineSourceId?: string | null;
     /**
-     * The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible.
+     * Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible.
      * @type {string}
      * @memberof UpdateWorkflowDto
      */

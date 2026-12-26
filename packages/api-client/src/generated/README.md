@@ -550,12 +550,12 @@ All URIs are relative to *http://localhost*
 *SourcesApi* | [**sourcesControllerTestConnection**](docs/SourcesApi.md#sourcescontrollertestconnection) | **POST** /sources/{id}/test | Test source connection
 *SourcesApi* | [**sourcesControllerUpdateSource**](docs/SourcesApi.md#sourcescontrollerupdatesource) | **PUT** /sources/{id} | Update a data source
 *SourcesApi* | [**sourcesControllerUpdateStatus**](docs/SourcesApi.md#sourcescontrollerupdatestatusoperation) | **PATCH** /sources/{id}/status | Update runner status
-*StorageApi* | [**storageControllerCancel**](docs/StorageApi.md#storagecontrollercancel) | **POST** /storage/places/{id}/test/cancel | Stop the test of a bucket
-*StorageApi* | [**storageControllerGet**](docs/StorageApi.md#storagecontrollerget) | **GET** /storage/places/{id} | A bucket files are kept in, and its last test
-*StorageApi* | [**storageControllerOfSource**](docs/StorageApi.md#storagecontrollerofsource) | **GET** /sources/{id}/storage | What keeps files in an S3 source
+*StorageApi* | [**storageControllerCancel**](docs/StorageApi.md#storagecontrollercancel) | **POST** /storage/places/{id}/test/cancel | Stop the test of a place
+*StorageApi* | [**storageControllerGet**](docs/StorageApi.md#storagecontrollerget) | **GET** /storage/places/{id} | A place files or results are kept in, and its last test
+*StorageApi* | [**storageControllerOfSource**](docs/StorageApi.md#storagecontrollerofsource) | **GET** /sources/{id}/storage | What keeps files or results in a source
 *StorageApi* | [**storageControllerOptions**](docs/StorageApi.md#storagecontrolleroptions) | **GET** /storage/options | Where the person asking may keep files
-*StorageApi* | [**storageControllerSetWorkflowStorage**](docs/StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in an S3 source, or stop it
-*StorageApi* | [**storageControllerTest**](docs/StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket of an S3 source, writing included
+*StorageApi* | [**storageControllerSetWorkflowStorage**](docs/StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in a source, or stop it
+*StorageApi* | [**storageControllerTest**](docs/StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket, database or catalog of a source, writing included
 *ThreadsApi* | [**caseThreadsControllerAddEntry**](docs/ThreadsApi.md#casethreadscontrolleraddentry) | **POST** /threads/{id}/entries | Add a note, statement revision, or status entry to a thread
 *ThreadsApi* | [**caseThreadsControllerCreate**](docs/ThreadsApi.md#casethreadscontrollercreate) | **POST** /cases/{caseId}/threads | Create a thread (hypothesis or discussion)
 *ThreadsApi* | [**caseThreadsControllerGetEntries**](docs/ThreadsApi.md#casethreadscontrollergetentries) | **GET** /threads/{id}/entries | Paginated thread entry history
@@ -667,6 +667,7 @@ All URIs are relative to *http://localhost*
 - [AssetSeverityCountsRequestDto](docs/AssetSeverityCountsRequestDto.md)
 - [AssetSeverityCountsResponseDto](docs/AssetSeverityCountsResponseDto.md)
 - [AssetSimilarityDto](docs/AssetSimilarityDto.md)
+- [AssetType](docs/AssetType.md)
 - [AssetUsageDto](docs/AssetUsageDto.md)
 - [AssetsOverviewDataProductsDto](docs/AssetsOverviewDataProductsDto.md)
 - [AssetsOverviewDto](docs/AssetsOverviewDto.md)
@@ -1360,6 +1361,7 @@ All URIs are relative to *http://localhost*
 - [WorkflowOutputDto](docs/WorkflowOutputDto.md)
 - [WorkflowOwnerDto](docs/WorkflowOwnerDto.md)
 - [WorkflowPortSpecDto](docs/WorkflowPortSpecDto.md)
+- [WorkflowProductDto](docs/WorkflowProductDto.md)
 - [WorkflowResultTableDto](docs/WorkflowResultTableDto.md)
 - [WorkflowRunDetailDto](docs/WorkflowRunDetailDto.md)
 - [WorkflowRunDto](docs/WorkflowRunDto.md)

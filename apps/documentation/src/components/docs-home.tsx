@@ -128,7 +128,7 @@ const DIRECTORY: Array<{ name: string; blurb: string; href: string }> = [
   {
     name: "Data Products",
     blurb:
-      "Design-first storefront for Live SQL and External Data Products with owner approval, strict-floor masking, versioning, and ODPS/ODCS contracts.",
+      "Design-first storefront for Live query and External Data Products with owner approval, strict-floor masking, versioning, and ODPS/ODCS contracts.",
     href: "/data-products/",
   },
   {

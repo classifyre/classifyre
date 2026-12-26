@@ -43,6 +43,11 @@ model {
       description 'Python that builds governed tables: versions, runs, run tokens, publishing.'
       metadata { code 'apps/api/src/workflows' }
     }
+    resultStorage = component 'Storage for results and uploads' {
+      #sensitive
+      description 'The S3, PostgreSQL and Databricks sources files and results are kept in: who may use one, its test, and the only code that writes to them.'
+      metadata { code 'apps/api/src/storage' }
+    }
     meaning = component 'Glossary and entities' {
       description 'Business terms, their bindings to columns, semantic links, people and things behind values.'
       metadata { code 'apps/api/src/glossary, apps/api/src/semantic, apps/api/src/entities' }
@@ -79,6 +84,10 @@ model {
     workflows -> governance 'Fills the Data Products a run builds'
     workflows -> runs 'Starts the job and the check of its result'
     ai -> workflows 'Writes and tests workflow code'
+    workflows -> resultStorage 'Stores, moves and deletes result tables'
+    edge -> resultStorage 'Stores uploaded files'
+    resultStorage -> runs 'Tests a place with a job'
+    resultStorage -> tenancy 'Reads source settings'
     // These three are the coupling of G-19: they go when result tables have a component of their own.
     dataQuery -> workflows 'Finds result files'
     runs -> workflows 'Finds the files to scan'

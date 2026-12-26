@@ -60,7 +60,7 @@ const COPY: Record<
       },
       {
         marker: "05 · Governed Data Products",
-        title: "Live SQL & external pipeline Data Products",
+        title: "Live query & external pipeline Data Products",
         body: "Propose, claim, and publish Data Products from live cross-source SQL or dbt, Databricks, and Spark tables — with time-bound owner sign-off, unbreakable mask floors, zero-downtime v2 versioning, and Bitol ODPS v1.1 + ODCS v3.2.",
         href: "/data-products/",
         hrefLabel: "Explore Data Products",
@@ -109,8 +109,8 @@ const COPY: Record<
       },
       {
         marker: "05 · Gesteuerte Data Products",
-        title: "Live-SQL- & externe Pipeline-Data-Products",
-        body: "Schlagen Sie Data Products vor, bauen Sie sie per Live-SQL oder binden Sie dbt-, Databricks- und Spark-Tabellen an – mit befristeter Owner-Freigabe, unabschwächbaren Masken, sicherem v2-Versioning und Bitol ODPS v1.1 + ODCS v3.2.",
+        title: "Live-Abfrage- & externe Pipeline-Data-Products",
+        body: "Schlagen Sie Data Products vor, bauen Sie sie per Live-Abfrage oder binden Sie dbt-, Databricks- und Spark-Tabellen an – mit befristeter Owner-Freigabe, unabschwächbaren Masken, sicherem v2-Versioning und Bitol ODPS v1.1 + ODCS v3.2.",
         href: "/de/data-products/",
         hrefLabel: "Data Products entdecken",
       },

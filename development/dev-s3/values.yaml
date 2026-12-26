@@ -4,7 +4,8 @@
 #
 # These keys are throwaway and only reachable inside the k3d cluster. Never use
 # them anywhere else.
-image: chrislusf/seaweedfs:4.59
+# With its registry: OpenShift resolves no short names.
+image: docker.io/chrislusf/seaweedfs:4.59
 accessKeyId: dev-access-key
 secretAccessKey: dev-secret-key-0123456789
 # Made at the start when they are missing.

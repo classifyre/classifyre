@@ -99,6 +99,7 @@ import { ProductCanvas } from "./product-canvas";
 import { ProductVersionsTab } from "./product-versions-tab";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
+import { ProductWorkflows } from "./workflow-port";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 /** The open tab, port and view, kept in the URL so each can be linked to. */
@@ -255,7 +256,11 @@ export function DataProductDetail({ id }: { id: string }) {
             className="shrink-0"
           />
           <div className="min-w-0 space-y-2">
-            <PageTitle record title={product.name} description={product.description} />
+            <PageTitle
+              record
+              title={product.name}
+              description={product.description}
+            />
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
                 products.{product.slug}
@@ -505,6 +510,7 @@ export function DataProductDetail({ id }: { id: string }) {
           ) : (
             <ProductCanvas product={product} onOpenPort={openPort} />
           )}
+          <ProductWorkflows ports={product.outputPorts} />
 
           <div className="grid gap-4 lg:grid-cols-3">
             <PanelCard

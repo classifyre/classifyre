@@ -34,7 +34,7 @@ export interface SourceStorageDto {
      */
     workflowStorage: boolean;
     /**
-     * Why files cannot be kept in it, as it is set up now.
+     * Why nothing can be kept in it, as it is set up now.
      * @type {string}
      * @memberof SourceStorageDto
      */

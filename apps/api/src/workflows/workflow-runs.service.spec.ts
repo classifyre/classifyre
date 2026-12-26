@@ -1,5 +1,6 @@
+import { Readable } from 'stream';
 import { WorkflowPublisher } from './workflow-publisher.service';
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { errorOf, WorkflowRunsService } from './workflow-runs.service';
 import { WorkflowRefused } from './workflow-identity.service';
@@ -135,8 +136,11 @@ function setup(row: ReturnType<typeof run>) {
   };
   const store = {
     canKeep: jest.fn().mockReturnValue(true),
+    takesFiles: jest.fn().mockResolvedValue(true),
+    show: jest.fn().mockResolvedValue(undefined),
+    receive: jest.fn().mockResolvedValue(undefined),
     accept: jest.fn().mockResolvedValue(undefined),
-    uploadTarget: jest.fn().mockResolvedValue({ url: 'https://s3/put' }),
+    outputTarget: jest.fn().mockResolvedValue({ url: 'https://s3/put' }),
     link: jest.fn().mockResolvedValue('https://s3/get'),
     deletePrefix: jest.fn().mockResolvedValue(undefined),
     delete: jest.fn().mockResolvedValue(undefined),
@@ -361,6 +365,16 @@ describe('reads', () => {
     );
   });
 
+  it('reads through the API where results go into a database', async () => {
+    const { service, store, queries, row } = setup(run());
+    store.takesFiles.mockResolvedValue(false);
+    queries.createForWorkflow.mockResolvedValue({ runId: 'q', rules: [] });
+    await service.read(row as never, { input: 'orders' });
+    expect(queries.createForWorkflow.mock.calls[0][0]).not.toHaveProperty(
+      'deliverTo',
+    );
+  });
+
   it('answers with a link to the file, and tells busy from failed', async () => {
     const reads = [{ queryRunId: 'q', rules: [] }];
     const { service, prisma, row } = setup(run({ reads }));
@@ -394,9 +408,12 @@ describe('staging', () => {
   it('takes a declared output of a real run away from where code can write', async () => {
     const { service, store, row } = setup(run());
     await expect(
-      service.outputTarget(row as never, 'totals', { bytes: 24 }),
+      service.outputTarget(row as never, 'totals', {
+        bytes: 24,
+        columns: STAGED.columns,
+      }),
     ).resolves.toEqual({ url: 'https://s3/put' });
-    const [uploadKey] = store.uploadTarget.mock.calls[0];
+    const [uploadKey] = store.outputTarget.mock.calls[0];
     await service.stage(row as never, 'totals', STAGED);
     await service.stage(row as never, 'totals', STAGED);
     const [first, second] = store.accept.mock.calls;
@@ -407,6 +424,22 @@ describe('staging', () => {
     ]);
     // A late file never replaces one that was checked.
     expect(second[1]).not.toBe(first[1]);
+  });
+
+  it('passes the rows of a table on, and tells the author what is wrong', async () => {
+    const { service, store, row } = setup(run());
+    await service.receiveRows(row as never, 'totals', Readable.from(['1\n']));
+    expect(store.receive).toHaveBeenCalledWith(
+      'ns/wf/run/incoming/totals.parquet',
+      expect.any(Readable),
+    );
+    store.receive.mockRejectedValue(new UploadRefused('No such type.'));
+    await expect(
+      service.receiveRows(row as never, 'totals', Readable.from(['1\n'])),
+    ).rejects.toThrow(new BadRequestException('totals: No such type.'));
+    await expect(
+      service.receiveRows(row as never, 'other', Readable.from([])),
+    ).rejects.toThrow();
   });
 
   it('counts for nothing once the run has ended', async () => {
@@ -464,7 +497,7 @@ describe('staging', () => {
       service.outputTarget(row as never, name, { bytes }),
     ).rejects.toThrow();
     expect(store.accept).not.toHaveBeenCalled();
-    expect(store.uploadTarget).not.toHaveBeenCalled();
+    expect(store.outputTarget).not.toHaveBeenCalled();
   });
 });
 

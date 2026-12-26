@@ -25,39 +25,49 @@ import type {
   StoragePlaceDetailDto,
   StoragePlaceDto,
 } from './storage.dto';
+import type { TablePlace } from './result-tables';
+import { StorageProblem } from './storage-errors';
 import {
-  bucketOf,
-  StorageProblem,
+  STORAGE_KINDS,
+  STORAGE_TYPES,
   storageRefusal,
-  StorageService,
-  type UploadTarget,
-} from './storage.service';
+  type StorageArea,
+} from './storage-kinds';
+import { StorageService, type UploadTarget } from './storage.service';
 import { storageUse } from './storage-use';
-
-/** The API has no global ValidationPipe, so names are checked here. */
-const BUCKET_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]{1,254}$/;
 
 const PROBE_TEXT = 'A Classifyre job checks that it can store files here.';
 
 const PLACE = {
   id: true,
   sourceId: true,
-  bucket: true,
-  source: { select: { name: true } },
+  container: true,
+  source: { select: { name: true, type: true } },
 } satisfies Prisma.StoragePlaceSelect;
 
+type Hooks = Parameters<RecordedTest['run']>[0];
+type TestResult = Awaited<ReturnType<RecordedTest['run']>>;
 type PlaceRow = Prisma.StoragePlaceGetPayload<{ select: typeof PLACE }>;
 
-const toPlace = ({ id, sourceId, bucket, source }: PlaceRow) => ({
+const toPlace = ({ id, sourceId, container, source }: PlaceRow) => ({
   id,
   sourceId,
   sourceName: source.name,
-  bucket,
+  sourceType: source.type,
+  container,
 });
 
+interface StorageSource {
+  id: string;
+  name: string;
+  type: AssetType;
+  config: unknown;
+  usable: boolean;
+}
+
 /**
- * Who may keep files where (docs/prd/WF-workflows.md §5a). The keys of an S3
- * source were given to read it, so writing with them is a use of its own:
+ * Who may keep files and results where (docs/prd/WF-workflows.md §5a). The
+ * sign-in of a source was given to read it, so writing with it is a use of its own:
  * people who manage sources may always choose one, everybody else those they
  * may query and where a manager switched it on.
  */
@@ -72,13 +82,17 @@ export class StorageAccessService {
     private readonly audit: AuditTrailService,
   ) {}
 
-  private async sources(): Promise<
-    { id: string; name: string; config: unknown; usable: boolean }[]
-  > {
+  private async sources(): Promise<StorageSource[]> {
     const sources = await this.prisma.source.findMany({
-      where: { type: AssetType.S3_COMPATIBLE_STORAGE },
+      where: { type: { in: STORAGE_TYPES } },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, config: true, workflowStorage: true },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        config: true,
+        workflowStorage: true,
+      },
     });
     if (!sources.length) return [];
     const { capabilities } = await this.catalog.requestPrincipal();
@@ -103,26 +117,37 @@ export class StorageAccessService {
     return {
       localUploads: this.storage.hasLocal('uploads'),
       localWorkflows: this.storage.hasLocal('workflows'),
-      sources: usable.map(({ id, name, config }) => ({
-        id,
-        name,
-        bucket: bucketOf(config),
-        reason: storageRefusal(config),
-      })),
+      sources: usable.map(({ id, name, type, config }) => {
+        const kind = STORAGE_KINDS[type]!;
+        return {
+          id,
+          name,
+          type,
+          containerKind: kind.container,
+          container: kind.suggested(config),
+          keeps: [...kind.areas],
+          reason: kind.refusal(config),
+        };
+      }),
       closed: sources.length - usable.length,
     };
   }
 
-  private async assertSource(sourceId: string): Promise<void> {
+  private async assertSource(sourceId: string): Promise<StorageSource> {
     const source = (await this.sources()).find(({ id }) => id === sourceId);
-    if (!source) throw new NotFoundException('There is no such S3 source.');
-    if (!source.usable) {
-      throw new ForbiddenException(
-        'You cannot keep files in this source. Somebody who manages it can allow it for workflows on its page.',
+    if (!source) {
+      throw new NotFoundException(
+        'There is no such S3, PostgreSQL or Databricks source.',
       );
     }
-    const refusal = storageRefusal(source.config);
+    if (!source.usable) {
+      throw new ForbiddenException(
+        'You cannot keep anything in this source. Somebody who manages it can allow it for workflows on its page.',
+      );
+    }
+    const refusal = storageRefusal(source.type, source.config);
     if (refusal) throw new BadRequestException(refusal);
+    return source;
   }
 
   /** One by id, whoever asks: its name says where somebody's files are. */
@@ -142,15 +167,20 @@ export class StorageAccessService {
       (source) =>
         source.id === place.sourceId &&
         source.usable &&
-        !storageRefusal(source.config),
+        !storageRefusal(source.type, source.config),
     );
   }
 
   /** For a new choice; what was chosen before is asked again on every run. */
-  async assertUsable(id: string): Promise<void> {
+  async assertUsable(id: string, area: StorageArea): Promise<void> {
     const place = await this.find(id);
     if (!place) throw new BadRequestException('There is no such storage.');
-    await this.assertSource(place.sourceId);
+    const { type } = await this.assertSource(place.sourceId);
+    if (!STORAGE_KINDS[type]!.areas.includes(area)) {
+      throw new BadRequestException(
+        'Uploaded files can only be kept in an S3 source.',
+      );
+    }
   }
 
   /**
@@ -164,7 +194,7 @@ export class StorageAccessService {
     const place = await this.find(id);
     if (!place) {
       throw new WorkflowRefused(
-        'The storage for the results is gone. Choose another one under "Keep files in".',
+        'The storage for the results is gone. Choose another one under "Results are kept in".',
       );
     }
     const source = (await this.sources()).find((s) => s.id === place.sourceId);
@@ -174,7 +204,7 @@ export class StorageAccessService {
         `The workflow’s owner may no longer write to ${where}.`,
       );
     }
-    const refusal = storageRefusal(source.config);
+    const refusal = storageRefusal(source.type, source.config);
     if (refusal) throw new WorkflowRefused(`${where}: ${refusal}`);
     try {
       await this.storage.checkPlace('workflows', id);
@@ -195,30 +225,33 @@ export class StorageAccessService {
       fields: [],
       changes: [
         { field: 'workflow', to: workflow.name },
-        { field: 'bucket', to: place.bucket },
+        { field: 'container', to: place.container },
       ],
     });
   }
 
   // -- testing ---------------------------------------------------------------
 
-  /** Tests a bucket of an S3 source, and remembers it to be chosen. */
-  async test(sourceId: string, bucket: string): Promise<StoragePlaceDetailDto> {
-    if (typeof bucket !== 'string' || !BUCKET_NAME.test(bucket)) {
-      throw new BadRequestException(
-        'A bucket name has at least two characters: letters, digits, dots, hyphens and underscores only.',
-      );
+  /** Tests a bucket, database or catalog, and remembers it to be chosen. */
+  async test(
+    sourceId: string,
+    container: string,
+  ): Promise<StoragePlaceDetailDto> {
+    const { type } = await this.assertSource(sourceId);
+    const { name, nameRule } = STORAGE_KINDS[type]!;
+    // The API has no global ValidationPipe, so names are checked here.
+    if (typeof container !== 'string' || !name.test(container)) {
+      throw new BadRequestException(nameRule);
     }
-    await this.assertSource(sourceId);
     const actor = this.actors.current();
     const place = await this.prisma.storagePlace.upsert({
-      where: { sourceId_bucket: { sourceId, bucket } },
-      create: { sourceId, bucket, createdBy: actor.ref ?? null },
+      where: { sourceId_container: { sourceId, container } },
+      create: { sourceId, container, createdBy: actor.ref ?? null },
       update: {},
       select: PLACE,
     });
     this.audit.describe(place.id, {
-      entityName: `${place.source.name} · ${bucket}`,
+      entityName: `${place.source.name} · ${container}`,
     });
     const test = await this.cli.startRecordedTest(
       this.placeTest(place),
@@ -253,12 +286,8 @@ export class StorageAccessService {
     return place;
   }
 
-  /**
-   * The ways files take in a real run: this server writes, reads, moves and
-   * deletes one, and a job lists the bucket and uploads one through a signed
-   * link (`storage_check`, apps/cli/src/main.py).
-   */
-  private placeTest({ id, sourceId, bucket }: PlaceRow): RecordedTest {
+  private placeTest(place: PlaceRow): RecordedTest {
+    const { id, sourceId } = place;
     const key = `place:${id}`;
     return {
       key,
@@ -276,51 +305,92 @@ export class StorageAccessService {
           data: { test: test as unknown as Prisma.InputJsonValue },
         });
       },
-      run: async (hooks) => {
-        const storage = await this.storage.open('workflows', id);
-        await this.storage.check(storage, bucket);
-        hooks.onLog?.('[api] Writing, reading and deleting a file work.');
-        const folder = `check/${randomUUID()}`;
-        const bytes = Buffer.byteLength(PROBE_TEXT);
-        try {
-          const target = await storage.uploadTarget(
-            `${folder}/job`,
-            bytes,
-            3600,
-          );
-          const result = await this.cli.testConnection(sourceId, hooks, {
-            key,
-            change: (recipe) => forBucket(recipe, bucket, target),
-          });
-          if (result.status !== 'SUCCESS') return result;
-          const stat = await storage.store.stat(`${folder}/job`);
-          if (stat?.bytes !== bytes) {
-            return {
-              status: 'FAILURE',
-              message: 'A file that a job stored did not arrive in the bucket.',
-            };
-          }
-          return {
-            status: 'SUCCESS',
-            message: 'Bucket exists. Writing, reading and deleting work.',
-            files: Number(result.object_count ?? 0),
-          };
-        } finally {
-          await storage.store.deletePrefix(folder).catch(() => undefined);
-        }
-      },
+      run: (hooks) =>
+        place.source.type === AssetType.S3_COMPATIBLE_STORAGE
+          ? this.testBucket(place, key, hooks)
+          : this.testTables(place, key, hooks),
     };
   }
 
-  // -- the S3 source's own page ----------------------------------------------
+  /**
+   * The ways files take in a real run: this server writes, reads, moves and
+   * deletes one, and a job lists the bucket and uploads one through a signed
+   * link (`storage_check`, apps/cli/src/main.py).
+   */
+  private async testBucket(
+    { id, sourceId, container }: PlaceRow,
+    key: string,
+    hooks: Hooks,
+  ): Promise<TestResult> {
+    const storage = await this.storage.open('workflows', id);
+    await this.storage.check(storage, container);
+    hooks.onLog?.('[api] Writing, reading and deleting a file work.');
+    const folder = `check/${randomUUID()}`;
+    const bytes = Buffer.byteLength(PROBE_TEXT);
+    try {
+      const target = await storage.uploadTarget(`${folder}/job`, bytes, 3600);
+      const result = await this.cli.testConnection(sourceId, hooks, {
+        key,
+        change: (recipe) => forBucket(recipe, container, target),
+      });
+      if (result.status !== 'SUCCESS') return result;
+      const stat = await storage.store.stat(`${folder}/job`);
+      if (stat?.bytes !== bytes) {
+        return {
+          status: 'FAILURE',
+          message: 'A file that a job stored did not arrive in the bucket.',
+        };
+      }
+      return {
+        status: 'SUCCESS',
+        message: 'Bucket exists. Writing, reading and deleting work.',
+        files: Number(result.object_count ?? 0),
+      };
+    } finally {
+      await storage.store.deletePrefix(folder).catch(() => undefined);
+    }
+  }
+
+  /**
+   * The ways tables take: this server creates, fills, renames and drops one,
+   * and while it is there a job reads it as a query does.
+   */
+  private async testTables(
+    { id, sourceId }: PlaceRow,
+    key: string,
+    hooks: Hooks,
+  ): Promise<TestResult> {
+    const tables = (await this.storage.tables(id))!;
+    let failed: TestResult | null = null;
+    await tables.check(async (table: TablePlace) => {
+      hooks.onLog?.('[api] Writing a table works.');
+      const result = await this.cli.testConnection(sourceId, hooks, {
+        key,
+        change: (recipe) => ({
+          ...recipe,
+          // Reads that one table only, whatever the source scans.
+          storage_check: { table },
+        }),
+      });
+      if (result.status !== 'SUCCESS') failed = result;
+    });
+    return (
+      failed ?? {
+        status: 'SUCCESS',
+        message: 'Writing, reading and deleting a table work.',
+      }
+    );
+  }
+
+  // -- the source's own page --------------------------------------------------
 
   async ofSource(sourceId: string): Promise<SourceStorageDto> {
     const source = await this.prisma.source.findUnique({
       where: { id: sourceId },
       select: { type: true, config: true, workflowStorage: true },
     });
-    if (source?.type !== AssetType.S3_COMPATIBLE_STORAGE) {
-      throw new NotFoundException('There is no such S3 source.');
+    if (!source || !STORAGE_KINDS[source.type]) {
+      throw new NotFoundException('Nothing can be kept in this source.');
     }
     const [use, { capabilities }] = await Promise.all([
       storageUse(this.prisma, sourceId),
@@ -328,7 +398,7 @@ export class StorageAccessService {
     ]);
     return {
       workflowStorage: source.workflowStorage,
-      reason: storageRefusal(source.config),
+      reason: storageRefusal(source.type, source.config),
       workflows: capabilities.has('workflow.view') ? use.workflows : [],
       sources: use.sources,
     };
@@ -342,8 +412,8 @@ export class StorageAccessService {
       where: { id: sourceId },
       select: { name: true, type: true, workflowStorage: true },
     });
-    if (before?.type !== AssetType.S3_COMPATIBLE_STORAGE) {
-      throw new NotFoundException('There is no such S3 source.');
+    if (!before || !STORAGE_KINDS[before.type]) {
+      throw new NotFoundException('Nothing can be kept in this source.');
     }
     await this.prisma.source.update({
       where: { id: sourceId },

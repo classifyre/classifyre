@@ -215,6 +215,7 @@ default EMBEDDING_INTRA_OP_THREADS    "$(( CPUS > 2 ? 2 : 1 ))"
 default PRISMA_MAX_RESIDENT           "4"
 default PRISMA_POOL_MAX               "8"
 default PRISMA_INTERACTIVE_POOL_MAX   "4"
+default JOB_QUEUE_POOL_MAX            "5"
 
 # ── /dev/shm ──────────────────────────────────────────────────────────────────
 # Postgres puts parallel query workers' exchange buffers here. Docker's 64 MB

@@ -12,31 +12,45 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group";
+import { AddEngine } from "@/components/engines/add-engine";
+import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 
-/** The Spark sources the person may run workflows on; null while unknown. */
-export function useWorkflowEngines(enabled = true): WorkflowEngineDto[] | null {
+/**
+ * The engines the person may run workflows on; null while unknown. `reload`
+ * after one was added: it resolves once the list has it.
+ */
+export function useWorkflowEngines(enabled = true): {
+  engines: WorkflowEngineDto[] | null;
+  reload: () => Promise<void>;
+} {
   const [engines, setEngines] = React.useState<WorkflowEngineDto[] | null>(
     null,
   );
+  const alive = React.useRef(true);
   React.useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    api.workflows
-      .workflowsControllerListEngines()
-      .then((next) => alive && setEngines(next))
-      // Classifyre itself is always there to run on.
-      .catch(() => alive && setEngines([]));
+    alive.current = true;
     return () => {
-      alive = false;
+      alive.current = false;
     };
-  }, [enabled]);
-  return engines;
+  }, []);
+  const reload = React.useCallback(async () => {
+    // Classifyre itself is always there to run on.
+    const next = await api.workflows
+      .workflowsControllerListEngines()
+      .catch(() => []);
+    if (alive.current) setEngines(next);
+  }, []);
+  React.useEffect(() => {
+    if (enabled) void reload();
+  }, [enabled, reload]);
+  return { engines, reload };
 }
 
 /**
- * Where a workflow's heavy work runs: here, or on a Spark source. Without one
- * there is nothing to choose, and nothing is shown.
+ * Where a workflow's heavy work runs: here, or on a Spark engine. Without one
+ * there is nothing to choose, and nothing is shown to somebody who cannot add
+ * one either.
  */
 export function RunsOn({
   value,
@@ -45,6 +59,7 @@ export function RunsOn({
   onlySpark = false,
   disabled,
   onChange,
+  onEngineAdded,
 }: {
   value: string | null;
   /** What the chosen source is called, for whoever may not use it. */
@@ -54,11 +69,15 @@ export function RunsOn({
   onlySpark?: boolean;
   disabled: boolean;
   onChange: (engineSourceId: string | null) => void;
+  /** Loads `engines` again; without it none can be added here. */
+  onEngineAdded?: () => Promise<void>;
 }) {
   const { t } = useTranslation();
+  const canAdd =
+    useCan("source.manage") && !disabled && onEngineAdded !== undefined;
   const known = engines ?? [];
   const foreign = value !== null && !known.some(({ id }) => id === value);
-  if (!known.length && !foreign) return null;
+  if (!known.length && !foreign && !(canAdd && engines)) return null;
   const options = [
     ...(onlySpark
       ? []
@@ -115,6 +134,14 @@ export function RunsOn({
             </label>
           ))}
         </RadioGroup>
+        {canAdd && (
+          <AddEngine
+            onAdded={async (id) => {
+              await onEngineAdded();
+              onChange(id);
+            }}
+          />
+        )}
         {value && (
           <p className="text-xs text-muted-foreground">
             {t("workflows.runsOn.code")}{" "}

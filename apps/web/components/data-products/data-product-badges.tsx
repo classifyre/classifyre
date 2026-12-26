@@ -185,7 +185,7 @@ export function OutputPortTypeBadge({
   );
 }
 
-/** Only for a product that shares tables: live SQL is what one expects. */
+/** Only for a product that shares tables: live query is what one expects. */
 export function DataProductBuildKindBadge({
   buildKind,
 }: {

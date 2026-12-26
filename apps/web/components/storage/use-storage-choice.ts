@@ -5,6 +5,7 @@ import {
   api,
   type StorageOptionsDto,
   type StoragePlaceDto,
+  type StorageSourceDto,
 } from "@workspace/api-client";
 import { toast } from "sonner";
 import {
@@ -17,9 +18,9 @@ import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 /** "This server": the folder of the all-in-one image. */
 export const THIS_SERVER = "this-server";
 
-type Bucket = { sourceId: string; bucket: string };
+type Place = Pick<StoragePlaceDto, "sourceId" | "container">;
 
-const BUCKET: ConnectionTestTarget<Bucket> = {
+const PLACE: ConnectionTestTarget<Place> = {
   start: async (testStoragePlaceDto) => {
     const place = await api.storage.storageControllerTest({
       testStoragePlaceDto,
@@ -31,12 +32,22 @@ const BUCKET: ConnectionTestTarget<Bucket> = {
   cancel: (id) => api.storage.storageControllerCancel({ id }),
 };
 
+/** For a place whose source the person may not use: it is not in the options. */
+const CONTAINER_OF: Partial<
+  Record<StoragePlaceDto["sourceType"], StorageSourceDto["containerKind"]>
+> = {
+  S3_COMPATIBLE_STORAGE: "bucket",
+  POSTGRESQL: "database",
+  DATABRICKS: "catalog",
+};
+
 export type StorageChoice = ReturnType<typeof useStorageChoice>;
 
 /**
- * Where files are kept: an S3 source and a bucket of it, tested by writing to
- * it. The same for results of workflows and for uploaded files. What counts is
- * a tested bucket: until then the choice before stays in force.
+ * Where something is kept: a source and what it is divided into, a bucket, a
+ * database or a catalog, tested by writing to it. The same for the results of
+ * workflows and for uploaded files, which only S3 takes. What counts is a
+ * tested place: until then the choice before stays in force.
  */
 export function useStorageChoice({
   area,
@@ -48,16 +59,16 @@ export function useStorageChoice({
   /** In force now. null: this server, or none; undefined: not known yet. */
   value: StoragePlaceDto | null | undefined;
   enabled?: boolean;
-  /** A bucket was tested, or this server chosen (null). A throw undoes it. */
+  /** A place was tested, or this server chosen (null). A throw undoes it. */
   onChange: (place: StoragePlaceDto | null) => void | Promise<void>;
 }) {
   const { t } = useTranslation();
   const [options, setOptions] = React.useState<StorageOptionsDto | null>(null);
   const [failed, setFailed] = React.useState(false);
-  const [picked, setPicked] = React.useState<Partial<Bucket>>({});
-  /** How many files the last test found, by place. */
-  const [files, setFiles] = React.useState<{ id: string; count: number }>();
-  const test = useConnectionTest(BUCKET);
+  const [picked, setPicked] = React.useState<Partial<Place>>({});
+  /** The place tested last, and the files a bucket held then. */
+  const [passed, setPassed] = React.useState<{ id: string; files?: number }>();
+  const test = useConnectionTest(PLACE);
 
   const load = React.useCallback(() => {
     api.storage
@@ -71,7 +82,7 @@ export function useStorageChoice({
   React.useEffect(() => {
     if (!enabled) return;
     load();
-    // Back from adding an S3 source in the other tab.
+    // Back from adding a source in the other tab.
     window.addEventListener("focus", load);
     return () => window.removeEventListener("focus", load);
   }, [enabled, load]);
@@ -79,16 +90,18 @@ export function useStorageChoice({
   const local = Boolean(
     area === "uploads" ? options?.localUploads : options?.localWorkflows,
   );
-  const sources = options?.sources ?? [];
+  const sources = (options?.sources ?? []).filter(({ keeps }) =>
+    keeps.includes(area),
+  );
   const fits = sources.filter(({ reason }) => !reason);
   const sourceId =
     picked.sourceId ??
     value?.sourceId ??
     (local ? THIS_SERVER : fits.length === 1 ? fits[0]!.id : "");
   const own = sources.find(({ id }) => id === sourceId);
-  const bucket = (
-    picked.bucket ??
-    (value?.sourceId === sourceId ? value.bucket : own?.bucket) ??
+  const container = (
+    picked.container ??
+    (value?.sourceId === sourceId ? value.container : own?.container) ??
     ""
   ).trim();
 
@@ -98,7 +111,7 @@ export function useStorageChoice({
     ? undefined
     : here
       ? null
-      : value?.sourceId === sourceId && value.bucket === bucket
+      : value?.sourceId === sourceId && value.container === container
         ? value.id
         : undefined;
 
@@ -107,53 +120,64 @@ export function useStorageChoice({
       await onChange(place);
       return true;
     } catch (error) {
-      toast.error(
-        await extractApiErrorMessage(error, t("storage.saveFailed")),
-      );
+      toast.error(await extractApiErrorMessage(error, t("storage.saveFailed")));
       return false;
     }
   };
 
   const run = async (): Promise<StoragePlaceDto | undefined> => {
-    if (!own || own.reason || !bucket) return undefined;
+    if (!own || own.reason || !container) return undefined;
     const done = await test.runTest(
-      () => Promise.resolve({ sourceId, bucket }),
+      () => Promise.resolve({ sourceId, container }),
       { closeOnSuccess: true },
     );
     if (!done) return undefined;
-    const place = { id: done.id, sourceId, sourceName: own.name, bucket };
+    const place: StoragePlaceDto = {
+      id: done.id,
+      sourceId,
+      sourceName: own.name,
+      sourceType: own.type,
+      container,
+    };
     if (!(await change(place))) return undefined;
     setPicked({});
-    const count = (done.test.result as { files?: number } | null)?.files;
-    setFiles({ id: done.id, count: count ?? 0 });
+    const { files } = (done.test.result ?? {}) as { files?: number };
+    setPassed({ id: done.id, files });
     return place;
   };
 
   return {
+    area,
     options,
     failed,
     ready,
     local,
     sources,
     sourceId,
-    bucket: picked.bucket ?? bucket,
+    container: picked.container ?? container,
+    containerKind:
+      own?.containerKind ??
+      (value && value.sourceId === sourceId
+        ? CONTAINER_OF[value.sourceType]
+        : undefined) ??
+      "bucket",
     /** In force, but closed to the person who looks at it. */
     foreign: value && value.sourceId === sourceId && !own ? value : null,
     source: own,
     here,
-    /** The tested bucket; null: this server; undefined: none usable yet. */
+    /** The tested place; null: this server; undefined: none usable yet. */
     placeId,
-    files: placeId && files?.id === placeId ? files.count : null,
+    passed: placeId && passed?.id === placeId ? passed : null,
     /** Files can be taken, after a test if need be. */
     possible:
       placeId !== undefined ||
-      Boolean(ready && own && !own.reason && bucket),
+      Boolean(ready && own && !own.reason && container),
     test,
     setSource: (next: string) => {
       setPicked({ sourceId: next });
       if (next === THIS_SERVER && value) void change(null);
     },
-    setBucket: (next: string) => setPicked({ sourceId, bucket: next }),
+    setContainer: (next: string) => setPicked({ sourceId, container: next }),
     runTest: () => void run(),
     /** The place to use, tested now if need be; undefined when that failed. */
     ensure: async (): Promise<StoragePlaceDto | null | undefined> =>

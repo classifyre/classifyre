@@ -30,12 +30,14 @@ export function SourceFilesHarness({
 /** The picker by itself, showing what it handed on. */
 export function StoragePickerHarness({
   value = null,
+  area = "workflows",
 }: {
   value?: StoragePlaceDto | null;
+  area?: "uploads" | "workflows";
 }) {
   const [place, setPlace] = React.useState(value);
   const storage = useStorageChoice({
-    area: "workflows",
+    area,
     value: place,
     onChange: setPlace,
   });

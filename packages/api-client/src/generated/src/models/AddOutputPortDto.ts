@@ -79,11 +79,17 @@ export interface AddOutputPortDto {
      */
     external?: ExternalPortSpecDto;
     /**
-     * For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.
+     * For a Data Product built by workflows, any number of them; but a workflow builds one Data Product only. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.
      * @type {WorkflowPortSpecDto}
      * @memberof AddOutputPortDto
      */
     workflow?: WorkflowPortSpecDto;
+    /**
+     * False keeps the port a draft, also when it could be published now: for several ports that `publish-version` publishes together.
+     * @type {boolean}
+     * @memberof AddOutputPortDto
+     */
+    publish?: boolean;
     /**
      * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
@@ -158,6 +164,7 @@ export function AddOutputPortDtoFromJSONTyped(json: any, ignoreDiscriminator: bo
         'portType': json['portType'] == null ? undefined : json['portType'],
         'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
         'workflow': json['workflow'] == null ? undefined : WorkflowPortSpecDtoFromJSON(json['workflow']),
+        'publish': json['publish'] == null ? undefined : json['publish'],
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
         'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
@@ -184,6 +191,7 @@ export function AddOutputPortDtoToJSONTyped(value?: AddOutputPortDto | null, ign
         'portType': value['portType'],
         'external': ExternalPortSpecDtoToJSON(value['external']),
         'workflow': WorkflowPortSpecDtoToJSON(value['workflow']),
+        'publish': value['publish'],
         'sqlDefinition': value['sqlDefinition'],
         'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],

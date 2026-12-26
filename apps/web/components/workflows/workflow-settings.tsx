@@ -45,12 +45,14 @@ export function WorkflowSettings({
   workflow,
   draft,
   engines,
+  onEngineAdded,
   disabled,
   onChange,
 }: {
   workflow: WorkflowDetailDto;
   draft: WorkflowDraft;
   engines: WorkflowEngineDto[] | null;
+  onEngineAdded: () => Promise<void>;
   disabled: boolean;
   onChange: (change: Partial<WorkflowDraft>) => void;
 }) {
@@ -102,6 +104,7 @@ export function WorkflowSettings({
         engines={engines}
         disabled={disabled}
         onChange={(engineSourceId) => onChange({ engineSourceId })}
+        onEngineAdded={onEngineAdded}
       />
 
       {!disabled && <WorkflowStorage storage={storage} disabled={disabled} />}

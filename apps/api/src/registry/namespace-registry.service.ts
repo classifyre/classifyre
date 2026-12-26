@@ -1114,7 +1114,7 @@ export class NamespaceRegistryService implements OnModuleInit, OnModuleDestroy {
   async storagePlacesOf(schemaName: string): Promise<StoredPlace[]> {
     return this.rowsOfWorkspace<StoredPlace>(
       schemaName,
-      `SELECT p.id, p.bucket, s.config
+      `SELECT p.id, p.container, s.type::text AS type, s.config
          FROM "${schemaName}"."storage_places" p
          JOIN "${schemaName}"."sources" s ON s.id = p.source_id`,
     );

@@ -704,7 +704,7 @@ test.describe.serial("smoke with sign-in", () => {
       const test = async (name: string) => {
         const { id } = await api.ok<Place>("POST", `/${SLUG}/storage/places`, {
           sourceId: source.id,
-          bucket: name,
+          container: name,
         });
         const state = async () =>
           (await api.ok<Place>("GET", `/${SLUG}/storage/places/${id}`)).test;
@@ -778,6 +778,20 @@ test.describe.serial("smoke with sign-in", () => {
       .sqlName;
   };
 
+  /** What every Data Product needs: a domain, made once, and a group that owns it. */
+  const productBasics = async (api: Api) => {
+    const { domains, groups } = await api.ok<{
+      domains: Array<{ id: string }>;
+      groups: Array<{ id: string }>;
+    }>("GET", `/${SLUG}/data-products/options`);
+    const domain =
+      domains[0] ??
+      (await api.ok<{ id: string }>("POST", `/${SLUG}/data-products/domains`, {
+        name: "Smoke",
+      }));
+    return { domainIds: [domain.id], owningGroupId: groups[0]!.id };
+  };
+
   test("a workflow builds a table that is checked and then queried", async () => {
     const { page, api } = admin;
     await page.goto(`/${SLUG}/workflows/new`);
@@ -827,15 +841,6 @@ test.describe.serial("smoke with sign-in", () => {
 
     // A Data Product shares what a workflow builds: linked before there is a
     // table, filled and published by the run.
-    const options = await api.ok<{
-      domains: Array<{ id: string }>;
-      groups: Array<{ id: string }>;
-    }>("GET", `/${SLUG}/data-products/options`);
-    const domain =
-      options.domains[0] ??
-      (await api.ok<{ id: string }>("POST", `/${SLUG}/data-products/domains`, {
-        name: "Smoke",
-      }));
     const next = await api.ok<Workflow>("GET", `/${SLUG}/workflows/${id}`);
     await api.ok("PATCH", `/${SLUG}/workflows/${id}`, {
       revision: next.revision,
@@ -857,11 +862,10 @@ test.describe.serial("smoke with sign-in", () => {
       "POST",
       `/${SLUG}/data-products`,
       {
+        ...(await productBasics(api)),
         name: `Totals ${RUN}`,
         slug,
         description: "Orders, counted by a workflow.",
-        domainIds: [domain.id],
-        owningGroupId: options.groups[0]!.id,
         buildKind: "workflow",
         initialPort: {
           portName: "main",
@@ -886,6 +890,167 @@ test.describe.serial("smoke with sign-in", () => {
     expect(
       await csv(`SELECT orders FROM ${await resultTable(`${slug}.main`)}`),
     ).toEqual(["orders", "6"]);
+  });
+
+  test("workflows keep tables in a database, and one Data Product shares several", async () => {
+    test.skip(
+      !process.env.SMOKE_LINEAGE_PG_HOST,
+      "needs the dev stack's sales database (SMOKE_LINEAGE_PG_HOST, set by the seed)",
+    );
+    const { page, api } = admin;
+    const orders = await ordersTable(api);
+    // The database scanned above, now also a place to write to.
+    const { sources } = await api.ok<{
+      sources: Array<{ id: string; name: string; containerKind: string }>;
+    }>("GET", `/${SLUG}/storage/options`);
+    const sales = sources.find(({ name }) => name === `Sales ${RUN}`)!;
+    expect(sales.containerKind).toBe("database");
+
+    // 1. Chosen, tested and used while the workflow is made.
+    await page.goto(`/${SLUG}/workflows/new`);
+    await page.locator("#workflow-name").fill(`By region ${RUN}`);
+    await page.getByTestId("workflow-add-output").click();
+    await page.getByTestId("workflow-output-name").fill("pg_regions");
+    await page.getByTestId("storage-source").click();
+    await page.getByRole("option", { name: `Sales ${RUN}` }).click();
+    await expect(page.getByTestId("storage-container")).toHaveValue(
+      "warehouse",
+    );
+    await page.getByTestId("storage-test").click();
+    await expect(page.getByTestId("workflow-create")).toBeEnabled({
+      timeout: 6 * 60_000,
+    });
+    await page.getByTestId("workflow-create").click();
+    await expect(page.getByTestId("workflow-page")).toBeVisible({
+      timeout: 60_000,
+    });
+    const first = /\/workflows\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    type Stored = Workflow & {
+      storage: { id: string; sourceId: string; container: string };
+      builds: { id: string } | null;
+    };
+    const made = await api.ok<Stored>("GET", `/${SLUG}/workflows/${first}`);
+    expect(made.storage).toMatchObject({
+      sourceId: sales.id,
+      container: "warehouse",
+    });
+    const write = (output: string, sql: string) => ({
+      inputs: [{ name: "orders", assetId: orders.assetId }],
+      outputs: [{ name: output }],
+      cells: [
+        {
+          id: "main",
+          type: "code",
+          source: `ctx.write("${output}", ctx.sql("${sql}"))`,
+        },
+      ],
+    });
+    await api.ok("PATCH", `/${SLUG}/workflows/${first}`, {
+      revision: made.revision,
+      ...write(
+        "pg_regions",
+        "SELECT region, count(*) AS orders FROM orders GROUP BY region",
+      ),
+    });
+
+    // 2. A second one that keeps its table in the same place.
+    const other = await api.ok<Workflow>("POST", `/${SLUG}/workflows`, {
+      name: `In total ${RUN}`,
+    });
+    const second = other.id;
+    await api.ok("PATCH", `/${SLUG}/workflows/${second}`, {
+      revision: other.revision,
+      storagePlaceId: made.storage.id,
+      ...write("pg_total", "SELECT count(*) AS orders FROM orders"),
+    });
+
+    // 3. One has run, the other not yet: from the workflow to the product.
+    const run = await runWorkflow(api, first, "RUN");
+    expect(run.status, JSON.stringify(run.error)).toBe("SUCCESS");
+    const regions = `SELECT region, orders FROM ${await resultTable("pg_regions")} ORDER BY region`;
+    const rows = await csv(regions);
+    expect(rows).toHaveLength(4);
+    // Built again: replaced, not added to.
+    expect((await runWorkflow(api, first, "RUN")).status).toBe("SUCCESS");
+    expect(await csv(regions)).toEqual(rows);
+
+    const basics = await productBasics(api);
+    await page.goto(`/${SLUG}/workflows/${first}`);
+    await page.getByTestId("workflow-make-product").click();
+    await page.getByTestId("workflow-new-product").click();
+    await expect(page.getByTestId(`dp-workflow-${first}`)).toBeChecked({
+      timeout: 60_000,
+    });
+    await page.getByTestId(`dp-workflow-${second}`).click();
+    await expect(
+      page
+        .getByTestId("dp-workflow-designer")
+        .getByTestId("dp-workflow-ports")
+        .getByRole("listitem"),
+    ).toHaveCount(2);
+    const name = `Shop figures ${RUN}`;
+    await page.getByTestId("dp-name").fill(name);
+    await page.getByTestId("dp-domain").click();
+    await page.getByRole("option").first().click();
+    await page.keyboard.press("Escape");
+    await page.getByTestId("dp-submit").click();
+    await page.waitForURL(/\/data-products\/[0-9a-f-]{36}/, {
+      timeout: 60_000,
+    });
+    const product = /\/data-products\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    type Ports = {
+      slug: string;
+      outputPorts: Array<{ portName: string }>;
+    };
+    const { slug, outputPorts } = await api.ok<Ports>(
+      "GET",
+      `/${SLUG}/data-products/${product}`,
+    );
+    expect(outputPorts.map(({ portName }) => portName).sort()).toEqual([
+      "pg_regions",
+      "pg_total",
+    ]);
+    expect(
+      await csv(
+        `SELECT region, orders FROM ${await resultTable(`${slug}.pg_regions`)} ORDER BY region`,
+      ),
+    ).toEqual(rows);
+
+    // 4. Taken: another product cannot have it, and the list says who does.
+    const another = await api.call("POST", `/${SLUG}/data-products`, {
+      ...basics,
+      name: `Second ${RUN}`,
+      buildKind: "workflow",
+      initialPort: {
+        portName: "main",
+        publish: false,
+        workflow: { workflowId: second, output: "pg_total" },
+      },
+    });
+    expect(another.status, JSON.stringify(another.body)).toBe(409);
+    await page.goto(`/${SLUG}/data-products/new?kind=workflow`);
+    await page.getByTestId("dp-workflow-existing").click();
+    await expect(page.getByTestId(`dp-workflow-${second}`)).toBeDisabled();
+    await expect(page.getByTestId(`dp-workflow-${second}-taken`)).toContainText(
+      name,
+    );
+
+    // 5. The other's first run fills its port and publishes it.
+    const later = await runWorkflow(api, second, "RUN");
+    expect(later.status, JSON.stringify(later.error)).toBe("SUCCESS");
+    expect(
+      await csv(`SELECT orders FROM ${await resultTable(`${slug}.pg_total`)}`),
+    ).toEqual(["orders", "6"]);
+
+    // 6. In use, so the database stays; its page names what it keeps.
+    expect(
+      (await api.call("DELETE", `/${SLUG}/sources/${sales.id}`)).status,
+    ).toBe(409);
+    await page.goto(`/${SLUG}/sources/${sales.id}`);
+    await expect(page.getByTestId("source-storage")).toContainText(
+      `By region ${RUN}`,
+      { timeout: 60_000 },
+    );
   });
 
   test("the source catalogue says what can be queried", async () => {
@@ -1067,6 +1232,7 @@ test.describe.serial("smoke with sign-in", () => {
     // came from.
     await page.goto(`/${SLUG}/sources/${spark.id}`);
     await page.getByTestId("engine-workflow-results").first().click();
+    await page.waitForURL((url) => !url.pathname.includes(spark.id));
     await expect(page.getByText("smoke_on_spark").first()).toBeVisible({
       timeout: 60_000,
     });

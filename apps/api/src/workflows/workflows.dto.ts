@@ -177,6 +177,18 @@ export class WorkflowRunDetailDto extends WorkflowRunDto {
   result: Record<string, unknown> | null;
 }
 
+export class WorkflowProductDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null for people who may not see Data Products.',
+  })
+  name: string | null;
+}
+
 export class WorkflowDto {
   @ApiProperty()
   id: string;
@@ -210,7 +222,7 @@ export class WorkflowDto {
     type: String,
     nullable: true,
     description:
-      'The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.',
+      'Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet.',
   })
   storagePlaceId: string | null;
 
@@ -233,6 +245,14 @@ export class WorkflowDto {
 
   @ApiPropertyOptional({ type: Date, nullable: true })
   publishedAt: Date | null;
+
+  @ApiProperty({
+    type: WorkflowProductDto,
+    nullable: true,
+    description:
+      'The Data Product it builds. No other can share its outputs while that one is in use.',
+  })
+  builds: WorkflowProductDto | null;
 
   @ApiProperty()
   updatedAt: Date;
@@ -513,7 +533,7 @@ export class WorkflowSnapshotDto {
     type: String,
     nullable: true,
     description:
-      'The bucket its results went to; missing or null: this server, or none.',
+      'Where its results went; missing or null: this server, or none.',
   })
   storagePlaceId?: string | null;
 
@@ -645,7 +665,7 @@ export class WorkflowDraftDto {
     type: String,
     nullable: true,
     description:
-      'The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible.',
+      'Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible.',
   })
   @IsOptional()
   @IsString()

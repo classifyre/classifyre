@@ -68,9 +68,9 @@ Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schem
 
 Whatever keeps files (results of a workflow, uploaded files) asks for storage the same way: `storage/storage-picker.tsx` with its state in `use-storage-choice.ts`.
 
-- Storage is an S3 source and a bucket, not a setting of the installation. "This server" is offered where it exists (all-in-one image).
+- Storage is a source and a part of it, not a setting of the installation: a bucket (S3), a database (PostgreSQL) or a catalog (Databricks). Uploaded files take S3 only. "This server" is offered where it exists (all-in-one image).
 - Ask only when something will be kept: once a workflow has an output, beside uploaded files. Never for what stores nothing.
-- A bucket counts once it was tested, writing included. The main button of the form runs the test if nobody did.
+- A place counts once it was tested, writing included. The main button of the form runs the test if nobody did.
 - No S3 source yet: say why one is needed and open "Add an S3 source" in a new tab, so that nothing typed is lost.
 
 ## Actions and buttons

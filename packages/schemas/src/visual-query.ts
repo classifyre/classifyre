@@ -302,7 +302,7 @@ export interface GenerateVisualQuerySqlResult {
 const PLAIN_IDENT = /^[a-z_][a-z0-9_]*$/;
 const THREE_PART_TABLE =
   /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/;
-const NUMERIC_LITERAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const NUMERIC_LITERAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Common SQL/DuckDB reserved words that must be double-quoted as column or alias identifiers. */
 const SQL_RESERVED_WORDS = new Set([

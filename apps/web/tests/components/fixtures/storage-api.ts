@@ -1,6 +1,27 @@
-import type { StorageOptionsDto } from "@workspace/api-client";
+import type {
+  StorageOptionsDto,
+  StorageSourceDto,
+} from "@workspace/api-client";
 
-const LAKE = { id: "s3-1", name: "Lake", bucket: "raw", reason: null };
+export const LAKE: StorageSourceDto = {
+  id: "s3-1",
+  name: "Lake",
+  type: "S3_COMPATIBLE_STORAGE",
+  containerKind: "bucket",
+  container: "raw",
+  keeps: ["uploads", "workflows"],
+  reason: null,
+};
+
+export const SHOP: StorageSourceDto = {
+  id: "pg-1",
+  name: "Shop database",
+  type: "POSTGRESQL",
+  containerKind: "database",
+  container: "shop",
+  keeps: ["workflows"],
+  reason: null,
+};
 
 type Page = {
   route: (
@@ -42,7 +63,7 @@ export async function mockStorage(
     },
   };
   const calls: { what: string; body: unknown }[] = [];
-  let asked = { sourceId: "s3-1", bucket: "raw" };
+  let asked = { sourceId: "s3-1", container: "raw" };
   await page.route(/\/api\//, (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -63,7 +84,11 @@ export async function mockStorage(
       calls.push({ what, body });
       return body;
     };
-    const place = () => ({ id: "p-1", sourceName: "Lake", ...asked });
+    const place = () => {
+      const { name: sourceName, type: sourceType } =
+        answer.options.sources.find(({ id }) => id === asked.sourceId) ?? LAKE;
+      return { id: "p-1", sourceName, sourceType, ...asked };
+    };
     if (pathname.endsWith("/me")) {
       return json({ actor: { id: "user:ct", kind: "person" }, capabilities });
     }
@@ -76,7 +101,11 @@ export async function mockStorage(
       return json({
         ...place(),
         test: works
-          ? { status: "SUCCESS", logs: [], result: { files: 12 } }
+          ? {
+              status: "SUCCESS",
+              logs: [],
+              result: place().sourceType === LAKE.type ? { files: 12 } : {},
+            }
           : { status: "FAILURE", logs: [], message: "No bucket called raw" },
       });
     if (pathname.endsWith("/sources/src-1")) {
@@ -113,6 +142,8 @@ const WORKFLOW = {
   secretNames: [],
   results: [],
   dataProducts: [],
+  builds: null,
+  engineSourceId: null,
   scheduleEnabled: false,
 };
 

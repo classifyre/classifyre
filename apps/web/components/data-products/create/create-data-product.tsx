@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import type { AddOutputPortDto } from "@workspace/api-client";
 import {
   EMPTY_VISUAL_QUERY_SPEC,
   VisualQuerySpecSchema,
@@ -44,9 +45,11 @@ import {
   createDataProduct,
   fetchWorkspaceGroups,
   productSqlName,
+  publishDataProductVersion,
   publishOutputPort,
   saveOutputPortDraft,
   sqlWord,
+  useDataProduct,
   useDataProductInputOptions,
   useDataProductOptions,
   type DataProductDto,
@@ -56,6 +59,7 @@ import {
 } from "@/lib/data-products";
 import { fetchCatalog, type QueryCatalog } from "@/lib/data-query";
 import { useNsPath } from "@/lib/ns-path";
+import { portNamesOf } from "@/lib/workflow-ports";
 import { OutputPortInputsList } from "../output-port-cards";
 import { OutputPreview, useOutputPreview } from "../output-preview";
 import {
@@ -97,6 +101,7 @@ import {
 import {
   useWorkflowPort,
   WorkflowPortDesigner,
+  WorkflowPorts,
 } from "./workflow-port-designer";
 
 /** Radix selects cannot hold an empty value. */
@@ -109,7 +114,7 @@ type Intent = "draft" | "publish";
  * to one (`?product=`, opened from the product's own page), with the same
  * stepper as a new source. A new product first asks how it is built
  * (`?kind=`, kept so a reload stays past the question); Query data opens it
- * with its SQL or canvas (`?from=`), which is live SQL. Someone without a
+ * with its SQL or canvas (`?from=`), which is a live query. Someone without a
  * publishing team proposes the product instead.
  */
 export function CreateDataProduct({
@@ -133,7 +138,7 @@ export function CreateDataProduct({
 
   const addingPort = Boolean(givenProductId);
   const { searchParams, setParams } = useUrlParams();
-  // Asked first for a new product, unless Query data already said: live SQL.
+  // Asked first for a new product, unless Query data already said: live query.
   const [buildKindChoice, setBuildKindChoice] =
     React.useState<BuildChoice | null>(() => {
       if (start) return "live_sql";
@@ -207,7 +212,7 @@ export function CreateDataProduct({
   const isWorkflow = buildKind === "workflow";
   const mayBuildWorkflows = useCan("workflow.manage");
   const maySeeWorkflows = useCan("workflow.view");
-  const engines = useWorkflowEngines(
+  const { engines, reload: reloadEngines } = useWorkflowEngines(
     mayBuildWorkflows && !addingPort && buildKindChoice === null,
   );
   // `?workflow=&output=`: an output shared from its workflow's page.
@@ -221,11 +226,22 @@ export function CreateDataProduct({
     enabled: isWorkflow,
     mayBuild: mayBuildWorkflows,
     spark: addingPort ? null : buildKindChoice === "workflow_spark",
+    productId: givenProductId,
     productName: addingPort
       ? [target?.name, portName].filter(Boolean).join(" ")
       : name,
     given: givenWorkflow,
   });
+  const { data: portsOwner } = useDataProduct(
+    isWorkflow ? givenProductId : null,
+  );
+  /** Several tables are several ports, called like their tables. */
+  const portNames = portNamesOf(
+    isWorkflow ? workflowPort.tables : [],
+    portName,
+    portsOwner?.outputPorts.map((one) => one.portName),
+  );
+  const several = isWorkflow && workflowPort.tables.length > 1;
   const tableDraft = isWorkflow ? workflowPort.external : externalDraft;
   const externalSpec = React.useMemo(
     () =>
@@ -235,7 +251,7 @@ export function CreateDataProduct({
     [isExternal, isWorkflow, tableDraft],
   );
   /** A workflow has to run before there is anything to look at or publish. */
-  const beforeRun = isWorkflow && !workflowPort.external;
+  const beforeRun = isWorkflow && workflowPort.beforeRun;
 
   const isLive = buildKind === "live_sql";
   const sql = isLive && canvasErrors.length === 0 ? design.sql.trim() : "";
@@ -272,14 +288,15 @@ export function CreateDataProduct({
     portName || "main",
   );
   const named = addingPort
-    ? Boolean(targetId && portName.trim())
+    ? Boolean(targetId && (several || portName.trim()))
     : Boolean(name.trim() && domains.length && portName.trim());
   // SQL that an owner still has to agree to is kept as a draft: only SQL that
   // cannot work at all stops the button.
-  const sqlReady =
-    hasDefinition &&
-    !output.loading &&
-    Boolean(output.preview?.canPublish || output.preview?.needsConsent);
+  const sqlReady = several
+    ? workflowPort.ready
+    : hasDefinition &&
+      !output.loading &&
+      Boolean(output.preview?.canPublish || output.preview?.needsConsent);
 
   React.useEffect(() => {
     fetchWorkspaceGroups()
@@ -298,13 +315,15 @@ export function CreateDataProduct({
     setSaving(intent);
     setSubmitError(null);
     let product: DataProductDto;
-    let linked: Awaited<ReturnType<typeof workflowPort.ensure>> = null;
-    const port = {
-      portName: sqlWord(portName) || "main",
-      displayName: portName.trim(),
-      description: description.trim() || undefined,
-      ...(isLive ? { spec } : {}),
-    };
+    let linked: string[] | null = null;
+    let ports: AddOutputPortDto[] = [
+      {
+        portName: sqlWord(portName) || "main",
+        displayName: portName.trim(),
+        description: description.trim() || undefined,
+        ...(isLive ? { spec } : {}),
+      },
+    ];
     try {
       // The workflow first: the port names it.
       if (isWorkflow) {
@@ -314,16 +333,23 @@ export function CreateDataProduct({
           setSaving(null);
           return "The storage for its results did not pass the test.";
         }
-        Object.assign(port, {
+        const workflowIds = linked;
+        ports = workflowPort.tables.map(({ output: table, result }, index) => ({
+          portName: portNames[index]!,
+          displayName: several ? table : portName.trim(),
+          description: (!several && description.trim()) || undefined,
           workflow: {
-            ...linked,
+            workflowId: workflowIds[index]!,
+            output: table,
             publishOnFirstRun:
-              beforeRun && !proposing && workflowPort.publishOnRun,
+              !result && !proposing && workflowPort.publishOnRun,
           },
-        });
+          // Published below, once all of them are there and only if asked to.
+          publish: false,
+        }));
       }
       product = addingPort
-        ? await addOutputPort(targetId, port)
+        ? await addOutputPort(targetId, ports[0]!)
         : await createDataProduct({
             name: name.trim(),
             slug: sqlWord(slug || name) || undefined,
@@ -334,7 +360,7 @@ export function CreateDataProduct({
             description: description.trim() || undefined,
             owningGroupId: proposing ? undefined : teamId,
             buildKind,
-            initialPort: port,
+            initialPort: ports[0]!,
           });
     } catch (err) {
       const msg = await apiErrorMessage(err);
@@ -353,8 +379,15 @@ export function CreateDataProduct({
         problems.push(await apiErrorMessage(err));
       }
     };
-    const findPort = (): DataProductOutputPortDto | undefined =>
-      product.outputPorts.find((p) => p.portName === port.portName);
+    const findPort = (
+      wanted = ports[0]!.portName,
+    ): DataProductOutputPortDto | undefined =>
+      product.outputPorts.find((p) => p.portName === wanted);
+    for (const port of ports.slice(1)) {
+      await attempt(async () => {
+        product = await addOutputPort(product.id, port);
+      });
+    }
 
     if (!addingPort && !proposing) {
       for (const groupId of audience) {
@@ -368,7 +401,22 @@ export function CreateDataProduct({
     }
     let waitingFor: string[] = [];
     const added = findPort();
-    if (added && (isLive ? sql || spec.tables.length > 0 : externalSpec)) {
+    if (several && intent === "publish" && !proposing) {
+      // All that a run has built go into one version.
+      const portIds = workflowPort.tables.flatMap(({ result }, index) => {
+        const port = result ? findPort(portNames[index]) : undefined;
+        return port ? [port.id] : [];
+      });
+      await attempt(async () => {
+        if (!portIds.length) return;
+        const result = await publishDataProductVersion(product.id, { portIds });
+        product = result.product;
+        waitingFor = result.waitingFor;
+      });
+    } else if (
+      added &&
+      (isLive ? sql || spec.tables.length > 0 : externalSpec)
+    ) {
       await attempt(async () => {
         await saveOutputPortDraft(
           product.id,
@@ -430,12 +478,12 @@ export function CreateDataProduct({
     if (linked && workflowPort.mode === "new") {
       carryDraftChat(
         `workflow-${draftKey}`,
-        assistantChatSubject("workflow-table", linked.workflowId),
+        assistantChatSubject("workflow-table", linked[0]!),
       );
       // Its code is next: the notebook says which product waits for it.
-      router.push(href(`/workflows/${linked.workflowId}`));
+      router.push(href(`/workflows/${linked[0]!}`));
     } else {
-      router.push(href(productPath(product, saved)));
+      router.push(href(productPath(product, several ? undefined : saved)));
     }
     if (problems.length > 0) {
       return `Saved ${saved?.sqlName ?? sqlName} with issues: ${problems.join(" ")}`;
@@ -661,6 +709,7 @@ export function CreateDataProduct({
   const designStep = isWorkflow ? (
     <WorkflowPortDesigner
       port={workflowPort}
+      portNames={portNames}
       draftKey={`workflow-${draftKey}`}
       catalog={catalog}
       catalogFailed={catalogFailed}
@@ -729,7 +778,9 @@ export function CreateDataProduct({
           </AlertDescription>
         </Alert>
       )}
-      {hasDefinition ? (
+      {several ? (
+        <WorkflowPorts tables={workflowPort.tables} portNames={portNames} />
+      ) : hasDefinition ? (
         <OutputPreview {...output} descriptions={resultDescriptions}>
           {output.preview && output.preview.inputs.length > 0 && (
             <OutputPortInputsList inputs={output.preview.inputs} />
@@ -842,7 +893,8 @@ export function CreateDataProduct({
       </div>
       {!addingPort && buildKindChoice === null ? (
         <BuildKindChooser
-          sparkSources={engines?.length ?? null}
+          sparkEngines={engines?.length ?? null}
+          onEngineAdded={reloadEngines}
           maySeeWorkflows={maySeeWorkflows}
           mayBuildWorkflows={mayBuildWorkflows}
           onChoose={chooseBuildKind}
@@ -895,12 +947,14 @@ export function CreateDataProduct({
                             ? "dataProducts.workflow.needsWorkflow"
                             : !workflowPort.name.trim()
                               ? "dataProducts.workflow.needsName"
-                              : !workflowPort.output ||
+                              : !workflowPort.tables.length ||
                                   !workflowPort.fresh.tablesNamed
                                 ? "dataProducts.workflow.needsOutput"
-                                : "storage.needed",
+                                : workflowPort.needsEngine
+                                  ? "dataProducts.workflow.needsEngine"
+                                  : "storage.needed",
                         )
-                    : isWorkflow && !externalSpec
+                    : isWorkflow && !several && !externalSpec
                       ? t("dataProducts.external.needsColumns")
                       : !proposing && isExternal && !externalSpec
                         ? t(

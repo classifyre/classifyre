@@ -97,7 +97,7 @@ export interface WorkflowSnapshotDto {
      */
     engineSourceId?: string | null;
     /**
-     * The bucket its results went to; missing or null: this server, or none.
+     * Where its results went; missing or null: this server, or none.
      * @type {string}
      * @memberof WorkflowSnapshotDto
      */

@@ -32,13 +32,13 @@ export interface StorageUserDto {
      */
     name: string;
     /**
-     * 
+     * The bucket, database or catalog.
      * @type {string}
      * @memberof StorageUserDto
      */
-    bucket: string;
+    container: string;
     /**
-     * False: only files from before it kept them elsewhere.
+     * False: only what is from before it kept them elsewhere.
      * @type {boolean}
      * @memberof StorageUserDto
      */
@@ -51,7 +51,7 @@ export interface StorageUserDto {
 export function instanceOfStorageUserDto(value: object): value is StorageUserDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('name' in value) || value['name'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
+    if (!('container' in value) || value['container'] === undefined) return false;
     if (!('now' in value) || value['now'] === undefined) return false;
     return true;
 }
@@ -68,7 +68,7 @@ export function StorageUserDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         
         'id': json['id'],
         'name': json['name'],
-        'bucket': json['bucket'],
+        'container': json['container'],
         'now': json['now'],
     };
 }
@@ -86,7 +86,7 @@ export function StorageUserDtoToJSONTyped(value?: StorageUserDto | null, ignoreD
         
         'id': value['id'],
         'name': value['name'],
-        'bucket': value['bucket'],
+        'container': value['container'],
         'now': value['now'],
     };
 }

@@ -31,7 +31,7 @@ import { getSourceTypeIcon } from "@workspace/ui/components/source-icon";
 
 /*
  * The ways a Data Product is built, as pictures: the same guard and the same
- * readers at the end, and what comes before it is the difference. Live SQL
+ * readers at the end, and what comes before it is the difference. Live query
  * joins many sources on every read; a workflow turns them into a table that
  * is checked and kept; a table built elsewhere is filled by a pipeline
  * outside Classifyre and only read through it. Used by the app's
@@ -313,7 +313,7 @@ interface PictureProps {
 }
 
 /**
- * Live SQL: sources drifting by on the left, wired into the SQL that runs
+ * Live query: sources drifting by on the left, wired into the SQL that runs
  * on every read, then out to the readers. `sources` null shows them loading.
  */
 export function LiveBuildPicture({

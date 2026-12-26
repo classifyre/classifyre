@@ -1611,7 +1611,15 @@
       "workflowsHint": "Spark rechnet nur. Die Tabellen liegen dort, wo der jeweilige Workflow seine Ergebnisse aufbewahrt, und werden dort gescannt und gezeigt.",
       "detectors": "Detektoren und Scans",
       "openWorkflow": "Workflow öffnen",
-      "runsOn": "Läuft auf {{name}}"
+      "runsOn": "Läuft auf {{name}}",
+      "add": "Spark-Engine einrichten",
+      "addTitle": "Spark-Engine einrichten",
+      "addHint": "Ein Spark-Connect-Server oder ein Databricks-Cluster, der die Arbeit von Workflows übernimmt. Er wird beim Testen gespeichert, und andere Workflows können ihn auch verwenden.",
+      "testAndUse": "Testen und verwenden",
+      "saveFailed": "Die Engine konnte nicht gespeichert werden",
+      "name": "Name",
+      "nameHint": "So steht sie in Workflows unter „Läuft auf“.",
+      "namePlaceholder": "z. B. Analytics-Spark"
     }
   },
   "findings": {
@@ -9337,7 +9345,7 @@
       "proposed": "Vorgeschlagen"
     },
     "portType": {
-      "live_sql": "Live-SQL",
+      "live_sql": "Live-Abfrage",
       "external_table": "Anderswo gebaut",
       "workflow": "Workflow"
     },
@@ -9975,7 +9983,7 @@
     },
     "external": {
       "howBuilt": "Wie entsteht es?",
-      "kindLive": "Live-SQL",
+      "kindLive": "Live-Abfrage",
       "kindLiveHint": "SQL über Ihre Quellen, bei jedem Lesen live ausgeführt.",
       "kindExternal": "Anderswo gebaut",
       "kindExternalHint": "Eine Tabelle, die dbt, Databricks, Spark oder eine andere Pipeline baut. Classifyre teilt sie und schützt jedes Lesen.",
@@ -10025,7 +10033,7 @@
     },
     "summary": {
       "products": "Datenprodukte",
-      "productsSub": "{{live}} Live-SQL, {{workflow}} von Workflows, {{external}} anderswo",
+      "productsSub": "{{live}} Live-Abfragen, {{workflow}} von Workflows, {{external}} anderswo",
       "reads": "Lesezugriffe, {{days}} Tage",
       "readsNone": "Noch nichts gelesen",
       "readsNew": "Keine in den Tagen davor",
@@ -10058,7 +10066,7 @@
       "change": "Ändern",
       "sourcesYours": "Ihre Quellen",
       "sourcesExamples": "Quellen, die Sie scannen",
-      "liveCore": "Live-SQL",
+      "liveCore": "Live-Abfrage",
       "liveCoreSub": "Verknüpft Ihre Tabellen bei jedem Lesen",
       "guardCore": "Classifyre",
       "guardCoreSub": "Schützt jedes Lesen der Tabelle",
@@ -10071,7 +10079,7 @@
       "pipeline": "Ihre Pipeline",
       "pipelineTable": "Die Tabelle, die sie baut",
       "live_sql": {
-        "title": "Live-SQL",
+        "title": "Live-Abfrage",
         "summary": "SQL über Ihre Quellen, bei jedem Lesen ausgeführt.",
         "fresh": "So aktuell wie die Quellen: Das SQL läuft bei jedem Lesen.",
         "youDo": "Tabellen auf dem Canvas wählen und verknüpfen oder SQL schreiben.",
@@ -10082,7 +10090,7 @@
         "title": "Workflow",
         "summary": "Python, das eine Tabelle baut, nach Zeitplan oder wenn Sie es starten.",
         "fresh": "So aktuell wie der letzte Lauf.",
-        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Python nach Bedarf ändern. Oder einen vorhandenen Workflow nehmen.",
+        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Python nach Bedarf ändern. Oder vorhandene Workflows nehmen.",
         "bestFor": "Logik, die SQL nicht kann, und Ergebnisse, die Sie aufbewahren möchten.",
         "cta": "Mit einem Workflow erstellen"
       },
@@ -10090,7 +10098,7 @@
         "title": "Workflow auf Spark",
         "summary": "Dasselbe, die schwere Arbeit übernimmt Ihr eigenes Spark.",
         "fresh": "So aktuell wie der letzte Lauf.",
-        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Spark wählen, auf dem sie läuft.",
+        "youDo": "Die Tabelle auf dem Canvas zeichnen, dann die Spark-Engine wählen und wo das Ergebnis liegt.",
         "bestFor": "Verknüpfungen und Summen über Tabellen, die für einen Rechner zu groß sind.",
         "cta": "Auf Spark erstellen"
       },
@@ -10103,8 +10111,7 @@
         "cta": "Vorhandene Tabelle verwenden"
       },
       "noWorkflowRight": "Sie brauchen das Recht, Workflows zu erstellen. Wenden Sie sich an die Administration.",
-      "noSpark": "Es gibt noch keine Spark-Quelle, die Sie verwenden dürfen.",
-      "addSpark": "Spark-Quelle hinzufügen",
+      "noSpark": "Es gibt noch keine Spark-Engine, die Sie verwenden dürfen.",
       "flow": {
         "title": "Ihr Workflow",
         "read": "Liest immer maskiert",
@@ -10117,18 +10124,15 @@
       }
     },
     "workflow": {
-      "which": "Welcher Workflow baut die Tabelle?",
-      "whichDesc": "Der Port teilt eine Tabelle, die der Workflow baut, mit ihrer Maskierung.",
+      "which": "Welcher Workflow baut es?",
+      "whichDesc": "Jede Tabelle, die ein Workflow baut, wird ein Output-Port, mit ihrer Maskierung.",
       "new": "Neuen erstellen",
-      "newHint": "Die Tabelle hier zeichnen. Das Notebook öffnet sich mit dem ersten Code.",
-      "existing": "Vorhandenen Workflow verwenden",
-      "existingHint": "Eine Tabelle teilen, die ein Workflow schon baut.",
+      "newHint": "Die Tabellen hier zeichnen. Das Notebook öffnet sich mit dem ersten Code.",
+      "existing": "Vorhandene Workflows verwenden",
+      "existingHint": "Einen oder mehrere. Jeder kann nur ein Data Product bauen.",
       "name": "Name des Workflows",
-      "pick": "Workflow",
-      "pickPlaceholder": "Workflow wählen",
+      "pick": "Workflows, deren Tabellen geteilt werden",
       "noneYet": "Noch kein Workflow baut eine Tabelle",
-      "output": "Tabelle, die geteilt wird",
-      "outputHint": "Ein Port teilt eine Tabelle. Für jede weitere einen Port hinzufügen.",
       "publishOnRun": "Veröffentlichen, sobald der erste Lauf erfolgreich ist",
       "publishOnRunHint": "Mit den Rechten, die Sie dann haben. Muss erst jemand zustimmen oder fehlt etwas, bleibt es ein Entwurf und Sie erfahren den Grund.",
       "reviewNew": "Es gibt noch keine Zeilen zu sehen. Als Nächstes öffnet sich das Notebook, und sein erster Lauf füllt dieses Data Product.",
@@ -10137,16 +10141,28 @@
       "create": "Data Product erstellen",
       "createdToast": "{{name}} ist gespeichert. Die Tabelle kommt mit dem ersten Lauf.",
       "needsName": "Geben Sie dem Workflow einen Namen.",
-      "needsWorkflow": "Wählen Sie einen Workflow und die Tabelle, die geteilt wird.",
-      "needsOutput": "Benennen Sie die Tabelle, die der Workflow baut.",
-      "storageFailed": "Der Speicher für die Ergebnisse hat den Test nicht bestanden. Prüfen Sie „Dateien aufbewahren in“.",
+      "needsWorkflow": "Wählen Sie mindestens einen Workflow und eine seiner Tabellen.",
+      "needsOutput": "Benennen Sie die Tabellen, die der Workflow baut.",
+      "storageFailed": "Der Ort für die Ergebnisse hat den Test nicht bestanden. Prüfen Sie „Ergebnisse aufbewahren in“.",
       "builtBy": "Gebaut von",
       "unnamed": "Ein Workflow",
       "onSpark": "auf {{name}}",
       "waiting": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und ihre Spalten.",
       "waitingPublish": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und veröffentlicht den Port.",
       "held": "Nach dem ersten Lauf nicht veröffentlicht: {{reason}}",
-      "chosenColumns": "Die Tabelle kommt aus dem Workflow. Wählen Sie die Spalten, die Leser bekommen."
+      "chosenColumns": "Die Tabelle kommt aus dem Workflow. Wählen Sie die Spalten, die Leser bekommen.",
+      "search": "Workflows und Tabellen suchen",
+      "noMatch": "Kein Workflow passt dazu.",
+      "runsOn": "Läuft auf {{name}}",
+      "taken": "Baut {{name}}",
+      "takenUnnamed": "Baut ein anderes Data Product",
+      "tables": "Tabellen von {{name}}, die geteilt werden",
+      "portAlready": "schon geteilt",
+      "portsHint": "Jede Tabelle ist ein eigener Output-Port:",
+      "tableOf": "{{table}} von {{name}}",
+      "tableReady": "Schon gebaut",
+      "tableWaits": "Nach dem ersten Lauf",
+      "needsEngine": "Wählen Sie die Spark-Engine, auf der er läuft."
     }
   },
   "connect": {
@@ -10255,8 +10271,8 @@
       "needsName": "Geben Sie ihm zuerst einen Namen.",
       "needsTableNames": "Prüfen Sie die Namen der Eingaben und Ausgaben.",
       "next": "Als Nächstes: den Code schreiben.",
-      "storage": "Dateien aufbewahren in",
-      "storageHint": "Wo die Ergebnisse liegen"
+      "storage": "Ergebnisse aufbewahren in",
+      "storageHint": "Wo seine Tabellen liegen"
     },
     "empty": {
       "title": "Noch keine Workflows",
@@ -10463,7 +10479,7 @@
       "description": "Wo die schwere Arbeit des Codes erledigt wird.",
       "here": "Kleine und mittlere Tabellen, nichts einzurichten",
       "noAccess": "Sie haben keinen Zugriff darauf",
-      "unknown": "Eine Spark-Quelle",
+      "unknown": "Eine Spark-Engine",
       "code": "Mit Spark arbeitet der Code über"
     },
     "scans": {
@@ -10499,41 +10515,75 @@
       "run": "Der erste Lauf füllt es.",
       "runPublish": "Der erste Lauf füllt und veröffentlicht es.",
       "sharedBy": "Geteilt in",
-      "label": "Data Products"
+      "label": "Data Products",
+      "make": "Data Product daraus machen",
+      "makeHint": "Seine Tabellen werden Output-Ports, mit ihrer Maskierung und ihren Regeln.",
+      "makeNew": "Neues Data Product",
+      "addTo": "Zu einem vorhandenen hinzufügen",
+      "noneToAdd": "Kein von Workflows gebautes Data Product, das Sie ändern dürfen.",
+      "shareMore": "Weitere Tabellen teilen"
     }
   },
   "storage": {
-    "title": "Dateien aufbewahren in",
-    "results": "Wo die Ergebnisse des Workflows liegen. Wer sie öffnen darf, bekommt sie weiterhin hier, mit Ihren Regeln.",
-    "uploads": "Wo die hochgeladenen Dateien liegen.",
-    "source": "S3-Quelle",
-    "bucket": "Bucket",
-    "choose": "S3-Quelle auswählen",
     "thisServer": "Dieser Server",
     "thisServerHint": "Dateien bleiben im Datenvolume dieser Installation.",
     "test": "Erneut testen",
     "testAndUse": "Testen und verwenden",
-    "untested": "Testen Sie den Bucket einmal: Dabei wird eine kleine Datei geschrieben, gelesen und gelöscht.",
-    "ok": "Bucket vorhanden · {{count}} Dateien · Schreiben, Lesen und Löschen funktionieren",
-    "okMany": "Bucket vorhanden · {{count}}+ Dateien · Schreiben, Lesen und Löschen funktionieren",
-    "outside": "Wer diesen Bucket außerhalb von Classifyre öffnen kann, kann diese Dateien lesen.",
     "foreign": "Sie haben keinen Zugriff mehr darauf. Sie bleibt in Verwendung, bis jemand eine andere auswählt.",
-    "none": "Classifyre bewahrt Dateien in einer Ihrer S3-Quellen auf, und es gibt noch keine. Fügen Sie eine hinzu und kommen Sie zurück: Ihre Eingaben hier bleiben erhalten.",
-    "closed": "Es gibt eine S3-Quelle, aber Sie können dort keine Dateien aufbewahren. Bitten Sie jemanden, der Quellen verwaltet, es für Workflows zu erlauben.",
-    "askForOne": "Classifyre bewahrt Dateien in einer S3-Quelle auf, und es gibt noch keine. Bitten Sie jemanden, der Quellen verwaltet, eine hinzuzufügen.",
-    "addSource": "S3-Quelle hinzufügen",
-    "loadFailed": "S3-Quellen konnten nicht geladen werden",
+    "loadFailed": "Die Quellen zum Aufbewahren konnten nicht geladen werden",
     "saveFailed": "Der Speicherort konnte nicht gespeichert werden",
     "needed": "Wählen Sie zuerst, wo die Ergebnisse aufbewahrt werden.",
     "keptIn": "Aufbewahrt in {{name}}",
     "ofSource": "Speicher",
-    "ofSourceHint": "Was Classifyre in dieser Quelle aufbewahrt, im Ordner classifyre/. Scans überspringen ihn.",
     "usesFailed": "Was hier liegt, konnte nicht geladen werden",
-    "unused": "Noch nichts. Wählen Sie diese Quelle unter „Dateien aufbewahren in“ in einem Workflow oder beim Hochladen von Dateien.",
     "usedForResults": "Workflow-Ergebnisse",
     "usedForUploads": "Hochgeladene Dateien",
     "earlierOnly": "nur frühere Dateien",
     "allowWorkflows": "Workflows dürfen Ergebnisse hier aufbewahren",
-    "allowWorkflowsHint": "Wer diese Quelle abfragen darf, kann dann in jeden Bucket schreiben, den ihre Schlüssel öffnen. Wer Quellen verwaltet, darf das immer."
+    "workflows": {
+      "title": "Ergebnisse aufbewahren in",
+      "hint": "Wo die Tabellen liegen, die dieser Workflow baut. Wer sie öffnen darf, bekommt sie weiterhin hier, mit Ihren Regeln.",
+      "source": "Quelle",
+      "choose": "Quelle auswählen",
+      "none": "Classifyre bewahrt Ergebnisse in einer Ihrer Quellen auf: S3, PostgreSQL oder Databricks. Es gibt noch keine. Fügen Sie eine hinzu und kommen Sie zurück: Ihre Eingaben hier bleiben erhalten.",
+      "closed": "Es gibt eine passende Quelle, aber Sie können dort keine Ergebnisse aufbewahren. Bitten Sie jemanden, der Quellen verwaltet, es für Workflows zu erlauben.",
+      "askForOne": "Classifyre bewahrt Ergebnisse in einer Quelle auf: S3, PostgreSQL oder Databricks. Es gibt noch keine. Bitten Sie jemanden, der Quellen verwaltet, eine hinzuzufügen.",
+      "addSource": "Quelle hinzufügen"
+    },
+    "uploads": {
+      "title": "Dateien aufbewahren in",
+      "hint": "Wo die hochgeladenen Dateien liegen.",
+      "source": "S3-Quelle",
+      "choose": "S3-Quelle auswählen",
+      "none": "Classifyre bewahrt Dateien in einer Ihrer S3-Quellen auf, und es gibt noch keine. Fügen Sie eine hinzu und kommen Sie zurück: Ihre Eingaben hier bleiben erhalten.",
+      "closed": "Es gibt eine S3-Quelle, aber Sie können dort keine Dateien aufbewahren. Wenden Sie sich an jemanden, der Quellen verwaltet.",
+      "askForOne": "Classifyre bewahrt Dateien in einer S3-Quelle auf, und es gibt noch keine. Bitten Sie jemanden, der Quellen verwaltet, eine hinzuzufügen.",
+      "addSource": "S3-Quelle hinzufügen"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "untested": "Testen Sie den Bucket einmal: Dabei wird eine kleine Datei geschrieben, gelesen und gelöscht.",
+      "ok": "Bucket vorhanden · Schreiben, Lesen und Löschen funktionieren"
+    },
+    "database": {
+      "label": "Datenbank",
+      "untested": "Testen Sie die Datenbank einmal: Dabei wird eine kleine Tabelle angelegt, gefüllt, gelesen und gelöscht.",
+      "ok": "Datenbank vorhanden · Tabellen anlegen, füllen, lesen und löschen funktionieren"
+    },
+    "catalog": {
+      "label": "Katalog",
+      "untested": "Testen Sie den Katalog einmal: Dabei wird eine kleine Tabelle angelegt, gefüllt, gelesen und gelöscht.",
+      "ok": "Katalog vorhanden · Tabellen anlegen, füllen, lesen und löschen funktionieren"
+    },
+    "files": "{{count}} Dateien",
+    "filesMany": "{{count}}+ Dateien",
+    "tablesIn": "Die Tabellen liegen in",
+    "outsideTables": "Wer dieses Schema außerhalb von Classifyre lesen darf, liest die Zeilen ohne Maskierung.",
+    "outsideFiles": "Wer diesen Bucket außerhalb von Classifyre öffnen kann, kann diese Dateien lesen.",
+    "ofSourceHintFiles": "Was Classifyre in dieser Quelle aufbewahrt, im Ordner classifyre/. Scans überspringen ihn.",
+    "ofSourceHintTables": "Was Classifyre in dieser Quelle aufbewahrt, im Schema classifyre_results. Scans überspringen es.",
+    "unusedFiles": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow oder beim Hochladen von Dateien.",
+    "unusedTables": "Noch nichts. Wählen Sie diese Quelle unter „Ergebnisse aufbewahren in“ in einem Workflow.",
+    "allowWorkflowsHint": "Wer diese Quelle abfragen darf, kann dann überall Ergebnisse aufbewahren, wo ihre Zugangsdaten schreiben dürfen. Wer Quellen verwaltet, darf das immer."
   }
 }

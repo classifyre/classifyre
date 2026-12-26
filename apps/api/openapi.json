@@ -5929,7 +5929,7 @@
             }
           }
         },
-        "summary": "Test a bucket of an S3 source, writing included",
+        "summary": "Test a bucket, database or catalog of a source, writing included",
         "tags": [
           "Storage"
         ]
@@ -5960,7 +5960,7 @@
             }
           }
         },
-        "summary": "A bucket files are kept in, and its last test",
+        "summary": "A place files or results are kept in, and its last test",
         "tags": [
           "Storage"
         ]
@@ -5991,7 +5991,7 @@
             }
           }
         },
-        "summary": "Stop the test of a bucket",
+        "summary": "Stop the test of a place",
         "tags": [
           "Storage"
         ]
@@ -6022,7 +6022,7 @@
             }
           }
         },
-        "summary": "What keeps files in an S3 source",
+        "summary": "What keeps files or results in a source",
         "tags": [
           "Storage"
         ]
@@ -6063,7 +6063,7 @@
             }
           }
         },
-        "summary": "Let workflows keep results in an S3 source, or stop it",
+        "summary": "Let workflows keep results in a source, or stop it",
         "tags": [
           "Storage"
         ]
@@ -28328,6 +28328,23 @@
           "createdAt"
         ]
       },
+      "WorkflowProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for people who may not see Data Products."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "WorkflowDto": {
         "type": "object",
         "properties": {
@@ -28368,7 +28385,7 @@
           "storagePlaceId": {
             "type": "string",
             "nullable": true,
-            "description": "The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet."
+            "description": "Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet."
           },
           "sourceId": {
             "type": "string",
@@ -28399,6 +28416,16 @@
             "type": "string",
             "nullable": true
           },
+          "builds": {
+            "nullable": true,
+            "description": "The Data Product it builds. No other can share its outputs while that one is in use.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowProductDto"
+              }
+            ]
+          },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
@@ -28413,6 +28440,7 @@
           "outputs",
           "sourceId",
           "scheduleEnabled",
+          "builds",
           "updatedAt"
         ]
       },
@@ -28549,6 +28577,63 @@
           "publishOnFirstRun"
         ]
       },
+      "AssetType": {
+        "type": "string",
+        "enum": [
+          "JIRA",
+          "CONFLUENCE",
+          "CROWD",
+          "BITBUCKET",
+          "SERVICEDESK",
+          "XRAY",
+          "GOOGLE_DRIVE",
+          "GOOGLE_SHEETS",
+          "GOOGLE_DOCS",
+          "GOOGLE_SLIDES",
+          "S3_COMPATIBLE_STORAGE",
+          "AZURE_BLOB_STORAGE",
+          "GOOGLE_CLOUD_STORAGE",
+          "POSTGRESQL",
+          "MYSQL",
+          "MSSQL",
+          "ORACLE",
+          "HIVE",
+          "DATABRICKS",
+          "SNOWFLAKE",
+          "DREMIO",
+          "MONGODB",
+          "NEO4J",
+          "POWERBI",
+          "TABLEAU",
+          "KAFKA",
+          "ELASTICSEARCH",
+          "OPENSEARCH",
+          "MEILISEARCH",
+          "LOCAL_FOLDER",
+          "MICROSOFT_365",
+          "GOOGLE_WORKSPACE",
+          "DROPBOX",
+          "HUGGING_FACE",
+          "GIT",
+          "SANDBOX",
+          "ICEBERG_REST",
+          "DUCKLAKE",
+          "TRINO",
+          "ODBC",
+          "ATHENA",
+          "BIGQUERY",
+          "REDSHIFT",
+          "CUSTOM",
+          "SALESFORCE",
+          "HUBSPOT",
+          "DYNAMICS_365",
+          "ATTIO",
+          "DELTA_SHARING",
+          "SPARK_CONNECT",
+          "DATA_PRODUCT",
+          "WORKFLOW"
+        ]
+      },
       "StoragePlaceDto": {
         "type": "object",
         "properties": {
@@ -28561,15 +28646,24 @@
           "sourceName": {
             "type": "string"
           },
-          "bucket": {
-            "type": "string"
+          "sourceType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssetType"
+              }
+            ]
+          },
+          "container": {
+            "type": "string",
+            "description": "The bucket, database or catalog."
           }
         },
         "required": [
           "id",
           "sourceId",
           "sourceName",
-          "bucket"
+          "sourceType",
+          "container"
         ]
       },
       "WorkflowDetailDto": {
@@ -28612,7 +28706,7 @@
           "storagePlaceId": {
             "type": "string",
             "nullable": true,
-            "description": "The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet."
+            "description": "Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet."
           },
           "sourceId": {
             "type": "string",
@@ -28642,6 +28736,16 @@
             "format": "date-time",
             "type": "string",
             "nullable": true
+          },
+          "builds": {
+            "nullable": true,
+            "description": "The Data Product it builds. No other can share its outputs while that one is in use.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowProductDto"
+              }
+            ]
           },
           "updatedAt": {
             "format": "date-time",
@@ -28718,6 +28822,7 @@
           "outputs",
           "sourceId",
           "scheduleEnabled",
+          "builds",
           "updatedAt",
           "revision",
           "cells",
@@ -28768,7 +28873,7 @@
           "storagePlaceId": {
             "type": "string",
             "nullable": true,
-            "description": "The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible."
+            "description": "Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible."
           },
           "revision": {
             "type": "number",
@@ -29009,7 +29114,7 @@
           "storagePlaceId": {
             "type": "string",
             "nullable": true,
-            "description": "The bucket its results went to; missing or null: this server, or none."
+            "description": "Where its results went; missing or null: this server, or none."
           },
           "secretNames": {
             "type": "array",
@@ -29275,7 +29380,7 @@
           "storagePlaceId": {
             "type": "string",
             "nullable": true,
-            "description": "The bucket its results are kept in (POST storage/places tests one); null: on this server, where that is possible."
+            "description": "Where its results are kept (POST storage/places tests a place): a bucket, a database or a catalog; null: on this server, where that is possible."
           }
         }
       },
@@ -29414,20 +29519,50 @@
           "name": {
             "type": "string"
           },
-          "bucket": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssetType"
+              }
+            ]
+          },
+          "containerKind": {
             "type": "string",
-            "description": "The bucket the source itself reads."
+            "enum": [
+              "bucket",
+              "database",
+              "catalog"
+            ],
+            "description": "What has to be named in it: a bucket (S3), a database (PostgreSQL) or a catalog (Databricks)."
+          },
+          "container": {
+            "type": "string",
+            "description": "The bucket, database or catalog the source itself reads; empty when it names none."
+          },
+          "keeps": {
+            "type": "array",
+            "description": "What it can keep: results of workflows, and in S3 uploaded files too.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "uploads",
+                "workflows"
+              ]
+            }
           },
           "reason": {
             "type": "string",
             "nullable": true,
-            "description": "Why files cannot be kept in it, as it is set up now."
+            "description": "Why nothing can be kept in it, as it is set up now."
           }
         },
         "required": [
           "id",
           "name",
-          "bucket"
+          "type",
+          "containerKind",
+          "container",
+          "keeps"
         ]
       },
       "StorageOptionsDto": {
@@ -29442,7 +29577,7 @@
             "description": "Results of workflows can stay on this server (all-in-one image)."
           },
           "sources": {
-            "description": "The S3 sources the person asking may keep files in.",
+            "description": "The S3, PostgreSQL and Databricks sources the person asking may keep files or results in.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StorageSourceDto"
@@ -29450,7 +29585,7 @@
           },
           "closed": {
             "type": "number",
-            "description": "S3 sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them."
+            "description": "Such sources that are there but closed to the person asking: neither they manage sources, nor did a manager let workflows use them."
           }
         },
         "required": [
@@ -29465,17 +29600,17 @@
         "properties": {
           "sourceId": {
             "type": "string",
-            "description": "The S3 source whose connection is used."
+            "description": "The S3, PostgreSQL or Databricks source whose connection is used."
           },
-          "bucket": {
+          "container": {
             "type": "string",
-            "description": "A bucket its keys open. It must exist.",
+            "description": "A bucket, database or catalog its sign-in opens. It must exist.",
             "example": "analytics-results"
           }
         },
         "required": [
           "sourceId",
-          "bucket"
+          "container"
         ]
       },
       "StoragePlaceDetailDto": {
@@ -29490,8 +29625,16 @@
           "sourceName": {
             "type": "string"
           },
-          "bucket": {
-            "type": "string"
+          "sourceType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssetType"
+              }
+            ]
+          },
+          "container": {
+            "type": "string",
+            "description": "The bucket, database or catalog."
           },
           "test": {
             "nullable": true,
@@ -29508,7 +29651,8 @@
           "id",
           "sourceId",
           "sourceName",
-          "bucket"
+          "sourceType",
+          "container"
         ]
       },
       "StorageUserDto": {
@@ -29520,18 +29664,19 @@
           "name": {
             "type": "string"
           },
-          "bucket": {
-            "type": "string"
+          "container": {
+            "type": "string",
+            "description": "The bucket, database or catalog."
           },
           "now": {
             "type": "boolean",
-            "description": "False: only files from before it kept them elsewhere."
+            "description": "False: only what is from before it kept them elsewhere."
           }
         },
         "required": [
           "id",
           "name",
-          "bucket",
+          "container",
           "now"
         ]
       },
@@ -29545,7 +29690,7 @@
           "reason": {
             "type": "string",
             "nullable": true,
-            "description": "Why files cannot be kept in it, as it is set up now."
+            "description": "Why nothing can be kept in it, as it is set up now."
           },
           "workflows": {
             "type": "array",
@@ -49856,12 +50001,17 @@
             ]
           },
           "workflow": {
-            "description": "For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
+            "description": "For a Data Product built by workflows, any number of them; but a workflow builds one Data Product only. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WorkflowPortSpecDto"
               }
             ]
+          },
+          "publish": {
+            "type": "boolean",
+            "default": true,
+            "description": "False keeps the port a draft, also when it could be published now: for several ports that `publish-version` publishes together."
           },
           "sqlDefinition": {
             "type": "string",
@@ -49911,7 +50061,7 @@
               "workflow"
             ],
             "default": "live_sql",
-            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre. Cannot be changed later."
+            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre, which may run on Spark. Cannot be changed later."
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
@@ -50036,12 +50186,17 @@
             ]
           },
           "workflow": {
-            "description": "For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
+            "description": "For a Data Product built by workflows, any number of them; but a workflow builds one Data Product only. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WorkflowPortSpecDto"
               }
             ]
+          },
+          "publish": {
+            "type": "boolean",
+            "default": true,
+            "description": "False keeps the port a draft, also when it could be published now: for several ports that `publish-version` publishes together."
           },
           "sqlDefinition": {
             "type": "string",

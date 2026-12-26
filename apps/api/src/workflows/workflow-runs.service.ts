@@ -16,6 +16,7 @@ import {
   type WorkflowRun,
 } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { Transform, type Readable } from 'stream';
 import { ClsService } from 'nestjs-cls';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
@@ -489,6 +490,10 @@ export class WorkflowRunsService {
         `"${read.input}" is not an input of this workflow.`,
       );
     }
+    // Rows for the job come as a file where storage takes one. Through a
+    // database they come as an answer of the API, up to the export limit.
+    const delivered =
+      run.kind !== 'TEST' && (await this.store.takesFiles(run.storagePlaceId));
     const started = await this.refusable(() =>
       this.who.asOwner(run.workflow, () =>
         this.queries.createForWorkflow({
@@ -497,7 +502,7 @@ export class WorkflowRunsService {
           // A sample is small, and must work without object storage too.
           ...(run.kind === 'TEST'
             ? { limit: TEST_ROWS }
-            : this.store.canKeep(run.storagePlaceId)
+            : delivered
               ? { deliverTo: `${this.prefixOf(run)}/reads` }
               : {}),
         }),
@@ -611,14 +616,46 @@ export class WorkflowRunsService {
   async outputTarget(
     run: WorkflowRun,
     name: string,
-    body: { bytes?: unknown } | undefined,
+    body: Record<string, unknown> | undefined,
   ): Promise<UploadTarget> {
     this.assertOutput(run, name);
-    return this.store.uploadTarget(
-      `${this.prefixOf(run)}/incoming/${name}.parquet`,
-      announcedBytes(body?.bytes),
-      UPLOAD_LINK_SECONDS,
+    return this.taken(name, () =>
+      this.store.outputTarget(
+        this.incoming(run, name),
+        {
+          bytes: announcedBytes(body?.bytes),
+          columns: outputShape(body).columns,
+        },
+        UPLOAD_LINK_SECONDS,
+      ),
     );
+  }
+
+  /** The rows of an output that is kept in a database, as the job sends them. */
+  async receiveRows(
+    run: WorkflowRun,
+    name: string,
+    rows: Readable,
+  ): Promise<void> {
+    this.assertOutput(run, name);
+    await this.taken(name, () =>
+      this.store.receive(this.incoming(run, name), limited(rows)),
+    );
+  }
+
+  private incoming(run: StoredRun, name: string): string {
+    return `${this.prefixOf(run)}/incoming/${name}.parquet`;
+  }
+
+  /** What the author can do something about is told once, and not retried. */
+  private async taken<T>(name: string, work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      throw error instanceof UploadRefused
+        ? new BadRequestException(`${name}: ${error.message}`)
+        : error;
+    }
   }
 
   /** Take in one uploaded output until it is checked. Nobody can read it yet. */
@@ -638,11 +675,7 @@ export class WorkflowRunsService {
       ...outputShape(body),
     };
     try {
-      await this.store.accept(
-        `${this.prefixOf(run)}/incoming/${name}.parquet`,
-        file.key,
-        file.bytes,
-      );
+      await this.store.accept(this.incoming(run, name), file.key, file.bytes);
     } catch (error) {
       if (error instanceof UploadRefused) {
         // Taken in already: the job asks again when an answer got lost.
@@ -1066,6 +1099,39 @@ export class WorkflowRunsService {
 }
 
 export const SCHEDULER_REF = 'system:scheduler';
+
+/**
+ * The rows a job sends, up to `most` bytes: as text they are larger than the
+ * file they were announced as. A job that goes away ends them with an error,
+ * so that half a table is never taken for a whole one. Whatever refuses them
+ * midway, the rest is still read: the job only hears why after it has sent it.
+ */
+export function limited(
+  rows: Readable,
+  most: number = workflowTableBytes(),
+): Readable {
+  let sent = 0;
+  const out = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      sent += chunk.length;
+      if (sent <= most) return done(null, chunk);
+      done(
+        new UploadRefused(
+          `The table is larger than ${Math.floor(most / 1e6)} MB as text, the most one output may be. Write fewer rows or columns, or split it.`,
+        ),
+      );
+    },
+  });
+  const cut = () => {
+    if (!rows.readableEnded) {
+      out.destroy(new UploadRefused('The rows were cut short.'));
+    }
+  };
+  rows.once('error', cut).once('close', cut);
+  // Whoever reads them hears of an error; one after that must not end the process.
+  out.on('error', () => undefined).once('close', () => rows.resume());
+  return rows.pipe(out);
+}
 
 function outputShape(
   meta: { rowCount?: unknown; columns?: unknown } | undefined,

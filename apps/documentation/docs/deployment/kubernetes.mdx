@@ -735,7 +735,7 @@ The chart provisions PVCs depending on configuration:
 | `uv-cache` | Python packages and file-format readers shared across CLI job pods | 10 Gi | ReadWriteOnce |
 | `postgres` (embedded mode only) | PostgreSQL data directory | 20 Gi | ReadWriteOnce |
 
-There is no volume for files. Uploaded files and workflow results are kept in an S3 source that people add in the app, so **add one before you upload files or run workflows that build tables**: [Storage for files and results](/deployment/storage/). Scan logs are streamed live and only kept with `logStorage.enabled`. Without it, a failed scan still keeps the end of its log with the run in PostgreSQL: the whole error and at least the last 50 lines, shown in the app and by the MCP tool `get_run_logs`.
+There is no volume for files. Uploaded files are kept in an S3 source that people add in the app, workflow results in an S3, PostgreSQL or Databricks source, so **add one before you upload files or run workflows that build tables**: [Storage for files and results](/deployment/storage/). Scan logs are streamed live and only kept with `logStorage.enabled`. Without it, a failed scan still keeps the end of its log with the run in PostgreSQL: the whole error and at least the last 50 lines, shown in the app and by the MCP tool `get_run_logs`.
 
 The `uv-cache` PVC uses `ReadWriteOnce` by default, which works on single-node clusters. On multi-node clusters with concurrent CLI jobs, switch to `ReadWriteMany` (e.g. with an NFS or EFS-backed storage class):
 

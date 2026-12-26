@@ -15,7 +15,7 @@ import * as https from 'https';
 import * as path from 'path';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { PrismaService } from '../prisma.service';
-import { assertTargetUrl, guardedLookup } from '../utils/network-guard';
+import { guardedLookup } from '../utils/network-guard';
 import { presignedGetUrl, presignedPutUrl } from '../utils/s3-presign';
 import {
   isDirectoryWritable,
@@ -23,9 +23,21 @@ import {
   S3BinaryObjectStore,
   type BinaryObjectStore,
 } from './object-store';
-
-/** What is kept: each has a folder of its own, in a bucket or on this server. */
-export type StorageArea = 'uploads' | 'workflows';
+import { DatabricksResultTables } from './databricks-tables';
+import { PostgresResultTables } from './postgres-tables';
+import {
+  RESULT_SCHEMA,
+  type ResultTables,
+  type RowFormat,
+} from './result-tables';
+import { StorageProblem } from './storage-errors';
+import {
+  endpointOf,
+  STORAGE_KINDS,
+  storageRefusal,
+  type S3Config,
+  type StorageArea,
+} from './storage-kinds';
 
 /**
  * Everything Classifyre writes into a bucket lies under this folder, and scans
@@ -45,8 +57,12 @@ const LOCAL_DIRS: Record<StorageArea, { env: string; allInOne: string }> = {
   },
 };
 
-/** Where a job puts one file: a signed link, or a path in the all-in-one image. */
-export type UploadTarget = { url: string } | { path: string };
+/**
+ * Where a job puts one file: a signed link, or a path in the all-in-one image;
+ * or, for a database, the format of the rows it sends to the API instead.
+ */
+export type UploadTarget =
+  { url: string } | { path: string } | { rows: RowFormat };
 
 /** One area of one place, open for reading and writing. */
 export interface OpenStorage {
@@ -60,33 +76,15 @@ export interface OpenStorage {
   ): Promise<UploadTarget>;
 }
 
-/** An S3 source as it is kept (all_input_sources.json). */
-interface S3Config {
-  required?: { bucket?: string };
-  masked?: {
-    aws_access_key_id?: string;
-    aws_secret_access_key?: string;
-    aws_session_token?: string;
-  };
-  optional?: {
-    connection?: {
-      region_name?: string;
-      endpoint_url?: string;
-      verify_ssl?: boolean;
-    };
-  };
-}
-
 /** A place with what opens it, for when its workspace is about to go. */
 export interface StoredPlace {
   id: string;
-  bucket: string;
+  type: AssetType;
+  /** The bucket, database or catalog. */
+  container: string;
   /** As stored: its keys are encrypted. */
   config: Record<string, unknown>;
 }
-
-/** Files cannot be kept there; says why, in words for the person choosing. */
-export class StorageProblem extends Error {}
 
 /** `<place>:<path>`; a path alone lies in this server's own folder. */
 export const placedKey = (placeId: string | null, file: string): string =>
@@ -100,40 +98,6 @@ export function splitKey(key: string): {
   return at < 0
     ? { placeId: null, file: key }
     : { placeId: key.slice(0, at), file: key.slice(at + 1) };
-}
-
-export const bucketOf = (config: unknown): string =>
-  (config as S3Config | null)?.required?.bucket?.trim() ?? '';
-
-export const endpointOf = (config: unknown): string | null =>
-  (config as S3Config | null)?.optional?.connection?.endpoint_url?.trim() ||
-  null;
-
-/**
- * Why an S3 source cannot keep files, whatever the bucket, or null. Works on
- * the stored configuration: whether keys are there, not what they are.
- */
-export function storageRefusal(value: unknown): string | null {
-  const config = (value ?? {}) as S3Config;
-  const { masked, optional } = config;
-  if (!masked?.aws_access_key_id || !masked.aws_secret_access_key) {
-    return 'It has no access keys of its own. Add an access key and a secret key to the source.';
-  }
-  if (masked.aws_session_token) {
-    return 'Its keys are temporary, so files would stop opening when they end.';
-  }
-  if (optional?.connection?.verify_ssl === false) {
-    return 'Its certificate checks are switched off.';
-  }
-  const endpoint = endpointOf(config);
-  if (endpoint) {
-    try {
-      assertTargetUrl(endpoint, 'private-allowed', 'Its address');
-    } catch (error) {
-      return (error as Error).message;
-    }
-  }
-  return null;
 }
 
 /** What an S3 server answered, in plain words. */
@@ -168,9 +132,10 @@ export function storageProblem(error: unknown, bucket: string): string {
 }
 
 /**
- * Where Classifyre keeps files (docs/prd/WF-workflows.md §5a): in a bucket of
- * an S3 source somebody chose, or in the all-in-one image in a folder of its
- * own. Who may choose which is `StorageAccessService`'s to say.
+ * Where Classifyre keeps files and results (docs/prd/WF-workflows.md §5a): in
+ * a bucket of an S3 source somebody chose, results also as tables of a
+ * PostgreSQL or Databricks source, or in the all-in-one image in a folder of
+ * its own. Who may choose which is `StorageAccessService`'s to say.
  */
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -223,27 +188,70 @@ export class StorageService implements OnModuleInit {
       const local = this.local.get(area);
       if (local) return local;
       throw new ServiceUnavailableException(
-        'Choose an S3 source to keep files in first.',
+        area === 'uploads'
+          ? 'Choose an S3 source to keep files in first.'
+          : 'Choose where the results are kept first.',
       );
     }
+    return this.openFiles(area, await this.stored(placeId));
+  }
+
+  /** The tables of a place, or null where files are kept. */
+  async tables(placeId: string | null): Promise<ResultTables | null> {
+    if (!placeId) return null;
+    return this.openTables(await this.stored(placeId));
+  }
+
+  private async stored(id: string): Promise<StoredPlace> {
     const place = await this.prisma!.storagePlace.findUnique({
-      where: { id: placeId },
+      where: { id },
       select: {
-        bucket: true,
+        container: true,
         source: { select: { type: true, config: true } },
       },
     });
-    if (!place) {
-      throw new NotFoundException('The storage of these files is gone.');
-    }
-    if (place.source.type !== AssetType.S3_COMPATIBLE_STORAGE) {
-      throw new BadRequestException('Files can only be kept in an S3 source.');
-    }
-    return this.openConfig(
-      area,
-      place.source.config as Record<string, unknown>,
-      place.bucket,
-    );
+    if (!place) throw new NotFoundException('This storage is gone.');
+    const { type, config } = place.source;
+    return {
+      id,
+      type,
+      container: place.container,
+      config: config as Record<string, unknown>,
+    };
+  }
+
+  /** The recipe a job reads the tables of a place with, and its source. */
+  async connection(
+    placeId: string,
+  ): Promise<{ sourceId: string; recipe: Record<string, unknown> }> {
+    const { source } = await this.prisma!.storagePlace.findUniqueOrThrow({
+      where: { id: placeId },
+      select: { source: { select: { id: true, type: true, config: true } } },
+    });
+    const config = this.decrypted(source.config as Record<string, unknown>);
+    return { sourceId: source.id, recipe: { ...config, type: source.type } };
+  }
+
+  private decrypted(stored: Record<string, unknown>): Record<string, unknown> {
+    return this.crypto?.decryptMaskedConfig(stored) ?? stored;
+  }
+
+  private assertFits({ type, config }: StoredPlace, area: StorageArea): void {
+    const refusal =
+      storageRefusal(type, config) ??
+      (STORAGE_KINDS[type]!.areas.includes(area)
+        ? null
+        : 'Files can only be kept in an S3 source.');
+    if (refusal) throw new BadRequestException(refusal);
+  }
+
+  openTables(place: StoredPlace): ResultTables | null {
+    if (place.type === AssetType.S3_COMPATIBLE_STORAGE) return null;
+    this.assertFits(place, 'workflows');
+    const config = this.decrypted(place.config);
+    return place.type === AssetType.POSTGRESQL
+      ? new PostgresResultTables(config, place.container)
+      : new DatabricksResultTables(config, place.container);
   }
 
   /** The storage a key leads to, and the key within it. */
@@ -255,15 +263,13 @@ export class StorageService implements OnModuleInit {
     return { ...(await this.open(area, placeId)), file };
   }
 
-  openConfig(
-    area: StorageArea,
-    stored: Record<string, unknown>,
-    bucket: string,
-  ): OpenStorage {
-    const refusal = storageRefusal(stored);
-    if (refusal) throw new BadRequestException(refusal);
-    const config = (this.crypto?.decryptMaskedConfig(stored) ??
-      stored) as S3Config;
+  openFiles(area: StorageArea, place: StoredPlace): OpenStorage {
+    if (place.type !== AssetType.S3_COMPATIBLE_STORAGE) {
+      throw new BadRequestException('Files can only be kept in an S3 source.');
+    }
+    this.assertFits(place, area);
+    const bucket = place.container;
+    const config = this.decrypted(place.config) as S3Config;
     const endpoint = endpointOf(config) ?? undefined;
     const region =
       config.optional?.connection?.region_name?.trim() || 'us-east-1';
@@ -371,11 +377,11 @@ export class StorageService implements OnModuleInit {
   /** The quick check before a run: throws {@link StorageProblem}. */
   async checkPlace(area: StorageArea, placeId: string | null): Promise<void> {
     if (!placeId) return;
-    const place = await this.prisma!.storagePlace.findUnique({
-      where: { id: placeId },
-      select: { bucket: true },
-    });
-    await this.check(await this.open(area, placeId), place?.bucket ?? '');
+    const place = await this.stored(placeId);
+    const tables = this.openTables(place);
+    await (tables
+      ? tables.check()
+      : this.check(this.openFiles(area, place), place.container));
   }
 
   /**
@@ -389,15 +395,18 @@ export class StorageService implements OnModuleInit {
     places: readonly StoredPlace[],
   ): Promise<void> {
     for (const place of places) {
+      // Nothing of this area was ever kept there.
+      if (!STORAGE_KINDS[place.type]?.areas.includes(area)) continue;
+      const tables = place.type !== AssetType.S3_COMPATIBLE_STORAGE;
       try {
-        await this.openConfig(
-          area,
-          place.config,
-          place.bucket,
-        ).store.deletePrefix(folder);
+        await (tables
+          ? this.openTables(place)!.deletePrefix(folder)
+          : this.openFiles(area, place).store.deletePrefix(folder));
       } catch (error) {
         this.logger.warn(
-          `Files stayed in bucket "${place.bucket}" under ${STORAGE_FOLDER}${area}/${folder}: ${storageProblem(error, place.bucket)}`,
+          tables
+            ? `Tables stayed in "${place.container}", schema ${RESULT_SCHEMA}: ${String(error)}`
+            : `Files stayed in bucket "${place.container}" under ${STORAGE_FOLDER}${area}/${folder}: ${storageProblem(error, place.container)}`,
         );
       }
     }

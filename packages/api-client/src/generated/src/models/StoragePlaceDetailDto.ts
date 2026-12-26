@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { AssetType } from './AssetType';
+import {
+    AssetTypeFromJSON,
+    AssetTypeFromJSONTyped,
+    AssetTypeToJSON,
+    AssetTypeToJSONTyped,
+} from './AssetType';
 import type { ConnectionTestStatusDto } from './ConnectionTestStatusDto';
 import {
     ConnectionTestStatusDtoFromJSON,
@@ -47,10 +54,16 @@ export interface StoragePlaceDetailDto {
     sourceName: string;
     /**
      * 
+     * @type {AssetType}
+     * @memberof StoragePlaceDetailDto
+     */
+    sourceType: AssetType;
+    /**
+     * The bucket, database or catalog.
      * @type {string}
      * @memberof StoragePlaceDetailDto
      */
-    bucket: string;
+    container: string;
     /**
      * Its last test: listing, writing, reading and deleting.
      * @type {ConnectionTestStatusDto}
@@ -59,6 +72,8 @@ export interface StoragePlaceDetailDto {
     test?: ConnectionTestStatusDto | null;
 }
 
+
+
 /**
  * Check if a given object implements the StoragePlaceDetailDto interface.
  */
@@ -66,7 +81,8 @@ export function instanceOfStoragePlaceDetailDto(value: object): value is Storage
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('sourceName' in value) || value['sourceName'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
+    if (!('sourceType' in value) || value['sourceType'] === undefined) return false;
+    if (!('container' in value) || value['container'] === undefined) return false;
     return true;
 }
 
@@ -83,7 +99,8 @@ export function StoragePlaceDetailDtoFromJSONTyped(json: any, ignoreDiscriminato
         'id': json['id'],
         'sourceId': json['sourceId'],
         'sourceName': json['sourceName'],
-        'bucket': json['bucket'],
+        'sourceType': AssetTypeFromJSON(json['sourceType']),
+        'container': json['container'],
         'test': json['test'] == null ? undefined : ConnectionTestStatusDtoFromJSON(json['test']),
     };
 }
@@ -102,7 +119,8 @@ export function StoragePlaceDetailDtoToJSONTyped(value?: StoragePlaceDetailDto |
         'id': value['id'],
         'sourceId': value['sourceId'],
         'sourceName': value['sourceName'],
-        'bucket': value['bucket'],
+        'sourceType': AssetTypeToJSON(value['sourceType']),
+        'container': value['container'],
         'test': ConnectionTestStatusDtoToJSON(value['test']),
     };
 }

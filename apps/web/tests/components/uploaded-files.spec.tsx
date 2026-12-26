@@ -35,7 +35,7 @@ test("the first file tests the bucket, saves the choice, then uploads", async ({
 }) => {
   const { calls } = await mockStorage(page);
   const component = await mount(<SourceFilesHarness />);
-  await expect(component.getByTestId("storage-bucket")).toHaveValue("raw");
+  await expect(component.getByTestId("storage-container")).toHaveValue("raw");
   await component.locator("input[type=file]").setInputFiles(CSV);
   await expect(
     component.getByTestId("uploaded-file-customers.csv"),
@@ -50,7 +50,7 @@ test("nothing is sent to a bucket that failed its test", async ({
 }) => {
   const { calls } = await mockStorage(page, { works: false });
   const component = await mount(<SourceFilesHarness />);
-  await expect(component.getByTestId("storage-bucket")).toHaveValue("raw");
+  await expect(component.getByTestId("storage-container")).toHaveValue("raw");
   await component.locator("input[type=file]").setInputFiles(CSV);
   await expect(page.getByRole("dialog")).toContainText("No bucket called raw");
   expect(calls.map(({ what }) => what)).toEqual(["test"]);

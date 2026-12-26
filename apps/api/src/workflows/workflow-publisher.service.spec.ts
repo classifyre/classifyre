@@ -64,7 +64,10 @@ function setup({ checking = 1, owned = 1, assets = ['totals'] } = {}) {
         new Map([['a-totals', new Map([['id', 'INTERNAL']])]]),
       ),
   };
-  const store = { deletePrefix: jest.fn().mockResolvedValue(undefined) };
+  const store = {
+    deletePrefix: jest.fn().mockResolvedValue(undefined),
+    show: jest.fn().mockResolvedValue(undefined),
+  };
   const products = { fillWaitingPorts: jest.fn().mockResolvedValue(undefined) };
   const publisher = new WorkflowPublisher(
     prisma as never,

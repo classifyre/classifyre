@@ -2,6 +2,7 @@ import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
 import {
   EngineSourceHarness,
+  MakeDataProductHarness,
   SourcesTableHarness,
   WorkflowFactsHarness,
 } from "./fixtures/engine-source-harness";
@@ -169,4 +170,42 @@ test("a workflow says what it runs on and leads to its results", async ({
     "Runs on: Classifyre",
   );
   await expect(component.getByTestId("workflow-results-links")).toHaveCount(0);
+});
+
+test("a workflow becomes a Data Product, or more of one it builds", async ({
+  mount,
+  page,
+}) => {
+  await page.route(/\/api\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        editableProducts: [
+          { id: "p-1", name: "Sales", buildKind: "workflow", domains: [] },
+          { id: "p-2", name: "By SQL", buildKind: "live_sql", domains: [] },
+        ],
+        groups: [],
+        domains: [],
+      }),
+    }),
+  );
+  const component = await mount(<MakeDataProductHarness builds={null} />);
+  await component.getByTestId("workflow-make-product").click();
+  await expect(page.getByTestId("workflow-new-product")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?kind=workflow&workflow=w-1",
+  );
+  await expect(page.getByTestId("workflow-add-to-p-1")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?product=p-1&workflow=w-1",
+  );
+  await expect(page.getByTestId("workflow-add-to-p-2")).toHaveCount(0);
+  await component.update(
+    <MakeDataProductHarness builds={{ id: "p-1", name: "Sales" }} />,
+  );
+  await expect(page.getByTestId("workflow-share-more")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?product=p-1&workflow=w-1",
+  );
 });

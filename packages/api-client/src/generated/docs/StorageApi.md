@@ -4,12 +4,12 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**storageControllerCancel**](StorageApi.md#storagecontrollercancel) | **POST** /storage/places/{id}/test/cancel | Stop the test of a bucket |
-| [**storageControllerGet**](StorageApi.md#storagecontrollerget) | **GET** /storage/places/{id} | A bucket files are kept in, and its last test |
-| [**storageControllerOfSource**](StorageApi.md#storagecontrollerofsource) | **GET** /sources/{id}/storage | What keeps files in an S3 source |
+| [**storageControllerCancel**](StorageApi.md#storagecontrollercancel) | **POST** /storage/places/{id}/test/cancel | Stop the test of a place |
+| [**storageControllerGet**](StorageApi.md#storagecontrollerget) | **GET** /storage/places/{id} | A place files or results are kept in, and its last test |
+| [**storageControllerOfSource**](StorageApi.md#storagecontrollerofsource) | **GET** /sources/{id}/storage | What keeps files or results in a source |
 | [**storageControllerOptions**](StorageApi.md#storagecontrolleroptions) | **GET** /storage/options | Where the person asking may keep files |
-| [**storageControllerSetWorkflowStorage**](StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in an S3 source, or stop it |
-| [**storageControllerTest**](StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket of an S3 source, writing included |
+| [**storageControllerSetWorkflowStorage**](StorageApi.md#storagecontrollersetworkflowstorage) | **PUT** /sources/{id}/workflow-storage | Let workflows keep results in a source, or stop it |
+| [**storageControllerTest**](StorageApi.md#storagecontrollertest) | **POST** /storage/places | Test a bucket, database or catalog of a source, writing included |
 
 
 
@@ -17,7 +17,7 @@ All URIs are relative to *http://localhost*
 
 > StoragePlaceDetailDto storageControllerCancel(id)
 
-Stop the test of a bucket
+Stop the test of a place
 
 ### Example
 
@@ -82,7 +82,7 @@ No authorization required
 
 > StoragePlaceDetailDto storageControllerGet(id)
 
-A bucket files are kept in, and its last test
+A place files or results are kept in, and its last test
 
 ### Example
 
@@ -147,7 +147,7 @@ No authorization required
 
 > SourceStorageDto storageControllerOfSource(id)
 
-What keeps files in an S3 source
+What keeps files or results in a source
 
 ### Example
 
@@ -269,7 +269,7 @@ No authorization required
 
 > SourceStorageDto storageControllerSetWorkflowStorage(id, setWorkflowStorageDto)
 
-Let workflows keep results in an S3 source, or stop it
+Let workflows keep results in a source, or stop it
 
 ### Example
 
@@ -337,7 +337,7 @@ No authorization required
 
 > StoragePlaceDetailDto storageControllerTest(testStoragePlaceDto)
 
-Test a bucket of an S3 source, writing included
+Test a bucket, database or catalog of a source, writing included
 
 Answers at once with the test RUNNING; ask GET /storage/places/{id} for its end. The id is what a workflow or a source keeps as its &#x60;storagePlaceId&#x60;.
 

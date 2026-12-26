@@ -9,7 +9,8 @@ Name | Type
 `id` | string
 `sourceId` | string
 `sourceName` | string
-`bucket` | string
+`sourceType` | [AssetType](AssetType.md)
+`container` | string
 `test` | [ConnectionTestStatusDto](ConnectionTestStatusDto.md)
 
 ## Example
@@ -22,7 +23,8 @@ const example = {
   "id": null,
   "sourceId": null,
   "sourceName": null,
-  "bucket": null,
+  "sourceType": null,
+  "container": null,
   "test": null,
 } satisfies StoragePlaceDetailDto
 

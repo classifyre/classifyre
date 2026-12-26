@@ -24,8 +24,8 @@ An **External Data Product** packages a table already materialized in dbt, Datab
 Choose **Built elsewhere** when an external transformation job already creates a clean mart table—such as `analytics.mart.daily_revenue`—and you want analysts, Power BI, and AI agents to consume it with consistent governance:
 
 - **Requirement:** The target table must belong to a scanned, queryable source in Classifyre (PostgreSQL, Databricks Delta, Snowflake, BigQuery, Iceberg, Delta Lake, S3/Azure/GCS Parquet, and so on).
-- **Fixed build kind:** Every Output Port on a Data Product shares the same build kind; you cannot mix Live SQL, Workflow and External ports on the same product or switch build kind after creation.
-- **Chaining rule:** You cannot pick another Data Product's Output Port as the target of an External Data Product. However, **Live SQL Data Products can chain on top of an External Data Product**, automatically carrying its inherited upstream masks, restricted-column protections, and health degradation down the chain.
+- **Fixed build kind:** Every Output Port on a Data Product shares the same build kind; you cannot mix Live query, Workflow and External ports on the same product or switch build kind after creation.
+- **Chaining rule:** You cannot pick another Data Product's Output Port as the target of an External Data Product. However, **Live query Data Products can chain on top of an External Data Product**, automatically carrying its inherited upstream masks, restricted-column protections, and health degradation down the chain.
 
 ---
 
@@ -120,7 +120,7 @@ When an External port turns **Unavailable**, a **Certified** badge automatically
 ## Certification and ODPS / ODCS export
 
 - **Certification Gate requirement:** In addition to the standard Certification checks, every External Output Port must have known lineage (**Column lineage** or **Table lineage**). Publishing a port with **Lineage unknown** on a Certified product switches the badge to **Certified · needs review** until lineage is added and a `data_product.certify` holder re-certifies it.
-- **ODPS v1.1.0 & ODCS v3.2.0 mapping:** Exported ODPS manifests set `classifyre.buildKind: external`, record `classifyre.targetTable` and `classifyre.columns`, and export **Where it is built** under `authoritativeDefinitions` (`type: transformationImplementation`). Each linked ODCS v3.2.0 port contract sets `physicalType: table` (whereas Live SQL ports set `physicalType: view`). When importing the ODPS file into another workspace, Classifyre resolves the target table by SQL name and keeps the port as a **Draft** if that table has not been scanned there yet.
+- **ODPS v1.1.0 & ODCS v3.2.0 mapping:** Exported ODPS manifests set `classifyre.buildKind: external`, record `classifyre.targetTable` and `classifyre.columns`, and export **Where it is built** under `authoritativeDefinitions` (`type: transformationImplementation`). Each linked ODCS v3.2.0 port contract sets `physicalType: table` (whereas Live query ports set `physicalType: view`). When importing the ODPS file into another workspace, Classifyre resolves the target table by SQL name and keeps the port as a **Draft** if that table has not been scanned there yet.
 
 <Callout type="warning">
   **Honest limits to know:** - **No `SELECT *`:** External ports always require

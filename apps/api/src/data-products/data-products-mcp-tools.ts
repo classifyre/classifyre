@@ -30,7 +30,7 @@ const workflowSchema = z
   })
   .optional()
   .describe(
-    'For a Data Product built by a workflow (buildKind "workflow") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it.',
+    'For a Data Product built by a workflow (buildKind "workflow") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it. A product may take tables of several workflows, one port each; a workflow that builds another product already is refused.',
   );
 
 const workflowOf = (

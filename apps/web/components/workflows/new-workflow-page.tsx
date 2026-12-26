@@ -51,6 +51,7 @@ export function NewWorkflowPage() {
   const router = useRouter();
   const href = useNsPath();
   const canManage = useCan("workflow.manage");
+  const canAddEngine = useCan("source.manage");
   const {
     draft,
     patch,
@@ -60,6 +61,7 @@ export function NewWorkflowPage() {
     catalog,
     catalogFailed,
     refreshCatalog,
+    reloadEngines,
     cells,
     tablesNamed,
     stored,
@@ -80,6 +82,8 @@ export function NewWorkflowPage() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const offersEngines =
+    engines !== null && (engines.length > 0 || canAddEngine);
   const named = draft.name.trim() !== "";
   const ready = named && tablesNamed && stored;
   const complete: Record<StepId, boolean> = {
@@ -90,7 +94,7 @@ export function NewWorkflowPage() {
     schedule: draft.schedule.enabled,
   };
   const steps: StepperNavItem<StepId>[] = STEPS.filter(
-    (id) => (id !== "runsOn" || engines?.length) && (id !== "storage" || keeps),
+    (id) => (id !== "runsOn" || offersEngines) && (id !== "storage" || keeps),
   ).map((id) => ({
     id,
     title: t(`workflows.steps.${id}`),
@@ -228,7 +232,7 @@ export function NewWorkflowPage() {
                 />
               </section>
 
-              {engines !== null && engines.length > 0 && (
+              {offersEngines && (
                 <section
                   ref={section("runsOn")}
                   className="scroll-mt-20"
@@ -239,6 +243,7 @@ export function NewWorkflowPage() {
                     engines={engines}
                     disabled={saving}
                     onChange={(engineSourceId) => patch({ engineSourceId })}
+                    onEngineAdded={reloadEngines}
                   />
                 </section>
               )}

@@ -6,11 +6,11 @@ import {
   placedKey,
   splitKey,
   STORAGE_FOLDER,
-  StorageProblem,
   storageProblem,
-  storageRefusal,
   StorageService,
 } from './storage.service';
+import { StorageProblem } from './storage-errors';
+import { storageRefusal } from './storage-kinds';
 
 const KEYS = { aws_access_key_id: 'id', aws_secret_access_key: 'secret' };
 const source = (over: Record<string, unknown> = {}) => ({
@@ -21,6 +21,12 @@ const source = (over: Record<string, unknown> = {}) => ({
 });
 const connection = (value: Record<string, unknown>) =>
   source({ optional: { connection: value } });
+const lake = (value: Record<string, unknown>, container = 'lake') => ({
+  id: 'p',
+  type: 'S3_COMPATIBLE_STORAGE' as const,
+  container,
+  config: connection(value),
+});
 
 /**
  * Just enough of an S3 server: buckets with files, and a list of requests.
@@ -121,11 +127,57 @@ const crypto = {
   decryptMaskedConfig: (value: Record<string, unknown>) => value,
 } as never;
 
+describe('which other sources can keep results', () => {
+  const postgres = (over: object) => ({
+    required: { host: 'db.example.com', port: 5432 },
+    masked: { username: 'u', password: 'p' },
+    ...over,
+  });
+  const databricks = (over: object) => ({
+    required: { workspace_url: 'https://adb-1.example.com', warehouse_id: 'w' },
+    masked: { token: 't' },
+    ...over,
+  });
+
+  it('takes PostgreSQL and Databricks with a sign-in of their own', () => {
+    expect(storageRefusal('POSTGRESQL', postgres({}))).toBeNull();
+    expect(storageRefusal('DATABRICKS', databricks({}))).toBeNull();
+  });
+
+  it.each([
+    ['POSTGRESQL', postgres({ masked: {} }), 'user name or password'],
+    [
+      'POSTGRESQL',
+      postgres({ required: { host: '169.254.169.254' } }),
+      'cannot be the address',
+    ],
+    ['DATABRICKS', databricks({ masked: {} }), 'no token'],
+    [
+      'DATABRICKS',
+      databricks({
+        required: { workspace_url: 'http://x', warehouse_id: 'w' },
+      }),
+      'https://',
+    ],
+    [
+      'DATABRICKS',
+      databricks({ required: { workspace_url: 'https://x' } }),
+      'SQL warehouse',
+    ],
+    ['MYSQL', {}, 'only be kept in'],
+  ] as const)('refuses %s as %j', (type, config, why) => {
+    expect(storageRefusal(type, config)).toContain(why);
+  });
+});
+
 describe('which S3 sources can keep files', () => {
   it('takes one with keys of its own', () => {
-    expect(storageRefusal(source())).toBeNull();
+    expect(storageRefusal('S3_COMPATIBLE_STORAGE', source())).toBeNull();
     expect(
-      storageRefusal(connection({ endpoint_url: 'http://10.0.0.8:8333' })),
+      storageRefusal(
+        'S3_COMPATIBLE_STORAGE',
+        connection({ endpoint_url: 'http://10.0.0.8:8333' }),
+      ),
     ).toBeNull();
   });
 
@@ -138,7 +190,7 @@ describe('which S3 sources can keep files', () => {
     [connection({ endpoint_url: 'file:///etc' }), 'http or https'],
     [null, 'no access keys'],
   ])('refuses others and says why', (config, why) => {
-    expect(storageRefusal(config)).toContain(why);
+    expect(storageRefusal('S3_COMPATIBLE_STORAGE', config)).toContain(why);
   });
 });
 
@@ -190,7 +242,7 @@ describe(StorageService.name, () => {
     const server = await s3Server();
     try {
       const findUnique = jest.fn().mockResolvedValue({
-        bucket: 'lake',
+        container: 'lake',
         source: {
           type: 'S3_COMPATIBLE_STORAGE',
           config: connection({ endpoint_url: server.endpoint }),
@@ -226,10 +278,9 @@ describe(StorageService.name, () => {
       try {
         const storage = new StorageService(undefined, crypto);
         await storage.check(
-          storage.openConfig(
+          storage.openFiles(
             'workflows',
-            connection({ endpoint_url: server.endpoint }),
-            bucket,
+            lake({ endpoint_url: server.endpoint }, bucket),
           ),
           bucket,
         );
@@ -259,10 +310,9 @@ describe(StorageService.name, () => {
 
     it('says that nobody answers', async () => {
       const storage = new StorageService(undefined, crypto);
-      const open = storage.openConfig(
+      const open = storage.openFiles(
         'workflows',
-        connection({ endpoint_url: 'http://127.0.0.1:9' }),
-        'lake',
+        lake({ endpoint_url: 'http://127.0.0.1:9' }),
       );
       await expect(storage.check(open, 'lake')).rejects.toThrow(StorageProblem);
       await expect(storage.check(open, 'lake')).rejects.toThrow(
@@ -278,12 +328,16 @@ describe(StorageService.name, () => {
     const local = await storage.open('workflows', null);
     await local.store.put('ns/w/f', Buffer.from('x'));
     await storage.deleteWorkspaceFiles('workflows', 'ns', [
+      lake({ endpoint_url: 'http://127.0.0.1:9' }),
+      { ...lake({}), config: source({ masked: {} }) },
       {
-        id: 'p',
-        bucket: 'lake',
-        config: connection({ endpoint_url: 'http://127.0.0.1:9' }),
+        ...lake({}, 'analytics'),
+        type: 'POSTGRESQL',
+        config: {
+          required: { host: '127.0.0.1', port: 9 },
+          masked: { username: 'u', password: 'p' },
+        },
       },
-      { id: 'q', bucket: 'lake', config: source({ masked: {} }) },
     ]);
     expect(await local.store.get('ns/w/f')).toBeNull();
   });

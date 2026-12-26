@@ -1198,12 +1198,21 @@ export class InitialOutputPortInputDto {
   @ApiPropertyOptional({
     type: WorkflowPortSpecDto,
     description:
-      'For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.',
+      'For a Data Product built by workflows, any number of them; but a workflow builds one Data Product only. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.',
   })
   @IsOptional()
   @ValidateNested()
   @Type(() => WorkflowPortSpecDto)
   workflow?: WorkflowPortSpecDto;
+
+  @ApiPropertyOptional({
+    default: true,
+    description:
+      'False keeps the port a draft, also when it could be published now: for several ports that `publish-version` publishes together.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  publish?: boolean;
 
   @ApiPropertyOptional({
     description:
@@ -1276,7 +1285,7 @@ export class CreateDataProductDto {
     enum: ['live_sql', 'external', 'workflow'],
     default: 'live_sql',
     description:
-      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre. Cannot be changed later.',
+      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre, which may run on Spark. Cannot be changed later.',
   })
   @IsOptional()
   @IsIn(['live_sql', 'external', 'workflow'])

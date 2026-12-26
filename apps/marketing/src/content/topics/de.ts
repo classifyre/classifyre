@@ -1744,7 +1744,7 @@ const deltaSharing: TopicCopy = {
         heading: "Wo Classifyre überzeugt",
         items: [
           "100 % Apache-2.0 ohne Enterprise-Paywall: vollständige UI, Verzeichnis-Sync, automatische PII-/Secret-Erkennung, Maskierung, Zeilenfilter, Data Products (ODPS v1.1 + ODCS v3.2) und Kubernetes-/OpenShift-Helm-Chart.",
-          "Data Products führen Live-SQL über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
+          "Data Products führen Live-Abfragen über bis zu 8 Quellen (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) aus – oder binden externe dbt-/Databricks-Tabellen ein – und vererben Quellmasken als unabschwächbare Untergrenze.",
           "Persönliche, befristete und widerrufbare PostgreSQL-TLS-Verbindungen für Power BI, Excel, Tableau, DBeaver und ODBC sowie MCP-KI-Agenten im Berechtigungsrahmen der angemeldeten Person.",
           "Jeder Tabellenlesezugriff per SQL wird mit Person, Verbindung/Tool und Data Product protokolliert; Tabelleneigentümer erteilen befristete Freigaben und können mit einem Klick sperren.",
         ],
@@ -1877,7 +1877,7 @@ const deltaSharing: TopicCopy = {
     },
     {
       q: "Kopiert Classifyre unsere Tabellen, wenn wir ein Data Product erstellen?",
-      a: "Nein. Live-SQL-Data-Products laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Data Products binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
+      a: "Nein. Live-Abfrage-Data-Products laufen bei jedem Lesezugriff direkt auf den Quelltabellen, und externe Data Products binden bereits von dbt, Databricks oder Spark materialisierte Tabellen ein – es entstehen keine Kopien in einem weiteren Warehouse. Classifyre speichert jedoch Scan-Funde (die gefundene Werte enthalten können) sowie Abfrageergebnisse (24 Stunden Aufbewahrung) auf Ihrer eigenen Infrastruktur.",
     },
     {
       q: "Kann ein Mandanten-Admin oder Publisher eine Maske in einem Data Product entfernen?",
@@ -2149,23 +2149,33 @@ const purview: TopicCopy = {
         {
           dimension:
             "Quellübergreifende Governance (On-Prem SQL Server, Postgres, CRMs, dbt, Iceberg)",
-          them: { level: "partial", label: "Teilweise Parität außerhalb Fabric" },
+          them: {
+            level: "partial",
+            label: "Teilweise Parität außerhalb Fabric",
+          },
           us: { level: "native", label: "41 Standard + Python-SDK" },
         },
         {
           dimension:
             "PII-Maskierung & Zeilenfilter zur Abfragezeit über gemischte Quellen",
-          them: { level: "partial", label: "Engine-abhängig / Fabric-gebunden" },
+          them: {
+            level: "partial",
+            label: "Engine-abhängig / Fabric-gebunden",
+          },
           us: { level: "native", label: "Einheitliche Engine bei jedem Lesen" },
         },
         {
           dimension:
             "Offene Datenprodukt-Standards (Linux Foundation / Bitol ODPS v1.1 + ODCS v3.2)",
           them: { level: "none", label: "Proprietäres Fabric-/Purview-Modell" },
-          us: { level: "native", label: "Schema-validierter ZIP-Export/-Import" },
+          us: {
+            level: "native",
+            label: "Schema-validierter ZIP-Export/-Import",
+          },
         },
         {
-          dimension: "Native Entra-ID- / Active-Directory- & Power-BI-Anbindung",
+          dimension:
+            "Native Entra-ID- / Active-Directory- & Power-BI-Anbindung",
           them: { level: "native", label: "Natives Microsoft-Ökosystem" },
           us: { level: "native", label: "Entra-ID-Sync + Power-BI-TLS" },
         },
@@ -2173,7 +2183,10 @@ const purview: TopicCopy = {
           dimension:
             "Digitale Souveränität im Eigenbetrieb (On-Prem, Azure-VPC, K8s, OpenShift)",
           them: { level: "none", label: "Nur Microsoft Cloud SaaS" },
-          us: { level: "native", label: "Komplett auf Docker, K8s & OpenShift" },
+          us: {
+            level: "native",
+            label: "Komplett auf Docker, K8s & OpenShift",
+          },
         },
         {
           dimension:
@@ -2207,7 +2220,7 @@ const purview: TopicCopy = {
         items: [
           "100 % Apache-2.0 Open Source, entwickelt in Österreich und selbst betrieben auf Docker, Kubernetes oder OpenShift (inkl. eigener Azure-VPC oder On-Premises) – kein Anbieter-Sunset.",
           "Nativer Entra-ID-/Active-Directory-Gruppensync, SQL-Server-Pushdown, Dynamics-365-Live-SQL und persönliche TLS-Verbindungen für Power BI und Excel – ganz ohne Microsoft Fabric.",
-          "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Owner-Freigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-SQL sowie dbt-/Databricks-Gold-Tabellen.",
+          "42 eingebaute PII-Typen (10 Rechtsräume), 5 join-fähige Maskierungsarten, hart gesperrte Restricted-Spalten, befristete Owner-Freigaben, paralleles v2-Versioning und selbstprüfende Zertifizierung über Live-Abfragen sowie dbt-/Databricks-Gold-Tabellen.",
           "Verlustfreier Export/Import nach Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 sowie 13 persönliche MCP-Tools für Claude, ChatGPT, Copilot und Cursor.",
         ],
       },

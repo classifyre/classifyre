@@ -115,6 +115,11 @@ export class WorkflowPublisher {
       // The run is done; the hourly check fills them then.
       this.logger.warn(`Data Products of a workflow: ${String(error)}`);
     });
+    await this.store.show(run.workflowId, outputs).catch((error: unknown) =>
+      // Readers in Classifyre have the new rows; the view follows with the
+      // next run.
+      this.logger.warn(`Views of workflow ${run.workflowId}: ${String(error)}`),
+    );
     await this.prune(run);
     return null;
   }

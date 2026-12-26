@@ -45,6 +45,10 @@ class Api:
         self.results: list[dict[str, Any]] = []
         self.read_state: dict[str, Any] = {"status": "SUCCESS"}
         self.fail_first = 0
+        #: Set when results go into a database: the format it wants the rows in.
+        self.rows: str | None = None
+        self.sent: list[bytes] = []
+        self.announced: list[dict[str, Any]] = []
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -57,8 +61,18 @@ class Api:
                 self.end_headers()
                 self.wfile.write(body)
 
+            def _body(self) -> bytes:
+                if self.headers.get("Transfer-Encoding") != "chunked":
+                    return self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                body = b""
+                while size := int(self.rfile.readline(), 16):
+                    body += self.rfile.read(size)
+                    self.rfile.readline()
+                self.rfile.readline()
+                return body
+
             def _handle(self) -> None:
-                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                body = self._body()
                 if api.fail_first > 0:
                     api.fail_first -= 1
                     return self._send(503, b"")
@@ -87,13 +101,21 @@ class Api:
                         writer.write_table(api.table)
                     return self._send(200, sink.getvalue().to_pybytes())
                 if self.path.startswith("/outputs/") and self.path.endswith("/upload"):
+                    api.announced.append(json.loads(body))
+                    if api.rows:
+                        return self._send(201, json.dumps({"rows": api.rows}).encode())
                     place = f"/storage/{self.path.split('/')[2]}"
                     return self._send(201, json.dumps({"url": api.url + place}).encode())
+                if self.path.startswith("/outputs/") and self.path.endswith("/rows"):
+                    assert self.headers["Content-Type"] == "application/vnd.classifyre.rows"
+                    api.sent.append(body)
+                    return self._send(204, b"")
                 if self.path.startswith("/outputs/"):
                     name = self.path.rsplit("/", 1)[1]
                     meta = json.loads(body)
-                    stored = api.uploads[f"/storage/{name}"]
-                    assert meta.pop("bytes") == len(stored)
+                    stored = api.uploads.get(f"/storage/{name}", b"")
+                    size = meta.pop("bytes")
+                    assert api.rows or size == len(stored)
                     api.staged[name] = (meta, stored)
                     return self._send(204, b"")
                 if self.path == "/result":

@@ -66,6 +66,8 @@ Core workspace tables (`apps/api/prisma/schema.prisma`):
 
 - **The link.** A port of a `workflow` product stores `workflow_id` and `workflow_output`. There is no foreign key: a workflow with linked ports cannot be deleted, and the services say which products hold it.
 - **Before the first run** the port has no table and says that it waits.
+- **One product per workflow.** A product may take tables of several workflows; a workflow builds one product, so it is clear whose approvals and rules hold for its next run. A second product is refused with 409 (`apps/api/src/workflows/workflow-products.ts`) until the first is retired. Lists show a taken workflow with the product that has it; the name only to people who may see it.
+- **Several ports at once.** With `publish: false` a port is added without going live. The form adds all chosen tables this way, then publishes those that are built in one version; the rest wait for their first run.
 - **After a run is published**, `WorkflowPublisher` calls `DataProductsService.fillWaitingPorts`. It gives the port its table and every column that is not restricted. From then on it is an `external_table` port like any other: contract, drift check, lineage, masks and approvals are the same code. An hourly job repeats this, so a missed call heals.
 - **Publish when the first run succeeds** stores who asked in `publish_as`. The port is published with the rights that person has at that moment, tried once. A failure is kept in `publish_held`, shown on the port and sent to the owner and to that person.
 - **Which workflow** builds a table is shown only to people who may see workflows.

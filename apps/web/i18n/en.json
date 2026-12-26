@@ -1611,7 +1611,15 @@
       "workflowsHint": "Spark only computes. The tables they build are kept, scanned and shown where each workflow keeps its results.",
       "detectors": "Detectors and scans",
       "openWorkflow": "Open the workflow",
-      "runsOn": "Runs on {{name}}"
+      "runsOn": "Runs on {{name}}",
+      "add": "Set up a Spark engine",
+      "addTitle": "Set up a Spark engine",
+      "addHint": "A Spark Connect server or a Databricks cluster that does the work of workflows. It is saved when you test it, and other workflows can use it too.",
+      "testAndUse": "Test and use",
+      "saveFailed": "Could not save the engine",
+      "name": "Name",
+      "nameHint": "What workflows show it as under “Runs on”.",
+      "namePlaceholder": "e.g. Analytics Spark"
     }
   },
   "findings": {
@@ -9337,7 +9345,7 @@
       "proposed": "Proposed"
     },
     "portType": {
-      "live_sql": "Live SQL",
+      "live_sql": "Live query",
       "external_table": "Built elsewhere",
       "workflow": "Workflow"
     },
@@ -9975,7 +9983,7 @@
     },
     "external": {
       "howBuilt": "How is it built?",
-      "kindLive": "Live SQL",
+      "kindLive": "Live query",
       "kindLiveHint": "SQL over your sources, run live on every read.",
       "kindExternal": "Built elsewhere",
       "kindExternalHint": "A table built by dbt, Databricks, Spark or another pipeline. Classifyre shares it and guards every read.",
@@ -10025,7 +10033,7 @@
     },
     "summary": {
       "products": "Data Products",
-      "productsSub": "{{live}} live SQL, {{workflow}} by workflows, {{external}} elsewhere",
+      "productsSub": "{{live}} live queries, {{workflow}} by workflows, {{external}} elsewhere",
       "reads": "Reads, {{days}} days",
       "readsNone": "Nothing read yet",
       "readsNew": "None in the days before",
@@ -10058,7 +10066,7 @@
       "change": "Change",
       "sourcesYours": "Your sources",
       "sourcesExamples": "Sources you scan",
-      "liveCore": "Live SQL",
+      "liveCore": "Live query",
       "liveCoreSub": "Joins your tables on every read",
       "guardCore": "Classifyre",
       "guardCoreSub": "Guards every read of the table",
@@ -10071,7 +10079,7 @@
       "pipeline": "Your pipeline",
       "pipelineTable": "The table it builds",
       "live_sql": {
-        "title": "Live SQL",
+        "title": "Live query",
         "summary": "SQL over your sources, run on every read.",
         "fresh": "As fresh as the sources: the SQL runs on every read.",
         "youDo": "Pick and join tables on the canvas, or write SQL.",
@@ -10082,7 +10090,7 @@
         "title": "Workflow",
         "summary": "Python that builds a table, on a schedule or when you run it.",
         "fresh": "As fresh as the last run.",
-        "youDo": "Draw the table on the canvas and change its Python as you like. Or take a workflow you have.",
+        "youDo": "Draw the table on the canvas and change its Python as you like. Or take workflows you have.",
         "bestFor": "Logic SQL cannot do, and results you want to keep.",
         "cta": "Build it with a workflow"
       },
@@ -10090,7 +10098,7 @@
         "title": "Workflow on Spark",
         "summary": "The same, with the heavy work done by your own Spark.",
         "fresh": "As fresh as the last run.",
-        "youDo": "Draw the table on the canvas, then choose the Spark it runs on.",
+        "youDo": "Draw the table on the canvas, then choose the Spark engine and where the result is kept.",
         "bestFor": "Joins and totals over tables too large for one machine.",
         "cta": "Build it on Spark"
       },
@@ -10103,8 +10111,7 @@
         "cta": "Use a table built elsewhere"
       },
       "noWorkflowRight": "You need the right to build workflows. Ask an administrator.",
-      "noSpark": "There is no Spark source you may use yet.",
-      "addSpark": "Add a Spark source",
+      "noSpark": "There is no Spark engine you may use yet.",
       "flow": {
         "title": "Your workflow",
         "read": "Reads, always masked",
@@ -10118,17 +10125,14 @@
     },
     "workflow": {
       "which": "Which workflow builds it?",
-      "whichDesc": "The port shares one table that the workflow builds, with its masks.",
+      "whichDesc": "Each table a workflow builds becomes an output port, with its masks.",
       "new": "Create a new one",
-      "newHint": "Draw the table here. The notebook opens with its first code.",
-      "existing": "Use an existing workflow",
-      "existingHint": "Share a table that a workflow already builds.",
+      "newHint": "Draw its tables here. The notebook opens with its first code.",
+      "existing": "Use workflows you have",
+      "existingHint": "One or several. Each can build one Data Product only.",
       "name": "Workflow name",
-      "pick": "Workflow",
-      "pickPlaceholder": "Choose a workflow",
+      "pick": "Workflows to take tables from",
       "noneYet": "No workflow builds a table yet",
-      "output": "Table to share",
-      "outputHint": "One port shares one table. Add a port for each other one.",
       "publishOnRun": "Publish when the first run succeeds",
       "publishOnRunHint": "With the rights you have then. If somebody has to agree first or something is missing, it stays a draft and you are told why.",
       "reviewNew": "There are no rows to look at yet. The notebook opens next, and its first run fills this Data Product.",
@@ -10137,16 +10141,28 @@
       "create": "Create Data Product",
       "createdToast": "{{name}} is saved. It gets its table from the first run.",
       "needsName": "Give the workflow a name.",
-      "needsWorkflow": "Choose a workflow and the table to share.",
-      "needsOutput": "Name the table the workflow builds.",
-      "storageFailed": "The storage for the results did not pass its test. Check \"Keep files in\".",
+      "needsWorkflow": "Choose at least one workflow and a table of it.",
+      "needsOutput": "Name the tables the workflow builds.",
+      "storageFailed": "The place for the results did not pass its test. Check “Keep results in”.",
       "builtBy": "Built by",
       "unnamed": "A workflow",
       "onSpark": "on {{name}}",
       "waiting": "Waiting for the first run of the workflow. It fills in the table and its columns.",
       "waitingPublish": "Waiting for the first run of the workflow. It fills in the table and publishes the port.",
       "held": "Not published after the first run: {{reason}}",
-      "chosenColumns": "The table comes from the workflow. Choose the columns readers get."
+      "chosenColumns": "The table comes from the workflow. Choose the columns readers get.",
+      "search": "Search workflows and tables",
+      "noMatch": "No workflow matches.",
+      "runsOn": "Runs on {{name}}",
+      "taken": "Builds {{name}}",
+      "takenUnnamed": "Builds another Data Product",
+      "tables": "Tables of {{name}} to share",
+      "portAlready": "shared already",
+      "portsHint": "Each table is an output port of its own:",
+      "tableOf": "{{table}} of {{name}}",
+      "tableReady": "Built already",
+      "tableWaits": "After the first run",
+      "needsEngine": "Choose the Spark engine it runs on."
     }
   },
   "connect": {
@@ -10255,8 +10271,8 @@
       "needsName": "Give it a name first.",
       "needsTableNames": "Check the names of the inputs and outputs.",
       "next": "Next: write the code.",
-      "storage": "Keep files in",
-      "storageHint": "Where the results are kept"
+      "storage": "Keep results in",
+      "storageHint": "Where its tables are kept"
     },
     "empty": {
       "title": "No workflows yet",
@@ -10463,7 +10479,7 @@
       "description": "Where the heavy work of the code is done.",
       "here": "Small and medium tables, nothing to set up",
       "noAccess": "You have no access to it",
-      "unknown": "A Spark source",
+      "unknown": "A Spark engine",
       "code": "The code works on Spark with"
     },
     "scans": {
@@ -10499,41 +10515,75 @@
       "run": "Run the workflow to fill it.",
       "runPublish": "The first run fills it and publishes it.",
       "sharedBy": "Shared by",
-      "label": "Data Products"
+      "label": "Data Products",
+      "make": "Make it a Data Product",
+      "makeHint": "Its tables become output ports, with their masks and rules.",
+      "makeNew": "New Data Product",
+      "addTo": "Add to one there is",
+      "noneToAdd": "No Data Product built by workflows that you may change.",
+      "shareMore": "Share more tables"
     }
   },
   "storage": {
-    "title": "Keep files in",
-    "results": "Where the results of the workflow are kept. Whoever may open them still gets them here, with your rules applied.",
-    "uploads": "Where the uploaded files are kept.",
-    "source": "S3 source",
-    "bucket": "Bucket",
-    "choose": "Choose an S3 source",
     "thisServer": "This server",
     "thisServerHint": "Files stay in the data volume of this installation.",
     "test": "Test again",
     "testAndUse": "Test and use",
-    "untested": "Test the bucket once: this writes, reads and deletes a small file.",
-    "ok": "Bucket exists · {{count}} files · writing, reading and deleting work",
-    "okMany": "Bucket exists · {{count}}+ files · writing, reading and deleting work",
-    "outside": "Anyone who can open this bucket outside Classifyre can read these files.",
     "foreign": "You have no access to it any more. It stays in use until somebody chooses another one.",
-    "none": "Classifyre keeps files in an S3 source of yours, and there is none yet. Add one, then come back: nothing you filled in here is lost.",
-    "closed": "There is an S3 source, but you cannot keep files in it. Ask somebody who manages sources to allow it for workflows.",
-    "askForOne": "Classifyre keeps files in an S3 source, and there is none yet. Ask somebody who manages sources to add one.",
-    "addSource": "Add an S3 source",
-    "loadFailed": "Could not load the S3 sources",
+    "loadFailed": "Could not load the sources to keep things in",
     "saveFailed": "Could not save the storage",
     "needed": "Choose where the results are kept first.",
     "keptIn": "Kept in {{name}}",
     "ofSource": "Storage",
-    "ofSourceHint": "What Classifyre keeps in this source, in the folder classifyre/. Scans skip it.",
     "usesFailed": "Could not load what is kept here",
-    "unused": "Nothing yet. Choose this source under “Keep files in” in a workflow or where you upload files.",
     "usedForResults": "Workflow results",
     "usedForUploads": "Uploaded files",
     "earlierOnly": "earlier files only",
     "allowWorkflows": "Workflows may keep results here",
-    "allowWorkflowsHint": "People who may query this source can then write to every bucket its keys open. People who manage sources always can."
+    "workflows": {
+      "title": "Keep results in",
+      "hint": "Where the tables this workflow builds are kept. Whoever may open them still gets them here, with your rules applied.",
+      "source": "Source",
+      "choose": "Choose a source",
+      "none": "Classifyre keeps results in an S3, PostgreSQL or Databricks source of yours, and there is none yet. Add one, then come back: nothing you filled in here is lost.",
+      "closed": "There is a source for this, but you cannot keep results in it. Ask somebody who manages sources to allow it for workflows.",
+      "askForOne": "Classifyre keeps results in an S3, PostgreSQL or Databricks source, and there is none yet. Ask somebody who manages sources to add one.",
+      "addSource": "Add a source"
+    },
+    "uploads": {
+      "title": "Keep files in",
+      "hint": "Where the uploaded files are kept.",
+      "source": "S3 source",
+      "choose": "Choose an S3 source",
+      "none": "Classifyre keeps files in an S3 source of yours, and there is none yet. Add one, then come back: nothing you filled in here is lost.",
+      "closed": "There is an S3 source, but you cannot keep files in it. Ask somebody who manages sources.",
+      "askForOne": "Classifyre keeps files in an S3 source, and there is none yet. Ask somebody who manages sources to add one.",
+      "addSource": "Add an S3 source"
+    },
+    "bucket": {
+      "label": "Bucket",
+      "untested": "Test the bucket once: this writes, reads and deletes a small file.",
+      "ok": "Bucket exists · writing, reading and deleting work"
+    },
+    "database": {
+      "label": "Database",
+      "untested": "Test the database once: this makes, fills, reads and deletes a small table.",
+      "ok": "Database exists · making, filling, reading and deleting tables work"
+    },
+    "catalog": {
+      "label": "Catalog",
+      "untested": "Test the catalog once: this makes, fills, reads and deletes a small table.",
+      "ok": "Catalog exists · making, filling, reading and deleting tables work"
+    },
+    "files": "{{count}} files",
+    "filesMany": "{{count}}+ files",
+    "tablesIn": "Tables are kept in",
+    "outsideTables": "Anyone who can read this schema outside Classifyre reads the rows without masks.",
+    "outsideFiles": "Anyone who can open this bucket outside Classifyre can read these files.",
+    "ofSourceHintFiles": "What Classifyre keeps in this source, in the folder classifyre/. Scans skip it.",
+    "ofSourceHintTables": "What Classifyre keeps in this source, in the schema classifyre_results. Scans skip it.",
+    "unusedFiles": "Nothing yet. Choose this source under “Keep results in” in a workflow, or where you upload files.",
+    "unusedTables": "Nothing yet. Choose this source under “Keep results in” in a workflow.",
+    "allowWorkflowsHint": "People who may query this source can then keep results in everything its sign-in can write to. People who manage sources always can."
   }
 }

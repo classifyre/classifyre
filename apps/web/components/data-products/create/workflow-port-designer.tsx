@@ -13,19 +13,15 @@ import {
   Label,
   RadioGroup,
   RadioGroupItem,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from "@workspace/ui/components";
-import { RunsOn } from "@/components/workflows/runs-on";
+import { RunsOn, useWorkflowEngines } from "@/components/workflows/runs-on";
 import { useNewWorkflow } from "@/components/workflows/use-new-workflow";
 import { WorkflowStorage } from "@/components/workflows/workflow-storage";
 import { WorkflowTablesEditor } from "@/components/workflows/workflow-tables";
 import { useTranslation } from "@/hooks/use-translation";
 import type { QueryCatalog } from "@/lib/data-query";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
+import { workflowChoices, type SharedTable } from "@/lib/workflow-ports";
 import {
   EMPTY_EXTERNAL,
   ExternalTableDesigner,
@@ -33,6 +29,7 @@ import {
 } from "../editor/external-table-designer";
 import { StepCard } from "../editor/step-card";
 import { PublishOnFirstRun } from "../workflow-port";
+import { WorkflowPicker } from "./workflow-picker";
 
 /** What a new workflow starts with, so that its canvas is there at once. */
 const FIRST_OUTPUT = [{ name: "result" }];
@@ -40,25 +37,29 @@ const FIRST_OUTPUT = [{ name: "result" }];
 export type WorkflowPort = ReturnType<typeof useWorkflowPort>;
 
 /**
- * The workflow behind a new output port: one made here, or one there is. A
- * port shares one output of it. Without a run there is no table yet; with one
- * the columns are chosen as for a table built elsewhere.
+ * The workflows behind new output ports: one made here, or any number of those
+ * there are. Each table they build is a port of its own. Without a run there
+ * is no table yet; the columns of a single one that is there are chosen as for
+ * a table built elsewhere.
  */
 export function useWorkflowPort({
   enabled,
   mayBuild,
   spark,
+  productId,
   productName,
   given,
 }: {
   enabled: boolean;
   /** May make a workflow, not only use one. */
   mayBuild: boolean;
-  /** It runs on a Spark source; null: not asked, so both are offered. */
+  /** It runs on a Spark engine; null: not asked, so both are offered. */
   spark: boolean | null;
+  /** The product the ports are added to; null for a new one. */
+  productId: string | null;
   /** What a new workflow is called, until somebody names it. */
   productName: string;
-  /** Chosen before the page opened. */
+  /** Chosen before the page opened; without an output, all of them. */
   given: { workflowId: string; output: string } | null;
 }) {
   const [picked, setPicked] = React.useState<"new" | "existing">(
@@ -68,10 +69,7 @@ export function useWorkflowPort({
   const isNew = enabled && mode === "new";
 
   // ── A new one ─────────────────────────────────────────────────────────────
-  const fresh = useNewWorkflow({
-    enabled: isNew,
-    outputs: FIRST_OUTPUT,
-  });
+  const fresh = useNewWorkflow({ enabled: isNew, outputs: FIRST_OUTPUT });
   const [typedName, setTypedName] = React.useState<string | null>(null);
   const name = typedName ?? productName;
   const firstEngine = fresh.engines?.[0]?.id;
@@ -80,26 +78,28 @@ export function useWorkflowPort({
     if (spark === null || (spark && !firstEngine)) return;
     patch({ engineSourceId: spark ? firstEngine : null });
   }, [spark, firstEngine, patch]);
-  const [freshOutput, setFreshOutput] = React.useState("");
 
-  // ── One there is ──────────────────────────────────────────────────────────
+  // ── Those there are ───────────────────────────────────────────────────────
   const [workflows, setWorkflows] = React.useState<WorkflowDto[] | null>(null);
-  const [workflowId, setWorkflowId] = React.useState(given?.workflowId ?? "");
-  const [detail, setDetail] = React.useState<WorkflowDetailDto | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [existingOutput, setExistingOutput] = React.useState(
-    given?.output ?? "",
+  /** The chosen ones, and which of their outputs; null: all of them. */
+  const [chosen, setChosen] = React.useState<Record<string, string[] | null>>(
+    () =>
+      given ? { [given.workflowId]: given.output ? [given.output] : null } : {},
   );
+  const [details, setDetails] = React.useState<
+    Record<string, WorkflowDetailDto>
+  >({});
   const [columns, setColumns] = React.useState<ExternalDraft>(EMPTY_EXTERNAL);
   const isExisting = enabled && mode === "existing";
+  /** Only what they are called: the list knows their ids. */
+  const { engines } = useWorkflowEngines(isExisting && spark !== false);
   React.useEffect(() => {
     if (!isExisting) return;
     let alive = true;
     api.workflows
       .workflowsControllerList()
-      .then((list) => {
-        if (alive) setWorkflows(list.filter((one) => one.outputs.length > 0));
-      })
+      .then((list) => alive && setWorkflows(list))
       .catch(async (cause) => {
         const message = await extractApiErrorMessage(cause, "");
         if (!alive) return;
@@ -110,43 +110,84 @@ export function useWorkflowPort({
       alive = false;
     };
   }, [isExisting]);
+  const missing = isExisting
+    ? Object.keys(chosen).find((id) => !details[id])
+    : undefined;
   React.useEffect(() => {
-    setDetail(null);
-    if (!isExisting || !workflowId) return;
+    if (!missing) return;
     let alive = true;
     setError(null);
     api.workflows
-      .workflowsControllerGet({ id: workflowId })
-      .then((next) => alive && setDetail(next))
+      .workflowsControllerGet({ id: missing })
+      .then(
+        (next) =>
+          alive && setDetails((current) => ({ ...current, [missing]: next })),
+      )
       .catch(async (cause) => {
         const message = await extractApiErrorMessage(cause, "");
-        if (alive) setError(message);
+        if (!alive) return;
+        setError(message);
+        setChosen(({ [missing]: _gone, ...rest }) => rest);
       });
     return () => {
       alive = false;
     };
-  }, [isExisting, workflowId]);
+  }, [missing]);
 
-  const outputs = isNew ? fresh.draft.outputs : (detail?.outputs ?? []);
-  const wanted = isNew ? freshOutput : existingOutput;
-  const output =
-    outputs.find(({ name }) => name === wanted)?.name ?? outputs[0]?.name ?? "";
-  /** The table a run made of it already. */
-  const result = isNew
-    ? null
-    : (detail?.results.find(({ name }) => name === output) ?? null);
+  /** An output that is a port of this very product already. */
+  const isPort = (workflowId: string, output: string) =>
+    productId !== null &&
+    Boolean(
+      details[workflowId]?.dataProducts.some(
+        (one) => one.id === productId && one.output === output,
+      ),
+    );
+  const sharedOf = (workflowId: string): string[] => {
+    const only = chosen[workflowId];
+    return (details[workflowId]?.outputs ?? [])
+      .map(({ name }) => name)
+      .filter(
+        (output) =>
+          (!only || only.includes(output)) && !isPort(workflowId, output),
+      );
+  };
+
+  const tables: SharedTable[] = isNew
+    ? fresh.draft.outputs.map((output) => ({
+        workflowId: "",
+        workflowName: name,
+        output: output.name,
+        result: null,
+      }))
+    : Object.keys(chosen).flatMap((workflowId) =>
+        sharedOf(workflowId).map((output) => ({
+          workflowId,
+          workflowName: details[workflowId]!.name,
+          output,
+          result:
+            details[workflowId]!.results.find((one) => one.name === output) ??
+            null,
+        })),
+      );
+
+  /** The table whose columns can be chosen: the only one, once it is there. */
+  const target = tables.length === 1 ? (tables[0]!.result?.assetId ?? "") : "";
   const external = React.useMemo(
     () =>
-      columns.targetAssetId === (result?.assetId ?? "")
+      columns.targetAssetId === target
         ? columns
-        : { ...EMPTY_EXTERNAL, targetAssetId: result?.assetId ?? "" },
-    [columns, result?.assetId],
+        : { ...EMPTY_EXTERNAL, targetAssetId: target },
+    [columns, target],
   );
   const [publishOnRun, setPublishOnRun] = React.useState(true);
 
+  const needsEngine = isNew && spark === true && !fresh.draft.engineSourceId;
   const ready = isNew
-    ? Boolean(name.trim() && output) && fresh.tablesNamed && fresh.stored
-    : Boolean(detail && output);
+    ? Boolean(name.trim() && tables.length) &&
+      fresh.tablesNamed &&
+      fresh.stored &&
+      !needsEngine
+    : !missing && tables.length > 0;
 
   return {
     mode,
@@ -156,41 +197,57 @@ export function useWorkflowPort({
     fresh,
     name,
     setName: setTypedName,
-    workflows,
-    workflowId,
-    setWorkflowId: (id: string) => {
-      setWorkflowId(id);
-      setExistingOutput("");
-    },
+    choices:
+      workflows &&
+      workflowChoices(workflows, { spark, productId, keep: given?.workflowId }),
+    chosen: Object.keys(chosen),
+    toggle: (workflowId: string) =>
+      setChosen(({ [workflowId]: was, ...rest }) =>
+        was === undefined ? { ...rest, [workflowId]: null } : rest,
+      ),
+    sharedOf,
+    isPort,
+    toggleOutput: (workflowId: string, output: string) =>
+      setChosen((current) => {
+        const now = sharedOf(workflowId);
+        return {
+          ...current,
+          [workflowId]: now.includes(output)
+            ? now.filter((one) => one !== output)
+            : [...now, output],
+        };
+      }),
+    engineName: (id: string) =>
+      engines?.find((engine) => engine.id === id)?.name ?? "Spark",
     error,
-    outputs,
-    output,
-    setOutput: isNew ? setFreshOutput : setExistingOutput,
-    result,
-    /** The columns of a table that is there already; null before a run. */
-    external: result ? external : null,
+    tables,
+    /** Some have no table before a run. */
+    waits: tables.some(({ result }) => !result),
+    /** Nothing can be looked at or published before a run. */
+    beforeRun: !tables.some(({ result }) => result),
+    /** The columns of the only table, where there is one already. */
+    external: target ? external : null,
     setExternal: setColumns,
     publishOnRun,
     setPublishOnRun,
+    needsEngine,
     ready,
     /**
-     * The workflow this port belongs to, made now if it is new. Null when its
-     * storage did not pass the test.
+     * The workflows behind the tables, in their order; one made now if it is
+     * new. Null when its storage did not pass the test.
      */
-    ensure: async (): Promise<{
-      workflowId: string;
-      output: string;
-    } | null> => {
-      if (!isNew) return { workflowId, output };
+    ensure: async (): Promise<string[] | null> => {
+      if (!isNew) return tables.map(({ workflowId }) => workflowId);
       const made = await fresh.save(name);
-      return made && { workflowId: made.id, output };
+      return made && tables.map(() => made.id);
     },
   };
 }
 
-/** The design step of a Data Product that a workflow builds. */
+/** The design step of a Data Product that workflows build. */
 export function WorkflowPortDesigner({
   port,
+  portNames,
   draftKey,
   catalog,
   catalogFailed,
@@ -199,6 +256,8 @@ export function WorkflowPortDesigner({
   disabled,
 }: {
   port: WorkflowPort;
+  /** What the port of each table is called. */
+  portNames: string[];
   /** What the chat about the canvas is kept with until there is a workflow. */
   draftKey: string;
   catalog: QueryCatalog | null;
@@ -211,40 +270,6 @@ export function WorkflowPortDesigner({
   const { t } = useTranslation();
   const { fresh, mode } = port;
   const isNew = mode === "new";
-  const engines = port.spark === false ? [] : fresh.engines;
-
-  const pickOutput = port.outputs.length > 1 && (
-    <div className="space-y-1.5">
-      <Label htmlFor="dp-workflow-output">
-        {t("dataProducts.workflow.output")}
-      </Label>
-      <Select
-        value={port.output}
-        onValueChange={port.setOutput}
-        disabled={disabled}
-      >
-        <SelectTrigger
-          id="dp-workflow-output"
-          className="font-mono"
-          data-testid="dp-workflow-output"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {port.outputs
-            .filter(({ name }) => name)
-            .map(({ name }) => (
-              <SelectItem key={name} value={name} className="font-mono">
-                {name}
-              </SelectItem>
-            ))}
-        </SelectContent>
-      </Select>
-      <p className="text-[11px] text-muted-foreground">
-        {t("dataProducts.workflow.outputHint")}
-      </p>
-    </div>
-  );
 
   return (
     <div className="space-y-4" data-testid="dp-workflow-designer">
@@ -282,63 +307,41 @@ export function WorkflowPortDesigner({
             ))}
           </RadioGroup>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {isNew ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="dp-workflow-name">
-                {t("dataProducts.workflow.name")} *
-              </Label>
-              <Input
-                id="dp-workflow-name"
-                value={port.name}
-                maxLength={100}
-                disabled={disabled}
-                onChange={(event) => port.setName(event.target.value)}
-                data-testid="dp-workflow-name"
-              />
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <Label htmlFor="dp-workflow-pick">
-                {t("dataProducts.workflow.pick")} *
-              </Label>
-              <Select
-                value={port.workflowId}
-                onValueChange={port.setWorkflowId}
-                disabled={disabled || !port.workflows?.length}
-              >
-                <SelectTrigger
-                  id="dp-workflow-pick"
-                  data-testid="dp-workflow-pick"
-                >
-                  <SelectValue
-                    placeholder={t(
-                      port.workflows === null
-                        ? "common.loading"
-                        : port.workflows.length === 0
-                          ? "dataProducts.workflow.noneYet"
-                          : "dataProducts.workflow.pickPlaceholder",
-                    )}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {(port.workflows ?? []).map((one) => (
-                    <SelectItem key={one.id} value={one.id}>
-                      {one.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          {pickOutput}
-        </div>
+        {isNew ? (
+          <div className="space-y-1.5 sm:w-1/2">
+            <Label htmlFor="dp-workflow-name">
+              {t("dataProducts.workflow.name")} *
+            </Label>
+            <Input
+              id="dp-workflow-name"
+              value={port.name}
+              maxLength={100}
+              disabled={disabled}
+              onChange={(event) => port.setName(event.target.value)}
+              data-testid="dp-workflow-name"
+            />
+          </div>
+        ) : (
+          <WorkflowPicker
+            choices={port.choices}
+            engineName={port.engineName}
+            chosen={port.chosen}
+            sharedOf={port.sharedOf}
+            portOf={port.isPort}
+            onToggle={port.toggle}
+            onToggleOutput={port.toggleOutput}
+            disabled={disabled}
+          />
+        )}
         {port.error && (
           <Alert variant="destructive">
             <AlertDescription>{port.error}</AlertDescription>
           </Alert>
         )}
-        {port.output && !port.result && canPublish && (
+        {port.tables.length > 1 && (
+          <WorkflowPorts tables={port.tables} portNames={portNames} />
+        )}
+        {port.tables.length > 0 && port.waits && canPublish && (
           <PublishOnFirstRun
             checked={port.publishOnRun}
             disabled={disabled}
@@ -363,13 +366,16 @@ export function WorkflowPortDesigner({
             disabled={disabled}
             onChange={({ inputs, outputs }) => fresh.patch({ inputs, outputs })}
           />
-          <RunsOn
-            value={fresh.draft.engineSourceId}
-            engines={engines}
-            onlySpark={port.spark === true}
-            disabled={disabled}
-            onChange={(engineSourceId) => fresh.patch({ engineSourceId })}
-          />
+          {port.spark !== false && (
+            <RunsOn
+              value={fresh.draft.engineSourceId}
+              engines={fresh.engines}
+              onlySpark={port.spark === true}
+              disabled={disabled}
+              onChange={(engineSourceId) => fresh.patch({ engineSourceId })}
+              onEngineAdded={fresh.reloadEngines}
+            />
+          )}
           {fresh.keeps && (
             <WorkflowStorage storage={fresh.storage} disabled={disabled} />
           )}
@@ -386,6 +392,48 @@ export function WorkflowPortDesigner({
           disabled={disabled}
         />
       )}
+    </div>
+  );
+}
+
+/** What several tables become: a port each, there now or after a run. */
+export function WorkflowPorts({
+  tables,
+  portNames,
+}: {
+  tables: SharedTable[];
+  portNames: string[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-1.5" data-testid="dp-workflow-ports">
+      <p className="text-xs text-muted-foreground">
+        {t("dataProducts.workflow.portsHint")}
+      </p>
+      <ul className="divide-y rounded-[4px] border-2 border-border">
+        {tables.map(({ workflowId, workflowName, output, result }, index) => (
+          <li
+            // A new table has no name at first, and two may share one.
+            key={`${workflowId}/${index}`}
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm"
+          >
+            <span className="font-mono font-medium">{portNames[index]}</span>
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              {t("dataProducts.workflow.tableOf", {
+                table: output,
+                name: workflowName,
+              })}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {t(
+                result
+                  ? "dataProducts.workflow.tableReady"
+                  : "dataProducts.workflow.tableWaits",
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

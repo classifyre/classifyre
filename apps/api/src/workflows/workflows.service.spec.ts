@@ -111,6 +111,7 @@ function setup(caller = 'ann', workflow = row()) {
         : Promise.reject(new Error('cannot keep files')),
     ),
   };
+  const capabilities = new Set(['data_product.view']);
   const service = new WorkflowsService(
     prisma as never,
     {
@@ -120,8 +121,7 @@ function setup(caller = 'ann', workflow = row()) {
     } as never,
     runs as never,
     {
-      requestPrincipal: () =>
-        Promise.resolve({ capabilities: new Set(['data_product.view']) }),
+      requestPrincipal: () => Promise.resolve({ capabilities }),
       catalog: () => Promise.resolve({ sources: [] }),
       invalidate: jest.fn(),
     } as never,
@@ -160,6 +160,7 @@ function setup(caller = 'ann', workflow = row()) {
     update,
     audit,
     kept,
+    capabilities,
   };
 }
 
@@ -670,6 +671,24 @@ describe('WorkflowsService', () => {
           publishOnFirstRun: true,
         }),
       ]);
+    });
+
+    it('names the one product the workflow builds, to who may see it', async () => {
+      const { service, capabilities } = ready();
+      expect((await service.get('w-1')).builds).toEqual({
+        id: 'dp-1',
+        name: 'Sales',
+      });
+      // Taken all the same, for somebody who may not know by what.
+      capabilities.clear();
+      expect((await service.get('w-1')).builds).toEqual({
+        id: 'dp-1',
+        name: null,
+      });
+    });
+
+    it('leaves a workflow no product shares free', async () => {
+      expect((await setup().service.get('w-1')).builds).toBeNull();
     });
   });
 });

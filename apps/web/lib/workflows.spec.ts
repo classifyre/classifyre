@@ -70,7 +70,8 @@ describe("the draft", () => {
       id: "p1",
       sourceId: "s3",
       sourceName: "Lake",
-      bucket: "results",
+      sourceType: "S3_COMPATIBLE_STORAGE" as const,
+      container: "results",
     };
     const chosen = { ...draftOf(saved), storage };
     expect(isChanged(chosen, saved)).toBe(true);

@@ -36,10 +36,10 @@ A connected system: a database, a bucket, Confluence.
 - **Has:** assets, scans, findings, detectors, a schedule, owners
 - **Fields:** name · type · status of the last scan · its numbers (new, updated, findings) · last scan · created
 - **Status:** that of its latest scan
-- **An S3 source can also keep files:** results of workflows and uploaded files, in a folder of their own that scans skip. Its Overview names what is kept there and lets managers open it for workflows; its assets, findings and connections include the results, its scans do not. Its detectors read them too. It cannot be deleted while it holds any
+- **S3, PostgreSQL and Databricks sources can also be written to:** they keep results of workflows, S3 uploaded files too, in a folder or schema of their own that scans skip. Its Overview names what is kept there and lets managers open it for workflows; its assets, findings and connections include the results, its scans do not. Its detectors read them too. It cannot be deleted while it holds any
 - **Actions:** run scan · edit · full rescan · purge findings · purge assets · delete
-- **A source that runs code (Spark)** holds no data itself and is never scanned: no detectors, no schedule. **Has:** the workflows that run on it, each with a link to its results, which are shown where they are kept. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
-- **The results of a workflow** are a source of their own, found from the workflow, the S3 source they are kept in or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
+- **A source that runs code, called a Spark engine,** holds no data itself and is never scanned. It is added and edited in one short form with a test (`engines/engine-form.tsx`), without detectors, schedule or sampling, also from where a workflow or Data Product asks for one (`engines/add-engine.tsx`). **Has:** the workflows that run on it, each with a link to its results, which are shown where they are kept. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
+- **The results of a workflow** are a source of their own, found from the workflow, the source they are kept in or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
 - **Code:** `sources-table.tsx`, `/sources/[id]`, `engine-source-view.tsx`
 
 ## Scan
@@ -90,7 +90,7 @@ A rule or model that reports findings. Built-in ones are chosen on a source; the
 Tables made ready for others to use, with a contract and masks that stay on.
 
 - **Has:** output ports, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
-- **How it is built:** live SQL, a workflow, or elsewhere. Chosen once, the same for all its ports. A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
+- **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
 - **Actions:** request access · edit · add output port · publish next version · lifecycle and certify · export
@@ -100,7 +100,7 @@ Tables made ready for others to use, with a contract and masks that stay on.
 
 Someone's own Python that reads tables they may query and builds new ones.
 
-- **Has:** a notebook, inputs, outputs (assets), each drawn on a canvas of its own, runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket of an S3 source; asked once it has an output
+- **Has:** a notebook, inputs, outputs (assets), each drawn on a canvas of its own, runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket, database or catalog of an S3, PostgreSQL or Databricks source; asked once it has an output. **Builds:** at most one Data Product; **Make it a Data Product** on its page starts one or adds to one (`make-data-product.tsx`)
 - **Tables:** the canvas of an output writes the cell that builds it, until somebody edits that cell; then it only offers to replace it. Inputs come from the canvases, more can be added below. Columns are optional; once set, every run is checked against them. A workflow may have no tables at all
 - **A version:** note or what changed · version number · who, and through which agent · when. Every save is one; a run names the version it ran
 - **Fields:** name · what it builds · last run · schedule · owner · updated

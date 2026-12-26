@@ -2910,7 +2910,11 @@ describe('DataProductsService', () => {
       /** `ran`: a run made the table "orders" of it. */
       const world = (ran: boolean) => {
         const h = createHarness({
-          capabilities: ['data_product.publish', 'workflow.view'],
+          capabilities: [
+            'data_product.publish',
+            'data_product.view',
+            'workflow.view',
+          ],
         });
         external(h);
         (h.prisma as unknown as Record<string, unknown>).workflow = {
@@ -3057,6 +3061,56 @@ describe('DataProductsService', () => {
             workflow: { workflowId: WORKFLOW, output: 'orders' },
           }),
         ).rejects.toThrow(/no such workflow/);
+      });
+
+      it('takes no workflow that builds another product already', async () => {
+        const save = (holder: string) => {
+          const h = world(false);
+          open(h, productRow({ draft: null }, { buildKind: 'workflow' }));
+          h.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+            {
+              workflowId: WORKFLOW,
+              dataProduct: { id: holder, name: 'Sales', slug: 'sales' },
+            },
+          ]);
+          return h.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            workflow: { workflowId: WORKFLOW, output: 'orders' },
+          });
+        };
+        await expect(save('dp-2')).rejects.toThrow(
+          'The workflow "Nightly" already builds the Data Product "Sales".',
+        );
+        // Another output for the same product is fine.
+        await expect(save('dp-1')).resolves.toMatchObject({ version: 5 });
+      });
+
+      it('keeps a port a draft when asked to, though it could be published', async () => {
+        const h = world(true);
+        open(h, productRow({ portName: 'other' }, { buildKind: 'workflow' }));
+        h.prisma.dataProductOutputPort.findMany.mockResolvedValue([]);
+        await h.service.addOutputPort(principal, 'dp-1', {
+          portName: 'orders',
+          workflow: { workflowId: WORKFLOW, output: 'orders' },
+          publish: false,
+        });
+        expect(h.prisma.dataProductOutputPort.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({
+            portName: 'orders',
+            draft: expect.objectContaining({
+              sql: 'SELECT "id", "Total" FROM erp.public.orders',
+            }),
+          }),
+        });
+        expect(h.consents.record).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.anything(),
+          expect.anything(),
+          expect.objectContaining({ ask: false }),
+        );
       });
 
       it('shares no other table than the one of its workflow', async () => {

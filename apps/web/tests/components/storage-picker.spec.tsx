@@ -4,7 +4,7 @@ import {
   NewWorkflowHarness,
   StoragePickerHarness,
 } from "./fixtures/uploaded-files-harness";
-import { mockStorage } from "./fixtures/storage-api";
+import { LAKE, mockStorage, SHOP } from "./fixtures/storage-api";
 
 test("the only S3 source is preselected, and its bucket counts once tested", async ({
   mount,
@@ -13,17 +13,17 @@ test("the only S3 source is preselected, and its bucket counts once tested", asy
   const { calls } = await mockStorage(page);
   const component = await mount(<StoragePickerHarness />);
   await expect(component.getByTestId("storage-source")).toContainText("Lake");
-  const bucket = component.getByTestId("storage-bucket");
+  const bucket = component.getByTestId("storage-container");
   await expect(bucket).toHaveValue("raw");
   await bucket.fill("results");
   await expect(component.getByTestId("chosen")).toHaveText("none");
   await component.getByTestId("storage-test").click();
   await expect(component.getByTestId("chosen")).toHaveText("p-1");
   await expect(component.getByTestId("storage-state")).toContainText(
-    "Bucket exists · 12 files",
+    "writing, reading and deleting work · 12 files",
   );
   expect(calls).toEqual([
-    { what: "test", body: { sourceId: "s3-1", bucket: "results" } },
+    { what: "test", body: { sourceId: "s3-1", container: "results" } },
   ]);
 });
 
@@ -48,11 +48,9 @@ test("without an S3 source it leads to one, and sees it on the way back", async 
     "target",
     "_blank",
   );
-  answer.options.sources = [
-    { id: "s3-1", name: "Lake", bucket: "raw", reason: null },
-  ];
+  answer.options.sources = [LAKE];
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(component.getByTestId("storage-bucket")).toHaveValue("raw");
+  await expect(component.getByTestId("storage-container")).toHaveValue("raw");
 });
 
 test("without the right to use one, it says whom to ask", async ({
@@ -77,7 +75,7 @@ test("the all-in-one image keeps files itself until told otherwise", async ({
   const component = await mount(<StoragePickerHarness />);
   const source = component.getByTestId("storage-source");
   await expect(source).toContainText("This server");
-  await expect(component.getByTestId("storage-bucket")).toHaveCount(0);
+  await expect(component.getByTestId("storage-container")).toHaveCount(0);
   await source.click();
   await page.getByRole("option", { name: "Lake" }).click();
   await component.getByTestId("storage-test").click();
@@ -98,14 +96,15 @@ test("storage in use stays shown to someone without access to it", async ({
         id: "p-9",
         sourceId: "s3-9",
         sourceName: "Finance lake",
-        bucket: "closed",
+        sourceType: "S3_COMPATIBLE_STORAGE",
+        container: "closed",
       }}
     />,
   );
   await expect(component.getByTestId("storage-source")).toContainText(
     "Finance lake",
   );
-  await expect(component.getByTestId("storage-bucket")).toBeDisabled();
+  await expect(component.getByTestId("storage-container")).toBeDisabled();
   await expect(component.getByTestId("storage-state")).toContainText(
     "no access",
   );
@@ -128,4 +127,33 @@ test("a new workflow asks for storage only once it builds a table", async ({
     .poll(() => calls.map(({ what }) => what))
     .toEqual(["test", "create", "save"]);
   expect(calls[2]!.body).toMatchObject({ storagePlaceId: "p-1" });
+});
+
+test("a database is named and tested as one, and says where tables land", async ({
+  mount,
+  page,
+}) => {
+  const { calls } = await mockStorage(page, { sources: [LAKE, SHOP] });
+  const component = await mount(<StoragePickerHarness />);
+  await component.getByTestId("storage-source").click();
+  await page.getByRole("option", { name: /Shop database/ }).click();
+  await expect(component.getByLabel("Database")).toHaveValue("shop");
+  await expect(component).toContainText("shop.classifyre_results");
+  await component.getByTestId("storage-test").click();
+  await expect(component.getByTestId("storage-state")).toContainText(
+    "Database exists",
+  );
+  await expect(component.getByTestId("storage-state")).not.toContainText(
+    "files",
+  );
+  expect(calls).toEqual([
+    { what: "test", body: { sourceId: "pg-1", container: "shop" } },
+  ]);
+});
+
+test("uploaded files go to S3 only", async ({ mount, page }) => {
+  await mockStorage(page, { sources: [SHOP] });
+  const component = await mount(<StoragePickerHarness area="uploads" />);
+  await expect(component.getByTestId("storage-add-source")).toContainText("S3");
+  await expect(component.getByTestId("storage-source")).toHaveCount(0);
 });

@@ -63,6 +63,7 @@ import { WaitingProducts, WorkflowFacts } from "./workflow-facts";
 import { WorkflowScans } from "./workflow-scans";
 import { WorkflowSettings } from "./workflow-settings";
 import { useWorkflowTabs, type WorkflowTab } from "./workflow-tabs";
+import { MakeDataProduct } from "./make-data-product";
 import { useWorkflowEngines } from "./runs-on";
 import { catalogTables, WorkflowTablesEditor } from "./workflow-tables";
 import type { SnapshotNames } from "@/lib/workflow-versions";
@@ -138,7 +139,9 @@ function WorkflowEditor({
   const { searchParams, setParams } = useUrlParams();
   const asked = searchParams.get("tab") as WorkflowTab;
   const canViewActivity = useCan("activity.view");
-  const engines = useWorkflowEngines(useCan("workflow.manage"));
+  const { engines, reload: reloadEngines } = useWorkflowEngines(
+    useCan("workflow.manage"),
+  );
   const tabs = useWorkflowTabs();
   const tab = tabs.includes(asked) ? asked : "notebook";
   const openVersion = Number(searchParams.get("version")) || null;
@@ -345,7 +348,7 @@ function WorkflowEditor({
       engine: (id) => places.get(id) ?? t("workflows.versions.unknownEngine"),
       storage: (id) =>
         workflow.storage?.id === id
-          ? `${workflow.storage.sourceName}: ${workflow.storage.bucket}`
+          ? `${workflow.storage.sourceName}: ${workflow.storage.container}`
           : t("workflows.versions.otherStorage"),
     };
   }, [
@@ -372,6 +375,7 @@ function WorkflowEditor({
         </div>
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
+            {canShare && <MakeDataProduct workflow={workflow} />}
             <ConnectAgent workflow={workflow} onStored={onStored} />
             {/* The canvas of a table has a chat of its own. */}
             {tab !== "tables" && (
@@ -500,6 +504,7 @@ function WorkflowEditor({
             onRefreshCatalog={refreshCatalog}
             results={workflow.results}
             products={workflow.dataProducts}
+            builds={workflow.builds}
             written={written}
             canKeepResults={canKeepResults}
             onChooseStorage={
@@ -556,6 +561,7 @@ function WorkflowEditor({
             workflow={workflow}
             draft={draft}
             engines={engines}
+            onEngineAdded={reloadEngines}
             disabled={!canEdit}
             onChange={patchTables}
           />

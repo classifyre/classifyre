@@ -6,7 +6,7 @@ export interface GoneWorkspace {
   id: string;
   schemaName: string;
   sourceIds: string[];
-  /** The buckets it kept files in, read while its database is still there. */
+  /** Where it kept files and results, read while its database is still there. */
   places: StoredPlace[];
 }
 

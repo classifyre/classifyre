@@ -50,7 +50,9 @@ export function SourceFiles({
     },
   });
   if (failed) {
-    return <p className="text-sm text-destructive">{t("storage.loadFailed")}</p>;
+    return (
+      <p className="text-sm text-destructive">{t("storage.loadFailed")}</p>
+    );
   }
   return (
     <FilesInStorage storage={storage} disabled={files.disabled}>
@@ -78,8 +80,10 @@ export function FilesInStorage({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold">{t("storage.title")}</h4>
-        <p className="text-xs text-muted-foreground">{t("storage.uploads")}</p>
+        <h4 className="text-sm font-semibold">{t("storage.uploads.title")}</h4>
+        <p className="text-xs text-muted-foreground">
+          {t("storage.uploads.hint")}
+        </p>
         <StoragePicker storage={storage} disabled={disabled} />
       </div>
       {children}

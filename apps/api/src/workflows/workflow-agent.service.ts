@@ -125,7 +125,7 @@ export class WorkflowAgentService {
         ? `Spark: ${workflow.engineName ?? 'a source that is gone'}`
         : 'Classifyre',
       resultsKeptIn: workflow.storage
-        ? `${workflow.storage.sourceName}, bucket ${workflow.storage.bucket}`
+        ? `${workflow.storage.sourceName}, ${workflow.storage.container}`
         : workflow.canKeepResults
           ? 'This server'
           : 'Not chosen yet. Only the person can choose it, under "Keep files in" in Settings; until then a run with outputs is refused.',

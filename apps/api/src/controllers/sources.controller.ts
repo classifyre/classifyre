@@ -608,7 +608,10 @@ export class SourcesController {
     );
 
     if (createSourceDto.storagePlaceId) {
-      await this.storage.assertUsable(createSourceDto.storagePlaceId);
+      await this.storage.assertUsable(
+        createSourceDto.storagePlaceId,
+        'uploads',
+      );
     }
 
     return createScheduledSource(
@@ -775,7 +778,7 @@ export class SourcesController {
 
     const { storagePlaceId } = updateSourceDto;
     if (storagePlaceId && storagePlaceId !== source.storagePlaceId) {
-      await this.storage.assertUsable(storagePlaceId);
+      await this.storage.assertUsable(storagePlaceId, 'uploads');
     }
 
     // Validate config if provided

@@ -9,6 +9,7 @@
     "./source-labels": "./src/source-labels.ts",
     "./queryable-sources": "./src/queryable-sources.ts",
     "./engine-sources": "./src/engine-sources.ts",
+    "./storage-sources": "./src/storage-sources.ts",
     "./detector-docs": "./src/detector-docs.ts",
     "./detector-classification": "./src/detector-classification.ts",
     "./pipeline-schema-utils": "./src/pipeline-schema-utils.ts",

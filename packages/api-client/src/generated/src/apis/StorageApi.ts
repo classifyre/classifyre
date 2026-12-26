@@ -61,7 +61,7 @@ export interface StorageControllerTestRequest {
 export class StorageApi extends runtime.BaseAPI {
 
     /**
-     * Stop the test of a bucket
+     * Stop the test of a place
      */
     async storageControllerCancelRaw(requestParameters: StorageControllerCancelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoragePlaceDetailDto>> {
         if (requestParameters['id'] == null) {
@@ -90,7 +90,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * Stop the test of a bucket
+     * Stop the test of a place
      */
     async storageControllerCancel(requestParameters: StorageControllerCancelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoragePlaceDetailDto> {
         const response = await this.storageControllerCancelRaw(requestParameters, initOverrides);
@@ -98,7 +98,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * A bucket files are kept in, and its last test
+     * A place files or results are kept in, and its last test
      */
     async storageControllerGetRaw(requestParameters: StorageControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoragePlaceDetailDto>> {
         if (requestParameters['id'] == null) {
@@ -127,7 +127,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * A bucket files are kept in, and its last test
+     * A place files or results are kept in, and its last test
      */
     async storageControllerGet(requestParameters: StorageControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoragePlaceDetailDto> {
         const response = await this.storageControllerGetRaw(requestParameters, initOverrides);
@@ -135,7 +135,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * What keeps files in an S3 source
+     * What keeps files or results in a source
      */
     async storageControllerOfSourceRaw(requestParameters: StorageControllerOfSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SourceStorageDto>> {
         if (requestParameters['id'] == null) {
@@ -164,7 +164,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * What keeps files in an S3 source
+     * What keeps files or results in a source
      */
     async storageControllerOfSource(requestParameters: StorageControllerOfSourceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SourceStorageDto> {
         const response = await this.storageControllerOfSourceRaw(requestParameters, initOverrides);
@@ -201,7 +201,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * Let workflows keep results in an S3 source, or stop it
+     * Let workflows keep results in a source, or stop it
      */
     async storageControllerSetWorkflowStorageRaw(requestParameters: StorageControllerSetWorkflowStorageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SourceStorageDto>> {
         if (requestParameters['id'] == null) {
@@ -240,7 +240,7 @@ export class StorageApi extends runtime.BaseAPI {
     }
 
     /**
-     * Let workflows keep results in an S3 source, or stop it
+     * Let workflows keep results in a source, or stop it
      */
     async storageControllerSetWorkflowStorage(requestParameters: StorageControllerSetWorkflowStorageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SourceStorageDto> {
         const response = await this.storageControllerSetWorkflowStorageRaw(requestParameters, initOverrides);
@@ -249,7 +249,7 @@ export class StorageApi extends runtime.BaseAPI {
 
     /**
      * Answers at once with the test RUNNING; ask GET /storage/places/{id} for its end. The id is what a workflow or a source keeps as its `storagePlaceId`.
-     * Test a bucket of an S3 source, writing included
+     * Test a bucket, database or catalog of a source, writing included
      */
     async storageControllerTestRaw(requestParameters: StorageControllerTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoragePlaceDetailDto>> {
         if (requestParameters['testStoragePlaceDto'] == null) {
@@ -281,7 +281,7 @@ export class StorageApi extends runtime.BaseAPI {
 
     /**
      * Answers at once with the test RUNNING; ask GET /storage/places/{id} for its end. The id is what a workflow or a source keeps as its `storagePlaceId`.
-     * Test a bucket of an S3 source, writing included
+     * Test a bucket, database or catalog of a source, writing included
      */
     async storageControllerTest(requestParameters: StorageControllerTestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoragePlaceDetailDto> {
         const response = await this.storageControllerTestRaw(requestParameters, initOverrides);

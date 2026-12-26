@@ -8,8 +8,8 @@ type CtPage = Parameters<Parameters<typeof test>[2]>[0]["page"];
 const USED: SourceStorageDto = {
   workflowStorage: false,
   reason: null,
-  workflows: [{ id: "w-1", name: "Revenue", bucket: "results", now: true }],
-  sources: [{ id: "u-1", name: "Contracts", bucket: "raw", now: false }],
+  workflows: [{ id: "w-1", name: "Revenue", container: "results", now: true }],
+  sources: [{ id: "u-1", name: "Contracts", container: "raw", now: false }],
 };
 const NOTHING: SourceStorageDto = { ...USED, workflows: [], sources: [] };
 

@@ -20,6 +20,13 @@ import {
     WorkflowDataProductDtoToJSON,
     WorkflowDataProductDtoToJSONTyped,
 } from './WorkflowDataProductDto';
+import type { WorkflowProductDto } from './WorkflowProductDto';
+import {
+    WorkflowProductDtoFromJSON,
+    WorkflowProductDtoFromJSONTyped,
+    WorkflowProductDtoToJSON,
+    WorkflowProductDtoToJSONTyped,
+} from './WorkflowProductDto';
 import type { WorkflowResultTableDto } from './WorkflowResultTableDto';
 import {
     WorkflowResultTableDtoFromJSON,
@@ -125,7 +132,7 @@ export interface WorkflowDetailDto {
      */
     engineSourceId?: string | null;
     /**
-     * The bucket its results are kept in (GET storage/places); null: on this server, or not chosen yet.
+     * Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet.
      * @type {string}
      * @memberof WorkflowDetailDto
      */
@@ -166,6 +173,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     publishedAt?: Date | null;
+    /**
+     * The Data Product it builds. No other can share its outputs while that one is in use.
+     * @type {WorkflowProductDto}
+     * @memberof WorkflowDetailDto
+     */
+    builds: WorkflowProductDto | null;
     /**
      * 
      * @type {Date}
@@ -252,6 +265,7 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('scheduleEnabled' in value) || value['scheduleEnabled'] === undefined) return false;
+    if (!('builds' in value) || value['builds'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     if (!('revision' in value) || value['revision'] === undefined) return false;
     if (!('cells' in value) || value['cells'] === undefined) return false;
@@ -290,6 +304,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
         'lastRun': json['lastRun'] == null ? undefined : WorkflowRunDtoFromJSON(json['lastRun']),
         'publishedAt': json['publishedAt'] == null ? undefined : (new Date(json['publishedAt'])),
+        'builds': WorkflowProductDtoFromJSON(json['builds']),
         'updatedAt': (new Date(json['updatedAt'])),
         'revision': json['revision'],
         'cells': ((json['cells'] as Array<any>).map(WorkflowCellDtoFromJSON)),
@@ -331,6 +346,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'scheduleTimezone': value['scheduleTimezone'],
         'lastRun': WorkflowRunDtoToJSON(value['lastRun']),
         'publishedAt': value['publishedAt'] == null ? value['publishedAt'] : value['publishedAt'].toISOString(),
+        'builds': WorkflowProductDtoToJSON(value['builds']),
         'updatedAt': value['updatedAt'].toISOString(),
         'revision': value['revision'],
         'cells': ((value['cells'] as Array<any>).map(WorkflowCellDtoToJSON)),

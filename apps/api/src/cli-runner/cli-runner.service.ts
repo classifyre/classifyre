@@ -104,6 +104,7 @@ import {
   BoundedOutput,
   type BoundedOutputOptions,
 } from '../utils/bounded-output';
+import { withDbRetry } from '../db/db-retry';
 import { parseCliTestOutput } from '../utils/cli-test-output';
 import { MANUAL_STOP_MESSAGE } from './manual-stop';
 import {
@@ -317,6 +318,16 @@ async function scannedWorkflowRun(
         })
       : null)
   );
+}
+
+/** Its secrets where every recipe has them, which keeps them out of logs. */
+function withConnection(
+  files: object[],
+  connection: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  if (!connection) return { required: { files } };
+  const { type, required, optional, masked } = connection;
+  return { required: { files, storage: { type, required, optional } }, masked };
 }
 
 @Injectable()
@@ -1573,9 +1584,10 @@ export class CliRunnerService {
   }
 
   /**
-   * The files a scan of a workflow's results reads: those of the run being
-   * checked, else the published ones; and the detectors of where they are kept. Put in at launch, never stored: each
-   * link opens its file for whoever holds it.
+   * What a scan of a workflow's results reads: those of the run being checked,
+   * else the published ones; and the detectors of where they are kept. Put in
+   * at launch, never stored: a link opens its file for whoever holds it, and
+   * for tables the recipe has the sign-in of their database.
    */
   private async withWorkflowFiles(
     sourceId: string,
@@ -1585,17 +1597,26 @@ export class CliRunnerService {
     const run = await scannedWorkflowRun(this.prisma, sourceId, runnerId);
     if (!run || !this.workflowResults) return recipe;
     const store = this.workflowResults;
+    // One run keeps all its results in one place.
+    let connection: Record<string, unknown> | undefined;
     const files = await Promise.all(
-      outputsOf(run).map(async (file) => ({
-        name: file.name,
-        uri: await store.link(file.key, WORKFLOW_SCAN_LINK_SECONDS),
-        size: file.bytes,
-        version: run.id,
-      })),
+      outputsOf(run).map(async (file) => {
+        const at = await store.locate(file.key, WORKFLOW_SCAN_LINK_SECONDS);
+        if (at.kind === 'table') connection = at.recipe;
+        return {
+          name: file.name,
+          ...(at.kind === 'file' ? { uri: at.uri } : { table: at.place }),
+          size: file.bytes,
+          version: run.id,
+        };
+      }),
     );
     const storage = await storageOf(this.prisma, run.storagePlaceId);
     return withStorageDetectors(
-      { ...recipe, required: { files } },
+      {
+        ...recipe,
+        ...withConnection(files, connection),
+      },
       storage?.config,
     );
   }
@@ -4496,7 +4517,7 @@ export class CliRunnerService {
       }
     }
 
-    void this.dequeueNextPendingRunner();
+    this.startNextPendingRunner();
   }
 
   /**
@@ -4759,7 +4780,7 @@ export class CliRunnerService {
       }
     }
 
-    void this.dequeueNextPendingRunner();
+    this.startNextPendingRunner();
   }
 
   private getFriendlyErrorMessage(raw: string): string {
@@ -5483,7 +5504,7 @@ export class CliRunnerService {
     // promote a PENDING runner are these three call sites plus boot — so a
     // queued runner that nothing promotes stays PENDING forever, clearing only
     // on restart ("Runner was left pending during application restart").
-    void this.dequeueNextPendingRunner();
+    this.startNextPendingRunner();
 
     return { message: 'Runner stopped' };
   }
@@ -6620,6 +6641,23 @@ export class CliRunnerService {
     for (let promoted = 0; limit === 0 || promoted < limit; promoted += 1) {
       if (!(await this.dequeueNextPendingRunner())) return;
     }
+  }
+
+  /**
+   * A run ended: start the next one without making anybody wait for it. A
+   * database that has no connection left for a moment is asked again, since
+   * nothing else would start the waiting run before the next one ends. Its
+   * error must stay here: unheard, it ends the process and every job in it.
+   */
+  private startNextPendingRunner(): void {
+    void withDbRetry(() => this.dequeueNextPendingRunner(), {
+      attempts: 6,
+      baseDelayMs: 500,
+      maxDelayMs: 10_000,
+      label: 'starting the next scan',
+    }).catch((error: unknown) =>
+      this.logger.error(`The next scan did not start: ${String(error)}`),
+    );
   }
 
   /**

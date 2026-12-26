@@ -21,11 +21,14 @@ import { TestConnectionDialog } from "@/components/test-connection-dialog";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { useNsPath } from "@/lib/ns-path";
+import { RESULT_SCHEMA } from "@workspace/schemas/storage-sources";
+import { getSourceLabel } from "@workspace/schemas/source-labels";
 import { THIS_SERVER, type StorageChoice } from "./use-storage-choice";
 
 /**
- * "Keep files in": an S3 source, a bucket, and a test that writes. The only
- * place where people choose storage, whatever is kept (ia/patterns.md).
+ * "Keep results in" and "Keep files in": a source, what it is divided into,
+ * and a test that writes. The only place where people choose storage,
+ * whatever is kept (ia/patterns.md).
  */
 export function StoragePicker({
   storage,
@@ -38,7 +41,8 @@ export function StoragePicker({
   const href = useNsPath();
   const canAdd = useCan("source.manage");
   const id = React.useId();
-  const { test, source, foreign, here, placeId } = storage;
+  const { area, test, source, foreign, here, placeId, containerKind } = storage;
+  const tables = containerKind !== "bucket";
   if (!storage.options) {
     return storage.failed ? (
       <p className="text-sm text-destructive">{t("storage.loadFailed")}</p>
@@ -54,10 +58,10 @@ export function StoragePicker({
             <p>
               {t(
                 canAdd
-                  ? "storage.none"
+                  ? `storage.${area}.none`
                   : storage.options.closed
-                    ? "storage.closed"
-                    : "storage.askForOne",
+                    ? `storage.${area}.closed`
+                    : `storage.${area}.askForOne`,
               )}
             </p>
             {canAdd && (
@@ -73,7 +77,7 @@ export function StoragePicker({
                   target="_blank"
                   data-testid="storage-add-source"
                 >
-                  {t("storage.addSource")}
+                  {t(`storage.${area}.addSource`)}
                   <ExternalLink className="ml-1.5 size-3.5" aria-hidden />
                 </Link>
               </Button>
@@ -83,7 +87,9 @@ export function StoragePicker({
       ) : (
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
           <div className="min-w-0 space-y-1.5">
-            <Label htmlFor={`${id}-source`}>{t("storage.source")}</Label>
+            <Label htmlFor={`${id}-source`}>
+              {t(`storage.${area}.source`)}
+            </Label>
             <Select
               value={storage.sourceId}
               onValueChange={storage.setSource}
@@ -94,7 +100,7 @@ export function StoragePicker({
                 className="w-full rounded-[4px] border-2 border-border"
                 data-testid="storage-source"
               >
-                <SelectValue placeholder={t("storage.choose")} />
+                <SelectValue placeholder={t(`storage.${area}.choose`)} />
               </SelectTrigger>
               <SelectContent>
                 {storage.local && (
@@ -107,9 +113,12 @@ export function StoragePicker({
                     {foreign.sourceName}
                   </SelectItem>
                 )}
-                {storage.sources.map(({ id: sourceId, name }) => (
+                {storage.sources.map(({ id: sourceId, name, type }) => (
                   <SelectItem key={sourceId} value={sourceId}>
                     {name}
+                    <span className="text-muted-foreground">
+                      {getSourceLabel(type)}
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -118,17 +127,19 @@ export function StoragePicker({
           {!here && (
             <>
               <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${id}-bucket`}>{t("storage.bucket")}</Label>
+                <Label htmlFor={`${id}-container`}>
+                  {t(`storage.${containerKind}.label`)}
+                </Label>
                 <Input
-                  id={`${id}-bucket`}
-                  value={storage.bucket}
+                  id={`${id}-container`}
+                  value={storage.container}
                   maxLength={255}
                   spellCheck={false}
                   autoCapitalize="none"
                   disabled={disabled || test.isTesting || !source}
                   className="h-9 rounded-[4px] border-2 border-border"
-                  onChange={(event) => storage.setBucket(event.target.value)}
-                  data-testid="storage-bucket"
+                  onChange={(event) => storage.setContainer(event.target.value)}
+                  data-testid="storage-container"
                 />
               </div>
               <Button
@@ -140,7 +151,7 @@ export function StoragePicker({
                   test.isTesting ||
                   !source ||
                   Boolean(source.reason) ||
-                  !storage.bucket.trim()
+                  !storage.container.trim()
                 }
                 onClick={storage.runTest}
                 data-testid="storage-test"
@@ -165,22 +176,40 @@ export function StoragePicker({
             <p className="text-destructive">{source.reason}</p>
           ) : foreign ? (
             <p className="text-muted-foreground">{t("storage.foreign")}</p>
-          ) : storage.files !== null ? (
+          ) : storage.passed ? (
             <p className="flex items-start gap-1.5">
               <CheckCircle2
                 className="mt-0.5 size-4 shrink-0 text-green-600"
                 aria-hidden
               />
-              {t(storage.files >= 100 ? "storage.okMany" : "storage.ok", {
-                count: storage.files,
-              })}
+              {t(`storage.${containerKind}.ok`)}
+              {storage.passed.files !== undefined &&
+                ` · ${t(
+                  storage.passed.files >= 100
+                    ? "storage.filesMany"
+                    : "storage.files",
+                  { count: storage.passed.files },
+                )}`}
             </p>
           ) : placeId === undefined ? (
-            <p className="text-muted-foreground">{t("storage.untested")}</p>
+            <p className="text-muted-foreground">
+              {t(`storage.${containerKind}.untested`)}
+            </p>
           ) : null}
           {!here && !source?.reason && (
             <p className="text-xs text-muted-foreground">
-              {t("storage.outside")}
+              {tables && (
+                <>
+                  {t("storage.tablesIn")}{" "}
+                  <code className="font-mono">
+                    {[storage.container.trim(), RESULT_SCHEMA]
+                      .filter(Boolean)
+                      .join(".")}
+                  </code>
+                  {". "}
+                </>
+              )}
+              {t(tables ? "storage.outsideTables" : "storage.outsideFiles")}
             </p>
           )}
         </div>

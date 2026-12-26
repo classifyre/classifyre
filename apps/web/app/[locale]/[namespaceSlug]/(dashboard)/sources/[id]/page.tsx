@@ -69,6 +69,7 @@ import { useDetectorLabel } from "@/components/finding-summary-badges";
 import { PageHeading } from "@/components/page-title";
 import { SourceStorage } from "@/components/storage/source-storage";
 import { isEngineSourceType } from "@workspace/schemas/engine-sources";
+import { isStorageSourceType } from "@workspace/schemas/storage-sources";
 
 const EMPTY_CHARTS: SearchAssetsChartsResponseDto = {
   totals: {
@@ -780,8 +781,8 @@ export default function SourceViewPage() {
                   </Card>
                 )}
 
-                {source.type === "S3_COMPATIBLE_STORAGE" && (
-                  <SourceStorage sourceId={sourceId} />
+                {isStorageSourceType(source.type) && (
+                  <SourceStorage sourceId={sourceId} type={source.type} />
                 )}
 
                 <Card>

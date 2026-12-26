@@ -12,6 +12,7 @@ Name | Type
 `portType` | string
 `external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
 `workflow` | [WorkflowPortSpecDto](WorkflowPortSpecDto.md)
+`publish` | boolean
 `sqlDefinition` | string
 `spec` | object
 `isRequiredForHealth` | boolean
@@ -29,6 +30,7 @@ const example = {
   "portType": null,
   "external": null,
   "workflow": null,
+  "publish": null,
   "sqlDefinition": null,
   "spec": null,
   "isRequiredForHealth": null,

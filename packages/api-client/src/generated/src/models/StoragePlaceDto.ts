@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { AssetType } from './AssetType';
+import {
+    AssetTypeFromJSON,
+    AssetTypeFromJSONTyped,
+    AssetTypeToJSON,
+    AssetTypeToJSONTyped,
+} from './AssetType';
+
 /**
  * 
  * @export
@@ -39,11 +47,19 @@ export interface StoragePlaceDto {
     sourceName: string;
     /**
      * 
+     * @type {AssetType}
+     * @memberof StoragePlaceDto
+     */
+    sourceType: AssetType;
+    /**
+     * The bucket, database or catalog.
      * @type {string}
      * @memberof StoragePlaceDto
      */
-    bucket: string;
+    container: string;
 }
+
+
 
 /**
  * Check if a given object implements the StoragePlaceDto interface.
@@ -52,7 +68,8 @@ export function instanceOfStoragePlaceDto(value: object): value is StoragePlaceD
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('sourceName' in value) || value['sourceName'] === undefined) return false;
-    if (!('bucket' in value) || value['bucket'] === undefined) return false;
+    if (!('sourceType' in value) || value['sourceType'] === undefined) return false;
+    if (!('container' in value) || value['container'] === undefined) return false;
     return true;
 }
 
@@ -69,7 +86,8 @@ export function StoragePlaceDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'id': json['id'],
         'sourceId': json['sourceId'],
         'sourceName': json['sourceName'],
-        'bucket': json['bucket'],
+        'sourceType': AssetTypeFromJSON(json['sourceType']),
+        'container': json['container'],
     };
 }
 
@@ -87,7 +105,8 @@ export function StoragePlaceDtoToJSONTyped(value?: StoragePlaceDto | null, ignor
         'id': value['id'],
         'sourceId': value['sourceId'],
         'sourceName': value['sourceName'],
-        'bucket': value['bucket'],
+        'sourceType': AssetTypeToJSON(value['sourceType']),
+        'container': value['container'],
     };
 }
 
