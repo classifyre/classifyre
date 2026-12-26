@@ -13,6 +13,7 @@ graph LR
   Workflow -->|builds| Asset
   Workflow -->|runs on| Source
   Asset -->|feeds| DataProduct[Data Product]
+  Workflow -->|builds| DataProduct
   Term -->|gives meaning to| Asset
   Term -->|gives meaning to| Finding
   Inquiry[Watch] -->|matches| Finding
@@ -89,6 +90,7 @@ A rule or model that reports findings. Built-in ones are chosen on a source; the
 Tables made ready for others to use, with a contract and masks that stay on.
 
 - **Has:** output ports, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
+- **How it is built:** live SQL, a workflow, or elsewhere. Chosen once, the same for all its ports. A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
 - **Actions:** request access · edit · add output port · publish next version · lifecycle and certify · export
@@ -98,14 +100,15 @@ Tables made ready for others to use, with a contract and masks that stay on.
 
 Someone's own Python that reads tables they may query and builds new ones.
 
-- **Has:** a notebook, inputs, outputs (assets), runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket of an S3 source; asked once it has an output
+- **Has:** a notebook, inputs, outputs (assets), each drawn on a canvas of its own, runs, detectors and scans of its results, versions, a schedule. **Runs as:** its owner. **Runs on:** Classifyre, or a Spark source; asked only where there is one to choose. **Keeps results in:** a bucket of an S3 source; asked once it has an output
+- **Tables:** the canvas of an output writes the cell that builds it, until somebody edits that cell; then it only offers to replace it. Inputs come from the canvases, more can be added below. Columns are optional; once set, every run is checked against them. A workflow may have no tables at all
 - **A version:** note or what changed · version number · who, and through which agent · when. Every save is one; a run names the version it ran
 - **Fields:** name · what it builds · last run · schedule · owner · updated
 - **Below its name:** who it runs as · what it runs on · its results: assets, findings, connections (`workflow-facts.tsx`)
 - **Run status:** pending → running → checking → success / error / cancelled. Pending means it waits for other workflows to finish, and the page says so
 - **Actions:** run · test · stop · save · scan the results · choose detectors · connect an agent · restore a version · take over
 - **Without a schedule** it says "Manual only", as a source does
-- **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
+- **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-tables.tsx`, `workflow-canvas.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
 
 ## Case
 
@@ -149,6 +152,6 @@ An AI worker that reacts to events and leaves review items. It lives in the sett
 
 ## Around them
 
-- **Workspace:** the walls around all of the above. In code: *namespace*. Filed under **categories**.
+- **Workspace:** the walls around all of the above. In code: _namespace_. Filed under **categories**.
 - **Tenant:** the organisation that owns workspaces.
 - **Connections:** SQL connections, MCP connections and webhooks let other tools in or out. Always say which kind.

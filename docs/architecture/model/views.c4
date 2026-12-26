@@ -85,5 +85,6 @@ views 'Flows' {
     classifyre.cliJob.userCode -> classifyre.api.edge 'Hands the result in'
     classifyre.api.workflows -> classifyre.api.runs 'Scan it for personal data'
     classifyre.api.workflows -> objectStorage 'Publish'
+    classifyre.api.workflows -> classifyre.api.governance 'Fill and publish the Data Products it builds'
   }
 }

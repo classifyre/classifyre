@@ -2208,9 +2208,10 @@
               "name": "buildKind",
               "type": "enum",
               "required": false,
-              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
+              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"workflow\": each port shares a table that a workflow in Classifyre builds. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
               "enumValues": [
                 "live_sql",
+                "workflow",
                 "external"
               ]
             },
@@ -2251,6 +2252,29 @@
               "type": "string",
               "required": false,
               "format": "uuid"
+            },
+            {
+              "name": "workflow",
+              "type": "object",
+              "required": false,
+              "description": "For a Data Product built by a workflow (buildKind \"workflow\") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it."
+            },
+            {
+              "name": "workflow.workflowId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "workflow.output",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "workflow.publishOnFirstRun",
+              "type": "boolean",
+              "required": false,
+              "description": "Before its first run: publish the port when that run succeeds, with the rights the person has then."
             }
           ]
         },
@@ -2373,6 +2397,29 @@
               "type": "string",
               "required": false,
               "format": "uuid"
+            },
+            {
+              "name": "workflow",
+              "type": "object",
+              "required": false,
+              "description": "For a Data Product built by a workflow (buildKind \"workflow\") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it."
+            },
+            {
+              "name": "workflow.workflowId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "workflow.output",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "workflow.publishOnFirstRun",
+              "type": "boolean",
+              "required": false,
+              "description": "Before its first run: publish the port when that run succeeds, with the rights the person has then."
             }
           ]
         },

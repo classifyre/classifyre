@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime';
+import type { WorkflowOutputColumnDto } from './WorkflowOutputColumnDto';
+import {
+    WorkflowOutputColumnDtoFromJSON,
+    WorkflowOutputColumnDtoFromJSONTyped,
+    WorkflowOutputColumnDtoToJSON,
+    WorkflowOutputColumnDtoToJSONTyped,
+} from './WorkflowOutputColumnDto';
+
 /**
  * 
  * @export
@@ -31,6 +39,18 @@ export interface WorkflowOutputDto {
      * @memberof WorkflowOutputDto
      */
     description?: string;
+    /**
+     * The columns the table must have. A run that misses one, or returns another type, fails before it is published. Without any, the code decides.
+     * @type {Array<WorkflowOutputColumnDto>}
+     * @memberof WorkflowOutputDto
+     */
+    columns?: Array<WorkflowOutputColumnDto>;
+    /**
+     * The canvas the table was drawn on, as the web app keeps it. Runs do not look at it.
+     * @type {object}
+     * @memberof WorkflowOutputDto
+     */
+    design?: object;
 }
 
 /**
@@ -53,6 +73,8 @@ export function WorkflowOutputDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         
         'name': json['name'],
         'description': json['description'] == null ? undefined : json['description'],
+        'columns': json['columns'] == null ? undefined : ((json['columns'] as Array<any>).map(WorkflowOutputColumnDtoFromJSON)),
+        'design': json['design'] == null ? undefined : json['design'],
     };
 }
 
@@ -69,6 +91,8 @@ export function WorkflowOutputDtoToJSONTyped(value?: WorkflowOutputDto | null, i
         
         'name': value['name'],
         'description': value['description'],
+        'columns': value['columns'] == null ? undefined : ((value['columns'] as Array<any>).map(WorkflowOutputColumnDtoToJSON)),
+        'design': value['design'],
     };
 }
 

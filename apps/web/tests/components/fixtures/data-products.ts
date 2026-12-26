@@ -72,7 +72,13 @@ export const OPTIONS = [
   ["a-orders", "catalog_asset", consent("not_required", "ungoverned")],
   ["a-payroll", "governed_asset", consent("pending", "awaiting_owner")],
   ["a-regions", "upstream_output_port", consent("auto_approved", "group_role")],
-].map(([assetId, kind, c]) => ({ assetId, kind, consent: c, blocked: false, problem: null }));
+].map(([assetId, kind, c]) => ({
+  assetId,
+  kind,
+  consent: c,
+  blocked: false,
+  problem: null,
+}));
 
 export const input = (assetId: string, sqlName: string, c: object) => ({
   id: null,
@@ -104,6 +110,7 @@ export function product(draft: object, overrides: object = {}) {
     owner: ALICE,
     owningGroup: TEAM,
     lifecycleStatus: "draft",
+    buildKind: "live_sql",
     badge: "none",
     currentVersion: "0.0.0",
     usage: { days: 30, reads: 0, readers: 0, previous: 0, perDay: [] },

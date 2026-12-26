@@ -1,0 +1,1 @@
+A Data Product can now be built by a workflow, in Classifyre or on your own Spark. Create both in one form, or pick a workflow you have; the first run fills the Data Product and can publish it. Each page shows the other, and a table that is shared can no longer be renamed or deleted by accident.

@@ -1,3 +1,4 @@
+import type { VisualQueryContractColumn } from '@workspace/schemas/visual-query';
 import {
   BadRequestException,
   ForbiddenException,
@@ -33,7 +34,11 @@ export interface AgentWorkflowUpdate {
   description?: string;
   cells?: { id?: string; type?: 'code' | 'markdown'; source?: string }[];
   inputs?: { name: string; table: string }[];
-  outputs?: { name: string; description?: string }[];
+  outputs?: {
+    name: string;
+    description?: string;
+    columns?: VisualQueryContractColumn[];
+  }[];
   packages?: string[];
 }
 
@@ -113,7 +118,8 @@ export class WorkflowAgentService {
             : (table?.reason ?? 'You may not query this table.'),
         };
       }),
-      outputs: workflow.outputs,
+      // Its canvas is for people: long, and nothing a run looks at.
+      outputs: workflow.outputs.map(({ design: _canvas, ...output }) => output),
       packages: workflow.packages,
       runsOn: workflow.engineSourceId
         ? `Spark: ${workflow.engineName ?? 'a source that is gone'}`
@@ -123,6 +129,14 @@ export class WorkflowAgentService {
         : workflow.canKeepResults
           ? 'This server'
           : 'Not chosen yet. Only the person can choose it, under "Keep files in" in Settings; until then a run with outputs is refused.',
+      dataProducts: workflow.dataProducts.map((product) => ({
+        name: product.name,
+        id: product.id,
+        port: `products.${product.slug}.${product.portName}`,
+        // Such an output can be neither removed nor renamed.
+        sharesOutput: product.output,
+        published: product.published,
+      })),
       variableNames: Object.keys(workflow.variables),
       secretNames: workflow.secretNames,
       schedule: workflow.scheduleEnabled
@@ -155,7 +169,7 @@ export class WorkflowAgentService {
     }
     const problems: string[] = [];
     const { cells, inputs, outputs, packages } = await this.chat.resolve(
-      { cells: workflow.cells },
+      { cells: workflow.cells, outputs: workflow.outputs },
       {
         type: 'set_workflow',
         ...(change.cells ? { cells: change.cells } : {}),
@@ -171,7 +185,13 @@ export class WorkflowAgentService {
     const definition = workflowDefinition({
       cells: cells ?? workflow.cells,
       inputs: tables ?? workflow.inputs,
-      outputs: outputs ?? workflow.outputs,
+      // The canvas is the person's: agents are not told of it, and keep it.
+      outputs:
+        outputs?.map((output) => ({
+          ...output,
+          design: workflow.outputs.find(({ name }) => name === output.name)
+            ?.design,
+        })) ?? workflow.outputs,
       packages: packages ?? workflow.packages,
       variables: workflow.variables,
       engineSourceId: workflow.engineSourceId,

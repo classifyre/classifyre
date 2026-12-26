@@ -48,6 +48,7 @@ import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
 import { previousCronOccurrence } from '../scheduler/cron-window';
 import {
   TEST_ROWS,
+  outputProblem,
   workflowDefinition,
   type WorkflowDefinition,
 } from './workflow-rules';
@@ -707,19 +708,49 @@ export class WorkflowRunsService {
         );
       }
     }
+    // Also of a test: better to hear of it before the run that publishes.
+    const mismatch = outputProblem(
+      outputs,
+      run.kind === 'RUN' ? outputsOf(run) : writtenIn(payload),
+    );
+    if (mismatch) {
+      return this.fail(
+        runId,
+        { code: 'schema_mismatch', message: mismatch },
+        payload,
+      );
+    }
+    // Nothing to check or publish, unless tables of before have to go.
+    const publishes =
+      run.kind === 'RUN' &&
+      (outputs.length > 0 || (await this.hasPublished(run.workflowId)));
     const settled = await this.prisma.workflowRun.updateMany({
       where: { id: runId, status: { in: LIVE } },
       data: {
-        status: run.kind === 'RUN' ? 'CHECKING' : 'SUCCESS',
+        status: publishes ? 'CHECKING' : 'SUCCESS',
         result: json(payload),
         tokenHash: null,
-        ...(run.kind === 'RUN' ? {} : { finishedAt: new Date() }),
+        ...(publishes ? {} : { finishedAt: new Date() }),
       },
     });
     if (!settled.count) return;
     this.freed();
     await this.forgetReads(run);
-    if (run.kind === 'RUN') void this.followCheck(runId);
+    if (publishes) void this.followCheck(runId);
+  }
+
+  private async hasPublished(workflowId: string): Promise<boolean> {
+    const workflow = await this.prisma.workflow.findUnique({
+      where: { id: workflowId },
+      select: { publishedRunId: true },
+    });
+    const run =
+      workflow?.publishedRunId &&
+      (await this.prisma.workflowRun.findUnique({
+        where: { id: workflow.publishedRunId },
+        select: { outputs: true },
+      }));
+    return Boolean(run) && outputsOf(run as WorkflowRun).length > 0;
   }
 
   async fail(
@@ -1059,6 +1090,18 @@ function outputShape(
         ? Math.max(0, Math.trunc(meta.rowCount))
         : 0,
   };
+}
+
+/** What a test or a cell would have written, by the columns it told of. */
+function writtenIn(
+  payload: Record<string, unknown>,
+): Pick<WorkflowOutputFile, 'name' | 'columns'>[] {
+  const { outputs } = (payload.result ?? {}) as { outputs?: unknown };
+  return (Array.isArray(outputs) ? outputs : []).filter(
+    (entry): entry is Pick<WorkflowOutputFile, 'name' | 'columns'> =>
+      typeof (entry as WorkflowOutputFile | null)?.name === 'string' &&
+      Array.isArray((entry as WorkflowOutputFile).columns),
+  );
 }
 
 /** The error a notebook answered with, as runs keep it; null when it went well. */

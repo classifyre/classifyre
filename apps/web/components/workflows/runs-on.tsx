@@ -42,6 +42,7 @@ export function RunsOn({
   value,
   name,
   engines,
+  onlySpark = false,
   disabled,
   onChange,
 }: {
@@ -49,6 +50,8 @@ export function RunsOn({
   /** What the chosen source is called, for whoever may not use it. */
   name?: string | null;
   engines: WorkflowEngineDto[] | null;
+  /** Spark was chosen before: only which one is left to say. */
+  onlySpark?: boolean;
   disabled: boolean;
   onChange: (engineSourceId: string | null) => void;
 }) {
@@ -57,7 +60,9 @@ export function RunsOn({
   const foreign = value !== null && !known.some(({ id }) => id === value);
   if (!known.length && !foreign) return null;
   const options = [
-    { id: "", title: "Classifyre", hint: t("workflows.runsOn.here") },
+    ...(onlySpark
+      ? []
+      : [{ id: "", title: "Classifyre", hint: t("workflows.runsOn.here") }]),
     ...known.map((engine) => ({
       id: engine.id,
       title: engine.name,

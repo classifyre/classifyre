@@ -82,6 +82,7 @@ function setup(row: ReturnType<typeof run>) {
     workflowRun,
     workflow: {
       findMany: jest.fn().mockResolvedValue([]),
+      findUnique: jest.fn().mockResolvedValue(null),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     dataProduct: { findMany: jest.fn().mockResolvedValue([]) },
@@ -502,6 +503,58 @@ describe('the end of a run', () => {
       // Also a file that was on its way and never recorded.
       ['ns/wf/run'],
     ]);
+  });
+
+  it.each([
+    ['RUN', { outputs: staged }, {}],
+    [
+      'TEST',
+      {},
+      { result: { outputs: [{ name: 'totals', columns: staged[0].columns }] } },
+    ],
+  ])(
+    'fails a %s whose table lacks a column it promised',
+    async (kind, over, payload) => {
+      const snapshot = {
+        ...workflow,
+        outputs: [{ name: 'totals', columns: [{ name: 'country' }] }],
+      };
+      const { service, row, cliRunner } = setup(
+        run({ kind, snapshot, ...over }),
+      );
+      await service.finish('run', { status: 'success', ...payload });
+      expect(row).toMatchObject({
+        status: 'ERROR',
+        error: {
+          code: 'schema_mismatch',
+          message: expect.stringContaining('`country` is missing') as string,
+        },
+      });
+      expect(cliRunner.startRun).not.toHaveBeenCalled();
+    },
+  );
+
+  it('ends after the code when there is no table to publish', async () => {
+    const none = { ...workflow, outputs: [], publishedRunId: null };
+    const { service, row, prisma } = setup(run({ snapshot: none }));
+    prisma.workflow.findUnique.mockResolvedValue({ publishedRunId: null });
+    await service.finish('run', { status: 'success' });
+    expect(row).toMatchObject({
+      status: 'SUCCESS',
+      finishedAt: expect.any(Date) as Date,
+    });
+  });
+
+  it('still publishes nothing over the tables of before', async () => {
+    const none = { ...workflow, outputs: [] };
+    const { service, row, prisma } = setup(run({ snapshot: none }));
+    prisma.workflow.findUnique.mockResolvedValue({ publishedRunId: 'old' });
+    prisma.workflowRun.findUnique.mockImplementation(({ where }) =>
+      Promise.resolve(where.id === 'old' ? run({ outputs: staged }) : row),
+    );
+    jest.spyOn(service, 'advanceCheck').mockResolvedValue(false);
+    await service.finish('run', { status: 'success' });
+    expect(row.status).toBe('CHECKING');
   });
 
   it('counts once: a late answer changes nothing', async () => {

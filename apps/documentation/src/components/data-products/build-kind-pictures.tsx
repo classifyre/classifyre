@@ -3,12 +3,14 @@ import * as React from "react";
 import {
   ExternalBuildPicture,
   LiveBuildPicture,
+  WorkflowBuildPicture,
   exampleBuildSources,
   type BuildPictureLabels,
+  type WorkflowPictureLabels,
 } from "@workspace/ui/components/data-product-build-picture";
 
 /*
- * The two build kinds as the app draws them on "How is it built?": the same
+ * The build kinds as the app draws them on "How is it built?": the same
  * guard and the same readers, and a different start. Shown on the Data
  * Products overview.
  */
@@ -28,9 +30,21 @@ const LABELS: BuildPictureLabels = {
   pipeline: "Your pipeline",
   pipelineTable: "The table it builds",
   liveDescription:
-    "In Classifyre: your scanned sources are joined by live SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
+    "Live SQL: your scanned sources are joined by live SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
   externalDescription:
-    "Elsewhere: your pipeline, such as dbt, Databricks, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with the same masks, row rules and read log, for the same readers.",
+    "Built elsewhere: your pipeline, such as dbt, Databricks, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with the same masks, row rules and read log, for the same readers.",
+};
+
+const WORKFLOW: WorkflowPictureLabels = {
+  title: "Your workflow",
+  steps: [
+    "Reads, always masked",
+    "Runs your Python, here or on Spark",
+    "Checked for personal data",
+  ],
+  table: "The table it builds",
+  description:
+    "Workflow: it reads your sources with masks on, runs your Python on Classifyre or on your own Spark, and builds a table. The table is checked for personal data before anyone can open it. Classifyre guards every read of it, for the same readers.",
 };
 
 const SOURCES = exampleBuildSources("ok");
@@ -61,13 +75,23 @@ export function BuildKindPictures() {
   return (
     <div className="not-prose my-6 grid gap-4">
       <Panel
-        title="In Classifyre"
+        title="Live SQL"
         caption="Live SQL joins your scanned sources each time someone reads the product."
       >
         <LiveBuildPicture labels={LABELS} sources={SOURCES} />
       </Panel>
       <Panel
-        title="Elsewhere"
+        title="Workflow"
+        caption="Your Python builds the table, on a schedule or when you run it."
+      >
+        <WorkflowBuildPicture
+          labels={LABELS}
+          workflow={WORKFLOW}
+          sources={SOURCES}
+        />
+      </Panel>
+      <Panel
+        title="Built elsewhere"
         caption="Your pipeline builds the table; Classifyre guards every read of it."
       >
         <ExternalBuildPicture labels={LABELS} />

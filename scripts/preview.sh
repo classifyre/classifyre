@@ -160,6 +160,9 @@ install() {
     --set-string frontend.image.tag="${tag}" \
     --set-string postgres.embedded.image.tag="${tag}" \
     --set-string sqlGateway.catalog.image.tag="${tag}"
+  # Where the smoke test keeps the results of its workflows; gone with the rest.
+  helm upgrade --install dev-s3 ./development/dev-s3 --namespace "${ns}" \
+    --set persistence.enabled=false
 }
 
 keep() {

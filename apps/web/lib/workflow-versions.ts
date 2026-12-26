@@ -117,7 +117,18 @@ function partsOf(
     put("input", names.table(input.assetId), input.name);
   }
   for (const output of snapshot.outputs) {
-    put("output", output.description ?? "", output.name);
+    put(
+      "output",
+      [
+        output.description,
+        ...(output.columns ?? []).map(({ name, type }) =>
+          type ? `${name} (${type})` : name,
+        ),
+      ]
+        .filter(Boolean)
+        .join(", "),
+      output.name,
+    );
   }
   for (const entry of snapshot.packages) {
     put("package", entry, packageName(entry));

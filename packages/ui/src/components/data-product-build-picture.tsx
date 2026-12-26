@@ -4,8 +4,10 @@ import * as React from "react";
 import {
   BarChart3,
   EyeOff,
+  NotebookPen,
   Rows3,
   ScrollText,
+  ShieldCheck,
   SquareTerminal,
   Table2,
   Workflow,
@@ -28,10 +30,11 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { getSourceTypeIcon } from "@workspace/ui/components/source-icon";
 
 /*
- * The two ways a Data Product is built, as pictures: the same guard and the
- * same readers at the end, and what comes before it is the difference. Live
- * SQL joins many sources on every read; a table built elsewhere is filled by
- * a pipeline outside Classifyre and only read through it. Used by the app's
+ * The ways a Data Product is built, as pictures: the same guard and the same
+ * readers at the end, and what comes before it is the difference. Live SQL
+ * joins many sources on every read; a workflow turns them into a table that
+ * is checked and kept; a table built elsewhere is filled by a pipeline
+ * outside Classifyre and only read through it. Used by the app's
  * "How is it built?" question, the website and the documentation, each with
  * its own words.
  */
@@ -100,6 +103,18 @@ export interface BuildPictureLabels {
   externalDescription: string;
 }
 
+/** The words of the workflow picture. */
+export interface WorkflowPictureLabels {
+  title: string;
+  /** What happens in a run, in order: read, compute, check. */
+  steps: readonly [string, string, string];
+  table: string;
+  /** What the picture shows, for screen readers. */
+  description: string;
+}
+
+const SparkIcon = brand(siApachespark);
+
 const PIPELINE_TOOLS: ReadonlyArray<{ name: string; icon: IconLike }> = [
   { name: "dbt", icon: Workflow },
   { name: "Databricks", icon: brand(siDatabricks) },
@@ -149,6 +164,41 @@ function SourceRow({ source }: { source: BuildPictureSource }) {
         )}
       />
     </span>
+  );
+}
+
+/** The sources, drifting by; null shows them loading. */
+function Sources({
+  label,
+  sources,
+}: {
+  label: string;
+  sources: readonly BuildPictureSource[] | null;
+}) {
+  return (
+    <div>
+      <ColumnLabel>{label}</ColumnLabel>
+      <div
+        data-flow-node="sources"
+        className="rounded-[4px] border-2 border-border bg-card px-2"
+      >
+        {sources === null ? (
+          <div className="space-y-2 py-2">
+            {[0, 1, 2, 3].map((row) => (
+              <Skeleton key={row} className="h-4 w-full" />
+            ))}
+          </div>
+        ) : (
+          <FlowReel
+            items={sources}
+            rows={5}
+            rowHeight={28}
+            getKey={(source) => `${source.type}-${source.name}`}
+            renderItem={(source) => <SourceRow source={source} />}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -248,6 +298,14 @@ const EXTERNAL_WIRES: FlowWire[] = [
   ...READER_WIRES,
 ];
 
+const WORKFLOW_WIRES: FlowWire[] = [
+  { from: "sources", fromAt: 0.35, to: "workflow", toAt: 0.35 },
+  { from: "sources", fromAt: 0.5, to: "workflow", toAt: 0.5 },
+  { from: "sources", fromAt: 0.65, to: "workflow", toAt: 0.65 },
+  { from: "workflow", to: "core", axis: "y" },
+  ...READER_WIRES,
+];
+
 interface PictureProps {
   labels: BuildPictureLabels;
   className?: string;
@@ -272,29 +330,7 @@ export function LiveBuildPicture({
       aria-label={labels.liveDescription}
       data-testid={testId}
     >
-      <div>
-        <ColumnLabel>{labels.sources}</ColumnLabel>
-        <div
-          data-flow-node="sources"
-          className="rounded-[4px] border-2 border-border bg-card px-2"
-        >
-          {sources === null ? (
-            <div className="space-y-2 py-2">
-              {[0, 1, 2, 3].map((row) => (
-                <Skeleton key={row} className="h-4 w-full" />
-              ))}
-            </div>
-          ) : (
-            <FlowReel
-              items={sources}
-              rows={5}
-              rowHeight={28}
-              getKey={(source) => `${source.type}-${source.name}`}
-              renderItem={(source) => <SourceRow source={source} />}
-            />
-          )}
-        </div>
-      </div>
+      <Sources label={labels.sources} sources={sources} />
       <Core
         title={labels.liveCore}
         subtitle={labels.liveCoreSub}
@@ -355,6 +391,88 @@ export function ExternalBuildPicture({
         subtitle={labels.guardCoreSub}
         labels={labels}
       />
+      <Readers labels={labels} />
+    </FlowCanvas>
+  );
+}
+
+/**
+ * A workflow: it reads the sources masked, runs somebody's Python (on their
+ * Spark, with `spark`), and its table is checked before anyone reads it. The
+ * steps light up one after another. `sources` null shows them loading.
+ */
+export function WorkflowBuildPicture({
+  labels,
+  workflow,
+  sources,
+  spark = false,
+  className,
+  "data-testid": testId,
+}: PictureProps & {
+  workflow: WorkflowPictureLabels;
+  sources: readonly BuildPictureSource[] | null;
+  spark?: boolean;
+}) {
+  const steps: Array<[IconLike, string]> = [
+    [EyeOff, workflow.steps[0]],
+    [spark ? SparkIcon : SquareTerminal, workflow.steps[1]],
+    [ShieldCheck, workflow.steps[2]],
+  ];
+  return (
+    <FlowCanvas
+      wires={WORKFLOW_WIRES}
+      className={cn(PICTURE_GRID, className)}
+      role="img"
+      aria-label={workflow.description}
+      data-testid={testId}
+    >
+      <Sources label={labels.sources} sources={sources} />
+      <div className="space-y-6">
+        <div
+          data-flow-node="workflow"
+          className="rounded-[6px] border-2 border-foreground bg-card p-2"
+        >
+          <p className="flex items-center gap-1.5 px-1 pb-2 text-[11px] font-semibold">
+            <NotebookPen className="size-3.5 shrink-0" aria-hidden />
+            <span className="min-w-0 truncate">{workflow.title}</span>
+          </p>
+          <ol className="space-y-1">
+            {steps.map(([StepIcon, label], index) => (
+              <li
+                key={label}
+                className="flow-step flex items-center gap-2 rounded-[3px] border border-border/40 px-2 py-1 text-[11px]"
+                style={
+                  { "--flow-delay": `${index * 2}s` } as React.CSSProperties
+                }
+              >
+                <StepIcon className="size-3 shrink-0" />
+                <span className="min-w-0 leading-tight">{label}</span>
+                {spark && index === 1 ? (
+                  <span aria-hidden className="ml-auto flex shrink-0 gap-0.5">
+                    {[0, 1, 2].map((worker) => (
+                      <span
+                        key={worker}
+                        className="size-2 rounded-[1px] border border-foreground/60"
+                      />
+                    ))}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-2 flex items-center gap-1.5 rounded-[3px] border-2 border-foreground px-2 py-1.5">
+            <Table2 className="size-3.5 shrink-0" aria-hidden />
+            <span className="min-w-0 text-[11px] leading-tight">
+              {workflow.table}
+            </span>
+          </div>
+        </div>
+        <Core
+          title={labels.guardCore}
+          subtitle={labels.guardCoreSub}
+          labels={labels}
+        />
+      </div>
       <Readers labels={labels} />
     </FlowCanvas>
   );

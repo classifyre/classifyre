@@ -122,6 +122,13 @@
       "output": "{{name}}: {{rows}} rows — {{columns}}",
       "failed": "Its test run failed: {{note}}",
       "skipped": "Not tested. {{note}}"
+    },
+    "workflowTable": {
+      "empty": "Say what table you need. I'll find tables you may use, join them and set the columns.",
+      "link": "Link these tables",
+      "more": "Find more tables that fit",
+      "promise": "Fix the columns and their types",
+      "aboutTable": "What is in the table {{table}}, and how could it help this workflow?"
     }
   },
   "workspaces": {
@@ -2241,6 +2248,7 @@
     "expandResults": "Show results for {{name}}",
     "collapseResults": "Hide results for {{name}}",
     "stepper": {
+      "label": "Detector setup steps",
       "identity": "Identity",
       "identityDesc": "Name, key and status",
       "entities": "Entities",
@@ -9330,7 +9338,8 @@
     },
     "portType": {
       "live_sql": "Live SQL",
-      "external_table": "Built elsewhere"
+      "external_table": "Built elsewhere",
+      "workflow": "Workflow"
     },
     "actions": {
       "newProduct": "New Data Product",
@@ -9966,9 +9975,9 @@
     },
     "external": {
       "howBuilt": "How is it built?",
-      "kindLive": "In Classifyre",
+      "kindLive": "Live SQL",
       "kindLiveHint": "SQL over your sources, run live on every read.",
-      "kindExternal": "Elsewhere",
+      "kindExternal": "Built elsewhere",
       "kindExternalHint": "A table built by dbt, Databricks, Spark or another pipeline. Classifyre shares it and guards every read.",
       "designDesc": "Pick the table your pipeline builds, then the columns readers get. Masks and restrictions come from the table and from where its data comes from.",
       "searchTables": "Search tables",
@@ -10004,7 +10013,8 @@
       "table": "Table",
       "gone": "Gone from the catalog",
       "howBuiltLabel": "How it is built",
-      "noLink": "No link given."
+      "noLink": "No link given.",
+      "kindWorkflow": "Workflow"
     },
     "result": {
       "fillPrompt": "Find sources for these result columns:",
@@ -10015,7 +10025,7 @@
     },
     "summary": {
       "products": "Data Products",
-      "productsSub": "{{live}} in Classifyre, {{external}} elsewhere",
+      "productsSub": "{{live}} live SQL, {{workflow}} by workflows, {{external}} elsewhere",
       "reads": "Reads, {{days}} days",
       "readsNone": "Nothing read yet",
       "readsNew": "None in the days before",
@@ -10039,18 +10049,10 @@
       "updated": "Updated"
     },
     "chooser": {
-      "intro": "This decides where the data is made. Everything after it, the name, the masks and who may read it, works the same way for both.",
+      "intro": "This decides where the data is made. Everything after it, the name, the masks and who may read it, works the same way for all of them.",
       "fresh": "How fresh",
       "youDo": "What you do",
       "bestFor": "Best for",
-      "liveFresh": "As fresh as the sources: the SQL runs on every read.",
-      "liveYouDo": "Pick and join scanned tables on the canvas, or write SQL.",
-      "liveBestFor": "Views and joins over data Classifyre already scans.",
-      "liveCta": "Build it in Classifyre",
-      "externalFresh": "As fresh as your pipeline's last run.",
-      "externalYouDo": "Pick the table your pipeline builds and the columns readers get.",
-      "externalBestFor": "Heavy transforms already modeled in dbt, Databricks, Snowflake or Spark.",
-      "externalCta": "Use a table built elsewhere",
       "liveFlowLabel": "Your scanned sources are joined by the SQL on every read. Masks, row rules and the read log apply before anything reaches the SQL workbench, DBeaver, psql, Power BI, Excel, Tableau or AI agents.",
       "externalFlowLabel": "Your pipeline, such as dbt, Databricks, Snowflake, Spark or Airflow, builds one table on its own schedule. Classifyre guards every read of that table with masks, row rules and the read log, for the same readers.",
       "change": "Change",
@@ -10067,7 +10069,84 @@
       "readerWorkbench": "SQL workbench",
       "readerAgents": "AI agents (MCP)",
       "pipeline": "Your pipeline",
-      "pipelineTable": "The table it builds"
+      "pipelineTable": "The table it builds",
+      "live_sql": {
+        "title": "Live SQL",
+        "summary": "SQL over your sources, run on every read.",
+        "fresh": "As fresh as the sources: the SQL runs on every read.",
+        "youDo": "Pick and join tables on the canvas, or write SQL.",
+        "bestFor": "Views and joins over data Classifyre already scans.",
+        "cta": "Build it with SQL"
+      },
+      "workflow": {
+        "title": "Workflow",
+        "summary": "Python that builds a table, on a schedule or when you run it.",
+        "fresh": "As fresh as the last run.",
+        "youDo": "Draw the table on the canvas and change its Python as you like. Or take a workflow you have.",
+        "bestFor": "Logic SQL cannot do, and results you want to keep.",
+        "cta": "Build it with a workflow"
+      },
+      "workflow_spark": {
+        "title": "Workflow on Spark",
+        "summary": "The same, with the heavy work done by your own Spark.",
+        "fresh": "As fresh as the last run.",
+        "youDo": "Draw the table on the canvas, then choose the Spark it runs on.",
+        "bestFor": "Joins and totals over tables too large for one machine.",
+        "cta": "Build it on Spark"
+      },
+      "external": {
+        "title": "Built elsewhere",
+        "summary": "A table dbt, Databricks, Airflow or another pipeline builds.",
+        "fresh": "As fresh as your pipeline's last run.",
+        "youDo": "Pick the table your pipeline builds and the columns readers get.",
+        "bestFor": "Transforms you already have in dbt, Databricks or Snowflake.",
+        "cta": "Use a table built elsewhere"
+      },
+      "noWorkflowRight": "You need the right to build workflows. Ask an administrator.",
+      "noSpark": "There is no Spark source you may use yet.",
+      "addSpark": "Add a Spark source",
+      "flow": {
+        "title": "Your workflow",
+        "read": "Reads, always masked",
+        "run": "Runs your Python",
+        "runSpark": "Runs on your Spark",
+        "check": "Checked for personal data",
+        "table": "The table it builds",
+        "label": "A workflow reads your sources with masks on, runs your Python and builds a table. The table is checked for personal data before anyone can open it. Classifyre guards every read of it, for the same readers.",
+        "sparkLabel": "A workflow reads your sources with masks on, runs on your own Spark and builds a table. The table is checked for personal data before anyone can open it. Classifyre guards every read of it, for the same readers."
+      }
+    },
+    "workflow": {
+      "which": "Which workflow builds it?",
+      "whichDesc": "The port shares one table that the workflow builds, with its masks.",
+      "new": "Create a new one",
+      "newHint": "Draw the table here. The notebook opens with its first code.",
+      "existing": "Use an existing workflow",
+      "existingHint": "Share a table that a workflow already builds.",
+      "name": "Workflow name",
+      "pick": "Workflow",
+      "pickPlaceholder": "Choose a workflow",
+      "noneYet": "No workflow builds a table yet",
+      "output": "Table to share",
+      "outputHint": "One port shares one table. Add a port for each other one.",
+      "publishOnRun": "Publish when the first run succeeds",
+      "publishOnRunHint": "With the rights you have then. If somebody has to agree first or something is missing, it stays a draft and you are told why.",
+      "reviewNew": "There are no rows to look at yet. The notebook opens next, and its first run fills this Data Product.",
+      "reviewExisting": "There are no rows to look at yet. The next run of the workflow fills this Data Product.",
+      "createBoth": "Create and open the notebook",
+      "create": "Create Data Product",
+      "createdToast": "{{name}} is saved. It gets its table from the first run.",
+      "needsName": "Give the workflow a name.",
+      "needsWorkflow": "Choose a workflow and the table to share.",
+      "needsOutput": "Name the table the workflow builds.",
+      "storageFailed": "The storage for the results did not pass its test. Check \"Keep files in\".",
+      "builtBy": "Built by",
+      "unnamed": "A workflow",
+      "onSpark": "on {{name}}",
+      "waiting": "Waiting for the first run of the workflow. It fills in the table and its columns.",
+      "waitingPublish": "Waiting for the first run of the workflow. It fills in the table and publishes the port.",
+      "held": "Not published after the first run: {{reason}}",
+      "chosenColumns": "The table comes from the workflow. Choose the columns readers get."
     }
   },
   "connect": {
@@ -10167,10 +10246,8 @@
       "name": "Name",
       "nameHint": "What it is called",
       "nameTitle": "Name and description",
-      "inputs": "Inputs",
-      "inputsHint": "The tables it reads",
-      "outputs": "Outputs",
-      "outputsHint": "The tables it builds",
+      "tables": "Tables",
+      "tablesHint": "What it reads and builds",
       "runsOn": "Runs on",
       "runsOnHint": "Where the work is done",
       "schedule": "Schedule",
@@ -10205,18 +10282,21 @@
       "nameLabel": "Name in the code",
       "columns": "Columns: {{count}}",
       "unavailable": "You cannot query this table.",
-      "remove": "Remove input {{name}}"
+      "remove": "Remove input {{name}}",
+      "drawn": "On the canvas"
     },
     "outputs": {
       "title": "Outputs",
-      "description": "The tables the code writes. At first only you, the stewards and people given access can read them.",
-      "empty": "No outputs yet.",
+      "description": "The tables this workflow builds, each on its own canvas. Drag tables in and link them, and the first code is written for you. At first only you, the stewards and people given access can read the result.",
+      "empty": "Optional. Build a table when the result should be stored, checked and shared. A workflow can also only read tables, or do its work without any.",
       "add": "Add output",
       "nameLabel": "Table name",
       "descriptionLabel": "What the table holds",
       "descriptionPlaceholder": "What the table holds",
       "remove": "Remove output {{name}}",
-      "share": "Share as Data Product"
+      "share": "Share as Data Product",
+      "unnamed": "No name",
+      "draw": "Build a table"
     },
     "runs": {
       "status": "Status",
@@ -10405,7 +10485,22 @@
       "saveFailed": "Could not save the detectors",
       "fromStorage": "These come from the storage of the results and read everything kept there. They are changed in"
     },
-    "chooseStorage": "Choose storage"
+    "chooseStorage": "Choose storage",
+    "canvas": {
+      "code": "Code",
+      "noTables": "Place a table on the canvas to get code for it.",
+      "follows": "The notebook has this cell. It follows the canvas until you edit it.",
+      "edited": "The notebook has your own code for this table, so the canvas leaves it alone.",
+      "replace": "Replace the cell",
+      "columnNote": "Optional. Columns you add here, or give a type or a description, are checked in every run: if one is missing or has another type, the run fails and nothing is published."
+    },
+    "products": {
+      "builds": "Builds",
+      "run": "Run the workflow to fill it.",
+      "runPublish": "The first run fills it and publishes it.",
+      "sharedBy": "Shared by",
+      "label": "Data Products"
+    }
   },
   "storage": {
     "title": "Keep files in",

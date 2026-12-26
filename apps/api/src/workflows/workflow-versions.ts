@@ -1,5 +1,9 @@
 import type { Workflow } from '@prisma/client';
-import { isReordered, packageName } from '@workspace/schemas/workflow-versions';
+import {
+  isReordered,
+  packageName,
+  stableJson,
+} from '@workspace/schemas/workflow-versions';
 import type {
   WorkflowCell,
   WorkflowDefinition,
@@ -138,7 +142,7 @@ export function changesBetween(
     by(
       snapshot.outputs,
       (entry) => entry.name,
-      (entry) => entry.description ?? '',
+      ({ name: _name, ...rest }) => stableJson(rest),
     );
   const packages = (snapshot: WorkflowSnapshot) =>
     by(snapshot.packages, packageName, (entry) => entry);

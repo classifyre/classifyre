@@ -1,0 +1,87 @@
+---
+title: Data Products built by a workflow
+sidebar_label: Built by a workflow
+description: Build a Data Product with your own Python in a Classifyre workflow, on Classifyre or on your own Spark. The first run fills the output port and can publish it.
+keywords:
+  - workflow data product
+  - python data product
+  - spark data product
+  - publish on first run
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Data Products built by a workflow
+
+A [workflow](/workflows/) is Python that reads tables you may query and builds new ones. A Data Product can share such a table: the workflow builds it, and the product gives it an address, a contract, reader groups and an owner.
+
+The two are linked. The product says which workflow builds it and on what it runs, and the workflow lists the products next to each output.
+
+---
+
+## Create both together
+
+You need the right to publish Data Products and to build workflows, and an [S3 source](/sources/s3-compatible-storage/) that keeps the results. The all-in-one Docker image can keep them on the server itself.
+
+<Steps>
+
+### Choose Workflow
+
+Open **Data Products**, click **New Data Product** and choose **Workflow**. Choose **Workflow on Spark** if your own Spark should do the work; that needs a [Spark source](/sources/spark-connect/).
+
+### Name the product and draw the table
+
+Fill in **Basics**. Under **Design**, keep **Create a new one**. Drag tables onto the canvas, link them and choose the columns of the result. **Ask AI** can do this for you. The canvas becomes the first code of the workflow.
+
+### Decide what the first run does
+
+**Publish when the first run succeeds** is on at first. Switch it off to look at the table before readers get it.
+
+### Create, then run
+
+Click **Create and open the notebook**. The product is a draft that waits for its table. Look at the code, change it as you like and run the workflow.
+
+</Steps>
+
+After the run, the output port gets the table and every column that may be shared. Restricted columns are left out.
+
+---
+
+## Use a workflow you have
+
+Choose **Use an existing workflow**, then the workflow and the table to share. If it has run already, you see the columns at once, can take some away and publish. If not, the next run fills the port.
+
+It also works from the other side: click **Share as Data Product** next to an output of the workflow.
+
+One output port shares one table. Add a port for each other table of the workflow.
+
+---
+
+## Publishing with the first run
+
+The product is published with the rights **you have when the run ends**, not those you had when you switched it on. This is tried once. If it does not work, the port keeps its table, stays a draft and says why, and its owner and you are notified. The usual reasons:
+
+- **An owner has to agree.** The owners of the tables the workflow read are asked for all columns, because code does not say which ones it used.
+- **You lost a right**, such as the one to publish, or can no longer sign in.
+- **No column may be shared**, because all of them are restricted.
+
+Fix the reason, then publish the port yourself. Later runs need no publishing: readers always get the last successful run.
+
+---
+
+## What the link protects
+
+- **An output that is shared cannot be renamed or removed**, and its workflow cannot be deleted. The message names the products. Retire them first, or give their ports another table.
+- **A changed table does not break readers silently.** If a run leaves out a shared column or gives it another type, the port turns **Unavailable** and names the column. Set the [columns of the output](/workflows/) to stop such a run before it publishes.
+- **A new input needs a new approval.** If the workflow gets another input, its runs are refused until the product was published again and the owner of that table agreed.
+
+<Callout type="info">
+  The product's readers do not need the right to see workflows. Without it they
+  see that a workflow builds the table, not which one.
+</Callout>
+
+---
+
+## Export and import
+
+ODPS files record `classifyre.buildKind: workflow`, the table and its columns. A workflow itself is not part of the file, so an import into another workspace takes the table by its SQL name and stays a draft if that table is not there.

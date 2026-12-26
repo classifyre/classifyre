@@ -4,16 +4,24 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 
 ## Page types
 
-| Type | From top to bottom |
-| --- | --- |
-| **overview** | heading · scope and period · summary cards · what waits on you |
-| **list** | heading and its one main button · summary, if it helps to choose · search and filters · the list · paging |
-| **record** | back · name, status and facts that identify it · actions · tabs, Overview first |
-| **form** | back · heading that says what is created or edited · steps or sections · save and cancel |
-| **canvas** | a slim bar with the name and tools · the canvas, a screen tall · drawers for details |
-| **tool** | a slim heading · the workspace, as tall as the screen |
-| **settings** | heading and save state · tabs · one card per topic |
-| **redirect** | nothing: an old or shorter address that forwards |
+| Type         | From top to bottom                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| **overview** | heading · scope and period · summary cards · what waits on you                                            |
+| **list**     | heading and its one main button · summary, if it helps to choose · search and filters · the list · paging |
+| **record**   | back · name, status and facts that identify it · actions · tabs, Overview first                           |
+| **form**     | back · heading that says what is created or edited · steps or sections · save and cancel                  |
+| **canvas**   | a slim bar with the name and tools · the canvas, a screen tall · drawers for details                      |
+| **tool**     | a slim heading · the workspace, as tall as the screen                                                     |
+| **settings** | heading and save state · tabs · one card per topic                                                        |
+| **redirect** | nothing: an old or shorter address that forwards                                                          |
+
+## Forms with steps
+
+- **All steps are on one page**, one below the other. The step list only scrolls to them; there is no "Next", and nothing is hidden behind a step.
+- **The list stands to the right of the steps, from top to bottom**, and stays in view (`VerticalStepperNav`).
+- **Only on a phone** (below `md`) is it a strip across the top (`HorizontalStepperNav`).
+- Both come from `components/stepper-nav.tsx`. Do not draw a stepper of your own.
+- A choice that decides what the form is, like how a Data Product is built, comes before the steps and is not one of them. The ways stand in a list, one picture beside it shows the chosen one, and a button goes on. A way somebody cannot take stays in the list and says what is missing.
 
 ## Headings
 
@@ -26,14 +34,14 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 
 ## Tab, section, drawer, dialog or page
 
-| Use | When |
-| --- | --- |
-| **Tab** | sides of one record that are read one at a time. Two to seven, short nouns, always `urlParam="tab"` |
-| **Section** | parts that are read together, or compared |
-| **Accordion or details** | rarely needed extras. Never hide an error or something required |
-| **Drawer** | look at one item without losing the list or canvas |
-| **Dialog** | one short decision, or a form of a few fields |
-| **Page** | anything worth a link, or longer than a dialog |
+| Use                      | When                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| **Tab**                  | sides of one record that are read one at a time. Two to seven, short nouns, always `urlParam="tab"` |
+| **Section**              | parts that are read together, or compared                                                           |
+| **Accordion or details** | rarely needed extras. Never hide an error or something required                                     |
+| **Drawer**               | look at one item without losing the list or canvas                                                  |
+| **Dialog**               | one short decision, or a form of a few fields                                                       |
+| **Page**                 | anything worth a link, or longer than a dialog                                                      |
 
 **Order of tabs on a record:** Overview · what belongs only to this object (ports, notebook, matches) · Findings · Governance or Access · Assets · Connections · Data · Activity · Settings. Leave out what does not apply.
 
@@ -47,6 +55,14 @@ Which layout to use, and what goes where inside it. Paths are in `components/` u
 - Beside other lists on a record, a list prefixes its filters in the address (`scan_status`), so that they do not end up in the next tab.
 - A list inside a record is held to that record: its filter is applied, not offered (`lockedFilters`, `lockedSourceId`).
 - Row actions come last. More than two go in a menu.
+
+## Drawing tables
+
+Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schema-workspace.tsx`): query, Data Product, workflow. Catalog on the left, tables and links in the middle, result columns on the right.
+
+- One canvas has one result. Several results are several tabs above it.
+- **Ask AI** stands in the bar of the canvas. It finds tables, links them and sets the columns, always as a proposal with Apply. A page has one chat in view: beside a canvas it is the one of the canvas.
+- What people wrote themselves is never overwritten, neither by the canvas nor by the chat.
 
 ## Keep files in
 

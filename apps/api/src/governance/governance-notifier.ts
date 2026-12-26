@@ -354,6 +354,23 @@ export class GovernanceNotifier {
     });
   }
 
+  /** The first run of its workflow succeeded, but the port stays a draft. */
+  async dataProductHeld(input: {
+    dataProductId: string;
+    outputPortSqlName: string;
+    workflowName: string;
+    ownerRefs: string[];
+    reason: string;
+  }): Promise<void> {
+    await this.send(audienceOf(input.ownerRefs), {
+      event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
+      title: `${input.outputPortSqlName} was not published`,
+      message: `The workflow "${input.workflowName}" made its table. ${input.reason}`,
+      actionUrl: `/data-products/${input.dataProductId}`,
+      metadata: { dataProductId: input.dataProductId },
+    });
+  }
+
   /** A consumer requested access to a Data Product: its owner and stewards hear. */
   async dataProductAccessRequested(input: {
     dataProductId: string;

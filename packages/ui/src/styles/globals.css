@@ -226,8 +226,16 @@
 
   .landing-grid {
     background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--color-accent) 18%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 18%, transparent) 1px, transparent 1px);
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-accent) 18%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-accent) 18%, transparent) 1px,
+        transparent 1px
+      );
     background-size: 42px 42px;
   }
 
@@ -267,12 +275,22 @@
     margin-bottom: 0.5em;
   }
 
-  .brief-prose h1 { font-size: 1.5rem; }
-  .brief-prose h2 { font-size: 1.25rem; }
-  .brief-prose h3 { font-size: 1.1rem; }
-  .brief-prose h4 { font-size: 1rem; }
+  .brief-prose h1 {
+    font-size: 1.5rem;
+  }
+  .brief-prose h2 {
+    font-size: 1.25rem;
+  }
+  .brief-prose h3 {
+    font-size: 1.1rem;
+  }
+  .brief-prose h4 {
+    font-size: 1rem;
+  }
 
-  .brief-prose > :first-child { margin-top: 0; }
+  .brief-prose > :first-child {
+    margin-top: 0;
+  }
 
   .brief-prose p {
     margin-top: 0.75em;
@@ -286,8 +304,12 @@
     padding-left: 1.5em;
   }
 
-  .brief-prose ul { list-style-type: disc; }
-  .brief-prose ol { list-style-type: decimal; }
+  .brief-prose ul {
+    list-style-type: disc;
+  }
+  .brief-prose ol {
+    list-style-type: decimal;
+  }
 
   .brief-prose li {
     margin-top: 0.25em;
@@ -300,8 +322,12 @@
     margin-bottom: 0.25em;
   }
 
-  .brief-prose strong { font-weight: 700; }
-  .brief-prose em { font-style: italic; }
+  .brief-prose strong {
+    font-weight: 700;
+  }
+  .brief-prose em {
+    font-style: italic;
+  }
 
   .brief-prose code {
     font-family: var(--font-mono);
@@ -396,6 +422,29 @@
 
   to {
     transform: translateY(0);
+  }
+}
+
+/* One of three steps, lit for its third of the round. */
+@keyframes classifyre-flow-step {
+  0%,
+  30% {
+    background-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    border-color: var(--foreground);
+  }
+
+  36%,
+  94% {
+    background-color: transparent;
+  }
+}
+
+@utility flow-step {
+  animation: classifyre-flow-step 6s linear infinite;
+  animation-delay: var(--flow-delay, 0s);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { UserRoundCog } from "lucide-react";
-import { toast } from "sonner";
 import {
   api,
   WorkflowRunKind,
@@ -41,7 +40,7 @@ import { AuditEventTable } from "@/components/audit-history";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { WORKFLOW_NOTEBOOK } from "@/lib/monaco/python-completions";
-import { fetchCatalog, type QueryCatalog } from "@/lib/data-query";
+import { useQueryCatalog } from "@/hooks/use-query-catalog";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useUrlParams } from "@/lib/url-filters";
 import {
@@ -50,23 +49,22 @@ import {
   isRunOver,
   runnableDraft,
   updateOf,
+  writtenBy,
   type WorkflowDraft,
 } from "@/lib/workflows";
+import { buildCatalogLookup } from "@/components/visual-schema/lib/spec-reducer";
+import { changeTables } from "@/lib/workflow-starter";
 import { ConnectAgent } from "./connect-agent";
 import { LoadFailed } from "@/components/load-failed";
 import { useWorkflowAssistant } from "./use-workflow-assistant";
 import { useWorkflowRun } from "./use-workflow-run";
 import { WorkflowRunList } from "./workflow-run-list";
-import { WorkflowFacts } from "./workflow-facts";
+import { WaitingProducts, WorkflowFacts } from "./workflow-facts";
 import { WorkflowScans } from "./workflow-scans";
 import { WorkflowSettings } from "./workflow-settings";
 import { useWorkflowTabs, type WorkflowTab } from "./workflow-tabs";
 import { useWorkflowEngines } from "./runs-on";
-import {
-  catalogTables,
-  WorkflowInputs,
-  WorkflowOutputs,
-} from "./workflow-tables";
+import { catalogTables, WorkflowTablesEditor } from "./workflow-tables";
 import type { SnapshotNames } from "@/lib/workflow-versions";
 import { useCellRuns } from "./use-cell-runs";
 import { useWorkflowNews } from "./use-workflow-news";
@@ -163,7 +161,12 @@ function WorkflowEditor({
     message: string;
     conflict: boolean;
   } | null>(null);
-  const [catalog, setCatalog] = React.useState<QueryCatalog | null>(null);
+  const {
+    catalog,
+    failed: catalogFailed,
+    refresh: refreshCatalog,
+  } = useQueryCatalog();
+  const lookup = React.useMemo(() => buildCatalogLookup(catalog), [catalog]);
   const changed = React.useMemo(
     () => canEdit && isChanged(draft, workflow),
     [canEdit, draft, workflow],
@@ -174,21 +177,17 @@ function WorkflowEditor({
     [],
   );
 
-  React.useEffect(() => {
-    let alive = true;
-    fetchCatalog()
-      .then((next) => alive && setCatalog(next))
-      .catch(async (cause) => {
-        const why = await extractApiErrorMessage(
-          cause,
-          t("workflows.catalogFailed"),
-        );
-        if (alive) toast.error(why);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [t]);
+  /** Tables or the place it runs on changed: the code of the canvas follows. */
+  const patchTables = React.useCallback(
+    (change: Partial<WorkflowDraft>) =>
+      setDraft((current) => ({
+        ...current,
+        ...change,
+        ...changeTables(current, change, lookup),
+        ...(change.cells ? { cells: change.cells } : {}),
+      })),
+    [lookup],
+  );
 
   // Leaving with changes asks first.
   React.useEffect(() => {
@@ -216,6 +215,7 @@ function WorkflowEditor({
     ),
   );
   const { run, busy, follow } = session;
+  const written = React.useMemo(() => writtenBy(run), [run]);
 
   // A run that was going on when the page opened is followed as if started here.
   const running =
@@ -328,7 +328,7 @@ function WorkflowEditor({
       canEdit,
       run,
       mayUseSecrets,
-      patch,
+      patch: patchTables,
     }),
   );
 
@@ -373,15 +373,20 @@ function WorkflowEditor({
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
             <ConnectAgent workflow={workflow} onStored={onStored} />
-            <EmbeddedAssistantLauncher
-              session={chat}
-              className="h-8 rounded-[4px]"
-            />
+            {/* The canvas of a table has a chat of its own. */}
+            {tab !== "tables" && (
+              <EmbeddedAssistantLauncher
+                session={chat}
+                className="h-8 rounded-[4px]"
+              />
+            )}
           </div>
         ) : (
           canManage && <TakeOver workflow={workflow} onConfirm={takeOver} />
         )}
       </div>
+
+      <WaitingProducts workflow={workflow} />
 
       {problem && (
         <Alert variant="destructive" data-testid="workflow-problem">
@@ -487,22 +492,24 @@ function WorkflowEditor({
           />
         </TabsContent>
         <TabsContent value="tables" className="mt-4 space-y-4">
-          <WorkflowInputs
-            inputs={draft.inputs}
+          <WorkflowTablesEditor
+            workflowId={workflow.id}
+            tables={draft}
             catalog={catalog}
-            disabled={!canEdit}
-            onChange={(inputs) => patch({ inputs })}
-          />
-          <WorkflowOutputs
-            outputs={draft.outputs}
+            catalogFailed={catalogFailed}
+            onRefreshCatalog={refreshCatalog}
             results={workflow.results}
+            products={workflow.dataProducts}
+            written={written}
             canKeepResults={canKeepResults}
             onChooseStorage={
               canEdit ? () => setParams({ tab: "settings" }) : undefined
             }
             canShare={canShare}
             disabled={!canEdit}
-            onChange={(outputs) => patch({ outputs })}
+            onChange={({ inputs, outputs, cells }) =>
+              patch({ inputs, outputs, cells })
+            }
           />
         </TabsContent>
         <TabsContent value="runs" className="mt-4">
@@ -550,11 +557,11 @@ function WorkflowEditor({
             draft={draft}
             engines={engines}
             disabled={!canEdit}
-            onChange={patch}
+            onChange={patchTables}
           />
         </TabsContent>
       </Tabs>
-      {canEdit && (
+      {canEdit && tab !== "tables" && (
         <EmbeddedAssistantOverlay
           session={chat}
           placeholder={t("embeddedAssistant.workflow.placeholder")}

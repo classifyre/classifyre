@@ -20,6 +20,7 @@ import {
   workflowDefinition,
   type WorkflowCell,
   type WorkflowDefinition,
+  type WorkflowOutput,
 } from './workflow-rules';
 import { WorkflowIdentityService } from './workflow-identity.service';
 import type { RunError } from './workflow-publisher.service';
@@ -359,12 +360,25 @@ export class WorkflowChatService {
 
   /** The proposal with real tables behind its names, and unchanged cells filled in. */
   async resolve(
-    page: Pick<ChatPage, 'cells'>,
+    page: Pick<ChatPage, 'cells' | 'outputs'>,
     proposal: AssistantWorkflowAction,
     problems: string[],
   ): Promise<AssistantWorkflowAction> {
-    const { cells, inputs, check: _never, ...rest } = proposal;
+    const { cells, inputs, outputs, check: _never, ...rest } = proposal;
     const resolved: AssistantWorkflowAction = { ...rest };
+    if (outputs) {
+      // Left out by the model: the columns asked for before still stand.
+      const before = new Map(
+        (Array.isArray(page.outputs)
+          ? (page.outputs as WorkflowOutput[])
+          : []
+        ).map((output) => [output?.name, output]),
+      );
+      resolved.outputs = outputs.map((output) => {
+        const columns = before.get(output.name)?.columns;
+        return { ...(columns ? { columns } : {}), ...output };
+      });
+    }
     if (cells) {
       const before = new Map(
         (Array.isArray(page.cells) ? (page.cells as WorkflowCell[]) : []).map(

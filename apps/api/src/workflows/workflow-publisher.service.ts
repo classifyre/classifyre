@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Prisma, type Workflow, type WorkflowRun } from '@prisma/client';
 import { ClsService } from 'nestjs-cls';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
+import { DataProductsService } from '../data-products/data-products.service';
 import { outputsOf, readsOf } from '../data-query/workflow-results';
 import { subOf } from '../identity/actor-ref';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
@@ -43,11 +44,14 @@ export function runPrefix(cls: ClsService, run: StoredRun): string {
  */
 @Injectable()
 export class WorkflowPublisher {
+  private readonly logger = new Logger(WorkflowPublisher.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cls: ClsService,
     private readonly catalog: QueryCatalogService,
     private readonly store: WorkflowResultStore,
+    @Optional() private readonly products?: DataProductsService,
   ) {}
 
   /** Resolves with what went wrong, or null when readers see it. */
@@ -107,6 +111,10 @@ export class WorkflowPublisher {
     if (!published) return null;
     await this.writeLineage(run, assetOf);
     await this.describeOutputs(run, assetOf);
+    await this.products?.fillWaitingPorts(run.workflowId).catch((error) => {
+      // The run is done; the hourly check fills them then.
+      this.logger.warn(`Data Products of a workflow: ${String(error)}`);
+    });
     await this.prune(run);
     return null;
   }

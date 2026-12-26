@@ -1,3 +1,7 @@
+import {
+  VISUAL_QUERY_RESULT_TYPES,
+  type VisualQueryResultType,
+} from '@workspace/schemas/visual-query';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkflowRunKind, WorkflowRunStatus } from '@prisma/client';
 import { ENGINE_SOURCE_TYPES } from '@workspace/schemas/engine-sources';
@@ -37,6 +41,20 @@ export class WorkflowInputDto {
   assetId: string;
 }
 
+export class WorkflowOutputColumnDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiPropertyOptional({ enum: VISUAL_QUERY_RESULT_TYPES })
+  type?: VisualQueryResultType;
+
+  @ApiPropertyOptional()
+  description?: string;
+
+  @ApiPropertyOptional({ description: 'Id of its glossary term.' })
+  termId?: string;
+}
+
 export class WorkflowOutputDto {
   @ApiProperty({
     description: 'What the code writes: ctx.write("monthly_revenue", …).',
@@ -45,6 +63,20 @@ export class WorkflowOutputDto {
 
   @ApiPropertyOptional()
   description?: string;
+
+  @ApiPropertyOptional({
+    type: () => [WorkflowOutputColumnDto],
+    description:
+      'The columns the table must have. A run that misses one, or returns another type, fails before it is published. Without any, the code decides.',
+  })
+  columns?: WorkflowOutputColumnDto[];
+
+  @ApiPropertyOptional({
+    type: Object,
+    description:
+      'The canvas the table was drawn on, as the web app keeps it. Runs do not look at it.',
+  })
+  design?: Record<string, unknown>;
 }
 
 export class WorkflowOwnerDto {
@@ -228,6 +260,43 @@ export class WorkflowResultTableDto {
   reason: string | null;
 }
 
+/** A Data Product that shares or reads what the workflow builds. */
+export class WorkflowDataProductDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({
+    description:
+      '`proposed` | `draft` | `active` | `deprecated`: how far the product is.',
+  })
+  lifecycleStatus: string;
+
+  @ApiProperty()
+  portName: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The output its port shares; null: its SQL reads a result of the workflow.',
+  })
+  output: string | null;
+
+  @ApiProperty({ description: 'Readers can query the port.' })
+  published: boolean;
+
+  @ApiProperty({
+    description: 'It is published as soon as the first run succeeds.',
+  })
+  publishOnFirstRun: boolean;
+}
+
 export class WorkflowDetailDto extends WorkflowDto {
   @ApiProperty()
   revision: number;
@@ -249,6 +318,13 @@ export class WorkflowDetailDto extends WorkflowDto {
 
   @ApiProperty({ type: [WorkflowResultTableDto] })
   results: WorkflowResultTableDto[];
+
+  @ApiProperty({
+    type: [WorkflowDataProductDto],
+    description:
+      'The Data Products built on it, for people who may see Data Products.',
+  })
+  dataProducts: WorkflowDataProductDto[];
 
   @ApiProperty({
     description:

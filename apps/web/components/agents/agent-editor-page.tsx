@@ -61,9 +61,8 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
   const [stage, setStage] = React.useState<"templates" | "form">(
     mode === "edit" ? "form" : "templates",
   );
-  const [catalog, setCatalog] = React.useState<AgentTemplatesResponseDto | null>(
-    null,
-  );
+  const [catalog, setCatalog] =
+    React.useState<AgentTemplatesResponseDto | null>(null);
   const [sources, setSources] = React.useState<SimpleOption[]>([]);
   const [assets, setAssets] = React.useState<SimpleOption[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -84,9 +83,8 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
   const [scopeAssetIds, setScopeAssetIds] = React.useState<string[]>([]);
   const [instructions, setInstructions] = React.useState("");
   const [toolGroups, setToolGroups] = React.useState<string[]>([]);
-  const [aiProviderConfigId, setAiProviderConfigId] = React.useState<string>(
-    "DEFAULT",
-  );
+  const [aiProviderConfigId, setAiProviderConfigId] =
+    React.useState<string>("DEFAULT");
   const [maxRunsPerHour, setMaxRunsPerHour] = React.useState<number>(20);
   const [scopeSearch, setScopeSearch] = React.useState("");
   const [showAdvancedTools, setShowAdvancedTools] = React.useState(false);
@@ -154,7 +152,8 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
       mode === "edit" && routeId
         ? api.agents.agentsControllerGet({ id: routeId })
         : Promise.resolve(null),
-      api.searchSources({ page: { limit: 100 } })
+      api
+        .searchSources({ page: { limit: 100 } })
         .then((res) =>
           (res.items ?? []).map((s) => ({
             id: s.id,
@@ -163,7 +162,8 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
           })),
         )
         .catch(() => [] as SimpleOption[]),
-      api.searchAssets({ page: { limit: 100 } })
+      api
+        .searchAssets({ page: { limit: 100 } })
         .then((res) =>
           (res.items ?? []).map((a) => ({
             id: a.asset.id,
@@ -225,7 +225,9 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            const id = entry.target.getAttribute("data-step-id") as StepId | null;
+            const id = entry.target.getAttribute(
+              "data-step-id",
+            ) as StepId | null;
             if (id) setActiveStep(id);
           }
         }
@@ -299,7 +301,11 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
     );
   };
 
-  const setGroupMode = (groupId: string, modeType: "read" | "write", on: boolean) => {
+  const setGroupMode = (
+    groupId: string,
+    modeType: "read" | "write",
+    on: boolean,
+  ) => {
     setToolGroups((prev) => {
       const next = new Set(prev);
       if (modeType === "write") {
@@ -376,7 +382,9 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
         router.push(nsPath(`/settings/agents/${created.id}`));
       }
     } catch (err) {
-      setError(await extractApiErrorMessage(err, t("agents.editor.saveFailed")));
+      setError(
+        await extractApiErrorMessage(err, t("agents.editor.saveFailed")),
+      );
     } finally {
       setSaving(false);
     }
@@ -450,7 +458,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
         />
       ) : (
         <>
-          <div className="md:hidden">
+          <div className="sticky top-0 z-20 -mx-4 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
             <HorizontalStepperNav
               steps={steps}
               activeStepId={activeStep}
@@ -472,7 +480,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
                   sectionRefs.current.basics = el;
                 }}
                 data-step-id="basics"
-                className="scroll-mt-6"
+                className="scroll-mt-20"
               >
                 <BasicsStep
                   name={name}
@@ -492,7 +500,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
                   sectionRefs.current.triggers = el;
                 }}
                 data-step-id="triggers"
-                className="scroll-mt-6"
+                className="scroll-mt-20"
               >
                 <TriggersStep
                   eventsByCategory={eventsByCategory}
@@ -506,7 +514,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
                   sectionRefs.current.scope = el;
                 }}
                 data-step-id="scope"
-                className="scroll-mt-6"
+                className="scroll-mt-20"
               >
                 <ScopeStep
                   scopeType={scopeType}
@@ -527,7 +535,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
                   sectionRefs.current.instructions = el;
                 }}
                 data-step-id="instructions"
-                className="scroll-mt-6"
+                className="scroll-mt-20"
               >
                 <InstructionsStep
                   instructions={instructions}
@@ -540,7 +548,7 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
                   sectionRefs.current.actions = el;
                 }}
                 data-step-id="actions"
-                className="scroll-mt-6"
+                className="scroll-mt-20"
               >
                 <ActionsStep
                   actionGroups={catalog?.actionGroups ?? []}
@@ -556,15 +564,13 @@ export function AgentEditorPage({ mode }: { mode: "new" | "edit" }) {
               </div>
             </div>
 
-            <aside className="hidden md:block md:w-48 lg:w-56">
-              <div className="sticky top-6">
-                <VerticalStepperNav
-                  steps={steps}
-                  activeStepId={activeStep}
-                  onNavigate={navigateStep}
-                  label={t("agents.editor.stepperLabel")}
-                />
-              </div>
+            <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
+              <VerticalStepperNav
+                steps={steps}
+                activeStepId={activeStep}
+                onNavigate={navigateStep}
+                label={t("agents.editor.stepperLabel")}
+              />
             </aside>
           </div>
 

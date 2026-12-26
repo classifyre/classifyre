@@ -20,6 +20,13 @@ import {
     ExternalPortSpecDtoToJSON,
     ExternalPortSpecDtoToJSONTyped,
 } from './ExternalPortSpecDto';
+import type { WorkflowPortSpecDto } from './WorkflowPortSpecDto';
+import {
+    WorkflowPortSpecDtoFromJSON,
+    WorkflowPortSpecDtoFromJSONTyped,
+    WorkflowPortSpecDtoToJSON,
+    WorkflowPortSpecDtoToJSONTyped,
+} from './WorkflowPortSpecDto';
 
 /**
  * 
@@ -57,6 +64,12 @@ export interface InitialOutputPortInputDto {
      * @memberof InitialOutputPortInputDto
      */
     external?: ExternalPortSpecDto;
+    /**
+     * For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.
+     * @type {WorkflowPortSpecDto}
+     * @memberof InitialOutputPortInputDto
+     */
+    workflow?: WorkflowPortSpecDto;
     /**
      * Publishes the port when nobody has to approve first. Leave it out to start an empty draft.
      * @type {string}
@@ -110,6 +123,7 @@ export function InitialOutputPortInputDtoFromJSONTyped(json: any, ignoreDiscrimi
         'description': json['description'] == null ? undefined : json['description'],
         'portType': json['portType'] == null ? undefined : json['portType'],
         'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
+        'workflow': json['workflow'] == null ? undefined : WorkflowPortSpecDtoFromJSON(json['workflow']),
         'sqlDefinition': json['sqlDefinition'] == null ? undefined : json['sqlDefinition'],
         'spec': json['spec'] == null ? undefined : json['spec'],
         'isRequiredForHealth': json['isRequiredForHealth'] == null ? undefined : json['isRequiredForHealth'],
@@ -132,6 +146,7 @@ export function InitialOutputPortInputDtoToJSONTyped(value?: InitialOutputPortIn
         'description': value['description'],
         'portType': value['portType'],
         'external': ExternalPortSpecDtoToJSON(value['external']),
+        'workflow': WorkflowPortSpecDtoToJSON(value['workflow']),
         'sqlDefinition': value['sqlDefinition'],
         'spec': value['spec'],
         'isRequiredForHealth': value['isRequiredForHealth'],

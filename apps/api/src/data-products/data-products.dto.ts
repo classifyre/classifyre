@@ -443,6 +443,53 @@ export class ExternalTargetDto {
   builders: ExternalPortUpstreamDto[];
 }
 
+/** The workflow behind an output port, and where its first run stands. */
+export class PortWorkflowDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Null for people who may not see workflows, and once it is deleted.',
+  })
+  name: string | null;
+
+  @ApiProperty({ description: 'The output the port shares.' })
+  output: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The Spark source it runs on; null: Classifyre itself.',
+  })
+  engineName: string | null;
+
+  @ApiProperty({
+    description: 'A run made the table. Until then the port has no columns.',
+  })
+  hasResult: boolean;
+
+  @ApiProperty({ type: String, nullable: true })
+  lastRunStatus: string | null;
+
+  @ApiProperty({ type: Date, nullable: true })
+  lastRunAt: Date | null;
+
+  @ApiProperty({
+    description: 'It is published as soon as the first run succeeds.',
+  })
+  publishOnFirstRun: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Why it was not published after the first run.',
+  })
+  heldBecause: string | null;
+}
+
 export class DataProductOutputPortDto {
   @ApiProperty()
   id: string;
@@ -461,6 +508,13 @@ export class DataProductOutputPortDto {
 
   @ApiProperty({ enum: ['live_sql', 'external_table'] })
   portType: string;
+
+  @ApiProperty({
+    type: PortWorkflowDto,
+    nullable: true,
+    description: 'The workflow that builds its table, where one does.',
+  })
+  workflow: PortWorkflowDto | null;
 
   @ApiProperty({
     type: ExternalPortViewDto,
@@ -717,11 +771,11 @@ export class DataProductSummaryDto {
   owningGroup: DataProductGroupDto | null;
 
   @ApiProperty({
-    enum: ['live_sql', 'external'],
+    enum: ['live_sql', 'external', 'workflow'],
     description:
       '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds.',
   })
-  buildKind: 'live_sql' | 'external';
+  buildKind: 'live_sql' | 'external' | 'workflow';
 
   @ApiProperty({
     enum: ['proposed', 'draft', 'active', 'deprecated', 'retired'],
@@ -1081,6 +1135,26 @@ export class ExternalPortSpecDto {
   linkedAssetId?: string;
 }
 
+/** A port of a Data Product that a workflow builds: one of its outputs. */
+export class WorkflowPortSpecDto {
+  @ApiProperty()
+  @IsUUID()
+  workflowId: string;
+
+  @ApiProperty({ description: 'The name of an output of that workflow.' })
+  @IsString()
+  @MaxLength(63)
+  output: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Before its first run: publish the port when that run succeeds, with the rights you have then. If somebody has to approve, or something is missing, it stays a draft and you are told.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  publishOnFirstRun?: boolean;
+}
+
 export class InitialOutputPortInputDto {
   @ApiPropertyOptional({
     description: 'SQL-safe port name (defaults to "main" or slug).',
@@ -1120,6 +1194,16 @@ export class InitialOutputPortInputDto {
   @ValidateNested()
   @Type(() => ExternalPortSpecDto)
   external?: ExternalPortSpecDto;
+
+  @ApiPropertyOptional({
+    type: WorkflowPortSpecDto,
+    description:
+      'For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WorkflowPortSpecDto)
+  workflow?: WorkflowPortSpecDto;
 
   @ApiPropertyOptional({
     description:
@@ -1189,14 +1273,14 @@ export class CreateDataProductDto {
   owningGroupId?: string;
 
   @ApiPropertyOptional({
-    enum: ['live_sql', 'external'],
+    enum: ['live_sql', 'external', 'workflow'],
     default: 'live_sql',
     description:
-      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later.',
+      '`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre. Cannot be changed later.',
   })
   @IsOptional()
-  @IsIn(['live_sql', 'external'])
-  buildKind?: 'live_sql' | 'external';
+  @IsIn(['live_sql', 'external', 'workflow'])
+  buildKind?: 'live_sql' | 'external' | 'workflow';
 
   @ApiPropertyOptional({ type: DataProductSlaMetadataDto })
   @IsOptional()
@@ -1433,6 +1517,15 @@ export class SaveOutputPortDraftDto {
   @ValidateNested()
   @Type(() => ExternalPortSpecDto)
   external?: ExternalPortSpecDto;
+
+  @ApiPropertyOptional({
+    type: WorkflowPortSpecDto,
+    description: 'A port built by a workflow, before it is published.',
+  })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WorkflowPortSpecDto)
+  workflow?: WorkflowPortSpecDto;
 }
 
 export class SavedOutputPortDraftDto {
@@ -2155,8 +2248,8 @@ export class DataProductExistingOptionDto {
   @ApiProperty({ type: String, nullable: true })
   owningGroupId: string | null;
 
-  @ApiProperty({ enum: ['live_sql', 'external'] })
-  buildKind: 'live_sql' | 'external';
+  @ApiProperty({ enum: ['live_sql', 'external', 'workflow'] })
+  buildKind: 'live_sql' | 'external' | 'workflow';
 }
 
 export class DataProductOptionsDto {

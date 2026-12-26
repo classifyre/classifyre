@@ -64,7 +64,9 @@ export async function mockStorage(
       return body;
     };
     const place = () => ({ id: "p-1", sourceName: "Lake", ...asked });
-    if (pathname.endsWith("/me")) return json({ capabilities });
+    if (pathname.endsWith("/me")) {
+      return json({ actor: { id: "user:ct", kind: "person" }, capabilities });
+    }
     if (pathname.endsWith("/storage/options")) return json(answer.options);
     if (pathname.endsWith("/storage/places")) {
       asked = note("test") as typeof asked;
@@ -93,7 +95,7 @@ export async function mockStorage(
       note("save");
       return json(WORKFLOW);
     }
-    if (/\/workflows\/engines$/.test(pathname)) return json([]);
+    if (pathname.endsWith("/workflow-engines")) return json([]);
     return json({ sources: [], items: [], tables: [] });
   });
   return { calls, answer };
@@ -110,6 +112,7 @@ const WORKFLOW = {
   variables: {},
   secretNames: [],
   results: [],
+  dataProducts: [],
   scheduleEnabled: false,
 };
 

@@ -134,7 +134,10 @@ export function useWorkflowAssistant({
               ...input,
               table: tables.get(input.assetId)?.sqlName ?? null,
             })),
-            outputs: draft.outputs.filter((output) => output.name),
+            // The canvas is long, and what it says is in the inputs and the code.
+            outputs: draft.outputs.flatMap(({ design: _canvas, ...output }) =>
+              output.name ? [output] : [],
+            ),
             packages: draft.packages
               .filter((entry) => entry.name.trim())
               .map(formatPackage),
@@ -171,7 +174,7 @@ export function useWorkflowAssistant({
         };
       },
       applyAction: (action: AssistantUiAction): Promise<void> => {
-        const { patch } = ref.current;
+        const { patch, draft } = ref.current;
         if (action.type === "patch_fields") {
           for (const { path, value } of action.patches) {
             if (path === "name" || path === "description") {
@@ -197,7 +200,16 @@ export function useWorkflowAssistant({
                   ),
                 }
               : {}),
-            ...(outputs ? { outputs } : {}),
+            ...(outputs
+              ? {
+                  outputs: outputs.map((output) => ({
+                    ...output,
+                    design: draft.outputs.find(
+                      ({ name }) => name === output.name,
+                    )?.design,
+                  })),
+                }
+              : {}),
             ...(packages ? { packages: packages.map(parsePackage) } : {}),
           });
         }
@@ -214,7 +226,8 @@ export function useWorkflowAssistant({
               }
             }
           } else if (action.type === "set_workflow") {
-            if (action.cells) before.cells = draft.cells;
+            // The code of a canvas follows its tables.
+            before.cells = draft.cells;
             if (action.inputs) before.inputs = draft.inputs;
             if (action.outputs) before.outputs = draft.outputs;
             if (action.packages) before.packages = draft.packages;

@@ -135,6 +135,10 @@ export type {
   WorkflowDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
+  WorkflowDataProductDto,
+  WorkflowOutputColumnDto,
+  WorkflowPortSpecDto,
+  PortWorkflowDto,
   WorkflowInputDto,
   WorkflowOutputDto,
   WorkflowOwnerDto,
@@ -901,17 +905,9 @@ export type SearchFindingsChartsRequestInputDto =
   GeneratedSearchFindingsChartsRequestDto;
 
 export type SearchRunnersStatus =
-  | "PENDING"
-  | "RUNNING"
-  | "COMPLETED"
-  | "WARNING"
-  | "ERROR"
-  | "STOPPED";
+  "PENDING" | "RUNNING" | "COMPLETED" | "WARNING" | "ERROR" | "STOPPED";
 export type SearchRunnersTriggerType =
-  | "MANUAL"
-  | "SCHEDULED"
-  | "WEBHOOK"
-  | "API";
+  "MANUAL" | "SCHEDULED" | "WEBHOOK" | "API";
 
 export const SearchRunnersSortByEnum = {
   TriggeredAt: "TRIGGERED_AT",
@@ -971,11 +967,7 @@ export type SearchRunnersChartsRequestInputDto = {
 // ── Runner Assets search ──────────────────────────────────────────────────────
 
 export type RunnerAssetStatus =
-  | "PENDING"
-  | "PROCESSING"
-  | "PROCESSED"
-  | "SKIPPED"
-  | "ERROR";
+  "PENDING" | "PROCESSING" | "PROCESSED" | "SKIPPED" | "ERROR";
 
 export const RunnerAssetStatusEnum = {
   Pending: "PENDING",

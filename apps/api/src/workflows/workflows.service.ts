@@ -33,6 +33,7 @@ import type {
   CreateWorkflowDto,
   StartWorkflowRunDto,
   UpdateWorkflowDto,
+  WorkflowDataProductDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
   WorkflowDto,
@@ -45,6 +46,7 @@ import type {
   WorkflowVersionDto,
 } from './workflows.dto';
 import {
+  outputNames,
   workflowDefinition,
   workflowName,
   workflowSettings,
@@ -148,22 +150,30 @@ export class WorkflowsService {
 
   async get(id: string): Promise<WorkflowDetailDto> {
     const workflow = await this.byId(id);
-    const [lastRun, published, results, engine, storage] = await Promise.all([
-      this.prisma.workflowRun.findFirst({
-        where: { workflowId: id, kind: 'RUN' },
-        orderBy: { createdAt: 'desc' },
-        omit: { result: true, reads: true, snapshot: true },
-      }),
-      workflow.publishedRunId
-        ? this.prisma.workflowRun.findUnique({
-            where: { id: workflow.publishedRunId },
-            select: { publishedAt: true },
-          })
-        : null,
-      this.results(workflow),
-      this.engines.find(workflow.engineSourceId),
-      this.storage.find(workflow.storagePlaceId),
-    ]);
+    const [lastRun, published, results, engine, storage, products] =
+      await Promise.all([
+        this.prisma.workflowRun.findFirst({
+          where: { workflowId: id, kind: 'RUN' },
+          orderBy: { createdAt: 'desc' },
+          omit: { result: true, reads: true, snapshot: true },
+        }),
+        workflow.publishedRunId
+          ? this.prisma.workflowRun.findUnique({
+              where: { id: workflow.publishedRunId },
+              select: { publishedAt: true },
+            })
+          : null,
+        this.results(workflow),
+        this.engines.find(workflow.engineSourceId),
+        this.storage.find(workflow.storagePlaceId),
+        this.catalog
+          .requestPrincipal()
+          .then(({ capabilities }) =>
+            capabilities.has('data_product.view')
+              ? this.products(workflow)
+              : [],
+          ),
+      ]);
     const people = await this.people([
       userRef(workflow.ownerSub),
       ...(lastRun ? [lastRun.runAs] : []),
@@ -173,17 +183,58 @@ export class WorkflowsService {
         lastRun,
         publishedAt: published?.publishedAt ?? null,
       }),
+      outputs: workflow.outputs as unknown as WorkflowDetailDto['outputs'],
       revision: workflow.revision,
       cells: workflow.cells as unknown as WorkflowCell[],
       packages: workflow.packages as unknown as string[],
       variables: workflow.variables as Record<string, string>,
       secretNames: Object.keys(workflow.secrets as object).sort(),
       results,
+      dataProducts: products,
       canKeepResults: this.store.canKeep(workflow.storagePlaceId),
       agentAccess: workflow.agentAccess,
       engineName: engine?.name ?? null,
       storage,
     };
+  }
+
+  /** The Data Products in use whose ports share or read what it builds. */
+  private async products(
+    workflow: Pick<Workflow, 'id' | 'sourceId'>,
+  ): Promise<WorkflowDataProductDto[]> {
+    const ports = await this.prisma.dataProductOutputPort.findMany({
+      where: {
+        // The port itself, not the copies that serve earlier versions.
+        versionId: null,
+        dataProduct: { lifecycleStatus: { not: 'retired' } },
+        OR: [
+          { workflowId: workflow.id },
+          {
+            inputPorts: {
+              some: { sourceAsset: { sourceId: workflow.sourceId } },
+            },
+          },
+        ],
+      },
+      select: {
+        portName: true,
+        workflowId: true,
+        workflowOutput: true,
+        backingAssetId: true,
+        publishAs: true,
+        dataProduct: {
+          select: { id: true, name: true, slug: true, lifecycleStatus: true },
+        },
+      },
+      orderBy: [{ dataProduct: { name: 'asc' } }, { portName: 'asc' }],
+    });
+    return ports.map((port) => ({
+      ...port.dataProduct,
+      portName: port.portName,
+      output: port.workflowId === workflow.id ? port.workflowOutput : null,
+      published: port.backingAssetId !== null,
+      publishOnFirstRun: port.publishAs !== null,
+    }));
   }
 
   /** The published tables, as the person asking may use them. */
@@ -481,6 +532,7 @@ export class WorkflowsService {
       changes.push({ what: 'schedule', change: 'changed' });
     }
     if (revision === workflow.revision && !changes.length) return this.get(id);
+    await this.assertOutputsStay(workflow, after);
     await this.prisma.$transaction(async (tx) => {
       const saved = await tx.workflow.updateMany({
         where: { id, revision, ownerSub: workflow.ownerSub },
@@ -525,6 +577,27 @@ export class WorkflowsService {
       this.catalog.invalidate();
     }
     return this.get(id);
+  }
+
+  /** An output a Data Product shares stays, under its name. */
+  private async assertOutputsStay(
+    was: Workflow,
+    next: Workflow,
+  ): Promise<void> {
+    const kept = new Set(outputNames(next.outputs));
+    const gone = outputNames(was.outputs).filter((name) => !kept.has(name));
+    if (!gone.length) return;
+    const sharing = (await this.products(was)).filter(
+      ({ output }) => output !== null && gone.includes(output),
+    );
+    if (!sharing.length) return;
+    throw new ConflictException(
+      `${productNames(sharing)} shares ${[
+        ...new Set(sharing.map(({ output }) => `"${output}"`)),
+      ].join(
+        ', ',
+      )}, so it cannot be removed or renamed. Change that Data Product first.`,
+    );
   }
 
   private async keepVersion(
@@ -760,18 +833,10 @@ export class WorkflowsService {
 
   async remove(id: string): Promise<void> {
     const workflow = await this.owned(id);
-    const used = await this.prisma.dataProductInputPort.findMany({
-      where: {
-        sourceAsset: { sourceId: workflow.sourceId },
-        // Nobody reads a retired one any more.
-        dataProduct: { lifecycleStatus: { not: 'retired' } },
-      },
-      select: { id: true },
-      take: 1,
-    });
-    if (used.length) {
+    const products = await this.products(workflow);
+    if (products.length) {
       throw new ConflictException(
-        'A Data Product is built on a result of this workflow. Change that Data Product first.',
+        `${productNames(products)} is built on this workflow. Change or retire that Data Product first.`,
       );
     }
     await this.runs.cancelAll(id);
@@ -832,7 +897,10 @@ export class WorkflowsService {
       owner: people.get(ref) ?? { ref, displayName: 'Former member' },
       mine: this.isPerson(ref),
       inputs: workflow.inputs as unknown as WorkflowInput[],
-      outputs: workflow.outputs as unknown as WorkflowOutput[],
+      // The canvas is sent with one workflow only: a list would be heavy.
+      outputs: (workflow.outputs as unknown as WorkflowOutput[]).map(
+        ({ design: _canvas, ...output }) => output,
+      ),
       engineSourceId: workflow.engineSourceId,
       storagePlaceId: workflow.storagePlaceId,
       sourceId: workflow.sourceId,
@@ -883,6 +951,10 @@ export class WorkflowsService {
     };
   }
 }
+
+/** "Orders", "Revenue": each product once. */
+const productNames = (products: readonly { name: string }[]): string =>
+  `Data Product ${[...new Set(products.map(({ name }) => `"${name}"`))].join(', ')}`;
 
 type RunRow = Omit<WorkflowRun, 'result' | 'reads' | 'snapshot'>;
 

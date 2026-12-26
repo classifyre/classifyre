@@ -4,13 +4,13 @@ sidebar_label: Visual Schema
 description: Explore table relationships, discover primary and foreign keys, and build cross-source SQL joins or Data Products on an interactive ER canvas.
 ---
 
-import { Callout, Steps } from "@site/src/components/doc-components"
-import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo"
+import { Callout, Steps } from "@site/src/components/doc-components";
+import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo";
 import {
   VisualSchemaBadgeKey,
   VisualSchemaControlsKey,
   VisualSchemaEdgeKey,
-} from "@/components/visual-schema/visual-schema-key"
+} from "@/components/visual-schema/visual-schema-key";
 
 # Visual Schema
 
@@ -28,16 +28,20 @@ Try it directly below — drag cards, tick or untick columns, click **Find links
 
 ## Where to open Visual Schema
 
-Classifyre uses the same shared Visual Schema engine in three places, each tuned to the task you are doing:
+Classifyre uses the same shared Visual Schema engine in four places, each tuned to the task you are doing:
 
-| Place | How to open | Table limit | Where your layout is saved | Best for |
-| --- | --- | --- | --- | --- |
-| **Query data** (`/query`) | Switch to **Visual Schema** in the top switcher beside **SQL** | Up to **40** tables (up to 8 sources) | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query |
-| **Source → Data tab** | Open a source, click **Data**, and switch to **Visual Schema** | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source |
-| **Data Product builder** (`/data-products/:id/edit`) | Open a [Data Product](/data-products/) and click **Edit** (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)) | Up to **12** tables (up to 8 sources) | On the server, with the Output Port | Drafting a Data Product from tables, governed assets and other Data Products |
+| Place                                                              | How to open                                                                                                                         | Table limit                                                                 | Where your layout is saved                     | Best for                                                                           |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Query data** (`/query`)                                          | Switch to **Visual Schema** in the top switcher beside **SQL**                                                                      | Up to **40** tables (up to 8 sources)                                       | Your browser (scoped per person and workspace) | Exploring relationships across sources and generating a starter `SELECT` query     |
+| **Source → Data tab**                                              | Open a source, click **Data**, and switch to **Visual Schema**                                                                      | Up to **40** tables (auto-places ≤ 25 tables, or offers **Place first 25**) | Your browser (scoped per person and workspace) | Inspecting the ER diagram of a single database or bucket source                    |
+| **Data Product builder** (`/data-products/:id/edit`)               | Open a [Data Product](/data-products/) and click **Edit** (see [Visual Builder & AI Canvas](/data-products/visual-builder-and-ai/)) | Up to **12** tables (up to 8 sources)                                       | On the server, with the Output Port            | Drafting a Data Product from tables, governed assets and other Data Products       |
+| **Workflow** (`/workflows/new`, or its **Inputs and outputs** tab) | Click **Build a table** (see [Workflows](/workflows/))                                                                              | Up to **12** tables (up to 8 sources)                                       | On the server, with the output                 | Starting a [workflow](/workflows/) with its inputs, joins and code already written |
 
 <Callout type="info">
-You do not need query permission on a table to inspect its schema. Anyone with `asset.view` (included in the **Viewer** role) can place locked tables onto the canvas, explore their visible columns and relationships, and start a Data Product from them with **Start a Data Product**.
+  You do not need query permission on a table to inspect its schema. Anyone with
+  `asset.view` (included in the **Viewer** role) can place locked tables onto
+  the canvas, explore their visible columns and relationships, and start a Data
+  Product from them with **Start a Data Product**.
 </Callout>
 
 ---
@@ -106,8 +110,8 @@ In the **Data Product builder**, **Ask AI** at the top right of the canvas opens
 
 - **It reads what you see.** Each question goes along with the canvas as it is: the tables, the SQL, the result table with its descriptions and types, the form fields and what the preview reports. Its first message says what is on the canvas, such as how many columns still have no source.
 - **It suggests what to do next.** Under its latest answer it offers a few next steps, under **Ask next** (questions) and **Ask for a change** (changes it would propose, with a dashed outline). They come from the answer and the canvas, so there is always one to pick.
-- **It shows its steps.** While it works, the step it is on appears under the typing bubble (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. Under each answer, a small line such as *3 steps* opens the list of what it did, with the name of each call.
-- **It only reads.** It looks up tables and products with your own rights, exactly as [MCP](/settings/mcp-server/) would. It never changes the canvas or saves by itself: it proposes. A proposal shows the query line by line against the one on the canvas, the fields it would fill, and **Apply** or **Not this**. Answering *yes* or *no* in the chat does the same. An applied change has **Undo**, and an undone one **Redo**. Saving or publishing is a proposal of its own.
+- **It shows its steps.** While it works, the step it is on appears under the typing bubble (looking for tables, reading the glossary, checking the SQL). **Stop** ends the answer, and nothing changes. Under each answer, a small line such as _3 steps_ opens the list of what it did, with the name of each call.
+- **It only reads.** It looks up tables and products with your own rights, exactly as [MCP](/settings/mcp-server/) would. It never changes the canvas or saves by itself: it proposes. A proposal shows the query line by line against the one on the canvas, the fields it would fill, and **Apply** or **Not this**. Answering _yes_ or _no_ in the chat does the same. An applied change has **Undo**, and an undone one **Redo**. Saving or publishing is a proposal of its own.
 - **It notices your edits.** When you change the canvas between two questions, the chat marks the place, so it is clear which answers were about an older state.
 - **One chat per product.** Opening a product starts a fresh chat about it. Earlier chats about the same product are under **Earlier**, and are never shown for another product. A new draft starts empty; when you save it, its chat moves along to the product.
 
@@ -185,17 +189,17 @@ Right-click a single card — or marquee-select several cards and right-click an
 
 ### Keyboard shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `P` | Switch to **Pan** mode |
-| `S` | Switch to **Select** (marquee) mode |
-| `⌘A` / `Ctrl+A` | Select all tables on the canvas |
-| `⌘Z` / `Ctrl+Z` | Undo last canvas change |
-| `⇧⌘Z` / `Ctrl+Y` | Redo |
-| `⇧1` | Fit all tables in view |
-| `⇧2` | Zoom to the current selection |
-| `Esc` | Clear selection |
-| `Delete` / `Backspace` | Remove selected tables or join |
+| Shortcut               | Action                              |
+| ---------------------- | ----------------------------------- |
+| `P`                    | Switch to **Pan** mode              |
+| `S`                    | Switch to **Select** (marquee) mode |
+| `⌘A` / `Ctrl+A`        | Select all tables on the canvas     |
+| `⌘Z` / `Ctrl+Z`        | Undo last canvas change             |
+| `⇧⌘Z` / `Ctrl+Y`       | Redo                                |
+| `⇧1`                   | Fit all tables in view              |
+| `⇧2`                   | Zoom to the current selection       |
+| `Esc`                  | Clear selection                     |
+| `Delete` / `Backspace` | Remove selected tables or join      |
 
 ---
 
@@ -203,12 +207,12 @@ Right-click a single card — or marquee-select several cards and right-click an
 
 Open the **Export / Import** menu in the top-right toolbar to take diagrams out of Classifyre or bring a saved layout back in:
 
-| Format | What it produces |
-| --- | --- |
-| **PNG** (1x, 2x, B&W) | Raster image of the current canvas — crisp 2x for slides and docs, or monochrome B&W for print. |
-| **SVG** | Scalable vector graphic that stays sharp at any zoom level. |
+| Format                     | What it produces                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PNG** (1x, 2x, B&W)      | Raster image of the current canvas — crisp 2x for slides and docs, or monochrome B&W for print.                                                                                                                                                                                                                                   |
+| **SVG**                    | Scalable vector graphic that stays sharp at any zoom level.                                                                                                                                                                                                                                                                       |
 | **JSON (Export & Import)** | Portable diagram spec (tables, positions, colors, joins, selected columns, filters). Importing validates the schema strictly, strips any table or column you do not have catalog access to, and respects the surface limit (up to 40 tables in Data Query, capped to 12 tables with a warning when imported into a Data Product). |
-| **DBML (`.dbml`)** | Standard Database Markup Language file with `Table` blocks, column types, `[pk]` markers, and `Ref:` lines for tools like dbdiagram.io or Docs-as-Code pipelines. |
+| **DBML (`.dbml`)**         | Standard Database Markup Language file with `Table` blocks, column types, `[pk]` markers, and `Ref:` lines for tools like dbdiagram.io or Docs-as-Code pipelines.                                                                                                                                                                 |
 
 ---
 

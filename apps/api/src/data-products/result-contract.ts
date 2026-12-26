@@ -38,13 +38,14 @@ function byName(described: readonly DescribedColumn[]) {
 export function resultProblems(
   declared: readonly ResultContractColumn[],
   described: readonly DescribedColumn[],
+  missing = 'has no source yet',
 ): string[] {
   const out = byName(described);
   const problems: string[] = [];
   for (const column of declared) {
     const actual = out.get(column.name.toLowerCase());
     if (!actual) {
-      problems.push(`\`${column.name}\` has no source yet.`);
+      problems.push(`\`${column.name}\` ${missing}.`);
       continue;
     }
     if (

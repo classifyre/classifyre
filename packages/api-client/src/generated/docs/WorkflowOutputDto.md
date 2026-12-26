@@ -8,6 +8,8 @@ Name | Type
 ------------ | -------------
 `name` | string
 `description` | string
+`columns` | [Array&lt;WorkflowOutputColumnDto&gt;](WorkflowOutputColumnDto.md)
+`design` | object
 
 ## Example
 
@@ -18,6 +20,8 @@ import type { WorkflowOutputDto } from '@workspace/api-client'
 const example = {
   "name": null,
   "description": null,
+  "columns": null,
+  "design": null,
 } satisfies WorkflowOutputDto
 
 console.log(example)

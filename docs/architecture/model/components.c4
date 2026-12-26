@@ -76,6 +76,7 @@ model {
     dataQuery -> runs 'Runs a query as a job'
     governance -> dataQuery 'Measures quality, serves Data Products'
     workflows -> dataQuery 'Governed reads as the owner'
+    workflows -> governance 'Fills the Data Products a run builds'
     workflows -> runs 'Starts the job and the check of its result'
     ai -> workflows 'Writes and tests workflow code'
     // These three are the coupling of G-19: they go when result tables have a component of their own.

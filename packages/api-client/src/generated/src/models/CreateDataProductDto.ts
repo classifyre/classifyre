@@ -85,7 +85,7 @@ export interface CreateDataProductDto {
      */
     owningGroupId?: string;
     /**
-     * `live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later.
+     * `live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre. Cannot be changed later.
      * @type {string}
      * @memberof CreateDataProductDto
      */
@@ -134,7 +134,8 @@ export interface CreateDataProductDto {
  */
 export const CreateDataProductDtoBuildKindEnum = {
     LiveSql: 'live_sql',
-    External: 'external'
+    External: 'external',
+    Workflow: 'workflow'
 } as const;
 export type CreateDataProductDtoBuildKindEnum = typeof CreateDataProductDtoBuildKindEnum[keyof typeof CreateDataProductDtoBuildKindEnum];
 

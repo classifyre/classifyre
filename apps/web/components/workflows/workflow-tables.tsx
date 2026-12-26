@@ -7,10 +7,12 @@ import {
   ChevronRight,
   Lock,
   Plus,
+  Sparkles,
   Table2,
   Trash2,
 } from "lucide-react";
 import type {
+  WorkflowDataProductDto,
   WorkflowInputDto,
   WorkflowOutputDto,
   WorkflowResultTableDto,
@@ -34,12 +36,26 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components";
+import { NamespaceTabs } from "@workspace/ui/components/namespace-tabs";
+import { buildCatalogLookup } from "@/components/visual-schema/lib/spec-reducer";
+import type { DescribedColumn } from "@/components/visual-schema/lib/result-spec";
 import { ColumnAccessChip } from "@/components/governance/column-access-chip";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import type { QueryCatalog, QueryCatalogTable } from "@/lib/data-query";
 import { useNsPath } from "@/lib/ns-path";
-import { inputNameFor, tableNameProblem } from "@/lib/workflows";
+import {
+  changeTables,
+  hasOwnCode,
+  onCanvas,
+  outputCode,
+  replaceCode,
+  type WorkflowTables,
+} from "@/lib/workflow-starter";
+import { MAX_OUTPUTS, inputNameFor, tableNameProblem } from "@/lib/workflows";
+import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
+import { useTableAssistant } from "./use-table-assistant";
+import { WorkflowCanvas } from "./workflow-canvas";
 
 /** The tables of the catalog by asset, as the person looking may use them. */
 export function catalogTables(
@@ -93,13 +109,16 @@ function NameField({
 }
 
 /** The tables the code reads, each under the name the code gives it. */
-export function WorkflowInputs({
+function WorkflowInputs({
   inputs,
+  drawn,
   catalog,
   disabled,
   onChange,
 }: {
   inputs: WorkflowInputDto[];
+  /** The ones on a canvas: they come and go with it. */
+  drawn: ReadonlySet<string>;
   catalog: QueryCatalog | null;
   disabled: boolean;
   onChange: (inputs: WorkflowInputDto[]) => void;
@@ -139,6 +158,7 @@ export function WorkflowInputs({
             input={input}
             inputs={inputs}
             table={tables.get(input.assetId) ?? null}
+            drawn={drawn.has(input.assetId)}
             loading={!catalog}
             disabled={disabled}
             onRename={(name) =>
@@ -206,6 +226,7 @@ function InputRow({
   input,
   inputs,
   table,
+  drawn,
   loading,
   disabled,
   onRename,
@@ -214,6 +235,7 @@ function InputRow({
   input: WorkflowInputDto;
   inputs: WorkflowInputDto[];
   table: QueryCatalogTable | null;
+  drawn: boolean;
   loading: boolean;
   disabled: boolean;
   onRename: (name: string) => void;
@@ -267,7 +289,12 @@ function InputRow({
             </p>
           )}
         </div>
-        {!disabled && (
+        {drawn && (
+          <span className="pt-2.5 text-xs text-muted-foreground">
+            {t("workflows.inputs.drawn")}
+          </span>
+        )}
+        {!disabled && !drawn && (
           <Button
             type="button"
             size="icon"
@@ -314,160 +341,367 @@ function InputRow({
   );
 }
 
-/** The tables the code writes, and what became of them. */
-export function WorkflowOutputs({
-  outputs,
-  results,
-  canKeepResults,
+const FIRST_OUTPUT: WorkflowOutputDto = { name: "result" };
+
+/**
+ * The tables a workflow builds and reads, on one canvas per output. Everything
+ * here is optional, and what changes here changes the code nobody edited yet.
+ */
+export function WorkflowTablesEditor({
+  workflowId = null,
+  draftKey,
+  tables,
+  catalog,
+  catalogFailed,
+  onRefreshCatalog,
+  results = [],
+  products = [],
+  written,
+  canKeepResults = true,
   onChooseStorage,
-  canShare,
+  canShare = false,
   disabled,
   onChange,
 }: {
-  outputs: WorkflowOutputDto[];
-  results: WorkflowResultTableDto[];
-  canKeepResults: boolean;
+  /** What the chat is kept with; null while the workflow is not saved yet. */
+  workflowId?: string | null;
+  draftKey?: string;
+  tables: WorkflowTables;
+  catalog: QueryCatalog | null;
+  catalogFailed: boolean;
+  onRefreshCatalog: () => void;
+  results?: WorkflowResultTableDto[];
+  products?: WorkflowDataProductDto[];
+  /** The columns the last run or test wrote, by output. */
+  written?: ReadonlyMap<string, DescribedColumn[]>;
+  canKeepResults?: boolean;
   /** Absent for whoever may not. */
   onChooseStorage?: () => void;
-  canShare: boolean;
+  canShare?: boolean;
   disabled: boolean;
-  onChange: (outputs: WorkflowOutputDto[]) => void;
+  onChange: (tables: WorkflowTables) => void;
 }) {
   const { t } = useTranslation();
-  const href = useNsPath();
-  const resultOf = new Map(results.map((result) => [result.name, result]));
-  const patch = (index: number, change: Partial<WorkflowOutputDto>) =>
-    onChange(
-      outputs.map((output, at) =>
-        at === index ? { ...output, ...change } : output,
-      ),
-    );
+  const { outputs } = tables;
+  const [picked, setPicked] = React.useState(0);
+  const active = Math.min(picked, outputs.length - 1);
+  const output = outputs[active];
+  const lookup = React.useMemo(() => buildCatalogLookup(catalog), [catalog]);
+  const drawn = React.useMemo(() => onCanvas(outputs), [outputs]);
+  // The code is written with the catalog: without it nothing may change.
+  const locked = disabled || !catalog;
+
+  // The chat may change several things at once, before the page has rendered.
+  const latest = React.useRef(tables);
+  latest.current = tables;
+  const put = (next: WorkflowTables) => {
+    latest.current = next;
+    onChange(next);
+  };
+  const change = (next: Parameters<typeof changeTables>[1]) =>
+    put(changeTables(latest.current, next, lookup));
+  const patch = (next: WorkflowOutputDto) => {
+    const { outputs } = latest.current;
+    change({
+      outputs: outputs.length
+        ? outputs.map((one, at) => (at === active ? next : one))
+        : [next],
+    });
+  };
+  const add = () => {
+    change({
+      outputs: [...outputs, { name: inputNameFor("result", outputs) }],
+    });
+    setPicked(outputs.length);
+  };
+  const ownCode = output ? hasOwnCode(output, tables, lookup) : false;
+  const chat = useEmbeddedAssistant(
+    useTableAssistant({
+      subject: workflowId,
+      draftKey,
+      output: output ?? FIRST_OUTPUT,
+      catalog,
+      written: output && written?.get(output.name),
+      onSpark: tables.engineSourceId !== null,
+      ownCode,
+      canEdit: !disabled,
+      onChange: patch,
+    }),
+  );
+
   return (
-    <Card data-testid="workflow-outputs">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">
-          {t("workflows.outputs.title")}
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t("workflows.outputs.description")}
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {!canKeepResults && outputs.length > 0 && (
-          <Alert>
-            <AlertDescription className="flex flex-wrap items-center gap-3">
-              <span className="min-w-0 flex-1 basis-60">
-                {t("workflows.noStorage")}
-              </span>
-              {onChooseStorage && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-[4px] border-2"
-                  onClick={onChooseStorage}
-                  data-testid="workflow-choose-storage"
-                >
-                  {t("workflows.chooseStorage")}
-                </Button>
-              )}
-            </AlertDescription>
-          </Alert>
-        )}
-        {outputs.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            {t("workflows.outputs.empty")}
+    <div className="space-y-4">
+      {/* The canvas fills the card: a frame in a frame would cost its room. */}
+      <Card
+        className={output && "gap-0 overflow-hidden pb-0"}
+        data-testid="workflow-outputs"
+      >
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {t("workflows.outputs.title")}
+          </CardTitle>
+          <p className="max-w-3xl text-sm text-muted-foreground">
+            {t("workflows.outputs.description")}
           </p>
-        )}
-        {outputs.map((output, index) => {
-          const result = resultOf.get(output.name);
-          return (
-            <div
-              key={index}
-              className="rounded-[4px] border p-3"
-              data-testid="workflow-output"
-            >
-              <div className="flex flex-wrap items-start gap-3">
-                <NameField
-                  value={output.name}
-                  all={outputs}
-                  disabled={disabled}
-                  onChange={(name) => patch(index, { name })}
-                  label={t("workflows.outputs.nameLabel")}
-                  placeholder="orders_by_country"
-                  testId="workflow-output-name"
-                />
-                <Input
-                  value={output.description ?? ""}
-                  disabled={disabled}
-                  maxLength={1000}
-                  aria-label={t("workflows.outputs.descriptionLabel")}
-                  placeholder={t("workflows.outputs.descriptionPlaceholder")}
-                  className="h-9 min-w-0 flex-1 rounded-[4px] border-2 border-border text-sm"
-                  onChange={(event) =>
-                    patch(index, { description: event.target.value })
-                  }
-                />
-                {!disabled && (
+          {!canKeepResults && outputs.length > 0 && (
+            <Alert className="mt-3">
+              <AlertDescription className="flex flex-wrap items-center gap-3">
+                <span className="min-w-0 flex-1 basis-60">
+                  {t("workflows.noStorage")}
+                </span>
+                {onChooseStorage && (
                   <Button
                     type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-9"
-                    aria-label={t("workflows.outputs.remove", {
-                      name: output.name,
-                    })}
-                    onClick={() =>
-                      onChange(outputs.filter((_, at) => at !== index))
-                    }
+                    size="sm"
+                    variant="outline"
+                    className="rounded-[4px] border-2"
+                    onClick={onChooseStorage}
+                    data-testid="workflow-choose-storage"
                   >
-                    <Trash2 className="size-4" aria-hidden />
+                    {t("workflows.chooseStorage")}
                   </Button>
                 )}
-              </div>
-              {result && (
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                  {result.sqlName && (
-                    <code className="font-mono">{result.sqlName}</code>
-                  )}
-                  <Link
-                    href={href(`/assets/${result.assetId}`)}
-                    className="underline"
-                  >
-                    {t("workflows.openAsset")}
-                  </Link>
-                  {canShare && (
-                    <Link
-                      href={href(
-                        `/data-products/new?kind=external&table=${result.assetId}`,
-                      )}
-                      className="underline"
-                      data-testid="workflow-share"
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardHeader>
+        {output ? (
+          <WorkflowCanvas
+            key={`${active}/${outputs.length}`}
+            output={output}
+            catalog={catalog}
+            catalogFailed={catalogFailed}
+            onRefreshCatalog={onRefreshCatalog}
+            canEdit={!disabled}
+            code={outputCode(output, tables, lookup)}
+            ownCode={ownCode}
+            chat={chat}
+            onReplaceCode={() =>
+              put({ ...tables, cells: replaceCode(output, tables, lookup) })
+            }
+            written={written?.get(output.name)}
+            onChange={patch}
+            header={
+              <>
+                <div className="flex shrink-0 items-center gap-2 border-b bg-muted/35 px-2">
+                  <NamespaceTabs
+                    className="flex-1"
+                    items={outputs.map((one, at) => ({
+                      id: String(at),
+                      label: one.name || t("workflows.outputs.unnamed"),
+                      icon: <Table2 className="size-3.5" />,
+                      closable: false,
+                    }))}
+                    activeId={String(active)}
+                    ariaLabel={t("workflows.outputs.title")}
+                    closeLabel={(item) => item.label}
+                    onActivate={(id) => setPicked(Number(id))}
+                    onClose={() => undefined}
+                    data-testid="workflow-output-tabs"
+                  />
+                  {!disabled && outputs.length < MAX_OUTPUTS && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={locked}
+                      onClick={add}
+                      data-testid="workflow-add-output"
                     >
-                      {t("workflows.outputs.share")}
-                    </Link>
+                      <Plus className="size-4 sm:mr-1.5" aria-hidden />
+                      <span className="sr-only sm:not-sr-only">
+                        {t("workflows.outputs.add")}
+                      </span>
+                    </Button>
                   )}
-                  {result.reason && (
-                    <span className="text-destructive">{result.reason}</span>
+                </div>
+                <OutputBar
+                  output={output}
+                  outputs={outputs}
+                  result={results.find(({ name }) => name === output.name)}
+                  workflowId={workflowId}
+                  products={products.filter(
+                    (product) => product.output === output.name,
                   )}
+                  canShare={canShare}
+                  disabled={locked}
+                  onChange={patch}
+                  onRemove={() =>
+                    change({
+                      outputs: outputs.filter((_, at) => at !== active),
+                    })
+                  }
+                />
+              </>
+            }
+          />
+        ) : (
+          <CardContent>
+            <div className="space-y-3 rounded-[4px] border-2 border-dashed p-6">
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {t("workflows.outputs.empty")}
+              </p>
+              {!disabled && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="rounded-[4px] border-2"
+                    disabled={locked}
+                    onClick={add}
+                    data-testid="workflow-add-output"
+                  >
+                    <Plus className="mr-1.5 size-4" aria-hidden />
+                    {t("workflows.outputs.draw")}
+                  </Button>
+                  {/* Its answers land on a canvas, so it opens with one. */}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="rounded-[4px] border-2"
+                    disabled={locked}
+                    onClick={() => {
+                      add();
+                      chat.setOpen(true);
+                    }}
+                    data-testid="workflow-ask-ai"
+                  >
+                    <Sparkles className="mr-1.5 size-4" aria-hidden />
+                    {t("embeddedAssistant.open")}
+                  </Button>
                 </div>
               )}
             </div>
-          );
-        })}
-        {!disabled && (
+          </CardContent>
+        )}
+      </Card>
+      <WorkflowInputs
+        inputs={tables.inputs}
+        drawn={drawn}
+        catalog={catalog}
+        disabled={disabled}
+        onChange={(inputs) => change({ inputs })}
+      />
+    </div>
+  );
+}
+
+/** The open output: its name, what it holds, and what became of it. */
+function OutputBar({
+  output,
+  outputs,
+  result,
+  workflowId,
+  products,
+  canShare,
+  disabled,
+  onChange,
+  onRemove,
+}: {
+  output: WorkflowOutputDto;
+  outputs: WorkflowOutputDto[];
+  workflowId: string | null;
+  /** The Data Products that share it: it keeps its name for them. */
+  products: WorkflowDataProductDto[];
+  result?: WorkflowResultTableDto;
+  canShare: boolean;
+  disabled: boolean;
+  onChange: (output: WorkflowOutputDto) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation();
+  const href = useNsPath();
+  return (
+    <div className="shrink-0 border-b p-3" data-testid="workflow-output">
+      <div className="flex flex-wrap items-start gap-3">
+        <NameField
+          value={output.name}
+          all={outputs}
+          disabled={disabled || products.length > 0}
+          onChange={(name) => onChange({ ...output, name })}
+          label={t("workflows.outputs.nameLabel")}
+          placeholder="orders_by_country"
+          testId="workflow-output-name"
+        />
+        <Input
+          value={output.description ?? ""}
+          disabled={disabled}
+          maxLength={1000}
+          aria-label={t("workflows.outputs.descriptionLabel")}
+          placeholder={t("workflows.outputs.descriptionPlaceholder")}
+          className="h-9 min-w-0 flex-1 basis-60 rounded-[4px] border-2 border-border text-sm"
+          onChange={(event) =>
+            onChange({ ...output, description: event.target.value })
+          }
+        />
+        {!disabled && products.length === 0 && (
           <Button
             type="button"
-            size="sm"
-            variant="outline"
-            className="rounded-[4px] border-2"
-            onClick={() => onChange([...outputs, { name: "" }])}
-            data-testid="workflow-add-output"
+            size="icon"
+            variant="ghost"
+            className="size-9"
+            aria-label={t("workflows.outputs.remove", { name: output.name })}
+            onClick={onRemove}
+            data-testid="workflow-remove-output"
           >
-            <Plus className="mr-1.5 size-4" aria-hidden />
-            {t("workflows.outputs.add")}
+            <Trash2 className="size-4" aria-hidden />
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+      {workflowId && (result || canShare || products.length > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          {result?.sqlName && (
+            <code className="font-mono">{result.sqlName}</code>
+          )}
+          {result && (
+            <Link
+              href={href(`/assets/${result.assetId}`)}
+              className="underline"
+            >
+              {t("workflows.openAsset")}
+            </Link>
+          )}
+          {products.length > 0 && (
+            <span
+              className="flex flex-wrap items-center gap-x-2"
+              data-testid="workflow-output-products"
+            >
+              <span className="text-muted-foreground">
+                {t("workflows.products.sharedBy")}
+              </span>
+              {products.map((product) => (
+                <Link
+                  key={`${product.id}/${product.portName}`}
+                  href={href(`/data-products/${product.id}`)}
+                  className="underline"
+                >
+                  {product.name}
+                </Link>
+              ))}
+            </span>
+          )}
+          {canShare && (
+            <Link
+              href={href(
+                `/data-products/new?${new URLSearchParams({
+                  kind: "workflow",
+                  workflow: workflowId,
+                  output: output.name,
+                })}`,
+              )}
+              className="underline"
+              data-testid="workflow-share"
+            >
+              {t("workflows.outputs.share")}
+            </Link>
+          )}
+          {result?.reason && (
+            <span className="text-destructive">{result.reason}</span>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

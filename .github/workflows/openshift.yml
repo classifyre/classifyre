@@ -105,6 +105,9 @@ jobs:
             --set frontend.image.tag="${IMAGE_TAG}" \
             --set postgres.embedded.image.tag="${IMAGE_TAG}" \
             --set sqlGateway.catalog.image.tag="${IMAGE_TAG}"
+          # Where the smoke test keeps the results of its workflows.
+          helm upgrade --install dev-s3 ./development/dev-s3 --namespace "${NAMESPACE}" \
+            --set persistence.enabled=false --set runAsUser=null
           # `oc create route edge` and `passthrough`, for a machine without oc.
           kubectl -n "${NAMESPACE}" apply -f - <<ROUTE
           apiVersion: route.openshift.io/v1
@@ -139,6 +142,7 @@ jobs:
           for deployment in postgres iam api worker query-worker sql-gateway web; do
             kubectl -n "${NAMESPACE}" rollout status "deployment/classifyre-${deployment}" --timeout=15m
           done
+          kubectl -n "${NAMESPACE}" rollout status deployment/dev-s3 --timeout=5m
 
       - name: Check the pods run as OpenShift wants them to
         run: |

@@ -27,11 +27,17 @@ One run works on a single machine, with tables of up to 5 GB each ([large tables
 
 Open **Workflows** and click **New workflow**. Only the name is needed. You need a role that lets you manage workflows, write code and export data.
 
-### Name what it reads and writes
+### Draw the table
 
-Under **Inputs**, add the tables the code may read and give each a name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Then add an output, such as `orders_by_country`, and say what one row is. You can also set a schedule and, where your workspace has a Spark, what it **runs on**. Everything here can be changed later, under **Inputs and outputs** and **Settings**.
+Click **Build a table**. Pick tables from the catalog on the left, link them, and choose the columns of the result, on the same canvas as in [Visual schema](../visual-schema.mdx). Give the table a name, such as `orders_by_country`. Or click **Ask AI** and say what you need: it finds tables you may query, links them and sets the columns, and you apply what you like.
+
+Each table on the canvas becomes an input with a short name, such as `orders`. The code uses that name, so you can later point it at another table without changing the code. Everything can be changed later, under **Inputs and outputs** and **Settings**.
+
+You do not have to draw anything. A workflow without tables is fine too, for example to call another service on a schedule.
 
 ### Write the code
+
+The notebook already holds the code of your canvas. It might look like this:
 
 ```python
 from classifyre import ctx
@@ -46,11 +52,19 @@ ctx.write("orders_by_country", totals)
 
 ### Test, then run
 
-**Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
+[Change it](#the-canvas-and-your-code) as you like. **Test** uses at most 1,000 rows per table and keeps nothing. **Run** uses all rows, checks the results and publishes them. Starting takes up to a minute, and longer when packages have to be installed.
 
 </Steps>
 
 The result is a table like any other: it has columns, lineage and quality checks, and its SQL name is `<workflow>.main.<output>`.
+
+---
+
+## The canvas and your code
+
+**The canvas writes one cell per table**, the one that starts with `# From the canvas`. Change the canvas and the cell follows. Edit the cell yourself and it is yours: the canvas leaves it alone and offers **Replace the cell**, in case you want its version back.
+
+**Fix the columns, if others rely on them.** Add descriptions and types to the result, and every run is checked against them. If a column is missing or has another type, the run fails, says which one, and readers keep the previous table. Leave it out, and the table has whatever columns your code writes.
 
 ---
 
@@ -226,7 +240,9 @@ The same detectors are used by every run from then on. If one of them fails, the
 
 ## Share a result
 
-Click **Share as Data Product** next to an output. The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
+Click **Share as Data Product** next to an output, or choose **Workflow** when you [create a Data Product](../data-products/workflow-data-products.mdx): that makes the workflow with it. Both pages link to each other, and the output keeps its name while a Data Product shares it.
+
+The Data Product lists the tables the workflow read, and their owners are asked before it goes live, just as if it read them directly. They are asked for all columns, because code does not say which ones it used.
 
 If you later give the workflow another input, its runs are refused until the Data Product was published again and the owner of that table agreed.
 

@@ -65,18 +65,26 @@ function setup({ checking = 1, owned = 1, assets = ['totals'] } = {}) {
       ),
   };
   const store = { deletePrefix: jest.fn().mockResolvedValue(undefined) };
+  const products = { fillWaitingPorts: jest.fn().mockResolvedValue(undefined) };
   const publisher = new WorkflowPublisher(
     prisma as never,
     cls as never,
     catalog as never,
     store as never,
+    products as never,
   );
-  return { publisher, prisma, catalog, store, cls };
+  return { publisher, prisma, catalog, store, cls, products };
 }
 
 describe('WorkflowPublisher', () => {
+  it('stays published when the Data Products behind it cannot be filled', async () => {
+    const { publisher, products } = setup();
+    products.fillWaitingPorts.mockRejectedValue(new Error('busy'));
+    await expect(publisher.publish(run())).resolves.toBeNull();
+  });
+
   it('shows readers the run with the classes its check found', async () => {
-    const { publisher, prisma, catalog } = setup();
+    const { publisher, prisma, catalog, products } = setup();
     await expect(publisher.publish(run())).resolves.toBeNull();
     expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
       where: { id: 'run', status: 'CHECKING' },
@@ -85,6 +93,7 @@ describe('WorkflowPublisher', () => {
         outputs: [{ ...file('totals'), classes: { id: 'INTERNAL' } }],
       }),
     });
+    expect(products.fillWaitingPorts).toHaveBeenCalledWith('wf');
     expect(prisma.workflow.updateMany).toHaveBeenCalledWith({
       where: { id: 'wf', ownerSub: 'ann' },
       data: { publishedRunId: 'run' },

@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { WorkflowDataProductDto } from './WorkflowDataProductDto';
+import {
+    WorkflowDataProductDtoFromJSON,
+    WorkflowDataProductDtoFromJSONTyped,
+    WorkflowDataProductDtoToJSON,
+    WorkflowDataProductDtoToJSONTyped,
+} from './WorkflowDataProductDto';
 import type { WorkflowResultTableDto } from './WorkflowResultTableDto';
 import {
     WorkflowResultTableDtoFromJSON,
@@ -202,6 +209,12 @@ export interface WorkflowDetailDto {
      */
     results: Array<WorkflowResultTableDto>;
     /**
+     * The Data Products built on it, for people who may see Data Products.
+     * @type {Array<WorkflowDataProductDto>}
+     * @memberof WorkflowDetailDto
+     */
+    dataProducts: Array<WorkflowDataProductDto>;
+    /**
      * False until storage is chosen: cells and tests work, runs with outputs do not.
      * @type {boolean}
      * @memberof WorkflowDetailDto
@@ -246,6 +259,7 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('variables' in value) || value['variables'] === undefined) return false;
     if (!('secretNames' in value) || value['secretNames'] === undefined) return false;
     if (!('results' in value) || value['results'] === undefined) return false;
+    if (!('dataProducts' in value) || value['dataProducts'] === undefined) return false;
     if (!('canKeepResults' in value) || value['canKeepResults'] === undefined) return false;
     if (!('agentAccess' in value) || value['agentAccess'] === undefined) return false;
     return true;
@@ -283,6 +297,7 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'variables': json['variables'],
         'secretNames': json['secretNames'],
         'results': ((json['results'] as Array<any>).map(WorkflowResultTableDtoFromJSON)),
+        'dataProducts': ((json['dataProducts'] as Array<any>).map(WorkflowDataProductDtoFromJSON)),
         'canKeepResults': json['canKeepResults'],
         'agentAccess': json['agentAccess'],
         'engineName': json['engineName'] == null ? undefined : json['engineName'],
@@ -323,6 +338,7 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'variables': value['variables'],
         'secretNames': value['secretNames'],
         'results': ((value['results'] as Array<any>).map(WorkflowResultTableDtoToJSON)),
+        'dataProducts': ((value['dataProducts'] as Array<any>).map(WorkflowDataProductDtoToJSON)),
         'canKeepResults': value['canKeepResults'],
         'agentAccess': value['agentAccess'],
         'engineName': value['engineName'],

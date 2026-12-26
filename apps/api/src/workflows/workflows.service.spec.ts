@@ -76,8 +76,8 @@ function setup(caller = 'ann', workflow = row()) {
       updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
       deleteMany: jest.fn(() => Promise.resolve({ count: 1 })),
     },
-    dataProductInputPort: {
-      findMany: jest.fn((): Promise<{ id: string }[]> => Promise.resolve([])),
+    dataProductOutputPort: {
+      findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
     },
     $transaction: jest.fn((work: (tx: unknown) => unknown): unknown =>
       work(prisma),
@@ -120,7 +120,8 @@ function setup(caller = 'ann', workflow = row()) {
     } as never,
     runs as never,
     {
-      requestPrincipal: () => Promise.resolve({}),
+      requestPrincipal: () =>
+        Promise.resolve({ capabilities: new Set(['data_product.view']) }),
       catalog: () => Promise.resolve({ sources: [] }),
       invalidate: jest.fn(),
     } as never,
@@ -161,6 +162,20 @@ function setup(caller = 'ann', workflow = row()) {
     kept,
   };
 }
+
+const productPort = (output: string | null) => ({
+  portName: 'main',
+  workflowId: output ? 'w-1' : null,
+  workflowOutput: output,
+  backingAssetId: null,
+  publishAs: 'user:ann',
+  dataProduct: {
+    id: 'dp-1',
+    name: 'Sales',
+    slug: 'sales',
+    lifecycleStatus: 'draft',
+  },
+});
 
 describe('WorkflowsService', () => {
   it('makes whoever creates a workflow the owner of its results', async () => {
@@ -598,10 +613,15 @@ describe('WorkflowsService', () => {
 
   it('stays while a Data Product in use is built on it', async () => {
     const { service, prisma, runs, sources } = setup();
-    prisma.dataProductInputPort.findMany.mockResolvedValueOnce([{ id: 'p' }]);
-    await expect(service.remove('w-1')).rejects.toThrow(ConflictException);
+    prisma.dataProductOutputPort.findMany.mockResolvedValueOnce([
+      productPort('orders'),
+      productPort(null),
+    ]);
+    await expect(service.remove('w-1')).rejects.toThrow(
+      'Data Product "Sales" is built on this workflow',
+    );
     expect(sources.removeSource).not.toHaveBeenCalled();
-    expect(prisma.dataProductInputPort.findMany).toHaveBeenCalledWith(
+    expect(prisma.dataProductOutputPort.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
           dataProduct: { lifecycleStatus: { not: 'retired' } },
@@ -612,5 +632,44 @@ describe('WorkflowsService', () => {
     await service.remove('w-1');
     expect(runs.deleteFiles).toHaveBeenCalledWith('w-1');
     expect(sources.removeSource).toHaveBeenCalledWith({ id: 's-1' });
+  });
+
+  describe('an output a Data Product shares', () => {
+    const shared = [{ name: 'orders' }, { name: 'spare' }];
+    const ready = () => {
+      const world = setup('ann', row({ outputs: shared }));
+      world.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+        productPort('orders'),
+      ]);
+      return world;
+    };
+
+    it('is neither renamed nor removed', async () => {
+      const { service, prisma } = ready();
+      for (const outputs of [[{ name: 'sales' }, { name: 'spare' }], []]) {
+        await expect(
+          service.update('w-1', { revision: 3, outputs }),
+        ).rejects.toThrow('Data Product "Sales" shares "orders"');
+      }
+      expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('does not hold the others', async () => {
+      const { service, prisma } = ready();
+      await service.update('w-1', { revision: 3, outputs: [shared[0]] });
+      expect(prisma.workflow.updateMany).toHaveBeenCalled();
+    });
+
+    it('is listed with its product', async () => {
+      const { service } = ready();
+      expect((await service.get('w-1')).dataProducts).toEqual([
+        expect.objectContaining({
+          name: 'Sales',
+          output: 'orders',
+          published: false,
+          publishOnFirstRun: true,
+        }),
+      ]);
+    });
   });
 });

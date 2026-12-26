@@ -44,6 +44,7 @@ import {
   DataProductLifecycleBadge,
   OutputPortTypeBadge,
 } from "./data-product-badges";
+import { PortWorkflowNote } from "./workflow-port";
 import { InheritedTag } from "./inherited-tag";
 import {
   InputConsentBadge,
@@ -91,7 +92,10 @@ export function OutputPortOverviewCard({
             <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
               {port.sqlName}
             </code>
-            <OutputPortTypeBadge portType={port.portType} />
+            <OutputPortTypeBadge
+              portType={port.portType}
+              byWorkflow={port.workflow !== null}
+            />
             <DataProductBadgePill badge={product.badge} />
             <DataProductLifecycleBadge status={product.lifecycleStatus} />
             <DataProductHealthPill status={port.runtimeStatus} />
@@ -130,16 +134,16 @@ export function OutputPortOverviewCard({
 
       <div className="grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs sm:grid-cols-4">
         <div>
-          <span className={microLabelClass}>{t("dataProducts.fields.owner")}</span>
+          <span className={microLabelClass}>
+            {t("dataProducts.fields.owner")}
+          </span>
           <p className="mt-0.5 font-medium">{product.owner.name}</p>
         </div>
         <div>
           <span className={microLabelClass}>
             {t("dataProducts.fields.owningGroup")}
           </span>
-          <p className="mt-0.5 font-medium">
-            {port.owningGroup?.name ?? "—"}
-          </p>
+          <p className="mt-0.5 font-medium">{port.owningGroup?.name ?? "—"}</p>
         </div>
         <div>
           <span className={microLabelClass}>
@@ -209,7 +213,9 @@ export function OutputPortColumnsTable({
                   </div>
                 ) : (
                   <span className="text-muted-foreground">
-                    {col.traced ? col.transform || "CONSTANT" : "Untraced (fail-closed)"}
+                    {col.traced
+                      ? col.transform || "CONSTANT"
+                      : "Untraced (fail-closed)"}
                   </span>
                 )}
               </TableCell>
@@ -244,7 +250,11 @@ export function OutputPortColumnsTable({
   );
 }
 
-const LINEAGE_TONE = { column: "done", table: "progress", none: "idle" } as const;
+const LINEAGE_TONE = {
+  column: "done",
+  table: "progress",
+  none: "idle",
+} as const;
 
 /**
  * Where an external port's table comes from: the table, how it is built, and
@@ -252,8 +262,11 @@ const LINEAGE_TONE = { column: "done", table: "progress", none: "idle" } as cons
  */
 function ExternalProvenance({
   external,
+  byWorkflow,
 }: {
   external: NonNullable<DataProductOutputPortDto["external"]>;
+  /** The workflow is named above it: nothing else to say how it is built. */
+  byWorkflow: boolean;
 }) {
   const { t } = useTranslation();
   const href = useNsPath();
@@ -297,39 +310,41 @@ function ExternalProvenance({
           </p>
         )}
       </div>
-      <div className="space-y-1">
-        <span className={microLabelClass}>
-          {t("dataProducts.external.howBuiltLabel")}
-        </span>
-        {external.transformationUrl ? (
-          <p>
-            <a
-              href={external.transformationUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 break-all hover:underline"
-              data-testid="dp-external-link"
-            >
-              <ExternalLink className="size-3 shrink-0" aria-hidden />
-              {external.transformationUrl}
-            </a>
-          </p>
-        ) : (
-          <p className="text-muted-foreground">
-            {t("dataProducts.external.noLink")}
-          </p>
-        )}
-        {external.linkedAsset && (
-          <p>
-            <Link
-              href={href(`/assets/${external.linkedAsset.assetId}`)}
-              className="font-mono hover:underline"
-            >
-              {external.linkedAsset.name}
-            </Link>
-          </p>
-        )}
-      </div>
+      {!byWorkflow && (
+        <div className="space-y-1">
+          <span className={microLabelClass}>
+            {t("dataProducts.external.howBuiltLabel")}
+          </span>
+          {external.transformationUrl ? (
+            <p>
+              <a
+                href={external.transformationUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-1 break-all hover:underline"
+                data-testid="dp-external-link"
+              >
+                <ExternalLink className="size-3 shrink-0" aria-hidden />
+                {external.transformationUrl}
+              </a>
+            </p>
+          ) : (
+            <p className="text-muted-foreground">
+              {t("dataProducts.external.noLink")}
+            </p>
+          )}
+          {external.linkedAsset && (
+            <p>
+              <Link
+                href={href(`/assets/${external.linkedAsset.assetId}`)}
+                className="font-mono hover:underline"
+              >
+                {external.linkedAsset.name}
+              </Link>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -354,14 +369,15 @@ export function OutputPortDefinitionCard({
             <h3 className="font-serif text-base font-black uppercase tracking-[0.06em]">
               {t("dataProducts.definition.title")}
             </h3>
-            <OutputPortTypeBadge portType={port.portType} />
+            <OutputPortTypeBadge
+              portType={port.portType}
+              byWorkflow={port.workflow !== null}
+            />
           </div>
           <div className="flex items-center gap-2">
             {product.canEdit && (
               <Button size="sm" variant="outline" asChild>
-                <Link
-                  href={href(editPath(product, port))}
-                >
+                <Link href={href(editPath(product, port))}>
                   <Pencil className="mr-1.5 size-3.5" aria-hidden />
                   {t("dataProducts.builder.open")}
                 </Link>
@@ -381,8 +397,14 @@ export function OutputPortDefinitionCard({
             )}
           </div>
         </div>
-        {port.external && <ExternalProvenance external={port.external} />}
-        {sql ? (
+        {port.workflow && <PortWorkflowNote workflow={port.workflow} />}
+        {port.external && (
+          <ExternalProvenance
+            external={port.external}
+            byWorkflow={port.workflow !== null}
+          />
+        )}
+        {!sql && port.workflow ? null : sql ? (
           <pre className="overflow-x-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
             {sql}
           </pre>
@@ -394,17 +416,17 @@ export function OutputPortDefinitionCard({
       </PanelCard>
 
       {port.isPublished && (
-      <PanelCard className="space-y-3">
-        <div>
-          <p className={microLabelClass}>
-            {t("dataProducts.columns.kicker")}
-          </p>
-          <h3 className="mt-1 font-serif text-base font-black uppercase tracking-[0.06em]">
-            {t("dataProducts.columns.title")} ({port.columns.length})
-          </h3>
-        </div>
-        <OutputPortColumnsTable columns={port.columns} />
-      </PanelCard>
+        <PanelCard className="space-y-3">
+          <div>
+            <p className={microLabelClass}>
+              {t("dataProducts.columns.kicker")}
+            </p>
+            <h3 className="mt-1 font-serif text-base font-black uppercase tracking-[0.06em]">
+              {t("dataProducts.columns.title")} ({port.columns.length})
+            </h3>
+          </div>
+          <OutputPortColumnsTable columns={port.columns} />
+        </PanelCard>
       )}
     </div>
   );

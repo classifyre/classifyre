@@ -797,8 +797,9 @@ model DataProduct {
   deprecationNote      String?   @map("deprecation_note") @db.Text
   sunsetRemindedAt     DateTime? @map("sunset_reminded_at")
   /// How its ports are built: `live_sql` (Classifyre runs the SQL on every
-  /// read) or `external` (each port reads one table that a pipeline outside
-  /// Classifyre builds). Set when it is created; ports never mix the two.
+  /// read), `external` (each port reads one table that a pipeline outside
+  /// Classifyre builds) or `workflow` (one table a workflow builds). Set when
+  /// it is created; ports never mix them.
   buildKind            String    @default("live_sql") @map("build_kind")
   /// Certified products: `active` | `suspended` | `recertify`; null otherwise.
   certificationState   String?   @map("certification_state")
@@ -850,6 +851,15 @@ model DataProductOutputPort {
   /// published (`[{ name, type }]`). A rescan is compared with these, never
   /// with the query engine's types.
   targetColumns       Json?     @map("target_columns") @db.JsonB
+  /// The workflow that builds its table, and which of its outputs. No foreign
+  /// key: a retired product must not keep a workflow from being deleted.
+  workflowId          String?   @map("workflow_id")
+  workflowOutput      String?   @map("workflow_output")
+  /// Who wants it published when the workflow's first run succeeds
+  /// (`user:<sub>`); null: nobody, or it was tried.
+  publishAs           String?   @map("publish_as")
+  /// Why it was not published then.
+  publishHeld         String?   @map("publish_held") @db.Text
   /// The table readers query; null until the port is first published.
   backingAssetId      String?   @unique @map("backing_asset_id")
   owningGroupId       String?   @map("owning_group_id")
@@ -894,6 +904,7 @@ model DataProductOutputPort {
   @@index([inputs], type: Gin)
   @@index([versionId])
   @@index([targetAssetId])
+  @@index([workflowId])
   @@map("data_product_output_ports")
 }
 

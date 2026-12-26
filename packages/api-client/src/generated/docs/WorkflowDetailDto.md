@@ -28,6 +28,7 @@ Name | Type
 `variables` | object
 `secretNames` | Array&lt;string&gt;
 `results` | [Array&lt;WorkflowResultTableDto&gt;](WorkflowResultTableDto.md)
+`dataProducts` | [Array&lt;WorkflowDataProductDto&gt;](WorkflowDataProductDto.md)
 `canKeepResults` | boolean
 `agentAccess` | boolean
 `engineName` | string
@@ -62,6 +63,7 @@ const example = {
   "variables": null,
   "secretNames": null,
   "results": null,
+  "dataProducts": null,
   "canKeepResults": null,
   "agentAccess": null,
   "engineName": null,

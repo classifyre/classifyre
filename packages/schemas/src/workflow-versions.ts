@@ -29,3 +29,14 @@ export function isReordered(
   const now = kept(after, before);
   return kept(before, after).some((id, index) => id !== now[index]);
 }
+
+/** A value as text, the same whatever order its keys come in: PostgreSQL keeps none. */
+export function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, entry: unknown) =>
+    entry !== null && typeof entry === "object" && !Array.isArray(entry)
+      ? Object.fromEntries(
+          Object.entries(entry).sort(([a], [b]) => (a < b ? -1 : 1)),
+        )
+      : entry,
+  );
+}

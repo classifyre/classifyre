@@ -28117,6 +28117,36 @@
           "assetId"
         ]
       },
+      "WorkflowOutputColumnDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "any",
+              "text",
+              "integer",
+              "decimal",
+              "date",
+              "timestamp",
+              "boolean"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "termId": {
+            "type": "string",
+            "description": "Id of its glossary term."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "WorkflowOutputDto": {
         "type": "object",
         "properties": {
@@ -28126,6 +28156,17 @@
           },
           "description": {
             "type": "string"
+          },
+          "columns": {
+            "description": "The columns the table must have. A run that misses one, or returns another type, fails before it is published. Without any, the code decides.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowOutputColumnDto"
+            }
+          },
+          "design": {
+            "type": "object",
+            "description": "The canvas the table was drawn on, as the web app keeps it. Runs do not look at it."
           }
         },
         "required": [
@@ -28464,6 +28505,50 @@
           "assetId"
         ]
       },
+      "WorkflowDataProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "lifecycleStatus": {
+            "type": "string",
+            "description": "`proposed` | `draft` | `active` | `deprecated`: how far the product is."
+          },
+          "portName": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string",
+            "nullable": true,
+            "description": "The output its port shares; null: its SQL reads a result of the workflow."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "Readers can query the port."
+          },
+          "publishOnFirstRun": {
+            "type": "boolean",
+            "description": "It is published as soon as the first run succeeds."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "lifecycleStatus",
+          "portName",
+          "output",
+          "published",
+          "publishOnFirstRun"
+        ]
+      },
       "StoragePlaceDto": {
         "type": "object",
         "properties": {
@@ -28593,6 +28678,13 @@
               "$ref": "#/components/schemas/WorkflowResultTableDto"
             }
           },
+          "dataProducts": {
+            "description": "The Data Products built on it, for people who may see Data Products.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowDataProductDto"
+            }
+          },
           "canKeepResults": {
             "type": "boolean",
             "description": "False until storage is chosen: cells and tests work, runs with outputs do not."
@@ -28633,6 +28725,7 @@
           "variables",
           "secretNames",
           "results",
+          "dataProducts",
           "canKeepResults",
           "agentAccess"
         ]
@@ -47320,7 +47413,8 @@
             "type": "string",
             "enum": [
               "live_sql",
-              "external"
+              "external",
+              "workflow"
             ],
             "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds."
           },
@@ -47469,7 +47563,8 @@
             "type": "string",
             "enum": [
               "live_sql",
-              "external"
+              "external",
+              "workflow"
             ]
           }
         },
@@ -48208,6 +48303,61 @@
           }
         }
       },
+      "PortWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for people who may not see workflows, and once it is deleted."
+          },
+          "output": {
+            "type": "string",
+            "description": "The output the port shares."
+          },
+          "engineName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Spark source it runs on; null: Classifyre itself."
+          },
+          "hasResult": {
+            "type": "boolean",
+            "description": "A run made the table. Until then the port has no columns."
+          },
+          "lastRunStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastRunAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "publishOnFirstRun": {
+            "type": "boolean",
+            "description": "It is published as soon as the first run succeeds."
+          },
+          "heldBecause": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was not published after the first run."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "output",
+          "engineName",
+          "hasResult",
+          "lastRunStatus",
+          "lastRunAt",
+          "publishOnFirstRun",
+          "heldBecause"
+        ]
+      },
       "ExternalPortUpstreamDto": {
         "type": "object",
         "properties": {
@@ -48527,6 +48677,16 @@
               "external_table"
             ]
           },
+          "workflow": {
+            "nullable": true,
+            "description": "The workflow that builds its table, where one does.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortWorkflowDto"
+              }
+            ]
+          },
           "external": {
             "nullable": true,
             "description": "Set for an `external_table` port.",
@@ -48650,6 +48810,7 @@
           "displayName",
           "description",
           "portType",
+          "workflow",
           "external",
           "backingAssetId",
           "isPublished",
@@ -49020,7 +49181,8 @@
             "type": "string",
             "enum": [
               "live_sql",
-              "external"
+              "external",
+              "workflow"
             ],
             "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads one table a pipeline outside Classifyre builds."
           },
@@ -49643,6 +49805,26 @@
           "groupId"
         ]
       },
+      "WorkflowPortSpecDto": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string",
+            "description": "The name of an output of that workflow."
+          },
+          "publishOnFirstRun": {
+            "type": "boolean",
+            "description": "Before its first run: publish the port when that run succeeds, with the rights you have then. If somebody has to approve, or something is missing, it stays a draft and you are told."
+          }
+        },
+        "required": [
+          "workflowId",
+          "output"
+        ]
+      },
       "InitialOutputPortInputDto": {
         "type": "object",
         "properties": {
@@ -49670,6 +49852,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
+          },
+          "workflow": {
+            "description": "For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowPortSpecDto"
               }
             ]
           },
@@ -49717,10 +49907,11 @@
             "type": "string",
             "enum": [
               "live_sql",
-              "external"
+              "external",
+              "workflow"
             ],
             "default": "live_sql",
-            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. Cannot be changed later."
+            "description": "`live_sql`: Classifyre runs SQL on every read. `external`: each port reads named columns of one table a pipeline outside Classifyre builds. `workflow`: each port shares an output of a workflow in Classifyre. Cannot be changed later."
           },
           "slaMetadata": {
             "$ref": "#/components/schemas/DataProductSlaMetadataDto"
@@ -49844,6 +50035,14 @@
               }
             ]
           },
+          "workflow": {
+            "description": "For a Data Product built by a workflow. Its table and every column that may be shared are filled in from the last run, or by the first one. `external` narrows the columns.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowPortSpecDto"
+              }
+            ]
+          },
           "sqlDefinition": {
             "type": "string",
             "description": "Publishes the port when nobody has to approve first. Leave it out to start an empty draft."
@@ -49939,6 +50138,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExternalPortSpecDto"
+              }
+            ]
+          },
+          "workflow": {
+            "description": "A port built by a workflow, before it is published.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowPortSpecDto"
               }
             ]
           }

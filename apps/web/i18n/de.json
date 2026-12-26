@@ -122,6 +122,13 @@
       "output": "{{name}}: {{rows}} Zeilen — {{columns}}",
       "failed": "Der Testlauf ist fehlgeschlagen: {{note}}",
       "skipped": "Nicht getestet. {{note}}"
+    },
+    "workflowTable": {
+      "empty": "Sagen Sie, welche Tabelle Sie brauchen. Ich finde Tabellen, die Sie verwenden dürfen, verknüpfe sie und lege die Spalten fest.",
+      "link": "Diese Tabellen verknüpfen",
+      "more": "Weitere passende Tabellen finden",
+      "promise": "Spalten und ihre Typen festlegen",
+      "aboutTable": "Was enthält die Tabelle {{table}}, und wie könnte sie diesem Workflow helfen?"
     }
   },
   "workspaces": {
@@ -2241,6 +2248,7 @@
     "expandResults": "Ergebnisse für {{name}} anzeigen",
     "collapseResults": "Ergebnisse für {{name}} ausblenden",
     "stepper": {
+      "label": "Schritte der Detektor-Einrichtung",
       "identity": "Identität",
       "identityDesc": "Name, Schlüssel und Status",
       "entities": "Entitäten",
@@ -9330,7 +9338,8 @@
     },
     "portType": {
       "live_sql": "Live-SQL",
-      "external_table": "Anderswo gebaut"
+      "external_table": "Anderswo gebaut",
+      "workflow": "Workflow"
     },
     "actions": {
       "newProduct": "Neues Datenprodukt",
@@ -9966,9 +9975,9 @@
     },
     "external": {
       "howBuilt": "Wie entsteht es?",
-      "kindLive": "In Classifyre",
+      "kindLive": "Live-SQL",
       "kindLiveHint": "SQL über Ihre Quellen, bei jedem Lesen live ausgeführt.",
-      "kindExternal": "Anderswo",
+      "kindExternal": "Anderswo gebaut",
       "kindExternalHint": "Eine Tabelle, die dbt, Databricks, Spark oder eine andere Pipeline baut. Classifyre teilt sie und schützt jedes Lesen.",
       "designDesc": "Wählen Sie die Tabelle, die Ihre Pipeline baut, und dann die Spalten, die Lesende erhalten. Masken und Sperren kommen von der Tabelle und von der Herkunft ihrer Daten.",
       "searchTables": "Tabellen suchen",
@@ -10004,7 +10013,8 @@
       "table": "Tabelle",
       "gone": "Nicht mehr im Katalog",
       "howBuiltLabel": "Wie sie entsteht",
-      "noLink": "Kein Link angegeben."
+      "noLink": "Kein Link angegeben.",
+      "kindWorkflow": "Workflow"
     },
     "result": {
       "fillPrompt": "Finde Quellen für diese Ergebnisspalten:",
@@ -10015,7 +10025,7 @@
     },
     "summary": {
       "products": "Datenprodukte",
-      "productsSub": "{{live}} in Classifyre, {{external}} anderswo",
+      "productsSub": "{{live}} Live-SQL, {{workflow}} von Workflows, {{external}} anderswo",
       "reads": "Lesezugriffe, {{days}} Tage",
       "readsNone": "Noch nichts gelesen",
       "readsNew": "Keine in den Tagen davor",
@@ -10039,18 +10049,10 @@
       "updated": "Aktualisiert"
     },
     "chooser": {
-      "intro": "Das entscheidet, wo die Daten entstehen. Alles danach – der Name, die Masken und wer lesen darf – funktioniert für beide gleich.",
+      "intro": "Damit legen Sie fest, wo die Daten entstehen. Alles danach, der Name, die Maskierung und wer lesen darf, funktioniert bei allen gleich.",
       "fresh": "Wie aktuell",
       "youDo": "Was Sie tun",
       "bestFor": "Gut für",
-      "liveFresh": "So aktuell wie die Quellen: das SQL läuft bei jedem Lesen.",
-      "liveYouDo": "Gescannte Tabellen auf dem Canvas wählen und verknüpfen, oder SQL schreiben.",
-      "liveBestFor": "Sichten und Joins über Daten, die Classifyre bereits scannt.",
-      "liveCta": "In Classifyre bauen",
-      "externalFresh": "So aktuell wie der letzte Lauf Ihrer Pipeline.",
-      "externalYouDo": "Die Tabelle wählen, die Ihre Pipeline baut, und die Spalten, die Lesende bekommen.",
-      "externalBestFor": "Aufwendige Transformationen, die bereits in dbt, Databricks, Snowflake oder Spark modelliert sind.",
-      "externalCta": "Anderswo gebaute Tabelle nutzen",
       "liveFlowLabel": "Das SQL verknüpft Ihre gescannten Quellen bei jedem Lesen. Masken, Zeilenregeln und das Lese-Protokoll greifen, bevor etwas die SQL-Workbench, DBeaver, psql, Power BI, Excel, Tableau oder KI-Agenten erreicht.",
       "externalFlowLabel": "Ihre Pipeline – etwa dbt, Databricks, Snowflake, Spark oder Airflow – baut eine Tabelle nach eigenem Zeitplan. Classifyre schützt jedes Lesen dieser Tabelle mit Masken, Zeilenregeln und dem Lese-Protokoll, für dieselben Lesenden.",
       "change": "Ändern",
@@ -10067,7 +10069,84 @@
       "readerWorkbench": "SQL-Workbench",
       "readerAgents": "KI-Agenten (MCP)",
       "pipeline": "Ihre Pipeline",
-      "pipelineTable": "Die Tabelle, die sie baut"
+      "pipelineTable": "Die Tabelle, die sie baut",
+      "live_sql": {
+        "title": "Live-SQL",
+        "summary": "SQL über Ihre Quellen, bei jedem Lesen ausgeführt.",
+        "fresh": "So aktuell wie die Quellen: Das SQL läuft bei jedem Lesen.",
+        "youDo": "Tabellen auf dem Canvas wählen und verknüpfen oder SQL schreiben.",
+        "bestFor": "Sichten und Verknüpfungen über Daten, die Classifyre schon scannt.",
+        "cta": "Mit SQL erstellen"
+      },
+      "workflow": {
+        "title": "Workflow",
+        "summary": "Python, das eine Tabelle baut, nach Zeitplan oder wenn Sie es starten.",
+        "fresh": "So aktuell wie der letzte Lauf.",
+        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Python nach Bedarf ändern. Oder einen vorhandenen Workflow nehmen.",
+        "bestFor": "Logik, die SQL nicht kann, und Ergebnisse, die Sie aufbewahren möchten.",
+        "cta": "Mit einem Workflow erstellen"
+      },
+      "workflow_spark": {
+        "title": "Workflow auf Spark",
+        "summary": "Dasselbe, die schwere Arbeit übernimmt Ihr eigenes Spark.",
+        "fresh": "So aktuell wie der letzte Lauf.",
+        "youDo": "Die Tabelle auf dem Canvas zeichnen und das Spark wählen, auf dem sie läuft.",
+        "bestFor": "Verknüpfungen und Summen über Tabellen, die für einen Rechner zu groß sind.",
+        "cta": "Auf Spark erstellen"
+      },
+      "external": {
+        "title": "Anderswo gebaut",
+        "summary": "Eine Tabelle, die dbt, Databricks, Airflow oder eine andere Pipeline baut.",
+        "fresh": "So aktuell wie der letzte Lauf Ihrer Pipeline.",
+        "youDo": "Die Tabelle Ihrer Pipeline und die Spalten für die Leser wählen.",
+        "bestFor": "Transformationen, die Sie schon in dbt, Databricks oder Snowflake haben.",
+        "cta": "Vorhandene Tabelle verwenden"
+      },
+      "noWorkflowRight": "Sie brauchen das Recht, Workflows zu erstellen. Wenden Sie sich an die Administration.",
+      "noSpark": "Es gibt noch keine Spark-Quelle, die Sie verwenden dürfen.",
+      "addSpark": "Spark-Quelle hinzufügen",
+      "flow": {
+        "title": "Ihr Workflow",
+        "read": "Liest immer maskiert",
+        "run": "Führt Ihr Python aus",
+        "runSpark": "Läuft auf Ihrem Spark",
+        "check": "Auf personenbezogene Daten geprüft",
+        "table": "Die Tabelle, die er baut",
+        "label": "Ein Workflow liest Ihre Quellen maskiert, führt Ihr Python aus und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Leser.",
+        "sparkLabel": "Ein Workflow liest Ihre Quellen maskiert, läuft auf Ihrem eigenen Spark und baut eine Tabelle. Sie wird auf personenbezogene Daten geprüft, bevor jemand sie öffnen kann. Classifyre schützt jeden Zugriff darauf, für dieselben Leser."
+      }
+    },
+    "workflow": {
+      "which": "Welcher Workflow baut die Tabelle?",
+      "whichDesc": "Der Port teilt eine Tabelle, die der Workflow baut, mit ihrer Maskierung.",
+      "new": "Neuen erstellen",
+      "newHint": "Die Tabelle hier zeichnen. Das Notebook öffnet sich mit dem ersten Code.",
+      "existing": "Vorhandenen Workflow verwenden",
+      "existingHint": "Eine Tabelle teilen, die ein Workflow schon baut.",
+      "name": "Name des Workflows",
+      "pick": "Workflow",
+      "pickPlaceholder": "Workflow wählen",
+      "noneYet": "Noch kein Workflow baut eine Tabelle",
+      "output": "Tabelle, die geteilt wird",
+      "outputHint": "Ein Port teilt eine Tabelle. Für jede weitere einen Port hinzufügen.",
+      "publishOnRun": "Veröffentlichen, sobald der erste Lauf erfolgreich ist",
+      "publishOnRunHint": "Mit den Rechten, die Sie dann haben. Muss erst jemand zustimmen oder fehlt etwas, bleibt es ein Entwurf und Sie erfahren den Grund.",
+      "reviewNew": "Es gibt noch keine Zeilen zu sehen. Als Nächstes öffnet sich das Notebook, und sein erster Lauf füllt dieses Data Product.",
+      "reviewExisting": "Es gibt noch keine Zeilen zu sehen. Der nächste Lauf des Workflows füllt dieses Data Product.",
+      "createBoth": "Erstellen und Notebook öffnen",
+      "create": "Data Product erstellen",
+      "createdToast": "{{name}} ist gespeichert. Die Tabelle kommt mit dem ersten Lauf.",
+      "needsName": "Geben Sie dem Workflow einen Namen.",
+      "needsWorkflow": "Wählen Sie einen Workflow und die Tabelle, die geteilt wird.",
+      "needsOutput": "Benennen Sie die Tabelle, die der Workflow baut.",
+      "storageFailed": "Der Speicher für die Ergebnisse hat den Test nicht bestanden. Prüfen Sie „Dateien aufbewahren in“.",
+      "builtBy": "Gebaut von",
+      "unnamed": "Ein Workflow",
+      "onSpark": "auf {{name}}",
+      "waiting": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und ihre Spalten.",
+      "waitingPublish": "Wartet auf den ersten Lauf des Workflows. Er liefert die Tabelle und veröffentlicht den Port.",
+      "held": "Nach dem ersten Lauf nicht veröffentlicht: {{reason}}",
+      "chosenColumns": "Die Tabelle kommt aus dem Workflow. Wählen Sie die Spalten, die Leser bekommen."
     }
   },
   "connect": {
@@ -10167,10 +10246,8 @@
       "name": "Name",
       "nameHint": "Wie er heißt",
       "nameTitle": "Name und Beschreibung",
-      "inputs": "Eingaben",
-      "inputsHint": "Die Tabellen, die er liest",
-      "outputs": "Ausgaben",
-      "outputsHint": "Die Tabellen, die er erstellt",
+      "tables": "Tabellen",
+      "tablesHint": "Was er liest und erstellt",
       "runsOn": "Läuft auf",
       "runsOnHint": "Wo die Arbeit erledigt wird",
       "schedule": "Zeitplan",
@@ -10205,18 +10282,21 @@
       "nameLabel": "Name im Code",
       "columns": "Spalten: {{count}}",
       "unavailable": "Sie können diese Tabelle nicht abfragen.",
-      "remove": "Eingabe {{name}} entfernen"
+      "remove": "Eingabe {{name}} entfernen",
+      "drawn": "Auf dem Canvas"
     },
     "outputs": {
       "title": "Ausgaben",
-      "description": "Die Tabellen, die der Code schreibt. Zunächst können nur Sie, die Stewards und Personen mit Freigabe sie lesen.",
-      "empty": "Noch keine Ausgaben.",
+      "description": "Die Tabellen, die dieser Workflow erstellt, jede auf ihrem eigenen Canvas. Ziehen Sie Tabellen hinein und verknüpfen Sie sie, dann ist der erste Code schon geschrieben. Zuerst können nur Sie, die Stewards und Personen mit Zugriff das Ergebnis lesen.",
+      "empty": "Optional. Erstellen Sie eine Tabelle, wenn das Ergebnis gespeichert, geprüft und geteilt werden soll. Ein Workflow kann auch nur Tabellen lesen oder ganz ohne auskommen.",
       "add": "Ausgabe hinzufügen",
       "nameLabel": "Tabellenname",
       "descriptionLabel": "Was die Tabelle enthält",
       "descriptionPlaceholder": "Was die Tabelle enthält",
       "remove": "Ausgabe {{name}} entfernen",
-      "share": "Als Data Product teilen"
+      "share": "Als Data Product teilen",
+      "unnamed": "Ohne Namen",
+      "draw": "Tabelle erstellen"
     },
     "runs": {
       "status": "Status",
@@ -10405,7 +10485,22 @@
       "saveFailed": "Die Detektoren konnten nicht gespeichert werden",
       "fromStorage": "Diese kommen vom Speicher der Ergebnisse und lesen alles, was dort liegt. Geändert werden sie in"
     },
-    "chooseStorage": "Speicherort wählen"
+    "chooseStorage": "Speicherort wählen",
+    "canvas": {
+      "code": "Code",
+      "noTables": "Legen Sie eine Tabelle auf den Canvas, um Code dafür zu erhalten.",
+      "follows": "Diese Zelle steht im Notebook. Sie folgt dem Canvas, bis Sie sie bearbeiten.",
+      "edited": "Im Notebook steht Ihr eigener Code für diese Tabelle, deshalb lässt der Canvas ihn unverändert.",
+      "replace": "Zelle ersetzen",
+      "columnNote": "Optional. Spalten, die Sie hier hinzufügen oder mit Typ oder Beschreibung versehen, werden bei jedem Run geprüft: Fehlt eine oder hat sie einen anderen Typ, schlägt der Run fehl und nichts wird veröffentlicht."
+    },
+    "products": {
+      "builds": "Baut",
+      "run": "Der erste Lauf füllt es.",
+      "runPublish": "Der erste Lauf füllt und veröffentlicht es.",
+      "sharedBy": "Geteilt in",
+      "label": "Data Products"
+    }
   },
   "storage": {
     "title": "Dateien aufbewahren in",

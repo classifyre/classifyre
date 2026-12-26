@@ -9,6 +9,8 @@ accessKeyId: dev-access-key
 secretAccessKey: dev-secret-key-0123456789
 # Made at the start when they are missing.
 buckets: [classifyre]
+# Null on OpenShift, which chooses one itself.
+runAsUser: 1000
 persistence:
   enabled: true
   size: 2Gi
