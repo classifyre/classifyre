@@ -1,4 +1,9 @@
 import de from "@site/src/content/texts/de/posters.json";
+import es from "@site/src/content/texts/es/posters.json";
+import it from "@site/src/content/texts/it/posters.json";
+import fr from "@site/src/content/texts/fr/posters.json";
+import sv from "@site/src/content/texts/sv/posters.json";
+import pl from "@site/src/content/texts/pl/posters.json";
 import type { TopicId } from "@site/src/content/topics/types";
 import { localized, phrase } from "@site/src/content/localized";
 
@@ -573,4 +578,11 @@ type Widen<T> = T extends string
 
 export type PostersCopy = Widen<typeof en>;
 
-export const getPosters = localized<PostersCopy>(en, { de });
+export const getPosters = localized<PostersCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

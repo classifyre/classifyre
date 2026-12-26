@@ -1,0 +1,270 @@
+---
+slug: /what-is-in-your-salesforce-cases
+title: "Vad finns i dina Salesforce-ärenden? Fyra kontroller att göra"
+description: "Angripare letade efter AWS-nycklar och lösenord i stulna Salesforce-data. Fyra kontroller för ditt eget CRM, testade i en riktig Salesforce-organisation, bland annat en sökning efter nycklar i ärendetexter."
+date: 2026-11-30T00:00:00.000Z
+tags:
+  - salesforce
+  - crm
+  - dynamisk-maskering
+  - hemligheter
+  - sql
+image: /blog/assets/images/what-is-in-your-salesforce-cases.jpg
+keywords:
+  - data governance Salesforce
+  - datamaskering Salesforce
+  - lösenord i supportärenden
+  - integrationsanvändare med läsrättighet
+  - SOSL söka efter AWS-nycklar
+  - relationer mellan Salesforce-objekt
+  - Salesforce schemadiagram
+  - data governance för CRM
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Angripare letade efter AWS-nycklar och lösenord i stulna Salesforce-data. Fyra kontroller för ditt eget CRM, testade i en riktig Salesforce-organisation, bland annat en sökning efter nycklar i ärendetexter."
+---
+
+<ArticleHero
+  image="/blog/assets/images/what-is-in-your-salesforce-cases.jpg"
+  eyebrow="Guide"
+  title="Vad finns i dina Salesforce-ärenden? Fyra kontroller att göra"
+  description="2025 letade angripare efter nycklar och lösenord i stulna Salesforce-data. Här är fyra kontroller för ditt eget CRM, och så kan du fortsätta använda dina data."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Vad finns i dina Salesforce-ärenden? Fyra kontroller att göra"
+  description="Angripare letade efter AWS-nycklar och lösenord i stulna Salesforce-data. Fyra kontroller för ditt eget CRM, testade i en riktig Salesforce-organisation, bland annat en sökning efter nycklar i ärendetexter."
+  path="/sv/blog/articles/what-is-in-your-salesforce-cases"
+  datePublished="2026-11-30T00:00:00.000Z"
+  dateModified="2026-11-30T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={["Data governance för Salesforce", "Datamaskering i Salesforce", "hemligheter i supportärenden", "integrationsanvändare med läsrättighet"]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Vad finns i dina Salesforce-ärenden? Fyra kontroller att göra"
+  path="/sv/blog/articles/what-is-in-your-salesforce-cases/"
+  tags={["salesforce", "crm", "dynamisk-maskering", "hemligheter", "sql"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+I augusti 2025 använde angripare stulna åtkomsttoken från en ansluten app för att
+kopiera data från många företags Salesforce-organisationer. Enligt [Google Threat Intelligence](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift)
+letade de sedan igenom dem efter AWS-nycklar, lösenord och Snowflake-token. Där står
+också att orsaken **inte** var ett fel i själva Salesforce-plattformen.
+
+[Cloudflare](https://blog.cloudflare.com/response-to-salesloft-drift-incident/), ett av de drabbade företagen, gick igenom de data som hade tagits och hittade
+**104 av sina egna API-token**. Företaget bytte ut alla och såg ingen misstänkt
+aktivitet med dem. Det påpekade också att kunder kan klistra in nycklar och loggar i
+supportärenden.
+
+Här är fyra kontroller för din egen organisation. Vi gjorde dem i en riktig
+Salesforce-organisation, med demodata för **Quillmere Payroll**, vårt demoföretag.
+
+## 1. Sök efter nycklar i ärendetexterna
+
+Det första du tänker på är kanske att filtrera på ärendets beskrivning. Det säger
+Salesforce nej till:
+
+```sql
+SELECT COUNT() FROM Case WHERE Description LIKE '%AKIA%'
+-- field 'Description' can not be filtered in a query
+```
+
+Med Salesforces sökspråk, **SOSL**, går det att söka i det fältet. Många
+AWS-åtkomstnycklar börjar med `AKIA`:
+
+```sql
+FIND {AKIA*} IN ALL FIELDS RETURNING Case(Id, CaseNumber, Subject)
+```
+
+I vår organisation hittade sökningen båda ärendena med en nyckel. Den visar bara det
+som din användare får se, begränsar antalet resultat och hittar bara den här sortens
+nyckel. **Ett tomt resultat bevisar inte att det saknas nycklar.** Sök efter andra
+sorter också. Hittar du en riktig nyckel, **byt ut den**. Det räcker inte att radera
+texten, för någon kan redan ha kopierat den.
+
+Classifyre skannar hela objekt efter många typer av personuppgifter och hemligheter. I
+våra 218 ärenden hittade det båda AWS-nycklarna och några amerikanska
+personnummer (Social Security numbers). En analytiker kan se vad som har hittats, men
+inte värdena:
+
+![Kritiska träffar i Salesforce-ärenden, bland annat AWS-nycklar, amerikanska personnummer och koder för byte av bankkonto, där alla värden är dolda för analytikern](/blog/assets/images/salesforce-cases-findings-values-hidden.webp)
+
+## 2. Kontrollera varje apps inloggning
+
+Med en sådan inloggning kommer en app åt allt som dess Salesforce-användare kommer åt.
+**Det gäller även vår.** Vi gjorde själva fel två gånger:
+
+| Testanvändare | Skapad med | Resultat |
+| --- | --- | --- |
+| 1 | Profilen System Administrator | Kunde ändra poster |
+| 2 | Profilen Standard User och en behörighetsuppsättning med läsrättighet | **Kunde fortfarande ändra poster** |
+| 3 | Profilen Minimum Access och läsrättighet till fem objekt | Kan bara läsa |
+
+Behörighetsuppsättningar (permission sets) kan bara **lägga till** rättigheter. De kan
+inte ta bort rättigheter som profilen ger. För att kontrollera en inloggning loggar du
+in som appen och anropar `/services/data/<version>/sobjects/Case/describe`. För en
+användare som bara får läsa ska `createable`, `updateable` och `deletable` alla vara
+`false`. Kontrollera varje objekt som appen använder. Stegen står i
+[guiden för Salesforce](https://docs.classifyre.com/sources/salesforce/).
+
+## 3. Lägg till detektorer för dina egna koder
+
+Quillmeres kunder använder **koder för byte av bankkonto**, som `BCA-7XNE-UNMD`. Den som
+har en kunds kod kan begära att kundens löneutbetalningar flyttas till ett annat
+bankkonto. De inbyggda detektorerna känner inte till sådana koder, så Quillmere lade
+till ett eget mönster.
+
+**Att hitta en kod skyddar den inte.** Så länge detektorn saknade känslighetsnivå kunde
+analytikern läsa alla 60 koderna. När dataägaren satte nivån till *Känslig* (Sensitive)
+maskerades alla 60, **utan någon ny skanning**:
+
+![Samma fråga från samma analytiker: läsbara koder för byte av bankkonto innan detektorn sattes till Sensitive, och fyra stjärnor på varje rad efteråt](/blog/assets/images/salesforce-codes-before-and-after.webp)
+
+Även andra detektorer kan ange en nivå. Vad de skyddar beror på vad de hittar:
+
+| Detektor | Det här skyddar nivån |
+| --- | --- |
+| Inbyggda för personuppgifter och hemligheter | Kolumnen för varje träff, automatiskt |
+| Regex, eller GLiNER som letar efter entiteter | Kolumnen för varje träff |
+| Din egen kod | Kolumnen som den anger, eller hela tabellen |
+| AI, beslut, textklassificering eller GLiNER med enbart kategorier | Hela tabellen |
+| Tagg | Hela tabellen som den sitter på |
+
+Där det står *hela tabellen* kan du i stället ange vilka kolumner som ska skyddas. En
+tabell som saknar dem skyddas ändå i sin helhet, så ett stavfel eller en omdöpt kolumn
+kan inte slå av skyddet.
+
+Ägaren kan höja nivån, men för att sänka den krävs omaskerad åtkomst till hela
+arbetsytan. Quillmeres data steward **spärrade** sedan kolumnen. Nu är det bara ägaren
+och data stewards som kan se koderna, och inte ens tenantens administratör kan det. Det
+spelar roll, för när en detektors träffar markeras som lösta kan nivån den satte
+försvinna. En data stewards inställning ligger kvar. Hur du anger en nivå och väljer
+kolumner står i [guiden till egna detektorer](https://docs.classifyre.com/detectors/custom-detectors/).
+
+## 4. Skydda kopiorna
+
+Ett ärende i Salesforce kan också visa kontaktens e-postadress och telefonnummer, i
+`ContactEmail`, `ContactPhone` och `ContactMobile`. **Om du bara skyddar kontakterna
+missar du de kopiorna.**
+
+Det som hittas måste också granskas av en människa. Vår detektering missade efternamn.
+Den tog en del av bankernas clearingnummer (routing numbers) för australiska
+skattenummer, så vår data steward märkte själv upp bankuppgifterna och efternamnen.
+
+## Se hur dina Salesforce-objekt hänger ihop
+
+Innan du kopplar ihop något behöver du veta hur objekten är länkade. Det sparar
+Salesforce i sina uppslagsfält. Classifyre läser dem under en skanning, och **Visuellt
+schema** (Visual Schema) ritar varje länk vid fältet som skapar den. Våra fem objekt har
+åtta länkar. Tre av dem, till exempel `ConvertedAccountId`, knyter en konverterad lead
+till dess konto, kontakt och affärsmöjlighet:
+
+![Salesforce-objekten lead, ärende, affärsmöjlighet, kontakt och konto, med länkar ritade vid fält som AccountId och ContactId](/blog/assets/images/salesforce-object-relationships.webp)
+
+Välj de kolumner du behöver, så skrivs SQL-frågan åt dig. En maskikon markerar
+maskerade kolumner. Dolda kolumner **räknas, men namnges aldrig**. Här är *+1 hidden by
+governance* på Account koden för byte av bankkonto. [Guiden till Visual
+Schema](https://docs.classifyre.com/visual-schema/) tar också upp joinar med andra
+källor och export av diagrammet.
+
+## Du kan fortfarande använda dina data
+
+Quillmere behöver ändå veta **vilka förnyelser som är i farozonen**. En enda fråga
+kopplar ihop affärer och ärenden live i Salesforce med produktanvändning i PostgreSQL
+och fakturor i Iceberg. Den hittar 12 förnyelser värda 659 000. Analytikern kan räkna
+ärendena, men inte läsa texten i dem:
+
+![Tolv förnyelser i farozonen, med öppna ärenden, förfallna fakturor och minskad produktanvändning](/blog/assets/images/salesforce-renewals-at-risk-results.webp)
+
+Två personer kan köra **samma SQL** och få olika resultat. Analytikern ser alla
+regioner, med maskerade uppgifter. Säljaren i West ser bara kontakterna i West, med
+deras riktiga uppgifter:
+
+![Samma fråga körd av två personer: tio maskerade kontakter från fyra regioner, sedan fyra kontakter i West i klartext](/blog/assets/images/salesforce-same-query-masked-and-clear.webp)
+
+Om analytikern söker efter en e-postadress som hon redan känner till hittar hon
+ingenting. Filtret ser bara maskerade värden, och det skickas aldrig till Salesforce. En
+hash döljer adressen men gör det ändå möjligt att koppla ihop tabeller. Det är
+pseudonymisering, **inte anonymisering**.
+
+### Begär data från en tabell som du inte kan öppna
+
+Säljaren i West har ingen åtkomst till supportärendena. Inför ett samtal om förnyelse
+vore det bra att veta vilka kunder som har brådskande ärenden. En kopia av
+ärendetabellen skulle också innehålla allt som folk har klistrat in i den.
+
+I stället begär han ett **dataset** (numera ersatt av [förslag på dataprodukter](/sv/data-products/), se [Skapa och föreslå dataprodukter](https://docs.classifyre.com/data-products/creating-and-proposing/)). Han kan se vilka
+kolumner ärendetabellen har, men ingen av dess rader. Han väljer fyra av dem, kopplar
+ihop dem med sina konton i West och skickar begäran till analytikerns team:
+
+![Visual Schema med den låsta ärendetabellen kopplad till konton via AccountId, den genererade SQL-frågan och en knapp för att begära den som ett dataset](/blog/assets/images/salesforce-dataset-request-locked-table.webp)
+
+En av de fyra kolumnerna är ärendetexten. Skanningen hade hittat AWS-nycklar där, så
+Classifyre märker kolumnen som *Hemlig* (Secret), och **datasetet döljer den**. Ett
+dataset kan vara strängare än tabellerna det läser, men det kan aldrig visa mer. Innan
+analytikern publicerar det ser hon vad varje kolumn ärver, och att ägaren till båda
+tabellerna kommer att meddelas:
+
+![Datasetet publiceras: kolumnen Description ärver Secret och är dold för läsarna, och ägaren till båda tabellerna kommer att meddelas](/blog/assets/images/salesforce-dataset-hides-secret-column.webp)
+
+Säljaren får **51 ärenden i West** med nummer, status, prioritet, kund och region. **Han
+kan fortfarande inte öppna ärendetabellen.** Datasetet är en sparad fråga, inte en
+kopia, så varje läsning ger aktuella data. Det läser tabellerna med det publicerande
+teamets åtkomst, inte säljarens. Välj det teamet med omsorg och kontrollera vilka rader
+som datasetet returnerar. Här är det ett filter i begäran som bara behåller West. Varje
+steg förklaras i [guiden till dataprodukter och
+förslag](https://docs.classifyre.com/data-products/creating-and-proposing/) (som har ersatt de fristående databegärandena).
+
+### Använd samma regler i andra verktyg
+
+Samma regler gäller över SQL-anslutningen som BI-verktyg använder, och för en AI-agent
+som arbetar med personens åtkomst. **Varje tabell som läses med SQL loggas**, med vem
+som läste den och hur:
+
+![Aktiviteten för en tabell, där samma analytiker läser den via en AI-agent, en SQL-anslutning och webbappen](/blog/assets/images/salesforce-read-record-three-ways.webp)
+
+## Det här täcker det inte
+
+Classifyres regler gäller data som läses **via Classifyre**. De ändrar inte vad
+användarna ser i Salesforce. De kan inte heller stoppa en app som läser Salesforce
+direkt, så **de hade inte stoppat stölden 2025**. Håll behörigheterna i Salesforce
+snäva, byt ut alla nycklar du hittar och ta bort direktåtkomst som ingen längre behöver.
+Livefrågor förbrukar av din organisations kvot för Salesforces API.
+
+Classifyre ansluter också till HubSpot, Dynamics 365 och Attio. Det är öppen källkod,
+och du kör det själv. Läs mer om [data governance för
+Salesforce](/sv/datamaskering-salesforce/) eller [data governance för flera
+CRM-system](/sv/atkomststyrning-crm-data/).
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Hämta Classifyre</a>
+</Button>
+
+*Kontrollerat den 30 november 2026. Skärmbilderna visar den riktiga appen. En del är
+beskurna eller sammansatta. Salesforce, HubSpot, Dynamics 365 och Attio är varumärken
+som tillhör sina respektive ägare, som inte har någon koppling till Classifyre.*
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/what-is-in-your-salesforce-cases"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

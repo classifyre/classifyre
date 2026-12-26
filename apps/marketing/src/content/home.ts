@@ -1,4 +1,9 @@
 import de from "@site/src/content/texts/de/home.json";
+import es from "@site/src/content/texts/es/home.json";
+import it from "@site/src/content/texts/it/home.json";
+import fr from "@site/src/content/texts/fr/home.json";
+import sv from "@site/src/content/texts/sv/home.json";
+import pl from "@site/src/content/texts/pl/home.json";
 import { localized, phrase } from "@site/src/content/localized";
 
 /**
@@ -369,4 +374,4 @@ type Widen<T> = T extends string
 
 export type HomeCopy = Widen<typeof en>;
 
-export const getHome = localized<HomeCopy>(en, { de });
+export const getHome = localized<HomeCopy>(en, { de, es, it, fr, sv, pl });

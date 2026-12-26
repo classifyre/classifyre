@@ -1,4 +1,9 @@
 import de from "@site/src/content/texts/de/landing.json";
+import es from "@site/src/content/texts/es/landing.json";
+import it from "@site/src/content/texts/it/landing.json";
+import fr from "@site/src/content/texts/fr/landing.json";
+import sv from "@site/src/content/texts/sv/landing.json";
+import pl from "@site/src/content/texts/pl/landing.json";
 import { docs, routes } from "@site/src/lib/site";
 import { localized, phrase } from "@site/src/content/localized";
 
@@ -377,7 +382,14 @@ type Widen<T> = T extends string
 
 export type LandingCopy = Widen<typeof en>;
 
-export const getLandingCopy = localized<LandingCopy>(en, { de });
+export const getLandingCopy = localized<LandingCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});
 
 export const landingLinks = {
   routes,

@@ -1,5 +1,10 @@
 import { localized } from "./localized";
 import de from "./texts/de/pillars.json";
+import es from "./texts/es/pillars.json";
+import it from "./texts/it/pillars.json";
+import fr from "./texts/fr/pillars.json";
+import sv from "./texts/sv/pillars.json";
+import pl from "./texts/pl/pillars.json";
 import { docs } from "../lib/site";
 
 /** The six capabilities on the About page. */
@@ -53,4 +58,4 @@ export const en = {
   ],
 };
 
-export const getPillars = localized(en, { de });
+export const getPillars = localized(en, { de, es, it, fr, sv, pl });

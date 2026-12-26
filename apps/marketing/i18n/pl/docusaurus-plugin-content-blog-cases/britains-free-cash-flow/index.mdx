@@ -1,0 +1,521 @@
+---
+slug: /britains-free-cash-flow
+title: "Zysk się wykazuje, gotówkę się liczy: wolne przepływy pieniężne 385 brytyjskich spółek"
+description: "Czym są wolne przepływy pieniężne i jak wypadają u wszystkich notowanych w Wielkiej Brytanii spółek z historią raportów: 1823 otagowane raporty roczne z filings.xbrl.org, czytane rok po roku. Kto zamienia zysk w gotówkę, kto regularnie pomnaża kapitał i co spółki mają na myśli, gdy mówią free cash flow."
+date: 2026-10-21T00:00:00.000Z
+tags:
+  - free-cash-flow
+  - esef
+  - xbrl
+  - analizy
+  - glosariusz
+image: /blog/assets/images/britains-free-cash-flow.jpg
+keywords:
+  - wolne przepływy pieniężne co to
+  - free cash flow brytyjskie spółki
+  - przepływy operacyjne minus capex
+  - konwersja zysku na gotówkę
+  - raporty roczne ESEF
+  - filings.xbrl.org
+  - otagowane sprawozdania finansowe iXBRL
+  - pokrycie dywidendy wolnymi przepływami
+  - model decyzyjny klasyfikacja branż
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Czym są wolne przepływy pieniężne i jak wypadają w 1823 otagowanych raportach rocznych spółek notowanych w Wielkiej Brytanii. Kto zamienia zysk w gotówkę i co z nią robi."
+  tags: ["wolne przepływy pieniężne", "ESEF", "XBRL", "brytyjskie spółki"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/britains-free-cash-flow.jpg"
+  eyebrow="Notatki z praktyki"
+  title="Zysk się wykazuje, gotówkę się liczy: wolne przepływy pieniężne 385 brytyjskich spółek"
+  description="Czy firma zamienia zysk w gotówkę i co z nią robi? Zapytaliśmy o to każdą notowaną w Wielkiej Brytanii spółkę z historią raportów, na podstawie liczb, które sama taguje w swoich raportach rocznych."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Zysk się wykazuje, gotówkę się liczy: wolne przepływy pieniężne 385 brytyjskich spółek"
+  description="Czym są wolne przepływy pieniężne i jak wypadają w 1823 otagowanych raportach rocznych spółek notowanych w Wielkiej Brytanii z filings.xbrl.org: kto zamienia zysk w gotówkę, kto regularnie pomnaża kapitał i co spółki mają na myśli, gdy mówią free cash flow."
+  path="/pl/blog/cases/britains-free-cash-flow"
+  datePublished="2026-10-21T00:00:00.000Z"
+  dateModified="2026-10-21T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Notatki z praktyki"
+  about={[
+    "Wolne przepływy pieniężne",
+    "Konwersja zysku na gotówkę",
+    "Otagowane raporty roczne ESEF",
+    "Spółki notowane w Wielkiej Brytanii",
+    "Dywidendy i skup akcji własnych",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="obszar roboczy Britain's Free Cash Flow"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Zysk się wykazuje, gotówkę się liczy: wolne przepływy pieniężne 385 brytyjskich spółek"
+  path="/pl/blog/cases/britains-free-cash-flow/"
+  tags={["free-cash-flow", "esef", "xbrl", "analizy", "glosariusz"]}
+  backHref="/pl/blog/cases"
+  backLabel="Wszystkie akta spraw"
+  locale="pl"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kyOa2w6Gxdw"
+  title="Zysk się wykazuje, gotówkę się liczy: wolne przepływy pieniężne 385 brytyjskich spółek"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Spółka może co roku wykazywać zysk, a mimo to zostać bez pieniędzy.
+
+Zysk to tyle, ile według ksiąg zarobiono. Opiera się na ocenach: kiedy uznać
+sprzedaż, jak szybko zużywa się maszyna, ile jeszcze jest warta należność.
+Gotówka to tyle, ile naprawdę wpłynęło, i tę się liczy. Jedno z drugim stale się
+rozjeżdża, a większość ciekawych pytań o firmę dotyczy właśnie tej luki.
+
+Każdej spółce notowanej w Wielkiej Brytanii, która ma historię cyfrowych
+raportów rocznych, zadaliśmy więc jedno proste pytanie: **czy firma zamienia
+zysk w gotówkę i co z tą gotówką robi?** Ten artykuł wyjaśnia miarę, mówi, skąd
+pochodzą liczby i jak zbudowany jest obszar roboczy, który je czyta, oraz
+pokazuje, co naprawdę robi 385 spółek.
+
+![Kartka z maszynopisem na czarnym stole: zysk 90, gotówka na początku 50, na końcu 20; obok okienko kasy sklepowej z napisem CASH NO SALE .00, taśma z maszyny liczącej ze stemplem COUNTED i pytanie, czy firma zamienia zysk w gotówkę i co z nią robi](/blog/assets/images/uk-free-cash-flow-profit-reported-cash-counted.webp)
+
+<Alert>
+  <AlertTitle>Co jest prawdziwe, a co nie</AlertTitle>
+  <AlertDescription>
+    Wszystkie liczby spółek w tym artykule są prawdziwe: odczytane z ich
+    własnych otagowanych raportów i policzone w obszarze roboczym 21
+    października 2026 r. Kartka na pierwszym obrazie (zysk 90, gotówka spada do
+    20) to zmyślony przykład. Obrazy to kadry z filmu, który zrobiliśmy do tego
+    artykułu. Tablica sprawy i ekrany detektorów to prawdziwy obszar roboczy,
+    a kartki na czarnym stole są nasze.
+  </AlertDescription>
+</Alert>
+
+## Czym są wolne przepływy pieniężne
+
+Miarą dla tego pytania są **wolne przepływy pieniężne** (free cash flow, FCF).
+
+- **Przepływy z działalności operacyjnej** to gotówka, którą firma uzyskała ze
+  swojej działalności po opłaceniu pracowników, dostawców i podatków. Taką
+  pozycję ma każdy rachunek przepływów pieniężnych.
+- **Nakłady inwestycyjne** (capex) to kwoty wydane na maszyny, budynki
+  i oprogramowanie. W języku MSSF: nabycie rzeczowych aktywów trwałych
+  i wartości niematerialnych.
+- **Wolne przepływy pieniężne** to reszta: przepływy operacyjne minus capex.
+
+Tyle gotówki zostaje firmie, gdy już utrzyma i rozbuduje swój majątek. Z niej
+spłaca się wierzycieli, wypłaca dywidendy i skupuje własne akcje. Gdy rok w rok
+są ujemne, pieniądze pochodzą skądinąd: z oszczędności, z nowych akcji albo
+z nowego długu.
+
+Prawdziwy rok. Sieć handlowa NEXT plc, rok obrotowy zakończony 31 stycznia
+2026 r., z jej własnego otagowanego raportu:
+
+| mln £ | |
+| --- | ---: |
+| Przepływy z działalności operacyjnej | 1233,6 |
+| − Nabycie rzeczowych aktywów trwałych | 135,4 |
+| − Nabycie wartości niematerialnych | 35,8 |
+| **= Wolne przepływy pieniężne** | **1062,4** |
+| Zysk za rok | 898,0 |
+| Wolne przepływy pieniężne w relacji do zysku | **118%** |
+| Wypłacone dywidendy | 286,5 |
+| Skup akcji własnych | 131,4 |
+
+Każdy funt zysku wpłynął jako gotówka, i to z nadwyżką: amortyzacja jest kosztem
+w rachunku zysków i strat, ale nie jest wydatkiem. Około 420 mln funtów wróciło
+do akcjonariuszy.
+
+![Rok NEXT plc do stycznia 2026 na kartce z maszynopisem: przepływy operacyjne 1233,6, nakłady inwestycyjne 171,2, wolne przepływy pieniężne 1062,4 zaznaczone na limonkowo, zysk 898,0, wolne przepływy ÷ zysk 118%; obok kasetka na pieniądze i karteczki: dywidendy 286,5, skup akcji 131,4 i około 420 z powrotem do akcjonariuszy](/blog/assets/images/next-plc-free-cash-flow-worked-example.webp)
+
+O jednym warto pamiętać od początku: **wolne przepływy pieniężne nie są pozycją
+sprawozdania według MSSF.** Spółki, które je podają, same je definiują, jako
+*alternatywny pomiar wyników*. Ten obszar roboczy stosuje dla wszystkich prosty
+wzór podany wyżej, żeby dało się je porównać, a to, co spółki same nazywają free
+cash flow, traktuje jako osobne pytanie (niżej).
+
+## Skąd pochodzą liczby
+
+Za lata obrotowe rozpoczynające się 1 stycznia 2021 r. lub później emitenci
+z papierami na brytyjskim rynku regulowanym publikują roczny raport finansowy
+w formacie European Single Electronic Format (reguła DTR 4.1.14 brytyjskiego
+nadzoru finansowego FCA). Raport jest stroną internetową (XHTML), w której każda
+liczba z podstawowych sprawozdań ma tag z taksonomii MSSF. Przepływy operacyjne
+to w każdym raporcie `ifrs-full:CashFlowsFromUsedInOperatingActivities`, bez
+względu na to, kto projektował stronę.
+
+![Narysowana strona raportu rocznego z trzema liczbami w limonkowych ramkach i nazwami ich elementów IFRS pod spodem, obok zdjęcie starego archiwum akt i zdjęcie magazynu kart perforowanych](/blog/assets/images/esef-tagged-annual-report-ifrs-elements.webp)
+
+**XBRL International**, organizacja non profit stojąca za standardem XBRL,
+zbiera te raporty na [filings.xbrl.org](https://filings.xbrl.org/). Do każdego
+udostępnia przeglądarkę Inline XBRL, wszystkie otagowane liczby jako xBRL-JSON,
+pakiet raportu w złożonej postaci i komunikaty walidatora. Jak sama pisze, nie ma
+obecnie „no restrictions on the ways that the data can be used” (żadnych
+ograniczeń w sposobie użycia danych), a „the repository is not complete”
+(repozytorium nie jest kompletne). Raporty trafiają tam z krajowych systemów
+zbierania, czasem długo po pierwotnym złożeniu.
+
+![Indeks filings.xbrl.org w przeglądarce, przefiltrowany do kraju GB](/blog/assets/images/filings-xbrl-org-gb-filings-index.webp)
+
+Dlatego czytamy właśnie stamtąd:
+
+- **Liczby pochodzą od samej spółki**, która je otagowała. Nie zgaduje ich
+  z pliku PDF żaden scraper.
+- **Tagi są wspólne** dla wszystkich spółek i lat, więc lata można położyć obok
+  siebie bez osobnej tabeli mapowania dla każdej spółki.
+- **Każdy może je sprawdzić** na tej samej stronie, którą czytamy, liczba po
+  liczbie.
+- **Nie trzeba klucza ani konta.** Interfejs JSON:API pod adresem
+  `filings.xbrl.org/api/filings` podaje 500 raportów na zapytanie.
+
+## Kto się kwalifikuje
+
+Spółka się kwalifikuje, gdy ma **co najmniej trzy okresy sprawozdawcze
+w indeksie** i **raport złożony w tym roku**: ma historię i nadal jest aktualna.
+Wtedy czytamy wszystkie jej raporty, nawet stare, u niektórych aż od 2020 roku.
+
+Po drodze trafiła się niespodzianka: **„GB” w indeksie znaczy „złożony u
+brytyjskiego regulatora”, a nie „brytyjski”.** Lista FCA obejmuje wszystkich
+emitentów z papierami w Londynie: grupy z Kazachstanu, Rosji, Korei, Japonii,
+Hongkongu i Bermudów, grupy irlandzkie i brytyjską sieć handlową zarejestrowaną
+w Luksemburgu. Z 444 spółek, które spełniły warunek, **59 podaje we własnych
+raportach siedzibę lub kraj rejestracji poza Wielką Brytanią** i te pominęliśmy.
+Pierwszy, naiwny filtr odrzucił też około sześćdziesięciu spółek brytyjskich, bo
+raporty przekonwertowane z PDF zapisują miejsce jako „En gl an d & Wal es”. Przy
+odczycie miejsca spacje są teraz ignorowane.
+
+Zostaje **385 brytyjskich spółek, 1823 raporty** za okresy kończące się w latach
+2020–2026 oraz **12 drukowanych raportów rocznych** (2890 stron) największych
+brytyjskich grup spoza sektora finansowego, czytanych strona po stronie.
+
+![Karta z regułą (co najmniej trzy okresy sprawozdawcze, raport z tego roku), stos segregatorów i zdjęcie Tower Bridge we mgle z podpisem 385 British companies; obok 385 brytyjskich spółek, 1823 raporty, 12 drukowanych raportów rocznych](/blog/assets/images/uk-cash-flow-selection-385-british-companies.webp)
+
+## Obszar roboczy: trzy źródła i ich lineage
+
+W Classifyre to jeden obszar roboczy z trzema źródłami. Każde to mały notebook
+w Pythonie:
+
+| Źródło | Jeden rekord na | Co czyta |
+| --- | --- | --- |
+| **UK ESEF filings** | raport | indeks, od najnowszych; xBRL-JSON każdego raportu (przepływy pieniężne, rachunek zysków i strat, bilans, rok bieżący i porównawczy) oraz komunikaty walidacji |
+| **UK company profiles** | spółkę oraz jeden benchmark na rok obrotowy | obliczenia na podstawie raportów: lata spółki obok siebie, przeliczone na funty po kursach krzyżowych EBC; benchmark zawiera mediany wszystkich spółek z danego roku |
+| **UK annual reports** | drukowany raport | dwanaście największych pod względem przychodów brytyjskich grup spoza sektora finansowego, pocięte na strony, żeby wykrycie mogło wskazać konkretną |
+
+Pierwsze źródło sprawdza indeks według harmonogramu. Kolejny raport spółki dołącza
+więc sam, a spółka, która składa pierwszy raport za nowy rok, trafia do obszaru
+roboczego.
+
+Konektory **deklarują też lineage**: profil wskazuje raporty, z których go
+obliczono, benchmark wskazuje profile stojące za jego medianami, a raport
+wskazuje raport drukowany, z którego go odczytano. Otwórz profil NEXT: do pięciu
+raportów rocznych i do każdego benchmarku, w którym je uwzględniono, prowadzi
+jedno kliknięcie.
+
+![Graf lineage profilu spółki NEXT plc: zasilające go raporty roczne i roczne benchmarki, które sam zasila, na stronie zasobu w Classifyre](/blog/assets/images/classifyre-lineage-company-profile-filings-benchmarks.webp)
+
+## Słownictwo: glosariusz i encje
+
+W rekordach są liczby. Pytanie potrzebuje słów, a słowa mieszkają
+w glosariuszu: **84 pojęcia w sześciu grupach** (wolne przepływy pieniężne,
+liczby MSSF, jakość danych, branże, trendy wieloletnie, rodzaje rekordów), każde
+zdefiniowane jednym zdaniem. Na przykład *cash machine*, maszynka do gotówki, to
+„dodatnie wolne przepływy pieniężne dwa lata z rzędu, co najmniej 10% przychodów
+i co najmniej 80% zysku: zysk przychodzi jako gotówka”.
+
+Każdy rodzaj wykrycia, który może zgłosić detektor, jest **powiązany** z jednym
+z tych pojęć. Detektor mówi `cash_machine`, a glosariusz wie, co to znaczy i że
+należy to do *silnych wolnych przepływów pieniężnych*. Dzięki temu powiązaniu
+stałe pytanie można zadać słowami, a nie kluczami detektora.
+
+![Pojęcie Cash machine w glosariuszu Classifyre: 81 zasobów, 81 wykryć i powiązanie z wynikiem detektora cash_machine](/blog/assets/images/classifyre-glossary-cash-machine-binding.webp)
+
+W tym samym glosariuszu są spółki, jako **encje**: 385, zadeklarowanych przez
+źródło z profilami. Mały detektor wzorców znajduje w każdym rekordzie
+identyfikator LEI spółki, więc raporty, profil i raport drukowany trafiają na
+jedną stronę encji.
+
+## Kto to czyta: reguły, model decyzyjny, model językowy
+
+Rekordy czyta dziesięć detektorów. **Większość to proste reguły w Pythonie**,
+które każdy może przeczytać: czy rachunek przepływów się sumuje, ile wynoszą
+wolne przepływy pieniężne, co razem pokazują trzy do sześciu lat, jak spółka
+wypada na tle branży. Do odjęcia dwóch liczb nie trzeba modelu.
+
+Dwa pytania go wymagają i tylko tam obszar roboczy go używa.
+
+### Model decyzyjny do rozpoznania branży
+
+Marża wolnych przepływów pieniężnych niewiele mówi bez punktu odniesienia:
+producenta oprogramowania i wodociągów nie należy mierzyć tą samą liczbą.
+**Żaden tag ESEF nie mówi, w jakiej branży działa spółka.** Każda podaje za to
+w raporcie opis głównej działalności, własnymi słowami.
+
+Czyta go więc **model decyzyjny**. Wybiera jedną z jedenastu branż
+i odpowiada też, czy spółka jest instytucją finansową. Model decyzyjny to nie
+chatbot: dostaje pytanie i opcje, każdą z opisem, a zwraca prawdopodobieństwo dla
+każdej opcji, bez tekstu. Tutaj to Decider firmy Perplexity (`pplx-decider-v1.2`)
+przez OpenRouter. (O tym,
+[czym są modele decyzyjne](/pl/blog/articles/decision-models-system-one-explained/),
+piszemy osobno).
+
+Dla Rio Tinto, które w raporcie opisuje swoją działalność jako „finding, mining,
+and processing mineral resources” (poszukiwanie, wydobycie i przetwarzanie
+surowców mineralnych), odpowiedź brzmiała *surowce* (materials) z wynikiem 99,6%.
+Reguła w Pythonie umieszcza potem marżę wolnych przepływów każdej spółki na tle
+jej branży: górna ćwiartka, dolna ćwiartka albo capex znacznie powyżej normy
+branżowej.
+
+![Na stole zdjęcie sortowni poczty z przegródkami, opis działalności Rio Tinto z zaznaczonymi słowami finding, mining and processing mineral resources oraz prawdopodobieństwo, które model decyzyjny przypisał każdej z jedenastu branż, materials 99,6](/blog/assets/images/decision-model-industry-probabilities-rio-tinto.webp)
+
+### Model językowy do tego, co spółki nazywają free cash flow
+
+To, co spółka rozumie przez free cash flow, jest w **tekście** raportu, a nie
+w tagach, a drukowane raporty mają nawet 396 stron (BP). **Model językowy**, GLM
+5.3 Flash, czyta tylko strony, na których pada ten termin. Które to są,
+rozstrzyga wzorzec ustawiony w detektorze (`content_pattern`), w osiemnastu
+językach. Wyszła z tego mniej więcej **jedna strona na dwadzieścia** (142
+z 2890).
+
+Na każdej stronie model zapisuje kwotę, numer strony, użyte słowa i definicję
+oraz to, czy odejmowane są leasing, odsetki i przejęcia. Unilever, strona 46:
+„cash flow from operating activities, less income taxes paid, net capital
+expenditure and net interest payments” (przepływy operacyjne pomniejszone
+o zapłacony podatek dochodowy, nakłady inwestycyjne netto i odsetki netto).
+Reguła w Pythonie zestawia potem podaną kwotę z przepływami operacyjnymi minus
+capex z tagów tego samego raportu.
+
+![Gruby raport obok siatki stu dwudziestu małych stron, sześć w limonkowych ramkach, reszta przygaszona, nad nimi lupa i karteczki z napisami GLM 5.3 Flash oraz „tylko strony z tym terminem, około 1 na 20”](/blog/assets/images/llm-reads-free-cash-flow-pages-one-in-twenty.webp)
+
+## Pytania, które pozostają zadane
+
+Wykrycia to odpowiedzi. Analiza potrzebuje **pytań, które pozostają zadane**.
+W obszarze roboczym jest ich trzydzieści, w postaci *obserwacji*, a każde zadano
+przez pojęcia z glosariusza. *Które spółki to maszynki do gotówki? Kto prowadzi
+w swojej branży pod względem wolnych przepływów? Czyj rachunek przepływów się nie
+sumuje?*
+
+Opiera się na nich **osiem spraw**. Każda to jedno pytanie i każda ma swój
+dział:
+
+| Sprawa | Pytanie |
+| --- | --- |
+| Cash machines | Kto rok w rok zamienia zysk w gotówkę? |
+| Compounders | Kto co roku zwiększał kapitał i gotówkę? |
+| Paying out what they did not earn | Kto wypłacił więcej, niż wypracował, a różnicę pożyczył? |
+| Growth that costs cash | Czyj wzrost pochłania gotówkę, a kto jest w cyklu inwestycyjnym? |
+| Profit without cash | Czyje zyski nigdy nie docierają jako pieniądze? |
+| Numbers that don't add up | Na ile wiarygodne są brytyjskie cyfrowe raporty roczne? |
+| What companies call free cash flow | Jak bardzo własna liczba spółki odbiega od wzoru? |
+| Can search find the number? | Czy otagowane raporty nadają się na wzorzec do testowania wyszukiwania? |
+
+Sprawa **sama dobiera nowe trafienia** po kolejnych skanach i wypuszcza spółkę,
+gdy jej następny raport nie potwierdza już wykrycia. Każda stawia też dwie lub
+trzy **hipotezy**, czyli twierdzenia, które brzmią rozsądnie, zapisane przed
+sprawdzeniem. Obszar roboczy przelicza każdą na danych, zapisuje wynik
+w opatrzonej datą notatce przy hipotezie, łączy z nią kilka wykryć za i przeciw
+i wystawia werdykt. Z 23 hipotez 12 okazało się potwierdzonych, **9 obalonych**,
+a 2 nierozstrzygnięte. Najciekawsze są te obalone.
+
+![Tablica sprawy Cash machines w Classifyre: hipoteza „Cash machines keep most of their cash” ze stemplem SUPPORTED, linie do wykryć cash_machine sześciu spółek i notatka z datą: 69 takich spółek wypłaciło dywidendy, mediana wypłaty to 35% wolnych przepływów pieniężnych](/blog/assets/images/classifyre-case-board-cash-machines-hypothesis.webp)
+
+## Co 385 spółek zrobiło ze swoją gotówką
+
+Wszystkie liczby to wyniki hipotez z 21 października 2026 r. dla spółek spoza
+sektora finansowego.
+
+**Połowa jest stabilna.** Z 231 spółek z co najmniej czterema latami danych
+**117 (51%) ani razu nie miało roku z ujemnymi wolnymi przepływami
+pieniężnymi**. *(Większość brytyjskich spółek generuje gotówkę co roku:
+potwierdzona).*
+
+**Zysk rośnie w stałym tempie częściej niż gotówka, ale nieznacznie.** Z 232
+spółek z co najmniej trzema latami danych 61 zwiększało zysk o co najmniej 10%
+rocznie, a **44 równie szybko zwiększały wolne przepływy pieniężne, dodatnie
+w każdym roku.** Obiegowa opinia mówi „znacznie częściej”. *(Obalona).*
+
+**Prawdziwe compoundery są rzadkie i utrzymują się same.** Dwanaście spółek co
+roku zwiększało kapitał własny o co najmniej 10%, **wśród nich Greggs, NEXT
+i Halma. Jedenaście z dwunastu zrobiło to bez zaciągania długu** i bez wypłat
+większych niż wypracowana gotówka. *(Compoundery rosną z własnej gotówki, a nie
+z długu: potwierdzona).*
+
+![Karta z maszynopisem: kapitał własny w górę o co najmniej 10% w każdym roku, 12 spółek, 11 finansuje się samodzielnie, wśród nich Greggs, NEXT i Halma, obok zdjęcie biura kreślarskiego; hipoteza „Compounders grow on their own cash, not on debt” ze stemplem SUPPORTED](/blog/assets/images/uk-capital-compounders-greggs-next-halma.webp)
+
+**Maszynki do gotówki zatrzymują większość tego, co wypracują.** W 69 takich
+spółkach, które wypłaciły dywidendy, mediana wypłaty to **35% wolnych przepływów
+pieniężnych**. *(Potwierdzona).*
+
+**Wypłacanie więcej, niż firma wypracowuje, przy rosnącym długu to wyjątek.** Ze
+169 spółek, które wypłacały dywidendy w co najmniej trzech latach, **18 (11%)**
+przeznaczyło na dywidendy i skup akcji więcej, niż w tym okresie wypracowało,
+a ich dług netto wzrósł. *(Co dziesiąta brytyjska spółka dywidendowa pożycza na
+wypłaty: potwierdzona).* Podejrzenie pada przy tym zwykle na niewłaściwego
+winowajcę: tam, gdzie wypłaty przekraczają gotówkę, **w 18 z 21 spółek większą
+część stanowią dywidendy, a nie skup akcji.** *(Lukę tworzy skup akcji, a nie
+dywidendy: obalona).* W pojedynczym roku zdarza się to częściej: 32 z 213 spółek
+wypłacających dywidendę wypłaciły więcej, niż wyniosły ich wolne przepływy w tym
+roku (15%).
+
+![Karta z maszynopisem: 18 ze 169 spółek wypłaciło więcej, niż wypracowało, przy rosnącym długu netto, obok zdjęcie funtowych monet; dwie hipotezy: „One UK dividend payer in ten borrows to pay out” ze stemplem SUPPORTED i „Buybacks, not dividends, open the gap” ze stemplem REFUTED](/blog/assets/images/uk-dividends-beyond-free-cash-flow-18-of-169.webp)
+
+**Szybki wzrost, który przepala gotówkę, to nie faza inwestycji.** Osiem spółek
+zwiększało przychody o co najmniej 10% rocznie, a w całym okresie przepalało
+gotówkę. **Żadna z nich nie podniosła udziału capexu**, a pięć z ośmiu zwiększyło
+dług netto o połowę lub więcej. *(Napędzany inwestycjami: obalona. Finansowany
+długiem: potwierdzona).*
+
+**MSSF 16 ukrywa mniej, niż się sądzi.** Od 2019 roku większość czynszów to
+przepływy z działalności finansowej, poza zwykłym wzorem. Ze 191 spółek
+z dodatnimi wolnymi przepływami, które tagują płatności leasingowe, tylko **8 (4%)**
+schodzi poniżej zera po ich odjęciu. *(MSSF 16 ukrywa przepalanie gotówki:
+obalona).*
+
+**Ma znaczenie, gdzie wykazuje się odsetki.** MSR 7 pozwala pokazać zapłacone
+odsetki w przepływach operacyjnych albo finansowych. 102 z 385 spółek pokazują je
+w finansowych. W 50 z nich to co najmniej jedna dziesiąta wolnych przepływów,
+a **8 maszynek do gotówki spadłoby poniżej marży 10%**, gdyby pokazywały odsetki
+tak jak porównywalne spółki.
+
+**Branże o małym majątku zatrzymują większą część przychodów.** Mediana marży
+wolnych przepływów w technologii, ochronie zdrowia i dobrach podstawowych to
+**11,5%**, wobec **7,7%** w usługach komunalnych, energetyce, surowcach
+i telekomunikacji. *(Potwierdzona).*
+
+Największe wolne przepływy pieniężne w ostatnim roku: Shell (16,65 mld £), BP
+(8,55 mld £), AstraZeneca (6,58 mld £), Vodafone (6,03 mld £), Unilever
+(5,79 mld £).
+
+## Co spółki nazywają free cash flow
+
+Dziesięć z dwunastu drukowanych raportów podaje własne free cash flow. Dwie
+rzeczy zwracają uwagę.
+
+- **Zwykle jest bardziej rygorystyczne niż wzór.** W 8 z 10 przypadków własna
+  liczba spółki jest niższa niż przepływy operacyjne minus capex z tagów tego
+  samego raportu, bo brytyjskie spółki odejmują też odsetki, podatek, leasing lub
+  inwestycje. W BP i Rio Tinto jest wyższa. *(Własne free cash flow spółek jest
+  zwykle wyższe niż ze wzoru: obalona).*
+- **Występuje z przymiotnikiem.** Sześć z dziesięciu spółek doprecyzowuje nazwę:
+  *adjusted* i *modified* free cash flow w BP, *underlying* w Compass, *retail*
+  w Sainsbury's, *free cash flow from operations* w M&S, *adjusted* w Vodafone.
+  Sama nazwa mówi już, że to własna miara.
+
+„Free cash flow” dwóch spółek rzadko jest więc tą samą liczbą. Dlatego ten obszar
+roboczy liczy jeden wzór dla wszystkich, a własne liczby spółek trzyma obok, razem
+z ich definicjami.
+
+## Na ile wiarygodne są cyfrowe raporty?
+
+Tagi pochodzą od samych spółek, co ma dobre i złe strony.
+
+- **Cztery na pięć raportów rocznych** spółek spoza sektora finansowego taguje
+  przepływy operacyjne i capex standardowymi elementami IFRS (1219 z 1520).
+  W 57 kolejnych wolne przepływy da się odczytać tylko przez własny element spółki
+  dla capexu.
+- **W 7% raportów** (131 z 1823) otagowane liczby sobie przeczą: rachunek
+  przepływów się nie sumuje, jedna pozycja ma dwie wartości, sprawozdania się nie
+  zgadzają, płatność ma odwrócony znak albo raport zaindeksowany pod jednym rokiem
+  zawiera inny. Ten udział utrzymuje się na stałym poziomie, nie spada: 4%, 9%, 8%,
+  6%, 8% za lata 2021–2025.
+- **Tagowanie capexu własnym elementem to nawyk**, a nie choroba wieku
+  dziecięcego: 13% raportów w 2021 roku, od 16 do 17% w każdym roku od 2023.
+  Analiza oparta tylko na standardowych tagach pomija te inwestycje i zawyża wolne
+  przepływy. Diageo taguje capex jako
+  `PurchaseOfPropertyPlantAndEquipmentAndComputerSoftware`, a RELX, Unilever,
+  Diageo i Tesco oznaczają skup akcji własnymi elementami. Bez ich odczytania
+  sprawa o wypłatach pominęłaby większość skupu akcji w indeksie FTSE.
+
+## Czy wyszukiwarka znajdzie tę liczbę?
+
+Każda otagowana liczba to sprawdzona odpowiedź wydrukowana na znanej stronie,
+więc dwanaście drukowanych raportów to darmowy test wyszukiwania w dokumentach.
+Zadaliśmy wyszukiwarce obszaru roboczego 201 pytań ułożonych na podstawie tagów
+(`text-embedding-3-small`, 2890 stron):
+
+| Pytanie | Właściwy raport na pierwszym miejscu | Fragment ze strony, na której wydrukowano liczbę |
+| --- | ---: | ---: |
+| Zwykłymi słowami („BP's operating cash flow for 2025”) | 97–100% | 23% |
+| Słowami samego sprawozdania | 91–100% | 29% |
+| Sama liczba („which page shows 24,483?”), tylko według znaczenia | 10% | 1,6% |
+| Sama liczba, wyszukiwanie hybrydowe (znaczenie i słowa) | 24% | **48%** |
+
+Wyszukiwanie według znaczenia prawie zawsze znajduje właściwy raport (wystarcza
+nazwa spółki), ale woli notę, która liczbę *omawia*, od sprawozdania, które ją
+*podaje*. A embeddingi nie czytają cyfr: sama liczba trafiała na swoją stronę
+w 1,6% przypadków, dopóki wyszukiwanie hybrydowe nie zaczęło dopasowywać słów
+z fragmentów, razem z liczbami.
+
+## Czego się stąd nie dowiesz
+
+- **Wolne przepływy pieniężne to tutaj wzór z podręcznika.** Własna miara spółki
+  może do niej lepiej pasować.
+- **Banków, ubezpieczycieli, funduszy inwestycyjnych, spółek nieruchomościowych
+  i sprawozdań samej spółki dominującej nie oceniamy**. Rozpoznajemy je po tagach,
+  udziale nieruchomości inwestycyjnych albo branży odczytanej przez model.
+- **Branża to odczyt modelu**, a model może się mylić.
+- **Capex z własnego elementu spółki dopasowujemy po nazwie**, bo zakotwiczenia
+  wymaganego przez ESEF nie ma w xBRL-JSON.
+- **„Trzy lata” to trzy okresy sprawozdawcze w indeksie**, a brytyjskie raporty
+  sięgają w nim tylko do roku 2020/21.
+- **Grupa i jej spółka zależna, która sama składa raporty, mogą być obie
+  w zbiorze** (Rolls-Royce Holdings i Rolls-Royce plc, BT Group i British
+  Telecommunications). Mediany prawie się przez to nie zmieniają.
+- **Kwoty są w walucie spółki**, a obok nich funty po kursach EBC.
+
+A przede wszystkim: **wykrycie to pytanie, które warto zadać o spółkę, a nie wyrok
+na nią.**
+
+![Kartka z maszynopisem zatytułowana „What this does not tell you” z listą ograniczeń, na końcu zaznaczone na limonkowo „A finding is a question, not a verdict”](/blog/assets/images/free-cash-flow-limits-question-not-verdict.webp)
+
+## Otwórz samodzielnie
+
+Obszar roboczy udostępniamy na życzenie. Napisz na
+[contact@classifyre.com](mailto:contact@classifyre.com), a damy ci dostęp. Na
+początek:
+
+1. Otwórz sprawę **Cash machines** i kliknij hipotezę: jej dowody się podświetlą,
+   a notatka z datą powie, jak ją policzono.
+2. Otwórz encję **NEXT PLC** i przejdź po lineage do raportów.
+3. Otwórz detektor **Industry from the company's own words** (branża ze słów samej
+   spółki) i przeczytaj jedenaście opcji, spośród których wybiera model.
+
+## Źródła
+
+- XBRL International, [filings.xbrl.org](https://filings.xbrl.org/)
+  i [strona o projekcie](https://filings.xbrl.org/about.html), odczyt
+  z 21 października 2026 r.
+- Financial Reporting Council, [UK Structured Reporting Resources](https://www.frc.org.uk/documents/2622/UK_Structured_reporting_Resources.pdf)
+  (DTR 4.1.14).
+- Herbert Smith Freehills, [Delay to implementation of European Single
+  Electronic Format for annual reports](https://www.hsfkramer.com/notes/corporate/2020-11/delay-to-implementation-of-european-single-electronic-format-for-annual-reports),
+  listopad 2020 r. (FCA PS20/14).
+- ESMA, Wytyczne dotyczące alternatywnych pomiarów wyników (2015).
+- MSR 7 *Sprawozdanie z przepływów pieniężnych* i MSSF 16 *Leasing*.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/britains-free-cash-flow"
+  heading="Więcej akt spraw"
+  locale="pl"
+/>

@@ -1,0 +1,323 @@
+---
+slug: /britains-free-cash-flow
+title: "Le bénéfice se déclare, le cash se compte : le free cash flow de 385 entreprises britanniques"
+description: "Le free cash flow expliqué, puis mesuré sur toutes les entreprises cotées au Royaume-Uni qui ont un historique : 1 823 rapports annuels balisés de filings.xbrl.org, lus année par année. Qui transforme son bénéfice en cash, qui croît sans relâche, et ce que les entreprises entendent par free cash flow."
+date: 2026-10-21T00:00:00.000Z
+tags:
+  - free-cash-flow
+  - esef
+  - xbrl
+  - enquêtes
+  - glossaire
+image: /blog/assets/images/britains-free-cash-flow.jpg
+keywords:
+  - free cash flow définition
+  - free cash flow entreprises britanniques
+  - calcul free cash flow flux opérationnel moins capex
+  - cash conversion
+  - rapports annuels ESEF
+  - filings.xbrl.org
+  - états financiers balisés iXBRL
+  - couverture du dividende free cash flow
+  - modèle de décision classification sectorielle
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Le free cash flow expliqué, puis mesuré sur 1 823 rapports annuels balisés d’entreprises cotées au Royaume-Uni. Qui transforme son bénéfice en cash, et qu’en fait-il ?"
+  tags: ["free cash flow", "ESEF", "XBRL", "entreprises britanniques"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/britains-free-cash-flow.jpg"
+  eyebrow="Notes de terrain"
+  title="Le bénéfice se déclare, le cash se compte : le free cash flow de 385 entreprises britanniques"
+  description="Une entreprise transforme-t-elle son bénéfice en cash, et qu’en fait-elle ? Question posée à toutes les entreprises cotées au Royaume-Uni qui ont un historique, sur les chiffres qu’elles balisent dans leurs propres rapports annuels."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Le bénéfice se déclare, le cash se compte : le free cash flow de 385 entreprises britanniques"
+  description="Le free cash flow expliqué, puis mesuré sur 1 823 rapports annuels balisés d’entreprises cotées au Royaume-Uni, issus de filings.xbrl.org : qui transforme son bénéfice en cash, qui croît sans relâche, et ce que les entreprises entendent par free cash flow."
+  path="/fr/blog/cases/britains-free-cash-flow"
+  datePublished="2026-10-21T00:00:00.000Z"
+  dateModified="2026-10-21T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Notes de terrain"
+  about={[
+    "Free cash flow",
+    "Conversion du bénéfice en cash",
+    "Rapports annuels balisés ESEF",
+    "Entreprises cotées au Royaume-Uni",
+    "Dividendes et rachats d’actions",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Espace de travail « Britain’s Free Cash Flow »"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Le bénéfice se déclare, le cash se compte : le free cash flow de 385 entreprises britanniques"
+  path="/fr/blog/cases/britains-free-cash-flow/"
+  tags={["free-cash-flow", "esef", "xbrl", "enquêtes", "glossaire"]}
+  backHref="/fr/blog/cases"
+  backLabel="Tous les dossiers"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kyOa2w6Gxdw"
+  title="Le bénéfice se déclare, le cash se compte : le free cash flow de 385 entreprises britanniques"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Une entreprise peut afficher un bénéfice chaque année et se retrouver quand même à court d’argent.
+
+Le bénéfice, c’est ce que les comptes disent avoir été gagné. Il repose sur des jugements : à quel moment une vente compte, à quelle vitesse une machine s’use, ce que vaut encore une créance. Le cash, c’est ce qui est réellement arrivé, et il se compte. Les deux s’écartent sans cesse, et la plupart des questions intéressantes sur une entreprise se trouvent dans cet écart.
+
+Nous avons donc posé une question toute simple à chaque entreprise cotée au Royaume-Uni qui a un historique de rapports annuels numériques : **transforme-t-elle son bénéfice en cash, et que fait-elle de ce cash ?** Cet article explique la mesure, d’où viennent les chiffres, comment est construit l’espace de travail qui les lit, et ce que font réellement 385 entreprises.
+
+![Une feuille dactylographiée sur une table noire : bénéfice 90, trésorerie au début 50, à la fin 20 ; à côté, l’afficheur d’une caisse enregistreuse indiquant CASH NO SALE .00, une bande de machine à calculer tamponnée COUNTED, et la question « Does the business turn its profit into cash? And what does it do with it? »](/blog/assets/images/uk-free-cash-flow-profit-reported-cash-counted.webp)
+
+<Alert>
+  <AlertTitle>Ce qui est réel, ce qui ne l’est pas</AlertTitle>
+  <AlertDescription>
+    Tous les chiffres d’entreprises de cet article sont réels : lus dans les dépôts balisés des entreprises elles-mêmes et comptés dans l’espace de travail le 21 octobre 2026. La feuille de la première image (bénéfice 90, trésorerie tombée à 20) est un exemple inventé. Les images sont tirées d’un film réalisé avec cet article ; le tableau du dossier et les écrans de détecteurs qu’on y voit sont ceux du véritable espace de travail, le papier sur la table noire est le nôtre.
+  </AlertDescription>
+</Alert>
+
+## Ce qu’est le free cash flow
+
+La mesure qui répond à cette question est le **free cash flow**, ou flux de trésorerie disponible.
+
+- **Le flux de trésorerie opérationnel** est le cash que l’activité a rapporté, une fois payés les salaires, les fournisseurs et l’impôt. C’est une ligne de tout tableau des flux de trésorerie.
+- **Les dépenses d’investissement** (capex) sont ce que l’entreprise a payé pour des machines, des bâtiments et des logiciels : en termes IFRS, les acquisitions d’immobilisations corporelles et incorporelles.
+- **Le free cash flow** est ce qui reste : le flux de trésorerie opérationnel moins le capex.
+
+C’est le cash qui reste à une entreprise après avoir entretenu et développé son outil de production. Prêteurs, dividendes et rachats d’actions sont payés avec. Quand il est négatif année après année, l’argent vient d’ailleurs : des réserves, de nouvelles actions ou de nouvelles dettes.
+
+Une année réelle. NEXT plc, l’enseigne de distribution, pour l’exercice clos le 31 janvier 2026, d’après son propre dépôt balisé :
+
+| En millions de livres | |
+| --- | ---: |
+| Flux de trésorerie opérationnel | 1 233,6 |
+| − Acquisitions d’immobilisations corporelles | 135,4 |
+| − Acquisitions d’immobilisations incorporelles | 35,8 |
+| **= Free cash flow** | **1 062,4** |
+| Résultat de l’exercice | 898,0 |
+| Free cash flow rapporté au résultat | **118 %** |
+| Dividendes versés | 286,5 |
+| Rachats d’actions | 131,4 |
+
+Chaque livre de bénéfice est arrivée en cash, et même davantage : l’amortissement est une charge du compte de résultat, mais pas un paiement. Environ 420 millions de livres sont revenus aux actionnaires.
+
+![L’exercice de NEXT plc clos en janvier 2026 sur une feuille dactylographiée : flux de trésorerie opérationnel 1 233,6, dépenses d’investissement 171,2, free cash flow 1 062,4 surligné en vert citron, résultat 898,0, free cash flow ÷ résultat 118 % ; à côté, une caisse et des onglets pour les dividendes 286,5, les rachats d’actions 131,4 et environ 420 revenus aux actionnaires](/blog/assets/images/next-plc-free-cash-flow-worked-example.webp)
+
+Un point à garder en tête dès le départ : **le free cash flow n’est pas une ligne des comptes IFRS.** Les entreprises qui le publient le définissent elles-mêmes, comme un *indicateur alternatif de performance*. Cet espace de travail applique à toutes la formule simple ci-dessus, pour pouvoir les comparer, et traite à part ce que les entreprises appellent free cash flow (voir plus bas).
+
+## D’où viennent les chiffres
+
+Pour les exercices ouverts à partir du 1er janvier 2021, les émetteurs dont les titres sont admis sur un marché réglementé britannique publient leur rapport financier annuel au format électronique unique européen, ESEF (règle DTR 4.1.14 de la FCA). Le rapport est une page web (XHTML) dans laquelle chaque chiffre des états financiers principaux porte une balise de la taxonomie IFRS : le flux de trésorerie opérationnel est `ifrs-full:CashFlowsFromUsedInOperatingActivities` dans tous les rapports, quelle que soit la mise en page.
+
+![Une page de rapport annuel dessinée, avec trois chiffres entourés de vert citron et leur nom d’élément IFRS en dessous, à côté d’un tirage montrant d’anciennes archives et d’un tirage montrant une réserve de cartes perforées](/blog/assets/images/esef-tagged-annual-report-ifrs-elements.webp)
+
+**XBRL International**, l’organisation à but non lucratif à l’origine du standard XBRL, rassemble ces rapports sur [filings.xbrl.org](https://filings.xbrl.org/). Pour chaque dépôt, elle propose une visionneuse Inline XBRL, tous les chiffres balisés en xBRL-JSON, le paquet du rapport tel que déposé et les messages du validateur. Selon ses propres termes, il n’y a à l’heure actuelle « no restrictions on the ways that the data can be used » (aucune restriction sur l’utilisation des données), et « the repository is not complete » (le dépôt n’est pas complet). Les rapports arrivent des mécanismes nationaux de collecte, parfois bien après le dépôt d’origine.
+
+![L’index de filings.xbrl.org filtré sur le pays GB, dans un navigateur](/blog/assets/images/filings-xbrl-org-gb-filings-index.webp)
+
+C’est pour cela que nous le lisons :
+
+- **Les chiffres sont ceux de l’entreprise**, balisés par elle, pas devinés dans un PDF par un outil d’extraction.
+- **Les balises concordent** d’une entreprise à l’autre et d’une année à l’autre : on peut aligner les années sans table de correspondance par entreprise.
+- **Tout le monde peut les vérifier** sur la page même que nous avons lue, chiffre par chiffre.
+- **Il ne faut ni clé ni compte.** La JSON:API de `filings.xbrl.org/api/filings` liste 500 dépôts par requête.
+
+## Qui en fait partie
+
+Une entreprise est retenue si elle a **au moins trois périodes de reporting dans l’index** et **un dépôt soumis cette année** : un historique, et une présence actuelle. Tous ses dépôts sont alors lus, même anciens, jusqu’à 2020 pour certaines.
+
+Une surprise en chemin : **« GB » dans l’index veut dire déposé auprès du régulateur britannique, pas britannique.** La liste de la FCA comprend tous les émetteurs dont des titres sont cotés à Londres : des groupes kazakhs, russes, coréens, japonais, hongkongais et bermudiens, les groupes irlandais, et une enseigne britannique immatriculée au Luxembourg. Sur les 444 entreprises qui remplissaient la règle, **59 indiquent dans leurs propres dépôts un siège ou un pays d’immatriculation hors du Royaume-Uni** ; elles sont écartées. Un premier filtre, naïf, avait aussi éliminé une soixantaine d’entreprises britanniques, parce que les rapports convertis depuis un PDF écrivent le lieu « En gl an d & Wal es » ; les espaces sont désormais ignorés à la lecture du lieu.
+
+Il reste **385 entreprises britanniques et 1 823 dépôts**, pour des périodes closes de 2020 à 2026, et **12 rapports annuels imprimés** (2 890 pages) des plus grands groupes britanniques non financiers, lus page par page.
+
+![Une fiche avec la règle (trois périodes de reporting ou plus, un dépôt cette année), une pile de classeurs et un tirage de Tower Bridge dans le brouillard, légendé 385 British companies ; à côté, 385 entreprises britanniques, 1 823 dépôts, 12 rapports annuels imprimés](/blog/assets/images/uk-cash-flow-selection-385-british-companies.webp)
+
+## L’espace de travail : trois sources et leur lineage
+
+Dans Classifyre, tout cela tient dans un seul espace de travail avec trois sources, chacune un petit notebook Python :
+
+| Source | Un enregistrement par | Ce qu’elle lit |
+| --- | --- | --- |
+| **UK ESEF filings** | dépôt | l’index, du plus récent au plus ancien ; le xBRL-JSON de chaque dépôt (tableau des flux de trésorerie, compte de résultat, bilan, exercice en cours et exercice comparatif) et ses messages de validation |
+| **UK company profiles** | entreprise, plus une référence par exercice | calculé à partir des dépôts : les années d’une entreprise côte à côte, converties en livres aux taux croisés de la BCE ; une référence contient les médianes de toutes les entreprises pour une année |
+| **UK annual reports** | rapport imprimé | les douze plus grands groupes britanniques non financiers par chiffre d’affaires, découpés en pages pour qu’une détection puisse en désigner une |
+
+La première source consulte l’index selon une planification : le prochain rapport d’une entreprise s’ajoute donc tout seul, et une entreprise qui dépose son premier rapport de la nouvelle année rejoint l’espace de travail.
+
+Les connecteurs **déclarent aussi le lineage** : un profil nomme les dépôts à partir desquels il a été calculé, une référence nomme les profils derrière ses médianes, un dépôt nomme le rapport imprimé dont il est tiré. Ouvrez le profil de NEXT : ses cinq dépôts annuels et toutes les références auxquelles il contribue sont à un clic.
+
+![Le graphe de lineage du profil de NEXT plc : ses dépôts annuels en amont, et les références annuelles qu’il alimente, dans la page de l’objet dans Classifyre](/blog/assets/images/classifyre-lineage-company-profile-filings-benchmarks.webp)
+
+## Le vocabulaire : glossaire et entités
+
+Les enregistrements contiennent des chiffres. Une question a besoin de mots, et les mots se trouvent dans le glossaire : **84 concepts en six groupes** (free cash flow, chiffres IFRS, qualité des données, secteurs, tendances sur plusieurs années, types d’enregistrement), chacun défini en une phrase. Une *cash machine*, par exemple, c’est « un free cash flow positif deux années de suite, d’au moins 10 % du chiffre d’affaires et d’au moins 80 % du bénéfice : le bénéfice arrive en cash ».
+
+Chaque type de détection qu’un détecteur peut produire est **rattaché** à l’un de ces concepts. Le détecteur dit `cash_machine` ; le glossaire sait ce que cela veut dire, et que ce concept est classé sous *free cash flow solide*. C’est ce rattachement qui permet de poser une question permanente avec des mots plutôt qu’avec des clés de détecteurs.
+
+![Le concept Cash machine du glossaire dans Classifyre : 81 objets, 81 détections, son rattachement à la sortie cash_machine du détecteur](/blog/assets/images/classifyre-glossary-cash-machine-binding.webp)
+
+Les entreprises figurent dans le même glossaire, comme **entités** : 385 en tout, déclarées par la source des profils. Un petit détecteur de motifs trouve le Legal Entity Identifier (LEI) de chaque entreprise dans chaque enregistrement ; ses dépôts, son profil et son rapport imprimé se retrouvent ainsi sur une seule page d’entité.
+
+## Les lecteurs : des règles, un modèle de décision, un modèle de langage
+
+Dix détecteurs lisent les enregistrements. **La plupart sont de simples règles Python** que tout le monde peut lire : le tableau des flux de trésorerie tombe-t-il juste, quel est le free cash flow, que montrent ensemble trois à six années, où se situe une entreprise dans son secteur. Pour soustraire deux nombres, pas besoin de modèle.
+
+Pour deux questions, si, et l’espace de travail n’en utilise un que là.
+
+### Un modèle de décision pour le secteur
+
+Une marge de free cash flow ne dit pas grand-chose sans points de comparaison : on ne juge pas un éditeur de logiciels et une compagnie des eaux sur le même chiffre. **Aucune balise ESEF ne dit à quel secteur appartient une entreprise.** Ce que toutes donnent en revanche, dans leur dépôt, c’est une description de leurs activités principales, dans leurs propres mots.
+
+Un **modèle de décision** lit donc ce texte et choisit un secteur parmi onze ; il indique aussi si l’entreprise est un établissement financier. Un modèle de décision n’est pas un chatbot : il reçoit la question et les options, chacune avec une description, et renvoie une probabilité pour chaque option, sans texte. Ici, c’est Decider de Perplexity (`pplx-decider-v1.2`), via OpenRouter. (Nous avons expliqué séparément [ce que sont les modèles de décision](/fr/blog/articles/decision-models-system-one-explained/).)
+
+Pour Rio Tinto, dont le dépôt décrit l’activité par « finding, mining, and processing mineral resources » (trouver, extraire et traiter des ressources minérales), la réponse a été *materials* à 99,6 %. Une règle Python situe ensuite la marge de free cash flow de chaque entreprise dans son secteur : quart supérieur, quart inférieur, ou capex très au-dessus de celui du secteur.
+
+![Sur une table : un tirage d’un centre de tri postal avec ses casiers, la description que Rio Tinto donne de son activité avec les mots finding, mining et processing mineral resources surlignés, et la probabilité donnée par le modèle de décision à chacun des onze secteurs, materials 99,6](/blog/assets/images/decision-model-industry-probabilities-rio-tinto.webp)
+
+### Un modèle de langage pour ce que les entreprises appellent free cash flow
+
+Ce qu’une entreprise entend par free cash flow se trouve dans le **texte** de son rapport, pas dans ses balises, et les rapports imprimés comptent jusqu’à 396 pages (celui de BP). Un **modèle de langage**, GLM 5.3 Flash, ne lit que les pages où le terme apparaît : un motif défini sur le détecteur (`content_pattern`) les sélectionne, en dix-huit langues. Cela a représenté environ **une page sur vingt** (142 sur 2 890).
+
+Sur chaque page, il note le chiffre, la page, les mots employés et la définition, et indique si les loyers, les intérêts et les acquisitions sont déduits. Unilever, page 46 : « cash flow from operating activities, less income taxes paid, net capital expenditure and net interest payments » (le flux opérationnel moins l’impôt payé, l’investissement net et les intérêts nets versés). Une règle Python compare ensuite le chiffre annoncé au flux opérationnel moins capex tiré des balises du même rapport.
+
+![Un épais rapport à côté d’une grille de cent vingt petites pages, dont six entourées de vert citron et les autres estompées, une loupe posée dessus, et des étiquettes indiquant GLM 5.3 Flash et « only pages that use the term, about 1 in 20 »](/blog/assets/images/llm-reads-free-cash-flow-pages-one-in-twenty.webp)
+
+## Des questions qui restent posées
+
+Les détections sont des réponses. Une enquête a besoin de **questions qui restent posées** : l’espace de travail en garde trente sous forme de *veilles*, chacune formulée avec des concepts du glossaire. *Quelles entreprises sont des cash machines ? Qui domine son secteur en free cash flow ? Quel tableau des flux de trésorerie ne tombe pas juste ?*
+
+**Huit dossiers** s’appuient dessus, un par question, chacun dans sa rubrique :
+
+| Dossier | Question |
+| --- | --- |
+| Cash machines | Qui transforme son bénéfice en cash, année après année ? |
+| Compounders | Qui a fait croître capital et cash chaque année ? |
+| Paying out what they did not earn | Qui a redistribué plus qu’il n’a généré, et emprunté la différence ? |
+| Growth that costs cash | Quelle croissance dévore du cash ; qui est dans un cycle d’investissement ? |
+| Profit without cash | Quels bénéfices n’arrivent jamais sous forme d’argent ? |
+| Numbers that don’t add up | Les rapports annuels numériques britanniques sont-ils fiables ? |
+| What companies call free cash flow | De combien le chiffre d’une entreprise s’écarte-t-il de la formule ? |
+| Can search find the number? | Les rapports balisés peuvent-ils servir de référence pour évaluer la recherche ? |
+
+Un dossier **intègre les nouvelles réponses** à mesure que les scans les apportent, et laisse partir une entreprise quand son rapport suivant ne justifie plus la détection. Chaque dossier énonce aussi deux ou trois **hypothèses**, des affirmations qui sonnent juste, écrites avant d’être testées. L’espace de travail vérifie chacune sur les données, consigne le décompte dans une note datée jointe à l’hypothèse, relie quelques détections pour et contre, et lui donne un statut. Sur 23 hypothèses, 12 se sont révélées étayées, **9 réfutées** et 2 non concluantes. Les réfutées sont les plus intéressantes.
+
+![Le tableau du dossier Cash machines dans Classifyre : l’hypothèse « Cash machines keep most of their cash » tamponnée SUPPORTED, des liens vers les détections cash_machine de six entreprises, et sa note datée : 69 cash machines ont versé des dividendes ; la médiane a distribué 35 % de son free cash flow](/blog/assets/images/classifyre-case-board-cash-machines-hypothesis.webp)
+
+## Ce que 385 entreprises ont fait de leur cash
+
+Tous les chiffres sont les décomptes des hypothèses au 21 octobre 2026, pour les entreprises non financières.
+
+**La moitié est régulière.** Sur 231 entreprises avec au moins quatre années, **117 (51 %) n’ont jamais eu une année de free cash flow négatif**. *(La plupart des entreprises britanniques génèrent du cash chaque année : étayée.)*
+
+**Le bénéfice croît durablement plus souvent que le cash, mais de peu.** Sur 232 entreprises avec au moins trois années, 61 ont augmenté leur bénéfice d’au moins 10 % par an ; **44 ont augmenté leur free cash flow au même rythme, toutes les années étant positives.** Le cliché dit « bien plus souvent ». *(Réfutée.)*
+
+**Les vrais compounders sont rares, et ils se financent eux-mêmes.** Douze entreprises ont augmenté leurs capitaux propres d’au moins 10 % chaque année, **dont Greggs, NEXT et Halma ; onze des douze l’ont fait sans emprunter** ni distribuer plus qu’elles ne généraient. *(Les compounders croissent avec leur propre cash, pas avec de la dette : étayée.)*
+
+![Une fiche dactylographiée : capitaux propres en hausse d’au moins 10 % chaque année, 12 entreprises, 11 autofinancées, dont Greggs, NEXT et Halma, à côté d’un tirage montrant un bureau de dessinateurs ; l’hypothèse « Compounders grow on their own cash, not on debt » tamponnée SUPPORTED](/blog/assets/images/uk-capital-compounders-greggs-next-halma.webp)
+
+**Les cash machines gardent l’essentiel de ce qu’elles gagnent.** Sur 69 cash machines qui ont versé des dividendes, la médiane a distribué **35 % de son free cash flow**. *(Étayée.)*
+
+**Distribuer plus que ce que l’activité génère, pendant que la dette augmente, est l’exception.** Sur 169 entreprises qui ont versé des dividendes pendant au moins trois ans, **18 (11 %)** ont distribué en dividendes et en rachats d’actions plus qu’elles n’ont généré sur la période, tandis que leur dette nette augmentait. *(Au Royaume-Uni, une entreprise sur dix qui verse un dividende emprunte pour le faire : étayée.)* Et le suspect habituel n’est pas le bon : quand les distributions dépassent le cash, **ce sont les dividendes, pas les rachats d’actions, qui pèsent le plus dans 18 cas sur 21.** *(Ce sont les rachats, pas les dividendes, qui creusent l’écart : réfutée.)* Sur une seule année, c’est plus fréquent : 32 des 213 entreprises versant un dividende ont payé plus que le free cash flow de l’année (15 %).
+
+![Une fiche dactylographiée : 18 sur 169 ont distribué plus qu’elles n’ont généré pendant que leur dette nette augmentait, à côté d’un tirage montrant des pièces d’une livre ; deux hypothèses, « One UK dividend payer in ten borrows to pay out » tamponnée SUPPORTED et « Buybacks, not dividends, open the gap » tamponnée REFUTED](/blog/assets/images/uk-dividends-beyond-free-cash-flow-18-of-169.webp)
+
+**Une croissance rapide qui brûle du cash n’est pas une phase d’investissement.** Huit entreprises ont augmenté leur chiffre d’affaires d’au moins 10 % par an tout en brûlant du cash sur la période ; **aucune n’avait accru la part de son capex**, et cinq des huit ont augmenté leur dette nette de moitié ou plus. *(Tirée par l’investissement : réfutée. Payée par la dette : étayée.)*
+
+**IFRS 16 cache moins de choses qu’on ne le croit.** Depuis 2019, la plupart des loyers relèvent des flux de financement, hors de la formule habituelle. Sur 191 entreprises au free cash flow positif qui balisent leurs paiements de loyers, **8 seulement (4 %)** passent en négatif une fois ces paiements déduits. *(IFRS 16 masque une consommation de cash : réfutée.)*
+
+**L’endroit où figurent les intérêts compte.** IAS 7 permet de présenter les intérêts versés dans les flux opérationnels ou dans les flux de financement. 102 entreprises sur 385 les placent dans le financement ; pour 50 d’entre elles, ils pèsent au moins un dixième du free cash flow, et **8 cash machines passeraient sous la marge de 10 %** si elles les présentaient comme leurs pairs.
+
+**Les secteurs peu capitalistiques gardent une plus grande part de leur chiffre d’affaires.** La marge médiane de free cash flow des entreprises de la technologie, de la santé et de la consommation courante est de **11,5 %**, contre **7,7 %** pour les services aux collectivités, l’énergie, les matériaux et les télécoms. *(Étayée.)*
+
+Les free cash flows les plus élevés du dernier exercice : Shell (16,65 Md£), BP (8,55 Md£), AstraZeneca (6,58 Md£), Vodafone (6,03 Md£), Unilever (5,79 Md£).
+
+## Ce que les entreprises appellent free cash flow
+
+Dix des douze rapports imprimés annoncent un free cash flow maison. Deux choses frappent.
+
+- **Il est en général plus strict que la formule.** Dans 8 cas sur 10, le chiffre de l’entreprise est inférieur au flux opérationnel moins capex calculé sur les balises du même rapport : les entreprises britanniques déduisent aussi les intérêts, l’impôt, les loyers ou des investissements. Pour BP et Rio Tinto, il est supérieur. *(Le free cash flow publié par les entreprises est généralement supérieur à la formule : réfutée.)*
+- **Il vient avec un adjectif.** Six des dix précisent le nom : le free cash flow *adjusted* et *modified* de BP, *underlying* de Compass, *retail* de Sainsbury’s, *free cash flow from operations* de M&S, *adjusted* de Vodafone. Le nom vous dit déjà que c’est leur propre mesure.
+
+Les « free cash flows » de deux entreprises sont donc rarement le même nombre. C’est la raison pour laquelle cet espace de travail calcule une seule formule pour toutes et garde à côté les chiffres des entreprises, avec leurs définitions.
+
+## Les rapports numériques sont-ils fiables ?
+
+Les balises sont celles de l’entreprise, avec les avantages et les inconvénients que cela suppose.
+
+- **Quatre rapports annuels sur cinq** d’entreprises non financières balisent le flux opérationnel et le capex avec des éléments IFRS standard (1 219 sur 1 520) ; pour 57 autres, le free cash flow ne peut se lire qu’à travers l’élément capex propre à l’entreprise.
+- **7 % des dépôts** (131 sur 1 823) contiennent des chiffres balisés qui se contredisent : un tableau des flux de trésorerie qui ne tombe pas juste, un chiffre avec deux valeurs, des états qui divergent, un paiement au signe inversé, un dépôt indexé pour une année qui en contient une autre. La part est stable, elle ne baisse pas : 4 %, 9 %, 8 %, 6 % et 8 % de 2021 à 2025.
+- **Baliser le capex avec un élément maison est une habitude**, pas une maladie de jeunesse : 13 % des dépôts en 2021, de 16 à 17 % chaque année depuis 2023. Un filtre qui ne lit que les balises standard passe à côté de cet investissement et surestime le free cash flow. Diageo balise son capex avec `PurchaseOfPropertyPlantAndEquipmentAndComputerSoftware` ; RELX, Unilever, Diageo et Tesco balisent leurs rachats d’actions avec leurs propres éléments. Sans les lire, le dossier sur les distributions manquerait la plupart des rachats du FTSE.
+
+## La recherche peut-elle trouver le chiffre ?
+
+Chaque chiffre balisé est une réponse vérifiée, imprimée sur une page connue : les douze rapports imprimés forment donc un test tout prêt pour la recherche documentaire. Nous avons posé à la recherche de l’espace de travail 201 questions écrites à partir des balises (`text-embedding-3-small`, 2 890 pages) :
+
+| Question | Bon rapport en premier | Passage de la page où figure le chiffre |
+| --- | ---: | ---: |
+| En langage courant (« le flux de trésorerie opérationnel de BP en 2025 ») | 97 à 100 % | 23 % |
+| Avec les mots du tableau lui-même | 91 à 100 % | 29 % |
+| Le chiffre seul (« quelle page affiche 24 483 ? »), par le sens uniquement | 10 % | 1,6 % |
+| Le chiffre seul, recherche hybride (sens et mots) | 24 % | **48 %** |
+
+La recherche par le sens trouve presque toujours le bon rapport (le nom de l’entreprise fait le travail), mais elle préfère la note qui *commente* un chiffre à l’état qui *l’imprime*. Et les embeddings ne lisent pas les chiffres : un nombre seul retrouvait sa page dans 1,6 % des cas, jusqu’à ce que la recherche hybride apprenne à comparer les mots des passages, nombres compris.
+
+## Ce que cela ne vous dit pas
+
+- **Le free cash flow est ici la formule des manuels.** La mesure propre à une entreprise peut mieux lui convenir.
+- **Banques, assureurs, sociétés d’investissement cotées, foncières et comptes de la seule société mère ne sont pas jugés**, d’après leurs balises, la part de leurs immeubles de placement ou le secteur lu par le modèle.
+- **Le secteur est une lecture faite par un modèle**, et un modèle peut se tromper.
+- **Le capex d’un élément propre à l’entreprise est reconnu à son nom** ; l’ancrage exigé par l’ESEF ne figure pas dans le xBRL-JSON.
+- **« Trois années » veut dire trois périodes de reporting dans l’index**, où les dépôts britanniques ne remontent qu’à 2020/21.
+- **Un groupe et sa filiale déposante peuvent figurer tous les deux** (Rolls-Royce Holdings et Rolls-Royce plc, BT Group et British Telecommunications). Les médianes bougent à peine.
+- **Les montants sont dans la devise de l’entreprise**, avec à côté leur valeur en livres aux taux de la BCE.
+
+Et surtout : **une détection est une question à poser sur une entreprise, pas un verdict.**
+
+![Une feuille dactylographiée intitulée « What this does not tell you », qui énumère les limites et se termine par « A finding is a question, not a verdict », surligné en vert citron](/blog/assets/images/free-cash-flow-limits-question-not-verdict.webp)
+
+## Ouvrez-le vous-même
+
+L’espace de travail est accessible sur demande : écrivez à [contact@classifyre.com](mailto:contact@classifyre.com) et nous vous donnerons accès. Une fois à l’intérieur :
+
+1. Ouvrez le dossier **Cash machines** et cliquez sur une hypothèse : ses preuves s’allument, et sa note datée explique comment le décompte a été fait.
+2. Ouvrez **NEXT PLC** dans les entités et suivez son lineage jusqu’aux dépôts.
+3. Ouvrez le détecteur **Industry from the company’s own words** et lisez les onze options entre lesquelles le modèle choisit.
+
+## Sources
+
+- XBRL International, [filings.xbrl.org](https://filings.xbrl.org/) et [sa page de présentation](https://filings.xbrl.org/about.html), consultés le 21 octobre 2026.
+- Financial Reporting Council, [UK Structured Reporting Resources](https://www.frc.org.uk/documents/2622/UK_Structured_reporting_Resources.pdf) (DTR 4.1.14).
+- Herbert Smith Freehills, [Delay to implementation of European Single Electronic Format for annual reports](https://www.hsfkramer.com/notes/corporate/2020-11/delay-to-implementation-of-european-single-electronic-format-for-annual-reports), novembre 2020 (FCA PS20/14).
+- ESMA, orientations sur les indicateurs alternatifs de performance (2015).
+- IAS 7 *État des flux de trésorerie* et IFRS 16 *Contrats de location*.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/britains-free-cash-flow"
+  heading="Autres dossiers"
+  locale="fr"
+/>

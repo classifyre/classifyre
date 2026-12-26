@@ -1,0 +1,301 @@
+---
+slug: /tables-made-of-files-lakehouse
+title: "Tabele z plików: czym jest lakehouse i kiedy go potrzebujesz"
+description: Czym jest data lakehouse, prostymi słowami. Formaty plików, formaty tabel takie jak Iceberg i Delta, katalogi i silniki, kiedy warto z niego korzystać i dlaczego DELETE to jeszcze nie usunięcie danych.
+date: 2026-11-03T00:00:00.000Z
+tags:
+  - lakehouse
+  - iceberg
+  - delta-lake
+  - inżynieria-danych
+  - prywatność
+  - jak-to-działa
+image: /blog/assets/images/tables-made-of-files-lakehouse-thumbnail.jpg
+keywords:
+  - co to jest data lakehouse
+  - lakehouse a hurtownia danych
+  - lakehouse a data lake
+  - format tabeli a format pliku
+  - apache iceberg co to jest
+  - delta lake vs iceberg vs hudi
+  - parquet vs orc vs avro
+  - iceberg rest catalog
+  - ducklake
+  - format lance
+  - lakehouse rodo usuwanie danych
+  - data lakehouse wyjaśnienie
+  - apache hudi
+  - apache paimon
+  - copy-on-write vs merge-on-read
+  - problem małych plików
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Format pliku, format tabeli, katalog, silnik. Co robi każda z tych części, po co powstała, kiedy w ogóle potrzebujesz lakehouse’u i dlaczego DELETE to jeszcze nie usunięcie danych."
+  twitterDescription: "Dlaczego nie sam Postgres albo samo S3, czym są Iceberg i Parquet, kiedy sięgnąć po lakehouse i ile to kosztuje."
+  tags: ["lakehouse", "iceberg", "delta lake", "inżynieria danych", "parquet"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  eyebrow="Jak to działa"
+  title="Tabele z plików: czym jest lakehouse i kiedy go potrzebujesz"
+  description="Format pliku, format tabeli, katalog i silnik: co robi każda z tych części, po co istnieje, kiedy w ogóle warto i ile to kosztuje."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Tabele z plików: czym jest lakehouse i kiedy go potrzebujesz"
+  description="Lakehouse wyjaśniony prostymi słowami. Dlaczego nie sama baza danych albo sam bucket, co robią formaty plików, formaty tabel, katalogi i silniki, skąd wzięły się Iceberg, Delta, Hudi, Paimon, DuckLake i Lance, kiedy sięgnąć po lakehouse i ile to kosztuje."
+  path="/pl/blog/articles/tables-made-of-files-lakehouse"
+  datePublished="2026-11-03T00:00:00.000Z"
+  dateModified="2026-11-03T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  image="/blog/assets/images/tables-made-of-files-lakehouse.jpg"
+  video={{
+    name: "Jak działa lakehouse: formaty plików, formaty tabel, katalogi i silniki",
+    description:
+      "Klientka prosi sklep o usunięcie swoich danych. Tabela mówi, że już jej nie ma, a w buckecie nadal leży jej wiersz. Ta różnica to właśnie lakehouse: formaty plików, formaty tabel, katalogi i silniki, część po części, i kiedy w ogóle go potrzebujesz.",
+    youtubeId: "uTsg2ERe2ms",
+    uploadDate: "2026-11-03T12:18:26-08:00",
+    duration: "PT8M12S",
+  }}
+  about={[
+    "Data lakehouse",
+    "Otwarte formaty tabel",
+    "Apache Iceberg",
+    "Delta Lake",
+    "Apache Parquet",
+    "Katalogi danych",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Tabele z plików: czym jest lakehouse i kiedy go potrzebujesz"
+  path="/pl/blog/articles/tables-made-of-files-lakehouse/"
+  tags={["lakehouse", "iceberg", "delta-lake", "jak-to-działa"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/uTsg2ERe2ms"
+  title="Jak działa lakehouse: formaty plików, formaty tabel, katalogi i silniki"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Klientka pisze do małego sklepu internetowego: proszę usunąć moje dane. Ktoś usuwa jej wiersz i pyta tabelę klientów. Odpowiedź: jedenaścioro klientów. Już jej nie ma.
+
+A teraz otwórz bucket, w którym leży ta tabela, i przeczytaj jej pliki z danymi. Trzy pliki, dwadzieścia jeden wierszy. W jednym z nich klientka nadal jest, a dziewięcioro innych klientów występuje tam podwójnie.
+
+Nikt nie popełnił błędu i obie odpowiedzi są prawdziwe. Jedna dotyczy plików, druga tabeli. To, co je dzieli, to właśnie lakehouse.
+
+![Prośba o usunięcie danych, polecenie DELETE i tabela klientów z pieczątką „11 wierszy”; obok trzy pliki Parquet z bucketu, 21 wierszy, a w jednym z nich nadal usunięta klientka](/blog/assets/images/lakehouse-files-and-table.webp)
+
+<Alert>
+  <AlertTitle>Co jest wymyślone, a co prawdziwe</AlertTitle>
+  <AlertDescription>
+    Sklep, jego klienci i ich adresy są wymyślone. Pliki, tabele Iceberg i Delta oraz skan są prawdziwe: zapisane w buckecie zgodnym z S3 w lokalnym laboratorium testowym i odczytane 3 listopada 2026. Schematy są nasze, z filmu powyżej. Jeśli schemat jest ilustracją, a nie pomiarem, jest to przy nim napisane.
+  </AlertDescription>
+</Alert>
+
+## Dlaczego nie po prostu Postgres?
+
+Do aplikacji: jak najbardziej. Baza danych trzyma dane i silnik, który je czyta, w jednym pudełku i świetnie radzi sobie z jednym klientem, jednym zamówieniem, jednym wierszem naraz.
+
+Analityka pyta odwrotnie: o jedną kolumnę, ale z miliarda wierszy. Baza wierszowa trzyma na dysku wartości każdego wiersza razem, więc żeby zsumować jedną kolumnę, czyta wszystkie wiersze w całości. Gdy dane przestają mieścić się w pudełku, kupujesz większe. A pliki bazy czyta tylko ona sama, więc każde inne narzędzie, czyli notebook, BI czy trening modelu, musi przejść przez nią albo dostać kopię.
+
+![Baza danych jako jedno pudełko z danymi i silnikiem; tabela zamówień zapisana wiersz po wierszu, a żeby zsumować jedną kolumnę, trzeba przeczytać każdy wiersz](/blog/assets/images/lakehouse-why-not-postgres.webp)
+
+## Dlaczego nie po prostu bucket?
+
+Połóżmy więc dane w magazynie obiektowym. Bucket jest tani, nigdy się nie zapełnia i każde narzędzie potrafi przeczytać w nim plik. To jest data lake.
+
+Tyle że bucket zna tylko pliki. Zapytaj go o tabelę klientów, a nie powie ci, które to pliki. Dwa zadania zapisują jednocześnie i jedno nadpisuje drugie. Ktoś czyta w trakcie zapisu i widzi połowę. Chcesz usunąć jednego klienta albo zmienić nazwę kolumny? Ręcznie przepisujesz pliki. Zespoły miały nazwę na to, czym się to kończy: data swamp, czyli bagno danych.
+
+![Bucket z luźnymi plikami i cztery problemy: dwa jednoczesne zapisy, odczyt w trakcie zapisu, usunięcie jednego klienta, zmiana nazwy kolumny](/blog/assets/images/lakehouse-why-not-a-bucket.webp)
+
+Zwykle ratowano się drugą kopią, ładowaną co noc do hurtowni na potrzeby SQL. Efekt: dwie kopie do opłacenia, dashboard spóźniony o dzień, format, który czyta tylko hurtownia, i uczenie maszynowe, które nadal czerpie z data lake. Ta sama liczba pochodziła więc z dwóch miejsc, a one nie zawsze się zgadzały.
+
+## Czym jest data lakehouse?
+
+Data lakehouse trzyma jedną kopię danych: otwarte pliki w tanim magazynie. Do tego dokłada odrobinę księgowości, dzięki której folder z plikami zachowuje się jak tabela w bazie danych. Nazwa pochodzi z artykułu naukowego z 2021 roku, same części są starsze. Są cztery, a pod nimi magazyn:
+
+| Część | Co robi | Przykłady |
+|---|---|---|
+| **Format pliku** | Układa bajty wewnątrz jednego pliku | Parquet, ORC, Avro, Lance, CSV, JSON |
+| **Format tabeli** | Mówi, które pliki tworzą teraz tabelę | Iceberg, Delta Lake, Hudi, Paimon, DuckLake, Lance |
+| **Katalog** | Mówi, gdzie jest tabela o danej nazwie i kto może z niej korzystać | Hive Metastore, Polaris, Unity Catalog, Glue, Nessie, Gravitino |
+| **Silnik** | Czyta i liczy | Spark, Trino, Flink, DuckDB, hurtownie chmurowe |
+
+![Cztery części jako paski papieru ułożone na magazynie: silnik, katalog, format tabeli, format pliku](/blog/assets/images/lakehouse-four-parts.webp)
+
+## Formaty plików: jak ułożone są bajty
+
+**CSV i JSON** to tekst, wiersz po wierszu: wygodny dla ludzi, duży i wolny dla maszyn. Każda wartość jest napisem, dopóki coś jej nie zinterpretuje.
+
+**Parquet** (2013) trzyma każdą kolumnę osobno i skompresowaną, a dla każdego bloku wierszy zapisuje najmniejszą i największą wartość. Zapytanie o sumę z października czyta jedną kolumnę i pomija każdy blok, którego daty nie są z października. Dlatego zapytanie do dużej tabeli Parquet może przeczytać tylko jej niewielką część.
+
+![Parquet jako kolumny podzielone na bloki, każdy z najmniejszą i największą wartością; zapytanie o październik podświetla jeden blok jednej kolumny](/blog/assets/images/lakehouse-parquet-blocks.webp)
+
+**ORC** robi to samo, tylko pochodzi ze świata Hive. **Avro** trzyma całe wiersze razem z ich schematem, co pasuje do komunikatów i strumieni (Iceberg zapisuje w Avro własne listy plików). **Lance** też jest kolumnowy, ale szybko pobiera pojedyncze wiersze i wektory, a tego właśnie potrzebuje uczenie maszynowe.
+
+| Format pliku | Układ | W czym jest dobry |
+|---|---|---|
+| CSV, JSON | Tekst, wiersz po wierszu | Wymiana z ludźmi i innymi systemami |
+| Parquet | Kolumny, kompresja, min/max dla każdego bloku | Analityka: mało kolumn, dużo wierszy |
+| ORC | Kolumny, kompresja, indeksy | To samo w świecie Hive |
+| Avro | Wiersze, schemat w pliku | Komunikaty, strumienie, metadane |
+| Lance | Kolumny, szybki dostęp swobodny | Embeddingi, dane treningowe, wyszukiwanie |
+
+Plik Parquet to jednak nadal tylko plik. Dziesięć tysięcy takich plików to jeszcze nie tabela.
+
+## Formaty tabel: rejestr
+
+Tym zajmuje się format tabeli. To rejestr, prowadzony obok plików, który mówi, które z nich tworzą teraz tabelę.
+
+Niczego nie zmienia się w miejscu. Zapis dodaje nowe pliki, a potem nową wersję rejestru. Kto czyta, idzie za rejestrem, więc widzi tabelę sprzed zapisu albo po nim, nigdy połowę. Stare wersje zostają, więc możesz odczytać tabelę taką, jaka była we wtorek. Zmiana nazwy kolumny to jeden wpis w rejestrze, a nie przepisywanie plików. Usunięcie wiersza albo przepisuje jeden plik, w którym ten wiersz leży (*copy-on-write*), albo zostawia krótką notatkę, że tego wiersza już nie ma (*merge-on-read*: delete files, deletion vectors).
+
+![Pięć wersji rejestru tabeli klientów: utworzenie, dodanie pliku A, zmiana nazwy email na contact_email, dodanie pliku B, usunięcie klientki nr 4 przez odrzucenie pliku A i dodanie pliku C](/blog/assets/images/lakehouse-ledger.webp)
+
+### Nasza tabela, odczytana dwa razy
+
+Oto tabela klientów sklepu w swoim buckecie: trzy pliki z danymi, pięć wersji rejestru (`metadata.json`) i listy Avro, które je łączą.
+
+```text
+s3://lake/shop/customers/
+  data/
+    00000-0-4871a10d-….parquet    10 wierszy, kolumna "email"
+    00000-0-93e15aee-….parquet     2 wiersze, kolumna "contact_email"
+    00000-0-2a35b1a0-….parquet     9 wierszy, bez klientki nr 4
+  metadata/
+    00000-….metadata.json … 00004-….metadata.json
+    snap-….avro (3)   ….avro manifests (4)
+```
+
+Odczytaj folder z danymi jako zwykłe pliki Parquet, a dostaniesz **21 wierszy**, dwie nazwy jednej kolumny i klientkę, która prosiła, żeby o niej zapomnieć. Odczytaj go jako tabelę, a dostaniesz **11 wierszy**, jedną kolumnę o nazwie `contact_email` i ani śladu po niej. Pliki się nie zmieniły. To rejestr wskazuje już plik, w którym jej nie ma.
+
+![Dwie kartki obok siebie: odczytane jako zwykłe pliki 21 wierszy, email i contact_email, klientka nr 4 obecna; odczytane jako tabela 11 wierszy, contact_email, ani śladu po klientce nr 4](/blog/assets/images/lakehouse-read-twice.webp)
+
+To najbardziej praktyczna rzecz, jaką warto wiedzieć o lakehousie: **narzędzie, które czyta pliki zamiast tabeli, daje złe odpowiedzi.** Liczy usunięte wiersze, niektóre liczy podwójnie i podaje kolumny pod nazwami, których tabela już nie używa.
+
+## Skąd się wzięły formaty tabel
+
+Formaty tabel stworzyły zespoły, które trafiły na tę samą ścianę.
+
+| Format | Pochodzenie | Jak prowadzi rejestr | Do czego powstał | W buckecie |
+|---|---|---|---|---|
+| **Tabele Hive** | Facebook, 2008 | Tabela to folder, a partycja to folder w środku | SQL na plikach | `customers/country=NL/…` |
+| **Apache Iceberg** | Netflix, 2017 | Drzewo metadanych nad plikami z danymi | Poprawność w dużej skali, wiele silników | `metadata/*.metadata.json` |
+| **Delta Lake** | Databricks, open source od 2019 | Numerowany log commitów | Pipeline’y w Spark | `_delta_log/00…01.json` |
+| **Apache Hudi** | Uber, 2016 | Oś czasu commitów | Upserty, odczyt tylko tego, co się zmieniło | `.hoodie/` |
+| **Apache Paimon** | Table store z Flinka | Snapshoty nad drzewem LSM | Strumienie zmian scalane na bieżąco | `snapshot/`, `schema/` |
+| **DuckLake** | DuckDB Labs, 2025 | Tabele w zwykłej bazie SQL | Proste środowiska, szybkie małe commity | baza danych katalogu |
+| **Lance** | Projekt Lance | Własne pliki z wersjami | Uczenie maszynowe, wektory | `_versions/*.manifest` |
+
+Zasada Hive była prosta, ale nie wytrzymała skali: wypisywanie milionów plików trwało długo, a żadna zmiana nie była niepodzielna. Iceberg powstał w Netflixie, żeby naprawić dokładnie to, i dziś obsługuje go najwięcej silników. Delta Lake dojrzewał razem ze Sparkiem. Hudi zbudowano w Uberze dla danych, które zmieniają się przez cały dzień. Paimon idzie w stronę strumieni jeszcze dalej. DuckLake trzyma rejestr w bazie danych, którą już umiesz prowadzić. Lance sam wersjonuje swoje zbiory danych.
+
+![Fiszki dla Hive, Iceberg i Delta Lake: co każdy z nich zostawia w buckecie](/blog/assets/images/lakehouse-table-formats.webp)
+
+## Katalogi: który rejestr jest aktualny
+
+Tabela ma wiele wersji rejestru. Coś musi powiedzieć, która jest aktualna i jak ta tabela się nazywa. Katalog przypisuje nazwę, `shop.customers`, do aktualnego rejestru i przestawia ten wskaźnik jednym ruchem, gdy zapis zostaje zatwierdzony. To dzięki temu commit udaje się w całości albo wcale. Tutaj nadaje się też uprawnienia dostępu.
+
+![Szuflada katalogu bibliotecznego, pięć wersji rejestru i jeden wpis w katalogu, którego wskaźnik jednym ruchem przechodzi z 00003 na 00004](/blog/assets/images/lakehouse-catalog-pointer.webp)
+
+Pierwszy był metastore Hive. Dziś większość katalogów zna też jeden otwarty protokół, **Iceberg REST**: między innymi Apache Polaris, Unity Catalog, AWS Glue, Amazon S3 Tables, Project Nessie, Apache Gravitino, Lakekeeper i metastore BigLake. Jeden silnik może więc pracować z wieloma katalogami.
+
+Wybieraj swój z rozwagą. Formaty są już otwarte. Uzależnienie od dostawcy przeniosło się do katalogu: to w nim są nazwy, uprawnienia i historia.
+
+## Silniki: jedna kopia, wielu odbiorców
+
+Silnik to wszystko, co czyta i liczy: Spark, Trino, Flink, DuckDB i hurtownie chmurowe, które dziś też czytają otwarte tabele. O to chodzi w całym tym pomyśle. Jest jedna kopia danych, a każdy zespół bierze silnik, który pasuje do zadania: dashboardy na jednym, trening modeli na drugim, a nikt niczego nie kopiuje.
+
+## Kiedy go potrzebujesz?
+
+Z grubsza:
+
+- **Dane mieszczą się na jednym serwerze i korzysta z nich jedna aplikacja?** Użyj bazy danych. Postgres wystarczy na lata.
+- **Jedna hurtownia odpowiada na wszystko, a rachunek jest do przyjęcia?** Zostań przy niej.
+- **Sięgnij po lakehouse**, gdy dane przerastają jedną maszynę, gdy tych samych tabel potrzebuje kilka silników lub zespołów, gdy raporty i modele muszą się zgadzać albo gdy format, w którym leżą twoje dane, ma zależeć od ciebie.
+
+Potem wybierz format tabeli według tego, kto zapisuje:
+
+| Kto zapisuje | Format |
+|---|---|
+| Wiele silników | Iceberg |
+| Platforma zbudowana wokół Sparka | Delta Lake |
+| Stały strumień aktualizacji | Hudi lub Paimon |
+| Embeddingi i dane treningowe | Lance |
+| Mały zespół, który i tak prowadzi bazę danych | DuckLake |
+
+![Prosta zasada na kartce: baza danych, zostań przy tym, co masz, albo lakehouse, a format według tego, kto zapisuje](/blog/assets/images/lakehouse-rule-of-thumb.webp)
+
+## Ile to kosztuje
+
+- **Małe pliki.** Każdy zapis zostawia pliki i wersje. Zadanie strumieniowe, które robi commit co 30 sekund, robi ich 2880 dziennie, a odczyty zwalniają, dopóki ktoś nie scali plików.
+- **Stare wersje się gromadzą**, dopóki ktoś ich nie wygasi. Time travel nie jest za darmo.
+- **Silniki nie nadążają.** Nowe funkcje (deletion vectors, nowe typy) trafiają do silników w różnym tempie, więc jeden może zapisać coś, czego drugi jeszcze nie odczyta.
+- **Cztery części, cztery zestawy ustawień.** Magazyn, format, katalog i silnik: każdy trzeba aktualizować i pilnować.
+- **Nie dla bieżących danych aplikacji.** Odczyty i zapisy pojedynczych wierszy to zadanie dla bazy danych.
+
+I to, co liczy się dla ochrony danych: **DELETE to jeszcze nie usunięcie.** Nasza klientka zostaje w magazynie, dopóki nie wygasną wersje, które wskazują na jej stary plik, i dopóki ten plik nie zostanie skasowany. Zgodnie z RODO na żądanie usunięcia danych trzeba odpowiedzieć w ciągu miesiąca (art. 12 ust. 3), więc zaplanuj to:
+
+1. Usuń wiersz. Tabela jest gotowa.
+2. Wygaś stare wersje, które nadal wskazują na stary plik.
+3. Skasuj pliki, na które nic już nie wskazuje (przy deletion vectors wyczyść także je).
+4. Znajdź kopie zrobione wcześniej: eksporty, kopie zapasowe, repliki.
+
+![Stary plik Parquet z zaznaczoną usuniętą klientką, pieczątką „DELETE to jeszcze nie usunięcie” i czterema krokami, po których znika z magazynu](/blog/assets/images/lakehouse-delete-is-not-erase.webp)
+
+Cichy koszt to wiedza, co w tym wszystkim jest. Tabele rozchodzą się po bucketach, katalogach i silnikach i wkrótce nikt nie potrafi powiedzieć, gdzie są dane osobowe.
+
+## Jak Classifyre czyta lakehouse
+
+Na to pytanie odpowiada [Classifyre](https://docs.classifyre.com/sources/lakehouse/). Czyta lakehouse tak jak silnik: przez tabelę, a nie przez pliki.
+
+Wskaż mu bucket (zgodny z S3, Azure, Google Cloud Storage albo podmontowany folder), a rozpozna po układzie plików tabele Delta, Iceberg, Hudi, Paimon i Lance i każdą odczyta jako jedną tabelę. Możesz też połączyć się przez katalog Iceberg REST albo przez silnik, na przykład Trino, Athena, BigQuery lub Redshift.
+
+![Źródła testowego obszaru roboczego, wśród nich bucket, katalog Iceberg REST i Trino](/blog/assets/images/classifyre-lakehouse-sources.webp)
+
+![Bucket sklepu w Classifyre: customers, orders i product_vectors.lance jako tabele, eksporty CSV i Parquet jako pliki](/blog/assets/images/classifyre-lakehouse-assets.webp)
+
+Każda tabela staje się jednym zasobem: z formatem i wersją, odczytanym snapshotem, kolumnami i tym, co detektory znalazły w jej aktualnych wierszach.
+
+![Właściwości tabeli klientów: 11 wierszy, identyfikator snapshotu, format tabeli iceberg, wersja tabeli 00004, wersja formatu 2 i pięć kolumn, w tym contact_email](/blog/assets/images/classifyre-lakehouse-table-facts.webp)
+
+W buckecie sklepu Classifyre odczytał jedenaścioro klientów i znalazł jedenaście ich adresów e-mail. Adresu klientki, która prosiła o usunięcie, wśród nich nie było. Znalazł ją jednak jeszcze raz: w eksporcie CSV zrobionym przed usunięciem. To zwykły plik w tym samym buckecie i kopia, o której nie wie żaden rejestr.
+
+![Dokładne wyszukiwanie adresu usuniętej klientki: jedno wykrycie, w newsletter_signups.csv](/blog/assets/images/classifyre-lakehouse-export.webp)
+
+Ekrany to zrzuty z działającej aplikacji w naszym lokalnym laboratorium testowym.
+
+## Pliki, tabela, katalog, silnik
+
+Pliki trzymają bajty. Format tabeli mówi, które bajty się liczą. Katalog mówi, gdzie jest tabela. Silnik wykonuje pracę.
+
+Sięgnij po lakehouse, gdy wiele narzędzi potrzebuje tych samych danych, a nie mieszczą się one na jednej maszynie. I pamiętaj: DELETE to jeszcze nie usunięcie, dopóki istnieją stare pliki.
+
+Które formaty Classifyre czyta w których magazynach i przez które katalogi i silniki, opisuje dokumentacja: [tabele lakehouse](https://docs.classifyre.com/sources/lakehouse/), [katalog Iceberg REST](https://docs.classifyre.com/sources/iceberg-rest/), [DuckLake](https://docs.classifyre.com/sources/ducklake/) i [Trino](https://docs.classifyre.com/sources/trino/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/pl/blog/articles/tables-made-of-files-lakehouse"
+  heading="Więcej z bloga"
+  locale="pl"
+/>

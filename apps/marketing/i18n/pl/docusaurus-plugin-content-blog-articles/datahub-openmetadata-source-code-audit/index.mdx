@@ -1,0 +1,270 @@
+---
+slug: /datahub-openmetadata-source-code-audit
+title: "DataHub, OpenMetadata i Classifyre (grudzień 2026): porównanie kodu źródłowego i test na żywo"
+description: "DataHub, OpenMetadata i Classifyre porównane na tych samych danych w teście na żywo, a do tego audyt kodu z konkretnych commitów: zapytania na tabelę, przykładowe wartości, dane osobowe, koszt profilowania."
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - datahub
+  - openmetadata
+  - katalog-danych
+  - data-governance
+  - open-source
+image: /blog/assets/images/datahub-openmetadata-source-code-audit.webp
+keywords:
+  - DataHub vs OpenMetadata
+  - DataHub vs OpenMetadata vs Classifyre
+  - DataHub OpenMetadata porównanie test
+  - koszt profilowania danych Snowflake
+  - porównanie katalogów danych open source
+  - DataHub Great Expectations usunięte
+  - OpenMetadata Collate Community License
+  - profilowanie danych DataHub OpenMetadata
+  - DataHub klasyfikator danych osobowych
+  - platformy data governance open source
+  - alternatywa dla DataHub
+  - alternatywa dla OpenMetadata
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Przeczytaliśmy kod DataHub i OpenMetadata linijka po linijce, a potem uruchomiliśmy oba narzędzia obok Classifyre na tych samych danych. 14, 39 i 1 zapytanie do jednej tabeli, przykładowe wartości, dane osobowe, koszt profilowania."
+  twitterTitle: "DataHub, OpenMetadata i Classifyre: kod źródłowy i test na żywo"
+  twitterDescription: "Test na tych samych danych i audyt kodu DataHub i OpenMetadata z konkretnych commitów: zapytania na tabelę, przykładowe wartości, dane osobowe, koszt profilowania, licencja Collate."
+  tags: ["DataHub", "OpenMetadata", "katalog danych", "data governance", "open source"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/datahub-openmetadata-source-code-audit.webp"
+  eyebrow="Poradnik"
+  title="DataHub, OpenMetadata i Classifyre (grudzień 2026): porównanie kodu źródłowego i test na żywo"
+  description="Przeczytaliśmy gałąź master DataHub (a627803) i main OpenMetadata (156ea637) linijka po linijce, a potem uruchomiliśmy oba narzędzia obok Classifyre na tych samych danych. Od 2024 roku zmieniły się profilowanie, próbkowanie, licencje i klasyfikacja danych osobowych, a do wyboru są dziś trzy architektury open source, nie dwie."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="DataHub, OpenMetadata i Classifyre (grudzień 2026): porównanie kodu źródłowego i test na żywo"
+  description="DataHub, OpenMetadata i Classifyre uruchomione na tych samych danych 6 grudnia 2026 oraz audyt kodu DataHub (a627803) i OpenMetadata (156ea637) z konkretnych commitów: liczba zapytań, przykładowe wartości, dane osobowe i sekrety, koszt profilowania, Collate Community License 1.0 i miejsce Classifyre jako trzeciej architektury open source."
+  path="/pl/blog/articles/datahub-openmetadata-source-code-audit"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Poradniki"
+  image="/blog/assets/images/datahub-openmetadata-source-code-audit.webp"
+  about={[
+    "DataHub vs OpenMetadata",
+    "Porównanie katalogów danych open source",
+    "Architektura profilowania danych w SQL",
+    "Kontrola dostępu do danych",
+    "Collate Community License",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Oprogramowanie do metadanych",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do data governance",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="DataHub, OpenMetadata i Classifyre (grudzień 2026): porównanie kodu źródłowego i test na żywo"
+  path="/pl/blog/articles/datahub-openmetadata-source-code-audit/"
+  tags={["datahub", "openmetadata", "katalog-danych", "data-governance", "open-source"]}
+  backHref="/pl/blog/articles"
+  backLabel="Wszystkie artykuły"
+  locale="pl"
+/>
+
+Większość porównań **DataHub i OpenMetadata** nadal powtarza trzy fakty z 2023 roku, które w grudniu 2026 nie są już prawdą: że DataHub profiluje tabele przez Great Expectations, że ma wbudowany klasyfikator danych osobowych i że obie platformy są w całości na licencji Apache-2.0. Żadne z tych trzech zdań nie zgadza się z aktualnymi repozytoriami.
+
+Sklonowaliśmy [datahub-project/datahub](https://github.com/datahub-project/datahub) w commicie `a627803` (4 grudnia 2026) i [open-metadata/OpenMetadata](https://github.com/open-metadata/OpenMetadata) w commicie `156ea637` (5 grudnia 2026) i sprawdziliśmy ich frameworki pobierania metadanych, silniki profilowania SQL, ścieżki próbkowania i pliki licencji. Potem uruchomiliśmy oba narzędzia obok Classifyre na tych samych danych. Poniżej: co zmierzyliśmy, co kod robi dzisiaj, lista czterech kontroli na proof of concept i miejsce trzeciej architektury open source, gdy same metadane nie wystarczą.
+
+<Alert>
+  <AlertTitle>Aktualizacja z 6 grudnia 2026: teraz z testem na żywo</AlertTitle>
+  <AlertDescription>
+    Fakty o licencjach i architekturze pochodzą ze statycznej analizy commitów <code>a627803</code> i <code>156ea637</code> oraz z publicznej dokumentacji. Liczby z działania pochodzą z jednego uruchomienia DataHub v1.9.1, OpenMetadata 2.1.1 i Classifyre na tych samych danych, z ustawieniami domyślnymi. Po jednym uruchomieniu na jednym laptopie: traktuj je jako rząd wielkości, a nie benchmark.
+  </AlertDescription>
+</Alert>
+
+## Test na żywo: wszystkie trzy na tych samych danych
+
+Podłączyliśmy DataHub v1.9.1 (quickstart), OpenMetadata 2.1.1 (compose) i Classifyre (0.9.18 z poprawkami) do tych samych źródeł: bazy sklepu w Postgres, testowej organizacji Salesforce, środowiska Databricks i bucketu Backblaze z tabelami Delta i Iceberg. Ustawienia domyślne, dla każdego narzędzia osobny login tylko do odczytu, a Postgres zapisywał każde zapytanie każdego loginu. Firma testowa, Fernhollow Outfitters, to konfiguracja referencyjna wzorowana na przypadkach, z którymi się spotkaliśmy.
+
+![Karta wyników testu na żywo: zapytania do crm.customers 14, 39 i 1; zapytania na każdą dodatkową kolumnę +1, +3 i +0; przechowywane wartości; klucz AWS w zgłoszeniu 418; jak powstaje wartość; Delta i Iceberg w buckecie oraz to, czy narzędzie udostępnia dane.](/blog/assets/images/datahub-openmetadata-live-scorecard.webp)
+
+| Co sprawdziliśmy | DataHub | OpenMetadata | Classifyre |
+| --- | --- | --- | --- |
+| Zapytania do bazy sklepu (pierwsze uruchomienie) | 234 | 8327 | 83 |
+| Zapytania do `crm.customers` (13 kolumn, 2000 wierszy) | 14 | 39 | 1 |
+| Zapytania na każdą dodatkową kolumnę | +1 | +3 | +0 |
+| Przechowywane wartości | 20 jawnych wartości na kolumnę, dla każdego, kto otworzy tabelę | Domyślnie brak przykładowych wierszy | To, co znalazł skan, widoczne zależnie od roli |
+| Klucz AWS wklejony do zgłoszenia 418 | Nie znaleziono (brak tagów) | Cała kolumna `tickets.body` z tagiem `PII.Sensitive` | `AWS Access Key`, krytyczny, przy tym wierszu |
+| Jak powstaje `lifetime_value` | Krawędzie między kolumnami | Krawędzie między kolumnami | `CASE` → `SUM` → `ROUND` |
+| Delta i Iceberg w buckecie | Delta przez osobne źródło Delta Lake | 40 pozycji, z czego 27 to pliki logów i danych | 3 tabele, które można odpytywać; późniejsze usunięcie w Delta jest uwzględnione |
+| Udostępnia dane | Nie | Nie | Tak: `LIKE 'anna%'` na zamaskowanym adresie e-mail zwraca 0 (naprawdę jest 19) |
+| Pamięć w spoczynku na jednej maszynie | ~4,7 GB, 6 kontenerów | ~5,7 GB, 4 kontenery | ~1,95 GB, 1 kontener |
+
+Co log zapytań pokazał przy tabeli klientów:
+
+- **DataHub** wysłał jedno zbiorcze zliczenie, a potem `SELECT <column> … LIMIT 20` dla każdej kolumny i zachował te 20 wartości na kolumnę w postaci jawnej ([przykładowe wartości w DataHub](/blog/assets/images/datahub-openmetadata-live-datahub-sample-values.webp), tutaj rozmyte). Wbudowanego klasyfikatora już nie ma, więc nic nie dostało tagu.
+- **OpenMetadata** wysłał po trzy zapytania na kolumnę (statystyki, `percentile_cont` i zliczanie unikatów przez `GROUP BY … HAVING`): 39 dla 13 kolumn, co potwierdza w działaniu wzór `1 + 3 × kolumny` odczytany z kodu. Automatyczna klasyfikacja zaproponowała potem tagi `PII.Sensitive` dla adresów e-mail, nazwisk i numerów IBAN.
+- **Classifyre** wysłał jedno zapytanie: 100 najnowszych wierszy, uporządkowanych według kolumny z datą zmian, i szukał w nich danych osobowych oraz sekretów. W `support.tickets` znalazł klucz dostępu AWS, który pracownik obsługi wkleił do zgłoszenia 418, i oznaczył go jako krytyczny.
+
+![Szczegóły wykrycia w Classifyre: AWS Access Key w fernhollow.support.tickets, priorytet krytyczny, pewność 95%.](/blog/assets/images/datahub-openmetadata-live-classifyre-aws-key-finding.webp)
+
+### Profilowanie ma swoją cenę
+
+Profile kolumn są przydatne, a DataHub i OpenMetadata robią je dobrze. Kosztują jednak zapytania: o jedno więcej na kolumnę dla przykładowych wartości w DataHub, o trzy więcej na kolumnę w profilerze OpenMetadata. W Snowflake, BigQuery czy Databricks każde z tych zapytań zużywa moc obliczeniową, za którą płacisz, a koszt codziennego profilowania każdej tabeli rośnie z każdą kolumną.
+
+![Profiler OpenMetadata wysłał po trzy zapytania dla każdej z 13 kolumn crm.customers, razem 39; w hurtowni chmurowej płaci się za każde zapytanie.](/blog/assets/images/datahub-openmetadata-live-profiling-price.webp)
+
+Classifyre celowo nie profiluje domyślnie każdej kolumny. Ten sam obszar pokrywa trzema krokami, a ty decydujesz, które włączyć:
+
+1. **Detektory pracują na jednym odczycie.** Skan raz czyta ograniczoną próbkę ([domyślnie „Najnowsze”](https://docs.classifyre.com/sources/sampling/): 100 najnowszych wierszy) i na tym odczycie działają wszystkie detektory: Regex, GLiNER2 (mały model na twoim CPU), detektory AI i decyzyjne przez twojego dostawcę, modele tekstu i obrazu oraz [detektory w kodzie](https://docs.classifyre.com/detectors/custom-detectors/code/) do kontroli takich jak „sumy się zgadzają”.
+2. **Reguły jakości tylko tam, gdzie je dodasz.** Reguły ODCS dla wartości pustych, brakujących, nieprawidłowych i zduplikowanych, liczby wierszy, aktualności albo własny SQL. Wszystkie reguły tabeli składają się na **jedno** zapytanie, uruchamiane po skanie lub według harmonogramu. Cztery reguły dla `crm.customers` zamieniają się w:
+
+```sql
+SELECT COUNT(*) AS q__rows,
+  SUM(CASE WHEN "email" IS NULL THEN 1 ELSE 0 END) AS q_0,
+  COUNT("customer_id") - COUNT(DISTINCT "customer_id") AS q_1,
+  SUM(CASE WHEN "country" IS NOT NULL
+    AND (NOT REGEXP_MATCHES(CAST("country" AS VARCHAR), '^[A-Z]{2}$'))
+    THEN 1 ELSE 0 END) AS q_2,
+  COUNT(*) AS q_3
+FROM fernhollow.crm.customers
+```
+
+3. **Wzbogacanie źródła tam, gdzie potrzebujesz więcej.** Krok w Pythonie dla dowolnego źródła ([dokumentacja](https://docs.classifyre.com/sources/augmentation/)), który może ponownie odczytać wiersze zasobu, automatycznie nadać tagi, dodać metadane lub narysować lineage, i to tylko w źródłach, do których go podłączysz. Niczego nie nadpisuje i nie może przerwać skanu.
+
+![Classifyre: detektory pracują na jednym odczycie, reguły jakości składają się na jedno zapytanie na tabelę, a wzbogacanie źródła to własny krok w Pythonie dla dowolnego źródła.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
+
+Nie zastępuje to wszystkiego, co daje profiler: Classifyre nie ma histogramów ani percentyli, a OpenMetadata ma więcej gotowych typów testów. Jeśli zespół danych na co dzień pracuje na statystykach kolumn, zostaw do tego katalog, a Classifyre niech zajmie się danymi osobowymi i dostępem.
+
+### Pozostałe wyniki
+
+- **Lineage.** Wszystkie trzy narzędzia narysowały lineage kolumn na podstawie widoków SQL. Classifyre pokazuje też, *jak* powstaje `lifetime_value` (`CASE` → `SUM` → `ROUND`, krawędzie agregacji linią przerywaną), a nie tylko samą krawędź ([zrzut ekranu](/blog/assets/images/datahub-openmetadata-live-classifyre-column-lineage.webp)). DataHub domyślnie włącza lineage kolumn z Databricks, Classifyre jeszcze nie.
+- **Lakehouse w buckecie.** OpenMetadata wypisał pliki JSON z logu Delta i części Parquet jeden po drugim ([zrzut ekranu](/blog/assets/images/datahub-openmetadata-live-openmetadata-bucket-files.webp)). Classifyre odczytał jedną tabelę Delta i dwie Iceberg jako tabele, a wiersza usuniętego późniejszym commitem Delta już w nich nie było ([zrzut ekranu](/blog/assets/images/datahub-openmetadata-live-classifyre-delta-table.webp)).
+- **Sam odczyt.** Osoba z marketingu z prawem odczytu `vip_mailing_list` widziała imiona, nazwiska i adresy e-mail jako `****`, a `WHERE email LIKE 'anna%'` zwracało 0 wierszy (naprawdę jest ich 19), więc filtrem nie da się odgadnąć zamaskowanych wartości ([zrzut ekranu](/blog/assets/images/datahub-openmetadata-live-classifyre-masked-query.webp)).
+- **Zużycie zasobów.** Na jednym laptopie: DataHub 6 stale działających kontenerów i ~4,7 GB w spoczynku, OpenMetadata 4 i ~5,7 GB, obraz all-in-one Classifyre 1 i ~1,95 GB. Na Kubernetes chart Helm uruchamia Classifyre jako osobne części. Nasza wersja pokazowa (chart 0.9.20, z danymi) zajmuje około 3,1 GiB w 7 podach, a skany działają jako Joby, które kończą się razem z pracą ([zrzut ekranu](/blog/assets/images/datahub-openmetadata-live-classifyre-kubernetes-parts.webp)).
+- **W czym inni byli mocniejsi.** Konektory (~125 w DataHub, ~106 w OpenMetadata, ~40 w Classifyre), profile kolumn i ich historia, gotowe zestawy testów jakości danych, wyszukiwanie w dużym katalogu i domyślnie włączony lineage kolumn z Databricks. Skany Classifyre trwały też dłużej na źródło, bo żeby znaleźć dane osobowe, czytają treść.
+
+## Cztery rzeczy, które zmieniły się od porównań z 2024 roku
+
+Jeśli twój zespół oceniał platformy metadanych open source dwa lata temu, rachunek zmieniają cztery duże przesunięcia:
+
+1. **DataHub usunął Great Expectations w v1.8.0.** Profilowanie SQL działa teraz przez własny profiler DataHub oparty na SQLAlchemy, z adapterami dla poszczególnych dialektów i mechanizmem łączenia zapytań na greenletach ([dokumentacja profilowania SQL w DataHub](https://docs.datahub.com/docs/metadata-ingestion/docs/dev_guides/sql_profiles)). Źródła plikowe (S3, GCS, Azure Blob) porzuciły też Spark i pydeequ na rzecz PyArrow i Apache DataSketches.
+2. **DataHub usunął wbudowany klasyfikator danych osobowych.** Zajrzyj do [`glossary/classifier_registry.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/glossary/classifier_registry.py) w commicie `a627803`: wbudowanego klasyfikatora `datahub` już nie ma. Został tylko punkt zaczepienia, który pobiera próbkę ~120 wierszy, dla zespołów z klasyfikatorem zewnętrznym.
+3. **Pakiet do pobierania metadanych w OpenMetadata nie jest na licencji Apache-2.0.** Serwer i interfejs OpenMetadata pozostają na Apache-2.0, ale [`ingestion/LICENSE`](https://github.com/open-metadata/OpenMetadata/blob/156ea637/ingestion/LICENSE) obejmuje `openmetadata-ingestion` licencją **Collate Community License 1.0**. Możesz go używać, zmieniać i uruchamiać wewnętrznie, ale nie wolno oferować go jako konkurencyjnej usługi zarządzanej. Poza tym około 30 schematów konektorów (m.in. Synapse, Fabric, ADF, SSIS, ThoughtSpot, SAP BW/S4 i ServiceNow) jest w repozytorium tylko jako definicje schematów, ukryte w interfejsie wersji open source.
+4. **OpenMetadata wyjął przykładowe wiersze z profilera.** Workflow profilera nie tworzy już bezpośrednio zapisywanych przykładowych wierszy. Zapisane przykładowe dane (do 50 wierszy na tabelę) pochodzą teraz z osobnego [workflowu automatycznej klasyfikacji](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification), z pipeline’ów komunikatów albo z wierszy, które nie przeszły testów jakości danych.
+
+Na starym slajdzie obie platformy były wymiennymi katalogami na licencji Apache-2.0 z nieco innym interfejsem. Kod mówi coś innego.
+
+## Architektura profilowania, czyli dlaczego rachunki za hurtownię tak się różnią
+
+DataHub i OpenMetadata to mocne, aktywnie rozwijane projekty: w ciągu dwunastu miesięcy do grudnia 2026 `acryl-datahub` miał 285 wydań na PyPI (do v1.9.1), a `openmetadata-ingestion` 136 (do v2.1.1). Na produkcji najbardziej różni je sposób profilowania tabel SQL.
+
+DataHub uruchamia profilowanie jako etap tego samego przepisu (recipe), przetwarza tabele równolegle (domyślnie `5 x CPU` workerów), a jednowierszowe agregaty kieruje przez **mechanizm łączenia zapytań na greenletach**, który scala kontrole wielu kolumn w małą paczkę zapytań SQL. W BigQuery, Snowflake, Trino, Athena, Databricks i ClickHouse korzysta z przybliżonych funkcji zliczania unikatów, takich jak `APPROX_COUNT_DISTINCT`. Tam, gdzie się da, bierze też liczbę wierszy z metadanych katalogu i pilnuje domyślnych limitów z [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py): tabele powyżej **5 GB** lub **5 milionów wierszy** dostają tylko profil na poziomie tabeli, a zapisane punkty kontrolne pozwalają pomijać tabele, które się nie zmieniły.
+
+OpenMetadata uruchamia własny profiler SQLAlchemy w osobnym pipelinie ([dokumentacja workflowu profilera](https://docs.open-metadata.org/latest/how-to-guides/data-quality-observability/profiler/profiler-workflow)). Tabele profiluje po kolei i nie łączy zapytań. Przy ustawieniach domyślnych wysyła dla każdej kolumny zapytania o statystyki, funkcje okna i liczbę unikatów, czyli mniej więcej **1 + 3 x kolumny** zapytań SQL na tabelę, z dokładnym `COUNT(DISTINCT)` i `GROUP BY ... HAVING COUNT = 1`. Dla tabeli faktów z 50 kolumnami to około 151 osobnych zapytań przy każdym uruchomieniu zamiast kilku zbiorczych selectów.
+
+![Poziomy wykres słupkowy z szacowaną liczbą zapytań profilujących na tabelę: OpenMetadata bez łączenia zapytań wysyła ich około 31 dla 10 kolumn, 91 dla 30 i 151 dla 50, a DataHub scala jednowierszowe agregaty w kilka zbiorczych zapytań SELECT.](/blog/assets/images/datahub-openmetadata-profiling-queries-per-table.png)
+
+Żadne z tych rozwiązań nie jest lepsze w każdej firmie. OpenMetadata od razu liczy bogatsze metryki (histogramy, rozkłady liczności, własne metryki SQL, statystyki długości tekstu) i łączy je z pełnym, otwartym silnikiem testów jakości danych. DataHub nie ma w wersji open source mechanizmu sprawdzania asercji: automatyczne asercje i wykrywanie anomalii są w DataHub Cloud. Za to jego profiler open source jest wyraźnie tańszy i bezpieczniejszy w dużych hurtowniach chmurowych.
+
+## Domyślne próbkowanie, miejsce zapisu i ekspozycja danych osobowych
+
+To właśnie próbkowanie najczęściej sprawia, że proof of concept kończy się niespodzianką na rachunku albo w ocenie ochrony danych:
+
+- **Próbkowanie przy profilowaniu w DataHub** (`use_sampling: true`, `sample_size: 10000`) działa domyślnie **tylko w BigQuery i Snowflake**, przez natywne `TABLESAMPLE` zapisane do tabeli tymczasowej. W PostgreSQL, MySQL, SQL Server, Oracle, Redshift, Trino i Databricks profilowanie kolumn czyta całą tabelę, aż do limitów 5 GB / 5 mln wierszy.
+- **Próbkowanie przy profilowaniu w OpenMetadata** jest **domyślnie wyłączone**, dopóki nie skonfigurujesz `profileSampleConfig` ([`sampler/config.py`](https://github.com/open-metadata/OpenMetadata/blob/156ea637/ingestion/src/metadata/sampler/config.py)). Po włączeniu obsługuje stałe procenty, limity wierszy i dynamiczne progi (od 100% przy tabelach do 100 tys. wierszy po 0,1% powyżej 1 mld wierszy). Natywne `TABLESAMPLE` jest dostępne w pięciu dialektach (Snowflake, tabele BigQuery, tabele MSSQL/AzureSQL, ClickZetta i Timescale). Inne dialekty SQL używają losowego filtra modulo, który i tak czyta całą tabelę.
+- **Przykładowe wartości i widoczność danych osobowych:** DataHub domyślnie zbiera 20 niepustych przykładowych wartości na kolumnę (`include_field_sample_values: true`), trzyma je w indeksach timeseries Elasticsearch bez automatycznego TTL i pokazuje użytkownikom z rolą Reader bez maskowania przy odczycie, chyba że je wyłączysz lub skonfigurujesz `tags_to_ignore_sampling`. OpenMetadata zapisuje do 50 pierwszych wierszy jako JSON w relacyjnej bazie (`entity_extension`), gdy automatyczna klasyfikacja przechowuje przykładowe dane, uruchamia Presidio i spaCy, żeby nadać kolumnom tag `PII.Sensitive`, a w interfejsie katalogu stosuje przy odczycie `PIIMasker` wobec osób, które nie są właścicielami.
+
+Miejsce zapisu ma też znaczenie dla utrzymania. DataHub zapisuje historię `datasetProfile` tylko w Elasticsearch lub OpenSearch, a nie w MySQL, więc zwykłe kopie zapasowe bazy relacyjnej jej nie obejmują. OpenMetadata trzyma historię profili w MySQL lub PostgreSQL (`profiler_data_time_series`), z cotygodniowym zadaniem czyszczenia i domyślnym okresem 1440 dni. Historia trafia więc do zwykłych kopii zapasowych bazy, a nie wpływa na ranking wyszukiwania.
+
+## Dlaczego w 2026 roku wybierasz spośród trzech architektur open source, a nie dwóch
+
+DataHub i OpenMetadata odpowiadają na to samo podstawowe pytanie: *jakie tabele istnieją, skąd pochodzą i jak wyglądają ich statystyki?* Żadna z tych platform nie stoi na drodze zapytania, gdy analityk otwiera Metabase, uruchamia SQL na buckecie z Delta albo daje agentowi AI token przez MCP.
+
+Zespoły danych i bezpieczeństwa mają więc do wyboru trzecią architekturę open source, a nie tylko pojedynek dwóch katalogów.
+
+![Schemat trzech architektur w trzech kolumnach: DataHub jako graf metadanych oparty na strumieniach, OpenMetadata jako katalog z jakością danych open source i Classifyre jako platforma wykrywania i kontrolowanego dostępu do samych danych.](/blog/assets/images/datahub-openmetadata-three-architectures.png)
+
+- **Typ 1: DataHub (graf metadanych oparty na strumieniach).** Najlepszy, gdy potrzebujesz najszerszego katalogu konektorów open source (125 wtyczek, w tym Iceberg, Delta, dostawcy tożsamości, dokumenty i bazy wektorowe), zdarzeniowych strumieni metadanych na Kafce, oszczędnego profilowania hurtowni chmurowych i licencji Apache-2.0 od początku do końca. Cena: cięższa infrastruktura (Kafka, Elasticsearch, relacyjna baza), brak wbudowanego klasyfikatora danych osobowych oraz brak w wersji open source silnika testów jakości danych i egzekwowania dostępu na żywo.
+- **Typ 2: OpenMetadata (katalog + jakość danych open source).** Najlepszy, gdy chcesz gotowego katalogu z wbudowanymi testami jakości danych open source, tagowania danych osobowych przez Presidio i spaCy, maskowania kolumn `PII.Sensitive` w interfejsie katalogu i historii profili w bazie relacyjnej. Cena: Collate Community License 1.0 na pobieranie metadanych, ~30 schematów konektorów tylko dla Collate, osobne pipeline’y zależne od serwera i ich sztywna kolejność oraz więcej zapytań SQL przy profilowaniu.
+- **Typ 3: Classifyre (wykrywanie + kontrolowany dostęp do samych danych).** Dla zespołów, które chcą wyjść poza metadane, do kontrolowanego dostępu do danych na żywo. Każda funkcja i chart Helm są w 100% na licencji Apache-2.0, bez płatnej wersji i bez SaaS. Działa jako jeden obraz Dockera albo na Kubernetes i OpenShift z PostgreSQL i krótkotrwałymi Jobami dla skanów i zapytań. Bez Kafki, bez Elasticsearch, bez Airflow.
+
+W [Classifyre](https://www.classifyre.com/pl/zarzadzanie-dostepem-do-danych/) każdy skan czyta ograniczoną próbkę ([domyślnie „Najnowsze”](https://docs.classifyre.com/sources/sampling/), czyli najpierw najnowsze elementy, do wyboru też losowo albo wszystko). Pracują na niej [gotowe pakiety detektorów](https://docs.classifyre.com/detectors/) (Secrets, PII, YARA, Broken Links, Code Security) i własne detektory: Regex, ekstrakcja GLiNER2 na lokalnym CPU, LLM i kontrole w Pythonie, a do tego reguły jakości ODCS, które działają jako jedno zapytanie na tabelę. Domyślnie to wykrycia decydują o maskowaniu i ukrywaniu kolumn bezpośrednio w [kontrolowanych zapytaniach SQL w DuckDB](https://docs.classifyre.com/data-query/), w [połączeniach BI zgodnych z PostgreSQL](https://docs.classifyre.com/sql-connections/) i w narzędziach MCP, które działają z tokenem zalogowanej osoby. Classifyre śledzi też [lineage na poziomie kolumn](https://docs.classifyre.com/sources/lineage/column-level/) przez przekształcenia w widokach SQL (`LOWER`, `SUM`, `CASE`, `CAST`) i w systemach CRM, takich jak Salesforce, a klucze obce trzyma osobno, jako odniesienia, które niczego nie przenoszą.
+
+Równie jasno trzeba powiedzieć o ograniczeniach Classifyre, zanim trafi na krótką listę. Ma węższy katalog wbudowanych konektorów metadanych niż DataHub i OpenMetadata (ponad 40 źródeł wobec ponad 100). Kontrolowany silnik SQL powstał do interaktywnej analityki, domyślnie z limitami 10 000 wierszy, 32 MB i 120 sekund na wynik oraz 1 000 000 wierszy odczytu na żywo, a nie do masowych pipeline’ów ETL. Zapytania SQL do Snowflake, BigQuery i Redshift to domyślnie wyłączone funkcje w wersji zapoznawczej, jeszcze nieprzetestowane na prawdziwych kontach (skanowanie tabel i widoków Snowflake to osobna sprawa), a Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch i Kafka nie mają kontrolowanego SQL. Classifyre przechowuje też wykrycia ze skanów (mogą zawierać znalezione wartości) i przez 24 godziny wyniki zapytań, właściciele i stewardzi widzą oryginalne wartości, a bezpośrednie loginy do bazy trzeba odebrać, żeby nikt nie omijał reguł.
+
+## Porównanie obok siebie (grudzień 2026)
+
+| Kryterium | DataHub (v1.9+, `a627803`) | OpenMetadata (v2.1+, `156ea637`) | Classifyre (`v0.9.20`) |
+| --- | --- | --- | --- |
+| **Licencja pobierania metadanych** | Wszędzie Apache-2.0 (Cloud dodaje Observe) | Collate Community License 1.0 (bez konkurencyjnego SaaS); serwer i interfejs Apache-2.0 | 100% Apache-2.0, każda funkcja i chart Helm; bez płatnej wersji |
+| **Co musi działać** | Kafka + Elasticsearch/OpenSearch + relacyjna baza + GMS | Relacyjna baza + Elasticsearch/OpenSearch + Airflow lub OMJob | Jeden obraz Dockera (min. 4 GB) albo Helm na K8s/OpenShift (PostgreSQL + krótkotrwałe Joby) |
+| **Liczba konektorów open source** | 125 wtyczek źródeł | 106 gotowych + ~30 tylko jako schemat (Collate) | Ponad 40 źródeł oraz własne konektory w Pythonie, pisane w aplikacji |
+| **Silnik profilowania** | Własny, SQLAlchemy (GX usunięte w v1.8.0); łączenie zapytań na greenletach; przybliżone unikaty | Własny, SQLAlchemy; tabele po kolei; bez łączenia zapytań (~1 + 3x kolumny); dokładne unikaty | Bez profilowania każdej kolumny; jeden ograniczony odczyt na skan (najnowsze, losowo lub wszystko); reguły jakości = 1 zapytanie na tabelę |
+| **Dane osobowe i wykrywanie** | Wbudowany klasyfikator usunięty; tylko punkt zaczepienia dla wtyczki (~120 wierszy) | Presidio + spaCy (50–1000 wierszy); tag `PII.Sensitive` ze statusem Suggested | Gotowe pakiety (PII, Secrets, YARA, Code) + Regex, GLiNER2 na lokalnym CPU, LLM |
+| **Przykładowe dane i maskowanie** | 20 wartości na kolumnę w ES, domyślnie włączone; bez maskowania przy odczycie | Do 50 wierszy jako JSON w bazie (automatyczna klasyfikacja); `PIIMasker` w interfejsie katalogu | Zamaskowany SQL na żywo, BI (PostgreSQL TLS) i MCP; maski działają w `WHERE`/`JOIN`/`GROUP BY` |
+| **Uczciwie o kompromisach** | Ciężka infrastruktura; brak silnika jakości danych open source i egzekwowania dostępu na żywo | Pobieranie metadanych nie na Apache; ~30 schematów tylko dla Collate; dużo zapytań przy profilowaniu | Mniej konektorów katalogowych; limity interaktywnego SQL (10 tys. / 1 mln); SQL do hurtowni chmurowych w wersji zapoznawczej, domyślnie wyłączony |
+
+## Cztery kontrole na proof of concept, zanim podejmiesz decyzję
+
+Niezależnie od tego, która architektura pasuje do twojego stosu (niektóre duże organizacje łączą szeroki graf metadanych z kontrolowaną warstwą zapytań), w pierwszym tygodniu zrób na własnych danych te cztery kontrole:
+
+1. **Zapytaj dział prawny o licencje pobierania metadanych.** Jeśli wbudowujesz narzędzie we własny produkt, oferujesz je pod własną marką albo hostujesz dla klientów zewnętrznych lub spółek zależnych, sprawdź, co mieści się w waszych ramach prawnych: Apache-2.0 od początku do końca (DataHub, Classifyre) czy Collate Community License 1.0 (pobieranie metadanych w OpenMetadata).
+2. **Zmierz liczbę zapytań profilera i koszt hurtowni na jednej szerokiej tabeli.** Weź tabelę z 50 kolumnami i 10 milionami wierszy. W DataHub sprawdź, czy twój dialekt używa natywnego `TABLESAMPLE`, czy trafia na limit 5 mln wierszy. W OpenMetadata ustaw `profileSampleConfig` jawnie, zanim ruszy pierwszy harmonogram, i obejrzyj wygenerowany SQL w historii zapytań hurtowni.
+3. **Obejrzyj zapisane przykładowe wartości jako odbiorca bez uprawnień administratora.** Zaloguj się na zwykłe konto do odczytu i otwórz tabelę z adresami e-mail lub numerami IBAN klientów. W DataHub sprawdź, czy `include_field_sample_values` ujawniło surowe wartości w Elasticsearch. W OpenMetadata upewnij się, że automatyczna klasyfikacja nadała kolumnie tag `PII.Sensitive`, zanim zobaczyli ją inni.
+4. **Przetestuj granicę zapytań na żywo.** Poproś jednego analityka o uruchomienie dashboardu BI lub zapytania SQL na zamaskowanej kolumnie. Jeśli twój prawdziwy problem to surowe eksporty CSV i wspólne hasła do bazy, a nie budowa pasywnego glosariusza, testuj kontrolowany silnik zapytań, zamiast doklejać maskowanie na końcu.
+
+```yaml
+# Przykładowe zabezpieczenie w DataHub: wyłącz surowe przykładowe wartości, jeśli nie chcesz danych osobowych w Elasticsearch
+profiling:
+  enabled: true
+  include_field_sample_values: false
+  profile_table_row_limit: 5000000
+  profile_table_size_limit: 5
+```
+
+## Najczęstsze pytania
+
+### Czy DataHub nadal używa Great Expectations do profilowania SQL?
+Nie. DataHub usunął Great Expectations w v1.8.0 i zastąpił je własnym profilerem SQLAlchemy (`source/sqlalchemy_profiler/`) z adapterami dla poszczególnych dialektów i mechanizmem łączenia zapytań na greenletach. Profilowanie plików w S3, GCS i Azure Blob korzysta teraz z PyArrow i Apache DataSketches.
+
+### Czy OpenMetadata jest w 100% na licencji Apache-2.0?
+Nie w całości. Serwer i interfejs OpenMetadata są na licencji Apache-2.0, a `openmetadata-ingestion` (`ingestion/LICENSE`) na Collate Community License 1.0, która pozwala na użytek wewnętrzny i zmiany, ale zabrania oferowania go jako konkurencyjnego zarządzanego SaaS.
+
+### Czy Classifyre profiluje każdą kolumnę tak jak OpenMetadata?
+Nie, i to celowo. W naszym teście na żywo profiler OpenMetadata wysłał 3 zapytania na kolumnę (39 dla tabeli z 13 kolumnami), a DataHub 1 na kolumnę. W hurtowni chmurowej płaci się za każde zapytanie. Classifyre raz na skan czyta ograniczoną próbkę i uruchamia na niej swoje detektory. Tam, gdzie potrzebujesz kontroli jakości, reguły ODCS tabeli działają jako jedno zapytanie, po skanie lub według harmonogramu, a gdy potrzebujesz więcej, wzbogacanie źródła dodaje własny krok w Pythonie. Histogramów ani percentyli Classifyre nie ma.
+
+### Kiedy wybrać DataHub, kiedy OpenMetadata, a kiedy Classifyre?
+Wybierz **DataHub**, jeśli chcesz najszerszego katalogu konektorów open source (125 wtyczek), strumieni metadanych na Kafce, oszczędnego profilowania hurtowni chmurowych i licencji Apache-2.0 od początku do końca. Wybierz **OpenMetadata**, jeśli chcesz wbudowanych testów jakości danych open source, tagowania danych osobowych przez Presidio i maskowania w interfejsie katalogu. Wybierz **Classifyre**, jeśli potrzebujesz wykrywania w 100% na licencji Apache-2.0, połączonego bezpośrednio z zamaskowanym SQL na żywo, BI i MCP, bez utrzymywania Kafki, Elasticsearch i Airflow.
+
+## Uruchom trzecią architekturę na Kubernetes, OpenShift lub jednym hoście Dockera
+
+Jeśli twój zespół potrzebuje wykrywania danych osobowych i sekretów połączonego bezpośrednio z zamaskowanym SQL na żywo, BI i MCP, bez utrzymywania Kafki, Elasticsearch i Airflow, uruchomisz Classifyre z jednego charta Helm, w 100% na licencji Apache-2.0, na Kubernetes (1.28+) i OpenShift (4.15+). Bezstanowe workery skanów i zapytań między uruchomieniami skalują się do zera.
+
+```bash
+helm install classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre --create-namespace \
+  --version 0.9.20
+```
+
+Wskaż istniejącą bazę PostgreSQL albo zacznij na laptopie od jednego kontenera z [obrazem Docker all-in-one](https://docs.classifyre.com/deployment/docker/) (minimum 4 GB pamięci), podłącz jedną testową tabelę PostgreSQL i jeden bucket S3 i porównaj zużycie zasobów obu rozwiązań. Chcesz najpierw obejrzeć instancję z danymi? Zajrzyj do [pokazowego obszaru roboczego z wieloma źródłami](https://showcase.classifyre.com/all-sources-test/sources/) albo skorzystaj z [przewodnika po Helm dla Kubernetes i OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

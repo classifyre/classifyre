@@ -12,6 +12,7 @@
 
 import { translate } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
+import { useLocale } from "@site/src/lib/use-locale";
 
 const ROWS = [
   {
@@ -53,7 +54,8 @@ const ROWS = [
 
 const SCALE = 0.45; // widest bar in the set, for proportional widths
 
-export function MatchWeightMock({ locale = "en" }: { locale?: Locale }) {
+export function MatchWeightMock({ locale: given }: { locale?: Locale }) {
+  const locale = useLocale(given);
   const total = ROWS.reduce((sum, r) => sum + r.forPart, 0);
 
   return (

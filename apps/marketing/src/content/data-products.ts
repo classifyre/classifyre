@@ -1,6 +1,11 @@
 import { localized } from "@site/src/content/localized";
 
 import de from "@site/src/content/texts/de/data-products.json";
+import es from "@site/src/content/texts/es/data-products.json";
+import it from "@site/src/content/texts/it/data-products.json";
+import fr from "@site/src/content/texts/fr/data-products.json";
+import sv from "@site/src/content/texts/sv/data-products.json";
+import pl from "@site/src/content/texts/pl/data-products.json";
 
 /**
  * Schema-valid Bitol ODPS v1.1.0 Data Product manifest (validated against
@@ -660,4 +665,11 @@ export type DataProductsPageCopy = Omit<
   };
 };
 
-export const getDataProductsCopy = localized<DataProductsPageCopy>(en, { de });
+export const getDataProductsCopy = localized<DataProductsPageCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

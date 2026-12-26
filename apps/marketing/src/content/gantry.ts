@@ -3,6 +3,11 @@ import type { Locale } from "@site/src/lib/locale";
 
 import { localized } from "@site/src/content/localized";
 import de from "@site/src/content/texts/de/gantry.json";
+import es from "@site/src/content/texts/es/gantry.json";
+import it from "@site/src/content/texts/it/gantry.json";
+import fr from "@site/src/content/texts/fr/gantry.json";
+import sv from "@site/src/content/texts/sv/gantry.json";
+import pl from "@site/src/content/texts/pl/gantry.json";
 
 /**
  * The gantry at the top of each comparison page: five systems, the tools
@@ -222,7 +227,7 @@ export const en: GantryBook = {
   },
 };
 
-const getBook = localized<GantryBook>(en, { de });
+const getBook = localized<GantryBook>(en, { de, es, it, fr, sv, pl });
 
 export function getGantry(locale: Locale, id: TopicId): GantryCopy | undefined {
   const book: Partial<Record<TopicId, GantryCopy>> = getBook(locale);

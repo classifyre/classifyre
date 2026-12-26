@@ -1,0 +1,226 @@
+---
+slug: /same-or-not-duplicate-matching
+title: "Doublon ou pas ? Comment la détection des doublons pèse les preuves"
+description: "La détection des doublons expliquée simplement. Comment deux documents sont comparés valeur par valeur, ce qu’est un poids et comment se calcule le score, ce que décident les deux seuils, comment éliminer le bruit en changeant une chose à la fois, et que faire d’une correspondance qui compte vraiment, le tout sur le disque partagé d’une entreprise inventée."
+date: 2026-10-23T00:00:00.000Z
+tags:
+  - doublons
+  - rapprochement
+  - pondération
+  - qualité-des-données
+  - enquêtes
+  - décryptage
+image: /blog/assets/images/same-or-not-duplicate-matching.jpg
+keywords:
+  - détection des doublons expliquée
+  - rapprochement pondéré
+  - score de correspondance
+  - détection automatique des doublons
+  - seuil de correspondance
+  - résolution d’entités bases
+  - factures fournisseurs en double
+  - détection de texte répété
+  - réglage déduplication des données
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Valeurs, poids et deux seuils avec des mots simples, le bruit éliminé sur un véritable espace de travail, et deux factures de fournisseurs payées sur un même compte bancaire."
+  twitterDescription: "Ce qu’est un poids, ce que décident les deux seuils, et comment une correspondance qui compte passe d’un score à un dossier."
+  tags: ["doublons", "rapprochement", "pondération", "qualité des données"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/same-or-not-duplicate-matching.jpg"
+  eyebrow="Décryptage"
+  title="Doublon ou pas ? Comment la détection des doublons pèse les preuves"
+  description="Comment deux documents sont comparés, ce qu’est un poids, ce que décident les deux seuils, et que faire d’une correspondance qui compte."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Doublon ou pas ? Comment la détection des doublons pèse les preuves"
+  description="La détection des doublons expliquée simplement. Comment deux documents sont comparés valeur par valeur, ce qu’est un poids et comment se calcule le score, ce que décident les deux seuils, comment éliminer le bruit en changeant une chose à la fois, et que faire d’une correspondance qui compte vraiment, le tout sur le disque partagé d’une entreprise inventée."
+  path="/fr/blog/articles/same-or-not-duplicate-matching"
+  datePublished="2026-10-23T00:00:00.000Z"
+  dateModified="2026-12-23T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={[
+    "Détection des doublons",
+    "Rapprochement pondéré",
+    "Seuils de correspondance",
+    "Texte répété",
+    "Qualité des données",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Doublon ou pas ? Comment la détection des doublons pèse les preuves"
+  path="/fr/blog/articles/same-or-not-duplicate-matching/"
+  tags={["doublons", "rapprochement", "pondération", "qualité-des-données", "décryptage"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/YAx7i_Yr63w"
+  title="Doublon ou pas ? Comment la détection des doublons pèse les preuves"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Deux factures pour le même chantier. Deux déshumidificateurs, un ventilateur, neuf jours. L’une de 612,00 £, l’autre de 598,50 £, à un jour d’écart. En haut, des noms différents : Wexcombe Drying Hire Ltd et Wexcomb Dry Hire Ltd. En bas, le même compte bancaire.
+
+![Deux factures sur une table noire, les noms des fournisseurs et les lignes du compte bancaire surlignés en vert citron, étiquetés « deux noms » et « un seul compte bancaire », et un tampon : doublon ou pas ?](/blog/assets/images/two-invoices-one-bank-account.webp)
+
+Un fournisseur qui facture deux fois, ou deux fournisseurs ? Avant que quelqu’un puisse poser la question, il faut que quelque chose remarque que ces deux factures vont ensemble. Cet article explique comment une machine décide que deux documents sont une seule et même chose, comment la régler, et que faire quand elle a raison.
+
+<Alert>
+  <AlertTitle>Ce qui est inventé, ce qui est réel</AlertTitle>
+  <AlertDescription>
+    L’entreprise, Hollowmere Restoration, ses clients, ses fournisseurs, leurs équipes, les comptes bancaires et les numéros de téléphone sont inventés. Le rapprochement et tous les chiffres cités ici sont réels : ce sont les réponses de l’espace de travail lui-même, le 23 octobre 2026. Les images viennent d’un court film réalisé en même temps que cet article ; les cadres et les étiquettes vert citron sur les écrans sont de nous.
+  </AlertDescription>
+</Alert>
+
+<Alert>
+  <AlertTitle>Mis à jour en décembre 2026</AlertTitle>
+  <AlertDescription>
+    Quand cet article a été écrit, les correspondances incertaines attendaient dans une file de vérification. Cette file n’existe plus : Classifyre trouve les doublons tout seul après chaque scan, et c’est le score qui décide. Ce qui est comparé, les poids et le score n’ont pas changé. Le degré d’exigence se règle dans Paramètres → Doublons (Settings → Duplicates). Le film et certaines images montrent encore les anciens écrans.
+  </AlertDescription>
+</Alert>
+
+## Ce que compare une machine
+
+Une machine ne lit pas les deux factures comme vous. Des détecteurs en extraient les valeurs : noms, dates, numéros de téléphone, comptes bancaires. Puis les deux listes sont comparées.
+
+Une valeur présente dans les deux documents est un fil tendu entre eux. Une valeur présente dans un seul est un fil qui pend. Les valeurs sont mises au propre avant la comparaison (minuscules, espaces réduits, numéro de téléphone ramené à ses chiffres) : `020 7946 0588` et `02079460588` sont donc la même valeur. « Orrin Fairweather » et « Oren Fairwether », non : l’orthographe diffère, ce sont des valeurs différentes.
+
+![Les valeurs extraites des deux factures sur deux colonnes, des fils vert citron entre le téléphone, le compte bancaire et les neuf jours, des fils qui pendent pour le reste](/blog/assets/images/values-threads-and-loose-ends.webp)
+
+## Les poids, avec des mots simples
+
+Tous les fils ne se valent pas. Deux courriers qui disent tous deux « neuf jours » ne vous apprennent rien. Deux factures payées sur un même compte bancaire vous en apprennent beaucoup. Chaque type de valeur a donc un poids. Voici les réglages d’origine, tous modifiables :
+
+| En commun… | pèse |
+| --- | --- |
+| date, lieu, organisation, tout ce qui n’est pas listé | 1 |
+| nom | 2 |
+| adresse | 3 |
+| numéro de téléphone | 4 |
+| adresse e-mail | 5 |
+| compte bancaire (IBAN), numéro de carte, passeport | 6 |
+
+Le score est la part de tout ce poids, des deux côtés, qui a trouvé son pendant. Pour les deux factures, avec les poids par défaut :
+
+| Type | Poids | Valeurs (l’une + l’autre) | En jeu | Concordant |
+| --- | --- | --- | --- | --- |
+| Compte bancaire | 6 | 1 + 1 | 12 | 12 |
+| Téléphone | 4 | 1 + 1 | 8 | 8 |
+| Dates | 1 | 3 + 3 | 6 | 2 |
+| Noms | 2 | 2 + 1 | 6 | 0 |
+| Entreprises | 1 | 1 + 2 | 3 | 0 |
+| **Total** | | | **35** | **22** |
+
+22 ÷ 35 = **0,63**. Les noms et les raisons sociales font baisser le score : ils étaient en jeu et n’ont pas trouvé de pendant.
+
+![L’exemple calculé sur papier : une balance, l’échelle des poids et le tableau qui aboutit à 22 divisé par 35, soit 0,63, tamponné : quelle part des preuves concorde](/blog/assets/images/match-weight-worked-example.webp)
+
+Le score ne dit donc pas à quel point deux fichiers semblent se ressembler. Il dit quelle part de leurs preuves concorde. C’est aussi pourquoi une fiche courte avec deux valeurs concordantes peut obtenir un meilleur score qu’un long rapport qui en partage vingt sur quatre cents : la fiche courte a réellement plus de chances d’être la même chose.
+
+## Le deuxième moteur : le texte répété
+
+Les valeurs repèrent un numéro de compte. Elles passent à côté d’un paragraphe écrit deux fois. Pour cela, un deuxième moteur transforme le texte en listes de nombres qui le situent selon son sens ; [notre article sur les vecteurs](/fr/blog/articles/search-by-meaning/) (et [le film](https://www.youtube.com/watch?v=25SHwzepPKE)) montre comment.
+
+Il n’a ici qu’une seule tâche : repérer le même passage dans plusieurs documents. Ce peut être une lettre que quelqu’un a recopiée, ou bien un en-tête, un pied de page, un modèle. Dans le second cas, c’est du décor, pas une preuve, et si vos fichiers en sont pleins, vous pouvez désactiver ce moteur.
+
+## Deux seuils
+
+Deux seuils décident du sort d’un score :
+
+| Sous le seuil bas | Entre les deux seuils | Au-dessus du seuil haut |
+| --- | --- | --- |
+| Écarté | Apparentés : affichés comme ayant des valeurs en commun | Doublon : traités comme une seule et même chose |
+
+Les seuils d’origine sont 0,30 et 0,60. Les deux factures, à 0,63, se placent juste au-dessus du seuil haut : une seule et même chose. Dans les paramètres, vous choisissez **Strict**, **Équilibré** (*Balanced*) ou **Souple** (*Loose*) plutôt que des nombres ; ceux-ci se trouvent dans les options avancées.
+
+## Éliminer le bruit, une chose à la fois
+
+Après le scan, le disque partagé de l’entreprise comptait 146 paires de correspondances dans Classifyre, dont 100 au-dessus du seuil haut. Beaucoup n’étaient que du bruit : 38 paires de factures émises par l’entreprise elle-même, pour six clients différents.
+
+**1. Les valeurs de l’entreprise elle-même.** L’une de ces paires avait un score de 0,86. Clients différents, chantiers différents ; leur point commun était le compte bancaire de l’entreprise, son téléphone, son adresse et ses conditions de paiement, chacun présent dans huit ou neuf documents. Ces quatre mêmes valeurs avaient créé 25 autres paires. Les ajouter sous **À ignorer** (*Ignore these*) dans les paramètres les met hors jeu, elles et rien d’autre : le compte bancaire de l’entreprise ne crée plus de correspondance, celui d’un fournisseur sur deux factures, si.
+
+**2. Le pied de page.** Après le nouveau calcul des scores, ces valeurs avaient disparu, et il ne restait que le pied de page des factures : le moteur de texte répété avait trouvé le même passage dans huit factures. L’un des moteurs dit ce qui concorde ; l’autre a dit que c’était du décor. Sur un disque comme celui-ci, on peut désactiver **Texte répété** (*Repeated text*).
+
+**3. Les poids.** Nous avons essayé de mettre les dates à zéro. Sept paires qui n’avaient en commun qu’un nom de lieu ont bondi à un 1,00 parfait. Zéro ne veut pas dire « ignorer une date quand elle ne concorde pas ». Zéro veut dire que la date n’est pas là, et la preuve contraire disparaît avec elle :
+
+| Un nom de lieu en commun, trois dates de chaque côté, aucune en commun | Score |
+| --- | --- |
+| Dates à 1 | 2 ÷ 8 = 0,25 |
+| Dates à 0 | 2 ÷ 2 = 1,00 |
+
+Les dates sont revenues à 1. Ce sont les noms qui sont passés de 2 à 1 : une signature met le même nom sur chaque courrier. Les paires rapprochées par un simple nom sont passées de 23, avec un score moyen de 0,65, à 21, avec 0,58.
+
+![L’écran de réglage avec les dates à 0, et un panneau qui détaille le calcul d’une paire : 0,25 avec les dates à 1, 1,00 avec les dates à 0](/blog/assets/images/dates-at-zero-worked-example.webp)
+
+**4. Les seuils.** Apparentés à partir de 0,40, doublon à partir de 0,85, enregistré. Plus rien n’est conservé en dessous de 0,40. Les deux factures du début, désormais à 0,71, ne sont plus classées comme une seule et même chose ; ce sont deux documents qui partagent un compte bancaire, et c’est exactement ce qui les rend intéressants.
+
+| | Paires de correspondances | Doublons |
+| --- | --- | --- |
+| Après le scan, seuils d’origine | 146 | 100 |
+| Après les quatre étapes | 141 | 36 |
+
+## Lire une paire
+
+La paire de factures fournisseurs après le réglage, de haut en bas :
+
+- **Poids de la correspondance** (*Match weight*), 0,71 : la part des preuves pondérées qui concorde.
+- **Vert et rouge** : les valeurs vertes figurent des deux côtés, les rouges d’un seul.
+- **Pourquoi ce score** : une barre par type de valeur. La somme des barres donne le nombre du dessus ; rien n’est dissimulé dans une moyenne. Le compte bancaire (+0,39) et le téléphone (+0,26) le portent ; les noms le tirent vers le bas.
+- **Documents liés** : une demande de création de fournisseur correspond aux deux, à 0,77 et 0,67.
+- **Les valeurs à l’origine de cette correspondance** : chaque type, son poids, sa contribution et les valeurs en commun.
+
+![Pourquoi un score de 0,71 : les barres du compte bancaire et du téléphone le portent, noms et entreprises le tirent vers le bas ; à côté, la demande de création de fournisseur liée aux deux factures](/blog/assets/images/classifyre-why-it-scored.webp)
+
+Où le compte bancaire apparaît-il encore ? Une détection liste les **autres occurrences** (*Where else found*) de sa valeur : ici, dans quatre documents. L’un d’eux est la liste des fournisseurs agréés, où ce compte appartient depuis le 2 novembre 2022 au fournisseur S-007, Wexcombe Drying Hire Ltd. Le « nouveau » fournisseur est donc payé sur le compte d’un ancien, et tous deux ont facturé les mêmes machines, les mêmes neuf jours, le même chantier.
+
+![Les autres occurrences de cette valeur : le compte bancaire dans quatre documents, dont la liste des fournisseurs agréés](/blog/assets/images/classifyre-where-else-supplier-list.webp)
+
+## Où va la correspondance
+
+Ouvrez l’une des factures : ses connexions montrent l’autre facture et la demande de création de fournisseur, et chaque ligne dit ce qu’elles ont en commun. De là, elles rejoignent un dossier. Celui-ci contenait 3 documents et leurs 23 détections. Pour les paires au-dessus du seuil haut, le dossier cherche tout seul : il propose les copies de ses propres preuves.
+
+Pour garder l’œil ouvert, enregistrez le compte bancaire et le numéro de téléphone sous forme de veille. Ce jour-là, elle comptait huit correspondances (les deux valeurs dans chacun des quatre documents). La prochaine facture qui les porte y atterrira.
+
+![Une veille : valeur égale au compte bancaire ou au numéro de téléphone, huit correspondances](/blog/assets/images/classifyre-inquiry-watches-values.webp)
+
+## Ce que cela ne fait pas
+
+- **Rien n’est fusionné, rien n’est supprimé.** Classifyre vous montre qu’il y en a deux ; vos fichiers restent tels quels.
+- **Il ne peut pas vous dire pourquoi il existe deux fiches fournisseur** : une erreur, un changement de nom, ou autre chose. C’est à cela que sert le dossier.
+- **Il pèse ce qu’on lui dit de peser.** Les poids sont les vôtres ; les réglages d’origine sont un point de départ, pas une réponse sur vos données.
+
+## Deux habitudes
+
+Lisez les valeurs en commun avant le score. Et changez une seule chose à la fois, puis regardez.
+
+Le fonctionnement et les réglages possibles sont décrits dans la documentation : [docs.classifyre.com/duplicates](https://docs.classifyre.com/duplicates/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/same-or-not-duplicate-matching"
+  heading="Autres articles du blog"
+  locale="fr"
+/>

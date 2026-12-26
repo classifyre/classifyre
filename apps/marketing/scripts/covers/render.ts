@@ -2,7 +2,7 @@
  * Draws the covers of the showcase workspaces: a still for cards, link
  * previews and search, and a short loop of the same scene.
  *
- *   bun --tsconfig-override=./tsconfig.json scripts/covers/render.ts [slug…]
+ *   bun --tsconfig-override=./tsconfig.json scripts/covers/render.ts [slug…] [locale…]
  *       [--stills]          only the stills
  *       [--out <folder>]    default: static/blog/assets/showcase/covers
  *
@@ -10,7 +10,7 @@
  * as the picture of a workspace as they are.
  */
 
-import { LOCALES } from "../../src/lib/locale";
+import { isLocale, LOCALES } from "../../src/lib/locale";
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -31,9 +31,11 @@ const out =
   outAt >= 0
     ? resolve(args[outAt + 1]!)
     : join(root, "static/blog/assets/showcase/covers");
-const wanted = args.filter(
-  (arg, n) => !arg.startsWith("--") && n !== outAt + 1,
+const named = args.filter(
+  (arg, n) => !arg.startsWith("--") && (outAt < 0 || n !== outAt + 1),
 );
+const locales = LOCALES.filter((locale) => named.includes(locale));
+const wanted = named.filter((name) => !isLocale(name));
 const FPS = 12;
 
 const { chromium } = createRequire(resolve(root, "../e2e/package.json"))(
@@ -90,7 +92,9 @@ const browser = await chromium.launch({
 });
 const jobs = COVERS.filter(
   ({ slug }) => !wanted.length || wanted.includes(slug),
-).flatMap((cover) => LOCALES.map((locale) => ({ ...cover, locale })));
+).flatMap((cover) =>
+  (locales.length ? locales : LOCALES).map((locale) => ({ ...cover, locale })),
+);
 
 async function draw({ slug, locale, seconds, still }: (typeof jobs)[number]) {
   const name = `${slug}-${locale}`;
@@ -100,7 +104,7 @@ async function draw({ slug, locale, seconds, still }: (typeof jobs)[number]) {
   });
   page.on("pageerror", (error: Error) => console.error(name, error.message));
   await page.goto(url);
-  await page.waitForFunction(() => "at" in window, null, { timeout: 20000 });
+  await page.waitForFunction(() => "at" in window, null, { timeout: 60000 });
   await page.waitForTimeout(150);
   const png = join(work, `${name}.png`);
   await page.screenshot({ path: png });

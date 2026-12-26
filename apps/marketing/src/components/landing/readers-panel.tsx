@@ -42,6 +42,11 @@ const TICKETS = [3, 1, 2];
 const CITY_COUNTS: Record<Locale, readonly string[]> = {
   en: ["1,140", "980", "1,215", "880"],
   de: ["1.140", "980", "1.215", "880"],
+  es: ["1140", "980", "1215", "880"],
+  it: ["1140", "980", "1215", "880"],
+  fr: ["1\u202f140", "980", "1\u202f215", "880"],
+  sv: ["1\u00a0140", "980", "1\u00a0215", "880"],
+  pl: ["1\u00a0140", "980", "1\u00a0215", "880"],
 };
 
 function buildVariants(locale: Locale): Record<string, Variant> {

@@ -4,6 +4,11 @@ import topicSlugs from "@site/src/lib/topic-slugs.json";
 import { localized } from "@site/src/content/localized";
 import { getSite } from "@site/src/content/site";
 import de from "@site/src/content/texts/de/topics.json";
+import es from "@site/src/content/texts/es/topics.json";
+import it from "@site/src/content/texts/it/topics.json";
+import fr from "@site/src/content/texts/fr/topics.json";
+import sv from "@site/src/content/texts/sv/topics.json";
+import pl from "@site/src/content/texts/pl/topics.json";
 import { enChrome, enTopics } from "./en";
 import type { TopicChrome, TopicCopy, TopicId } from "./types";
 
@@ -26,7 +31,7 @@ export const english = { chrome: enChrome, topics: enTopics };
 const getTopics = localized<{
   chrome: TopicChrome;
   topics: Record<TopicId, TopicCopy>;
-}>(english, { de });
+}>(english, { de, es, it, fr, sv, pl });
 
 export function getTopic(locale: Locale, id: TopicId): TopicCopy {
   return getTopics(locale).topics[id];

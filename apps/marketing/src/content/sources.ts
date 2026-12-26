@@ -1,6 +1,11 @@
 import { localized } from "@site/src/content/localized";
 
 import de from "@site/src/content/texts/de/sources.json";
+import es from "@site/src/content/texts/es/sources.json";
+import it from "@site/src/content/texts/it/sources.json";
+import fr from "@site/src/content/texts/fr/sources.json";
+import sv from "@site/src/content/texts/sv/sources.json";
+import pl from "@site/src/content/texts/pl/sources.json";
 import { docs } from "@site/src/lib/site";
 
 /**
@@ -156,6 +161,13 @@ export const en: SourcesCopy = {
 
 /* ── Assembled copy ─────────────────────────────────────────────────── */
 
-export const getSourcesCopy = localized<SourcesCopy>(en, { de });
+export const getSourcesCopy = localized<SourcesCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});
 
 export { en as englishSourcesCopy };

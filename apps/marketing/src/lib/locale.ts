@@ -16,10 +16,10 @@
 
 import topicSlugs from "./topic-slugs.json";
 
-export const LOCALES = ["en", "de"] as const;
+export const LOCALES = ["en", "de", "es", "it", "fr", "sv", "pl"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_LOCALE = "en" satisfies Locale;
 
 /** Cookie storing an explicit language choice. Named `NEXT_LOCALE` like the
  *  web app's own cookie, and kept so choices made before the move still count. */
@@ -102,6 +102,11 @@ type LocaleInfo = {
 export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   en: { name: "English", tag: "en-US" },
   de: { name: "Deutsch", tag: "de-DE" },
+  es: { name: "Español", tag: "es-ES" },
+  it: { name: "Italiano", tag: "it-IT" },
+  fr: { name: "Français", tag: "fr-FR" },
+  sv: { name: "Svenska", tag: "sv-SE" },
+  pl: { name: "Polski", tag: "pl-PL" },
 };
 
 /** The tag OpenGraph wants (`"de_DE"`). */

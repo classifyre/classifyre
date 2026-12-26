@@ -1,5 +1,10 @@
 import { localized, phrase } from "./localized";
 import de from "./texts/de/demos.json";
+import es from "./texts/es/demos.json";
+import it from "./texts/it/demos.json";
+import fr from "./texts/fr/demos.json";
+import sv from "./texts/sv/demos.json";
+import pl from "./texts/pl/demos.json";
 
 /** The words of the played-out product scenes (`components/demos`). */
 export const en = {
@@ -385,4 +390,4 @@ export const en = {
   player: { pause: "Pause", play: "Play", replay: "Replay" },
 };
 
-export const getDemos = localized(en, { de });
+export const getDemos = localized(en, { de, es, it, fr, sv, pl });

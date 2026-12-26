@@ -275,6 +275,11 @@ function Tool({
 const EUROS: Record<Locale, { mark: string; before: string; after: string }> = {
   en: { mark: ",", before: "\u20ac", after: "" },
   de: { mark: ".", before: "", after: " \u20ac" },
+  es: { mark: ".", before: "", after: " \u20ac" },
+  it: { mark: ".", before: "", after: " \u20ac" },
+  fr: { mark: "\u202f", before: "", after: "\u00a0\u20ac" },
+  sv: { mark: "\u00a0", before: "", after: "\u00a0\u20ac" },
+  pl: { mark: "\u00a0", before: "", after: "\u00a0\u20ac" },
 };
 
 /** Whole euros. Written out by hand, so server and browser always agree. */

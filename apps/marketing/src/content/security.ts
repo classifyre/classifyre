@@ -1,5 +1,10 @@
 import { localized } from "@site/src/content/localized";
 import de from "@site/src/content/texts/de/security.json";
+import es from "@site/src/content/texts/es/security.json";
+import it from "@site/src/content/texts/it/security.json";
+import fr from "@site/src/content/texts/fr/security.json";
+import sv from "@site/src/content/texts/sv/security.json";
+import pl from "@site/src/content/texts/pl/security.json";
 import type { SafeLabels } from "@site/src/components/poster/safe-scene";
 import { docs } from "@site/src/lib/site";
 
@@ -262,4 +267,11 @@ export const en: SecurityCopy = {
   ],
 };
 
-export const getSecurity = localized<SecurityCopy>(en, { de });
+export const getSecurity = localized<SecurityCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

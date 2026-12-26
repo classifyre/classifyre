@@ -1,5 +1,10 @@
 import { localized, phrase } from "./localized";
 import de from "./texts/de/site.json";
+import es from "./texts/es/site.json";
+import it from "./texts/it/site.json";
+import fr from "./texts/fr/site.json";
+import sv from "./texts/sv/site.json";
+import pl from "./texts/pl/site.json";
 
 /**
  * The words outside the pages' own copy: titles for search engines, the menu,
@@ -223,4 +228,4 @@ export const en = {
   },
 };
 
-export const getSite = localized(en, { de });
+export const getSite = localized(en, { de, es, it, fr, sv, pl });

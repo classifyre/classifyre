@@ -1,0 +1,434 @@
+---
+slug: /two-hundred-contracts-one-pass
+title: "Basta indicare le parole: estrazione zero-shot su 200 contratti reali"
+description: Che cosa sono la named entity recognition e l’estrazione zero-shot, come funziona GLiNER2 e che cosa ha trovato, e mancato, in 200 contratti reali letti su una CPU.
+date: 2026-10-27T00:00:00.000Z
+tags:
+  - contratti
+  - estrazione-dati
+  - due-diligence
+  - glossario
+  - indagini
+image: /blog/assets/images/two-hundred-contracts-one-pass.jpg
+keywords:
+  - named entity recognition zero-shot
+  - NER zero-shot
+  - che cos’è la named entity recognition
+  - GLiNER2
+  - GLiNER2.5
+  - estrazione dati dai contratti
+  - estrarre la legge applicabile dai contratti
+  - estrarre il periodo di preavviso
+  - revisione contratti due diligence
+  - modello di estrazione o modello decisionale
+  - dataset di contratti CUAD
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Entità nominate, zero-shot e GLiNER2 spiegati e poi messi alla prova su 200 contratti reali: le leggi che citano, dove il modello ha sbagliato sull’Inghilterra e i casi che ne sono nati."
+  tags: ["named entity recognition", "zero-shot", "contratti", "due diligence"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/two-hundred-contracts-one-pass.jpg"
+  eyebrow="Appunti sul campo"
+  title="Basta indicare le parole: estrazione zero-shot su 200 contratti reali"
+  description="Che cosa vogliono dire named entity recognition e zero-shot, come fa un piccolo modello a trovare informazioni su cui non è mai stato addestrato e che cosa ha trovato, e mancato, in 200 contratti reali."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Basta indicare le parole: estrazione zero-shot su 200 contratti reali"
+  description="Che cosa sono la named entity recognition e l’estrazione zero-shot, come funziona GLiNER2 e che cosa ha trovato, e mancato, in 200 contratti commerciali reali letti su una CPU, a confronto con le risposte scritte dagli avvocati."
+  path="/it/blog/cases/two-hundred-contracts-one-pass"
+  datePublished="2026-10-27T00:00:00.000Z"
+  dateModified="2026-10-28T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Appunti sul campo"
+  about={[
+    "Named entity recognition",
+    "Estrazione di informazioni zero-shot",
+    "Estrazione di dati dai contratti",
+    "Due diligence",
+    "Legge applicabile",
+    "Periodi di preavviso",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+    {
+      "@type": "Dataset",
+      name: "Contract Understanding Atticus Dataset (CUAD)",
+      license: "https://creativecommons.org/licenses/by/4.0/",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Workspace Contract Data Room"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Basta indicare le parole: estrazione zero-shot su 200 contratti reali"
+  path="/it/blog/cases/two-hundred-contracts-one-pass/"
+  tags={["contratti", "estrazione-dati", "due-diligence", "glossario", "indagini"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/NY-vrC80hIc"
+  title="Named entity recognition, zero-shot e GLiNER2 spiegati"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Un’azienda sta per essere venduta. Gli avvocati dell’acquirente aprono la data room e
+trovano 200 contratti. A ognuno fanno le stesse domande:
+
+- Chi l’ha firmato?
+- Quando, e fino a quando vale?
+- Con quanto preavviso si può chiudere?
+- Quale legge si applica?
+
+Ogni risposta è scritta da qualche parte nel contratto. *«This Agreement shall be
+governed by the laws of the State of Delaware»* sta a pagina quattordici. Trovarla
+duecento volte significa settimane di lettura attenta e noiosa.
+
+Per questo lavoro non serve un modello che scrive. Ne serve uno che **indica**.
+
+<Alert>
+  <AlertTitle>Che cosa è reale e che cosa no</AlertTitle>
+  <AlertDescription>
+    I 200 contratti sono reali: accordi commerciali che società quotate negli Stati
+    Uniti hanno depositato presso la Securities and Exchange Commission, pubblicati da
+    The Atticus Project come Contract Understanding Atticus Dataset (CUAD, CC BY 4.0).
+    CUAD pubblica anche le risposte scritte dagli avvocati per ogni contratto; noi le
+    usiamo solo per verificare il modello. La vendita e l’acquirente sono la nostra
+    cornice, e lo stesso vale per le due frasi di esempio contrassegnate con
+    «illustration». Tutti i conteggi sono stati fatti nel workspace il 28 ottobre 2026.
+    Le immagini sono fotogrammi del film: i riquadri, le etichette e le note color lime
+    li abbiamo aggiunti noi, non fanno parte del prodotto.
+  </AlertDescription>
+</Alert>
+
+## Che cos’è la named entity recognition
+
+La **named entity recognition** (NER, riconoscimento delle entità nominate) è uno dei
+compiti più vecchi dell’elaborazione del linguaggio: trovare i nomi in un testo e dire
+di che tipo è ognuno. Una persona, un’azienda, un luogo, una data.
+
+![Una frase inventata, «Mara Feld of Larkmoor Homes signed the lease in Leeds on 3 March 2026», con ogni nome in un riquadro ed etichettato come persona, azienda, luogo e data](/blog/assets/images/contract-data-room-ner-sentence.webp)
+
+Il modo classico per costruirla è addestrare un modello su migliaia di frasi annotate a
+mano. Il modello impara quelle etichette, e solo quelle. Se ti serve *legge applicabile*
+o *periodo di preavviso*, annoti altre migliaia di frasi e ricominci
+l’addestramento. Per questo la NER è stata a lungo un insieme fisso di quattro o cinque
+etichette.
+
+## Che cosa vuol dire zero-shot
+
+Lo **zero-shot** ribalta tutto. Zero sta per zero esempi: l’etichetta non si impara
+prima, la scrivi tu quando fai la domanda. Un modello di estrazione zero-shot legge la
+tua etichetta come testo, proprio come legge il documento, la confronta con ogni
+sequenza di parole e tiene quelle che le corrispondono abbastanza da vicino.
+
+![Un’etichetta, notice_period, con la sua descrizione di una riga, confrontata con quattro sequenze di parole di una clausola contrattuale; «ninety (90) days' prior written notice» ottiene 0,97 e le altre meno di 0,05 (illustrazione)](/blog/assets/images/contract-data-room-zero-shot.webp)
+
+Così il *periodo di preavviso* smette di essere un progetto di addestramento. È una riga
+che scrivi tu: *«Notice needed to end the contract, e.g. 'ninety (90) days'»* (il
+preavviso necessario per chiudere il contratto, per esempio «novanta (90) giorni»).
+
+## GLiNER2 e GLiNER2.5
+
+GLiNER2 è uno di questi modelli. È uscito nel 2025 con pesi aperti (Apache 2.0) e ha
+circa 205 milioni di parametri: abbastanza piccolo da girare su una normale CPU, mentre
+i modelli di chat ne hanno miliardi.
+
+È un **encoder**: legge il testo e non scrive mai una parola. Tutto ciò che restituisce
+è un pezzo del tuo documento, con la sua posizione, oppure una delle tue etichette. Fa
+più lavori in un solo passaggio: nomi, una classificazione e un record strutturato,
+tutto a partire da un unico schema.
+
+![Che cosa restituisce un modello di estrazione: non una frase scritta, ma un pezzo del documento con la posizione dei caratteri e una delle tue etichette](/blog/assets/images/contract-data-room-what-comes-back.webp)
+
+Perché lo usano così tanti team:
+
+- **Costo.** Non si paga niente a pagina.
+- **Velocità.** Valuta tutte le etichette insieme, quindi cinquanta etichette richiedono
+  poco più tempo di cinque (il paper ha misurato 130 ms per 5 etichette e 208 ms per 50,
+  su CPU).
+- **Privacy.** Contratti, referti medici e fascicoli del personale non escono mai
+  dall’azienda.
+- **Abbastanza bravo.** Nel test zero-shot del paper, trovare nomi in cinque ambiti, ha
+  ottenuto 59,0 di F1, a meno di un punto dal 59,9 di un grande modello di chat.
+
+Si usa per rimuovere dati personali dai testi, estrarre campi dai documenti, smistare richieste e
+costruire knowledge graph.
+
+**GLiNER2.5** è arrivato ad agosto 2026. Il modello precedente provava ogni breve
+sequenza di parole come possibile risposta. Quello nuovo prevede dove una risposta
+comincia e dove finisce: così una risposta può essere lunga quanto serve, e il modello
+legge circa 4.000 parole alla volta. Esiste in tre dimensioni, da 74 a 287 milioni di
+parametri; la più grande legge molte lingue.
+
+![Le stesse parole lette in due modi: ogni breve sequenza provata come candidata, e una risposta delimitata dal punto in cui comincia e da quello in cui finisce](/blog/assets/images/contract-data-room-start-and-end.webp)
+
+## Una regola da tenere a mente
+
+Quello che un modello di estrazione non fa è pensare. Non giudica e non calcola.
+
+![Quattro schede: Point, quando è scritto nel testo; Decide, un giudizio con opzioni fisse; Write, quando va ricavato; Pattern, quando ha una forma fissa](/blog/assets/images/contract-data-room-rule-of-thumb.webp)
+
+- **È scritto nel testo:** un modello che indica (estrazione). Parti, date, periodi di
+  preavviso, leggi.
+- **È un giudizio con opzioni fisse:** un modello che decide. *Questo contratto si
+  rinnova da solo?* Ne abbiamo scritto in
+  [Uno sguardo solo](/it/blog/articles/decision-models-system-one-explained/).
+- **È qualcosa da ricavare:** un modello che scrive. La data entro cui va data una
+  disdetta.
+- **Ha una forma fissa:** un pattern. Un numero d’ordine o di conto.
+
+## La data room
+
+Per capire fin dove si arriva indicando e basta, abbiamo costruito una data room che
+chiunque può aprire.
+
+![Il set di prova: 510 contratti commerciali depositati presso la SEC da società quotate negli Stati Uniti, con le risposte degli avvocati per 41 tipi di clausola](/blog/assets/images/contract-data-room-cuad.webp)
+
+I contratti vengono da CUAD, una raccolta pubblica creata proprio per questa prova: 510
+accordi commerciali che società quotate negli Stati Uniti hanno depositato presso la
+SEC, con le risposte degli avvocati per 41 tipi di clausola. Una sorgente ne legge 200,
+nella versione in testo semplice, direttamente dalla copia pubblica su Hugging Face.
+Nessun account, nessun token, nessuna copia intermedia.
+
+Il workspace ha una sorgente, un rilevatore, tre schemi del glossario, tre monitoraggi e
+due casi, tutti costruiti con il prodotto così com’è.
+
+![Il workspace Contract Data Room: una sorgente, SEC contract filings (CUAD), letta da Hugging Face, completata in 75 minuti](/blog/assets/images/contract-data-room-source.webp)
+
+**Un rilevatore, un passaggio.** Cerca sette informazioni e fa una domanda. Ogni
+informazione è una breve etichetta con una riga di descrizione (nel workspace le
+descrizioni sono in inglese, come i contratti):
+
+| Informazione | Descrizione letta dal modello |
+| --- | --- |
+| `party` | Un’azienda o una persona che firma questo contratto |
+| `agreement_date` | La data in cui il contratto viene stipulato |
+| `effective_date` | La data in cui il contratto entra in vigore |
+| `term` | Quanto dura il contratto o quando scade |
+| `renewal` | La formulazione che rinnova il contratto |
+| `notice_period` | Il preavviso necessario per recedere o per fermare un rinnovo |
+| `governing_law` | Lo Stato o il paese la cui legge regola il contratto |
+
+La domanda è *che tipo di contratto è questo*: licenza, distribuzione, servizi,
+fornitura, marketing, partnership o cessione di proprietà intellettuale. Il rilevatore
+usa il più recente GLiNER2.5, nella dimensione base, dentro la scansione e sulla CPU
+della scansione stessa.
+
+![Il rilevatore nell’editor: ogni informazione è un’etichetta con una riga di descrizione e un esempio](/blog/assets/images/contract-data-room-detector.webp)
+
+**Un glossario.** Tre schemi dicono che cosa significano i risultati: una tassonomia dei
+tipi di contratto, i termini contrattuali e un elenco di giurisdizioni, con gli Stati
+americani sotto *United States* e tutto il resto sotto *Outside the United States*. I
+valori della legge applicabile vengono cercati lì: *«the laws of the State of New
+York»*, *«New York law»* e *«State of New York»* diventano tutti **New York**.
+
+## Un passaggio, una clausola inglese
+
+Un passaggio su un contratto restituisce le parole e il punto in cui si trovano. Ecco un
+contratto di servizi: *«This Agreement is governed by the laws of England and Wales.»*
+Il glossario colloca Inghilterra e Galles sotto *Outside the United States*. Nessuno ha
+scritto una regola per l’Inghilterra.
+
+![Il significato del valore: Governing law; England and Wales, tramite la ricerca tra le giurisdizioni; e Outside the United States, dedotto da England and Wales](/blog/assets/images/contract-data-room-england-meaning.webp)
+
+Tutto ciò che quell’unico passaggio ha estratto da un contratto, etichetta per
+etichetta, con una confidenza per ogni valore:
+
+![Tutto ciò che un passaggio ha estratto da un contratto, etichetta per etichetta, con una confidenza per ogni valore](/blog/assets/images/contract-data-room-one-pass.webp)
+
+## Dove si concentrano le leggi
+
+Su tutti e duecento i contratti, le leggi si concentrano dove ci si aspetta: Delaware in
+75 contratti, New York in 49, California in 34, poi Nevada, Florida e Texas.
+
+Ma **51 contratti citano una legge fuori dagli Stati Uniti**: Inghilterra e Galles in
+16, Cina in 13, Israele in 7, poi Hong Kong, Svizzera, Giappone, Paesi Bassi, Germania e
+Singapore. 26 di questi non citano alcuna legge statunitense.
+
+![Contratti per legge applicabile secondo il glossario: Delaware 75, New York 49, California 34; fuori dagli Stati Uniti, Inghilterra e Galles 16, Cina 13, Israele 7, Hong Kong 5](/blog/assets/images/contract-data-room-laws.webp)
+
+I tipi di contratto si distribuiscono in modo quasi uniforme: servizi 39, fornitura 38,
+licenze 36, marketing 17, partnership 13, distribuzione 8 e cessioni di proprietà
+intellettuale 2. La mappa semantica del glossario riunisce in una sola pagina tutti
+questi concetti e tutte le giurisdizioni:
+
+![La mappa semantica: i termini contrattuali, i tipi di contratto e tutte le giurisdizioni trovate, con gli Stati americani sotto United States e il resto sotto Outside the United States](/blog/assets/images/contract-data-room-meaning-map.webp)
+
+**Chi firma più di una volta.** 26 società compaiono come parte in due o più contratti:
+Cardlytics in quattro, A.M. Best e American International Group in tre. Ognuna è
+diventata un’entità, e da lì tutti i contratti che ha firmato sono a un clic di
+distanza.
+
+![Le entità: le società che firmano due o più contratti, ognuna con le sue menzioni e i contratti in cui compare](/blog/assets/images/contract-data-room-entities.webp)
+
+## L’Inghilterra, tre volte
+
+Guarda però l’Inghilterra più da vicino.
+
+Il contratto di un dirigente concede ferie retribuite *«in addition to the usual public
+or bank holidays in England»*, cioè oltre ai normali giorni festivi in Inghilterra. Il
+modello ha registrato **England** come legge applicabile, sicuro al 99%.
+
+![Una clausola sulle ferie: «the usual public or bank holidays in England», con England registrata come legge applicabile al 99%](/blog/assets/images/contract-data-room-holiday-clause.webp)
+
+Un secondo contratto cita Inghilterra e Galles solo come luogo in cui è costituita una
+società: *«a company incorporated under the laws of England and Wales»*. Di nuovo 99%.
+
+![Una clausola sulla costituzione della società, «a company incorporated under the laws of England and Wales», registrata come legge applicabile al 99%](/blog/assets/images/contract-data-room-incorporated.webp)
+
+E la vera clausola sulla legge applicabile, nel contratto di servizi di prima, ha
+ottenuto il **65%**, il più basso dei sei valori della sua riga. In testa c’era *FCA*,
+un’autorità di vigilanza, al 100%.
+
+![La riga della legge applicabile di un contratto: FCA, un’autorità di vigilanza, al 100%, e la clausola vera, «the laws of England and Wales», al 65%](/blog/assets/images/contract-data-room-real-clause.webp)
+
+Il modello vede le parole *«the laws of England»*. Non sa dire in quale clausola si
+trovino. Un punteggio alto vuol dire che le parole somigliano a una legge applicabile,
+non che la clausola lo sia. In tutto il workspace, 88 dei 1.064 valori di legge
+applicabile, in 48 contratti, vengono subito dopo *incorporated*, *organized* o *formed*
+under the laws of: è la legge in base alla quale è stata costituita una società, non
+quella del contratto.
+
+## Quanto si è avvicinato agli avvocati
+
+CUAD comprende le risposte scritte dagli avvocati per ogni contratto. Un’informazione
+conta come trovata quando uno dei valori estratti contiene la risposta degli avvocati, o
+viceversa; le date si confrontano come date.
+
+| Domanda | Trovate | Su | Quota |
+| --- | --- | --- | --- |
+| Chi l’ha firmato (almeno una parte) | 190 | 193 | 98% |
+| Quale legge si applica | 155 | 164 | 95% |
+| Quando è stato firmato | 124 | 158 | 78% |
+| Che tipo di contratto è (dove lo dice il titolo) | 98 | 144 | 68% |
+| Se si rinnova, e come | 4 | 65 | 6% |
+
+*Su* è il numero di contratti per i quali gli avvocati hanno scritto una risposta.
+
+![A confronto con le risposte degli avvocati: 190 su 193, 155 su 164, 124 su 158 e rinnovo 4 su 65; e una domanda sul change of control con risposta sì tra 0,82 e 0,99 dove gli avvocati non hanno trovato clausole](/blog/assets/images/contract-data-room-scores.webp)
+
+Le clausole di rinnovo sono scritte in troppi modi (*«shall continue from year to
+year»*, *«unless either party gives notice»*) perché basti una breve descrizione. E alla
+domanda se un contratto abbia una clausola di change of control, il modello ha risposto
+sì quasi sempre: da 0,82 a 0,99 su contratti che per gli avvocati non ne hanno nessuna.
+Quello è un giudizio, non un lavoro per chi indica.
+
+## Il monitoraggio e i due casi
+
+Per questo i rilevamenti arrivano alle persone, tramite monitoraggi e casi.
+
+**Un monitoraggio segue un significato, non una grafia.** *Governed by law outside the
+United States* (regolati da una legge fuori dagli Stati Uniti) intercetta tutti i
+contratti che il glossario colloca lì, compresi quelli nuovi, qualunque parola usino.
+
+![Il monitoraggio «Governed by law outside the United States», che alimenta il caso con lo stesso nome](/blog/assets/images/contract-data-room-watch-drives-case.webp)
+
+**Caso uno: contratti regolati da una legge fuori dagli Stati Uniti.** Il monitoraggio
+alimenta un caso per i legali che seguono l’operazione: 26 contratti che citano soltanto
+una legge straniera, e per ognuno serve un avvocato che la conosca, prima che qualcuno
+si affidi a un’interpretazione. La conclusione provvisoria: incaricare legali locali per
+ogni giurisdizione, cominciando dalle leggi che compaiono più di una volta. Un nuovo
+contratto regolato dalla legge inglese o cinese entra nel caso da solo.
+
+![Il caso: 26 contratti su 200 citano soltanto una legge non statunitense; priorità media, assegnato ai legali dell’operazione, in corso](/blog/assets/images/contract-data-room-foreign-law-case.webp)
+
+**Caso due: i periodi di preavviso.** 145 contratti indicano un periodo di preavviso, da
+dieci giorni a ventiquattro mesi. Su quei valori il caso ha messo alla prova un’idea: *la
+maggior parte dei contratti richiede almeno due mesi di preavviso*. È così per 100 su
+145 e il valore mediano è di 90 giorni, quindi l’idea regge. Il modello consegna
+*«twenty-four months»*; contare a ritroso fino a una data sul calendario è lavoro del
+caso.
+
+![La lavagna del caso: l’ipotesi «Most contracts need two months' notice or more», sostenuta, 100 su 145](/blog/assets/images/contract-data-room-notice-hypothesis.webp)
+
+È nei casi che gli abbagli sull’Inghilterra contano. Se un contratto finisce sotto
+*Outside the United States* per colpa di una clausola sulle ferie, un avvocato lo apre,
+lo legge e lo toglie dal caso. Il modello evidenzia. Il glossario dice che cosa
+significa. Le persone decidono.
+
+## Che cosa ha fatto la differenza
+
+**Una riga di descrizione per ogni informazione, con un esempio.** La descrizione è
+l’unica istruzione che il modello riceve. *«State or country whose laws govern the
+agreement, e.g. 'the State of New York'»* funziona. Una descrizione più lunga, che
+elencava anche ciò che il valore *non* è, ha peggiorato i risultati.
+
+**Il modello giusto per la lingua.** Su questi contratti in inglese la versione
+multilingue è stata lenta il doppio e ha restituito molti più valori sbagliati per la
+legge applicabile. Sceglila per testi in tedesco o in francese, non come impostazione
+predefinita.
+
+**Il tipo di un documento va chiesto alla parte iniziale.** Con la domanda posta
+sull’intero contratto, vinceva l’etichetta con il picco più alto in una sezione
+qualsiasi: un contratto di manutenzione con una lunga parte sulla proprietà
+intellettuale è diventato una *cessione di proprietà intellettuale*. Su 23 contratti, il
+tipo corrispondeva al titolo del contratto 7 volte se giudicato sull’intero testo, e 15
+volte se giudicato dall’inizio.
+
+**Regole dietro il modello.** Una regola di validazione dice che aspetto deve avere un
+valore: una legge applicabile non contiene cifre e non è un *Act*; una durata cita anni,
+mesi o giorni; una data contiene una cifra. Nella prima scansione completa queste regole
+hanno eliminato 485 valori di legge applicabile su 1.485 e metà dei valori di durata, e
+nemmeno uno che corrispondesse alle risposte degli avvocati. Non intercettano *England*
+in una clausola sulle ferie: ha esattamente l’aspetto di una legge applicabile.
+
+## Dove non arriva
+
+- **Non giudica.** *C’è una clausola che fa X?* è una domanda per un modello decisionale
+  o per uno sottoposto a fine-tuning.
+- **Non riconosce la clausola.** Trova *«the laws of England»* ovunque siano: in una
+  clausola sulla legge applicabile, in una sulla costituzione della società o in una
+  sulle ferie.
+- **Non calcola.** Restituisce *«ninety (90) days prior written notice»*, non la data
+  entro cui va dato il preavviso.
+- **Scambia i ruoli per parti.** *Licensor*, *the Company* e *Provider* arrivano insieme
+  ai veri nomi delle società.
+- **Costa tempo di CPU.** Circa 8 secondi ogni 1.000 parole per ogni worker sulla CPU
+  della scansione, nella nostra configurazione. Duecento contratti hanno richiesto 75
+  minuti. Non si paga niente a pagina, e niente esce dall’azienda.
+
+## Quando usare che cosa
+
+- **La risposta è scritta nel testo e la vuoi parola per parola:** un modello di
+  estrazione. Parti, date, importi, periodi di preavviso, nomi di prodotti, dati
+  personali senza un formato fisso.
+- **La risposta è un giudizio con opzioni fisse:** un modello decisionale. È urgente, a
+  quale team va, questo contratto ha una clausola di change of control.
+- **La risposta va ricavata:** un modello di chat. Contare i giorni fino alla scadenza,
+  riassumere la clausola.
+- **Il valore ha una forma fissa:** un pattern. IBAN, numeri d’ordine, numeri di carta.
+
+La Contract Data Room, con i rilevamenti, il glossario, i monitoraggi e tutti e due i
+casi, è disponibile su richiesta: scrivi a
+[contact@classifyre.com](mailto:contact@classifyre.com). Il rilevatore è documentato
+nella
+[guida all’estrazione con GLiNER2](https://docs.classifyre.com/detectors/custom-detectors/gliner2/).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/two-hundred-contracts-one-pass"
+  heading="Altri casi"
+  locale="it"
+/>

@@ -1,0 +1,409 @@
+---
+slug: /austrian-firmenbuch-counterparty-due-diligence
+title: Rejestr spółek, który sam się obserwuje
+description: Trzy sprawy na austriackim rejestrze spółek, które same dodają i usuwają firmy, gdy napływają nowe dokumenty. W pierwszych siedmiu godzinach pracy przyjęły 123 trafienia bez udziału człowieka. Oto jak je zbudowaliśmy i czego nie twierdzą.
+date: 2026-09-08T00:00:00.000Z
+tags:
+  - analizy
+  - projektowanie-detektorów
+  - dane-publiczne
+  - żywe-sprawy
+image: /blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg
+keywords:
+  - Firmenbuch
+  - austriacki rejestr spółek
+  - wczesne ostrzeganie o niewypłacalności
+  - wykrywanie spółek wydmuszek
+  - analiza sprawozdań finansowych Jahresabschluss
+  - weryfikacja kontrahenta Austria
+  - własne detektory
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Trzy sprawy na austriackim rejestrze spółek, które same dodają i usuwają firmy, gdy napływają nowe dokumenty. W pierwszych siedmiu godzinach pracy przyjęły 123 trafienia bez udziału człowieka."
+  twitterDescription: "Trzy sprawy na austriackim rejestrze spółek, które same dodają i usuwają firmy, gdy napływają nowe dokumenty."
+  tags: ["rejestr spółek", "wczesne ostrzeganie o niewypłacalności", "żywe sprawy", "własne detektory"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg"
+  eyebrow="Notatki z praktyki"
+  title="Rejestr spółek, który sam się obserwuje"
+  description="Trzy sprawy na austriackim rejestrze spółek, które same dodają i usuwają firmy, gdy napływają nowe dokumenty. Nikt nie dodaje firm. Nikt ich nie usuwa. Oto jak to działa i czego te sprawy nie twierdzą."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Rejestr spółek, który sam się obserwuje"
+  description="Trzy sprawy na austriackim rejestrze spółek, które same dodają i usuwają firmy, gdy napływają nowe dokumenty: wczesne ostrzeganie o niewypłacalności, wpisy bez działalności i wzrost, któremu warto się przyjrzeć."
+  path="/pl/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  datePublished="2026-09-08T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notatki z praktyki"
+  about={[
+    "Wczesne ostrzeganie o niewypłacalności",
+    "Austriacki rejestr spółek (Firmenbuch)",
+    "Wykrywanie spółek wydmuszek",
+    "Analiza sprawozdań finansowych",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Firmenbuch HVD - FBW-WebServices (justizonline.gv.at)",
+      url: "https://justizonline.gv.at/jop/web/firmenbuchabfrage",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/pl/",
+      applicationCategory: "Oprogramowanie do klasyfikacji danych",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Austrian Company Watch"
+  locale="pl"
+/>
+
+<ArticleSideRail
+  title="Rejestr spółek, który sam się obserwuje"
+  path="/pl/blog/cases/austrian-firmenbuch-counterparty-due-diligence/"
+  tags={["analizy", "projektowanie-detektorów", "dane-publiczne", "żywe-sprawy"]}
+  backHref="/pl/blog/cases"
+  backLabel="Wszystkie akta spraw"
+  locale="pl"
+/>
+
+Włączyliśmy harmonogram i zajęliśmy się czymś innym.
+
+Siedem godzin później obszar roboczy miał za sobą **260 skanów** i **8346
+rekordów**, których wcześniej nie widział. Trzy sprawy przyjęły **123
+trafienia** na swoje stałe pytania i nikt nie nacisnął przy tym żadnego
+przycisku. A dwadzieścia pięć minut po starcie wykrycie jednej z firm zniknęło
+z listy wczesnego ostrzegania, bo kolejny skan już go nie zwrócił. Nikt go nie
+usunął i nikt nie musiał.
+
+Na tym polega cały pomysł na ten obszar roboczy. Sprawa, którą ktoś musi stale
+uzupełniać, to arkusz z tytułem. Chcieliśmy spraw, które **prowadzą się same**:
+firma wchodzi, gdy wynika to z jej dokumentów, i wychodzi, gdy przestaje z nich
+wynikać.
+
+> **W skrócie:** austriacki rejestr spółek czytany pod kątem trzech pytań, które
+> nigdy się nie zamykają. *Kto zmierza do niewypłacalności? Które wpisy nie są
+> prawdziwym biznesem? Którym firmom inwestor powinien przyjrzeć się bliżej?*
+> Sześć publicznych źródeł, dziewięć detektorów i trzy sprawy, które same dodają
+> i usuwają firmy. Każde oznaczenie to fakt z rejestru albo liczba ze złożonego
+> sprawozdania i każde mówi, czego nie może wiedzieć.
+
+Liczby w tym artykule pochodzą z dwóch dni. Początek opisuje pierwsze siedem
+godzin pracy na żywo, 7 października. Wszystko inne policzono **10 października
+2026 r.**, po czterech dniach, gdy w obszarze roboczym były **89 274 rekordy**,
+a trzy sprawy same przyjęły **929 trafień**. Gdy to czytasz, obszar roboczy na
+żywo jest już dalej. I o to właśnie chodzi.
+
+## Ta sama historia na filmie
+
+*Before you sign* opowiada o tym obszarze roboczym w sześć i pół minuty. Wychodzi
+od pytania, które jako pierwsze zadają dostawca, wynajmujący czy bank: z kim
+właściwie mam podpisać umowę?
+
+![Plansza tytułowa filmu Before you sign: umowa i odpis z rejestru na ciemnym stole, a nad nimi tytuł](/blog/assets/images/before-you-sign-counterparty-due-diligence-film.webp)
+
+<Alert>
+  <AlertTitle>O ilustracjach</AlertTitle>
+  <AlertDescription>
+    Ilustracje w tym artykule to kadry z filmu. Wszystkie widoczne na nich firmy
+    są zmyślone, razem z numerami rejestru i liczbami, a każdą nazwę
+    sprawdziliśmy w oficjalnym rejestrze i nie było żadnego trafienia. Ekrany
+    produktu, reguły, liczby zbiorcze i wyniki hipotez są prawdziwe.
+  </AlertDescription>
+</Alert>
+
+## Dlaczego zbudowaliśmy go drugi raz
+
+Pierwsza wersja, z września, czytała ten sam rejestr i nie dawała spraw,
+z którymi dałoby się pracować. Cztery rzeczy były w niej złe, a wszystkie
+sprowadzały się do tego samego błędu:
+
+- **Wykrycia pisały konektory.** 21 z 23 detektorów było tylko tagami. Analiza
+  siedziała w notebookach, gdzie reguły nie dało się przeczytać, przetestować
+  ani zmienić bez edytowania konektora.
+- **Jedno wykrycie na rok sprawozdawczy zamiast na firmę.** Firma z jednym złym
+  rokiem 2023 zostawała oznaczona na zawsze, a „kłopoty finansowe” zapalały się
+  przy połowie sprawozdań.
+- **Sprawy stały w miejscu.** Firmy dołączano ręcznie i nigdy nie znikały.
+  Sprawa była zdjęciem z jakiegoś wtorku.
+- **Czytała wszystko.** Każdy dokument od lat dziewięćdziesiątych: dziesiątki
+  gigabajtów dla ułamka rejestru, z czego prawie nic nie miało znaczenia dla
+  pytania o to, co dzieje się *teraz*.
+
+Nowa wersja trzyma się jednej zasady: **rekordy podają fakty, oceniają reguły.**
+Zadaniem źródła jest powiedzieć, co jest w rejestrze. Czy to niepokojące,
+rozstrzyga reguła, którą możesz przeczytać.
+
+## Z czego się składa
+
+| Warstwa | Czym jest tutaj |
+|---|---|
+| **Sześć źródeł** | Rejestr spółek, złożone sprawozdania, profile finansowe, platforma ogłoszeń, uprawnienia do prowadzenia działalności (Gewerbe), wykazy instytucji banku narodowego |
+| **Rekordy** | Po jednym na firmę (i na osobę pełniącą funkcję), na dokument i na profil finansowy |
+| **Dziewięć detektorów** | Osiem prostych reguł w Pythonie, które czytają rekord i same obliczają każdą liczbę w wykryciach, oraz jeden, który łączy wszystkie firmy i osoby pełniące funkcje, gdziekolwiek są wymienione |
+| **Słownictwo** | 104 pojęcia w 11 schematach: co znaczy *nadmiernie zadłużona*, *wykreślona z urzędu* czy *sygnał wydmuszki*, po angielsku i po niemiecku |
+| **Stałe pytania** | 16 zapisanych pytań, do których wciąż dopasowują się napływające rekordy |
+| **Trzy sprawy** | Analizy zasilane tymi pytaniami i prowadzone według własnych reguł |
+
+Rejestr jest publiczny, źródła też. To, co trzeba by zbudować samodzielnie, leży
+pomiędzy nimi.
+
+### Tylko ostatnie lata
+
+Stara wersja czytała wszystkie dokumenty od lat dziewięćdziesiątych. Nowa czyta
+sprawozdania za lata obrotowe zakończone w ostatnich trzech latach
+kalendarzowych oraz wpisy i ogłoszenia z tego samego okresu. Firma, która
+zniknęła z rejestru wcześniej, zostaje jako jednowierszowy rekord i niczego
+więcej dla niej nie pobieramy.
+
+Ta jedna decyzja sprawia, że pierwszy skan trwa minuty, a obszar roboczy jest na
+tyle mały, że wystarcza mu jeden skromny serwer.
+
+### Jeden profil na firmę zamiast jednego wykrycia na rok
+
+Każda firma dostaje **jeden profil finansowy**: ostatnie lata obok siebie.
+Reguła, która chce wiedzieć, czy kapitał własny spada, widzi to wprost, zamiast
+oceniać każdy rok osobno. Gdy przychodzi kolejne sprawozdanie, profil się
+zmienia i jest oceniany od nowa.
+
+Co piąta austriacka firma wykazuje w danym roku ujemny kapitał własny, często
+dlatego, że właściciele finansują ją pożyczkami. Reguły nie szukają więc samego
+ujemnego kapitału. Szukają **kierunku**.
+
+![Arkusz z pięćdziesięcioma karteczkami, po jednej na firmę, jedenaście z nich ze znakiem minus, a obok wynik: z 584 firm z ujemnym kapitałem własnym i realnymi długami 289 jest stabilnych lub wychodzi na prostą, a w 295 jest coraz gorzej](/blog/assets/images/negative-equity-half-stable-half-getting-worse.webp)
+
+## Reguły, które da się przeczytać
+
+Każda reguła mieści się na jednej stronie i mówi, co zakłada. Reguła wczesnego
+ostrzegania w prostych słowach:
+
+| Wykrycie | Kiedy się pojawia |
+|---|---|
+| **Poważne ryzyko niewypłacalności** | kapitał własny ujemny drugi rok z rzędu i nadal spada, a gotówki wobec długów prawie nie ma |
+| **Świeże nadmierne zadłużenie** | kapitał własny stał się ujemny w ostatnim roku |
+| **Potrzeba reorganizacji** | kapitał własny poniżej 8% sumy bilansowej *i* długi, których wynik roczny nie spłaciłby w 15 lat (domniemanie z austriackiej ustawy o reorganizacji przedsiębiorstw, URG §§ 22–24) |
+| **Topniejący kapitał własny** | kapitał własny wciąż dodatni, ale ponad połowa zniknęła |
+| **Trwałe nadmierne zadłużenie** | ujemny, ale stabilny lub rosnący: *powód, by się przyjrzeć, a nie alarm* |
+
+Oceniamy tylko firmy z istotnymi długami (domyślnie od 250 000 EUR). Banki
+i ubezpieczycieli pomijamy, bo ich bilanse rządzą się innymi zasadami, a firmy,
+której nie ma już w rejestrze, nie oceniamy wcale. Jedna firma dostaje jedno
+wykrycie: z najpoważniejszej reguły, która do niej pasuje.
+
+Progi to **zmienne, a nie kod**. Podnieś próg zadłużenia, a sprawa się skróci,
+bez dotykania żadnej reguły.
+
+Pozostałe detektory czytają rejestr w ten sam sposób:
+
+- **Status w rejestrze**: nowo wpisana, wykreślona, wykreślona z urzędu przez
+  sąd, w likwidacji, w postępowaniu upadłościowym.
+- **Kontrola faktycznej działalności**: punktuje osiem spostrzeżeń (brak
+  sprawozdania mimo terminu, sprawozdania przestały wpływać, brak adresu do
+  doręczeń, zarządzający z pięcioma lub więcej firmami, wspólny adres i kilka
+  słabszych). Od czterech punktów firma jest *podejrzewana o bycie wydmuszką*,
+  przy trzech trafia *do obserwacji*. Każdy sygnał ma niewinne wyjaśnienie.
+  Dopiero kilka naraz sprawia, że firma się wyróżnia.
+- **Kontrola obiecujących firm**: suma bilansowa i kapitał własny wzrosły
+  w każdym z dwóch ostatnich lat o co najmniej 10%, co najmniej 70% tego wzrostu
+  firma wypracowała, a nie dostała od właścicieli, bilans jest solidny (kapitał
+  własny to co najmniej jedna czwarta), suma bilansowa wynosi co najmniej
+  500 000 EUR i nie jest to holding.
+- **Terminowość sprawozdań**, **puste sprawozdania**, **ogłoszenia**,
+  **sprawdzenie uprawnień do działalności** oraz detektor, który każdy numer
+  firmy i każdą osobę pełniącą funkcję, gdziekolwiek są wymienione, prowadzi do
+  tej samej strony.
+
+10 października wśród **5198 profili finansowych** reguły oznaczyły 208 firm
+jako poważne ryzyko, 87 jako świeżo nadmiernie zadłużone, 180 jako wymagające
+reorganizacji i 289 jako trwale nadmiernie zadłużone. 82 firmy były obiecujące,
+a kolejne 103 trafiły do obserwacji wzrostu. Wśród 14 499 aktywnych firm
+w rekordach rejestru 152 były podejrzewane o bycie wydmuszką, a kolejne 203 były
+w obserwacji.
+
+![Karta punktowa kontroli faktycznej działalności dla zmyślonej firmy: brak sprawozdania mimo terminu, trzy punkty; jedyny zarządzający prowadzi pięć lub więcej firm, dwa punkty; razem pięć punktów i stempel „podejrzenie wydmuszki”](/blog/assets/images/substance-check-points-suspected-shell.webp)
+
+## Trzy sprawy, które prowadzą się same
+
+Każda sprawa to pytanie bez końca, z własną regułą, kto wchodzi, a kto wychodzi.
+
+| Sprawa | Pytanie | Firma wchodzi, gdy | i wychodzi, gdy |
+|---|---|---|---|
+| **Wczesne ostrzeganie: firmy na drodze do niewypłacalności** | Kto zmierza do niewypłacalności, na tyle wcześnie, by miało to znaczenie? | jej kapitał własny jest ujemny drugi rok i nadal spada przy prawie zerowej gotówce albo stał się ujemny w ostatnim roku, przy długach od 250 000 EUR; albo zareagował już sąd upadłościowy | kolejne sprawozdanie pokazuje odbudowany kapitał, postępowanie się kończy albo firma znika z rejestru |
+| **Wpisy bez działalności: podejrzenie firm wydmuszek** | Które aktywne firmy są tylko wpisem, a nie biznesem? | zbierze cztery punkty na podstawie faktów z rejestru | złoży sprawozdanie, uzyska adres albo zostanie wykreślona |
+| **Obiecujące firmy: wzrost z własnych zysków** | Którym firmom inwestor powinien przyjrzeć się bliżej? | suma bilansowa i kapitał własny wzrosły w każdym z dwóch ostatnich lat o co najmniej 10%, co najmniej 70% wypracowała sama, a bilans jest solidny | rok rozczaruje, spadnie udział kapitału własnego albo status firmy w rejestrze przestanie być bez zarzutu |
+
+Nikt nie dodaje ani nie usuwa firm ręcznie. Załatwiają to dwie rzeczy:
+
+**Stałe pytania, które przyciągają.** *Którym firmom grozi poważne ryzyko
+niewypłacalności? Które stoją już przed sądem upadłościowym?* Każde to zapisane
+pytanie, do którego dopasowują się nowe wykrycia, gdy tylko dostarczy je skan.
+Sprawa jest powiązana z pytaniem i ma włączone **automatyczne dodawanie**, więc
+przyjmuje każde nowe trafienie.
+
+**Reguły, które usuwają.** Gdy skan przestaje zwracać wykrycie, sprawa, która
+o nie pytała, sama wyłącza firmę. Oś czasu podaje powód: *wykrycie zniknęło,
+zamknięte przez skan*.
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/7AH3xZX0wk4"
+  title="Tablica sprawy firm wydmuszek: zmyślona firma składa sprawozdanie, jej wykrycie znika, firma schodzi z tablicy, a oś czasu odnotowuje jedno wykrycie usunięte przez skan"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+10 października sprawa wczesnego ostrzegania miała na tablicy **748 rekordów**,
+sprawa wydmuszek 152, a sprawa obiecujących firm 82.
+
+### Tablica układa się wokół hipotez
+
+Lista firm to wynik, a nie analiza. Każda sprawa stawia też **hipotezy**, czyli
+sprawdzalne twierdzenia o samych sygnałach ostrzegawczych, i wokół nich ułożona
+jest tablica: jedna ramka na hipotezę, a w środku dowody.
+
+Nowością jest to, że **obserwacje zasilają teraz hipotezy**. Obserwacji można
+powiedzieć: *jej trafienia idą do tej hipotezy, jako wspierające, podważające
+albo neutralne.* Od tej chwili każde nowe trafienie jest powiązane z takim
+stanowiskiem i ląduje w ramce hipotezy, obok jej karty. Tablica nigdy nie
+zamienia się w stos kartek, a bilans dowodów przy każdej hipotezie przesuwa się
+sam wraz z kolejnymi skanami. Reguła należy do sprawy, a nie do obserwacji, więc
+inna sprawa może tę samą obserwację odczytać inaczej.
+[Jak to działa](https://docs.classifyre.com/investigations/cases/hypothesis-rules/).
+
+![Tablica sprawy wczesnego ostrzegania: ramka hipotezy „A second year of falling negative equity ends before the insolvency court” z powiązanymi wykryciami czterech zmyślonych firm i podsumowaniem z filmu: 295 zagrożonych firm, z czego 21 jest już także przed sądem](/blog/assets/images/classifyre-case-board-hypothesis-insolvency-court.webp)
+
+### Co hipotezy mówią dzisiaj
+
+Postawiliśmy dziewięć i 10 października każdą policzyliśmy od nowa. Dla
+niektórych wyników w ogóle warto było je stawiać.
+
+- **„Sam ujemny kapitał własny to jeszcze nie ostrzeżenie.”** Z 584 firm
+  z ujemnym kapitałem i istotnymi długami 289 jest stabilnych lub wychodzi na
+  prostą, a w 295 jest coraz gorzej. Reguła oznaczająca każdy ujemny bilans
+  podnosiłaby alarm mniej więcej dwa razy częściej, niż powinna. Dlatego reguły
+  porównują lata.
+- **„Drugi rok spadającego kapitału kończy się przed sądem upadłościowym.”** Z 295
+  firm zagrożonych według sprawozdań 21 jest też przed sądem. Łącznie przed sądem
+  są 363 firmy, a więc 342 z nich trafiły tam bez tego ostrzeżenia. Sprawozdanie
+  trzeba złożyć w ciągu dziewięciu miesięcy od końca roku, którego dotyczy, więc
+  sąd często wyprzedza bilans. Dla każdego, kto sprawdza kontrahenta, wniosek
+  jest prosty: czytaj sprawozdania *i* obwieszczenia sądowe.
+- **„Sam wspólny adres nie czyni z firmy wydmuszki.”** 365 aktywnych firm ma adres,
+  który dzieli co najmniej pięć podmiotów. Siedem z nich jest podejrzewanych
+  o bycie wydmuszką. Park biznesowy albo pośrednik zakładający spółki wygląda
+  w rejestrze tak samo.
+- **„Firmy w kłopotach spóźniają się ze sprawozdaniami.”** 58 z 475 firm
+  z wykryciem kłopotów finansowych spóźniło się co najmniej raz (12%), wobec 359
+  z 4723 pozostałych firm z profilem (8%). W pierwszych godzinach wyglądało to na
+  dwa razy częściej. Przy dziesięciokrotnie większej liczbie firm to półtora
+  raza.
+- **„Po dwóch dobrych latach przychodzi trzeci.”** 92 firmy mają już cztery
+  kolejne lata w dokumentach. Osiem z nich rosło dwa razy, a trzy z tych ośmiu
+  urosły po raz trzeci. Za wcześnie na wnioski i sprawa też to mówi.
+
+Hipoteza ma tu zdanie, które ją sprawdza, liczby i datę sprawdzenia. Notatki
+zapisane w sprawach na żywo są starsze niż te liczby. Gdy budowa zostanie
+uruchomiona ponownie, zostaną zastąpione, a wyniki się przesuną.
+
+## To żyje
+
+Trzy rzeczy sprawiają, że to żywy obszar roboczy, a nie gotowy raport.
+
+**Czyta dalej.** Każde źródło przechodzi przez rejestr odcinkami, które można
+wznowić, i **deklaruje, że widziało tylko część**. Firma spoza odcinka danego
+uruchomienia nigdy nie zostanie więc uznana za wykreśloną. Strumień zmian
+rejestru przynosi nowe wpisy, zmiany i wykreślenia w ciągu doby, a przejście
+przez wszystkie numery firm dociera też do uśpionych, które nigdy nie pojawiają
+się w strumieniu.
+
+**Ocenia dalej.** Zmieniony rekord jest oceniany ponownie. Wykrycie firmy zostaje
+zastąpione, gdy zmienia się jej sprawozdanie, a wykrycie, którego skan już nie
+zwraca, zostaje zamknięte. Sprawy podążają za tym.
+
+**Prowadzi własny dziennik.** Oś czasu zapisuje, co sprawa zrobiła sama: *dodano
+14 trafień z obserwacji, powiązano 44 wykrycia z hipotezą, usunięto wykrycie,
+którego skany już nie widzą*. Obserwacja skanująca co kilka minut to na osi jedna
+rosnąca linia, a nie setki. Gdy firma wychodzi ze sprawy, możesz przeczytać
+dlaczego.
+
+## Słownictwo, które tłumaczy
+
+Austriackie prawo spółek jest pełne słów, które laikowi nic nie mówią,
+a specjaliście mówią coś bardzo konkretnego. Wczytaliśmy **104 pojęcia
+w 11 schematach** (formy prawne, status firmy, kłopoty finansowe, faktyczna
+działalność, wzrost, branże i inne), każde z nazwą niemiecką i angielską oraz
+kodami rejestru.
+
+Każde wykrycie odpowiada konkretnemu pojęciu. Pytanie zadaje się o pojęcie, a nie o ciąg
+znaków, więc *„over-indebted”*, *Überschuldung* i kod z rejestru znajdują te same
+rekordy. Firmy i osoby to z kolei **encje**: wzmianka o numerze firmy albo
+o osobie pełniącej funkcję, w dowolnym źródle, trafia na stronę tej firmy lub
+osoby. 10 października obszar roboczy znał 15 260 firm i 19 400 osób.
+
+![Tablica z czterema karteczkami z czterech źródeł, każda z tym samym zmyślonym numerem rejestru, połączone nićmi z jedną kartą encji tej firmy](/blog/assets/images/company-number-four-sources-one-entity.webp)
+
+## Czego nie twierdzi
+
+Narzędzie, które sugeruje więcej, niż wie, jest gorsze od takiego, które
+przyznaje się do mniej.
+
+**Dla większości firm brak zysku i przychodów.** Małe spółki według § 278
+austriackiego kodeksu przedsiębiorstw (UGB) nie muszą publikować rachunku zysków
+i strat. Wzrost odczytujemy tu z bilansu na przestrzeni lat, a *„wynik roczny”* to
+zmiana zakumulowanego zysku.
+
+**Odmowa to wykrycie, a nie cisza.** Rejestr działalności gospodarczej odmawia
+naszemu kluczowi zapytań o pojedyncze firmy. Zamiast chować to w logu,
+zapisujemy każdą odmowę: 5050 zapytań ma wykrycie *uprawnienia nieznane*, żeby
+żadna sprawa nie wyczytała „brak uprawnień” z „nie wolno nam było zapytać”.
+
+**Przez rejestr przeszliśmy dopiero częściowo.** Uczciwa odpowiedź o dowolnej
+firmie to dane albo *„jeszcze nie przeskanowano”*, nigdy *„nic nie znaleziono”*.
+
+**Oznaczenie to powód, by się przyjrzeć.** Bilansowe nadmierne zadłużenie nigdy
+nie przesądza o niewypłacalności. To, czy firma może działać dalej, jest
+prognozą, której nie zawiera żadne sprawozdanie. Lista obiecujących firm to
+wstępny wybór, a nie porada: rejestr nie mówi, do kogo firma należy, czy jest na
+sprzedaż ani kim są jej klienci.
+
+**Ten artykuł nie wymienia żadnej prawdziwej firmy** i nic w obszarze roboczym
+żadnej nie oskarża. Firmy nazwane w filmie i na kadrach są zmyślone. Oznaczenie
+powstaje z publicznych dokumentów i może być błędne.
+
+## Jak powstał
+
+Prawie w całości przez serwer MCP samego Classifyre. Sześć konektorów to
+notebooki, dziewięć reguł to pliki Pythona, a glosariusz, pytania, sprawy
+i hipotezy są zadeklarowane w kodzie i utworzone tymi samymi narzędziami, które
+je potem odczytują: utwórz, wypchnij, uruchom, przeczytaj, popraw. Jedyne, czego
+nie pisaliśmy od nowa, to część rozmawiająca z rejestrem. Kod pobierania
+i parsowania to ten sam, przetestowany kod z pierwszej wersji.
+
+## Zobacz na własne oczy
+
+Obszar roboczy ze wszystkimi opisanymi tu regułami, pytaniami, sprawami
+i hipotezami udostępniamy na życzenie. Napisz na
+**[contact@classifyre.com](mailto:contact@classifyre.com)**, a damy ci dostęp.
+
+Na początek otwórz jedną ze spraw i spójrz na oś czasu: powie ci, co sprawa
+zrobiła od twojej ostatniej wizyty. Potem otwórz panel **Obserwacje** i sprawdź,
+którą hipotezę zasila każde z pytań.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/pl/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  heading="Więcej akt spraw"
+  locale="pl"
+/>

@@ -1,5 +1,10 @@
 import { localized } from "@site/src/content/localized";
 import de from "@site/src/content/texts/de/support.json";
+import es from "@site/src/content/texts/es/support.json";
+import it from "@site/src/content/texts/it/support.json";
+import fr from "@site/src/content/texts/fr/support.json";
+import sv from "@site/src/content/texts/sv/support.json";
+import pl from "@site/src/content/texts/pl/support.json";
 
 /**
  * The words of /support/: for companies that want Classifyre to fit them.
@@ -209,4 +214,11 @@ export const en = {
 
 export type SupportCopy = typeof en;
 
-export const getSupport = localized<SupportCopy>(en, { de });
+export const getSupport = localized<SupportCopy>(en, {
+  de,
+  es,
+  it,
+  fr,
+  sv,
+  pl,
+});

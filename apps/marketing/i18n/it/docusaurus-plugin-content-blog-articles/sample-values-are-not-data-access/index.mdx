@@ -1,0 +1,183 @@
+---
+slug: /sample-values-are-not-data-access
+title: "Vedere valori di esempio non è accedere ai dati: dalle copie nei metadati alle query live governate"
+description: Perché copiare righe di esempio nel data catalog espone dati personali, come DataHub e OpenMetadata gestiscono le anteprime e come funzionano SQL mascherato live, BI e MCP sui dati dove si trovano.
+date: 2026-12-06T00:00:00.000Z
+tags:
+  - mascheramento-dinamico
+  - accesso-ai-dati
+  - mcp
+  - data-catalog
+  - privacy
+image: /blog/assets/images/sample-values-are-not-data-access.webp
+keywords:
+  - data catalog dati di esempio rischio dati personali
+  - accesso governato ai dati SQL
+  - mascheramento dati MCP
+  - mascheramento dinamico dei dati open source
+  - DataHub sample values dati personali
+  - OpenMetadata sampleData mascheramento
+  - campionamento limitato dei dati
+  - mascheramento dati PostgreSQL BI
+  - row level security SQL
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "I data catalog copiano da 20 a 50 righe di produzione in indici di ricerca o blob JSON. Perché così si espongono dati personali, e come scansioni limitate e SQL mascherato live chiudono la falla."
+  twitterTitle: "Valori di esempio e accesso ai dati: SQL mascherato live, BI e MCP"
+  twitterDescription: "Perché copiare 20-50 righe di produzione in un catalogo espone dati personali, il test con WHERE che smaschera le protezioni ingenue e come le letture live governate applicano le regole sul posto."
+  tags: ["mascheramento dinamico", "data access governance", "MCP", "data catalog", "privacy"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  eyebrow="Guida"
+  title="Vedere valori di esempio non è accedere ai dati: dalle copie nei metadati alle query live governate"
+  description="I data catalog copiano da 20 a 50 righe di valori reali di produzione in indici di ricerca o blob JSON e la chiamano anteprima. Ecco perché così si espongono dati personali, e come scansioni limitate e SQL mascherato live chiudono la falla."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Vedere valori di esempio non è accedere ai dati: dalle copie nei metadati alle query live governate"
+  description="Perché copiare righe di esempio nel data catalog espone dati personali, come DataHub e OpenMetadata gestiscono le anteprime, il test con la clausola WHERE che aggira il mascheramento del solo risultato e come scansioni limitate, SQL live governato, BI e MCP lavorano sui dati dove si trovano."
+  path="/it/blog/articles/sample-values-are-not-data-access"
+  datePublished="2026-12-06T00:00:00.000Z"
+  dateModified="2026-12-06T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/sample-values-are-not-data-access.webp"
+  about={[
+    "Mascheramento dinamico dei dati",
+    "Privacy dei dati di esempio nei data catalog",
+    "Accesso governato ai dati via SQL",
+    "Data governance per MCP",
+    "Campionamento limitato dei dati",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "DataHub",
+      url: "https://github.com/datahub-project/datahub",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenMetadata",
+      url: "https://github.com/open-metadata/OpenMetadata",
+      applicationCategory: "Metadata management software",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Vedere valori di esempio non è accedere ai dati: dalle copie nei metadati alle query live governate"
+  path="/it/blog/articles/sample-values-are-not-data-access/"
+  tags={["mascheramento-dinamico", "accesso-ai-dati", "mcp", "data-catalog", "privacy"]}
+  backHref="/it/blog/articles"
+  backLabel="Tutti gli articoli"
+/>
+
+Lunedì un team dati installa un data catalog open source, martedì attiva il profiling su `crm.customers` e mercoledì scopre che venti IBAN e indirizzi email di clienti reali sono in Elasticsearch, a disposizione di chiunque consulti il catalogo. Nessuno ha esportato dati. Nessuno ha aggirato lo IAM. Il meccanismo predefinito che raccoglie i valori di esempio ha semplicemente eseguito `SELECT col ... WHERE col IS NOT NULL LIMIT 20` e copiato le prime venti righe che ha trovato.
+
+Copiare una fetta di valori di produzione in un archivio di metadati risolve un problema circoscritto, cioè aiutare qualcuno a capire in che formato è una colonna, e ne crea due più difficili: copie non mascherate che non seguono le cancellazioni, e nessuna protezione quando un analista esce dal catalogo per aprire Metabase, scrivere SQL o collegare un agente AI via MCP. Qui sotto vediamo come i principali cataloghi open source gestiscono oggi i dati di esempio, quale singola query SQL rivela un mascheramento che non regge e come funzionano invece le letture live governate.
+
+## Cosa copiano e conservano davvero i data catalog open source
+
+Basta leggere il codice attuale di [DataHub](https://github.com/datahub-project/datahub) (commit `a627803`, dicembre 2026) e di [OpenMetadata](https://github.com/open-metadata/OpenMetadata) (commit `156ea637`, dicembre 2026) per vedere in concreto la differenza tra anteprima dei metadati e accesso governato:
+
+- **Il profiler predefinito di DataHub** imposta `include_field_sample_values: true` in [`source/profiling/config.py`](https://github.com/datahub-project/datahub/blob/a627803/metadata-ingestion/src/datahub/ingestion/source/profiling/config.py). Per ogni colonna profilata salva fino a 20 valori di esempio non nulli nell’aspect timeseries `datasetProfile`, in Elasticsearch o OpenSearch. Sulle normali sorgenti SQL sono i primi valori nell’ordine di archiviazione, non un campione casuale. Chi ha il privilegio `VIEW_DATASET_PROFILE` li vede senza alcun mascheramento in lettura, e i profili non hanno un TTL automatico: per rimuovere i vecchi snapshot serve una cancellazione esplicita da CLI.
+- **Il workflow di auto-classificazione di OpenMetadata** legge fino a 1.000 righe per far girare i riconoscitori di dati personali di Presidio e spaCy e, quando `storeSampleData` è attivo, salva fino a 50 righe, le prime N, come JSON non mascherato nella tabella relazionale `entity_extension` ([documentazione di OpenMetadata sull’auto-classificazione](https://docs.open-metadata.org/latest/how-to-guides/data-governance/classification/auto-classification)). Quando si leggono i dati nell’interfaccia, `PIIMasker` nasconde le colonne con il tag `PII.Sensitive` a chi non è owner né admin, mentre il `ViewAll` predefinito dà a ogni utente accesso alle colonne senza tag.
+
+Entrambi i meccanismi si fermano alla scheda del browser con il catalogo. Appena a un analista regionale serve un conteggio vero, una join tra sistemi o l’aggiornamento di una dashboard, deve comunque chiedere all’IT una password del database o un export CSV. Il catalogo ha visto venti righe; le regole di governance non hanno mai seguito l’analista dentro l’SQL.
+
+![Diagramma di architettura su due corsie: lo schema A (copia statica di esempi, in cui le prime 20-50 righe vengono copiate in Elasticsearch o in JSON nel database, mentre BI, SQL e MCP aggirano il catalogo) a confronto con lo schema B (lettura live governata, in cui un worker DuckDB di breve durata applica filtri di riga che nel dubbio bloccano e maschere di colonna prima di WHERE, per l’interfaccia di query, la BI su PostgreSQL TLS e MCP).](/blog/assets/images/sample-values-metadata-vs-governed-live-read.png)
+
+## Perché mascherare solo il risultato non regge a una clausola WHERE
+
+Anche i team che aggiungono un proxy di mascheramento cadono spesso in una trappola sottile, che riguarda l’ordine di esecuzione: le colonne del risultato vengono mascherate quando il database ha già valutato la query. Supponiamo che un analista senza accesso alle email in chiaro esegua questa query su `crm.customers`:
+
+```sql
+-- Query di prova: il motore valuta WHERE prima o dopo il mascheramento?
+SELECT COUNT(*) AS matches
+FROM crm.customers
+WHERE email LIKE 'anna.m%';
+```
+
+Se il proxy passa `WHERE email LIKE 'anna.m%'` a PostgreSQL o SQL Server e maschera solo dopo la colonna restituita, `matches = 1` conferma l’esatto prefisso dell’indirizzo email. Basta ripetere dieci volte, un carattere alla volta, e un lettore senza privilegi ricostruisce il valore completo senza vedere una sola cella in chiaro nella griglia dei risultati. La stessa fuga di dati avviene con `JOIN` e `GROUP BY` su chiavi non mascherate.
+
+Una vera governance nel motore di query segue un ordine rigoroso: prima valuta il filtro di riga di chi esegue la query, poi applica le maschere di colonna prima che agiscano `WHERE`, `JOIN` o `GROUP BY`, e si rifiuta di passare al sistema sorgente qualsiasi predicato su una colonna mascherata o nascosta.
+
+## Separare la scansione controllata dalle letture live
+
+Per risolvere entrambe le metà del problema bisogna separare due compiti che i cataloghi spesso confondono: **trovare dove si trovano i dati sensibili** (in modo limitato, asincrono, a costo prevedibile) e **servire righe live a persone, strumenti di BI e agenti AI** (sul posto, mascherate, filtrate e registrate).
+
+Sul fronte della ricerca, i profiler tradizionali impongono un compromesso scomodo tra leggere l’intera tabella a ogni esecuzione e fissare soglie rigide che saltano del tutto le tabelle grandi (come il limite di DataHub di 5 GB / 5 milioni di righe). [Il campionamento di Classifyre](https://docs.classifyre.com/sources/sampling/) mantiene invece limitata ogni scansione: di default legge prima gli elementi più recenti («Più recenti», cioè Latest: le 100 righe più nuove di una tabella), oppure un campione casuale, oppure tutto quando una sorgente è piccola, e tutti i rilevatori lavorano su quell’unica lettura. Nel nostro [test dal vivo sugli stessi dati](/it/blog/articles/datahub-openmetadata-source-code-audit/) è bastata una query su una tabella clienti da 13 colonne, mentre DataHub ne ha inviate 14 e OpenMetadata 39. Dove servono controlli di qualità, le regole ODCS di una tabella girano come un’unica query, dopo una scansione o in base a una pianificazione.
+
+![Classifyre: i rilevatori lavorano su un’unica lettura limitata (Regex, GLiNER2 sulla tua CPU, rilevatore AI, Decision, modelli per testo e immagini, controlli Python); le regole di qualità vengono compilate in una query per tabella; l’arricchimento della sorgente aggiunge un tuo passaggio Python a qualsiasi sorgente.](/blog/assets/images/datahub-openmetadata-live-classifyre-checks.webp)
+
+Sul fronte dell’accesso, [il motore SQL governato di Classifyre](https://docs.classifyre.com/data-query/) esegue ogni query in un proprio worker DuckDB di breve durata e legge le tabelle dove si trovano (PostgreSQL, MySQL, SQL Server, tabelle Delta e Iceberg su S3/Azure/GCS, file Parquet o API live di CRM come Salesforce e HubSpot), senza copiarle prima in un data warehouse. Una query può mettere in join tabelle da un massimo di otto sorgenti. I filtri di riga si applicano prima di qualsiasi `WHERE`, `JOIN` o `GROUP BY`; di default le maschere seguono la classificazione (colonne personali e sensibili mascherate, secret nascosti) e valgono per l’intera query, quindi una condizione su una colonna mascherata non viene mai inviata alla sorgente. Una query non può nemmeno chiamare `read_csv` o URL `s3://` diretti per aggirare le regole delle tabelle.
+
+Soprattutto, le stesse identiche regole valgono sui tre canali in cui i dati si usano davvero:
+
+1. **SQL interattivo ed export** nella pagina «Interroga i dati» (Query data): come si comportano queste regole su cinque motori live lo racconta [Stesso SQL, cinque sorprese](https://www.classifyre.com/it/blog/articles/five-surprises-in-governed-sql/).
+2. **Strumenti di BI su PostgreSQL TLS** ([connessioni SQL](https://docs.classifyre.com/sql-connections/)): Metabase, Power BI, Excel e `psql` si collegano con credenziali personali a scadenza ed ereditano le stesse maschere di colonna e gli stessi filtri di riga.
+3. **Agenti AI via MCP:** quando un agente AI legge righe via MCP con il token di una persona che ha effettuato l’accesso, non può mai leggere più di quella persona; gli agenti che girano da soli, senza un token del genere, non leggono righe.
+
+Ogni lettura di una tabella via SQL viene registrata una volta, con la persona che l’ha eseguita ([documentazione sugli accessi](https://docs.classifyre.com/access/)). In quel log finiscono solo le righe di tabella lette con SQL; le altre letture no.
+
+## A confronto: anteprime salvate e letture live governate
+
+| Domanda | DataHub (predefinito) | OpenMetadata (auto-classificazione) | Classifyre (`v0.9.13`) |
+| --- | --- | --- | --- |
+| **Quali valori vengono conservati?** | I primi 20 valori non nulli per colonna nelle timeseries di Elasticsearch (attivo di default) | Fino a 50 righe, le prime N, come JSON non mascherato in `entity_extension` (se attivato) | Rilevamenti delle scansioni (possono includere i valori trovati) + risultati delle query, conservati per 24 ore |
+| **Chi vede i valori in chiaro?** | Chiunque abbia il ruolo Reader con `VIEW_DATASET_PROFILE` (nessun mascheramento in lettura) | Tutti gli utenti tramite `ViewAll`, tranne le colonne `PII.Sensitive` (owner, admin e bot vedono in chiaro) | Owner e data steward vedono i valori originali; i Data reader vedono righe mascherate e filtrate |
+| **Governa SQL live e BI?** | No: solo metadati del catalogo e anteprima dei profili | No: solo anteprima nel catalogo e suite di test di data quality | Sì: worker DuckDB live + gateway BI su PostgreSQL TLS + MCP con l’identità di chi ha effettuato l’accesso |
+| **Mascheramento con `WHERE` / `JOIN`** | Non applicabile | Solo anteprima nel catalogo (`PIIMasker`) | Le maschere valgono per `WHERE`, `JOIN` e `GROUP BY`; i predicati su colonne mascherate non arrivano mai alla sorgente |
+| **Audit trail e conservazione** | Nessun TTL automatico per i profili; cancellazione manuale dell’aspect da CLI | Job di retention settimanale (1.440 giorni di default) nel database relazionale | Ogni tabella letta via SQL è registrata con la persona; i risultati scadono dopo 24 ore |
+| **Limite operativo** | Disattivare i valori di esempio o impostare `tags_to_ignore_sampling` | Servono i tag dell’auto-classificazione prima che `PIIMasker` nasconda le colonne | Limiti per risultato di 10.000 righe / 32 MB / 120 s, massimo 1 milione di righe lette live; i login diretti al database vanno revocati |
+
+## Compromessi e limiti operativi, detti con chiarezza
+
+<Alert>
+  <AlertTitle>I limiti di cui tenere conto nel progetto</AlertTitle>
+  <AlertDescription>
+    Primo: la governance copre solo le query che passano dal gateway; i login diretti al database degli analisti e quelli condivisi per la BI vanno revocati a parte. Secondo: Classifyre conserva i rilevamenti delle scansioni (che possono includere i valori trovati) e, per 24 ore, i risultati delle query; l’owner e gli steward di una tabella continuano a vedere i valori originali. Terzo: gli asset appena scoperti nello stato <code>Saltato</code> (Skipped: trovati, ma non ancora letti da una scansione) si possono interrogare subito; le maschere basate sui rilevamenti valgono dopo la scansione dell’asset, mentre le regole degli steward e quelle esplicite sulle colonne valgono da subito. Quarto: l’SQL interattivo si ferma di default a 10.000 righe, 32 MB e 120 secondi per risultato, con un massimo di 1.000.000 di righe lette live; le query SQL su Snowflake, BigQuery e Redshift sono anteprime disattivate di default; Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch e Kafka non supportano l’SQL governato.
+  </AlertDescription>
+</Alert>
+
+Se vuoi vedere come i rilevamenti si traducono in tabelle mascherate prima di installare qualcosa in locale, su richiesta possiamo mostrarti il workspace Kestrel & Finch: scrivi a [contact@classifyre.com](mailto:contact@classifyre.com).
+
+## Domande frequenti
+
+### Perché i valori di esempio in un catalogo sono un rischio per la privacy?
+I meccanismi predefiniti che raccolgono valori di esempio copiano le prime 20-50 righe non nulle dalle tabelle di produzione in indici di ricerca (Elasticsearch/OpenSearch) o in blob JSON relazionali. Quelle copie possono contenere dati personali non mascherati, non seguono le cancellazioni richieste dal GDPR e restano fuori dai log di accesso del database.
+
+### Come può un agente AI interrogare tabelle via MCP senza esporre colonne sensibili?
+In Classifyre un agente AI può leggere righe via MCP solo con il token di una persona che ha effettuato l’accesso, mai per conto proprio, e ogni query gira nello stesso worker DuckDB di breve durata che applica i filtri di riga e le maschere di colonna di quella persona prima di `WHERE`, `JOIN` e `GROUP BY`.
+
+### Classifyre copia le tabelle del mio database per mascherarle?
+No. Ogni query legge le tabelle dove si trovano (PostgreSQL, MySQL, SQL Server, Delta su S3/Azure/GCS, Iceberg, Parquet o API di CRM) senza prima copiarle. Classifyre conserva però i rilevamenti delle scansioni (che possono includere i valori trovati) e, per 24 ore, i risultati delle query.
+
+## Prova il test del prefisso con WHERE su una tua tabella mascherata
+
+La query `WHERE email LIKE 'anna.m%'` della seconda sezione è il modo più rapido per verificare se il mascheramento protegge anche da chi prova a dedurre i valori. In Classifyre una condizione su una colonna mascherata non viene mai inviata alla sorgente, e le stesse maschere e gli stessi filtri di riga seguono i tuoi utenti negli strumenti di BI e in MCP.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  classifyre/all-in-one:latest
+```
+
+Dai a Docker almeno 4 GB di memoria (Docker Desktop spesso parte da 2 GB), apri `localhost:3000`, accedi come `classifyre` con la password temporanea `classifyre`, collega una copia di test della tua tabella PostgreSQL o S3, scansionala ed esegui la query del prefisso come Data reader. Segui la [guida rapida a Docker](https://docs.classifyre.com/deployment/docker/), oppure installa Classifyre per tutto il team con il [chart Helm per Kubernetes e OpenShift](https://docs.classifyre.com/deployment/kubernetes/), 100% Apache-2.0.

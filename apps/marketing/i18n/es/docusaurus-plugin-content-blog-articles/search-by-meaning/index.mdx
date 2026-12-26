@@ -1,0 +1,226 @@
+---
+slug: /search-by-meaning
+title: "Buscar por significado: qué es un vector, dónde se queda corta la búsqueda de texto y cómo aprende a mirar"
+description: Una breve explicación de los vectores. Qué es un embedding, cómo funciona la búsqueda por significado en un procesador normal, dónde se queda corta (imágenes, otros idiomas, sonidos que ninguna transcripción recoge) y qué cambia con un modelo que lee imágenes y sonido, medido en la unidad compartida de una empresa inventada.
+date: 2026-10-22T00:00:00.000Z
+tags:
+  - embeddings
+  - vectores
+  - búsqueda-semántica
+  - multimodal
+  - audio
+  - conceptos
+image: /blog/assets/images/search-by-meaning.jpg
+keywords:
+  - qué es un vector en IA
+  - qué es un embedding
+  - búsqueda por significado
+  - búsqueda semántica en CPU
+  - búsqueda de imágenes sin OCR
+  - buscar en audio sin transcripción
+  - embeddings multimodales
+  - búsqueda multilingüe
+  - búsqueda híbrida
+  - similitud del coseno
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Los vectores con palabras sencillas, la búsqueda de texto en un procesador y sus lagunas, y qué cambia con un modelo que lee imágenes y sonido."
+  twitterDescription: "Los vectores con palabras sencillas, dónde se queda corta la búsqueda de texto y una fotografía y un mensaje de voz que aparecen por lo que muestran y por cómo suenan."
+  tags: ["embeddings", "vectores", "búsqueda semántica", "multimodal"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/search-by-meaning.jpg"
+  eyebrow="Conceptos"
+  title="Buscar por significado: qué es un vector, dónde se queda corta la búsqueda de texto y cómo aprende a mirar"
+  description="Qué es un vector, cómo funciona la búsqueda de texto por significado en un procesador normal, dónde se queda corta y cómo aprende un modelo a mirar y a escuchar."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Buscar por significado: qué es un vector, dónde se queda corta la búsqueda de texto y cómo aprende a mirar"
+  description="Una breve explicación de los vectores. Qué es un embedding, cómo funciona la búsqueda por significado en un procesador normal, dónde se queda corta (imágenes, otros idiomas, sonidos que ninguna transcripción recoge) y qué cambia con un modelo que lee imágenes y sonido, medido en la unidad compartida de una empresa inventada."
+  path="/es/blog/articles/search-by-meaning"
+  datePublished="2026-10-22T00:00:00.000Z"
+  dateModified="2026-10-22T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guías"
+  about={[
+    "Embeddings vectoriales",
+    "Búsqueda semántica",
+    "Embeddings multimodales",
+    "Búsqueda multilingüe",
+    "Búsqueda híbrida",
+    "Embeddings de audio",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/es",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Buscar por significado: qué es un vector, dónde se queda corta la búsqueda de texto y cómo aprende a mirar"
+  path="/es/blog/articles/search-by-meaning/"
+  tags={["embeddings", "vectores", "búsqueda-semántica", "multimodal", "conceptos"]}
+  backHref="/es/blog/articles"
+  backLabel="Todos los artículos"
+  locale="es"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/25SHwzepPKE"
+  title="Search by meaning: how a search finds the voice memo and the photograph, not only the words"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Lunes. Revienta una tubería, se inunda un dormitorio y, al acabar el día, el trabajo ya ha dejado su rastro en la unidad compartida: un informe, una nota de voz, fotografías y un albarán escaneado.
+
+Tres semanas después alguien pide una sola cosa: enséñame todo lo que haya sobre el techo del dormitorio. Una búsqueda por palabras encuentra el informe, porque el informe contiene esas palabras. En la fotografía del techo no hay ni una.
+
+![Una mesa negra con un disco duro, un informe de inspección con el sello FOUND, una grabadora, un albarán escaneado y la fotografía de un techo con manchas y una etiqueta: no words in it](/blog/assets/images/photo-with-no-words-search-misses.webp)
+
+Este artículo trata de lo que cubre ese hueco: los vectores. Qué son, cómo funciona la búsqueda por significado en un procesador normal, dónde se queda corta y cómo aprende un modelo a mirar una imagen y a escuchar una grabación.
+
+<Alert>
+  <AlertTitle>Qué es inventado y qué es real</AlertTitle>
+  <AlertDescription>
+    La empresa, Hollowmere Restoration, las personas que trabajan en ella, sus encargos y los archivos de su unidad son inventados. Los modelos y todos los resultados que se citan son reales: son las respuestas del propio espacio de trabajo el 22 de octubre de 2026, en un solo equipo. Las imágenes son de un cortometraje que hicimos para acompañar este artículo; las fotografías que salen en él son generadas y no muestran a ninguna persona, lugar ni producto reales.
+  </AlertDescription>
+</Alert>
+
+## Qué es un vector
+
+Un vector es una lista de números que representa lo que algo significa. Un modelo lee una frase y anota esos números.
+
+Quédate con solo dos números y cada frase será un punto en un mapa. Las frases que significan lo mismo caen cerca unas de otras aunque no compartan ninguna palabra: «a burst pipe» (una tubería reventada) y el alemán *Rohrbruch* reciben casi los mismos dos números; «holiday rota» (el calendario de vacaciones), unos muy distintos.
+
+![Tres frases en tiras de papel, cada una con dos números: a burst pipe −0,79, 0,61; Rohrbruch −0,80, 0,60; holiday rota 0,40, 0,92](/blog/assets/images/vector-two-numbers-alike.webp)
+
+Para buscar, colocas la pregunta en el mismo mapa y miras qué es lo que queda más cerca. La cercanía se mide como el ángulo entre dos flechas que salen del centro: cuanto menor es el ángulo, más próximo es el significado. Eso es la similitud del coseno, y es lo que compara Classifyre.
+
+![Un mapa en papel cuadriculado con flechas que salen del centro: un ángulo pequeño en verde lima entre la pregunta y «water through the ceiling», y otro amplio y discontinuo hasta «holiday rota»](/blog/assets/images/vector-map-angle-between-arrows.webp)
+
+Los modelos de verdad usan cientos o miles de números en lugar de dos, pero la idea es la misma.
+
+## La búsqueda de texto en el procesador
+
+La configuración más sencilla funciona en cualquier equipo, y es la que trae Classifyre de serie:
+
+1. Todos los archivos se leen como texto: los documentos de Word, las hojas de cálculo y los correos, tal cual; las imágenes, con un lector que busca letras (OCR); las grabaciones, con una transcripción.
+2. El texto se corta en pasajes de hasta 1200 caracteres, y cada uno se solapa 200 con el anterior.
+3. Un modelo pequeño, ya incluido, convierte cada pasaje en 384 números en el procesador de la máquina donde se ejecuta Classifyre. De ahí no sale nada.
+
+Es rápido. Con esta unidad, el modelo procesó 716 fragmentos de texto en 12 segundos, y cada pregunta tardó entre 3 y 4 milésimas de segundo.
+
+![Tres pasajes de un informe entran en un chip con la etiqueta «a small model» y salen convertidos en filas de números; 716 fragmentos de texto en 12 segundos, una pregunta en 3 o 4 ms](/blog/assets/images/text-search-passages-384-numbers.webp)
+
+Pregunta «water coming through the bedroom ceiling» (agua que entra por el techo del dormitorio) y salen primero la nota de voz grabada en la vivienda y el informe de inspección: los dos contienen esas palabras. Para texto, es un buen punto de partida.
+
+## Dónde se queda corta
+
+### La fotografía
+
+Una imagen solo se convierte en texto a través de un lector que busca letras, y una mancha en el techo no tiene ninguna. Nada llega al mapa, así que ninguna pregunta la hará aparecer. En esta unidad, tres de las cinco fotografías no llevan nada escrito: el techo, el moho del rincón detrás del armario y la tubería de debajo del fregadero.
+
+![La fotografía del techo, una lupa con la etiqueta «a reader looks for letters», una hoja vacía con la etiqueta «no letters» y un pequeño mapa con el informe, la nota y el albarán, pero sin la fotografía, con el sello NOT ON THE MAP](/blog/assets/images/gap-photo-not-on-the-map.webp)
+
+### El idioma
+
+El modelo pequeño aprendió inglés. A la pregunta en alemán «Schimmel im Schlafzimmer hinter dem Schrank» (moho en el dormitorio, detrás del armario) respondió con la nota en alemán en primer lugar. En segundo puso una frase de los textos de ejemplo de la unidad sobre dos personas que duermen en un sofá: *Ein Mann und eine Frau schlafen auf dem Sofa.* Comparte letras con *Schlafzimmer*, no el significado. El informe de inspección en inglés, que describe exactamente ese moho, no estaba entre los doce primeros.
+
+![Una ficha de búsqueda con la pregunta en alemán y los resultados: 1. la nota en alemán; 2. d-030.txt, sobre un sofá, marcado; debajo, el informe en inglés sobre el mismo moho, fuera de los 12 primeros, con el sello MISSED](/blog/assets/images/gap-german-question-sofa-sentence.webp)
+
+## Cómo aprende a mirar un modelo
+
+Un modelo que lee imágenes cubre el primer hueco. Corta la imagen en cuadraditos, los lee como un modelo de texto lee las palabras y escribe el mismo tipo de lista de números, en el mismo mapa que el texto. La fotografía de un techo con manchas cae junto a la frase «entró agua por el techo».
+
+![La fotografía del techo con una cuadrícula en verde lima encima, filas de cuadrados con la etiqueta «read like words», un vector corto y un mapa donde la fotografía cae junto a «water through the ceiling»](/blog/assets/images/picture-cut-into-squares-same-map.webp)
+
+Lo aprende con imágenes emparejadas con sus pies de foto: cada imagen se acerca al suyo y se aleja de todos los demás.
+
+![Tres fotografías unidas con hilos en verde lima a sus propios pies de foto y con líneas discontinuas a los otros: a stained, sagging ceiling; black mould in a corner; a leaking pipe under a sink](/blog/assets/images/pictures-pulled-to-their-captions.webp)
+
+Un modelo de este tipo, más grande, cubre también el segundo hueco. Ha aprendido muchos idiomas, así que una pregunta en alemán cae junto a una respuesta en inglés. Con la pregunta alemana sobre el moho, y solo por significado, los dos primeros textos que devolvió fueron archivos en inglés sobre ese mismo armario: las mediciones («wall behind wardrobe 27.4») y el vídeo del recorrido («this is the corner behind the wardrobe, where the mould is»). La frase del sofá no estaba entre los cuarenta primeros.
+
+## El sonido, cuando lo importante no son las palabras
+
+Con el sonido pasa lo mismo. La grabación se convierte en una imagen de su sonido, se corta en rodajas de una fracción de segundo y cada rodaja se lee como una palabra. Classifyre calcula los embeddings de una grabación en fragmentos de diez segundos, para que un sonido que se oye por debajo de una voz tenga un fragmento, y un vector, casi para él solo.
+
+Eso cuenta cuando lo importante no son las palabras. A las dos de la madrugada, una vecina deja un mensaje en el teléfono de la oficina: *Hello. It's flat one at 14 Alder Row. Sorry it's so late. It's started again. Just listen.* (Llama desde el piso uno, pide disculpas por la hora, dice que ha vuelto a empezar y que escuchen.) Después, quince segundos de agua corriendo en su pasillo y *Somebody come round in the morning, please*: que alguien se pase por la mañana.
+
+Una transcripción tiene sus palabras y nada más. Con la pregunta «water running» (agua corriendo), la búsqueda de texto no devolvió su mensaje entre los doce primeros. El agua solo está en el sonido.
+
+![Su mensaje de voz en forma de onda, con la transcripción debajo de la voz y «no words» debajo de los quince segundos de agua, marcados en verde lima; más abajo, una búsqueda solo de texto de «water running» con su mensaje fuera de los 12 primeros y el sello MISSED](/blog/assets/images/voicemail-water-only-in-the-sound.webp)
+
+Había un segundo mensaje, del conserje del edificio: *Can you hear that?* (¿Oís eso?) sobre el pitido de un detector de humo. Ese no destacó. Para el modelo, una alarma que suena en una escalera se parece al llanto de un bebé y a un gallo, y los dos estaban entre los sonidos de ejemplo de la unidad, así que su mensaje quedó bastante abajo en la lista. Los sonidos inconfundibles se encuentran; los que se parecen a otros del mismo corpus quedan mezclados con ellos.
+
+## En Classifyre
+
+Esto es un ajuste, no un proyecto. En **Harness AI → Embedding**:
+
+1. **Modelo.** De serie viene *Inferencia local* (Local inference): el modelo incluido, en el procesador. Para imágenes y sonido, elige *Proveedor remoto* (Remote provider) y un proveedor de IA guardado cuyo modelo los admita. La tarjeta de debajo indica qué más admite el modelo (imágenes, sonido).
+2. **Qué contenido recibe embeddings.** El texto, siempre. Activa **Imágenes** (Pictures) y, si quieres que las grabaciones se procesen también como sonido, **Sonido** (Sound).
+3. **Escaneo.** El siguiente escaneo de una fuente vuelve a leer cada imagen y cada grabación, que pasan a estar en el mapa junto al texto.
+
+Al cambiar de modelo, todos los embeddings se calculan de nuevo desde cero, y volver a un modelo que solo lee texto elimina lo que se había guardado de imágenes y sonido. La referencia completa está en la documentación: [Configuración → Embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+![La configuración de embeddings del espacio de trabajo, con Pictures y Sound activados y la línea «the next scan reads them again» marcada](/blog/assets/images/classifyre-embedding-pictures-switch.webp)
+
+Después del escaneo, esta unidad tenía 802 vectores, 77 de ellos de imágenes y fragmentos de sonido. Las mismas preguntas, antes y después:
+
+| Pregunta | Modelo de texto incluido, primeros resultados | Modelo que lee imágenes y sonido, primeros resultados |
+| --- | --- | --- |
+| water coming through the bedroom ceiling | la nota de voz, el informe | **la fotografía del techo**, la nota de voz, el informe |
+| black mould in the corner of a room | el informe de inspección | **la fotografía del rincón** |
+| a leaking pipe under a kitchen sink | una nota sobre una fuga en una caldera | **la fotografía de la tubería** |
+| Schimmel im Schlafzimmer hinter dem Schrank | la nota en alemán y después el sofá | **la fotografía del rincón**, la nota en alemán, el informe |
+| Wasserschaden an der Decke im Schlafzimmer | la nota en alemán | **la fotografía del techo**, el informe en alemán |
+| water running | dos frases con esas palabras; su mensaje de voz, fuera de los doce primeros | las mismas dos frases y después **su mensaje de voz** (el primero si se busca solo por significado) |
+
+En ninguna de las tres fotografías hay una sola palabra, y en su mensaje de voz no está ninguna de las palabras con las que se encontró.
+
+![La lista de activos con la pregunta sobre el techo del dormitorio: la fotografía del techo, la primera, con la etiqueta «the photograph, first, no words in it»](/blog/assets/images/classifyre-search-ceiling-photo-first.webp)
+
+![La lista de activos con la pregunta en alemán sobre el moho: primero la fotografía del rincón detrás del armario; después, la nota en alemán y el informe](/blog/assets/images/classifyre-search-german-corner-photo-first.webp)
+
+![La lista de activos con la pregunta «water running»: primero dos frases de ejemplo con esas palabras, con la etiqueta «sentences with the words»; después, el mensaje de voz, con la etiqueta «no words matched, found by its sound»](/blog/assets/images/classifyre-search-water-voicemail-by-its-sound.webp)
+
+Las pantallas son capturas del espacio de trabajo en funcionamiento. Los recuadros y las etiquetas en verde lima son nuestros, igual que las franjas negras sobre las dos filas que nombran el modelo del proveedor: aquí importa lo que hace un modelo así, no cuál es.
+
+## Lo que un vector no hace
+
+- **Dice que dos cosas se parecen, no por qué.** Una fotografía cercana a tu pregunta es una pista, no una respuesta.
+- **Es impreciso con lo exacto**, como un número de trabajo o un nombre. Al preguntar «HR-2242» solo por significado, la unidad devolvió tres imágenes que no tenían nada que ver y un mensaje de voz antes que la nota del trabajo HR-2242. Con un nombre pasó lo mismo. Por eso el buscador de Classifyre ordena a la vez por significado, por las palabras de los pasajes y por los nombres de archivo, y combina las tres listas.
+
+| «HR-2242» | Primer resultado | Puesto de la nota del trabajo |
+| --- | --- | --- |
+| Solo por significado | una imagen que no tiene nada que ver | 5.º |
+| El buscador (significado y palabras) | la nota del trabajo | 1.º |
+
+![Una ficha de búsqueda con HR-2242 y dos hojas de resultados: solo por significado, primero imágenes y un mensaje de voz, y la nota del trabajo en quinto lugar; en el buscador, la nota del trabajo la primera](/blog/assets/images/vector-vague-about-job-number.webp)
+
+- **Un modelo remoto ve lo que procesa.** Con el modelo de un proveedor, el texto y, una vez activadas, las imágenes y las grabaciones se envían a ese proveedor. Con el modelo incluido, todo se queda en tu máquina.
+
+## Una regla sencilla
+
+Empieza por el texto, en tu propio procesador. Añade un modelo que lea imágenes y sonido cuando tus respuestas estén ahí. Y comprueba los primeros resultados con tus propios ojos, con preguntas cuya respuesta ya conozcas.
+
+Cómo se configura: [docs.classifyre.com/settings/embeddings](https://docs.classifyre.com/settings/embeddings/).
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/es/blog/articles/search-by-meaning"
+  heading="Más del blog"
+  locale="es"
+/>

@@ -1,0 +1,247 @@
+---
+slug: /file-formats
+title: "Personuppgifter i alla filtyper: en skanning av över 40 format, från dokument, bilder och ljud till arkiv, kartor och tabeller"
+description: "Det här hittar en enda skanning med Classifyre i 55 filer och över 40 format på en realistisk filserver: PDF-filer, inskannade dokument via OCR, gamla Word-filer, kalkylark, e-postbilagor, transkriberade inspelningar, arkiv, kod, kartor och lakehouse-tabeller."
+date: 2026-12-16T10:10:00.000Z
+tags:
+  - filformat
+  - ocr
+  - transkribering
+  - hitta-personuppgifter
+  - hemligheter
+  - lakehouse
+  - livedemo
+image: /blog/assets/showcase/covers/file-formats-sv.webp
+keywords:
+  - hitta personuppgifter i filer alla format
+  - OCR personuppgifter i skannade PDF-filer
+  - transkribera WAV M4A MP4 hitta personuppgifter
+  - hitta lösenord i ZIP TAR och e-postbilagor
+  - Parquet Avro JSON Delta SQL maskering filserver
+  - hitta personuppgifter på filserver egna servrar
+authors:
+  - classifyre
+showcaseSlug: file-formats
+showcaseLive: true
+showcaseOrder: 11
+showcaseCategories:
+  - Risk & Compliance
+  - Lakehouses & Sources
+showcaseQuestion: "Vilka personuppgifter finns på filservern, oavsett format?"
+showcaseAudience: "Dataskyddsombud, säkerhet, IT"
+showcaseSystems:
+  - En filserver
+  - 55 filer i över 40 format
+showcaseAngle: "Fyrtio format. En skanning. Ingen fil hoppas över på grund av sin filtyp."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/file-formats-sv.webp"
+  eyebrow="Livedemo · Risk och regelefterlevnad"
+  title="Personuppgifter i alla filtyper: en skanning av över 40 format, från dokument, bilder och ljud till arkiv, kartor och tabeller"
+  description="En delad filserver, 55 filer, över fyrtio format: gamla Word-dokument, bilder lästa med OCR och transkriberade röstmeddelanden, ZIP-arkiv, Terraform-filer, kartor i GeoJSON och Parquet- och Delta-tabeller som direkt blir maskerade SQL-vyer."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Personuppgifter i alla filtyper: en skanning av över 40 format, från dokument, bilder och ljud till arkiv, kartor och tabeller"
+  description="Det här hittar en enda skanning med Classifyre i 55 filer och över 40 format på en realistisk filserver: PDF-filer, inskannade dokument via OCR, gamla Word-filer, kalkylark, e-postbilagor, transkriberade inspelningar, arkiv, kod, kartor och lakehouse-tabeller."
+  path="/sv/blog/cases/file-formats"
+  datePublished="2026-12-16T10:10:00.000Z"
+  dateModified="2026-12-16T10:10:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/file-formats"
+  liveCaseName="Personal Data in Every File Type"
+  about={[
+    "Hitta personuppgifter i många filformat",
+    "OCR och transkribering av tal för data governance",
+    "Skanning av arkiv och e-postbilagor",
+    "Automatisk maskering i SQL för analysfiler",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/file-formats"
+  caseName="Personal Data in Every File Type"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Personuppgifter i alla filtyper: en skanning av över 40 format, från dokument, bilder och ljud till arkiv, kartor och tabeller"
+  path="/sv/blog/cases/file-formats/"
+  tags={["filformat", "ocr", "transkribering", "hitta-personuppgifter", "hemligheter"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="file-formats"
+  angle="Fyrtio format. En skanning. Ingen fil hoppas över på grund av sin filtyp."
+  question="Vilka personuppgifter finns på filservern, oavsett format?"
+  speaksTo="Dataskyddsombud, säkerhet, IT"
+  systems={["En filserver (S3)", "55 filer i över 40 format", "OCR, transkribering av tal och SQL-motor"]}
+  proves="Verklig bredd i en enda skanning: dokument, inskannade sidor lästa med OCR, transkriberade ljud- och videoinspelningar, nästlade arkiv, e-postbilagor, kod- och konfigurationsfiler, kartor och tabellformat för analys. Datafiler med tabeller blir automatiskt maskerade SQL-tabeller."
+  quickLinks={[
+    { label: "Över 1 050 träffar i 55 filer", path: "/file-formats/findings" },
+    { label: "Ärende: kunddata per filtyp", path: "/file-formats/cases" },
+    { label: "Styrt SQL-dataset över 5 format", path: "/file-formats/assets?tab=governed" },
+    { label: "Egen detektor: Project Nightjar", path: "/file-formats/detectors" },
+  ]}
+/>
+
+## Utgångsläget
+
+En verklig filserver ser efter tjugo år aldrig ut som en prydlig bucket i en lärobok. Den är en arkeologisk utgrävning: undertecknade avtal som PDF-filer och rena bildskanningar, ett Word-PM i `.doc` från 2011, kalkylark i fyra olika format, e-post i `.eml` med PDF-bilagor, röstmeddelanden från kunder och ett inspelat samtal. Där ligger zippade exporter som ingen minns att de har skapat, `.env`- och Terraform-filer med inloggningsuppgifter, leveransrutter som GeoJSON, GPX och Shapefile och analysexporter i Parquet, Avro, ORC, JSON Lines, SQLite, DuckDB, Delta, Lance och Paimon.
+
+De flesta skannrar hoppar i tysthet över halva listan. De öppnar inte arkiv, struntar i bilagor till `.eml`-filer, klarar inte gamla binära `.doc`- och `.xls`-filer eller läser aldrig ut texten ur bilder och inspelningar. Det skannern hoppar över blir den största blinda fläcken i regelefterlevnaden.
+
+Arbetsytan (ny sedan december 2026) är byggd efter precis en sådan filserver på ett handelsföretag. Lagringen och filerna är riktiga. Personerna och affärsuppgifterna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här finns bland de 55 filerna (över 40 format)
+
+| Formatgrupp | Format som ingår i samma skanning |
+| --- | --- |
+| **Dokument** | PDF, inskannad PDF, Word (`.docx` och äldre `.doc`), OpenDocument, RTF, PowerPoint, HTML, Markdown, ren text |
+| **Kalkylark** | Excel (`.xlsx`, `.xls`), OpenDocument, CSV, TSV |
+| **E-post** | `.eml`, även med PDF-bilagor |
+| **Bilder (OCR)** | PNG, JPEG, WebP, TIFF, GIF |
+| **Inspelningar (transkriberade)** | WAV, M4A, MP4 |
+| **Arkiv** | ZIP, TAR.GZ, GZ |
+| **Kod och konfiguration** | Python, YAML, `.env`, Terraform |
+| **Kartor och GIS** | GeoJSON, KML, GPX, Shapefile |
+| **Datafiler** | Parquet, Avro, ORC, Arrow, JSON Lines, JSON, XML, SQLite, DuckDB |
+| **Tabellformat** | Delta, Lance, Paimon |
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/file-formats](https://showcase.classifyre.com/file-formats), utan att logga in, och titta på:
+
+- **Ungefär 1 050 träffar i 55 filer från en enda skanning**, sorterade efter hur kritiska de är: dokument, kalkylark, arkiv, konfigurationsfiler, kartor, bilder lästa med OCR, transkriberade inspelningar och datatabeller.
+- **Tre sparade bevakningar (stående frågor):**
+  1. Vilka nycklar och lösenord finns i filer?
+  2. Var finns bankkonton utanför bankexporten?
+  3. Var nämns det konfidentiella **”Project Nightjar”**? (Fångas av en egen detektor i dokument, text och filer.)
+- **Ärendet ”Customer data outside the systems, by file type”** (kunddata utanför systemen, per filtyp): grupperar utspridda personuppgifter efter format, så att dataskyddsombudet och IT kan prioritera städningen systematiskt.
+- **Ett delat SQL-dataset live** (numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)) som sammanfogar kundposter direkt ur **Parquet, Avro, JSON Lines, JSON och Delta** på filservern. Kundnamnen är maskerade och e-postadresserna deterministiskt hashade utifrån kolumnnamnen.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/file-formats-findings.webp"
+  alt="Vyn Träffar i arbetsytan Personal Data in Every File Type med totalt 1 052 träffar (154 kritiska, 715 höga, 183 medelhöga) i 55 filer och över 40 format"
+  caption="En skanning av filserverns 55 filer ger över 1 050 sorterade träffar i dokument, arkiv, kod, kartor, OCR-text, transkriberingar och analysformat."
+  livePath="/file-formats/findings"
+/>
+
+## Under huven: datafiler blir automatiskt maskerade SQL-tabeller
+
+Skanningen visar var känsliga filer ligger. Med styrd SQL kan teamen sedan arbeta med tabellfilerna på plats, utan att kopiera dem till ett datalager. I den här arbetsytan blir tabellfiler på S3 automatiskt tabeller som går att ställa frågor mot, och kolumnerna pseudonymiseras utifrån kolumnnamnen:
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  coalesce(o.orders, 0)     AS orders,
+  coalesce(o.spent_eur, 0)  AS spent_eur,
+  coalesce(w.page_views, 0) AS page_views,
+  l.tier                    AS loyalty_tier,
+  coalesce(ch.changes, 0)   AS profile_changes
+FROM file_share_data.customers c                  -- Parquet
+LEFT JOIN (
+  SELECT customer_id,
+         count(*) AS orders,
+         CAST(sum(total_eur) AS DECIMAL(12, 2)) AS spent_eur
+  FROM file_share_data.orders                     -- Avro
+  WHERE status <> 'refunded'
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS page_views
+  FROM file_share_data.web_events                 -- JSON Lines
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN file_share_data.loyalty_accounts l      -- JSON
+  ON l.member = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS changes
+  FROM file_share_delta.customer_changes          -- Delta
+  GROUP BY 1
+) ch ON ch.customer_id = c.customer_id;
+```
+
+Fem olika analysformat på samma filserver sammanfogas live i en enda styrd SQL-vy, med `full_name` maskerat och `email` hashad innan en enda rad lämnar frågeworkern.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/file-formats-cases.webp"
+  alt="Ärendevyn i arbetsytan Personal Data in Every File Type med ärendet ”Customer data outside the systems, by file type”"
+  caption="Utredningsärendet grupperar personuppgifter som hittats utanför kärndatabaserna efter filformat, så att IT och dataskyddsombudet kan åtgärda en kategori i taget."
+  livePath="/file-formats/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Bredd utan blinda fläckar"
+  title="En skanner för gamla filer, inspelningar, arkiv och moderna lakehouse-format"
+  pose="aha"
+  poseAlt="Mr. Fyre pekar på över 40 format i en och samma skanning"
+>
+
+På verkliga filservrar ligger tjugo års blandade format. En och samma motor med Apache-2.0-licens kör OCR på bilder och inskannade PDF-filer, transkriberar ljud och video, packar upp arkiv och gör Parquet-, Avro-, JSON- och Delta-filer till maskerade SQL-tabeller. Det täpper till luckorna där läckor gömmer sig.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Skanningen klarar alla de över 40 formaten, SQL direkt ur en bucket bara en del av dem.** Parquet, Avro, JSON Lines, JSON, CSV och Delta- och Iceberg-tabeller går att fråga direkt med SQL i objektlagringen. DuckDB-filer, ORC, Arrow IPC, Lance och Paimon skannas för klassificering och träffar, men går ännu inte att läsa med SQL ur en bucket.
+- **Maskering är pseudonymisering, inte anonymisering.** Maskerade namn och hashade e-postadresser skyddar analytikernas arbete med tabellfiler och gör att joins fortfarande fungerar. De underliggande filerna på disk blir inte anonyma i juridisk mening.
+- **OCR och transkribering beror på källans kvalitet.** Brusigt ljud och lågupplösta skanningar ger sämre text. Granska viktiga bevis direkt i de länkade träffarna och ärendena.
+
+## Läs mer
+
+- [Alla källor och konnektorer som stöds](/sv/sources/)
+- [Användningsområde: dataläckor och incidenthantering](/sv/use-cases/incident-response/)
+- [Arbetsytan om att hitta personuppgifter och hemligheter](/sv/blog/cases/sensitive-data-leak-triage/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Skannar Classifyre innehållet i ZIP-arkiv och e-postbilagor?",
+      answer: "Ja. Classifyre packar upp ZIP-, TAR.GZ- och GZ-arkiv och tar ut bilagor ur .eml-filer, så att gömda kopior skannas tillsammans med de vanliga dokumenten."
+    },
+    {
+      question: "Hur skannas bilder och ljud- och videoinspelningar utan att data skickas till ett externt moln?",
+      answer: "Classifyre kör OCR på bilder och inskannade PDF-filer och transkriberar inspelningar i WAV, M4A och MP4 i din egen installation. Känsliga filer stannar i din infrastruktur."
+    },
+    {
+      question: "Kan vi söka efter ett konfidentiellt projektnamn i alla de över 40 formaten?",
+      answer: "Ja. Arbetsytan visar en egen detektor för ”Project Nightjar” tillsammans med en stående bevakning som lyfter fram varje fil på filservern där kodnamnet nämns."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="file-formats"
+  workspaceTitle="Personal Data in Every File Type"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/file-formats/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

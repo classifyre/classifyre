@@ -38,8 +38,9 @@ function prePaint(
 const readers: [string[], Locale][] = [
   [["de-AT", "en"], "de"],
   [["en-GB", "de"], "en"],
-  [["pl", "de-CH"], "de"],
-  [["pl", "ja"], "en"],
+  [["pl", "de-CH"], "pl"],
+  [["nl", "sv-FI"], "sv"],
+  [["nl", "ja"], "en"],
   [[], "en"],
 ];
 
@@ -110,6 +111,11 @@ describe("page copy", () => {
       list: { 0: { text: "Erstens" } },
       rows: { one: "1 Zeile", other: "{{n}} Zeilen" },
     },
+    es: {},
+    it: {},
+    fr: {},
+    sv: {},
+    pl: {},
   })("de");
 
   test("takes the words from the language and all else from English", () => {
@@ -136,5 +142,12 @@ describe("page copy", () => {
     expect(hrefs.length).toBeGreaterThan(5);
     for (const href of hrefs)
       expect(stripLocalePrefix(href.slice(8)).locale).toBe("de");
+  });
+
+  test("every language has its own words on the start page", () => {
+    const pages = LOCALES.map((locale) =>
+      JSON.stringify(textsOf(getHome(locale))),
+    );
+    expect(new Set(pages).size).toBe(LOCALES.length);
   });
 });

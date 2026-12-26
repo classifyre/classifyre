@@ -2,6 +2,7 @@ import posts from "@generated/classifyre-marketing-data-plugin/default/posts.jso
 import { PostCard } from "@site/src/components/blog/post-card";
 import type { Locale } from "@site/src/lib/locale";
 import type { BlogPostSection } from "@site/src/lib/posts";
+import { useLocale } from "@site/src/lib/use-locale";
 
 type RelatedCasePostsProps = {
   section: BlogPostSection;
@@ -20,8 +21,9 @@ export function RelatedCasePosts({
   currentPath,
   limit = 2,
   heading = "More case files",
-  locale = "en",
+  locale: given,
 }: RelatedCasePostsProps) {
+  const locale = useLocale(given);
   const normalizedCurrent = currentPath.replace(/\/$/, "");
   const related = posts
     .filter(

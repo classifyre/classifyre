@@ -1,0 +1,232 @@
+---
+slug: /dach-betriebsrat-dsgvo-bi
+title: "Data governance för HR enligt GDPR: Power BI-rapporter som företagsrådet kan godkänna, och registerutdrag enligt artikel 15"
+description: "Så granskar HR, controlling och ett företagsråd (Betriebsrat) rapporter i Power BI om personalomsättning per avdelning: spärrade löner, hashade anställningsnummer, kontroll av minsta gruppstorlek och ett komplett underlag för registerutdrag enligt artikel 15 i GDPR."
+date: 2026-12-16T10:25:00.000Z
+tags:
+  - hr-governance
+  - dsgvo
+  - gdpr
+  - betriebsrat
+  - power-bi
+  - dach
+  - livedemo
+image: /blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-sv.webp
+keywords:
+  - data governance HR GDPR
+  - Betriebsrat Power BI data governance
+  - företagsråd HR-rapportering tekniskt underlag
+  - registerutdrag GDPR artikel 15 hitta personuppgifter
+  - maskera lön hasha anställningsnummer Power BI
+  - HR-analys i Tyskland och Österrike data governance
+authors:
+  - classifyre
+showcaseSlug: dach-betriebsrat-dsgvo-bi
+showcaseLive: true
+showcaseOrder: 8
+showcaseCategories:
+  - DACH & EU Compliance
+showcaseQuestion: "HR-rapporter i Power BI som företagsrådet kan godkänna"
+showcaseAudience: "HR, företagsråd, dataskyddsombud (DACH)"
+showcaseSystems:
+  - PostgreSQL
+  - HR:s filserver
+  - Servicedesk
+showcaseAngle: "Åtkomstregler som företagsrådet själv kan kontrollera."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/dach-betriebsrat-dsgvo-bi-sv.webp"
+  eyebrow="Livedemo · Regelefterlevnad i DACH och EU"
+  title="Data governance för HR enligt GDPR: Power BI-rapporter som företagsrådet kan godkänna, och registerutdrag enligt artikel 15"
+  description="Byggt på tyska för HR, controlling och företagsråd (Betriebsrat) i DACH-länderna: nyckeltal för personalomsättning i Power BI som inte går att härleda till någon enskild, tekniska bevis för varje klausul i företagsrådets avtal och ett underlag för registerutdrag enligt artikel 15 i GDPR."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance för HR enligt GDPR: Power BI-rapporter som företagsrådet kan godkänna, och registerutdrag enligt artikel 15"
+  description="Så granskar HR, controlling och ett företagsråd (Betriebsrat) rapporter i Power BI om personalomsättning per avdelning: spärrade löner, hashade anställningsnummer, kontroll av minsta gruppstorlek och ett komplett underlag för registerutdrag enligt artikel 15 i GDPR."
+  path="/sv/blog/cases/dach-betriebsrat-dsgvo-bi"
+  datePublished="2026-12-16T10:25:00.000Z"
+  dateModified="2026-12-16T10:25:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  liveCaseName="HR Data Governance (DSGVO)"
+  about={[
+    "Data governance för HR",
+    "GDPR (DSGVO) artikel 15",
+    "Företagsrådets (Betriebsrat) tekniska kontroll",
+    "Styrd rapportering i Power BI",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi"
+  caseName="HR Data Governance (DSGVO)"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Data governance för HR enligt GDPR: Power BI-rapporter som företagsrådet kan godkänna, och registerutdrag enligt artikel 15"
+  path="/sv/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  tags={["hr-governance", "dsgvo", "betriebsrat", "power-bi", "dach"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="dach-betriebsrat-dsgvo-bi"
+  angle="Åtkomstregler som företagsrådet själv kan kontrollera."
+  question="HR-rapporter i Power BI som företagsrådet kan godkänna"
+  speaksTo="HR, företagsråd (Betriebsrat), dataskyddsombud (DACH)"
+  systems={["HR-databas (PostgreSQL)", "HR:s delade mapp (S3 / Excel)", "Servicedesk (PostgreSQL)", "Power BI (SQL-endpoint med TLS)"]}
+  people={[
+    "Lena Brunner (People & Culture)",
+    "Thomas Gruber (företagsrådet, Betriebsrat)",
+    "Ana Petrović (BI)",
+    "Markus Ebner (controlling)",
+  ]}
+  proves="HR-rapportering som uppfyller företagsrådets krav och som går att granska tekniskt, inte bara lovas på papper. Registerutdrag enligt artikel 15 i GDPR besvaras med verkliga träffar från databaser, Excel-listor och supportärenden. Power BI är anslutet till styrda data."
+  quickLinks={[
+    { label: "Ärenden om Betriebsvereinbarung och artikel 15 (på tyska)", path: "/dach-betriebsrat-dsgvo-bi/cases" },
+    { label: "Nyckeltal per avdelning, godkända av företagsrådet", path: "/dach-betriebsrat-dsgvo-bi/assets?tab=governed" },
+    { label: "Egen detektor för anställningsnummer", path: "/dach-betriebsrat-dsgvo-bi/detectors" },
+    { label: "HR-ordlista (på tyska)", path: "/dach-betriebsrat-dsgvo-bi/glossary" },
+  ]}
+/>
+
+## Utgångsläget
+
+*(Arbetsytan är skriven på tyska för kunder i DACH-länderna: ärendena, databegäran och ordlistan är på tyska. Du kan också läsa hela [genomgången på tyska](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/).)*
+
+Controlling vill följa personalomsättning och frånvaro per avdelning i **Power BI**. I Österrike och Tyskland har **företagsrådet (Betriebsrat)** medbestämmanderätt. Det skriver bara under ett lokalt avtal (*Betriebsvereinbarung*) om ingen rapport kan peka ut en enskild anställd. Allt oftare vill företagsrådet dessutom **se hur den tekniska kontrollen är inställd**, inte bara läsa ett stycke i ett Word-dokument.
+
+Samtidigt begär en anställd registerutdrag enligt **artikel 15 i GDPR** (`PNR-104217`) och frågar var i företaget personuppgifterna finns lagrade. I praktiken ligger uppgifter om anställda aldrig bara i HR-databasen. De sprider sig till skiftlistor i Excel på HR:s filserver och till ärenden i servicedesken.
+
+Arbetsytan är byggd efter den typiska uppsättningen i DACH-länderna. PostgreSQL-databaserna och filservern är aktiva. Personalposterna och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/dach-betriebsrat-dsgvo-bi](https://showcase.classifyre.com/dach-betriebsrat-dsgvo-bi), utan att logga in, och titta på:
+
+- **Tre källor med HR-uppgifter:** `HR core` (PostgreSQL), `HR shared drive` (personallistor i Excel) och `Service desk` (ärenden i PostgreSQL), skannade med en egen detektor för anställningsnummer (`Personalnummer`).
+- **Spärrade löner och hashade anställningsnummer:** bruttolönen `gehalt_brutto` är stängd för BI och controlling. `Ana Petrović` får nej när hon frågar efter den, medan `Lena Brunner` på People & Culture behåller sina rättigheter som ägare till HR-uppgifterna. `personalnummer` är deterministiskt hashat.
+- **Det certifierade delade datasetet `Betriebsrat-approved department KPIs`** och databegäran som låg bakom det (båda numera ersatta av [dataprodukter](/sv/data-products/) och förslag på dataprodukter, se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): **”Fluktuation je Abteilung für das Controlling”** (personalomsättning per avdelning för controlling). En automatisk kvalitetsregel garanterar att ingen rad omfattar färre än 5 anställda (`beschaeftigte < 5` måste ge `0`).
+- **Ärende 1, ”Betriebsvereinbarung: technischer Nachweis für Power BI”** (tekniska bevis för Power BI): kopplar varje klausul i avtalet direkt till den tekniska inställning som upprätthåller den, med bevis.
+- **Ärende 2, ”Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217”** (begäran om registerutdrag): listar varje tabell, Excel-fil och supportärende där det finns uppgifter om den anställda `PNR-104217`.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-cases.webp"
+  alt="Ärendevyn i arbetsytan HR Data Governance (DSGVO) med tre kort på tyska: Auskunftsersuchen nach Art. 15 DSGVO: PNR-104217, Betriebsvereinbarung: technischer Nachweis für Power BI och den levererade databegäran Fluktuation je Abteilung für das Controlling"
+  caption="Alla tre delarna i en arbetsyta: utredningen inför registerutdraget enligt artikel 15, de tekniska bevisen till företagsrådet klausul för klausul och den levererade begäran om ett dataset till Power BI."
+  livePath="/dach-betriebsrat-dsgvo-bi/cases"
+/>
+
+## Under huven: en minsta gruppstorlek som går att kontrollera och strikt kolumnmaskering
+
+Det delade datasetet `shared.people.betriebsrat_approved_department_kpis` sammanfogar antal anställda, skiftfrånvaro och kostnadsställen på plats. Det aggregerar till `(abteilung, standort)`, alltså avdelning och ort, och håller namn, löner och anställningsnummer i klartext utanför resultatet:
+
+```sql
+WITH koepfe AS (
+  SELECT abteilung, standort,
+         count(*)        AS beschaeftigte,
+         count(austritt) AS austritte
+  FROM hr_core.employees
+  GROUP BY 1, 2
+),
+urlaub AS (
+  SELECT e.abteilung, e.standort,
+         round(avg(a.urlaubstage), 1) AS urlaubstage_je_monat
+  FROM hr_core.employees e
+  JOIN hr_core.shift_absences a
+    ON a.personalnummer = e.personalnummer
+  GROUP BY 1, 2
+)
+SELECT k.abteilung, k.standort, c.kostenstelle,
+       k.beschaeftigte, k.austritte, u.urlaubstage_je_monat
+FROM koepfe k
+JOIN hr_core.payroll_cost_centers c ON c.abteilung = k.abteilung
+LEFT JOIN urlaub u ON u.abteilung = k.abteilung AND u.standort = k.standort;
+```
+
+Två tekniska bevis gör företagsrådets granskning konkret:
+
+1. **Joins på deterministiska hashvärden håller `personalnummer` pseudonymiserat.** Även när `employees` och `shift_absences` sammanfogas matchar de hashade anställningsnumren, utan att BI får se numren i klartext.
+2. **En schemalagd kvalitetsregel i SQL kontrollerar gruppstorleken:** `SELECT count(*) FROM {object} WHERE beschaeftigte < 5` måste ge `0`, och `Thomas Gruber` (företagsrådet) kan kontrollera `SELECT min(beschaeftigte) AS kleinste_gruppe` direkt i arbetsytan.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/dach-betriebsrat-dsgvo-bi-assets.webp"
+  alt="Vyn med styrda tillgångar i arbetsytan HR Data Governance (DSGVO), med det certifierade datasetet Betriebsrat-approved department KPIs och styrda tabeller från HR core och Service desk"
+  caption="Power BI ansluter till det certifierade delade datasetet via Classifyres PostgreSQL-kompatibla TLS-endpoint. Alla maskeringar och spärrar följer med, och varje tabelläsning med SQL loggas."
+  livePath="/dach-betriebsrat-dsgvo-bi/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Byggt för reglerna i DACH-länderna"
+  title="Visa företagsrådet den verkliga inställningen, inte en presentation"
+  pose="guard"
+  poseAlt="Mr. Fyre vaktar kontrollerna för HR och företagsrådet"
+>
+
+Företagsrådets godkännande drar ut på tiden när IT ber alla att lita på att ingen ändrar en Power BI-arbetsbok i efterhand. Källans maskeringar är en fast lägstanivå som inget dataset längre ned i kedjan kan häva. Därför kan Thomas Gruber när som helst granska de tekniska bevisen i ärendet om Betriebsvereinbarung.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Ett stöd för GDPR, ingen juridisk certifiering.** Classifyre ger tekniska kontroller (kolumnmaskering, radfilter, egna detektorer, loggning av SQL-läsningar) som stöder arbetet med GDPR och avtal med företagsrådet. Den juridiska bedömningen ligger kvar hos dataskyddsombudet och företagsrådet.
+- **Maskering är pseudonymisering, aldrig anonymisering.** Även aggregerade nyckeltal per avdelning kräver regler för minsta gruppstorlek (till exempel `beschaeftigte >= 5`), så att ingen kan identifieras indirekt i små team.
+- **Importläge rekommenderas i Power BI.** När Power BI ansluts via Classifyres PostgreSQL-endpoint med TLS gäller alla maskeringar och radfilter. Importläge rekommenderas framför DirectQuery.
+
+## Läs mer
+
+- [Berechtigungskonzept technisch umsetzen (guide på tyska)](https://www.classifyre.com/de/berechtigungskonzept-umsetzen/)
+- [Åtkomststyrning för data (guide på svenska)](/sv/atkomststyrning-for-data/)
+- [Byggt i Europa och säkerhet på egna servrar](/sv/made-in-europe/)
+- [Läs den här genomgången på tyska](https://www.classifyre.com/de/blog/cases/dach-betriebsrat-dsgvo-bi/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Hur hjälper arbetsytan till att besvara en begäran om registerutdrag enligt artikel 15 i GDPR?",
+      answer: "En egen detektor för anställningsnummer (Personalnummer) skannar HR-databasens tabeller, Excel-filer i HR:s delade mapp och ärenden i servicedesken tillsammans. När den anställda PNR-104217 begär registerutdrag samlas varje tillgång som innehåller numret i ett enda ärende som går att granska."
+    },
+    {
+      question: "Kan en BI-analytiker ändra frågan i Power BI och hämta löner ur hr_core.employees?",
+      answer: "Nej. Lönerna (gehalt_brutto) är spärrade redan i källtabellen. Om BI frågar efter gehalt_brutto, direkt eller via Power BI, blockerar Classifyre frågan. Bara HR-uppgifternas ägare (People & Culture) har åtkomst."
+    },
+    {
+      question: "Kan Classifyre köras i vårt eget datacenter inom EU?",
+      answer: "Ja. Classifyre är helt och hållet Apache-2.0-licensierad programvara för egna servrar, byggd i Österrike. Du driftsätter den i din egen miljö på Kubernetes, OpenShift eller Docker. Den är aldrig en SaaS som delas av flera kunder."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="dach-betriebsrat-dsgvo-bi"
+  workspaceTitle="HR Data Governance (DSGVO)"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/dach-betriebsrat-dsgvo-bi/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

@@ -1,4 +1,9 @@
 import de from "@site/src/content/texts/de/blog-pages.json";
+import es from "@site/src/content/texts/es/blog-pages.json";
+import it from "@site/src/content/texts/it/blog-pages.json";
+import fr from "@site/src/content/texts/fr/blog-pages.json";
+import sv from "@site/src/content/texts/sv/blog-pages.json";
+import pl from "@site/src/content/texts/pl/blog-pages.json";
 import { localized, phrase } from "@site/src/content/localized";
 
 /** The words of /blog/, /blog/articles/ and /blog/cases/. */
@@ -59,4 +64,4 @@ export const en = {
 
 type Words = typeof en;
 
-export const getBlogPages = localized<Words>(en, { de });
+export const getBlogPages = localized<Words>(en, { de, es, it, fr, sv, pl });

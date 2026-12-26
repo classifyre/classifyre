@@ -1,0 +1,339 @@
+---
+slug: /five-surprises-in-governed-sql
+title: "Samma SQL, fem överraskningar: så ser styrd åtkomst ut i fem motorer"
+description: "Din tenant-administratör kör SELECT count(*) på kundtabellen och får noll rader. Marknad kopplar ihop två CRM-system på e-post utan att se en enda adress. Fem mekanismer för data governance i själva frågemotorn, testade live i PostgreSQL, Delta på S3, Iceberg, DuckLake och äldre ODBC."
+date: 2026-11-27T00:00:00.000Z
+tags:
+  - data-governance
+  - dynamisk-maskering
+  - radfilter
+  - sql
+  - bi
+image: /blog/assets/images/five-surprises-in-governed-sql.jpg
+keywords:
+  - åtkomststyrning för data
+  - dynamisk datamaskering
+  - säkerhet på radnivå SQL
+  - pseudonymisering hash join
+  - data governance på egna servrar
+  - delat dataset dataprodukt
+  - uppgiftsminimering GDPR
+  - Metabase maskerad SQL
+  - ODBC data governance
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Varför en tenant-administratör ser noll rader, hur marknad kopplar ihop två CRM-system utan att se en enda e-postadress och varför två inklistrade API-nycklar inte förstör supporttabellen."
+  twitterTitle: "Samma SQL, fem överraskningar: styrd SQL i fem motorer"
+  twitterDescription: "Varför tenant-administratören får noll rader, hur hashad e-post kopplar ihop Postgres och Delta och hur samma regler följer med data in i Metabase och ODBC."
+  tags: ["åtkomststyrning för data", "dynamisk datamaskering", "radfilter", "delat dataset", "SQL"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/five-surprises-in-governed-sql.jpg"
+  eyebrow="Guide"
+  title="Samma SQL, fem överraskningar: så ser styrd åtkomst ut i fem motorer"
+  description="Din tenant-administratör kör SELECT count(*) på kundtabellen och får noll rader. Marknad kopplar ihop två CRM-system på e-post utan att se en adress. Fem mekanismer som de flesta team inte väntar sig av data governance i själva frågemotorn."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Samma SQL, fem överraskningar: så ser styrd åtkomst ut i fem motorer"
+  description="Din tenant-administratör kör SELECT count(*) på kundtabellen och får noll rader. Marknad kopplar ihop två CRM-system på e-post utan att se en enda adress. Fem mekanismer för data governance i själva frågemotorn, i PostgreSQL, Delta på S3, Iceberg, DuckLake och äldre ODBC."
+  path="/sv/blog/articles/five-surprises-in-governed-sql"
+  datePublished="2026-11-27T00:00:00.000Z"
+  dateModified="2026-11-27T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guider"
+  about={[
+    "Åtkomststyrning för data",
+    "Dynamisk datamaskering",
+    "Säkerhet på radnivå",
+    "Pseudonymisering",
+    "Delade dataset",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Samma SQL, fem överraskningar: så ser styrd åtkomst ut i fem motorer"
+  path="/sv/blog/articles/five-surprises-in-governed-sql/"
+  tags={["data-governance", "dynamisk-maskering", "radfilter", "sql", "bi"]}
+  backHref="/sv/blog/articles"
+  backLabel="Alla artiklar"
+  locale="sv"
+/>
+
+Du känner redan till dataproblemet efter en sammanslagning. Två företag går ihop,
+ingen migrerar de gamla systemen, och alla team vill ha svar om samma kunder utan att
+vänta i en ärendekö eller mejla runt CSV-exporter.
+
+I stället för att älta det problemet tittar vi på fem saker som verkligen brukar
+förvåna både utvecklare och dataskyddsombud när åtkomstregler, dynamisk
+kolumnmaskering och radfilter körs **inne i själva frågemotorn**.
+
+## Livedemon på 20 sekunder
+
+För att testa alla fem mekanismerna från början till slut satte vi upp en
+demoarbetsyta i Classifyre för en fiktiv europeisk researrangör, **Kestrel & Finch
+Journeys**, en sammanslagning av Kestrel Reisen (Innsbruck) och Finch Tours
+(Edinburgh). Fem system ligger kvar där de är, utan migrering:
+
+| System | Motor | Det här finns i det |
+| --- | --- | --- |
+| **Kestrel CRM** | PostgreSQL | 189 kontakter (e-post, telefon, födelsedag, österrikiskt SVNR, samtycke till marknadsföring), affärer, anteckningar |
+| **Finch CRM** | Delta Lake på S3 | 156 kontakter (efter 1 radering i Delta enligt GDPR artikel 17), passnummer, kostbehov, affärsmöjligheter |
+| **Wayfarer Club** | Apache Iceberg (Polaris) | 186 medlemmar i lojalitetsprogrammet med IBAN, nivåer och poäng |
+| **Support desk** | DuckLake | 181 ärenden, bland annat från två handläggare som klistrade in en AWS-nyckel och en skarp Stripe-nyckel i anteckningar |
+| **Legacy billing** | PostgreSQL, bara via ODBC | 510 fakturor med IBAN och en gammal tabell med betalkort |
+
+En resenär, **Margarethe Albrecht** i Innsbruck, finns i alla fem systemen, med
+e-postadressen skriven på tre olika sätt (`margarethe.albrecht@…`,
+`Margarethe.Albrecht@…`, `MARGARETHE.ALBRECHT@…`). Hon har tackat nej till reklam via
+e-post hos Kestrel, har nivån Falcon i Wayfarer och har öppnat ett supportärende där
+hon ber om glutenfri mat på sin båtresa.
+
+Tio kollegor i en organisation i Keycloak, plus en extern kampanjbyrå, ställer frågor
+mot arbetsytan med vanlig SQL, Metabase eller ODBC.
+
+![Diagram från videon med Kestrel & Finchs fem motorer, PostgreSQL, Delta Lake på S3, Iceberg via Polaris, DuckLake och äldre ODBC, uppsatta runt akten för resenären Margarethe Albrecht](/blog/assets/images/five-surprises-kestrel-finch-systems-map.webp)
+
+<Alert>
+  <AlertTitle>Om data och skärmbilder</AlertTitle>
+  <AlertDescription>
+    Kestrel &amp; Finch Journeys, Margarethe Albrecht och alla uppgifter om
+    medarbetare, kunder, ärenden och fakturor är fiktiva demodata. Classifyre,
+    SQL-frågorna, kolumnmaskeringen, radfiltren, dashboarden i Metabase och
+    loggarna är riktiga och kontrollerades live den 27 november 2026. Stillbilderna
+    från videon nedan har kvar videons limegröna markeringar.
+  </AlertDescription>
+</Alert>
+
+---
+
+## Överraskning 1: Tenant-administratören får noll rader, och inte ens klartext visar spärrade kolumner
+
+De flesta plattformar utgår från att en tenant-administratör automatiskt ser varje rad
+i varje tabell. I Classifyre gäller att **utan regel visas inga rader, och det gäller
+administratörer också**.
+
+Ines Kovač är tenant-administratör i gruppen `/admins`. När hon räknar raderna i
+`kestrel_crm_hubspot_sync.crm.contacts` finns det ingen radfilterregel som nämner
+`/admins`, så frågan returnerar **0**:
+
+```sql
+SELECT count(*) AS contacts
+FROM kestrel_crm_hubspot_sync.crm.contacts;
+-- Resultat för Ines Kovač (/admins): 0
+```
+
+![SQL-arbetsbänken i Classifyre som tenant-administratören Ines Kovač, med 0 rader från crm.contacts och bannern om radfiltret markerad (stillbild från videon med markering)](/blog/assets/images/five-surprises-tenant-admin-zero-rows.webp)
+
+Det är inte heller någon tyst fälla. I steget **Governance → Rader** (Rows) för
+tabellen varnar Classifyre tabellens ägare direkt: `/admins` får ställa frågor mot
+tabellen men har ingen regel som matchar, så de ser inga rader.
+
+![Vyn Governance för crm.contacts i Classifyre, med kolumnen SVNR märkt Restricted (bara ägare och stewards) och varningsbannern under Rows som nämner /admins (stillbild från videon med markering)](/blog/assets/images/five-surprises-rows-warning-and-restricted-svnr.webp)
+
+Precis ovanför varningen finns överraskningens andra halva. **Lukas Brandner**, säljare
+för DACH, har rollen `Data reader, unmasked` med ett radfilter för DACH. Han söker fram
+Margarethe Albrecht och får hennes riktiga e-postadress och österrikiska telefonnummer
+(`+43 664 2718281`) i klartext, eftersom hon är hans kund.
+
+Ändå är hennes österrikiska socialförsäkringsnummer (`svnr`) **fortfarande dolt för
+honom** (`1 column(s) hidden from you`). Dataskyddsombudet har märkt `svnr` som
+**Spärrad** (Restricted), så inte ens läsare med omaskerad åtkomst ser den. Bara
+tabellens ägare och data stewards läser spärrade kolumner i klartext.
+
+![SQL-arbetsbänken i Classifyre som DACH-säljaren Lukas Brandner, med Margarethe Albrecht i klartext för DACH medan SVNR förblir dold som spärrad kolumn (stillbild från videon med markering)](/blog/assets/images/five-surprises-sales-clear-without-svnr.webp)
+
+---
+
+## Överraskning 2: Koppla ihop två CRM-system på e-post utan att se en enda adress, och `WHERE` hjälper inte den som vill fuska
+
+Nu kör **Amélie Fontaine** på marknad SQL mot exakt samma tabell, `crm.contacts`:
+
+```sql
+SELECT first_name, email, phone, birth_date, region, marketing_opt_in
+FROM kestrel_crm_hubspot_sync.crm.contacts
+LIMIT 20;
+```
+
+Två regler slår till samtidigt:
+
+- **Samtycket är ett radfilter.** Amélie ser 114 rader med samtycke (`marketing_opt_in
+  = true`). Margarethe Albrecht har tackat nej, så hon finns över huvud taget inte i
+  Amélies resultat.
+- **Den dynamiska kolumnmaskeringen sker inne i motorn.** Namn blir `****`,
+  telefonnummer visar bara de fyra sista siffrorna (`••••3799`), födelsedagar blir
+  `NULL`, `svnr` tas bort helt och e-postadresser blir en deterministisk hash på 16
+  hextecken (`6ad2bb6e9636693b`).
+
+![SQL-arbetsbänken i Classifyre som Amélie Fontaine på marknad, med hashade e-postadresser, telefonnummer med fyra sista siffror, födelsedagar som NULL och radfiltret för samtycke (stillbild från videon med markering)](/blog/assets/images/five-surprises-marketing-masked-contacts.webp)
+
+I verktyg som bara maskerar resultatet kan en användare ändå lista ut dolda värden genom
+att testa sig fram i ett `WHERE`-villkor (`WHERE email LIKE 'm%'`). I Classifyre **sker
+maskeringen före filter och joinar**. När Amélie provar:
+
+```sql
+SELECT count(*) AS matches
+FROM kestrel_crm_hubspot_sync.crm.contacts
+WHERE email LIKE '%@%' OR phone LIKE '+43%';
+-- Resultat: 0
+```
+
+får hon **0**. Detsamma gäller om hon söker efter en viss riktig e-postadress.
+
+Men här kommer det som förvånar analysteamen: **Amélie kan ändå hitta kunddubbletter
+tvärs över PostgreSQL och Delta på S3.** Före hashningen görs alla bokstäver om till
+samma form, så `margarethe.albrecht@…`, `Margarethe.Albrecht@…` och
+`MARGARETHE.ALBRECHT@…` ger exakt samma hash (`aa7969be165fa500`) i alla källor i
+arbetsytan:
+
+```sql
+SELECT k.region, count(*) AS in_both_crms
+FROM kestrel_crm_hubspot_sync.crm.contacts k
+JOIN finch_crm_salesforce_export.kestrel_finch_finch_salesforce.contact f
+  ON k.email = f."Email"
+GROUP BY 1
+ORDER BY 2 DESC;
+```
+
+![SQL-arbetsbänken i Classifyre där Amélie Fontaine kopplar ihop Kestrel CRM i PostgreSQL med Finch CRM i Delta på S3 via hashad e-post och får 22 gemensamma resenärer i fyra regioner, utan en enda adress i klartext (stillbild från videon med markering)](/blog/assets/images/five-surprises-cross-crm-hash-join.webp)
+
+Hon hittar alla **22** resenärer med samtycke som finns i båda CRM-systemen (11 i DACH, 7
+i Storbritannien och Irland, 3 i Norden, 1 i Benelux) utan att se en enda riktig adress.
+
+*(En viktig skillnad i GDPR-arbetet: deterministisk hashning med salt är
+**pseudonymisering**, inte anonymisering. Den bidrar till uppgiftsminimering i den
+dagliga analysen och låter ändå join-nycklarna fungera.)*
+
+---
+
+## Överraskning 3: Två inklistrade API-nycklar förstör inte supportens ärendetabell
+
+Det är i fritextkolumner som statisk maskering brukar falla ihop. I supportsystemet i
+DuckLake (`support_desk.support.tickets`) klistrade två handläggare in en
+AWS-åtkomstnyckel och en skarp hemlig Stripe-nyckel i interna anteckningar. Resenärerna
+klistrade också in kortnummer, passnummer, IBAN och mobilnummer.
+
+Om du klassificerar `body` som hemlig och maskerar kolumnen på vanligt sätt (`****`)
+förlorar kundtjänst texten i alla 181 ärenden och kan inte göra sitt jobb.
+
+Classifyre kan i stället **rensa inne i fritexten** (`identifiers removed`). När **Kwame
+Mensah** i kundtjänst ställer en fråga mot supportärendena:
+
+```sql
+SELECT ticket_id, subject, body
+FROM support_desk.support.tickets
+WHERE ticket_id IN (90001, 90002, 90005, 90007, 90011)
+ORDER BY ticket_id;
+```
+
+tar Classifyre bara bort de hemligheter och personliga identifierare som har hittats, mitt
+i texten, och ersätter dem med `[phone]`, `[card number]`, `[document number]`, `[iban]`
+och `[key] / [secret]`. Meningen runt omkring går fortfarande att läsa.
+
+![SQL-arbetsbänken i Classifyre som kundtjänstmedarbetaren Kwame Mensah, med supportärenden från DuckLake rensade i texten: Margarethes önskemål om mat för celiaki går att läsa, medan kortnummer, passnummer, IBAN och API-nycklar är ersatta (stillbild från videon med markering)](/blog/assets/images/five-surprises-support-tickets-scrubbed.webp)
+
+Kwame ser direkt vad Margarethe vill (*”I am coeliac; please make sure the boat kitchen
+knows. Mobile [phone].”*, alltså att hon har celiaki och att båtens kök måste få veta det)
+utan att någonsin se ett telefonnummer, ett kortnummer eller en molnnyckel.
+
+---
+
+## Överraskning 4: En extern byrå ser ett enda dataset, och tabellens ägare vet ändå att de har läst det
+
+Northlight, en utomstående kampanjbyrå, behöver antal per region och lojalitetsnivåer från
+båda CRM-systemen och Wayfarer Club. Normalt blir det ett kalkylark som mejlas varje vecka.
+
+I stället publicerar **Tomasz Wierzbicki**, som äger dataplattformen, ett **delat dataset**
+(numera ersatt av [dataprodukter](/sv/data-products/) på `products.<slug>.<port>`, se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)) med namnet `shared.marketing.traveller_360`. Det
+kopplar ihop alla tre systemen, med samtycket tillämpat och källornas maskering kvar som
+en absolut miniminivå (`email` och `first_name` rensas till `****`).
+
+**Jonas Eklund** på Northlight loggar in med rollen **Data consumer** och en behörighet till
+just det datasetet:
+
+- Hans sidofält visar bara **Kör frågor** (Query data) och **Ärenden** (Cases). Inga
+  träffar, inga källor, inga tillgångar, inga skanningar.
+- Hans tabellkatalog innehåller bara `shared.marketing.traveller_360` (197 resenärer med
+  samtycke).
+- Direkta API-anrop till träffar, källor eller loggar returnerar `403 Forbidden`.
+
+![SQL-arbetsbänken i Classifyre som den externa byråanalytikern Jonas Eklund med rollen Data consumer: ett minimalt sidofält, ett enda delat dataset i katalogen och rensade kolumner för e-post och namn (stillbild från videon med markering)](/blog/assets/images/five-surprises-agency-data-consumer.webp)
+
+Här är överraskningens andra halva: när Jonas ställer en fråga mot
+`shared.marketing.traveller_360` loggar Classifyre inte bara en läsning av datasetet.
+Läsningen räknas också in på de **underliggande tabellerna**.
+
+När Tomasz öppnar `kestrel_crm.crm.contacts` visar kortet **Usage** (användning)
+`Jonas Eklund · 9 reads · 0 exports` alldeles bredvid de interna teamen, med exakt
+uppdelning per kanal: `Through: the app 69 · shared datasets 41 · SQL connections 9`.
+
+![Tillgångens detaljsida i Classifyre för crm.contacts som Tomasz Wierzbicki, där kortet Usage räknar Jonas Eklunds läsningar via delade dataset tillbaka till källtabellens ägare (stillbild från videon med markering)](/blog/assets/images/five-surprises-owner-audit-via-dataset.webp)
+
+---
+
+## Överraskning 5: Exakt samma regler följer med data in i Metabase, äldre ODBC och sidan Träffar
+
+Governance faller ihop i samma ögonblick som ett BI-verktyg ansluter med ett delat
+tjänstkonto. I Classifyre skapar varje användare sin egen **SQL-anslutning med TLS**, som
+går ut, över PostgreSQL-protokollet. Den omfattar bara det som användaren får läsa.
+
+- **Metabase:** BI-analytikern **Ravi Iyer** ansluter Metabase med sin personliga
+  SQL-anslutning. Fyra kort summerar intäkter, avresor, regioner och Wayfarer-nivåer
+  tvärs över PostgreSQL, Delta på S3 och Iceberg. Det femte (`Traveller 360`) visar `****`
+  för e-post och namn direkt i Metabase.
+
+![Dashboard i Metabase ansluten till Classifyre via Ravi Iyers personliga SQL-anslutning med TLS, med fem kort över flera källor och maskerade asterisker i tabellkortet Traveller 360 (stillbild från videon med markering)](/blog/assets/images/five-surprises-metabase-masked-card.webp)
+
+- **Äldre ODBC:** Finansanalytikern **Olga Lindqvist** ställer frågor mot en gammal
+  PostgreSQL-instans för fakturering som bara går att nå med en ODBC-drivrutin. Exakt samma
+  maskering i motorn gäller: `customer_name` är `****`, `iban` visar bara de fyra sista
+  siffrorna (`••••5864`) och `customer_email` är hashad, så att hon kan koppla ihop
+  fakturor med betalkort.
+
+![SQL-arbetsbänken i Classifyre där finansanalytikern Olga Lindqvist ställer frågor mot gamla fakturor via ODBC, med IBAN maskerat till de fyra sista siffrorna och hashad e-post (stillbild från videon med markering)](/blog/assets/images/five-surprises-odbc-billing-iban-masked.webp)
+
+- **Sidan Träffar (Findings):** En lömsk läcka i många governance-plattformar är själva
+  gränssnittet för upptäckter: SQL döljer e-postadressen eller IBAN-numret, men sidan med
+  träffar visar det råa värdet för varje Viewer. I Classifyre **följer värdena i träffar
+  exakt samma kolumnmaskering**. När Amélie öppnar Träffar som Viewer visar varje maskerad
+  kolumn `••••` i stället för den riktiga e-postadressen, IBAN-numret eller nyckeln.
+
+![Sidan Findings i Classifyre som Amélie Fontaine med rollen Viewer, med maskerade punkter (••••) i kolumnen Matched Content i stället för riktiga e-postadresser (stillbild från videon med markering)](/blog/assets/images/five-surprises-findings-values-masked.webp)
+
+---
+
+## Fem motorer, en uppsättning regler
+
+Ingen av de fem mekanismerna krävde att tabeller kopierades till ett nytt datalager, att
+någon skrev egna databasvyer per avdelning eller att delade BI-lösenord delades ut. Varje
+regel (radfilter, kolumnmaskering, rensning i text, miniminivå för delade dataset och
+loggpost) körs på ett enda ställe, inne i frågemotorn.
+
+Classifyre körs på dina egna servrar och är öppen källkod under Apache-2.0. Du kan köra det
+lokalt med Docker eller titta närmare på [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/) och [guiden till Kör frågor](https://docs.classifyre.com/data-query/) för att koppla in dina egna
+identitetsgrupper och datakällor.
+
+<Button asChild size="lg">
+  <a href="/sv/get/">Hämta Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/sv/blog/articles/five-surprises-in-governed-sql"
+  heading="Mer från bloggen"
+  locale="sv"
+/>

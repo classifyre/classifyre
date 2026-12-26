@@ -1,0 +1,263 @@
+---
+slug: /austrian-firmenbuch-counterparty-due-diligence
+title: "Un registre du commerce qui se surveille tout seul"
+description: "Trois dossiers sur le registre du commerce autrichien, qui ajoutent et retirent des sociétés d’eux-mêmes au fil des dépôts. Pendant leurs sept premières heures en direct, ils ont recueilli 123 réponses sans que personne n’y touche. Voici comment nous les avons construits, et ce qu’ils n’affirment pas."
+date: 2026-09-08T00:00:00.000Z
+tags:
+  - enquêtes
+  - conception-de-détecteurs
+  - données-publiques
+  - dossiers-vivants
+image: /blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg
+keywords:
+  - Firmenbuch
+  - registre du commerce autrichien
+  - détection précoce défaillance entreprise
+  - détecter sociétés écrans
+  - analyse comptes annuels
+  - vérification contrepartie due diligence
+  - détecteurs personnalisés
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Trois dossiers sur le registre du commerce autrichien, qui ajoutent et retirent des sociétés d’eux-mêmes au fil des dépôts. Pendant leurs sept premières heures en direct, ils ont recueilli 123 réponses sans que personne n’y touche."
+  twitterDescription: "Trois dossiers sur le registre du commerce autrichien, qui ajoutent et retirent des sociétés d’eux-mêmes au fil des dépôts."
+  tags: ["registre du commerce", "détection précoce des défaillances", "dossiers vivants", "détecteurs personnalisés"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/austrian-firmenbuch-counterparty-due-diligence.jpg"
+  eyebrow="Notes de terrain"
+  title="Un registre du commerce qui se surveille tout seul"
+  description="Trois dossiers sur le registre du commerce autrichien, qui ajoutent et retirent des sociétés d’eux-mêmes au fil des dépôts. Personne n’ajoute de société. Personne n’en retire. Voici comment, et ce qu’ils n’affirment pas."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un registre du commerce qui se surveille tout seul"
+  description="Trois dossiers sur le registre du commerce autrichien, qui ajoutent et retirent des sociétés d’eux-mêmes au fil des dépôts : détection précoce des défaillances, immatriculations sans activité et croissances qui méritent un examen plus attentif."
+  path="/fr/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  datePublished="2026-09-08T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notes de terrain"
+  about={[
+    "Détection précoce des défaillances d’entreprises",
+    "Registre du commerce autrichien (Firmenbuch)",
+    "Détection de sociétés écrans",
+    "Analyse des comptes annuels",
+  ]}
+  mentions={[
+    {
+      "@type": "Dataset",
+      name: "Firmenbuch HVD - FBW-WebServices (justizonline.gv.at)",
+      url: "https://justizonline.gv.at/jop/web/firmenbuchabfrage",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Logiciel de classification des données",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Austrian Company Watch"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Un registre du commerce qui se surveille tout seul"
+  path="/fr/blog/cases/austrian-firmenbuch-counterparty-due-diligence/"
+  tags={["enquêtes", "conception-de-détecteurs", "données-publiques", "dossiers-vivants"]}
+  backHref="/fr/blog/cases"
+  backLabel="Tous les dossiers"
+  locale="fr"
+/>
+
+Nous avons activé la planification et nous sommes partis.
+
+Sept heures plus tard, l’espace de travail avait exécuté **260 scans** et lu **8 346 enregistrements** qu’il n’avait jamais vus. Trois dossiers avaient recueilli **123 réponses** à leurs questions permanentes sans que personne n’appuie sur un bouton. Et vingt-cinq minutes après le départ, la détection d’une société avait quitté la liste d’alerte précoce, parce que le scan suivant ne la produisait plus : personne ne l’a retirée, et personne n’a eu à le faire.
+
+Toute l’idée de cet espace de travail est là. Un dossier que quelqu’un doit sans cesse alimenter, c’est un tableur avec un titre. Nous voulions des dossiers qui **se tiennent à jour eux-mêmes** : une société y entre quand ses dépôts le disent, et en sort quand ils ne le disent plus.
+
+> **La réponse courte :** le registre du commerce autrichien, lu pour trois questions qui ne se referment jamais. *Qui va vers l’insolvabilité ? Quelles immatriculations ne sont pas de vraies entreprises ? Quelles sociétés méritent qu’un investisseur les regarde de plus près ?* Six sources publiques, neuf détecteurs et trois dossiers qui ajoutent et retirent des sociétés d’eux-mêmes. Chaque signalement est un fait du registre ou un chiffre déposé, et chacun dit ce qu’il ne peut pas savoir.
+
+Les chiffres de cet article viennent de deux journées. L’ouverture décrit les sept premières heures en direct, le 7 octobre. Tout le reste a été compté le **10 octobre 2026**, au quatrième jour : l’espace de travail contenait alors **89 274 enregistrements** et les trois dossiers avaient recueilli **929 réponses** par eux-mêmes. À l’heure où vous lisez ces lignes, l’espace de travail en direct est déjà plus loin, et c’est bien le but.
+
+## La même histoire en film
+
+*Before you sign* raconte cet espace de travail en six minutes et demie, à partir de la question que se posent d’abord un fournisseur, un bailleur ou une banque : avec qui suis-je sur le point de signer ?
+
+![Carton de titre du film Before you sign : un contrat et un extrait du registre du commerce sur une table sombre, avec le titre par-dessus](/blog/assets/images/before-you-sign-counterparty-due-diligence-film.webp)
+
+<Alert>
+  <AlertTitle>À propos des images</AlertTitle>
+  <AlertDescription>
+    Les images de cet article sont tirées du film. Toutes les sociétés qui y sont nommées sont inventées, avec un numéro de registre et des chiffres inventés ; chaque nom a été cherché dans le registre officiel, sans aucun résultat. Les écrans du produit, les règles, les décomptes et les résultats des hypothèses sont réels.
+  </AlertDescription>
+</Alert>
+
+## Pourquoi nous l’avons construit une deuxième fois
+
+La première version de cet espace de travail, en septembre, lisait le même registre et n’a pas produit de dossiers avec lesquels on puisse travailler. Quatre choses n’allaient pas, et c’était quatre fois la même erreur :
+
+- **Les détections étaient écrites par les connecteurs.** Vingt et un des 23 détecteurs n’étaient que des étiquettes. L’analyse vivait dans les notebooks, où l’on ne pouvait ni lire, ni tester, ni changer une règle sans modifier un connecteur.
+- **Une détection par exercice déposé, pas par société.** Une société avec une seule mauvaise année 2023 restait signalée pour toujours, et l’alerte « en difficulté » se déclenchait sur la moitié des dépôts.
+- **Les dossiers ne bougeaient pas.** Les sociétés étaient ajoutées à la main et ne partaient jamais. Le dossier était la photographie d’un mardi.
+- **Il lisait tout.** Tous les dépôts depuis les années 1990 : des dizaines de gigaoctets pour une fraction du registre, et presque rien d’utile pour une question qui porte sur *maintenant*.
+
+La reconstruction suit une seule règle : **les enregistrements énoncent des faits, les règles jugent.** Le travail d’une source est de dire ce que dit le registre. Décider si c’est inquiétant, c’est le travail d’une règle que l’on peut lire.
+
+## La structure de l’ensemble
+
+| Couche | Ce que c’est ici |
+|---|---|
+| **Six sources** | Le registre du commerce, les comptes déposés, les profils financiers, la plateforme de publication, les licences professionnelles, les listes d’établissements de la banque nationale |
+| **Enregistrements** | Un par société (et par personne exerçant une fonction), par dépôt, par profil financier |
+| **Neuf détecteurs** | Huit règles simples en Python qui lisent un enregistrement et calculent chaque chiffre de leurs détections, et un détecteur qui relie toutes les sociétés et tous les dirigeants nommés où que ce soit |
+| **Un vocabulaire** | 104 concepts dans 11 schémas : ce que signifient *surendettée*, *radiée d’office* ou *signal de société écran*, en anglais et en allemand |
+| **Des questions permanentes** | 16 questions enregistrées qui continuent de trouver des correspondances à mesure que les enregistrements arrivent |
+| **Trois dossiers** | Les enquêtes, alimentées par ces questions et tenues par leurs propres règles |
+
+Le registre est public, et les sources aussi. Ce qu’il vous faudrait sinon construire, c’est la partie entre les deux.
+
+### Les années récentes seulement
+
+L’ancienne version lisait tous les dépôts depuis les années 1990. La nouvelle lit les comptes des exercices clos au cours des trois dernières années civiles, ainsi que les inscriptions au registre et les publications de la même période. Une société sortie du registre plus tôt est conservée sous la forme d’un enregistrement d’une ligne, et plus rien n’est récupéré pour elle.
+
+Cette seule décision explique qu’un premier scan prenne quelques minutes et que l’espace de travail reste assez petit pour tourner sur un serveur modeste.
+
+### Un profil par société, pas une détection par année
+
+Chaque société reçoit **un profil financier** : ses dernières années côte à côte. Une règle qui veut savoir si les capitaux propres baissent peut voir qu’ils baissent, au lieu de juger chaque année isolément. Quand les comptes de l’année suivante arrivent, le profil change et il est jugé de nouveau.
+
+En Autriche, une société sur cinq affiche des capitaux propres négatifs une année donnée, souvent parce que ses propriétaires la financent par des prêts. Des capitaux propres négatifs ne suffisent donc pas aux règles. Ce qu’elles cherchent, c’est la **direction**.
+
+![Une feuille de cinquante fiches, une par société, dont onze portent un signe moins, à côté du décompte : sur 584 sociétés aux capitaux propres négatifs et aux dettes réelles, 289 sont stables ou se redressent et 295 se dégradent](/blog/assets/images/negative-equity-half-stable-half-getting-worse.webp)
+
+## Des règles que l’on peut lire
+
+Chaque règle tient sur une page et dit ce qu’elle suppose. La règle d’alerte précoce, en langage courant :
+
+| Détection | Quand elle se déclenche |
+|---|---|
+| **Risque d’insolvabilité aigu** | capitaux propres négatifs deux années de suite et toujours en baisse, avec presque pas de trésorerie face aux dettes |
+| **Nouvellement surendettée** | capitaux propres devenus négatifs au dernier exercice |
+| **Besoin de réorganisation** | capitaux propres inférieurs à 8 % du bilan *et* dettes que le résultat de l’année ne pourrait pas rembourser en 15 ans (la présomption de la loi autrichienne sur la réorganisation des entreprises, URG §§ 22–24) |
+| **Érosion des capitaux propres** | capitaux propres encore positifs, mais plus de la moitié a disparu |
+| **Surendettement persistant** | négatifs mais stables ou en redressement : *une raison de regarder, pas une alerte* |
+
+Seules les sociétés dont les dettes sont significatives sont jugées (250 000 EUR par défaut), les banques et les assureurs sont laissés de côté parce que leurs bilans suivent d’autres règles, et une société sortie du registre n’est pas jugée du tout. Une société reçoit une seule détection : celle de la règle la plus grave qui s’applique.
+
+Les seuils sont des **variables, pas du code**. Relevez le plancher de dettes et le dossier raccourcit, sans que vous touchiez à une règle.
+
+Les autres détecteurs lisent le registre de la même façon :
+
+- **Situation au registre** : nouvellement immatriculée, radiée, radiée d’office par le tribunal, en liquidation, en procédure d’insolvabilité.
+- **Contrôle de substance** : il note huit observations (aucun compte alors que le dépôt est dû, des dépôts interrompus, aucune adresse où notifier un courrier, un gérant à la tête de cinq sociétés ou plus, une adresse partagée et quelques autres plus faibles). Une société est une *société écran présumée* à partir de quatre points et *à surveiller* à trois. Chaque signal a une explication innocente ; seuls plusieurs à la fois font ressortir une société.
+- **Contrôle des sociétés prometteuses** : total du bilan et capitaux propres en hausse d’au moins 10 % chacune des deux dernières années, dont au moins 70 % gagnés plutôt qu’apportés, un bilan solide (au moins un quart de capitaux propres), au moins 500 000 EUR d’actifs, et pas une holding.
+- **Ponctualité des dépôts**, **comptes vides**, **publications**, **recherche de licence professionnelle**, et un dernier détecteur qui relie à une même page tous les numéros de société et tous les dirigeants nommés où que ce soit.
+
+Le 10 octobre, sur **5 198 profils financiers**, les règles avaient signalé 208 sociétés en risque aigu, 87 nouvellement surendettées, 180 ayant besoin d’une réorganisation et 289 en surendettement persistant. Quatre-vingt-deux sociétés étaient prometteuses et 103 autres à surveiller pour leur croissance. Parmi les 14 499 sociétés actives des enregistrements du registre, 152 étaient des sociétés écrans présumées et 203 autres étaient à surveiller.
+
+![La feuille de score du contrôle de substance pour une société inventée : aucun compte déposé alors que le dépôt est dû, trois points ; son unique gérant dirige cinq sociétés ou plus, deux points ; cinq points en tout, avec le tampon « société écran présumée »](/blog/assets/images/substance-check-points-suspected-shell.webp)
+
+## Trois dossiers qui se tiennent à jour eux-mêmes
+
+Chaque dossier est une question qui ne finit pas, avec sa propre règle pour décider qui entre et qui sort.
+
+| Dossier | Question | Une société entre quand | et sort quand |
+|---|---|---|---|
+| **Alerte précoce : les sociétés qui vont vers l’insolvabilité** | Qui est en route vers l’insolvabilité, repéré assez tôt pour que cela compte ? | ses capitaux propres sont négatifs pour la deuxième année et baissent encore, avec presque pas de trésorerie, ou sont devenus négatifs au dernier exercice, pour des dettes de 250 000 EUR ou plus ; ou un tribunal de l’insolvabilité est intervenu | les comptes de l’année suivante montrent des capitaux propres rétablis, la procédure prend fin ou elle sort du registre |
+| **Immatriculations sans activité : les sociétés écrans présumées** | Quelles sociétés actives sont une immatriculation et non une entreprise ? | elle réunit quatre points sur des faits du registre | elle dépose ses comptes, obtient une adresse ou est radiée |
+| **Sociétés prometteuses : une croissance payée par leurs propres bénéfices** | Quelles sociétés méritent qu’un investisseur les regarde de plus près ? | total du bilan et capitaux propres ont augmenté d’au moins 10 % chacune des deux dernières années, dont au moins 70 % gagnés, avec un bilan solide | une année déçoit, le ratio de capitaux propres baisse ou elle n’est plus en règle |
+
+Personne n’ajoute ni ne retire de société à la main. Deux mécanismes s’en chargent :
+
+**Des questions permanentes qui font entrer.** *Quelles sociétés présentent un risque d’insolvabilité aigu ? Lesquelles sont déjà devant le tribunal de l’insolvabilité ?* Chacune est une question enregistrée, une veille, qui trouve les nouvelles détections à mesure que les scans les apportent. Le dossier est relié à la question, l’**ajout automatique** est activé, et chaque nouvelle réponse est reprise.
+
+**Des règles qui font sortir.** Quand un scan ne produit plus une détection, un dossier qui l’a demandé retire de lui-même la société. La chronologie dit pourquoi : *détection disparue, retirée par le scan*.
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/7AH3xZX0wk4"
+  title="Le tableau du dossier des sociétés écrans présumées : une société inventée dépose ses comptes, sa détection disparaît, la société quitte le tableau et la chronologie consigne une détection retirée par le scan"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Le 10 octobre, le dossier d’alerte précoce comptait **748 enregistrements** sur son tableau, celui des sociétés écrans 152 et celui des sociétés prometteuses 82.
+
+### Le tableau s’organise autour des hypothèses
+
+Une liste de sociétés est un résultat, pas une enquête. Chaque dossier formule donc aussi des **hypothèses**, des affirmations vérifiables sur les signes d’alerte eux-mêmes, et le tableau s’organise autour d’elles : un cadre par hypothèse, avec les preuves à l’intérieur.
+
+La nouveauté, c’est que **les veilles alimentent désormais les hypothèses**. On peut dire à une veille : *ses réponses vont à cette hypothèse, pour l’étayer, la contredire ou de façon neutre.* Dès lors, chaque réponse qui arrive est reliée avec cette position et se place dans le cadre de l’hypothèse, à côté de sa carte. Le tableau n’est jamais un tas, et la balance des preuves de chaque hypothèse bouge d’elle-même au fil des scans. La règle appartient au dossier, pas à la veille : un autre dossier peut donc lire la même veille autrement. [Comment cela fonctionne (en anglais)](https://docs.classifyre.com/investigations/cases/hypothesis-rules/).
+
+![Le tableau du dossier d’alerte précoce : un cadre pour l’hypothèse « A second year of falling negative equity ends before the insolvency court », les détections de quatre sociétés inventées qui y sont reliées, et le décompte du film : 295 sociétés à risque, dont 21 sont aussi devant le tribunal](/blog/assets/images/classifyre-case-board-hypothesis-insolvency-court.webp)
+
+### Ce que disent les hypothèses aujourd’hui
+
+Nous en avons formulé neuf, et recompté chacune le 10 octobre. Certains résultats justifient à eux seuls d’en avoir.
+
+- **« Des capitaux propres négatifs ne sont pas à eux seuls un signal d’alerte. »** Sur 584 sociétés aux capitaux propres négatifs et aux dettes significatives, 289 sont stables ou se redressent et 295 se dégradent. Une règle qui signalerait tous les bilans négatifs donnerait l’alerte pour environ deux fois trop de sociétés. C’est pour cela que les règles comparent les années.
+- **« Une deuxième année de baisse des capitaux propres finit devant le tribunal de l’insolvabilité. »** Sur les 295 sociétés à risque d’après leurs comptes, 21 sont aussi devant un tribunal. Et 363 sociétés sont devant un tribunal au total : 342 d’entre elles y sont donc sans cet avertissement. Les comptes sont dus neuf mois après l’exercice qu’ils décrivent, si bien que le tribunal est souvent plus rapide que le bilan. Pour qui vérifie une contrepartie, la conséquence est claire : lisez les comptes *et* les annonces du tribunal.
+- **« Une adresse partagée ne suffit pas à désigner une société écran. »** 365 sociétés actives sont domiciliées à une adresse que partagent cinq sociétés ou plus. Sept d’entre elles sont des sociétés écrans présumées. Vus du registre, un parc d’activités ou un prestataire de création de sociétés présentent le même visage.
+- **« Les sociétés en difficulté déposent leurs comptes en retard. »** 58 des 475 sociétés signalées en difficulté ont déposé en retard au moins une fois (12 %), contre 359 des 4 723 autres sociétés profilées (8 %). Dans les premières heures, cela semblait deux fois plus fréquent ; avec dix fois plus de sociétés, c’est une fois et demie.
+- **« Deux bonnes années sont suivies d’une troisième. »** 92 sociétés ont désormais quatre années consécutives de comptes déposés. Huit d’entre elles ont connu deux années de croissance, et trois de ces huit une troisième. Il est trop tôt pour conclure, et le dossier le dit aussi.
+
+Ici, une hypothèse porte la phrase qui la teste, les décomptes et la date du test. Les notes enregistrées dans les dossiers en direct sont plus anciennes que ces décomptes ; quand la construction est relancée, elles sont remplacées et les chiffres bougent.
+
+## Il est vivant
+
+Trois choses en font un espace de travail vivant plutôt qu’un rapport terminé.
+
+**Il continue de lire.** Chaque source parcourt le registre par tranches, qu’elle peut reprendre là où elle s’est arrêtée, et **déclare n’en avoir vu qu’une partie** : une société hors de la tranche du jour n’est donc jamais prise pour une société radiée. Le flux des modifications du registre apporte en moins d’un jour les nouvelles immatriculations, les changements et les radiations ; un parcours de tous les numéros de société atteint les dormantes qui n’apparaissent jamais dans un flux.
+
+**Il continue de juger.** Un enregistrement qui change est jugé de nouveau. La détection d’une société est remplacée quand ses comptes le sont, et une détection qu’un scan ne produit plus est retirée. Les dossiers suivent.
+
+**Il tient son propre journal.** La chronologie du dossier consigne ce que le dossier a fait de lui-même : *14 réponses d’une veille ajoutées, 44 détections reliées à une hypothèse, une détection retirée parce que les scans ne la voient plus*. Une veille alimentée par un scan toutes les quelques minutes se lit comme une seule ligne qui s’allonge, pas comme des centaines. Quand une société quitte un dossier, vous pouvez lire pourquoi.
+
+## Un vocabulaire qui fait la traduction
+
+Le droit autrichien des sociétés est plein de mots qui ne disent rien aux non-spécialistes et une chose très précise aux spécialistes. Nous avons chargé **104 concepts dans 11 schémas** (formes juridiques, situation de la société, difficultés financières, substance économique, croissance, secteurs d’activité et plus encore), chacun avec ses noms allemand et anglais et les codes propres au registre.
+
+Chaque détection désigne un concept. Une question se pose par concept, pas par chaîne de caractères : *« over-indebted »*, *Überschuldung* et le code du registre trouvent donc les mêmes enregistrements. Et les sociétés comme les personnes sont des **entités** : la mention d’un numéro de société ou d’un dirigeant, dans n’importe quelle source, mène à la page de cette société ou de cette personne. Le 10 octobre, l’espace de travail connaissait 15 260 sociétés et 19 400 personnes.
+
+![Un tableau avec quatre fiches venues de quatre sources, qui citent toutes le même numéro de registre inventé et que des fils relient à une seule carte d’entité pour la société](/blog/assets/images/company-number-four-sources-one-entity.webp)
+
+## Ce qu’il n’affirme pas
+
+Un outil qui laisse entendre plus qu’il n’en sait est pire qu’un outil qui en avoue moins.
+
+**Ni bénéfice ni chiffre d’affaires pour la plupart des sociétés.** Les petites sociétés, au sens du § 278 UGB, ne sont pas tenues de publier de compte de résultat. La croissance se lit ici dans le bilan, d’une année sur l’autre, et le *« résultat de l’année »* est la variation du bénéfice cumulé.
+
+**Un refus est une détection, pas un silence.** Le registre des licences professionnelles refuse à notre clé les recherches par société. Au lieu de laisser ces refus se perdre dans un fichier journal, nous les enregistrons : 5 050 recherches portent la détection *licence professionnelle inconnue*, pour qu’aucun dossier ne lise « pas de licence » là où « nous n’avions pas le droit de demander ».
+
+**Le registre n’est parcouru qu’en partie.** Pour n’importe quelle société, la réponse honnête est la donnée, ou *« pas encore scannée »*, jamais *« rien trouvé »*.
+
+**Un signalement est une raison de regarder.** Un surendettement comptable n’est jamais un constat d’insolvabilité : savoir si une société peut continuer relève d’une prévision qu’aucun dépôt ne contient. La liste des sociétés prometteuses est une présélection, pas un conseil : le registre ne dit ni à qui appartient une société, ni si elle est à vendre, ni qui sont ses clients.
+
+**Rien dans cet article ne nomme une société réelle**, et rien dans l’espace de travail n’en accuse une. Les sociétés nommées dans le film et dans ses images sont inventées. Un signalement repose sur des dépôts publics et peut être faux.
+
+## Comment il a été construit
+
+Presque entièrement à travers le serveur MCP de Classifyre lui-même. Les six connecteurs sont des notebooks, les neuf règles sont des fichiers Python, et le glossaire, les questions, les dossiers et leurs hypothèses sont tous déclarés dans du code et créés avec les outils mêmes qui servent à les relire : créer, envoyer, exécuter, lire, ajuster. La seule chose que nous n’avons pas réécrite est la partie qui dialogue avec le registre ; le code de récupération et d’analyse est le même, déjà testé, que dans la première version.
+
+## Voyez par vous-même
+
+L’espace de travail, avec toutes les règles, questions, hypothèses et tous les dossiers décrits ci-dessus, est accessible sur demande : écrivez à **[contact@classifyre.com](mailto:contact@classifyre.com)** et nous vous donnerons accès.
+
+Une fois à l’intérieur, ouvrez l’un des dossiers et regardez la chronologie : elle vous dit ce que le dossier a fait depuis votre dernière visite. Ouvrez ensuite le panneau **Veilles** et voyez quelle hypothèse chaque question alimente.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/austrian-firmenbuch-counterparty-due-diligence"
+  heading="Autres dossiers"
+  locale="fr"
+/>

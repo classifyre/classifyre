@@ -1,0 +1,306 @@
+---
+slug: /nova-manufacturing-one-bad-friday
+title: "Un brutto venerdì in una fabbrica di pompe: quattro idee per rimediare e l’unica che ha retto alle evidenze"
+description: "Una consegna slitta di due settimane e tre ordini restano appesi. Quattro idee per rimediare finiscono come ipotesi sulla lavagna di un caso, e una sola regge. Il caso Nova Manufacturing: un produttore di pompe inventato in un workspace reale."
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - indagini
+  - industria-manifatturiera
+  - supply-chain
+  - glossario
+image: /blog/assets/images/nova-manufacturing-one-bad-friday.jpg
+keywords:
+  - analisi dati di produzione
+  - interruzione della supply chain
+  - dipendenza dai fornitori
+  - manutenzione predittiva
+  - tracciabilità della qualità
+  - qualità dei dati
+  - glossario aziendale
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Una consegna slitta di due settimane e tre ordini restano appesi. Quattro idee per rimediare finiscono come ipotesi sulla lavagna di un caso, e una sola regge. Il caso Nova Manufacturing: un produttore di pompe inventato in un workspace reale."
+  tags: ["industria manifatturiera", "supply chain", "manutenzione", "tracciabilità"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/nova-manufacturing-one-bad-friday.jpg"
+  eyebrow="Appunti sul campo"
+  title="Un brutto venerdì in una fabbrica di pompe: quattro idee per rimediare e l’unica che ha retto alle evidenze"
+  description="Una consegna slitta di due settimane e tre ordini restano appesi. Quattro idee per rimediare finiscono come ipotesi sulla lavagna di un caso. Una sola regge, ed è ancora soltanto un’offerta."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Un brutto venerdì in una fabbrica di pompe: quattro idee per rimediare e l’unica che ha retto alle evidenze"
+  description="Una consegna slitta di due settimane e tre ordini restano appesi. Quattro idee per rimediare finiscono come ipotesi sulla lavagna di un caso, e una sola regge. Il caso Nova Manufacturing: un produttore di pompe inventato in un workspace reale."
+  path="/it/blog/cases/nova-manufacturing-one-bad-friday"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Appunti sul campo"
+  about={[
+    "Interruzione della supply chain",
+    "Dipendenza dai fornitori",
+    "Manutenzione predittiva",
+    "Tracciabilità della qualità",
+    "Qualità dei dati nell’industria manifatturiera",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Workspace Nova Manufacturing"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Un brutto venerdì in una fabbrica di pompe: quattro idee per rimediare e l’unica che ha retto alle evidenze"
+  path="/it/blog/cases/nova-manufacturing-one-bad-friday/"
+  tags={["indagini", "industria-manifatturiera", "supply-chain", "glossario"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+<iframe loading="lazy"
+  className="my-6 aspect-video w-full border-2 border-border"
+  src="https://www.youtube.com/embed/kBYIJEZS-bE"
+  title="Un brutto venerdì in una fabbrica di pompe: quattro idee per rimediare e l’unica che ha retto alle evidenze"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowFullScreen
+/>
+
+Venerdì, ore dieci, Monaco di Baviera. La riunione di pianificazione è iniziata da
+nove minuti quando qualcuno lo dice: *i corpi pompa sono slittati al diciotto.*
+
+Cinquecento corpi pompa di Elbe Precision Castings, attesi per il 4 ottobre,
+arriveranno con due settimane di ritardo. Tre ordini dei clienti ne hanno bisogno tra
+il 5 e il 7. Insieme valgono **870.000 €**.
+
+Nella stanza tutti hanno un’idea. *Amburgo ne ha a magazzino.* *Qualcuno ha trovato
+un lotto da mille a buon prezzo.* *Abbiamo un secondo fornitore proprio per casi come
+questo.*
+
+> **La risposta breve:** nessuna delle tre regge. Ognuna cade per un motivo che sta
+> su una scrivania diversa: un posto sul camion, una revisione dell’ufficio tecnico,
+> una fonderia che due fornitori hanno in comune. Una quarta idea arriva con una nota
+> alle undici e mezza. Copre tutti gli ordini, ed è ancora soltanto un’offerta.
+
+<Alert>
+  <AlertTitle>Nova Manufacturing non esiste</AlertTitle>
+  <AlertDescription>
+    L’azienda è inventata, e lo sono anche i suoi fornitori, i suoi clienti e ogni
+    ordine, prezzo, misura e data che trovi qui sotto. Ogni somiglianza con aziende
+    reali è casuale. Il workspace è reale: le sue sorgenti, i controlli, i
+    rilevamenti e i casi sono quelli che vedi quando lo apri. I conteggi di questo
+    articolo sono del 10 ottobre 2026.
+  </AlertDescription>
+</Alert>
+
+## La stessa storia in un film
+
+*One bad Friday* racconta questo caso in cinque minuti.
+
+![Cartello del titolo del film One bad Friday: un tavolo da riunione, una nota che sposta una consegna dal 4 al 18 ottobre, tre ordini di clienti e, sopra, il titolo](/blog/assets/images/one-bad-friday-supply-chain-case-film.webp)
+
+Le immagini di questo articolo sono fotogrammi del film. La carta su un tavolo nero è
+il film che spiega; una finestra scura del browser è il workspace vero e proprio. Le
+fotografie sono state generate per il film e non mostrano luoghi o prodotti reali.
+
+## La risposta era già in azienda
+
+In un venerdì così non mancano certo i dati. Gli ordini sono nell’ERP. Le giacenze
+sono nel sistema di magazzino. I posti sui camion li conosce lo spedizioniere. E il
+motivo per cui la consegna è slittata sta in una nota che qualcuno ha scritto alle
+07:15.
+
+Quello che manca è un posto in cui queste quattro cose si incontrino. Per questo il
+workspace collega **sette scrivanie**:
+
+| Sorgente | Che cosa contiene |
+|---|---|
+| **Anagrafiche aziendali** | Fornitori, fonderie, clienti, stabilimenti, macchine, componenti, pompe |
+| **Forniture e ordini** | Ordini, l’ordine di acquisto con la nuova data, giacenze, posti sui camion, offerte, la nota operativa |
+| **Acquisti e costi** | Preventivi per l’acciaio, offerte di resina, il foglio della stazione di finitura, note di approvvigionamento |
+| **Macchine e manutenzione** | Novanta giorni di misure orarie da 16 macchine, storico della manutenzione, passaggi di consegne |
+| **Qualità e tracciabilità** | 400 ispezioni sui corpi pompa, 2.000 collaudi finali, spedizioni, lotti finiti |
+| **Gestione delle scorte** | Giacenze, lotti, prenotazioni e trasferimenti in tre stabilimenti |
+| **Feed di integrazione dati** | Estrazioni da SAP, MES, magazzino, eventi degli ordini e strumenti di controllo qualità, con i ticket che le spiegano |
+
+In tutto sono **196 record**. A leggerli sono otto rilevatori. Sei sono *controlli*,
+uno per scrivania: regole semplici che dicono in una frase che cosa non va e mostrano
+il calcolo. Eccone uno, parola per parola (il workspace è in inglese):
+
+> PO101 from Elbe Precision Castings (500 housings) now arrives 18 Oct, 14 days
+> after the promised 4 Oct — too late for all 3 orders that need it.
+
+Il settimo rilevatore trova nelle note le frasi che cambiano ciò che è permesso.
+L’ottavo trova nomi e codici, così un fornitore è lo stesso fornitore ovunque compaia.
+Li ritroveremo entrambi più avanti.
+
+## Quattro idee, ognuna con la sua prova
+
+Ogni idea finisce sulla lavagna del caso come **ipotesi**, insieme alla prova che deve
+superare. Per la prima: *se è vera, le scorte che possono arrivare a Monaco entro il 4
+ottobre sono almeno 380 corpi pompa.*
+
+### 1. «Amburgo ne ha a magazzino»
+
+Vero. Ad Amburgo risultano 260 corpi pompa. Ma 160 coprono prenotazioni e scorta di
+sicurezza, quindi ne restano liberi 100. E sull’unico camion che arriva in tempo c’è
+posto per 80.
+
+Si salva un ordine. **570.000 €** restano esposti. Il controllo lo dice a parole sue:
+*«Hamburg has 100 free housings, but the only truck slot arriving by 4 Oct carries 80:
+20 housings that exist cannot reach Munich in time.»* **Confutata.**
+
+### 2. «C’è un lotto da mille a buon prezzo»
+
+È scoperto anche un quarto ordine, di pompe igieniche, e Adria Value Metals offre
+1.000 corpi pompa a 145 € l’uno. Sono in revisione C, con approvazione industriale.
+Quella pompa richiede la revisione D, con approvazione igienico-sanitaria.
+
+![Un’offerta per 1.000 corpi pompa a 145 euro, revisione C, accanto a una nota con una frase evidenziata: l’ufficio acquisti non può derogare a questo requisito, e i due rilevamenti che la citano](/blog/assets/images/cheap-housing-lot-wrong-revision-memo-sentence.webp)
+
+Se si possa fare un’eccezione non sta scritto in nessuna tabella. Sta nella nota
+operativa: il rilevatore delle note ha trovato la frase e l’ha riportata accanto al
+prezzo: *«Revision C has a different seal interface; purchasing cannot waive this
+requirement.»* **Confutata.**
+
+### 3. «Abbiamo due fornitori»
+
+Questa è l’idea rassicurante. I prossimi cento corpi pompa sono ordinati presso due
+fornitori, Elbe e Morava, e sul foglio degli ordini ci sono due segni di spunta.
+
+![Due schede fornitore, Elbe e Morava, legate con un filo lime alla fotografia di una fonderia con il timbro di fermo dal 2 al 16 ottobre; sotto, il rilevamento sulla dipendenza a monte in comune](/blog/assets/images/two-suppliers-one-foundry-shared-dependency.webp)
+
+Un livello più a monte, tutti e due fanno fondere i corpi pompa nella stessa fonderia,
+ferma dal 2 al 16 ottobre. Tutti i 100 pezzi ordinati ricadono nel periodo di fermo.
+Due nomi, una fonderia. **Confutata**, ed è la più pericolosa delle tre, perché sul
+foglio degli acquisti sembrava tutto a posto.
+
+### 4. La nota delle undici e mezza
+
+Alle 11:30 arriva una nota dall’ufficio acquisti. Un quarto fornitore offre 200 corpi
+pompa finiti, fusi in un’altra fonderia e approvati dall’ufficio tecnico proprio per
+queste pompe.
+
+![Una nota dell’ufficio acquisti con un’offerta di recupero e, sotto, una barra: 100 corpi pompa a Monaco, 80 da Amburgo, 200 dal nuovo lotto, 380 su 380, con tutti e tre gli ordini segnati come coperti](/blog/assets/images/recovery-offer-380-of-380-housings-covered.webp)
+
+100 a Monaco, 80 da Amburgo, 200 dal nuovo lotto: 380 su 380. Tutti gli ordini sono
+coperti. Sulla lavagna l’ipotesi passa a **sostenuta, al 75%**, e c’è scritto perché
+non di più: è un’offerta, non merce a magazzino, scade quel pomeriggio, e la stessa
+nota precisa che nessun acquisto o trasferimento è stato approvato.
+
+![La lavagna del caso in Classifyre, vista da lontano: tre riquadri di ipotesi segnati come confutati e un quarto come sostenuto al 75 per cento, con la situazione delle forniture delle dieci e l’aggiornamento di mezzogiorno entrambi sulla lavagna](/blog/assets/images/classifyre-case-board-three-refuted-one-supported.webp)
+
+La situazione delle dieci è ancora lì. Quello che si sapeva allora e quello che si
+sapeva a mezzogiorno sono due record sulla stessa lavagna. Le nuove evidenze hanno
+cambiato il verdetto, non la storia. (Le etichette ai lati della lavagna sono note del
+film; tutto ciò che sta dentro la finestra è il workspace.)
+
+## Un fornitore, quattro scrivanie
+
+E ora la parte che nessun sistema, da solo, fa vedere. Prendi un nome di quel venerdì:
+Elbe Precision Castings. È in ritardo sull’ordine di acquisto. Ha la fonderia in comune
+con il concorrente. Ha fuso il lotto di corpi pompa all’origine di un reclamo sulla
+qualità. Ed è il fornitore attuale in un preventivo per l’acciaio.
+
+![La pagina dell’entità Elbe Precision Castings in Classifyre: 21 menzioni in 13 record da quattro sorgenti, il codice fornitore e il nome come identificativi e l’elenco di tutti i record che la citano](/blog/assets/images/classifyre-entity-page-one-supplier-four-sources.webp)
+
+Quattro scrivanie, tredici record, una pagina. Una nota dice «S001», un foglio dice
+«Elbe Precision Castings», e tutti e due portano alla stessa entità, perché per il
+workspace un fornitore è una cosa, non una stringa.
+
+## La macchina che non c’entrava con le perdite
+
+Quel reclamo sulla qualità: ci sono pompe che perdono presso i clienti. Il sospettato
+ovvio c’è, la macchina M001. In una settimana la sua vibrazione è passata da 2,0 a
+8,0 mm/s, a parità di regime di funzionamento. Fin qui è vero, e il giorno dopo
+un’ispezione trova il cuscinetto danneggiato.
+
+![Una tabella delle ispezioni non superate dai corpi pompa, per lotto e macchina: il lotto buono ha il 2 e il 3 per cento di scarti, il lotto sospetto il 20 e il 18 per cento, su una macchina in deriva e su una stabile](/blog/assets/images/defects-follow-the-batch-not-the-machine.webp)
+
+Ma le ispezioni raccontano altro. Su quella macchina, un lotto buono ha il 2% di
+scarti. Il lotto sospetto ne ha il 18% su una macchina perfettamente stabile. I difetti
+seguono il materiale. Il cuscinetto andava sostituito; semplicemente, non era lui la
+causa delle perdite.
+
+M001 è lo stesso record in tutti e due i casi: la macchina che si guasta nel caso di
+manutenzione e l’alibi in quello di qualità. Senza quel collegamento, il cuscinetto si
+sarebbe preso la colpa di perdite che non ha causato. Con il collegamento,
+l’affermazione resta quello che è: un’associazione abbastanza forte per agire, non una
+causa dimostrata. Un referto di laboratorio non c’è ancora, e il caso lo dice.
+
+## Altri tre numeri dello stesso venerdì
+
+![Tre fogli: un preventivo per l’acciaio con il 9 per cento di sconto che costa 4.188 euro in più, una macchina a 190 gradi che sono 87,8 gradi Celsius, e una mancanza di 380 kit di guarnizioni che è in realtà una giacenza di 420](/blog/assets/images/steel-discount-fahrenheit-alarm-gasket-boxes.webp)
+
+- **L’acciaio con il 9% di sconto** costa **4.188 € in più** ogni 10.000 chilogrammi
+  utilizzabili. Il prezzo è per chilogrammo acquistato; con la resa dell’86% del
+  fornitore più economico, di chilogrammi ne devi comprare molti di più.
+- **Una macchina a 190 gradi.** Fahrenheit: il 30 settembre il sensore era stato
+  commutato, l’etichetta no. Sono 87,8 °C, sotto la soglia di allarme di 95 °C.
+- **Mancano 380 kit di guarnizioni.** Il conteggio di SAP era vecchio di un giorno. In
+  magazzino c’erano 35 scatole da dodici: 420, contro i 400 necessari. Niente da
+  comprare.
+
+Ognuno è un rilevamento in un caso diverso, prodotto da un controllo diverso. Nel
+workspace ce ne sono altri dello stesso tipo: un’offerta di resina che sarebbe scaduta
+in magazzino, una «crisi» degli scarti che era solo un cambio nel mix di prodotti,
+un’approvazione ripetuta che non ha prenotato niente due volte.
+
+## Il conto finale
+
+Sei casi. **Venticinque ipotesi. Venti confutate.**
+
+E dodici domande permanenti restano attive come monitoraggi. Una chiede: *dove due
+fornitori dipendono dalla stessa origine?* La domanda è posta per significato, con il
+concetto del glossario «dipendenza nascosta in comune», non per parola chiave: così la
+prossima scansione che ne trova una te la mette davanti. Prima del venerdì.
+
+## Che cosa non fa
+
+Non decide. E non lascia passare un numero per più di quello che è:
+
+- I ricavi a rischio sono un’esposizione, non una perdita.
+- Un’offerta non è merce a magazzino.
+- Le unità esposte non sono unità difettose.
+- Un breve periodo senza guasti dopo una riparazione non dimostra l’affidabilità.
+
+Queste riserve sono scritte nei rilevamenti e citate dalle note: *«No purchase or
+transfer has been approved yet.»* Quel pomeriggio qualcuno deve comunque prendere la
+decisione.
+
+## Aprilo di persona
+
+Il workspace, con tutte le sorgenti, i controlli, i concetti, le domande permanenti e i
+casi descritti qui sopra, è disponibile su richiesta: scrivi a
+**[contact@classifyre.com](mailto:contact@classifyre.com)** e ti daremo accesso.
+
+Tre cose da provare una volta dentro:
+
+1. Apri il **caso sulle forniture** e clicca su un’ipotesi. Le sue evidenze si
+   illuminano e il resto sfuma.
+2. Apri l’entità **Elbe Precision Castings** e leggi dove viene citata.
+3. Apri il **caso sulla qualità** e cerca M001 sulla lavagna. È la stessa macchina che
+   hai visto nella manutenzione.
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/nova-manufacturing-one-bad-friday"
+  heading="Altri casi"
+  locale="it"
+/>

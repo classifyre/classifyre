@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { translate } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
+import { useLocale } from "@site/src/lib/use-locale";
 
 /**
  * Animated case graph for case #42: a classified file emailed to an
@@ -77,7 +78,8 @@ function delayStyle(delayMs: number, length?: number) {
   } as React.CSSProperties;
 }
 
-export function CaseGraph({ locale = "en" }: { locale?: Locale }) {
+export function CaseGraph({ locale: given }: { locale?: Locale }) {
+  const locale = useLocale(given);
   const ref = React.useRef<SVGSVGElement | null>(null);
   const [inView, setInView] = React.useState(false);
   const t = (key: string): string => translate(locale, `caseGraph.${key}`);

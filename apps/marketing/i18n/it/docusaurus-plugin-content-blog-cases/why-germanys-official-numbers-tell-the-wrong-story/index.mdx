@@ -1,0 +1,346 @@
+---
+slug: /why-germanys-official-numbers-tell-the-wrong-story
+title: Perché i numeri ufficiali della Germania continuano a raccontare la storia sbagliata
+description: Ogni cifra è corretta, eppure la storia è sbagliata. Abbiamo riunito in un solo sistema dati reali di Destatis, BKA e UE e abbiamo cercato i punti in cui un numero vero dice una cosa falsa. Ne abbiamo trovati sei.
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - indagini
+  - statistiche-ufficiali
+  - data-quality
+  - glossario
+  - entita
+image: /blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg
+keywords:
+  - statistiche ufficiali
+  - Destatis
+  - censimento Germania 2022 popolazione
+  - statistiche ingannevoli
+  - classifica criminalità Germania
+  - errori nelle statistiche pro capite
+  - allerta precoce economia
+  - glossario aziendale
+  - entity resolution
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Ogni cifra è corretta, eppure la storia è sbagliata. Sei punti in cui un numero vero dice una cosa falsa, trovati in dati reali di Destatis, BKA e UE."
+  twitterDescription: "Ogni cifra è corretta, eppure la storia è sbagliata. Sei punti in cui un numero vero dice una cosa falsa."
+  tags: ["statistiche ufficiali", "censimento", "qualità dei dati", "statistiche ingannevoli"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg"
+  eyebrow="Appunti sul campo"
+  title="Perché i numeri ufficiali della Germania continuano a raccontare la storia sbagliata"
+  description="Colonia ha perso 64.000 abitanti in un solo giorno, e nessuno si è trasferito. Il Saarland «non ha stranieri». Un circondario è «il secondo più pericoloso della Germania». Abbiamo verificato sei storie sui dati ufficiali della Germania stessa."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Perché i numeri ufficiali della Germania continuano a raccontare la storia sbagliata"
+  description="Ogni cifra è corretta, eppure la storia è sbagliata. Abbiamo riunito in un solo sistema dati reali di Destatis, BKA e UE e abbiamo cercato i punti in cui un numero vero dice una cosa falsa. Ne abbiamo trovati sei."
+  path="/it/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-05T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Appunti sul campo"
+  about={[
+    "Statistiche ufficiali",
+    "Censimento 2022",
+    "Statistiche pro capite",
+    "Statistiche sulla criminalità",
+    "Allerta precoce sull’economia",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/it/",
+      applicationCategory: "Software di classificazione dei dati",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Workspace «Germany's Official Numbers»"
+  locale="it"
+/>
+
+<ArticleSideRail
+  title="Perché i numeri ufficiali della Germania continuano a raccontare la storia sbagliata"
+  path="/it/blog/cases/why-germanys-official-numbers-tell-the-wrong-story/"
+  tags={["indagini", "statistiche-ufficiali", "data-quality", "glossario", "entita"]}
+  backHref="/it/blog/cases"
+  backLabel="Tutti i casi"
+  locale="it"
+/>
+
+Il 15 maggio 2022 Colonia ha perso circa 64.000 abitanti. In un giorno.
+
+Nessuno si è trasferito. Nessuno è morto. La Germania aveva fatto un censimento, il censimento aveva trovato meno persone di
+quante ne risultassero nei registri, e il numero ufficiale è stato riallineato. Nel frattempo Colonia ha fatto ricorso
+in tribunale.
+
+Ora guarda che cosa fa quel solo giorno a una tendenza di dieci anni. Tra il 2015 e il 2025, secondo Destatis, l’ufficio federale
+di statistica tedesco, Colonia ha perso il 3,3% degli abitanti. Treviri ha perso l’8,6%. Halle il 4,6%. Mettili insieme e in un
+minuto hai il titolo:
+
+> **Le città tedesche si stanno spopolando.**
+
+Ogni numero dietro quella frase è ufficiale. E la frase è sbagliata. Se misuri i due estremi allo stesso modo, **Colonia è
+cresciuta, di circa il 3%.**
+
+Il problema non sono i numeri. È quello che ci leggiamo dentro. Una cifra può essere vera e raccontarti comunque il contrario di
+quello che è successo.
+
+Così siamo andati a cercare le altre.
+
+Abbiamo riunito in un solo sistema dati reali di Destatis, dell’Ufficio federale di polizia criminale (BKA) e del diritto UE: la
+popolazione di tutti i 400 circondari, per dieci anni, più criminalità, migrazioni, l’economia mese per mese dei 16 Länder, i
+comunicati stampa e il catalogo delle tabelle dello stesso ufficio di statistica. Poi, per ogni storia che è facile costruire con
+quei dati, ci siamo fatti una domanda semplice: *che cosa dovrebbe essere vero perché sia giusta, e lo è?*
+
+Nessuna delle sei ne è uscita intatta. Ecco che cosa si nascondeva in ognuna.
+
+| | La storia | Il numero ufficiale che c’è dietro | Che cosa succede davvero |
+|---|---|---|---|
+| **1** | Le città tedesche si stanno spopolando | Colonia −3,3%, Treviri −8,6%, Halle −4,6% | In ognuna si nasconde il riallineamento dopo il censimento |
+| **2** | L’Est si svuota di nuovo, e i dintorni di Berlino crescono grazie ai nuovi arrivi | Est −8.596 netti nel 2025 | Vero, ma non è quello che sembra |
+| **3** | Francoforte sull’Oder è il secondo circondario più pericoloso della Germania | 14.303 casi registrati ogni 100.000 abitanti | Numero 73, una volta tolto l’effetto del confine |
+| **4** | Nel Saarland non ci sono quasi stranieri | Un trattino in cinque circondari su sei | Il trattino è un indirizzo, non uno zero |
+| **5** | I conti della popolazione della Baviera non tornano, quindi la statistica è da buttare | 24.814 persone senza spiegazione nel 2024 | Lo scarto è reale. Che sia «da buttare», no |
+| **6** | Nello Schleswig-Holstein le insolvenze esplodono, per colpa dell’edilizia, e poi toccherà alla disoccupazione | +36,6% | L’impennata è reale. Le due spiegazioni non reggono |
+
+**Di chi sono questi numeri?** Qui sotto ne trovi di due tipi, e li teniamo distinti. I dati *ufficiali* sono letti direttamente
+da una tabella pubblicata o da un comunicato stampa. Le *nostre stime* le abbiamo calcolate noi a partire da quelle tabelle: i 57
+circondari, le posizioni corrette nella classifica della criminalità, la dimensione dello scarto bavarese. Quando una cifra è
+nostra, il testo lo dice. Le fonti sono elencate alla fine.
+
+## Come fa una città a perdere 64.000 persone in un giorno?
+
+Il 15 maggio 2022 la Germania ha fatto un censimento e ha trovato circa **1,4 milioni di persone in meno** rispetto alla stima
+corrente: 82,7 milioni. Sette su dieci delle persone mancanti erano stranieri; è facile andarsene all’estero senza cancellarsi
+dall’anagrafe. Tutte le serie ufficiali sulla popolazione sono state poi riallineate al nuovo conteggio, dal 2022 in avanti. Gli
+anni precedenti sono rimasti com’erano.
+
+Quindi ogni cifra che confronta gli anni prima del 2022 con quelli dopo contiene due cose insieme: persone che si trasferiscono e
+una correzione.
+
+Per Colonia la correzione ufficiale è di **circa 63.800 abitanti**, il 5,9% della città. L’intero calo pubblicato dal 2015 al
+2025 è di 35.059. Togli la correzione e Colonia passa da −3,3% a circa +2,7%. L’anagrafe della città indica la stessa direzione:
+a fine 2025 contava 1.092.607 abitanti con residenza principale, circa 67.000 in più del dato ufficiale. A giugno 2025 la città ha
+presentato ricorso contro il risultato del censimento.
+
+Per Colonia esiste un dato ufficiale sulla correzione. Per la maggior parte dei circondari no. Così ne abbiamo stimato uno per
+ognuno, usando solo i numeri pubblicati del circondario stesso. I dati sugli stranieri vengono da un registro che il censimento
+non ha riallineato: prendiamo perciò gli abitanti, togliamo gli stranieri registrati e guardiamo il salto tra il 2021 e il 2022,
+al netto della normale variazione annua di quel circondario. È un metodo nostro, non di Destatis.
+
+Secondo questa stima, in **57 circondari** un calo pubblicato scompare una volta tolto il riallineamento. Verrebbe da pensare alle
+grandi città. Non è così: solo 22 dei 57 sono città. Halle passa da −4,6% a +2,1%. Treviri da −8,6% a +0,1%: non cresce, ma resta
+ferma. E può andare anche al contrario. A Pforzheim il censimento ha *aggiunto*, secondo la stima, 6.354 persone: il +10,0%
+pubblicato è in realtà un +4,8%.
+
+La stima è buona? L’abbiamo verificata due volte. Sommata su tutto il paese dà −1,48 milioni, contro gli 1,4 milioni indicati da
+Destatis: uno scarto del 5,8%. Per Colonia, l’unico circondario in cui possiamo fare il confronto, dà −74.346 contro i 63.800
+ufficiali. Lì quindi è troppo alta, e la nostra cifra per la crescita di Colonia (+3,7%) supera di un punto quella basata sulla
+correzione ufficiale (+2,7%). Abbastanza precisa per ribaltare un segno. Non abbastanza per citarla fino all’ultima cifra.
+
+> **Allora chi si sta davvero spopolando?** Secondo la nostra stima 59 circondari perdono abitanti anche dopo la correzione. Di
+> questi, 56 stanno anche invecchiando in fretta, e 42 di quei 56 sono nell’Est.
+
+A una domanda non sappiamo rispondere: se siano le città universitarie ad avere le correzioni più grandi. Nessuna tabella dice
+quali circondari hanno un’università, e non ci mettiamo a indovinare.
+
+## L’Est si sta svuotando di nuovo?
+
+La prima metà di quella storia è vera. Nel 2025 la Germania orientale, Berlino esclusa, ha perso **8.596 persone nette** verso
+l’Ovest. Destatis riporta la stessa cifra, arrotondata a 8.600. È la terza perdita consecutiva dopo sei anni di piccoli aumenti.
+
+Guarda dentro quel numero. Tra i soli cittadini tedeschi l’Est ne ha *guadagnati* 3.511. Nel 2000 l’Est perse 75.951 persone, e
+68.806 di loro, nove su dieci, erano tedesche. Quello era il vecchio esodo. Questo no. Le rotte che trainano la perdita di oggi
+sono percorse soprattutto da stranieri che si spostano altrove: dalla Sassonia-Anhalt alla Renania Settentrionale-Vestfalia sono
+stranieri il **58%**. Dalla Turingia, il **53%**. Dalla Sassonia, il **49%**.
+
+Un avvertimento, per non sostituire una storia comoda con un’altra. Il saldo positivo dei tedeschi si assottiglia: +15.743 nel
+2021, +3.511 nel 2025. Se diventa negativo, il vecchio titolo torna vero, e la prima a mostrarlo sarà la stessa tabella.
+
+La seconda metà, cioè che i dintorni di Berlino crescano grazie agli arrivi dall’estero, non supera la stessa prova. Gli otto
+circondari in crescita attorno a Berlino sono cresciuti tutti tra il 5% e il 13%, e **tutti e otto crescono ancora, dall’1,8% al
+5,1%, se si toglie l’aumento dei residenti stranieri.** Berlino manda 31.071 persone in Brandeburgo e ne riceve 18.619. È normale
+suburbanizzazione.
+
+E una correzione a noi stessi. La nostra prima lettura diceva che in nove circondari mancavano case, perché gli abitanti
+crescevano più delle abitazioni. Verificata sui dati grezzi, vale in **uno**. Negli altri otto la «carenza» era ancora la
+correzione del censimento: il censimento degli edifici ha riallineato anche il patrimonio abitativo. Il sistema lo conserva come
+rilevamento a sé, *pressione creata dal censimento*, proprio accanto a quella reale.
+
+## Francoforte sull’Oder è davvero il secondo posto più pericoloso della Germania?
+
+Se guardi il numero da titolo, sì. Nella tabella per circondario del BKA per il 2025, Francoforte sull’Oder, una città di 57.000
+abitanti al confine con la Polonia, ha 14.303 casi registrati ogni 100.000 abitanti. Ordina i 400 circondari in base a quel tasso
+ed è al secondo posto, sopra Berlino.
+
+Ma il **48%** di tutto ciò che viene registrato lì, 3.935 casi su 8.168, è un solo tipo di reato: entrare o restare nel paese
+senza documenti. Quei reati si registrano dove la polizia li *accerta*, e la polizia li accerta al confine. In tutta la Germania
+sono il 3,8% dei reati registrati. Il BKA pubblica anche il totale senza di essi. Con quella classifica, Francoforte sull’Oder è
+**al numero 73**.
+
+Non è un caso isolato. Freising, accanto all’aeroporto di Monaco, scende dal 119º al 324º posto. Il Berchtesgadener Land passa
+dal 62º al 236º. Il Dahme-Spreewald, dove si trova l’aeroporto di Berlino, dal 18º al 100º. In tutto sono otto circondari.
+
+Dopo la correzione, i primi dieci sono tutti città extracircondariali, guidate da Brema, Berlino e Halle. Su 391 circondari, il
+tasso di criminalità corretto segue la densità e il disagio sociale di un luogo. Le posizioni in classifica sono nostre, ricavate
+dalla tabella del BKA. E su ogni mappa costruita con questi dati dovrebbe esserci una frase: *questi numeri dicono dove i reati
+vengono registrati, non chi li commette.*
+
+## Che cosa significa un trattino in una tabella statistica?
+
+Secondo la legenda: **niente**.
+
+Cinque dei sei circondari del Saarland mostrano un trattino alla voce stranieri. Se prendi la tabella alla lettera, nel Saarland
+non ce ne sono quasi.
+
+Il sesto circondario, Saarlouis, mostra **164.395 stranieri** su 204.087 abitanti. È l’81%. Se prendi di nuovo la tabella alla
+lettera, a Saarlouis quattro persone su cinque sono straniere.
+
+Non è vera né l’una né l’altra cosa. Il Saarland ha un solo ufficio immigrazione per tutto il Land, e si trova nel circondario di
+Saarlouis. Il registro attribuisce a quell’indirizzo tutti gli stranieri del Land. 164.395 è l’intero Saarland, che ha poco più di
+un milione di abitanti: il **16%**, non l’81%. Il trattino non significa zero. Significa *contati presso l’ufficio.* Destatis lo
+spiega, in una nota a piè di pagina. La tabella mostra un trattino.
+
+La stessa cosa succede al circondario rurale di Kassel, che condivide l’ufficio con la città di Kassel e viene conteggiato lì. E
+lo Spree-Neiße mostra un trattino senza che una nota dica dove siano finite le sue persone. L’indiziata naturale è la vicina
+Cottbus. Non siamo riusciti a confermarlo, quindi diciamo anche questo.
+
+Nella stessa trappola cadono le auto. Treviri mostra 1.511 auto ogni 1.000 abitanti, più auto che persone. Non è una città di
+collezionisti. Condivide l’ufficio immatricolazioni con il circondario che la circonda, Treviri-Saarburg, per il quale la tabella
+non riporta alcun dato sulle auto. Se conti i due insieme, il risultato è 626. Wolfsburg, con 954, è l’altra variante: flotte aziendali
+immatricolate alla sede della casa automobilistica.
+
+Il risultato pratico: **nove circondari devono restare fuori da qualsiasi dato pro capite sugli stranieri**, Treviri e
+Treviri-Saarburg da qualsiasi dato sulle auto, e non sappiamo ancora se altri si nascondano senza un trattino.
+
+## I conti della popolazione tedesca tornano?
+
+La popolazione a fine anno dovrebbe essere uguale a quella di inizio anno, più le nascite, meno i decessi, più il saldo
+migratorio. Quattro tabelle pubblicate, un’equazione. L’abbiamo calcolata per ogni Land e per ogni anno dal 2000.
+
+Non torna in **27** casi, contando ogni Land in ogni anno: tutti nel 2011 e nel 2022, gli anni dei censimenti, come deve essere.
+
+Fuori dagli anni di censimento abbiamo misurato ciò che avanza rispetto alle nascite dell’anno. In **altri 33** casi il resto
+supera il 5% delle nascite. Baviera, 2024: la popolazione è cresciuta di 72.502 persone, e nascite, decessi e migrazioni ne
+spiegano 47.688. Restano **24.814 persone**, come se fosse nato il 21,7% di bambini in più rispetto a quelli nati davvero.
+Sassonia, 2025: 4.957 persone. Meclemburgo-Pomerania Anteriore, 2025: 7.421, dove le tabelle prevedono un calo di 7.333 e la
+popolazione non si è mossa. A Berlino e a Brema lo scarto supera il 5% delle nascite in nove anni ciascuna.
+
+Tieni presente le proporzioni. 24.814 persone sono lo 0,19% della Baviera. È uno scarto in quattro tabelle, non una statistica da
+buttare.
+
+Le spiegazioni sul tavolo sono due: le migrazioni sono state sottostimate e verranno riviste, oppure dopo il censimento sono stati
+ripuliti i registri. Il dato ufficiale sulla popolazione comprende le correzioni dei registri, che però non compaiono nelle quattro
+tabelle che abbiamo combinato: con i dati che abbiamo caricato, quindi, le due ipotesi non si possono separare. «La statistica è da
+buttare» va oltre tutto ciò che questi dati sostengono. «È stato il censimento», per il 2024, è semplicemente sbagliato.
+
+C’è poi una storia parallela che riguarda la fiducia. Le tabelle spariscono. Il 13 settembre 118 tabelle di Destatis erano in
+elenco, ma vuote. Quattro giorni dopo erano solo due. Il 19 settembre se ne erano spente 62 *diverse*. 116 delle prime 118 si sono
+rivelate ricaricamenti, non ritiri, e con una sola occhiata non si può distinguere. Con una cronologia datata, sì.
+
+## Si può avvertire di una crisi con dati vecchi di mesi?
+
+Nello Schleswig-Holstein le insolvenze aziendali sono aumentate del **28,6%**, poi del **31,8%**, poi del **36,6%** nelle finestre
+di tre mesi che si chiudono a gennaio, febbraio e giugno 2026: 291 casi contro i 213 di un anno prima. L’impennata è reale. Il dato
+nazionale dei titoli coincide con la tabella fino all’ultima cifra: 2.266 insolvenze a giugno, +15,8%.
+
+Poi arriva la spiegazione, che crolla in due punti.
+
+*È colpa dell’edilizia?* A febbraio sì: l’edilizia valeva il 45% dell’aumento. A giugno nessun settore supera il 40%, e il più
+ampio, commercio e riparazione di veicoli, è al 24%. In quattro mesi la storia è cambiata.
+
+*La disoccupazione segue le insolvenze?* Lo abbiamo verificato sull’ultima svolta del ciclo. A gennaio 2024 la disoccupazione ha
+ripreso a salire ad Amburgo, Brema, in Renania-Palatinato, a Berlino e in Sassonia **nello stesso momento**. In quei Länder le
+ondate di insolvenze sono arrivate due o tre mesi *dopo*. Il mercato del lavoro si è mosso per primo.
+
+E ognuno di questi segnali è vecchio, in due modi. I dati di giugno sono usciti l’11 settembre, dieci settimane dopo la fine del
+mese. E Destatis precisa che un caso entra nella statistica solo con la prima decisione del tribunale, che in molti casi arriva
+circa tre mesi dopo la domanda dell’azienda. Un’insolvenza «di giugno» è di solito una domanda di marzo, letta a settembre. Un
+allarme basato su quel dato parla della primavera.
+
+## Come abbiamo scoperto tutto questo?
+
+A fare il lavoro sono quattro idee, e nessuna è una dashboard.
+
+**Controlli che giudicano, non tag.** Sette controlli leggono i record e calcolano da soli ogni rilevamento: l’effetto del
+censimento per ogni circondario, il trattino che non è zero, l’impennata nel mese in cui comincia una serie. Se cambi un numero
+nei dati, il rilevamento cambia con lui. Niente è inserito a mano.
+
+**Un glossario che dà un significato a ogni rilevamento.** «Effetto censimento», «contato presso la sede» e «pressione creata dal
+censimento» sono definiti una volta sola, in parole semplici, e ogni tipo di rilevamento è legato al concetto che esprime. I
+collegamenti vanno oltre le etichette: la traiettoria di un circondario si legge dal *valore* di un rilevamento, una menzione della
+Sassonia significa *Germania orientale*, e il trattino in una cella si legge attraverso una definizione che spiega perché non è
+sempre zero.
+
+**Cose con un nome, non stringhe.** 416 Länder e circondari, 23 tabelle e una manciata di enti sono entità. La pagina di Colonia
+raccoglie il suo profilo, i suoi dati sulla criminalità e le note che la citano, da quattro sorgenti diverse, e mostra da quali
+tabelle vengono i suoi numeri.
+
+**Domande che seguono il significato.** *Quali cifre sono contate nel posto sbagliato?* è definita da un solo concetto e
+restituisce 19 rilevamenti da quattro controlli diversi. Nessuno ha scritto una ricerca apposta.
+
+In più, ogni storia è diventata un caso con spiegazioni in concorrenza, evidenze a favore e contro e un verdetto che può cambiare.
+Sei casi, 32 ipotesi. Alcune sono sostenute, molte confutate, e parecchie restano aperte, perché i dati non permettono di dire di
+più.
+
+## Tre domande che le avrebbero smascherate tutte e sei
+
+*Da quando?* Dentro il periodo c’è un riallineamento, una nuova definizione o un ritardo di pubblicazione? È Colonia, ed è
+l’insolvenza con la domanda presentata a marzo.
+
+*Contato dove?* Nel luogo di residenza o presso l’ufficio che registra? È il Saarland, è Treviri, è il tasso di criminalità di una città di confine.
+
+*Chi c’è dentro il totale?* È l’Est, dove il totale e i cittadini tedeschi vanno in direzioni opposte, ed è la Baviera, dove il
+totale contiene una colonna che le tabelle non mostrano.
+
+## Che cosa non possiamo dire
+
+L’effetto del censimento è una stima, non una misura, e nell’unica città in cui possiamo verificarla è troppo alta. Togliere il
+riallineamento significa confrontare i due anni sulla vecchia base. I registri si sono allontanati dalla realtà nel corso di un
+decennio, quindi parte del conteggio in eccesso era probabilmente già nei dati del 2015, e nessuna tabella dice quanta: la
+direzione è solida, l’ultima cifra no. La criminalità registrata conta ciò che la polizia registra, e dipende dalle denunce e
+dall’attività della polizia. Una classifica corretta è migliore, non neutrale. Una correlazione tra criminalità e quota di
+stranieri viene descritta e mai trasformata in una causa. E una domanda che i dati non possono risolvere, come quella sulle città
+universitarie, resta aperta invece di ricevere una risposta a caso.
+
+## Guarda di persona
+
+Il workspace, con tutte le sorgenti, i controlli, i concetti, le domande permanenti e i casi descritti qui sopra, è disponibile su richiesta: scrivi a **[contact@classifyre.com](mailto:contact@classifyre.com)** e ti daremo accesso.
+
+Un giro di tre minuti, una volta dentro:
+
+1. Apri il caso **Are Germany's big cities really shrinking?** (le grandi città tedesche si stanno davvero spopolando?) e clicca sulla prima ipotesi. Guarda Köln, Trier e Halle che si illuminano.
+2. Apri l’entità **Köln** (Colonia) e guarda dove viene citata.
+3. Apri il caso **Whose people and cars are counted in the wrong place?** (di chi sono le persone e le auto contate nel posto sbagliato?) e cerca Saarlouis sulla lavagna. È il circondario
+   che si porta sulle spalle un intero Land.
+
+## Fonti
+
+I dati ufficiali, e dove verificarli:
+
+- Censimento 2022, 82,7 milioni e circa 1,4 milioni in meno: [comunicato stampa di Destatis](https://www.destatis.de/EN/Press/Census2022_press_releases/PM_census2022_44.html) e [il ricalcolo delle serie sulla popolazione](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Bevoelkerungsstand/aktuell-neuberechnung.html).
+- Colonia, 1.017.355 e circa 63.800 in meno: [domande e risposte della città sul censimento](https://www.stadt-koeln.de/politik-und-verwaltung/statistik/fragen-antworten-zum-zensus-2022), [il ricorso contro il risultato](https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/klage-gegen-zensus) e [il conteggio dell’anagrafe cittadina per il 2025](https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-einwohner-und-haushalte/ksn_3_2026_bev%C3%B6lkerung_in_k%C3%B6ln_2025.pdf).
+- Perché il registro degli stranieri non è stato riallineato: [Destatis, le differenze tra le due fonti](https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Methods/differences-between-the-data-on-the-foreign-population.html).
+- Est e Ovest, −8.600 nel 2025: [Destatis, le migrazioni tra Est e Ovest](https://www.destatis.de/DE/Themen/Querschnitt/Demografischer-Wandel/Aspekte/demografie-wanderungen.html); la suddivisione per cittadinanza è nella [tabella GENESIS 12711-0022](https://genesis.destatis.de/datenbank/online/statistic/12711/table/12711-0022).
+- Criminalità: la tabella per circondario del BKA dalla Polizeiliche Kriminalstatistik 2025 e il [rapporto della polizia del Brandeburgo per il 2025](https://polizei.brandenburg.de/pressemeldung/erneut-weniger-straftaten-in-brandenburg/5700657), i cui 15.384 reati in materia di soggiorno corrispondono ai 15.368 delle nostre righe per circondario.
+- L’unico ufficio immigrazione del Saarland e quello condiviso di Kassel: [Destatis, popolazione straniera secondo censimento e registro](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-kreise-pdf.pdf?__blob=publicationFile), note 1 e 2; il totale del Land, 164.395, è in [popolazione straniera per Land](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-bundeslaender.html).
+- L’ufficio immatricolazioni che Treviri condivide con Treviri-Saarburg: [Stadt Trier](https://www.trier.de/service/dienstleistungen-a-z/15763.Aemter-und-Dienststellen.html?detID=1105).
+- Insolvenze, 2.266 a giugno 2026, e la nota sui tre mesi: [Destatis](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Gewerbemeldungen-Insolvenzen/_inhalt.html) e [comunicato stampa 325](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_325_52411.html).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/it/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  heading="Altri casi"
+  locale="it"
+/>

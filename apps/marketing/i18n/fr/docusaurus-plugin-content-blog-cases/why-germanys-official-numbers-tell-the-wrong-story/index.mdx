@@ -1,0 +1,246 @@
+---
+slug: /why-germanys-official-numbers-tell-the-wrong-story
+title: Pourquoi les chiffres officiels de l’Allemagne racontent sans cesse la mauvaise histoire
+description: Chaque chiffre est exact, et l’histoire est fausse quand même. Nous avons réuni dans un seul système de vraies données de Destatis, du BKA et de l’UE, et cherché les endroits où un chiffre vrai dit quelque chose de faux. Nous en avons trouvé six.
+date: 2026-10-05T00:00:00.000Z
+tags:
+  - enquêtes
+  - statistique-publique
+  - qualité-des-données
+  - glossaire
+  - entités
+image: /blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg
+keywords:
+  - statistique publique Allemagne
+  - Destatis
+  - recensement 2022 Allemagne population
+  - statistiques trompeuses
+  - classement criminalité villes allemandes
+  - pièges des statistiques par habitant
+  - alerte économique précoce
+  - glossaire métier
+  - résolution d’entités
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Chaque chiffre est exact, et l’histoire est fausse quand même. Six endroits où un chiffre vrai dit quelque chose de faux, trouvés dans de vraies données de Destatis, du BKA et de l’UE."
+  twitterDescription: "Chaque chiffre est exact, et l’histoire est fausse quand même. Six endroits où un chiffre vrai dit quelque chose de faux."
+  tags: ["statistique publique", "recensement", "qualité des données", "statistiques trompeuses"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/why-germanys-official-numbers-tell-the-wrong-story.jpg"
+  eyebrow="Notes de terrain"
+  title="Pourquoi les chiffres officiels de l’Allemagne racontent sans cesse la mauvaise histoire"
+  description="Cologne a perdu 64 000 habitants en une seule journée, et personne n’a déménagé. La Sarre « n’a pas d’étrangers ». Un arrondissement est « le deuxième plus dangereux d’Allemagne ». Nous avons confronté six histoires aux données officielles de l’Allemagne elle-même."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Pourquoi les chiffres officiels de l’Allemagne racontent sans cesse la mauvaise histoire"
+  description="Chaque chiffre est exact, et l’histoire est fausse quand même. Nous avons réuni dans un seul système de vraies données de Destatis, du BKA et de l’UE, et cherché les endroits où un chiffre vrai dit quelque chose de faux. Nous en avons trouvé six."
+  path="/fr/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  datePublished="2026-10-05T00:00:00.000Z"
+  dateModified="2026-10-05T00:00:00.000Z"
+  authorName="Classifyre"
+  articleSection="Notes de terrain"
+  about={[
+    "Statistique publique",
+    "Recensement allemand de 2022",
+    "Statistiques par habitant",
+    "Statistiques de la criminalité",
+    "Alerte économique précoce",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr/",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  caseName="Espace de travail « Germany’s Official Numbers »"
+  locale="fr"
+/>
+
+<ArticleSideRail
+  title="Pourquoi les chiffres officiels de l’Allemagne racontent sans cesse la mauvaise histoire"
+  path="/fr/blog/cases/why-germanys-official-numbers-tell-the-wrong-story/"
+  tags={["enquêtes", "statistique-publique", "qualité-des-données", "glossaire", "entités"]}
+  backHref="/fr/blog/cases"
+  backLabel="Tous les dossiers"
+  locale="fr"
+/>
+
+Le 15 mai 2022, Cologne a perdu environ 64 000 habitants. En un jour.
+
+Personne n’a déménagé. Personne n’est mort. L’Allemagne avait organisé un recensement, le recensement avait trouvé moins de monde que n’en indiquaient les registres, et le chiffre officiel a été remis à niveau. Cologne a depuis saisi la justice.
+
+Voyez maintenant l’effet de cette seule journée sur une tendance de dix ans. Entre 2015 et 2025, selon Destatis, l’office fédéral allemand de la statistique, Cologne a perdu 3,3 % de ses habitants. Trèves en a perdu 8,6 %. Halle, 4,6 %. Mettez-les bout à bout et le titre s’écrit en une minute environ :
+
+> **Les villes allemandes se vident.**
+
+Tous les chiffres derrière cette phrase sont officiels. Et la phrase est fausse. Mesurée de la même façon au début et à la fin, **Cologne a grandi, d’environ 3 %.**
+
+Le problème, ce ne sont pas les chiffres. C’est ce que nous y lisons. Un chiffre peut être vrai et vous raconter pourtant le contraire de ce qui s’est passé.
+
+Nous sommes donc partis à la recherche des autres.
+
+Nous avons réuni dans un seul système de vraies données de Destatis, de l’Office fédéral de police criminelle (BKA) et du droit de l’UE : la population des 400 arrondissements (*Kreise*) sur dix ans, mais aussi la criminalité, les migrations, l’économie mois par mois des 16 Länder, des communiqués de presse et le catalogue des tableaux de l’office statistique lui-même. Puis nous avons posé une question simple à chaque histoire facile à tirer de ces données : *que faudrait-il pour qu’elle soit juste, et est-ce le cas ?*
+
+Aucune des six n’en est sortie indemne. Voici ce que chacune cachait.
+
+| | L’histoire | Le chiffre officiel derrière | Ce qui se passe vraiment |
+|---|---|---|---|
+| **1** | Les villes allemandes se vident | Cologne −3,3 %, Trèves −8,6 %, Halle −4,6 % | Une remise à niveau due au recensement se cache dans chacune |
+| **2** | L’Est se vide à nouveau, et la banlieue de Berlin explose grâce aux arrivées | Est : solde de −8 596 en 2025 | Vrai, mais pas au sens où on l’entend |
+| **3** | Francfort-sur-l’Oder est le deuxième arrondissement le plus dangereux d’Allemagne | 14 303 infractions enregistrées pour 100 000 habitants | 73e, une fois la frontière mise de côté |
+| **4** | La Sarre n’a presque pas d’étrangers | Un tiret dans cinq arrondissements sur six | Le tiret est une adresse, pas un zéro |
+| **5** | Les comptes de population de la Bavière ne tombent pas juste, donc les statistiques sont cassées | 24 814 personnes inexpliquées en 2024 | L’écart est réel. « Cassées » ne l’est pas |
+| **6** | Les défaillances d’entreprises s’envolent dans le Schleswig-Holstein, à cause du bâtiment, et le chômage suivra | +36,6 % | La hausse est réelle. Les deux explications échouent |
+
+**De qui viennent ces chiffres ?** Il y en a deux sortes ci-dessous, et nous ne les mélangeons pas. Les chiffres *officiels* sont lus directement dans un tableau publié ou un communiqué de presse. *Nos estimations* sont calculées par nous à partir de ces tableaux : les 57 arrondissements, les rangs corrigés de la criminalité, la taille de l’écart bavarois. Quand un chiffre est de nous, le texte le dit. Les sources sont indiquées à la fin.
+
+## Comment une ville perd-elle 64 000 habitants en un jour ?
+
+Le 15 mai 2022, l’Allemagne a organisé un recensement, et il a trouvé environ **1,4 million de personnes de moins** que ne le supposait l’estimation courante : 82,7 millions. Sept absents sur dix étaient des ressortissants étrangers ; on part facilement à l’étranger sans se désinscrire. Toutes les séries officielles de population ont ensuite été recalées sur le nouveau comptage, à partir de 2022. Les années antérieures sont restées telles quelles.
+
+Tout chiffre qui compare les années d’avant 2022 à celles d’après contient donc deux choses à la fois : des gens qui déménagent, et une correction.
+
+Pour Cologne, la correction officielle est d’**environ 63 800 habitants**, soit 5,9 % de la ville. Tout son recul publié entre 2015 et 2025 est de 35 059. Retirez la correction, et Cologne passe de −3,3 % à environ +2,7 %. Le registre de la population tenu par la ville va dans le même sens : il comptait 1 092 607 résidents principaux fin 2025, quelque 67 000 de plus que le chiffre officiel. En juin 2025, la ville a déposé un recours contre le résultat du recensement.
+
+Cologne dispose d’un chiffre officiel pour sa correction. La plupart des arrondissements, non. Nous l’avons donc estimée pour chacun, à partir de ses seuls chiffres publiés. Les effectifs de ressortissants étrangers viennent d’un registre que le recensement n’a pas recalé : nous prenons donc les habitants moins les étrangers inscrits, et nous regardons le saut entre 2021 et 2022, au-delà de l’évolution annuelle habituelle de l’arrondissement. C’est notre méthode, pas celle de Destatis.
+
+Selon cette estimation, dans **57 arrondissements**, un recul publié disparaît dès qu’on retire la remise à niveau. On imaginerait de grandes villes. Non : 22 des 57 seulement sont des villes. Halle passe de −4,6 % à +2,1 %. Trèves passe de −8,6 % à +0,1 % : elle ne grandit pas, elle est stable. Et cela peut jouer dans l’autre sens. À Pforzheim, le recensement a *ajouté* 6 354 personnes selon notre estimation : les +10,0 % publiés sont en réalité +4,8 %.
+
+L’estimation vaut-elle quelque chose ? Nous l’avons vérifiée deux fois. Additionnée sur tout le pays, elle donne −1,48 million, contre les 1,4 million annoncés par Destatis : 5,8 % d’écart. Pour Cologne, le seul arrondissement où la comparaison est possible, elle donne −74 346 contre 63 800 officiellement. Elle est donc trop haute à cet endroit, et notre chiffre pour la croissance de Cologne (+3,7 %) dépasse d’un point celui qui repose sur la correction officielle (+2,7 %). Assez précis pour inverser un signe. Pas assez pour être cité au dernier chiffre près.
+
+> **Alors, qui se vide vraiment ?** Selon notre estimation, 59 arrondissements reculent encore après la correction. 56 d’entre eux vieillissent aussi rapidement, et 42 de ces 56 se trouvent à l’Est.
+
+Il y a une question à laquelle nous ne pouvons pas répondre : les villes universitaires portent-elles les plus fortes corrections ? Aucun tableau ne dit quels arrondissements ont une université, et nous n’allons pas deviner.
+
+## L’Est se vide-t-il à nouveau ?
+
+La première moitié de cette histoire est vraie. L’Allemagne de l’Est, comptée sans Berlin, a perdu **8 596 personnes en solde net** au profit de l’Ouest en 2025. Destatis donne le même chiffre, arrondi à 8 600. C’est la troisième perte d’affilée après six ans de petits gains.
+
+Regardez à l’intérieur du chiffre. Pris seuls, les Allemands ont *gagné* 3 511 personnes. En 2000, l’Est avait perdu 75 951 personnes, dont 68 806, neuf sur dix, étaient allemandes. C’était l’ancien exode. Ce n’est plus lui. Sur les trajets qui portent la perte d’aujourd’hui, ce sont surtout des ressortissants étrangers qui repartent plus loin : de la Saxe-Anhalt vers la Rhénanie-du-Nord-Westphalie, **58 %** sont étrangers. Depuis la Thuringe, **53 %**. Depuis la Saxe, **49 %**.
+
+Une précaution, pour ne pas remplacer une histoire facile par une autre. L’excédent chez les Allemands fond : +15 743 en 2021, +3 511 en 2025. S’il devient négatif, l’ancien titre redeviendra vrai, et c’est le même tableau qui le montrera en premier.
+
+La seconde moitié, une banlieue de Berlin qui exploserait grâce aux arrivées de l’étranger, échoue au même test. Les huit arrondissements en croissance autour de Berlin ont grandi de 5 % à 13 %, et **tous les huit grandissent encore, de 1,8 % à 5,1 %, une fois retirée la hausse du nombre d’étrangers.** Berlin envoie 31 071 personnes vers le Brandebourg et en récupère 18 619. C’est de la périurbanisation ordinaire.
+
+Et une correction qui nous concerne. Notre première lecture disait que neuf arrondissements manquaient de logements, le nombre d’habitants augmentant plus vite que celui des logements. Vérification faite sur les chiffres bruts, cela tient dans **un seul**. Dans les huit autres, la « pénurie » était encore une fois la correction du recensement : le recensement des bâtiments a aussi recalé le parc de logements. Le système en garde une détection à part, *tension créée par le recensement*, juste à côté de la vraie.
+
+## Francfort-sur-l’Oder est-elle vraiment la deuxième ville la plus dangereuse d’Allemagne ?
+
+D’après le chiffre qui fait les titres, oui. Dans le tableau par arrondissement du BKA pour 2025, Francfort-sur-l’Oder, une ville de 57 000 habitants à la frontière polonaise, affiche 14 303 infractions enregistrées pour 100 000 habitants. Classez les 400 arrondissements selon ce taux : elle est deuxième, devant Berlin.
+
+Mais **48 %** de tout ce qui y est enregistré, 3 935 cas sur 8 168, relèvent d’un seul type d’infraction : l’entrée ou le séjour sans papiers. Ces infractions sont enregistrées là où la police les *constate*, et elle les constate à la frontière. Dans l’ensemble de l’Allemagne, elles représentent 3,8 % de la criminalité enregistrée. Le BKA publie aussi le total sans elles. Avec ce classement-là, Francfort-sur-l’Oder est **73e**.
+
+Elle n’est pas seule. Freising, à côté de l’aéroport de Munich, passe de la 119e à la 324e place. Le Berchtesgadener Land, de la 62e à la 236e. Dahme-Spreewald, où se trouve l’aéroport de Berlin, de la 18e à la 100e. Huit arrondissements au total.
+
+Après correction, les dix premières places reviennent toutes à des villes-arrondissements, Brême, Berlin et Halle en tête. Sur 391 arrondissements, le taux corrigé suit la densité du lieu et ses difficultés sociales. Les rangs sont de nous, établis à partir du tableau du BKA. Et une phrase devrait figurer sur toute carte tirée de ces données : *ces chiffres disent où la criminalité est enregistrée, pas qui la commet.*
+
+## Que veut dire un tiret dans un tableau statistique ?
+
+D’après la légende : **rien à cet endroit**.
+
+Cinq des six arrondissements de la Sarre affichent un tiret pour les ressortissants étrangers. À prendre le tableau au mot, la Sarre n’en a presque pas.
+
+Le sixième arrondissement, Sarrelouis, affiche **164 395 ressortissants étrangers** pour 204 087 habitants. Cela fait 81 %. À prendre de nouveau le tableau au mot, quatre habitants de Sarrelouis sur cinq sont étrangers.
+
+Rien de cela n’est vrai. La Sarre n’a qu’un seul service des étrangers pour tout le Land, et il se trouve dans l’arrondissement de Sarrelouis. Le registre rattache à cette adresse tous les ressortissants étrangers du Land. 164 395, c’est toute la Sarre, qui compte un peu plus d’un million d’habitants : **16 %**, pas 81 %. Le tiret ne veut pas dire zéro. Il veut dire *compté au bureau*. Destatis l’explique bel et bien, dans une note de bas de page. Le tableau, lui, montre un tiret.
+
+Il arrive la même chose au Landkreis de Cassel, qui partage son service avec la ville de Cassel et y est rattaché. Et Spree-Neiße affiche un tiret sans qu’aucune note indique où ses habitants sont passés. Cottbus, la ville voisine, est la candidate évidente. Nous n’avons pas pu le confirmer, alors nous le disons aussi.
+
+Le même piège attrape les voitures. Trèves affiche 1 511 voitures pour 1 000 habitants, plus de voitures que de gens. Trèves n’est pas une ville de collectionneurs. Elle partage un service d’immatriculation avec l’arrondissement qui l’entoure, Trier-Saarburg, qui, lui, n’a aucun chiffre pour les voitures. Comptez les deux ensemble et vous obtenez 626. Wolfsburg, à 954, est l’autre variante : des flottes d’entreprise immatriculées au siège du constructeur automobile.
+
+En pratique : **neuf arrondissements doivent rester en dehors de tout chiffre par habitant sur les ressortissants étrangers**, Trèves et Trier-Saarburg en dehors de tout chiffre sur les voitures, et nous ne savons pas encore si d’autres se cachent sans tiret.
+
+## Les comptes de population de l’Allemagne tombent-ils juste ?
+
+La population à la fin d’une année devrait être égale à celle du début, plus les naissances, moins les décès, plus le solde migratoire. Quatre tableaux publiés, une équation. Nous l’avons calculée pour chaque Land et chaque année depuis 2000.
+
+Elle ne tient pas dans **27** cas (un Land, une année), tous en 2011 et en 2022, les années de recensement, comme il se doit.
+
+Hors années de recensement, nous avons rapporté le reste aux naissances de la même année. Dans **33 cas de plus**, il dépasse 5 % des naissances. Bavière, 2024 : la population a augmenté de 72 502 personnes, et les naissances, les décès et les migrations en expliquent 47 688. Il reste **24 814 personnes**, comme s’il était né 21,7 % d’enfants de plus qu’en réalité. Saxe, 2025 : 4 957 personnes. Mecklembourg-Poméranie-Occidentale, 2025 : 7 421, là où les tableaux annoncent une perte de 7 333 et où la population n’a pas bougé. Berlin et Brême s’écartent de plus de 5 % des naissances pendant neuf années chacune.
+
+Gardez l’échelle en tête. 24 814 personnes, c’est 0,19 % de la Bavière. C’est un écart entre quatre tableaux, pas une statistique cassée.
+
+Deux explications sont sur la table : les migrations ont été sous-estimées et seront révisées, ou les registres ont été nettoyés après le recensement. Le chiffre officiel de la population comprend bien des corrections de registres, et elles ne figurent pas dans les quatre tableaux que nous avons combinés : les données chargées ne permettent donc pas de trancher. « Les statistiques sont cassées » va plus loin que tout ce qu’elles autorisent. « C’est la faute du recensement » est tout simplement faux pour 2024.
+
+Il y a une histoire annexe, une affaire de confiance. Des tableaux disparaissent. Le 13 septembre, 118 tableaux de Destatis étaient répertoriés, mais vides. Quatre jours plus tard, il n’en restait que deux. Le 19 septembre, 62 *autres* tableaux s’étaient éteints. Sur les 118 premiers, 116 se sont révélés être des rechargements, pas des retraits, et un simple coup d’œil ne fait pas la différence. Un historique daté, si.
+
+## Peut-on alerter sur une crise avec des données vieilles de plusieurs mois ?
+
+Dans le Schleswig-Holstein, les défaillances d’entreprises augmentent de **28,6 %**, puis de **31,8 %**, puis de **36,6 %** sur les périodes de trois mois qui se terminent en janvier, février et juin 2026 : 291 cas, contre 213 un an plus tôt. La hausse est réelle. Le titre national correspond au tableau au chiffre près : 2 266 défaillances en juin, en hausse de 15,8 %.
+
+Vient alors l’explication, et elle s’effondre à deux endroits.
+
+*Est-ce la faute du bâtiment ?* En février, oui : le secteur représentait 45 % de la hausse. En juin, aucun secteur ne dépasse 40 %, et le plus gros, le commerce et la réparation automobile, est à 24 %. L’histoire a changé en quatre mois.
+
+*Le chômage suit-il les défaillances ?* Nous l’avons testé sur le dernier retournement du cycle. En janvier 2024, le chômage est reparti à la hausse à Hambourg, à Brême, en Rhénanie-Palatinat, à Berlin et en Saxe **au même moment**. Les vagues de défaillances dans ces Länder sont arrivées deux à trois mois *plus tard*. C’est le marché du travail qui a bougé le premier.
+
+Et chacun de ces signaux est ancien, de deux façons. Les chiffres de juin ont été publiés le 11 septembre, dix semaines après la fin du mois. Et Destatis précise qu’un dossier n’entre dans la statistique qu’à la première décision du tribunal, qui intervient bien souvent environ trois mois après le dépôt de la demande. Une défaillance « de juin » est typiquement une demande de mars, lue en septembre. Une alerte bâtie dessus parle du printemps.
+
+## Comment avons-nous repéré tout cela ?
+
+Quatre idées font le travail, et aucune n’est un tableau de bord.
+
+**Des contrôles qui jugent, pas des étiquettes.** Sept contrôles lisent les enregistrements et calculent eux-mêmes chaque détection : l’effet du recensement pour chaque arrondissement, le tiret qui n’est pas un zéro, la hausse le mois où une série commence. Changez un nombre dans les données, et la détection change avec lui. Rien n’est saisi à la main.
+
+**Un glossaire qui donne un sens à chaque détection.** « Effet du recensement », « compté au siège » et « tension créée par le recensement » sont définis une seule fois, en langage courant, et chaque type de détection est rattaché au concept qu’il désigne. Ces rattachements vont plus loin que des étiquettes : la trajectoire d’un arrondissement se lit dans la *valeur* d’une détection, une mention de la Saxe signifie *Allemagne de l’Est*, et le tiret d’une cellule se lit à travers une définition qui explique pourquoi ce n’est pas toujours un zéro.
+
+**Des choses nommées, pas des chaînes de caractères.** 416 Länder et arrondissements, 23 tableaux et une poignée d’éditeurs sont des entités. La page de Cologne rassemble son profil, ses chiffres de criminalité et les notes qui la mentionnent, depuis quatre sources différentes, et montre de quels tableaux viennent ses chiffres.
+
+**Des questions qui suivent le sens.** *Quels chiffres sont comptés au mauvais endroit ?* est défini par un seul concept et renvoie 19 détections issues de quatre contrôles différents. Personne n’a écrit de recherche pour cela.
+
+Par-dessus, chaque histoire est devenue un dossier, avec des explications concurrentes, des preuves pour et contre, et un verdict qui peut changer. Six dossiers, 32 hypothèses. Certaines sont étayées, beaucoup sont réfutées, et plusieurs restent ouvertes, parce que les données ne permettent pas d’aller plus loin.
+
+## Trois questions qui auraient démasqué les six
+
+*Depuis quand ?* Y a-t-il dans la période une remise à niveau, une nouvelle définition ou un délai de publication ? C’est Cologne, et c’est la défaillance déposée en mars.
+
+*Compté où ?* Au domicile, ou au bureau ? C’est la Sarre, Trèves, et le taux de criminalité d’une ville frontière.
+
+*Qui se trouve dans le total ?* C’est l’Est, où le total et les Allemands vont dans des directions opposées, et la Bavière, où le total contient une colonne que les tableaux ne montrent pas.
+
+## Ce que nous ne pouvons pas dire
+
+L’effet du recensement est une estimation, pas une mesure et, dans la seule ville où nous pouvons la tester, elle est trop haute. Retirer la remise à niveau revient à comparer les deux années sur l’ancienne base. Les registres ont dérivé pendant une décennie : une partie du surcomptage se trouvait donc sans doute déjà dans les chiffres de 2015, et aucun tableau ne dit combien. Le sens est solide, le dernier chiffre ne l’est pas. La criminalité enregistrée compte ce que la police consigne ; elle dépend des plaintes et de l’activité policière. Un classement corrigé est meilleur, pas neutre. Une corrélation entre criminalité et part d’étrangers est décrite, jamais transformée en cause. Et une question que les données ne peuvent pas trancher, comme celle des villes universitaires, reste ouverte au lieu de recevoir une supposition.
+
+## Voyez par vous-même
+
+L’espace de travail, avec toutes les sources, tous les contrôles, concepts, veilles et dossiers décrits ci-dessus, est accessible sur demande : écrivez à **[contact@classifyre.com](mailto:contact@classifyre.com)** et nous vous donnerons accès.
+
+Une visite de trois minutes, une fois à l’intérieur :
+
+1. Ouvrez le dossier **Are Germany’s big cities really shrinking?** et cliquez sur la première hypothèse. Regardez Cologne (Köln), Trèves (Trier) et Halle s’allumer.
+2. Ouvrez l’entité **Köln** et regardez où elle est mentionnée.
+3. Ouvrez le dossier **Whose people and cars are counted in the wrong place?** et trouvez Saarlouis (Sarrelouis) sur le tableau. C’est l’arrondissement qui porte un Land entier.
+
+## Sources
+
+Les chiffres officiels, et où les vérifier :
+
+- Recensement de 2022, 82,7 millions et environ 1,4 million de moins : [communiqué de presse de Destatis](https://www.destatis.de/EN/Press/Census2022_press_releases/PM_census2022_44.html) et [le recalcul des séries de population](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Bevoelkerungsstand/aktuell-neuberechnung.html).
+- Cologne, 1 017 355 et environ 63 800 de moins : [les questions-réponses de la ville sur le recensement](https://www.stadt-koeln.de/politik-und-verwaltung/statistik/fragen-antworten-zum-zensus-2022), [son recours contre le résultat](https://www.stadt-koeln.de/politik-und-verwaltung/presseservice/klage-gegen-zensus) et [le comptage de son propre registre pour 2025](https://www.stadt-koeln.de/mediaasset/content/pdf15/statistik-einwohner-und-haushalte/ksn_3_2026_bev%C3%B6lkerung_in_k%C3%B6ln_2025.pdf).
+- Pourquoi le registre des étrangers n’a pas été recalé : [Destatis, différences entre les deux sources](https://www.destatis.de/EN/Themes/Society-Environment/Population/Migration-Integration/Methods/differences-between-the-data-on-the-foreign-population.html).
+- Est et Ouest, −8 600 en 2025 : [Destatis, migrations entre l’Est et l’Ouest](https://www.destatis.de/DE/Themen/Querschnitt/Demografischer-Wandel/Aspekte/demografie-wanderungen.html) ; la répartition par nationalité se trouve dans le [tableau GENESIS 12711-0022](https://genesis.destatis.de/datenbank/online/statistic/12711/table/12711-0022).
+- Criminalité : le tableau par arrondissement de la Polizeiliche Kriminalstatistik 2025 du BKA, et le [rapport de la police du Brandebourg pour 2025](https://polizei.brandenburg.de/pressemeldung/erneut-weniger-straftaten-in-brandenburg/5700657), dont les 15 384 infractions au droit du séjour concordent avec les 15 368 de nos lignes par arrondissement.
+- Le service des étrangers unique de la Sarre et le service partagé de Cassel : [Destatis, population étrangère selon le recensement et le registre](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-kreise-pdf.pdf?__blob=publicationFile), notes 1 et 2 ; le total de 164 395 pour le Land se trouve dans [population étrangère par Land](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/Tabellen/auslaendische-bevoelkerung-bundeslaender.html).
+- Le service d’immatriculation commun de Trèves et de Trier-Saarburg : [ville de Trèves](https://www.trier.de/service/dienstleistungen-a-z/15763.Aemter-und-Dienststellen.html?detID=1105).
+- Défaillances d’entreprises, 2 266 en juin 2026 et la note sur les trois mois : [Destatis](https://www.destatis.de/DE/Themen/Branchen-Unternehmen/Unternehmen/Gewerbemeldungen-Insolvenzen/_inhalt.html) et [communiqué de presse n° 325](https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/09/PD26_325_52411.html).
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/fr/blog/cases/why-germanys-official-numbers-tell-the-wrong-story"
+  heading="Autres dossiers"
+  locale="fr"
+/>

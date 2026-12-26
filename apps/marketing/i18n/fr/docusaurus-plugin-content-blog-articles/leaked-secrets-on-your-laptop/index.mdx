@@ -1,0 +1,274 @@
+---
+slug: /leaked-secrets-on-your-laptop
+title: "Votre portable n’oublie rien : retrouver les secrets dans les captures d’écran, les .env et les vieilles notes"
+description: "Une clé d’API dans une capture d’écran, un fichier .env dans un projet perso abandonné, une note pleine de mots de passe. Le guide pas à pas pour retrouver tous les secrets exposés sur votre propre portable avec une seule commande Docker, en lecture seule, sans que rien ne quitte la machine."
+date: 2026-10-10T00:00:00.000Z
+tags:
+  - secrets
+  - sécurité
+  - guide-pratique
+  - enquêtes
+  - docker
+image: /blog/assets/images/leaked-secrets-on-your-laptop.jpg
+keywords:
+  - trouver des secrets exposés sur son ordinateur
+  - scanner de secrets fichiers locaux
+  - clé API dans une capture d’écran
+  - secrets fichier .env
+  - fuite clé d’accès AWS
+  - scanner de secrets open source
+  - chercher des mots de passe sur son PC
+  - détection de secrets OCR
+  - scanner de secrets Docker
+  - Classifyre
+authors:
+  - classifyre
+social:
+  description: "Une clé d’API dans une capture d’écran, un fichier .env dans un projet perso abandonné, une note pleine de mots de passe. Retrouvez tous les secrets exposés sur votre portable avec une seule commande Docker, en lecture seule."
+  twitterDescription: "Retrouvez tous les secrets exposés sur votre portable avec une seule commande Docker, en lecture seule, sans que rien ne quitte la machine."
+  tags: ["détection de secrets", "identifiants exposés", "fichiers locaux", "Docker"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/leaked-secrets-on-your-laptop.jpg"
+  eyebrow="Guide"
+  title="Votre portable n’oublie rien : retrouver les secrets dans les captures d’écran, les .env et les vieilles notes"
+  description="Une clé d’API dans une capture d’écran, un fichier .env dans un projet perso abandonné, une note pleine de mots de passe. Comment retrouver tous les secrets exposés sur votre propre portable, en lecture seule, sans que rien ne quitte la machine."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Votre portable n’oublie rien : retrouver les secrets dans les captures d’écran, les .env et les vieilles notes"
+  description="Une clé d’API dans une capture d’écran, un fichier .env dans un projet perso abandonné, une note pleine de mots de passe. Le guide pas à pas pour retrouver tous les secrets exposés sur votre propre portable avec une seule commande Docker, en lecture seule, sans que rien ne quitte la machine."
+  path="/fr/blog/articles/leaked-secrets-on-your-laptop"
+  datePublished="2026-10-10T00:00:00.000Z"
+  dateModified="2026-10-10T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  about={[
+    "Détection de secrets",
+    "Identifiants exposés",
+    "Exposition de clés d’API",
+    "Scan de fichiers locaux",
+    "Gestion de dossiers d’enquête",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data classification software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Votre portable n’oublie rien : retrouver les secrets dans les captures d’écran, les .env et les vieilles notes"
+  path="/fr/blog/articles/leaked-secrets-on-your-laptop/"
+  tags={["secrets", "sécurité", "guide-pratique", "enquêtes", "docker"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+Il y a quelque temps, vous avez fait une capture d’écran. Une clé d’API s’y affichait, au seul moment où la console cloud accepte de vous la montrer. C’est d’ailleurs pour cela que vous avez fait la capture.
+
+Il y a un fichier `.env` dans un projet perso que vous avez laissé tomber. Et quelque part, une note pleine de mots de passe que vous comptiez ranger dans un gestionnaire.
+
+Vous avez tout oublié. Votre portable, non.
+
+![Le bureau d’un portable : une fenêtre du Finder avec un fichier .env dans un projet perso abandonné, une note ouverte pleine de mots de passe et un fichier de capture d’écran sur le bureau](/blog/assets/images/leaked-secrets-laptop-forgotten-env-file-and-password-note.webp)
+
+Voici comment retrouver tout cela sur votre propre machine avec Classifyre : une commande Docker, vos fichiers montés en lecture seule, rien d’envoyé nulle part. Comptez une quinzaine de minutes d’attention. Les scans font le reste tout seuls.
+
+<Alert>
+  <AlertTitle>À propos des captures d’écran</AlertTitle>
+  <AlertDescription>
+    Le portable de ces images est mis en scène. Chaque clé est un exemple tiré de la documentation d’un éditeur ou un texte manifestement fictif, et la personne à qui il appartient n’existe pas. Les écrans du produit, eux, sont les vrais.
+  </AlertDescription>
+</Alert>
+
+## Ce que vous obtenez à la fin
+
+- **Tous les secrets que les détecteurs savent voir**, dans chaque dossier que vous leur indiquez : clés cloud, tokens, clés privées, mots de passe dans des fichiers de configuration et des notes, y compris le texte qui n’existe qu’à l’intérieur d’une image.
+- **Une question permanente**, à laquelle chaque scan apporte une nouvelle réponse : *où des secrets traînent-ils sur mon portable ?*
+- **Un tableau de dossier qui se remplit tout seul**, et qui se vide de même à mesure que vous faites le ménage.
+
+---
+
+## 1. Une commande, et une ligne de plus
+
+Le démarrage rapide de [classifyre.com](https://www.classifyre.com/fr) tient en un seul `docker run`. Avant de le coller, ajoutez une ligne : votre dossier personnel, monté dans le conteneur **en lecture seule**.
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 \
+  -p 5433:5433 \
+  --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+![Un terminal avec la commande docker run de Classifyre, le montage du dossier personnel surligné comme étant en lecture seule, et un schéma montrant que Classifyre lit ce dossier sans pouvoir y écrire et que tout reste sur la machine](/blog/assets/images/classifyre-docker-run-home-folder-read-only-mount.webp)
+
+Deux choses à savoir sur cette ligne.
+
+**`:ro`, c’est le système de fichiers qui le garantit, pas nous.** Classifyre ne fait que lire dans un dossier source. Avec un montage en lecture seule, même un bug ne pourrait ni modifier, ni déplacer, ni supprimer un de vos fichiers : le conteneur n’a aucun moyen d’y écrire.
+
+**Rien ne quitte le portable.** L’image contient l’application, sa base de données et son moteur de scan. Elle ouvre deux ports sur votre propre machine : `3000` pour l’application, et `5433` pour les connexions SQL, qu’un outil BI comme Power BI ou Excel peut utiliser et qui ne répondent qu’à une connexion que vous créez vous-même dans l’application. Aucun compte à ouvrir, aucune inscription, et ce que les scans trouvent est stocké dans un volume Docker, à côté de vos autres conteneurs.
+
+Il faut Docker et environ 4 Go de mémoire. Sous macOS, le système peut demander si Docker a le droit de lire vos dossiers Bureau, Documents et Téléchargements : acceptez pour ceux que vous voulez scanner. Si monter tout le dossier personnel vous met mal à l’aise, ne montez que ce que vous voulez faire examiner, par exemple `-v "$HOME/Desktop:/my-laptop/Desktop:ro"`. Le reste se trouve dans le [guide Docker](https://docs.classifyre.com/deployment/docker/).
+
+## 2. Un espace de travail, avec le Bureau comme première source
+
+Ouvrez `http://localhost:3000` et créez un espace de travail. Il correspond à une enquête, avec ses propres sources, détections et dossiers ; donnez-lui un nom qui dit ce qu’il est.
+
+Indiquez-lui ensuite où regarder. Dans **Sources**, choisissez **Ajouter une source** (*Add Source*), puis **Dossier monté** (*Mounted Folder*). Tôt ou tard, presque tout finit sur le Bureau : commencez par là.
+
+![Le formulaire Classifyre d’une nouvelle source de type dossier monté, nommée Desktop, pendant la saisie du chemin /my-laptop/Desktop dans le champ Path](/blog/assets/images/classifyre-mounted-folder-source-path.webp)
+
+Le chemin est le seul point où l’on se trompe. C’est celui que **voit le scan**, à l’intérieur du conteneur, pas celui qu’affiche le Finder. Vous avez monté votre dossier personnel sur `/my-laptop` : votre Bureau est donc `/my-laptop/Desktop`.
+
+### Choisissez l’échantillonnage Tout et gardez la planification nocturne
+
+Par défaut, une nouvelle source utilise l’échantillonnage **Récents** (*Latest*) et une **planification nocturne à heure aléatoire** (entre 00:00 et 01:59). Pour un dossier de portable que vous voulez vérifier de bout en bout, passez l’[échantillonnage](https://docs.classifyre.com/sources/sampling/) sur **Tout** (*All*) : chaque fichier du dossier est scanné dès le premier passage. Les fichiers inchangés sont ensuite mis en cache, et les scans suivants ne relisent que ce qui a changé ou a été ajouté.
+
+Laissez la planification activée (ou choisissez un rythme cron qui correspond aux heures où votre portable est allumé) : les nouvelles captures d’écran et notes seront prises en compte automatiquement.
+
+### Activez deux détecteurs prêts à l’emploi
+
+Vous n’avez aucune règle à écrire. Les [détecteurs prêts à l’emploi](https://docs.classifyre.com/detectors/pre-built/) sont fournis avec l’image. Ici, deux suffisent :
+
+- **Secrets**, avec tous ses motifs activés : AWS, GitHub, Stripe, Slack, OpenAI, clés privées, JSON Web Tokens, URL avec identifiants, chaînes à forte entropie, mots-clés de mot de passe, et une vingtaine d’autres.
+- **YARA**, pour les fichiers qui ressemblent à des logiciels malveillants. Sans rapport avec les secrets, mais peu coûteux, et le dossier Téléchargements d’un portable est exactement l’endroit où l’on en veut.
+
+![Le détecteur Secrets activé dans une source Classifyre, avec le préréglage Enterprise Full Sweep et tous les motifs activés, comme aws, github, private key, slack et stripe](/blog/assets/images/classifyre-secrets-detector-enabled-patterns.webp)
+
+Cliquez sur **Enregistrer et scanner** (*Save & Scan*). Puis allez prendre un café : il n’y a rien à faire avant les résultats des premiers scans.
+
+## 3. La première détection n’est pas dans du code
+
+À votre retour, la source Desktop a déjà été scannée plusieurs fois et la page **Détections** (*Findings*) a des choses à vous dire. Les détections sont classées : la plus importante est en haut.
+
+![Le tableau des détections de Classifyre avec douze secrets trouvés sur le Bureau, classés par importance, en commençant par une clé d’accès AWS trouvée dans une capture d’écran](/blog/assets/images/classifyre-findings-leaked-secrets-on-desktop.webp)
+
+Ici, c’est une **clé d’accès AWS**. Pas dans un dépôt de code, pas dans un fichier de configuration. Dans une capture d’écran.
+
+![La page de détail d’une détection dans Classifyre pour une clé d’accès AWS : la capture d’écran où elle a été trouvée, la clé repérée et les métadonnées indiquant que l’objet est une image dont le texte a été lu par OCR](/blog/assets/images/classifyre-aws-access-key-found-in-screenshot.webp)
+
+Classifyre [lit le texte contenu dans les images](https://docs.classifyre.com/sources/content-extraction/) avant de lancer les détecteurs. Pour un explorateur de fichiers, la capture d’une console cloud s’appelle `Screenshot 2024-03-14 at 09.41.12.png`. Pour le détecteur Secrets, ce sont deux lignes de texte, dont une est un identifiant d’accès.
+
+Cette détection change la question. Si une clé dort dans une image sur le Bureau, le plus intéressant n’est plus cette clé.
+
+C’est : **où y en a-t-il d’autres ?**
+
+## 4. Faites de la question une veille
+
+Dans Classifyre, une question permanente s’appelle une [veille](https://docs.classifyre.com/investigations/inquiry/) (*watch*) : une requête enregistrée sur vos détections, qui continue de trouver des correspondances à chaque nouveau scan.
+
+Dans **Enquêtes** (*Investigations*), créez une **Nouvelle veille** (*New watch*). Donnez-lui la question pour nom, *Où des secrets traînent-ils sur mon portable ?*, et choisissez le détecteur **Secrets**. Laissez les sources sur *Toutes les sources* : c’est tout l’intérêt.
+
+![L’aperçu d’une nouvelle veille Classifyre avec les douze détections qui correspondent en ce moment, chacune avec son type, sa priorité, la valeur trouvée et le fichier, toutes issues du Bureau](/blog/assets/images/classifyre-inquiry-watch-preview-leaked-secrets.webp)
+
+L’aperçu répond avant même l’enregistrement. Sur notre portable mis en scène : douze secrets exposés, rien que sur le Bureau.
+
+Enregistrez. Désormais, la veille répond à nouveau après chaque scan, de chaque source, y compris celles que vous n’avez pas encore ajoutées.
+
+## 5. Ouvrez un dossier qui se tient à jour tout seul
+
+Une veille a besoin d’un endroit où déposer ses réponses. Ouvrez un [dossier](https://docs.classifyre.com/investigations/cases/), liez-lui la veille comme veille principale et activez **Alimenter ce dossier en continu** (*Keep this case topped up*) : les scans suivants y ajoutent d’eux-mêmes les nouvelles réponses de la veille.
+
+Descendez ensuite jusqu’à **Nettoyage automatique** (*Automatic clean-up*) et activez deux règles :
+
+- **Retirer les détections qui disparaissent.** Une détection qu’un scan ne retrouve plus, ou dont le fichier a été supprimé, quitte le dossier.
+- **Retirer les détections résolues.** Une détection marquée comme résolue quitte le dossier.
+
+![La section Automatic clean-up d’un nouveau dossier Classifyre, avec les règles Remove findings that disappear et Remove resolved findings activées](/blog/assets/images/classifyre-case-automatic-clean-up.webp)
+
+Les deux sont désactivées par défaut, et c’est voulu : un dossier qui perd ses propres preuves a de quoi surprendre, sauf si vous l’avez demandé. Ici, vous le demandez. Le dossier est une liste de choses à faire, et une telle liste doit raccourcir quand le travail est fait. Tout ce qui en sort est inscrit dans la chronologie du dossier : quelle détection, et pourquoi.
+
+## 6. Écrivez l’hypothèse
+
+Chaque dossier s’ouvre sur son tableau : les fichiers y sont des cercles, et les détections qu’ils contiennent, des cercles plus petits, à la couleur de leur priorité.
+
+Ajoutez une hypothèse et écrivez ce que vous soupçonnez vraiment : *Des secrets traînent aussi ailleurs que sur le Bureau.* Puis, dans le panneau **Veilles** (*Watches*), ajoutez une [règle d’hypothèse](https://docs.classifyre.com/investigations/cases/hypothesis-rules/) : tout ce que trouve cette veille est rattaché à l’hypothèse, comme preuve qui la **soutient**.
+
+![Un tableau de dossier Classifyre avec l’hypothèse « Secrets are leaked beyond the Desktop » reliée par des lignes vertes à douze détections dans onze fichiers, et le panneau Watches avec la règle qui rattache toutes les réponses de la veille à l’hypothèse](/blog/assets/images/classifyre-case-board-hypothesis-supporting-evidence.webp)
+
+Personne n’a rien à faire glisser. Chaque réponse apportée par la veille est rattachée à l’hypothèse dès son arrivée et se place à côté d’elle sur le tableau.
+
+Pour mettre l’hypothèse à l’épreuve, donnez-lui l’occasion d’être fausse. Ajoutez trois autres sources de type dossier monté, `/my-laptop/Documents`, `/my-laptop/Downloads` et le dossier où vivent vos projets, avec les deux mêmes détecteurs. Laissez ensuite le portable allumé et allez dormir.
+
+## 7. Le lendemain matin
+
+Personne n’a touché au tableau, et il a grandi. Sur le portable mis en scène : 38 fichiers, 47 détections, toutes déjà rattachées à l’hypothèse.
+
+![Un tableau de dossier Classifyre le lendemain matin, avec 38 fichiers et 47 détections en quatre groupes nommés Desktop, Documents, Downloads et Projects, tous reliés à une seule hypothèse](/blog/assets/images/classifyre-case-board-next-morning-47-findings.webp)
+
+Les noms de dossiers sur l’image ont été ajoutés pour l’article ; le tableau place les nouvelles preuves à droite de l’hypothèse, dans leur ordre d’arrivée. Ce qu’il a trouvé, tout portable de travail en contient :
+
+| Où | Quoi |
+| --- | --- |
+| Un vieux projet d’infrastructure | Deux clés d’accès AWS dans un fichier `credentials` |
+| Le `.env` d’un projet perso abandonné | Un mot de passe de base de données, une clé Stripe, un token OpenAI |
+| Une note dans Documents | Les identifiants du portail du dentiste, le code de l’antivol du vélo |
+| Téléchargements | Une clé de compte de service, un `credentials.csv` exporté un jour et jamais supprimé |
+
+![Gros plan sur le tableau du dossier Classifyre : le fichier budget-bot/.env et ses trois détections, un mot-clé de secret pour un mot de passe de base de données, une clé d’accès Stripe et un token OpenAI](/blog/assets/images/classifyre-case-board-env-file-findings.webp)
+
+L’hypothèse tient. Et surtout, vous savez maintenant exactement où tout se trouve : quel fichier, quelle ligne, quel type de secret, et à quel point c’est grave.
+
+## 8. Faites le ménage, et regardez le tableau se vider
+
+La suite vous appartient, et aucun outil ne devrait s’en charger à votre place.
+
+1. **Renouvelez les clés.** Une clé restée deux ans dans un fichier est compromise, faute de pouvoir prouver le contraire. Créez-en une nouvelle, supprimez l’ancienne.
+2. **Supprimez les fichiers** dont vous n’avez plus besoin : la capture d’écran, le CSV exporté, le `.env` du projet auquel vous ne reviendrez jamais.
+3. **Rangez les mots de passe** là où ils doivent être. Dans un gestionnaire de mots de passe, pas dans un fichier texte.
+
+Ensuite, ne faites rien. Le scan suivant constate que les fichiers ont disparu, les détections passent à l’état résolu, et le dossier, à qui vous avez dit de lâcher ce qui est résolu, les laisse partir.
+
+La veille, elle, reste active. Des semaines plus tard, quand un nouveau fichier d’identifiants atterrit dans Téléchargements, elle n’attend pas que vous vous souveniez de tout cela :
+
+![Un tableau de dossier Classifyre après le ménage : une hypothèse et un seul nouveau fichier, aws-cli-setup.txt, avec une nouvelle détection de clé d’accès AWS que la veille a ajoutée d’elle-même](/blog/assets/images/classifyre-watch-catches-new-secret-after-clean-up.webp)
+
+## Ce que cela ne fait pas
+
+Un guide comme celui-ci n’est utile que s’il dit franchement où il s’arrête.
+
+- **Classifyre ne renouvelle pas les clés et ne supprime pas les fichiers.** Lecture seule veut dire lecture seule. Trouver est le travail de l’outil ; décider est le vôtre.
+- **Il trouve ce que ses motifs savent voir.** Une clé cloud a une forme reconnaissable. Un code à quatre chiffres seul sur sa ligne, non ; il est repéré quand la ligne dit ce que c’est (`password:`, `secret=`), ou quand vous ajoutez un [détecteur personnalisé](https://docs.classifyre.com/detectors/custom-detectors/) pour vos propres formats.
+- **Une détection n’est pas un verdict.** Une chaîne à forte entropie n’est parfois qu’une somme de contrôle. C’est à cela que sert la vérification sur le tableau.
+- **Il scanne quand le portable est allumé.** Un portable en veille met Docker en pause, et les scans avec.
+
+## Commencez par votre Bureau
+
+Une commande, sur votre propre machine :
+
+```bash
+docker run -d --name classifyre \
+  -p 3000:3000 -p 5433:5433 --shm-size=1g \
+  -v classifyre-pgdata:/var/lib/postgresql/data \
+  -v classifyre-data:/var/lib/classifyre \
+  -v classifyre-uv-cache:/cache/uv \
+  -v "$HOME:/my-laptop:ro" \
+  classifyre/all-in-one:latest
+```
+
+Et quand un seul portable ne suffit plus, qu’il s’agisse du disque partagé d’une équipe, d’un serveur de fichiers ou des buckets que personne n’a regardés depuis la migration, le même Classifyre tourne sur un cluster, avec les mêmes sources, détecteurs, veilles et dossiers.
+
+<Button asChild size="lg">
+  <a href="/fr/get/">Installer Classifyre</a>
+</Button>
+
+<RelatedCasePosts
+  section="articles"
+  currentPath="/fr/blog/articles/leaked-secrets-on-your-laptop"
+  heading="Autres articles du blog"
+  locale="fr"
+/>

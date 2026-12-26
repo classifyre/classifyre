@@ -1,5 +1,10 @@
 import { localized } from "./localized";
 import de from "./texts/de/covers.json";
+import es from "./texts/es/covers.json";
+import it from "./texts/it/covers.json";
+import fr from "./texts/fr/covers.json";
+import sv from "./texts/sv/covers.json";
+import pl from "./texts/pl/covers.json";
 
 /** The words on the covers of the showcase posts (`scripts/covers`). */
 export const en = {
@@ -156,4 +161,4 @@ export const en = {
   },
 };
 
-export const getCovers = localized(en, { de });
+export const getCovers = localized(en, { de, es, it, fr, sv, pl });

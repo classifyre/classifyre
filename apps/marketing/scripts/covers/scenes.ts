@@ -406,7 +406,7 @@ const group3: Cover = {
 const share: Cover = {
   slug: "zero-copy-data-sharing",
   tone: "ink",
-  size: 13.4,
+  size: { en: 13.4, de: 13.4 },
   seconds: 5,
   still: 0.55,
   build(hall, { locale }) {
@@ -584,7 +584,7 @@ const ai: Cover = {
 const mcp: Cover = {
   slug: "mcp-for-every-team",
   tone: "paper",
-  size: 12.6,
+  size: { en: 12.6, de: 12.6 },
   seconds: 5,
   still: 0.62,
   logos: ["claude", "openai", "copilot"],
@@ -674,7 +674,7 @@ const mcp: Cover = {
 const leak: Cover = {
   slug: "sensitive-data-leak-triage",
   tone: "paper",
-  size: 13.6,
+  size: { en: 13.6, de: 13.6 },
   seconds: 5,
   still: 0.66,
   build(hall, { locale }) {
@@ -952,7 +952,7 @@ const supplier: Cover = {
 const lakehouse: Cover = {
   slug: "open-lakehouse-multi-source",
   tone: "accent",
-  size: 12,
+  size: { en: 12, de: 12 },
   seconds: 8,
   still: 0,
   logos: [

@@ -1,0 +1,246 @@
+---
+slug: /delta-sharing-opensharing-source-code-audit
+title: "Delta Sharing et OpenSharing 0.1.1 (déc. 2026) : audit du code source et choix d’architecture"
+description: "Nous avons lu delta-io/delta-sharing (e65eb45) et OpenSharing 0.1.1 (f8287e3) ligne par ligne : authentification obsolète, Delta seulement, URL Azure/GCS valables pour tout un préfixe, lacunes du client Python, et quand un partage en SQL gouverné convient mieux."
+date: 2026-12-07T00:00:00.000Z
+tags:
+  - delta-sharing
+  - opensharing
+  - zero-copie
+  - gouvernance-des-donnees
+  - open-source
+image: /blog/assets/images/delta-sharing-opensharing-source-code-audit.webp
+keywords:
+  - alternative à Delta Sharing
+  - audit OpenSharing 0.1.1
+  - Delta Sharing auto-hébergé
+  - Delta Sharing sans Databricks
+  - Delta Sharing sécurité au niveau des lignes
+  - Delta Sharing masquage de colonnes
+  - serveur OpenSharing Delta uniquement
+  - partage de données sans copie gouverné
+  - Classifyre ou Delta Sharing
+  - modèle de sécurité Delta Sharing
+authors:
+  - classifyre
+social:
+  description: "Audit du code de delta-io/delta-sharing (e65eb45) et d’OpenSharing Server 0.1.1 (f8287e3) au commit près : ce qui est prêt pour la production, ce qui manque, et la place d’un partage sans copie en SQL gouverné."
+  twitterTitle: "Delta Sharing et OpenSharing 0.1.1 : audit du code source (déc. 2026)"
+  twitterDescription: "Nous avons lu delta-io/delta-sharing et OpenSharing 0.1.1 ligne par ligne : authentification obsolète, Delta seulement, pas de TLS, portée des URL Azure/GCS, distribution de fichiers ou SQL gouverné."
+  tags: ["Delta Sharing", "OpenSharing", "zéro copie", "gouvernance des données", "open source"]
+---
+
+<ArticleHero
+  image="/blog/assets/images/delta-sharing-opensharing-source-code-audit.webp"
+  eyebrow="Guide"
+  title="Delta Sharing et OpenSharing 0.1.1 (déc. 2026) : audit du code source et choix d’architecture"
+  description="Delta Sharing est un protocole élégant pour partager des fichiers Spark sans copie, mais l’héberger hors de Databricks est une autre histoire. Nous avons lu delta-io/delta-sharing (e65eb45) et OpenSharing Server 0.1.1 (f8287e3) ligne par ligne, pour distinguer ce qui fonctionne aujourd’hui de ce qui exige encore l’offre commerciale Unity Catalog, ou une passerelle SQL gouvernée."
+/>
+
+{/* truncate */}
+
+
+<ArticleJsonLd
+  headline="Delta Sharing et OpenSharing 0.1.1 (déc. 2026) : audit du code source et choix d’architecture"
+  description="Audit statique du code de delta-io/delta-sharing (e65eb45, v1.5.0) et d’OpenSharing-IO/OpenSharing (f8287e3, Server 0.1.1) au commit près : abandon de l’ancien serveur, lacunes du protocole OpenSharing, signature des URL Azure/GCS, défauts du connecteur Python, et le choix d’architecture entre distribution de fichiers et partage en SQL gouverné."
+  path="/fr/blog/articles/delta-sharing-opensharing-source-code-audit"
+  datePublished="2026-12-07T00:00:00.000Z"
+  dateModified="2026-12-07T00:00:00.000Z"
+  authorName="Classifyre Team"
+  articleSection="Guides"
+  image="/blog/assets/images/delta-sharing-opensharing-source-code-audit.webp"
+  about={[
+    "Architecture du protocole Delta Sharing",
+    "Audit du code source d’OpenSharing Server 0.1.1",
+    "Gouvernance du partage de données sans copie",
+    "Sécurité au niveau des lignes et masquage de colonnes",
+    "Partage de données open source auto-hébergé",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Delta Sharing",
+      url: "https://github.com/delta-io/delta-sharing",
+      applicationCategory: "Data sharing protocol",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OpenSharing",
+      url: "https://github.com/OpenSharing-IO/OpenSharing",
+      applicationCategory: "Data sharing server",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/fr",
+      applicationCategory: "Data governance software",
+    },
+  ]}
+/>
+
+<ArticleSideRail
+  title="Delta Sharing et OpenSharing 0.1.1 (déc. 2026) : audit du code source et choix d’architecture"
+  path="/fr/blog/articles/delta-sharing-opensharing-source-code-audit/"
+  tags={["delta-sharing", "opensharing", "zero-copie", "gouvernance-des-donnees", "open-source"]}
+  backHref="/fr/blog/articles"
+  backLabel="Tous les articles"
+  locale="fr"
+/>
+
+Les équipes qui évaluent **Delta Sharing** hors de Databricks ont toutes la même surprise dès le deuxième jour : le protocole est sous Apache-2.0, mais les serveurs open source à héberger soi-même traînent des dépendances de 2016 avec une authentification facultative, ou ne livrent qu’un catalogue de démo en YAML pour des tables Delta, sans TLS. Quant au protocole, il ne connaît ni filtres de lignes ni masquage de colonnes : Databricks refuse de partager directement des tables qui en ont.
+
+Nous avons cloné [delta-io/delta-sharing](https://github.com/delta-io/delta-sharing) au commit `e65eb45` (branche de publication v1.5.0, novembre 2026) et son successeur open source [OpenSharing-IO/OpenSharing](https://github.com/OpenSharing-IO/OpenSharing) au commit `f8287e3` (Server `0.1.1`, publié le 16 novembre 2026), puis examiné ligne par ligne le code des serveurs, la signature des URL, les connecteurs de catalogue et le client Python. Voici ce que le code fait vraiment aujourd’hui, là où Delta Sharing excelle, une liste de cinq vérifications avant d’héberger OpenSharing, et les cas où une passerelle SQL placée sur le chemin des données résout l’autre moitié du partage sans copie.
+
+<Alert>
+  <AlertTitle>Méthode et périmètre (7 décembre 2026)</AlertTitle>
+  <AlertDescription>
+    Tous les constats sur Delta Sharing et OpenSharing viennent d’une analyse statique, en lecture seule, des commits <code>e65eb45</code> et <code>f8287e3</code>, ainsi que de la documentation officielle de Databricks et de la Linux Foundation. Aucun des deux serveurs de partage n’a été exécuté ni mesuré pour cet audit. <strong>Mise à jour du 8 décembre 2026 :</strong> nous avons depuis fait tourner OpenSharing à côté de Classifyre sur les mêmes tables Delta, et les constats de l’analyse statique se sont confirmés : HTTP simple sans TLS, Delta uniquement, pas de journal des lectures, et des liens de fichiers signés qui fonctionnent encore après une révocation. Voir le <a href="/fr/alternative-delta-sharing/">comparatif testé</a>. OpenSharing a publié deux versions en dix jours en novembre 2026 : regardez ses derniers tags avant de l’adopter. Les informations sur Classifyre correspondent à la version <code>v0.9.21</code>.
+  </AlertDescription>
+</Alert>
+
+## D’abord, ce que Delta Sharing fait très bien
+
+Delta Sharing est un protocole REST propre, aux contraintes bien pensées. Le serveur ne se trouve jamais sur le chemin des données : le destinataire envoie un token (bearer) issu d’un fichier `profile.json`, ou un token OIDC de Databricks ; le serveur rejoue le journal Delta pour un snapshot, écarte des partitions quand il le peut, sans garantie, et renvoie des **URL HTTPS présignées** (valables 1 heure en général) ou des **identifiants de stockage temporaires** (mode `dir`), qui pointent directement vers les fichiers Parquet sur S3, ADLS, GCS ou Cloudflare R2.
+
+Cette seule décision apporte de vrais avantages :
+
+- **Le débit du stockage objet.** Un petit serveur de métadonnées suffit à coordonner des lectures de plusieurs téraoctets, car les octets vont directement du stockage objet au destinataire.
+- **Un calcul payé par le destinataire.** Lecture des fichiers, filtres et jointures s’exécutent sur son cluster Spark ou sa machine Python.
+- **Des snapshots cohérents et des flux incrémentaux.** Le destinataire peut interroger `versionAsOf` / `timestampAsOf`, lire les incréments du Change Data Feed (CDF) ou interroger la table à intervalles réguliers avec Spark Structured Streaming (10 s au minimum, 30 s par défaut).
+- **Un écosystème commercial mûr dans Databricks.** Databricks annonce plus de 28 000 destinataires dans Unity Catalog, avec un partage bidirectionnel avec SAP Business Data Cloud (BDC Connect) et un accès depuis Snowflake via Iceberg REST.
+
+Quand un cluster Spark externe a besoin de gigaoctets ou de téraoctets de données Delta brutes et veut payer son propre calcul, la distribution de fichiers est difficile à battre. Les ennuis commencent quand une équipe veut l’héberger sans Databricks, ou s’en servir pour la BI gouvernée, Excel et l’analytique entre services.
+
+## Un seul choix d’architecture explique toutes les limites de gouvernance
+
+Comme un serveur Delta Sharing n’examine jamais les lignes, il ne peut ni les transformer ni les filtrer au passage. Toutes les lacunes de gouvernance découlent directement de cette position hors du chemin des données :
+
+![Schéma d’architecture en deux colonnes : la distribution de fichiers hors du chemin des données dans Delta Sharing et OpenSharing, face aux jeux de données partagés en SQL gouverné, sur le chemin des données, dans Classifyre.](/blog/assets/images/delta-sharing-two-architectures.png)
+
+1. **Ni sécurité au niveau des lignes ni masquage de colonnes dans le protocole.** Un token (bearer) donne droit à tout le contenu du partage. Dans l’offre commerciale de Databricks, les tables avec filtres de lignes ou masques de colonnes ne peuvent pas être partagées directement (elles sont ignorées sans avertissement quand on partage un schéma), et les tables protégées par ABAC, si un propriétaire privilégié les partage, sont entièrement accessibles au destinataire. Le contournement documenté passe par des vues dynamiques avec `CURRENT_RECIPIENT()`, que Databricks matérialise, pour les destinataires hors Databricks, sur du **calcul serverless payé par le fournisseur** (recommandé en dessous de 10 Go ; suivi dans `system.sharing.materialization_history`).
+2. **Filtres et limites sont des indications, pas des garanties.** Le serveur écarte des fichiers entiers grâce aux partitions ou aux statistiques min/max quand c’est possible, puis remet des fichiers Parquet complets. Avec une table mal partitionnée, une petite requête d’analyse devient un gros téléchargement, avec un trafic sortant entre régions ou entre clouds facturé au fournisseur.
+3. **Des journaux d’audit incomplets.** Le serveur de partage note quelles URL de fichiers il a signées (`deltaSharingQueriedTable` dans Databricks), pas quels fichiers le destinataire a réellement téléchargés depuis S3, ADLS ou GCS. Pour prouver ce qui a été lu, il faut croiser les journaux du serveur avec les journaux d’accès du stockage objet.
+4. **Des limites strictes sur les tables et la BI.** Databricks impose un plafond de **400 000 fichiers actifs** et de **100 000 actions `remove`** par table partagée (`RESOURCE_LIMIT_EXCEEDED`). Côté BI, Power BI ne fonctionne qu’en mode Import (1 000 000 de lignes par défaut), et le connecteur Delta Sharing de Tableau est en fin de vie sur Tableau Exchange (sans prise en charge des deletion vectors ni du column mapping).
+5. **Pas de connecteur natif dans les catalogues de métadonnées.** Ni DataHub ni OpenMetadata ne livrent de source d’ingestion Delta Sharing autonome : tous deux reconnaissent seulement un type de table `DELTASHARING` quand ils ingèrent Databricks Unity Catalog ou Microsoft Fabric.
+
+## Ce que nous avons trouvé dans le code des serveurs open source
+
+Qui cherche *« Delta Sharing auto-hébergé »* ou *« Delta Sharing sans Databricks »* tombe aujourd’hui sur deux dépôts distincts. L’analyse statique du code montre pourquoi aucun des deux n’est encore un serveur de gouvernance clé en main.
+
+![Tableau d’audit comparant l’ancien delta-sharing-server (obsolète, sans authentification par défaut, Jackson 2.6.7), OpenSharing Server 0.1.1 (Delta seulement, YAML de démo, sans TLS, URL Azure/GCS valables pour tout un préfixe) et Classifyre v0.9.21 (100 % Apache-2.0, TLS 1.3, 5 modes de masquage, jointures sur 8 sources).](/blog/assets/images/delta-sharing-oss-audit-matrix.png)
+
+### 1. L’ancien `delta-sharing-server` (`delta-io/delta-sharing@e65eb45`) : obsolète, à ne pas déployer
+
+Le serveur de référence d’origine, en Scala/Armeria, dans `delta-io/delta-sharing`, est officiellement obsolète (dernière série : `1.5.x`), et son code explique pourquoi :
+
+- **Pas d’authentification par défaut.** `DeltaSharingService.scala:855-866` vérifie un unique token (bearer) statique et facultatif, commun à tous les appelants. Si `authorization.bearerToken` n’est pas défini, le serveur accepte toutes les requêtes sans authentification. Il n’y a ni destinataires, ni ACL par partage, ni rotation des tokens, ni HMAC sur les tokens de pagination et de rafraîchissement (protobuf en base64).
+- **Des dépendances de 2010 à 2021.** `build.sbt:187-300` fixe `jackson-core` / `databind` / `yaml` en **2.6.7** (une série de 2016, avec de nombreuses CVE de désérialisation publiées), `slf4j` en **1.6.1** (2010), `spark-sql` en **2.4.7** (qui entraîne log4j 1.x) et `armeria-scalapb` en **1.6.0** (2021).
+- **La requête asynchrone est un bouchon de test.** Elle réussit au bout de cinq interrogations et garde son état dans une map en mémoire sans limite de taille.
+
+### 2. OpenSharing Server `0.1.1` (`OpenSharing-IO/OpenSharing@f8287e3`) : une base saine, un périmètre encore étroit
+
+OpenSharing Server (Java 17, Maven, Armeria 1.41.1, Jackson 2.19.1, Delta Kernel 4.4.1, AWS SDK v2) remplace l’ancien serveur par un vrai modèle de destinataires : liens d’activation, tokens `SecureRandom` d’au moins 32 octets stockés sous forme de **hachages SHA-256**, expiration, rotation et délai de grâce. Les quatre mainteneurs déclarés sont tous ingénieurs chez Databricks.
+
+Mais à la lecture des enums Java et des classes de signature, l’écart entre le README du projet et le code de la `0.1.1` apparaît clairement :
+
+- **Des tables Delta, rien d’autre.** `DataSourceFormat.java` ne définit que `DELTA` (pas de service Iceberg REST, pas de Parquet simple). `AssetType.java` ne définit que `TABLE` et `SCHEMA` : pas encore de volumes, de modèles de ML ni de skills d’agents, malgré une feuille de route OpenSharing plus large.
+- **Ni pagination, ni requêtes asynchrones, ni OIDC, ni TLS.** `QueryTableRequest` n’a pas de pagination `maxFiles` / `pageToken` ; `AuthenticationType` se limite à `TOKEN` ; le serveur écoute en `.http(port)` simple, sans TLS ; et le dépôt ne contient pas de Dockerfile.
+- **Un catalogue de démo en YAML et le piège du mode `ENV`.** Seul un catalogue YAML local est livré (avec H2 en mémoire par défaut ; des migrations PostgreSQL et MySQL existent). Dans `LocalCatalogConnector.java:278-291`, le mode d’identifiants `ENV` renvoie aux destinataires les `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY` du serveur lui-même, en guise d’identifiants « temporaires » : des clés de longue durée, sauf si un token de session est configuré. En production, il faut écrire son propre `CatalogConnector`.
+- **Des URL valables pour tout un préfixe sur Azure et GCS.** S3 et R2 utilisent de vraies URL présignées par objet, via `S3Presigner`. Sur Azure (`AzureSasUrlSigner.java`), la SAS du catalogue, valable pour un répertoire, est ajoutée à chaque URL de fichier ; sur GCS (`GcsUrlSigner.java`), chaque URL contient `?access_token=<OAuth token>`. Une seule URL de fichier qui fuite expose donc tout le préfixe de la table sur Azure, ou toute la portée du token OAuth sur GCS, jusqu’à l’expiration.
+
+### 3. Connecteur Python (`delta-sharing` 1.5.0) : deux réglages par défaut à vérifier avant la production
+
+Le client Python (`delta-io/delta-sharing/python/delta_sharing`) est activement maintenu et prend en charge les deletion vectors et le column mapping de Delta via `delta-kernel-rust-sharing-wrapper`. La lecture du code a fait ressortir quatre points d’attention pour l’exploitation :
+
+- **Pas de délai d’expiration HTTP.** `rest_client.py:620-650` appelle `requests` sans argument `timeout=` : un proxy ou un endpoint figé peut bloquer un job indéfiniment.
+- **Vérification TLS désactivée sur `localhost`.** `rest_client.py:196-197` coupe le contrôle des certificats quand l’hôte est `localhost`, ce qui affaiblit la sécurité sans prévenir derrière un tunnel SSH ou un proxy local qui relaie vers un serveur distant.
+- **Tout est chargé en mémoire.** `load_as_pandas` matérialise la table entière en mémoire (environ 2× au pic de RAM) et, contrairement à Spark, Python ne renouvelle pas les URL présignées qui expirent en cours de lecture.
+- **Des wheels limités sous Linux.** Le wrapper Rust du kernel ne fournit de wheels Linux que pour `x86_64` avec `glibc >= 2.31` (ni `musl` pour Alpine, ni wheels Linux ARM64).
+
+## Quand une passerelle SQL sur le chemin des données résout l’autre moitié
+
+Si votre problème est le **partage gouverné pour l’analytique, la BI, Excel ou les agents IA**, entre systèmes hétérogènes, et non un ETL Spark de plusieurs téraoctets, un moteur de requêtes léger placé sur le chemin des données inverse les compromis à votre avantage.
+
+Dans [Classifyre](/fr/alternative-delta-sharing/), chaque requête s’exécute dans un worker DuckDB éphémère, sur votre propre infrastructure, et lit les tables là où elles se trouvent, sans copie préalable. Une requête en direct, ou un **jeu de données partagé** enregistré (Shared Dataset, désormais remplacé par les [produits de données](/fr/data-products/) ; voir leur [documentation](https://docs.classifyre.com/data-products/)), peut joindre jusqu’à huit sources (Delta, Iceberg, Parquet, tables Delta de Databricks Unity Catalog, PostgreSQL, MySQL, SQL Server, Salesforce, HubSpot, Dynamics 365, Attio, ODBC ou connecteurs Python personnalisés) :
+
+```sql
+-- Enregistré sous shared.finance.eu_customer_orders (SQL en direct, aucune copie de table)
+-- Le masque hérité sur l'e-mail (hachage déterministe) et le filtre de lignes (region = 'EU')
+-- s'appliquent comme un minimum strict avant WHERE, JOIN et GROUP BY.
+SELECT
+  c.customer_id,
+  c.email,              -- hachage déterministe hérité, 16 caractères hex. ; les jointures marchent
+  c.region,
+  COUNT(o.order_id)     AS order_count,
+  SUM(o.amount_eur)     AS total_eur
+FROM crm.public.customers AS c
+JOIN lake.sales.orders    AS o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.email, c.region
+```
+
+Tout ce que Delta Sharing laisse hors de son protocole se trouve ici directement sur le chemin de la requête :
+
+1. **Un masquage automatique fondé sur la classification et des filtres de lignes bloquants par défaut.** Les colonnes classées comme personnelles ou sensibles sont masquées (occulté, 4 derniers, hachage déterministe, `NULL`, ou identifiants expurgés du texte libre), les secrets sont cachés, et un groupe sans règle ne voit aucune ligne. Les masques valent pour toute la requête (`WHERE`, `JOIN` et `GROUP BY`), et les conditions sur des colonnes masquées ne sont jamais envoyées à la source.
+2. **Des jeux de données partagés qui héritent d’un minimum strict (désormais remplacés par les produits de données).** Un [jeu de données partagé (aujourd’hui produit de données)](https://docs.classifyre.com/data-products/) exécute du SQL en direct sans dupliquer de tables, et hérite des classifications, des masques et des filtres de lignes de chaque table sous-jacente comme d’un minimum infranchissable. Personne, pas même un admin du tenant, ne peut faire en sorte qu’une de ses colonnes en montre plus que ce dont elle hérite. Les propriétaires des tables sous-jacentes sont prévenus quand un jeu de données partagé lit leur table et peuvent cliquer sur **Bloquer** à tout moment.
+3. **La lecture ciblée du Parquet au lieu du trafic sortant de fichiers entiers.** DuckDB ne lit que les colonnes et les row groups Parquet dont la requête a besoin, à l’intérieur de votre réseau, et ne renvoie que le résultat masqué en TLS 1.3, par des [connexions SQL compatibles PostgreSQL](https://docs.classifyre.com/sql-connections/) (Power BI, Excel, Tableau, DBeaver, ODBC) ou à des agents IA en MCP qui utilisent le token d’une personne connectée.
+
+![Diagramme en barres horizontales des temps de requête du worker DuckDB sur la pile de développement de Classifyre, pour un fichier Parquet de 60 millions de lignes et 2,5 Go : SELECT * (plafond de 10 000 lignes) 3 s, GROUP BY sur 2 millions de groupes 5 s, COUNT et SUM complets 6 s, Top 20 7 s, GROUP BY sur 60 millions de groupes avec débordement sur disque 51 s, aucun dépassement de mémoire.](/blog/assets/images/delta-sharing-parquet-worker-timings.png)
+
+Sur la pile de développement de Classifyre, un seul worker de requête, avec 1 CPU, 2 Gio de mémoire et 10 Gio de débordement sur disque au maximum, a lu un fichier Parquet de 60 millions de lignes (2,5 Go) sans le copier ni manquer de mémoire : 3 s pour un aperçu de 10 000 lignes, 5 s pour un `GROUP BY` sur 2 millions de groupes, 6 s pour un `COUNT` et un `SUM` complets, 7 s pour un tri Top 20, et 51 s pour un `GROUP BY` sur 60 millions de groupes avec débordement sur disque. Ce sont des mesures de développement, pas un benchmark client, et elles montrent bien la frontière : assez rapide pour la BI et l’analytique gouvernées, mais pas un remplacement pour un ETL Spark de plusieurs téraoctets.
+
+### Les limites de Classifyre, en toute franchise
+
+Avant de choisir une passerelle SQL gouvernée, examinez ses limites avec la même rigueur :
+
+- **Des lectures analytiques bornées, un calcul payé par le fournisseur.** Par défaut, un résultat SQL est plafonné à **10 000 lignes / 32 Mo / 120 s** (réglable par un admin ; les exports acceptent **de 1 à 10 millions de lignes**, Excel s’arrête à 1 048 575), et les workers DuckDB tournent sur votre propre infrastructure.
+- **Pas de protocole REST externe Delta Sharing.** Classifyre ne sert ni tokens `profile.json`, ni Change Data Feed, ni time travel, ni Spark Structured Streaming. La matérialisation planifiée en Parquet/Delta dans l’espace de travail et les protocoles de partage externe figurent dans la rubrique *Coming next* : ils ne sont pas livrés aujourd’hui.
+- **Des limites côté sources et audit.** Sur Databricks, seules les tables Delta d’Unity Catalog sont interrogeables (pas les vues). Des moteurs comme Athena, Trino, Dremio, Hive, MongoDB, Elasticsearch, OpenSearch et Kafka n’ont pas de SQL gouverné. Seules les **lignes de table lues en SQL** figurent au journal des lectures (pas chaque consultation de métadonnées), les détections des scans et les résultats de requêtes (24 heures) sont stockés sur votre infrastructure, Power BI fonctionne au mieux en mode Import, et il faut révoquer les accès directs aux bases pour que les analystes ne contournent pas Classifyre. Un départ géré seulement dans l’annuaire arrête les connexions SQL sous 30 jours ; désactiver le compte dans le serveur d’identité les arrête en moins d’une minute.
+
+## Comparatif côte à côte (décembre 2026)
+
+| Critère | Ancien `delta-sharing-server` (1.5.x) | OpenSharing Server (`0.1.1`, `f8287e3`) | Classifyre (`v0.9.21`) |
+| --- | --- | --- | --- |
+| **État et licence** | Obsolète ; Apache-2.0 | Débuts en `0.1.x` (nov. 2026) ; Apache-2.0 ; 4 mainteneurs de chez Databricks | Prêt pour la production ; 100 % Apache-2.0 de bout en bout ; pas d’offre payante |
+| **Authentification et identité** | Token statique facultatif (aucune authentification par défaut) | Tokens renouvelables, hachés en SHA-256 (`TOKEN` seulement, pas d’OIDC) | Groupes Entra ID, AD, Okta, OIDC/SAML ; connexions SQL personnelles en TLS, avec expiration |
+| **Formats et sources** | Delta seulement | Delta seulement (`DataSourceFormat`) ; ni Iceberg, ni volumes, ni pagination | Delta, Iceberg, Parquet/CSV/JSON, Databricks Delta, Postgres, MySQL, MSSQL, CRM (jointures sur 8 sources) |
+| **Filtres de lignes et masquage** | Absents du protocole | Absents du protocole (Databricks exige des vues dynamiques payées par le fournisseur) | Masques automatiques sur données personnelles et secrets (5 modes) + filtres de lignes bloquants par défaut ; jeux de données partagés avec minimum strict |
+| **TLS et exposition du stockage** | SSL facultatif ; téléchargement de fichiers Parquet entiers | `.http` simple (pas de TLS) ; URL Azure/GCS avec SAS/OAuth valables pour tout un préfixe | Passerelle TLS 1.3 ; lecture ciblée du Parquet ; aucune URL de stockage brute exposée |
+| **Piste d’audit** | Appels de métadonnées seulement | `created_at` / `updated_at` seulement ; les téléchargements exigent les journaux du stockage | Chaque table lue en SQL est enregistrée, avec la personne, l’outil et le jeu de données partagé |
+| **Pour quel usage** | Ne pas déployer | Base pour un partage sur mesure de fichiers Delta/Spark en masse | Partage gouverné sans copie pour la BI, Excel, le SQL et l’IA en MCP |
+
+## Cinq vérifications avant d’héberger OpenSharing, ou de choisir une alternative
+
+Si vous voulez tout de même héberger OpenSharing `0.1.x` pour du partage en masse vers Spark ou Python, faites ces cinq vérifications techniques avant d’exposer le moindre bucket de production :
+
+1. **Prévoyez votre `CatalogConnector`.** Ne mettez en production ni `local-catalog.yml` ni le mode d’identifiants `ENV` (qui distribue les clés AWS de votre serveur). Comptez du temps de développement pour intégrer Unity Catalog OSS, AWS Glue, Polaris ou votre propre base.
+2. **Ajoutez TLS et un stockage persistant.** Placez un reverse proxy qui termine le TLS devant le port HTTP simple d’OpenSharing, et passez de la base H2 en mémoire par défaut à PostgreSQL ou MySQL.
+3. **Contrôlez la portée des URL Azure et GCS.** Vérifiez que toute SAS ou tout token OAuth confié à `AzureSasUrlSigner` ou à `GcsUrlSigner` est strictement limité au préfixe d’un seul partage, et activez les journaux d’accès du stockage objet pour pouvoir prouver quels fichiers ont réellement été téléchargés.
+4. **Encadrez le client Python.** Si vos destinataires utilisent `delta-sharing` 1.5.0 en Python, imposez des délais d’expiration réseau en dehors du client, évitez les tunnels par `localhost`, où la vérification TLS est désactivée, et contrôlez la compatibilité des conteneurs Linux (`x86_64`, `glibc >= 2.31`).
+5. **Décidez tôt si vous avez besoin de filtres de lignes, de masquage ou de BI.** Si la première demande des métiers est *« la même table, e-mails masqués pour les analystes, lignes de l’UE seulement, en direct dans Power BI »*, la distribution de fichiers n’est pas le bon mécanisme. Associez Delta Sharing (pour Spark en masse) à une couche SQL gouvernée, ou partez directement d’une passerelle SQL gouvernée.
+
+## Questions fréquentes
+
+### OpenSharing Server 0.1.1 est-il prêt pour la production, pour un partage Iceberg et Delta auto-hébergé ?
+Pas en l’état au commit `f8287e3` (décembre 2026). OpenSharing Server `0.1.1` ne sert que des tables `DELTA` (`DataSourceFormat.java`), ne livre qu’un catalogue de démo en YAML avec H2 en mémoire par défaut, n’a ni TLS ni pagination des requêtes, et place dans les URL Azure et GCS des tokens SAS/OAuth valables pour tout un préfixe. Pour la production, il faut écrire un `CatalogConnector`, ajouter un proxy TLS et passer à PostgreSQL ou MySQL.
+
+### Delta Sharing peut-il imposer une sécurité au niveau des lignes ou un masquage de colonnes ?
+Pas dans le protocole ouvert. Le serveur ne fait que signer des URL de stockage et ne voit jamais les lignes : il ne peut donc ni masquer des colonnes ni filtrer des lignes selon le destinataire. Dans l’offre commerciale de Databricks, les tables avec filtres de lignes ou masques de colonnes ne peuvent pas être partagées directement ; il faut maintenir des vues dynamiques (`CURRENT_RECIPIENT()`), matérialisées sur du calcul serverless payé par le fournisseur.
+
+### Classifyre et Databricks Delta Sharing peuvent-ils fonctionner côte à côte ?
+Oui. Gardez Databricks Delta Sharing pour les transferts de plusieurs téraoctets de Spark à Spark, les pipelines Change Data Feed et le partage via Marketplace. Ajoutez Classifyre à côté quand des outils BI (Power BI, Excel, Tableau), des analystes SQL ou des agents IA en MCP ont besoin de jeux de données masqués et filtrés par ligne, qui joignent les tables Delta de Databricks Unity Catalog à PostgreSQL, SQL Server ou des CRM, sans copier de tables ni payer la matérialisation de vues dynamiques.
+
+### Classifyre copie-t-il des données quand on publie un jeu de données partagé ?
+Non. Un jeu de données partagé est une requête SQL enregistrée, exécutée en direct sur les tables sous-jacentes, là où elles se trouvent. Classifyre conserve en revanche les détections des scans (qui peuvent contenir les valeurs trouvées) et les résultats de requêtes (qui expirent au bout de 24 heures) sur votre propre infrastructure.
+
+## Essayez le partage gouverné sans copie sur un hôte Docker ou sur Kubernetes
+
+Si votre but est de partager des tables Delta, Iceberg, Parquet, de bases de données et de CRM avec un masquage automatique des données personnelles, des jeux de données partagés à minimum strict et des connexions personnelles pour Power BI, Excel ou MCP, sans maintenir de connecteur de catalogue maison ni payer les vues dynamiques de Databricks, déployez Classifyre sur votre propre cluster, sous Apache-2.0 :
+
+```bash
+helm install classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  --namespace classifyre --create-namespace \
+  --version 0.9.21
+```
+
+Pour un essai local de cinq minutes sur une seule machine (4 Go de mémoire au minimum, 8 Go recommandés), lancez l’[image Docker tout-en-un](https://docs.classifyre.com/deployment/docker/), connectez un bucket Delta S3/MinIO et une table PostgreSQL, publiez un [produit de données](https://docs.classifyre.com/data-products/) masqué (anciennement jeu de données partagé) et ouvrez-le en TLS depuis Power BI ou `psql`. Vous préférez lire d’abord le tableau comparatif ? Consultez la [comparaison complète entre Classifyre et Delta Sharing](/fr/alternative-delta-sharing/), découvrez les [produits de données de Classifyre](/fr/data-products/), parcourez la [démo en ligne](https://showcase.classifyre.com/) ou suivez le [guide Helm pour Kubernetes et OpenShift](https://docs.classifyre.com/deployment/kubernetes/).

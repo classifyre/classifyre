@@ -10,6 +10,7 @@ import {
 import { getSite } from "@site/src/content/site";
 import { pagePath, type Locale } from "@site/src/lib/locale";
 import { safeJsonLdStringify } from "@site/src/lib/seo";
+import { useLocale } from "@site/src/lib/use-locale";
 
 const SHOWCASE_ORIGIN = "https://showcase.classifyre.com";
 const CONTACT_EMAIL = "contact@classifyre.com";
@@ -29,7 +30,7 @@ export type FaqItem = {
  * Built for both C-level skimmers and AI answer engines (clear semantic dl/dt/dd).
  */
 export function WorkspaceDossier({
-  locale = "en",
+  locale: given,
   slug,
   question,
   speaksTo,
@@ -49,6 +50,7 @@ export function WorkspaceDossier({
   angle?: string;
   quickLinks?: QuickLink[];
 }) {
+  const locale = useLocale(given);
   const words = getSite(locale).workspace;
   return (
     <section
@@ -166,7 +168,7 @@ export function WorkspaceScreen({
   alt,
   caption,
   livePath,
-  locale = "en",
+  locale: given,
 }: {
   src: string;
   alt: string;
@@ -174,6 +176,7 @@ export function WorkspaceScreen({
   livePath: string;
   locale?: Locale;
 }) {
+  const locale = useLocale(given);
   const words = getSite(locale).workspace;
   const href = `${SHOWCASE_ORIGIN}${livePath}`;
   return (
@@ -295,7 +298,7 @@ export function WorkspaceCallout({
  * Visible FAQ cards + FAQPage JSON-LD schema for SEO & GEO (AI answer engines).
  */
 export function WorkspaceFaq({
-  locale = "en",
+  locale: given,
   heading,
   items,
 }: {
@@ -303,6 +306,7 @@ export function WorkspaceFaq({
   heading?: string;
   items: FaqItem[];
 }) {
+  const locale = useLocale(given);
   const words = getSite(locale).workspace;
   if (!items || items.length === 0) return null;
 
@@ -355,7 +359,7 @@ export function WorkspaceFaq({
  * 3) Email contact@classifyre.com (explicitly no sales process)
  */
 export function WorkspaceClosingCta({
-  locale = "en",
+  locale: given,
   slug,
   workspaceTitle,
   headline,
@@ -367,6 +371,7 @@ export function WorkspaceClosingCta({
   headline?: string;
   body?: string;
 }) {
+  const locale = useLocale(given);
   const words = getSite(locale).workspace;
   const liveUrl = `${SHOWCASE_ORIGIN}/${slug}`;
   const deployHref = pagePath(locale, "/get/");

@@ -6,6 +6,7 @@ import { cn } from "@workspace/ui/lib/utils";
 
 import { translate } from "@site/src/i18n-data";
 import type { Locale } from "@site/src/lib/locale";
+import { useLocale } from "@site/src/lib/use-locale";
 
 type ArticleSideRailProps = {
   title: string;
@@ -140,14 +141,15 @@ function ShareRow({
   title,
   path,
   className,
-  locale = "en",
+  locale: given,
 }: {
   title: string;
   path: string;
   className?: string;
   locale?: Locale;
 }) {
-  const t = (key: string): string => translate(locale ?? "en", key);
+  const locale = useLocale(given);
+  const t = (key: string): string => translate(locale, key);
   const { copied, shareOnX, shareOnLinkedIn, shareViaEmail, copyLink } =
     useShareActions(title, path);
 
@@ -212,8 +214,9 @@ export function ArticleSideRail({
   tags,
   backHref = "/blog/cases/",
   backLabel = "All case files",
-  locale = "en",
+  locale: given,
 }: ArticleSideRailProps) {
+  const locale = useLocale(given);
   const t = (key: string): string => translate(locale, key);
   const normalizedBack = backHref.endsWith("/") ? backHref : `${backHref}/`;
 

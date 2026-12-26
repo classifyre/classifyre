@@ -1,0 +1,221 @@
+---
+slug: /zero-copy-data-sharing
+title: "Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen"
+description: "Så delar en detaljhandlare aktuella leverans- och intäktsdata med en nordisk logistikpartner och en extern revisor ur Delta, Iceberg och PostgreSQL: inga filkopior, bara partnerns egna rader, maskerade namn och behörigheter med slutdatum."
+date: 2026-12-16T10:45:00.000Z
+tags:
+  - datadelning
+  - delta-lake
+  - iceberg
+  - partner
+  - extern-revision
+  - livedemo
+image: /blog/assets/showcase/covers/zero-copy-data-sharing-sv.webp
+keywords:
+  - dela data med partner utan kopior
+  - datadelning med extern revisor
+  - sluta mejla CSV-filer till partner
+  - dela data Delta Iceberg PostgreSQL
+  - radfilter vid datadelning med partner
+  - alternativ till Delta Sharing på egna servrar
+authors:
+  - classifyre
+showcaseSlug: zero-copy-data-sharing
+showcaseLive: true
+showcaseOrder: 4
+showcaseCategories:
+  - Reporting & Sharing
+showcaseQuestion: "Hur får en partner aktuella data i stället för filer?"
+showcaseAudience: "Partneransvariga, ekonomi, revisorer"
+showcaseSystems:
+  - Delta
+  - Iceberg
+  - PostgreSQL
+showcaseAngle: "Sluta mejla CSV-filer till dina partner."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/zero-copy-data-sharing-sv.webp"
+  eyebrow="Livedemo · Rapportering och delning"
+  title="Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen"
+  description="Ge en logistikpartner och en extern revisor SQL-åtkomst live till exakt de rader som är avsedda för dem, i Delta, Iceberg och PostgreSQL. Kundnamnen är pseudonymiserade och åtkomsten upphör på behörighetens slutdatum."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen"
+  description="Så delar en detaljhandlare aktuella leverans- och intäktsdata med en nordisk logistikpartner och en extern revisor ur Delta, Iceberg och PostgreSQL: inga filkopior, bara partnerns egna rader, maskerade namn och behörigheter med slutdatum."
+  path="/sv/blog/cases/zero-copy-data-sharing"
+  datePublished="2026-12-16T10:45:00.000Z"
+  dateModified="2026-12-16T10:45:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/zero-copy-data-sharing"
+  liveCaseName="Data Sharing with Partners"
+  about={[
+    "Datadelning utan kopior",
+    "Dataåtkomst för externa revisorer",
+    "Data governance för Delta Lake och Iceberg",
+    "Kolumnmaskering med fast lägstanivå",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/zero-copy-data-sharing"
+  caseName="Data Sharing with Partners"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Dela data med partner: styrda tabeller live i stället för CSV-filer i mejlen"
+  path="/sv/blog/cases/zero-copy-data-sharing/"
+  tags={["datadelning", "delta-lake", "iceberg", "partner", "extern-revision"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="zero-copy-data-sharing"
+  angle="Sluta mejla CSV-filer till dina partner."
+  question="Hur får en partner aktuella data i stället för filer?"
+  speaksTo="Partneransvariga, ekonomi, revisorer"
+  systems={["Lakehouse för försäljning (Delta på S3)", "Reklamationer (Iceberg)", "Kundklubb (PostgreSQL)"]}
+  people={[
+    "Isabel Moreno (partnersamarbeten)",
+    "Erik Solberg (NordicFreight, logistikpartner)",
+    "Ruth Keller (extern revision)",
+    "Markus Ebner (controlling)",
+    "David Okafor (kundtjänst)",
+  ]}
+  proves="Delning utan kopior över Delta, Iceberg och PostgreSQL på en gång. Externa läsare ställer frågor mot samma underliggande tabeller, genom strikta radfilter och kolumnmaskering, och åtkomsten upphör när behörigheten går ut."
+  quickLinks={[
+    { label: "Dataset live för partner och revisor", path: "/zero-copy-data-sharing/assets?tab=governed" },
+    { label: "Partnerns ändringsbegäran", path: "/zero-copy-data-sharing/cases" },
+    { label: "Anslutna källor", path: "/zero-copy-data-sharing/sources" },
+    { label: "Ordlista för delning", path: "/zero-copy-data-sharing/glossary" },
+  ]}
+/>
+
+## Utgångsläget
+
+Måndagsmorgnarna i detaljhandeln ser likadana ut. Någon exporterar förra veckans leveranser till CSV, filtrerar på transportör i Excel, glömmer att ta bort två kolumner med kundernas e-postadresser och mejlar filen till en logistikpartner. Två månader senare vill de externa revisorerna ha ett utdrag över årets intäkter och returer, och så lämnar ännu en fil huset.
+
+När en CSV-fil väl är mejlad går det inte att sätta ett slutdatum för den. Du kan inte logga vem som använder den, och du kan inte rätta ett formelfel utan att skicka `shipments_final_v3.csv`.
+
+I den här typiska miljön ligger leveranserna i ett **lakehouse på Delta**, leveransreklamationerna i **Apache Iceberg** och medlemsnivåerna i **PostgreSQL**. I stället för att exportera filer ger detaljhandlaren både **NordicFreight** (logistikpartner) och **Ruth Keller** (extern revisor) styrd SQL-åtkomst live. Var och en ser bara sina egna rader, personliga identifierare är pseudonymiserade och varje gång en tabell läses med SQL loggas det. Systemen är aktiva. Företagen och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/zero-copy-data-sharing](https://showcase.classifyre.com/zero-copy-data-sharing), utan att logga in, och titta på:
+
+- **Det delade datasetet `Partner logistics shipments (live)`** (numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): sammanfogar leveranser i Delta, plockordrar, medlemsnivåer i PostgreSQL och leveransreklamationer i Iceberg på plats. Erik Solberg ser **bara NordicFreights rader**, med mottagarnas namn och e-postadresser maskerade.
+- **Det delade datasetet `External auditor revenue extract`:** sammanfogar plockordrar, leveranser och returer för Ruth Keller, med en tydligt avgränsad revision och en behörighet som har ett slutdatum.
+- **Partnerns egen ändringsbegäran:** **”Add delivery delay for our logistics partner”** (lägg till leveransförsening för vår logistikpartner). Den visar hur en partner ber om ett nyckeltal till (`delay_days`) och hur dataägaren lägger till det i det delade datasetet utan att någonsin ta bort maskeringen av kundernas namn eller e-postadresser.
+- **Ordlistan för delning:** bland annat definitionen av **Strict floor** (fast lägstanivå), alltså varför inget delat dataset kan visa en kolumn mer öppet än de underliggande källtabellerna tillåter.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-assets.webp"
+  alt="Vyn med styrda tillgångar i arbetsytan Data Sharing with Partners, med Partner logistics shipments (live) och External auditor revenue extract bredvid tabeller i Delta, Iceberg och PostgreSQL"
+  caption="Delade dataset live över Delta, Iceberg och PostgreSQL. Externa partner och revisorer ställer frågor direkt mot verksamhetens tabeller, genom radfilter och kolumnmaskering, i stället för att få inaktuella exporter."
+  livePath="/zero-copy-data-sharing/assets?tab=governed"
+/>
+
+## Under huven: samma lägstanivå i tre motorer
+
+Så här ser sammanfogningen bakom **Partner logistics shipments (live)** ut. Den läser Delta, PostgreSQL och Iceberg i en enda fråga, utan att kopiera rader till en särskild bucket för delning:
+
+```sql
+SELECT
+  s.shipment_id,
+  s.carrier,
+  s.recipient_name,
+  s.recipient_email,
+  s.delay_days,
+  o.order_id,
+  t.loyalty_tier,
+  c.claim_status
+FROM sales_lakehouse.shipments s
+JOIN sales_lakehouse.fulfillment_orders o
+  ON o.order_id = s.order_id
+JOIN loyalty.tier_status t
+  ON t.member_id = o.member_id
+LEFT JOIN support_claims.delivery_claims c
+  ON c.shipment_id = s.shipment_id;
+```
+
+Lägg märke till att `s.recipient_name` och `s.recipient_email` står rakt av i `SELECT`-listan. När delning bygger på vanliga vyer räcker det med en slarvig ändring i en vy för att kundnamn ska läcka direkt till en extern leverantör. I Classifyre är källans maskeringar en **fast lägstanivå**. Även om ett delat dataset hämtar `recipient_name` och `recipient_email` får varje extern läsare de maskerade värden som gäller för `sales_lakehouse.shipments`. David Okafor i kundtjänst läser däremot `delivery_claims` och `shipments` omaskerat, eftersom han behöver det för att lösa kundernas ärenden.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/zero-copy-data-sharing-cases.webp"
+  alt="Vyn med ärenden och begäranden i arbetsytan Data Sharing with Partners, med partnerns databegäran ”Add delivery delay for our logistics partner” och ägarens svar"
+  caption="När NordicFreight ber om uppgifter om leveransförseningar följs begäran upp, granskas av partneransvariga och uppfylls i det delade dataset som redan finns, medan personuppgifterna förblir maskerade."
+  livePath="/zero-copy-data-sharing/cases"
+/>
+
+<WorkspaceCallout
+  eyebrow="Därför är delning utan kopior bättre än CSV-exporter"
+  title="Åtkomsten upphör när behörigheten gör det, och varje tabelläsning med SQL loggas"
+  pose="crossed"
+  poseAlt="Mr. Fyre står på sig om reglerna för delning"
+>
+
+Revisionen är klar på fredag. Med mejlade exporter ligger kopior av dina intäktstabeller kvar på en revisors dator i flera år. Med ett styrt delat dataset upphör åtkomsten automatiskt på behörighetens slutdatum, inga mellanlagrade kopior skapas och varje gång en tabell läses med SQL sparas det vem som gjorde det.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Det här är inget protokoll för stora filöverföringar.** Classifyres styrda SQL-motor begränsar frågeresultaten (som standard 10 000 rader eller 32 MB per fråga och 120 sekunders körtid, vilket administratörer kan ändra). Om en partner verkligen behöver råa Parquet-filer på flera gigabyte bör du jämföra eller kombinera med Delta Sharing, se vår jämförelse nedan.
+- **Dra in direkta nycklar till lagringen.** Externa partner ska bara ansluta via Classifyres styrda endpoint för SQL och BI eller via gränssnittet, aldrig med egna inloggningsuppgifter till S3-bucketen.
+- **Loggen omfattar läsningar med SQL.** Varje gång en tabell läses med SQL sparas det vilken användare som körde frågan. Läsningar på andra sätt än med SQL loggas inte.
+
+## Läs mer
+
+- [Classifyre eller Delta Sharing, eller båda](/sv/alternativ-till-delta-sharing/)
+- [Classifyre jämfört med Unity Catalog](/sv/alternativ-till-unity-catalog/)
+- [Tabeller gjorda av filer: data governance för öppna lakehouse](/sv/blog/articles/tables-made-of-files-lakehouse/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Vad skiljer det här från Delta Sharing?",
+      answer: "Delta Sharing lämnar ut råa Parquet-filer från Delta-tabeller. Classifyre svarar på styrda SQL-frågor live över Delta, Iceberg och PostgreSQL tillsammans. Radfilter och automatisk pseudonymisering av kolumner tillämpas innan raderna lämnar frågeworkern, utan att det skapas en filtrerad kopia för varje partner."
+    },
+    {
+      question: "Kan den som bygger ett dataset råka avmaskera kundnamn när ett partnerdataset ändras?",
+      answer: "Nej. Källtabellernas maskeringar är en fast lägstanivå. Ett delat dataset kan vara lika strikt som sina underliggande tabeller eller striktare, men aldrig öppnare."
+    },
+    {
+      question: "Hur ansluter en extern revisor från Excel eller BI-verktyg?",
+      answer: "Med en personlig, tidsbegränsad och PostgreSQL-kompatibel TLS-anslutning som skapas i Classifyre. Revisorn ser bara de tabeller och rader som ingår i behörigheten, och anslutningen slutar fungera när revisionens behörighet går ut."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="zero-copy-data-sharing"
+  workspaceTitle="Data Sharing with Partners"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/zero-copy-data-sharing/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

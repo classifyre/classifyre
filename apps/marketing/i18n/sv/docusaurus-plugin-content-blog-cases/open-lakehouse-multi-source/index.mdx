@@ -1,0 +1,254 @@
+---
+slug: /open-lakehouse-multi-source
+title: "Data governance för lakehouse och databaser: en katalog och en uppsättning regler för sju system"
+description: "Så får datateam och BI samma regler för PostgreSQL, S3-filer, Apache Iceberg, DuckLake, Delta, Azure Blob, en aktiv Databricks-miljö och ett Python-API, med en enda 360-gradersvy av kunden och utan att kopiera data."
+date: 2026-12-16T10:15:00.000Z
+tags:
+  - lakehouse
+  - iceberg
+  - delta-lake
+  - ducklake
+  - databricks
+  - azure
+  - livedemo
+image: /blog/assets/showcase/covers/open-lakehouse-multi-source-sv.webp
+keywords:
+  - data governance öppet lakehouse
+  - samma regler för Iceberg Delta DuckLake PostgreSQL
+  - datakatalog med maskering över flera system
+  - customer 360 lakehouse SQL
+  - Databricks Unity Catalog credential vending DuckDB
+  - leverantörsoberoende data governance lakehouse
+authors:
+  - classifyre
+showcaseSlug: open-lakehouse-multi-source
+showcaseLive: true
+showcaseOrder: 10
+showcaseCategories:
+  - Lakehouses & Sources
+showcaseQuestion: "En katalog och en uppsättning regler för alla tabellformat"
+showcaseAudience: "Data engineering, arkitekter, BI-ansvariga"
+showcaseSystems:
+  - PostgreSQL
+  - S3
+  - Iceberg
+  - DuckLake
+  - Delta
+  - Azure
+  - Databricks (live)
+  - Python-API
+showcaseAngle: "Alla tabellformat. En uppsättning regler."
+---
+
+<ArticleHero
+  image="/blog/assets/showcase/covers/open-lakehouse-multi-source-sv.webp"
+  eyebrow="Livedemo · Lakehouse och källor"
+  title="Data governance för lakehouse och databaser: en katalog och en uppsättning regler för sju system"
+  description="Exakt samma regler för maskering och åtkomst i PostgreSQL, S3-filer, Apache Iceberg, DuckLake, Delta, Azure Blob, ett Python-API och en aktiv Databricks-miljö. Allt läses på plats, utan att du låser dig till en leverantör."
+/>
+
+{/* truncate */}
+
+<ArticleJsonLd
+  headline="Data governance för lakehouse och databaser: en katalog och en uppsättning regler för sju system"
+  description="Så får datateam och BI samma regler för PostgreSQL, S3-filer, Apache Iceberg, DuckLake, Delta, Azure Blob, en aktiv Databricks-miljö och ett Python-API, med en enda 360-gradersvy av kunden och utan att kopiera data."
+  path="/sv/blog/cases/open-lakehouse-multi-source"
+  datePublished="2026-12-16T10:15:00.000Z"
+  dateModified="2026-12-16T10:15:00.000Z"
+  authorName="Classifyre"
+  articleSection="Livedemo"
+  liveCaseUrl="https://showcase.classifyre.com/open-lakehouse-multi-source"
+  liveCaseName="Lakehouse & Database Governance"
+  about={[
+    "Data governance för öppna lakehouse",
+    "Apache Iceberg, Delta Lake och DuckLake",
+    "Federerad SQL över flera källor",
+    "Samma kolumnmaskering i alla system",
+  ]}
+  mentions={[
+    {
+      "@type": "SoftwareApplication",
+      name: "Classifyre",
+      url: "https://www.classifyre.com/sv/",
+      applicationCategory: "Programvara för data governance",
+    },
+  ]}
+/>
+
+<LiveCaseLink
+  href="https://showcase.classifyre.com/open-lakehouse-multi-source"
+  caseName="Lakehouse & Database Governance"
+  locale="sv"
+/>
+
+<ArticleSideRail
+  title="Data governance för lakehouse och databaser: en katalog och en uppsättning regler för sju system"
+  path="/sv/blog/cases/open-lakehouse-multi-source/"
+  tags={["lakehouse", "iceberg", "delta-lake", "ducklake", "databricks"]}
+  backHref="/sv/blog/cases/"
+  backLabel="Alla arbetsytor i livedemon"
+  locale="sv"
+/>
+
+<WorkspaceDossier
+  locale="sv"
+  slug="open-lakehouse-multi-source"
+  angle="Alla tabellformat. En uppsättning regler."
+  question="En katalog och en uppsättning regler för alla tabellformat"
+  speaksTo="Dataarkitekter, plattformsingenjörer, BI-ansvariga"
+  systems={["PostgreSQL (webbutik)", "S3 (CSV, JSON, Delta, Avro)", "Apache Iceberg (butiker)", "DuckLake (marknad)", "Azure Blob (ekonomi)", "Python-API (butikssensorer)", "Databricks (live)"]}
+  people={[
+    "Ana Petrović (BI)",
+    "Jakob Lindner (plattformsteamet)",
+    "David Okafor (kundtjänst)",
+  ]}
+  proves="Öppna tabellformat, objektlagring i molnet, verksamhetsdatabaser och Delta-tabeller live i Databricks med en katalog och en maskeringspolicy. Allt läses där det ligger, utan att du låser dig till en motor eller en leverantörs katalog."
+  quickLinks={[
+    { label: "Alla 7 anslutna källor", path: "/open-lakehouse-multi-source/sources" },
+    { label: "Samlad kundvy: Unified lakehouse customer 360", path: "/open-lakehouse-multi-source/assets?tab=governed" },
+    { label: "Ordlista för lakehouse", path: "/open-lakehouse-multi-source/glossary" },
+    { label: "Träffar i alla 7 systemen", path: "/open-lakehouse-multi-source/findings" },
+  ]}
+/>
+
+## Utgångsläget
+
+Ingen verklig detaljhandlare klarar sig med ett enda prydligt tabellformat. I den här typiska arkitekturen är kundernas aktivitet utspridd på **sju olika system**:
+
+- **Webbutikens ordrar och kunder** i `PostgreSQL`.
+- **Webbsessioner, anmälningar till nyhetsbrev och händelseexporter** som `CSV`-, `JSON`-, `Delta`- och `Avro`-filer på **S3-kompatibel lagring**.
+- **Lagersaldon och orderrader** i en REST-katalog för **Apache Iceberg**.
+- **Samtycken till marknadsföring** i **DuckLake**.
+- **Ekonomiexporter** i **Azure Blob Storage**.
+- **Sensorer i butikerna** bakom en **Python-konnektor mot ett REST API**.
+- **Analystabeller** i en aktiv **Databricks**-miljö.
+
+BI vill ha en ren **360-gradersvy av kunden** som sammanfogar ordrar, produkter, webbesök och samtycken. Om reglerna bara finns i en enda leverantörs katalog blir varje annan databas och bucket en omaskerad bakdörr. Alternativet är att duplicera data i dyra ETL-flöden, bara för att få in allt under samma regelmotor.
+
+Alla sju systemen är riktiga, även Databricks-miljön. Kundposterna och personerna är skapade för livedemon, som är pausad och skrivskyddad för besökare.
+
+## Det här kan du öppna direkt
+
+Gå till [showcase.classifyre.com/open-lakehouse-multi-source](https://showcase.classifyre.com/open-lakehouse-multi-source), utan att logga in, och titta på:
+
+- **Alla sju källorna i en katalog:** PostgreSQL, S3-kompatibel lagring, Iceberg, DuckLake, Azure Blob, Python-konnektorn och Databricks live. Alla skannas på samma sätt och har samma regler.
+- **Samma kolumnmaskering i alla format:** samma slags personkolumn (kundnamn, e-postadress) får exakt samma pseudonymisering, vare sig den ligger i PostgreSQL, Delta, Iceberg, DuckLake eller Azure.
+- **Det certifierade delade datasetet `Unified lakehouse customer 360`** (numera ersatt av [dataprodukter](/sv/data-products/), se [dokumentationen om dataprodukter](https://docs.classifyre.com/data-products/)): en rad per kund ur fyra motorer och format (`PostgreSQL`, `Iceberg`, `Delta on S3` och `DuckLake`). För BI (`Ana Petrović`) är namnen maskerade och e-postadresserna hashade, medan kundtjänst (`David Okafor`) har sina egna behörigheter.
+- **Automatiska kvalitetsregler:** de kontrollerar att varje kund finns med exakt en gång och att ingen kund faller bort när formaten sammanfogas.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/open-lakehouse-multi-source-sources.webp"
+  alt="Sidan Källor (Sources) i arbetsytan Lakehouse & Database Governance med sju anslutna system: PostgreSQL, S3-objektlagring, Iceberg, DuckLake, Azure Blob, butikssensorer via Python-API och Databricks live"
+  caption="Sju olika tekniker för lagring och kataloger i en arbetsyta. De läses på plats med skrivskyddade inloggningar och lyder under en och samma uppsättning regler."
+  livePath="/open-lakehouse-multi-source/sources"
+/>
+
+## Under huven: en SQL-join över PostgreSQL, Iceberg, Delta och DuckLake
+
+Det här är den verkliga federerade SQL-frågan bakom **Unified lakehouse customer 360**. Den sammanfogar fyra separata motorer på plats i en kortlivad DuckDB-worker, utan att först kopiera tabellerna:
+
+```sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  c.email,
+  c.country,
+  coalesce(o.orders, 0)       AS orders,
+  coalesce(o.spent_eur, 0)    AS spent_eur,
+  coalesce(p.products, 0)     AS distinct_products,
+  coalesce(w.web_visits, 0)   AS web_visits,
+  coalesce(m.newsletter, false) AS newsletter_opt_in
+FROM shop.customers c
+LEFT JOIN (
+  SELECT customer_id, count(*) AS orders, sum(total_eur) AS spent_eur
+  FROM shop.orders
+  GROUP BY 1
+) o ON o.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT so.customer_id, count(DISTINCT oi.product) AS products
+  FROM retail.order_items oi
+  JOIN shop.orders so ON so.order_id = oi.order_id
+  GROUP BY 1
+) p ON p.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, count(*) AS web_visits
+  FROM object_storage_s3_delta.web_sessions
+  GROUP BY 1
+) w ON w.customer_id = c.customer_id
+LEFT JOIN (
+  SELECT customer_id, bool_or(granted) AS newsletter
+  FROM marketing_ducklake.consents
+  WHERE purpose = 'newsletter'
+  GROUP BY 1
+) m ON m.customer_id = c.customer_id;
+```
+
+Så här hanterar Classifyre inloggningsuppgifter i de olika molnen:
+- **S3-kompatibel lagring** kräver bara läsrättigheterna `s3:ListBucket` och `s3:GetObject`, begränsade till prefixet.
+- **Delta-tabeller i Databricks** läses med kortlivade inloggningsuppgifter som Unity Catalog delar ut (credential vending, `EXTERNAL USE SCHEMA`). Du behöver alltså inte ge Classifyre några råa lagringsnycklar.
+- **Parquet-filer** läses bara i de kolumner och radgrupper som frågan faktiskt använder.
+
+<WorkspaceScreen
+  locale="sv"
+  src="/blog/assets/showcase/screens/open-lakehouse-multi-source-assets.webp"
+  alt="Vyn med styrda tillgångar i arbetsytan Lakehouse & Database Governance, med Unified lakehouse customer 360 och styrda tabeller i PostgreSQL, Iceberg, Delta, DuckLake, Azure och Databricks"
+  caption="En katalog för både öppna tabellformat och relationsdatabaser, där kolumnmaskering och kvalitetsregler tillämpas likadant överallt."
+  livePath="/open-lakehouse-multi-source/assets?tab=governed"
+/>
+
+<WorkspaceCallout
+  eyebrow="Ingen inlåsning"
+  title="Håll ditt lakehouse öppet och ta med dig reglerna"
+  pose="spread"
+  poseAlt="Mr. Fyre visar samma data governance för sju öppna lakehouse- och databassystem"
+>
+
+Oavsett om ett team går över till Apache Iceberg, Delta Lake eller DuckLake nästa kvartal ligger åtkomstreglerna, pseudonymiseringen av kolumner och BI-anslutningarna kvar i ett och samma lager med öppen källkod (Apache-2.0), på dina egna servrar.
+
+</WorkspaceCallout>
+
+## Var gränserna går
+
+- **Det går inte att ställa frågor mot vyer i Databricks.** I Databricks frågar Classifyre Delta-tabeller via kortlivade inloggningsuppgifter från Unity Catalog. Databricks-vyer finns med i katalogen men kan inte läsas med SQL.
+- **Alla lakehouse-format går ännu inte att läsa med SQL direkt ur en bucket.** Delta, Iceberg, DuckLake, Parquet, CSV, JSON och Avro fungerar med SQL. Lance, Hudi, Paimon, ORC, Arrow IPC och DuckDB-filer skannas för klassificering och träffar, men det går ännu inte att ställa frågor mot dem direkt i bucketen.
+- **Styrd SQL är till för analys, inte för tunga ETL-jobb i batch.** Standardgränserna är 1 000 000 lästa rader per live-tabell och 10 000 returnerade rader eller 32 MB per fråga (arbetsytans administratörer kan ändra dem).
+
+## Läs mer
+
+- [Alla källor och konnektorer som stöds](/sv/sources/)
+- [Artikel: Tabeller gjorda av filer, data governance för öppna lakehouse](/sv/blog/articles/tables-made-of-files-lakehouse/)
+- [Classifyre jämfört med Unity Catalog](/sv/alternativ-till-unity-catalog/)
+- [Fem överraskningar i styrd SQL](/sv/blog/articles/five-surprises-in-governed-sql/)
+
+<WorkspaceFaq
+  locale="sv"
+  items={[
+    {
+      question: "Hur läser Classifyre Delta-tabeller i Databricks utan långlivade lagringsnycklar?",
+      answer: "Classifyre läser dem med kortlivade inloggningsuppgifter som Unity Catalog delar ut (credential vending). Det förutsätter att extern dataåtkomst och EXTERNAL USE SCHEMA är aktiverade. Classifyre behöver därför aldrig några statiska nycklar till molnlagringen."
+    },
+    {
+      question: "Laddar frågor mot Parquet ned hela filer innan maskeringen tillämpas?",
+      answer: "Nej. I Parquet-filer läses bara de kolumner och radgrupper som frågan behöver, och maskeringen tillämpas i den kortlivade frågeworkern innan resultatet lämnas ut."
+    },
+    {
+      question: "Kan BI-verktyg som Power BI eller Tableau ställa frågor mot datasetet Unified lakehouse customer 360?",
+      answer: "Ja. Alla BI- och SQL-klienter ansluter via Classifyres PostgreSQL-kompatibla TLS-endpoint och får exakt samma maskerade namn och hashade e-postadresser som i arbetsytan."
+    }
+  ]}
+/>
+
+<WorkspaceClosingCta
+  locale="sv"
+  slug="open-lakehouse-multi-source"
+  workspaceTitle="Lakehouse & Database Governance"
+/>
+
+<RelatedCasePosts
+  section="cases"
+  currentPath="/sv/blog/cases/open-lakehouse-multi-source/"
+  limit={2}
+  heading="Fler arbetsytor i livedemon"
+  locale="sv"
+/>

@@ -2,6 +2,11 @@ import { localized } from "@site/src/content/localized";
 import { docs } from "@site/src/lib/site";
 
 import de from "@site/src/content/texts/de/get.json";
+import es from "@site/src/content/texts/es/get.json";
+import it from "@site/src/content/texts/it/get.json";
+import fr from "@site/src/content/texts/fr/get.json";
+import sv from "@site/src/content/texts/sv/get.json";
+import pl from "@site/src/content/texts/pl/get.json";
 
 /**
  * /get, one typed object per locale. The commands themselves are the same in
@@ -459,4 +464,4 @@ export const en: GetCopy = {
   },
 };
 
-export const getGetCopy = localized<GetCopy>(en, { de });
+export const getGetCopy = localized<GetCopy>(en, { de, es, it, fr, sv, pl });

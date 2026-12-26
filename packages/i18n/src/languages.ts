@@ -9,11 +9,11 @@
 export const LANGUAGES = [
   { code: "en", setting: "ENGLISH", name: "English", live: true },
   { code: "de", setting: "GERMAN", name: "Deutsch", live: true },
-  { code: "es", setting: "SPANISH", name: "Español", live: false },
-  { code: "it", setting: "ITALIAN", name: "Italiano", live: false },
-  { code: "fr", setting: "FRENCH", name: "Français", live: false },
-  { code: "sv", setting: "SWEDISH", name: "Svenska", live: false },
-  { code: "pl", setting: "POLISH", name: "Polski", live: false },
+  { code: "es", setting: "SPANISH", name: "Español", live: true },
+  { code: "it", setting: "ITALIAN", name: "Italiano", live: true },
+  { code: "fr", setting: "FRENCH", name: "Français", live: true },
+  { code: "sv", setting: "SWEDISH", name: "Svenska", live: true },
+  { code: "pl", setting: "POLISH", name: "Polski", live: true },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];

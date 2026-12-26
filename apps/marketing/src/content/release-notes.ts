@@ -1,5 +1,10 @@
 import { localized } from "./localized";
 import de from "./texts/de/release-notes.json";
+import es from "./texts/es/release-notes.json";
+import it from "./texts/it/release-notes.json";
+import fr from "./texts/fr/release-notes.json";
+import sv from "./texts/sv/release-notes.json";
+import pl from "./texts/pl/release-notes.json";
 
 /** The words around the changelog. `languageNote` is not shown in English. */
 export const en = {
@@ -23,4 +28,4 @@ export const en = {
   },
 };
 
-export const getReleaseNotes = localized(en, { de });
+export const getReleaseNotes = localized(en, { de, es, it, fr, sv, pl });
