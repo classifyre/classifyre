@@ -354,18 +354,20 @@ export class GovernanceNotifier {
     });
   }
 
-  /** The first run of its workflow succeeded, but the port stays a draft. */
+  /**
+   * The first run of its workflow succeeded, but the port stays a draft. Does
+   * not name the workflow: who hears of it may have no right to see it.
+   */
   async dataProductHeld(input: {
     dataProductId: string;
     outputPortSqlName: string;
-    workflowName: string;
     ownerRefs: string[];
     reason: string;
   }): Promise<void> {
     await this.send(audienceOf(input.ownerRefs), {
       event: NotificationEvent.GOVERNANCE_DATA_PRODUCT_UNAVAILABLE,
       title: `${input.outputPortSqlName} was not published`,
-      message: `The workflow "${input.workflowName}" made its table. ${input.reason}`,
+      message: `Its workflow made the table. ${input.reason}`,
       actionUrl: `/data-products/${input.dataProductId}`,
       metadata: { dataProductId: input.dataProductId },
     });

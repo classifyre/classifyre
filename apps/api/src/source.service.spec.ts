@@ -345,6 +345,72 @@ describe('SourceService', () => {
     expect(prisma.source.delete).not.toHaveBeenCalled();
   });
 
+  describe('a source that keeps results', () => {
+    const postgres = (over: Record<string, unknown> = {}) => ({
+      type: 'POSTGRESQL',
+      required: { host: 'db.example.com', port: 5432 },
+      masked: { username: 'u', password: 'p' },
+      ...over,
+    });
+    const world = (kept: boolean) => {
+      const made = createService();
+      made.prisma.source.findUnique.mockResolvedValue({
+        id: 'source-1',
+        type: 'POSTGRESQL',
+        config: made.maskedConfigCryptoService.encryptMaskedConfig(postgres()),
+      });
+      made.prisma.source.update.mockResolvedValue({ id: 'source-1' });
+      if (kept) {
+        made.prisma.workflowRun.findMany.mockResolvedValue([
+          {
+            workflow: { id: 'w1', name: 'Revenue' },
+            storagePlace: { container: 'analytics' },
+          },
+        ]);
+      }
+      return made;
+    };
+
+    it.each([
+      ['host', { config: postgres({ required: { host: 'other' } }) }],
+      [
+        'port',
+        {
+          config: postgres({
+            required: { host: 'db.example.com', port: 6432 },
+          }),
+        },
+      ],
+      ['type', { type: 'MYSQL' }],
+    ])('is not pointed elsewhere by its %s', async (_what, change) => {
+      const { service, prisma } = world(true);
+      await expect(
+        service.updateFromConfig('source-1', change),
+      ).rejects.toThrow('This source keeps results of Revenue');
+      expect(prisma.source.update).not.toHaveBeenCalled();
+    });
+
+    it('takes a new password, another scope and the same host written out', async () => {
+      const { service, prisma } = world(true);
+      await service.updateFromConfig('source-1', {
+        config: postgres({
+          required: { host: 'DB.example.com' },
+          masked: { password: 'new' },
+          optional: { scope: { database: 'other' } },
+        }),
+      });
+      expect(prisma.source.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('is free to change while nothing is kept in it', async () => {
+      const { service, prisma } = world(false);
+      await service.updateFromConfig('source-1', {
+        config: postgres({ required: { host: 'other' } }),
+      });
+      expect(prisma.source.update).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('removes the edges that named the source assets with the source', async () => {
     const { service, prisma } = createService();
     prisma.source.findUnique.mockResolvedValue({ id: 'source-1' });

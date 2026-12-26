@@ -13,11 +13,15 @@ import {
   Label,
   Switch,
 } from "@workspace/ui/components";
+import { LoadFailed } from "@/components/load-failed";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
-import type { StorageSourceType } from "@workspace/schemas/storage-sources";
+import {
+  keepsFiles,
+  type StorageSourceType,
+} from "@workspace/schemas/storage-sources";
 
 /**
  * On the page of a source Classifyre can write to: what Classifyre keeps in it, and whether people
@@ -30,7 +34,7 @@ export function SourceStorage({
   sourceId: string;
   type: StorageSourceType;
 }) {
-  const files = type === "S3_COMPATIBLE_STORAGE";
+  const files = keepsFiles(type);
   const { t } = useTranslation();
   const href = useNsPath();
   const canManage = useCan("source.manage");
@@ -38,8 +42,11 @@ export function SourceStorage({
   const [failed, setFailed] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
+  const [asked, setAsked] = React.useState(0);
+
   React.useEffect(() => {
     let alive = true;
+    setFailed(false);
     api.storage
       .storageControllerOfSource({ id: sourceId })
       .then((next) => alive && setStorage(next))
@@ -47,7 +54,7 @@ export function SourceStorage({
     return () => {
       alive = false;
     };
-  }, [sourceId]);
+  }, [sourceId, asked]);
 
   const allow = async (enabled: boolean) => {
     setSaving(true);
@@ -86,7 +93,10 @@ export function SourceStorage({
       </CardHeader>
       <CardContent className="space-y-4">
         {failed && (
-          <p className="text-sm text-destructive">{t("storage.usesFailed")}</p>
+          <LoadFailed
+            message={t("storage.usesFailed")}
+            onRetry={() => setAsked((n) => n + 1)}
+          />
         )}
         {storage && !users.length && (
           <p className="text-sm text-muted-foreground">

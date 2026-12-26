@@ -5,8 +5,11 @@ import {
   api,
   type StorageOptionsDto,
   type StoragePlaceDto,
-  type StorageSourceDto,
 } from "@workspace/api-client";
+import {
+  isStorageSourceType,
+  STORAGE_CONTAINERS,
+} from "@workspace/schemas/storage-sources";
 import { toast } from "sonner";
 import {
   useConnectionTest,
@@ -30,15 +33,6 @@ const PLACE: ConnectionTestTarget<Place> = {
   get: async (id) =>
     (await api.storage.storageControllerGet({ id })).test ?? null,
   cancel: (id) => api.storage.storageControllerCancel({ id }),
-};
-
-/** For a place whose source the person may not use: it is not in the options. */
-const CONTAINER_OF: Partial<
-  Record<StoragePlaceDto["sourceType"], StorageSourceDto["containerKind"]>
-> = {
-  S3_COMPATIBLE_STORAGE: "bucket",
-  POSTGRESQL: "database",
-  DATABRICKS: "catalog",
 };
 
 export type StorageChoice = ReturnType<typeof useStorageChoice>;
@@ -150,6 +144,7 @@ export function useStorageChoice({
     area,
     options,
     failed,
+    reload: load,
     ready,
     local,
     sources,
@@ -157,8 +152,9 @@ export function useStorageChoice({
     container: picked.container ?? container,
     containerKind:
       own?.containerKind ??
-      (value && value.sourceId === sourceId
-        ? CONTAINER_OF[value.sourceType]
+      // A source the person may not use is not in the options.
+      (value?.sourceId === sourceId && isStorageSourceType(value.sourceType)
+        ? STORAGE_CONTAINERS[value.sourceType]
         : undefined) ??
       "bucket",
     /** In force, but closed to the person who looks at it. */

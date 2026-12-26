@@ -22,7 +22,7 @@ import { CLS_NAMESPACE_ID, CLS_SLUG } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
 import { ActorContextService } from '../identity/actor-context.service';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
-import { subOf, userRef } from '../identity/actor-ref';
+import { subOf } from '../identity/actor-ref';
 import {
   AuditTrailService,
   type AuditChange,
@@ -83,8 +83,12 @@ import {
   type DescribedLineage,
   type SchemaBreakingChangeSummary,
 } from '../data-query/dataset-floor';
-import { outputNames } from '../workflows/workflow-rules';
-import { workflowProducts } from '../workflows/workflow-products';
+import {
+  sameLink,
+  workflowFields,
+  WorkflowPortsService,
+  type PortWorkflow,
+} from './workflow-ports.service';
 import { zipFiles } from '../standards/zip';
 import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
 import { DomainEventsService } from '../events/domain-events.service';
@@ -214,7 +218,6 @@ import type {
   UpdateDataProductDto,
   UpdateOutputPortDto,
   ExternalPortSpecDto,
-  PortWorkflowDto,
   WorkflowPortSpecDto,
 } from './data-products.dto';
 
@@ -374,6 +377,7 @@ export class DataProductsService implements OnModuleInit {
     private readonly consents: DataProductConsentsService,
     private readonly governance: GovernanceService,
     private readonly domains: DataProductDomainsService,
+    private readonly workflowPorts: WorkflowPortsService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     @Optional() private readonly events?: DomainEventsService,
     @Optional() private readonly quality?: QualityService,
@@ -962,7 +966,7 @@ export class DataProductsService implements OnModuleInit {
       ...row.inputPorts.flatMap((ip) => ip.sourceAssetId ?? []),
       ...[...drafts.values()].flatMap((draft) => draft?.inputs ?? []),
     ]);
-    const workflows = await this.portWorkflowViews(ports);
+    const workflows = await this.workflowPorts.views(ports);
     const assetNames = await this.assetNames([
       ...ports.flatMap((op) => [
         ...op.lineageInputs,
@@ -1207,6 +1211,9 @@ export class DataProductsService implements OnModuleInit {
     const buildKind =
       product?.buildKind ?? (input.external ? 'external' : 'live_sql');
     const definition = await this.portDefinition(buildKind, input);
+    const taken =
+      definition.workflow &&
+      (await this.workflowPorts.takenProblem(definition.workflow, product?.id));
     const { prepared, inputs, problems, warnings } = await this.inspectPort(
       definition.sql,
       {
@@ -1237,6 +1244,8 @@ export class DataProductsService implements OnModuleInit {
         );
       }
     }
+
+    if (taken) problems.push(taken);
 
     const needsConsent = prepared.waitingFor.length > 0;
     return {
@@ -1312,7 +1321,7 @@ export class DataProductsService implements OnModuleInit {
     // What the owners are asked about, also when the port waits for them.
     let initialUsage: PreparedPort['usage'] | undefined;
     let askOwners = false;
-    let initialWorkflow: PortWorkflow | undefined;
+    let initialWorkflow: PortWorkflow | null = null;
 
     if (body.initialPort) {
       const portName = this.validateSlug(
@@ -1327,7 +1336,7 @@ export class DataProductsService implements OnModuleInit {
         body.initialPort.description ?? description,
       );
       const definition = await this.portDefinition(buildKind, body.initialPort);
-      initialWorkflow = definition.workflow;
+      initialWorkflow = await this.freeWorkflow(definition.workflow);
       const sql = definition.sql;
       const publish = Boolean(sql) && body.initialPort.publish !== false;
       askOwners = publish;
@@ -1449,6 +1458,7 @@ export class DataProductsService implements OnModuleInit {
         initialPortId = createdPort.portId;
       }
       if (initialWorkflow) {
+        await this.workflowPorts.claim(tx, productId, [initialWorkflow]);
         await tx.dataProductOutputPort.updateMany({
           where: { dataProductId: productId },
           data: workflowFields(initialWorkflow),
@@ -1785,7 +1795,8 @@ export class DataProductsService implements OnModuleInit {
         `Output Port "products.${row.slug}.${portName}" already exists.`,
       );
     }
-    const definition = await this.portDefinition(row.buildKind, body, row.id);
+    const definition = await this.portDefinition(row.buildKind, body);
+    const workflow = await this.freeWorkflow(definition.workflow, row.id);
     const sql = definition.sql;
     const publish = Boolean(sql) && body.publish !== false;
     const owningGroupId = this.portTeam(row, body.owningGroupId);
@@ -1811,21 +1822,24 @@ export class DataProductsService implements OnModuleInit {
         external: definition.external,
       });
       const actorRef = this.actors.current().ref ?? person.actorRef;
-      await this.prisma.dataProductOutputPort.create({
-        data: draftPortData({
-          dataProductId: row.id,
-          portName,
-          displayName,
-          description,
-          owningGroupId,
-          draft,
-          context: body.context,
-          sampleQueries: body.sampleQueries,
-          actorRef,
-          buildKind: row.buildKind,
-        }),
+      const data = draftPortData({
+        dataProductId: row.id,
+        portName,
+        displayName,
+        description,
+        owningGroupId,
+        draft,
+        context: body.context,
+        sampleQueries: body.sampleQueries,
+        actorRef,
+        buildKind: row.buildKind,
       });
-      await this.linkWorkflow(row.id, portName, definition.workflow);
+      await this.prisma.$transaction(async (tx) => {
+        if (workflow) await this.workflowPorts.claim(tx, row.id, [workflow]);
+        await tx.dataProductOutputPort.create({
+          data: { ...data, ...(workflow ? workflowFields(workflow) : {}) },
+        });
+      });
       if (owningGroupId) {
         await this.consents.record(row, draft.inputs, person, {
           ask: publish,
@@ -1858,20 +1872,54 @@ export class DataProductsService implements OnModuleInit {
       ],
       changeSummary: `Added Output Port "${portName}".`,
     });
-    await this.linkWorkflow(row.id, portName, definition.workflow);
     return this.get(row.id);
   }
 
+  /** The workflow behind a port, unless it builds another product already. */
+  private async freeWorkflow(
+    workflow: PortWorkflow | null | undefined,
+    productId?: string,
+  ): Promise<PortWorkflow | null> {
+    if (!workflow) return null;
+    await this.workflowPorts.assertFree(workflow, productId);
+    return workflow;
+  }
+
+  /** The port says which workflow builds its table, or that none does. */
   private async linkWorkflow(
-    dataProductId: string,
-    portName: string,
-    workflow: PortWorkflow | undefined,
+    productId: string,
+    portId: string,
+    workflow: PortWorkflow | null,
   ): Promise<void> {
-    if (!workflow) return;
-    await this.prisma.dataProductOutputPort.updateMany({
-      where: { dataProductId, portName, versionId: null },
-      data: workflowFields(workflow),
+    await this.prisma.$transaction(async (tx) => {
+      if (workflow) await this.workflowPorts.claim(tx, productId, [workflow]);
+      await tx.dataProductOutputPort.updateMany({
+        where: { id: portId, backingAssetId: null },
+        data: workflowFields(workflow),
+      });
     });
+  }
+
+  /**
+   * The ports of a release whose table comes from another workflow than they
+   * say, or that say none: readers must see who builds what they read.
+   */
+  private async changedWorkflows(
+    buildKind: string,
+    changes: readonly (PortRelease & { id: string })[],
+    restores: boolean,
+  ): Promise<Map<string, PortWorkflow | null>> {
+    const out = new Map<string, PortWorkflow | null>();
+    for (const { id, port, prepared } of changes) {
+      const table = prepared.external?.targetAssetId;
+      const workflow = table && (await this.workflowPorts.behind(table));
+      if (workflow === undefined || workflow === '') continue;
+      if (port && !restores) {
+        this.workflowPorts.assertSameTable(buildKind, port, workflow);
+      }
+      if (!sameLink(port, workflow)) out.set(id, workflow);
+    }
+    return out;
   }
 
   /** Readers get another version now: they, and downstream teams, hear. */
@@ -1979,6 +2027,11 @@ export class DataProductsService implements OnModuleInit {
       ...change,
       id: change.port?.id ?? randomUUID(),
     }));
+    const workflows = await this.changedWorkflows(
+      row.buildKind,
+      withIds,
+      Boolean(restore),
+    );
     const snapshot = versionSnapshot([
       ...unchanged.map((op) =>
         snapshotOf({
@@ -2012,6 +2065,11 @@ export class DataProductsService implements OnModuleInit {
     const tables = await this.prisma
       .$transaction(async (tx) => {
         const out: ReleasedTable[] = [];
+        await this.workflowPorts.claim(
+          tx,
+          row.id,
+          [...workflows.values()].filter((workflow) => workflow !== null),
+        );
         if (makeMain && main && main.version !== version) {
           if (input.previous === 'keep') {
             out.push(
@@ -2060,6 +2118,12 @@ export class DataProductsService implements OnModuleInit {
               backingAssetId,
               prepared: change.prepared,
               isNew: true,
+            });
+          }
+          for (const [id, workflow] of workflows) {
+            await tx.dataProductOutputPort.update({
+              where: { id },
+              data: workflowFields(workflow),
             });
           }
           if (removed) {
@@ -2737,6 +2801,10 @@ export class DataProductsService implements OnModuleInit {
         'This Output Port is a draft: save its draft, then publish it.',
       );
     }
+    if (given?.external) {
+      this.workflowPorts.assertSameTable(row.buildKind, port, given.workflow);
+      await this.freeWorkflow(given.workflow, row.id);
+    }
 
     const sqlChanged = live !== null && !sameSql(nextSql, port.sqlDefinition);
     const definitionChanged =
@@ -2957,28 +3025,27 @@ export class DataProductsService implements OnModuleInit {
           'This Output Port is published: its workflow and output stay. Add another port for another output.',
         );
       }
-      const definition = await this.portDefinition(
-        row.buildKind,
-        { workflow: body.workflow, external: body.external },
-        row.id,
-      );
-      external = definition.external ?? undefined;
-      await this.linkWorkflow(row.id, port.portName, definition.workflow);
-    } else if (port.workflowId && external) {
-      const workflow = await this.prisma.workflow.findUnique({
-        where: { id: port.workflowId },
-        select: { sourceId: true },
+      const definition = await this.portDefinition(row.buildKind, {
+        workflow: body.workflow,
+        external: body.external,
       });
-      const results = await this.workflowResults(
-        workflow ? [workflow.sourceId] : [],
+      external = definition.external ?? undefined;
+      await this.linkWorkflow(
+        row.id,
+        port.id,
+        await this.freeWorkflow(definition.workflow, row.id),
       );
-      const result =
-        workflow &&
-        results.get(resultKey(workflow.sourceId, port.workflowOutput!));
-      if (external.targetAssetId !== result) {
-        throw new BadRequestException(
-          'This Output Port shares what its workflow builds. Another table needs another port.',
-        );
+    } else if (external) {
+      const workflow = await this.workflowPorts.behind(external.targetAssetId);
+      this.workflowPorts.assertSameTable(row.buildKind, port, workflow);
+      await this.freeWorkflow(workflow, row.id);
+      // What is published says so once this draft is ({@link release}).
+      if (
+        workflow !== undefined &&
+        !isLive(port) &&
+        !sameLink(port, workflow)
+      ) {
+        await this.linkWorkflow(row.id, port.id, workflow);
       }
     }
     const draft = await this.portDraft({ ...body, external });
@@ -3467,13 +3534,11 @@ export class DataProductsService implements OnModuleInit {
       external?: unknown;
       workflow?: WorkflowPortSpecDto;
     },
-    /** The product the port belongs to; none while it is created. */
-    productId?: string,
   ): Promise<{
     sql: string;
     external: ExternalSpec | null;
-    /** The workflow behind it, with the result it has already. */
-    workflow?: PortWorkflow;
+    /** The workflow behind it, named or not. It may build another product. */
+    workflow?: PortWorkflow | null;
   }> {
     const hasExternal = body.external !== undefined && body.external !== null;
     if (body.workflow && buildKind !== 'workflow') {
@@ -3490,7 +3555,10 @@ export class DataProductsService implements OnModuleInit {
         );
       }
       if (body.workflow) {
-        const workflow = await this.portWorkflow(body.workflow, productId);
+        const workflow = await this.workflowPorts.named(
+          body.workflow,
+          this.optionalPerson()?.actorRef ?? null,
+        );
         const { resultAssetId } = workflow;
         const given = hasExternal ? this.externalSpec(body.external) : null;
         if (given && given.targetAssetId !== resultAssetId) {
@@ -3509,7 +3577,11 @@ export class DataProductsService implements OnModuleInit {
       }
       if (!hasExternal) return { sql: '', external: null };
       const external = this.externalSpec(body.external);
-      return { sql: await this.externalSql(external), external };
+      return {
+        sql: await this.externalSql(external),
+        external,
+        workflow: await this.workflowPorts.behind(external.targetAssetId),
+      };
     }
     if (hasExternal) {
       throw new BadRequestException(
@@ -3517,79 +3589,6 @@ export class DataProductsService implements OnModuleInit {
       );
     }
     return { sql: body.sqlDefinition?.trim() ?? '', external: null };
-  }
-
-  /**
-   * The output of a workflow somebody wants to share, if there is such a one.
-   * A workflow builds one Data Product: its owners answer for all it makes.
-   * Others read that product.
-   */
-  private async portWorkflow(
-    spec: WorkflowPortSpecDto,
-    productId?: string,
-  ): Promise<PortWorkflow> {
-    const workflow = (await this.can('workflow.view'))
-      ? await this.prisma.workflow.findUnique({
-          where: { id: spec.workflowId },
-          select: { id: true, name: true, sourceId: true, outputs: true },
-        })
-      : null;
-    if (!workflow) {
-      throw new BadRequestException(
-        'There is no such workflow, or you may not see it.',
-      );
-    }
-    const taken = (await workflowProducts(this.prisma, [workflow.id])).get(
-      workflow.id,
-    );
-    if (taken && taken.id !== productId) {
-      const other = (await this.can('data_product.view'))
-        ? `the Data Product "${taken.name}"`
-        : 'another Data Product';
-      throw new ConflictException(
-        `The workflow "${workflow.name}" already builds ${other}. Read that product instead, or build a workflow of your own.`,
-      );
-    }
-    const output = spec.output.trim();
-    if (!outputNames(workflow.outputs).includes(output)) {
-      throw new BadRequestException(
-        `The workflow "${workflow.name}" has no output "${output}".`,
-      );
-    }
-    const results = await this.workflowResults([workflow.sourceId]);
-    return {
-      workflowId: workflow.id,
-      output,
-      resultAssetId: results.get(resultKey(workflow.sourceId, output)) ?? null,
-      publishAs: spec.publishOnFirstRun
-        ? userRef(subOf(this.person().actorRef)!)
-        : null,
-    };
-  }
-
-  /** The published results of workflows: {@link resultKey} → asset. */
-  private async workflowResults(
-    sourceIds: readonly string[],
-  ): Promise<Map<string, string>> {
-    const out = new Map<string, string>();
-    if (!sourceIds.length) return out;
-    const { published } = await this.catalog.tables();
-    const assets = await this.prisma.asset.findMany({
-      where: {
-        sourceId: { in: [...sourceIds] },
-        assetType: 'file',
-        status: { not: 'DELETED' },
-      },
-      select: { id: true, sourceId: true, metadata: true },
-    });
-    for (const asset of assets) {
-      const name = (asset.metadata as { object_key?: string } | null)
-        ?.object_key;
-      if (name && published.get(asset.sourceId)?.outputs.has(name)) {
-        out.set(resultKey(asset.sourceId, name), asset.id);
-      }
-    }
-    return out;
   }
 
   /** A result with every column a Data Product may share. */
@@ -3647,24 +3646,8 @@ export class DataProductsService implements OnModuleInit {
       include: { dataProduct: true },
     });
     if (!ports.length) return;
-    const workflows = new Map(
-      (
-        await this.prisma.workflow.findMany({
-          where: { id: { in: ports.flatMap((p) => p.workflowId ?? []) } },
-          select: { id: true, name: true, sourceId: true },
-        })
-      ).map((workflow) => [workflow.id, workflow]),
-    );
-    this.catalog.invalidate();
-    const results = await this.workflowResults(
-      [...workflows.values()].map((workflow) => workflow.sourceId),
-    );
-    for (const port of ports) {
-      const workflow = workflows.get(port.workflowId!);
-      const assetId =
-        workflow &&
-        results.get(resultKey(workflow.sourceId, port.workflowOutput!));
-      if (!assetId) continue;
+    const made = await this.workflowPorts.withResults(ports);
+    for (const { port, workflow, assetId } of made) {
       try {
         await this.fillPort(port, workflow, assetId);
       } catch (error) {
@@ -3679,7 +3662,7 @@ export class DataProductsService implements OnModuleInit {
     port: Prisma.DataProductOutputPortGetPayload<{
       include: { dataProduct: true };
     }>,
-    workflow: { id: string; name: string },
+    workflow: { id: string },
     assetId: string,
   ): Promise<void> {
     if (!parsePortDraft(port.draft)?.external) {
@@ -3715,7 +3698,6 @@ export class DataProductsService implements OnModuleInit {
     await this.notifier.dataProductHeld({
       dataProductId: product.id,
       outputPortSqlName: `products.${product.slug}.${port.portName}`,
-      workflowName: workflow.name,
       ownerRefs: [product.ownerUserRef, port.publishAs],
       reason: held,
     });
@@ -3745,79 +3727,6 @@ export class DataProductsService implements OnModuleInit {
         ? `The owners of ${waitingFor.join(', ')} have to agree first. They were asked.`
         : null;
     });
-  }
-
-  /** What a port says about the workflow behind it, for this reader. */
-  private async portWorkflowViews(
-    ports: readonly PortRow[],
-  ): Promise<Map<string, PortWorkflowDto>> {
-    const ids = [...new Set(ports.flatMap((op) => op.workflowId ?? []))];
-    if (!ids.length) return new Map();
-    const workflows = new Map(
-      (
-        await this.prisma.workflow.findMany({
-          where: { id: { in: ids } },
-          select: {
-            id: true,
-            name: true,
-            sourceId: true,
-            engineSourceId: true,
-            runs: {
-              where: { kind: 'RUN' },
-              orderBy: { createdAt: 'desc' },
-              take: 1,
-              select: { status: true, createdAt: true },
-            },
-          },
-        })
-      ).map((workflow) => [workflow.id, workflow]),
-    );
-    const engines = new Map(
-      (
-        await this.prisma.source.findMany({
-          where: {
-            id: {
-              in: [...workflows.values()].flatMap(
-                (w) => w.engineSourceId ?? [],
-              ),
-            },
-          },
-          select: { id: true, name: true },
-        })
-      ).map((source) => [source.id, source.name]),
-    );
-    const [named, results] = await Promise.all([
-      this.can('workflow.view'),
-      this.workflowResults([...workflows.values()].map((w) => w.sourceId)),
-    ]);
-    return new Map(
-      ports.flatMap((op) => {
-        if (!op.workflowId || !op.workflowOutput) return [];
-        const workflow = workflows.get(op.workflowId);
-        const last = workflow?.runs[0];
-        return [
-          [
-            op.id,
-            {
-              id: op.workflowId,
-              name: named ? (workflow?.name ?? null) : null,
-              output: op.workflowOutput,
-              engineName: named
-                ? (engines.get(workflow?.engineSourceId ?? '') ?? null)
-                : null,
-              hasResult: Boolean(
-                workflow &&
-                results.has(resultKey(workflow.sourceId, op.workflowOutput)),
-              ),
-              lastRunStatus: last?.status ?? null,
-              lastRunAt: last?.createdAt ?? null,
-              publishOnFirstRun: op.publishAs !== null,
-              heldBecause: op.publishHeld,
-            },
-          ] as const,
-        ];
-      }),
-    );
   }
 
   /** Checks what an external port is asked to share; reads nothing. */
@@ -5341,6 +5250,19 @@ export class DataProductsService implements OnModuleInit {
     ) as 'DRAFT' | 'ACTIVE' | 'DEPRECATED' | 'RETIRED';
 
     await this.prisma.$transaction(async (tx) => {
+      if (
+        row.lifecycleStatus === 'retired' &&
+        effectiveLifecycle !== 'retired'
+      ) {
+        // A retired product let go of its workflows: another may have them.
+        await this.workflowPorts.claim(
+          tx,
+          row.id,
+          row.outputPorts.flatMap(({ workflowId }) =>
+            workflowId ? [{ workflowId }] : [],
+          ),
+        );
+      }
       await tx.dataProduct.update({
         where: { id: row.id },
         data: {
@@ -8692,28 +8614,6 @@ const buildKindOf = (value?: string): 'live_sql' | 'external' | 'workflow' =>
  */
 const sharesTables = (buildKind?: string): boolean =>
   buildKind === 'external' || buildKind === 'workflow';
-
-/** A port's workflow as asked for, and what that workflow has made so far. */
-interface PortWorkflow {
-  workflowId: string;
-  output: string;
-  /** The result to share; null before the first run. */
-  resultAssetId: string | null;
-  publishAs: string | null;
-}
-
-/** What is stored of it. With a result there is no first run to wait for. */
-const workflowFields = (workflow: PortWorkflow | undefined) =>
-  workflow
-    ? {
-        workflowId: workflow.workflowId,
-        workflowOutput: workflow.output,
-        publishAs: workflow.resultAssetId ? null : workflow.publishAs,
-        publishHeld: null,
-      }
-    : {};
-
-const resultKey = (sourceId: string, output: string) => `${sourceId}/${output}`;
 
 /** What an external port reads and where it is built; null for a live query. */
 function externalView(

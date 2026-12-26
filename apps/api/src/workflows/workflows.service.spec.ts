@@ -209,6 +209,23 @@ describe('WorkflowsService', () => {
     expect(sources.removeSource).not.toHaveBeenCalled();
   });
 
+  it('runs an unsaved draft only into storage its owner may use', async () => {
+    const { service, storage, runs } = setup();
+    const start = (storagePlaceId: string) =>
+      service.start('w-1', {
+        kind: 'CELL',
+        draft: { storagePlaceId },
+      } as never);
+    await expect(start('p-closed')).rejects.toThrow('cannot keep files');
+    expect(runs.start).not.toHaveBeenCalled();
+    await start('p-open');
+    expect(storage.assertUsable).toHaveBeenLastCalledWith(
+      'p-open',
+      'workflows',
+    );
+    expect(runs.start).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the values of a run to the person it ran as, and nobody else', async () => {
     const own = await setup('ann').service.getRun('r-1');
     expect(own.result).not.toBeNull();
@@ -652,7 +669,8 @@ describe('WorkflowsService', () => {
           service.update('w-1', { revision: 3, outputs }),
         ).rejects.toThrow('Data Product "Sales" shares "orders"');
       }
-      expect(prisma.workflow.updateMany).not.toHaveBeenCalled();
+      // Refused inside the transaction that saves, so nothing of it stays.
+      expect(prisma.workflowVersion.create).not.toHaveBeenCalled();
     });
 
     it('does not hold the others', async () => {

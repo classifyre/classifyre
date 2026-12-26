@@ -1,10 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AssetType } from '@prisma/client';
+import {
+  STORAGE_CONTAINERS,
+  type StorageContainer,
+} from '@workspace/schemas/storage-sources';
 import { IsBoolean, IsString, MaxLength } from 'class-validator';
 import { ConnectionTestStatusDto } from '../dto/test-connection-response.dto';
-import type { StorageArea, StorageContainer } from './storage-kinds';
+import type { StorageArea } from './storage-kinds';
 
-const CONTAINERS: StorageContainer[] = ['bucket', 'database', 'catalog'];
+const CONTAINERS: StorageContainer[] = Object.values(STORAGE_CONTAINERS);
 const AREAS: StorageArea[] = ['uploads', 'workflows'];
 
 export class StorageSourceDto {

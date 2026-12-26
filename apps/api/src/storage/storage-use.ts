@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client';
+import type { AssetType, PrismaClient } from '@prisma/client';
+import { STORAGE_KINDS } from './storage-kinds';
 
 export interface StorageUse {
   /** Workflows that keep results there, or still have earlier ones there. */
@@ -71,15 +72,45 @@ export async function storageUse(
   };
 }
 
-/** Why a source cannot go yet, or null. */
-export function storageUseRefusal(use: StorageUse): string | null {
+/** What is kept in a source, in words; null when nothing is. */
+export function keptThere(use: StorageUse): string | null {
   const names = (rows: StorageUse['workflows']) =>
     [...new Set(rows.map(({ name }) => name))].slice(0, 5).join(', ');
   const parts = [
     ...(use.workflows.length ? [`results of ${names(use.workflows)}`] : []),
     ...(use.sources.length ? [`uploads of ${names(use.sources)}`] : []),
   ];
-  return parts.length
-    ? `Files are kept in this source: ${parts.join('; ')}. Choose other storage there and run the workflows twice, or delete them first.`
-    : null;
+  return parts.length ? parts.join('; ') : null;
+}
+
+/** Why a source cannot go yet, or null. */
+export function storageUseRefusal(use: StorageUse): string | null {
+  const kept = keptThere(use);
+  return (
+    kept &&
+    `Files are kept in this source: ${kept}. Choose other storage there and run the workflows twice, or delete them first.`
+  );
+}
+
+type Setup = { type: AssetType; config: unknown };
+
+/**
+ * Why a change would lose what is kept in a source, if anything is: it leads
+ * to another server, or can no longer keep anything. Null for every other
+ * change, such as new keys or what it scans.
+ */
+export function storageChangeProblem(
+  before: Setup,
+  after: Setup,
+): string | null {
+  const kind = STORAGE_KINDS[before.type];
+  if (!kind) return null;
+  if (
+    before.type !== after.type ||
+    kind.server(before.config) !== kind.server(after.config)
+  ) {
+    return 'It has to stay connected to the same server. Add a source of its own for the other one.';
+  }
+  // One that was refused already may be changed in any way that helps.
+  return kind.refusal(before.config) ? null : kind.refusal(after.config);
 }

@@ -54,6 +54,7 @@ import {
   type WorkflowDefinition,
 } from './workflow-rules';
 import { StorageAccessService } from '../storage/storage-access.service';
+import { StorageProblem } from '../storage/storage-errors';
 import { placedKey, STORAGE_FOLDER } from '../storage/storage.service';
 import {
   runPrefix,
@@ -361,8 +362,17 @@ export class WorkflowRunsService {
       // records that the sign-in was handed out.
       const { engineSourceId, storagePlaceId } = definition;
       const spark = await this.who.asOwner(workflow, async () => {
-        if (storagePlaceId && definition.outputs.length) {
-          await this.storage.openForWorkflow(storagePlaceId, workflow);
+        if (
+          storagePlaceId &&
+          (await this.writesTo(storagePlaceId, run.kind, definition))
+        ) {
+          await this.storage
+            .openForWorkflow(storagePlaceId, workflow)
+            .catch((error: unknown) => {
+              throw error instanceof StorageProblem
+                ? new WorkflowRefused(error.message)
+                : error;
+            });
         }
         return engineSourceId
           ? this.engines.connection(engineSourceId, workflow)
@@ -445,6 +455,23 @@ export class WorkflowRunsService {
         this.logger.error(`Workflow run ${run.id}: ${String(inner)}`),
       );
     }
+  }
+
+  /**
+   * Whether a run leaves anything in this storage: its outputs, or the masked
+   * rows of a read where jobs are sent files ({@link read}). A cell of an
+   * unsaved draft can do the second in a place nobody checked before.
+   */
+  private async writesTo(
+    storagePlaceId: string,
+    kind: WorkflowRunKind,
+    { outputs }: WorkflowDefinition,
+  ): Promise<boolean> {
+    if (kind === 'TEST') return false;
+    return (
+      (kind === 'RUN' && outputs.length > 0) ||
+      (await this.storage.sendsFiles(storagePlaceId))
+    );
   }
 
   private secretsOf(workflow: Workflow): Record<string, string> {
@@ -559,8 +586,9 @@ export class WorkflowRunsService {
           ? {
               status: 'ERROR',
               message:
-                `This read is over the workspace's export limit (${(read.rowCount ?? 0).toLocaleString('en-US')} rows, ` +
-                `${MAX_EXPORT_BYTES / 1024 / 1024} MB). Filter or aggregate it with ctx.sql.`,
+                read.truncatedReason === 'bytes'
+                  ? `This read is larger than ${MAX_EXPORT_BYTES / 1024 / 1024} MB, the most one read may be while results are not kept in files. Filter or aggregate it with ctx.sql, or keep the results in an S3 source.`
+                  : `This read is over the workspace's limit (${(read.rowCount ?? 0).toLocaleString('en-US')} rows). Filter or aggregate it with ctx.sql.`,
             }
           : { status: 'SUCCESS' };
       }
@@ -815,13 +843,8 @@ export class WorkflowRunsService {
     if (!run) return;
     await this.forgetReads(run);
     // Also without a recorded output: one may have been on its way.
-    if (run.kind === 'RUN' && this.store.canKeep(run.storagePlaceId)) {
-      await this.store
-        .deletePrefix(this.prefixOf(run))
-        .catch((error: unknown) =>
-          this.logger.warn(`Files of run ${runId}: ${String(error)}`),
-        );
-    }
+    // What stays is deleted again by the tick, until that worked.
+    if (run.kind === 'RUN') await this.deleteOf(run);
   }
 
   private async forgetReads(run: WorkflowRun): Promise<void> {
@@ -833,18 +856,21 @@ export class WorkflowRunsService {
 
   /** The masked rows it was sent, and uploads nobody took in. */
   private async deleteCopies(run: StoredRun): Promise<boolean> {
+    const reads = await this.deleteOf(run, '/reads');
+    return (await this.deleteOf(run, '/incoming')) && reads;
+  }
+
+  /** Whether nothing is left there. */
+  private async deleteOf(run: StoredRun, folder = ''): Promise<boolean> {
     // Never had any.
     if (!this.store.canKeep(run.storagePlaceId)) return true;
-    let gone = true;
-    for (const folder of ['reads', 'incoming']) {
-      await this.store
-        .deletePrefix(`${this.prefixOf(run)}/${folder}`)
-        .catch((error: unknown) => {
-          gone = false;
-          this.logger.warn(`Copies of run ${run.id}: ${String(error)}`);
-        });
+    try {
+      await this.store.deletePrefix(`${this.prefixOf(run)}${folder}`);
+      return true;
+    } catch (error) {
+      this.logger.warn(`Files of run ${run.id}: ${String(error)}`);
+      return false;
     }
-    return gone;
   }
 
   /** Nobody watches a scheduled run: its owner hears when it fails. */
@@ -1031,11 +1057,21 @@ export class WorkflowRunsService {
       },
       orderBy: { finishedAt: 'desc' },
       take: CLEAN_AT_ONCE,
-      select: { id: true, workflowId: true, storagePlaceId: true },
+      select: {
+        id: true,
+        workflowId: true,
+        storagePlaceId: true,
+        publishedAt: true,
+      },
     });
     const gone: string[] = [];
-    for (const run of ended) {
-      if (await this.deleteCopies(run)) gone.push(run.id);
+    for (const { publishedAt, ...run } of ended) {
+      // Of a run nobody ever read, everything goes: also tables that failed
+      // their check for personal data and could not be deleted then.
+      const cleaned = publishedAt
+        ? await this.deleteCopies(run)
+        : await this.deleteOf(run);
+      if (cleaned) gone.push(run.id);
     }
     if (gone.length) {
       await this.prisma.workflowRun.updateMany({

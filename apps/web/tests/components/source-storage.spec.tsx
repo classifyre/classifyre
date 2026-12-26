@@ -76,6 +76,26 @@ test("says why it cannot be opened, and nothing to people who cannot act on it",
   await expect(component).toContainText("Nothing yet.");
 });
 
+test("tries again when it could not load", async ({ mount, page }) => {
+  await mockApi(page, USED, ["source.manage"]);
+  let down = true;
+  await page.route(/\/sources\/s3-1\/storage$/, (route) =>
+    down
+      ? route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: "{}",
+        })
+      : route.fallback(),
+  );
+  const component = await mount(<SourceStorageHarness />);
+  await expect(component.getByTestId("load-failed")).toBeVisible();
+  down = false;
+  await component.getByRole("button", { name: "Retry" }).click();
+  await expect(component.getByRole("link", { name: "Revenue" })).toBeVisible();
+  await expect(component.getByTestId("load-failed")).toHaveCount(0);
+});
+
 test("a viewer sees the card only where something is kept", async ({
   mount,
   page,

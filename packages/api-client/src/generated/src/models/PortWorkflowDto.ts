@@ -20,11 +20,11 @@ import { mapValues } from '../runtime';
  */
 export interface PortWorkflowDto {
     /**
-     * 
+     * Null for people who may not see workflows.
      * @type {string}
      * @memberof PortWorkflowDto
      */
-    id: string;
+    id: string | null;
     /**
      * Null for people who may not see workflows, and once it is deleted.
      * @type {string}

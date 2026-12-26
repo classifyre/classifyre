@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { keepsFiles } from '@workspace/schemas/storage-sources';
 import { AssetType, Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import {
@@ -18,7 +19,6 @@ import {
   channelOfRef,
 } from '../identity/audit-trail.service';
 import { PrismaService } from '../prisma.service';
-import { WorkflowRefused } from '../workflows/workflow-identity.service';
 import type {
   SourceStorageDto,
   StorageOptionsDto,
@@ -160,6 +160,12 @@ export class StorageAccessService {
     return place && toPlace(place);
   }
 
+  /** Whether jobs are sent files through it; also of one that is gone, so that it is opened and refused. */
+  async sendsFiles(id: string): Promise<boolean> {
+    const place = await this.find(id);
+    return !place || keepsFiles(place.sourceType);
+  }
+
   async isUsable(id: string): Promise<boolean> {
     const place = await this.find(id);
     if (!place) return false;
@@ -185,7 +191,8 @@ export class StorageAccessService {
 
   /**
    * Before a run writes there, as the workflow's owner: their rights as they
-   * are now, a quick try, and an entry in the activity of the source.
+   * are now, a quick try, and an entry in the activity of the source. Throws
+   * {@link StorageProblem} with the reason.
    */
   async openForWorkflow(
     id: string,
@@ -193,24 +200,24 @@ export class StorageAccessService {
   ): Promise<void> {
     const place = await this.find(id);
     if (!place) {
-      throw new WorkflowRefused(
-        'The storage for the results is gone. Choose another one under "Results are kept in".',
+      throw new StorageProblem(
+        'The storage for the results is gone. Choose another one under "Keep results in".',
       );
     }
     const source = (await this.sources()).find((s) => s.id === place.sourceId);
     const where = `"${place.sourceName}", where its results are kept`;
     if (!source?.usable) {
-      throw new WorkflowRefused(
+      throw new StorageProblem(
         `The workflow’s owner may no longer write to ${where}.`,
       );
     }
     const refusal = storageRefusal(source.type, source.config);
-    if (refusal) throw new WorkflowRefused(`${where}: ${refusal}`);
+    if (refusal) throw new StorageProblem(`${where}: ${refusal}`);
     try {
       await this.storage.checkPlace('workflows', id);
     } catch (error) {
       if (!(error instanceof StorageProblem)) throw error;
-      throw new WorkflowRefused(`${where}: ${error.message}`);
+      throw new StorageProblem(`${where}: ${error.message}`);
     }
     const actor = this.actors.current();
     await this.audit.record({
@@ -306,7 +313,7 @@ export class StorageAccessService {
         });
       },
       run: (hooks) =>
-        place.source.type === AssetType.S3_COMPATIBLE_STORAGE
+        keepsFiles(place.source.type)
           ? this.testBucket(place, key, hooks)
           : this.testTables(place, key, hooks),
     };

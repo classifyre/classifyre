@@ -8,6 +8,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { S3Client } from '@aws-sdk/client-s3';
+import { keepsFiles } from '@workspace/schemas/storage-sources';
 import { AssetType } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import * as http from 'http';
@@ -246,7 +247,7 @@ export class StorageService implements OnModuleInit {
   }
 
   openTables(place: StoredPlace): ResultTables | null {
-    if (place.type === AssetType.S3_COMPATIBLE_STORAGE) return null;
+    if (keepsFiles(place.type)) return null;
     this.assertFits(place, 'workflows');
     const config = this.decrypted(place.config);
     return place.type === AssetType.POSTGRESQL
@@ -264,7 +265,7 @@ export class StorageService implements OnModuleInit {
   }
 
   openFiles(area: StorageArea, place: StoredPlace): OpenStorage {
-    if (place.type !== AssetType.S3_COMPATIBLE_STORAGE) {
+    if (!keepsFiles(place.type)) {
       throw new BadRequestException('Files can only be kept in an S3 source.');
     }
     this.assertFits(place, area);
@@ -397,7 +398,7 @@ export class StorageService implements OnModuleInit {
     for (const place of places) {
       // Nothing of this area was ever kept there.
       if (!STORAGE_KINDS[place.type]?.areas.includes(area)) continue;
-      const tables = place.type !== AssetType.S3_COMPATIBLE_STORAGE;
+      const tables = !keepsFiles(place.type);
       try {
         await (tables
           ? this.openTables(place)!.deletePrefix(folder)

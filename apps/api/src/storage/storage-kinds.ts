@@ -1,6 +1,8 @@
 import { AssetType } from '@prisma/client';
 import {
+  STORAGE_CONTAINERS,
   STORAGE_SOURCE_TYPES,
+  type StorageContainer,
   type StorageSourceType,
 } from '@workspace/schemas/storage-sources';
 import { isIP } from 'net';
@@ -10,9 +12,6 @@ import type { PostgresConfig } from './postgres-tables';
 
 /** What is kept: each has a folder of its own, in a bucket or on this server. */
 export type StorageArea = 'uploads' | 'workflows';
-
-/** What a source of one type is divided into, one of which is chosen. */
-export type StorageContainer = 'bucket' | 'database' | 'catalog';
 
 /** An S3 source as it is kept (all_input_sources.json). */
 export interface S3Config {
@@ -44,6 +43,11 @@ export interface StorageKind {
    * the stored configuration: whether keys are there, not what they are.
    */
   refusal(config: unknown): string | null;
+  /**
+   * The server it leads to, to compare. Two that differ hold different
+   * things, so what is kept there would be lost from sight.
+   */
+  server(config: unknown): string;
 }
 
 export const endpointOf = (config: unknown): string | null =>
@@ -63,6 +67,16 @@ function s3Refusal(value: unknown): string | null {
   }
   const endpoint = endpointOf(value);
   return endpoint ? addressRefusal(endpoint) : null;
+}
+
+function s3Server(value: unknown): string {
+  const endpoint = endpointOf(value)?.toLowerCase().replace(/\/+$/, '') ?? '';
+  // AWS itself, with or without saying so. A bucket opens in its region only.
+  const aws =
+    !endpoint || /^(https?:\/\/)?s3[^/]*\.amazonaws\.com$/.test(endpoint);
+  if (!aws) return endpoint;
+  const region = (value as S3Config | null)?.optional?.connection?.region_name;
+  return `aws ${region?.trim().toLowerCase() || 'us-east-1'}`;
 }
 
 function addressRefusal(url: string): string | null {
@@ -104,7 +118,7 @@ function databricksRefusal(value: unknown): string | null {
  */
 const KINDS: Record<StorageSourceType, StorageKind> = {
   [AssetType.S3_COMPATIBLE_STORAGE]: {
-    container: 'bucket',
+    container: STORAGE_CONTAINERS.S3_COMPATIBLE_STORAGE,
     areas: ['uploads', 'workflows'],
     suggested: (config) =>
       (config as S3Config | null)?.required?.bucket?.trim() ?? '',
@@ -112,9 +126,10 @@ const KINDS: Record<StorageSourceType, StorageKind> = {
     nameRule:
       'A bucket name has at least two characters: letters, digits, dots, hyphens and underscores only.',
     refusal: s3Refusal,
+    server: s3Server,
   },
   [AssetType.POSTGRESQL]: {
-    container: 'database',
+    container: STORAGE_CONTAINERS.POSTGRESQL,
     areas: ['workflows'],
     suggested: (config) =>
       (config as PostgresConfig | null)?.optional?.scope?.database?.trim() ??
@@ -123,9 +138,13 @@ const KINDS: Record<StorageSourceType, StorageKind> = {
     nameRule:
       'A database name has at most 63 characters, without quotes and slashes.',
     refusal: postgresRefusal,
+    server: (config) => {
+      const { host, port } = (config as PostgresConfig | null)?.required ?? {};
+      return `${host?.trim().toLowerCase() ?? ''}:${port ?? 5432}`;
+    },
   },
   [AssetType.DATABRICKS]: {
-    container: 'catalog',
+    container: STORAGE_CONTAINERS.DATABRICKS,
     areas: ['workflows'],
     suggested: (config) =>
       (
@@ -134,6 +153,11 @@ const KINDS: Record<StorageSourceType, StorageKind> = {
     name: /^[^\s`/.][^`/.\n\r\t\0]{0,254}$/,
     nameRule: 'A catalog name has no dots, slashes, backticks or line breaks.',
     refusal: databricksRefusal,
+    server: (config) =>
+      ((config as DatabricksConfig | null)?.required?.workspace_url ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/\/+$/, ''),
   },
 };
 

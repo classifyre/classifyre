@@ -3,6 +3,7 @@ import type { Principal } from '../identity/identity.service';
 import type { ClsPerson } from '../identity/iam-access-policy';
 import { validateOdps } from '../standards/bitol';
 import { countInputs, DataProductsService } from './data-products.service';
+import { WorkflowPortsService } from './workflow-ports.service';
 
 const DOMAIN = { id: 'dom-sales', key: 'sales', term: 'Sales' };
 
@@ -50,7 +51,10 @@ describe('DataProductsService', () => {
     const recordedEvents: Array<Record<string, unknown>> = [];
 
     const versions = opts?.versions ?? [];
+    const portsFound = jest.fn((): Promise<unknown[]> => Promise.resolve([]));
     const tx = {
+      // The workflows a product takes, locked.
+      $queryRaw: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
       asset: {
         delete: jest.fn(() => Promise.resolve({})),
         create: jest.fn(() => Promise.resolve({})),
@@ -69,6 +73,7 @@ describe('DataProductsService', () => {
         updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
       },
       dataProductOutputPort: {
+        findMany: portsFound,
         create: jest.fn(() => Promise.resolve({})),
         update: jest.fn(() => Promise.resolve({})),
         updateMany: jest.fn(() => Promise.resolve({ count: 1 })),
@@ -257,7 +262,7 @@ describe('DataProductsService', () => {
       dataProductOutputPort: {
         findUnique: jest.fn(),
         findFirst: jest.fn(),
-        findMany: jest.fn((): Promise<unknown[]> => Promise.resolve([])),
+        findMany: portsFound,
         create: tx.dataProductOutputPort.create,
         update: tx.dataProductOutputPort.update,
         updateMany: tx.dataProductOutputPort.updateMany,
@@ -547,6 +552,12 @@ describe('DataProductsService', () => {
       { ...consents, shown } as never,
       governance as never,
       domains as never,
+      new WorkflowPortsService(
+        prisma as never,
+        catalog as never,
+        actors as never,
+        policy as never,
+      ),
       policy as never,
       events as never,
       quality as never,
@@ -2947,14 +2958,30 @@ describe('DataProductsService', () => {
           ],
         });
         external(h);
+        const nightly = {
+          id: WORKFLOW,
+          name: 'Nightly',
+          sourceId: 'src-erp',
+          outputs: [{ name: 'orders' }],
+        };
+        h.tx.$queryRaw.mockResolvedValue([nightly]);
+        // Which source and output a table is, as a scan of the result says.
+        (h.prisma.asset.findUnique as jest.Mock).mockImplementation(
+          ({ where }: { where: { id: string } }) =>
+            Promise.resolve(
+              where.id === 'asset-orders'
+                ? { sourceId: 'src-erp', metadata: { object_key: 'orders' } }
+                : { sourceId: 'src-other', metadata: {} },
+            ),
+        );
         (h.prisma as unknown as Record<string, unknown>).workflow = {
-          findUnique: jest.fn(() =>
-            Promise.resolve({
-              id: WORKFLOW,
-              name: 'Nightly',
-              sourceId: 'src-erp',
-              outputs: [{ name: 'orders' }],
-            }),
+          findUnique: jest.fn(
+            ({ where }: { where: { id?: string; sourceId?: string } }) =>
+              Promise.resolve(
+                where.id === WORKFLOW || where.sourceId === 'src-erp'
+                  ? nightly
+                  : null,
+              ),
           ),
           findMany: jest.fn(() =>
             Promise.resolve([
@@ -3049,11 +3076,12 @@ describe('DataProductsService', () => {
           data: { publishHeld: expect.stringContaining('no longer sign in') },
         });
         expect(h.notifier.dataProductHeld).toHaveBeenCalledWith(
-          expect.objectContaining({
-            workflowName: 'Nightly',
-            ownerRefs: ['user:alice', 'user:zoe'],
-          }),
+          expect.objectContaining({ ownerRefs: ['user:alice', 'user:zoe'] }),
         );
+        // Who hears of it may not be allowed to see workflows.
+        expect(
+          JSON.stringify(h.notifier.dataProductHeld.mock.calls),
+        ).not.toContain('Nightly');
       });
 
       it('takes only an output there is, of a workflow one may see', async () => {
@@ -3070,7 +3098,7 @@ describe('DataProductsService', () => {
         await expect(save('nope')).rejects.toThrow(/has no output "nope"/);
         await save('orders');
         expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
-          where: { dataProductId: 'dp-1', portName: 'main', versionId: null },
+          where: { id: 'port-1', backingAssetId: null },
           data: {
             workflowId: WORKFLOW,
             workflowOutput: 'orders',
@@ -3116,6 +3144,196 @@ describe('DataProductsService', () => {
         );
         // Another output for the same product is fine.
         await expect(save('dp-1')).resolves.toMatchObject({ version: 5 });
+      });
+
+      describe('one product for one workflow, however it is asked for', () => {
+        const byTable = { targetAssetId: 'asset-orders', columns: ['id'] };
+        const LINK = {
+          workflowId: WORKFLOW,
+          workflowOutput: 'orders',
+          publishAs: null,
+          publishHeld: null,
+        };
+        const held = (h: ReturnType<typeof createHarness>, by: string) =>
+          h.prisma.dataProductOutputPort.findMany.mockResolvedValue([
+            {
+              workflowId: WORKFLOW,
+              dataProduct: { id: by, name: 'Sales', slug: 'sales' },
+            },
+          ]);
+        const saveTable = (h: ReturnType<typeof createHarness>) =>
+          h.service.saveDraft('dp-1', 'port-1', {
+            baseVersion: 4,
+            spec: {},
+            sql: '',
+            sqlEdited: false,
+            external: byTable,
+          });
+
+        it.each(['workflow', 'external'])(
+          'links a port of a product (%s) that names only the table',
+          async (buildKind) => {
+            const h = world(true);
+            open(h, productRow({ draft: null }, { buildKind }));
+            await saveTable(h);
+            expect(h.tx.dataProductOutputPort.updateMany).toHaveBeenCalledWith({
+              where: { id: 'port-1', backingAssetId: null },
+              data: LINK,
+            });
+          },
+        );
+
+        it.each(['workflow', 'external'])(
+          'refuses the table of a workflow another product has (%s)',
+          async (buildKind) => {
+            const h = world(true);
+            open(h, productRow({ draft: null }, { buildKind }));
+            held(h, 'dp-2');
+            await expect(saveTable(h)).rejects.toThrow(
+              'already builds the Data Product "Sales"',
+            );
+            await expect(
+              h.service.addOutputPort(principal, 'dp-1', {
+                portName: 'orders',
+                external: byTable,
+                publish: false,
+              }),
+            ).rejects.toThrow('already builds the Data Product "Sales"');
+            expect(
+              h.prisma.dataProductOutputPort.create,
+            ).not.toHaveBeenCalled();
+          },
+        );
+
+        it('does not name what somebody may not see', async () => {
+          const h = world(true);
+          open(h, productRow({ draft: null }, { buildKind: 'external' }));
+          held(h, 'dp-2');
+          h.service['workflowPorts']['policy'].check = (_actor, capability) =>
+            Promise.resolve({
+              allow: !['workflow.view', 'data_product.view'].includes(
+                String(capability),
+              ),
+            });
+          await expect(saveTable(h)).rejects.toThrow(
+            'The workflow behind this table already builds another Data Product.',
+          );
+        });
+
+        it('sees one that was taken a moment ago, once it has the lock', async () => {
+          const h = world(true);
+          open(h, productRow({ portName: 'other' }, { buildKind: 'workflow' }));
+          // Free when asked, taken when the row is locked.
+          h.tx.$queryRaw.mockImplementation(() => {
+            held(h, 'dp-2');
+            return Promise.resolve([
+              { id: WORKFLOW, name: 'Nightly', outputs: [{ name: 'orders' }] },
+            ]);
+          });
+          await expect(
+            h.service.addOutputPort(principal, 'dp-1', {
+              portName: 'orders',
+              workflow: { workflowId: WORKFLOW, output: 'orders' },
+              publish: false,
+            }),
+          ).rejects.toThrow('already builds the Data Product "Sales"');
+          expect(h.prisma.dataProductOutputPort.create).not.toHaveBeenCalled();
+        });
+
+        it('takes no output that was renamed a moment ago', async () => {
+          const h = world(true);
+          open(h, productRow({ portName: 'other' }, { buildKind: 'workflow' }));
+          h.tx.$queryRaw.mockResolvedValue([
+            { id: WORKFLOW, name: 'Nightly', outputs: [{ name: 'sales' }] },
+          ]);
+          await expect(
+            h.service.addOutputPort(principal, 'dp-1', {
+              portName: 'orders',
+              workflow: { workflowId: WORKFLOW, output: 'orders' },
+              publish: false,
+            }),
+          ).rejects.toThrow('no longer makes "orders"');
+        });
+
+        const retired = (h: ReturnType<typeof createHarness>) =>
+          open(
+            h,
+            productRow(
+              {
+                backingAssetId: 'asset-live',
+                workflowId: WORKFLOW,
+                workflowOutput: 'orders',
+              },
+              { buildKind: 'workflow', lifecycleStatus: 'retired' },
+            ),
+          );
+
+        it('brings no retired product back whose workflow has another one', async () => {
+          const h = world(true);
+          retired(h);
+          held(h, 'dp-2');
+          await expect(
+            h.service.transitionLifecycle('dp-1', {
+              lifecycleStatus: 'active',
+            }),
+          ).rejects.toThrow('already builds the Data Product "Sales"');
+          expect(h.tx.dataProduct.update).not.toHaveBeenCalled();
+        });
+
+        it('switches no published port to another table', async () => {
+          const h = world(true);
+          open(
+            h,
+            productRow(
+              {
+                backingAssetId: 'asset-live',
+                workflowId: WORKFLOW,
+                workflowOutput: 'orders',
+              },
+              { buildKind: 'workflow' },
+            ),
+          );
+          await expect(
+            h.service.updateOutputPort('dp-1', 'port-1', {
+              external: { targetAssetId: 'asset-customers', columns: ['svnr'] },
+            }),
+          ).rejects.toThrow(/shares what its workflow builds/);
+          expect(h.tx.dataProductOutputPort.update).not.toHaveBeenCalled();
+        });
+
+        it('says nothing of a workflow to who may not see it, not even its id', async () => {
+          const h = world(true);
+          const port = {
+            id: 'port-1',
+            workflowId: WORKFLOW,
+            workflowOutput: 'orders',
+            backingAssetId: null,
+            publishAs: null,
+            publishHeld: null,
+          };
+          (h.prisma.source as unknown as Record<string, unknown>).findMany =
+            () => Promise.resolve([]);
+          (
+            h.prisma as unknown as { workflow: { findMany: jest.Mock } }
+          ).workflow.findMany.mockResolvedValue([
+            { id: WORKFLOW, name: 'Nightly', sourceId: 'src-erp', runs: [] },
+          ]);
+          const ports = h.service['workflowPorts'];
+          await expect(ports.views([port])).resolves.toEqual(
+            new Map([
+              [
+                'port-1',
+                expect.objectContaining({ id: WORKFLOW, name: 'Nightly' }),
+              ],
+            ]),
+          );
+          ports['policy'].check = () => Promise.resolve({ allow: false });
+          await expect(ports.views([port])).resolves.toEqual(
+            new Map([
+              ['port-1', expect.objectContaining({ id: null, name: null })],
+            ]),
+          );
+        });
       });
 
       it('keeps a port a draft when asked to, though it could be published', async () => {

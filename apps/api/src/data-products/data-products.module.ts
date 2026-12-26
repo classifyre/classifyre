@@ -13,6 +13,7 @@ import { EmbeddingModule } from '../embedding/embedding.module';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { DataProductsService } from './data-products.service';
 import { DataProductsWorker } from './data-products.worker';
+import { WorkflowPortsService } from './workflow-ports.service';
 
 @Module({
   imports: [DataQueryModule, GovernanceModule, GlossaryModule, EmbeddingModule],
@@ -23,6 +24,7 @@ import { DataProductsWorker } from './data-products.worker';
     DataProductDomainsService,
     DataProductsService,
     DataProductsWorker,
+    WorkflowPortsService,
     InputSuggestionsService,
     // Leaf services, re-provided as EmbeddingModule does: importing AppModule
     // here would be a cycle.

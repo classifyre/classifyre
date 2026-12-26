@@ -48452,7 +48452,9 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "nullable": true,
+            "description": "Null for people who may not see workflows."
           },
           "name": {
             "type": "string",

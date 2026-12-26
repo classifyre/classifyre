@@ -10218,7 +10218,7 @@
     "waiting": "Wartet, bis andere Workflows fertig sind.",
     "results": "Ergebnisse",
     "checking": "Die Ergebnisse werden vor dem Veröffentlichen auf personenbezogene Daten geprüft.",
-    "noStorage": "Wählen Sie zuerst unter „Dateien aufbewahren in“ in den Einstellungen, wo die Ergebnisse liegen sollen. Zellen und Tests funktionieren auch ohne.",
+    "noStorage": "Wählen Sie zuerst unter „Ergebnisse aufbewahren in“ in den Einstellungen, wo die Ergebnisse liegen sollen. Zellen und Tests funktionieren auch ohne.",
     "openAsset": "Asset öffnen",
     "tabs": {
       "notebook": "Notebook",
@@ -10403,9 +10403,9 @@
         "engine": "Läuft auf",
         "schedule": "Zeitplan",
         "owner": "Eigentümer",
-        "storage": "Dateien aufbewahren in"
+        "storage": "Ergebnisse aufbewahren in"
       },
-      "otherStorage": "Ein anderer Bucket"
+      "otherStorage": "Ein anderer Ort"
     },
     "agent": {
       "button": "Agent verbinden",
