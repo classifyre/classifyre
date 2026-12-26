@@ -97,6 +97,12 @@ export interface WorkflowSnapshotDto {
      */
     engineSourceId?: string | null;
     /**
+     * Where its results went; missing or null: this server, or none.
+     * @type {string}
+     * @memberof WorkflowSnapshotDto
+     */
+    storagePlaceId?: string | null;
+    /**
      * 
      * @type {Array<string>}
      * @memberof WorkflowSnapshotDto
@@ -142,6 +148,7 @@ export function WorkflowSnapshotDtoFromJSONTyped(json: any, ignoreDiscriminator:
         'packages': json['packages'],
         'variables': json['variables'],
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'secretNames': json['secretNames'],
         'schedule': json['schedule'] == null ? undefined : WorkflowSnapshotScheduleDtoFromJSON(json['schedule']),
     };
@@ -166,6 +173,7 @@ export function WorkflowSnapshotDtoToJSONTyped(value?: WorkflowSnapshotDto | nul
         'packages': value['packages'],
         'variables': value['variables'],
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
         'secretNames': value['secretNames'],
         'schedule': WorkflowSnapshotScheduleDtoToJSON(value['schedule']),
     };

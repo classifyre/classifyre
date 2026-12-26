@@ -50,11 +50,6 @@ postgres:
   connection:
     sslMode: disable
 
-# Keep object storage off in the VPS-DB overlay unless explicitly configured;
-# dev-s3 is only deployed in the local classifyre-dev namespace.
-objectStorage:
-  enabled: false
-
 # Sign-in is always on. This release serves its own web app on the
 # port-forward, so that is the address people open it at.
 # NOT DONE: with an external PostgreSQL the identity server needs its own

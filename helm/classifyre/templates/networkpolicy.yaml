@@ -54,6 +54,10 @@ spec:
     - ports:
         - protocol: TCP
           port: 443
+        {{- range .Values.networkPolicy.s3Ports }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
     # Kubernetes API server — required for CLI job creation/management. 6443 is
     # where it really listens on most clusters, and many network plugins check
     # the policy against that port, not the Service's 443.
@@ -243,6 +247,10 @@ spec:
     - ports:
         - protocol: TCP
           port: 443
+        {{- range .Values.networkPolicy.s3Ports }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
     - {{- with .Values.networkPolicy.kubeApiCidrs }}
       to:
         {{- range . }}

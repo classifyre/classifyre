@@ -133,7 +133,7 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     operations: [
       'Browse and search Certified Data Products in the storefront (Search-Before-Create)',
       'Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup',
-      'Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>',
+      'Preview and publish live query or governed table Output Ports under products.<slug>.<port>',
       'Export Bitol ODPS v1.1.0 YAML manifests linked to Output Port ODCS contracts',
       'Decide, as a table owner or steward, whether a Data Product may use your table',
     ],

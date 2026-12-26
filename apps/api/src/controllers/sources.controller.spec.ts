@@ -6,6 +6,7 @@ import { ValidationService } from '../validation.service';
 import { CustomDetectorsService } from '../custom-detectors.service';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { SchedulerService } from '../scheduler/scheduler.service';
+import { StorageAccessService } from '../storage/storage-access.service';
 import { SourceFilesService } from '../source-files.service';
 import { NotificationsService } from '../notifications.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -80,6 +81,8 @@ describe('SourcesController', () => {
     assertHasFiles: jest.fn().mockResolvedValue(undefined),
   };
 
+  const mockStorage = { assertUsable: jest.fn().mockResolvedValue(undefined) };
+
   const mockNotificationsService = {
     create: jest.fn().mockResolvedValue({}),
   };
@@ -103,6 +106,7 @@ describe('SourcesController', () => {
         { provide: SchedulerService, useValue: mockSchedulerService },
         { provide: SourceFilesService, useValue: mockSourceFilesService },
         { provide: NotificationsService, useValue: mockNotificationsService },
+        { provide: StorageAccessService, useValue: mockStorage },
       ],
     }).compile();
 

@@ -26,6 +26,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { formatDate } from "@/lib/date";
 import { extractApiErrorMessage } from "@/lib/extract-api-error-message";
 import { useNsPath } from "@/lib/ns-path";
+import { workflowScanPath } from "@/lib/scan-path";
 import { isRunOver } from "@/lib/workflows";
 import { LoadFailed } from "@/components/load-failed";
 import { WorkflowRunBadge } from "./workflow-run-badge";
@@ -166,7 +167,7 @@ export function WorkflowRunList({
                 )}
                 {run.runnerId && run.kind === WorkflowRunKind.Run && (
                   <Link
-                    href={href(`/scans/${run.runnerId}`)}
+                    href={href(workflowScanPath(workflowId, run.runnerId))}
                     className="ml-2 underline"
                   >
                     {t("workflows.runs.check")}

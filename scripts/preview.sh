@@ -107,7 +107,8 @@ room() {
 
 claim() {
   local ns="$1" deadline schedulable free disk
-  # The release asks the scheduler for about 1.6 GiB and its workflow for 1 GiB.
+  # The release asks the scheduler for about 1.7 GiB, its workflow for 1 GiB and
+  # the query the workflow reads through for another.
   # Together they really use 2.5 GiB at most (measured on 2026-12-13).
   local need_memory="${NEED_MEMORY_MI:-3072}" need_disk="${NEED_DISK_GI:-12}"
   require_name "${ns}"
@@ -121,8 +122,8 @@ claim() {
   deadline=$(( $(date +%s) + wait * 60 ))
   while :; do
     read -r schedulable free disk <<< "$(room)"
-    log "Node: ${schedulable} Mi schedulable, ${free} Mi free, ${disk} GiB disk (need 2700, ${need_memory}, ${need_disk})"
-    if (( schedulable >= 2700 && free >= need_memory && disk >= need_disk )); then break; fi
+    log "Node: ${schedulable} Mi schedulable, ${free} Mi free, ${disk} GiB disk (need 3800, ${need_memory}, ${need_disk})"
+    if (( schedulable >= 3800 && free >= need_memory && disk >= need_disk )); then break; fi
     if (( $(date +%s) >= deadline )); then
       list
       echo "No room on the node next to the showcase" >&2
@@ -160,6 +161,9 @@ install() {
     --set-string frontend.image.tag="${tag}" \
     --set-string postgres.embedded.image.tag="${tag}" \
     --set-string sqlGateway.catalog.image.tag="${tag}"
+  # Where the smoke test keeps the results of its workflows; gone with the rest.
+  helm upgrade --install dev-s3 ./development/dev-s3 --namespace "${ns}" \
+    --set persistence.enabled=false
 }
 
 keep() {

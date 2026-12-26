@@ -24,6 +24,7 @@ import {
   SourceIcon,
   ToneBadge,
 } from "@workspace/ui/components";
+import { cn } from "@workspace/ui/lib/utils";
 import type { StatusTone } from "@workspace/ui/lib/status-tone";
 import { tileActiveClass, tileIdleClass } from "@/components/panel-card";
 import { useTranslation } from "@/hooks/use-translation";
@@ -64,7 +65,10 @@ export function externalSpecOf(draft: ExternalDraft) {
   };
 }
 
-export const LINEAGE_TONE: Record<ExternalTargetDto["lineageCoverage"], StatusTone> = {
+export const LINEAGE_TONE: Record<
+  ExternalTargetDto["lineageCoverage"],
+  StatusTone
+> = {
   column: "done",
   table: "progress",
   none: "idle",
@@ -82,12 +86,20 @@ export function ExternalTableDesigner({
   onRefreshCatalog,
   value,
   onChange,
+  fixed = false,
+  disabled = false,
 }: {
   catalog: QueryCatalog | null;
   catalogFailed: boolean;
   onRefreshCatalog: () => void;
   value: ExternalDraft;
   onChange: (next: ExternalDraft) => void;
+  /**
+   * A workflow of this workspace builds the table: only its columns are
+   * chosen, and all of them are until somebody takes one away.
+   */
+  fixed?: boolean;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = React.useState("");
@@ -96,11 +108,12 @@ export function ExternalTableDesigner({
   const [error, setError] = React.useState<string | null>(null);
 
   // Tables built outside Classifyre: scanned ones it can read, never the
-  // ports of other products (that is a chain, built in live SQL).
+  // ports of other products (that is a chain, built as a live query) nor what a
+  // workflow builds (which is a way of its own, tied to the workflow).
   const tables = React.useMemo(
     () =>
       (catalog?.sources ?? [])
-        .filter((source) => source.type !== "DATA_PRODUCT")
+        .filter((source) => !["DATA_PRODUCT", "WORKFLOW"].includes(source.type))
         .flatMap((source) =>
           source.tables
             .filter((table) => table.queryable)
@@ -138,9 +151,11 @@ export function ExternalTableDesigner({
             .filter((c) => !c.restricted)
             .map((c) => [c.column.name.toLowerCase(), c.column.name] as const),
         );
-        const kept = latest.current.columns.flatMap(
-          (c) => allowed.get(c.toLowerCase()) ?? [],
-        );
+        const { columns } = latest.current;
+        const kept =
+          fixed && columns.length === 0
+            ? [...allowed.values()]
+            : columns.flatMap((c) => allowed.get(c.toLowerCase()) ?? []);
         if (kept.join("\u0000") !== latest.current.columns.join("\u0000")) {
           onChange({ ...latest.current, columns: kept });
         }
@@ -159,10 +174,15 @@ export function ExternalTableDesigner({
     };
     // onChange is the page's setter; the table is what asks again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetAssetId]);
+  }, [targetAssetId, fixed]);
 
   const pick = (assetId: string) =>
-    onChange({ ...value, targetAssetId: assetId, columns: [], linkedAssetId: "" });
+    onChange({
+      ...value,
+      targetAssetId: assetId,
+      columns: [],
+      linkedAssetId: "",
+    });
   const selectable = (target?.columns ?? []).filter((c) => !c.restricted);
   const chosen = new Set(value.columns.map((c) => c.toLowerCase()));
   const toggle = (name: string, on: boolean) =>
@@ -175,89 +195,94 @@ export function ExternalTableDesigner({
 
   return (
     <div
-      className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]"
+      className={cn(
+        "grid gap-4",
+        !fixed && "lg:grid-cols-[18rem_minmax(0,1fr)]",
+      )}
       data-testid="dp-external-designer"
     >
-      <div className="flex min-h-0 flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("dataProducts.external.searchTables")}
-              className="h-8 pl-7 text-xs"
-              data-testid="dp-external-search"
-            />
+      {!fixed && (
+        <div className="flex min-h-0 flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("dataProducts.external.searchTables")}
+                className="h-8 pl-7 text-xs"
+                data-testid="dp-external-search"
+              />
+            </div>
+            <Button
+              size="icon"
+              variant="outline"
+              className="size-8"
+              onClick={onRefreshCatalog}
+              aria-label={t("dataProducts.external.refresh")}
+              title={t("dataProducts.external.refresh")}
+            >
+              <RefreshCw className="size-3.5" aria-hidden />
+            </Button>
           </div>
-          <Button
-            size="icon"
-            variant="outline"
-            className="size-8"
-            onClick={onRefreshCatalog}
-            aria-label={t("dataProducts.external.refresh")}
-            title={t("dataProducts.external.refresh")}
-          >
-            <RefreshCw className="size-3.5" aria-hidden />
-          </Button>
-        </div>
-        {catalogFailed ? (
-          <p className="text-xs text-destructive">
-            {t("dataProducts.external.catalogFailed")}
-          </p>
-        ) : !catalog ? (
-          <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
-            {t("dataProducts.external.loadingTables")}
-          </p>
-        ) : (
-          <ul
-            className="max-h-[28rem] space-y-1.5 overflow-y-auto pr-1"
-            data-testid="dp-external-tables"
-          >
-            {shown.map(({ source, table }) => {
-              const active = table.assetId === value.targetAssetId;
-              return (
-                <li key={table.assetId}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => pick(table.assetId)}
-                    className={`w-full cursor-pointer rounded-[4px] border-2 px-2.5 py-2 text-left ${
-                      active ? tileActiveClass : tileIdleClass
-                    }`}
-                    data-testid={`dp-external-table-${table.assetId}`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <SourceIcon source={source.type} size="sm" />
-                      <span
-                        className="min-w-0 truncate font-mono text-xs font-semibold"
-                        title={table.sqlName}
-                      >
-                        {table.sqlName.split(".").slice(1).join(".")}
+          {catalogFailed ? (
+            <p className="text-xs text-destructive">
+              {t("dataProducts.external.catalogFailed")}
+            </p>
+          ) : !catalog ? (
+            <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              {t("dataProducts.external.loadingTables")}
+            </p>
+          ) : (
+            <ul
+              className="max-h-[28rem] space-y-1.5 overflow-y-auto pr-1"
+              data-testid="dp-external-tables"
+            >
+              {shown.map(({ source, table }) => {
+                const active = table.assetId === value.targetAssetId;
+                return (
+                  <li key={table.assetId}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => pick(table.assetId)}
+                      className={`w-full cursor-pointer rounded-[4px] border-2 px-2.5 py-2 text-left ${
+                        active ? tileActiveClass : tileIdleClass
+                      }`}
+                      data-testid={`dp-external-table-${table.assetId}`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <SourceIcon source={source.type} size="sm" />
+                        <span
+                          className="min-w-0 truncate font-mono text-xs font-semibold"
+                          title={table.sqlName}
+                        >
+                          {table.sqlName.split(".").slice(1).join(".")}
+                        </span>
                       </span>
-                    </span>
-                    <span className="mt-0.5 block text-[11px] opacity-70">
-                      {t("dataProducts.suggest.columns", {
-                        source: source.name,
-                        count: table.columns.length,
-                      })}
-                    </span>
-                  </button>
+                      <span className="mt-0.5 block text-[11px] opacity-70">
+                        {t("dataProducts.suggest.columns", {
+                          source: source.name,
+                          count: table.columns.length,
+                        })}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+              {shown.length === 0 && (
+                <li className="rounded-[4px] border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
+                  {t("dataProducts.external.noTables")}
                 </li>
-              );
-            })}
-            {shown.length === 0 && (
-              <li className="rounded-[4px] border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
-                {t("dataProducts.external.noTables")}
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
+              )}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="min-w-0 space-y-4">
         {!value.targetAssetId ? (
@@ -292,7 +317,9 @@ export function ExternalTableDesigner({
                 ? t("dataProducts.external.builtFrom", {
                     list: target.builtFrom.map((u) => u.name).join(", "),
                   })
-                : t(`dataProducts.external.lineageHint.${target.lineageCoverage}`)}
+                : t(
+                    `dataProducts.external.lineageHint.${target.lineageCoverage}`,
+                  )}
             </p>
             {target.warnings.length > 0 && (
               <Alert data-testid="dp-external-warnings">
@@ -319,6 +346,7 @@ export function ExternalTableDesigner({
                     size="sm"
                     variant="ghost"
                     className="h-7 text-xs"
+                    disabled={disabled}
                     onClick={() =>
                       onChange({
                         ...value,
@@ -333,6 +361,7 @@ export function ExternalTableDesigner({
                     size="sm"
                     variant="ghost"
                     className="h-7 text-xs"
+                    disabled={disabled}
                     onClick={() => onChange({ ...value, columns: [] })}
                   >
                     {t("dataProducts.external.none")}
@@ -349,9 +378,13 @@ export function ExternalTableDesigner({
                     >
                       <Checkbox
                         id={id}
-                        checked={!restricted && chosen.has(column.name.toLowerCase())}
-                        disabled={restricted}
-                        onCheckedChange={(on) => toggle(column.name, on === true)}
+                        checked={
+                          !restricted && chosen.has(column.name.toLowerCase())
+                        }
+                        disabled={disabled || restricted}
+                        onCheckedChange={(on) =>
+                          toggle(column.name, on === true)
+                        }
                         data-testid={id}
                       />
                       <label
@@ -366,7 +399,10 @@ export function ExternalTableDesigner({
                         {column.type}
                       </span>
                       {restricted ? (
-                        <ToneBadge tone="error" title={restrictedVia ?? undefined}>
+                        <ToneBadge
+                          tone="error"
+                          title={restrictedVia ?? undefined}
+                        >
                           <Lock className="mr-1 inline size-3" aria-hidden />
                           {restrictedVia
                             ? t("dataProducts.external.restrictedVia", {
@@ -389,63 +425,66 @@ export function ExternalTableDesigner({
           </>
         ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="dp-external-url">
-              {t("dataProducts.external.transformationUrl")}
-            </Label>
-            <div className="relative">
-              <ExternalLink
-                className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                id="dp-external-url"
-                type="url"
-                className="pl-7"
-                value={value.transformationUrl}
-                placeholder="https://github.com/acme/dbt/blob/main/models/orders.sql"
-                onChange={(e) =>
-                  onChange({ ...value, transformationUrl: e.target.value })
-                }
-                data-testid="dp-external-url"
-              />
-            </div>
-            <p className="text-[11px] text-muted-foreground">
-              {t("dataProducts.external.transformationUrlHint")}
-            </p>
-          </div>
-          {(target?.builders.length ?? 0) > 0 && (
+        {!fixed && (
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="dp-external-builder">
-                {t("dataProducts.external.builder")}
+              <Label htmlFor="dp-external-url">
+                {t("dataProducts.external.transformationUrl")}
               </Label>
-              <Select
-                value={value.linkedAssetId || NONE}
-                onValueChange={(next) =>
-                  onChange({
-                    ...value,
-                    linkedAssetId: next === NONE ? "" : next,
-                  })
-                }
-              >
-                <SelectTrigger id="dp-external-builder">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>
-                    {t("dataProducts.external.noBuilder")}
-                  </SelectItem>
-                  {target!.builders.map((b) => (
-                    <SelectItem key={b.assetId} value={b.assetId}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="relative">
+                <ExternalLink
+                  className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  id="dp-external-url"
+                  type="url"
+                  className="pl-7"
+                  disabled={disabled}
+                  value={value.transformationUrl}
+                  placeholder="https://github.com/acme/dbt/blob/main/models/orders.sql"
+                  onChange={(e) =>
+                    onChange({ ...value, transformationUrl: e.target.value })
+                  }
+                  data-testid="dp-external-url"
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {t("dataProducts.external.transformationUrlHint")}
+              </p>
             </div>
-          )}
-        </div>
+            {(target?.builders.length ?? 0) > 0 && (
+              <div className="space-y-1.5">
+                <Label htmlFor="dp-external-builder">
+                  {t("dataProducts.external.builder")}
+                </Label>
+                <Select
+                  value={value.linkedAssetId || NONE}
+                  onValueChange={(next) =>
+                    onChange({
+                      ...value,
+                      linkedAssetId: next === NONE ? "" : next,
+                    })
+                  }
+                >
+                  <SelectTrigger id="dp-external-builder">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>
+                      {t("dataProducts.external.noBuilder")}
+                    </SelectItem>
+                    {target!.builders.map((b) => (
+                      <SelectItem key={b.assetId} value={b.assetId}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

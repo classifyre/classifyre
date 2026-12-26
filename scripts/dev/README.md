@@ -30,10 +30,10 @@ problem — there's no cross-restart cache to go stale in the first place.
 
 Two modes:
 
-| Mode            | Database                        | Demo mode             | Use it to                                           |
-| --------------- | ------------------------------- | --------------------- | --------------------------------------------------- |
-| `dev` (default) | embedded Postgres in-cluster    | per `helm/develop/values-dev.yaml` | Normal feature work on throwaway local data         |
-| `dev-vps-db`    | the **VPS instance's** Postgres | forced off            | Administer the public showcase while it stays read-only |
+| Mode            | Database                        | Demo mode                          | Use it to                                               |
+| --------------- | ------------------------------- | ---------------------------------- | ------------------------------------------------------- |
+| `dev` (default) | embedded Postgres in-cluster    | per `helm/develop/values-dev.yaml` | Normal feature work on throwaway local data             |
+| `dev-vps-db`    | the **VPS instance's** Postgres | forced off                         | Administer the public showcase while it stays read-only |
 
 ## Sign-in (iam)
 
@@ -123,16 +123,21 @@ predates). It pulls `classifyre/cli:latest` only if this machine has none; run
 idempotent, but it refuses to continue if an existing cluster was created
 without _this_ checkout mounted — delete and recreate in that case.
 
+`start.sh --s3` also installs a small S3 server (SeaweedFS,
+`development/dev-s3`). Uploaded files and workflow results need an S3 source to
+be kept in: add one with the endpoint, bucket and throwaway keys written in
+`development/dev-s3/values.yaml`. The smoke test finds it by itself.
+
 `start.sh` runs `skaffold dev --profile dev --cleanup=false`. Ctrl-C stops
 watching but leaves the release and the Postgres PVC running, so your data
 survives between sessions.
 
-| Component        | Address                                    |
-| ---------------- | ------------------------------------------- |
-| Web (Next.js)    | <http://localhost:3000> (run locally, see above) |
-| API (NestJS)     | <http://localhost:8811>                    |
-| PostgreSQL       | `localhost:5555`                           |
-| NGINX ingress    | <http://classifyre.localhost:8080/api/...> |
+| Component     | Address                                          |
+| ------------- | ------------------------------------------------ |
+| Web (Next.js) | <http://localhost:3000> (run locally, see above) |
+| API (NestJS)  | <http://localhost:8811>                          |
+| PostgreSQL    | `localhost:5555`                                 |
+| NGINX ingress | <http://classifyre.localhost:8080/api/...>       |
 
 The ingress only routes `/api`, `/mcp`, and socket paths now — there's no
 in-cluster web to serve `/`. Both the API port-forward and the ingress reach
@@ -192,15 +197,16 @@ the environment, so it is never written to a file in the repo.
 
 ## Script reference
 
-| Script              | What it does                                                       |
-| ------------------- | ------------------------------------------------------------------ |
-| `create-cluster.sh` | One-time: create k3d cluster, mount source, install ingress-nginx  |
+| Script              | What it does                                                             |
+| ------------------- | ------------------------------------------------------------------------ |
+| `create-cluster.sh` | One-time: create k3d cluster, mount source, install ingress-nginx        |
 | `start.sh`          | `skaffold dev` on the `dev` profile (embedded database, API/worker only) |
-| `stop.sh`           | Uninstall the release; keeps the cluster, caches, and Postgres PVC |
-| `delete-cluster.sh` | Delete the cluster, its database, and all container-owned caches   |
-| `start-vps-db.sh`   | Writable local deploy against the VPS database (opens the tunnel)  |
-| `stop-vps-db.sh`    | Uninstall that release and close the tunnel                        |
-| `vps-db-tunnel.sh`  | `start` / `ip` / `status` / `logs` / `stop` for the tunnel alone   |
+| `start.sh --s3`     | The same with a small S3 server, for uploads and workflow results        |
+| `stop.sh`           | Uninstall the release; keeps the cluster, caches, and Postgres PVC       |
+| `delete-cluster.sh` | Delete the cluster, its database, and all container-owned caches         |
+| `start-vps-db.sh`   | Writable local deploy against the VPS database (opens the tunnel)        |
+| `stop-vps-db.sh`    | Uninstall that release and close the tunnel                              |
+| `vps-db-tunnel.sh`  | `start` / `ip` / `status` / `logs` / `stop` for the tunnel alone         |
 
 ## How the pieces fit
 
@@ -223,14 +229,14 @@ edits there never trigger an image build. Web isn't part of this cluster at
 all, so its source edits just take effect on your local Next dev server's own
 Fast Refresh — nothing to restart or redeploy:
 
-| Change                          | Result                                                       |
-| ------------------------------- | ------------------------------------------------------------ |
+| Change                          | Result                                                                |
+| ------------------------------- | --------------------------------------------------------------------- |
 | Web or shared frontend source   | Handled entirely by your local `next dev`; not this cluster's concern |
-| API TypeScript source           | Bun restarts API and worker in their existing pods           |
-| CLI or Python schema source     | The next CLI Job picks up the changed files                  |
-| `bun.lock` / `package.json`     | Pods restart; dependencies reinstall into k3d-owned caches   |
-| Prisma schema                   | Pods restart; client regenerates, startup applies migrations |
-| Helm templates or a values file | Skaffold upgrades the release                                |
+| API TypeScript source           | Bun restarts API and worker in their existing pods                    |
+| CLI or Python schema source     | The next CLI Job picks up the changed files                           |
+| `bun.lock` / `package.json`     | Pods restart; dependencies reinstall into k3d-owned caches            |
+| Prisma schema                   | Pods restart; client regenerates, startup applies migrations          |
+| Helm templates or a values file | Skaffold upgrades the release                                         |
 
 ## Troubleshooting
 

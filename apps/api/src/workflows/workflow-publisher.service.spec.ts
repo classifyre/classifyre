@@ -12,6 +12,7 @@ const run = (over: Record<string, unknown> = {}) =>
   ({
     id: 'run',
     workflowId: 'wf',
+    storagePlaceId: null,
     status: 'CHECKING',
     runAs: 'user:ann',
     snapshot: {
@@ -63,19 +64,30 @@ function setup({ checking = 1, owned = 1, assets = ['totals'] } = {}) {
         new Map([['a-totals', new Map([['id', 'INTERNAL']])]]),
       ),
   };
-  const store = { deletePrefix: jest.fn().mockResolvedValue(undefined) };
+  const store = {
+    deletePrefix: jest.fn().mockResolvedValue(undefined),
+    show: jest.fn().mockResolvedValue(undefined),
+  };
+  const products = { fillWaitingPorts: jest.fn().mockResolvedValue(undefined) };
   const publisher = new WorkflowPublisher(
     prisma as never,
     cls as never,
     catalog as never,
     store as never,
+    products as never,
   );
-  return { publisher, prisma, catalog, store, cls };
+  return { publisher, prisma, catalog, store, cls, products };
 }
 
 describe('WorkflowPublisher', () => {
+  it('stays published when the Data Products behind it cannot be filled', async () => {
+    const { publisher, products } = setup();
+    products.fillWaitingPorts.mockRejectedValue(new Error('busy'));
+    await expect(publisher.publish(run())).resolves.toBeNull();
+  });
+
   it('shows readers the run with the classes its check found', async () => {
-    const { publisher, prisma, catalog } = setup();
+    const { publisher, prisma, catalog, products } = setup();
     await expect(publisher.publish(run())).resolves.toBeNull();
     expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
       where: { id: 'run', status: 'CHECKING' },
@@ -84,6 +96,7 @@ describe('WorkflowPublisher', () => {
         outputs: [{ ...file('totals'), classes: { id: 'INTERNAL' } }],
       }),
     });
+    expect(products.fillWaitingPorts).toHaveBeenCalledWith('wf');
     expect(prisma.workflow.updateMany).toHaveBeenCalledWith({
       where: { id: 'wf', ownerSub: 'ann' },
       data: { publishedRunId: 'run' },
@@ -179,8 +192,19 @@ describe('WorkflowPublisher', () => {
   it('removes old files and old runs once, and asks again for a file that stays', async () => {
     const { publisher, prisma, store, cls } = setup();
     const long = new Date('2026-01-01T00:00:00Z');
+    const old = (id: string, storagePlaceId: string | null = null) => ({
+      id,
+      workflowId: 'wf',
+      storagePlaceId,
+    });
     prisma.workflowRun.findMany
-      .mockResolvedValueOnce([{ id: 'old-1' }, { id: 'old-2' }])
+      .mockResolvedValueOnce([
+        old('run'),
+        old('last', 'p1'),
+        old('before'),
+        old('old-1'),
+        old('old-2', 'p1'),
+      ])
       .mockResolvedValueOnce([{ createdAt: long }]);
     store.deletePrefix.mockRejectedValueOnce(new Error('storage is down'));
     await expect(publisher.publish(run())).resolves.toBeNull();
@@ -195,11 +219,10 @@ describe('WorkflowPublisher', () => {
         publishedAt: { not: null },
         filesDeletedAt: null,
       },
-      skip: 3,
     });
     expect(store.deletePrefix.mock.calls).toEqual([
-      [runPrefix(cls as never, 'wf', 'old-1')],
-      [runPrefix(cls as never, 'wf', 'old-2')],
+      [runPrefix(cls as never, old('old-1'))],
+      [runPrefix(cls as never, old('old-2', 'p1'))],
     ]);
     expect(rows).toMatchObject({
       where: { kind: 'RUN', finishedAt: { not: null } },
@@ -216,7 +239,7 @@ describe('WorkflowPublisher', () => {
     });
     expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ['old-2'] } },
-      data: { filesDeletedAt: expect.any(Date) },
+      data: { filesDeletedAt: expect.any(Date), storagePlaceId: null },
     });
     // What its cells printed goes; that it ran and was published stays.
     expect(prisma.workflowRun.updateMany).toHaveBeenLastCalledWith({

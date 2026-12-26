@@ -46,6 +46,7 @@ export { InquiriesApi } from "./generated/src/apis/InquiriesApi";
 export { GraphApi } from "./generated/src/apis/GraphApi";
 export { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 export { AgentsApi } from "./generated/src/apis/AgentsApi";
+export { StorageApi } from "./generated/src/apis/StorageApi";
 export { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
 export { WorkflowRunKind } from "./generated/src/models/WorkflowRunKind";
 export { CorrelationApi } from "./generated/src/apis/CorrelationApi";
@@ -134,6 +135,10 @@ export type {
   WorkflowDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
+  WorkflowDataProductDto,
+  WorkflowOutputColumnDto,
+  WorkflowPortSpecDto,
+  PortWorkflowDto,
   WorkflowInputDto,
   WorkflowOutputDto,
   WorkflowOwnerDto,
@@ -141,8 +146,16 @@ export type {
   WorkflowRunDto,
   WorkflowRunDetailDto,
   WorkflowChangeDto,
+  SourceStorageDto,
+  StorageOptionsDto,
+  StoragePlaceDetailDto,
+  StoragePlaceDto,
+  StorageSourceDto,
+  StorageUserDto,
   WorkflowEngineDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
+  WorkflowStorageDetectorsDto,
   WorkflowSnapshotDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -892,17 +905,9 @@ export type SearchFindingsChartsRequestInputDto =
   GeneratedSearchFindingsChartsRequestDto;
 
 export type SearchRunnersStatus =
-  | "PENDING"
-  | "RUNNING"
-  | "COMPLETED"
-  | "WARNING"
-  | "ERROR"
-  | "STOPPED";
+  "PENDING" | "RUNNING" | "COMPLETED" | "WARNING" | "ERROR" | "STOPPED";
 export type SearchRunnersTriggerType =
-  | "MANUAL"
-  | "SCHEDULED"
-  | "WEBHOOK"
-  | "API";
+  "MANUAL" | "SCHEDULED" | "WEBHOOK" | "API";
 
 export const SearchRunnersSortByEnum = {
   TriggeredAt: "TRIGGERED_AT",
@@ -962,11 +967,7 @@ export type SearchRunnersChartsRequestInputDto = {
 // ── Runner Assets search ──────────────────────────────────────────────────────
 
 export type RunnerAssetStatus =
-  | "PENDING"
-  | "PROCESSING"
-  | "PROCESSED"
-  | "SKIPPED"
-  | "ERROR";
+  "PENDING" | "PROCESSING" | "PROCESSED" | "SKIPPED" | "ERROR";
 
 export const RunnerAssetStatusEnum = {
   Pending: "PENDING",
@@ -1366,6 +1367,7 @@ import { GraphApi } from "./generated/src/apis/GraphApi";
 import { ExploreApi } from "./generated/src/apis/ExploreApi";
 import { ThreadsApi } from "./generated/src/apis/ThreadsApi";
 import { AgentsApi } from "./generated/src/apis/AgentsApi";
+import { StorageApi } from "./generated/src/apis/StorageApi";
 import { WorkflowsApi } from "./generated/src/apis/WorkflowsApi";
 import { CorrelationApi } from "./generated/src/apis/CorrelationApi";
 import { EmbeddingsApi } from "./generated/src/apis/EmbeddingsApi";
@@ -1386,7 +1388,7 @@ function normalizeAbsoluteUrl(value?: string | null): string | null {
     return null;
   }
 
-  return /^https?:\/\//i.test(trimmed) ? trimmed.replace(/\/+$/, "") : null;
+  return /^https?:\/\//i.test(trimmed) ? withoutTrailingSlashes(trimmed) : null;
 }
 
 function getServerApiBaseUrl(): string {
@@ -1484,12 +1486,18 @@ export function getActiveNamespaceSlug(): string | undefined {
   return namespaceSlugFromPath(window.location.pathname);
 }
 
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
+}
+
 /**
  * API base for hand-written `fetch` calls that bypass the generated client:
  * the configured URL, or the `/api` proxy.
  */
 export function getApiBaseUrl(): string {
-  return getBaseUrl().replace(/\/+$/, "");
+  return withoutTrailingSlashes(getBaseUrl());
 }
 
 /**
@@ -1517,7 +1525,7 @@ function isReservedApiPath(pathAfterBase: string): boolean {
 // API configuration
 function createConfiguration(baseUrl?: string): Configuration {
   const basePath = baseUrl || getBaseUrl();
-  const trimmedBase = basePath.replace(/\/+$/, "");
+  const trimmedBase = withoutTrailingSlashes(basePath);
 
   return new Configuration({
     basePath,
@@ -1671,7 +1679,7 @@ class NamespacesApi {
   constructor(private readonly basePath: string) {}
 
   private url(suffix = ""): string {
-    return `${this.basePath.replace(/\/+$/, "")}/namespaces${suffix}`;
+    return `${withoutTrailingSlashes(this.basePath)}/namespaces${suffix}`;
   }
 
   /**
@@ -1683,7 +1691,7 @@ class NamespacesApi {
     if (ns.thumbnail && ns.thumbnail.startsWith("/")) {
       return {
         ...ns,
-        thumbnail: `${this.basePath.replace(/\/+$/, "")}${ns.thumbnail}`,
+        thumbnail: `${withoutTrailingSlashes(this.basePath)}${ns.thumbnail}`,
       };
     }
     return ns;
@@ -2023,6 +2031,8 @@ class ApiClient {
   public threads: ThreadsApi;
   public agents: AgentsApi;
   public workflows: WorkflowsApi;
+  /** Buckets of S3 sources that files are kept in. */
+  public storage: StorageApi;
   public correlation: CorrelationApi;
   public embeddings: EmbeddingsApi;
   public glossary: GlossaryApi;
@@ -2066,6 +2076,7 @@ class ApiClient {
     this.threads = new ThreadsApi(this.config);
     this.agents = new AgentsApi(this.config);
     this.workflows = new WorkflowsApi(this.config);
+    this.storage = new StorageApi(this.config);
     this.correlation = new CorrelationApi(this.config);
     this.embeddings = new EmbeddingsApi(this.config);
     this.glossary = new GlossaryApi(this.config);
@@ -2084,7 +2095,7 @@ class ApiClient {
    * fetches bypass that middleware, so the slug is appended here instead.
    */
   private searchBase(): string {
-    const base = this.config.basePath.replace(/\/+$/, "");
+    const base = withoutTrailingSlashes(this.config.basePath);
     const slug = getActiveNamespaceSlug();
     return slug ? `${base}/${slug}` : base;
   }

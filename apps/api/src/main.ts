@@ -6,6 +6,7 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
+import { ROWS_MEDIA_TYPE } from './workflows/workflow-result.store';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { dropShadowedQueryParams } from './openapi-document';
 import { Logger } from '@nestjs/common';
@@ -93,6 +94,15 @@ async function bootstrap() {
       ['application/vnd.apache.arrow.stream', 'application/octet-stream'],
       { parseAs: 'buffer' },
       (_request, body, done) => done(null, body),
+    );
+
+  // Rows of a workflow on their way into a database: a table may be larger
+  // than this process, so the route reads the body itself.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(ROWS_MEDIA_TYPE, (_request, body, done) =>
+      done(null, body),
     );
 
   // Uploads follow the same rule as JSON bodies: no size ceiling. `files: 1`
@@ -340,6 +350,18 @@ async function bootstrap() {
     `MCP endpoint available at: http://localhost:${port}/mcp (also /api/mcp)`,
   );
 }
+// A process with an error nobody handled is not to be trusted with anybody's
+// jobs: say what it was and let the supervisor start a new one. Without this,
+// `bun --watch` in development keeps the dead process and its connections.
+for (const event of ['unhandledRejection', 'uncaughtException'] as const) {
+  process.on(event, (error: unknown) => {
+    new Logger('Process').error(
+      `Stopping after an error nobody handled (${event}): ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+    );
+    process.exit(1);
+  });
+}
+
 void bootstrap().catch((error: unknown) => {
   const logger = new Logger('Bootstrap');
   const message = error instanceof Error ? error.message : String(error);

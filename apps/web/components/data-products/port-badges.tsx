@@ -15,7 +15,10 @@ export function PortBadges({ port }: { port: DataProductOutputPortDto }) {
     <>
       <DataProductHealthPill status={port.runtimeStatus} />
       {port.portType === "external_table" && (
-        <OutputPortTypeBadge portType={port.portType} />
+        <OutputPortTypeBadge
+          portType={port.portType}
+          byWorkflow={port.workflow !== null}
+        />
       )}
       {port.isPublished && port.hasUnpublishedChanges && (
         <ToneBadge tone="changed">

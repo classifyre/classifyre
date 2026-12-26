@@ -601,7 +601,7 @@ Fixed for dev by mounting one hostPath into both pods (the worker deployment alr
 `api.extraVolumeMounts`), created and chowned to 10001 in `scripts/dev/create-cluster.sh` — a hostPath the
 kubelet creates is owned by root, and the first attempt failed with `EACCES: permission denied, mkdir` in a
 warning that reached no one but the pod log. A multi-replica production instance needs object storage
-(`objectStorage.enabled`), which is what the chart's comment already recommends.
+(`logStorage.enabled`), which is what the chart's comment already recommends.
 
 ---
 

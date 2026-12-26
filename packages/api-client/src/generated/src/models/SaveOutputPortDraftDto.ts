@@ -20,6 +20,13 @@ import {
     ExternalPortSpecDtoToJSON,
     ExternalPortSpecDtoToJSONTyped,
 } from './ExternalPortSpecDto';
+import type { WorkflowPortSpecDto } from './WorkflowPortSpecDto';
+import {
+    WorkflowPortSpecDtoFromJSON,
+    WorkflowPortSpecDtoFromJSONTyped,
+    WorkflowPortSpecDtoToJSON,
+    WorkflowPortSpecDtoToJSONTyped,
+} from './WorkflowPortSpecDto';
 
 /**
  * 
@@ -57,6 +64,12 @@ export interface SaveOutputPortDraftDto {
      * @memberof SaveOutputPortDraftDto
      */
     external?: ExternalPortSpecDto;
+    /**
+     * A port built by a workflow, before it is published.
+     * @type {WorkflowPortSpecDto}
+     * @memberof SaveOutputPortDraftDto
+     */
+    workflow?: WorkflowPortSpecDto;
 }
 
 /**
@@ -85,6 +98,7 @@ export function SaveOutputPortDraftDtoFromJSONTyped(json: any, ignoreDiscriminat
         'sql': json['sql'],
         'sqlEdited': json['sqlEdited'],
         'external': json['external'] == null ? undefined : ExternalPortSpecDtoFromJSON(json['external']),
+        'workflow': json['workflow'] == null ? undefined : WorkflowPortSpecDtoFromJSON(json['workflow']),
     };
 }
 
@@ -104,6 +118,7 @@ export function SaveOutputPortDraftDtoToJSONTyped(value?: SaveOutputPortDraftDto
         'sql': value['sql'],
         'sqlEdited': value['sqlEdited'],
         'external': ExternalPortSpecDtoToJSON(value['external']),
+        'workflow': WorkflowPortSpecDtoToJSON(value['workflow']),
     };
 }
 

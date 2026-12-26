@@ -36,6 +36,9 @@ export class DataProductsWorker {
     await this.products.refreshExternalPorts().catch((error: unknown) => {
       this.logger.warn(`External Data Products: ${String(error)}`);
     });
+    await this.products.fillWaitingPorts().catch((error: unknown) => {
+      this.logger.warn(`Data Products of workflows: ${String(error)}`);
+    });
     const done = await this.products.sunsetTick(now).catch((error: unknown) => {
       this.logger.warn(`Data Product end dates: ${String(error)}`);
       return null;

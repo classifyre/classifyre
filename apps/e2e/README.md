@@ -17,12 +17,17 @@ image, on OpenShift (MicroShift inside the runner,
    gets the Data reader role on that one table, then queries it from the
    asset's Data tab, and cannot export it.
 6. A workflow, made on its page, builds a table out of `orders.csv`; once its
-   check is over the admin queries it. Without object storage it is only tested.
+   check is over the admin queries it. A Data Product linked to a second table
+   of it gets that table from the next run, is published by it and is queried.
+   The all-in-one image keeps the results itself. On Kubernetes they go to an S3
+   source of the install's own small S3 server (`development/dev-s3`,
+   `SMOKE_S3_*` from the seed), after a test that also names a bucket that is
+   not there. Without one the workflow is only tested.
 7. Where a Spark is present (`SMOKE_SPARK_*` is set: the dev stack's
    `development/spark-connect`), it is added as a source. A wrong token fails
    its connection test, the right one passes. A workflow chosen to run on it
-   gets the customers with their addresses masked and writes a table, which the
-   page of the Spark source lists together with where it came from. Somebody
+   gets the customers with their addresses masked and writes a table, which
+   the page of the Spark source links to. Somebody
    who may write workflows but was not given that source is refused.
 8. Where the SQL gateway has a public address (`SMOKE_PSQL` is set), `psql`
    signs in with the command copied from the "Connect a tool" dialog and
@@ -33,7 +38,8 @@ never visible text, so translations cannot break it.
 
 ## Run it against the local dev stack
 
-The dev stack must be running (`./scripts/dev/start.sh`)
+The dev stack must be running (`./scripts/dev/start.sh --s3`; without `--s3`
+there is nowhere to keep results, and the Data Product step is left out)
 and the web app on `localhost:3000`.
 
 ```bash

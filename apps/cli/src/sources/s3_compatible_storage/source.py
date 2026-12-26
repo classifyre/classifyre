@@ -82,7 +82,7 @@ class S3CompatibleStorageSource(ObjectStorageSourceBase):
             response = client.list_objects_v2(**params)
             for item in response.get("Contents", []) or []:
                 key = str(item.get("Key") or "")
-                if not key or key.endswith("/"):
+                if not key or key.endswith("/") or self._is_platform_file(key):
                     continue
 
                 size = int(item.get("Size") or 0)

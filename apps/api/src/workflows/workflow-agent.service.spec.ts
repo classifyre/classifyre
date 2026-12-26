@@ -18,6 +18,7 @@ const detail = (over: Partial<WorkflowDetailDto> = {}) =>
     variables: { REGION: 'EU' },
     secretNames: ['TOKEN'],
     results: [],
+    dataProducts: [],
     scheduleEnabled: false,
     lastRun: null,
     ...over,

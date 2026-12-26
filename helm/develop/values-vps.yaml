@@ -123,7 +123,8 @@ telemetry:
   enabled: true
   otlpEndpoint: "http://otel-receiver-opentelemetry-collector.monitoring:4318"
 
-objectStorage:
+# Scan logs only; off here.
+logStorage:
   enabled: false
   bucket: classifyredemologs
   endpoint: "https://s3.us-west-002.backblazeb2.com"

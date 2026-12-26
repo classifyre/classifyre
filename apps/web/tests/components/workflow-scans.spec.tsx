@@ -9,7 +9,7 @@ const IN_WORKSPACE = {
 };
 
 /** Answers the scan routes of the workflow; the rest of the page finds nothing. */
-async function mockApi(page: CtPage) {
+async function mockApi(page: CtPage, storage: object | null = null) {
   const sent: { method: string; path: string; body: unknown }[] = [];
   let stored = {
     detectors: [
@@ -42,7 +42,11 @@ async function mockApi(page: CtPage) {
       });
     if (request.method() === "PUT")
       stored = request.postDataJSON() as typeof stored;
-    return json(request.method() === "POST" ? { runnerId: "scan-1" } : stored);
+    return json(
+      request.method() === "POST"
+        ? { runnerId: "scan-1" }
+        : { ...stored, storage },
+    );
   });
   return sent;
 }
@@ -77,6 +81,28 @@ test("a detector is added, every row is asked for, and the results are scanned",
 
   await component.getByRole("button", { name: "Run scan" }).click();
   await expect.poll(() => sent.at(-1)?.method).toBe("POST");
+});
+
+test("detectors of the storage are shown once, and changed only there", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, {
+    sourceId: "s3-1",
+    sourceName: "Lake",
+    detectors: ["PII", "YARA"],
+    customDetectors: 2,
+  });
+  const component = await mount(<WorkflowScansHarness />, IN_WORKSPACE);
+  const given = component.getByTestId("workflow-storage-detectors");
+  await expect(given).toContainText("Custom detectors: 2");
+  await expect(given.getByRole("link", { name: "Lake" })).toHaveAttribute(
+    "href",
+    "/shop/sources/s3-1",
+  );
+  await expect(component.getByTestId("workflow-active-detector")).toHaveText([
+    "Secrets",
+  ]);
 });
 
 test("a number of rows the scan cannot take is not saved", async ({

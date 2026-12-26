@@ -100,34 +100,19 @@ iam:
       #   --from-literal=password=<the-iam-role-password> -n <namespace>
       existingSecret: classifyre-iam-db # <REQUIRED>
 
-# ── Object Storage (S3-compatible) ───────────────────────────────────────────
-# REQUIRED for production if runner logs must be persisted.
+# ── Log storage (S3-compatible) ──────────────────────────────────────────────
+# Keeps the logs of finished scans. Optional, and for logs only: uploaded files
+# and workflow results go to an S3 source that people add in the app.
 # Pre-create: kubectl create secret generic classifyre-s3-credentials \
 #   --from-literal=access-key-id=<id> --from-literal=secret-access-key=<secret> -n <namespace>
-#
-# Option A — AWS S3:
-objectStorage:
-  enabled: true # <REQUIRED>
+logStorage:
+  enabled: true
   bucket: classifyre-logs # <REQUIRED> create this bucket first
   region: us-east-1 # <REQUIRED>
-  forcePathStyle: false
   existingSecret: classifyre-s3-credentials # <REQUIRED>
-#
-# Option B — Backblaze B2 (uncomment and remove Option A above):
-# objectStorage:
-#   enabled: true
-#   bucket: classifyre-logs
-#   endpoint: "https://s3.us-west-004.backblazeb2.com"
-#   region: us-west-004
-#   existingSecret: classifyre-s3-credentials
-#
-# Option C — Self-hosted MinIO or Garage:
-# objectStorage:
-#   enabled: true
-#   bucket: classifyre-logs
-#   endpoint: "http://minio.minio-ns.svc.cluster.local:9000"
-#   forcePathStyle: true
-#   existingSecret: classifyre-s3-credentials
+  # Anything but AWS:
+  # endpoint: "https://s3.us-west-004.backblazeb2.com"
+  # forcePathStyle: true
 
 # ── Networking ────────────────────────────────────────────────────────────────
 networkPolicy:

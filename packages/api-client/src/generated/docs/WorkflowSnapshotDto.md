@@ -14,6 +14,7 @@ Name | Type
 `packages` | Array&lt;string&gt;
 `variables` | object
 `engineSourceId` | string
+`storagePlaceId` | string
 `secretNames` | Array&lt;string&gt;
 `schedule` | [WorkflowSnapshotScheduleDto](WorkflowSnapshotScheduleDto.md)
 
@@ -32,6 +33,7 @@ const example = {
   "packages": null,
   "variables": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "secretNames": null,
   "schedule": null,
 } satisfies WorkflowSnapshotDto

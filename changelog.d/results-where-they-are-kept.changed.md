@@ -1,0 +1,1 @@
+Results of workflows now show on the source they are kept in, with their assets, findings and connections. The detectors of that source also read every result kept in it; owners of workflows can add to them.

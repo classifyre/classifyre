@@ -37,6 +37,7 @@ import type {
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ExternalPortSpecDto,
+  WorkflowPortSpecDto,
   ExternalPortViewDto,
   ExternalTargetColumnDto,
   ExternalTargetDto,
@@ -95,6 +96,7 @@ export type {
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ExternalPortSpecDto,
+  WorkflowPortSpecDto,
   ExternalPortViewDto,
   ExternalTargetColumnDto,
   ExternalTargetDto,
@@ -568,9 +570,11 @@ export function importDataProductOdps(
 export async function downloadDataProductBundle(
   product: Pick<DataProductDto, "id" | "slug">,
 ): Promise<void> {
-  const response = await api.dataProducts.dataProductsControllerExportBundleRaw({
-    id: product.id,
-  });
+  const response = await api.dataProducts.dataProductsControllerExportBundleRaw(
+    {
+      id: product.id,
+    },
+  );
   const url = URL.createObjectURL(await response.raw.blob());
   const link = document.createElement("a");
   link.href = url;

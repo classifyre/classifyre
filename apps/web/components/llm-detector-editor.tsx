@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import {
   Badge,
@@ -25,16 +31,21 @@ import {
 import { api, type AiProviderConfigResponseDto } from "@workspace/api-client";
 import { AiProviderForm } from "@/components/ai-provider-form";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
-import { VerticalCustomDetectorStepperNav } from "@/components/custom-detector-stepper";
+import {
+  HorizontalCustomDetectorStepperNav,
+  VerticalCustomDetectorStepperNav,
+} from "@/components/custom-detector-stepper";
 import { useTranslation } from "@/hooks/use-translation";
 import { preserveDetectorScope } from "@/lib/detector-scope";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-type LLMStepId = "identity" | "provider" | "prompt" | "labels" | "severity" | "output";
+type LLMStepId =
+  "identity" | "provider" | "prompt" | "labels" | "severity" | "output";
 
 type SeverityLevel = "critical" | "high" | "medium" | "low" | "info";
-type FieldType = "string" | "number" | "boolean" | "list[string]" | "list[number]";
+type FieldType =
+  "string" | "number" | "boolean" | "list[string]" | "list[number]";
 
 interface SeverityRule {
   pattern: string;
@@ -73,7 +84,13 @@ interface LLMFormState {
   budgetMaxWallClockSeconds: string;
 }
 
-const SEVERITY_LEVELS: SeverityLevel[] = ["critical", "high", "medium", "low", "info"];
+const SEVERITY_LEVELS: SeverityLevel[] = [
+  "critical",
+  "high",
+  "medium",
+  "low",
+  "info",
+];
 const FIELD_TYPES: FieldType[] = [
   "string",
   "number",
@@ -132,31 +149,38 @@ function initFromSchema(
       }))
     : [];
   const rules = Array.isArray(r.severity_map)
-    ? (r.severity_map as Array<{ pattern?: string; severity?: SeverityLevel }>).map(
-        (rule) => ({
-          pattern: typeof rule.pattern === "string" ? rule.pattern : "",
-          severity: (rule.severity ?? "medium") as SeverityLevel,
-        }),
-      )
+    ? (
+        r.severity_map as Array<{ pattern?: string; severity?: SeverityLevel }>
+      ).map((rule) => ({
+        pattern: typeof rule.pattern === "string" ? rule.pattern : "",
+        severity: (rule.severity ?? "medium") as SeverityLevel,
+      }))
     : [];
   const fields = Array.isArray(r.output_fields)
-    ? (r.output_fields as Array<{ name?: string; description?: string; type?: FieldType }>).map(
-        (f) => ({
-          name: typeof f.name === "string" ? f.name : "",
-          description: typeof f.description === "string" ? f.description : "",
-          type: (f.type ?? "string") as FieldType,
-        }),
-      )
+    ? (
+        r.output_fields as Array<{
+          name?: string;
+          description?: string;
+          type?: FieldType;
+        }>
+      ).map((f) => ({
+        name: typeof f.name === "string" ? f.name : "",
+        description: typeof f.description === "string" ? f.description : "",
+        type: (f.type ?? "string") as FieldType,
+      }))
     : [];
   return {
     systemPrompt: typeof r.system_prompt === "string" ? r.system_prompt : "",
-    responseExample: typeof r.response_example === "string" ? r.response_example : "",
+    responseExample:
+      typeof r.response_example === "string" ? r.response_example : "",
     temperature: r.temperature != null ? String(r.temperature) : "",
     maxTokens: r.max_tokens != null ? String(r.max_tokens) : "",
     multiLabel: r.multi_label === true,
     confidenceThreshold:
       r.confidence_threshold != null ? String(r.confidence_threshold) : "",
-    defaultSeverity: (typeof r.severity === "string" ? r.severity : "info") as SeverityLevel,
+    defaultSeverity: (typeof r.severity === "string"
+      ? r.severity
+      : "info") as SeverityLevel,
     labels,
     severityRules: rules,
     outputFields: fields,
@@ -168,7 +192,9 @@ function budgetFromSchema(
   raw: unknown,
 ): Pick<
   LLMFormState,
-  "budgetMaxAttempts" | "budgetMaxConsecutiveFailures" | "budgetMaxWallClockSeconds"
+  | "budgetMaxAttempts"
+  | "budgetMaxConsecutiveFailures"
+  | "budgetMaxWallClockSeconds"
 > {
   const budget =
     raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
@@ -182,7 +208,11 @@ function budgetFromSchema(
 }
 
 /** A whole number within [min, max], or undefined when blank or invalid. */
-function boundedInt(value: string, min: number, max?: number): number | undefined {
+function boundedInt(
+  value: string,
+  min: number,
+  max?: number,
+): number | undefined {
   if (!value.trim()) return undefined;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < min) return undefined;
@@ -194,7 +224,8 @@ function buildPipelineSchema(s: LLMFormState): Record<string, unknown> {
     type: "LLM",
     system_prompt: s.systemPrompt.trim(),
   };
-  if (s.responseExample.trim()) schema.response_example = s.responseExample.trim();
+  if (s.responseExample.trim())
+    schema.response_example = s.responseExample.trim();
   if (s.temperature) schema.temperature = parseFloat(s.temperature);
   if (s.maxTokens) schema.max_tokens = parseInt(s.maxTokens, 10);
   if (s.confidenceThreshold)
@@ -262,12 +293,36 @@ export const LLMDetectorEditor = React.forwardRef<
   const { t } = useTranslation();
 
   const steps: Array<{ id: LLMStepId; title: string; description: string }> = [
-    { id: "identity", title: t("detectors.llm.stepIdentity"), description: t("detectors.llm.stepIdentityDesc") },
-    { id: "provider", title: t("detectors.llm.stepProvider"), description: t("detectors.llm.stepProviderDesc") },
-    { id: "prompt", title: t("detectors.llm.stepPrompt"), description: t("detectors.llm.stepPromptDesc") },
-    { id: "labels", title: t("detectors.llm.stepLabels"), description: t("detectors.llm.stepLabelsDesc") },
-    { id: "severity", title: t("detectors.llm.stepSeverity"), description: t("detectors.llm.stepSeverityDesc") },
-    { id: "output", title: t("detectors.llm.stepOutput"), description: t("detectors.llm.stepOutputDesc") },
+    {
+      id: "identity",
+      title: t("detectors.llm.stepIdentity"),
+      description: t("detectors.llm.stepIdentityDesc"),
+    },
+    {
+      id: "provider",
+      title: t("detectors.llm.stepProvider"),
+      description: t("detectors.llm.stepProviderDesc"),
+    },
+    {
+      id: "prompt",
+      title: t("detectors.llm.stepPrompt"),
+      description: t("detectors.llm.stepPromptDesc"),
+    },
+    {
+      id: "labels",
+      title: t("detectors.llm.stepLabels"),
+      description: t("detectors.llm.stepLabelsDesc"),
+    },
+    {
+      id: "severity",
+      title: t("detectors.llm.stepSeverity"),
+      description: t("detectors.llm.stepSeverityDesc"),
+    },
+    {
+      id: "output",
+      title: t("detectors.llm.stepOutput"),
+      description: t("detectors.llm.stepOutputDesc"),
+    },
   ];
 
   const schemaDefaults = initFromSchema(initialPipelineSchema);
@@ -288,7 +343,8 @@ export const LLMDetectorEditor = React.forwardRef<
     severityRules: schemaDefaults.severityRules ?? [],
     outputFields: schemaDefaults.outputFields ?? [],
     budgetMaxAttempts: schemaDefaults.budgetMaxAttempts ?? "",
-    budgetMaxConsecutiveFailures: schemaDefaults.budgetMaxConsecutiveFailures ?? "",
+    budgetMaxConsecutiveFailures:
+      schemaDefaults.budgetMaxConsecutiveFailures ?? "",
     budgetMaxWallClockSeconds: schemaDefaults.budgetMaxWallClockSeconds ?? "",
   });
 
@@ -316,7 +372,8 @@ export const LLMDetectorEditor = React.forwardRef<
     void reloadProviders();
   }, [reloadProviders]);
 
-  const selectedProvider = providers.find((p) => p.id === form.aiProviderConfigId) ?? null;
+  const selectedProvider =
+    providers.find((p) => p.id === form.aiProviderConfigId) ?? null;
 
   const handleProviderSaved = useCallback(
     async (saved: AiProviderConfigResponseDto, close: boolean) => {
@@ -366,7 +423,10 @@ export const LLMDetectorEditor = React.forwardRef<
   }, []);
 
   const scrollToSection = useCallback((id: LLMStepId) => {
-    sectionRefs[id].current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    sectionRefs[id].current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -400,530 +460,607 @@ export const LLMDetectorEditor = React.forwardRef<
   React.useImperativeHandle(ref, () => ({ submit: handleSubmit }));
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_200px]">
-      <div className="space-y-6 min-w-0">
-        {/* ── Identity ── */}
-        <div ref={identityRef} id="section-identity">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.identityTitle")}
-            </h2>
-            <div className="space-y-1.5">
-              <Label htmlFor="llm-name">{t("detectors.llm.name")} *</Label>
-              <Input
-                id="llm-name"
-                value={form.name}
-                onChange={(e) =>
-                  patch({
-                    name: e.target.value,
-                    key: mode === "create" ? toSlug(e.target.value) : form.key,
-                  })
-                }
-                placeholder={t("detectors.llm.namePlaceholder")}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="llm-key">{t("detectors.llm.keyLabel")}</Label>
-              <Input
-                id="llm-key"
-                value={form.key}
-                onChange={(e) => patch({ key: e.target.value })}
-                placeholder="e.g. sentiment_detector"
-                className="font-mono text-sm"
-              />
-              <p className="text-xs text-muted-foreground">{t("detectors.llm.keyHint")}</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="llm-description">{t("detectors.llm.descriptionLabel")}</Label>
-              <Textarea
-                id="llm-description"
-                value={form.description}
-                onChange={(e) => patch({ description: e.target.value })}
-                placeholder={t("detectors.llm.descriptionPlaceholder")}
-                rows={3}
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch
-                id="llm-active"
-                checked={form.isActive}
-                onCheckedChange={(v) => patch({ isActive: v })}
-              />
-              <Label htmlFor="llm-active">{t("detectors.llm.activeLabel")}</Label>
-            </div>
-          </Card>
-        </div>
+    <div>
+      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+        <HorizontalCustomDetectorStepperNav
+          activeStepId={activeStep}
+          onNavigate={(id) => scrollToSection(id as LLMStepId)}
+          steps={steps}
+        />
+      </div>
+      <div className="flex gap-8 lg:gap-12">
+        <div className="min-w-0 flex-1 space-y-6">
+          {/* ── Identity ── */}
+          <div ref={identityRef} id="section-identity" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.identityTitle")}
+              </h2>
+              <div className="space-y-1.5">
+                <Label htmlFor="llm-name">{t("detectors.llm.name")} *</Label>
+                <Input
+                  id="llm-name"
+                  value={form.name}
+                  onChange={(e) =>
+                    patch({
+                      name: e.target.value,
+                      key:
+                        mode === "create" ? toSlug(e.target.value) : form.key,
+                    })
+                  }
+                  placeholder={t("detectors.llm.namePlaceholder")}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="llm-key">{t("detectors.llm.keyLabel")}</Label>
+                <Input
+                  id="llm-key"
+                  value={form.key}
+                  onChange={(e) => patch({ key: e.target.value })}
+                  placeholder="e.g. sentiment_detector"
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t("detectors.llm.keyHint")}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="llm-description">
+                  {t("detectors.llm.descriptionLabel")}
+                </Label>
+                <Textarea
+                  id="llm-description"
+                  value={form.description}
+                  onChange={(e) => patch({ description: e.target.value })}
+                  placeholder={t("detectors.llm.descriptionPlaceholder")}
+                  rows={3}
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="llm-active"
+                  checked={form.isActive}
+                  onCheckedChange={(v) => patch({ isActive: v })}
+                />
+                <Label htmlFor="llm-active">
+                  {t("detectors.llm.activeLabel")}
+                </Label>
+              </div>
+            </Card>
+          </div>
 
-        {/* ── Provider ── */}
-        <div ref={providerRef} id="section-provider">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.providerTitle")}
-            </h2>
-            <div className="space-y-1.5">
-              <Label>{t("detectors.llm.providerLabel")} *</Label>
-              <div className="flex items-center gap-2">
-                <Select
-                  value={form.aiProviderConfigId}
-                  onValueChange={(v) => patch({ aiProviderConfigId: v })}
-                  disabled={providersLoading || providers.length === 0}
-                >
-                  <SelectTrigger className="flex-1">
-                    <SelectValue
-                      placeholder={
-                        providersLoading
-                          ? t("detectors.llm.providerLoading")
-                          : providers.length === 0
-                            ? t("detectors.llm.providerEmpty")
-                            : t("detectors.llm.providerPlaceholder")
+          {/* ── Provider ── */}
+          <div ref={providerRef} id="section-provider" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.providerTitle")}
+              </h2>
+              <div className="space-y-1.5">
+                <Label>{t("detectors.llm.providerLabel")} *</Label>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={form.aiProviderConfigId}
+                    onValueChange={(v) => patch({ aiProviderConfigId: v })}
+                    disabled={providersLoading || providers.length === 0}
+                  >
+                    <SelectTrigger className="flex-1">
+                      <SelectValue
+                        placeholder={
+                          providersLoading
+                            ? t("detectors.llm.providerLoading")
+                            : providers.length === 0
+                              ? t("detectors.llm.providerEmpty")
+                              : t("detectors.llm.providerPlaceholder")
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {providers.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name} — {p.provider} / {p.model}
+                          {p.supportsVision
+                            ? ` · ${t("detectors.llm.providerVisionTag")}`
+                            : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={t("detectors.llm.editProvider")}
+                    title={t("detectors.llm.editProvider")}
+                    disabled={!selectedProvider}
+                    onClick={() => {
+                      setEditingProvider(selectedProvider);
+                      setProviderFormOpen(true);
+                    }}
+                    className="rounded-[4px] border-2 border-border"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditingProvider(null);
+                      setProviderFormOpen(true);
+                    }}
+                    className="rounded-[4px] border-2 border-border"
+                  >
+                    <Plus className="mr-1.5 h-3.5 w-3.5" />
+                    {t("detectors.llm.newProvider")}
+                  </Button>
+                </div>
+                {selectedProvider?.supportsVision ? (
+                  <p className="text-xs text-muted-foreground">
+                    {t("detectors.llm.providerVisionHint")}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-3 border-t-2 border-border pt-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold">
+                    {t("detectors.llm.budgetTitle")}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {t("detectors.llm.budgetHint")}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="llm-budget-attempts">
+                      {t("detectors.llm.budgetMaxAttempts")}
+                    </Label>
+                    <Input
+                      id="llm-budget-attempts"
+                      type="number"
+                      min={1}
+                      max={10}
+                      inputMode="numeric"
+                      value={form.budgetMaxAttempts}
+                      placeholder={t(
+                        "detectors.llm.budgetMaxAttemptsPlaceholder",
+                      )}
+                      onChange={(e) =>
+                        patch({ budgetMaxAttempts: e.target.value })
                       }
                     />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {providers.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name} — {p.provider} / {p.model}
-                        {p.supportsVision
-                          ? ` · ${t("detectors.llm.providerVisionTag")}`
-                          : ""}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={t("detectors.llm.editProvider")}
-                  title={t("detectors.llm.editProvider")}
-                  disabled={!selectedProvider}
-                  onClick={() => {
-                    setEditingProvider(selectedProvider);
-                    setProviderFormOpen(true);
-                  }}
-                  className="rounded-[4px] border-2 border-border"
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="llm-budget-failures">
+                      {t("detectors.llm.budgetMaxConsecutiveFailures")}
+                    </Label>
+                    <Input
+                      id="llm-budget-failures"
+                      type="number"
+                      min={1}
+                      inputMode="numeric"
+                      value={form.budgetMaxConsecutiveFailures}
+                      placeholder="10"
+                      onChange={(e) =>
+                        patch({ budgetMaxConsecutiveFailures: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="llm-budget-wall-clock">
+                      {t("detectors.llm.budgetMaxWallClockSeconds")}
+                    </Label>
+                    <Input
+                      id="llm-budget-wall-clock"
+                      type="number"
+                      min={1}
+                      inputMode="numeric"
+                      value={form.budgetMaxWallClockSeconds}
+                      placeholder={t(
+                        "detectors.llm.budgetMaxWallClockSecondsPlaceholder",
+                      )}
+                      onChange={(e) =>
+                        patch({ budgetMaxWallClockSeconds: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Prompt ── */}
+          <div ref={promptRef} id="section-prompt" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.promptTitle")}
+              </h2>
+              <div className="space-y-1.5">
+                <Label htmlFor="llm-prompt">
+                  {t("detectors.llm.systemPromptLabel")} *
+                </Label>
+                <Textarea
+                  id="llm-prompt"
+                  value={form.systemPrompt}
+                  onChange={(e) => patch({ systemPrompt: e.target.value })}
+                  placeholder={t("detectors.llm.systemPromptPlaceholder")}
+                  rows={6}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="llm-temp">
+                    {t("detectors.llm.temperatureLabel")}
+                  </Label>
+                  <Input
+                    id="llm-temp"
+                    type="number"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                    value={form.temperature}
+                    onChange={(e) => patch({ temperature: e.target.value })}
+                    placeholder="0.0"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="llm-maxtok">
+                    {t("detectors.llm.maxTokensLabel")}
+                  </Label>
+                  <Input
+                    id="llm-maxtok"
+                    type="number"
+                    min="1"
+                    value={form.maxTokens}
+                    onChange={(e) => patch({ maxTokens: e.target.value })}
+                    placeholder={t("detectors.llm.maxTokensDefault")}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="llm-example">
+                  {t("detectors.llm.responseExampleLabel")}
+                </Label>
+                <Textarea
+                  id="llm-example"
+                  value={form.responseExample}
+                  onChange={(e) => patch({ responseExample: e.target.value })}
+                  placeholder={t("detectors.llm.responseExamplePlaceholder")}
+                  rows={4}
+                  className="font-mono text-sm"
+                />
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Labels ── */}
+          <div ref={labelsRef} id="section-labels" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.labelsTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t("detectors.llm.labelsHint")}
+              </p>
+              {form.labels.map((label, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2 rounded-[4px] border border-border p-3"
                 >
-                  <Pencil className="h-4 w-4" />
-                </Button>
+                  <Input
+                    value={label.name}
+                    onChange={(e) => {
+                      const labels = [...form.labels];
+                      labels[idx] = { ...labels[idx]!, name: e.target.value };
+                      patch({ labels });
+                    }}
+                    placeholder={t("detectors.llm.labelNamePlaceholder")}
+                    className="font-mono text-sm w-40"
+                  />
+                  <Input
+                    value={label.description}
+                    onChange={(e) => {
+                      const labels = [...form.labels];
+                      labels[idx] = {
+                        ...labels[idx]!,
+                        description: e.target.value,
+                      };
+                      patch({ labels });
+                    }}
+                    placeholder={t("detectors.llm.labelDescriptionPlaceholder")}
+                    className="flex-1"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("detectors.llm.removeLabel")}
+                    onClick={() =>
+                      patch({ labels: form.labels.filter((_, i) => i !== idx) })
+                    }
+                  >
+                    <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </div>
+              ))}
+              <div className="flex items-center justify-between">
                 <Button
-                  type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setEditingProvider(null);
-                    setProviderFormOpen(true);
-                  }}
+                  onClick={() =>
+                    patch({
+                      labels: [...form.labels, { name: "", description: "" }],
+                    })
+                  }
                   className="rounded-[4px] border-2 border-border"
                 >
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  {t("detectors.llm.newProvider")}
+                  <Plus className="mr-2 h-3.5 w-3.5" />
+                  {t("detectors.llm.addLabel")}
                 </Button>
-              </div>
-              {selectedProvider?.supportsVision ? (
-                <p className="text-xs text-muted-foreground">
-                  {t("detectors.llm.providerVisionHint")}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-3 border-t-2 border-border pt-4">
-              <div className="space-y-1">
-                <h3 className="text-sm font-semibold">
-                  {t("detectors.llm.budgetTitle")}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {t("detectors.llm.budgetHint")}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="llm-budget-attempts">
-                    {t("detectors.llm.budgetMaxAttempts")}
-                  </Label>
-                  <Input
-                    id="llm-budget-attempts"
-                    type="number"
-                    min={1}
-                    max={10}
-                    inputMode="numeric"
-                    value={form.budgetMaxAttempts}
-                    placeholder={t("detectors.llm.budgetMaxAttemptsPlaceholder")}
-                    onChange={(e) => patch({ budgetMaxAttempts: e.target.value })}
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id="llm-multilabel"
+                    checked={form.multiLabel}
+                    onCheckedChange={(v) => patch({ multiLabel: v })}
                   />
+                  <Label htmlFor="llm-multilabel">
+                    {t("detectors.llm.multiLabel")}
+                  </Label>
                 </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Severity ── */}
+          <div ref={severityRef} id="section-severity" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.severityTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t("detectors.llm.severityMapHint")}
+              </p>
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="llm-budget-failures">
-                    {t("detectors.llm.budgetMaxConsecutiveFailures")}
+                  <Label htmlFor="llm-conf">
+                    {t("detectors.llm.confidenceThreshold")}
                   </Label>
                   <Input
-                    id="llm-budget-failures"
+                    id="llm-conf"
                     type="number"
-                    min={1}
-                    inputMode="numeric"
-                    value={form.budgetMaxConsecutiveFailures}
-                    placeholder="10"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={form.confidenceThreshold}
                     onChange={(e) =>
-                      patch({ budgetMaxConsecutiveFailures: e.target.value })
+                      patch({ confidenceThreshold: e.target.value })
                     }
+                    placeholder="0.5"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="llm-budget-wall-clock">
-                    {t("detectors.llm.budgetMaxWallClockSeconds")}
-                  </Label>
-                  <Input
-                    id="llm-budget-wall-clock"
-                    type="number"
-                    min={1}
-                    inputMode="numeric"
-                    value={form.budgetMaxWallClockSeconds}
-                    placeholder={t("detectors.llm.budgetMaxWallClockSecondsPlaceholder")}
-                    onChange={(e) =>
-                      patch({ budgetMaxWallClockSeconds: e.target.value })
+                  <Label>{t("detectors.llm.defaultSeverity")}</Label>
+                  <Select
+                    value={form.defaultSeverity}
+                    onValueChange={(v) =>
+                      patch({ defaultSeverity: v as SeverityLevel })
                     }
-                  />
+                  >
+                    <SelectTrigger className="font-mono text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SEVERITY_LEVELS.map((s) => (
+                        <SelectItem
+                          key={s}
+                          value={s}
+                          className="font-mono text-sm"
+                        >
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* ── Prompt ── */}
-        <div ref={promptRef} id="section-prompt">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.promptTitle")}
-            </h2>
-            <div className="space-y-1.5">
-              <Label htmlFor="llm-prompt">{t("detectors.llm.systemPromptLabel")} *</Label>
-              <Textarea
-                id="llm-prompt"
-                value={form.systemPrompt}
-                onChange={(e) => patch({ systemPrompt: e.target.value })}
-                placeholder={t("detectors.llm.systemPromptPlaceholder")}
-                rows={6}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="llm-temp">{t("detectors.llm.temperatureLabel")}</Label>
-                <Input
-                  id="llm-temp"
-                  type="number"
-                  min="0"
-                  max="2"
-                  step="0.1"
-                  value={form.temperature}
-                  onChange={(e) => patch({ temperature: e.target.value })}
-                  placeholder="0.0"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="llm-maxtok">{t("detectors.llm.maxTokensLabel")}</Label>
-                <Input
-                  id="llm-maxtok"
-                  type="number"
-                  min="1"
-                  value={form.maxTokens}
-                  onChange={(e) => patch({ maxTokens: e.target.value })}
-                  placeholder={t("detectors.llm.maxTokensDefault")}
-                />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="llm-example">{t("detectors.llm.responseExampleLabel")}</Label>
-              <Textarea
-                id="llm-example"
-                value={form.responseExample}
-                onChange={(e) => patch({ responseExample: e.target.value })}
-                placeholder={t("detectors.llm.responseExamplePlaceholder")}
-                rows={4}
-                className="font-mono text-sm"
-              />
-            </div>
-          </Card>
-        </div>
-
-        {/* ── Labels ── */}
-        <div ref={labelsRef} id="section-labels">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.labelsTitle")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("detectors.llm.labelsHint")}</p>
-            {form.labels.map((label, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 rounded-[4px] border border-border p-3"
-              >
-                <Input
-                  value={label.name}
-                  onChange={(e) => {
-                    const labels = [...form.labels];
-                    labels[idx] = { ...labels[idx]!, name: e.target.value };
-                    patch({ labels });
-                  }}
-                  placeholder={t("detectors.llm.labelNamePlaceholder")}
-                  className="font-mono text-sm w-40"
-                />
-                <Input
-                  value={label.description}
-                  onChange={(e) => {
-                    const labels = [...form.labels];
-                    labels[idx] = { ...labels[idx]!, description: e.target.value };
-                    patch({ labels });
-                  }}
-                  placeholder={t("detectors.llm.labelDescriptionPlaceholder")}
-                  className="flex-1"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("detectors.llm.removeLabel")}
-                  onClick={() => patch({ labels: form.labels.filter((_, i) => i !== idx) })}
+              {form.severityRules.map((rule, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2 rounded-[4px] border border-border p-3"
                 >
-                  <Trash2 className="h-4 w-4 text-muted-foreground" />
-                </Button>
-              </div>
-            ))}
-            <div className="flex items-center justify-between">
+                  <Input
+                    value={rule.pattern}
+                    onChange={(e) => {
+                      const rules = [...form.severityRules];
+                      rules[idx] = { ...rules[idx]!, pattern: e.target.value };
+                      patch({ severityRules: rules });
+                    }}
+                    placeholder={t("detectors.llm.labelPattern")}
+                    className="font-mono text-sm flex-1"
+                  />
+                  <Select
+                    value={rule.severity}
+                    onValueChange={(v) => {
+                      const rules = [...form.severityRules];
+                      rules[idx] = {
+                        ...rules[idx]!,
+                        severity: v as SeverityLevel,
+                      };
+                      patch({ severityRules: rules });
+                    }}
+                  >
+                    <SelectTrigger className="w-[110px] font-mono text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SEVERITY_LEVELS.map((s) => (
+                        <SelectItem
+                          key={s}
+                          value={s}
+                          className="font-mono text-sm"
+                        >
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("detectors.llm.removeRule")}
+                    onClick={() =>
+                      patch({
+                        severityRules: form.severityRules.filter(
+                          (_, i) => i !== idx,
+                        ),
+                      })
+                    }
+                  >
+                    <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </div>
+              ))}
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => patch({ labels: [...form.labels, { name: "", description: "" }] })}
+                onClick={() =>
+                  patch({
+                    severityRules: [
+                      ...form.severityRules,
+                      { pattern: "", severity: "medium" },
+                    ],
+                  })
+                }
                 className="rounded-[4px] border-2 border-border"
               >
                 <Plus className="mr-2 h-3.5 w-3.5" />
-                {t("detectors.llm.addLabel")}
+                {t("detectors.llm.addRule")}
               </Button>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="llm-multilabel"
-                  checked={form.multiLabel}
-                  onCheckedChange={(v) => patch({ multiLabel: v })}
-                />
-                <Label htmlFor="llm-multilabel">{t("detectors.llm.multiLabel")}</Label>
-              </div>
-            </div>
-          </Card>
-        </div>
+            </Card>
+          </div>
 
-        {/* ── Severity ── */}
-        <div ref={severityRef} id="section-severity">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.severityTitle")}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t("detectors.llm.severityMapHint")}
-            </p>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="llm-conf">{t("detectors.llm.confidenceThreshold")}</Label>
-                <Input
-                  id="llm-conf"
-                  type="number"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={form.confidenceThreshold}
-                  onChange={(e) => patch({ confidenceThreshold: e.target.value })}
-                  placeholder="0.5"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("detectors.llm.defaultSeverity")}</Label>
-                <Select
-                  value={form.defaultSeverity}
-                  onValueChange={(v) => patch({ defaultSeverity: v as SeverityLevel })}
+          {/* ── Output fields ── */}
+          <div ref={outputRef} id="section-output" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <h2 className="font-serif font-black uppercase tracking-wide text-base">
+                {t("detectors.llm.outputTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t("detectors.llm.outputHint")}
+              </p>
+              {form.outputFields.map((field, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2 rounded-[4px] border border-border p-3"
                 >
-                  <SelectTrigger className="font-mono text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SEVERITY_LEVELS.map((s) => (
-                      <SelectItem key={s} value={s} className="font-mono text-sm">
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            {form.severityRules.map((rule, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 rounded-[4px] border border-border p-3"
+                  <Input
+                    value={field.name}
+                    onChange={(e) => {
+                      const fields = [...form.outputFields];
+                      fields[idx] = { ...fields[idx]!, name: e.target.value };
+                      patch({ outputFields: fields });
+                    }}
+                    placeholder={t("detectors.llm.fieldNamePlaceholder")}
+                    className="font-mono text-sm w-40"
+                  />
+                  <Input
+                    value={field.description}
+                    onChange={(e) => {
+                      const fields = [...form.outputFields];
+                      fields[idx] = {
+                        ...fields[idx]!,
+                        description: e.target.value,
+                      };
+                      patch({ outputFields: fields });
+                    }}
+                    placeholder={t("detectors.llm.fieldDescriptionPlaceholder")}
+                    className="flex-1"
+                  />
+                  <Select
+                    value={field.type}
+                    onValueChange={(v) => {
+                      const fields = [...form.outputFields];
+                      fields[idx] = { ...fields[idx]!, type: v as FieldType };
+                      patch({ outputFields: fields });
+                    }}
+                  >
+                    <SelectTrigger className="w-[130px] font-mono text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {FIELD_TYPES.map((ft) => (
+                        <SelectItem
+                          key={ft}
+                          value={ft}
+                          className="font-mono text-sm"
+                        >
+                          {ft}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("detectors.llm.removeField")}
+                    onClick={() =>
+                      patch({
+                        outputFields: form.outputFields.filter(
+                          (_, i) => i !== idx,
+                        ),
+                      })
+                    }
+                  >
+                    <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  patch({
+                    outputFields: [
+                      ...form.outputFields,
+                      { name: "", description: "", type: "string" },
+                    ],
+                  })
+                }
+                className="rounded-[4px] border-2 border-border"
               >
-                <Input
-                  value={rule.pattern}
-                  onChange={(e) => {
-                    const rules = [...form.severityRules];
-                    rules[idx] = { ...rules[idx]!, pattern: e.target.value };
-                    patch({ severityRules: rules });
-                  }}
-                  placeholder={t("detectors.llm.labelPattern")}
-                  className="font-mono text-sm flex-1"
-                />
-                <Select
-                  value={rule.severity}
-                  onValueChange={(v) => {
-                    const rules = [...form.severityRules];
-                    rules[idx] = { ...rules[idx]!, severity: v as SeverityLevel };
-                    patch({ severityRules: rules });
-                  }}
-                >
-                  <SelectTrigger className="w-[110px] font-mono text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SEVERITY_LEVELS.map((s) => (
-                      <SelectItem key={s} value={s} className="font-mono text-sm">
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("detectors.llm.removeRule")}
-                  onClick={() =>
-                    patch({ severityRules: form.severityRules.filter((_, i) => i !== idx) })
-                  }
-                >
-                  <Trash2 className="h-4 w-4 text-muted-foreground" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                patch({
-                  severityRules: [...form.severityRules, { pattern: "", severity: "medium" }],
-                })
+                <Plus className="mr-2 h-3.5 w-3.5" />
+                {t("detectors.llm.addField")}
+              </Button>
+            </Card>
+          </div>
+
+          {/* ── Sticky toolbar — shared with source create/edit ── */}
+          {!embedded && (
+            <StickyActionToolbar
+              onSaveAndRun={() => void handleSubmit()}
+              saveAndRunLabel={
+                isSubmitting ? t("detectors.llm.saving") : submitLabel
               }
-              className="rounded-[4px] border-2 border-border"
-            >
-              <Plus className="mr-2 h-3.5 w-3.5" />
-              {t("detectors.llm.addRule")}
-            </Button>
-          </Card>
+              hint={
+                !canSubmit && form.aiProviderConfigId.length === 0 ? (
+                  <Badge variant="secondary" className="font-mono text-xs">
+                    {t("detectors.llm.validationProviderRequired")}
+                  </Badge>
+                ) : undefined
+              }
+              isBusy={isSubmitting}
+              saveAndRunDisabled={!canSubmit}
+            />
+          )}
         </div>
 
-        {/* ── Output fields ── */}
-        <div ref={outputRef} id="section-output">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <h2 className="font-serif font-black uppercase tracking-wide text-base">
-              {t("detectors.llm.outputTitle")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("detectors.llm.outputHint")}</p>
-            {form.outputFields.map((field, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 rounded-[4px] border border-border p-3"
-              >
-                <Input
-                  value={field.name}
-                  onChange={(e) => {
-                    const fields = [...form.outputFields];
-                    fields[idx] = { ...fields[idx]!, name: e.target.value };
-                    patch({ outputFields: fields });
-                  }}
-                  placeholder={t("detectors.llm.fieldNamePlaceholder")}
-                  className="font-mono text-sm w-40"
-                />
-                <Input
-                  value={field.description}
-                  onChange={(e) => {
-                    const fields = [...form.outputFields];
-                    fields[idx] = { ...fields[idx]!, description: e.target.value };
-                    patch({ outputFields: fields });
-                  }}
-                  placeholder={t("detectors.llm.fieldDescriptionPlaceholder")}
-                  className="flex-1"
-                />
-                <Select
-                  value={field.type}
-                  onValueChange={(v) => {
-                    const fields = [...form.outputFields];
-                    fields[idx] = { ...fields[idx]!, type: v as FieldType };
-                    patch({ outputFields: fields });
-                  }}
-                >
-                  <SelectTrigger className="w-[130px] font-mono text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {FIELD_TYPES.map((ft) => (
-                      <SelectItem key={ft} value={ft} className="font-mono text-sm">
-                        {ft}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("detectors.llm.removeField")}
-                  onClick={() =>
-                    patch({ outputFields: form.outputFields.filter((_, i) => i !== idx) })
-                  }
-                >
-                  <Trash2 className="h-4 w-4 text-muted-foreground" />
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                patch({
-                  outputFields: [
-                    ...form.outputFields,
-                    { name: "", description: "", type: "string" },
-                  ],
-                })
-              }
-              className="rounded-[4px] border-2 border-border"
-            >
-              <Plus className="mr-2 h-3.5 w-3.5" />
-              {t("detectors.llm.addField")}
-            </Button>
-          </Card>
-        </div>
-
-        {/* ── Sticky toolbar — shared with source create/edit ── */}
-        {!embedded && (
-          <StickyActionToolbar
-            onSaveAndRun={() => void handleSubmit()}
-            saveAndRunLabel={
-              isSubmitting ? t("detectors.llm.saving") : submitLabel
-            }
-            hint={
-              !canSubmit && form.aiProviderConfigId.length === 0 ? (
-                <Badge variant="secondary" className="font-mono text-xs">
-                  {t("detectors.llm.validationProviderRequired")}
-                </Badge>
-              ) : undefined
-            }
-            isBusy={isSubmitting}
-            saveAndRunDisabled={!canSubmit}
-          />
-        )}
-      </div>
-
-      {/* ── Stepper nav ── */}
-      <aside className="hidden lg:block">
-        <div className="sticky top-6">
+        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
           <VerticalCustomDetectorStepperNav
             activeStepId={activeStep}
             onNavigate={(id) => scrollToSection(id as LLMStepId)}
             steps={steps}
           />
-        </div>
-      </aside>
+        </aside>
+      </div>
 
       {/* ── Provider create/edit dialog (reuses the settings AI-provider form) ── */}
       <Dialog open={providerFormOpen} onOpenChange={setProviderFormOpen}>
@@ -934,7 +1071,9 @@ export const LLMDetectorEditor = React.forwardRef<
                 ? t("detectors.llm.editProvider")
                 : t("detectors.llm.newProvider")}
             </DialogTitle>
-            <DialogDescription>{t("detectors.llm.providerHint")}</DialogDescription>
+            <DialogDescription>
+              {t("detectors.llm.providerHint")}
+            </DialogDescription>
           </DialogHeader>
           <AiProviderForm
             config={editingProvider}

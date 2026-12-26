@@ -23,7 +23,7 @@ Classifyre exports and validates every **Data Product** using two **Linux Founda
 ## How ODPS v1.1.0 and ODCS v3.2.0 fit together
 
 - **ODPS v1.1.0 (`product.odps.yaml`):** Describes the Data Product itself—identity, domains, lifecycle and deprecation state, owner/stewards, support channel, Input Ports, Output Ports, AI context instructions and constraints, management ports, and Classifyre extensions.
-- **ODCS v3.2.0 (`contracts/<port>.odcs.yaml`):** Describes each published Output Port's technical contract—PostgreSQL SQL Gateway connection server, `physicalType` (`view` for Live SQL, `table` for External), column schema, classifications, mask policies, quality rules, and SLAs. Each `outputPorts[]` entry in ODPS links to its ODCS contract via `contractId`.
+- **ODCS v3.2.0 (`contracts/<port>.odcs.yaml`):** Describes each published Output Port's technical contract—PostgreSQL SQL Gateway connection server, `physicalType` (`view` for Live query, `table` for External), column schema, classifications, mask policies, quality rules, and SLAs. Each `outputPorts[]` entry in ODPS links to its ODCS contract via `contractId`.
 
 Every export is checked against the official Bitol JSON Schemas (`odps-v1.1.0.schema.json` and `odcs-v3.2.0.schema.json`).
 
@@ -139,7 +139,7 @@ Each published Output Port generates a linked **ODCS v3.2.0** contract (`apiVers
 | --- | --- |
 | Identity & metadata | `id`, `version`, `name`, `domain`, `status`, `description` (`purpose`, `usage`, `limitations`), glossary `authoritativeDefinitions` (`term://glossary/<key>`) |
 | `team.members[]` | Named `owner`, `steward`, and `custodian` assignments with `dateIn` / `dateOut` |
-| `schema[0]` | `name`, `physicalName`, `physicalType` (**`view`** for Live SQL ports, **`table`** for External Data Product ports), table-level `quality[]` rules (`engine: classifyre`) |
+| `schema[0]` | `name`, `physicalName`, `physicalType` (**`view`** for Live query ports, **`table`** for External Data Product ports), table-level `quality[]` rules (`engine: classifyre`) |
 | `schema[0].properties[]` | Every column's `name`, `physicalType`, `logicalType`, `businessName`, `description`, `classification`, `criticalDataElement`, glossary term, column `quality[]` rules, `required`, `unique` and `enum` where an active rule allows no exception, and `customProperties` (`access`: `clear \| mask \| hide \| restrict`, `maskKind`, `accessFrom`: `classification \| steward`) |
 | `servers[]` | PostgreSQL SQL Gateway endpoint (`server: classifyre`, `type: postgresql`, `environment: prod`, `host`, `port`, `database: <workspaceSlug>`, `schema: products.<slug>`) when `SQL_GATEWAY_PUBLIC_HOST` is configured |
 | `slaProperties[]` | `latency` (how old the newest date in a column may be: from **Hours since the newest value** rules with *at most*, unit `h`, `element` the column, driver `operational`) and `retention` (driver `regulatory`) |
@@ -198,7 +198,7 @@ All workspace routes live under `/<workspace>/data-products`:
 | **Discover** | `GET /data-products` | `data_product.view` | Filter storefront (`domain`, `badge`, `health`, `lifecycle`, `q`, `mine`) |
 | **Inspect** | `GET /data-products/:id` | `data_product.view` | Full spec, ports, health causes, consents, certification gate |
 | **Impact** | `GET /data-products/:id/consumers` | `data_product.view` | 30-day **Who uses this** blast-radius breakdown |
-| **Preview** | `POST /data-products/preview-port` | `workspace.view` | Dry-run Live SQL or External port (derived inputs, masks, approvals) |
+| **Preview** | `POST /data-products/preview-port` | `workspace.view` | Dry-run Live query or External port (derived inputs, masks, approvals) |
 | **Create / Edit** | `POST /data-products`, `PATCH /data-products/:id` | `data_product.publish` *(view to propose)* | Create, propose, or update product metadata |
 | **Claim / Lifecycle** | `POST /data-products/:id/claim`, `POST /data-products/:id/lifecycle` | `data_product.publish` / `manage` / `certify` | Claim proposal, set lifecycle/deprecation, or certify |
 | **Versioning** | `POST /data-products/:id/publish-version`, `POST /data-products/:id/versions/:versionId/main` | `workspace.view` *(owning team / manage)* | Publish next version or promote to **Main** |
@@ -218,11 +218,11 @@ Every AI assistant connected with your personal [MCP bearer token](/settings/mcp
 | `get_data_product_options` | Read | List eligible `owningGroupId`s, domains, editable products, and whether the caller can publish |
 | `list_data_product_uses` | Read | List every Data Product and Output Port reading a given upstream table or source, with 30-day reads and block status |
 | `suggest_data_product_inputs` | Read | Find matching catalog tables and Data Products by words, semantic meaning, foreign keys, lineage, and shared keys |
-| `preview_data_product_port` | Read | Dry-run a Live SQL or External port without saving to inspect inputs, consent needs, and inherited masks |
+| `preview_data_product_port` | Read | Dry-run a Live query or External port without saving to inspect inputs, consent needs, and inherited masks |
 | `export_data_product_odps` | Read | Export the canonical Bitol **ODPS v1.1.0** YAML manifest |
 | `list_data_product_consent_requests` | Read | List pending consent requests (including `new_columns` and `owning_group_changed`) for tables you own or steward |
 | `create_data_product` | Write | Create (or omit `owningGroupId` to propose) a Data Product with an optional first Output Port |
 | `update_data_product` | Write | Update name, domains, glossary terms, description, intended audience, AI instructions, limits, and tags |
-| `add_data_product_output_port` | Write | Add a Live SQL or External Output Port to an existing Data Product |
+| `add_data_product_output_port` | Write | Add a Live query or External Output Port to an existing Data Product |
 | `request_data_product_access` | Write | Submit a group access request for read-only **Data reader** access on a Data Product |
 | `decide_data_product_consent` | Write | Approve (with optional `expiresAt` ≤ 2 years) or reject (reason required) a consent request; enforces all 6 hard guardrails when called by an Automated Agent |

@@ -13,6 +13,20 @@
  */
 
 import { mapValues } from '../runtime';
+import type { WorkflowDataProductDto } from './WorkflowDataProductDto';
+import {
+    WorkflowDataProductDtoFromJSON,
+    WorkflowDataProductDtoFromJSONTyped,
+    WorkflowDataProductDtoToJSON,
+    WorkflowDataProductDtoToJSONTyped,
+} from './WorkflowDataProductDto';
+import type { WorkflowProductDto } from './WorkflowProductDto';
+import {
+    WorkflowProductDtoFromJSON,
+    WorkflowProductDtoFromJSONTyped,
+    WorkflowProductDtoToJSON,
+    WorkflowProductDtoToJSONTyped,
+} from './WorkflowProductDto';
 import type { WorkflowResultTableDto } from './WorkflowResultTableDto';
 import {
     WorkflowResultTableDtoFromJSON,
@@ -41,6 +55,13 @@ import {
     WorkflowOwnerDtoToJSON,
     WorkflowOwnerDtoToJSONTyped,
 } from './WorkflowOwnerDto';
+import type { StoragePlaceDto } from './StoragePlaceDto';
+import {
+    StoragePlaceDtoFromJSON,
+    StoragePlaceDtoFromJSONTyped,
+    StoragePlaceDtoToJSON,
+    StoragePlaceDtoToJSONTyped,
+} from './StoragePlaceDto';
 import type { WorkflowOutputDto } from './WorkflowOutputDto';
 import {
     WorkflowOutputDtoFromJSON,
@@ -111,6 +132,12 @@ export interface WorkflowDetailDto {
      */
     engineSourceId?: string | null;
     /**
+     * Where its results are kept (GET storage/places): a bucket, a database or a catalog; null: on this server, or not chosen yet.
+     * @type {string}
+     * @memberof WorkflowDetailDto
+     */
+    storagePlaceId?: string | null;
+    /**
      * The source its results are kept in: their scans and assets.
      * @type {string}
      * @memberof WorkflowDetailDto
@@ -146,6 +173,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     publishedAt?: Date | null;
+    /**
+     * The Data Product it builds. No other can share its outputs while that one is in use.
+     * @type {WorkflowProductDto}
+     * @memberof WorkflowDetailDto
+     */
+    builds: WorkflowProductDto | null;
     /**
      * 
      * @type {Date}
@@ -189,7 +222,13 @@ export interface WorkflowDetailDto {
      */
     results: Array<WorkflowResultTableDto>;
     /**
-     * False without object storage: cells and tests work, runs do not.
+     * The Data Products built on it, for people who may see Data Products.
+     * @type {Array<WorkflowDataProductDto>}
+     * @memberof WorkflowDetailDto
+     */
+    dataProducts: Array<WorkflowDataProductDto>;
+    /**
+     * False until storage is chosen: cells and tests work, runs with outputs do not.
      * @type {boolean}
      * @memberof WorkflowDetailDto
      */
@@ -206,6 +245,12 @@ export interface WorkflowDetailDto {
      * @memberof WorkflowDetailDto
      */
     engineName?: string | null;
+    /**
+     * Where its results are kept; null: on this server, or not chosen yet.
+     * @type {StoragePlaceDto}
+     * @memberof WorkflowDetailDto
+     */
+    storage?: StoragePlaceDto | null;
 }
 
 /**
@@ -220,6 +265,7 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('outputs' in value) || value['outputs'] === undefined) return false;
     if (!('sourceId' in value) || value['sourceId'] === undefined) return false;
     if (!('scheduleEnabled' in value) || value['scheduleEnabled'] === undefined) return false;
+    if (!('builds' in value) || value['builds'] === undefined) return false;
     if (!('updatedAt' in value) || value['updatedAt'] === undefined) return false;
     if (!('revision' in value) || value['revision'] === undefined) return false;
     if (!('cells' in value) || value['cells'] === undefined) return false;
@@ -227,6 +273,7 @@ export function instanceOfWorkflowDetailDto(value: object): value is WorkflowDet
     if (!('variables' in value) || value['variables'] === undefined) return false;
     if (!('secretNames' in value) || value['secretNames'] === undefined) return false;
     if (!('results' in value) || value['results'] === undefined) return false;
+    if (!('dataProducts' in value) || value['dataProducts'] === undefined) return false;
     if (!('canKeepResults' in value) || value['canKeepResults'] === undefined) return false;
     if (!('agentAccess' in value) || value['agentAccess'] === undefined) return false;
     return true;
@@ -250,12 +297,14 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'inputs': ((json['inputs'] as Array<any>).map(WorkflowInputDtoFromJSON)),
         'outputs': ((json['outputs'] as Array<any>).map(WorkflowOutputDtoFromJSON)),
         'engineSourceId': json['engineSourceId'] == null ? undefined : json['engineSourceId'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
         'sourceId': json['sourceId'],
         'scheduleEnabled': json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
         'lastRun': json['lastRun'] == null ? undefined : WorkflowRunDtoFromJSON(json['lastRun']),
         'publishedAt': json['publishedAt'] == null ? undefined : (new Date(json['publishedAt'])),
+        'builds': WorkflowProductDtoFromJSON(json['builds']),
         'updatedAt': (new Date(json['updatedAt'])),
         'revision': json['revision'],
         'cells': ((json['cells'] as Array<any>).map(WorkflowCellDtoFromJSON)),
@@ -263,9 +312,11 @@ export function WorkflowDetailDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'variables': json['variables'],
         'secretNames': json['secretNames'],
         'results': ((json['results'] as Array<any>).map(WorkflowResultTableDtoFromJSON)),
+        'dataProducts': ((json['dataProducts'] as Array<any>).map(WorkflowDataProductDtoFromJSON)),
         'canKeepResults': json['canKeepResults'],
         'agentAccess': json['agentAccess'],
         'engineName': json['engineName'] == null ? undefined : json['engineName'],
+        'storage': json['storage'] == null ? undefined : StoragePlaceDtoFromJSON(json['storage']),
     };
 }
 
@@ -288,12 +339,14 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'inputs': ((value['inputs'] as Array<any>).map(WorkflowInputDtoToJSON)),
         'outputs': ((value['outputs'] as Array<any>).map(WorkflowOutputDtoToJSON)),
         'engineSourceId': value['engineSourceId'],
+        'storagePlaceId': value['storagePlaceId'],
         'sourceId': value['sourceId'],
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],
         'scheduleTimezone': value['scheduleTimezone'],
         'lastRun': WorkflowRunDtoToJSON(value['lastRun']),
         'publishedAt': value['publishedAt'] == null ? value['publishedAt'] : value['publishedAt'].toISOString(),
+        'builds': WorkflowProductDtoToJSON(value['builds']),
         'updatedAt': value['updatedAt'].toISOString(),
         'revision': value['revision'],
         'cells': ((value['cells'] as Array<any>).map(WorkflowCellDtoToJSON)),
@@ -301,9 +354,11 @@ export function WorkflowDetailDtoToJSONTyped(value?: WorkflowDetailDto | null, i
         'variables': value['variables'],
         'secretNames': value['secretNames'],
         'results': ((value['results'] as Array<any>).map(WorkflowResultTableDtoToJSON)),
+        'dataProducts': ((value['dataProducts'] as Array<any>).map(WorkflowDataProductDtoToJSON)),
         'canKeepResults': value['canKeepResults'],
         'agentAccess': value['agentAccess'],
         'engineName': value['engineName'],
+        'storage': StoragePlaceDtoToJSON(value['storage']),
     };
 }
 

@@ -6,7 +6,7 @@ metadata:
   name: classifyre-service-standard
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 value: 10000
@@ -21,7 +21,7 @@ metadata:
   name: classifyre-batch-low-priority
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 value: 1000
@@ -36,7 +36,7 @@ metadata:
   name: classifyre-interactive
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 value: 5000
@@ -52,7 +52,7 @@ metadata:
   name: classifyre-query-worker
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: query-worker
@@ -106,7 +106,7 @@ metadata:
   name: classifyre-api
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: api
@@ -126,7 +126,7 @@ metadata:
   name: classifyre-web
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: web
@@ -146,7 +146,7 @@ metadata:
   name: classifyre-api
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 automountServiceAccountToken: true
@@ -159,7 +159,7 @@ metadata:
   name: classifyre-api-internal-key
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 type: Opaque
@@ -174,7 +174,7 @@ metadata:
   name: classifyre-api-secrets
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 type: Opaque
@@ -189,7 +189,7 @@ metadata:
   name: classifyre-db
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 type: Opaque
@@ -210,7 +210,7 @@ metadata:
     helm.sh/resource-policy: keep
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -236,7 +236,7 @@ metadata:
   name: classifyre-query-worker-token
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: query-worker
@@ -252,7 +252,7 @@ metadata:
   name: classifyre-sql-tls
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: sql-gateway
@@ -272,7 +272,7 @@ metadata:
   name: classifyre-api-cli-job-template
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 data:
@@ -306,7 +306,7 @@ data:
             "containers": [
               {
                 "name": "cli",
-                "image": "docker.io/classifyre/cli:1.0.4-SNAPSHOT",
+                "image": "docker.io/classifyre/cli:1.2.1-SNAPSHOT",
                 "imagePullPolicy": "IfNotPresent",
                 "resources": {"limits":{"cpu":"2","ephemeral-storage":"20Gi","memory":"4Gi"},"requests":{"cpu":"500m","ephemeral-storage":"6Gi","memory":"4Gi"}},
                 "securityContext": {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":false},
@@ -380,7 +380,7 @@ metadata:
   name: classifyre-iam-setup
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -710,7 +710,7 @@ metadata:
   name: classifyre-iam-theme
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -743,7 +743,7 @@ metadata:
   name: classifyre-cli-uv-cache
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -761,7 +761,7 @@ metadata:
   name: classifyre-postgres-data
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: postgres
@@ -779,7 +779,7 @@ metadata:
   name: classifyre-api-job-manager
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 rules:
@@ -800,7 +800,7 @@ metadata:
   name: classifyre-api-job-manager
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
 subjects:
@@ -819,7 +819,7 @@ metadata:
   name: classifyre-query-worker
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: query-worker
@@ -842,7 +842,7 @@ metadata:
   name: classifyre-iam
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -865,7 +865,7 @@ metadata:
   name: classifyre-iam-headless
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -889,7 +889,7 @@ metadata:
   name: classifyre-postgres
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: postgres
@@ -912,7 +912,7 @@ metadata:
   name: classifyre-api
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: api
@@ -936,7 +936,7 @@ metadata:
   name: classifyre-sql-gateway
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: sql-gateway
@@ -960,7 +960,7 @@ metadata:
   name: classifyre-web
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: web
@@ -984,7 +984,7 @@ metadata:
   name: classifyre-api
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: api
@@ -1002,7 +1002,7 @@ spec:
         app.kubernetes.io/instance: classifyre
         app.kubernetes.io/component: api
       annotations:
-        checksum/cli-job-template: cacc3e454766cc74fac7512a7e547476c9e23a630f5b1b543ff9e443b16682b5
+        checksum/cli-job-template: a67d31db0ee83d48ded21b10ab46ca5ba5425ef76c9cea85237ada89be15b162
     spec:
       serviceAccountName: classifyre-api
       automountServiceAccountToken: true
@@ -1016,7 +1016,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: prisma-migrate
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -1067,7 +1067,7 @@ spec:
                   key: tenant-database-key
       containers:
         - name: api
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -1441,7 +1441,7 @@ metadata:
   name: classifyre-query-worker
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: query-worker
@@ -1479,7 +1479,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: query-worker
-          image: "docker.io/classifyre/cli:1.0.4-SNAPSHOT"
+          image: "docker.io/classifyre/cli:1.2.1-SNAPSHOT"
           imagePullPolicy: IfNotPresent
           # The image's entrypoint is `python -m src.main`.
           args: ["query-worker"]
@@ -1601,7 +1601,7 @@ metadata:
   name: classifyre-sql-gateway
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: sql-gateway
@@ -1634,7 +1634,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: prisma-migrate
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -1685,7 +1685,7 @@ spec:
                   key: tenant-database-key
       containers:
         - name: sql-gateway
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -2036,7 +2036,7 @@ spec:
               - ALL
             readOnlyRootFilesystem: false
         - name: catalog-postgres
-          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/postgres:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           args:
             - -c
@@ -2156,7 +2156,7 @@ metadata:
   name: classifyre-web
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: web
@@ -2185,7 +2185,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: docker.io/classifyre/web:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/web:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -2326,7 +2326,7 @@ metadata:
   name: classifyre-worker
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: worker
@@ -2359,7 +2359,7 @@ spec:
       # starts. One pod migrates; concurrent replicas verify serially.
       initContainers:
         - name: prisma-migrate
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -2410,7 +2410,7 @@ spec:
                   key: tenant-database-key
       containers:
         - name: worker
-          image: docker.io/classifyre/api:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/api:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -2754,7 +2754,7 @@ metadata:
   name: classifyre-iam
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam
@@ -2780,7 +2780,7 @@ spec:
       annotations:
         checksum/secret: <generated>
         # Keycloak caches themes: a changed theme needs a restart to show.
-        checksum/theme: dfe8fb45364977e60349ba6f8a065a36e02b422cc956ed8a86ea5c1b15770df6
+        checksum/theme: 50075a352c00fac32c4b8a0e72fbc533653a54b8d2e091f6f505bd03502584d0
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -2796,7 +2796,7 @@ spec:
         # runs on every start and keeps the role's password in step with the
         # Secret.
         - name: iam-database
-          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/postgres:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -3021,7 +3021,7 @@ metadata:
   name: classifyre-postgres
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: postgres
@@ -3052,7 +3052,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: docker.io/classifyre/postgres:1.0.4-SNAPSHOT
+          image: docker.io/classifyre/postgres:1.2.1-SNAPSHOT
           imagePullPolicy: IfNotPresent
           args:
             - -c
@@ -3123,7 +3123,7 @@ metadata:
   name: classifyre-query-worker
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: query-worker
@@ -3155,7 +3155,7 @@ metadata:
   name: classifyre-api
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: api
@@ -3188,7 +3188,7 @@ metadata:
   name: classifyre-web
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: web
@@ -3224,7 +3224,7 @@ metadata:
   name: classifyre-iam-setup-1
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: iam-setup
@@ -3340,7 +3340,7 @@ metadata:
   name: classifyre-cli-uv-cache-prune
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: cli-cache-prune
@@ -3369,7 +3369,7 @@ spec:
                 claimName: classifyre-cli-uv-cache
           containers:
             - name: prune
-              image: docker.io/classifyre/cli:1.0.4-SNAPSHOT
+              image: docker.io/classifyre/cli:1.2.1-SNAPSHOT
               imagePullPolicy: IfNotPresent
               command:
                 - sh
@@ -3418,7 +3418,7 @@ metadata:
   name: classifyre-web-test
   labels:
     app.kubernetes.io/name: classifyre
-    helm.sh/chart: classifyre-core-1.0.4-SNAPSHOT
+    helm.sh/chart: classifyre-core-1.2.1-SNAPSHOT
     app.kubernetes.io/instance: classifyre
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: test
@@ -3437,7 +3437,7 @@ spec:
       type: RuntimeDefault
   containers:
     - name: test
-      image: docker.io/classifyre/web:1.0.4-SNAPSHOT
+      image: docker.io/classifyre/web:1.2.1-SNAPSHOT
       imagePullPolicy: IfNotPresent
       env:
         - name: WEB_URL

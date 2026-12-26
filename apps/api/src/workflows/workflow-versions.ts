@@ -1,5 +1,9 @@
 import type { Workflow } from '@prisma/client';
-import { isReordered, packageName } from '@workspace/schemas/workflow-versions';
+import {
+  isReordered,
+  packageName,
+  stableJson,
+} from '@workspace/schemas/workflow-versions';
 import type {
   WorkflowCell,
   WorkflowDefinition,
@@ -29,6 +33,7 @@ export const WORKFLOW_PARTS = [
   'variable',
   'secret',
   'engine',
+  'storage',
   'schedule',
   'owner',
 ] as const;
@@ -52,6 +57,7 @@ type Versioned = Pick<
   | 'packages'
   | 'variables'
   | 'engineSourceId'
+  | 'storagePlaceId'
   | 'secrets'
   | 'scheduleEnabled'
   | 'scheduleCron'
@@ -68,6 +74,7 @@ export function snapshotOf(workflow: Versioned): WorkflowSnapshot {
     packages: workflow.packages as unknown as string[],
     variables: workflow.variables as Record<string, string>,
     engineSourceId: workflow.engineSourceId ?? null,
+    storagePlaceId: workflow.storagePlaceId ?? null,
     secretNames: Object.keys((workflow.secrets ?? {}) as object).sort(),
     schedule: workflow.scheduleEnabled
       ? {
@@ -135,7 +142,7 @@ export function changesBetween(
     by(
       snapshot.outputs,
       (entry) => entry.name,
-      (entry) => entry.description ?? '',
+      ({ name: _name, ...rest }) => stableJson(rest),
     );
   const packages = (snapshot: WorkflowSnapshot) =>
     by(snapshot.packages, packageName, (entry) => entry);
@@ -157,6 +164,9 @@ export function changesBetween(
   // Versions from before the choice existed ran here, which is null too.
   if ((before.engineSourceId ?? null) !== (after.engineSourceId ?? null)) {
     changes.push({ what: 'engine', change: 'changed' });
+  }
+  if ((before.storagePlaceId ?? null) !== (after.storagePlaceId ?? null)) {
+    changes.push({ what: 'storage', change: 'changed' });
   }
   if (JSON.stringify(before.schedule) !== JSON.stringify(after.schedule)) {
     changes.push({

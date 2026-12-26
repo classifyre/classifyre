@@ -25,7 +25,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@workspace/ui/components";
-import { AssetsTable } from "@/components/assets-table";
 import { AuditEventTable } from "@/components/audit-history";
 import {
   DataAccessSection,
@@ -33,10 +32,7 @@ import {
   useDataAccessGrants,
   type AccessScope,
 } from "@/components/data-query/data-access";
-import { ExploreWorkspace } from "@/components/explore/explore-workspace";
-import { FindingsTable } from "@/components/findings-table";
 import { LoadFailed } from "@/components/load-failed";
-import { ScansView } from "@/components/scans-view";
 import { TestConnectionDialog } from "@/components/test-connection-dialog";
 import { WorkflowRunBadge } from "@/components/workflows/workflow-run-badge";
 import { useCan } from "@/hooks/use-me";
@@ -55,9 +51,8 @@ interface EngineConfig {
 
 /**
  * The page of a source that runs the code of workflows (Spark): how it is
- * reached, which workflows run on it and who may use it. It holds no data
- * itself. Its assets, findings and scans are those of the tables the workflows
- * built on it; the API answers for them under this source.
+ * reached, which workflows run on it and who may use it. It holds no data: the
+ * tables built on it are shown where they are kept, and in their workflow.
  */
 export function EngineSourceView({ source }: { source: SourceResponseDto }) {
   const { t } = useTranslation();
@@ -75,22 +70,6 @@ export function EngineSourceView({ source }: { source: SourceResponseDto }) {
       <TabsList className="h-auto rounded-[4px] border-2 border-border bg-background p-1">
         <TabsTrigger value="overview" className="rounded-[3px]">
           {t("sources.detail.tabOverview")}
-        </TabsTrigger>
-        <TabsTrigger value="scans" className="rounded-[3px]">
-          {t("scans.title")}
-        </TabsTrigger>
-        <TabsTrigger value="findings" className="rounded-[3px]">
-          {t("sources.detail.tabFindings")}
-        </TabsTrigger>
-        <TabsTrigger
-          value="assets"
-          className="rounded-[3px]"
-          data-testid="engine-assets-tab"
-        >
-          {t("sources.detail.tabAssets")}
-        </TabsTrigger>
-        <TabsTrigger value="connections" className="rounded-[3px]">
-          {t("sources.detail.tabConnections")}
         </TabsTrigger>
         {canViewActivity && (
           <TabsTrigger value="activity" className="rounded-[3px]">
@@ -121,30 +100,6 @@ export function EngineSourceView({ source }: { source: SourceResponseDto }) {
             <DataAccessSection scope={scope} access={access} />
           </CardContent>
         </Card>
-      </TabsContent>
-      <TabsContent value="scans">
-        <React.Suspense>
-          <ScansView sourceId={source.id} />
-        </React.Suspense>
-      </TabsContent>
-      <TabsContent value="findings">
-        <React.Suspense>
-          <FindingsTable
-            lockedFilters={{ sourceId: [source.id], includeResolved: true }}
-          />
-        </React.Suspense>
-      </TabsContent>
-      <TabsContent value="assets">
-        <React.Suspense>
-          <AssetsTable scope={{ sourceId: source.id }} />
-        </React.Suspense>
-      </TabsContent>
-      <TabsContent value="connections">
-        <ExploreWorkspace
-          mode="source"
-          sourceId={source.id}
-          sourceName={source.name ?? undefined}
-        />
       </TabsContent>
       {canViewActivity && (
         <TabsContent value="activity">
@@ -276,13 +231,15 @@ function UsedBy({ sourceId }: { sourceId: string }) {
                     {workflow.outputs.map(({ name }) => name).join(", ")}
                   </span>
                 </div>
-                <Link
-                  href={href(`/workflows/${workflow.id}?tab=scans`)}
-                  className="text-sm underline underline-offset-4"
-                  data-testid="engine-workflow-scans"
-                >
-                  {t("sources.engine.detectors")}
-                </Link>
+                {workflow.publishedAt && (
+                  <Link
+                    href={href(`/sources/${workflow.sourceId}?tab=assets`)}
+                    className="text-sm underline underline-offset-4"
+                    data-testid="engine-workflow-results"
+                  >
+                    {t("workflows.results")}
+                  </Link>
+                )}
                 {workflow.lastRun && (
                   <WorkflowRunBadge status={workflow.lastRun.status} />
                 )}
@@ -297,7 +254,7 @@ function UsedBy({ sourceId }: { sourceId: string }) {
 
 /**
  * On the page of a workflow's results, which looks like a source: the
- * workflow that builds them, and the Spark it runs on.
+ * workflow that builds them, where they are kept and the Spark it runs on.
  */
 export function ResultsOfWorkflow({ sourceId }: { sourceId: string }) {
   const { t } = useTranslation();
@@ -343,6 +300,14 @@ export function ResultsOfWorkflow({ sourceId }: { sourceId: string }) {
       >
         {t("sources.engine.detectors")}
       </Link>
+      {workflow.storage && (
+        <Link
+          href={href(`/sources/${workflow.storage.sourceId}`)}
+          className="underline underline-offset-4"
+        >
+          {t("storage.keptIn", { name: workflow.storage.sourceName })}
+        </Link>
+      )}
       {workflow.engineSourceId && (
         <Link
           href={href(`/sources/${workflow.engineSourceId}`)}

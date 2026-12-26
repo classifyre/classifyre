@@ -37,7 +37,7 @@ function setup(
   const queries: Sql[] = [];
   const prisma = {
     // No workflow runs on these sources: each shows only itself.
-    workflow: { findMany: () => Promise.resolve([]) },
+    workflowRun: { findMany: () => Promise.resolve([]) },
     $queryRaw: jest.fn((sql: Sql) => {
       queries.push(sql);
       return Promise.resolve(queries.length === 1 ? groups : second);

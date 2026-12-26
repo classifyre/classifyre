@@ -146,7 +146,11 @@ describe('NamespaceRegistryService stats', () => {
     });
     const workspaceQuery = jest.fn((sql: string) =>
       Promise.resolve({
-        rows: sql.includes('"sources"') ? [{ id: 's1' }] : [],
+        rows: sql.includes('"storage_places"')
+          ? [{ id: 'p1' }]
+          : sql.includes('"sources"')
+            ? [{ id: 's1' }]
+            : [],
         rowCount: 0,
       }),
     );
@@ -172,6 +176,7 @@ describe('NamespaceRegistryService stats', () => {
       id: 'ns-1',
       schemaName: 'ns_acme',
       sourceIds: ['s1'],
+      places: [{ id: 'p1' }],
     });
     expect(dropped()).toHaveLength(2);
   });

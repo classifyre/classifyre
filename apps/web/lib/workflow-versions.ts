@@ -19,6 +19,7 @@ export type VersionPart =
   | "variable"
   | "secret"
   | "engine"
+  | "storage"
   | "schedule";
 
 export interface CellDiff {
@@ -58,6 +59,7 @@ export function snapshotOfWorkflow(workflow: WorkflowDetailDto): Snapshot {
     variables: workflow.variables,
     secretNames: workflow.secretNames,
     engineSourceId: workflow.engineSourceId ?? null,
+    storagePlaceId: workflow.storage?.id ?? null,
     schedule:
       workflow.scheduleEnabled && workflow.scheduleCron
         ? {
@@ -71,7 +73,8 @@ export function snapshotOfWorkflow(workflow: WorkflowDetailDto): Snapshot {
 /**
  * What restoring a version would leave: the version, with the secrets and the
  * schedule of today, which a restore does not touch. It also stays where it
- * runs now when the Spark source of then is gone or closed to the person.
+ * runs now when the Spark source of then is gone or closed to the person, and
+ * keeps its results where it does now when the version had not chosen yet.
  */
 export function afterRestoring(
   version: Snapshot,
@@ -85,6 +88,7 @@ export function afterRestoring(
     schedule: now.schedule,
     engineSourceId:
       engine && !mayUseEngine(engine) ? now.engineSourceId : engine,
+    storagePlaceId: version.storagePlaceId ?? now.storagePlaceId,
   };
 }
 
@@ -92,6 +96,7 @@ export function afterRestoring(
 export interface SnapshotNames {
   table: (assetId: string) => string;
   engine: (sourceId: string) => string;
+  storage: (placeId: string) => string;
 }
 
 /** Everything of a snapshot beside its cells, as text by name. */
@@ -112,7 +117,18 @@ function partsOf(
     put("input", names.table(input.assetId), input.name);
   }
   for (const output of snapshot.outputs) {
-    put("output", output.description ?? "", output.name);
+    put(
+      "output",
+      [
+        output.description,
+        ...(output.columns ?? []).map(({ name, type }) =>
+          type ? `${name} (${type})` : name,
+        ),
+      ]
+        .filter(Boolean)
+        .join(", "),
+      output.name,
+    );
   }
   for (const entry of snapshot.packages) {
     put("package", entry, packageName(entry));
@@ -124,6 +140,9 @@ function partsOf(
   for (const name of snapshot.secretNames) put("secret", "", name);
   if (snapshot.engineSourceId) {
     put("engine", names.engine(snapshot.engineSourceId));
+  }
+  if (snapshot.storagePlaceId) {
+    put("storage", names.storage(snapshot.storagePlaceId));
   }
   if (snapshot.schedule) {
     const { cron, timezone } = snapshot.schedule;
@@ -141,6 +160,7 @@ const ORDER: VersionPart[] = [
   "variable",
   "secret",
   "engine",
+  "storage",
   "schedule",
 ];
 
@@ -148,7 +168,11 @@ const ORDER: VersionPart[] = [
 export function compareSnapshots(
   before: Snapshot | null,
   after: Snapshot,
-  names: SnapshotNames = { table: (id) => id, engine: (id) => id },
+  names: SnapshotNames = {
+    table: (id) => id,
+    engine: (id) => id,
+    storage: (id) => id,
+  },
 ): VersionDiff {
   const old = new Map((before?.cells ?? []).map((cell) => [cell.id, cell]));
   const now = new Map(after.cells.map((cell) => [cell.id, cell]));

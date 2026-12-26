@@ -14,12 +14,14 @@ Name | Type
 `inputs` | [Array&lt;WorkflowInputDto&gt;](WorkflowInputDto.md)
 `outputs` | [Array&lt;WorkflowOutputDto&gt;](WorkflowOutputDto.md)
 `engineSourceId` | string
+`storagePlaceId` | string
 `sourceId` | string
 `scheduleEnabled` | boolean
 `scheduleCron` | string
 `scheduleTimezone` | string
 `lastRun` | [WorkflowRunDto](WorkflowRunDto.md)
 `publishedAt` | Date
+`builds` | [WorkflowProductDto](WorkflowProductDto.md)
 `updatedAt` | Date
 
 ## Example
@@ -37,12 +39,14 @@ const example = {
   "inputs": null,
   "outputs": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
   "sourceId": null,
   "scheduleEnabled": null,
   "scheduleCron": null,
   "scheduleTimezone": null,
   "lastRun": null,
   "publishedAt": null,
+  "builds": null,
   "updatedAt": null,
 } satisfies WorkflowDto
 

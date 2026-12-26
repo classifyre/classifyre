@@ -26,6 +26,7 @@ import type {
   WorkflowRunDetailDto,
   WorkflowRunDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
   WorkflowScanStartedDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -55,6 +56,8 @@ import {
     WorkflowRunDtoToJSON,
     WorkflowScanDtoFromJSON,
     WorkflowScanDtoToJSON,
+    WorkflowScanSettingsDtoFromJSON,
+    WorkflowScanSettingsDtoToJSON,
     WorkflowScanStartedDtoFromJSON,
     WorkflowScanStartedDtoToJSON,
     WorkflowStateDtoFromJSON,
@@ -614,7 +617,7 @@ export class WorkflowsApi extends runtime.BaseAPI {
      * Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.
      * Choose the detectors that read the results of your workflow
      */
-    async workflowsControllerSaveScanSettingsRaw(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanDto>> {
+    async workflowsControllerSaveScanSettingsRaw(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanSettingsDto>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -647,14 +650,14 @@ export class WorkflowsApi extends runtime.BaseAPI {
             body: WorkflowScanDtoToJSON(requestParameters['workflowScanDto']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanDtoFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanSettingsDtoFromJSON(jsonValue));
     }
 
     /**
      * Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.
      * Choose the detectors that read the results of your workflow
      */
-    async workflowsControllerSaveScanSettings(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanDto> {
+    async workflowsControllerSaveScanSettings(requestParameters: WorkflowsControllerSaveScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanSettingsDto> {
         const response = await this.workflowsControllerSaveScanSettingsRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -701,7 +704,7 @@ export class WorkflowsApi extends runtime.BaseAPI {
     /**
      * How the results of a workflow are scanned
      */
-    async workflowsControllerScanSettingsRaw(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanDto>> {
+    async workflowsControllerScanSettingsRaw(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<WorkflowScanSettingsDto>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -724,13 +727,13 @@ export class WorkflowsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanDtoFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => WorkflowScanSettingsDtoFromJSON(jsonValue));
     }
 
     /**
      * How the results of a workflow are scanned
      */
-    async workflowsControllerScanSettings(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanDto> {
+    async workflowsControllerScanSettings(requestParameters: WorkflowsControllerScanSettingsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<WorkflowScanSettingsDto> {
         const response = await this.workflowsControllerScanSettingsRaw(requestParameters, initOverrides);
         return await response.value();
     }

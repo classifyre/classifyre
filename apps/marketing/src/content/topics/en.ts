@@ -154,7 +154,7 @@ const immuta: TopicCopy = {
     },
     {
       title: "100% Apache-2.0 open source vs. commercial SaaS licensing",
-      body: "Every Classifyre feature — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live SQL and External Data Products (Bitol ODPS v1.1 & ODCS v3.2), and audit logging — is Apache-2.0 with zero per-seat fees. Immuta requires a commercial enterprise contract.",
+      body: "Every Classifyre feature — SSO, roles, row filters, dynamic masking, SQL/BI gateway, Live query and External Data Products (Bitol ODPS v1.1 & ODCS v3.2), and audit logging — is Apache-2.0 with zero per-seat fees. Immuta requires a commercial enterprise contract.",
       href: docs.deployment,
       linkLabel: "Self-hosted deployment",
     },
@@ -338,7 +338,7 @@ const immuta: TopicCopy = {
         items: [
           "Your data spans on-premises databases, Iceberg/Delta/Parquet lakes, object storage, and SaaS tools rather than one cloud warehouse.",
           "You need 100% open-source software (Apache-2.0), zero per-seat fees, or strict data sovereignty on Kubernetes/OpenShift or air-gapped servers.",
-          "You want discovery, custom business detectors, multi-level masking, personal Power BI/Excel/ODBC access, and governed Data Products (Live SQL + dbt/Databricks) in one self-hosted platform.",
+          "You want discovery, custom business detectors, multi-level masking, personal Power BI/Excel/ODBC access, and governed Data Products (Live query + dbt/Databricks) in one self-hosted platform.",
         ],
       },
     },
@@ -492,7 +492,7 @@ const unity: TopicCopy = {
     paragraphs: [
       "Unity Catalog is genuinely excellent when your entire data platform runs on Databricks. It governs Delta tables, Spark and Python notebooks, MLflow models, volumes, and SQL warehouses natively with zero extra latency, rich automatic lineage, and Delta Sharing built straight into the cloud workspace.",
       "The friction appears when an organisation's data does not live solely in Databricks — which is true for almost every European and North American enterprise and public-sector body. Operational PostgreSQL, MySQL, Oracle, and SQL Server databases, Iceberg tables on S3 or on-premises MinIO, departmental file shares, Confluence wikis, and Excel/Power BI users all sit outside Databricks compute.",
-      "Classifyre solves that wider problem without asking you to migrate everything into one commercial cloud. It connects to your existing databases, buckets, Iceberg catalogs, and Databricks Delta tables in place, classifies sensitive and business-specific data automatically, enforces group-based row filters and column masks across cross-source SQL and BI tools, and lets teams propose and publish versioned Data Products (Live SQL or dbt/Databricks Gold tables) — all running on your own Docker, Kubernetes, or OpenShift infrastructure.",
+      "Classifyre solves that wider problem without asking you to migrate everything into one commercial cloud. It connects to your existing databases, buckets, Iceberg catalogs, and Databricks Delta tables in place, classifies sensitive and business-specific data automatically, enforces group-based row filters and column masks across cross-source SQL and BI tools, and lets teams propose and publish versioned Data Products (Live query or dbt/Databricks Gold tables) — all running on your own Docker, Kubernetes, or OpenShift infrastructure.",
     ],
   },
   comparison: {
@@ -546,7 +546,7 @@ const unity: TopicCopy = {
           {
             step: "03 · Governed SQL, BI & shares",
             detail:
-              "Personal Power BI, Excel, ODBC, and SQL connections plus governed Live SQL & External Data Products (ODPS v1.1)",
+              "Personal Power BI, Excel, ODBC, and SQL connections plus governed Live query & External Data Products (ODPS v1.1)",
           },
         ],
         takeaway:
@@ -1669,7 +1669,10 @@ const deltaSharing: TopicCopy = {
         {
           dimension: "Zero-copy (no table duplication)",
           them: { level: "native", label: "Direct object-store reads" },
-          us: { level: "native", label: "In-place SQL & enforced Data Products" },
+          us: {
+            level: "native",
+            label: "In-place SQL & enforced Data Products",
+          },
         },
         {
           dimension: "Row filters & column masking",
@@ -1724,7 +1727,7 @@ const deltaSharing: TopicCopy = {
         heading: "Where Classifyre excels",
         items: [
           "100% Apache-2.0 open source with no enterprise paywall: full UI, directory sync, automatic PII/secret detection, masking, row filters, Data Products (ODPS v1.1 + ODCS v3.2), and Kubernetes/OpenShift Helm chart.",
-          "Data Products run live SQL across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) — or bind externally built dbt/Databricks tables — inheriting source masks as an unbreakable strict floor.",
+          "Data Products run live queries across up to 8 sources (Delta, Iceberg, Parquet, Databricks Delta, PostgreSQL, MySQL, SQL Server, CRMs) — or bind externally built dbt/Databricks tables — inheriting source masks as an unbreakable strict floor.",
           "Personal, expiring, revocable PostgreSQL-compatible TLS connections for Power BI, Excel, Tableau, DBeaver, and ODBC, plus MCP AI agents that never read more than their signed-in user.",
           "Every table read with SQL is logged with user, connection/tool, and Data Product; underlying table owners grant time-bound consent and can block a Data Product in one click.",
         ],
@@ -1857,7 +1860,7 @@ const deltaSharing: TopicCopy = {
     },
     {
       q: "Does Classifyre copy our tables when we create a Data Product?",
-      a: "No. Live SQL Data Products execute in place against your underlying tables whenever someone queries them, and External Data Products bind tables already materialized by dbt, Databricks, or Spark — nothing is duplicated into another warehouse. Classifyre does store scan findings (which can include matched values) and query results (which expire after 24 hours) on your own infrastructure.",
+      a: "No. Live query Data Products execute in place against your underlying tables whenever someone queries them, and External Data Products bind tables already materialized by dbt, Databricks, or Spark — nothing is duplicated into another warehouse. Classifyre does store scan findings (which can include matched values) and query results (which expire after 24 hours) on your own infrastructure.",
     },
     {
       q: "Can a tenant admin or publisher remove a mask on a Data Product?",
@@ -2023,7 +2026,8 @@ const purview: TopicCopy = {
       linkLabel: "Microsoft Purview retirement FAQ",
     },
     {
-      title: "Keep Entra ID, SQL Server, Dynamics 365 & Power BI — skip Fabric lock-in",
+      title:
+        "Keep Entra ID, SQL Server, Dynamics 365 & Power BI — skip Fabric lock-in",
       body: "Classifyre syncs directly with Microsoft Entra ID and Active Directory, queries SQL Server with native pushdown alongside PostgreSQL, MySQL, Dynamics 365, Salesforce, dbt/Databricks Gold tables, and Parquet, and serves Power BI and Excel over personal TLS credentials.",
       href: docs.directory,
       linkLabel: "Connect Entra ID & AD",
@@ -2142,7 +2146,8 @@ const purview: TopicCopy = {
           us: { level: "native", label: "Schema-validated ZIP export/import" },
         },
         {
-          dimension: "Native Entra ID / Active Directory & Power BI integration",
+          dimension:
+            "Native Entra ID / Active Directory & Power BI integration",
           them: { level: "native", label: "Native Microsoft ecosystem" },
           us: { level: "native", label: "Entra ID sync + Power BI TLS" },
         },
@@ -2150,13 +2155,19 @@ const purview: TopicCopy = {
           dimension:
             "Self-hosted sovereignty (On-prem, Azure VPC, Kubernetes, OpenShift, offline)",
           them: { level: "none", label: "Microsoft Cloud SaaS only" },
-          us: { level: "native", label: "Full stack on Docker, K8s & OpenShift" },
+          us: {
+            level: "native",
+            label: "Full stack on Docker, K8s & OpenShift",
+          },
         },
         {
           dimension:
             "Personal-token MCP AI access (Claude, ChatGPT, Copilot) with masks",
           them: { level: "partial", label: "Copilot / Fabric-scoped" },
-          us: { level: "native", label: "13 MCP tools · personal bearer token" },
+          us: {
+            level: "native",
+            label: "13 MCP tools · personal bearer token",
+          },
         },
       ],
     },
@@ -2184,7 +2195,7 @@ const purview: TopicCopy = {
         items: [
           "100% Apache-2.0 open source, self-hosted on Docker, Kubernetes, or OpenShift (including your own Azure VPC or on-premises data centre) — zero vendor sunset risk.",
           "Native Microsoft Entra ID / Active Directory group sync, SQL Server predicate pushdown, Dynamics 365 live SQL, and personal TLS Power BI / Excel connections — without requiring Fabric.",
-          "Enforces 42 built-in PII types (10 jurisdictions), 5 join-safe masking modes, hard-blocked Restricted columns, time-bound owner consent, side-by-side v2 versioning, and self-policing Certification across both Live SQL and dbt/Databricks Gold tables.",
+          "Enforces 42 built-in PII types (10 jurisdictions), 5 join-safe masking modes, hard-blocked Restricted columns, time-bound owner consent, side-by-side v2 versioning, and self-policing Certification across both live queries and dbt/Databricks Gold tables.",
           "Lossless Linux Foundation / Bitol ODPS v1.1.0 + ODCS v3.2.0 export/import and 13 personal-token MCP tools for Claude, ChatGPT, Copilot, and Cursor.",
         ],
       },
@@ -2256,7 +2267,8 @@ const purview: TopicCopy = {
     note: "Microsoft's Purview Data Governance retirement notice applies to Unified Catalog and Data Map (effective 12 November 2027); Microsoft 365 Purview Security and Compliance products are unaffected. Verify current Microsoft roadmap details on Microsoft Learn. Corrections welcome at contact@classifyre.com.",
     sources: [
       {
-        label: "Microsoft Learn: Purview Data Governance Retirement FAQ (12 Nov 2026)",
+        label:
+          "Microsoft Learn: Purview Data Governance Retirement FAQ (12 Nov 2026)",
         href: "https://learn.microsoft.com/en-us/purview/data-governance-faq",
       },
       {

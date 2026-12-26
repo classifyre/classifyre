@@ -28,7 +28,7 @@ function pagesUnder(root: string, skip?: string): PageRoute[] {
           // Forwards somewhere and draws nothing itself. The dashboard also
           // forwards old links, but has a page to show.
           redirects:
-            /<NamespaceRedirect\b|router\.replace\(/.test(source) &&
+            /<\w*Redirect\b|router\.replace\(/.test(source) &&
             !/<(div|main|section)\b/.test(source),
         });
       }

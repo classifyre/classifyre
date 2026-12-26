@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -22,12 +23,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
+import { Readable } from 'stream';
 import {
   PublicRoute,
   Requires,
   SignedInOnly,
 } from '../identity/access.decorators';
-import type { UploadTarget } from './workflow-result.store';
+import { ROWS_MEDIA_TYPE, type UploadTarget } from './workflow-result.store';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { WorkflowRunsService } from './workflow-runs.service';
 import {
@@ -42,6 +44,7 @@ import {
   WorkflowRunDetailDto,
   WorkflowRunDto,
   WorkflowScanDto,
+  WorkflowScanSettingsDto,
   WorkflowScanStartedDto,
   WorkflowStateDto,
   WorkflowVersionDetailDto,
@@ -219,10 +222,10 @@ export class WorkflowsController {
   @Get('workflows/:id/scan')
   @Requires('workflow.view')
   @ApiOperation({ summary: 'How the results of a workflow are scanned' })
-  @ApiOkResponse({ type: WorkflowScanDto })
+  @ApiOkResponse({ type: WorkflowScanSettingsDto })
   scanSettings(
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<WorkflowScanDto> {
+  ): Promise<WorkflowScanSettingsDto> {
     return this.scans.settings(id);
   }
 
@@ -233,11 +236,11 @@ export class WorkflowsController {
     description:
       'Used by the check of every run and by a scan started by hand. Personal data and secrets are always looked for.',
   })
-  @ApiOkResponse({ type: WorkflowScanDto })
+  @ApiOkResponse({ type: WorkflowScanSettingsDto })
   saveScanSettings(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: WorkflowScanDto,
-  ): Promise<WorkflowScanDto> {
+  ): Promise<WorkflowScanSettingsDto> {
     return this.scans.save(id, body);
   }
 
@@ -354,13 +357,29 @@ export class WorkflowRunCallbackController {
     @Param('runId', ParseUUIDPipe) runId: string,
     @Param('name') name: string,
     @Headers(TOKEN) token: string | undefined,
-    @Body() body: { bytes?: unknown },
+    @Body() body: Record<string, unknown>,
   ): Promise<UploadTarget> {
     return this.runs.outputTarget(
       await this.runs.authenticate(runId, token),
       name,
       body,
     );
+  }
+
+  @Put('outputs/:name/rows')
+  @HttpCode(204)
+  @ApiExcludeEndpoint()
+  async rows(
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Param('name') name: string,
+    @Headers(TOKEN) token: string | undefined,
+    @Body() body: unknown,
+  ): Promise<void> {
+    const run = await this.runs.authenticate(runId, token);
+    if (!(body instanceof Readable)) {
+      throw new BadRequestException(`Send the rows as ${ROWS_MEDIA_TYPE}.`);
+    }
+    await this.runs.receiveRows(run, name, body);
   }
 
   @Post('outputs/:name')

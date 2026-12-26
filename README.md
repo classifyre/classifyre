@@ -31,7 +31,7 @@ Turn live cross-source SQL and existing dbt, Databricks, Snowflake, or Spark Gol
 
 Most data catalogs sell passive metadata — YAML contracts and wiki pages that nobody enforces at query time — while teams still maintain brittle masked views or pay per-seat SaaS fees. Classifyre sits over the infrastructure you already run so analysts, BI tools, and AI agents query live tables and **enforced Data Products** under one set of runtime rules.
 
-* **Enforced Data Products — Live SQL & externally built:** Package live cross-source SQL (joining up to 8 systems in place) alongside Gold tables already built in **dbt, Databricks, Snowflake, Spark, or Airflow** (zero pipeline rewrites) in one governed storefront (`products.<slug>.<port>`), with time-bound owner sign-off, zero-downtime v2 versioning, and self-policing Certification that auto-suspends when upstream data drifts or goes stale.
+* **Enforced Data Products — Live query & externally built:** Package live cross-source SQL (joining up to 8 systems in place) alongside Gold tables already built in **dbt, Databricks, Snowflake, Spark, or Airflow** (zero pipeline rewrites) in one governed storefront (`products.<slug>.<port>`), with time-bound owner sign-off, zero-downtime v2 versioning, and self-policing Certification that auto-suspends when upstream data drifts or goes stale.
 * **Unbreakable RLS, column masking & hard-blocked fields:** Enforce row filters, strict-floor column masks (redacted, last four, joinable salted hash, empty, hidden — never weakened downstream), and hard-blocked Restricted columns across 41 built-in sources + Custom Python SDK (42 source types) without copying or migrating data.
 * **AI-ready by design (Personal-token MCP + Context Contracts):** Every Data Product ships with machine-readable business context, live health, and certification state in **Linux Foundation / Bitol ODPS v1.1 / ODCS v3.2** format so Claude, ChatGPT, Copilot, and Cursor query verified metrics via **13 personal-token MCP tools** (no shared static API keys) under the signed-in user's real Entra ID, Okta, Active Directory, or Keycloak permissions.
 * **Live BI & spreadsheet access:** Connect Power BI, Excel, Tableau, Metabase, DBeaver, and standard ODBC/PostgreSQL clients directly to governed tables and Certified Data Products over personal, expiring TLS credentials without breaking analyst workflows.
@@ -41,7 +41,7 @@ Most data catalogs sell passive metadata — YAML contracts and wiki pages that 
 
 | Layer | Without Classifyre | With Classifyre |
 | :--- | :--- | :--- |
-| **Data Products & contracts** | Passive YAML catalogs, stale Certified badges, broken dashboards | Live SQL & dbt/Databricks tables enforced at runtime — Bitol ODPS v1.1 + ODCS v3.2, side-by-side v2 versioning, self-policing Certification |
+| **Data Products & contracts** | Passive YAML catalogs, stale Certified badges, broken dashboards | Live query & dbt/Databricks tables enforced at runtime — Bitol ODPS v1.1 + ODCS v3.2, side-by-side v2 versioning, self-policing Certification |
 | **BI & Excel access** | Duplicated masked views per database & role | Single policy layer served over PostgreSQL TLS / ODBC / Power BI (`products.<slug>.<port>`) |
 | **AI agents (MCP)** | Over-privileged service accounts or hallucinated metrics | Per-user RLS & mask floor inherited via IdP + ODPS context & live health + unified read log |
 | **PII & schema drift** | Manual scripts, external SaaS scanners, silent upstream breaks | Local CPU / Python / private LLM detectors + hourly external schema-drift & freshness checks |
@@ -125,7 +125,7 @@ Classifyre is built for teams spanning **heterogeneous or on-premises stacks** (
 
 Known boundaries to weigh before adopting:
 
-* **Query engine scale:** Live SQL Data Products and cross-source queries run in Classifyre's DuckDB query workers. They handle interactive BI, reporting, and AI analytical slices up to tens of millions of rows well, and workflows read and build tables of up to 5 GB each, but they are not designed to replace multi-terabyte batch ETL — run heavy compute in **dbt, Databricks, or Spark**, then bind the materialized output as an **External Data Product** (`Built elsewhere`).
+* **Query engine scale:** Live query Data Products and cross-source queries run in Classifyre's DuckDB query workers. They handle interactive BI, reporting, and AI analytical slices up to tens of millions of rows well, and workflows read and build tables of up to 5 GB each, but they are not designed to replace multi-terabyte batch ETL — run heavy compute in **dbt, Databricks, or Spark**, then bind the materialized output as an **External Data Product** (`Built elsewhere`).
 * **Gateway enforcement vs. native pushdown:** Policies apply to queries routed through Classifyre (SQL workbench, Power BI/Excel/ODBC, Data Products, and MCP). Blocking an upstream table stops all reads through Classifyre immediately, while external pipelines keep running in their own compute engine until disconnected. In production, revoke direct analyst and shared BI logins on underlying databases and restrict network reachability to Classifyre's service principal; if users connect directly to a cloud warehouse outside Classifyre, native warehouse policies still govern those sessions.
 * **Masking semantics:** Column masking provides join-safe GDPR pseudonymisation (redacted, last four, deterministic salted hash, empty, hidden) plus hard-blocked Restricted columns — not mathematical anonymisation against arbitrary external re-identification.
 * **Ecosystem maturity:** Classifyre is a younger project than Apache Ranger or decade-old commercial vendors, with a smaller third-party partner and plugin ecosystem.
@@ -141,7 +141,7 @@ Classifyre integrates cleanly between your existing data estate and the tools yo
 | **Connect & detect** | Connect 41 built-in sources plus a custom connector SDK in place. Built-in PII & secret packs plus custom business detectors from regex and Python to local CPU AI extraction models and private LLMs. | [Sources](https://docs.classifyre.com/sources/) · [Detectors](https://docs.classifyre.com/detectors/) |
 | **Govern by organisation** | Sync groups from Entra ID, Active Directory, Okta, or any OIDC/SAML directory. Assign owners, stewards, expiring grants, owner-approved access requests, and row-level filters per department or region. | [Access](https://docs.classifyre.com/access/) |
 | **Unbreakable column & row protection** | Mask sensitive columns as redacted, last four, deterministic hashed pseudonymisation (joins and counts still work), empty, or hidden, and hard-block Restricted columns across SQL and lineage. Enforced inside the query engine on source tables and Data Products as a strict floor — admins never get clear data by default. | [Query data & masking](https://docs.classifyre.com/data-query/) |
-| **Governed Data Products (Live SQL & External)** | Propose, build, and publish versioned Data Products (`products.<slug>.<port>`) from live cross-source SQL (up to 8 sources) or tables already built in dbt, Databricks, Spark, or Airflow — with time-bound owner sign-off, approve-by-exception governance, zero-downtime v2 promotion, and native **Bitol ODPS v1.1 + ODCS v3.2** contracts. | [Data Products](https://docs.classifyre.com/data-products/) · [ODPS & ODCS](https://docs.classifyre.com/data-products/odps-and-contracts/) |
+| **Governed Data Products (Live query & External)** | Propose, build, and publish versioned Data Products (`products.<slug>.<port>`) from live cross-source SQL (up to 8 sources) or tables already built in dbt, Databricks, Spark, or Airflow — with time-bound owner sign-off, approve-by-exception governance, zero-downtime v2 promotion, and native **Bitol ODPS v1.1 + ODCS v3.2** contracts. | [Data Products](https://docs.classifyre.com/data-products/) · [ODPS & ODCS](https://docs.classifyre.com/data-products/odps-and-contracts/) |
 | **Governed BI, SQL & AI agents (MCP)** | PostgreSQL-compatible TLS endpoint with personal, expiring, revocable connections for Power BI, Excel, Tableau, DBeaver, and ODBC clients, plus AI agents (Claude, ChatGPT, Copilot, Cursor) over MCP receiving ODPS business context and live health under the user's own permissions. | [SQL connections](https://docs.classifyre.com/sql-connections/) · [MCP server](https://docs.classifyre.com/settings/mcp-server/) |
 | **Self-policing trust, quality & audit trail** | Scheduled quality, freshness, and external schema-drift checks auto-suspend Certified badges when upstream data breaks; live usage & blast-radius analytics by tool, policy diffs, and full verifiable read audit logs. | [Governance & Trust](https://docs.classifyre.com/data-products/governance-and-trust/) · [Deployment](https://docs.classifyre.com/deployment/) |
 
@@ -168,7 +168,7 @@ flowchart LR
     O["Existing IAM<br/>Entra ID · AD · Okta · Keycloak"] --> P["Governance Layer<br/>owners · row filters · masks"]
     S["40+ & Custom Sources<br/>DBs · dbt · Databricks · Lakehouses"] --> C["Detectors<br/>PII · secrets · regex · local AI · LLM"]
     C --> P
-    P --> D["Certified Data Products<br/>Live SQL & External · ODPS v1.1"]
+    P --> D["Certified Data Products<br/>Live query & External · ODPS v1.1"]
     D --> T["Power BI · Excel · SQL · MCP AI"]
     T --> L["Self-Policing Trust & Audit"]
 ```
@@ -176,7 +176,7 @@ flowchart LR
 1. **Connect & detect.** Read 40+ existing sources in place and classify personal data, secrets, and column-level lineage.
 2. **Govern.** Map directory groups to workspaces, sources, tables, owners, ODCS v3.2 contracts, and row-level filters.
 3. **Protect.** Enforce strict-floor column masking and hard-blocked Restricted fields inside the query engine — never weakened downstream.
-4. **Package Data Products.** Propose, approve (time-bound owner sign-off), and publish versioned Live SQL or external dbt/Databricks/Spark Data Products (`products.<slug>.<port>`) with Bitol ODPS v1.1 contracts.
+4. **Package Data Products.** Propose, approve (time-bound owner sign-off), and publish versioned live query or external dbt/Databricks/Spark Data Products (`products.<slug>.<port>`) with Bitol ODPS v1.1 contracts.
 5. **Consume safely anywhere.** Connect Power BI, Excel, Tableau, ODBC clients, SQL workbench, or MCP AI agents over scoped personal credentials with live ODPS context.
 6. **Self-policing trust & audit.** Monitor freshness, quality, and schema drift with auto-suspending Certification, blast-radius views, and one verifiable read log.
 

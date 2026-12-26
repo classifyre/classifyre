@@ -12,6 +12,7 @@ Name | Type
 `packages` | Array&lt;string&gt;
 `variables` | object
 `engineSourceId` | string
+`storagePlaceId` | string
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "packages": null,
   "variables": null,
   "engineSourceId": null,
+  "storagePlaceId": null,
 } satisfies WorkflowDraftDto
 
 console.log(example)

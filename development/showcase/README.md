@@ -2,7 +2,7 @@
 
 Twelve workspaces that show what Classifyre does. Their databases, the Iceberg
 catalog, Azure blob and a small API run in a side namespace (`showcase-sources`,
-about 250 MB of memory); files and table data are in one Backblaze B2 bucket, a
+about 400 MB of memory); files and table data are in one Backblaze B2 bucket, a
 folder per data set. People, companies and identifiers are generated
 (`seed/common.py` says how) and cannot belong to anyone; Salesforce and Databricks
 are real services with test data.
@@ -75,6 +75,11 @@ Steps can be repeated. `MISSING=1` scans only sources without a complete scan,
   the same bucket, so seeding either rewrites the files of both. Their Iceberg and
   DuckLake catalogs keep their data apart: the showcase sets
   `objectStorage.catalogPrefix: showcase-`.
+- **Files Classifyre keeps itself** (uploads, results of workflows) go to a small S3
+  server in the namespace, SeaweedFS, not to B2: those keys can only read. `files()` in
+  `setup/sc.py` is its source, `keep_files()` opens it for workflows and tests it. Its
+  keys are `credentials.filesKeyId` and `filesKey`, yours to make up. One copy on one
+  volume, no backup.
 - **No SQL Server or Trino.** Their images take 1.3 to 1.7 GB of disk and their
   servers over 900 MB of memory each. The Austrian ERP is a PostgreSQL database,
   and the warehouse's stock and deliveries are Iceberg tables.

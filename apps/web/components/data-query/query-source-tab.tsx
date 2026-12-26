@@ -1,6 +1,7 @@
 "use client";
 
 import { copyText } from "@workspace/ui/lib/copy-text";
+import { scanPath } from "@/lib/scan-path";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -692,7 +693,7 @@ export function QuerySourceTab({
                       key={runner.id}
                       type="button"
                       onClick={() =>
-                        router.push(nsHref(`/scans/${runner.id}`))
+                        router.push(nsHref(scanPath(source.id, runner.id)))
                       }
                       className="flex w-full items-center justify-between gap-2 rounded border px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
                     >

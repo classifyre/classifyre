@@ -41,6 +41,13 @@ import {
     ExternalPortViewDtoToJSON,
     ExternalPortViewDtoToJSONTyped,
 } from './ExternalPortViewDto';
+import type { PortWorkflowDto } from './PortWorkflowDto';
+import {
+    PortWorkflowDtoFromJSON,
+    PortWorkflowDtoFromJSONTyped,
+    PortWorkflowDtoToJSON,
+    PortWorkflowDtoToJSONTyped,
+} from './PortWorkflowDto';
 import type { DataProductInputPortDto } from './DataProductInputPortDto';
 import {
     DataProductInputPortDtoFromJSON,
@@ -105,6 +112,12 @@ export interface DataProductOutputPortDto {
      * @memberof DataProductOutputPortDto
      */
     portType: DataProductOutputPortDtoPortTypeEnum;
+    /**
+     * The workflow that builds its table, where one does.
+     * @type {PortWorkflowDto}
+     * @memberof DataProductOutputPortDto
+     */
+    workflow: PortWorkflowDto | null;
     /**
      * Set for an `external_table` port.
      * @type {ExternalPortViewDto}
@@ -279,6 +292,7 @@ export function instanceOfDataProductOutputPortDto(value: object): value is Data
     if (!('displayName' in value) || value['displayName'] === undefined) return false;
     if (!('description' in value) || value['description'] === undefined) return false;
     if (!('portType' in value) || value['portType'] === undefined) return false;
+    if (!('workflow' in value) || value['workflow'] === undefined) return false;
     if (!('external' in value) || value['external'] === undefined) return false;
     if (!('backingAssetId' in value) || value['backingAssetId'] === undefined) return false;
     if (!('isPublished' in value) || value['isPublished'] === undefined) return false;
@@ -321,6 +335,7 @@ export function DataProductOutputPortDtoFromJSONTyped(json: any, ignoreDiscrimin
         'displayName': json['displayName'],
         'description': json['description'],
         'portType': json['portType'],
+        'workflow': PortWorkflowDtoFromJSON(json['workflow']),
         'external': ExternalPortViewDtoFromJSON(json['external']),
         'backingAssetId': json['backingAssetId'],
         'isPublished': json['isPublished'],
@@ -364,6 +379,7 @@ export function DataProductOutputPortDtoToJSONTyped(value?: DataProductOutputPor
         'displayName': value['displayName'],
         'description': value['description'],
         'portType': value['portType'],
+        'workflow': PortWorkflowDtoToJSON(value['workflow']),
         'external': ExternalPortViewDtoToJSON(value['external']),
         'backingAssetId': value['backingAssetId'],
         'isPublished': value['isPublished'],

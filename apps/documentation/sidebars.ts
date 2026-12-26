@@ -161,6 +161,7 @@ const sidebars: SidebarsConfig = {
       items: [
         "data-products/creating-and-proposing",
         "data-products/visual-builder-and-ai",
+        "data-products/workflow-data-products",
         "data-products/external-data-products",
         "data-products/governance-and-trust",
         "data-products/consuming-and-versioning",

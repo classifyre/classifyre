@@ -16,6 +16,7 @@ import {
   type WorkflowRun,
 } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { Transform, type Readable } from 'stream';
 import { ClsService } from 'nestjs-cls';
 import { CliRunnerService } from '../cli-runner/cli-runner.service';
 import { QueryCatalogService } from '../data-query/query-catalog.service';
@@ -48,13 +49,17 @@ import { isCallbackToken, newCallbackToken } from '../utils/callback-token';
 import { previousCronOccurrence } from '../scheduler/cron-window';
 import {
   TEST_ROWS,
+  outputProblem,
   workflowDefinition,
   type WorkflowDefinition,
 } from './workflow-rules';
+import { StorageAccessService } from '../storage/storage-access.service';
+import { placedKey, STORAGE_FOLDER } from '../storage/storage.service';
 import {
   runPrefix,
   WorkflowPublisher,
   type RunError,
+  type StoredRun,
 } from './workflow-publisher.service';
 import { WorkflowEnginesService } from './workflow-engines.service';
 import {
@@ -152,6 +157,7 @@ export class WorkflowRunsService {
     private readonly pause: NamespacePauseService,
     private readonly engines: WorkflowEnginesService,
     private readonly registry: NamespaceRegistryService,
+    private readonly storage: StorageAccessService,
   ) {}
 
   // -- starting --------------------------------------------------------------
@@ -175,14 +181,14 @@ export class WorkflowRunsService {
       input.draft && kind !== 'RUN'
         ? input.draft
         : workflowDefinition(workflow);
-    if (kind === 'RUN' && !definition.outputs.length) {
+    const { storagePlaceId } = definition;
+    if (
+      kind === 'RUN' &&
+      definition.outputs.length &&
+      !this.store.canKeep(storagePlaceId)
+    ) {
       throw new BadRequestException(
-        'Declare at least one output: a run publishes what the code writes to it.',
-      );
-    }
-    if (kind === 'RUN' && !this.store.enabled) {
-      throw new BadRequestException(
-        'Results need object storage, which is not configured here. Cells and test runs work without it.',
+        'Choose where the results are kept first. Cells and test runs work without it.',
       );
     }
     if (
@@ -212,6 +218,7 @@ export class WorkflowRunsService {
           targetCellId: kind === 'CELL' ? input.targetCellId : null,
           runAs: userRef(workflow.ownerSub),
           triggeredBy: input.triggeredBy,
+          storagePlaceId,
         },
       })
       .catch((error: unknown) => {
@@ -352,12 +359,15 @@ export class WorkflowRunsService {
       // Said now rather than by the first read: a run that may not start
       // should not install packages first. Last of the checks, since it
       // records that the sign-in was handed out.
-      const { engineSourceId } = definition;
-      const spark = await this.who.asOwner(workflow, async () =>
-        engineSourceId
+      const { engineSourceId, storagePlaceId } = definition;
+      const spark = await this.who.asOwner(workflow, async () => {
+        if (storagePlaceId && definition.outputs.length) {
+          await this.storage.openForWorkflow(storagePlaceId, workflow);
+        }
+        return engineSourceId
           ? this.engines.connection(engineSourceId, workflow)
-          : null,
-      );
+          : null;
+      });
       const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
       const seconds = timeoutSeconds();
       const request = {
@@ -480,6 +490,10 @@ export class WorkflowRunsService {
         `"${read.input}" is not an input of this workflow.`,
       );
     }
+    // Rows for the job come as a file where storage takes one. Through a
+    // database they come as an answer of the API, up to the export limit.
+    const delivered =
+      run.kind !== 'TEST' && (await this.store.takesFiles(run.storagePlaceId));
     const started = await this.refusable(() =>
       this.who.asOwner(run.workflow, () =>
         this.queries.createForWorkflow({
@@ -488,7 +502,7 @@ export class WorkflowRunsService {
           // A sample is small, and must work without object storage too.
           ...(run.kind === 'TEST'
             ? { limit: TEST_ROWS }
-            : this.store.enabled
+            : delivered
               ? { deliverTo: `${this.prefixOf(run)}/reads` }
               : {}),
         }),
@@ -581,8 +595,8 @@ export class WorkflowRunsService {
     }
   }
 
-  private prefixOf(run: Pick<WorkflowRun, 'id' | 'workflowId'>): string {
-    return runPrefix(this.cls, run.workflowId, run.id);
+  private prefixOf(run: StoredRun): string {
+    return runPrefix(this.cls, run);
   }
 
   private assertOutput(run: WorkflowRun, name: string): void {
@@ -602,14 +616,46 @@ export class WorkflowRunsService {
   async outputTarget(
     run: WorkflowRun,
     name: string,
-    body: { bytes?: unknown } | undefined,
+    body: Record<string, unknown> | undefined,
   ): Promise<UploadTarget> {
     this.assertOutput(run, name);
-    return this.store.uploadTarget(
-      `${this.prefixOf(run)}/incoming/${name}.parquet`,
-      announcedBytes(body?.bytes),
-      UPLOAD_LINK_SECONDS,
+    return this.taken(name, () =>
+      this.store.outputTarget(
+        this.incoming(run, name),
+        {
+          bytes: announcedBytes(body?.bytes),
+          columns: outputShape(body).columns,
+        },
+        UPLOAD_LINK_SECONDS,
+      ),
     );
+  }
+
+  /** The rows of an output that is kept in a database, as the job sends them. */
+  async receiveRows(
+    run: WorkflowRun,
+    name: string,
+    rows: Readable,
+  ): Promise<void> {
+    this.assertOutput(run, name);
+    await this.taken(name, () =>
+      this.store.receive(this.incoming(run, name), limited(rows)),
+    );
+  }
+
+  private incoming(run: StoredRun, name: string): string {
+    return `${this.prefixOf(run)}/incoming/${name}.parquet`;
+  }
+
+  /** What the author can do something about is told once, and not retried. */
+  private async taken<T>(name: string, work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      throw error instanceof UploadRefused
+        ? new BadRequestException(`${name}: ${error.message}`)
+        : error;
+    }
   }
 
   /** Take in one uploaded output until it is checked. Nobody can read it yet. */
@@ -629,11 +675,7 @@ export class WorkflowRunsService {
       ...outputShape(body),
     };
     try {
-      await this.store.accept(
-        `${this.prefixOf(run)}/incoming/${name}.parquet`,
-        file.key,
-        file.bytes,
-      );
+      await this.store.accept(this.incoming(run, name), file.key, file.bytes);
     } catch (error) {
       if (error instanceof UploadRefused) {
         // Taken in already: the job asks again when an answer got lost.
@@ -699,19 +741,49 @@ export class WorkflowRunsService {
         );
       }
     }
+    // Also of a test: better to hear of it before the run that publishes.
+    const mismatch = outputProblem(
+      outputs,
+      run.kind === 'RUN' ? outputsOf(run) : writtenIn(payload),
+    );
+    if (mismatch) {
+      return this.fail(
+        runId,
+        { code: 'schema_mismatch', message: mismatch },
+        payload,
+      );
+    }
+    // Nothing to check or publish, unless tables of before have to go.
+    const publishes =
+      run.kind === 'RUN' &&
+      (outputs.length > 0 || (await this.hasPublished(run.workflowId)));
     const settled = await this.prisma.workflowRun.updateMany({
       where: { id: runId, status: { in: LIVE } },
       data: {
-        status: run.kind === 'RUN' ? 'CHECKING' : 'SUCCESS',
+        status: publishes ? 'CHECKING' : 'SUCCESS',
         result: json(payload),
         tokenHash: null,
-        ...(run.kind === 'RUN' ? {} : { finishedAt: new Date() }),
+        ...(publishes ? {} : { finishedAt: new Date() }),
       },
     });
     if (!settled.count) return;
     this.freed();
     await this.forgetReads(run);
-    if (run.kind === 'RUN') void this.followCheck(runId);
+    if (publishes) void this.followCheck(runId);
+  }
+
+  private async hasPublished(workflowId: string): Promise<boolean> {
+    const workflow = await this.prisma.workflow.findUnique({
+      where: { id: workflowId },
+      select: { publishedRunId: true },
+    });
+    const run =
+      workflow?.publishedRunId &&
+      (await this.prisma.workflowRun.findUnique({
+        where: { id: workflow.publishedRunId },
+        select: { outputs: true },
+      }));
+    return Boolean(run) && outputsOf(run as WorkflowRun).length > 0;
   }
 
   async fail(
@@ -743,9 +815,9 @@ export class WorkflowRunsService {
     if (!run) return;
     await this.forgetReads(run);
     // Also without a recorded output: one may have been on its way.
-    if (run.kind === 'RUN' && this.store.enabled) {
+    if (run.kind === 'RUN' && this.store.canKeep(run.storagePlaceId)) {
       await this.store
-        .deletePrefix(runPrefix(this.cls, run.workflowId, run.id))
+        .deletePrefix(this.prefixOf(run))
         .catch((error: unknown) =>
           this.logger.warn(`Files of run ${runId}: ${String(error)}`),
         );
@@ -760,10 +832,9 @@ export class WorkflowRunsService {
   }
 
   /** The masked rows it was sent, and uploads nobody took in. */
-  private async deleteCopies(
-    run: Pick<WorkflowRun, 'id' | 'workflowId'>,
-  ): Promise<boolean> {
-    if (!this.store.enabled) return false;
+  private async deleteCopies(run: StoredRun): Promise<boolean> {
+    // Never had any.
+    if (!this.store.canKeep(run.storagePlaceId)) return true;
     let gone = true;
     for (const folder of ['reads', 'incoming']) {
       await this.store
@@ -893,10 +964,25 @@ export class WorkflowRunsService {
     for (const run of runs) await this.cancel(run);
   }
 
+  /** Everything it ever kept, also where it kept results before. */
   async deleteFiles(workflowId: string): Promise<void> {
-    await this.store.deletePrefix(
-      `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}`,
-    );
+    const places = await this.prisma.workflowRun.findMany({
+      where: { workflowId },
+      distinct: ['storagePlaceId'],
+      select: { storagePlaceId: true },
+    });
+    const folder = `${this.cls.get<string>(CLS_NAMESPACE_ID)}/${workflowId}`;
+    for (const { storagePlaceId } of places) {
+      await this.store
+        .deletePrefix(placedKey(storagePlaceId, folder))
+        .catch((error: unknown) => {
+          if (!storagePlaceId) throw error;
+          // Somebody else's storage that does not answer: the workflow goes.
+          this.logger.warn(
+            `Files of workflow ${workflowId} stayed under ${STORAGE_FOLDER}workflows/${folder}: ${String(error)}`,
+          );
+        });
+    }
   }
 
   // -- every minute ----------------------------------------------------------
@@ -924,13 +1010,13 @@ export class WorkflowRunsService {
         message: 'The workflow’s job ended without an answer. Run it again.',
       });
     }
-    if (this.store.enabled) await this.deleteLateCopies(now);
+    await this.deleteLateCopies(now);
     await this.prisma.workflowRun.deleteMany({
       where: {
         kind: { not: 'RUN' },
         status: { notIn: ACTIVE },
         createdAt: { lt: new Date(now.getTime() - KEEP_TRIES_MS) },
-        ...(this.store.enabled ? { copiesDeletedAt: { not: null } } : {}),
+        copiesDeletedAt: { not: null },
       },
     });
     await this.launchWaiting();
@@ -945,7 +1031,7 @@ export class WorkflowRunsService {
       },
       orderBy: { finishedAt: 'desc' },
       take: CLEAN_AT_ONCE,
-      select: { id: true, workflowId: true },
+      select: { id: true, workflowId: true, storagePlaceId: true },
     });
     const gone: string[] = [];
     for (const run of ended) {
@@ -955,6 +1041,11 @@ export class WorkflowRunsService {
       await this.prisma.workflowRun.updateMany({
         where: { id: { in: gone } },
         data: { copiesDeletedAt: now },
+      });
+      // Only a published run still has files: its storage is free of the rest.
+      await this.prisma.workflowRun.updateMany({
+        where: { id: { in: gone }, publishedAt: null },
+        data: { storagePlaceId: null },
       });
     }
   }
@@ -1009,6 +1100,39 @@ export class WorkflowRunsService {
 
 export const SCHEDULER_REF = 'system:scheduler';
 
+/**
+ * The rows a job sends, up to `most` bytes: as text they are larger than the
+ * file they were announced as. A job that goes away ends them with an error,
+ * so that half a table is never taken for a whole one. Whatever refuses them
+ * midway, the rest is still read: the job only hears why after it has sent it.
+ */
+export function limited(
+  rows: Readable,
+  most: number = workflowTableBytes(),
+): Readable {
+  let sent = 0;
+  const out = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      sent += chunk.length;
+      if (sent <= most) return done(null, chunk);
+      done(
+        new UploadRefused(
+          `The table is larger than ${Math.floor(most / 1e6)} MB as text, the most one output may be. Write fewer rows or columns, or split it.`,
+        ),
+      );
+    },
+  });
+  const cut = () => {
+    if (!rows.readableEnded) {
+      out.destroy(new UploadRefused('The rows were cut short.'));
+    }
+  };
+  rows.once('error', cut).once('close', cut);
+  // Whoever reads them hears of an error; one after that must not end the process.
+  out.on('error', () => undefined).once('close', () => rows.resume());
+  return rows.pipe(out);
+}
+
 function outputShape(
   meta: { rowCount?: unknown; columns?: unknown } | undefined,
 ): Pick<WorkflowOutputFile, 'rowCount' | 'columns'> {
@@ -1032,6 +1156,18 @@ function outputShape(
         ? Math.max(0, Math.trunc(meta.rowCount))
         : 0,
   };
+}
+
+/** What a test or a cell would have written, by the columns it told of. */
+function writtenIn(
+  payload: Record<string, unknown>,
+): Pick<WorkflowOutputFile, 'name' | 'columns'>[] {
+  const { outputs } = (payload.result ?? {}) as { outputs?: unknown };
+  return (Array.isArray(outputs) ? outputs : []).filter(
+    (entry): entry is Pick<WorkflowOutputFile, 'name' | 'columns'> =>
+      typeof (entry as WorkflowOutputFile | null)?.name === 'string' &&
+      Array.isArray((entry as WorkflowOutputFile).columns),
+  );
 }
 
 /** The error a notebook answered with, as runs keep it; null when it went well. */

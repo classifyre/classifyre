@@ -2,6 +2,7 @@ import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
 import {
   EngineSourceHarness,
+  MakeDataProductHarness,
   SourcesTableHarness,
   WorkflowFactsHarness,
 } from "./fixtures/engine-source-harness";
@@ -52,6 +53,8 @@ async function mockApi(page: CtPage, { failures = 0 } = {}) {
           inputs: [],
           outputs: [{ name: "totals" }],
           owner: {},
+          sourceId: "r-1",
+          publishedAt: "2026-12-24T10:00:00Z",
           updatedAt: "2026-12-24T10:00:00Z",
         },
       ]);
@@ -89,6 +92,11 @@ test("asks the server for the workflows on this Spark, and again after a failure
   await expect(workflows.getByTestId("load-failed")).toBeVisible();
   await workflows.getByRole("button", { name: "Retry" }).click();
   await expect(workflows.getByRole("link", { name: "Totals" })).toBeVisible();
+  // It holds nothing itself: the way to the tables leads to where they are.
+  await expect(
+    workflows.getByRole("link", { name: "Results" }),
+  ).toHaveAttribute("href", "/shop/sources/r-1?tab=assets");
+  await expect(component.getByRole("tab")).toHaveText(["Overview"]);
   expect(new Set(lists)).toEqual(new Set(["?engineSourceId=spark-1"]));
   await expect(component.getByTestId("source-configuration")).toContainText(
     "spark.company.com:443",
@@ -162,4 +170,42 @@ test("a workflow says what it runs on and leads to its results", async ({
     "Runs on: Classifyre",
   );
   await expect(component.getByTestId("workflow-results-links")).toHaveCount(0);
+});
+
+test("a workflow becomes a Data Product, or more of one it builds", async ({
+  mount,
+  page,
+}) => {
+  await page.route(/\/api\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        editableProducts: [
+          { id: "p-1", name: "Sales", buildKind: "workflow", domains: [] },
+          { id: "p-2", name: "By SQL", buildKind: "live_sql", domains: [] },
+        ],
+        groups: [],
+        domains: [],
+      }),
+    }),
+  );
+  const component = await mount(<MakeDataProductHarness builds={null} />);
+  await component.getByTestId("workflow-make-product").click();
+  await expect(page.getByTestId("workflow-new-product")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?kind=workflow&workflow=w-1",
+  );
+  await expect(page.getByTestId("workflow-add-to-p-1")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?product=p-1&workflow=w-1",
+  );
+  await expect(page.getByTestId("workflow-add-to-p-2")).toHaveCount(0);
+  await component.update(
+    <MakeDataProductHarness builds={{ id: "p-1", name: "Sales" }} />,
+  );
+  await expect(page.getByTestId("workflow-share-more")).toHaveAttribute(
+    "href",
+    "/shop/data-products/new?product=p-1&workflow=w-1",
+  );
 });

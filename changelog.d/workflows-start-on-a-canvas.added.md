@@ -1,0 +1,1 @@
+A workflow now starts on a canvas: pick tables, link them and choose the columns of the result, and the notebook already holds the code. Ask AI finds the tables, links them and sets the columns for you. Fixed columns are checked on every run, and a workflow no longer needs any input or output.

@@ -39,6 +39,20 @@ describe("crumbTrail", () => {
     expect(trail("/scans/0b9c7a52-6f0e-4a41-9d5b-3c1f0a7e2d11")[0]).toBe("/sources?tab=scans");
   });
 
+  it("leads a scan back to its source, and to the scans there", () => {
+    const [source, scan] = [
+      "0b9c7a52-6f0e-4a41-9d5b-3c1f0a7e2d11",
+      "5d1c7a52-6f0e-4a41-9d5b-3c1f0a7e2d22",
+    ];
+    for (const list of ["sources", "workflows"])
+      expect(trail(`/${list}/${source}/scans/${scan}`)).toEqual([
+        `/${list}`,
+        `/${list}/${source}`,
+        `/${list}/${source}?tab=scans`,
+        `/${list}/${source}/scans/${scan}`,
+      ]);
+  });
+
   it("names the new case page once", () => {
     expect(trail("/cases/new/investigation")).toEqual(["/cases", "/cases/new"]);
   });

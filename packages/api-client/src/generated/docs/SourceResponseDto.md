@@ -9,6 +9,7 @@ Name | Type
 `id` | string
 `name` | string
 `description` | string
+`storagePlaceId` | string
 `type` | string
 `config` | object
 `currentRunnerId` | string
@@ -33,6 +34,7 @@ const example = {
   "id": a1b2c3d4-e5f6-7890-abcd-ef1234567890,
   "name": Company wiki,
   "description": Company wiki, scanned nightly for leaked secrets,
+  "storagePlaceId": null,
   "type": CONFLUENCE,
   "config": null,
   "currentRunnerId": null,

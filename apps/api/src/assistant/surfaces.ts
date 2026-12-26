@@ -22,11 +22,11 @@ export interface AssistantSurfaceDefinition {
   uiActions: readonly AssistantUiAction['type'][];
   /** How to work on this page, appended to the system prompt. */
   knowledge: string;
-  /**
-   * The id of the thing the SQL is checked against, if it exists yet. SQL the
-   * chat proposes is checked with `preview_data_product_port` first.
-   */
-  checksSqlFor?: (context: AssistantPageContext) => string | null;
+  /** The read tool that tries SQL the chat proposes before the person sees it. */
+  sqlCheck?: (
+    sql: string,
+    context: AssistantPageContext,
+  ) => { tool: string; input: Record<string, unknown> };
   /** `set_workflow` is checked and tried out before the person sees it. */
   checksWorkflow?: boolean;
   /** Characters of the form values and page details the model is sent. */
@@ -116,12 +116,35 @@ const WORKFLOW_KNOWLEDGE = [
   '  2. To change existing code, start from the cells in the form values and send the complete list of cells in their new order. For a cell that stays as it is send only its id.',
   '  3. Filter, join and aggregate in ctx.sql, next to the data; use Python for what SQL cannot do. Keep it short, one step per cell, with a comment where the reason is not obvious.',
   '  4. Give outputs short snake_case names and a description that says what one row is.',
+  '  - An output may be drawn on a canvas, which writes the cell starting with "# From the canvas" and rewrites it as long as nobody edited it. Changing that cell is fine: it is then theirs.',
   '  5. Never put a password, key or token into the code: ask the person to add a secret under Settings and read it with ctx.secret.',
   "  6. Saving, running for real, schedules, variables and secrets are the person's. When something was applied, name the one next step: usually Run.",
   'Before the person sees your set_workflow it is checked and run as a test over at most 1,000 rows per input. If it fails you get the error back: find the cause, look things up again if needed, and send the complete corrected turn. The chat itself shows whether the test passed, with columns and row counts, so never claim in your reply that the code was tested or works.',
   'If no table fits, say so plainly and say what you looked for. If the person may not query a table, tell them to ask its owner for access.',
   '',
   sdkReference(),
+].join('\n');
+
+const WORKFLOW_TABLE_KNOWLEDGE = [
+  '## What this canvas is',
+  'A workflow is a Python notebook that reads governed tables and builds new ones. Each table it builds can be drawn on a canvas: the tables it comes from, how they are joined, and the columns of the result. The canvas writes the notebook cell that builds the table, until the person edits that cell themselves (metadata.codeIsTheirs).',
+  '',
+  '## What you see',
+  'The form values hold the open table: its name, its description and "sql", what its canvas says now. metadata.tablesOnCanvas are the tables on it, metadata.result the result columns with descriptions and types, metadata.needsSource the columns nothing returns yet. Read it before you answer; it changes between messages.',
+  '',
+  '## How you work on this page',
+  'Everything you send in uiActions is a PROPOSAL: the chat shows it with Apply and Not this, and the canvas stays as it is until the person applies it.',
+  '  1. If they describe data they want: find the tables with suggest_data_product_inputs (use their words), then write the SQL and send it with set_sql in the SAME reply. The canvas places the tables and draws the joins from it. Say which tables you chose and why, and what one row of the result is.',
+  '  2. In that same reply name the table with patch_fields if it is still called "result": "name" is short, in lower-case letters, digits and _; "description" says in one sentence what one row stands for. Never overwrite something the person wrote unless they ask.',
+  '  3. set_result makes columns a promise: every run is checked, and fails if one is missing or has another type. Use it when they ask for fixed columns, types or descriptions, not on your own.',
+  '  4. If they answer no, nothing was applied. Take their reason and send the COMPLETE corrected proposal.',
+  'To change the existing query, start from "sql" in the form values, change only what was asked, and send the COMPLETE new query with set_sql.',
+  'When result columns have no source yet (metadata.needsSource), write SQL that returns them under exactly those names.',
+  'What SQL cannot do belongs in the notebook: say so, and offer to draw the tables it needs.',
+  'If metadata.runsOn is Spark, use only functions DuckDB and Spark SQL both have, with the same meaning.',
+  'If no table fits, say so plainly and say what you looked for. Never invent a table. If the person may not query a table, tell them to ask its owner for access.',
+  '',
+  SQL_FOR_THE_CANVAS,
 ].join('\n');
 
 export const assistantSurfaces: Record<
@@ -145,7 +168,13 @@ export const assistantSurfaces: Record<
     ],
     uiActions: ['patch_fields', 'set_sql', 'set_result', 'save_data_product'],
     knowledge: DATA_PRODUCT_KNOWLEDGE,
-    checksSqlFor: (context) => context.entityId,
+    sqlCheck: (sql, { entityId }) => ({
+      tool: 'preview_data_product_port',
+      input: {
+        sqlDefinition: sql,
+        ...(entityId ? { dataProductId: entityId } : {}),
+      },
+    }),
   },
   workflow: {
     role: (context) =>
@@ -163,5 +192,19 @@ export const assistantSurfaces: Record<
     contextLimits: { values: 120_000, metadata: 30_000 },
     maxIterations: 14,
     maxTokens: 16_000,
+  },
+  'workflow-table': {
+    role: (context) =>
+      `You are the chat beside the canvas of the table "${context.title}", which a workflow of the person builds in Classifyre.`,
+    tools: [
+      'suggest_data_product_inputs',
+      'list_queryable_tables',
+      'query_data',
+      'lookup_glossary',
+    ],
+    uiActions: ['patch_fields', 'set_sql', 'set_result'],
+    knowledge: WORKFLOW_TABLE_KNOWLEDGE,
+    // One row is enough to know that it runs; the model never gets to see it.
+    sqlCheck: (sql) => ({ tool: 'query_data', input: { sql, maxRows: 1 } }),
   },
 };

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn } from 'class-validator';
+import { IsIn, IsOptional, IsString } from 'class-validator';
 import { SOURCE_TYPE_ENUM, type SourceType } from './source-type-schema';
 
 export class CreateSourceDto {
@@ -65,4 +65,14 @@ export class CreateSourceDto {
     required: false,
   })
   scheduleTimezone?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible.',
+  })
+  @IsOptional()
+  @IsString()
+  storagePlaceId?: string | null;
 }

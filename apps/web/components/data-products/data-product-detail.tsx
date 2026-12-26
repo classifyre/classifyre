@@ -99,6 +99,7 @@ import { ProductCanvas } from "./product-canvas";
 import { ProductVersionsTab } from "./product-versions-tab";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
+import { ProductWorkflows } from "./workflow-port";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 
 /** The open tab, port and view, kept in the URL so each can be linked to. */
@@ -227,8 +228,14 @@ export function DataProductDetail({ id }: { id: string }) {
   const served = product.outputPorts.some((port) => port.isPublished);
   const showsGate =
     !retired && !proposed && product.certificationGate.checks.length > 0;
+  // Before the first version only a workflow's port shows here: its table came
+  // without anybody at the builder, where the others are published.
   const unpublished =
-    product.canEdit && served && !retired ? changedPorts(product) : [];
+    product.canEdit && !retired && !proposed
+      ? changedPorts(product).filter(
+          (port) => served || port.workflow?.hasResult,
+        )
+      : [];
   const addPortHref = href(`/data-products/new?product=${product.id}`);
 
   const handleRemovePort = async (port: DataProductOutputPortDto) => {
@@ -255,7 +262,11 @@ export function DataProductDetail({ id }: { id: string }) {
             className="shrink-0"
           />
           <div className="min-w-0 space-y-2">
-            <PageTitle record title={product.name} description={product.description} />
+            <PageTitle
+              record
+              title={product.name}
+              description={product.description}
+            />
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold">
                 products.{product.slug}
@@ -441,10 +452,15 @@ export function DataProductDetail({ id }: { id: string }) {
           data-testid="dp-unpublished"
         >
           <p className="min-w-0">
-            {t("dataProducts.versions.unpublishedNote", {
-              ports: unpublished.map((one) => one.portName).join(", "),
-              version: product.currentVersion,
-            })}
+            {t(
+              served
+                ? "dataProducts.versions.unpublishedNote"
+                : "dataProducts.versions.readyNote",
+              {
+                ports: unpublished.map((one) => one.portName).join(", "),
+                version: product.currentVersion,
+              },
+            )}
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -505,6 +521,7 @@ export function DataProductDetail({ id }: { id: string }) {
           ) : (
             <ProductCanvas product={product} onOpenPort={openPort} />
           )}
+          <ProductWorkflows ports={product.outputPorts} />
 
           <div className="grid gap-4 lg:grid-cols-3">
             <PanelCard

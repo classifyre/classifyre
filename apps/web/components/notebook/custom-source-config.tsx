@@ -39,6 +39,7 @@ import {
   localFoldersToConfig,
   type NotebookLocalFolder,
 } from "@/lib/notebook-local-folders";
+import { SourceFiles } from "@/components/storage/source-files";
 import { CellList } from "./cell-list";
 import type { NotebookCell } from "@/lib/notebook-cells";
 
@@ -190,12 +191,16 @@ export function CustomSourceConfig({
                 <p className="mb-3 mt-1 text-xs text-muted-foreground">
                   {t("notebook.files.hint")}
                 </p>
-                <UploadedFiles
-                  existingFiles={files}
-                  sourceId={sourceId}
-                  onFilesChange={onFilesChange}
-                  disabled={disabled}
-                />
+                {sourceId ? (
+                  <SourceFiles
+                    existingFiles={files}
+                    sourceId={sourceId}
+                    onFilesChange={onFilesChange}
+                    disabled={disabled}
+                  />
+                ) : (
+                  <UploadedFiles existingFiles={files} disabled />
+                )}
               </div>
               <LocalFolders
                 folders={draft.localFolders}

@@ -1,0 +1,93 @@
+# A small S3 server (SeaweedFS): where the showcase keeps uploaded files and the
+# results of workflows. In the app it is an ordinary S3 source ("Files").
+# One copy on one volume, without a backup.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: files
+  labels: {{- include "sc.labels" "files" | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: {{ .Values.storage.files }}}}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: files
+  labels: {{- include "sc.labels" "files" | nindent 4 }}
+stringData:
+  s3.json: |
+    {{- $keys := dict "accessKey" (include "sc.need" (dict "root" . "key" "filesKeyId")) "secretKey" (include "sc.need" (dict "root" . "key" "filesKey")) }}
+    {{- $actions := list }}
+    {{- range list "Read" "Write" "List" "Tagging" }}
+    {{- $actions = append $actions (printf "%s:%s" . $.Values.files.bucket) }}
+    {{- end }}
+    {{- dict "identities" (list (dict "name" "classifyre" "credentials" (list $keys) "actions" $actions)) | toJson | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: files
+  labels: {{- include "sc.labels" "files" | nindent 4 }}
+spec:
+  selector: {app.kubernetes.io/name: files}
+  ports: [{port: 9000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files
+  labels: {{- include "sc.labels" "files" | nindent 4 }}
+spec:
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app.kubernetes.io/name: files}}
+  template:
+    metadata:
+      labels: {{- include "sc.labels" "files" | nindent 8 }}
+      annotations:
+        checksum/keys: {{ printf "%s:%s" .Values.credentials.filesKeyId .Values.credentials.filesKey | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+      containers:
+        - name: files
+          image: {{ .Values.images.files }}
+          command: [weed]
+          # Only the S3 port asks who is there. The rest stays on loopback:
+          # through the filer, code in a workflow could read everybody's files.
+          args: [server, -dir=/data, -ip=127.0.0.1, -ip.bind=127.0.0.1, -s3, -s3.ip.bind=0.0.0.0, -s3.port=9000,
+                 -s3.config=/etc/seaweedfs/s3.json, -s3.iam=false, -s3.port.iceberg=0, -s3.port.lance=0,
+                 -master.volumeSizeLimitMB=256, -volume.max=0]
+          env: [{name: HOME, value: /tmp}, {name: GOMEMLIMIT, value: 200MiB}]
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - |
+                    for try in $(seq 60); do
+                      echo "s3.bucket.create -name {{ .Values.files.bucket }}" |
+                        weed shell -master=127.0.0.1:9333 -filer=127.0.0.1:8888 2>&1 |
+                        grep -qE "created bucket|already exist" && break
+                      sleep 1
+                    done
+          ports: [{containerPort: 9000}]
+          readinessProbe:
+            tcpSocket: {port: 9000}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.resources.files | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            - {name: config, mountPath: /etc/seaweedfs, readOnly: true}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: files}}
+        - {name: tmp, emptyDir: {}}
+        - {name: config, secret: {secretName: files}}

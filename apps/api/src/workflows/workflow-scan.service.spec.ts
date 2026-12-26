@@ -1,7 +1,7 @@
 import { WorkflowScanService, resultScanConfig } from './workflow-scan.service';
 
 describe('how results are scanned', () => {
-  const build = (caller = 'ada') => {
+  const build = (caller = 'ada', storage: object | null = null) => {
     const stored: { config: unknown } = { config: resultScanConfig() };
     const startRun = jest.fn(() => Promise.resolve({ id: 'scan-1' }));
     const describeEvent = jest.fn();
@@ -14,7 +14,11 @@ describe('how results are scanned', () => {
               name: 'Revenue',
               ownerSub: 'ada',
               sourceId: 's1',
+              storagePlaceId: storage && 'p1',
             }),
+        },
+        storagePlace: {
+          findUnique: () => Promise.resolve({ source: storage }),
         },
         source: {
           findUniqueOrThrow: () => Promise.resolve(stored),
@@ -47,6 +51,28 @@ describe('how results are scanned', () => {
       ],
       customDetectors: [],
       rows: 200,
+      storage: null,
+    });
+  });
+
+  it('names what the storage of the results adds', async () => {
+    const { service } = build('ada', {
+      id: 'lake',
+      name: 'Lake',
+      config: {
+        detectors: [
+          { type: 'YARA' },
+          { type: 'PII', enabled: false },
+          { type: 'CUSTOM', custom_detector_key: 'k' },
+        ],
+        custom_detectors: ['det-9'],
+      },
+    });
+    expect((await service.settings('w1')).storage).toEqual({
+      sourceId: 'lake',
+      sourceName: 'Lake',
+      detectors: ['YARA'],
+      customDetectors: 2,
     });
   });
 

@@ -342,6 +342,35 @@ describe('AssistantService', () => {
     ]);
   });
 
+  it("tries the SQL of a workflow's canvas as a query", async () => {
+    completeJson.mockResolvedValueOnce({
+      content: {
+        reply: 'Apply it?',
+        uiActions: [
+          { type: 'set_sql', sql: 'SELECT o.id FROM s.p.orders o' },
+          { type: 'set_cell', cellId: 'main', source: 'x = 1' },
+        ],
+      },
+      raw: '{}',
+    });
+    callTool.mockResolvedValue({ ok: true, result: { rows: [] } });
+
+    const response = await service.respond(
+      {
+        messages: [{ role: 'user', content: 'orders' }],
+        context: { ...draft, surface: 'workflow-table', title: 'result' },
+      },
+      { emit: (event) => events.push(event) },
+    );
+
+    expect(callTool).toHaveBeenCalledWith('query_data', {
+      sql: 'SELECT o.id FROM s.p.orders o',
+      maxRows: 1,
+    });
+    // The canvas writes the code, the chat beside it does not.
+    expect(response.actions.map((action) => action.type)).toEqual(['set_sql']);
+  });
+
   it('sends broken SQL back to the model to fix', async () => {
     completeJson
       .mockResolvedValueOnce({

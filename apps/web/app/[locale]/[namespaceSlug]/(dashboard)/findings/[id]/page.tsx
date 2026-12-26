@@ -1,6 +1,7 @@
 "use client";
 
 import { useNsPath } from "@/lib/ns-path";
+import { scanPath } from "@/lib/scan-path";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -338,7 +339,7 @@ export default function FindingDetailPage() {
       ? nsPath(`/assets/${finding.asset?.id || finding.assetId}`)
       : null;
   const runnerHref = finding.runnerId
-    ? nsPath(`/scans/${finding.runnerId}`)
+    ? nsPath(scanPath(finding.sourceId, finding.runnerId))
     : null;
 
   const wrapperClass = cn(
@@ -822,7 +823,7 @@ export default function FindingDetailPage() {
                         <TableCell className="py-2 text-xs">
                           {entry.runnerId ? (
                             <Link
-                              href={nsPath(`/scans/${entry.runnerId}`)}
+                              href={nsPath(scanPath(finding.sourceId, entry.runnerId))}
                               className="underline-offset-4 hover:underline font-mono"
                             >
                               {formatRelative(entry.timestamp)}

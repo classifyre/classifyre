@@ -5,9 +5,9 @@ import type { AssistantUiAction } from "@workspace/schemas/assistant";
 import {
   resultRows,
   type DescribedColumn,
-  type ResultSource,
 } from "@/components/visual-schema/lib/result-spec";
 import type { EmbeddedSurface } from "@/components/embedded-assistant/surface";
+import { canvasContext } from "@/lib/assistant-canvas";
 import { applySetResult } from "@/lib/assistant-set-result";
 import type {
   DataProductGlossaryTermDto,
@@ -197,24 +197,6 @@ const FIELD_LABELS: Record<string, TranslationKey> = {
   resultRemove: "dataProducts.result.proposalRemove",
 };
 
-/** What feeds a result row, as the assistant reads it: text, or "needs a source". */
-function sourceText(
-  source: ResultSource,
-  tableName: (id: string) => string,
-): string {
-  switch (source.kind) {
-    case "column":
-      return `${tableName(source.tableId)}.${source.column}`;
-    case "aggregate":
-    case "formula":
-      return source.text;
-    case "sql":
-      return "written in SQL";
-    case "none":
-      return "needs a source";
-  }
-}
-
 /**
  * The Data Product page as the canvas chat sees it: what it is told about the
  * page, what it says first, and how its proposals land on the canvas and the
@@ -267,7 +249,9 @@ export function useDataProductAssistant(
         lines.push(
           unsourced === 1
             ? t("embeddedAssistant.dataProduct.unsourcedOne")
-            : t("embeddedAssistant.dataProduct.unsourced", { count: unsourced }),
+            : t("embeddedAssistant.dataProduct.unsourced", {
+                count: unsourced,
+              }),
         );
       }
       if (problems > 0) {
@@ -279,15 +263,24 @@ export function useDataProductAssistant(
       }
     }
     const suggestions: EmbeddedSurface["greeting"]["suggestions"] = [];
-    const ask = (id: string, key: TranslationKey, params?: Record<string, number>) =>
-      suggestions.push({ id, kind: "question", label: t(key, params) });
-    const change = (id: string, key: TranslationKey, params?: Record<string, number>) =>
-      suggestions.push({ id, kind: "change", label: t(key, params) });
-    if (problems > 0) ask("why-failing", "embeddedAssistant.dataProduct.ask.whyFailing");
+    const ask = (
+      id: string,
+      key: TranslationKey,
+      params?: Record<string, number>,
+    ) => suggestions.push({ id, kind: "question", label: t(key, params) });
+    const change = (
+      id: string,
+      key: TranslationKey,
+      params?: Record<string, number>,
+    ) => suggestions.push({ id, kind: "change", label: t(key, params) });
+    if (problems > 0)
+      ask("why-failing", "embeddedAssistant.dataProduct.ask.whyFailing");
     if (unsourced === 1) {
       change("fill", "embeddedAssistant.dataProduct.ask.fillOne");
     } else if (unsourced > 1) {
-      change("fill", "embeddedAssistant.dataProduct.ask.fill", { count: unsourced });
+      change("fill", "embeddedAssistant.dataProduct.ask.fill", {
+        count: unsourced,
+      });
     }
     if (tables === 0 && !sql) {
       ask("find-tables", "embeddedAssistant.dataProduct.ask.findTables");
@@ -300,19 +293,37 @@ export function useDataProductAssistant(
     } else if (sql) {
       ask("explain", "embeddedAssistant.dataProduct.ask.explain");
       if (undescribed === 1) {
-        change("describe-columns", "embeddedAssistant.dataProduct.ask.describeColumnsOne");
+        change(
+          "describe-columns",
+          "embeddedAssistant.dataProduct.ask.describeColumnsOne",
+        );
       } else if (undescribed > 1) {
-        change("describe-columns", "embeddedAssistant.dataProduct.ask.describeColumns", {
-          count: undescribed,
-        });
+        change(
+          "describe-columns",
+          "embeddedAssistant.dataProduct.ask.describeColumns",
+          {
+            count: undescribed,
+          },
+        );
       }
       change("filter", "embeddedAssistant.dataProduct.ask.filter");
     } else {
       ask("combine", "embeddedAssistant.dataProduct.ask.combine");
     }
-    if (unnamed) change("describe", "embeddedAssistant.dataProduct.ask.describe");
+    if (unnamed)
+      change("describe", "embeddedAssistant.dataProduct.ask.describe");
     return { text: lines.join(" "), suggestions: suggestions.slice(0, 4) };
-  }, [t, tables, sql, rows.length, unsourced, undescribed, problems, draft, unnamed]);
+  }, [
+    t,
+    tables,
+    sql,
+    rows.length,
+    unsourced,
+    undescribed,
+    problems,
+    draft,
+    unnamed,
+  ]);
 
   // What the chat notices as "you changed the canvas": the query and what it returns.
   const fingerprint = JSON.stringify([
@@ -330,24 +341,7 @@ export function useDataProductAssistant(
         // The result table: what the person expects the query to return.
         const { spec, mapping } = current.design;
         const writtenInSql = Boolean(mapping && !mapping.ok);
-        const tableName = (id: string) =>
-          spec.tables.find((tbl) => tbl.id === id)?.sqlName ?? id;
         const rows = resultRows(spec, null, current.described, writtenInSql);
-        const result = rows.map((row) => ({
-          name: row.name,
-          declared: row.declared,
-          ...(row.description ? { description: row.description } : {}),
-          ...(row.type ? { type: row.type } : {}),
-          ...(row.examples?.length ? { examples: row.examples } : {}),
-          ...(row.term ? { term: row.term.term } : {}),
-          source: sourceText(row.source, tableName),
-        }));
-        const tablesOnCanvas = spec.tables.map((tbl) => ({
-          sqlName: tbl.sqlName,
-          alias: tbl.alias,
-          keep: tbl.keep,
-          filters: tbl.filters,
-        }));
         const { values } = current;
         const optional = (
           [
@@ -381,11 +375,7 @@ export function useDataProductAssistant(
             errors: current.errors,
           },
           metadata: {
-            tablesOnCanvas,
-            result,
-            needsSource: rows
-              .filter((row) => row.source.kind === "none")
-              .map((row) => row.name),
+            ...canvasContext(spec, rows),
             availableDomains: (current.options?.domains ?? []).map((d) => ({
               id: d.id,
               key: d.key,
@@ -416,7 +406,9 @@ export function useDataProductAssistant(
           },
         };
       },
-      applyAction: async (action: AssistantUiAction): Promise<string | void> => {
+      applyAction: async (
+        action: AssistantUiAction,
+      ): Promise<string | void> => {
         const current = ref.current;
         if (action.type === "set_sql") {
           current.design.applySql(action.sql);
@@ -442,7 +434,9 @@ export function useDataProductAssistant(
           return current.onSaveDataProduct({ intent: action.intent });
         }
       },
-      snapshotFor: (actions: AssistantUiAction[]): DataProductChangeSnapshot => {
+      snapshotFor: (
+        actions: AssistantUiAction[],
+      ): DataProductChangeSnapshot => {
         const current = ref.current;
         const paths = new Set<string>();
         let touchesCanvas = false;
@@ -480,7 +474,9 @@ export function useDataProductAssistant(
     ...surface,
     subject: snapshot.entityId,
     draftKey: snapshot.draftKey,
-    title: snapshot.values.name.trim() || t("embeddedAssistant.dataProduct.untitled"),
+    title:
+      snapshot.values.name.trim() ||
+      t("embeddedAssistant.dataProduct.untitled"),
     state: draft
       ? t("embeddedAssistant.dataProduct.draft")
       : snapshot.values.portName,

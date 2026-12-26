@@ -359,16 +359,13 @@ export class AssistantService {
     state: LoopState,
     actions: AssistantUiAction[],
   ): Promise<string | null> {
-    if (!state.surface.checksSqlFor) return null;
+    if (!state.surface.sqlCheck) return null;
     const sql = pageChangesOf(actions).sql?.trim();
     if (!sql || state.checkedSql.has(sql)) return null;
     state.checkedSql.add(sql);
-    const productId = state.surface.checksSqlFor(state.context);
+    const { tool, input } = state.surface.sqlCheck(sql, state.context);
     const checked = await this.step(state, ASSISTANT_CHECK_SQL_STEP, {}, () =>
-      this.assistantMcp.callTool('preview_data_product_port', {
-        sqlDefinition: sql,
-        ...(productId ? { dataProductId: productId } : {}),
-      }),
+      this.assistantMcp.callTool(tool, input),
     );
     const problems = checked.ok
       ? ((checked.result as { problems?: string[] } | null)?.problems ?? [])

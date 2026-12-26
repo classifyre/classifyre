@@ -181,9 +181,7 @@ export function VisualSchemaCanvas({
     ref,
     () => ({
       fitNodes: (nodeIds: string[]) => {
-        const targets = rf
-          .getNodes()
-          .filter((n) => nodeIds.includes(n.id));
+        const targets = rf.getNodes().filter((n) => nodeIds.includes(n.id));
         if (targets.length > 0) {
           void rf.fitView({ nodes: targets, padding: "13%", duration });
         }
@@ -308,7 +306,11 @@ export function VisualSchemaCanvas({
       }
       return { active: true, nodeIds, edgeIds };
     }
-    return { active: false, nodeIds: new Set<string>(), edgeIds: new Set<string>() };
+    return {
+      active: false,
+      nodeIds: new Set<string>(),
+      edgeIds: new Set<string>(),
+    };
   }, [selectedTableIds, selectedJoinId, spec.joins, spec.tables.length]);
 
   const handleToggleJoinType = React.useCallback(
@@ -708,14 +710,17 @@ export function VisualSchemaCanvas({
       // A column dropped on the result table: link it, or add it.
       if (
         result &&
-        (connection.source === RESULT_NODE_ID || connection.target === RESULT_NODE_ID)
+        (connection.source === RESULT_NODE_ID ||
+          connection.target === RESULT_NODE_ID)
       ) {
         const toResult = connection.target === RESULT_NODE_ID;
         const tableId = toResult ? connection.source : connection.target;
         const column = parseColHandleId(
           toResult ? connection.sourceHandle : connection.targetHandle,
         );
-        const resultHandle = toResult ? connection.targetHandle : connection.sourceHandle;
+        const resultHandle = toResult
+          ? connection.targetHandle
+          : connection.sourceHandle;
         const table = visibleTableById.get(tableId);
         if (!column || !table) return;
         const row = parseResultRowHandleId(resultHandle);
@@ -725,7 +730,10 @@ export function VisualSchemaCanvas({
           const taken = result.rows.some(
             (r) => r.name.toLowerCase() === column.toLowerCase(),
           );
-          result.link(taken ? `${table.alias}_${column}` : column, { tableId, column });
+          result.link(taken ? `${table.alias}_${column}` : column, {
+            tableId,
+            column,
+          });
         }
         return;
       }
@@ -865,7 +873,10 @@ export function VisualSchemaCanvas({
           onSelectionChange([], null);
           return;
         }
-        if ((e.key === "Delete" || e.key === "Backspace") && capabilities.canEdit) {
+        if (
+          (e.key === "Delete" || e.key === "Backspace") &&
+          capabilities.canEdit
+        ) {
           if (selectedTableIds.length > 0) {
             e.preventDefault();
             adapter.removeTables(selectedTableIds);
@@ -972,128 +983,134 @@ export function VisualSchemaCanvas({
       <EdgeMarkers />
       <SchemaTableActionsProvider value={tableActions}>
         <ReactFlow
-        className={
-          interactionMode === "pan" ? "vs-tool-pan" : "vs-tool-select"
-        }
-        nodes={nodes}
-        edges={allEdges}
-        nodeTypes={BASE_NODE_TYPES}
-        edgeTypes={EDGE_TYPES}
-        connectionMode={ConnectionMode.Loose}
-        snapToGrid
-        snapGrid={[VISUAL_SCHEMA_GRID_SNAP, VISUAL_SCHEMA_GRID_SNAP]}
-        panOnDrag={interactionMode === "pan"}
-        selectionOnDrag={interactionMode === "select"}
-        selectionMode={SelectionMode.Partial}
-        minZoom={0.15}
-        maxZoom={2}
-        onNodesChange={onNodesChange}
-        onConnect={onConnect}
-        onConnectStart={() => setConnecting(true)}
-        onConnectEnd={() => setConnecting(false)}
-        onEdgeClick={(_event, edge) => {
-          if (
-            lineage.onEdgeClick(edge) ||
-            edge.type === "schema-suggested" ||
-            isUpstreamId(edge.id)
-          ) {
-            return;
+          className={
+            interactionMode === "pan" ? "vs-tool-pan" : "vs-tool-select"
           }
-          onSelectionChange([], edge.id);
-        }}
-        onPaneClick={() => onSelectionChange([], null)}
-        fitView={visibleTables.length > 0 || Boolean(result)}
-        fitViewOptions={{ padding: "10%", maxZoom: 1 }}
-        proOptions={{ hideAttribution: true }}
-      >
-        {extensions?.topLeftSlot && (
-          <Panel position="top-left" className="z-20 m-3">
-            {extensions.topLeftSlot}
-          </Panel>
-        )}
-
-        <Panel position="top-right" className="z-20 m-3 flex items-center gap-2">
-          <CanvasFloatingToolbar
-            tableCount={spec.tables.length}
-            hiddenCount={hiddenCount}
-            showHidden={showHidden}
-            onToggleShowHidden={() => setShowHidden((v) => !v)}
-            onUnhideAll={() => {
-              const hiddenIds = spec.tables
-                .filter((tbl) => tbl.hidden)
-                .map((tbl) => tbl.id);
-              if (hiddenIds.length > 0) adapter.setTablesHidden(hiddenIds, false);
-              setShowHidden(false);
-            }}
-            showGrid={showGrid}
-            onToggleGrid={() => setShowGrid((v) => !v)}
-            canEdit={capabilities.canEdit}
-            onArrangeConnected={onArrangeConnected}
-            onArrangeGrid={onArrangeGrid}
-            onFindLinks={() => onFindLinks()}
-            onClearCanvas={adapter.clearCanvas}
-            onExportPng={(ratio, mono) => void handleExportPng(ratio, mono)}
-            onExportSvg={() => void handleExportSvg()}
-            onExportJson={() => exportSpecJson(spec)}
-            onExportDbml={onExportDbml}
-            onImportJson={(f) => void handleImportJson(f)}
-            lineage={lineage.toolbar}
-            upstream={
-              products.length > 0
-                ? {
-                    on: showUpstream,
-                    onToggle: () => setShowUpstream((on) => !on),
-                  }
-                : undefined
+          nodes={nodes}
+          edges={allEdges}
+          nodeTypes={BASE_NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          connectionMode={ConnectionMode.Loose}
+          snapToGrid
+          snapGrid={[VISUAL_SCHEMA_GRID_SNAP, VISUAL_SCHEMA_GRID_SNAP]}
+          panOnDrag={interactionMode === "pan"}
+          selectionOnDrag={interactionMode === "select"}
+          selectionMode={SelectionMode.Partial}
+          minZoom={0.15}
+          maxZoom={2}
+          onNodesChange={onNodesChange}
+          onConnect={onConnect}
+          onConnectStart={() => setConnecting(true)}
+          onConnectEnd={() => setConnecting(false)}
+          onEdgeClick={(_event, edge) => {
+            if (
+              lineage.onEdgeClick(edge) ||
+              edge.type === "schema-suggested" ||
+              isUpstreamId(edge.id)
+            ) {
+              return;
             }
-          />
-          {/* Last, so a narrow canvas cuts the toolbar's start, never the chat. */}
-          {extensions?.ai?.launcher}
-        </Panel>
+            onSelectionChange([], edge.id);
+          }}
+          onPaneClick={() => onSelectionChange([], null)}
+          fitView={visibleTables.length > 0 || Boolean(result)}
+          fitViewOptions={{ padding: "10%", maxZoom: 1 }}
+          proOptions={{ hideAttribution: true }}
+        >
+          {/* One row, two where the canvas is too narrow for both sides. */}
+          <Panel
+            position="top-left"
+            className="pointer-events-none right-0 z-20 m-3 flex flex-wrap items-start gap-2 [&>*]:pointer-events-auto"
+          >
+            {extensions?.topLeftSlot}
+            <div className="ml-auto flex max-w-full items-center gap-2">
+              <CanvasFloatingToolbar
+                tableCount={spec.tables.length}
+                hiddenCount={hiddenCount}
+                showHidden={showHidden}
+                onToggleShowHidden={() => setShowHidden((v) => !v)}
+                onUnhideAll={() => {
+                  const hiddenIds = spec.tables
+                    .filter((tbl) => tbl.hidden)
+                    .map((tbl) => tbl.id);
+                  if (hiddenIds.length > 0)
+                    adapter.setTablesHidden(hiddenIds, false);
+                  setShowHidden(false);
+                }}
+                showGrid={showGrid}
+                onToggleGrid={() => setShowGrid((v) => !v)}
+                canEdit={capabilities.canEdit}
+                onArrangeConnected={onArrangeConnected}
+                onArrangeGrid={onArrangeGrid}
+                onFindLinks={() => onFindLinks()}
+                onClearCanvas={adapter.clearCanvas}
+                onExportPng={(ratio, mono) => void handleExportPng(ratio, mono)}
+                onExportSvg={() => void handleExportSvg()}
+                onExportJson={() => exportSpecJson(spec)}
+                onExportDbml={onExportDbml}
+                onImportJson={(f) => void handleImportJson(f)}
+                lineage={lineage.toolbar}
+                upstream={
+                  products.length > 0
+                    ? {
+                        on: showUpstream,
+                        onToggle: () => setShowUpstream((on) => !on),
+                      }
+                    : undefined
+                }
+              />
+              {extensions?.ai?.launcher}
+            </div>
+          </Panel>
 
-
-        <Panel position="bottom-left" className="z-20 m-3">
-          <CanvasZoomDock
-            interactionMode={interactionMode}
-            onChangeMode={setInteractionMode}
-            showMinimap={showMinimap}
-            onToggleMinimap={() => setShowMinimap((v) => !v)}
-          />
-        </Panel>
-
-        {suggested.length > 0 && (
-          // Above the zoom dock, which is 58px from the bottom.
-          <Panel position="bottom-center" className="z-20 !mb-[4.25rem]">
-            <SuggestedLinksPrompt
-              open={openLinks}
-              total={suggested.length}
-              nameOf={(id) => visibleTableById.get(id)?.alias ?? "?"}
-              onAccept={() => acceptLinks(openLinks)}
-              onDismiss={() => dismissLinks(openLinks)}
-              onReview={() => onOpenRelations?.()}
+          <Panel position="bottom-left" className="z-20 m-3">
+            <CanvasZoomDock
+              interactionMode={interactionMode}
+              onChangeMode={setInteractionMode}
+              showMinimap={showMinimap}
+              onToggleMinimap={() => setShowMinimap((v) => !v)}
             />
           </Panel>
-        )}
 
-        {showMinimap && (
-          <MiniMap
-            pannable
-            zoomable
-            className="!rounded-[6px] !border-2 !border-border !bg-card"
-            nodeColor={(node) => {
-              const data = node.data as { table?: { color?: Parameters<typeof swatchMinimapHex>[0] } } | undefined;
-              return swatchMinimapHex(data?.table?.color);
-            }}
-          />
-        )}
+          {suggested.length > 0 && (
+            // Above the zoom dock, which is 58px from the bottom.
+            <Panel position="bottom-center" className="z-20 !mb-[4.25rem]">
+              <SuggestedLinksPrompt
+                open={openLinks}
+                total={suggested.length}
+                nameOf={(id) => visibleTableById.get(id)?.alias ?? "?"}
+                onAccept={() => acceptLinks(openLinks)}
+                onDismiss={() => dismissLinks(openLinks)}
+                onReview={() => onOpenRelations?.()}
+              />
+            </Panel>
+          )}
 
-        {showGrid && (
-          <Background
-            variant={BackgroundVariant.Lines}
-            gap={VISUAL_SCHEMA_GRID_SNAP}
-            size={1}
-          />
-        )}
+          {showMinimap && (
+            <MiniMap
+              pannable
+              zoomable
+              className="!rounded-[6px] !border-2 !border-border !bg-card"
+              nodeColor={(node) => {
+                const data = node.data as
+                  | {
+                      table?: {
+                        color?: Parameters<typeof swatchMinimapHex>[0];
+                      };
+                    }
+                  | undefined;
+                return swatchMinimapHex(data?.table?.color);
+              }}
+            />
+          )}
+
+          {showGrid && (
+            <Background
+              variant={BackgroundVariant.Lines}
+              gap={VISUAL_SCHEMA_GRID_SNAP}
+              size={1}
+            />
+          )}
         </ReactFlow>
       </SchemaTableActionsProvider>
 

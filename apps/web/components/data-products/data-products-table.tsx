@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Code2, Plug, Workflow } from "lucide-react";
+import { Code2, Plug, NotebookPen, Workflow } from "lucide-react";
 import {
   Skeleton,
   Table,
@@ -89,18 +89,24 @@ export function ProductUsage({
   );
 }
 
-/** How it is built, as a word and an icon: live SQL, or a table built elsewhere. */
+/** How it is built, as a word and an icon. */
 export function ProductBuildKind({ buildKind }: { buildKind: string }) {
   const { t } = useTranslation();
-  const external = buildKind === "external";
-  const Icon = external ? Workflow : Code2;
+  const Icon =
+    buildKind === "external"
+      ? Workflow
+      : buildKind === "workflow"
+        ? NotebookPen
+        : Code2;
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs">
       <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       {t(
-        external
+        buildKind === "external"
           ? "dataProducts.external.kindExternal"
-          : "dataProducts.external.kindLive",
+          : buildKind === "workflow"
+            ? "dataProducts.external.kindWorkflow"
+            : "dataProducts.external.kindLive",
       )}
     </span>
   );

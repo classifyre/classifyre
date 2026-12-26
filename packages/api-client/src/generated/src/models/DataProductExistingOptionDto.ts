@@ -71,7 +71,8 @@ export interface DataProductExistingOptionDto {
  */
 export const DataProductExistingOptionDtoBuildKindEnum = {
     LiveSql: 'live_sql',
-    External: 'external'
+    External: 'external',
+    Workflow: 'workflow'
 } as const;
 export type DataProductExistingOptionDtoBuildKindEnum = typeof DataProductExistingOptionDtoBuildKindEnum[keyof typeof DataProductExistingOptionDtoBuildKindEnum];
 

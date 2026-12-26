@@ -69,7 +69,13 @@ function resolveThemeColors(): ThemeColors {
  * one (`sourceId`), where the list is held to that source and there are no
  * other sources to compare it with. The charts follow the list's filters.
  */
-export function ScansView({ sourceId }: { sourceId?: string }) {
+export function ScansView({
+  sourceId,
+  scanHref,
+}: {
+  sourceId?: string;
+  scanHref?: (scan: { id: string }) => string;
+}) {
   const router = useRouter();
   const { t } = useTranslation();
   const [themeColors, setThemeColors] = useState<ThemeColors>(resolveThemeColors);
@@ -364,6 +370,7 @@ export function ScansView({ sourceId }: { sourceId?: string }) {
       <RunnersTable
         lockedSourceId={sourceId}
         onFiltersChange={handleFiltersChange}
+        scanHref={scanHref}
       />
     </div>
   );

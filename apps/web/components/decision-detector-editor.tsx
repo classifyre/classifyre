@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import {
   Badge,
@@ -18,7 +25,10 @@ import {
   Textarea,
 } from "@workspace/ui/components";
 import { StickyActionToolbar } from "@/components/sticky-action-toolbar";
-import { VerticalCustomDetectorStepperNav } from "@/components/custom-detector-stepper";
+import {
+  HorizontalCustomDetectorStepperNav,
+  VerticalCustomDetectorStepperNav,
+} from "@/components/custom-detector-stepper";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
 import { getDetectorExamples } from "@/lib/detector-examples-loader";
@@ -152,10 +162,22 @@ export const DecisionDetectorEditor = React.forwardRef<
     [t],
   );
 
-  const steps: Array<{ id: DecisionStepId; title: string; description: string }> = [
-    { id: "identity", title: tx("stepIdentity"), description: tx("stepIdentityDesc") },
+  const steps: Array<{
+    id: DecisionStepId;
+    title: string;
+    description: string;
+  }> = [
+    {
+      id: "identity",
+      title: tx("stepIdentity"),
+      description: tx("stepIdentityDesc"),
+    },
     { id: "model", title: tx("stepModel"), description: tx("stepModelDesc") },
-    { id: "questions", title: tx("stepQuestions"), description: tx("stepQuestionsDesc") },
+    {
+      id: "questions",
+      title: tx("stepQuestions"),
+      description: tx("stepQuestionsDesc"),
+    },
   ];
 
   const [name, setName] = useState(initialName);
@@ -190,7 +212,10 @@ export const DecisionDetectorEditor = React.forwardRef<
   const identityRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<HTMLDivElement>(null);
   const questionsRef = useRef<HTMLDivElement>(null);
-  const sectionRefs: Record<DecisionStepId, RefObject<HTMLDivElement | null>> = {
+  const sectionRefs: Record<
+    DecisionStepId,
+    RefObject<HTMLDivElement | null>
+  > = {
     identity: identityRef,
     model: modelRef,
     questions: questionsRef,
@@ -199,7 +224,9 @@ export const DecisionDetectorEditor = React.forwardRef<
   useEffect(() => {
     const elements = (Object.keys(sectionRefs) as DecisionStepId[])
       .map((id) => ({ id, el: sectionRefs[id].current }))
-      .filter((x): x is { id: DecisionStepId; el: HTMLDivElement } => x.el !== null);
+      .filter(
+        (x): x is { id: DecisionStepId; el: HTMLDivElement } => x.el !== null,
+      );
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -221,7 +248,9 @@ export const DecisionDetectorEditor = React.forwardRef<
     .filter((entry) => entry.question === undefined)
     .map((entry) => entry.problem);
   const questionProblems = (index: number): DecisionProblem[] =>
-    problems.filter((entry) => entry.question === index).map((entry) => entry.problem);
+    problems
+      .filter((entry) => entry.question === index)
+      .map((entry) => entry.problem);
   const hasProblem = (problem: DecisionProblem) =>
     showProblems && detectorProblems.includes(problem);
 
@@ -236,7 +265,10 @@ export const DecisionDetectorEditor = React.forwardRef<
   const update = (delta: Partial<DecisionDraft>) =>
     setDraft((current) => ({ ...current, ...delta }));
 
-  const updateQuestion = (index: number, delta: Partial<DecisionQuestionDraft>) =>
+  const updateQuestion = (
+    index: number,
+    delta: Partial<DecisionQuestionDraft>,
+  ) =>
     setDraft((current) => ({
       ...current,
       questions: current.questions.map((question, i) =>
@@ -271,14 +303,18 @@ export const DecisionDetectorEditor = React.forwardRef<
         const target = optionIndex + by;
         if (target < 0 || target >= question.options.length) return question;
         const options = [...question.options];
-        [options[optionIndex], options[target]] = [options[target]!, options[optionIndex]!];
+        [options[optionIndex], options[target]] = [
+          options[target]!,
+          options[optionIndex]!,
+        ];
         return { ...question, options };
       }),
     }));
 
   const loadExample = (exampleName: string) => {
     const example = examples.find((entry) => entry.name === exampleName);
-    const schema = example?.config?.pipeline_schema as Record<string, unknown> | undefined;
+    const schema = example?.config?.pipeline_schema as
+      Record<string, unknown> | undefined;
     if (!example || !schema) return;
     const loaded = schemaToDraft(schema, []);
     // Only what this section is about: the questions and their default
@@ -298,7 +334,8 @@ export const DecisionDetectorEditor = React.forwardRef<
     }
   };
 
-  const canSubmit = !isSubmitting && name.trim().length > 0 && problems.length === 0;
+  const canSubmit =
+    !isSubmitting && name.trim().length > 0 && problems.length === 0;
 
   async function handleSubmit() {
     if (!canSubmit) {
@@ -324,443 +361,530 @@ export const DecisionDetectorEditor = React.forwardRef<
   React.useImperativeHandle(ref, () => ({ submit: handleSubmit }));
 
   const keyIsKept = storedKeyIsKept(draft);
-  const keyWillBeDropped = draft.hasStoredKey && !draft.removeStoredKey && !keyIsKept;
+  const keyWillBeDropped =
+    draft.hasStoredKey && !draft.removeStoredKey && !keyIsKept;
   const firstProblem = detectorProblems.find((problem) =>
     DETECTOR_PROBLEMS.includes(problem),
   );
-  const firstQuestionProblem = problems.find((entry) => entry.question !== undefined);
+  const firstQuestionProblem = problems.find(
+    (entry) => entry.question !== undefined,
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_200px]">
-      <div className="space-y-6 min-w-0">
-        {/* ── Identity ── */}
-        <div ref={identityRef} id="section-identity">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <SectionTitle>{tx("identityTitle")}</SectionTitle>
-            <div className="space-y-1.5">
-              <Label htmlFor="decision-name">{tx("name")} *</Label>
-              <Input
-                id="decision-name"
-                data-testid="decision-name"
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  if (mode === "create") setKey(toSlug(event.target.value));
-                }}
-                placeholder={tx("namePlaceholder")}
-              />
-              {showProblems && !name.trim() ? (
-                <FieldProblem>{tx("problem.nameMissing")}</FieldProblem>
-              ) : null}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="decision-key">{tx("keyLabel")}</Label>
-              <Input
-                id="decision-key"
-                value={key}
-                onChange={(event) => setKey(event.target.value)}
-                placeholder="ticket_triage"
-                className="font-mono text-sm"
-              />
-              <p className="text-xs text-muted-foreground">{tx("keyHint")}</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="decision-description">{tx("descriptionLabel")}</Label>
-              <Textarea
-                id="decision-description"
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder={tx("descriptionPlaceholder")}
-                rows={2}
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <Switch id="decision-active" checked={isActive} onCheckedChange={setIsActive} />
-              <Label htmlFor="decision-active">{tx("activeLabel")}</Label>
-            </div>
-          </Card>
-        </div>
-
-        {/* ── Decision model ── */}
-        <div ref={modelRef} id="section-model">
-          <Card className="p-6 space-y-4 border-2 border-border">
-            <div className="space-y-1">
-              <SectionTitle>{tx("modelTitle")}</SectionTitle>
-              <p className="text-sm text-muted-foreground">{tx("modelHint")}</p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div>
+      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-2 backdrop-blur-sm md:hidden">
+        <HorizontalCustomDetectorStepperNav
+          activeStepId={activeStep}
+          onNavigate={(id) =>
+            sectionRefs[id as DecisionStepId].current?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            })
+          }
+          steps={steps}
+        />
+      </div>
+      <div className="flex gap-8 lg:gap-12">
+        <div className="min-w-0 flex-1 space-y-6">
+          {/* ── Identity ── */}
+          <div ref={identityRef} id="section-identity" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <SectionTitle>{tx("identityTitle")}</SectionTitle>
               <div className="space-y-1.5">
-                <Label>{tx("provider")} *</Label>
-                <Select
-                  value={draft.providerId}
-                  onValueChange={(value) =>
-                    setDraft((current) => withProvider(current, value as DecisionProviderId))
-                  }
-                >
-                  <SelectTrigger data-testid="decision-provider">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DECISION_PROVIDER_PRESETS.map((entry) => (
-                      <SelectItem key={entry.id} value={entry.id}>
-                        {tx(`providers.${entry.id}.name`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  {tx(`providers.${draft.providerId}.hint`)}
+                <Label htmlFor="decision-name">{tx("name")} *</Label>
+                <Input
+                  id="decision-name"
+                  data-testid="decision-name"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    if (mode === "create") setKey(toSlug(event.target.value));
+                  }}
+                  placeholder={tx("namePlaceholder")}
+                />
+                {showProblems && !name.trim() ? (
+                  <FieldProblem>{tx("problem.nameMissing")}</FieldProblem>
+                ) : null}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="decision-key">{tx("keyLabel")}</Label>
+                <Input
+                  id="decision-key"
+                  value={key}
+                  onChange={(event) => setKey(event.target.value)}
+                  placeholder="ticket_triage"
+                  className="font-mono text-sm"
+                />
+                <p className="text-xs text-muted-foreground">{tx("keyHint")}</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="decision-description">
+                  {tx("descriptionLabel")}
+                </Label>
+                <Textarea
+                  id="decision-description"
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder={tx("descriptionPlaceholder")}
+                  rows={2}
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="decision-active"
+                  checked={isActive}
+                  onCheckedChange={setIsActive}
+                />
+                <Label htmlFor="decision-active">{tx("activeLabel")}</Label>
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Decision model ── */}
+          <div ref={modelRef} id="section-model" className="scroll-mt-20">
+            <Card className="p-6 space-y-4 border-2 border-border">
+              <div className="space-y-1">
+                <SectionTitle>{tx("modelTitle")}</SectionTitle>
+                <p className="text-sm text-muted-foreground">
+                  {tx("modelHint")}
                 </p>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="decision-model">{tx("model")} *</Label>
-                <Input
-                  id="decision-model"
-                  data-testid="decision-model"
-                  list="decision-model-suggestions"
-                  value={draft.model}
-                  onChange={(event) => update({ model: event.target.value })}
-                  placeholder={preset.models[0] ?? "provider/model"}
-                  className="font-mono text-sm"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <datalist id="decision-model-suggestions">
-                  {preset.models.map((model) => (
-                    <option key={model} value={model} />
-                  ))}
-                </datalist>
-                {hasProblem("modelMissing") ? (
-                  <FieldProblem>{tx("problem.modelMissing")}</FieldProblem>
-                ) : hasProblem("modelFormat") ? (
-                  <FieldProblem>{tx("problem.modelFormat")}</FieldProblem>
-                ) : (
-                  <p className="text-xs text-muted-foreground">{tx("modelFieldHint")}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="decision-api-key">
-                {tx("apiKey")}
-                {preset.apiKey === "required" ? " *" : ""}
-              </Label>
-              {draft.hasStoredKey && !editingKey ? (
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="decision-api-key"
-                    className="cursor-pointer font-mono text-muted-foreground"
-                    type="text"
-                    readOnly
-                    value={draft.removeStoredKey ? "" : "••••••••••••••••••••••••"}
-                    placeholder={tx("apiKeyRemoved")}
-                    onFocus={() => setEditingKey(true)}
-                    onClick={() => setEditingKey(true)}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-[4px] border-2 border-border"
-                    onClick={() => update({ removeStoredKey: !draft.removeStoredKey })}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>{tx("provider")} *</Label>
+                  <Select
+                    value={draft.providerId}
+                    onValueChange={(value) =>
+                      setDraft((current) =>
+                        withProvider(current, value as DecisionProviderId),
+                      )
+                    }
                   >
-                    {draft.removeStoredKey ? tx("apiKeyKeep") : tx("apiKeyRemove")}
-                  </Button>
+                    <SelectTrigger data-testid="decision-provider">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DECISION_PROVIDER_PRESETS.map((entry) => (
+                        <SelectItem key={entry.id} value={entry.id}>
+                          {tx(`providers.${entry.id}.name`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {tx(`providers.${draft.providerId}.hint`)}
+                  </p>
                 </div>
-              ) : (
-                <Input
-                  id="decision-api-key"
-                  data-testid="decision-api-key"
-                  className="font-mono"
-                  type="password"
-                  placeholder={
-                    draft.hasStoredKey ? tx("apiKeyReplacePlaceholder") : tx("apiKeyPlaceholder")
-                  }
-                  value={draft.apiKey}
-                  onChange={(event) => update({ apiKey: event.target.value })}
-                  autoComplete="off"
-                />
-              )}
-              {hasProblem("apiKeyMissing") ? (
-                <FieldProblem>{tx("problem.apiKeyMissing")}</FieldProblem>
-              ) : null}
-              <p className="text-xs text-muted-foreground">
-                {keyWillBeDropped && !draft.apiKey
-                  ? tx("apiKeyWillBeDropped")
-                  : keyIsKept && !draft.apiKey
-                    ? tx("apiKeyStored")
-                    : preset.apiKey === "optional"
-                      ? tx("apiKeyOptionalHint")
-                      : tx("apiKeyHint")}
-              </p>
-            </div>
 
-            {/* Where the endpoint URL sits depends on the provider alone, never
-                on whether it has a value: a field that moved once typed into
-                would lose focus after the first character. */}
-            {preset.apiBase === "required" ? (
-              <ApiBaseField
-                value={draft.apiBase}
-                required
-                placeholder={preset.apiBasePlaceholder}
-                label={tx("apiBase")}
-                hint={tx(`providers.${draft.providerId}.apiBaseHint`)}
-                problem={
-                  hasProblem("apiBaseMissing")
-                    ? tx("problem.apiBaseMissing")
-                    : hasProblem("apiBaseFormat")
-                      ? tx("problem.apiBaseFormat")
-                      : null
-                }
-                onChange={(apiBase) => update({ apiBase })}
-              />
-            ) : null}
-
-            {/* ── Advanced ── */}
-            <div className="border-t-2 border-border pt-4">
-              <button
-                type="button"
-                className="flex w-full items-center justify-between text-left text-sm font-semibold"
-                aria-expanded={advancedOpen}
-                onClick={() => setAdvancedOpen((open) => !open)}
-              >
-                {tx("advancedTitle")}
-                {advancedOpen ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-              </button>
-              {advancedOpen ? (
-                <div className="mt-4 space-y-4">
-                  {preset.apiBase === "optional" ? (
-                    <ApiBaseField
-                      value={draft.apiBase}
-                      required={false}
-                      placeholder={preset.apiBasePlaceholder}
-                      label={tx("apiBase")}
-                      hint={tx(`providers.${draft.providerId}.apiBaseHint`)}
-                      problem={
-                        hasProblem("apiBaseFormat") ? tx("problem.apiBaseFormat") : null
-                      }
-                      onChange={(apiBase) => update({ apiBase })}
-                    />
-                  ) : null}
-
-                  <div className="space-y-2">
-                    <Label>{tx("headers")}</Label>
-                    <p className="text-xs text-muted-foreground">{tx("headersHint")}</p>
-                    {draft.headers.map((header, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <Input
-                          value={header.name}
-                          placeholder="x-team"
-                          aria-label={tx("headerName")}
-                          className="w-48 font-mono text-sm"
-                          onChange={(event) =>
-                            update({
-                              headers: draft.headers.map((entry, i) =>
-                                i === index ? { ...entry, name: event.target.value } : entry,
-                              ),
-                            })
-                          }
-                        />
-                        <Input
-                          value={header.value}
-                          placeholder="risk"
-                          aria-label={tx("headerValue")}
-                          className="flex-1 font-mono text-sm"
-                          onChange={(event) =>
-                            update({
-                              headers: draft.headers.map((entry, i) =>
-                                i === index ? { ...entry, value: event.target.value } : entry,
-                              ),
-                            })
-                          }
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={tx("removeHeader")}
-                          onClick={() =>
-                            update({ headers: draft.headers.filter((_, i) => i !== index) })
-                          }
-                        >
-                          <Trash2 className="h-4 w-4 text-muted-foreground" />
-                        </Button>
-                      </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="decision-model">{tx("model")} *</Label>
+                  <Input
+                    id="decision-model"
+                    data-testid="decision-model"
+                    list="decision-model-suggestions"
+                    value={draft.model}
+                    onChange={(event) => update({ model: event.target.value })}
+                    placeholder={preset.models[0] ?? "provider/model"}
+                    className="font-mono text-sm"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <datalist id="decision-model-suggestions">
+                    {preset.models.map((model) => (
+                      <option key={model} value={model} />
                     ))}
-                    {hasProblem("headerName") ? (
-                      <FieldProblem>{tx("problem.headerName")}</FieldProblem>
-                    ) : null}
+                  </datalist>
+                  {hasProblem("modelMissing") ? (
+                    <FieldProblem>{tx("problem.modelMissing")}</FieldProblem>
+                  ) : hasProblem("modelFormat") ? (
+                    <FieldProblem>{tx("problem.modelFormat")}</FieldProblem>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      {tx("modelFieldHint")}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="decision-api-key">
+                  {tx("apiKey")}
+                  {preset.apiKey === "required" ? " *" : ""}
+                </Label>
+                {draft.hasStoredKey && !editingKey ? (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="decision-api-key"
+                      className="cursor-pointer font-mono text-muted-foreground"
+                      type="text"
+                      readOnly
+                      value={
+                        draft.removeStoredKey ? "" : "••••••••••••••••••••••••"
+                      }
+                      placeholder={tx("apiKeyRemoved")}
+                      onFocus={() => setEditingKey(true)}
+                      onClick={() => setEditingKey(true)}
+                    />
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       className="rounded-[4px] border-2 border-border"
                       onClick={() =>
-                        update({ headers: [...draft.headers, { name: "", value: "" }] })
+                        update({ removeStoredKey: !draft.removeStoredKey })
                       }
                     >
-                      <Plus className="mr-2 h-3.5 w-3.5" />
-                      {tx("addHeader")}
+                      {draft.removeStoredKey
+                        ? tx("apiKeyKeep")
+                        : tx("apiKeyRemove")}
                     </Button>
                   </div>
-
-                  <div className="space-y-1.5 sm:max-w-xs">
-                    <Label htmlFor="decision-content-limit">{tx("contentLimit")}</Label>
-                    <Input
-                      id="decision-content-limit"
-                      type="number"
-                      min={1}
-                      inputMode="numeric"
-                      value={draft.contentLimit}
-                      placeholder="8000"
-                      onChange={(event) => update({ contentLimit: event.target.value })}
-                    />
-                    {hasProblem("contentLimit") ? (
-                      <FieldProblem>{tx("problem.contentLimit")}</FieldProblem>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">{tx("contentLimitHint")}</p>
-                    )}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </Card>
-        </div>
-
-        {/* ── Questions ── */}
-        <div ref={questionsRef} id="section-questions">
-          <Card className="p-6 space-y-5 border-2 border-border">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <SectionTitle>{tx("questionsTitle")}</SectionTitle>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  {tx("questionsHint")}
+                ) : (
+                  <Input
+                    id="decision-api-key"
+                    data-testid="decision-api-key"
+                    className="font-mono"
+                    type="password"
+                    placeholder={
+                      draft.hasStoredKey
+                        ? tx("apiKeyReplacePlaceholder")
+                        : tx("apiKeyPlaceholder")
+                    }
+                    value={draft.apiKey}
+                    onChange={(event) => update({ apiKey: event.target.value })}
+                    autoComplete="off"
+                  />
+                )}
+                {hasProblem("apiKeyMissing") ? (
+                  <FieldProblem>{tx("problem.apiKeyMissing")}</FieldProblem>
+                ) : null}
+                <p className="text-xs text-muted-foreground">
+                  {keyWillBeDropped && !draft.apiKey
+                    ? tx("apiKeyWillBeDropped")
+                    : keyIsKept && !draft.apiKey
+                      ? tx("apiKeyStored")
+                      : preset.apiKey === "optional"
+                        ? tx("apiKeyOptionalHint")
+                        : tx("apiKeyHint")}
                 </p>
               </div>
-              {examples.length > 0 ? (
-                <Select value="" onValueChange={loadExample}>
-                  <SelectTrigger className="w-[230px]" data-testid="decision-load-example">
-                    <SelectValue placeholder={tx("loadExample")} />
+
+              {/* Where the endpoint URL sits depends on the provider alone, never
+                on whether it has a value: a field that moved once typed into
+                would lose focus after the first character. */}
+              {preset.apiBase === "required" ? (
+                <ApiBaseField
+                  value={draft.apiBase}
+                  required
+                  placeholder={preset.apiBasePlaceholder}
+                  label={tx("apiBase")}
+                  hint={tx(`providers.${draft.providerId}.apiBaseHint`)}
+                  problem={
+                    hasProblem("apiBaseMissing")
+                      ? tx("problem.apiBaseMissing")
+                      : hasProblem("apiBaseFormat")
+                        ? tx("problem.apiBaseFormat")
+                        : null
+                  }
+                  onChange={(apiBase) => update({ apiBase })}
+                />
+              ) : null}
+
+              {/* ── Advanced ── */}
+              <div className="border-t-2 border-border pt-4">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold"
+                  aria-expanded={advancedOpen}
+                  onClick={() => setAdvancedOpen((open) => !open)}
+                >
+                  {tx("advancedTitle")}
+                  {advancedOpen ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+                {advancedOpen ? (
+                  <div className="mt-4 space-y-4">
+                    {preset.apiBase === "optional" ? (
+                      <ApiBaseField
+                        value={draft.apiBase}
+                        required={false}
+                        placeholder={preset.apiBasePlaceholder}
+                        label={tx("apiBase")}
+                        hint={tx(`providers.${draft.providerId}.apiBaseHint`)}
+                        problem={
+                          hasProblem("apiBaseFormat")
+                            ? tx("problem.apiBaseFormat")
+                            : null
+                        }
+                        onChange={(apiBase) => update({ apiBase })}
+                      />
+                    ) : null}
+
+                    <div className="space-y-2">
+                      <Label>{tx("headers")}</Label>
+                      <p className="text-xs text-muted-foreground">
+                        {tx("headersHint")}
+                      </p>
+                      {draft.headers.map((header, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <Input
+                            value={header.name}
+                            placeholder="x-team"
+                            aria-label={tx("headerName")}
+                            className="w-48 font-mono text-sm"
+                            onChange={(event) =>
+                              update({
+                                headers: draft.headers.map((entry, i) =>
+                                  i === index
+                                    ? { ...entry, name: event.target.value }
+                                    : entry,
+                                ),
+                              })
+                            }
+                          />
+                          <Input
+                            value={header.value}
+                            placeholder="risk"
+                            aria-label={tx("headerValue")}
+                            className="flex-1 font-mono text-sm"
+                            onChange={(event) =>
+                              update({
+                                headers: draft.headers.map((entry, i) =>
+                                  i === index
+                                    ? { ...entry, value: event.target.value }
+                                    : entry,
+                                ),
+                              })
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={tx("removeHeader")}
+                            onClick={() =>
+                              update({
+                                headers: draft.headers.filter(
+                                  (_, i) => i !== index,
+                                ),
+                              })
+                            }
+                          >
+                            <Trash2 className="h-4 w-4 text-muted-foreground" />
+                          </Button>
+                        </div>
+                      ))}
+                      {hasProblem("headerName") ? (
+                        <FieldProblem>{tx("problem.headerName")}</FieldProblem>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-[4px] border-2 border-border"
+                        onClick={() =>
+                          update({
+                            headers: [
+                              ...draft.headers,
+                              { name: "", value: "" },
+                            ],
+                          })
+                        }
+                      >
+                        <Plus className="mr-2 h-3.5 w-3.5" />
+                        {tx("addHeader")}
+                      </Button>
+                    </div>
+
+                    <div className="space-y-1.5 sm:max-w-xs">
+                      <Label htmlFor="decision-content-limit">
+                        {tx("contentLimit")}
+                      </Label>
+                      <Input
+                        id="decision-content-limit"
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        value={draft.contentLimit}
+                        placeholder="8000"
+                        onChange={(event) =>
+                          update({ contentLimit: event.target.value })
+                        }
+                      />
+                      {hasProblem("contentLimit") ? (
+                        <FieldProblem>
+                          {tx("problem.contentLimit")}
+                        </FieldProblem>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          {tx("contentLimitHint")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </Card>
+          </div>
+
+          {/* ── Questions ── */}
+          <div
+            ref={questionsRef}
+            id="section-questions"
+            className="scroll-mt-20"
+          >
+            <Card className="p-6 space-y-5 border-2 border-border">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <SectionTitle>{tx("questionsTitle")}</SectionTitle>
+                  <p className="max-w-2xl text-sm text-muted-foreground">
+                    {tx("questionsHint")}
+                  </p>
+                </div>
+                {examples.length > 0 ? (
+                  <Select value="" onValueChange={loadExample}>
+                    <SelectTrigger
+                      className="w-[230px]"
+                      data-testid="decision-load-example"
+                    >
+                      <SelectValue placeholder={tx("loadExample")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {examples.map((example) => (
+                        <SelectItem key={example.name} value={example.name}>
+                          {example.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5 sm:max-w-xs">
+                <Label>{tx("defaultPriority")}</Label>
+                <Select
+                  value={draft.severity}
+                  onValueChange={(value) =>
+                    update({ severity: value as DecisionSeverity })
+                  }
+                >
+                  <SelectTrigger className="font-mono text-sm">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {examples.map((example) => (
-                      <SelectItem key={example.name} value={example.name}>
-                        {example.name}
+                    {DECISION_SEVERITIES.map((severity) => (
+                      <SelectItem
+                        key={severity}
+                        value={severity}
+                        className="font-mono text-sm"
+                      >
+                        {severity}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              ) : null}
-            </div>
+                <p className="text-xs text-muted-foreground">
+                  {tx("defaultPriorityHint")}
+                </p>
+              </div>
 
-            <div className="space-y-1.5 sm:max-w-xs">
-              <Label>{tx("defaultPriority")}</Label>
-              <Select
-                value={draft.severity}
-                onValueChange={(value) => update({ severity: value as DecisionSeverity })}
-              >
-                <SelectTrigger className="font-mono text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DECISION_SEVERITIES.map((severity) => (
-                    <SelectItem key={severity} value={severity} className="font-mono text-sm">
-                      {severity}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">{tx("defaultPriorityHint")}</p>
-            </div>
-
-            {draft.questions.map((question, index) => (
-              <QuestionCard
-                key={index}
-                index={index}
-                question={question}
-                problems={showProblems ? questionProblems(index) : []}
-                canRemove={draft.questions.length > 1}
-                tx={tx}
-                onChange={(delta) => updateQuestion(index, delta)}
-                onTypeChange={(type) =>
-                  setDraft((current) => ({
-                    ...current,
-                    questions: current.questions.map((entry, i) =>
-                      i === index ? withQuestionType(entry, type) : entry,
-                    ),
-                  }))
-                }
-                onRemove={() =>
-                  update({ questions: draft.questions.filter((_, i) => i !== index) })
-                }
-                onOptionChange={(optionIndex, delta) => updateOption(index, optionIndex, delta)}
-                onOptionMove={(optionIndex, by) => moveOption(index, optionIndex, by)}
-                onOptionAdd={() =>
-                  updateQuestion(index, { options: [...question.options, blankOption()] })
-                }
-                onOptionRemove={(optionIndex) =>
-                  updateQuestion(index, {
-                    options: question.options.filter((_, i) => i !== optionIndex),
-                  })
-                }
-              />
-            ))}
-
-            <div className="flex flex-wrap items-center gap-2">
-              {DECISION_QUESTION_TYPES.map((type) => (
-                <Button
-                  key={type}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  data-testid={`decision-add-${type}`}
-                  disabled={draft.questions.length >= DECISION_MAX_QUESTIONS}
-                  className="rounded-[4px] border-2 border-border"
-                  onClick={() =>
-                    update({ questions: [...draft.questions, blankQuestion(type)] })
+              {draft.questions.map((question, index) => (
+                <QuestionCard
+                  key={index}
+                  index={index}
+                  question={question}
+                  problems={showProblems ? questionProblems(index) : []}
+                  canRemove={draft.questions.length > 1}
+                  tx={tx}
+                  onChange={(delta) => updateQuestion(index, delta)}
+                  onTypeChange={(type) =>
+                    setDraft((current) => ({
+                      ...current,
+                      questions: current.questions.map((entry, i) =>
+                        i === index ? withQuestionType(entry, type) : entry,
+                      ),
+                    }))
                   }
-                >
-                  <Plus className="mr-2 h-3.5 w-3.5" />
-                  {tx(`add.${type}`)}
-                </Button>
+                  onRemove={() =>
+                    update({
+                      questions: draft.questions.filter((_, i) => i !== index),
+                    })
+                  }
+                  onOptionChange={(optionIndex, delta) =>
+                    updateOption(index, optionIndex, delta)
+                  }
+                  onOptionMove={(optionIndex, by) =>
+                    moveOption(index, optionIndex, by)
+                  }
+                  onOptionAdd={() =>
+                    updateQuestion(index, {
+                      options: [...question.options, blankOption()],
+                    })
+                  }
+                  onOptionRemove={(optionIndex) =>
+                    updateQuestion(index, {
+                      options: question.options.filter(
+                        (_, i) => i !== optionIndex,
+                      ),
+                    })
+                  }
+                />
               ))}
-            </div>
-          </Card>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {DECISION_QUESTION_TYPES.map((type) => (
+                  <Button
+                    key={type}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid={`decision-add-${type}`}
+                    disabled={draft.questions.length >= DECISION_MAX_QUESTIONS}
+                    className="rounded-[4px] border-2 border-border"
+                    onClick={() =>
+                      update({
+                        questions: [...draft.questions, blankQuestion(type)],
+                      })
+                    }
+                  >
+                    <Plus className="mr-2 h-3.5 w-3.5" />
+                    {tx(`add.${type}`)}
+                  </Button>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          {!embedded && (
+            <StickyActionToolbar
+              onSaveAndRun={() => void handleSubmit().catch(() => undefined)}
+              saveAndRunLabel={isSubmitting ? tx("saving") : submitLabel}
+              hint={
+                showProblems && !canSubmit ? (
+                  <Badge variant="secondary" className="font-mono text-xs">
+                    {!name.trim()
+                      ? tx("problem.nameMissing")
+                      : firstProblem
+                        ? tx(`problem.${firstProblem}`)
+                        : firstQuestionProblem
+                          ? tx("problem.inQuestion", {
+                              number: (firstQuestionProblem.question ?? 0) + 1,
+                            })
+                          : null}
+                  </Badge>
+                ) : undefined
+              }
+              isBusy={isSubmitting}
+              saveAndRunTestId="decision-submit"
+            />
+          )}
         </div>
 
-        {!embedded && (
-          <StickyActionToolbar
-            onSaveAndRun={() => void handleSubmit().catch(() => undefined)}
-            saveAndRunLabel={isSubmitting ? tx("saving") : submitLabel}
-            hint={
-              showProblems && !canSubmit ? (
-                <Badge variant="secondary" className="font-mono text-xs">
-                  {!name.trim()
-                    ? tx("problem.nameMissing")
-                    : firstProblem
-                      ? tx(`problem.${firstProblem}`)
-                      : firstQuestionProblem
-                        ? tx("problem.inQuestion", {
-                            number: (firstQuestionProblem.question ?? 0) + 1,
-                          })
-                        : null}
-                </Badge>
-              ) : undefined
-            }
-            isBusy={isSubmitting}
-            saveAndRunTestId="decision-submit"
-          />
-        )}
-      </div>
-
-      <aside className="hidden lg:block">
-        <div className="sticky top-6">
+        <aside className="hidden self-start md:sticky md:top-6 md:block md:w-44 lg:w-52">
           <VerticalCustomDetectorStepperNav
             activeStepId={activeStep}
             onNavigate={(id) =>
@@ -771,8 +895,8 @@ export const DecisionDetectorEditor = React.forwardRef<
             }
             steps={steps}
           />
-        </div>
-      </aside>
+        </aside>
+      </div>
     </div>
   );
 });
@@ -823,7 +947,11 @@ function ApiBaseField({
 
 // ── One question ───────────────────────────────────────────────────────────
 
-const OPTION_FINDINGS: OptionFinding[] = ["none", "default", ...DECISION_SEVERITIES];
+const OPTION_FINDINGS: OptionFinding[] = [
+  "none",
+  "default",
+  ...DECISION_SEVERITIES,
+];
 
 function QuestionCard({
   index,
@@ -847,7 +975,10 @@ function QuestionCard({
   onChange: (delta: Partial<DecisionQuestionDraft>) => void;
   onTypeChange: (type: DecisionQuestionType) => void;
   onRemove: () => void;
-  onOptionChange: (optionIndex: number, delta: Partial<DecisionOptionDraft>) => void;
+  onOptionChange: (
+    optionIndex: number,
+    delta: Partial<DecisionOptionDraft>,
+  ) => void;
   onOptionMove: (optionIndex: number, by: -1 | 1) => void;
   onOptionAdd: () => void;
   onOptionRemove: (optionIndex: number) => void;
@@ -855,7 +986,9 @@ function QuestionCard({
   const id = `decision-question-${index}`;
   const isPick = question.type !== "yes_no";
   const bounds = isPick
-    ? DECISION_OPTION_BOUNDS[question.type as Exclude<DecisionQuestionType, "yes_no">]
+    ? DECISION_OPTION_BOUNDS[
+        question.type as Exclude<DecisionQuestionType, "yes_no">
+      ]
     : null;
   const findingTypes = questionFindingTypes(question);
   const has = (problem: DecisionProblem) => problems.includes(problem);
@@ -895,7 +1028,9 @@ function QuestionCard({
           <Trash2 className="h-4 w-4 text-muted-foreground" />
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">{tx(`types.${question.type}.hint`)}</p>
+      <p className="text-xs text-muted-foreground">
+        {tx(`types.${question.type}.hint`)}
+      </p>
 
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-instructions`}>{tx("instructions")} *</Label>
@@ -940,7 +1075,10 @@ function QuestionCard({
           <Select
             value={question.severity || "default"}
             onValueChange={(value) =>
-              onChange({ severity: value === "default" ? "" : (value as DecisionSeverity) })
+              onChange({
+                severity:
+                  value === "default" ? "" : (value as DecisionSeverity),
+              })
             }
           >
             <SelectTrigger className="font-mono text-sm">
@@ -951,7 +1089,11 @@ function QuestionCard({
                 {tx("priorityDetectorDefault")}
               </SelectItem>
               {DECISION_SEVERITIES.map((severity) => (
-                <SelectItem key={severity} value={severity} className="font-mono text-sm">
+                <SelectItem
+                  key={severity}
+                  value={severity}
+                  className="font-mono text-sm"
+                >
                   {severity}
                 </SelectItem>
               ))}
@@ -1022,7 +1164,9 @@ function QuestionCard({
                 data-testid={`${id}-option-${optionIndex}-label`}
                 className="w-40 font-mono text-sm"
                 spellCheck={false}
-                onChange={(event) => onOptionChange(optionIndex, { label: event.target.value })}
+                onChange={(event) =>
+                  onOptionChange(optionIndex, { label: event.target.value })
+                }
               />
               <Input
                 value={option.description}
@@ -1030,13 +1174,17 @@ function QuestionCard({
                 aria-label={tx("optionDescription")}
                 className="min-w-[10rem] flex-1 text-sm"
                 onChange={(event) =>
-                  onOptionChange(optionIndex, { description: event.target.value })
+                  onOptionChange(optionIndex, {
+                    description: event.target.value,
+                  })
                 }
               />
               <Select
                 value={option.finding}
                 onValueChange={(value) =>
-                  onOptionChange(optionIndex, { finding: value as OptionFinding })
+                  onOptionChange(optionIndex, {
+                    finding: value as OptionFinding,
+                  })
                 }
               >
                 <SelectTrigger
@@ -1048,7 +1196,11 @@ function QuestionCard({
                 </SelectTrigger>
                 <SelectContent>
                   {OPTION_FINDINGS.map((finding) => (
-                    <SelectItem key={finding} value={finding} className="text-sm">
+                    <SelectItem
+                      key={finding}
+                      value={finding}
+                      className="text-sm"
+                    >
                       {finding === "none"
                         ? tx("findingNone")
                         : finding === "default"
@@ -1106,7 +1258,9 @@ function QuestionCard({
             </Badge>
           ))
         ) : (
-          <span className="text-xs text-muted-foreground">{tx("becomesNothing")}</span>
+          <span className="text-xs text-muted-foreground">
+            {tx("becomesNothing")}
+          </span>
         )}
       </div>
     </div>

@@ -26,11 +26,17 @@ export const SCHEMA_TABLE_COLORS = [
 ] as const;
 export type SchemaTableColor = (typeof SCHEMA_TABLE_COLORS)[number];
 
-export const VISUAL_QUERY_JOIN_TYPES = ["INNER", "LEFT", "RIGHT", "FULL"] as const;
+export const VISUAL_QUERY_JOIN_TYPES = [
+  "INNER",
+  "LEFT",
+  "RIGHT",
+  "FULL",
+] as const;
 export type VisualQueryJoinType = (typeof VISUAL_QUERY_JOIN_TYPES)[number];
 
 export const VISUAL_QUERY_CARDINALITIES = ["1-1", "1-N", "N-1", "N-N"] as const;
-export type VisualQueryCardinality = (typeof VISUAL_QUERY_CARDINALITIES)[number];
+export type VisualQueryCardinality =
+  (typeof VISUAL_QUERY_CARDINALITIES)[number];
 
 export const VISUAL_QUERY_JOIN_ORIGINS = ["manual", "fk", "inferred"] as const;
 export type VisualQueryJoinOrigin = (typeof VISUAL_QUERY_JOIN_ORIGINS)[number];
@@ -51,7 +57,11 @@ export const VISUAL_QUERY_FILTER_OPS = [
 ] as const;
 export type VisualQueryFilterOp = (typeof VISUAL_QUERY_FILTER_OPS)[number];
 
-const ScalarFilterValueSchema = z.union([z.string().max(1000), z.number().finite(), z.boolean()]);
+const ScalarFilterValueSchema = z.union([
+  z.string().max(1000),
+  z.number().finite(),
+  z.boolean(),
+]);
 
 export const VisualQueryFilterSchema = z.strictObject({
   id: z.string().min(1).max(64).optional(),
@@ -70,13 +80,18 @@ export const VisualQueryTableSchema = z.strictObject({
   x: z.number().finite(),
   y: z.number().finite(),
   keep: z.array(z.string().min(1).max(255)).max(500),
-  filters: z.array(VisualQueryFilterSchema).max(VISUAL_QUERY_MAX_FILTERS_PER_TABLE).default([]),
+  filters: z
+    .array(VisualQueryFilterSchema)
+    .max(VISUAL_QUERY_MAX_FILTERS_PER_TABLE)
+    .default([]),
   color: z.enum(SCHEMA_TABLE_COLORS).optional(),
   height: z.number().finite().min(120).max(960).optional(),
   collapsed: z.boolean().optional(),
   hidden: z.boolean().optional(),
   /** Output names of kept columns that are not called what the column is. */
-  names: z.record(z.string().min(1).max(255), z.string().min(1).max(255)).optional(),
+  names: z
+    .record(z.string().min(1).max(255), z.string().min(1).max(255))
+    .optional(),
 });
 export type VisualQueryTable = z.infer<typeof VisualQueryTableSchema>;
 
@@ -84,7 +99,9 @@ export const VisualQueryJoinEndpointSchema = z.strictObject({
   tableId: z.string().min(1).max(64),
   column: z.string().min(1).max(255),
 });
-export type VisualQueryJoinEndpoint = z.infer<typeof VisualQueryJoinEndpointSchema>;
+export type VisualQueryJoinEndpoint = z.infer<
+  typeof VisualQueryJoinEndpointSchema
+>;
 
 export const VisualQueryJoinSchema = z.strictObject({
   id: z.string().min(1).max(64),
@@ -168,13 +185,18 @@ export const VisualQueryResultColumnSchema = z.strictObject({
     })
     .optional(),
 });
-export type VisualQueryResultColumn = z.infer<typeof VisualQueryResultColumnSchema>;
+export type VisualQueryResultColumn = z.infer<
+  typeof VisualQueryResultColumnSchema
+>;
 
 /** The result table: its place on the canvas and its columns, in output order. */
 export const VisualQueryResultSchema = z.strictObject({
   x: z.number().finite().optional(),
   y: z.number().finite().optional(),
-  columns: z.array(VisualQueryResultColumnSchema).max(VISUAL_QUERY_MAX_RESULT_COLUMNS).default([]),
+  columns: z
+    .array(VisualQueryResultColumnSchema)
+    .max(VISUAL_QUERY_MAX_RESULT_COLUMNS)
+    .default([]),
 });
 export type VisualQueryResult = z.infer<typeof VisualQueryResultSchema>;
 
@@ -188,23 +210,34 @@ export interface VisualQueryContractColumn {
 
 /** The columns someone asked for, in the result table's order. */
 export function declaredResultColumns(
-  spec: { result?: { columns: readonly VisualQueryResultColumn[] } } | null | undefined,
+  spec:
+    | { result?: { columns: readonly VisualQueryResultColumn[] } }
+    | null
+    | undefined,
 ): VisualQueryContractColumn[] {
   return (spec?.result?.columns ?? [])
     .filter((column) => column.declared)
     .map((column) => ({
       name: column.name,
       ...(column.type ? { type: column.type } : {}),
-      ...(column.description?.trim() ? { description: column.description.trim() } : {}),
+      ...(column.description?.trim()
+        ? { description: column.description.trim() }
+        : {}),
       ...(column.term?.id ? { termId: column.term.id } : {}),
     }));
 }
 
 /** Keys it does not know (comment pins of older exports) are dropped. */
 export const VisualQuerySpecSchema = z.object({
-  tables: z.array(VisualQueryTableSchema).max(VISUAL_QUERY_MAX_TABLES + 4).default([]),
+  tables: z
+    .array(VisualQueryTableSchema)
+    .max(VISUAL_QUERY_MAX_TABLES + 4)
+    .default([]),
   joins: z.array(VisualQueryJoinSchema).max(VISUAL_QUERY_MAX_JOINS).default([]),
-  groups: z.array(VisualQueryGroupSchema).max(VISUAL_QUERY_MAX_GROUPS).default([]),
+  groups: z
+    .array(VisualQueryGroupSchema)
+    .max(VISUAL_QUERY_MAX_GROUPS)
+    .default([]),
   dismissedLinks: VisualQueryDismissedLinksSchema,
   extras: VisualQueryExtrasSchema.optional(),
   result: VisualQueryResultSchema.optional(),
@@ -267,8 +300,9 @@ export interface GenerateVisualQuerySqlResult {
 }
 
 const PLAIN_IDENT = /^[a-z_][a-z0-9_]*$/;
-const THREE_PART_TABLE = /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/;
-const NUMERIC_LITERAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const THREE_PART_TABLE =
+  /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/;
+const NUMERIC_LITERAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Common SQL/DuckDB reserved words that must be double-quoted as column or alias identifiers. */
 const SQL_RESERVED_WORDS = new Set([
@@ -371,10 +405,15 @@ export function isReservedSqlWord(word: string): boolean {
 }
 
 /** The name a kept column goes by in the result, when it is not its own. */
-export function outputNameOf(table: VisualQueryTable, column: string): string | undefined {
+export function outputNameOf(
+  table: VisualQueryTable,
+  column: string,
+): string | undefined {
   if (!table.names) return undefined;
   const key = column.toLowerCase();
-  const name = Object.entries(table.names).find(([col]) => col.toLowerCase() === key)?.[1];
+  const name = Object.entries(table.names).find(
+    ([col]) => col.toLowerCase() === key,
+  )?.[1];
   return name && name !== column ? name : undefined;
 }
 
@@ -409,7 +448,8 @@ export function visualQueryOutputs(spec: VisualQuerySpec): VisualQueryOutput[] {
     for (const col of table.keep) {
       const key = col.toLowerCase();
       // A renamed column does not take its own name.
-      if (!outputNameOf(table, col)) counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (!outputNameOf(table, col))
+        counts.set(key, (counts.get(key) ?? 0) + 1);
     }
   }
   const outputs: VisualQueryOutput[] = [];
@@ -420,10 +460,18 @@ export function visualQueryOutputs(spec: VisualQuerySpec): VisualQueryOutput[] {
       const source = { kind: "column" as const, tableId: table.id, column };
       const renamed = outputNameOf(table, column);
       if (renamed) {
-        outputs.push({ name: renamed, item: `${ref} AS ${quoteSqlIdent(renamed)}`, source });
+        outputs.push({
+          name: renamed,
+          item: `${ref} AS ${quoteSqlIdent(renamed)}`,
+          source,
+        });
       } else if ((counts.get(column.toLowerCase()) ?? 0) > 1) {
         const name = `${alias}_${column}`;
-        outputs.push({ name, item: `${ref} AS ${quoteSqlIdent(name)}`, source });
+        outputs.push({
+          name,
+          item: `${ref} AS ${quoteSqlIdent(name)}`,
+          source,
+        });
       } else {
         outputs.push({ name: column, item: ref, source });
       }
@@ -450,7 +498,11 @@ function orderedOutputs(spec: VisualQuerySpec): VisualQueryOutput[] {
     if (!at.has(key)) at.set(key, index);
   });
   return outputs
-    .map((output, index) => ({ output, index, rank: at.get(output.name.toLowerCase()) }))
+    .map((output, index) => ({
+      output,
+      index,
+      rank: at.get(output.name.toLowerCase()),
+    }))
     .sort((a, b) =>
       a.rank !== undefined && b.rank !== undefined
         ? a.rank - b.rank
@@ -469,10 +521,17 @@ function resultTypeFamily(rawType: string): ResultTypeFamily | null {
   const t = rawType.trim().toLowerCase();
   if (/^(bool|boolean)\b/.test(t)) return "boolean";
   if (/^(timestamp|datetime|timestamptz)/.test(t)) return "timestamp";
-  if (/^date\b/.test(t)) return "date";
-  if (/^(u?(tiny|small|big|huge)?int(eger)?\d*|u?bigint|int[248])\b/.test(t)) return "integer";
-  if (/^(numeric|decimal|real|float\d*|double|number)\b/.test(t)) return "decimal";
-  if (/^(char|character|varchar|text|string|uuid|json|jsonb|enum|bpchar|name|citext)\b/.test(t))
+  if (/^date(32|64)?\b/.test(t)) return "date";
+  if (/^(u?(tiny|small|big|huge)?int(eger)?\d*|u?bigint|int[248])\b/.test(t))
+    return "integer";
+  // Arrow writes `decimal128(10, 2)`, `halffloat`, `large_string`.
+  if (/^(numeric|decimal\d*|real|(half)?float\d*|double|number)\b/.test(t))
+    return "decimal";
+  if (
+    /^(char|character|varchar|text|(large_)?string(_view)?|uuid|json|jsonb|enum|bpchar|name|citext)\b/.test(
+      t,
+    )
+  )
     return "text";
   return null;
 }
@@ -489,7 +548,8 @@ export function resultTypeFits(
   if (!expected || expected === "any" || !actual) return true;
   const family = resultTypeFamily(actual);
   if (!family) return true;
-  if (expected === "decimal") return family === "decimal" || family === "integer";
+  if (expected === "decimal")
+    return family === "decimal" || family === "integer";
   return family === expected;
 }
 
@@ -500,7 +560,9 @@ function resolveLookup(
   if (!lookup) return undefined;
   if (typeof lookup === "function") return lookup(assetId);
   if (lookup instanceof Map) return lookup.get(assetId);
-  return (lookup as Readonly<Record<string, VisualQueryTableMeta | undefined>>)[assetId];
+  return (lookup as Readonly<Record<string, VisualQueryTableMeta | undefined>>)[
+    assetId
+  ];
 }
 
 /** Quote a column or output alias only when not a plain lower-case identifier or when reserved. */
@@ -512,14 +574,17 @@ export function quoteSqlIdent(name: string): string {
 }
 
 /** Derive a deterministic, safe short alias for a table's sqlName (avoiding taken aliases). */
-export function suggestTableAlias(sqlName: string, taken: ReadonlySet<string>): string {
-  const leaf = (sqlName.split(".").pop() ?? "t").toLowerCase().replace(/[^a-z0-9_]/g, "");
-  const base =
-    leaf.length > 0 && /^[a-z]/.test(leaf)
-      ? leaf[0]!
-      : "t";
+export function suggestTableAlias(
+  sqlName: string,
+  taken: ReadonlySet<string>,
+): string {
+  const leaf = (sqlName.split(".").pop() ?? "t")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "");
+  const base = leaf.length > 0 && /^[a-z]/.test(leaf) ? leaf[0]! : "t";
   if (!taken.has(base) && !SQL_RESERVED_WORDS.has(base)) return base;
-  const word = leaf.length > 0 && /^[a-z_]/.test(leaf) ? leaf.slice(0, 12) : "tbl";
+  const word =
+    leaf.length > 0 && /^[a-z_]/.test(leaf) ? leaf.slice(0, 12) : "tbl";
   if (!taken.has(word) && !SQL_RESERVED_WORDS.has(word)) return word;
   for (let i = 2; i < 100; i += 1) {
     const candidate = `${base}${i}`;
@@ -530,13 +595,12 @@ export function suggestTableAlias(sqlName: string, taken: ReadonlySet<string>): 
   return `t_${taken.size + 1}`;
 }
 
-function classifyColumnType(rawType?: string | null): "number" | "boolean" | "string" {
+function classifyColumnType(
+  rawType?: string | null,
+): "number" | "boolean" | "string" {
   if (!rawType) return "string";
   const t = rawType.trim().toLowerCase().split("(")[0]?.trim() ?? "";
-  if (
-    t === "bool" ||
-    t === "boolean"
-  ) {
+  if (t === "bool" || t === "boolean") {
     return "boolean";
   }
   if (
@@ -575,28 +639,38 @@ export function formatSqlLiteral(
   const kind = classifyColumnType(rawType);
   if (kind === "number") {
     if (typeof value === "number") {
-      if (!Number.isFinite(value)) return { error: "Filter value must be a finite number." };
+      if (!Number.isFinite(value))
+        return { error: "Filter value must be a finite number." };
       return { literal: String(value) };
     }
     if (typeof value === "string") {
       const trimmed = value.trim();
-      if (trimmed && NUMERIC_LITERAL.test(trimmed) && Number.isFinite(Number(trimmed))) {
+      if (
+        trimmed &&
+        NUMERIC_LITERAL.test(trimmed) &&
+        Number.isFinite(Number(trimmed))
+      ) {
         return { literal: trimmed };
       }
     }
     return { error: `Expected a numeric value, got "${String(value)}".` };
   }
   if (kind === "boolean") {
-    if (typeof value === "boolean") return { literal: value ? "TRUE" : "FALSE" };
+    if (typeof value === "boolean")
+      return { literal: value ? "TRUE" : "FALSE" };
     if (typeof value === "number" && (value === 0 || value === 1)) {
       return { literal: value === 1 ? "TRUE" : "FALSE" };
     }
     if (typeof value === "string") {
       const lower = value.trim().toLowerCase();
-      if (lower === "true" || lower === "1" || lower === "yes") return { literal: "TRUE" };
-      if (lower === "false" || lower === "0" || lower === "no") return { literal: "FALSE" };
+      if (lower === "true" || lower === "1" || lower === "yes")
+        return { literal: "TRUE" };
+      if (lower === "false" || lower === "0" || lower === "no")
+        return { literal: "FALSE" };
     }
-    return { error: `Expected a boolean value (true/false), got "${String(value)}".` };
+    return {
+      error: `Expected a boolean value (true/false), got "${String(value)}".`,
+    };
   }
   const text = String(value).replace(/\0/g, "");
   return { literal: `'${text.replace(/'/g, "''")}'` };
@@ -605,6 +679,8 @@ export function formatSqlLiteral(
 export interface GenerateVisualQuerySqlOptions {
   /** Override max table limit (e.g. for Data Query explore mode). Defaults to VISUAL_QUERY_MAX_TABLES. */
   maxTables?: number;
+  /** What the query calls a table instead of its three-part name: the inputs of a workflow. */
+  nameOf?: (assetId: string) => string | undefined;
 }
 
 export function generateVisualQuerySql(
@@ -652,10 +728,15 @@ export function generateVisualQuerySql(
       });
     }
 
-    const sqlName = (meta?.sqlName ?? table.sqlName).trim().toLowerCase();
+    const given = options?.nameOf?.(table.assetId);
+    const sqlName = given
+      ? quoteSqlIdent(given)
+      : (meta?.sqlName ?? table.sqlName).trim().toLowerCase();
     resolvedSqlName.set(table.id, sqlName);
 
-    if (!THREE_PART_TABLE.test(sqlName)) {
+    if (given) {
+      // One flat name: how many sources it stands for is not this query's concern.
+    } else if (!THREE_PART_TABLE.test(sqlName)) {
       diagnostics.push({
         level: "error",
         code: "invalid_table_name",
@@ -725,7 +806,8 @@ export function generateVisualQuerySql(
         level: "error",
         code: "invalid_join",
         joinId: join.id,
-        message: "A table cannot join directly to itself; place a second copy of the table to self-join.",
+        message:
+          "A table cannot join directly to itself; place a second copy of the table to self-join.",
       });
       continue;
     }
@@ -767,7 +849,10 @@ export function generateVisualQuerySql(
       let nextId: string | null = null;
       if (join.left.tableId === currentId && !visited.has(join.right.tableId)) {
         nextId = join.right.tableId;
-      } else if (join.right.tableId === currentId && !visited.has(join.left.tableId)) {
+      } else if (
+        join.right.tableId === currentId &&
+        !visited.has(join.left.tableId)
+      ) {
         nextId = join.left.tableId;
       }
       if (nextId && !neighborIds.includes(nextId)) {
@@ -843,7 +928,9 @@ export function generateVisualQuerySql(
   const outputs = orderedOutputs(spec);
   const selectItems = outputs.map((o) => o.item);
   const keptRefs = spec.tables.flatMap((table) =>
-    table.keep.map((col) => `${table.alias.trim().toLowerCase()}.${quoteSqlIdent(col)}`),
+    table.keep.map(
+      (col) => `${table.alias.trim().toLowerCase()}.${quoteSqlIdent(col)}`,
+    ),
   );
   const outputNames = new Set(outputs.map((o) => o.name.toLowerCase()));
   for (const column of spec.result?.columns ?? []) {
@@ -972,7 +1059,8 @@ export function generateVisualQuerySql(
   for (const step of joinSteps) {
     const targetSqlName = resolvedSqlName.get(step.table.id)!;
     const targetAlias = step.table.alias.trim().toLowerCase();
-    const joinClause = step.type === "FULL" ? "FULL OUTER JOIN" : `${step.type} JOIN`;
+    const joinClause =
+      step.type === "FULL" ? "FULL OUTER JOIN" : `${step.type} JOIN`;
     lines.push(`${joinClause} ${targetSqlName} ${targetAlias}`);
     step.conditions.forEach((cond, idx) => {
       const prefix = idx === 0 ? "  ON" : "  AND";
@@ -1000,7 +1088,9 @@ export function generateVisualQuerySql(
   };
 }
 
-export const SCHEMA_TABLE_COLOR_HEX: Readonly<Record<SchemaTableColor, string>> = {
+export const SCHEMA_TABLE_COLOR_HEX: Readonly<
+  Record<SchemaTableColor, string>
+> = {
   gray: "#737373",
   green: "#16a34a",
   amber: "#d97706",

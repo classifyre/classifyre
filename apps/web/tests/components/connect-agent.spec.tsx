@@ -149,6 +149,7 @@ test("lets agents in with the first step, not by opening the panel", async ({
         outputs: [],
         cells: [],
         results: [],
+        dataProducts: [],
         updatedAt: "2026-12-24T09:00:00.000Z",
       }),
     });

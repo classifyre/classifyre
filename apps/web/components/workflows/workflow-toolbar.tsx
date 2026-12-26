@@ -3,7 +3,6 @@
 import { FlaskConical, Loader2, Play, Save, Square } from "lucide-react";
 import {
   WorkflowRunKind,
-  type WorkflowDetailDto,
   type WorkflowRunDetailDto,
 } from "@workspace/api-client";
 import { Button } from "@workspace/ui/components";
@@ -13,7 +12,7 @@ import { WorkflowRunBadge } from "./workflow-run-badge";
 
 /** Save, test and run, and whether there is something to save. */
 export function WorkflowToolbar({
-  workflow,
+  keepsResults,
   changed,
   saving,
   busy,
@@ -21,7 +20,8 @@ export function WorkflowToolbar({
   onCancel,
   onStart,
 }: {
-  workflow: WorkflowDetailDto;
+  /** Its storage works, or there is nothing to keep. */
+  keepsResults: boolean;
   changed: boolean;
   saving: boolean;
   /** A run is going on. */
@@ -82,11 +82,11 @@ export function WorkflowToolbar({
             size="sm"
             className="rounded-[4px]"
             title={
-              workflow.canKeepResults
+              keepsResults
                 ? t("workflows.runHint")
                 : t("workflows.noStorage")
             }
-            disabled={!workflow.canKeepResults || saving}
+            disabled={!keepsResults || saving}
             onClick={() => onStart(WorkflowRunKind.Run)}
             data-testid="workflow-run"
           >

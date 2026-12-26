@@ -35,7 +35,7 @@ import {
   type OverviewResponse,
 } from './explore-overview';
 import type { ExploreOverviewRequestDto } from './explore.dto';
-import { sourcesShownFor } from '../workflows/engine-results';
+import { sourcesShownFor } from '../workflows/stored-results';
 
 /** Asset filters the overview writes in SQL itself; any other one lists ids first. */
 const SQL_ASSET_FILTERS = new Set([

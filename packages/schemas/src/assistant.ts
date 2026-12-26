@@ -9,7 +9,11 @@ import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
  * Adding a surface means: its name here, its prompt and read tools in the API
  * (`apps/api/src/assistant/surfaces.ts`), and an `EmbeddedSurface` on the page.
  */
-export const ASSISTANT_SURFACES = ["data-product", "workflow"] as const;
+export const ASSISTANT_SURFACES = [
+  "data-product",
+  "workflow",
+  "workflow-table",
+] as const;
 
 export const assistantSurfaceSchema = z.enum(ASSISTANT_SURFACES);
 
@@ -44,6 +48,24 @@ export type AssistantPageContextInput = z.input<
   typeof assistantPageContextSchema
 >;
 
+/** The text without the dots, exclamation marks and spaces it ends with. */
+function withoutEnding(text: string): string {
+  let end = text.length;
+  while (end > 0 && /[.!\s]/.test(text[end - 1]!)) end -= 1;
+  return text.slice(0, end);
+}
+
+/** "Yes, please" says no more than "yes". */
+function withoutPlease(text: string): string {
+  const word = ["please", "bitte"].find((polite) => text.endsWith(polite));
+  if (!word) return text;
+  const before = text.slice(0, -word.length);
+  const rest = before.trimEnd();
+  // "Yesplease" is no such word.
+  if (rest === before) return text;
+  return rest.endsWith(",") ? rest.slice(0, -1) : rest;
+}
+
 /**
  * Whether a message is nothing but a yes or a no to the pending proposal.
  * "Yes, but call it Revenue" is an instruction, and must not apply anything.
@@ -51,11 +73,7 @@ export type AssistantPageContextInput = z.input<
 export function confirmationIntent(
   message: string,
 ): "confirm" | "cancel" | null {
-  const text = message
-    .trim()
-    .toLowerCase()
-    .replace(/[.!\s]+$/, "")
-    .replace(/,?\s+(please|bitte)$/, "");
+  const text = withoutPlease(withoutEnding(message.trim().toLowerCase()));
   if (
     /^(confirm(ed)?|yes|y|yep|ok|okay|do it|yes,? do it|go ahead|yes,? go ahead|continue|apply|apply it|ship it|ja|ja,? mach das|bestätigen|bestätigt|los)$/.test(
       text,
@@ -219,6 +237,17 @@ const assistantSetWorkflowActionSchema = z.object({
       z.object({
         name: z.string().min(1).max(63),
         description: z.string().max(1000).optional(),
+        /** What the table must have; a run that returns something else fails. */
+        columns: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(255),
+              type: z.enum(RESULT_TYPES).optional(),
+              description: z.string().max(2000).optional(),
+            }),
+          )
+          .max(200)
+          .optional(),
       }),
     )
     .max(10)

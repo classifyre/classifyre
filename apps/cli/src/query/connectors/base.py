@@ -47,6 +47,9 @@ class TableLocation:
     qualified_name: str | None = None
     #: Connector tables: the columns the scan recorded, ``(name, type)``.
     columns: tuple[tuple[str, str], ...] = ()
+    #: A workflow's result in a database: the entry of the request's sources
+    #: that opens it. Only such a table may be in a schema closed to queries.
+    stored_in: str | None = None
     #: Set by the session, not the API: columns the person reads masked,
     #: which no filter may be sent to the source on (QC §5.11, R3).
     withheld: frozenset[str] = field(default_factory=frozenset)
@@ -67,6 +70,7 @@ class TableLocation:
             version=text("version"),
             qualified_name=text("qualifiedName"),
             columns=_columns(data.get("columns")),
+            stored_in=text("storedIn"),
         )
 
 

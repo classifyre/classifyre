@@ -61,6 +61,12 @@ export interface UpdateSourceDto {
      * @memberof UpdateSourceDto
      */
     scheduleTimezone?: string;
+    /**
+     * The bucket its uploaded files are kept in (POST storage/places tests one); null: on this server, where that is possible.
+     * @type {string}
+     * @memberof UpdateSourceDto
+     */
+    storagePlaceId?: string | null;
 }
 
 
@@ -139,6 +145,7 @@ export function UpdateSourceDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'scheduleEnabled': json['scheduleEnabled'] == null ? undefined : json['scheduleEnabled'],
         'scheduleCron': json['scheduleCron'] == null ? undefined : json['scheduleCron'],
         'scheduleTimezone': json['scheduleTimezone'] == null ? undefined : json['scheduleTimezone'],
+        'storagePlaceId': json['storagePlaceId'] == null ? undefined : json['storagePlaceId'],
     };
 }
 
@@ -160,6 +167,7 @@ export function UpdateSourceDtoToJSONTyped(value?: UpdateSourceDto | null, ignor
         'scheduleEnabled': value['scheduleEnabled'],
         'scheduleCron': value['scheduleCron'],
         'scheduleTimezone': value['scheduleTimezone'],
+        'storagePlaceId': value['storagePlaceId'],
     };
 }
 

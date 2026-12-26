@@ -11,7 +11,8 @@ import { AuditTrailService } from '../identity/audit-trail.service';
 import { PrismaService } from '../prisma.service';
 import { ValidationService } from '../validation.service';
 import { WorkflowIdentityService } from './workflow-identity.service';
-import type { WorkflowScanDto } from './workflows.dto';
+import { storageDetectors, storageOf } from '../storage/storage-detectors';
+import type { WorkflowScanDto, WorkflowScanSettingsDto } from './workflows.dto';
 
 interface Detector {
   type: string;
@@ -78,8 +79,10 @@ export class WorkflowScanService {
     private readonly audit: AuditTrailService,
   ) {}
 
-  async settings(id: string): Promise<WorkflowScanDto> {
-    const { sourceId } = await this.byId(id);
+  async settings(id: string): Promise<WorkflowScanSettingsDto> {
+    const { sourceId, storagePlaceId } = await this.byId(id);
+    const storage = await storageOf(this.prisma, storagePlaceId);
+    const given = storageDetectors(storage?.config);
     const source = await this.prisma.source.findUniqueOrThrow({
       where: { id: sourceId },
       select: { config: true },
@@ -97,10 +100,25 @@ export class WorkflowScanService {
         config.sampling?.strategy === 'ALL'
           ? null
           : (config.sampling?.rows_per_page ?? DEFAULT_ROWS),
+      storage: storage && {
+        sourceId: storage.id,
+        sourceName: storage.name,
+        detectors: given.detectors
+          .map(({ type }) => String(type).toUpperCase())
+          .filter((type) => type !== 'CUSTOM'),
+        customDetectors:
+          given.custom.length +
+          given.detectors.filter(
+            ({ type }) => String(type).toUpperCase() === 'CUSTOM',
+          ).length,
+      },
     };
   }
 
-  async save(id: string, scan: WorkflowScanDto): Promise<WorkflowScanDto> {
+  async save(
+    id: string,
+    scan: WorkflowScanDto,
+  ): Promise<WorkflowScanSettingsDto> {
     const workflow = await this.owned(id);
     const before = await this.settings(id);
     // The same detectors, settings and limits as a source of uploaded files.

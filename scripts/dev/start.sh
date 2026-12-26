@@ -1,5 +1,22 @@
 #!/usr/bin/env bash
+# The dev stack on k3d.
+#
+#   scripts/dev/start.sh        Classifyre
+#   scripts/dev/start.sh --s3   also a small S3 server (SeaweedFS). Add it as an
+#                               S3 source to upload files and keep results of
+#                               workflows (development/dev-s3/values.yaml)
 set -euo pipefail
+
+profiles=dev
+for argument in "$@"; do
+  case "${argument}" in
+    --s3) profiles=dev,s3 ;;
+    *)
+      echo "Unknown option: ${argument} (known: --s3)" >&2
+      exit 1
+      ;;
+  esac
+done
 
 for required_command in curl kubectl skaffold; do
   if ! command -v "${required_command}" >/dev/null 2>&1; then
@@ -41,4 +58,4 @@ sql_port=25432
 watcher_pid=$!
 trap 'kill "${watcher_pid}" 2>/dev/null || true; pkill -P "${watcher_pid}" 2>/dev/null || true' EXIT
 
-skaffold dev --profile dev --kube-context k3d-classifyre --cleanup=false
+skaffold dev --profile "${profiles}" --kube-context k3d-classifyre --cleanup=false

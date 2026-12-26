@@ -76,6 +76,9 @@ api:
     # (request = limit) never fits next to the showcase and stays Pending.
     workflow:
       memory: 1Gi
+    # A workflow reads through a query that runs beside it.
+    query:
+      memory: 1Gi
 
 
 frontend:
@@ -124,9 +127,6 @@ worker:
     requests:
       cpu: 100m
       memory: 256Mi
-
-objectStorage:
-  enabled: false
 
 # The smoke test signs in, creates a workspace, checks access, and makes a
 # workspace public to check that visitors read it and nothing else. The web

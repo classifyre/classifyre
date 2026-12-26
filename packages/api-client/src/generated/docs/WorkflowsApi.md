@@ -760,7 +760,7 @@ No authorization required
 
 ## workflowsControllerSaveScanSettings
 
-> WorkflowScanDto workflowsControllerSaveScanSettings(id, workflowScanDto)
+> WorkflowScanSettingsDto workflowsControllerSaveScanSettings(id, workflowScanDto)
 
 Choose the detectors that read the results of your workflow
 
@@ -808,7 +808,7 @@ example().catch(console.error);
 
 ### Return type
 
-[**WorkflowScanDto**](WorkflowScanDto.md)
+[**WorkflowScanSettingsDto**](WorkflowScanSettingsDto.md)
 
 ### Authorization
 
@@ -897,7 +897,7 @@ No authorization required
 
 ## workflowsControllerScanSettings
 
-> WorkflowScanDto workflowsControllerScanSettings(id)
+> WorkflowScanSettingsDto workflowsControllerScanSettings(id)
 
 How the results of a workflow are scanned
 
@@ -940,7 +940,7 @@ example().catch(console.error);
 
 ### Return type
 
-[**WorkflowScanDto**](WorkflowScanDto.md)
+[**WorkflowScanSettingsDto**](WorkflowScanSettingsDto.md)
 
 ### Authorization
 

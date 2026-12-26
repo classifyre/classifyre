@@ -18,7 +18,13 @@ describe('a scan of the results of a workflow', () => {
     { id: 'published', status: 'SUCCESS', runnerId: 'older-scan' },
   ].map((run) => ({ ...run, workflowId: 'wf', outputs: [file(run.id)] }));
 
-  const build = (published: string | null = 'published') => {
+  const build = (
+    published: string | null = 'published',
+    locate: (key: string) => object = (key) => ({
+      kind: 'file',
+      uri: `link:${key}`,
+    }),
+  ) => {
     const matches = (where: Record<string, unknown>) =>
       runs.filter((run) =>
         Object.entries(where).every(
@@ -54,7 +60,7 @@ describe('a scan of the results of a workflow', () => {
     Object.assign(service, {
       prisma,
       workflowResults: {
-        link: (key: string) => Promise.resolve(`link:${key}`),
+        locate: (key: string) => Promise.resolve(locate(key)),
       },
     });
     return { service, prisma };
@@ -67,6 +73,31 @@ describe('a scan of the results of a workflow', () => {
     expect(await read('its-scan')).toContain('link:checked');
     expect(await read('another')).toContain('link:published');
     expect(await read(null)).toContain('link:published');
+  });
+
+  it('reads tables with the sign-in of their database, kept with the secrets', async () => {
+    const place = { database: 'd', schema: 's', table: 't' };
+    const { service } = build('published', () => ({
+      kind: 'table',
+      place,
+      sourceId: 'pg',
+      recipe: {
+        type: 'POSTGRESQL',
+        required: { host: 'db' },
+        masked: { password: 'p' },
+        detectors: [],
+      },
+    }));
+    expect(
+      await service.withWorkflowFiles('src', { type: 'WORKFLOW' }, 'its-scan'),
+    ).toMatchObject({
+      type: 'WORKFLOW',
+      required: {
+        files: [{ name: 'totals', table: place, size: 9, version: 'checked' }],
+        storage: { type: 'POSTGRESQL', required: { host: 'db' } },
+      },
+      masked: { password: 'p' },
+    });
   });
 
   it('is started by the workflow alone', async () => {

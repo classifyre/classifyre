@@ -6,7 +6,9 @@ metadata:
   name: showcase-sources
   labels: {{- include "sc.labels" "network" | nindent 4 }}
 spec:
-  podSelector: {}
+  podSelector:
+    matchExpressions:
+      - {key: app.kubernetes.io/name, operator: NotIn, values: [files]}
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -16,3 +18,22 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: {{ . }}
         {{- end }}
+---
+# The S3 server: its S3 port and nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: files
+  labels: {{- include "sc.labels" "network" | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: files}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        {{- range .Values.allowFromNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+      ports: [{port: 9000}]

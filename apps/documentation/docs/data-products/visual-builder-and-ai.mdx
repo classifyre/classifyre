@@ -1,7 +1,7 @@
 ---
 title: Visual Builder & AI Canvas
 sidebar_label: Visual Builder & AI Canvas
-description: Design Live SQL Data Products visually on the canvas using the Result table contract, Suggested tables, Find links, 20-row live Preview, and the read-only in-app AI canvas chat.
+description: Design Live query Data Products visually on the canvas using the Result table contract, Suggested tables, Find links, 20-row live Preview, and the read-only in-app AI canvas chat.
 keywords:
   - visual SQL builder
   - data product canvas
@@ -15,7 +15,7 @@ import { VisualSchemaDemo } from "@/components/visual-schema/visual-schema-demo"
 
 # Visual Builder & AI Canvas
 
-The **Data Product builder** turns Live SQL authoring into an interactive ER canvas where you declare the columns consumers expect, pull in suggested tables and governed Data Products, wire joins automatically, and verify real masked rows before publishing. When an **In-app AI** provider is enabled, the read-only **AI chat** overlay sits beside the canvas to find tables, write SQL, describe columns, and propose reversible edits you approve step by step.
+The **Data Product builder** turns authoring a live query into an interactive ER canvas where you declare the columns consumers expect, pull in suggested tables and governed Data Products, wire joins automatically, and verify real masked rows before publishing. When an **In-app AI** provider is enabled, the read-only **AI chat** overlay sits beside the canvas to find tables, write SQL, describe columns, and propose reversible edits you approve step by step.
 
 Try the interactive canvas preview below—drag cards, tick columns to update SQL, or click `INNER` on a join to cycle join types.
 
@@ -29,7 +29,7 @@ Try the interactive canvas preview below—drag cards, tick columns to update SQ
 
 ## Start from the Result table or from your data
 
-Every Live SQL canvas includes a permanent **Result** card representing the contract your Output Port promises its readers. You can work from either direction:
+Every live query canvas includes a permanent **Result** card representing the contract your Output Port promises its readers. You can work from either direction:
 
 - **Start from the result (design-first):** Type the column names you need into **Add a column, or paste a list** (press Enter for one column, or paste a comma- or newline-separated list). Unlinked rows appear as `needs a source`. When you drag a table onto the canvas, click **Link columns** (or let auto-linking match exact and near names such as `revenue` → `revenue_eur`). If more than one column fits, the row displays **Which one?** so you can pick the right source.
 - **Start from the data:** Drag tables onto the canvas first and tick the columns you want on each card. The **Result** card populates automatically and you can rename, reorder, or trim rows there.
@@ -112,7 +112,7 @@ Open the **View SQL** tab beside the canvas to inspect or edit the live DuckDB S
 </Steps>
 
 <Callout type="info">
-**Builder canvas limits:** Each Live SQL Output Port canvas supports up to **12 tables**, **8 sources**, **48 joins**, **32 filters per table**, and **200 result columns**. For broader exploratory ER diagrams (up to 40 tables), use [Visual Schema](/visual-schema/) in **Query data** and then click **Start a Data Product**.
+**Builder canvas limits:** Each live query Output Port canvas supports up to **12 tables**, **8 sources**, **48 joins**, **32 filters per table**, and **200 result columns**. For broader exploratory ER diagrams (up to 40 tables), use [Visual Schema](/visual-schema/) in **Query data** and then click **Start a Data Product**.
 </Callout>
 
 ---

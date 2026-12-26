@@ -1,0 +1,1 @@
+A scan now opens inside its source: the source's header and tabs stay in place, the path at the top leads back to its scans, and Older and Newer step through them. A scan of a workflow's results opens inside the workflow. Links to the old address still work.

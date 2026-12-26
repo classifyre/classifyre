@@ -1978,7 +1978,7 @@
       "operations": [
         "Browse and search Certified Data Products in the storefront (Search-Before-Create)",
         "Inspect Output Port schemas, strict-floor mask badges, Input Ports and health rollup",
-        "Preview and publish live SQL or governed table Output Ports under products.<slug>.<port>",
+        "Preview and publish live query or governed table Output Ports under products.<slug>.<port>",
         "Export Bitol ODPS v1.1.0 YAML manifests linked to Output Port ODCS contracts",
         "Decide, as a table owner or steward, whether a Data Product may use your table"
       ],
@@ -2208,9 +2208,10 @@
               "name": "buildKind",
               "type": "enum",
               "required": false,
-              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
+              "description": "\"live_sql\" (default): Classifyre runs SQL on every read. \"workflow\": each port shares a table that a workflow in Classifyre builds. \"external\": each port shares named columns of one scanned table a pipeline outside Classifyre (dbt, Databricks, Spark…) builds. Cannot change later.",
               "enumValues": [
                 "live_sql",
+                "workflow",
                 "external"
               ]
             },
@@ -2251,6 +2252,29 @@
               "type": "string",
               "required": false,
               "format": "uuid"
+            },
+            {
+              "name": "workflow",
+              "type": "object",
+              "required": false,
+              "description": "For a Data Product built by a workflow (buildKind \"workflow\") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it. A product may take tables of several workflows, one port each; a workflow that builds another product already is refused."
+            },
+            {
+              "name": "workflow.workflowId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "workflow.output",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "workflow.publishOnFirstRun",
+              "type": "boolean",
+              "required": false,
+              "description": "Before its first run: publish the port when that run succeeds, with the rights the person has then."
             }
           ]
         },
@@ -2373,6 +2397,29 @@
               "type": "string",
               "required": false,
               "format": "uuid"
+            },
+            {
+              "name": "workflow",
+              "type": "object",
+              "required": false,
+              "description": "For a Data Product built by a workflow (buildKind \"workflow\") instead of SQL: the workflow and the output this port shares. It gets every column that may be shared. Before the first run the port waits for it. A product may take tables of several workflows, one port each; a workflow that builds another product already is refused."
+            },
+            {
+              "name": "workflow.workflowId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            },
+            {
+              "name": "workflow.output",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "workflow.publishOnFirstRun",
+              "type": "boolean",
+              "required": false,
+              "description": "Before its first run: publish the port when that run succeeds, with the rights the person has then."
             }
           ]
         },

@@ -1,4 +1,5 @@
 import type {
+  StoragePlaceDto,
   UpdateWorkflowDto,
   WorkflowDetailDto,
   WorkflowDraftDto,
@@ -15,6 +16,8 @@ import {
   type KeyValueEntry,
 } from "@/lib/key-value";
 import { describeCronLocal } from "@/lib/date";
+import { stableJson } from "@workspace/schemas/workflow-versions";
+import { designOf, withDesign } from "@/lib/workflow-design";
 import type { NotebookCell } from "@/lib/notebook-cells";
 import type { NotebookPackage } from "@/lib/notebook-packages";
 
@@ -30,11 +33,16 @@ export interface WorkflowDraft {
   secrets: KeyValueEntry[];
   /** The Spark source it runs on; null: in Classifyre. */
   engineSourceId: string | null;
+  /** The bucket results are kept in; null: this server, or not chosen yet. */
+  storage: StoragePlaceDto | null;
   schedule: ScheduleValue;
 }
 
 /** Mirrors TABLE_NAME in apps/api/src/workflows/workflow-rules.ts. */
 export const TABLE_NAME = /^[a-z][a-z0-9_]{0,62}$/;
+
+/** Mirrors MAX_OUTPUTS in the same file. */
+export const MAX_OUTPUTS = 10;
 
 export type TableNameProblem = "empty" | "invalid" | "duplicate";
 
@@ -90,11 +98,10 @@ export function draftOf(workflow: WorkflowDetailDto): WorkflowDraft {
     inputs: workflow.inputs,
     outputs: workflow.outputs,
     packages: workflow.packages.map(parsePackage),
-    variables: recordToEntries(
-      workflow.variables as Record<string, string>,
-    ),
+    variables: recordToEntries(workflow.variables as Record<string, string>),
     secrets: secretKeysToEntries(workflow.secretNames),
     engineSourceId: workflow.engineSourceId ?? null,
+    storage: workflow.storage ?? null,
     schedule: {
       enabled: workflow.scheduleEnabled,
       preset: workflow.scheduleEnabled ? "custom" : "none",
@@ -109,9 +116,11 @@ export function runnableDraft(draft: WorkflowDraft): WorkflowDraftDto {
   return {
     cells: draft.cells,
     inputs: draft.inputs,
-    outputs: draft.outputs.map(({ name, description }) => ({
-      name,
-      ...(description?.trim() ? { description: description.trim() } : {}),
+    outputs: draft.outputs.map((output) => ({
+      ...withDesign({ name: output.name }, designOf(output)),
+      ...(output.description?.trim()
+        ? { description: output.description.trim() }
+        : {}),
     })),
     packages: draft.packages
       .filter((entry) => entry.name.trim())
@@ -144,6 +153,7 @@ export function updateOf(
     name: draft.name.trim(),
     description: draft.description.trim() || null,
     ...runnableDraft(draft),
+    storagePlaceId: draft.storage?.id ?? null,
     secrets: secretEntriesToPatch(draft.secrets, saved.secretNames),
     ...(sameSchedule
       ? {}
@@ -163,8 +173,8 @@ export function isChanged(
 ): boolean {
   // The draft of what is stored, sent back, is what "unchanged" looks like.
   return (
-    JSON.stringify(updateOf(draft, saved)) !==
-    JSON.stringify(updateOf(draftOf(saved), saved))
+    stableJson(updateOf(draft, saved)) !==
+    stableJson(updateOf(draftOf(saved), saved))
   );
 }
 
@@ -191,4 +201,20 @@ export function scheduleText(cron: string, timezone?: string | null): string {
   return !timezone || timezone === "UTC"
     ? describeCronLocal(cron)
     : `${cron} (${timezone})`;
+}
+
+/** The columns a run or test wrote, by output. */
+export function writtenBy(
+  run: WorkflowRunDetailDto | null,
+): Map<string, { name: string; type: string }[]> {
+  const { result } = (run?.result ?? {}) as { result?: { outputs?: unknown } };
+  return new Map(
+    (Array.isArray(result?.outputs) ? result.outputs : []).flatMap((entry) => {
+      const { name, columns } = entry as {
+        name?: string;
+        columns?: { name: string; type: string }[];
+      };
+      return name && Array.isArray(columns) ? [[name, columns] as const] : [];
+    }),
+  );
 }

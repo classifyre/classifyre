@@ -3,7 +3,10 @@ import { PrismaClientManager } from './prisma-client-manager';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
 import { NamespacePurgeService } from '../registry/namespace-purge.service';
 import { WorkspaceFilesService } from '../registry/workspace-files.service';
+import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
+import { PrismaService } from '../prisma.service';
 import { SourceFileStorageService } from '../source-file-storage.service';
+import { StorageService } from '../storage/storage.service';
 
 /**
  * Makes the shared {@link PrismaClientManager} available in every module.
@@ -19,6 +22,9 @@ import { SourceFileStorageService } from '../source-file-storage.service';
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,
+    PrismaService,
+    MaskedConfigCryptoService,
+    StorageService,
     SourceFileStorageService,
   ],
   exports: [
@@ -26,6 +32,7 @@ import { SourceFileStorageService } from '../source-file-storage.service';
     PrismaClientManager,
     NamespaceRegistryService,
     NamespacePurgeService,
+    StorageService,
     SourceFileStorageService,
   ],
 })

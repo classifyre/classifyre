@@ -399,6 +399,42 @@ test("the checks for certifying are on the overview, and say why the badge is cl
   );
 });
 
+test("a draft whose workflow has made its table can be published right there", async ({
+  mount,
+  page,
+}) => {
+  const [port] = VERSIONED.outputPorts;
+  await mockApi(page, [], {
+    ...VERSIONED,
+    lifecycleStatus: "draft",
+    currentVersion: "0.0.0",
+    versions: [],
+    outputPorts: [
+      {
+        ...port,
+        isPublished: false,
+        workflow: {
+          id: "w-1",
+          name: "Nightly",
+          output: "orders",
+          engineName: null,
+          hasResult: true,
+          lastRunStatus: "SUCCESS",
+          lastRunAt: "2026-12-26T08:00:00Z",
+          publishOnFirstRun: false,
+          heldBecause: null,
+        },
+      },
+    ],
+  });
+  await mount(<DataProductDetailHarness />);
+  await expect(page.getByTestId("dp-unpublished")).toContainText(
+    "The table of main is ready. Readers get it once you publish it.",
+  );
+  await page.getByTestId("dp-unpublished-publish").click();
+  await expect(page.getByTestId("dp-publish-version-dialog")).toBeVisible();
+});
+
 test("versions are one table: the draft, the main one, and what was in each", async ({
   mount,
   page,

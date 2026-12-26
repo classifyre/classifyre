@@ -45,6 +45,7 @@ import {
 } from "@/components/embedded-assistant/embedded-assistant";
 import type { EmbeddedSurface } from "@/components/embedded-assistant/surface";
 import { useEmbeddedAssistant } from "@/components/embedded-assistant/use-embedded-assistant";
+import { canvasQuestion } from "@/lib/assistant-canvas";
 import { InputConsentMark } from "../input-consent";
 import { SuggestedTab } from "./suggested-tab";
 import type { PortDesign } from "./use-port-design";
@@ -100,7 +101,12 @@ export function PortDesigner({
   const askChat = chat.ask;
   // Ask the chat for what the result table still needs, where it can be seen.
   const fillWithAi = React.useCallback(() => {
-    const waiting = resultRows(store.getState().spec, catalog, described, writtenInSql)
+    const waiting = resultRows(
+      store.getState().spec,
+      catalog,
+      described,
+      writtenInSql,
+    )
       .filter((row) => row.source.kind === "none")
       .map((row) => {
         const about = [
@@ -124,23 +130,13 @@ export function PortDesigner({
   // The inspector asks the same chat, about the same canvas.
   const askFromCanvas = React.useCallback(
     (ask: VisualSchemaAiAsk) => {
-      if (ask.kind === "describe-columns") {
-        askChat(
-          ask.columns.length === 1
-            ? t("embeddedAssistant.dataProduct.prompt.describeColumn", {
-                column: ask.columns[0] ?? "",
-              })
-            : t("embeddedAssistant.dataProduct.prompt.describeColumns", {
-                columns: ask.columns.join(", "),
-              }),
-        );
-      } else {
-        askChat(
-          t("embeddedAssistant.dataProduct.prompt.aboutTable", {
-            table: ask.sqlName,
-          }),
-        );
-      }
+      askChat(
+        canvasQuestion(
+          ask,
+          t,
+          "embeddedAssistant.dataProduct.prompt.aboutTable",
+        ),
+      );
     },
     [askChat, t],
   );

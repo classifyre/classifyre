@@ -11,6 +11,7 @@ Name | Type
 `sql` | string
 `sqlEdited` | boolean
 `external` | [ExternalPortSpecDto](ExternalPortSpecDto.md)
+`workflow` | [WorkflowPortSpecDto](WorkflowPortSpecDto.md)
 
 ## Example
 
@@ -24,6 +25,7 @@ const example = {
   "sql": null,
   "sqlEdited": null,
   "external": null,
+  "workflow": null,
 } satisfies SaveOutputPortDraftDto
 
 console.log(example)

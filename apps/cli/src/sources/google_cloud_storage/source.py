@@ -99,7 +99,7 @@ class GoogleCloudStorageSource(ObjectStorageSourceBase):
         )
         for blob in blobs:
             key = str(getattr(blob, "name", "") or "")
-            if not key or key.endswith("/"):
+            if not key or key.endswith("/") or self._is_platform_file(key):
                 continue
 
             size = int(getattr(blob, "size", 0) or 0)

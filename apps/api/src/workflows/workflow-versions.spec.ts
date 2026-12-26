@@ -16,6 +16,7 @@ const base: WorkflowSnapshot = {
   packages: ['humanize==4.9'],
   variables: { REGION: 'EU' },
   engineSourceId: null,
+  storagePlaceId: null,
   secretNames: ['TOKEN'],
   schedule: null,
 };
@@ -33,6 +34,7 @@ describe('changesBetween', () => {
     const old = { ...base, engineSourceId: undefined } as never;
     expect(changesBetween(old, base)).toEqual([]);
     expect(change({ engineSourceId: 's-1' })).toBe('engine changed');
+    expect(change({ storagePlaceId: 'p-1' })).toBe('storage changed');
   });
 
   it('names each part that changed', () => {

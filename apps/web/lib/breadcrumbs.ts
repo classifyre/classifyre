@@ -38,6 +38,7 @@ function isSilent(segments: string[], index: number): boolean {
 function crumbPath(segments: string[], index: number): string {
   const path = `/${segments.slice(0, index + 1).join("/")}`;
   if (path === "/scans") return "/sources?tab=scans";
+  if (index === 2 && segments[2] === "scans") return `/${segments[0]}/${segments[1]}?tab=scans`;
   if (path === "/cases/inquiries") return "/cases?tab=inquiries";
   if (path === "/settings/agents") return "/settings?tab=agents";
   if (path === "/settings/ai") return "/settings?tab=ai";

@@ -105,13 +105,13 @@ Before building a dashboard or report on a Data Product, check its badges on the
 
 ## Chain one Data Product on top of another
 
-Live SQL Data Products can select any published Output Port of another Data Product—including an **External Data Product** (`Built elsewhere`)—as an Input Port:
+Live query Data Products can select any published Output Port of another Data Product—including an **External Data Product** (`Built elsewhere`)—as an Input Port:
 
 - **Automatic protections:** Classifyre refuses circular dependencies (`cyclic_data_product_dependency`), requires owner consent from the upstream product's Owner/Stewards, inherits strict-floor masks and restricted-column blocks, rolls up upstream health (`via <upstream product>`), propagates fail-closed **Block** immediately, and logs reads on every table in the chain.
 - **Lineage view on the canvas:** Toggle **Data Product lineage** in the builder to see dashed cards tracing upstream Data Products back to the original tables.
 
 <Callout type="warning">
-**Chain-depth limits:** Because every Live SQL read evaluates the full chain, Classifyre **warns at depth 3** and **refuses chains longer than 5** Data Products (counting both upstream products and downstream products built on the one you edit). For deeper transformations, read tables further up directly or materialize an intermediate table and share it as an [External Data Product](/data-products/external-data-products/).
+**Chain-depth limits:** Because every read of a live query evaluates the full chain, Classifyre **warns at depth 3** and **refuses chains longer than 5** Data Products (counting both upstream products and downstream products built on the one you edit). For deeper transformations, read tables further up directly or materialize an intermediate table and share it as an [External Data Product](/data-products/external-data-products/).
 </Callout>
 
 ---

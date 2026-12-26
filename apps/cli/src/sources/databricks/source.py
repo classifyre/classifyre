@@ -42,6 +42,7 @@ from ...models.generated_single_asset_scan_results import (
     SingleAssetScanResults,
 )
 from ...utils.file_parser import render_bytes_cell
+from ...utils.postgres_relatives import is_internal_schema
 from ...utils.urn import Urn, UrnError
 from ..dependencies import require_module
 from ..tabular_base import BaseTabularSource
@@ -516,6 +517,9 @@ class DatabricksSource(BaseTabularSource):
     def _schema_allowed(self, catalog: str, schema: str) -> bool:
         scoped_schema = f"{catalog}.{schema}".lower()
         denylist = self._schema_denylist()
+        if is_internal_schema(schema):
+            # Results of workflows are assets of the workflow, not of this source.
+            return False
         if schema.lower() in denylist or scoped_schema in denylist:
             return False
         allowlist = self._schema_allowlist()

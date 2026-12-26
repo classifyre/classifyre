@@ -73,6 +73,7 @@ import {
 import { SearchSourcesResponseDto } from '../dto/search-sources-response.dto';
 import { ReadsOnly } from '../reads-only.decorator';
 import { ReadOnlyEndpoint } from '../db/read-only-endpoint.decorator';
+import { StorageAccessService } from '../storage/storage-access.service';
 import { SourceFilesService } from '../source-files.service';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { SourceConfigInterceptor } from '../identity/source-config-access';
@@ -92,6 +93,7 @@ export class SourcesController {
     private readonly schedulerService: SchedulerService,
     private readonly sourceFilesService: SourceFilesService,
     private readonly notificationsService: NotificationsService,
+    private readonly storage: StorageAccessService,
   ) {}
 
   private readonly logger = new Logger(SourcesController.name);
@@ -605,6 +607,13 @@ export class SourcesController {
       normalizedConfigRecord,
     );
 
+    if (createSourceDto.storagePlaceId) {
+      await this.storage.assertUsable(
+        createSourceDto.storagePlaceId,
+        'uploads',
+      );
+    }
+
     return createScheduledSource(
       {
         createSource: () =>
@@ -767,6 +776,11 @@ export class SourcesController {
       throw new NotFoundException(`Source with ID ${id} not found`);
     }
 
+    const { storagePlaceId } = updateSourceDto;
+    if (storagePlaceId && storagePlaceId !== source.storagePlaceId) {
+      await this.storage.assertUsable(storagePlaceId, 'uploads');
+    }
+
     // Validate config if provided
     let normalizedConfig = updateSourceDto.config;
     let normalizedConfigRecord: Record<string, unknown> | undefined;
@@ -819,6 +833,13 @@ export class SourcesController {
           name: source.name,
           type: source.type,
           config: source.config as Prisma.InputJsonValue,
+          ...(storagePlaceId === undefined
+            ? {}
+            : {
+                storagePlace: source.storagePlaceId
+                  ? { connect: { id: source.storagePlaceId } }
+                  : { disconnect: true },
+              }),
         },
       });
       throw error;

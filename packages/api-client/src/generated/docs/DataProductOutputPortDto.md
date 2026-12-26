@@ -12,6 +12,7 @@ Name | Type
 `displayName` | string
 `description` | string
 `portType` | string
+`workflow` | [PortWorkflowDto](PortWorkflowDto.md)
 `external` | [ExternalPortViewDto](ExternalPortViewDto.md)
 `backingAssetId` | string
 `isPublished` | boolean
@@ -49,6 +50,7 @@ const example = {
   "displayName": null,
   "description": null,
   "portType": null,
+  "workflow": null,
   "external": null,
   "backingAssetId": null,
   "isPublished": null,

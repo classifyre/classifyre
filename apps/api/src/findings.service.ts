@@ -84,7 +84,7 @@ import {
 import { FindingBulkOperationService } from './findings-bulk/finding-bulk-operation.service';
 // A value import: an @Optional() injection resolves from emitted metadata.
 import { CaseCleanupService } from './cases/case-cleanup.service';
-import { withSourcesShown } from './workflows/engine-results';
+import { withSourcesShown } from './workflows/stored-results';
 
 /**
  * Findings a filter-mode bulk update processes per page.

@@ -45,6 +45,8 @@ import { WorkflowChatService } from './workflows/workflow-chat.service';
 import { WorkflowIdentityService } from './workflows/workflow-identity.service';
 import { WorkflowResultsModule } from './workflows/workflow-result.store';
 import { WorkflowPublisher } from './workflows/workflow-publisher.service';
+import { StorageAccessService } from './storage/storage-access.service';
+import { StorageController } from './storage/storage.controller';
 import { WorkflowEnginesService } from './workflows/workflow-engines.service';
 import { WorkflowScanService } from './workflows/workflow-scan.service';
 import { WorkflowRunsService } from './workflows/workflow-runs.service';
@@ -201,6 +203,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     AssistantChatsController,
     AgentsController,
     WorkflowsController,
+    StorageController,
     WorkflowRunCallbackController,
     CasesController,
     CaseBoardController,
@@ -262,6 +265,7 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     WorkflowIdentityService,
     WorkflowPublisher,
     WorkflowEnginesService,
+    StorageAccessService,
     WorkflowScanService,
     WorkflowRunsService,
     WorkflowsService,

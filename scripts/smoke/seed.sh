@@ -9,7 +9,8 @@
 #     `admins` group) and `smoke-viewer` (member of a new `smoke-viewers`
 #     group), with new random passwords;
 #   - the Playwright env file with their credentials (and, on the dev stack,
-#     where its sales database and its Spark are, for the steps that need them).
+#     where its sales database, its Spark and its S3 server are, for the steps
+#     that need them).
 # Idempotent: existing smoke users are replaced.
 #
 #   NS=classifyre-dev RELEASE=classifyre BASE_URL=http://localhost:3000 scripts/smoke/seed.sh
@@ -124,6 +125,17 @@ SMOKE_SPARK_ADDRESS=spark-connect.$NS.svc:443
 SMOKE_SPARK_VERSION=$(kubectl -n "$NS" get deploy spark-connect -o jsonpath='{.spec.template.spec.containers[?(@.name=="spark")].image}' | sed -E 's/.*:([0-9.]+).*/\1/')
 SMOKE_SPARK_TOKEN=$(spark token | base64 -d)
 SMOKE_SPARK_CA_BASE64=$(spark 'ca\.crt')
+ENV
+fi
+# A small S3 server (development/dev-s3), when it is there: the smoke test then
+# adds it as an S3 source and keeps the results of its workflows in it.
+if [ "$TARGET" = k8s ] && kubectl -n "$NS" get service dev-s3 >/dev/null 2>&1; then
+  s3_key() { kubectl -n "$NS" get configmap dev-s3-config -o jsonpath='{.data.s3\.json}' | jq -r ".identities[0].credentials[0].$1"; }
+  cat >> "$OUT" <<ENV
+SMOKE_S3_ENDPOINT=http://dev-s3.$NS.svc:9000
+SMOKE_S3_BUCKET=classifyre
+SMOKE_S3_KEY=$(s3_key accessKey)
+SMOKE_S3_SECRET=$(s3_key secretKey)
 ENV
 fi
 echo "Seeded the $TARGET install; Playwright settings in $OUT"

@@ -17,14 +17,6 @@ profiles:
       tolerateFailuresUntilDeadline: true
       helm:
         releases:
-          # Lightweight in-cluster S3 server (SeaweedFS) so dev objectStorage
-          # works independently of the optional lakehouse lab.
-          - name: dev-s3
-            chartPath: development/dev-s3
-            namespace: classifyre-dev
-            createNamespace: true
-            skipBuildDependencies: true
-            wait: false
           - name: classifyre
             chartPath: helm/classifyre
             namespace: classifyre-dev
@@ -86,6 +78,19 @@ profiles:
   #
   # Do not run directly: scripts/dev/start-vps-db.sh opens the database tunnel
   # and exports the values the templates below read.
+  # On top of `dev` (scripts/dev/start.sh --s3): a small S3 server, to add as an
+  # S3 source that keeps uploaded files and results of workflows.
+  - name: s3
+    patches:
+      - op: add
+        path: /deploy/helm/releases/-
+        value:
+          name: dev-s3
+          chartPath: development/dev-s3
+          namespace: classifyre-dev
+          skipBuildDependencies: true
+          wait: false
+
   - name: dev-vps-db
     deploy:
       statusCheckDeadlineSeconds: 1800

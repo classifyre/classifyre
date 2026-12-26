@@ -215,6 +215,7 @@ default EMBEDDING_INTRA_OP_THREADS    "$(( CPUS > 2 ? 2 : 1 ))"
 default PRISMA_MAX_RESIDENT           "4"
 default PRISMA_POOL_MAX               "8"
 default PRISMA_INTERACTIVE_POOL_MAX   "4"
+default JOB_QUEUE_POOL_MAX            "5"
 
 # ── /dev/shm ──────────────────────────────────────────────────────────────────
 # Postgres puts parallel query workers' exchange buffers here. Docker's 64 MB
@@ -444,7 +445,7 @@ done
 # and cleanly enter local_dir_unwritable degraded mode (or use S3 if set).
 if [ -n "${UPLOADED_FILES_DIR:-}" ]; then
   if ! mkdir -p "${UPLOADED_FILES_DIR}" 2>/dev/null; then
-    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will disable file uploads if unwritable."
+    log "warning: could not create UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; uploads need an S3 source until it can be written to."
   elif [ "$(stat -c '%u' "${UPLOADED_FILES_DIR}" 2>/dev/null || echo '')" != "10001" ]; then
     if ! chown -R 10001:10001 "${UPLOADED_FILES_DIR}" 2>/dev/null; then
       log "warning: could not chown UPLOADED_FILES_DIR=${UPLOADED_FILES_DIR}; API will probe writability on boot."

@@ -2,7 +2,12 @@ import { readdirSync, readFileSync } from 'fs';
 import * as path from 'path';
 import { WorkspaceFilesService } from './workspace-files.service';
 
-const workspace = { id: 'ns-1', schemaName: 'ns_acme', sourceIds: ['s1'] };
+const workspace = {
+  id: 'ns-1',
+  schemaName: 'ns_acme',
+  sourceIds: ['s1'],
+  places: [],
+};
 
 describe('the files of a workspace that goes', () => {
   it('are deleted everywhere, also when one place fails, which is said', async () => {
@@ -24,8 +29,11 @@ describe('the files of a workspace that goes', () => {
         file,
         code: readFileSync(path.join(root, file), 'utf8'),
       }))
-      .filter(({ code }) =>
-        /= createS3ClientFromEnv\(\)|=\s+createS3ClientFromEnv\(\)/.test(code),
+      .filter(
+        ({ code }) =>
+          /=\s+createS3ClientFromEnv\(\)|storage: StorageService,/.test(code) &&
+          // Decides who may use it; keeps nothing itself.
+          !code.includes('class StorageAccessService'),
       );
     expect(opens.map(({ file }) => file).sort()).toEqual([
       'cli-runner/runner-log-storage.service.ts',
