@@ -255,8 +255,9 @@ export class WorkflowPublisher {
       finishedAt: { not: null },
       createdAt: { lte: last.createdAt },
     };
+    // Only once its files are gone: the row says where they are.
     await this.prisma.workflowRun.deleteMany({
-      where: { ...older, publishedAt: null },
+      where: { ...older, publishedAt: null, copiesDeletedAt: { not: null } },
     });
     // What was published stays on record, without what its cells printed.
     await this.prisma.workflowRun.updateMany({

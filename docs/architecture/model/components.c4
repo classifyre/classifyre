@@ -87,7 +87,11 @@ model {
     workflows -> resultStorage 'Stores, moves and deletes result tables'
     edge -> resultStorage 'Stores uploaded files'
     resultStorage -> runs 'Tests a place with a job'
+    runs -> resultStorage 'Adds the detectors of the source to the check of a result'
+    resultStorage -> dataQuery 'Asks who may query a source'
     resultStorage -> tenancy 'Reads source settings'
+    tenancy -> resultStorage 'Deletes what a deleted workspace kept'
+    governance -> workflows 'Finds the workflow behind a table a Data Product shares'
     // These three are the coupling of G-19: they go when result tables have a component of their own.
     dataQuery -> workflows 'Finds result files'
     runs -> workflows 'Finds the files to scan'

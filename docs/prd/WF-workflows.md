@@ -63,7 +63,7 @@ An empty notebook is the hardest part, so a workflow starts with the canvas Data
 5. **Checked before readable:** staged, scanned, then published. The scan looks for personal data and secrets in 200 rows from a random place in each result: detectors read a row at a time, so all of a large result would take days. If the run or the scan fails, readers keep the previous version.
 6. **Private at first:** the owner, stewards, and people given access to that table. A workspace-wide reader role does not open a result, since its rows are what the _owner_ may see. The owner and stewards read it even without that role; for every other table stewardship still gives no access to rows (GOV R3). Wider sharing goes through a Data Product.
 7. **Stricter rules reach old results:** a new mask, restriction or row filter on an input closes the result until the next run.
-8. **No silent cuts:** a read over the workspace's limit for workflows (as many rows as an export until an admin sets another number) or over 5 GB fails the run and says to filter.
+8. **No silent cuts:** a read over the workspace's limit for workflows (as many rows as an export until an admin sets another number) or over 5 GB (256 MB while results are kept in a database, §5e) fails the run and says to filter.
 
 ## 5. Design
 
@@ -95,7 +95,7 @@ The code asks for a read, then waits for it: `POST reads`, `GET reads/:id` (held
 
 ## 5a. Large tables
 
-Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.workflow.maxTableBytes` can lower it). Rows never pass through the API's memory or the database: jobs and object storage exchange files directly.
+Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.workflow.maxTableBytes` can lower it). Reads of a workflow that keeps its results in a database have a lower limit (§5e). Rows never pass through the API's memory or the database: jobs and object storage exchange files directly.
 
 **Reading.** The query job writes the masked rows to a Parquet file and asks `POST query-runs/:id/upload` where to put it, with its run token. The answer is a link signed for that one object and that exact size, good for 10 minutes. It then posts only what the file is. The API checks that the file is there, settles the read and audits it like any other. The workflow job gets a link to download it. A sum over whole numbers is cast before it is written, since Parquet would round it.
 
@@ -103,7 +103,7 @@ Up to 5 GB per table as a Parquet file (what one S3 upload holds; `api.cliJobs.w
 
 **Their own jobs.** Reads of a run or a cell skip the shared query worker, so they never take a slot from people using Query data. They count against the workspace's limit of extra jobs; when all are taken, the job asks again for up to 15 minutes. A read may take 20 minutes (`readTimeoutSeconds`).
 
-**Clean-up.** The masked copies (`reads/`) and `incoming/` are deleted when the run ends, and once more when no upload link can work any more. The second time is repeated by the tick until it has worked, however long the worker was down (`copiesDeletedAt`). A table that is handed in again, because a call was repeated, replaces the file before it. After a new version is published, the files of older ones are deleted, each run once (`filesDeletedAt`), and with them what its cells printed. With a workspace or a tenant go all its files: uploads, results and scan logs (`WorkspaceFilesService`).
+**Clean-up.** The masked copies (`reads/`) and `incoming/` are deleted when the run ends, and once more when no upload link can work any more. The second time is repeated by the tick until it has worked, however long the worker was down (`copiesDeletedAt`). A table that is handed in again, because a call was repeated, replaces the file before it. After a new version is published, the files of older ones are deleted, each run once (`filesDeletedAt`), and with them what its cells printed. What a failed run had staged is deleted with its copies, and its row stays until that has worked, so nothing is left without a trace. With a workspace or a tenant go all its files: uploads, results and scan logs (`WorkspaceFilesService`).
 
 **Disk.** A job writes to its own disk. In a cluster it asks for 6 GB and may fill 40 GB, a query job 1 and 20 (`api.cliJobs.workflow` and `query`, `ephemeralStorageLimit`), so that one job cannot fill a node. A result is refused while it is written, not when it is complete. Folders of a job that was killed are swept by the next one.
 
@@ -129,9 +129,13 @@ Uploaded files go to S3 only: they are not tables.
 
 **One schema is ours.** Scans leave `classifyre_results` out, or a result would be an asset twice, and queries refuse it for tables of the source itself: only a result's own entry in the catalogue opens it (`storedIn`), with the masks and rules of that result.
 
+**Reading an input** for such a workflow has no bucket to go through, so the rows come as Arrow through the API, as in a test. One read (`ctx.read`, `ctx.sql` or `ctx.open`) is limited to 256 MB there (`MAX_EXPORT_BYTES`), before the 5 GB of §5a. Over it the run fails, and the message says to filter or to keep the results in S3.
+
+**A source in use stays where it is.** While something is kept in it, a source can get new keys or another scope, but not another type or server, nor lose what writing needs (`storageChangeProblem`): its tables would be out of reach, and never cleaned up.
+
 **Reading** goes through the connector of the source, like any of its tables: Classifyre applies masks and row filters. So SQL on such results follows the limits of that connector.
 
-**Who may write there:** as for S3 (§5a), a manager of sources, or somebody who may query the source once a manager opened it for workflows. Checked on every run.
+**Who may write there:** as for S3 (§5a), a manager of sources, or somebody who may query the source once a manager opened it for workflows. Checked on every run that writes there, also when only the masked copies of its reads go there.
 
 **What outsiders see.** Whoever may read the schema in the database itself reads rows without masks of theirs, only with those the owner had. The form says so.
 

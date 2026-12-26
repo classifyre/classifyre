@@ -235,6 +235,8 @@ describe('WorkflowPublisher', () => {
         kind: 'RUN',
         createdAt: { lte: long },
         publishedAt: null,
+        // Until then the run is what says where its files are.
+        copiesDeletedAt: { not: null },
       }),
     });
     expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({

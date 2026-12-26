@@ -186,7 +186,7 @@ daily = duckdb.sql("""
 ctx.write("events_per_day", daily)
 ```
 
-How many rows a workflow may read from one table is set by an admin under **Settings**, in **SQL over tables**: **Rows a workflow may read**. Until then it is the limit for exports. One table can have up to 5 GB, counted as a compressed file.
+How many rows a workflow may read from one table is set by an admin under **Settings**, in **SQL over tables**: **Rows a workflow may read**. Until then it is the limit for exports. One table can have up to 5 GB, counted as a compressed file. If the workflow keeps its results in PostgreSQL or Databricks, one read is limited to **256 MB**: [why](#where-results-are-kept).
 
 ---
 
@@ -200,7 +200,7 @@ A workflow writes its tables into a source you already have. Three types can tak
 | [PostgreSQL](../sources/postgresql.mdx) | a **database** | tables in the schema `classifyre_results` |
 | [Databricks](../sources/databricks.mdx) | a **catalog** | managed tables in the schema `classifyre_results` |
 
-Click **Test and use** and Classifyre writes, reads and deletes a small file or table there. Your code is the same for all three: `ctx.write` hands the table over, and never sees the sign-in of the source. The [rights the source needs](../deployment/storage.mdx#rights-the-sign-in-needs) are more than those for scanning.
+Click **Test and use** and Classifyre writes, reads and deletes a small file or table there. Your code is the same for all three: `ctx.write` hands the table over, and never sees the sign-in of the source. What differs is how much it can read at once: with S3 up to 5 GB per table, with PostgreSQL and Databricks up to **256 MB per read**, because large inputs reach your code through the bucket. Filter or aggregate with `ctx.sql`, which runs over the whole table, or choose S3 for workflows with large inputs. The [rights the source needs](../deployment/storage.mdx#rights-the-sign-in-needs) are more than those for scanning.
 
 Results are read through Classifyre as before, with masks, rules and the read log. You can change the place later in **Settings**; the next run writes to the new one.
 
@@ -285,7 +285,7 @@ Only so many workflows run at once; an admin decides how many ([all-in-one image
 
 ## Limits
 
-- A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. Nothing is cut off silently.
+- A read over the workspace's limit for workflows (1 million rows by default) or over 5 GB fails and tells you to filter. With results in PostgreSQL or Databricks the size is 256 MB per read. Nothing is cut off silently.
 - `ctx.spark_read` takes up to 1 GB per input. Amazon EMR Serverless is not supported, and Databricks is untested.
 - Results are copies. A row deleted in the original leaves the result with the next run.
 - Results are kept in an S3, PostgreSQL or Databricks source ([where results are kept](#where-results-are-kept)); the all-in-one image can keep them itself. Until you choose, cells and tests work, and so do runs without outputs.

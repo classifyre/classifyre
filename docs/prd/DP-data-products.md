@@ -65,12 +65,14 @@ Core workspace tables (`apps/api/prisma/schema.prisma`):
 `build_kind` is `live_sql`, `workflow` or `external`, the same for all ports of a product and fixed once it exists.
 
 - **The link.** A port of a `workflow` product stores `workflow_id` and `workflow_output`. There is no foreign key: a workflow with linked ports cannot be deleted, and the services say which products hold it.
+- **The table decides, not the request.** The API looks up which workflow made a table (`WorkflowPortsService.behind`). An `external` port on a result of a workflow is linked to it like any other and follows the same rules; ports from before this are linked by a migration.
 - **Before the first run** the port has no table and says that it waits.
-- **One product per workflow.** A product may take tables of several workflows; a workflow builds one product, so it is clear whose approvals and rules hold for its next run. A second product is refused with 409 (`apps/api/src/workflows/workflow-products.ts`) until the first is retired. Lists show a taken workflow with the product that has it; the name only to people who may see it.
+- **One product per workflow.** A product may take tables of several workflows; a workflow builds one product, so it is clear whose approvals and rules hold for its next run. A second product is refused with 409 (`apps/api/src/data-products/workflow-ports.service.ts`) until the first is retired. The row of the workflow is locked while the link is written, so two requests at once cannot both win, and a retired product that comes back is checked again. Where an installation has two from before, the older one holds the workflow and both keep working. Lists show a taken workflow with the product that has it; the name only to people who may see it.
 - **Several ports at once.** With `publish: false` a port is added without going live. The form adds all chosen tables this way, then publishes those that are built in one version; the rest wait for their first run.
 - **After a run is published**, `WorkflowPublisher` calls `DataProductsService.fillWaitingPorts`. It gives the port its table and every column that is not restricted. From then on it is an `external_table` port like any other: contract, drift check, lineage, masks and approvals are the same code. An hourly job repeats this, so a missed call heals.
 - **Publish when the first run succeeds** stores who asked in `publish_as`. The port is published with the rights that person has at that moment, tried once. A failure is kept in `publish_held`, shown on the port and sent to the owner and to that person.
-- **Which workflow** builds a table is shown only to people who may see workflows.
+- **A published port keeps its table.** Its columns can change, the table cannot: that is another port.
+- **Which workflow** builds a table, its name and its id, is shown only to people who may see workflows. Notifications do not name it.
 - **Results of workflows are not offered under "Built elsewhere"**, so each has one way to be shared.
 
 ## 4. Deterministic Health & Certification Gate (§5)

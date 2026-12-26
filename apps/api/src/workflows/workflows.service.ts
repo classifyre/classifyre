@@ -224,8 +224,9 @@ export class WorkflowsService {
   /** The Data Products in use whose ports share or read what it builds. */
   private async products(
     workflow: Pick<Workflow, 'id' | 'sourceId'>,
+    db: Pick<PrismaService, 'dataProductOutputPort'> = this.prisma,
   ): Promise<WorkflowDataProductDto[]> {
-    const ports = await this.prisma.dataProductOutputPort.findMany({
+    const ports = await db.dataProductOutputPort.findMany({
       where: {
         // The port itself, not the copies that serve earlier versions.
         versionId: null,
@@ -555,7 +556,6 @@ export class WorkflowsService {
       changes.push({ what: 'schedule', change: 'changed' });
     }
     if (revision === workflow.revision && !changes.length) return this.get(id);
-    await this.assertOutputsStay(workflow, after);
     await this.prisma.$transaction(async (tx) => {
       const saved = await tx.workflow.updateMany({
         where: { id, revision, ownerSub: workflow.ownerSub },
@@ -567,6 +567,9 @@ export class WorkflowsService {
           'This workflow was changed somewhere else. Reload it before saving.',
         );
       }
+      // Saved first, which locks it: a Data Product that takes one of these
+      // outputs at the same moment is seen here, or sees them as they are now.
+      await this.assertOutputsStay(tx, workflow, after);
       await this.keepVersion(
         tx,
         { ...after, revision: revision + 1 },
@@ -604,13 +607,14 @@ export class WorkflowsService {
 
   /** An output a Data Product shares stays, under its name. */
   private async assertOutputsStay(
+    tx: Prisma.TransactionClient,
     was: Workflow,
     next: Workflow,
   ): Promise<void> {
     const kept = new Set(outputNames(next.outputs));
     const gone = outputNames(was.outputs).filter((name) => !kept.has(name));
     if (!gone.length) return;
-    const sharing = (await this.products(was)).filter(
+    const sharing = (await this.products(was, tx)).filter(
       ({ output }) => output !== null && gone.includes(output),
     );
     if (!sharing.length) return;
@@ -762,11 +766,19 @@ export class WorkflowsService {
   async start(id: string, dto: StartWorkflowRunDto): Promise<WorkflowRunDto> {
     const workflow = await this.owned(id);
     const ref = userRef(workflow.ownerSub);
+    const draft = dto.draft && this.merged(workflow, dto.draft);
+    // As when it is saved. The run asks once more, before it writes there.
+    if (
+      draft?.storagePlaceId &&
+      draft.storagePlaceId !== workflow.storagePlaceId
+    ) {
+      await this.storage.assertUsable(draft.storagePlaceId, 'workflows');
+    }
     const run = await this.runs.start(workflow, {
       kind: dto.kind,
       triggeredBy: this.who.callerRef(),
       targetCellId: dto.targetCellId,
-      ...(dto.draft ? { draft: this.merged(workflow, dto.draft) } : {}),
+      ...(draft ? { draft } : {}),
     });
     this.audit.describe(id, { entityName: workflow.name });
     return this.toRunDto(run, workflow, await this.people([ref]));

@@ -34,7 +34,7 @@ export function PortWorkflowNote({ workflow }: { workflow: PortWorkflowDto }) {
         <span className="text-muted-foreground">
           {t("dataProducts.workflow.builtBy")}
         </span>
-        {workflow.name && mayOpen ? (
+        {workflow.id && workflow.name && mayOpen ? (
           <Link
             href={href(`/workflows/${workflow.id}`)}
             className="font-semibold underline underline-offset-4"
@@ -86,7 +86,10 @@ export function PortWorkflowNote({ workflow }: { workflow: PortWorkflowDto }) {
   );
 }
 
-/** Each workflow that builds a product once: first the port that waits for it. */
+/**
+ * Each workflow that builds a product once: first the port that waits for it.
+ * People who may not see workflows get one note per table instead.
+ */
 export function ProductWorkflows({
   ports,
 }: {
@@ -95,13 +98,14 @@ export function ProductWorkflows({
   const byWorkflow = new Map<string, PortWorkflowDto>();
   for (const { workflow } of ports) {
     if (!workflow) continue;
-    const shown = byWorkflow.get(workflow.id);
+    const key = workflow.id ?? `output ${workflow.output}`;
+    const shown = byWorkflow.get(key);
     if (!shown || (shown.hasResult && !shown.heldBecause)) {
-      byWorkflow.set(workflow.id, workflow);
+      byWorkflow.set(key, workflow);
     }
   }
-  return [...byWorkflow.values()].map((workflow) => (
-    <PortWorkflowNote key={workflow.id} workflow={workflow} />
+  return [...byWorkflow].map(([key, workflow]) => (
+    <PortWorkflowNote key={key} workflow={workflow} />
   ));
 }
 

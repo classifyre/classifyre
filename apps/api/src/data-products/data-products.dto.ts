@@ -445,8 +445,12 @@ export class ExternalTargetDto {
 
 /** The workflow behind an output port, and where its first run stands. */
 export class PortWorkflowDto {
-  @ApiProperty()
-  id: string;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Null for people who may not see workflows.',
+  })
+  id: string | null;
 
   @ApiProperty({
     type: String,

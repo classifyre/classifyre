@@ -128,7 +128,7 @@ export class WorkflowAgentService {
         ? `${workflow.storage.sourceName}, ${workflow.storage.container}`
         : workflow.canKeepResults
           ? 'This server'
-          : 'Not chosen yet. Only the person can choose it, under "Keep files in" in Settings; until then a run with outputs is refused.',
+          : 'Not chosen yet. Only the person can choose it, under "Keep results in" in Settings; until then a run with outputs is refused.',
       dataProducts: workflow.dataProducts.map((product) => ({
         name: product.name,
         id: product.id,

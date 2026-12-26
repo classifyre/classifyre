@@ -120,6 +120,7 @@ Besides reading a database, Classifyre can write to it: [workflows](/workflows/#
 
 - Tables land in a schema of their own, `classifyre_results`, which scans of this source skip. Classifyre writes nowhere else. Whoever can read this schema directly sees [the full values, without masks](../deployment/storage.mdx#who-can-read-past-classifyre).
 - The sign-in needs [more rights](/deployment/storage/#rights-the-sign-in-needs) than for scanning.
+- One read of such a workflow is limited to 256 MB, where [S3](/sources/s3-compatible-storage/) allows 5 GB. SQL still runs over whole tables.
 - **Storage** on the source's page lists the workflows that keep results here. The switch **Workflows may keep results here** lets people who may query the source use it.
 
 ## Configuration

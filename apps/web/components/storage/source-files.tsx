@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { api, type StoragePlaceDto } from "@workspace/api-client";
+import { LoadFailed } from "@/components/load-failed";
 import {
   UploadedFiles,
   type UploadedFileMetadata,
@@ -24,8 +25,10 @@ export function SourceFiles({
   const { t } = useTranslation();
   const [place, setPlace] = React.useState<StoragePlaceDto | null>();
   const [failed, setFailed] = React.useState(false);
+  const [asked, setAsked] = React.useState(0);
   React.useEffect(() => {
     let alive = true;
+    setFailed(false);
     void (async () => {
       const source = await api.sources.sourcesControllerGetSource({
         id: sourceId,
@@ -37,7 +40,7 @@ export function SourceFiles({
     return () => {
       alive = false;
     };
-  }, [sourceId]);
+  }, [sourceId, asked]);
   const storage = useStorageChoice({
     area: "uploads",
     value: place,
@@ -51,7 +54,10 @@ export function SourceFiles({
   });
   if (failed) {
     return (
-      <p className="text-sm text-destructive">{t("storage.loadFailed")}</p>
+      <LoadFailed
+        message={t("storage.loadFailed")}
+        onRetry={() => setAsked((n) => n + 1)}
+      />
     );
   }
   return (

@@ -1,4 +1,3 @@
-import { WorkflowRefused } from '../workflows/workflow-identity.service';
 import { StorageAccessService } from './storage-access.service';
 import { StorageProblem } from './storage-errors';
 
@@ -254,7 +253,7 @@ describe('before a run', () => {
   it('refuses once the switch or the access is gone, or the bucket', async () => {
     const off = setup([s3('a')], { queries: ['a'] });
     await expect(off.service.openForWorkflow('p-a', w1)).rejects.toThrow(
-      new WorkflowRefused(
+      new StorageProblem(
         'The workflow’s owner may no longer write to "Lake a", where its results are kept.',
       ),
     );
@@ -264,10 +263,17 @@ describe('before a run', () => {
       new StorageProblem('There is no bucket "results".'),
     );
     await expect(broken.service.openForWorkflow('p-a', w1)).rejects.toThrow(
-      WorkflowRefused,
+      StorageProblem,
     );
     expect(broken.audit.record).not.toHaveBeenCalled();
   });
+});
+
+it('knows which places take the files of a read, also one that is gone', async () => {
+  const { service } = setup([s3('a'), postgres('b')]);
+  await expect(service.sendsFiles('p-a')).resolves.toBe(true);
+  await expect(service.sendsFiles('p-b')).resolves.toBe(false);
+  await expect(service.sendsFiles('gone')).resolves.toBe(true);
 });
 
 describe('testing a bucket', () => {

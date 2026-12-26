@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select";
+import { LoadFailed } from "@/components/load-failed";
 import { TestConnectionDialog } from "@/components/test-connection-dialog";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
@@ -45,7 +46,7 @@ export function StoragePicker({
   const tables = containerKind !== "bucket";
   if (!storage.options) {
     return storage.failed ? (
-      <p className="text-sm text-destructive">{t("storage.loadFailed")}</p>
+      <LoadFailed message={t("storage.loadFailed")} onRetry={storage.reload} />
     ) : null;
   }
 
@@ -179,7 +180,7 @@ export function StoragePicker({
           ) : storage.passed ? (
             <p className="flex items-start gap-1.5">
               <CheckCircle2
-                className="mt-0.5 size-4 shrink-0 text-green-600"
+                className="mt-0.5 size-4 shrink-0 text-accent-ink"
                 aria-hidden
               />
               {t(`storage.${containerKind}.ok`)}

@@ -18,6 +18,8 @@ Why the system is built the way it is. One file per decision, in the [MADR](http
 | [0012](0012-object-storage-is-optional-and-s3-compatible.md) | Object storage is optional and S3-compatible | accepted | 2026-12-23 |
 | [0013](0013-workflows-build-governed-tables.md) | Workflows build governed tables, kept as files | proposed | 2026-12-24 |
 | [0014](0014-spark-is-an-optional-engine-over-spark-connect.md) | Spark is an optional engine, run by the customer, over Spark Connect | proposed | 2026-12-24 |
+| [0015](0015-storage-for-files-is-a-source.md) | Storage for files is a source, not a setting of the installation | proposed | 2026-12-25 |
+| [0016](0016-the-api-writes-results-into-databases-of-customers.md) | The API writes results of workflows into databases of customers | proposed | 2026-12-26 |
 
 Decisions 0002 to 0012 were recorded afterwards, from the code and the PRDs. Their date is when the decision was made or built.
 

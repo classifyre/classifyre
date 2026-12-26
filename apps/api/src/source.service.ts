@@ -16,7 +16,12 @@ import { normalizeSourceConfig } from './utils/source-config-normalizer';
 import { RunnerLogStorageService } from './cli-runner/runner-log-storage.service';
 import { CorrelationJobScheduler } from './correlation/correlation-job-scheduler.service';
 import { SourceFileStorageService } from './source-file-storage.service';
-import { storageUse, storageUseRefusal } from './storage/storage-use';
+import {
+  keptThere,
+  storageChangeProblem,
+  storageUse,
+  storageUseRefusal,
+} from './storage/storage-use';
 import {
   governedAssetWhere,
   protectedAssetWhere,
@@ -204,6 +209,15 @@ export class SourceService {
     },
   ): Promise<Source> {
     const updateData: Prisma.SourceUncheckedUpdateInput = {};
+    const redefined =
+      updateSourceDto.config !== undefined ||
+      updateSourceDto.type !== undefined;
+    const existing = redefined
+      ? await this.prisma.source.findUnique({
+          where: { id: sourceId },
+          select: { type: true, config: true },
+        })
+      : null;
 
     if (updateSourceDto.storagePlaceId !== undefined) {
       updateData.storagePlaceId = updateSourceDto.storagePlaceId;
@@ -228,10 +242,6 @@ export class SourceService {
       // has a fresh value for. Merge onto the stored `masked` section rather
       // than replacing it outright, or saving anything about a source wipes
       // every credential on it. See mergeMaskedConfig's docstring.
-      const existing = await this.prisma.source.findUnique({
-        where: { id: sourceId },
-        select: { config: true },
-      });
       const mergedConfig: Record<string, unknown> = mergeEncryptedConfigs(
         existing?.config as Record<string, unknown> | undefined,
         updateSourceDto.config as Record<string, unknown>,
@@ -241,11 +251,38 @@ export class SourceService {
       updateData.config = assertSerializableConfig(encryptedConfig);
     }
 
+    if (existing) {
+      await this.assertKeepsStorage(sourceId, existing, {
+        type: (updateData.type as AssetType | undefined) ?? existing.type,
+        config: updateData.config ?? existing.config,
+      });
+    }
+
     const source = await this.prisma.source.update({
       where: { id: sourceId },
       data: updateData,
     });
     return source;
+  }
+
+  /**
+   * Results and uploads are found through the connection of the source they
+   * are kept in. Pointed elsewhere, they and the Data Products built on them
+   * would stop opening, and nobody would be told.
+   */
+  private async assertKeepsStorage(
+    sourceId: string,
+    before: Pick<Source, 'type' | 'config'>,
+    after: { type: AssetType; config: unknown },
+  ): Promise<void> {
+    const problem = storageChangeProblem(before, after);
+    if (!problem) return;
+    const kept = keptThere(await storageUse(this.prisma, sourceId));
+    if (kept) {
+      throw new ConflictException(
+        `This source keeps ${kept}, which would no longer open. ${problem}`,
+      );
+    }
   }
 
   async updateSource(params: {

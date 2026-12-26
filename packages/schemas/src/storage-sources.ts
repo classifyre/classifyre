@@ -17,5 +17,23 @@ export function isStorageSourceType(
   return STORAGE_SOURCE_TYPES.some((type) => type === sourceType);
 }
 
+/** What a source of each type is divided into, one of which is chosen. */
+export const STORAGE_CONTAINERS = {
+  S3_COMPATIBLE_STORAGE: "bucket",
+  POSTGRESQL: "database",
+  DATABRICKS: "catalog",
+} as const satisfies Record<StorageSourceType, string>;
+
+export type StorageContainer =
+  (typeof STORAGE_CONTAINERS)[keyof typeof STORAGE_CONTAINERS];
+
+/** Whether a source keeps files, in a bucket, rather than tables. */
+export function keepsFiles(sourceType: string | null | undefined): boolean {
+  return (
+    isStorageSourceType(sourceType) &&
+    STORAGE_CONTAINERS[sourceType] === "bucket"
+  );
+}
+
 /** The schema of a database or catalog that tables of workflows are kept in. */
 export const RESULT_SCHEMA = "classifyre_results";

@@ -4,6 +4,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { errorOf, WorkflowRunsService } from './workflow-runs.service';
 import { WorkflowRefused } from './workflow-identity.service';
+import { StorageProblem } from '../storage/storage-errors';
 import { UploadRefused } from './workflow-result.store';
 
 const TOKEN = 'the-token';
@@ -148,7 +149,10 @@ function setup(row: ReturnType<typeof run>) {
   const notifications = { createFor: jest.fn().mockResolvedValue(undefined) };
   const pause = { isPaused: jest.fn().mockResolvedValue(false) };
   const engines = { connection: jest.fn() };
-  const storage = { openForWorkflow: jest.fn().mockResolvedValue(undefined) };
+  const storage = {
+    openForWorkflow: jest.fn().mockResolvedValue(undefined),
+    sendsFiles: jest.fn().mockResolvedValue(true),
+  };
   const registry = {
     exclusively: jest.fn((_name: string, work: () => unknown) => work()),
     countRowsAcrossNamespaces: jest.fn().mockResolvedValue(0),
@@ -258,6 +262,78 @@ describe('where a run goes', () => {
     expect(row).toMatchObject({ status: 'ERROR', error: { code: 'refused' } });
   });
 
+  describe('in storage somebody chose', () => {
+    const place = 'place-1';
+    const outputs = [{ name: 'totals' }];
+    const started = async (
+      kind: 'RUN' | 'CELL' | 'TEST',
+      draft: Record<string, unknown>,
+      { files = true, closed = false } = {},
+    ) => {
+      const world = setup(run());
+      world.storage.sendsFiles.mockResolvedValue(files);
+      if (closed) {
+        world.storage.openForWorkflow.mockRejectedValue(
+          new StorageProblem('The owner may no longer write there.'),
+        );
+      }
+      world.cliRunner.runWorkflowExecution.mockResolvedValue({
+        output: '',
+        exitCode: 1,
+      });
+      const saved = { ...definition, engineSourceId: null };
+      await world.service.start(
+        {
+          id: 'w',
+          ownerSub: 'ann',
+          revision: 1,
+          ...saved,
+          ...(kind === 'RUN' ? draft : {}),
+        } as never,
+        {
+          kind,
+          triggeredBy: null,
+          targetCellId: 'main',
+          ...(kind === 'RUN' ? {} : { draft: { ...saved, ...draft } as never }),
+        },
+      );
+      await flush();
+      return world;
+    };
+
+    it.each([
+      ['a run with outputs, in a database', 'RUN', { outputs }, false, true],
+      ['a run without outputs, sent its reads as files', 'RUN', {}, true, true],
+      ['a cell of a draft, sent its reads as files', 'CELL', {}, true, true],
+      ['a run without outputs, next to a database', 'RUN', {}, false, false],
+      ['a cell, next to a database', 'CELL', { outputs }, false, false],
+      ['a test, which leaves nothing', 'TEST', { outputs }, true, false],
+    ] as const)(
+      'asks whether its owner may write there: %s',
+      async (_name, kind, over, files, asked) => {
+        const { storage } = await started(
+          kind,
+          { outputs: [], ...over, storagePlaceId: place },
+          { files },
+        );
+        expect(storage.openForWorkflow).toHaveBeenCalledTimes(asked ? 1 : 0);
+      },
+    );
+
+    it('starts no cell whose rows would go where its owner may not write', async () => {
+      const { cliRunner, row } = await started(
+        'CELL',
+        { outputs: [], storagePlaceId: place },
+        { closed: true },
+      );
+      expect(cliRunner.runWorkflowExecution).not.toHaveBeenCalled();
+      expect(row).toMatchObject({
+        status: 'ERROR',
+        error: { code: 'refused' },
+      });
+    });
+  });
+
   it('asks for no sign-in when it runs here', async () => {
     const { service, engines, cliRunner } = setup(run());
     cliRunner.runWorkflowExecution.mockResolvedValue({
@@ -342,6 +418,17 @@ describe('reads', () => {
     ).resolves.toMatchObject({
       status: 'ERROR',
       message: expect.stringContaining('Filter or aggregate'),
+    });
+    // More rows are allowed elsewhere, more bytes only with files.
+    real.prisma.queryRun.findUnique.mockResolvedValue({
+      ...cut,
+      truncatedReason: 'bytes',
+    });
+    await expect(
+      real.service.readState(real.row as never, 'q'),
+    ).resolves.toMatchObject({
+      status: 'ERROR',
+      message: expect.stringMatching(/256 MB.*S3 source/),
     });
     const test = setup(run({ reads, kind: 'TEST' }));
     test.prisma.queryRun.findUnique.mockResolvedValue(cut);
@@ -691,7 +778,8 @@ describe('every minute', () => {
       Promise.resolve(
         where.finishedAt
           ? [
-              { id: 'old', workflowId: 'wf' },
+              { id: 'old', workflowId: 'wf', publishedAt: later },
+              { id: 'failed', workflowId: 'wf', publishedAt: null },
               { id: 'stuck', workflowId: 'wf' },
             ]
           : [],
@@ -714,9 +802,18 @@ describe('every minute', () => {
     expect(where.copiesDeletedAt).toBeNull();
     expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/reads');
     expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/old/incoming');
+    // Readers may still have it; the tables of one that failed all go.
+    expect(store.deletePrefix).not.toHaveBeenCalledWith('ns/wf/old');
+    expect(store.deletePrefix).toHaveBeenCalledWith('ns/wf/failed');
     expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ['old'] } },
+      where: { id: { in: ['old', 'failed'] } },
       data: { copiesDeletedAt: later },
+    });
+    // The one that is not clean yet still names its storage, which keeps
+    // that source from being deleted.
+    expect(prisma.workflowRun.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['old', 'failed'] }, publishedAt: null },
+      data: { storagePlaceId: null },
     });
   });
 

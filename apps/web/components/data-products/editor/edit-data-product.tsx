@@ -340,6 +340,7 @@ function Editor({
   // ── A port that shares a table ────────────────────────────────────────────
   const sharesTable = product.buildKind !== "live_sql";
   const byWorkflow = port?.workflow ?? null;
+  const workflowId = byWorkflow?.id;
   /** Its workflow has not run yet: there is no table to choose columns of. */
   const waitsForRun = byWorkflow !== null && !byWorkflow.hasResult;
   const [table, setTable] = React.useState<ExternalDraft>(() =>
@@ -814,21 +815,24 @@ function Editor({
               </div>
               {byWorkflow && <PortWorkflowNote workflow={byWorkflow} />}
               {waitsForRun ? (
-                <PublishOnFirstRun
-                  checked={publishOnRun}
-                  disabled={!canEdit || proposed}
-                  onChange={(on) => {
-                    setPublishOnRun(on);
-                    autosave.change({
-                      ...NO_SQL,
-                      workflow: {
-                        workflowId: byWorkflow.id,
-                        output: byWorkflow.output,
-                        publishOnFirstRun: on,
-                      },
-                    });
-                  }}
-                />
+                // Which workflow it is stays with people who may see workflows.
+                workflowId && (
+                  <PublishOnFirstRun
+                    checked={publishOnRun}
+                    disabled={!canEdit || proposed}
+                    onChange={(on) => {
+                      setPublishOnRun(on);
+                      autosave.change({
+                        ...NO_SQL,
+                        workflow: {
+                          workflowId,
+                          output: byWorkflow.output,
+                          publishOnFirstRun: on,
+                        },
+                      });
+                    }}
+                  />
+                )
               ) : (
                 <ExternalTableDesigner
                   fixed={byWorkflow !== null}

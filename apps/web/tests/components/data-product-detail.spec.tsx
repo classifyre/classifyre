@@ -435,6 +435,37 @@ test("a draft whose workflow has made its table can be published right there", a
   await expect(page.getByTestId("dp-publish-version-dialog")).toBeVisible();
 });
 
+test("people who may not see workflows read which tables one builds, not which one", async ({
+  mount,
+  page,
+}) => {
+  const [port] = VERSIONED.outputPorts;
+  await mockApi(page, [], {
+    ...VERSIONED,
+    outputPorts: ["orders", "customers"].map((output) => ({
+      ...port,
+      id: `op-${output}`,
+      portName: output,
+      workflow: {
+        id: null,
+        name: null,
+        output,
+        engineName: null,
+        hasResult: true,
+        lastRunStatus: "SUCCESS",
+        lastRunAt: "2026-12-26T08:00:00Z",
+        publishOnFirstRun: false,
+        heldBecause: null,
+      },
+    })),
+  });
+  await mount(<DataProductDetailHarness />);
+  const notes = page.getByTestId("dp-port-workflow");
+  await expect(notes.filter({ hasText: "orders" })).toHaveCount(1);
+  await expect(notes.filter({ hasText: "customers" })).toHaveCount(1);
+  await expect(page.getByTestId("dp-port-workflow-link")).toHaveCount(0);
+});
+
 test("versions are one table: the draft, the main one, and what was in each", async ({
   mount,
   page,

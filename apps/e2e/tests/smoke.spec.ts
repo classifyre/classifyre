@@ -753,30 +753,33 @@ test.describe.serial("smoke with sign-in", () => {
     );
     return (await file.text()).trim().split(/\r?\n/);
   };
-  /** A result's name in SQL, once readers may see it. */
-  const resultTable = async (name: string) => {
-    const tables = async () =>
-      (
-        await admin.api.ok<{ sources: Array<{ tables: CatalogTable[] }> }>(
-          "GET",
-          `/${SLUG}/data-query/catalog`,
-        )
-      ).sources.flatMap((s) => s.tables);
+  /** A result in the catalogue, once readers may see it; also as a product shares it. */
+  const result = async (
+    name: string,
+    types = ["WORKFLOW", "DATA_PRODUCT"],
+  ): Promise<CatalogTable> => {
+    let found: CatalogTable | undefined;
     await expect
       .poll(
-        async () =>
-          (await tables()).some(
-            (t) => t.sqlName.endsWith(`.${name}`) && t.canQuery,
-          ),
-        {
-          timeout: 60_000,
-          intervals: [2_000],
+        async () => {
+          const { sources } = await admin.api.ok<{
+            sources: Array<{ type: string; tables: CatalogTable[] }>;
+          }>("GET", `/${SLUG}/data-query/catalog`);
+          found = sources
+            .filter(({ type }) => types.includes(type))
+            .flatMap(({ tables }) => tables)
+            .find((t) => t.sqlName.endsWith(`.${name}`) && t.canQuery);
+          return Boolean(found);
         },
+        { timeout: 60_000, intervals: [2_000] },
       )
       .toBe(true);
-    return (await tables()).find((t) => t.sqlName.endsWith(`.${name}`))!
-      .sqlName;
+    return found!;
   };
+  const resultTable = async (name: string) => (await result(name)).sqlName;
+  /** The table of the workflow itself. */
+  const resultAsset = async (name: string) =>
+    (await result(name, ["WORKFLOW"])).assetId;
 
   /** What every Data Product needs: a domain, made once, and a group that owns it. */
   const productBasics = async (api: Api) => {
@@ -1000,7 +1003,7 @@ test.describe.serial("smoke with sign-in", () => {
     const product = /\/data-products\/([0-9a-f-]{36})/.exec(page.url())![1]!;
     type Ports = {
       slug: string;
-      outputPorts: Array<{ portName: string }>;
+      outputPorts: Array<{ id: string; portName: string }>;
     };
     const { slug, outputPorts } = await api.ok<Ports>(
       "GET",
@@ -1028,6 +1031,26 @@ test.describe.serial("smoke with sign-in", () => {
       },
     });
     expect(another.status, JSON.stringify(another.body)).toBe(409);
+    // Nor by naming the table instead of the workflow.
+    const regionsTable = await resultAsset("pg_regions");
+    const asExternal = (suffix: string) => ({
+      ...basics,
+      name: `${suffix} ${RUN}`,
+      buildKind: "external",
+      initialPort: {
+        portName: "main",
+        external: {
+          targetAssetId: regionsTable,
+          columns: ["region", "orders"],
+        },
+      },
+    });
+    const past = await api.call(
+      "POST",
+      `/${SLUG}/data-products`,
+      asExternal("Past the rule"),
+    );
+    expect(past.status, JSON.stringify(past.body)).toBe(409);
     await page.goto(`/${SLUG}/data-products/new?kind=workflow`);
     await page.getByTestId("dp-workflow-existing").click();
     await expect(page.getByTestId(`dp-workflow-${second}`)).toBeDisabled();
@@ -1051,6 +1074,58 @@ test.describe.serial("smoke with sign-in", () => {
       `By region ${RUN}`,
       { timeout: 60_000 },
     );
+    // Nor does it lead to another server while it keeps them; new keys are fine.
+    const connect = (host: string) =>
+      api.call("PUT", `/${SLUG}/sources/${sales.id}`, {
+        type: "POSTGRESQL",
+        name: `Sales ${RUN}`,
+        config: {
+          type: "POSTGRESQL",
+          required: { host, port: 5432 },
+          masked: { username: "admin", password: "admin" },
+          optional: { scope: { database: "warehouse" } },
+          sampling: { strategy: "ALL", rows_per_page: 50 },
+          detectors: [{ type: "PII", enabled: true }],
+        },
+      });
+    const moved = await connect("another-database.example.com");
+    expect(moved.status, JSON.stringify(moved.body)).toBe(409);
+    const same = await connect(process.env.SMOKE_LINEAGE_PG_HOST!);
+    expect(same.status, JSON.stringify(same.body)).toBe(200);
+
+    // 7. A published port keeps its table.
+    const port = outputPorts.find(({ portName }) => portName === "pg_regions")!;
+    const switched = await api.call(
+      "PATCH",
+      `/${SLUG}/data-products/${product}/output-ports/${port.id}`,
+      {
+        external: {
+          targetAssetId: await resultAsset("pg_total"),
+          columns: ["orders"],
+        },
+      },
+    );
+    expect(switched.status, JSON.stringify(switched.body)).toBe(400);
+
+    // 8. Retired, it gives the workflow up: to one of two that ask at once.
+    const lifecycle = (lifecycleStatus: string) =>
+      api.call("POST", `/${SLUG}/data-products/${product}/lifecycle`, {
+        lifecycleStatus,
+      });
+    const retired = await lifecycle("retired");
+    expect(retired.status, JSON.stringify(retired.body)).toBeLessThan(300);
+    const both = await Promise.all(
+      ["One", "Two"].map((suffix) =>
+        api.call("POST", `/${SLUG}/data-products`, asExternal(suffix)),
+      ),
+    );
+    expect(
+      both.map(({ status }) => status).sort(),
+      JSON.stringify(both.map(({ body }) => body)),
+    ).toEqual([201, 409]);
+    // It cannot come back beside the one that has the workflow now.
+    const back = await lifecycle("active");
+    expect(back.status, JSON.stringify(back.body)).toBe(409);
   });
 
   test("the source catalogue says what can be queried", async () => {

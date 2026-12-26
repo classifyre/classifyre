@@ -10218,7 +10218,7 @@
     "waiting": "Waiting for other workflows to finish.",
     "results": "Results",
     "checking": "Checking the results for personal data before publishing.",
-    "noStorage": "Choose where the results are kept first, under \"Keep files in\" in Settings. Cells and tests work without it.",
+    "noStorage": "Choose where the results are kept first, under \"Keep results in\" in Settings. Cells and tests work without it.",
     "openAsset": "Open the asset",
     "tabs": {
       "notebook": "Notebook",
@@ -10403,9 +10403,9 @@
         "engine": "Runs on",
         "schedule": "Schedule",
         "owner": "Owner",
-        "storage": "Keep files in"
+        "storage": "Keep results in"
       },
-      "otherStorage": "Another bucket"
+      "otherStorage": "Another place"
     },
     "agent": {
       "button": "Connect an agent",
