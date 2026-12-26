@@ -5,6 +5,29 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.2.2] - 2026-12-26
+
+### Added
+
+- A Data Product can now be built by workflows, in Classifyre or on your own Spark. Create the workflow in the same form, pick tables of several workflows you have, or start from a workflow that works and make it a Data Product. The first run fills it and can publish it. A workflow builds one Data Product: one that is taken is shown as such. A shared table can no longer be renamed or deleted by accident. If an owner has to agree first, the page says so, and offers publishing as soon as they did.
+- A workflow now starts on a canvas: pick tables, link them and choose the columns of the result, and the notebook already holds the code. Ask AI finds the tables, links them and sets the columns for you. Fixed columns are checked on every run, and a workflow no longer needs any input or output.
+
+### Changed
+
+- In the Helm chart, `logStorage` replaces `objectStorage` and only keeps the logs of finished scans; it is off by default. An installation that still sets `objectStorage` stops with a message that says what to change. If network policies are on and an S3 server uses another port than 443, name it in `networkPolicy.s3Ports`.
+- Results of workflows now show on the source they are kept in, with their assets, findings and connections. The detectors of that source also read every result kept in it; owners of workflows can add to them.
+- A scan now opens inside its source: the source's header and tabs stay in place, the path at the top leads back to its scans, and Older and Newer step through them. A scan of a workflow's results opens inside the workflow. Links to the old address still work.
+- Spark is now set up in one short form: address, sign-in and a test, without detectors, schedule or sampling. You can add an engine right where a workflow or Data Product asks what it runs on, and other workflows can use it too.
+- Uploaded files and workflow results are now kept in a source of yours. Workflows write their tables to an S3 bucket, a PostgreSQL database or a Databricks catalog; uploaded files go to S3. Choose and test the place where you create a workflow or upload files. An administrator no longer sets this up in Helm. On Kubernetes, add such a source before you upload files or run workflows that build tables. Files kept in the previously configured bucket are not carried over. While a source keeps files or results, it cannot be deleted or connected to another server. A workflow that keeps its results in PostgreSQL or Databricks can read up to 256 MB at once; with S3 it is 5 GB per table.
+
+### Fixed
+
+- Notifications and other pages no longer fail to load when many workspaces are open. Background work used to take up nearly all connections to the database.
+
+### Security
+
+- A search pattern that takes extremely long, or a very large invalid request, no longer keeps the API from answering everyone else. A pattern that is still running after a tenth of a second is stopped and matches nothing. An invalid source configuration now names the first problem instead of a long list.
+
 ## [1.2.1] - 2026-12-25
 
 ### Security

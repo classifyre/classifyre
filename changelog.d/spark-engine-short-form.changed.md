@@ -1,1 +1,0 @@
-Spark is now set up in one short form: address, sign-in and a test, without detectors, schedule or sampling. You can add an engine right where a workflow or Data Product asks what it runs on, and other workflows can use it too.
