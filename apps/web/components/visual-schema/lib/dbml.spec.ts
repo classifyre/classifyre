@@ -157,4 +157,31 @@ describe("specToDbml", () => {
     expect(dbml).not.toContain("public.customers");
     expect(dbml).not.toContain("Ref");
   });
+
+  it("keeps a name with a quote and a backslash in one piece", () => {
+    const catalog = structuredClone(CATALOG);
+    const table = catalog.sources[0]!.tables[0]!;
+    table.table = 'odd"na\\me';
+    const dbml = specToDbml(
+      {
+        version: 1,
+        tables: [
+          {
+            id: "o",
+            assetId: "a-orders",
+            sqlName: "shop.public.orders",
+            alias: "o",
+            x: 0,
+            y: 0,
+            keep: ["id"],
+            filters: [],
+          },
+        ],
+        joins: [],
+        groups: [],
+      } as unknown as VisualQuerySpec,
+      catalog,
+    );
+    expect(dbml).toContain('"odd\\"na\\\\me"');
+  });
 });

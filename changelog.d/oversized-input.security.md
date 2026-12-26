@@ -1,0 +1,1 @@
+A search pattern that takes extremely long, or a very large invalid request, no longer keeps the API from answering everyone else. A pattern that is still running after a tenth of a second is stopped and matches nothing. An invalid source configuration now names the first problem instead of a long list.

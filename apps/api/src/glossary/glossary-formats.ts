@@ -1,3 +1,5 @@
+import { trimEndOf } from '../utils/trim-ends';
+
 /**
  * Glossary file formats (SL1 R12): CSV and SKOS JSON-LD, both directions.
  *
@@ -317,14 +319,13 @@ function types(node: JsonLdNode): string[] {
 /** The slugified local part of an IRI (the segment after `#` or the last `/`). */
 export function localPartKey(iri: string): string {
   const local = iri.split('#').pop()?.split('/').filter(Boolean).pop() ?? iri;
-  return local
+  const key = local
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^[^a-z0-9]+/, '')
-    .replace(/-+$/, '')
-    .slice(0, 100);
+    .replace(/^[^a-z0-9]+/, '');
+  return trimEndOf(key, /-/).slice(0, 100);
 }
 
 /**
@@ -515,7 +516,7 @@ export function toSkosJsonLd(input: {
   terms: ExportTerm[];
   language?: string;
 }): Record<string, unknown> {
-  const base = input.baseIri.replace(/\/+$/, '');
+  const base = trimEndOf(input.baseIri, /\//);
   const termIri = (key: string) => `${base}/glossary/terms/${key}`;
   const schemeIri = (key: string) => `${base}/glossary/schemes/${key}`;
   const lang = input.language ?? 'en';

@@ -48,6 +48,8 @@ jobs:
               - packages/api-client/src/generated
               - '**/*.spec.ts'
               - apps/cli/tests
+              # Labs with made-up people, never shipped.
+              - development
 
       - name: Analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
