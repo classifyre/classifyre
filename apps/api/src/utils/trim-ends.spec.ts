@@ -15,6 +15,12 @@ describe('trimming the ends of a text', () => {
     expect(trimEndOf('SELECT 1 ; \n;', /[;\s]/)).toBe('SELECT 1');
   });
 
+  it('refuses a list where a text belongs', () => {
+    const twice = ['a_', 'b_'] as unknown as string;
+    expect(() => trimEndOf(twice, /_/)).toThrow(TypeError);
+    expect(() => trimBothOf(twice, /_/)).toThrow(TypeError);
+  });
+
   it('takes no longer for a long run in the middle', () => {
     const text = `a${'_'.repeat(500_000)}b`;
     const started = Date.now();
