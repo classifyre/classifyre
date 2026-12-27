@@ -58,7 +58,13 @@ RUN --mount=type=bind,from=pg18,source=/pg-version,target=/pg18-version \
     # need them open.
     chmod 1777 /var/lib/postgresql; \
     chmod 3777 /run/postgresql; \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/*; \
+    # The upgraded database gets its settings from this file. As in the official
+    # image: without it, PostgreSQL listens inside its own container only.
+    for sample in /usr/share/postgresql/*/postgresql.conf.sample; do \
+      sed -ri "s!^#?(listen_addresses)\s*=\s*\S+.*!\1 = '*'!" "$sample"; \
+      grep -F "listen_addresses = '*'" "$sample"; \
+    done
 
 # Matching pgvector binaries & extension SQL for both majors.
 COPY --from=pgvector18 /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/
