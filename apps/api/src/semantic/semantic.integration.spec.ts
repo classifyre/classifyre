@@ -105,11 +105,12 @@ describeDb('semantic layer (integration)', () => {
     meaning = new MeaningService(db, bindings, relations, scheduler);
     vocabulary = new VocabularyService(db);
     suggestions = new SemanticSuggestionsService(db, vocabulary);
+    const models = new GlossaryModelService(db, glossary, relations);
     proposals = new GlossaryProposalsService(
       db,
       glossary,
       relations,
-      new GlossaryModelService(db, glossary, relations),
+      models,
       bindings,
       suggestions,
       scheduler,
@@ -119,6 +120,7 @@ describeDb('semantic layer (integration)', () => {
       db,
       queue as never,
       cls as never,
+      models,
     );
     packs = new GlossaryPacksService(db, transfer, bindings);
     layer = new SemanticBoardLayerService(db, meaning);

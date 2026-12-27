@@ -375,7 +375,10 @@ export class GlossaryController {
   @Requires('data.export')
   @Get('export')
   @ReadsOnly()
-  @ApiOperation({ summary: 'Export as CSV or SKOS JSON-LD' })
+  @ApiOperation({
+    summary:
+      'Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology',
+  })
   async export(
     @Res() reply: FastifyReply,
     @Query('format') format = 'csv',
@@ -383,8 +386,8 @@ export class GlossaryController {
     @Query('kinds') kinds?: string,
     @Query('baseUrl') baseUrl?: string,
   ) {
-    if (format !== 'csv' && format !== 'skos') {
-      throw new BadRequestException('format is csv or skos');
+    if (format !== 'csv' && format !== 'skos' && format !== 'ossie') {
+      throw new BadRequestException('format is csv, skos or ossie');
     }
     // Given twice, it arrives as a list.
     if (baseUrl !== undefined && typeof baseUrl !== 'string') {

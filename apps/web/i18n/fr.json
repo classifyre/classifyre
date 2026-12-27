@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Exporter en CSV",
-      "skos": "Exporter en SKOS (JSON-LD)"
+      "skos": "Exporter en SKOS (JSON-LD)",
+      "ossie": "Exporter les objets métier (Ossie)",
+      "ossieTitle": "Objets métier au format Apache Ossie",
+      "ossieDesc": "Les objets métier et types de valeur approuvés, avec leurs propriétés approuvées. Les propositions, les autres termes et les entités ne figurent pas dans le fichier.",
+      "ossieEmpty": "Il n’y a pas encore d’objet métier ni de type de valeur approuvé ici."
     },
     "import": {
       "title": "Importer",
@@ -9225,10 +9229,32 @@
       "importApply": "Importer le produit de données",
       "importedToast": "Produit de données « {{name}} » importé.",
       "button": "Fichiers standard",
-      "exportTitle": "{{name}} au format ODPS v1.1.0",
-      "bundle": "Produit et contrats (ZIP)",
+      "exportTitle": "Fichiers standard de {{name}}",
+      "bundle": "Tous les fichiers (ZIP)",
       "copy": "Copier",
-      "copied": "Copié"
+      "copied": "Copié",
+      "files": {
+        "label": "Fichiers",
+        "product": "Produit de données",
+        "semantic_model": "Indicateurs",
+        "ontology": "Objets métier",
+        "mapping": "Correspondance",
+        "semantic_modelDesc": "Tables, liaisons et indicateurs sous forme de modèle sémantique Apache Ossie, pour les outils BI et les agents IA. Un autre outil qui calcule ces indicateurs lit avec ses propres droits : les masques et les filtres de lignes ne voyagent pas avec un fichier.",
+        "ontologyDesc": "Les objets métier que contiennent ces tables, avec leurs types de valeur et leurs propriétés, sous forme d’ontologie Apache Ossie.",
+        "mappingDesc": "Quelle colonne contient quelle propriété, sous forme de correspondance Apache Ossie. Ce fichier va avec les fichiers Indicateurs et Objets métier.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (actuel)",
+        "format01": "Ossie 0.1.1 (pour dbt et Snowflake)",
+        "leftOut": "Omis, car vous ne pouvez pas le voir ou ce n’est pas approuvé : {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tables",
+        "columns": "Colonnes",
+        "links": "Liaisons",
+        "metrics": "Indicateurs",
+        "objects": "Objets métier",
+        "properties": "Propriétés"
+      }
     },
     "publish": {
       "button": "Publier comme produit de données",

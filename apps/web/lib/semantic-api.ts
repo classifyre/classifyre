@@ -372,6 +372,15 @@ export function exportGlossaryUrl(format: "csv" | "skos", schemeId?: string) {
   return `${getNamespacedApiBaseUrl()}/glossary/export${queryString({ format, schemeId })}`;
 }
 
+/** The approved business objects of a scheme, or of all, as Ossie YAML. */
+export async function ossieOntology(schemeId?: string): Promise<string> {
+  return String(
+    await request<unknown>("GET", "/glossary/export", {
+      query: { format: "ossie", schemeId },
+    }),
+  );
+}
+
 export interface ImportReport {
   jobId: string | null;
   status: "DONE" | "DRY_RUN";

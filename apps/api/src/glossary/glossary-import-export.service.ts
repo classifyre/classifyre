@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -34,6 +35,8 @@ import {
   toGlossaryCsv,
   toSkosJsonLd,
 } from './glossary-formats';
+import { serializeOssie } from '../standards/ossie';
+import { GlossaryModelService } from './glossary-model.service';
 import { validateRelationKinds } from './glossary-relations.service';
 import { glossaryEvents } from './glossary-events';
 import { trimEndOf } from '../utils/trim-ends';
@@ -120,6 +123,7 @@ export class GlossaryImportExportService {
     private readonly prisma: PrismaService,
     private readonly queue: EmbeddingQueueService,
     private readonly cls: ClsService,
+    private readonly models: GlossaryModelService,
   ) {}
 
   parse(
@@ -796,11 +800,12 @@ export class GlossaryImportExportService {
   }
 
   async exportFile(params: {
-    format: 'csv' | 'skos';
+    format: 'csv' | 'skos' | 'ossie';
     schemeId?: string;
     kinds?: Array<'CONCEPT' | 'ENTITY'>;
     baseUrl?: string;
   }): Promise<{ fileName: string; contentType: string; body: string }> {
+    if (params.format === 'ossie') return this.exportOssie(params.schemeId);
     // SKOS exports concepts only, unless entities are asked for (R12).
     const kinds =
       params.kinds?.length || params.format === 'csv'
@@ -833,6 +838,25 @@ export class GlossaryImportExportService {
         null,
         2,
       ),
+    };
+  }
+
+  /** Business objects only: approved, and never the entities (04 §3). */
+  private async exportOssie(schemeId?: string) {
+    const { document } = await this.models.ontology(schemeId);
+    if (!document) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: 'NO_BUSINESS_OBJECTS',
+        message:
+          'There is no approved business object or value type here to export.',
+      });
+    }
+    return {
+      fileName: `${document.name}.ontology.yaml`,
+      contentType: 'application/yaml; charset=utf-8',
+      body: serializeOssie('ontology', document),
     };
   }
 }

@@ -95,8 +95,8 @@ Tables made ready for others to use, with a contract and masks that stay on.
 - **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
-- **Actions:** request access · follow or mute · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · export
-- **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`
+- **Actions:** request access · follow or mute · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · take along as standard files (ODPS with its contracts; metrics, business objects and mapping as Ossie)
+- **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`, `standard-files-dialog.tsx`
 
 ## Metric
 
@@ -149,7 +149,7 @@ A word with an agreed meaning: a **concept** (Customer) or an **entity** (ACME G
 - **Has:** broader and narrower terms, a scheme, bindings, mentions. **Given to:** assets, findings, Data Products
 - **Fields:** term · scheme · type · labels · where it is used · status
 - **Status:** draft → approved → deprecated
-- **Actions:** approve · edit · bind · merge · show on map · deprecate
+- **Actions:** approve · edit · bind · merge · show on map · deprecate. All terms: import · export as CSV or SKOS; business objects also as Ossie
 - A concept is a **word**, a **business object** (Customer) or a **value type** (Customer number); the badge beside the name says so, a word has none
 - A business object **has** properties, its own and those of its broader objects, and is **held by** tables of Data Products. One of the properties tells one from another; without it the object stays a draft
 - **Code:** `glossary/terms-panel.tsx`, `glossary/glossary-ui.tsx`, `glossary/model/`

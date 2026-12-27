@@ -51,9 +51,10 @@ describe('ProductSemanticsController', () => {
 
   it('refuses a proposal that cannot be read, and says where', () => {
     const applyProposal = jest.fn();
-    const controller = new ProductSemanticsController({
-      applyProposal,
-    } as never);
+    const controller = new ProductSemanticsController(
+      { applyProposal } as never,
+      {} as never,
+    );
     expect(() =>
       controller.applyProposal('dp', {
         draftVersion: 1,

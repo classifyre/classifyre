@@ -575,7 +575,7 @@ export class GlossaryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Export as CSV or SKOS JSON-LD
+     * Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
      */
     async glossaryControllerExportRaw(requestParameters: GlossaryControllerExportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
         if (requestParameters['schemeId'] == null) {
@@ -629,7 +629,7 @@ export class GlossaryApi extends runtime.BaseAPI {
     }
 
     /**
-     * Export as CSV or SKOS JSON-LD
+     * Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
      */
     async glossaryControllerExport(requestParameters: GlossaryControllerExportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.glossaryControllerExportRaw(requestParameters, initOverrides);

@@ -6,10 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CalendarClock,
-  Check,
-  Copy,
-  Download,
-  FileArchive,
   FileCode2,
   KeyRound,
   Pencil,
@@ -23,12 +19,6 @@ import {
   AlertDescription,
   Badge,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Skeleton,
   Tabs,
   TabsContent,
@@ -63,11 +53,8 @@ import {
 } from "@/lib/data-product-paths";
 import {
   apiErrorMessage,
-  downloadDataProductBundle,
-  exportDataProductOdps,
   removeOutputPort,
   useDataProduct,
-  type DataProductDto,
   type DataProductOutputPortDto,
 } from "@/lib/data-products";
 import { inputsOfPort } from "@/lib/product-canvas-layout";
@@ -93,6 +80,7 @@ import { ProductAccessTab } from "./product-access-tab";
 import { ProductActivityTab } from "./product-activity-tab";
 import { ProductCanvas } from "./product-canvas";
 import { ProductVersionsTab } from "./product-versions-tab";
+import { StandardFilesDialog } from "./standard-files-dialog";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
 import { ProductWorkflows } from "./workflow-port";
@@ -807,7 +795,7 @@ export function DataProductDetail({ id }: { id: string }) {
         testId="dp-remove-port-confirm"
       />
 
-      <OdpsExportDialog
+      <StandardFilesDialog
         product={product}
         open={odpsOpen}
         onOpenChange={setOdpsOpen}
@@ -820,100 +808,5 @@ export function DataProductDetail({ id }: { id: string }) {
         onPublished={setData}
       />
     </div>
-  );
-}
-
-function OdpsExportDialog({
-  product,
-  open,
-  onOpenChange,
-}: {
-  product: DataProductDto;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  const [yaml, setYaml] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setLoading(true);
-    exportDataProductOdps(product.id)
-      .then((res) => setYaml(res.yaml))
-      .catch(async (err) => toast.error(await apiErrorMessage(err)))
-      .finally(() => setLoading(false));
-  }, [open, product.id]);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(yaml);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
-  const handleDownload = () => {
-    const blob = new Blob([yaml], { type: "application/x-yaml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${product.slug}.odps.yaml`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-3xl"
-        data-testid="dp-odps-export-dialog"
-      >
-        <DialogHeader>
-          <DialogTitle>
-            {t("dataProducts.odps.exportTitle", { name: product.name })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("dataProducts.odps.exportDesc")}
-          </DialogDescription>
-        </DialogHeader>
-        {loading ? (
-          <Skeleton className="h-64 w-full" />
-        ) : (
-          <pre className="max-h-[min(420px,50dvh)] min-w-0 overflow-auto rounded-[6px] border-2 border-border bg-muted/40 p-3 font-mono text-xs">
-            {yaml}
-          </pre>
-        )}
-        <DialogFooter className="sm:flex-wrap">
-          <Button
-            variant="outline"
-            onClick={() => void handleCopy()}
-            disabled={!yaml}
-          >
-            {copied ? (
-              <Check className="mr-1.5 size-4" />
-            ) : (
-              <Copy className="mr-1.5 size-4" />
-            )}
-            {t(copied ? "dataProducts.odps.copied" : "dataProducts.odps.copy")}
-          </Button>
-          <Button variant="outline" onClick={handleDownload} disabled={!yaml}>
-            <Download className="mr-1.5 size-4" />
-            {product.slug}.odps.yaml
-          </Button>
-          <Button
-            onClick={() =>
-              void downloadDataProductBundle(product).catch(async (err) =>
-                toast.error(await apiErrorMessage(err)),
-              )
-            }
-            disabled={!yaml}
-            data-testid="dp-download-bundle"
-          >
-            <FileArchive className="mr-1.5 size-4" />
-            {t("dataProducts.odps.bundle")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

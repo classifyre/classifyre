@@ -18,6 +18,7 @@ import {
   ProductSemanticsController,
 } from './product-semantics.controller';
 import { ProductSemanticsService } from './product-semantics.service';
+import { ProductExportService } from './product-export.service';
 import { WorkflowPortsService } from './workflow-ports.service';
 
 @Module({
@@ -36,6 +37,7 @@ import { WorkflowPortsService } from './workflow-ports.service';
     WorkflowPortsService,
     InputSuggestionsService,
     ProductSemanticsService,
+    ProductExportService,
     // Leaf services, re-provided as EmbeddingModule does: importing AppModule
     // here would be a cycle.
     AiClientService,
@@ -47,6 +49,7 @@ import { WorkflowPortsService } from './workflow-ports.service';
     DataProductsWorker,
     InputSuggestionsService,
     ProductSemanticsService,
+    ProductExportService,
   ],
 })
 export class DataProductsModule {}

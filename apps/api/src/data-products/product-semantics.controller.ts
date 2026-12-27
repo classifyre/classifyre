@@ -25,6 +25,8 @@ import {
   HeldObjectDto,
   HeldObjectsQueryDto,
   MetricQueryDto,
+  OssieExportDto,
+  OssieExportQueryDto,
   ProductMetricsDto,
   ProductMetricsQueryDto,
   PublishSemanticsDto,
@@ -34,6 +36,7 @@ import {
   SemanticsSuggestionsDto,
 } from './product-semantics.dto';
 import { ReadsOnly } from '../reads-only.decorator';
+import { ProductExportService } from './product-export.service';
 import { ProductSemanticsService } from './product-semantics.service';
 
 /** Where the business objects of the glossary are (03 §5). */
@@ -63,7 +66,24 @@ export class HeldObjectsController {
 @UsePipes(new ValidationPipe({ transform: true }))
 @Controller('data-products/:id')
 export class ProductSemanticsController {
-  constructor(private readonly semantics: ProductSemanticsService) {}
+  constructor(
+    private readonly semantics: ProductSemanticsService,
+    private readonly files: ProductExportService,
+  ) {}
+
+  @Get('ossie')
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary:
+      'The metrics and business objects as Apache Ossie documents, without what you may not see',
+  })
+  @ApiOkResponse({ type: OssieExportDto })
+  ossie(
+    @Param('id') id: string,
+    @Query() query: OssieExportQueryDto,
+  ): Promise<OssieExportDto> {
+    return this.files.ossie(id, query);
+  }
 
   @Get('metrics')
   @VisitorsMayRead()

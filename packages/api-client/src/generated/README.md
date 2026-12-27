@@ -208,7 +208,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerCreateDomain**](docs/DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name
 *DataProductsApi* | [**dataProductsControllerDecideAccessRequest**](docs/DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request
 *DataProductsApi* | [**dataProductsControllerDecideConsent**](docs/DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table
-*DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP
+*DataProductsApi* | [**dataProductsControllerExportBundle**](docs/DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP
 *DataProductsApi* | [**dataProductsControllerExportOdps**](docs/DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port
 *DataProductsApi* | [**dataProductsControllerExternalTarget**](docs/DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from
 *DataProductsApi* | [**dataProductsControllerGet**](docs/DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports
@@ -242,6 +242,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**productSemanticsControllerDiscardDraft**](docs/DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics
 *DataProductsApi* | [**productSemanticsControllerDraft**](docs/DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check
 *DataProductsApi* | [**productSemanticsControllerMetrics**](docs/DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use
+*DataProductsApi* | [**productSemanticsControllerOssie**](docs/DataProductsApi.md#productsemanticscontrollerossie) | **GET** /data-products/{id}/ossie | The metrics and business objects as Apache Ossie documents, without what you may not see
 *DataProductsApi* | [**productSemanticsControllerPublish**](docs/DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version
 *DataProductsApi* | [**productSemanticsControllerQuery**](docs/DataProductsApi.md#productsemanticscontrollerquery) | **POST** /data-products/{id}/metrics/query | Ask for metrics. Answers with a query run: poll it, then fetch its result
 *DataProductsApi* | [**productSemanticsControllerSaveDraft**](docs/DataProductsApi.md#productsemanticscontrollersavedraft) | **PUT** /data-products/{id}/semantics/draft | Save the draft of the metrics; readers keep what they have
@@ -319,7 +320,7 @@ All URIs are relative to *http://localhost*
 *GlossaryApi* | [**glossaryControllerCreateScheme**](docs/GlossaryApi.md#glossarycontrollercreatescheme) | **POST** /glossary/schemes | Create a scheme
 *GlossaryApi* | [**glossaryControllerDeleteScheme**](docs/GlossaryApi.md#glossarycontrollerdeletescheme) | **DELETE** /glossary/schemes/{id} | Delete an empty scheme
 *GlossaryApi* | [**glossaryControllerDeprecate**](docs/GlossaryApi.md#glossarycontrollerdeprecate) | **POST** /glossary/{id}/deprecate | APPROVED → DEPRECATED, optionally with a successor
-*GlossaryApi* | [**glossaryControllerExport**](docs/GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV or SKOS JSON-LD
+*GlossaryApi* | [**glossaryControllerExport**](docs/GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
 *GlossaryApi* | [**glossaryControllerGetScheme**](docs/GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} | 
 *GlossaryApi* | [**glossaryControllerGetTerm**](docs/GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list
 *GlossaryApi* | [**glossaryControllerImport**](docs/GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals.
@@ -1112,6 +1113,11 @@ All URIs are relative to *http://localhost*
 - [NotificationsControllerDeleteNotification200Response](docs/NotificationsControllerDeleteNotification200Response.md)
 - [NotificationsControllerMarkAllRead200Response](docs/NotificationsControllerMarkAllRead200Response.md)
 - [OdpsExportDto](docs/OdpsExportDto.md)
+- [OssieExportDto](docs/OssieExportDto.md)
+- [OssieFileDto](docs/OssieFileDto.md)
+- [OssieFileKind](docs/OssieFileKind.md)
+- [OssieFormat](docs/OssieFormat.md)
+- [OssieLeftOutDto](docs/OssieLeftOutDto.md)
 - [OutputPortDraftDto](docs/OutputPortDraftDto.md)
 - [OutputPortPreviewDto](docs/OutputPortPreviewDto.md)
 - [OutputPortSampleQueryDto](docs/OutputPortSampleQueryDto.md)

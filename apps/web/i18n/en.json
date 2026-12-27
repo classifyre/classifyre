@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Export CSV",
-      "skos": "Export SKOS (JSON-LD)"
+      "skos": "Export SKOS (JSON-LD)",
+      "ossie": "Export business objects (Ossie)",
+      "ossieTitle": "Business objects as Apache Ossie",
+      "ossieDesc": "Approved business objects and value types with their approved properties. Proposals, other words and entities are not in the file.",
+      "ossieEmpty": "There is no approved business object or value type here yet."
     },
     "import": {
       "title": "Import",
@@ -9225,10 +9229,32 @@
       "importApply": "Import Data Product",
       "importedToast": "Imported Data Product \"{{name}}\".",
       "button": "Standard files",
-      "exportTitle": "{{name}} as ODPS v1.1.0",
-      "bundle": "Product and contracts (ZIP)",
+      "exportTitle": "Standard files of {{name}}",
+      "bundle": "All files (ZIP)",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "files": {
+        "label": "Files",
+        "product": "Data Product",
+        "semantic_model": "Metrics",
+        "ontology": "Business objects",
+        "mapping": "Mapping",
+        "semantic_modelDesc": "Tables, links and metrics as an Apache Ossie semantic model, for BI tools and AI agents. Another tool that calculates these metrics reads with its own rights: masks and row filters do not travel with a file.",
+        "ontologyDesc": "The business objects these tables hold, with their value types and properties, as an Apache Ossie ontology.",
+        "mappingDesc": "Which column holds which property, as an Apache Ossie mapping. It belongs to the files Metrics and Business objects.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (current)",
+        "format01": "Ossie 0.1.1 (for dbt and Snowflake)",
+        "leftOut": "Left out, because you may not see it or it is not approved: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tables",
+        "columns": "Columns",
+        "links": "Links",
+        "metrics": "Metrics",
+        "objects": "Business objects",
+        "properties": "Properties"
+      }
     },
     "publish": {
       "button": "Publish as Data Product",

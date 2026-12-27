@@ -92,6 +92,7 @@ Whatever keeps files (results of a workflow, uploaded files) asks for storage th
 - One main button per page, top right. A label is a verb and an object: "Run scan".
 - Hide what someone may never do (`Can`, `useCan`). Disable what is only impossible right now, and say why.
 - Text to paste elsewhere is a `CopyBlock` (`copy-block.tsx`): its label above, the copy button beside it, never below. A secret is shown in full while it can be copied.
+- A file to take along is shown first: `files/file-preview.tsx`, with copy and download in the footer of the dialog. What the reader may not see is counted there, never named.
 - Something that deletes is a destructive button behind an `AlertDialog` that names what is lost.
 
 ## Being told

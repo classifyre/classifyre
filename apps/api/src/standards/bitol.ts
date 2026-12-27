@@ -23,7 +23,8 @@ function validator(schema: object): ValidateFunction {
   return validate;
 }
 
-function explain(error: ErrorObject): string {
+/** One sentence about one schema error, starting with where it is. */
+export function explainSchemaError(error: ErrorObject): string {
   const at = error.instancePath.slice(1).replace(/\//g, '.') || 'document';
   const params = error.params as Record<string, unknown>;
   const extra =
@@ -38,7 +39,7 @@ function explain(error: ErrorObject): string {
 function errorsOf(schema: object, document: unknown): string[] {
   const validate = validator(schema);
   if (validate(document)) return [];
-  return [...new Set((validate.errors ?? []).map(explain))];
+  return [...new Set((validate.errors ?? []).map(explainSchemaError))];
 }
 
 /** What the official ODPS v1.1.0 schema has against a document; [] when valid. */

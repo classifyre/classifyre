@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Exportera CSV",
-      "skos": "Exportera SKOS (JSON-LD)"
+      "skos": "Exportera SKOS (JSON-LD)",
+      "ossie": "Exportera affärsobjekt (Ossie)",
+      "ossieTitle": "Affärsobjekt som Apache Ossie",
+      "ossieDesc": "Godkända affärsobjekt och värdetyper med sina godkända egenskaper. Förslag, andra termer och entiteter finns inte i filen.",
+      "ossieEmpty": "Här finns ännu inget godkänt affärsobjekt och ingen godkänd värdetyp."
     },
     "import": {
       "title": "Importera",
@@ -9225,10 +9229,32 @@
       "importApply": "Importera dataprodukt",
       "importedToast": "Dataprodukten ”{{name}}” har importerats.",
       "button": "Standardfiler",
-      "exportTitle": "{{name}} som ODPS v1.1.0",
-      "bundle": "Produkt och kontrakt (ZIP)",
+      "exportTitle": "Standardfiler för {{name}}",
+      "bundle": "Alla filer (ZIP)",
       "copy": "Kopiera",
-      "copied": "Kopierat"
+      "copied": "Kopierat",
+      "files": {
+        "label": "Filer",
+        "product": "Dataprodukt",
+        "semantic_model": "Nyckeltal",
+        "ontology": "Affärsobjekt",
+        "mapping": "Mappning",
+        "semantic_modelDesc": "Tabeller, kopplingar och nyckeltal som en semantisk modell enligt Apache Ossie, för BI-verktyg och AI-agenter. Ett annat verktyg som beräknar nyckeltalen läser med sina egna rättigheter: maskering och radfilter följer inte med en fil.",
+        "ontologyDesc": "Affärsobjekten som tabellerna innehåller, med värdetyper och egenskaper, som en ontologi enligt Apache Ossie.",
+        "mappingDesc": "Vilken kolumn som innehåller vilken egenskap, som en mappning enligt Apache Ossie. Den hör ihop med filerna Nyckeltal och Affärsobjekt.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (aktuell)",
+        "format01": "Ossie 0.1.1 (för dbt och Snowflake)",
+        "leftOut": "Utelämnat, eftersom du inte får se det eller det inte är godkänt: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tabeller",
+        "columns": "Kolumner",
+        "links": "Kopplingar",
+        "metrics": "Nyckeltal",
+        "objects": "Affärsobjekt",
+        "properties": "Egenskaper"
+      }
     },
     "publish": {
       "button": "Publicera som dataprodukt",

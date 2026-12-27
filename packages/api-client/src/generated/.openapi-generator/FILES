@@ -521,6 +521,11 @@ docs/NotificationsApi.md
 docs/NotificationsControllerDeleteNotification200Response.md
 docs/NotificationsControllerMarkAllRead200Response.md
 docs/OdpsExportDto.md
+docs/OssieExportDto.md
+docs/OssieFileDto.md
+docs/OssieFileKind.md
+docs/OssieFormat.md
+docs/OssieLeftOutDto.md
 docs/OutputPortDraftDto.md
 docs/OutputPortPreviewDto.md
 docs/OutputPortSampleQueryDto.md
@@ -1421,6 +1426,11 @@ src/models/NotificationTopic.ts
 src/models/NotificationsControllerDeleteNotification200Response.ts
 src/models/NotificationsControllerMarkAllRead200Response.ts
 src/models/OdpsExportDto.ts
+src/models/OssieExportDto.ts
+src/models/OssieFileDto.ts
+src/models/OssieFileKind.ts
+src/models/OssieFormat.ts
+src/models/OssieLeftOutDto.ts
 src/models/OutputPortDraftDto.ts
 src/models/OutputPortPreviewDto.ts
 src/models/OutputPortSampleQueryDto.ts

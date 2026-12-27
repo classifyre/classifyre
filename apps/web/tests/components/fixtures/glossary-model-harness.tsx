@@ -4,6 +4,7 @@ import * as React from "react";
 import { TooltipProvider } from "@workspace/ui/components";
 import { MeaningMap } from "@/components/glossary/meaning-map/meaning-map";
 import { TermProperties } from "@/components/glossary/model/term-properties";
+import { OssieExportDialog } from "@/components/glossary/ossie-export-dialog";
 import { TermEditorDialog } from "@/components/glossary/term-editor-dialog";
 import { NamespaceProvider } from "@/components/namespace-provider";
 import type { Term } from "@/lib/semantic-api";
@@ -60,6 +61,14 @@ export function TermEditorHarness() {
         onOpenChange={() => undefined}
         onSaved={() => undefined}
       />
+    </Page>
+  );
+}
+
+export function OssieExportHarness() {
+  return (
+    <Page>
+      <OssieExportDialog open onOpenChange={() => undefined} />
     </Page>
   );
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Copy Apache Ossie's metric compiler and its compliance cases at one commit.
+# Copy Apache Ossie's metric compiler, its compliance cases and its JSON Schemas
+# at one commit.
 #
 #   scripts/update-ossie.sh <commit>             fetch from github.com/apache/ossie
 #   scripts/update-ossie.sh <commit> <checkout>  copy from a local clone
@@ -26,6 +27,7 @@ date="$(git -C "$checkout" show -s --format=%cs "$commit")"
 
 compiler="$root/apps/cli/src/query/semantic/_ossie"
 compliance="$root/apps/cli/tests/ossie_compliance"
+standards="$root/apps/api/src/standards"
 
 # <path in the repository> <file here>
 copy() {
@@ -76,6 +78,14 @@ done < <(git -C "$checkout" ls-tree -r --name-only "$commit" compliance/wide_tab
 while IFS= read -r path; do
   copy "$path" "$compliance/${path#ost/src/ossie_ost/}"
 done < <(git -C "$checkout" ls-tree -r --name-only "$commit" ost/src/ossie_ost/fixtures)
+
+# What exports and imports are checked against. The version is in the file name:
+# a new one is a change to apps/api/src/standards/ossie.ts as well.
+version="$(git -C "$checkout" show "$commit:core-spec/ossie-schema.json" |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["properties"]["version"]["const"])')"
+copy core-spec/ossie-schema.json "$standards/ossie-core-$version.schema.json"
+copy ontology/ontology.json "$standards/ossie-ontology-$version.schema.json"
+copy ontology/mapping.json "$standards/ossie-mapping-$version.schema.json"
 
 left="$(grep -rnE '^(from|import) ossie' "$compiler" "$compliance" --include='*.py' || true)"
 if [[ -n "$left" ]]; then

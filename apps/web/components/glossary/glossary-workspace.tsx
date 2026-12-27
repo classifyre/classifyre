@@ -54,6 +54,7 @@ import {
 } from "@/lib/semantic-api";
 import { EntityLabelsCard } from "./entity-sections";
 import { MICRO_LABEL } from "./glossary-ui";
+import { OssieExportDialog } from "./ossie-export-dialog";
 import { ProposalsPanel } from "./proposals-panel";
 import { SchemesPanel } from "./schemes-panel";
 import { TermEditorDialog } from "./term-editor-dialog";
@@ -421,6 +422,7 @@ export function GlossaryWorkspace({
   const [editing, setEditing] = React.useState<Term | null>(null);
   const [editorOpen, setEditorOpen] = React.useState(false);
   const [packsOpen, setPacksOpen] = React.useState(false);
+  const [ossieOpen, setOssieOpen] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
   const [pending, setPending] = React.useState(0);
 
@@ -501,6 +503,9 @@ export function GlossaryWorkspace({
                 <a href={exportGlossaryUrl("skos")} download>
                   {t("glossary.export.skos")}
                 </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setOssieOpen(true)}>
+                {t("glossary.export.ossie")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setImportOpen(true)}>
                 <Upload className="h-3.5 w-3.5" />
@@ -607,6 +612,7 @@ export function GlossaryWorkspace({
         onOpenChange={setPacksOpen}
         onInstalled={bump}
       />
+      <OssieExportDialog open={ossieOpen} onOpenChange={setOssieOpen} />
       <ImportDialog
         open={importOpen}
         onOpenChange={setImportOpen}

@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Esporta CSV",
-      "skos": "Esporta SKOS (JSON-LD)"
+      "skos": "Esporta SKOS (JSON-LD)",
+      "ossie": "Esporta oggetti di business (Ossie)",
+      "ossieTitle": "Oggetti di business in formato Apache Ossie",
+      "ossieDesc": "Oggetti di business e tipi di valore approvati, con le loro proprietà approvate. Proposte, altri termini ed entità non sono nel file.",
+      "ossieEmpty": "Qui non c’è ancora nessun oggetto di business o tipo di valore approvato."
     },
     "import": {
       "title": "Importa",
@@ -9225,10 +9229,32 @@
       "importApply": "Importa data product",
       "importedToast": "Data product «{{name}}» importato.",
       "button": "File standard",
-      "exportTitle": "{{name}} come ODPS v1.1.0",
-      "bundle": "Data product e data contract (ZIP)",
+      "exportTitle": "File standard di {{name}}",
+      "bundle": "Tutti i file (ZIP)",
       "copy": "Copia",
-      "copied": "Copiato"
+      "copied": "Copiato",
+      "files": {
+        "label": "File",
+        "product": "Data product",
+        "semantic_model": "Metriche",
+        "ontology": "Oggetti di business",
+        "mapping": "Mappatura",
+        "semantic_modelDesc": "Tabelle, collegamenti e metriche come modello semantico Apache Ossie, per strumenti di BI e agenti AI. Un altro strumento che calcola queste metriche legge con i propri diritti: maschere e filtri di riga non viaggiano con un file.",
+        "ontologyDesc": "Gli oggetti di business che queste tabelle contengono, con tipi di valore e proprietà, come ontologia Apache Ossie.",
+        "mappingDesc": "Quale colonna contiene quale proprietà, come mappatura Apache Ossie. Va insieme ai file Metriche e Oggetti di business.",
+        "format": "Formato",
+        "format03": "Ossie 0.3 (attuale)",
+        "format01": "Ossie 0.1.1 (per dbt e Snowflake)",
+        "leftOut": "Tralasciato, perché non puoi vederlo o non è approvato: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tabelle",
+        "columns": "Colonne",
+        "links": "Collegamenti",
+        "metrics": "Metriche",
+        "objects": "Oggetti di business",
+        "properties": "Proprietà"
+      }
     },
     "publish": {
       "button": "Pubblica come data product",

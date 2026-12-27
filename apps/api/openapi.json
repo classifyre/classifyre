@@ -15858,7 +15858,7 @@
             "description": ""
           }
         },
-        "summary": "Export as CSV or SKOS JSON-LD",
+        "summary": "Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology",
         "tags": [
           "glossary"
         ]
@@ -20083,7 +20083,61 @@
             }
           }
         },
-        "summary": "Download the ODPS document and the ODCS contract of every published port as a ZIP",
+        "summary": "Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
+    "/data-products/{id}/ossie": {
+      "get": {
+        "operationId": "ProductSemanticsController_ossie",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "A version that is still served; the main one if left out.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "0.1 is for tools that read nothing newer, and has the semantic model only.",
+            "schema": {
+              "default": "0.3",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OssieFormat"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OssieExportDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The metrics and business objects as Apache Ossie documents, without what you may not see",
         "tags": [
           "data-products"
         ]
@@ -52701,6 +52755,100 @@
         "required": [
           "yaml",
           "manifest"
+        ]
+      },
+      "OssieFormat": {
+        "type": "string",
+        "enum": [
+          "0.3",
+          "0.1"
+        ]
+      },
+      "OssieFileKind": {
+        "type": "string",
+        "enum": [
+          "semantic_model",
+          "ontology",
+          "mapping"
+        ]
+      },
+      "OssieFileDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OssieFileKind"
+              }
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Where it lies in the ZIP of the product."
+          },
+          "yaml": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "yaml"
+        ]
+      },
+      "OssieLeftOutDto": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "number"
+          },
+          "columns": {
+            "type": "number"
+          },
+          "links": {
+            "type": "number"
+          },
+          "metrics": {
+            "type": "number"
+          },
+          "objects": {
+            "type": "number"
+          },
+          "properties": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tables",
+          "columns",
+          "links",
+          "metrics",
+          "objects",
+          "properties"
+        ]
+      },
+      "OssieExportDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The version of the product in the files."
+          },
+          "files": {
+            "description": "Empty when the product has no metrics you may see.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OssieFileDto"
+            }
+          },
+          "leftOut": {
+            "$ref": "#/components/schemas/OssieLeftOutDto"
+          }
+        },
+        "required": [
+          "version",
+          "files",
+          "leftOut"
         ]
       },
       "MetricTableColumnDto": {

@@ -14,7 +14,7 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerCreateDomain**](DataProductsApi.md#dataproductscontrollercreatedomain) | **POST** /data-products/domains | Start a domain, a glossary term of the \&quot;Domains\&quot; scheme, or get the one with this name |
 | [**dataProductsControllerDecideAccessRequest**](DataProductsApi.md#dataproductscontrollerdecideaccessrequest) | **POST** /data-products/{id}/access-requests/{requestId}/decide | Approve or deny a Data Product access request |
 | [**dataProductsControllerDecideConsent**](DataProductsApi.md#dataproductscontrollerdecideconsent) | **POST** /data-products/{id}/input-consents/{assetId}/decide | An owner or steward allows or refuses the use of a table |
-| [**dataProductsControllerExportBundle**](DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document and the ODCS contract of every published port as a ZIP |
+| [**dataProductsControllerExportBundle**](DataProductsApi.md#dataproductscontrollerexportbundle) | **GET** /data-products/{id}/bundle | Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP |
 | [**dataProductsControllerExportOdps**](DataProductsApi.md#dataproductscontrollerexportodps) | **GET** /data-products/{id}/odps | Export the Bitol ODPS v1.1.0 document; contractId names the ODCS contract of each port |
 | [**dataProductsControllerExternalTarget**](DataProductsApi.md#dataproductscontrollerexternaltarget) | **GET** /data-products/external-target/{assetId} | A scanned table to share as an external Data Product port: its columns with the masks they inherit, which are restricted (also through lineage), and where it comes from |
 | [**dataProductsControllerGet**](DataProductsApi.md#dataproductscontrollerget) | **GET** /data-products/{id} | Get full Data Product specification and ports |
@@ -48,6 +48,7 @@ All URIs are relative to *http://localhost*
 | [**productSemanticsControllerDiscardDraft**](DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics |
 | [**productSemanticsControllerDraft**](DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check |
 | [**productSemanticsControllerMetrics**](DataProductsApi.md#productsemanticscontrollermetrics) | **GET** /data-products/{id}/metrics | The published metrics, what they can be split by, and which you can use |
+| [**productSemanticsControllerOssie**](DataProductsApi.md#productsemanticscontrollerossie) | **GET** /data-products/{id}/ossie | The metrics and business objects as Apache Ossie documents, without what you may not see |
 | [**productSemanticsControllerPublish**](DataProductsApi.md#productsemanticscontrollerpublish) | **POST** /data-products/{id}/semantics/publish | Publish the checked draft as a version |
 | [**productSemanticsControllerQuery**](DataProductsApi.md#productsemanticscontrollerquery) | **POST** /data-products/{id}/metrics/query | Ask for metrics. Answers with a query run: poll it, then fetch its result |
 | [**productSemanticsControllerSaveDraft**](DataProductsApi.md#productsemanticscontrollersavedraft) | **PUT** /data-products/{id}/semantics/draft | Save the draft of the metrics; readers keep what they have |
@@ -733,7 +734,7 @@ No authorization required
 
 > Blob dataProductsControllerExportBundle(id)
 
-Download the ODPS document and the ODCS contract of every published port as a ZIP
+Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP
 
 ### Example
 
@@ -2994,6 +2995,77 @@ example().catch(console.error);
 ### Return type
 
 [**ProductMetricsDto**](ProductMetricsDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerOssie
+
+> OssieExportDto productSemanticsControllerOssie(id, version, format)
+
+The metrics and business objects as Apache Ossie documents, without what you may not see
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerOssieRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // string | A version that is still served; the main one if left out. (optional)
+    version: version_example,
+    // OssieFormat | 0.1 is for tools that read nothing newer, and has the semantic model only. (optional)
+    format: ...,
+  } satisfies ProductSemanticsControllerOssieRequest;
+
+  try {
+    const data = await api.productSemanticsControllerOssie(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **version** | `string` | A version that is still served; the main one if left out. | [Optional] [Defaults to `undefined`] |
+| **format** | `OssieFormat` | 0.1 is for tools that read nothing newer, and has the semantic model only. | [Optional] [Defaults to `undefined`] [Enum: 0.3, 0.1] |
+
+### Return type
+
+[**OssieExportDto**](OssieExportDto.md)
 
 ### Authorization
 

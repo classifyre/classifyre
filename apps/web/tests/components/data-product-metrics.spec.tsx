@@ -87,6 +87,7 @@ async function mockApi(
     draft = null as object | null,
     suggestions = null as object | null,
     over = {} as object,
+    ossie = true,
   } = {},
 ) {
   const calls: { path: string; body: unknown }[] = [];
@@ -94,6 +95,9 @@ async function mockApi(
   await page.route("**/api/**", (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split("/data-products/dp-1")[1];
+    if (url.pathname.endsWith("/tenant")) {
+      return route.fulfill(json({ visitor: false }));
+    }
     if (path === undefined) {
       return route.fulfill(json({ message: "not mocked" }, 404));
     }
@@ -117,6 +121,35 @@ async function mockApi(
             },
           ),
         ),
+      );
+    }
+    if (path === "/odps") {
+      return route.fulfill(json({ yaml: "kind: DataProduct", contracts: [] }));
+    }
+    if (path === "/ossie") {
+      const old = url.searchParams.get("format") === "0.1";
+      const files = [
+        ["semantic_model", "semantics/revenue.semantic_model.yaml"],
+        ["ontology", "ontology/shop.ontology.yaml"],
+        ["mapping", "mappings/revenue.mapping.yaml"],
+      ].map(([kind, file]) => ({
+        kind,
+        path: file,
+        yaml: `${kind} ${old ? "0.1.1" : "0.3.0.dev0"}`,
+      }));
+      return route.fulfill(
+        json({
+          version: "1.2.0",
+          files: old ? files.slice(0, 1) : ossie ? files : [],
+          leftOut: {
+            tables: 0,
+            columns: 2,
+            links: 0,
+            metrics: 1,
+            objects: 0,
+            properties: 0,
+          },
+        }),
       );
     }
     if (path === "/metrics") return route.fulfill(json(metrics));
@@ -616,4 +649,47 @@ test("readers are offered no chat", async ({ mount, page }) => {
   });
   await expect(page.getByTestId("metric-row-orders")).toBeVisible();
   await expect(page.getByTestId("embedded-assistant-launcher")).toHaveCount(0);
+});
+
+test("the metrics can be taken along as files, in the format a tool reads", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(<DataProductDetailHarness />, { hooksConfig: IN_SHOP });
+  await page.getByTestId("dp-export-odps-btn").click();
+  const dialog = page.getByTestId("dp-odps-export-dialog");
+  const preview = dialog.getByTestId("file-preview");
+  await expect(preview).toHaveText("kind: DataProduct");
+  await expect(dialog.getByTestId("dp-files-left-out")).toContainText(
+    "Columns: 2, Metrics: 1",
+  );
+  await dialog.getByRole("tab", { name: "Metrics" }).click();
+  await expect(preview).toHaveText("semantic_model 0.3.0.dev0");
+  await expect(dialog).toContainText("reads with its own rights");
+  await dialog.getByLabel("Format").click();
+  await page.getByRole("option", { name: /dbt and Snowflake/ }).click();
+  await expect(preview).toHaveText("semantic_model 0.1.1");
+  const download = page.waitForEvent("download");
+  await dialog.getByTestId("file-download").click();
+  expect((await download).suggestedFilename()).toBe(
+    "revenue.semantic_model.yaml",
+  );
+  // The older format has no such file: it is always the current one.
+  await dialog.getByRole("tab", { name: "Business objects" }).click();
+  await expect(preview).toHaveText("ontology 0.3.0.dev0");
+  await expect(dialog.getByLabel("Format")).toHaveCount(0);
+});
+
+test("a product without metrics has the one standard file", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, { ossie: false });
+  await mount(<DataProductDetailHarness />, { hooksConfig: IN_SHOP });
+  await page.getByTestId("dp-export-odps-btn").click();
+  const dialog = page.getByTestId("dp-odps-export-dialog");
+  await expect(dialog.getByTestId("file-preview")).toBeVisible();
+  await expect(dialog.getByTestId("dp-files-left-out")).toBeVisible();
+  await expect(dialog.getByRole("tab")).toHaveCount(0);
 });

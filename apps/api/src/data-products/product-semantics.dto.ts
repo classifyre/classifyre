@@ -326,6 +326,74 @@ export class ProductMetricsQueryDto {
   version?: string;
 }
 
+// ── Ossie files ──────────────────────────────────────────────────────────
+
+export const OSSIE_FORMATS = ['0.3', '0.1'] as const;
+export const OSSIE_FILE_KINDS = [
+  'semantic_model',
+  'ontology',
+  'mapping',
+] as const;
+
+export class OssieExportQueryDto extends ProductMetricsQueryDto {
+  @ApiPropertyOptional({
+    enum: OSSIE_FORMATS,
+    enumName: 'OssieFormat',
+    description:
+      '0.1 is for tools that read nothing newer, and has the semantic model only.',
+    default: '0.3',
+  })
+  @IsOptional()
+  @IsIn(OSSIE_FORMATS)
+  format?: (typeof OSSIE_FORMATS)[number];
+}
+
+export class OssieFileDto {
+  @ApiProperty({ enum: OSSIE_FILE_KINDS, enumName: 'OssieFileKind' })
+  kind: (typeof OSSIE_FILE_KINDS)[number];
+
+  @ApiProperty({ description: 'Where it lies in the ZIP of the product.' })
+  path: string;
+
+  @ApiProperty()
+  yaml: string;
+}
+
+/** Counted, never named: what the caller may not see, or is not approved. */
+export class OssieLeftOutDto {
+  @ApiProperty()
+  tables: number;
+
+  @ApiProperty()
+  columns: number;
+
+  @ApiProperty()
+  links: number;
+
+  @ApiProperty()
+  metrics: number;
+
+  @ApiProperty()
+  objects: number;
+
+  @ApiProperty()
+  properties: number;
+}
+
+export class OssieExportDto {
+  @ApiProperty({ description: 'The version of the product in the files.' })
+  version: string;
+
+  @ApiProperty({
+    type: [OssieFileDto],
+    description: 'Empty when the product has no metrics you may see.',
+  })
+  files: OssieFileDto[];
+
+  @ApiProperty({ type: OssieLeftOutDto })
+  leftOut: OssieLeftOutDto;
+}
+
 // ── A question ───────────────────────────────────────────────────────────
 
 export class MetricGroupDto {

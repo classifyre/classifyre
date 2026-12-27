@@ -194,6 +194,10 @@ jobs:
       - name: PostgreSQL and pgvector are the same versions in every image and the chart
         run: bash scripts/check-postgres-versions.sh
 
+      # Fetches github.com/apache/ossie at the commit the compiler is copied from.
+      - name: Exported Ossie files pass the official validator
+        run: bash scripts/check-ossie-exports.sh
+
       - name: Setup Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 

@@ -154,6 +154,8 @@ export function buildOdpsManifest(input: {
   stewards: { ref: string; name: string }[];
   /** Page of the product in the app; null when the app's address is unknown. */
   url: string | null;
+  /** Where its Ossie semantic model lies in the ZIP, when it has one. */
+  semanticModel?: string | null;
   inputPorts: { id: string; name: string; contractId?: string | null }[];
   outputPorts: {
     id: string;
@@ -165,7 +167,8 @@ export function buildOdpsManifest(input: {
     inputContracts: { id: string; version: string }[];
     guidance?: DataProductGuidance;
     sampleQueries: { title: string; sql: string }[];
-    sqlDefinition: string;
+    /** Null: it names a column whoever gets this file may not see. */
+    sqlDefinition: string | null;
     /** An external port: the table it reads and where that is built. */
     external?: {
       targetTable: string | null;
@@ -239,7 +242,14 @@ export function buildOdpsManifest(input: {
           : {}),
         customProperties: [
           { property: 'classifyre.displayName', value: op.displayName },
-          { property: 'classifyre.sqlDefinition', value: op.sqlDefinition },
+          ...(op.sqlDefinition === null
+            ? []
+            : [
+                {
+                  property: 'classifyre.sqlDefinition',
+                  value: op.sqlDefinition,
+                },
+              ]),
           ...(op.external
             ? [
                 ...(op.external.targetTable
@@ -330,6 +340,11 @@ export function buildOdpsManifest(input: {
                 ]
               : []),
           ]
+        : []),
+      // `authoritativeDefinitions` takes a full address only, and a file beside
+      // this one has none.
+      ...(input.semanticModel
+        ? [{ property: 'classifyre.semanticModel', value: input.semanticModel }]
         : []),
       ...(input.domains.length > 1
         ? [{ property: 'classifyre.domains', value: input.domains }]

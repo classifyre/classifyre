@@ -61,3 +61,11 @@ The same in the browser: the model view, the Properties tab and "This table hold
 ```bash
 uv run -q --with playwright --with httpx --with pyarrow python model_check.py
 ```
+
+Metrics and business objects as Ossie files, with a column hidden for a moment,
+and upstream's validator over every file:
+
+```bash
+./run.sh ossie_check.py
+uv run -q --with playwright --with httpx --with pyarrow python model_check.py files files-glossary
+```

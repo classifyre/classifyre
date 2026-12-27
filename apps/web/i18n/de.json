@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "CSV exportieren",
-      "skos": "SKOS exportieren (JSON-LD)"
+      "skos": "SKOS exportieren (JSON-LD)",
+      "ossie": "Geschäftsobjekte exportieren (Ossie)",
+      "ossieTitle": "Geschäftsobjekte als Apache Ossie",
+      "ossieDesc": "Genehmigte Geschäftsobjekte und Wertetypen mit ihren genehmigten Eigenschaften. Vorschläge, andere Begriffe und Entitäten stehen nicht in der Datei.",
+      "ossieEmpty": "Hier gibt es noch kein genehmigtes Geschäftsobjekt und keinen genehmigten Wertetyp."
     },
     "import": {
       "title": "Importieren",
@@ -9225,10 +9229,32 @@
       "importApply": "Datenprodukt importieren",
       "importedToast": "Datenprodukt „{{name}}“ importiert.",
       "button": "Standarddateien",
-      "exportTitle": "{{name}} als ODPS v1.1.0",
-      "bundle": "Produkt und Verträge (ZIP)",
+      "exportTitle": "Standarddateien von {{name}}",
+      "bundle": "Alle Dateien (ZIP)",
       "copy": "Kopieren",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "files": {
+        "label": "Dateien",
+        "product": "Datenprodukt",
+        "semantic_model": "Kennzahlen",
+        "ontology": "Geschäftsobjekte",
+        "mapping": "Zuordnung",
+        "semantic_modelDesc": "Tabellen, Verknüpfungen und Kennzahlen als semantisches Modell nach Apache Ossie, für BI-Werkzeuge und KI-Agenten. Ein anderes Werkzeug, das diese Kennzahlen berechnet, liest mit seinen eigenen Rechten: Masken und Zeilenfilter wandern nicht mit einer Datei mit.",
+        "ontologyDesc": "Die Geschäftsobjekte, die diese Tabellen enthalten, mit ihren Wertetypen und Eigenschaften, als Ontologie nach Apache Ossie.",
+        "mappingDesc": "Welche Spalte welche Eigenschaft enthält, als Zuordnung nach Apache Ossie. Sie gehört zu den Dateien Kennzahlen und Geschäftsobjekte.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (aktuell)",
+        "format01": "Ossie 0.1.1 (für dbt und Snowflake)",
+        "leftOut": "Weggelassen, weil Sie es nicht sehen dürfen oder es nicht genehmigt ist: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tabellen",
+        "columns": "Spalten",
+        "links": "Verknüpfungen",
+        "metrics": "Kennzahlen",
+        "objects": "Geschäftsobjekte",
+        "properties": "Eigenschaften"
+      }
     },
     "publish": {
       "button": "Als Datenprodukt veröffentlichen",

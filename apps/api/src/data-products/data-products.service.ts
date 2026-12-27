@@ -54,7 +54,7 @@ import {
   type Classification,
 } from '../governance/governance-rules';
 import { GovernanceInsightsService } from '../governance/governance-insights.service';
-import { GovernanceService } from '../governance/governance.service';
+import { GovernanceService, namesAny } from '../governance/governance.service';
 import { GovernanceNotifier } from '../governance/governance-notifier';
 import { QualityService } from '../governance/quality.service';
 import {
@@ -89,7 +89,6 @@ import {
   WorkflowPortsService,
   type PortWorkflow,
 } from './workflow-ports.service';
-import { zipFiles } from '../standards/zip';
 import { publicAppUrl } from '../public-url';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
@@ -179,7 +178,6 @@ import {
   parseOdpsYaml,
   serializeOdpsYaml,
 } from './data-products-odps';
-import { portableYaml } from '../standards/bitol';
 import type {
   AddOutputPortDto,
   BlockDataProductInputDto,
@@ -6168,10 +6166,20 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Bitol ODPS ↔ ODCS Export & Import ───────────────────────────────────
 
+  /**
+   * As `ProductExportService` asks for it: with what this person may not see
+   * left out. On its own it is the whole document.
+   */
   async exportOdps(
     productId: string,
     versionOverride?: string,
+    options: {
+      semanticModel?: string | null;
+      /** Columns not to name, by port. */
+      hidden?: ReadonlyMap<string, readonly string[]>;
+    } = {},
   ): Promise<OdpsExportDto> {
+    const hiddenOf = (portId: string) => options.hidden?.get(portId) ?? [];
     const product = await this.get(productId);
     const livePorts = product.outputPorts.filter(isLive);
     // A proposal has no live port yet: its draft inputs are what it is about.
@@ -6205,6 +6213,7 @@ export class DataProductsService implements OnModuleInit {
       owner: product.owner,
       stewards: product.stewards,
       url: this.productUrl(product.id),
+      semanticModel: options.semanticModel,
       inputPorts: [...inputs.values()].map((ip) => ({
         id: ip.id ?? ip.assetId,
         name: ip.sqlName,
@@ -6219,12 +6228,20 @@ export class DataProductsService implements OnModuleInit {
         contractId: refs.get(op.backingAssetId)?.id ?? op.backingAssetId,
         inputContracts: op.inputs.flatMap((ip) => refs.get(ip.assetId) ?? []),
         guidance: op.context,
-        sampleQueries: op.sampleQueries,
-        sqlDefinition: op.sqlDefinition ?? '',
+        sampleQueries: op.sampleQueries.filter(
+          (sample) => !namesAny(sample, hiddenOf(op.id)),
+        ),
+        // What a hidden column is made of has other names than the column.
+        sqlDefinition: hiddenOf(op.id).length ? null : (op.sqlDefinition ?? ''),
         external: op.external
           ? {
               targetTable: op.external.targetTable,
-              columns: op.external.columns,
+              columns: op.external.columns.filter(
+                (name) =>
+                  !hiddenOf(op.id).some(
+                    (hidden) => hidden.toLowerCase() === name.toLowerCase(),
+                  ),
+              ),
               transformationUrl: op.external.transformationUrl,
             }
           : null,
@@ -6237,35 +6254,7 @@ export class DataProductsService implements OnModuleInit {
     };
   }
 
-  /** The product and the contract of every published port, as one ZIP. */
-  async exportBundle(
-    productId: string,
-  ): Promise<{ fileName: string; content: Buffer }> {
-    const product = await this.get(productId);
-    const { yaml } = await this.exportOdps(productId);
-    const files = [{ name: 'product.odps.yaml', content: yaml }];
-    const host = process.env.SQL_GATEWAY_PUBLIC_HOST?.trim();
-    for (const port of product.outputPorts.filter(isLive)) {
-      const { contract } = await this.governance.exportContract(
-        port.backingAssetId,
-        host
-          ? {
-              host,
-              port: Number(process.env.SQL_GATEWAY_PUBLIC_PORT) || 5432,
-              database: this.workspaceSlug() ?? '',
-              schema: `products.${product.slug}`,
-            }
-          : undefined,
-      );
-      files.push({
-        name: `contracts/${port.portName}.odcs.yaml`,
-        content: portableYaml(contract, 0),
-      });
-    }
-    return { fileName: `${product.slug}.zip`, content: zipFiles(files) };
-  }
-
-  private workspaceSlug(): string | null {
+  workspaceSlug(): string | null {
     return this.cls.isActive()
       ? (this.cls.get<string | undefined>(CLS_SLUG) ?? null)
       : null;

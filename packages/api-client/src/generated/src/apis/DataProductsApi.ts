@@ -45,6 +45,8 @@ import type {
   MetricQueryDto,
   NextVersionDto,
   OdpsExportDto,
+  OssieExportDto,
+  OssieFormat,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   ProductMetricsDto,
@@ -125,6 +127,10 @@ import {
     NextVersionDtoToJSON,
     OdpsExportDtoFromJSON,
     OdpsExportDtoToJSON,
+    OssieExportDtoFromJSON,
+    OssieExportDtoToJSON,
+    OssieFormatFromJSON,
+    OssieFormatToJSON,
     OutputPortPreviewDtoFromJSON,
     OutputPortPreviewDtoToJSON,
     PreviewOutputPortDtoFromJSON,
@@ -367,6 +373,12 @@ export interface ProductSemanticsControllerDraftRequest {
 export interface ProductSemanticsControllerMetricsRequest {
     id: string;
     version?: string;
+}
+
+export interface ProductSemanticsControllerOssieRequest {
+    id: string;
+    version?: string;
+    format?: OssieFormat;
 }
 
 export interface ProductSemanticsControllerPublishRequest {
@@ -844,7 +856,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Download the ODPS document and the ODCS contract of every published port as a ZIP
+     * Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP
      */
     async dataProductsControllerExportBundleRaw(requestParameters: DataProductsControllerExportBundleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Blob>> {
         if (requestParameters['id'] == null) {
@@ -873,7 +885,7 @@ export class DataProductsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Download the ODPS document and the ODCS contract of every published port as a ZIP
+     * Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP
      */
     async dataProductsControllerExportBundle(requestParameters: DataProductsControllerExportBundleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Blob> {
         const response = await this.dataProductsControllerExportBundleRaw(requestParameters, initOverrides);
@@ -2319,6 +2331,51 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async productSemanticsControllerMetrics(requestParameters: ProductSemanticsControllerMetricsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductMetricsDto> {
         const response = await this.productSemanticsControllerMetricsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * The metrics and business objects as Apache Ossie documents, without what you may not see
+     */
+    async productSemanticsControllerOssieRaw(requestParameters: ProductSemanticsControllerOssieRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OssieExportDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerOssie().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['version'] != null) {
+            queryParameters['version'] = requestParameters['version'];
+        }
+
+        if (requestParameters['format'] != null) {
+            queryParameters['format'] = requestParameters['format'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/{id}/ossie`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => OssieExportDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * The metrics and business objects as Apache Ossie documents, without what you may not see
+     */
+    async productSemanticsControllerOssie(requestParameters: ProductSemanticsControllerOssieRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OssieExportDto> {
+        const response = await this.productSemanticsControllerOssieRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

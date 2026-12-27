@@ -27,6 +27,7 @@ import {
 } from '../identity/access.decorators';
 import { DataProductsService } from './data-products.service';
 import { InputSuggestionsService } from './input-suggestions.service';
+import { ProductExportService } from './product-export.service';
 import {
   AddOutputPortDto,
   BlockDataProductInputDto,
@@ -81,6 +82,7 @@ export class DataProductsController {
   constructor(
     private readonly products: DataProductsService,
     private readonly suggestions: InputSuggestionsService,
+    private readonly files: ProductExportService,
   ) {}
 
   @Get()
@@ -611,14 +613,14 @@ export class DataProductsController {
   })
   @ApiOkResponse({ type: OdpsExportDto })
   exportOdps(@Param('id') id: string): Promise<OdpsExportDto> {
-    return this.products.exportOdps(id);
+    return this.files.odps(id);
   }
 
   @Get(':id/bundle')
   @Requires('data_product.view')
   @ApiOperation({
     summary:
-      'Download the ODPS document and the ODCS contract of every published port as a ZIP',
+      'Download the ODPS document, the ODCS contract of every published port and the Ossie documents of the metrics as a ZIP',
   })
   @ApiProduces('application/zip')
   @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
@@ -626,7 +628,7 @@ export class DataProductsController {
     @Param('id') id: string,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const { fileName, content } = await this.products.exportBundle(id);
+    const { fileName, content } = await this.files.bundle(id);
     await reply
       .header('Content-Type', 'application/zip')
       .header('Content-Disposition', `attachment; filename="${fileName}"`)

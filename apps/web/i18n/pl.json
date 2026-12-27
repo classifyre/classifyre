@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Eksportuj CSV",
-      "skos": "Eksportuj SKOS (JSON-LD)"
+      "skos": "Eksportuj SKOS (JSON-LD)",
+      "ossie": "Eksportuj obiekty biznesowe (Ossie)",
+      "ossieTitle": "Obiekty biznesowe w formacie Apache Ossie",
+      "ossieDesc": "Zatwierdzone obiekty biznesowe i typy wartości z zatwierdzonymi właściwościami. Propozycji, innych pojęć i encji nie ma w pliku.",
+      "ossieEmpty": "Nie ma tu jeszcze zatwierdzonego obiektu biznesowego ani typu wartości."
     },
     "import": {
       "title": "Import",
@@ -9225,10 +9229,32 @@
       "importApply": "Importuj produkt danych",
       "importedToast": "Zaimportowano produkt danych „{{name}}”.",
       "button": "Pliki w standardzie ODPS",
-      "exportTitle": "{{name}} jako ODPS v1.1.0",
-      "bundle": "Produkt i kontrakty (ZIP)",
+      "exportTitle": "Pliki standardowe: {{name}}",
+      "bundle": "Wszystkie pliki (ZIP)",
       "copy": "Kopiuj",
-      "copied": "Skopiowano"
+      "copied": "Skopiowano",
+      "files": {
+        "label": "Pliki",
+        "product": "Produkt danych",
+        "semantic_model": "Wskaźniki",
+        "ontology": "Obiekty biznesowe",
+        "mapping": "Mapowanie",
+        "semantic_modelDesc": "Tabele, powiązania i wskaźniki jako model semantyczny Apache Ossie, dla narzędzi BI i agentów AI. Inne narzędzie, które oblicza te wskaźniki, czyta z własnymi prawami: maskowanie i filtry wierszy nie są przenoszone z plikiem.",
+        "ontologyDesc": "Obiekty biznesowe zawarte w tych tabelach, z typami wartości i właściwościami, jako ontologia Apache Ossie.",
+        "mappingDesc": "Która kolumna zawiera którą właściwość, jako mapowanie Apache Ossie. Plik należy do plików Wskaźniki i Obiekty biznesowe.",
+        "format": "Format",
+        "format03": "Ossie 0.3 (bieżący)",
+        "format01": "Ossie 0.1.1 (dla dbt i Snowflake)",
+        "leftOut": "Pominięto, bo nie możesz tego zobaczyć lub nie jest to zatwierdzone: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tabele",
+        "columns": "Kolumny",
+        "links": "Powiązania",
+        "metrics": "Wskaźniki",
+        "objects": "Obiekty biznesowe",
+        "properties": "Właściwości"
+      }
     },
     "publish": {
       "button": "Opublikuj jako produkt danych",

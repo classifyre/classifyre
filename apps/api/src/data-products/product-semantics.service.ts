@@ -68,6 +68,8 @@ import {
   type SemanticProblem,
   type UseRole,
 } from './product-semantics';
+import { parseGuidance } from './data-products-odps';
+import type { OssieProduct } from './product-ossie';
 import type { DataPrincipal } from '../data-query/data-principal';
 import type {
   HeldObjectDto,
@@ -94,6 +96,7 @@ import {
 interface TargetPort extends SemanticPort {
   assetId: string;
   sqlName: [string, string, string];
+  description: string;
 }
 
 interface Target {
@@ -219,6 +222,50 @@ export class ProductSemanticsService {
     }));
   }
 
+  /**
+   * The published metrics as a file writes them, with what this person may
+   * see named in it. Whoever may edit the metrics sees all of them.
+   */
+  async forExport(
+    productId: string,
+    version?: string,
+  ): Promise<{ product: OssieProduct; seesAll: boolean }> {
+    const row = await this.products.findProductOrThrow(productId);
+    const person = this.products.optionalPerson();
+    const [target, seesAll] = await Promise.all([
+      this.target(row, version),
+      person ? this.products.mayEditProduct(row, person) : false,
+    ]);
+    const { semantics, ports } = target;
+    const [access, objects, termKeys] = await Promise.all([
+      seesAll ? new Map<string, PortAccess>() : this.accessTo(ports),
+      this.objectsOf(semantics),
+      this.glossary.approvedKeys(
+        semantics.metrics.flatMap(({ termId }) => termId ?? []),
+      ),
+    ]);
+    const about = new Map(row.outputPorts.map((port) => [port.id, port]));
+    return {
+      seesAll,
+      product: {
+        slug: row.slug,
+        description: row.description ?? '',
+        version: target.version,
+        guidance: parseGuidance(row.context),
+        semantics,
+        objects,
+        termKeys,
+        ports: ports.map((port) => ({
+          ...port,
+          description: port.description,
+          guidance: parseGuidance(about.get(port.id)?.context),
+        })),
+        sees: (portId, column) =>
+          seesAll || seesColumn(access.get(portId), column),
+      },
+    };
+  }
+
   private withSemantics() {
     return this.prisma.dataProduct.findMany({
       where: {
@@ -271,10 +318,8 @@ export class ProductSemanticsService {
     const { semantics, ports } = target;
     const portOf = new Map(ports.map((port) => [port.id, port]));
     const nameOf = (id: string) => portOf.get(id)?.portName;
-    const seen = (portId: string, column: string) => {
-      const port = access.get(portId);
-      return port?.state === 'readable' && port.stateOf(column) !== 'hidden';
-    };
+    const seen = (portId: string, column: string) =>
+      seesColumn(access.get(portId), column);
     return {
       version: target.version,
       isMain: target.isMain,
@@ -485,6 +530,7 @@ export class ProductSemanticsService {
             ...semanticPortOf(port),
             assetId: port.backingAssetId,
             sqlName: address(port.portName),
+            description: port.description ?? '',
           })),
       };
     }
@@ -521,6 +567,7 @@ export class ProductSemanticsService {
                 ...semanticPortOf(port),
                 assetId: copy.backingAssetId,
                 sqlName: address(portName),
+                description: port.description,
               },
             ]
           : [];
@@ -1520,6 +1567,9 @@ function draftChanged(): ConflictException {
       'Someone else saved this draft in the meantime. Reload it to see their version.',
   });
 }
+
+const seesColumn = (port: PortAccess | undefined, column: string): boolean =>
+  port?.state === 'readable' && port.stateOf(column) !== 'hidden';
 
 const closedPort = (state: 'no_access' | 'unavailable'): PortAccess => ({
   state,

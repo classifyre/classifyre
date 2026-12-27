@@ -47,6 +47,10 @@ import type {
   NextVersionDto,
   NextVersionPortDto,
   OdpsExportDto,
+  OssieExportDto,
+  OssieFileDto,
+  OssieFormat,
+  OssieLeftOutDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
@@ -106,6 +110,10 @@ export type {
   NextVersionDto,
   NextVersionPortDto,
   OdpsExportDto,
+  OssieExportDto,
+  OssieFileDto,
+  OssieFormat,
+  OssieLeftOutDto,
   OutputPortPreviewDto,
   PreviewOutputPortDto,
   PublishDataProductVersionDto,
@@ -558,6 +566,13 @@ export function exportDataProductOdps(id: string): Promise<OdpsExportDto> {
   return api.dataProducts.dataProductsControllerExportOdps({ id });
 }
 
+export function exportDataProductOssie(
+  id: string,
+  format: OssieFormat,
+): Promise<OssieExportDto> {
+  return api.dataProducts.productSemanticsControllerOssie({ id, format });
+}
+
 export function importDataProductOdps(
   body: ImportOdpsDto,
 ): Promise<ImportOdpsResultDto> {
@@ -566,7 +581,7 @@ export function importDataProductOdps(
   });
 }
 
-/** The product's contract files as one ZIP: the ODPS file and its ODCS contracts. */
+/** Every file as one ZIP: the ODPS file, its ODCS contracts and the Ossie files. */
 export async function downloadDataProductBundle(
   product: Pick<DataProductDto, "id" | "slug">,
 ): Promise<void> {

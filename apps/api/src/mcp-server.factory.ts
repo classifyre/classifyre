@@ -7,6 +7,7 @@ import { DataProductsService } from './data-products/data-products.service';
 import { InputSuggestionsService } from './data-products/input-suggestions.service';
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
 import { registerMetricMcpTools } from './data-products/metrics-mcp-tools';
+import { ProductExportService } from './data-products/product-export.service';
 import { ProductSemanticsService } from './data-products/product-semantics.service';
 import { queryAnswer } from './data-query/query-answer';
 // Value import: the @Optional() injection resolves from emitted metadata.
@@ -522,6 +523,7 @@ export class McpServerFactoryService {
     @Optional() private readonly workflowAgent?: WorkflowAgentService,
     @Optional() private readonly notifications?: NotificationsService,
     @Optional() private readonly productSemantics?: ProductSemanticsService,
+    @Optional() private readonly productExport?: ProductExportService,
   ) {}
 
   /**
@@ -896,10 +898,13 @@ export class McpServerFactoryService {
       return principal;
     };
 
-    registerDataProductMcpTools(server, this.dataProducts, getPrincipal, {
-      suggestions: this.inputSuggestions,
-      catalog: this.queryCatalog,
-    });
+    registerDataProductMcpTools(
+      server,
+      this.dataProducts,
+      getPrincipal,
+      { suggestions: this.inputSuggestions, catalog: this.queryCatalog },
+      this.productExport,
+    );
     registerMetricMcpTools(server, this.productSemantics, requirePerson);
 
     registerWorkflowMcpTools(

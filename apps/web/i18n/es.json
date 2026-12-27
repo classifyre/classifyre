@@ -628,7 +628,11 @@
     },
     "export": {
       "csv": "Exportar CSV",
-      "skos": "Exportar SKOS (JSON-LD)"
+      "skos": "Exportar SKOS (JSON-LD)",
+      "ossie": "Exportar objetos de negocio (Ossie)",
+      "ossieTitle": "Objetos de negocio como Apache Ossie",
+      "ossieDesc": "Objetos de negocio y tipos de valor aprobados, con sus propiedades aprobadas. Las propuestas, los demás términos y las entidades no están en el archivo.",
+      "ossieEmpty": "Aquí todavía no hay ningún objeto de negocio ni tipo de valor aprobado."
     },
     "import": {
       "title": "Importar",
@@ -9225,10 +9229,32 @@
       "importApply": "Importar producto de datos",
       "importedToast": "Producto de datos «{{name}}» importado.",
       "button": "Archivos estándar",
-      "exportTitle": "{{name}} como ODPS v1.1.0",
-      "bundle": "Producto y contratos (ZIP)",
+      "exportTitle": "Archivos estándar de {{name}}",
+      "bundle": "Todos los archivos (ZIP)",
       "copy": "Copiar",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "files": {
+        "label": "Archivos",
+        "product": "Producto de datos",
+        "semantic_model": "Métricas",
+        "ontology": "Objetos de negocio",
+        "mapping": "Correspondencia",
+        "semantic_modelDesc": "Tablas, vínculos y métricas como modelo semántico de Apache Ossie, para herramientas de BI y agentes de IA. Otra herramienta que calcule estas métricas lee con sus propios permisos: las máscaras y los filtros de filas no viajan con un archivo.",
+        "ontologyDesc": "Los objetos de negocio que contienen estas tablas, con sus tipos de valor y propiedades, como ontología de Apache Ossie.",
+        "mappingDesc": "Qué columna contiene qué propiedad, como correspondencia de Apache Ossie. Va junto con los archivos Métricas y Objetos de negocio.",
+        "format": "Formato",
+        "format03": "Ossie 0.3 (actual)",
+        "format01": "Ossie 0.1.1 (para dbt y Snowflake)",
+        "leftOut": "Omitido, porque no puedes verlo o no está aprobado: {{what}}"
+      },
+      "leftOut": {
+        "tables": "Tablas",
+        "columns": "Columnas",
+        "links": "Vínculos",
+        "metrics": "Métricas",
+        "objects": "Objetos de negocio",
+        "properties": "Propiedades"
+      }
     },
     "publish": {
       "button": "Publicar como producto de datos",

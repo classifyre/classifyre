@@ -12,7 +12,7 @@ All URIs are relative to *http://localhost*
 | [**glossaryControllerCreateScheme**](GlossaryApi.md#glossarycontrollercreatescheme) | **POST** /glossary/schemes | Create a scheme |
 | [**glossaryControllerDeleteScheme**](GlossaryApi.md#glossarycontrollerdeletescheme) | **DELETE** /glossary/schemes/{id} | Delete an empty scheme |
 | [**glossaryControllerDeprecate**](GlossaryApi.md#glossarycontrollerdeprecate) | **POST** /glossary/{id}/deprecate | APPROVED → DEPRECATED, optionally with a successor |
-| [**glossaryControllerExport**](GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV or SKOS JSON-LD |
+| [**glossaryControllerExport**](GlossaryApi.md#glossarycontrollerexport) | **GET** /glossary/export | Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology |
 | [**glossaryControllerGetScheme**](GlossaryApi.md#glossarycontrollergetscheme) | **GET** /glossary/schemes/{id} |  |
 | [**glossaryControllerGetTerm**](GlossaryApi.md#glossarycontrollergetterm) | **GET** /glossary/terms/{idOrKey} | A term by id or key (old keys resolve): scheme, relations, broader chain, narrower list |
 | [**glossaryControllerImport**](GlossaryApi.md#glossarycontrollerimport) | **POST** /glossary/import | Import CSV or SKOS JSON-LD. Defaults to a dry run that reports creates, updates, skips, conflicts and refusals. |
@@ -578,7 +578,7 @@ No authorization required
 
 > glossaryControllerExport(schemeId, kinds, baseUrl)
 
-Export as CSV or SKOS JSON-LD
+Export as CSV, SKOS JSON-LD or, for its business objects, as an Apache Ossie ontology
 
 ### Example
 

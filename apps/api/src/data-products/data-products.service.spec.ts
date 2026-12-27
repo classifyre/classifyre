@@ -2365,12 +2365,6 @@ describe('DataProductsService', () => {
           inputContracts: [{ id: 'asset:asset-orders', version: '1.2.0' }],
         }),
       ]);
-      const bundle = await h.service.exportBundle('dp-1');
-      expect(bundle.fileName).toBe('eu_commercial.zip');
-      const names = bundle.content.toString('latin1');
-      expect(names).toContain('product.odps.yaml');
-      expect(names).toContain('contracts/main.odcs.yaml');
-      expect(names).not.toContain('contracts/wip.odcs.yaml');
     });
 
     it('refuses to import a document the official schema rejects', async () => {

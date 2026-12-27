@@ -173,6 +173,36 @@ def dark(page: Page) -> None:
     page.wait_for_timeout(1000)
 
 
+def files(page: Page) -> None:
+    """The standard files of a product and the business objects of the glossary."""
+    open_product(page, "Shop numbers")
+    page.get_by_test_id("dp-export-odps-btn").click()
+    dialog = page.get_by_test_id("dp-odps-export-dialog")
+    preview = dialog.get_by_test_id("file-preview")
+    dialog.get_by_role("tab").nth(1).click()
+    expect(preview).to_contain_text("0.3.0.dev0")
+    page.wait_for_timeout(500)
+    shot(page, "files-metrics")
+    dialog.get_by_role("combobox").click()
+    page.get_by_role("option").nth(1).click()
+    expect(preview).to_contain_text("version: 0.1.1")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(500)
+    shot(page, "files-phone")
+    if dialog.evaluate("box => box.scrollWidth > box.clientWidth"):
+        problems.append("the files do not fit on a phone")
+    page.set_viewport_size({"width": 1440, "height": 900})
+
+
+def glossary_file(page: Page) -> None:
+    page.goto(f"{WEB}/{WS}/glossary")
+    page.get_by_role("button", name="Import / export").click()
+    page.get_by_role("menuitem", name="Ossie").click()
+    expect(page.get_by_test_id("file-preview")).to_contain_text("OrderLine")
+    page.wait_for_timeout(500)
+    shot(page, "files-glossary")
+
+
 ui_check.STEPS = {
     "model": (SIGNE, drawing),
     "model-new": (SIGNE, store),
@@ -181,6 +211,8 @@ ui_check.STEPS = {
     "model-kinds": (SIGNE, value),
     "model-holds": (TILO, holds),
     "model-phone": (SIGNE, phone),
+    "files": (TILO, files),
+    "files-glossary": (SIGNE, glossary_file),
     "model-dark": (SIGNE, dark),
 }
 

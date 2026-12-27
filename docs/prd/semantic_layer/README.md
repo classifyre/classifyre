@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 6 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 7 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -337,3 +337,22 @@ MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/d
 | The empty view offers *Add business object*; *Import* follows with phase 8 | Nothing is shown that does not work yet |
 
 `development/metrics-lab/model_check.py` walks through it in a browser: drawing, new object, tab, keyboard only, phone, dark, German.
+
+### Phase 7: metrics and business objects as Ossie files (2026-12-27)
+
+`apps/api/src/standards/ossie.ts` (the format), `data-products/product-ossie.ts` and `glossary/glossary-ossie.ts` (what goes in), `data-products/product-export.service.ts` (files, ODPS and ZIP for one reader), `components/data-products/standard-files-dialog.tsx`, `components/glossary/ossie-export-dialog.tsx`.
+
+| Decision | Why |
+| --- | --- |
+| Hidden columns also leave the ODCS contracts, their quality rules, the sample queries and the SQL of a port, in ODPS and ZIP | R5 is worth nothing if the next file in the same ZIP names the column. Whoever may edit the product still gets everything |
+| A table without a column the reader sees is left out, and counted | Its name alone says nothing useful, and an empty dataset is not valid |
+| The product's ontology has only what its tables hold; the glossary's has everything approved | A file for one product should not carry the whole glossary. It is named after the scheme when all are in one, otherwise after the product |
+| No Ossie file without metrics, keys, links or business objects | The dialog then has no tabs, as before |
+| The ODPS file points at the model with the custom property `classifyre.semanticModel` | ODPS wants an absolute address in `authoritativeDefinitions`, and a path in a ZIP is none |
+| Unit, format, the version of the product and the like are `nonportable_extensions` of `CLASSIFYRE` | Ossie has no field for them, and other tools may ignore them |
+| 0.1.1 is offered beside 0.3 | dbt and Snowflake read only that. `AGG` is written out there, and business objects are not in it |
+| A name that is also an SQL word is written `"DATE"` in expressions | Upstream's validator reads a declared `date` that way. In 0.1.1 it stays `"date"`, as the column is called |
+| An object with several identifying columns is not mapped from a table that only refers to it | One column does not say which one it is |
+| CI runs upstream's validator, at the commit the compiler is copied from, over what the exporter writes for an owner, for readers and for odd names | A JSON Schema does not notice a link to a table that is not there |
+
+`development/metrics-lab/ossie_check.py` hides a column on the running stack, compares owner and reader, and runs the validator over every file.

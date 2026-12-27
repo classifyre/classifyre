@@ -31,6 +31,11 @@ import {
   propertyFields,
   type PropertyInput,
 } from './glossary-model.write';
+import {
+  conceptNames,
+  toOntology,
+  type OntologyExport,
+} from './glossary-ossie';
 import type {
   GlossaryModelDto,
   GlossaryPropertyDto,
@@ -151,6 +156,65 @@ export class GlossaryModelService {
       out.set(term.key, object);
     }
     return out;
+  }
+
+  /** The approved objects of a scheme, or of the glossary, as Ossie. */
+  async ontology(schemeIdOrKey?: string): Promise<OntologyExport> {
+    const scheme = schemeIdOrKey
+      ? await this.glossary.getScheme(schemeIdOrKey)
+      : null;
+    const model = await loadModel(this.prisma);
+    return toOntology({
+      name: scheme?.key ?? 'glossary',
+      description:
+        scheme?.description ||
+        (scheme ? `Business objects of ${scheme.name}.` : null),
+      model,
+      names: conceptNames(model),
+      wanted: [...model.terms.values()].filter(
+        (term) => !scheme || term.schemeId === scheme.id,
+      ),
+    });
+  }
+
+  /**
+   * What a Data Product needs of the glossary for its files: the objects its
+   * tables hold, with the properties it names. The scheme gives the document
+   * its name when all of them are in one.
+   */
+  async ontologyOf(
+    termIds: readonly string[],
+    isMeant: (property: GlossaryProperty) => boolean,
+    fallbackName: string,
+  ): Promise<OntologyExport & { conceptOf: ReadonlyMap<string, string> }> {
+    const model = await loadModel(this.prisma);
+    const names = conceptNames(model);
+    const wanted = termIds.flatMap((id) => model.terms.get(id) ?? []);
+    const schemes = new Map(
+      wanted.map(({ scheme }) => [scheme?.key ?? '', scheme]),
+    );
+    const [scheme] = schemes.size === 1 ? [...schemes.values()] : [null];
+    return {
+      ...toOntology({
+        name: scheme?.key ?? fallbackName,
+        description: scheme ? `Business objects of ${scheme.name}.` : null,
+        model,
+        names,
+        wanted,
+        isMeant,
+      }),
+      conceptOf: names,
+    };
+  }
+
+  /** The keys of the approved ones among these terms, by id. */
+  async approvedKeys(ids: readonly string[]): Promise<Map<string, string>> {
+    if (!ids.length) return new Map();
+    const terms = await this.prisma.glossaryTerm.findMany({
+      where: { id: { in: [...new Set(ids)] }, status: 'APPROVED' },
+      select: { id: true, key: true },
+    });
+    return new Map(terms.map(({ id, key }) => [id, key]));
   }
 
   // ── Changes ─────────────────────────────────────────────────────────────

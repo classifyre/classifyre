@@ -2,6 +2,7 @@ import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
 import {
   GlossaryMapHarness,
+  OssieExportHarness,
   TermEditorHarness,
   TermPropertiesHarness,
 } from "./fixtures/glossary-model-harness";
@@ -366,4 +367,39 @@ test("a new business object says what tells one from another", async ({
       { label: "Code", baseType: "TEXT", valueTerm: null, identifies: true },
     ],
   });
+});
+
+test("a scheme can be taken along as Ossie, if something is approved", async ({
+  mount,
+  page,
+}) => {
+  await signedInAs(page, ["glossary.view"]);
+  await page.route("**/glossary/schemes", (route) =>
+    route.fulfill(json([SCHEME, { ...SCHEME, id: "s2", name: "Old" }])),
+  );
+  await page.route("**/glossary/export**", (route) => {
+    const scheme = new URL(route.request().url()).searchParams.get("schemeId");
+    return scheme === "s2"
+      ? route.fulfill(
+          json({ message: "nothing", code: "NO_BUSINESS_OBJECTS" }, 409),
+        )
+      : route.fulfill({
+          contentType: "application/yaml",
+          body: `name: ${scheme ?? "glossary"}\n`,
+        });
+  });
+  await mount(<OssieExportHarness />);
+  await expect(page.getByTestId("file-preview")).toHaveText("name: glossary");
+  await page.getByLabel("Scheme").click();
+  await page.getByRole("option", { name: "Shop" }).click();
+  await expect(page.getByTestId("file-preview")).toHaveText("name: s1");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("file-download").click();
+  expect((await download).suggestedFilename()).toBe("shop.ontology.yaml");
+  await page.getByLabel("Scheme").click();
+  await page.getByRole("option", { name: "Old" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "no approved business object",
+  );
+  await expect(page.getByTestId("file-download")).toBeDisabled();
 });

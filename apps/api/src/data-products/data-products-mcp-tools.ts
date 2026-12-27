@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Principal } from '../identity/identity.service';
 import type { QueryCatalogService } from '../data-query/query-catalog.service';
 import type { DataProductsService } from './data-products.service';
+import type { ProductExportService } from './product-export.service';
 import type { InputSuggestionsService } from './input-suggestions.service';
 
 /** An external port: named columns of one scanned table built elsewhere. */
@@ -141,6 +142,7 @@ export function registerDataProductMcpTools(
   products: DataProductsService | undefined,
   getPrincipal: () => Principal,
   inputs: DataProductInputSearch = {},
+  files?: Pick<ProductExportService, 'odps'>,
 ): void {
   const requireService = (): DataProductsService => {
     if (!products) {
@@ -696,9 +698,8 @@ export function registerDataProductMcpTools(
     },
     async (args) => {
       try {
-        return ok(
-          await requireService().exportOdps(String(args.dataProductId)),
-        );
+        if (!files) throw new Error('Data products service is unavailable.');
+        return ok(await files.odps(String(args.dataProductId)));
       } catch (err) {
         return fail(err);
       }

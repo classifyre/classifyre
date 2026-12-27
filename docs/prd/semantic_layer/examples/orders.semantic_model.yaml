@@ -2,7 +2,7 @@
 # Datasets are its published output ports, never the tables behind them.
 version: 0.3.0.dev0
 name: orders
-description: Order lines, returns and customers of the Orders Data Product, version 1.2.0.
+description: Order lines, returns and customers of the Orders Data Product.
 ai_context:
   instructions: Amounts are net, in euros.
 datasets:
@@ -16,9 +16,12 @@ datasets:
       - name: order_line_id
         expression: { sql: order_line_id }
         datatype: Integer
+        display_name: Number
       - name: customer_id
         expression: { sql: customer_id }
         datatype: Integer
+        display_name: Ordered by
+        description: A person or company that has ordered at least once.
       - name: order_date
         expression: { sql: order_date }
         datatype: Date
@@ -27,6 +30,8 @@ datasets:
       - name: net_amount
         expression: { sql: net_amount }
         datatype: Decimal
+        display_name: Net amount
+        description: An amount in euros without value added tax.
     metrics:
       - name: net_revenue
         display_name: Net revenue
@@ -71,10 +76,13 @@ datasets:
       - name: customer_id
         expression: { sql: customer_id }
         datatype: Integer
+        display_name: Number
+        description: The number that identifies a customer in every system.
       - name: region
         expression: { sql: region }
         datatype: String
         display_name: Region
+        description: The sales region a customer belongs to.
 relationships:
   - name: order_lines_to_customers
     from: order_lines
@@ -94,6 +102,11 @@ metrics:
     description: Returned amount as a share of net revenue.
     expression:
       sql: AGG(returns.returned_amount) / NULLIF(AGG(order_lines.net_revenue), 0)
-    datatype: Decimal
     extended_metadata:
       desired_direction: lower_is_better
+    nonportable_extensions:
+      - vendor_name: CLASSIFYRE
+        data: { format: percent, decimals: 1 }
+nonportable_extensions:
+  - vendor_name: CLASSIFYRE
+    data: { product_version: 1.2.0 }
