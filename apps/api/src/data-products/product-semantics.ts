@@ -391,6 +391,10 @@ export const PROBLEM_CODES = [
   'link_not_key',
   'ambiguous',
   'too_many_tables',
+  // What a table is said to hold (03 §5):
+  'object_unknown',
+  'object_column_missing',
+  'object_column_gone',
   // Only the check can say these:
   'key_not_unique',
   'key_empty',
@@ -977,6 +981,14 @@ export function withoutBroken(
                 table.timeColumn && columnOf(port, table.timeColumn)
                   ? table.timeColumn
                   : null,
+              holds: table.holds && {
+                ...table.holds,
+                properties: Object.fromEntries(
+                  Object.entries(table.holds.properties).filter(([, name]) =>
+                    columnOf(port, name),
+                  ),
+                ),
+              },
             },
           ],
         ];

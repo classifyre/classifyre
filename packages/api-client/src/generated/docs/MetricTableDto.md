@@ -16,6 +16,7 @@ Name | Type
 `key` | Array&lt;string&gt;
 `timeColumn` | string
 `columns` | [Array&lt;MetricTableColumnDto&gt;](MetricTableColumnDto.md)
+`holds` | [HoldsDto](HoldsDto.md)
 
 ## Example
 
@@ -34,6 +35,7 @@ const example = {
   "key": null,
   "timeColumn": null,
   "columns": null,
+  "holds": null,
 } satisfies MetricTableDto
 
 console.log(example)

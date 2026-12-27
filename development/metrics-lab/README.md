@@ -38,3 +38,20 @@ The API from draft to answer, as each kind of reader, and what makes a version:
 ./run.sh api_check.py
 ./run.sh version_check.py
 ```
+
+Agents over MCP as five people, and the chat on the Metrics tab with a scripted
+stand-in for the model. `agent_ask.py` asks a real agent and needs a signed-in
+`claude`:
+
+```bash
+./run.sh agent_check.py
+uv run -q --with playwright --with httpx --with pyarrow python chat_check.py
+./run.sh agent_ask.py
+```
+
+Business objects: writing, proposing and approving them, and the tables that
+hold them:
+
+```bash
+./run.sh objects_check.py
+```

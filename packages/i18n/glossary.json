@@ -2867,6 +2867,87 @@
           "\\bMetrik(en)?\\b"
         ]
       }
+    },
+    {
+      "term": "business object",
+      "match": "\\bbusiness objects?\\b",
+      "note": "A kind of thing with properties, such as Customer or Order line. One real customer is an entity, not a business object.",
+      "say": {
+        "de": "Geschäftsobjekt",
+        "es": "objeto de negocio",
+        "it": "oggetto di business",
+        "fr": "objet métier",
+        "sv": "affärsobjekt",
+        "pl": "obiekt biznesowy"
+      },
+      "accept": {
+        "de": [
+          "geschäftsobjekt"
+        ],
+        "es": [
+          "objeto de negocio",
+          "objetos de negocio"
+        ],
+        "it": [
+          "oggetto di business",
+          "oggetti di business"
+        ],
+        "fr": [
+          "objet métier",
+          "objets métier"
+        ],
+        "sv": [
+          "affärsobjekt"
+        ],
+        "pl": [
+          "biznesow"
+        ]
+      }
+    },
+    {
+      "term": "value type",
+      "match": "\\bvalue types?\\b",
+      "note": "What a property of a business object holds, with a meaning of its own, such as Customer number.",
+      "say": {
+        "de": "Wertetyp",
+        "es": "tipo de valor",
+        "it": "tipo di valore",
+        "fr": "type de valeur",
+        "sv": "värdetyp",
+        "pl": "typ wartości"
+      },
+      "accept": {
+        "de": [
+          "wertetyp"
+        ],
+        "es": [
+          "tipo de valor",
+          "tipos de valor"
+        ],
+        "it": [
+          "tipo di valore",
+          "tipi di valore"
+        ],
+        "fr": [
+          "type de valeur",
+          "types de valeur"
+        ],
+        "sv": [
+          "värdetyp"
+        ],
+        "pl": [
+          "typ wartości",
+          "typy wartości",
+          "typu wartości",
+          "typem wartości",
+          "typów wartości"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bWerttyp"
+        ]
+      }
     }
   ],
   "keep": [

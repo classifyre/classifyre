@@ -32,6 +32,7 @@ const KINDS: ProposalKind[] = [
   "TERM",
   "ALIAS",
   "RELATION",
+  "PROPERTY",
   "LINK",
   "TERM_REF",
   "ENTITY_MENTION",

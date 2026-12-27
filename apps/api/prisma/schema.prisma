@@ -3600,6 +3600,30 @@ enum GlossaryRelationType {
   CUSTOM
 }
 
+// What a concept can be beside a word (docs/prd/semantic_layer/03 §1).
+enum GlossaryModelKind {
+  // A kind of thing with properties: Customer, Order line.
+  OBJECT
+  // What a property holds: Customer number, Region.
+  VALUE
+}
+
+enum GlossaryBaseType {
+  TEXT
+  INTEGER
+  NUMBER
+  DECIMAL
+  BOOLEAN
+  DATE
+  DATETIME
+}
+
+enum GlossaryMultiplicity {
+  ONE
+  ONE_UNIQUE
+  MANY
+}
+
 model GlossaryTerm {
   id                String                    @id @default(uuid())
   // Canonical name. Unique per scheme for CONCEPTs only, case-insensitively,
@@ -3646,6 +3670,14 @@ model GlossaryTerm {
   sourceIri     String?          @map("source_iri")
   packKey       String?          @map("pack_key")
 
+  // ── Business objects (docs/prd/semantic_layer/03). Concepts only. ──
+  // Partial index (raw SQL): glossary_terms_model_kind_idx, WHERE NOT NULL.
+  modelKind   GlossaryModelKind? @map("model_kind")
+  // The plain type of a VALUE; null when its broader value type has it.
+  valueBase   GlossaryBaseType?  @map("value_base")
+  // Parts of an imported file: kept, shown and exported again, never run (B7).
+  modelExtras Json?              @map("model_extras") @db.JsonB
+
   // ── Entities (G5). Only ENTITY-kind terms use these. ──
   // URN of the record that *is* this entity (a register entry, a customer
   // master row). A source that declares an entity upserts it by this URN.
@@ -3670,6 +3702,8 @@ model GlossaryTerm {
   replaces      GlossaryTerm[]       @relation("GlossaryTermReplacedBy")
   relationsFrom GlossaryRelation[]   @relation("GlossaryRelationFrom")
   relationsTo   GlossaryRelation[]   @relation("GlossaryRelationTo")
+  properties    GlossaryProperty[]   @relation("GlossaryPropertyObject")
+  heldBy        GlossaryProperty[]   @relation("GlossaryPropertyValue")
   bindings      GlossaryBinding[]
   assetTerms    AssetTerm[]
   suggestions   SemanticSuggestion[]
@@ -3820,6 +3854,40 @@ model GlossaryRelation {
   @@index([toTermId, type])
   @@index([status])
   @@map("glossary_relations")
+}
+
+// What is known about a business object (docs/prd/semantic_layer/03 §2). Holds
+// a term or a plain type, exactly one of them (a check constraint). `name` is
+// unique per object ignoring case: glossary_properties_object_name_key (raw SQL).
+model GlossaryProperty {
+  id           String               @id @default(uuid())
+  objectTermId String               @map("object_term_id")
+  name         String
+  label        String
+  description  String?              @db.Text
+  valueTermId  String?              @map("value_term_id")
+  baseType     GlossaryBaseType?    @map("base_type")
+  // "{object} belongs to {value}"; null reads as "{object} has {value}".
+  reading      String?
+  multiplicity GlossaryMultiplicity @default(ONE)
+  identifies   Boolean              @default(false)
+  required     Boolean              @default(false)
+  status       GlossaryStatus       @default(DRAFT)
+  origin       GlossaryOrigin       @default(OPERATOR)
+  approvedBy   String?              @map("approved_by")
+  approvedAt   DateTime?            @map("approved_at")
+  createdBy    String?              @map("created_by")
+  sourceIri    String?              @map("source_iri")
+  extras       Json?                @db.JsonB
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  object    GlossaryTerm  @relation("GlossaryPropertyObject", fields: [objectTermId], references: [id], onDelete: Cascade)
+  valueTerm GlossaryTerm? @relation("GlossaryPropertyValue", fields: [valueTermId], references: [id], onDelete: NoAction)
+
+  @@index([valueTermId])
+  @@index([status])
+  @@map("glossary_properties")
 }
 
 // Every change to a term, scheme, relation or binding (SL1 R11). Small,

@@ -1000,7 +1000,7 @@ export class SemanticSuggestionsService {
   // ── Events and stats ───────────────────────────────────────────────────
 
   async pendingCounts(): Promise<Record<string, number>> {
-    const [suggestions, terms, aliases, relations, bindings, refs] =
+    const [suggestions, terms, aliases, relations, properties, bindings, refs] =
       await Promise.all([
         this.prisma.semanticSuggestion.groupBy({
           by: ['kind'],
@@ -1012,6 +1012,7 @@ export class SemanticSuggestionsService {
           where: { proposedAliases: { isEmpty: false } },
         }),
         this.prisma.glossaryRelation.count({ where: { status: 'DRAFT' } }),
+        this.prisma.glossaryProperty.count({ where: { status: 'DRAFT' } }),
         this.prisma.glossaryBinding.count({ where: { status: 'DRAFT' } }),
         this.prisma.$queryRaw<Array<{ n: bigint }>>`
         SELECT count(DISTINCT to_id) AS n FROM edges WHERE to_type = 'term_ref'`,
@@ -1021,6 +1022,7 @@ export class SemanticSuggestionsService {
       TERM: terms,
       ALIAS: aliases,
       RELATION: relations + (byKind.get('RELATION') ?? 0),
+      PROPERTY: properties,
       BINDING: bindings + (byKind.get('BINDING') ?? 0),
       LINK: byKind.get('LINK') ?? 0,
       TERM_REF: Number(refs[0]?.n ?? 0),

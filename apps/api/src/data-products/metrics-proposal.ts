@@ -222,7 +222,10 @@ export function trialOf(
   ]);
   return {
     tables: Object.fromEntries(
-      Object.entries(semantics.tables).filter(([id]) => needed.has(id)),
+      Object.entries(semantics.tables)
+        .filter(([id]) => needed.has(id))
+        // What a table holds changes no number.
+        .map(([id, table]) => [id, { ...table, holds: null }]),
     ),
     links,
     metrics,

@@ -236,6 +236,7 @@ All URIs are relative to *http://localhost*
 *DataProductsApi* | [**dataProductsControllerUpdate**](docs/DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle
 *DataProductsApi* | [**dataProductsControllerUpdateOutputPort**](docs/DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata
 *DataProductsApi* | [**dataProductsControllerUses**](docs/DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls)
+*DataProductsApi* | [**heldObjectsControllerList**](docs/DataProductsApi.md#heldobjectscontrollerlist) | **GET** /data-products/held-objects | Which tables of Data Products hold which business object
 *DataProductsApi* | [**productSemanticsControllerApplyProposal**](docs/DataProductsApi.md#productsemanticscontrollerapplyproposal) | **POST** /data-products/{id}/semantics/proposal | Put proposed metrics, keys and links into the draft
 *DataProductsApi* | [**productSemanticsControllerCheck**](docs/DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60;
 *DataProductsApi* | [**productSemanticsControllerDiscardDraft**](docs/DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics
@@ -334,6 +335,11 @@ All URIs are relative to *http://localhost*
 *GlossaryApi* | [**glossaryControllerUnapprove**](docs/GlossaryApi.md#glossarycontrollerunapprove) | **POST** /glossary/{id}/unapprove | APPROVED → DRAFT
 *GlossaryApi* | [**glossaryControllerUpdateScheme**](docs/GlossaryApi.md#glossarycontrollerupdatescheme) | **PATCH** /glossary/schemes/{id} | Edit a scheme
 *GlossaryApi* | [**glossaryControllerUpsert**](docs/GlossaryApi.md#glossarycontrollerupsert) | **POST** /glossary | Create or update a glossary term (operator)
+*GlossaryApi* | [**glossaryModelControllerCreate**](docs/GlossaryApi.md#glossarymodelcontrollercreate) | **POST** /glossary/terms/{idOrKey}/properties | Add a property to a business object
+*GlossaryApi* | [**glossaryModelControllerOverview**](docs/GlossaryApi.md#glossarymodelcontrolleroverview) | **GET** /glossary/model | Business objects with their properties, and value types
+*GlossaryApi* | [**glossaryModelControllerProperties**](docs/GlossaryApi.md#glossarymodelcontrollerproperties) | **GET** /glossary/terms/{idOrKey}/properties | Properties of a business object, with the inherited ones marked
+*GlossaryApi* | [**glossaryModelControllerRemove**](docs/GlossaryApi.md#glossarymodelcontrollerremove) | **DELETE** /glossary/terms/{idOrKey}/properties/{propertyId} | Remove a property
+*GlossaryApi* | [**glossaryModelControllerUpdate**](docs/GlossaryApi.md#glossarymodelcontrollerupdate) | **PATCH** /glossary/terms/{idOrKey}/properties/{propertyId} | Change a property
 *GlossaryApi* | [**glossarySemanticControllerCounts**](docs/GlossaryApi.md#glossarysemanticcontrollercounts) | **GET** /glossary/proposals/counts | Pending proposals by kind, for the badge
 *GlossaryApi* | [**glossarySemanticControllerDecide**](docs/GlossaryApi.md#glossarysemanticcontrollerdecide) | **POST** /glossary/proposals/decide | Accept, edit and accept, dismiss, dismiss forever or skip one proposal
 *GlossaryApi* | [**glossarySemanticControllerDecideBulk**](docs/GlossaryApi.md#glossarysemanticcontrollerdecidebulk) | **POST** /glossary/proposals/decide-bulk | Bulk accept or dismiss a group of document (LINK) suggestions
@@ -821,6 +827,7 @@ All URIs are relative to *http://localhost*
 - [CreateDetectorNotebookExecutionDto](docs/CreateDetectorNotebookExecutionDto.md)
 - [CreateExternalRunnerDto](docs/CreateExternalRunnerDto.md)
 - [CreateFindingDto](docs/CreateFindingDto.md)
+- [CreateGlossaryPropertyDto](docs/CreateGlossaryPropertyDto.md)
 - [CreateGlossaryRelationDto](docs/CreateGlossaryRelationDto.md)
 - [CreateGrantDto](docs/CreateGrantDto.md)
 - [CreateInquiryDto](docs/CreateInquiryDto.md)
@@ -993,10 +1000,15 @@ All URIs are relative to *http://localhost*
 - [FollowLevel](docs/FollowLevel.md)
 - [FollowableType](docs/FollowableType.md)
 - [GenerateCaseLeadsResponseDto](docs/GenerateCaseLeadsResponseDto.md)
+- [GlossaryBaseType](docs/GlossaryBaseType.md)
 - [GlossaryImportDto](docs/GlossaryImportDto.md)
 - [GlossaryListResponseDto](docs/GlossaryListResponseDto.md)
 - [GlossaryListedTermDto](docs/GlossaryListedTermDto.md)
 - [GlossaryLookupHitDto](docs/GlossaryLookupHitDto.md)
+- [GlossaryModelDto](docs/GlossaryModelDto.md)
+- [GlossaryModelKind](docs/GlossaryModelKind.md)
+- [GlossaryMultiplicity](docs/GlossaryMultiplicity.md)
+- [GlossaryPropertyDto](docs/GlossaryPropertyDto.md)
 - [GlossarySchemeDto](docs/GlossarySchemeDto.md)
 - [GlossarySchemeRefDto](docs/GlossarySchemeRefDto.md)
 - [GlossaryTermDto](docs/GlossaryTermDto.md)
@@ -1015,6 +1027,11 @@ All URIs are relative to *http://localhost*
 - [GraphNodeDto](docs/GraphNodeDto.md)
 - [GraphResponseDto](docs/GraphResponseDto.md)
 - [HealthControllerGetHealth200Response](docs/HealthControllerGetHealth200Response.md)
+- [HeldInProductDto](docs/HeldInProductDto.md)
+- [HeldInTableDto](docs/HeldInTableDto.md)
+- [HeldObjectDto](docs/HeldObjectDto.md)
+- [HeldPropertyDto](docs/HeldPropertyDto.md)
+- [HoldsDto](docs/HoldsDto.md)
 - [HypothesisStatus](docs/HypothesisStatus.md)
 - [ImportContractDto](docs/ImportContractDto.md)
 - [ImportOdpsDto](docs/ImportOdpsDto.md)
@@ -1071,7 +1088,11 @@ All URIs are relative to *http://localhost*
 - [MetricRunDto](docs/MetricRunDto.md)
 - [MetricTableColumnDto](docs/MetricTableColumnDto.md)
 - [MetricTableDto](docs/MetricTableDto.md)
+- [ModelObjectDto](docs/ModelObjectDto.md)
+- [ModelTermRefDto](docs/ModelTermRefDto.md)
+- [ModelValueTypeDto](docs/ModelValueTypeDto.md)
 - [MoveAssetColumnDto](docs/MoveAssetColumnDto.md)
+- [NewGlossaryPropertyDto](docs/NewGlossaryPropertyDto.md)
 - [NextVersionDto](docs/NextVersionDto.md)
 - [NextVersionPortDto](docs/NextVersionPortDto.md)
 - [NotebookCellDto](docs/NotebookCellDto.md)
@@ -1308,6 +1329,7 @@ All URIs are relative to *http://localhost*
 - [StorageSourceDto](docs/StorageSourceDto.md)
 - [StorageUserDto](docs/StorageUserDto.md)
 - [SuggestDataProductInputsDto](docs/SuggestDataProductInputsDto.md)
+- [SuggestedHoldsDto](docs/SuggestedHoldsDto.md)
 - [SuggestedKeyDto](docs/SuggestedKeyDto.md)
 - [SuggestedLinkDto](docs/SuggestedLinkDto.md)
 - [SuggestedMetricDto](docs/SuggestedMetricDto.md)
@@ -1340,6 +1362,7 @@ All URIs are relative to *http://localhost*
 - [TenantWebhookSecretDto](docs/TenantWebhookSecretDto.md)
 - [TenantWebhookWorkspaceDto](docs/TenantWebhookWorkspaceDto.md)
 - [TenantWebhookWorkspaceOptionDto](docs/TenantWebhookWorkspaceOptionDto.md)
+- [TermPropertiesDto](docs/TermPropertiesDto.md)
 - [TestAgentDto](docs/TestAgentDto.md)
 - [TestAgentResultDto](docs/TestAgentResultDto.md)
 - [TestAgentToolCallDto](docs/TestAgentToolCallDto.md)
@@ -1378,6 +1401,7 @@ All URIs are relative to *http://localhost*
 - [UpdateEmbeddingSettingsResponseDto](docs/UpdateEmbeddingSettingsResponseDto.md)
 - [UpdateEvidenceNoteDto](docs/UpdateEvidenceNoteDto.md)
 - [UpdateFindingDto](docs/UpdateFindingDto.md)
+- [UpdateGlossaryPropertyDto](docs/UpdateGlossaryPropertyDto.md)
 - [UpdateInquiryDto](docs/UpdateInquiryDto.md)
 - [UpdateInstanceSettingsDto](docs/UpdateInstanceSettingsDto.md)
 - [UpdateNotebookDto](docs/UpdateNotebookDto.md)

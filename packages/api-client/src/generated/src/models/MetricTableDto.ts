@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime';
+import type { HoldsDto } from './HoldsDto';
+import {
+    HoldsDtoFromJSON,
+    HoldsDtoFromJSONTyped,
+    HoldsDtoToJSON,
+    HoldsDtoToJSONTyped,
+} from './HoldsDto';
 import type { MetricTableColumnDto } from './MetricTableColumnDto';
 import {
     MetricTableColumnDtoFromJSON,
@@ -87,6 +94,12 @@ export interface MetricTableDto {
      * @memberof MetricTableDto
      */
     columns: Array<MetricTableColumnDto>;
+    /**
+     * The business object its rows are.
+     * @type {HoldsDto}
+     * @memberof MetricTableDto
+     */
+    holds: HoldsDto | null;
 }
 
 
@@ -115,6 +128,7 @@ export function instanceOfMetricTableDto(value: object): value is MetricTableDto
     if (!('key' in value) || value['key'] === undefined) return false;
     if (!('timeColumn' in value) || value['timeColumn'] === undefined) return false;
     if (!('columns' in value) || value['columns'] === undefined) return false;
+    if (!('holds' in value) || value['holds'] === undefined) return false;
     return true;
 }
 
@@ -138,6 +152,7 @@ export function MetricTableDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'key': json['key'],
         'timeColumn': json['timeColumn'],
         'columns': ((json['columns'] as Array<any>).map(MetricTableColumnDtoFromJSON)),
+        'holds': HoldsDtoFromJSON(json['holds']),
     };
 }
 
@@ -162,6 +177,7 @@ export function MetricTableDtoToJSONTyped(value?: MetricTableDto | null, ignoreD
         'key': value['key'],
         'timeColumn': value['timeColumn'],
         'columns': ((value['columns'] as Array<any>).map(MetricTableColumnDtoToJSON)),
+        'holds': HoldsDtoToJSON(value['holds']),
     };
 }
 

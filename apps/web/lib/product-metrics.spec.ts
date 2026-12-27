@@ -63,6 +63,7 @@ const table = (id: string, columns: ReturnType<typeof column>[]) => ({
   key: [],
   timeColumn: null as string | null,
   columns,
+  holds: null,
 });
 const published: ProductMetricsDto = {
   version: "1.0.0",
@@ -338,6 +339,7 @@ describe("editing", () => {
   it("takes suggestions once, and only what can be counted safely", () => {
     const suggestions: SemanticsSuggestionsDto = {
       keys: [{ table: "orders", columns: ["id"] }],
+      holds: [],
       links: [
         {
           from: "returns",

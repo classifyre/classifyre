@@ -8,7 +8,9 @@ import {
 import { stewardRefOrThrow } from './steward';
 import { createHash } from 'node:crypto';
 import {
+  GlossaryBaseType,
   GlossaryEntityType,
+  GlossaryModelKind,
   GlossaryOrigin,
   GlossaryReferenceRole,
   GlossaryScheme,
@@ -32,6 +34,18 @@ import {
   isValidKey,
   matchKeysFor,
 } from './glossary-norm';
+import { isIdentified } from './glossary-model';
+import { loadModel } from './glossary-model.store';
+import {
+  approveIdentity,
+  assertCanApprove,
+  assertCanLeave,
+  assertModelKind,
+  NOT_IDENTIFIED,
+  propertyFields,
+  type PropertyFields,
+  type PropertyInput,
+} from './glossary-model.write';
 import { recordGlossaryActivity } from './glossary-activity';
 import { glossaryEvents } from './glossary-events';
 
@@ -65,6 +79,11 @@ export type GlossaryUpsertInput = {
   // G5: entities only.
   anchorUrn?: string | null;
   attributes?: Record<string, unknown> | null;
+  // Concepts only: a business object or value type; null is a word.
+  modelKind?: GlossaryModelKind | null;
+  valueBase?: GlossaryBaseType | null;
+  /** First properties of a business object, written together with it. */
+  properties?: PropertyInput[];
 };
 
 export type GlossaryMatchedOn =
@@ -83,6 +102,8 @@ export type GlossaryListParams = {
   query?: string;
   entityType?: GlossaryEntityType;
   kind?: GlossaryTermKind;
+  /** `WORD`: neither a business object nor a value type. */
+  modelKind?: GlossaryModelKind | 'WORD';
   schemeId?: string;
   schemeKey?: string;
   status?: GlossaryStatus | GlossaryStatus[];
@@ -226,6 +247,11 @@ export class GlossaryService {
     return {
       ...(params.entityType ? { entityType: params.entityType } : {}),
       ...(params.kind ? { kind: params.kind } : {}),
+      ...(params.modelKind === 'WORD'
+        ? { kind: 'CONCEPT', modelKind: null }
+        : params.modelKind
+          ? { modelKind: params.modelKind }
+          : {}),
       ...(schemeId !== undefined ? { schemeId } : {}),
       ...this.statusFilter(params.status),
       ...(params.steward ? { steward: params.steward.trim() } : {}),
@@ -459,6 +485,17 @@ export class GlossaryService {
         to: { select: { key: true, term: true } },
       },
     });
+    if (kind === 'ENTITY') {
+      const term = await this.prisma.glossaryTerm.findUnique({
+        where: { id: termId },
+        select: { term: true, modelKind: true },
+      });
+      if (term?.modelKind) {
+        throw new ConflictException(
+          `"${term.term}" is ${term.modelKind === 'OBJECT' ? 'a business object' : 'a value type'}. Make it a word first: an entity is one real thing.`,
+        );
+      }
+    }
     const offending = relations.filter((relation) => {
       const isFrom = relation.fromTermId === termId;
       if (kind === 'CONCEPT') {
@@ -623,8 +660,64 @@ export class GlossaryService {
     } else {
       status = 'APPROVED';
     }
-    const approved = status === 'APPROVED';
     const approver = input.author ?? input.origin.toLowerCase();
+    const modelKind =
+      input.modelKind !== undefined
+        ? input.modelKind
+        : (existing?.modelKind ?? null);
+    const valueBase =
+      modelKind !== 'VALUE'
+        ? null
+        : input.valueBase !== undefined
+          ? input.valueBase
+          : (existing?.valueBase ?? null);
+    const properties: PropertyFields[] = [];
+    if (modelKind || existing?.modelKind || input.properties?.length) {
+      if (nextKind === 'ENTITY') {
+        throw new BadRequestException(
+          'Only a concept can be a business object or a value type; an entity is one real thing.',
+        );
+      }
+      if (input.properties?.length && modelKind !== 'OBJECT') {
+        throw new BadRequestException('Only a business object has properties.');
+      }
+      const model = await loadModel(this.prisma);
+      await assertModelKind(this.prisma, model, term, existing, {
+        modelKind,
+        valueBase,
+      });
+      for (const property of input.properties ?? []) {
+        properties.push(
+          await propertyFields(
+            this.prisma,
+            model,
+            { id: existing?.id ?? null, term },
+            property,
+            properties,
+          ),
+        );
+      }
+      const wasObject =
+        existing?.modelKind === 'OBJECT' && existing.status === 'APPROVED';
+      if (
+        modelKind === 'OBJECT' &&
+        status === 'APPROVED' &&
+        // Changing the words of an approved object is not approving it.
+        !wasObject &&
+        !properties.some((property) => property.identifies) &&
+        !(existing && isIdentified(model, existing.id, { drafts: true }))
+      ) {
+        if (input.status || existing?.status === 'APPROVED') {
+          throw new ConflictException({
+            message: NOT_IDENTIFIED(term),
+            code: 'OBJECT_NOT_IDENTIFIED',
+          });
+        }
+        // Saved without a word about approval: it waits for its identity.
+        status = existing?.status ?? 'DRAFT';
+      }
+    }
+    const approved = status === 'APPROVED';
 
     // Key (R2): generated on create, editable by operators on edit.
     let key = existing?.key;
@@ -758,16 +851,45 @@ export class GlossaryService {
           }
         : // A concept has no anchor and no mentions (G5 R1).
           { anchorUrn: null }),
+      modelKind,
+      valueBase,
     } satisfies Prisma.GlossaryTermUncheckedUpdateInput;
+    const stamp = {
+      status:
+        approved && input.origin !== 'AGENT'
+          ? ('APPROVED' as const)
+          : ('DRAFT' as const),
+      origin: input.origin,
+      createdBy: approver,
+      ...(approved && input.origin !== 'AGENT'
+        ? { approvedBy: approver, approvedAt: new Date() }
+        : {}),
+    };
+    const created = properties.length
+      ? { create: properties.map((property) => ({ ...property, ...stamp })) }
+      : null;
+    const identity =
+      existing?.modelKind === 'OBJECT' &&
+      existing.status === 'DRAFT' &&
+      approved
+        ? approveIdentity(approver).properties
+        : null;
 
     let saved: GlossaryTerm;
     try {
       saved = existing
         ? await this.prisma.glossaryTerm.update({
             where: { id: existing.id },
-            data,
+            data: {
+              ...data,
+              ...(created || identity
+                ? { properties: { ...identity, ...created } }
+                : {}),
+            },
           })
-        : await this.prisma.glossaryTerm.create({ data });
+        : await this.prisma.glossaryTerm.create({
+            data: { ...data, ...(created ? { properties: created } : {}) },
+          });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -872,11 +994,13 @@ export class GlossaryService {
       'schemeId',
       'entityType',
       'notes',
+      'modelKind',
+      'valueBase',
     ] as const;
     const arrays = ['aliases', 'codes', 'hiddenAliases'] as const;
     const changes: Record<string, { from: unknown; to: unknown }> = {};
     for (const field of fields) {
-      if (before[field] !== after[field]) {
+      if ((before[field] ?? null) !== (after[field] ?? null)) {
         changes[field] = { from: before[field], to: after[field] };
       }
     }
@@ -992,6 +1116,7 @@ export class GlossaryService {
         `A ${existing.status} term cannot become ${next}`,
       );
     }
+    if (next === 'APPROVED') await assertCanApprove(this.prisma, existing);
     let replacedById: string | null = null;
     if (next === 'DEPRECATED' && options.replacedById) {
       const successor = await this.resolveOrThrow(options.replacedById);
@@ -1023,6 +1148,9 @@ export class GlossaryService {
                   : actor,
               deprecatedAt: null,
               replacedById: null,
+              ...(existing.modelKind === 'OBJECT'
+                ? approveIdentity(actor)
+                : {}),
             }
           : {}),
         ...(next === 'DRAFT' ? { approvedAt: null, approvedBy: null } : {}),
@@ -1119,7 +1247,7 @@ export class GlossaryService {
       : await this.listWhere(input.filters ?? {});
     const selected = await this.prisma.glossaryTerm.findMany({
       where,
-      select: { id: true },
+      select: { id: true, term: true, modelKind: true },
     });
     if (selected.length === 0) return { updatedCount: 0, ids: [] };
     let ids = selected.map((term) => term.id);
@@ -1140,6 +1268,16 @@ export class GlossaryService {
         }
       }
       ids = ok;
+    }
+    const objects = selected.filter((term) => term.modelKind === 'OBJECT');
+    if (input.status === 'APPROVED' && objects.length) {
+      const model = await loadModel(this.prisma);
+      for (const object of objects) {
+        if (!ids.includes(object.id)) continue;
+        if (isIdentified(model, object.id, { drafts: true })) continue;
+        ids = ids.filter((id) => id !== object.id);
+        refused.push({ id: object.id, reason: NOT_IDENTIFIED(object.term) });
+      }
     }
     const schemeId =
       input.schemeId === undefined
@@ -1181,6 +1319,14 @@ export class GlossaryService {
         );
       }
       throw error;
+    }
+    if (status === 'APPROVED' && objects.length) {
+      const { where: drafts, data: stamp } =
+        approveIdentity(actor).properties.updateMany;
+      await this.prisma.glossaryProperty.updateMany({
+        where: { ...drafts, objectTermId: { in: ids } },
+        data: stamp,
+      });
     }
     for (const id of ids) {
       await recordGlossaryActivity(this.prisma, {
@@ -1248,6 +1394,7 @@ export class GlossaryService {
         `"${target.term}" is the domain of ${products} Data Product(s). Give them another domain first, or deprecate this one.`,
       );
     }
+    await assertCanLeave(this.prisma, target, 'deleted');
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.glossaryTerm.findUnique({ where: { id } });
       if (!existing)
@@ -1876,6 +2023,7 @@ export class GlossaryService {
       key: term.key,
       term: term.term,
       kind: term.kind,
+      modelKind: term.modelKind ?? null,
       status: term.status,
       scheme: term.scheme
         ? {
@@ -1895,6 +2043,8 @@ export class GlossaryService {
       previousKeys: term.previousKeys ?? [],
       term: term.term,
       kind: term.kind,
+      modelKind: term.modelKind ?? null,
+      valueBase: term.valueBase ?? null,
       status: term.status,
       aliases: term.aliases,
       codes: term.codes ?? [],

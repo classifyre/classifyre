@@ -11,6 +11,8 @@ Name | Type
 `previousKeys` | Array&lt;string&gt;
 `term` | string
 `kind` | string
+`modelKind` | [GlossaryModelKind](GlossaryModelKind.md)
+`valueBase` | [GlossaryBaseType](GlossaryBaseType.md)
 `status` | string
 `aliases` | Array&lt;string&gt;
 `codes` | Array&lt;string&gt;
@@ -53,6 +55,8 @@ const example = {
   "previousKeys": null,
   "term": null,
   "kind": null,
+  "modelKind": null,
+  "valueBase": null,
   "status": null,
   "aliases": null,
   "codes": null,

@@ -22,6 +22,8 @@ import {
 import { productMetricsProposalSchema } from '@workspace/schemas/assistant';
 import {
   ApplyMetricsProposalDto,
+  HeldObjectDto,
+  HeldObjectsQueryDto,
   MetricQueryDto,
   ProductMetricsDto,
   ProductMetricsQueryDto,
@@ -33,6 +35,26 @@ import {
 } from './product-semantics.dto';
 import { ReadsOnly } from '../reads-only.decorator';
 import { ProductSemanticsService } from './product-semantics.service';
+
+/** Where the business objects of the glossary are (03 §5). */
+@ApiTags('data-products')
+@SignedInOnly()
+@UsePipes(new ValidationPipe({ transform: true }))
+@Controller('data-products/held-objects')
+export class HeldObjectsController {
+  constructor(private readonly semantics: ProductSemanticsService) {}
+
+  @Get()
+  @VisitorsMayRead()
+  @Requires('data_product.view')
+  @ApiOperation({
+    summary: 'Which tables of Data Products hold which business object',
+  })
+  @ApiOkResponse({ type: [HeldObjectDto] })
+  list(@Query() query: HeldObjectsQueryDto): Promise<HeldObjectDto[]> {
+    return this.semantics.heldObjects(query.term);
+  }
+}
 
 /** Metrics of a Data Product (docs/prd/semantic_layer/01 §7). */
 @ApiTags('data-products')

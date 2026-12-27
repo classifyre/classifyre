@@ -42,6 +42,7 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerUpdate**](DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle |
 | [**dataProductsControllerUpdateOutputPort**](DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata |
 | [**dataProductsControllerUses**](DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls) |
+| [**heldObjectsControllerList**](DataProductsApi.md#heldobjectscontrollerlist) | **GET** /data-products/held-objects | Which tables of Data Products hold which business object |
 | [**productSemanticsControllerApplyProposal**](DataProductsApi.md#productsemanticscontrollerapplyproposal) | **POST** /data-products/{id}/semantics/proposal | Put proposed metrics, keys and links into the draft |
 | [**productSemanticsControllerCheck**](DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60; |
 | [**productSemanticsControllerDiscardDraft**](DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics |
@@ -2591,6 +2592,71 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;ConsumingDataProductUseDto&gt;**](ConsumingDataProductUseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## heldObjectsControllerList
+
+> Array&lt;HeldObjectDto&gt; heldObjectsControllerList(term)
+
+Which tables of Data Products hold which business object
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { HeldObjectsControllerListRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string | Key of a business object; all of them without. (optional)
+    term: term_example,
+  } satisfies HeldObjectsControllerListRequest;
+
+  try {
+    const data = await api.heldObjectsControllerList(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **term** | `string` | Key of a business object; all of them without. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;HeldObjectDto&gt;**](HeldObjectDto.md)
 
 ### Authorization
 

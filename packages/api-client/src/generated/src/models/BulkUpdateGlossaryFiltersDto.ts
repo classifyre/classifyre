@@ -38,6 +38,12 @@ export interface BulkUpdateGlossaryFiltersDto {
      */
     kind?: BulkUpdateGlossaryFiltersDtoKindEnum;
     /**
+     * Business objects, value types, or concepts that are neither (`WORD`).
+     * @type {string}
+     * @memberof BulkUpdateGlossaryFiltersDto
+     */
+    modelKind?: BulkUpdateGlossaryFiltersDtoModelKindEnum;
+    /**
      * 
      * @type {string}
      * @memberof BulkUpdateGlossaryFiltersDto
@@ -83,6 +89,16 @@ export type BulkUpdateGlossaryFiltersDtoKindEnum = typeof BulkUpdateGlossaryFilt
 /**
  * @export
  */
+export const BulkUpdateGlossaryFiltersDtoModelKindEnum = {
+    Object: 'OBJECT',
+    Value: 'VALUE',
+    Word: 'WORD'
+} as const;
+export type BulkUpdateGlossaryFiltersDtoModelKindEnum = typeof BulkUpdateGlossaryFiltersDtoModelKindEnum[keyof typeof BulkUpdateGlossaryFiltersDtoModelKindEnum];
+
+/**
+ * @export
+ */
 export const BulkUpdateGlossaryFiltersDtoStatusEnum = {
     Draft: 'DRAFT',
     Approved: 'APPROVED',
@@ -111,6 +127,7 @@ export function BulkUpdateGlossaryFiltersDtoFromJSONTyped(json: any, ignoreDiscr
         'query': json['query'] == null ? undefined : json['query'],
         'entityType': json['entityType'] == null ? undefined : json['entityType'],
         'kind': json['kind'] == null ? undefined : json['kind'],
+        'modelKind': json['modelKind'] == null ? undefined : json['modelKind'],
         'schemeId': json['schemeId'] == null ? undefined : json['schemeId'],
         'status': json['status'] == null ? undefined : json['status'],
         'steward': json['steward'] == null ? undefined : json['steward'],
@@ -131,6 +148,7 @@ export function BulkUpdateGlossaryFiltersDtoToJSONTyped(value?: BulkUpdateGlossa
         'query': value['query'],
         'entityType': value['entityType'],
         'kind': value['kind'],
+        'modelKind': value['modelKind'],
         'schemeId': value['schemeId'],
         'status': value['status'],
         'steward': value['steward'],

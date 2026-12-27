@@ -782,6 +782,7 @@ export type ProposalKind =
   | "TERM"
   | "ALIAS"
   | "RELATION"
+  | "PROPERTY"
   | "BINDING"
   | "LINK"
   | "TERM_REF"

@@ -26,7 +26,7 @@ export interface SaveSemanticsDraftDto {
      */
     draftVersion: number;
     /**
-     * `tables` by port id (`key`, `timeColumn`, `columns`), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4.
+     * `tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4.
      * @type {{ [key: string]: any; }}
      * @memberof SaveSemanticsDraftDto
      */

@@ -1,0 +1,1 @@
+The glossary can now describe business objects, such as Customer or Order line: which properties they have, what each property means, and which of them tells one from another. A Data Product can say which of its tables holds which object, and suggests it from the terms you gave your columns. Business objects can be written through the API for now; the screens follow.

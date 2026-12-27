@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 4 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 5 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -297,3 +297,24 @@ MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/d
 | The endpoints of phases 2 and 3 now validate what they are sent | Broken requests ended in a 500 instead of a 400, and discarding a draft always did: the version arrived as text |
 
 `development/metrics-lab/agent_check.py` calls the tools over `/mcp` as five people. `chat_check.py` walks through the chat in the browser with a scripted stand-in for the model. `agent_ask.py` puts a plain question to a real agent; it needs `claude` to be signed in and has not been run yet.
+
+### Phase 5: business objects with properties (2026-12-27)
+
+`apps/api/src/glossary/glossary-model.*` (`glossary-model.ts` holds the rules without a database), table `glossary_properties`, `apps/api/src/data-products/product-objects.ts` ("this table holds"), `GET data-products/held-objects`.
+
+| Decision | Why |
+| --- | --- |
+| A proposed property is a row with status draft, as proposed relations are; there is no new kind of suggestion | The review queue reads it where it is. One copy, one migration |
+| The kind, the plain type and the first properties are part of saving a term (`POST glossary`) | There is no `PATCH` for a term, and an approved object and its identity have to be saved in one step |
+| Approving a proposed object approves the properties that identify it; the others stay in the queue | An object cannot be approved without them |
+| Accepting a proposed identity on a word makes the word a business object | That is what was proposed. For any other property the identity comes first |
+| A new object without an identity is saved as a draft; asking for "approved" is refused | People may stop halfway, but nothing half is agreed |
+| The sentence is stored as `{object} belongs to {value}` | It stays right when either is renamed. Exports write the names |
+| An object cannot become a word again or be deleted while it has properties, or a table or a property holds it. Products that are not published are only counted | B6, and nobody learns the name of a draft from an error |
+| "Identifies" always means "required" | A key cannot be empty |
+| What a table holds is checked against the glossary when checking and again when publishing; it never blocks working out the numbers | The glossary can change between the two, and no number depends on it |
+| Suggested only when everything that identifies the object is there and is the key of the table | An order line has a customer number and is no customer |
+| Visitors of a public workspace may read which tables hold what | The published metrics of each product already tell them. Hidden columns are never named |
+| The screens for all of this come with phase 6; here only the review queue shows the new proposals | Phase 6 is where the PRD draws them |
+
+`development/metrics-lab/objects_check.py` tries it on the dev stack.

@@ -19,12 +19,22 @@ import {
   ValidateNested,
 } from 'class-validator';
 import {
+  GlossaryBaseType,
   GlossaryEntityType,
+  GlossaryModelKind,
   GlossaryOrigin,
   GlossaryRelationType,
   GlossaryStatus,
   GlossaryTermKind,
 } from '@prisma/client';
+
+import { BASE_TYPE, MODEL_KIND, TermModelDto } from './glossary-property.dto';
+
+const MODEL_KIND_FILTER = {
+  enum: ['OBJECT', 'VALUE', 'WORD'],
+  description:
+    'Business objects, value types, or concepts that are neither (`WORD`).',
+};
 
 export class ListGlossaryQueryDto {
   @ApiPropertyOptional({
@@ -44,6 +54,11 @@ export class ListGlossaryQueryDto {
   @IsOptional()
   @IsEnum(GlossaryTermKind)
   kind?: GlossaryTermKind;
+
+  @ApiPropertyOptional(MODEL_KIND_FILTER)
+  @IsOptional()
+  @IsIn(MODEL_KIND_FILTER.enum)
+  modelKind?: GlossaryModelKind | 'WORD';
 
   @ApiPropertyOptional({
     description: 'Scheme id, or "none" for terms without a scheme.',
@@ -128,7 +143,7 @@ export class LookupGlossaryQueryDto {
   includeDeprecated?: string;
 }
 
-export class UpsertGlossaryTermDto {
+export class UpsertGlossaryTermDto extends TermModelDto {
   @ApiPropertyOptional({
     description: 'Existing row ID when editing or renaming',
   })
@@ -264,6 +279,11 @@ export class BulkUpdateGlossaryFiltersDto {
   @IsEnum(GlossaryTermKind)
   kind?: GlossaryTermKind;
 
+  @ApiPropertyOptional(MODEL_KIND_FILTER)
+  @IsOptional()
+  @IsIn(MODEL_KIND_FILTER.enum)
+  modelKind?: GlossaryModelKind | 'WORD';
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -356,6 +376,16 @@ export class GlossaryTermDto {
 
   @ApiProperty({ enum: GlossaryTermKind })
   kind!: GlossaryTermKind;
+
+  @ApiProperty({
+    ...MODEL_KIND,
+    nullable: true,
+    description: 'A business object, a value type, or null: a word.',
+  })
+  modelKind!: GlossaryModelKind | null;
+
+  @ApiProperty({ ...BASE_TYPE, nullable: true })
+  valueBase!: GlossaryBaseType | null;
 
   @ApiProperty({ enum: GlossaryStatus })
   status!: GlossaryStatus;

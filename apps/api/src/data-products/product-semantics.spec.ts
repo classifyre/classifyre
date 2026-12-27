@@ -337,6 +337,20 @@ describe('a port that changes', () => {
     expect(problemsOf(rest, after)).toEqual([]);
   });
 
+  it('forgets which property a column that goes was', () => {
+    const shop = structuredClone(SHOP);
+    shop.tables.lines.holds = {
+      termKey: 'order-line',
+      properties: { amount: 'net_amount', number: 'order_line_id' },
+    };
+    const after = [without(LINES, 'net_amount'), RETURNS, CUSTOMERS];
+    const rest = withoutBroken(shop, brokenBy(shop, PORTS, after), after);
+    expect(rest.tables.lines.holds).toEqual({
+      termKey: 'order-line',
+      properties: { number: 'order_line_id' },
+    });
+  });
+
   it('breaks them when the type changes, too', () => {
     const after = structuredClone(PORTS);
     after[0].columns[4].type = 'VARCHAR';

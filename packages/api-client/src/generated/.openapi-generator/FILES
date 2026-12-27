@@ -215,6 +215,7 @@ docs/CreateDataProductGrantDto.md
 docs/CreateDetectorNotebookExecutionDto.md
 docs/CreateExternalRunnerDto.md
 docs/CreateFindingDto.md
+docs/CreateGlossaryPropertyDto.md
 docs/CreateGlossaryRelationDto.md
 docs/CreateGrantDto.md
 docs/CreateInquiryDto.md
@@ -397,10 +398,15 @@ docs/FollowLevel.md
 docs/FollowableType.md
 docs/GenerateCaseLeadsResponseDto.md
 docs/GlossaryApi.md
+docs/GlossaryBaseType.md
 docs/GlossaryImportDto.md
 docs/GlossaryListResponseDto.md
 docs/GlossaryListedTermDto.md
 docs/GlossaryLookupHitDto.md
+docs/GlossaryModelDto.md
+docs/GlossaryModelKind.md
+docs/GlossaryMultiplicity.md
+docs/GlossaryPropertyDto.md
 docs/GlossarySchemeDto.md
 docs/GlossarySchemeRefDto.md
 docs/GlossaryTermDto.md
@@ -422,6 +428,11 @@ docs/GraphNodeDto.md
 docs/GraphResponseDto.md
 docs/HealthApi.md
 docs/HealthControllerGetHealth200Response.md
+docs/HeldInProductDto.md
+docs/HeldInTableDto.md
+docs/HeldObjectDto.md
+docs/HeldPropertyDto.md
+docs/HoldsDto.md
 docs/HypothesisStatus.md
 docs/IdentityApi.md
 docs/ImportContractDto.md
@@ -483,8 +494,12 @@ docs/MetricReadinessState.md
 docs/MetricRunDto.md
 docs/MetricTableColumnDto.md
 docs/MetricTableDto.md
+docs/ModelObjectDto.md
+docs/ModelTermRefDto.md
+docs/ModelValueTypeDto.md
 docs/MoveAssetColumnDto.md
 docs/NamespacesApi.md
+docs/NewGlossaryPropertyDto.md
 docs/NextVersionDto.md
 docs/NextVersionPortDto.md
 docs/NotebookCellDto.md
@@ -731,6 +746,7 @@ docs/StoragePlaceDto.md
 docs/StorageSourceDto.md
 docs/StorageUserDto.md
 docs/SuggestDataProductInputsDto.md
+docs/SuggestedHoldsDto.md
 docs/SuggestedKeyDto.md
 docs/SuggestedLinkDto.md
 docs/SuggestedMetricDto.md
@@ -763,6 +779,7 @@ docs/TenantWebhookReplayResultDto.md
 docs/TenantWebhookSecretDto.md
 docs/TenantWebhookWorkspaceDto.md
 docs/TenantWebhookWorkspaceOptionDto.md
+docs/TermPropertiesDto.md
 docs/TestAgentDto.md
 docs/TestAgentResultDto.md
 docs/TestAgentToolCallDto.md
@@ -802,6 +819,7 @@ docs/UpdateEmbeddingSettingsDto.md
 docs/UpdateEmbeddingSettingsResponseDto.md
 docs/UpdateEvidenceNoteDto.md
 docs/UpdateFindingDto.md
+docs/UpdateGlossaryPropertyDto.md
 docs/UpdateInquiryDto.md
 docs/UpdateInstanceSettingsDto.md
 docs/UpdateNotebookDto.md
@@ -1118,6 +1136,7 @@ src/models/CreateDataProductGrantDto.ts
 src/models/CreateDetectorNotebookExecutionDto.ts
 src/models/CreateExternalRunnerDto.ts
 src/models/CreateFindingDto.ts
+src/models/CreateGlossaryPropertyDto.ts
 src/models/CreateGlossaryRelationDto.ts
 src/models/CreateGrantDto.ts
 src/models/CreateInquiryDto.ts
@@ -1290,10 +1309,15 @@ src/models/FindingsRankingDto.ts
 src/models/FollowLevel.ts
 src/models/FollowableType.ts
 src/models/GenerateCaseLeadsResponseDto.ts
+src/models/GlossaryBaseType.ts
 src/models/GlossaryImportDto.ts
 src/models/GlossaryListResponseDto.ts
 src/models/GlossaryListedTermDto.ts
 src/models/GlossaryLookupHitDto.ts
+src/models/GlossaryModelDto.ts
+src/models/GlossaryModelKind.ts
+src/models/GlossaryMultiplicity.ts
+src/models/GlossaryPropertyDto.ts
 src/models/GlossarySchemeDto.ts
 src/models/GlossarySchemeRefDto.ts
 src/models/GlossaryTermDto.ts
@@ -1312,6 +1336,11 @@ src/models/GraphEdgeDto.ts
 src/models/GraphNodeDto.ts
 src/models/GraphResponseDto.ts
 src/models/HealthControllerGetHealth200Response.ts
+src/models/HeldInProductDto.ts
+src/models/HeldInTableDto.ts
+src/models/HeldObjectDto.ts
+src/models/HeldPropertyDto.ts
+src/models/HoldsDto.ts
 src/models/HypothesisStatus.ts
 src/models/ImportContractDto.ts
 src/models/ImportOdpsDto.ts
@@ -1368,7 +1397,11 @@ src/models/MetricReadinessState.ts
 src/models/MetricRunDto.ts
 src/models/MetricTableColumnDto.ts
 src/models/MetricTableDto.ts
+src/models/ModelObjectDto.ts
+src/models/ModelTermRefDto.ts
+src/models/ModelValueTypeDto.ts
 src/models/MoveAssetColumnDto.ts
+src/models/NewGlossaryPropertyDto.ts
 src/models/NextVersionDto.ts
 src/models/NextVersionPortDto.ts
 src/models/NotebookCellDto.ts
@@ -1605,6 +1638,7 @@ src/models/StoragePlaceDto.ts
 src/models/StorageSourceDto.ts
 src/models/StorageUserDto.ts
 src/models/SuggestDataProductInputsDto.ts
+src/models/SuggestedHoldsDto.ts
 src/models/SuggestedKeyDto.ts
 src/models/SuggestedLinkDto.ts
 src/models/SuggestedMetricDto.ts
@@ -1637,6 +1671,7 @@ src/models/TenantWebhookReplayResultDto.ts
 src/models/TenantWebhookSecretDto.ts
 src/models/TenantWebhookWorkspaceDto.ts
 src/models/TenantWebhookWorkspaceOptionDto.ts
+src/models/TermPropertiesDto.ts
 src/models/TestAgentDto.ts
 src/models/TestAgentResultDto.ts
 src/models/TestAgentToolCallDto.ts
@@ -1675,6 +1710,7 @@ src/models/UpdateEmbeddingSettingsDto.ts
 src/models/UpdateEmbeddingSettingsResponseDto.ts
 src/models/UpdateEvidenceNoteDto.ts
 src/models/UpdateFindingDto.ts
+src/models/UpdateGlossaryPropertyDto.ts
 src/models/UpdateInquiryDto.ts
 src/models/UpdateInstanceSettingsDto.ts
 src/models/UpdateNotebookDto.ts

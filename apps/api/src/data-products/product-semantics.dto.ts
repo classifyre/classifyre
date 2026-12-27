@@ -160,6 +160,34 @@ export class MetricTableColumnDto {
   canGroup: boolean;
 }
 
+export class HeldPropertyDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  label: string;
+
+  @ApiProperty()
+  column: string;
+}
+
+export class HoldsDto {
+  @ApiProperty()
+  termKey: string;
+
+  @ApiProperty({ example: 'Customer' })
+  term: string;
+
+  @ApiProperty({
+    type: [HeldPropertyDto],
+    description: 'Its properties and the columns they are in, as you see them.',
+  })
+  properties: HeldPropertyDto[];
+}
+
 export class MetricTableDto {
   @ApiProperty()
   id: string;
@@ -193,6 +221,13 @@ export class MetricTableDto {
     description: 'The columns you may see.',
   })
   columns: MetricTableColumnDto[];
+
+  @ApiProperty({
+    type: HoldsDto,
+    nullable: true,
+    description: 'The business object its rows are.',
+  })
+  holds: HoldsDto | null;
 }
 
 export class MetricLinkDto {
@@ -236,6 +271,49 @@ export class ProductMetricsDto {
 
   @ApiProperty({ type: [ProductMetricDto] })
   metrics: ProductMetricDto[];
+}
+
+export class HeldInProductDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty()
+  name: string;
+}
+
+export class HeldInTableDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  label: string;
+
+  @ApiProperty()
+  sqlName: string;
+}
+
+export class HeldObjectDto extends HoldsDto {
+  @ApiProperty({ type: HeldInProductDto })
+  product: HeldInProductDto;
+
+  @ApiProperty({ type: HeldInTableDto })
+  table: HeldInTableDto;
+}
+
+export class HeldObjectsQueryDto {
+  @ApiPropertyOptional({
+    description: 'Key of a business object; all of them without.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  term?: string;
 }
 
 export class ProductMetricsQueryDto {
@@ -519,7 +597,7 @@ const SEMANTICS = {
   type: 'object' as const,
   additionalProperties: true,
   description:
-    '`tables` by port id (`key`, `timeColumn`, `columns`), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4.',
+    '`tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4.',
 };
 
 export class SemanticsDraftDto {
@@ -648,9 +726,33 @@ export class SuggestedMetricDto {
   column: string | null;
 }
 
+export class SuggestedHoldsDto {
+  @ApiProperty()
+  table: string;
+
+  @ApiProperty()
+  termKey: string;
+
+  @ApiProperty()
+  term: string;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description: 'Column by property id.',
+  })
+  properties: Record<string, string>;
+}
+
 export class SemanticsSuggestionsDto {
   @ApiProperty({ type: [SuggestedKeyDto] })
   keys: SuggestedKeyDto[];
+
+  @ApiProperty({
+    type: [SuggestedHoldsDto],
+    description: 'Business objects the tables seem to hold.',
+  })
+  holds: SuggestedHoldsDto[];
 
   @ApiProperty({ type: [SuggestedLinkDto] })
   links: SuggestedLinkDto[];

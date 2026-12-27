@@ -389,8 +389,8 @@ export class GlossaryImportExportService {
       }
       const invalid = validateRelationKinds(
         relation.type,
-        { kind: fromKind },
-        { kind: toKind },
+        { kind: fromKind, modelKind: byKey.get(relation.from)?.modelKind },
+        { kind: toKind, modelKind: byKey.get(relation.to)?.modelKind },
         relation.label,
       );
       if (invalid) {

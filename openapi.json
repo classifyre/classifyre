@@ -15036,6 +15036,20 @@
             }
           },
           {
+            "name": "modelKind",
+            "required": false,
+            "in": "query",
+            "description": "Business objects, value types, or concepts that are neither (`WORD`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OBJECT",
+                "VALUE",
+                "WORD"
+              ]
+            }
+          },
+          {
             "name": "schemeId",
             "required": false,
             "in": "query",
@@ -15876,6 +15890,194 @@
           }
         },
         "summary": "Delete a glossary term (deletion is remembered)",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/model": {
+      "get": {
+        "operationId": "GlossaryModelController_overview",
+        "parameters": [
+          {
+            "name": "scheme",
+            "required": false,
+            "in": "query",
+            "description": "Id or key of a scheme; all without.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryModelDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Business objects with their properties, and value types",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/terms/{idOrKey}/properties": {
+      "get": {
+        "operationId": "GlossaryModelController_properties",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermPropertiesDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Properties of a business object, with the inherited ones marked",
+        "tags": [
+          "glossary"
+        ]
+      },
+      "post": {
+        "operationId": "GlossaryModelController_create",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGlossaryPropertyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryPropertyDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a property to a business object",
+        "tags": [
+          "glossary"
+        ]
+      }
+    },
+    "/glossary/terms/{idOrKey}/properties/{propertyId}": {
+      "patch": {
+        "operationId": "GlossaryModelController_update",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGlossaryPropertyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaryPropertyDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change a property",
+        "tags": [
+          "glossary"
+        ]
+      },
+      "delete": {
+        "operationId": "GlossaryModelController_remove",
+        "parameters": [
+          {
+            "name": "idOrKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteGlossaryTermResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a property",
         "tags": [
           "glossary"
         ]
@@ -18350,6 +18552,41 @@
         "summary": "Take back a request of yours still waiting",
         "tags": [
           "Access requests"
+        ]
+      }
+    },
+    "/data-products/held-objects": {
+      "get": {
+        "operationId": "HeldObjectsController_list",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "description": "Key of a business object; all of them without.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeldObjectDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which tables of Data Products hold which business object",
+        "tags": [
+          "data-products"
         ]
       }
     },
@@ -45899,6 +46136,26 @@
           "canAssignRoles"
         ]
       },
+      "GlossaryModelKind": {
+        "type": "string",
+        "enum": [
+          "OBJECT",
+          "VALUE"
+        ],
+        "description": "A business object, a value type, or null: a word."
+      },
+      "GlossaryBaseType": {
+        "type": "string",
+        "enum": [
+          "TEXT",
+          "INTEGER",
+          "NUMBER",
+          "DECIMAL",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME"
+        ]
+      },
       "GlossarySchemeRefDto": {
         "type": "object",
         "properties": {
@@ -45963,6 +46220,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46120,6 +46394,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -46177,6 +46453,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46353,6 +46646,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -46369,9 +46664,93 @@
           "deprecated"
         ]
       },
+      "GlossaryMultiplicity": {
+        "type": "string",
+        "enum": [
+          "ONE",
+          "ONE_UNIQUE",
+          "MANY"
+        ]
+      },
+      "NewGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
       "UpsertGlossaryTermDto": {
         "type": "object",
         "properties": {
+          "modelKind": {
+            "nullable": true,
+            "description": "Concepts only: `OBJECT` (a kind of thing with properties) or `VALUE` (what a property holds). null makes it a word again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "description": "The plain type of a value type; null when its broader value type has one.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "properties": {
+            "description": "Properties to add to a business object together with it. One that `identifies` is needed for approval.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewGlossaryPropertyDto"
+            }
+          },
           "id": {
             "type": "string",
             "description": "Existing row ID when editing or renaming"
@@ -46489,6 +46868,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46647,6 +47043,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -46684,6 +47082,15 @@
               "CONCEPT",
               "ENTITY"
             ]
+          },
+          "modelKind": {
+            "type": "string",
+            "enum": [
+              "OBJECT",
+              "VALUE",
+              "WORD"
+            ],
+            "description": "Business objects, value types, or concepts that are neither (`WORD`)."
           },
           "schemeId": {
             "type": "string"
@@ -46797,6 +47204,23 @@
             "enum": [
               "CONCEPT",
               "ENTITY"
+            ]
+          },
+          "modelKind": {
+            "nullable": true,
+            "description": "A business object, a value type, or null: a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "valueBase": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
             ]
           },
           "status": {
@@ -46951,6 +47375,8 @@
           "previousKeys",
           "term",
           "kind",
+          "modelKind",
+          "valueBase",
           "status",
           "aliases",
           "codes",
@@ -47151,6 +47577,495 @@
           "deleted",
           "id"
         ]
+      },
+      "ModelTermRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme"
+        ]
+      },
+      "GlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "What files and agents call it: `ordered_by`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "nullable": true,
+            "description": "The business object or value type it holds; null when it holds a plain type.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelTermRefDto"
+              }
+            ]
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "description": "`{object} belongs to {value}`; null reads \"has\"."
+          },
+          "readsAs": {
+            "type": "string",
+            "example": "Customer belongs to Region"
+          },
+          "multiplicity": {
+            "description": "How many values one object has.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean",
+            "description": "It tells one object from another."
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ],
+            "description": "`DRAFT` is a proposal that waits in the review queue."
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "OPERATOR",
+              "AGENT",
+              "PACK",
+              "IMPORT",
+              "SUGGESTION",
+              "CONNECTOR"
+            ]
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "nullable": true,
+            "description": "The object it belongs to, when that is another one: a broader object it is inherited from, or in `usedBy` the object that has it.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelTermRefDto"
+              }
+            ]
+          },
+          "extras": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Parts of an imported file that are kept but never used."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "description",
+          "valueTerm",
+          "baseType",
+          "reading",
+          "readsAs",
+          "multiplicity",
+          "identifies",
+          "required",
+          "status",
+          "origin",
+          "createdBy",
+          "from",
+          "extras"
+        ]
+      },
+      "ModelObjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "OPERATOR",
+              "AGENT",
+              "PACK",
+              "IMPORT",
+              "SUGGESTION",
+              "CONNECTOR"
+            ]
+          },
+          "identified": {
+            "type": "boolean"
+          },
+          "broader": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelTermRefDto"
+            }
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme",
+          "definition",
+          "origin",
+          "identified",
+          "broader",
+          "properties"
+        ]
+      },
+      "ModelValueTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "modelKind": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryModelKind"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "DEPRECATED"
+            ]
+          },
+          "scheme": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossarySchemeRefDto"
+              }
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "nullable": true
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "term",
+          "modelKind",
+          "status",
+          "scheme",
+          "definition",
+          "baseType"
+        ]
+      },
+      "GlossaryModelDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Business objects there are; `objects` has at most 1,000."
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelObjectDto"
+            }
+          },
+          "valueTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelValueTypeDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "objects",
+          "valueTypes"
+        ]
+      },
+      "TermPropertiesDto": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "$ref": "#/components/schemas/ModelTermRefDto"
+          },
+          "identified": {
+            "type": "boolean",
+            "description": "An approved property says what makes one of them that one. Needed for approval."
+          },
+          "baseType": {
+            "nullable": true,
+            "description": "Of a value type: its own plain type or that of a broader one.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "properties": {
+            "description": "Its own first, then what it inherits (`from`).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          },
+          "usedBy": {
+            "description": "Properties of business objects that hold this term.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "term",
+          "identified",
+          "baseType",
+          "properties",
+          "usedBy"
+        ]
+      },
+      "CreateGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "DRAFT"
+            ],
+            "default": "APPROVED",
+            "description": "`DRAFT` puts it into the review queue as a proposal."
+          },
+          "relationId": {
+            "type": "string",
+            "description": "An own verb from this object to another one that becomes the property; the relation is removed."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "UpdateGlossaryPropertyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Made from `label` when left out. Small letters, digits, _."
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "valueTerm": {
+            "type": "string",
+            "nullable": true,
+            "description": "Id or key of the business object or value type it holds. Give this or `baseType`."
+          },
+          "baseType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryBaseType"
+              }
+            ]
+          },
+          "reading": {
+            "type": "string",
+            "nullable": true,
+            "example": "{object} belongs to {value}"
+          },
+          "multiplicity": {
+            "default": "ONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GlossaryMultiplicity"
+              }
+            ]
+          },
+          "identifies": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
       },
       "DataConnectionScopeItemDto": {
         "type": "object",
@@ -48050,6 +48965,103 @@
             "description": "Why, for the requester."
           }
         }
+      },
+      "HeldPropertyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "column"
+        ]
+      },
+      "HeldInProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "HeldInTableDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sqlName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "sqlName"
+        ]
+      },
+      "HeldObjectDto": {
+        "type": "object",
+        "properties": {
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "Customer"
+          },
+          "properties": {
+            "description": "Its properties and the columns they are in, as you see them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldPropertyDto"
+            }
+          },
+          "product": {
+            "$ref": "#/components/schemas/HeldInProductDto"
+          },
+          "table": {
+            "$ref": "#/components/schemas/HeldInTableDto"
+          }
+        },
+        "required": [
+          "termKey",
+          "term",
+          "properties",
+          "product",
+          "table"
+        ]
       },
       "DataProductGlossaryTermDto": {
         "type": "object",
@@ -51731,6 +52743,30 @@
           "canGroup"
         ]
       },
+      "HoldsDto": {
+        "type": "object",
+        "properties": {
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "Customer"
+          },
+          "properties": {
+            "description": "Its properties and the columns they are in, as you see them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldPropertyDto"
+            }
+          }
+        },
+        "required": [
+          "termKey",
+          "term",
+          "properties"
+        ]
+      },
       "MetricTableDto": {
         "type": "object",
         "properties": {
@@ -51778,6 +52814,16 @@
             "items": {
               "$ref": "#/components/schemas/MetricTableColumnDto"
             }
+          },
+          "holds": {
+            "nullable": true,
+            "description": "The business object its rows are.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HoldsDto"
+              }
+            ]
           }
         },
         "required": [
@@ -51790,7 +52836,8 @@
           "rowFiltered",
           "key",
           "timeColumn",
-          "columns"
+          "columns",
+          "holds"
         ]
       },
       "MetricLinkCardinality": {
@@ -52241,6 +53288,9 @@
           "link_not_key",
           "ambiguous",
           "too_many_tables",
+          "object_unknown",
+          "object_column_missing",
+          "object_column_gone",
           "key_not_unique",
           "key_empty",
           "link_no_match",
@@ -52493,7 +53543,7 @@
           "semantics": {
             "type": "object",
             "additionalProperties": true,
-            "description": "`tables` by port id (`key`, `timeColumn`, `columns`), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
+            "description": "`tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
           },
           "tables": {
             "type": "array",
@@ -52548,7 +53598,7 @@
           "semantics": {
             "type": "object",
             "additionalProperties": true,
-            "description": "`tables` by port id (`key`, `timeColumn`, `columns`), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
+            "description": "`tables` by port id (`key`, `timeColumn`, `columns`, `holds`: `{termKey, properties}` with a column by property id), `links` (`from`, `to`, `fromColumns`, `toColumns`, `cardinality`) and `metrics` (`name`, `label`, `description`, `table`, `calculation`, `unit`, `format`, `decimals`, `betterWhen`, `termId`). See docs/prd/semantic_layer/01 §4."
           }
         },
         "required": [
@@ -52640,6 +53690,33 @@
           "columns"
         ]
       },
+      "SuggestedHoldsDto": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "termKey": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Column by property id."
+          }
+        },
+        "required": [
+          "table",
+          "termKey",
+          "term",
+          "properties"
+        ]
+      },
       "SuggestedLinkDto": {
         "type": "object",
         "properties": {
@@ -52710,6 +53787,13 @@
               "$ref": "#/components/schemas/SuggestedKeyDto"
             }
           },
+          "holds": {
+            "description": "Business objects the tables seem to hold.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedHoldsDto"
+            }
+          },
           "links": {
             "type": "array",
             "items": {
@@ -52725,6 +53809,7 @@
         },
         "required": [
           "keys",
+          "holds",
           "links",
           "metrics"
         ]

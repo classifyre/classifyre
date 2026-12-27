@@ -9,6 +9,8 @@ import { Prisma, SemanticSuggestion } from '@prisma/client';
 import { PrismaService } from '../../prisma.service';
 import { GlossaryService } from '../../glossary/glossary.service';
 import { GlossaryRelationsService } from '../../glossary/glossary-relations.service';
+import { GlossaryModelService } from '../../glossary/glossary-model.service';
+import { readsAs } from '../../glossary/glossary-model';
 import { recordGlossaryActivity } from '../../glossary/glossary-activity';
 import { glossaryEvents } from '../../glossary/glossary-events';
 import {
@@ -31,6 +33,8 @@ export const PROPOSAL_KINDS = [
   'TERM',
   'ALIAS',
   'RELATION',
+  // A property of a business object (docs/prd/semantic_layer/03).
+  'PROPERTY',
   'BINDING',
   'LINK',
   'TERM_REF',
@@ -74,7 +78,7 @@ type Actor = { name: string; isAgent?: boolean };
 
 /**
  * One review queue for every proposal (SL4, F10). It is a view, not a copy:
- * DRAFT terms, aliases, relations and bindings stay in their own tables,
+ * DRAFT terms, aliases, relations, properties and bindings stay in their own tables,
  * machine suggestions and agent link proposals live in `semantic_suggestions`,
  * and unknown term references are read from `edges`. Entity candidates and
  * identifier conflicts (G5) are PROPOSED rows of `entity_values`. One decision
@@ -87,6 +91,7 @@ export class GlossaryProposalsService {
     private readonly prisma: PrismaService,
     private readonly glossary: GlossaryService,
     private readonly relations: GlossaryRelationsService,
+    private readonly model: GlossaryModelService,
     private readonly bindings: BindingsService,
     private readonly suggestions: SemanticSuggestionsService,
     private readonly jobs: SemanticJobsScheduler,
@@ -164,6 +169,10 @@ export class GlossaryProposalsService {
           ...(params.termId ? { id: params.termId } : {}),
           ...(params.origin ? { origin: params.origin as never } : {}),
         },
+        include: {
+          // An object is approved together with what identifies it.
+          properties: { where: { identifies: true }, select: { label: true } },
+        },
         orderBy: { createdAt: 'desc' },
         take: budget,
       });
@@ -184,6 +193,8 @@ export class GlossaryProposalsService {
             aliases: term.aliases,
             codes: term.codes,
             definition: term.definition,
+            modelKind: term.modelKind,
+            identifiedBy: term.properties.map((property) => property.label),
           },
         });
       }
@@ -255,6 +266,49 @@ export class GlossaryProposalsService {
             type: relation.type,
             label: relation.label,
             to: this.termRef(relation.to),
+          },
+        });
+      }
+    }
+    if (want('PROPERTY')) {
+      const drafts = await this.prisma.glossaryProperty.findMany({
+        where: {
+          status: 'DRAFT',
+          ...(params.termId ? { objectTermId: params.termId } : {}),
+          ...(params.schemeId ? { object: { schemeId: params.schemeId } } : {}),
+          ...(params.origin ? { origin: params.origin as never } : {}),
+        },
+        include: {
+          object: { select: termSelect },
+          valueTerm: { select: termSelect },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: budget,
+      });
+      for (const property of drafts) {
+        items.push({
+          kind: 'PROPERTY',
+          id: `draft:${property.id}`,
+          source: 'draft',
+          title: readsAs(
+            property.reading,
+            property.object.term,
+            property.valueTerm?.term ?? property.label,
+          ),
+          rationale: property.description,
+          score: null,
+          generator: null,
+          origin: property.origin,
+          createdBy: property.createdBy,
+          createdAt: property.createdAt,
+          term: this.termRef(property.object),
+          payload: {
+            name: property.name,
+            label: property.label,
+            valueTerm: this.termRef(property.valueTerm),
+            baseType: property.baseType,
+            multiplicity: property.multiplicity,
+            identifies: property.identifies,
           },
         });
       }
@@ -523,6 +577,11 @@ export class GlossaryProposalsService {
       result = await this.decideAlias(ref, decision, input.edit, actor);
     else if (kind === 'TERM_REF')
       result = await this.decideRef(ref, decision, input.edit, actor);
+    else if (kind === 'PROPERTY')
+      result =
+        decision === 'accept' || decision === 'edit'
+          ? await this.model.approve(ref, actor.name)
+          : await this.model.remove(null, ref, actor.name);
     else if (kind === 'ENTITY_MENTION' || kind === 'ENTITY_MERGE')
       result = await this.decideEntity(ref, decision, input.edit, actor);
     else if (prefix === 'draft') {

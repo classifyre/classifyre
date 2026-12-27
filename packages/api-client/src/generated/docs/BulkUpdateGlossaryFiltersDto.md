@@ -9,6 +9,7 @@ Name | Type
 `query` | string
 `entityType` | string
 `kind` | string
+`modelKind` | string
 `schemeId` | string
 `status` | Array&lt;string&gt;
 `steward` | string
@@ -23,6 +24,7 @@ const example = {
   "query": null,
   "entityType": null,
   "kind": null,
+  "modelKind": null,
   "schemeId": null,
   "status": null,
   "steward": null,

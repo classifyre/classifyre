@@ -17,14 +17,19 @@ import * as runtime from '../runtime';
 import type {
   BulkUpdateGlossaryTermsDto,
   BulkUpdateGlossaryTermsResponseDto,
+  CreateGlossaryPropertyDto,
   CreateGlossaryRelationDto,
   DeleteGlossaryTermResponseDto,
   DeprecateGlossaryTermDto,
   GlossaryImportDto,
   GlossaryListResponseDto,
   GlossaryLookupHitDto,
+  GlossaryModelDto,
+  GlossaryPropertyDto,
   GlossarySchemeDto,
   GlossaryTermDto,
+  TermPropertiesDto,
+  UpdateGlossaryPropertyDto,
   UpsertGlossarySchemeDto,
   UpsertGlossaryTermDto,
   UpsertGlossaryTermResponseDto,
@@ -34,6 +39,8 @@ import {
     BulkUpdateGlossaryTermsDtoToJSON,
     BulkUpdateGlossaryTermsResponseDtoFromJSON,
     BulkUpdateGlossaryTermsResponseDtoToJSON,
+    CreateGlossaryPropertyDtoFromJSON,
+    CreateGlossaryPropertyDtoToJSON,
     CreateGlossaryRelationDtoFromJSON,
     CreateGlossaryRelationDtoToJSON,
     DeleteGlossaryTermResponseDtoFromJSON,
@@ -46,10 +53,18 @@ import {
     GlossaryListResponseDtoToJSON,
     GlossaryLookupHitDtoFromJSON,
     GlossaryLookupHitDtoToJSON,
+    GlossaryModelDtoFromJSON,
+    GlossaryModelDtoToJSON,
+    GlossaryPropertyDtoFromJSON,
+    GlossaryPropertyDtoToJSON,
     GlossarySchemeDtoFromJSON,
     GlossarySchemeDtoToJSON,
     GlossaryTermDtoFromJSON,
     GlossaryTermDtoToJSON,
+    TermPropertiesDtoFromJSON,
+    TermPropertiesDtoToJSON,
+    UpdateGlossaryPropertyDtoFromJSON,
+    UpdateGlossaryPropertyDtoToJSON,
     UpsertGlossarySchemeDtoFromJSON,
     UpsertGlossarySchemeDtoToJSON,
     UpsertGlossaryTermDtoFromJSON,
@@ -119,6 +134,7 @@ export interface GlossaryControllerListRequest {
     query?: string;
     entityType?: GlossaryControllerListEntityTypeEnum;
     kind?: GlossaryControllerListKindEnum;
+    modelKind?: GlossaryControllerListModelKindEnum;
     schemeId?: string;
     schemeKey?: string;
     status?: string;
@@ -173,6 +189,30 @@ export interface GlossaryControllerUpdateSchemeRequest {
 
 export interface GlossaryControllerUpsertRequest {
     upsertGlossaryTermDto: UpsertGlossaryTermDto;
+}
+
+export interface GlossaryModelControllerCreateRequest {
+    idOrKey: string;
+    createGlossaryPropertyDto: CreateGlossaryPropertyDto;
+}
+
+export interface GlossaryModelControllerOverviewRequest {
+    scheme?: string;
+}
+
+export interface GlossaryModelControllerPropertiesRequest {
+    idOrKey: string;
+}
+
+export interface GlossaryModelControllerRemoveRequest {
+    idOrKey: string;
+    propertyId: string;
+}
+
+export interface GlossaryModelControllerUpdateRequest {
+    idOrKey: string;
+    propertyId: string;
+    updateGlossaryPropertyDto: UpdateGlossaryPropertyDto;
 }
 
 export interface GlossarySemanticControllerFindInTextCreateRequest {
@@ -758,6 +798,10 @@ export class GlossaryApi extends runtime.BaseAPI {
             queryParameters['kind'] = requestParameters['kind'];
         }
 
+        if (requestParameters['modelKind'] != null) {
+            queryParameters['modelKind'] = requestParameters['modelKind'];
+        }
+
         if (requestParameters['schemeId'] != null) {
             queryParameters['schemeId'] = requestParameters['schemeId'];
         }
@@ -1260,6 +1304,223 @@ export class GlossaryApi extends runtime.BaseAPI {
     }
 
     /**
+     * Add a property to a business object
+     */
+    async glossaryModelControllerCreateRaw(requestParameters: GlossaryModelControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GlossaryPropertyDto>> {
+        if (requestParameters['idOrKey'] == null) {
+            throw new runtime.RequiredError(
+                'idOrKey',
+                'Required parameter "idOrKey" was null or undefined when calling glossaryModelControllerCreate().'
+            );
+        }
+
+        if (requestParameters['createGlossaryPropertyDto'] == null) {
+            throw new runtime.RequiredError(
+                'createGlossaryPropertyDto',
+                'Required parameter "createGlossaryPropertyDto" was null or undefined when calling glossaryModelControllerCreate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/glossary/terms/{idOrKey}/properties`;
+        urlPath = urlPath.replace(`{${"idOrKey"}}`, encodeURIComponent(String(requestParameters['idOrKey'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateGlossaryPropertyDtoToJSON(requestParameters['createGlossaryPropertyDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GlossaryPropertyDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Add a property to a business object
+     */
+    async glossaryModelControllerCreate(requestParameters: GlossaryModelControllerCreateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GlossaryPropertyDto> {
+        const response = await this.glossaryModelControllerCreateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Business objects with their properties, and value types
+     */
+    async glossaryModelControllerOverviewRaw(requestParameters: GlossaryModelControllerOverviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GlossaryModelDto>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['scheme'] != null) {
+            queryParameters['scheme'] = requestParameters['scheme'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/glossary/model`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GlossaryModelDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Business objects with their properties, and value types
+     */
+    async glossaryModelControllerOverview(requestParameters: GlossaryModelControllerOverviewRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GlossaryModelDto> {
+        const response = await this.glossaryModelControllerOverviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Properties of a business object, with the inherited ones marked
+     */
+    async glossaryModelControllerPropertiesRaw(requestParameters: GlossaryModelControllerPropertiesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TermPropertiesDto>> {
+        if (requestParameters['idOrKey'] == null) {
+            throw new runtime.RequiredError(
+                'idOrKey',
+                'Required parameter "idOrKey" was null or undefined when calling glossaryModelControllerProperties().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/glossary/terms/{idOrKey}/properties`;
+        urlPath = urlPath.replace(`{${"idOrKey"}}`, encodeURIComponent(String(requestParameters['idOrKey'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => TermPropertiesDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Properties of a business object, with the inherited ones marked
+     */
+    async glossaryModelControllerProperties(requestParameters: GlossaryModelControllerPropertiesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TermPropertiesDto> {
+        const response = await this.glossaryModelControllerPropertiesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Remove a property
+     */
+    async glossaryModelControllerRemoveRaw(requestParameters: GlossaryModelControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<DeleteGlossaryTermResponseDto>> {
+        if (requestParameters['idOrKey'] == null) {
+            throw new runtime.RequiredError(
+                'idOrKey',
+                'Required parameter "idOrKey" was null or undefined when calling glossaryModelControllerRemove().'
+            );
+        }
+
+        if (requestParameters['propertyId'] == null) {
+            throw new runtime.RequiredError(
+                'propertyId',
+                'Required parameter "propertyId" was null or undefined when calling glossaryModelControllerRemove().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/glossary/terms/{idOrKey}/properties/{propertyId}`;
+        urlPath = urlPath.replace(`{${"idOrKey"}}`, encodeURIComponent(String(requestParameters['idOrKey'])));
+        urlPath = urlPath.replace(`{${"propertyId"}}`, encodeURIComponent(String(requestParameters['propertyId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => DeleteGlossaryTermResponseDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Remove a property
+     */
+    async glossaryModelControllerRemove(requestParameters: GlossaryModelControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<DeleteGlossaryTermResponseDto> {
+        const response = await this.glossaryModelControllerRemoveRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Change a property
+     */
+    async glossaryModelControllerUpdateRaw(requestParameters: GlossaryModelControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GlossaryPropertyDto>> {
+        if (requestParameters['idOrKey'] == null) {
+            throw new runtime.RequiredError(
+                'idOrKey',
+                'Required parameter "idOrKey" was null or undefined when calling glossaryModelControllerUpdate().'
+            );
+        }
+
+        if (requestParameters['propertyId'] == null) {
+            throw new runtime.RequiredError(
+                'propertyId',
+                'Required parameter "propertyId" was null or undefined when calling glossaryModelControllerUpdate().'
+            );
+        }
+
+        if (requestParameters['updateGlossaryPropertyDto'] == null) {
+            throw new runtime.RequiredError(
+                'updateGlossaryPropertyDto',
+                'Required parameter "updateGlossaryPropertyDto" was null or undefined when calling glossaryModelControllerUpdate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/glossary/terms/{idOrKey}/properties/{propertyId}`;
+        urlPath = urlPath.replace(`{${"idOrKey"}}`, encodeURIComponent(String(requestParameters['idOrKey'])));
+        urlPath = urlPath.replace(`{${"propertyId"}}`, encodeURIComponent(String(requestParameters['propertyId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PATCH',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateGlossaryPropertyDtoToJSON(requestParameters['updateGlossaryPropertyDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GlossaryPropertyDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Change a property
+     */
+    async glossaryModelControllerUpdate(requestParameters: GlossaryModelControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GlossaryPropertyDto> {
+        const response = await this.glossaryModelControllerUpdateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Pending proposals by kind, for the badge
      */
     async glossarySemanticControllerCountsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1640,6 +1901,15 @@ export const GlossaryControllerListKindEnum = {
     Entity: 'ENTITY'
 } as const;
 export type GlossaryControllerListKindEnum = typeof GlossaryControllerListKindEnum[keyof typeof GlossaryControllerListKindEnum];
+/**
+ * @export
+ */
+export const GlossaryControllerListModelKindEnum = {
+    Object: 'OBJECT',
+    Value: 'VALUE',
+    Word: 'WORD'
+} as const;
+export type GlossaryControllerListModelKindEnum = typeof GlossaryControllerListModelKindEnum[keyof typeof GlossaryControllerListModelKindEnum];
 /**
  * @export
  */

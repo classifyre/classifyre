@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `keys` | [Array&lt;SuggestedKeyDto&gt;](SuggestedKeyDto.md)
+`holds` | [Array&lt;SuggestedHoldsDto&gt;](SuggestedHoldsDto.md)
 `links` | [Array&lt;SuggestedLinkDto&gt;](SuggestedLinkDto.md)
 `metrics` | [Array&lt;SuggestedMetricDto&gt;](SuggestedMetricDto.md)
 
@@ -18,6 +19,7 @@ import type { SemanticsSuggestionsDto } from '@workspace/api-client'
 // TODO: Update the object below with actual values
 const example = {
   "keys": null,
+  "holds": null,
   "links": null,
   "metrics": null,
 } satisfies SemanticsSuggestionsDto

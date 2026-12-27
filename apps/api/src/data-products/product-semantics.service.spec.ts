@@ -56,6 +56,9 @@ function setup(
     metrics?: Row;
     oldPorts?: Row[];
     versions?: Row[];
+    published?: ProductSemantics;
+    objects?: Row[];
+    columnTerms?: Row[];
   } = {},
 ) {
   const port = (id: string, names: string[], more: Row = {}) => ({
@@ -74,7 +77,7 @@ function setup(
     slug: 'sales',
     currentVersion: '2.0.0',
     lifecycleStatus: 'active',
-    semantics: PUBLISHED,
+    semantics: options.published ?? PUBLISHED,
     semanticsDraft: options.draft
       ? { semantics: options.draft, check: null }
       : null,
@@ -91,6 +94,7 @@ function setup(
   const service = new ProductSemanticsService(
     {
       dataProduct: {
+        findMany: () => Promise.resolve([row]),
         updateMany: ({ where, data }: { where: Row; data: Row }) => {
           if (where.semanticsDraftVersion !== row.semanticsDraftVersion) {
             return Promise.resolve({ count: 0 });
@@ -102,6 +106,9 @@ function setup(
           Object.assign(row, data, { semanticsDraft: draft });
           return Promise.resolve({ count: 1 });
         },
+      },
+      assetColumnAnnotation: {
+        findMany: () => Promise.resolve(options.columnTerms ?? []),
       },
       dataProductGrant: {
         findMany: () =>
@@ -157,6 +164,7 @@ function setup(
       },
     } as never,
     {
+      tables: () => Promise.resolve({ tables: [], relations: [] }),
       catalog: (principal?: { group: string }) =>
         Promise.resolve({
           sources: [
@@ -222,6 +230,12 @@ function setup(
         Promise.resolve(group === 'gone' ? null : { group }),
       resolve: () =>
         Promise.resolve({ ports: [{ inputs: [], described: [] }] }),
+    } as never,
+    {
+      objects: () =>
+        Promise.resolve(
+          new Map((options.objects ?? []).map((o) => [o.term.key, o])),
+        ),
     } as never,
   );
   const checked = async () => {
@@ -597,5 +611,141 @@ describe('a proposal', () => {
       await service.tryProposal('dp-1', { metrics: [orders] }),
     ).toMatchObject({ wrong: [], values: [{ value: 10 }] });
     expect(row.semanticsDraft).toBeNull();
+  });
+});
+
+describe('business objects in the tables', () => {
+  const property = (id: string, more: Row = {}) => ({
+    id,
+    name: id,
+    label: id.toUpperCase(),
+    description: null,
+    valueTermId: null,
+    value: null,
+    identifies: false,
+    ...more,
+  });
+  const SHOP = {
+    term: {
+      id: 't-shop',
+      key: 'shop',
+      term: 'Shop',
+      aliases: [],
+      status: 'APPROVED',
+    },
+    properties: [
+      property('number', { identifies: true, description: 'Its number.' }),
+      property('region'),
+    ],
+  };
+  const holding = (properties: Record<string, string>): ProductSemantics => {
+    const semantics = structuredClone(PUBLISHED);
+    semantics.tables.shops.holds = { termKey: 'shop', properties };
+    return semantics;
+  };
+  const whole = holding({ number: 'shop', region: 'region' });
+
+  it('name the columns for readers and say where an object is', async () => {
+    const h = setup({ published: whole, objects: [SHOP] });
+    const { tables } = await h.service.metrics('dp-1');
+    expect(tables[1].holds).toMatchObject({ termKey: 'shop', term: 'Shop' });
+    expect(tables[1].columns[0]).toMatchObject({
+      label: 'NUMBER',
+      description: 'Its number.',
+    });
+    expect(tables[0].holds).toBeNull();
+    expect(await h.service.heldObjects('shop')).toMatchObject([
+      {
+        product: { slug: 'sales' },
+        table: { name: 'shops', sqlName: 'products.sales.shops' },
+        properties: [
+          { name: 'number', column: 'shop' },
+          { name: 'region', column: 'region' },
+        ],
+      },
+    ]);
+    expect(await h.service.heldObjects('order')).toEqual([]);
+  });
+
+  it('never name a hidden column', async () => {
+    const h = setup({
+      published: (() => {
+        const semantics = structuredClone(PUBLISHED);
+        semantics.tables.orders.holds = {
+          termKey: 'shop',
+          properties: { number: 'id', region: 'amount' },
+        };
+        return semantics;
+      })(),
+      objects: [SHOP],
+      masks: [{ column: 'amount', action: 'hide' }],
+    });
+    const held = await h.service.heldObjects();
+    expect(held[0].properties.map((p) => p.name)).toEqual(['number']);
+    expect(JSON.stringify(held)).not.toContain('amount');
+  });
+
+  it('keep the owner’s own words for a column', async () => {
+    const semantics = structuredClone(whole);
+    semantics.tables.shops.columns = { shop: { label: 'Branch' } };
+    const h = setup({ published: semantics, objects: [SHOP] });
+    expect(
+      (await h.service.metrics('dp-1')).tables[1].columns[0],
+    ).toMatchObject({ label: 'Branch', description: 'Its number.' });
+  });
+
+  it('are published as a patch, once what identifies them has a column', async () => {
+    const h = setup({ draft: holding({ region: 'region' }), objects: [SHOP] });
+    const failed = await h.checked();
+    expect(failed.check?.status).toBe('failed');
+    expect(failed.check?.problems.map((p) => p.code)).toEqual([
+      'object_column_missing',
+    ]);
+    // The numbers were still worked out: nothing is wrong with them.
+    expect(failed.check?.metrics).toHaveLength(1);
+    const saved = await h.service.saveDraft('dp-1', {
+      draftVersion: failed.draftVersion,
+      semantics: whole as unknown as Row,
+    });
+    expect(saved.next?.bump).toBe('patch');
+    const passed = await h.checked();
+    expect(passed.check?.status).toBe('passed');
+    await h.service.publish('dp-1', { draftVersion: passed.draftVersion });
+    expect(h.released[0].semantics.tables.shops.holds.termKey).toBe('shop');
+  });
+
+  it('that are gone from the glossary since the check stop a release', async () => {
+    const objects: Row[] = [SHOP];
+    const h = setup({ draft: whole, objects });
+    const passed = await h.checked();
+    objects.length = 0;
+    await expect(
+      h.service.publish('dp-1', { draftVersion: passed.draftVersion }),
+    ).rejects.toThrow('no approved business object');
+    expect(h.released).toEqual([]);
+  });
+
+  it('are suggested from the terms of the columns', async () => {
+    const h = setup({
+      objects: [
+        {
+          ...SHOP,
+          properties: [
+            property('number', { identifies: true, valueTermId: 't-no' }),
+          ],
+        },
+      ],
+      columnTerms: [
+        { assetId: 'asset-shops', columnName: 'Shop', termId: 't-no' },
+      ],
+    });
+    expect((await h.service.suggestions('dp-1')).holds).toEqual([
+      {
+        table: 'shops',
+        termKey: 'shop',
+        term: 'Shop',
+        properties: { number: 'shop' },
+      },
+    ]);
   });
 });

@@ -13,13 +13,20 @@ import { EmbeddingModule } from '../embedding/embedding.module';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { DataProductsService } from './data-products.service';
 import { DataProductsWorker } from './data-products.worker';
-import { ProductSemanticsController } from './product-semantics.controller';
+import {
+  HeldObjectsController,
+  ProductSemanticsController,
+} from './product-semantics.controller';
 import { ProductSemanticsService } from './product-semantics.service';
 import { WorkflowPortsService } from './workflow-ports.service';
 
 @Module({
   imports: [DataQueryModule, GovernanceModule, GlossaryModule, EmbeddingModule],
-  controllers: [DataProductsController, ProductSemanticsController],
+  controllers: [
+    HeldObjectsController,
+    DataProductsController,
+    ProductSemanticsController,
+  ],
   providers: [
     PrismaService,
     DataProductConsentsService,

@@ -25,6 +25,7 @@ import {
   type RunError,
 } from '../data-query/query-run.service';
 import type { ClsPerson } from '../identity/iam-access-policy';
+import { GlossaryModelService } from '../glossary/glossary-model.service';
 import { PrismaService } from '../prisma.service';
 import {
   DataProductsService,
@@ -34,6 +35,13 @@ import {
   type ProductRow,
 } from './data-products.service';
 import { firstMetrics, keyCounts, linkCounts } from './product-semantics-sql';
+import {
+  glossaryWords,
+  holdsProblems,
+  linksFromHolds,
+  suggestHolds,
+  type Objects,
+} from './product-objects';
 import {
   isTextLike,
   isTimeType,
@@ -62,6 +70,7 @@ import {
 } from './product-semantics';
 import type { DataPrincipal } from '../data-query/data-principal';
 import type {
+  HeldObjectDto,
   MetricQueryDto,
   ProductMetricsDto,
   PublishSemanticsDto,
@@ -137,7 +146,13 @@ const QUERIES_AT_ONCE = 3;
 /** More groups than this are not told apart before publishing. */
 const GROUPS_CHECKED = 30;
 /** Missing words keep metrics from being published, not from being tried. */
-const WORDS_ONLY = new Set(['label_missing', 'description_missing']);
+const WORDS_ONLY = new Set([
+  'label_missing',
+  'description_missing',
+  'object_unknown',
+  'object_column_missing',
+  'object_column_gone',
+]);
 
 /**
  * Metrics, keys and links of a Data Product (docs/prd/semantic_layer/01):
@@ -153,7 +168,15 @@ export class ProductSemanticsService {
     private readonly catalog: QueryCatalogService,
     private readonly runs: QueryRunService,
     private readonly resolver: DataProductResolver,
+    private readonly glossary: GlossaryModelService,
   ) {}
+
+  /** The business objects these name; the glossary is only asked when some do. */
+  private objectsOf(...all: ProductSemantics[]): Promise<Objects> | Objects {
+    return all.some(({ tables }) => Object.values(tables).some((t) => t.holds))
+      ? this.glossary.objects()
+      : new Map();
+  }
 
   // ── What readers get ────────────────────────────────────────────────────
 
@@ -168,8 +191,11 @@ export class ProductSemanticsService {
       this.target(row, version),
       person ? this.products.mayEditProduct(row, person) : false,
     ]);
-    const access = await this.accessTo(target.ports);
-    return this.view(target, access, mayEdit);
+    const [access, objects] = await Promise.all([
+      this.accessTo(target.ports),
+      this.objectsOf(target.semantics),
+    ]);
+    return this.view(target, access, objects, mayEdit);
   }
 
   /** The main version's metrics of every product the caller sees that has any. */
@@ -179,27 +205,67 @@ export class ProductSemanticsService {
       metrics: ProductMetricsDto;
     }[]
   > {
-    const rows = (
-      await this.prisma.dataProduct.findMany({
-        where: {
-          lifecycleStatus: { notIn: ['proposed', 'draft', 'retired'] },
-          NOT: { semantics: { equals: {} } },
-        },
-        include: { outputPorts: true },
-        orderBy: { name: 'asc' },
-      })
-    ).filter((row) => parseSemantics(row.semantics).metrics.length > 0);
+    const rows = (await this.withSemantics()).filter(
+      (row) => parseSemantics(row.semantics).metrics.length > 0,
+    );
     const targets = await Promise.all(rows.map((row) => this.target(row)));
-    const access = await this.accessTo(targets.flatMap(({ ports }) => ports));
+    const [access, objects] = await Promise.all([
+      this.accessTo(targets.flatMap(({ ports }) => ports)),
+      this.objectsOf(...targets.map(({ semantics }) => semantics)),
+    ]);
     return rows.map((row, at) => ({
       product: { id: row.id, slug: row.slug, name: row.name },
-      metrics: this.view(targets[at], access, false),
+      metrics: this.view(targets[at], access, objects, false),
     }));
+  }
+
+  private withSemantics() {
+    return this.prisma.dataProduct.findMany({
+      where: {
+        lifecycleStatus: { notIn: ['proposed', 'draft', 'retired'] },
+        NOT: { semantics: { equals: {} } },
+      },
+      include: { outputPorts: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  /**
+   * Which tables hold business objects, or the one named by a term: only
+   * columns the caller may see are named.
+   */
+  async heldObjects(termKey?: string): Promise<HeldObjectDto[]> {
+    const rows = (await this.withSemantics()).filter((row) =>
+      Object.values(parseSemantics(row.semantics).tables).some((t) => t.holds),
+    );
+    if (!rows.length) return [];
+    const [targets, objects] = await Promise.all([
+      Promise.all(rows.map((row) => this.target(row))),
+      this.glossary.objects(),
+    ]);
+    const access = await this.accessTo(targets.flatMap(({ ports }) => ports));
+    const wanted = termKey ? objects.get(termKey.toLowerCase()) : undefined;
+    if (termKey && !wanted) return [];
+    return rows.flatMap((row, at) =>
+      this.view(targets[at], access, objects, false).tables.flatMap(
+        ({ id, name, label, sqlName, holds }): HeldObjectDto[] =>
+          holds && (!wanted || holds.termKey === wanted.term.key)
+            ? [
+                {
+                  product: { id: row.id, slug: row.slug, name: row.name },
+                  table: { id, name, label, sqlName },
+                  ...holds,
+                },
+              ]
+            : [],
+      ),
+    );
   }
 
   private view(
     target: Target,
     access: ReadonlyMap<string, PortAccess>,
+    objects: Objects,
     mayEdit: boolean,
   ): ProductMetricsDto {
     const { semantics, ports } = target;
@@ -216,6 +282,8 @@ export class ProductSemanticsService {
       tables: ports.map((port) => {
         const table = semantics.tables[port.id];
         const own = access.get(port.id)!;
+        const object = table?.holds ? objects.get(table.holds.termKey) : null;
+        const fromGlossary = glossaryWords(table?.holds ?? null, objects);
         return {
           id: port.id,
           name: port.portName,
@@ -232,18 +300,21 @@ export class ProductSemanticsService {
           columns: port.columns
             .filter((column) => seen(port.id, column.name))
             .map((column) => {
-              const words = table?.columns[column.name];
+              const words = {
+                ...fromGlossary.get(column.name.toLowerCase()),
+                ...table?.columns[column.name],
+              };
               const state = own.stateOf(column.name);
               return {
                 name: column.name,
                 type: column.type,
-                label: words?.label ?? null,
-                description: words?.description ?? null,
+                label: words.label ?? null,
+                description: words.description ?? null,
                 isDate: isTimeType(column.type),
                 mask: state === 'clear' ? null : state,
                 // Hashed groups are right as long as no two meet in one hash.
                 canGroup:
-                  words?.groupBy !== false &&
+                  words.groupBy !== false &&
                   survives('distinct', state, {
                     textLike: isTextLike(column.type),
                     onlyKey: table?.key.join() === column.name,
@@ -251,6 +322,25 @@ export class ProductSemanticsService {
                   }),
               };
             }),
+          holds: object
+            ? {
+                termKey: object.term.key,
+                term: object.term.term,
+                properties: object.properties.flatMap((property) => {
+                  const column = table?.holds?.properties[property.id];
+                  return column && seen(port.id, column)
+                    ? [
+                        {
+                          id: property.id,
+                          name: property.name,
+                          label: property.label,
+                          column,
+                        },
+                      ]
+                    : [];
+                }),
+              }
+            : null,
         };
       }),
       links: semantics.links
@@ -574,7 +664,10 @@ export class ProductSemanticsService {
         sqlName: `products.${row.slug}.${port.portName}`,
         columns: port.columns,
       })),
-      problems: problemsOf(semantics, ports),
+      problems: [
+        ...problemsOf(semantics, ports),
+        ...holdsProblems(semantics, ports, await this.objectsOf(semantics)),
+      ],
       next: next && {
         version: nextVersion(
           versions.map((version) => version.version),
@@ -682,7 +775,10 @@ export class ProductSemanticsService {
   ): Promise<StoredCheck> {
     const { ports } = await this.target(row);
     const portOf = new Map(ports.map((port) => [port.id, port]));
-    const problems = problemsOf(semantics, ports);
+    const problems = [
+      ...problemsOf(semantics, ports),
+      ...holdsProblems(semantics, ports, await this.objectsOf(semantics)),
+    ];
     const done = (more: Partial<StoredCheck> = {}): StoredCheck => ({
       ...started,
       ...more,
@@ -1113,6 +1209,10 @@ export class ProductSemanticsService {
         'Nothing changed since the last version. Edit the metrics first.',
       );
     }
+    // The glossary may have changed since the check.
+    if (view.problems.length) {
+      throw new BadRequestException(view.problems[0].message);
+    }
     const checked = withCheck(semantics, check);
     const version = await this.products.releaseSemantics(row, person, {
       semantics: checked,
@@ -1149,15 +1249,13 @@ export class ProductSemanticsService {
 
     /** `asset.column` → the output columns that pass it on unchanged. */
     const passedOn = new Map<string, { portId: string; column: string }[]>();
-    const at = (assetId: string, column: string) =>
-      `${assetId}\u0000${column.toLowerCase()}`;
     for (const port of ports) {
       for (const column of parseDatasetColumns(port.columns)) {
         const [from] = column.upstreams;
         if (column.transform !== 'IDENTITY' || column.upstreams.length !== 1) {
           continue;
         }
-        const place = at(from.assetId, from.column);
+        const place = columnPlace(from.assetId, from.column);
         passedOn.set(place, [
           ...(passedOn.get(place) ?? []),
           { portId: port.id, column: column.name },
@@ -1173,7 +1271,7 @@ export class ProductSemanticsService {
         const mapped = primary.flatMap(
           (column) =>
             passedOn
-              .get(at(inputId, column.name))
+              .get(columnPlace(inputId, column.name))
               ?.filter((entry) => entry.portId === port.id)
               .slice(0, 1) ?? [],
         );
@@ -1196,10 +1294,10 @@ export class ProductSemanticsService {
     for (const relation of tables.relations ?? []) {
       if (!relation.fromColumn || !relation.toColumn) continue;
       for (const from of passedOn.get(
-        at(relation.fromAssetId, relation.fromColumn),
+        columnPlace(relation.fromAssetId, relation.fromColumn),
       ) ?? []) {
         for (const to of passedOn.get(
-          at(relation.toAssetId, relation.toColumn),
+          columnPlace(relation.toAssetId, relation.toColumn),
         ) ?? []) {
           add(from.portId, from.column, to.portId, to.column);
         }
@@ -1223,8 +1321,14 @@ export class ProductSemanticsService {
       }
     }
 
+    const holds = await this.suggestedHolds(row, ports, keys, passedOn);
+    for (const link of holds.links) {
+      add(link.from, link.fromColumns[0], link.to, link.toColumns[0]);
+    }
+
     return {
       keys: [...keys].map(([table, columns]) => ({ table, columns })),
+      holds: holds.tables,
       links: [...links.values()],
       metrics: ports.flatMap((port) =>
         firstMetrics(semanticPortOf(port), [
@@ -1236,7 +1340,75 @@ export class ProductSemanticsService {
       ),
     };
   }
+
+  /**
+   * What the tables hold, from the terms given to their columns: here, or on
+   * the column of the source that a port passes on unchanged.
+   */
+  private async suggestedHolds(
+    row: ProductRow,
+    ports: readonly (ProductRow['outputPorts'][number] & {
+      backingAssetId: string;
+    })[],
+    keys: ReadonlyMap<string, readonly string[]>,
+    passedOn: ReadonlyMap<string, { portId: string; column: string }[]>,
+  ) {
+    const objects = await this.glossary.objects();
+    if (!objects.size) return { tables: [], links: [] };
+    const places = new Map(passedOn);
+    for (const port of ports) {
+      for (const column of semanticPortOf(port).columns) {
+        places.set(columnPlace(port.backingAssetId, column.name), [
+          { portId: port.id, column: column.name },
+        ]);
+      }
+    }
+    const given = await this.prisma.assetColumnAnnotation.findMany({
+      where: {
+        termId: { not: null },
+        assetId: {
+          in: ports.flatMap((port) => [port.backingAssetId, ...port.inputs]),
+        },
+      },
+      select: { assetId: true, columnName: true, termId: true },
+    });
+    const terms = new Map<string, Map<string, string>>();
+    for (const { assetId, columnName, termId } of given) {
+      for (const at of places.get(columnPlace(assetId, columnName)) ?? []) {
+        const own = terms.get(at.portId) ?? new Map<string, string>();
+        // What was said on the port itself wins over its source.
+        if (
+          termId &&
+          !(
+            own.has(at.column.toLowerCase()) &&
+            passedOn.has(columnPlace(assetId, columnName))
+          )
+        ) {
+          own.set(at.column.toLowerCase(), termId);
+        }
+        terms.set(at.portId, own);
+      }
+    }
+    // A key the owner already picked counts more than a suggested one.
+    const drafted = (
+      storedDraft(row)?.semantics ?? parseSemantics(row.semantics)
+    ).tables;
+    const known = new Map(keys);
+    for (const [id, table] of Object.entries(drafted)) {
+      if (table.key.length) known.set(id, table.key);
+    }
+    const tables = suggestHolds(
+      ports.map(semanticPortOf),
+      known,
+      terms,
+      objects,
+    );
+    return { tables, links: linksFromHolds(tables, objects) };
+  }
 }
+
+const columnPlace = (assetId: string, column: string) =>
+  `${assetId}\u0000${column.toLowerCase()}`;
 
 const NOT_CLEAR = new Set([
   'metric_masked',

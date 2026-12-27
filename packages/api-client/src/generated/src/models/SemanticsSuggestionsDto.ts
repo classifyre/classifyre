@@ -34,6 +34,13 @@ import {
     SuggestedLinkDtoToJSON,
     SuggestedLinkDtoToJSONTyped,
 } from './SuggestedLinkDto';
+import type { SuggestedHoldsDto } from './SuggestedHoldsDto';
+import {
+    SuggestedHoldsDtoFromJSON,
+    SuggestedHoldsDtoFromJSONTyped,
+    SuggestedHoldsDtoToJSON,
+    SuggestedHoldsDtoToJSONTyped,
+} from './SuggestedHoldsDto';
 
 /**
  * 
@@ -47,6 +54,12 @@ export interface SemanticsSuggestionsDto {
      * @memberof SemanticsSuggestionsDto
      */
     keys: Array<SuggestedKeyDto>;
+    /**
+     * Business objects the tables seem to hold.
+     * @type {Array<SuggestedHoldsDto>}
+     * @memberof SemanticsSuggestionsDto
+     */
+    holds: Array<SuggestedHoldsDto>;
     /**
      * 
      * @type {Array<SuggestedLinkDto>}
@@ -66,6 +79,7 @@ export interface SemanticsSuggestionsDto {
  */
 export function instanceOfSemanticsSuggestionsDto(value: object): value is SemanticsSuggestionsDto {
     if (!('keys' in value) || value['keys'] === undefined) return false;
+    if (!('holds' in value) || value['holds'] === undefined) return false;
     if (!('links' in value) || value['links'] === undefined) return false;
     if (!('metrics' in value) || value['metrics'] === undefined) return false;
     return true;
@@ -82,6 +96,7 @@ export function SemanticsSuggestionsDtoFromJSONTyped(json: any, ignoreDiscrimina
     return {
         
         'keys': ((json['keys'] as Array<any>).map(SuggestedKeyDtoFromJSON)),
+        'holds': ((json['holds'] as Array<any>).map(SuggestedHoldsDtoFromJSON)),
         'links': ((json['links'] as Array<any>).map(SuggestedLinkDtoFromJSON)),
         'metrics': ((json['metrics'] as Array<any>).map(SuggestedMetricDtoFromJSON)),
     };
@@ -99,6 +114,7 @@ export function SemanticsSuggestionsDtoToJSONTyped(value?: SemanticsSuggestionsD
     return {
         
         'keys': ((value['keys'] as Array<any>).map(SuggestedKeyDtoToJSON)),
+        'holds': ((value['holds'] as Array<any>).map(SuggestedHoldsDtoToJSON)),
         'links': ((value['links'] as Array<any>).map(SuggestedLinkDtoToJSON)),
         'metrics': ((value['metrics'] as Array<any>).map(SuggestedMetricDtoToJSON)),
     };

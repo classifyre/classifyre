@@ -38,6 +38,7 @@ import type {
   DecideDataProductAccessRequestDto,
   DecideInputConsentDto,
   ExternalTargetDto,
+  HeldObjectDto,
   ImportOdpsDto,
   ImportOdpsResultDto,
   MakeMainVersionDto,
@@ -110,6 +111,8 @@ import {
     DecideInputConsentDtoToJSON,
     ExternalTargetDtoFromJSON,
     ExternalTargetDtoToJSON,
+    HeldObjectDtoFromJSON,
+    HeldObjectDtoToJSON,
     ImportOdpsDtoFromJSON,
     ImportOdpsDtoToJSON,
     ImportOdpsResultDtoFromJSON,
@@ -336,6 +339,10 @@ export interface DataProductsControllerUpdateOutputPortRequest {
 export interface DataProductsControllerUsesRequest {
     scopeType: DataProductsControllerUsesScopeTypeEnum;
     scopeId: string;
+}
+
+export interface HeldObjectsControllerListRequest {
+    term?: string;
 }
 
 export interface ProductSemanticsControllerApplyProposalRequest {
@@ -2059,6 +2066,39 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerUses(requestParameters: DataProductsControllerUsesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ConsumingDataProductUseDto>> {
         const response = await this.dataProductsControllerUsesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Which tables of Data Products hold which business object
+     */
+    async heldObjectsControllerListRaw(requestParameters: HeldObjectsControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<HeldObjectDto>>> {
+        const queryParameters: any = {};
+
+        if (requestParameters['term'] != null) {
+            queryParameters['term'] = requestParameters['term'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/data-products/held-objects`;
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(HeldObjectDtoFromJSON));
+    }
+
+    /**
+     * Which tables of Data Products hold which business object
+     */
+    async heldObjectsControllerList(requestParameters: HeldObjectsControllerListRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<HeldObjectDto>> {
+        const response = await this.heldObjectsControllerListRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

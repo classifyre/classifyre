@@ -14,6 +14,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { recordGlossaryActivity } from './glossary-activity';
+import { broaderProblem } from './glossary-model';
 import { glossaryEvents } from './glossary-events';
 
 /** Cycle checks walk at most this many hops (R5). */
@@ -36,14 +37,17 @@ export type RelationInput = {
   status?: GlossaryStatus;
 };
 
+type RelationEnd = Pick<GlossaryTerm, 'kind'> &
+  Partial<Pick<GlossaryTerm, 'term' | 'modelKind'>>;
+
 /**
  * Validation of one relation against the kinds of its endpoints (R5).
  * Pure, so the rules have one home the spec can pin.
  */
 export function validateRelationKinds(
   type: GlossaryRelationType,
-  from: Pick<GlossaryTerm, 'kind'>,
-  to: Pick<GlossaryTerm, 'kind'>,
+  from: RelationEnd,
+  to: RelationEnd,
   label: string,
 ): string | null {
   switch (type) {
@@ -53,7 +57,7 @@ export function validateRelationKinds(
       if (from.kind !== 'CONCEPT' || to.kind !== 'CONCEPT') {
         return `${type} relates two concepts`;
       }
-      return null;
+      return type === 'BROADER' ? broaderProblem(from, to) : null;
     case 'INSTANCE_OF':
       if (from.kind !== 'ENTITY' || to.kind !== 'CONCEPT') {
         return 'INSTANCE_OF goes from an entity to a concept';
