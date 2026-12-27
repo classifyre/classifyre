@@ -408,6 +408,25 @@
       "CONCEPT": "Concept",
       "ENTITY": "Entité"
     },
+    "modelKinds": {
+      "WORD": "Mot",
+      "OBJECT": "Objet métier",
+      "VALUE": "Type de valeur"
+    },
+    "baseTypes": {
+      "TEXT": "Texte",
+      "INTEGER": "Nombre entier",
+      "NUMBER": "Nombre",
+      "DECIMAL": "Nombre décimal",
+      "BOOLEAN": "Oui ou non",
+      "DATE": "Date",
+      "DATETIME": "Date et heure"
+    },
+    "multiplicities": {
+      "ONE": "Un",
+      "ONE_UNIQUE": "Un, jamais partagé par deux",
+      "MANY": "Plusieurs"
+    },
     "statuses": {
       "APPROVED": "Approuvé",
       "DRAFT": "Brouillon",
@@ -448,6 +467,17 @@
       "definitionLabel": "Définition",
       "definitionPlaceholder": "Une ou deux phrases : ce qui caractérise ce concept.",
       "schemeLabel": "Schéma",
+      "modelKindLabel": "Ce que c’est",
+      "modelKindHelp": {
+        "WORD": "Un terme qui a un sens",
+        "OBJECT": "Une sorte de chose avec des propriétés (Client)",
+        "VALUE": "Ce que contient une propriété (Numéro de client)"
+      },
+      "valueBaseLabel": "Type simple",
+      "valueBaseBroader": "Le même que son type de valeur plus large",
+      "identityLabel": "Qu’est-ce qui distingue l’un de l’autre ?",
+      "identityPlaceholder": "Numéro",
+      "identityHelp": "Un objet métier en a besoin pour pouvoir être approuvé. Sans cela, un nouvel objet est enregistré comme brouillon.",
       "noScheme": "Sans schéma",
       "codesLabel": "Codes",
       "codesHelp": "Notations exactes, sensibles à la casse (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Rétabli",
       "tabs": {
         "overview": "Vue d’ensemble",
+        "properties": "Propriétés",
         "evidence": "Preuves",
         "bindings": "Rattachements",
         "activity": "Activité",
@@ -645,6 +676,74 @@
       "showOnMap": "Afficher sur la carte",
       "connections": "Ses liens",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Ajouter une propriété",
+      "edit": "Modifier la propriété",
+      "saved": "Propriété enregistrée",
+      "removed": "Propriété supprimée",
+      "hint": "Ce que l’on sait de « {{object}} ».",
+      "label": "Propriété",
+      "labelPlaceholder": "p. ex. Région",
+      "holds": "Contient",
+      "readsAs": "Se lit",
+      "has": "a",
+      "howMany": "Combien",
+      "identifies": "Distingue un objet « {{object}} » d’un autre",
+      "required": "Toujours présente",
+      "always": "Toujours présente",
+      "description": "Description",
+      "name": "Nom dans les fichiers",
+      "nameHelp": "Le nom qu’utilisent les fichiers et les agents. Lettres minuscules, chiffres et _.",
+      "identity": "Distingue l’un de l’autre",
+      "intro": "Ce que l’on sait de « {{object}} ». La clé signale ce qui distingue l’un de l’autre.",
+      "notIdentified": "Indiquez ce qui distingue un objet « {{object}} » d’un autre, par exemple un numéro. Sans cela, il ne peut pas être approuvé.",
+      "none": "Aucune propriété pour l’instant.",
+      "from": "De",
+      "usedBy": "Utilisé par des propriétés",
+      "fromVerb": "En faire une propriété",
+      "removeTitle": "Supprimer « {{property}} » ?",
+      "removeHint": "Les tables qui contiennent cet objet n’indiqueront plus dans quelle colonne elle se trouve. Leurs données ne changent pas.",
+      "columns": {
+        "property": "Propriété",
+        "holds": "Contient",
+        "readsAs": "Se lit",
+        "howMany": "Combien",
+        "status": "Statut"
+      }
+    },
+    "model": {
+      "add": "Ajouter un objet métier",
+      "search": "Trouver un objet métier…",
+      "count": "{{count}} objets métier",
+      "shape": "Afficher comme",
+      "shapes": {
+        "drawing": "Dessin",
+        "list": "Liste"
+      },
+      "canvas": "Les objets métier et leurs liens",
+      "isA": "est un",
+      "proposed": "Proposée",
+      "moreProperties": "+{{count}} autres",
+      "objects": "Objets métier",
+      "valueTypes": "Types de valeur",
+      "plainTypes": "Types simples",
+      "searchValue": "Rechercher des types et des objets…",
+      "chooseValue": "Choisissez ce qu’elle contient",
+      "columns": {
+        "object": "Objet métier",
+        "properties": "Propriétés",
+        "heldBy": "Contenu dans",
+        "status": "Statut"
+      },
+      "heldByNone": "Aucune table d’un produit de données ne le contient pour l’instant.",
+      "empty": "Aucun objet métier pour l’instant",
+      "emptyScheme": "Aucun objet métier dans ce schéma pour l’instant",
+      "emptyHint": "Les objets métier disent de quoi parlent vos données : un Client a un numéro et appartient à une région. Commencez par un terme que vous avez déjà.",
+      "noMatchHint": "Cherchez un autre nom ou une autre propriété, ou choisissez tous les schémas.",
+      "tooMany": "{{count}} objets métier, c’est trop pour un seul dessin",
+      "tooManyHint": "Choisissez un schéma ou cherchez un nom. La liste les montre tous.",
+      "asList": "Afficher comme liste"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}} – Terme du glossaire",
           "descriptionWithEntity": "{{name}} : définition, synonymes, codes et relations dans le glossaire, avec les données et les dossiers qui s’appuient dessus."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – Propriétés",
+          "descriptionWithEntity": "{{name}} : ce que l’on sait de cet objet métier et les tables qui le contiennent."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – Mentions et identifiants",
           "descriptionWithEntity": "{{name}} : identifiants, attributs et toutes les mentions de cette entité dans vos données."
@@ -6358,7 +6461,8 @@
     "minAssets": "Objets min.",
     "layouts": {
       "taxonomy": "Taxonomie",
-      "network": "Réseau"
+      "network": "Réseau",
+      "model": "Modèle"
     },
     "rebuild": "Reconstruire",
     "rebuildQueued": "Reconstruction de la carte…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Pas encore vérifié",
         "time": "Date pour les séries temporelles",
         "timeNone": "Aucune",
+        "holds": "Contient",
+        "holdsNone": "Aucun objet métier",
+        "holdsHint": "Ce qu’est une ligne de cette table, avec les mots du glossaire.",
+        "useHolds": "Utiliser « {{object}} »",
+        "noColumn": "Aucune colonne",
         "link": "Liaison",
         "links": "Liaisons",
         "linksNone": "Aucune liaison. Les indicateurs restent dans une seule table.",

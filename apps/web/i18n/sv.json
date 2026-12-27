@@ -408,6 +408,25 @@
       "CONCEPT": "Begrepp",
       "ENTITY": "Entitet"
     },
+    "modelKinds": {
+      "WORD": "Ord",
+      "OBJECT": "Affärsobjekt",
+      "VALUE": "Värdetyp"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Heltal",
+      "NUMBER": "Tal",
+      "DECIMAL": "Decimaltal",
+      "BOOLEAN": "Ja eller nej",
+      "DATE": "Datum",
+      "DATETIME": "Datum och tid"
+    },
+    "multiplicities": {
+      "ONE": "En",
+      "ONE_UNIQUE": "En, och aldrig samma för två",
+      "MANY": "Flera"
+    },
     "statuses": {
       "APPROVED": "Godkänd",
       "DRAFT": "Utkast",
@@ -448,6 +467,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "En eller två meningar: vad som gör att något hör till begreppet.",
       "schemeLabel": "Schema",
+      "modelKindLabel": "Vad det är",
+      "modelKindHelp": {
+        "WORD": "En term med en betydelse",
+        "OBJECT": "En sorts sak med egenskaper (Kund)",
+        "VALUE": "Vad en egenskap innehåller (Kundnummer)"
+      },
+      "valueBaseLabel": "Enkel typ",
+      "valueBaseBroader": "Samma som den bredare värdetypen",
+      "identityLabel": "Vad skiljer det ena från det andra?",
+      "identityPlaceholder": "Nummer",
+      "identityHelp": "Ett affärsobjekt behöver detta innan det kan godkännas. Utan det sparas ett nytt som utkast.",
       "noScheme": "Inget schema",
       "codesLabel": "Koder",
       "codesHelp": "Exakta beteckningar, skiftlägeskänsliga (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Återinförd",
       "tabs": {
         "overview": "Översikt",
+        "properties": "Egenskaper",
         "evidence": "Bevis",
         "bindings": "Kopplingar",
         "activity": "Aktivitet",
@@ -645,6 +676,74 @@
       "showOnMap": "Visa på kartan",
       "connections": "Här är den kopplad",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Lägg till egenskap",
+      "edit": "Redigera egenskap",
+      "saved": "Egenskapen har sparats",
+      "removed": "Egenskapen har tagits bort",
+      "hint": "Vad man vet om ”{{object}}”.",
+      "label": "Egenskap",
+      "labelPlaceholder": "t.ex. Region",
+      "holds": "Innehåller",
+      "readsAs": "Läses som",
+      "has": "har",
+      "howMany": "Hur många",
+      "identifies": "Skiljer ett objekt ”{{object}}” från ett annat",
+      "required": "Finns alltid",
+      "always": "Finns alltid",
+      "description": "Beskrivning",
+      "name": "Namn i filer",
+      "nameHelp": "Så kallas den i filer och av agenter. Små bokstäver, siffror och _.",
+      "identity": "Skiljer det ena från det andra",
+      "intro": "Vad man vet om ”{{object}}”. Nyckeln visar vad som skiljer det ena från det andra.",
+      "notIdentified": "Ange vad som skiljer ett objekt ”{{object}}” från ett annat, till exempel ett nummer. Utan det kan det inte godkännas.",
+      "none": "Inga egenskaper ännu.",
+      "from": "Från",
+      "usedBy": "Används av egenskaper",
+      "fromVerb": "Gör till egenskap",
+      "removeTitle": "Ta bort ”{{property}}”?",
+      "removeHint": "Tabeller som innehåller objektet anger inte längre vilken kolumn egenskapen finns i. Deras data ändras inte.",
+      "columns": {
+        "property": "Egenskap",
+        "holds": "Innehåller",
+        "readsAs": "Läses som",
+        "howMany": "Hur många",
+        "status": "Status"
+      }
+    },
+    "model": {
+      "add": "Lägg till affärsobjekt",
+      "search": "Hitta ett affärsobjekt…",
+      "count": "{{count}} affärsobjekt",
+      "shape": "Visa som",
+      "shapes": {
+        "drawing": "Ritning",
+        "list": "Lista"
+      },
+      "canvas": "Affärsobjekt och hur de hör ihop",
+      "isA": "är en",
+      "proposed": "Föreslagen",
+      "moreProperties": "+{{count}} till",
+      "objects": "Affärsobjekt",
+      "valueTypes": "Värdetyper",
+      "plainTypes": "Enkla typer",
+      "searchValue": "Sök typer och objekt…",
+      "chooseValue": "Välj vad den innehåller",
+      "columns": {
+        "object": "Affärsobjekt",
+        "properties": "Egenskaper",
+        "heldBy": "Finns i",
+        "status": "Status"
+      },
+      "heldByNone": "Ingen tabell i en dataprodukt innehåller det ännu.",
+      "empty": "Inga affärsobjekt ännu",
+      "emptyScheme": "Inga affärsobjekt i det här schemat ännu",
+      "emptyHint": "Affärsobjekt säger vad dina data handlar om: en Kund har ett nummer och hör till en region. Börja med en term du redan har.",
+      "noMatchHint": "Sök efter ett annat namn eller en annan egenskap, eller välj alla scheman.",
+      "tooMany": "{{count}} affärsobjekt är för många för en ritning",
+      "tooManyHint": "Välj ett schema eller sök efter ett namn. Listan visar alla.",
+      "asList": "Visa som lista"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}} – term i ordlistan",
           "descriptionWithEntity": "{{name}} – definition, alias, koder och relationer i ordlistan, med data och ärenden som bygger på termen."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – egenskaper",
+          "descriptionWithEntity": "{{name}} – vad man vet om det här affärsobjektet och vilka tabeller som innehåller det."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – omnämnanden och identifierare",
           "descriptionWithEntity": "{{name}} – identifierare, attribut och alla omnämnanden av entiteten i dina data."
@@ -6358,7 +6461,8 @@
     "minAssets": "Minst antal tillgångar",
     "layouts": {
       "taxonomy": "Taxonomi",
-      "network": "Nätverk"
+      "network": "Nätverk",
+      "model": "Modell"
     },
     "rebuild": "Bygg om",
     "rebuildQueued": "Bygger om kartan…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Inte kontrollerad ännu",
         "time": "Datum för tidsserier",
         "timeNone": "Inget",
+        "holds": "Innehåller",
+        "holdsNone": "Inget affärsobjekt",
+        "holdsHint": "Vad en rad i tabellen är, med ordlistans ord.",
+        "useHolds": "Använd ”{{object}}”",
+        "noColumn": "Ingen kolumn",
         "link": "Koppling",
         "links": "Kopplingar",
         "linksNone": "Inga kopplingar. Nyckeltalen håller sig inom en tabell.",

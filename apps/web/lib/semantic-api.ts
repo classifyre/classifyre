@@ -1,4 +1,9 @@
-import { getNamespacedApiBaseUrl, resilientFetch } from "@workspace/api-client";
+import {
+  getNamespacedApiBaseUrl,
+  resilientFetch,
+  type GlossaryBaseType,
+  type NewGlossaryPropertyDto,
+} from "@workspace/api-client";
 
 /**
  * The glossary's semantic layer (docs/prd/SL1–SL5): terms with kinds, keys and
@@ -99,6 +104,9 @@ export type RelationType =
   | "INSTANCE_OF"
   | "CUSTOM";
 
+/** What makes a concept more than a word (docs/prd/semantic_layer/03). */
+export type ModelKind = "OBJECT" | "VALUE";
+
 export interface SchemeRef {
   id: string;
   key: string;
@@ -113,6 +121,7 @@ export interface TermSummary {
   kind: TermKind;
   status: TermStatus;
   scheme: SchemeRef | null;
+  modelKind?: ModelKind | null;
 }
 
 /** Assets currently linked to a term, and the bindings that link them. */
@@ -128,6 +137,9 @@ export interface Term {
   term: string;
   kind: TermKind;
   status: TermStatus;
+  modelKind?: ModelKind | null;
+  /** The plain type of a value type. */
+  valueBase?: GlossaryBaseType | null;
   aliases: string[];
   codes: string[];
   hiddenAliases: string[];
@@ -219,6 +231,7 @@ export function listTerms(params: {
   schemeKey?: string;
   status?: TermStatus | TermStatus[];
   entityType?: EntityType;
+  modelKind?: ModelKind | "WORD";
   take?: number;
   skip?: number;
 }) {
@@ -268,6 +281,11 @@ export interface TermInput {
   steward?: string | null;
   notes?: string | null;
   createNew?: boolean;
+  /** Left out: unchanged; null: a word again. */
+  modelKind?: ModelKind | null;
+  valueBase?: GlossaryBaseType | null;
+  /** Added to a business object in the same step. */
+  properties?: NewGlossaryPropertyDto[];
 }
 
 export function saveTerm(input: TermInput) {

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 5 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 6 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -318,3 +318,22 @@ MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/d
 | The screens for all of this come with phase 6; here only the review queue shows the new proposals | Phase 6 is where the PRD draws them |
 
 `development/metrics-lab/objects_check.py` tries it on the dev stack.
+
+### Phase 6: model view and properties in the glossary (2026-12-27)
+
+`apps/web/components/glossary/model/` (view, drawing, list, dialog, tab), `lib/glossary-model.ts` (what is drawn, without a browser), `components/data-products/metrics/holds-field.tsx` ("This table holds").
+
+| Decision | Why |
+| --- | --- |
+| The model view opens on all schemes, and asks for one only when more than 200 objects would be drawn | Most glossaries have a few dozen objects, often in no scheme. A first scheme picked for them would hide the rest |
+| The boxes are the table boxes of the other canvases; a property is a row with its label | One look for everything that is drawn. The name in files is on the term page |
+| Lines run only between objects in view | What a property holds is in its row in any case |
+| The list says each property as its sentence, "Customer belongs to Sales region" | It is read aloud as it was meant, and it is the default on phones |
+| Drawing or list is kept in the address (`as`) | A link opens what its sender saw |
+| "What tells one from another?" is asked when an object is made, not when it is edited | It has its properties by then, and they have a tab |
+| A property opens in a dialog, also when a line was drawn or an own verb becomes a property | One form for all four ways in |
+| Value types say on their Overview which properties hold them | They have no properties, so they have no tab |
+| Approving and declining a proposed property is possible on the tab, beside the review queue | Whoever looks at the object can answer there |
+| The empty view offers *Add business object*; *Import* follows with phase 8 | Nothing is shown that does not work yet |
+
+`development/metrics-lab/model_check.py` walks through it in a browser: drawing, new object, tab, keyboard only, phone, dark, German.

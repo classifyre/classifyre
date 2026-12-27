@@ -17,6 +17,7 @@ export type GlossaryTab = (typeof GLOSSARY_TABS)[number];
 export const TERM_TABS = [
   "overview",
   "entity",
+  "properties",
   "evidence",
   "bindings",
   "usage",

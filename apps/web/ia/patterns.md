@@ -66,6 +66,7 @@ Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schem
 - On a tab without a canvas (Metrics) **Ask AI** stands in the toolbar of the list and floats over the page. In a drawer it stands in the bar of the drawer and opens beside the form, inside the drawer, because nothing outside an open drawer can be used. It is the same conversation in both places.
 - The chat works out what it proposes before anybody sees it, shows the result with the proposal, and writes to the draft only. Only people who may edit are offered it.
 - Tables that are finished are drawn without a catalog and without a result: "Tables and keys" of a Data Product (`data-products/metrics/tables-canvas.tsx`) uses the same table boxes and lines, and the details stand beside them. On a phone only the details are shown.
+- The **Model** view of the glossary (`glossary/model/`) draws business objects with the same boxes: a property is a row, and the line to another object carries its verb ("is ordered by"). **List** says the same in sentences and is what a phone opens. Everything that can be drawn can also be done from the term page, without a mouse. More than 200 boxes are not drawn; the view asks for a scheme.
 
 ## A number somebody may not get
 

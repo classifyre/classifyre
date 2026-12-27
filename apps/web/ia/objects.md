@@ -150,7 +150,9 @@ A word with an agreed meaning: a **concept** (Customer) or an **entity** (ACME G
 - **Fields:** term · scheme · type · labels · where it is used · status
 - **Status:** draft → approved → deprecated
 - **Actions:** approve · edit · bind · merge · show on map · deprecate
-- **Code:** `glossary/terms-panel.tsx`, `glossary/glossary-ui.tsx`
+- A concept is a **word**, a **business object** (Customer) or a **value type** (Customer number); the badge beside the name says so, a word has none
+- A business object **has** properties, its own and those of its broader objects, and is **held by** tables of Data Products. One of the properties tells one from another; without it the object stays a draft
+- **Code:** `glossary/terms-panel.tsx`, `glossary/glossary-ui.tsx`, `glossary/model/`
 
 ## Automated agent
 

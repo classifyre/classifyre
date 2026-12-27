@@ -538,6 +538,77 @@ test("a key that is not saved yet is still there after the chat", async ({
   });
 });
 
+test("a table says which business object it holds, as suggested", async ({
+  mount,
+  page,
+}) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  const { calls } = await mockApi(page, {
+    draft: EMPTY,
+    suggestions: {
+      keys: [],
+      timeColumns: [],
+      links: [],
+      metrics: [],
+      holds: [
+        {
+          table: "t-orders",
+          termKey: "order",
+          term: "Order",
+          properties: { p1: "orders_id" },
+        },
+      ],
+    },
+  });
+  await page.route("**/glossary/model**", (route) =>
+    route.fulfill(
+      json({
+        total: 1,
+        valueTypes: [],
+        objects: [
+          {
+            id: "o1",
+            key: "order",
+            term: "Order",
+            status: "APPROVED",
+            scheme: null,
+            broader: [],
+            properties: ["Number", "Region"].map((label, i) => ({
+              id: `p${i + 1}`,
+              name: label.toLowerCase(),
+              label,
+              readsAs: `Order has ${label}`,
+              identifies: i === 0,
+              status: "APPROVED",
+            })),
+          },
+        ],
+      }),
+    ),
+  );
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { ...IN_SHOP, search: "tab=metrics&view=tables" },
+  });
+  const form = page.getByTestId("metric-table-form-orders");
+  await form.getByTestId("metric-holds-use-orders").click();
+  await form.getByTestId("metric-holds-orders-region").click();
+  await page.getByRole("option", { name: "region" }).click();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]!.body).toMatchObject({
+    semantics: {
+      tables: {
+        "t-orders": {
+          holds: {
+            termKey: "order",
+            properties: { p1: "orders_id", p2: "region" },
+          },
+        },
+      },
+    },
+  });
+});
+
 test("readers are offered no chat", async ({ mount, page }) => {
   await mockApi(page);
   await mount(<DataProductDetailHarness />, {

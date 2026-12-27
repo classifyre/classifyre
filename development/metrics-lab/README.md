@@ -55,3 +55,9 @@ hold them:
 ```bash
 ./run.sh objects_check.py
 ```
+
+The same in the browser: the model view, the Properties tab and "This table holds":
+
+```bash
+uv run -q --with playwright --with httpx --with pyarrow python model_check.py
+```

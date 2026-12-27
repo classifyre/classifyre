@@ -43,6 +43,11 @@ import {
   useTermHref,
 } from "@/components/glossary/glossary-ui";
 import { EntityPanel, MergeEntityDialog } from "@/components/glossary/entity-sections";
+import { ModelKindBadge } from "@/components/glossary/model/model-words";
+import {
+  TermProperties,
+  UsedByProperties,
+} from "@/components/glossary/model/term-properties";
 import { TermEditorDialog } from "@/components/glossary/term-editor-dialog";
 import {
   FindInTextDialog,
@@ -199,7 +204,12 @@ export default function GlossaryTermDetail() {
 
   useEntityDocumentTitle(term?.term ?? null);
   // "entity" only exists on an entity; anywhere else the page shows "overview".
-  const shownTab = tab === "entity" && term?.kind !== "ENTITY" ? "overview" : tab;
+  // The same for the properties of a business object.
+  const shownTab =
+    (tab === "entity" && term?.kind !== "ENTITY") ||
+    (tab === "properties" && term?.modelKind !== "OBJECT")
+      ? "overview"
+      : tab;
   useDocumentView(
     term
       ? {
@@ -308,6 +318,7 @@ export default function GlossaryTermDetail() {
           <ChangedBy entityType="glossary" entityId={term.id} />
           <div className="flex flex-wrap items-center gap-2">
             <TermKindBadge kind={term.kind} />
+            <ModelKindBadge kind={term.modelKind} />
             <TermStatusBadge status={term.status} />
             {term.kind === "ENTITY" && (
               <Badge variant="outline" className="rounded-[4px] text-[10px]">
@@ -382,7 +393,13 @@ export default function GlossaryTermDetail() {
             <Button
               variant="outline"
               onClick={() =>
-                router.push(nsPath(`/glossary?tab=map&concept=${encodeURIComponent(term.key)}`))
+                router.push(
+                  nsPath(
+                    `/glossary?tab=map&concept=${encodeURIComponent(term.key)}${
+                      term.modelKind === "OBJECT" ? "&layout=model" : ""
+                    }`,
+                  ),
+                )
               }
               className="rounded-[4px] border-2 border-border"
             >
@@ -433,6 +450,11 @@ export default function GlossaryTermDetail() {
           {term.kind === "ENTITY" && (
             <TabsTrigger value="entity">{t("glossary.term.tabs.entity")}</TabsTrigger>
           )}
+          {term.modelKind === "OBJECT" && (
+            <TabsTrigger value="properties">
+              {t("glossary.term.tabs.properties")}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="evidence">{t("glossary.term.tabs.evidence")}</TabsTrigger>
           <TabsTrigger value="bindings">{t("glossary.term.tabs.bindings")}</TabsTrigger>
           <TabsTrigger value="usage">{t("glossary.term.tabs.usage")}</TabsTrigger>
@@ -456,6 +478,9 @@ export default function GlossaryTermDetail() {
             )}
           </section>
           <Labels term={term} />
+          {term.modelKind === "VALUE" && (
+            <UsedByProperties term={term} refreshKey={refresh} />
+          )}
           <LinkedDataProducts termId={term.id} />
           {/* Where it is connected: the assets that carry it, what ties them
               together, and a way to dive into any of them. */}
@@ -496,6 +521,15 @@ export default function GlossaryTermDetail() {
         {term.kind === "ENTITY" && (
           <TabsContent value="entity" className="pt-4">
             <EntityPanel
+              term={term}
+              refreshKey={refresh}
+              onChanged={() => setRefresh((value) => value + 1)}
+            />
+          </TabsContent>
+        )}
+        {term.modelKind === "OBJECT" && (
+          <TabsContent value="properties" className="pt-4">
+            <TermProperties
               term={term}
               refreshKey={refresh}
               onChanged={() => setRefresh((value) => value + 1)}

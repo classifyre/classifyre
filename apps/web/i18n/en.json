@@ -408,6 +408,25 @@
       "CONCEPT": "Concept",
       "ENTITY": "Entity"
     },
+    "modelKinds": {
+      "WORD": "Word",
+      "OBJECT": "Business object",
+      "VALUE": "Value type"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Whole number",
+      "NUMBER": "Number",
+      "DECIMAL": "Decimal number",
+      "BOOLEAN": "Yes or no",
+      "DATE": "Date",
+      "DATETIME": "Date and time"
+    },
+    "multiplicities": {
+      "ONE": "One",
+      "ONE_UNIQUE": "One, and no two share it",
+      "MANY": "Several"
+    },
     "statuses": {
       "APPROVED": "Approved",
       "DRAFT": "Draft",
@@ -448,6 +467,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "One or two sentences: what makes something this concept.",
       "schemeLabel": "Scheme",
+      "modelKindLabel": "What it is",
+      "modelKindHelp": {
+        "WORD": "A term with a meaning",
+        "OBJECT": "A kind of thing with properties (Customer)",
+        "VALUE": "What a property holds (Customer number)"
+      },
+      "valueBaseLabel": "Plain type",
+      "valueBaseBroader": "The same as its broader value type",
+      "identityLabel": "What tells one from another?",
+      "identityPlaceholder": "Number",
+      "identityHelp": "A business object needs this before it can be approved. Without it, a new one is saved as a draft.",
       "noScheme": "No scheme",
       "codesLabel": "Codes",
       "codesHelp": "Exact notations, matched case-sensitively (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Reinstated",
       "tabs": {
         "overview": "Overview",
+        "properties": "Properties",
         "evidence": "Evidence",
         "bindings": "Bindings",
         "activity": "Activity",
@@ -645,6 +676,74 @@
       "showOnMap": "Show on map",
       "connections": "Where it is connected",
       "stewardLabel": "Steward"
+    },
+    "property": {
+      "add": "Add property",
+      "edit": "Edit property",
+      "saved": "Property saved",
+      "removed": "Property removed",
+      "hint": "What is known about every {{object}}.",
+      "label": "Property",
+      "labelPlaceholder": "e.g. Region",
+      "holds": "Holds",
+      "readsAs": "Reads as",
+      "has": "has",
+      "howMany": "How many",
+      "identifies": "It tells one {{object}} from another",
+      "required": "It is always there",
+      "always": "Always there",
+      "description": "Description",
+      "name": "Name in files",
+      "nameHelp": "What files and agents call it. Small letters, digits and _.",
+      "identity": "Tells one from another",
+      "intro": "What is known about every {{object}}. The key marks what tells one from another.",
+      "notIdentified": "Say what tells one {{object}} from another, such as a number. Without it, it cannot be approved.",
+      "none": "No properties yet.",
+      "from": "From",
+      "usedBy": "Used by properties",
+      "fromVerb": "Make it a property",
+      "removeTitle": "Remove “{{property}}”?",
+      "removeHint": "Tables that hold this object no longer say which column it is in. Their data does not change.",
+      "columns": {
+        "property": "Property",
+        "holds": "Holds",
+        "readsAs": "Reads as",
+        "howMany": "How many",
+        "status": "Status"
+      }
+    },
+    "model": {
+      "add": "Add business object",
+      "search": "Find a business object…",
+      "count": "{{count}} business objects",
+      "shape": "Show as",
+      "shapes": {
+        "drawing": "Drawing",
+        "list": "List"
+      },
+      "canvas": "Business objects and how they belong together",
+      "isA": "is a",
+      "proposed": "Proposed",
+      "moreProperties": "+{{count}} more",
+      "objects": "Business objects",
+      "valueTypes": "Value types",
+      "plainTypes": "Plain types",
+      "searchValue": "Search types and objects…",
+      "chooseValue": "Choose what it holds",
+      "columns": {
+        "object": "Business object",
+        "properties": "Properties",
+        "heldBy": "Held by",
+        "status": "Status"
+      },
+      "heldByNone": "No table of a Data Product holds it yet.",
+      "empty": "No business objects yet",
+      "emptyScheme": "No business objects in this scheme yet",
+      "emptyHint": "Business objects say what your data is about: a Customer has a number and belongs to a region. Start with a term you already have.",
+      "noMatchHint": "Search for another name or property, or choose all schemes.",
+      "tooMany": "{{count}} business objects are too many for one drawing",
+      "tooManyHint": "Choose a scheme or search for a name. The list shows them all.",
+      "asList": "Show as list"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}} — Glossary Term",
           "descriptionWithEntity": "{{name}} — definition, aliases, codes and relations in the glossary, with the data and cases that rely on it."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} — Properties",
+          "descriptionWithEntity": "{{name}} — what is known about this business object, and the tables that hold it."
+        },
         "entity": {
           "titleWithEntity": "{{name}} — Mentions & Identifiers",
           "descriptionWithEntity": "{{name}} — identifiers, attributes and every mention of this entity found in your data."
@@ -6358,7 +6461,8 @@
     "minAssets": "Min assets",
     "layouts": {
       "taxonomy": "Taxonomy",
-      "network": "Network"
+      "network": "Network",
+      "model": "Model"
     },
     "rebuild": "Rebuild",
     "rebuildQueued": "Rebuilding the map…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Not checked yet",
         "time": "Date for time series",
         "timeNone": "None",
+        "holds": "Holds",
+        "holdsNone": "No business object",
+        "holdsHint": "What one row of this table is, in the words of the glossary.",
+        "useHolds": "Use “{{object}}”",
+        "noColumn": "No column",
         "link": "Link",
         "links": "Links",
         "linksNone": "No links. Metrics stay within one table.",

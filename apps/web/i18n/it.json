@@ -408,6 +408,25 @@
       "CONCEPT": "Concetto",
       "ENTITY": "Entità"
     },
+    "modelKinds": {
+      "WORD": "Parola",
+      "OBJECT": "Oggetto di business",
+      "VALUE": "Tipo di valore"
+    },
+    "baseTypes": {
+      "TEXT": "Testo",
+      "INTEGER": "Numero intero",
+      "NUMBER": "Numero",
+      "DECIMAL": "Numero decimale",
+      "BOOLEAN": "Sì o no",
+      "DATE": "Data",
+      "DATETIME": "Data e ora"
+    },
+    "multiplicities": {
+      "ONE": "Uno",
+      "ONE_UNIQUE": "Uno, e mai uguale per due",
+      "MANY": "Diversi"
+    },
     "statuses": {
       "APPROVED": "Approvato",
       "DRAFT": "Bozza",
@@ -448,6 +467,17 @@
       "definitionLabel": "Definizione",
       "definitionPlaceholder": "Una o due frasi: cosa caratterizza questo concetto.",
       "schemeLabel": "Schema",
+      "modelKindLabel": "Che cos’è",
+      "modelKindHelp": {
+        "WORD": "Un termine con un significato",
+        "OBJECT": "Un tipo di cosa con proprietà (Cliente)",
+        "VALUE": "Ciò che una proprietà contiene (Numero cliente)"
+      },
+      "valueBaseLabel": "Tipo semplice",
+      "valueBaseBroader": "Lo stesso del tipo di valore più ampio",
+      "identityLabel": "Che cosa distingue l’uno dall’altro?",
+      "identityPlaceholder": "Numero",
+      "identityHelp": "Un oggetto di business ne ha bisogno per poter essere approvato. Senza, uno nuovo viene salvato come bozza.",
       "noScheme": "Nessuno schema",
       "codesLabel": "Codici",
       "codesHelp": "Notazioni esatte, con distinzione tra maiuscole e minuscole (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Ripristinato",
       "tabs": {
         "overview": "Panoramica",
+        "properties": "Proprietà",
         "evidence": "Evidenze",
         "bindings": "Associazioni",
         "activity": "Attività",
@@ -645,6 +676,74 @@
       "showOnMap": "Mostra sulla mappa",
       "connections": "A cosa è collegato",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Aggiungi proprietà",
+      "edit": "Modifica proprietà",
+      "saved": "Proprietà salvata",
+      "removed": "Proprietà rimossa",
+      "hint": "Ciò che si sa di «{{object}}».",
+      "label": "Proprietà",
+      "labelPlaceholder": "ad es. Regione",
+      "holds": "Contiene",
+      "readsAs": "Si legge come",
+      "has": "ha",
+      "howMany": "Quanti",
+      "identifies": "Distingue un oggetto «{{object}}» dall’altro",
+      "required": "È sempre presente",
+      "always": "Sempre presente",
+      "description": "Descrizione",
+      "name": "Nome nei file",
+      "nameHelp": "Come lo chiamano file e agenti. Lettere minuscole, cifre e _.",
+      "identity": "Distingue l’uno dall’altro",
+      "intro": "Ciò che si sa di «{{object}}». La chiave indica che cosa distingue l’uno dall’altro.",
+      "notIdentified": "Indica che cosa distingue un oggetto «{{object}}» dall’altro, ad esempio un numero. Senza, non può essere approvato.",
+      "none": "Ancora nessuna proprietà.",
+      "from": "Da",
+      "usedBy": "Usato dalle proprietà",
+      "fromVerb": "Trasforma in proprietà",
+      "removeTitle": "Rimuovere «{{property}}»?",
+      "removeHint": "Le tabelle che contengono questo oggetto non indicheranno più in quale colonna si trova. I loro dati non cambiano.",
+      "columns": {
+        "property": "Proprietà",
+        "holds": "Contiene",
+        "readsAs": "Si legge come",
+        "howMany": "Quanti",
+        "status": "Stato"
+      }
+    },
+    "model": {
+      "add": "Aggiungi oggetto di business",
+      "search": "Trova un oggetto di business…",
+      "count": "{{count}} oggetti di business",
+      "shape": "Mostra come",
+      "shapes": {
+        "drawing": "Disegno",
+        "list": "Elenco"
+      },
+      "canvas": "Gli oggetti di business e come sono legati tra loro",
+      "isA": "è un",
+      "proposed": "Proposta",
+      "moreProperties": "+{{count}} altre",
+      "objects": "Oggetti di business",
+      "valueTypes": "Tipi di valore",
+      "plainTypes": "Tipi semplici",
+      "searchValue": "Cerca tipi e oggetti…",
+      "chooseValue": "Scegli che cosa contiene",
+      "columns": {
+        "object": "Oggetto di business",
+        "properties": "Proprietà",
+        "heldBy": "Contenuto in",
+        "status": "Stato"
+      },
+      "heldByNone": "Nessuna tabella di un data product lo contiene ancora.",
+      "empty": "Ancora nessun oggetto di business",
+      "emptyScheme": "Ancora nessun oggetto di business in questo schema",
+      "emptyHint": "Gli oggetti di business dicono di che cosa parlano i tuoi dati: un Cliente ha un numero e appartiene a una regione. Parti da un termine che hai già.",
+      "noMatchHint": "Cerca un altro nome o un’altra proprietà, oppure scegli tutti gli schemi.",
+      "tooMany": "{{count}} oggetti di business sono troppi per un solo disegno",
+      "tooManyHint": "Scegli uno schema o cerca un nome. L’elenco li mostra tutti.",
+      "asList": "Mostra come elenco"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}}: termine del glossario",
           "descriptionWithEntity": "{{name}}: definizione, alias, codici e relazioni nel glossario, con i dati e i casi che ne dipendono."
         },
+        "properties": {
+          "titleWithEntity": "{{name}}: proprietà",
+          "descriptionWithEntity": "{{name}}: ciò che si sa di questo oggetto di business e le tabelle che lo contengono."
+        },
         "entity": {
           "titleWithEntity": "{{name}}: menzioni e identificatori",
           "descriptionWithEntity": "{{name}}: identificatori, attributi e tutte le menzioni di questa entità trovate nei tuoi dati."
@@ -6358,7 +6461,8 @@
     "minAssets": "Min. asset",
     "layouts": {
       "taxonomy": "Tassonomia",
-      "network": "Rete"
+      "network": "Rete",
+      "model": "Modello"
     },
     "rebuild": "Ricostruisci",
     "rebuildQueued": "Ricostruzione della mappa…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Non ancora verificata",
         "time": "Data per le serie temporali",
         "timeNone": "Nessuna",
+        "holds": "Contiene",
+        "holdsNone": "Nessun oggetto di business",
+        "holdsHint": "Che cos’è una riga di questa tabella, nelle parole del glossario.",
+        "useHolds": "Usa «{{object}}»",
+        "noColumn": "Nessuna colonna",
         "link": "Collegamento",
         "links": "Collegamenti",
         "linksNone": "Nessun collegamento. Le metriche restano dentro una tabella.",

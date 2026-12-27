@@ -1,0 +1,188 @@
+"""The model of the glossary in a real browser: drawing, list, properties.
+
+    uv run --with playwright --with httpx --with pyarrow python development/metrics-lab/model_check.py [step …]
+
+Needs the business objects of objects_check.py. Writes the object "Store" and
+deletes it again. Screenshots go to development/metrics-lab/.runs/.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "showcase/setup"))
+
+import ui_check
+from playwright.sync_api import Page, expect
+from ui_check import TILO, WEB, WS, open_product, problems, shot
+
+SIGNE = "signe.aldous"
+
+
+def model(page: Page, more: str = "") -> None:
+    page.goto(f"{WEB}/{WS}/glossary?tab=map&layout=model{more}")
+    page.get_by_test_id("model-search").wait_for()
+
+
+def drawing(page: Page) -> None:
+    """Two objects, the line between them, and what is known about one."""
+    model(page)
+    page.get_by_test_id("model-object-order-line").wait_for()
+    page.wait_for_timeout(1000)
+    shot(page, "model-drawing")
+    page.get_by_test_id("model-object-customer").click()
+    rail = page.get_by_test_id("model-rail")
+    expect(rail).to_contain_text("Shop numbers")
+    print("  ", rail.inner_text().replace("\n", " | "))
+    page.wait_for_timeout(500)
+    shot(page, "model-rail")
+    page.get_by_test_id("map-view-taxonomy").click()
+    page.get_by_test_id("map-view-taxonomy").and_(page.locator("[aria-checked=true]")).wait_for()
+    page.wait_for_timeout(1500)
+    shot(page, "model-taxonomy")
+    page.get_by_test_id("map-view-model").click()
+    page.get_by_test_id("model-canvas").wait_for()
+    page.reload()
+    page.get_by_test_id("model-canvas").wait_for()
+
+
+def store(page: Page) -> None:
+    """A new object with its number, one more property, and both gone again."""
+    from objects_check import drop
+
+    drop("store")
+    model(page)
+    page.get_by_test_id("model-add").click()
+    dialog = page.get_by_role("dialog")
+    dialog.locator("#term-name").fill("Store")
+    page.wait_for_timeout(400)
+    dialog.get_by_test_id("term-identity").get_by_role("textbox").fill("Store number")
+    dialog.get_by_test_id("property-value").click()
+    page.wait_for_timeout(500)
+    shot(page, "model-value-picker")
+    page.get_by_role("option", name="Text", exact=True).click()
+    shot(page, "model-editor")
+    dialog.get_by_role("button", name="Save").click()
+    dialog.wait_for(state="detached")
+    page.get_by_test_id("model-object-store").wait_for()
+    page.get_by_test_id("model-add-property").click()
+    dialog.get_by_label("Property", exact=True).fill("Region")
+    dialog.get_by_test_id("property-value").click()
+    page.get_by_role("option", name="Sales region").click()
+    dialog.get_by_label("Reads as").fill("stands in")
+    page.wait_for_timeout(300)
+    shot(page, "model-property")
+    dialog.get_by_test_id("property-save").click()
+    dialog.wait_for(state="detached")
+    rail = page.get_by_test_id("model-rail")
+    expect(rail).to_contain_text("Store stands in Sales region")
+    page.wait_for_timeout(600)
+    shot(page, "model-store")
+    page.goto(f"{WEB}/{WS}/glossary/terms/store?tab=properties")
+    row = page.get_by_test_id("property-region")
+    row.wait_for()
+    row.get_by_role("button", name="Delete: Region").click()
+    page.get_by_role("alertdialog").get_by_role("button", name="Delete").click()
+    row.wait_for(state="detached")
+    drop("store")
+
+
+def keyboard(page: Page) -> None:
+    """Add a property and close the dialog without the mouse."""
+    page.goto(f"{WEB}/{WS}/glossary/terms/customer?tab=properties")
+    page.get_by_test_id("property-add").wait_for()
+    page.wait_for_timeout(500)
+    for _ in range(80):
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement?.dataset.testid") == "property-add":
+            break
+    else:
+        raise AssertionError("Tab does not reach the button")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(400)
+    page.keyboard.type("Nickname")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    page.keyboard.type("whole")
+    page.keyboard.press("Enter")
+    expect(page.get_by_test_id("property-value")).to_have_text("Whole number")
+    page.wait_for_timeout(500)  # the closing picker takes the first Escape
+    page.keyboard.press("Escape")
+    page.get_by_test_id("property-save").wait_for(state="detached")
+    page.wait_for_timeout(400)
+    back = page.evaluate("document.activeElement?.dataset.testid")
+    if back != "property-add":
+        problems.append(f"keyboard: the focus is on {back}, not on the button")
+
+
+def tab(page: Page) -> None:
+    page.goto(f"{WEB}/{WS}/glossary/terms/order-line?tab=properties")
+    page.get_by_test_id("held-by").wait_for()
+    print("  ", page.get_by_test_id("term-properties").inner_text().replace("\n", " | ")[:600])
+    page.wait_for_timeout(500)
+
+
+def value(page: Page) -> None:
+    """A value type says who holds it; the list of concepts finds its kind."""
+    page.goto(f"{WEB}/{WS}/glossary/terms/sales-region")
+    page.get_by_test_id("term-used-by").wait_for()
+    page.wait_for_timeout(400)
+    shot(page, "model-value-type")
+    page.goto(f"{WEB}/{WS}/glossary?tab=concepts")
+    page.get_by_text("Net amount", exact=True).first.wait_for()
+    page.wait_for_timeout(1500)
+    page.get_by_test_id("terms-model-kind").click()
+    page.get_by_role("option", name="Business object").click()
+    expect(page.get_by_text("Net amount", exact=True)).to_have_count(0)
+    page.wait_for_timeout(1000)
+
+
+def holds(page: Page) -> None:
+    """What the rows of a table are, chosen from the glossary."""
+    open_product(page, "Shop numbers", "tab=metrics&view=tables")
+    page.locator(".react-flow__node").first.wait_for()
+    page.get_by_test_id("metric-canvas-customers").click()
+    form = page.get_by_test_id("metric-holds-customers").first
+    expect(form.get_by_test_id("metric-holds-pick-customers")).to_contain_text("Customer")
+    expect(form.get_by_test_id("metric-holds-customers-region")).to_contain_text("region")
+    form.scroll_into_view_if_needed()
+    page.wait_for_timeout(500)
+    print("  ", form.inner_text().replace("\n", " | "))
+
+
+def phone(page: Page) -> None:
+    """The list on a phone, in the dark, in German."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.context.add_cookies([{"name": "classifyre-language", "value": "GERMAN", "url": WEB}])
+    page.evaluate("localStorage.setItem('theme', 'dark')")
+    model(page)
+    page.get_by_test_id("model-row-customer").wait_for()
+    wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    if wide > 0:
+        problems.append(f"phone: the page is {wide}px too wide")
+    page.wait_for_timeout(600)
+
+
+def dark(page: Page) -> None:
+    page.context.add_cookies([{"name": "classifyre-language", "value": "GERMAN", "url": WEB}])
+    page.evaluate("localStorage.setItem('theme', 'dark')")
+    model(page, "&concept=order-line")
+    page.get_by_test_id("model-rail").wait_for()
+    page.wait_for_timeout(1000)
+
+
+ui_check.STEPS = {
+    "model": (SIGNE, drawing),
+    "model-new": (SIGNE, store),
+    "model-tab": (SIGNE, tab),
+    "model-keyboard": (SIGNE, keyboard),
+    "model-kinds": (SIGNE, value),
+    "model-holds": (TILO, holds),
+    "model-phone": (SIGNE, phone),
+    "model-dark": (SIGNE, dark),
+}
+
+if __name__ == "__main__":
+    sys.exit(ui_check.main())

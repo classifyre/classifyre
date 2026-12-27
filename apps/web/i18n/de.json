@@ -408,6 +408,25 @@
       "CONCEPT": "Konzept",
       "ENTITY": "Entität"
     },
+    "modelKinds": {
+      "WORD": "Wort",
+      "OBJECT": "Geschäftsobjekt",
+      "VALUE": "Wertetyp"
+    },
+    "baseTypes": {
+      "TEXT": "Text",
+      "INTEGER": "Ganze Zahl",
+      "NUMBER": "Zahl",
+      "DECIMAL": "Dezimalzahl",
+      "BOOLEAN": "Ja oder nein",
+      "DATE": "Datum",
+      "DATETIME": "Datum und Uhrzeit"
+    },
+    "multiplicities": {
+      "ONE": "Eins",
+      "ONE_UNIQUE": "Eins, und keine zwei haben denselben Wert",
+      "MANY": "Mehrere"
+    },
     "statuses": {
       "APPROVED": "Genehmigt",
       "DRAFT": "Entwurf",
@@ -448,6 +467,17 @@
       "definitionLabel": "Definition",
       "definitionPlaceholder": "Ein bis zwei Sätze: Was etwas zu diesem Konzept macht.",
       "schemeLabel": "Schema",
+      "modelKindLabel": "Was es ist",
+      "modelKindHelp": {
+        "WORD": "Ein Begriff mit einer Bedeutung",
+        "OBJECT": "Eine Art von Ding mit Eigenschaften (Kunde)",
+        "VALUE": "Was eine Eigenschaft enthält (Kundennummer)"
+      },
+      "valueBaseLabel": "Einfacher Typ",
+      "valueBaseBroader": "Wie der übergeordnete Wertetyp",
+      "identityLabel": "Was unterscheidet eines vom anderen?",
+      "identityPlaceholder": "Nummer",
+      "identityHelp": "Ein Geschäftsobjekt braucht das, bevor es genehmigt werden kann. Ohne diese Angabe wird ein neues als Entwurf gespeichert.",
       "noScheme": "Ohne Schema",
       "codesLabel": "Codes",
       "codesHelp": "Exakte Notationen, mit Groß-/Kleinschreibung (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Wiederhergestellt",
       "tabs": {
         "overview": "Übersicht",
+        "properties": "Eigenschaften",
         "evidence": "Beweismittel",
         "bindings": "Bindungen",
         "activity": "Aktivität",
@@ -645,6 +676,74 @@
       "showOnMap": "Auf der Karte zeigen",
       "connections": "Womit er verbunden ist",
       "stewardLabel": "Data Steward"
+    },
+    "property": {
+      "add": "Eigenschaft hinzufügen",
+      "edit": "Eigenschaft bearbeiten",
+      "saved": "Eigenschaft gespeichert",
+      "removed": "Eigenschaft entfernt",
+      "hint": "Was über „{{object}}“ bekannt ist.",
+      "label": "Eigenschaft",
+      "labelPlaceholder": "z. B. Region",
+      "holds": "Enthält",
+      "readsAs": "Liest sich als",
+      "has": "hat",
+      "howMany": "Wie viele",
+      "identifies": "Unterscheidet ein Objekt „{{object}}“ vom anderen",
+      "required": "Ist immer vorhanden",
+      "always": "Immer vorhanden",
+      "description": "Beschreibung",
+      "name": "Name in Dateien",
+      "nameHelp": "So nennen es Dateien und Agenten. Kleinbuchstaben, Ziffern und _.",
+      "identity": "Unterscheidet eines vom anderen",
+      "intro": "Was über „{{object}}“ bekannt ist. Der Schlüssel markiert, was eines vom anderen unterscheidet.",
+      "notIdentified": "Geben Sie an, was ein Objekt „{{object}}“ vom anderen unterscheidet, etwa eine Nummer. Ohne diese Angabe kann es nicht genehmigt werden.",
+      "none": "Noch keine Eigenschaften.",
+      "from": "Von",
+      "usedBy": "Verwendet von Eigenschaften",
+      "fromVerb": "In Eigenschaft umwandeln",
+      "removeTitle": "„{{property}}“ entfernen?",
+      "removeHint": "Tabellen, die dieses Objekt enthalten, geben dann nicht mehr an, in welcher Spalte die Eigenschaft steht. Ihre Daten ändern sich nicht.",
+      "columns": {
+        "property": "Eigenschaft",
+        "holds": "Enthält",
+        "readsAs": "Liest sich als",
+        "howMany": "Wie viele",
+        "status": "Status"
+      }
+    },
+    "model": {
+      "add": "Geschäftsobjekt hinzufügen",
+      "search": "Geschäftsobjekt suchen…",
+      "count": "{{count}} Geschäftsobjekte",
+      "shape": "Anzeigen als",
+      "shapes": {
+        "drawing": "Zeichnung",
+        "list": "Liste"
+      },
+      "canvas": "Geschäftsobjekte und wie sie zusammengehören",
+      "isA": "ist ein",
+      "proposed": "Vorgeschlagen",
+      "moreProperties": "+{{count}} weitere",
+      "objects": "Geschäftsobjekte",
+      "valueTypes": "Wertetypen",
+      "plainTypes": "Einfache Typen",
+      "searchValue": "Typen und Objekte suchen…",
+      "chooseValue": "Inhalt auswählen",
+      "columns": {
+        "object": "Geschäftsobjekt",
+        "properties": "Eigenschaften",
+        "heldBy": "Enthalten in",
+        "status": "Status"
+      },
+      "heldByNone": "Noch keine Tabelle eines Datenprodukts enthält es.",
+      "empty": "Noch keine Geschäftsobjekte",
+      "emptyScheme": "Noch keine Geschäftsobjekte in diesem Schema",
+      "emptyHint": "Geschäftsobjekte sagen, wovon Ihre Daten handeln: Ein Kunde hat eine Nummer und gehört zu einer Region. Beginnen Sie mit einem Begriff, den Sie schon haben.",
+      "noMatchHint": "Suchen Sie nach einem anderen Namen oder einer anderen Eigenschaft, oder wählen Sie alle Schemata.",
+      "tooMany": "{{count}} Geschäftsobjekte sind zu viele für eine Zeichnung",
+      "tooManyHint": "Wählen Sie ein Schema oder suchen Sie nach einem Namen. Die Liste zeigt alle.",
+      "asList": "Als Liste anzeigen"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}} – Glossarbegriff",
           "descriptionWithEntity": "{{name}} – Definition, Synonyme, Codes und Beziehungen im Glossar, mit den Daten und Fällen, die sich darauf stützen."
         },
+        "properties": {
+          "titleWithEntity": "{{name}} – Eigenschaften",
+          "descriptionWithEntity": "{{name}} – was über dieses Geschäftsobjekt bekannt ist und welche Tabellen es enthalten."
+        },
         "entity": {
           "titleWithEntity": "{{name}} – Erwähnungen & Kennungen",
           "descriptionWithEntity": "{{name}} – Kennungen, Attribute und jede Erwähnung dieser Entität in Ihren Daten."
@@ -6358,7 +6461,8 @@
     "minAssets": "Min. Assets",
     "layouts": {
       "taxonomy": "Taxonomie",
-      "network": "Netzwerk"
+      "network": "Netzwerk",
+      "model": "Modell"
     },
     "rebuild": "Neu aufbauen",
     "rebuildQueued": "Karte wird neu aufgebaut…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Noch nicht geprüft",
         "time": "Datum für Zeitreihen",
         "timeNone": "Keines",
+        "holds": "Enthält",
+        "holdsNone": "Kein Geschäftsobjekt",
+        "holdsHint": "Was eine Zeile dieser Tabelle ist, in den Worten des Glossars.",
+        "useHolds": "„{{object}}“ verwenden",
+        "noColumn": "Keine Spalte",
         "link": "Verknüpfung",
         "links": "Verknüpfungen",
         "linksNone": "Keine Verknüpfungen. Kennzahlen bleiben innerhalb einer Tabelle.",

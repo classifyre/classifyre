@@ -47,6 +47,9 @@ import {
   type SemanticsDraftDto,
   type SemanticsSuggestionsDto,
 } from "@/lib/product-metrics";
+import { useModel } from "@/components/glossary/model/model-words";
+import type { GlossaryModelDto } from "@/lib/glossary-model";
+import { HoldsField } from "./holds-field";
 import { KeyField } from "./key-field";
 import { draftProblems } from "./metric-check";
 import { useNumberLanguage, useProblemText } from "./metric-words";
@@ -102,13 +105,15 @@ function ColumnSelect({
   );
 }
 
-/** One table: its key, checked or not, and the date its rows belong to. */
+/** One table: its key, checked or not, the date of its rows, and what they are. */
 function TableForm({
   table,
   semantics,
   draft,
   dirty,
   suggestedKey,
+  suggestedHolds,
+  model,
   onChange,
 }: {
   table: SemanticPortDto;
@@ -116,6 +121,8 @@ function TableForm({
   draft: SemanticsDraftDto;
   dirty: boolean;
   suggestedKey: readonly string[] | null;
+  suggestedHolds: SemanticsSuggestionsDto["holds"][number] | null;
+  model: GlossaryModelDto | null;
   onChange: (next: Semantics) => void;
 }) {
   const { t } = useTranslation();
@@ -177,6 +184,13 @@ function TableForm({
             putTable(semantics, table.id, { timeColumn: column || null }),
           )
         }
+      />
+      <HoldsField
+        table={table}
+        semantics={semantics}
+        model={model}
+        suggested={suggestedHolds}
+        onChange={onChange}
       />
     </section>
   );
@@ -351,6 +365,7 @@ export function TablesView({
 }) {
   const { t } = useTranslation();
   const problemText = useProblemText(draft);
+  const model = useModel(true);
   const [edited, setEdited] = useState<Semantics | null>(null);
   const [selected, setSelected] = useState<{
     kind: "table" | "link";
@@ -570,6 +585,11 @@ export function TablesView({
                   suggestions?.keys.find((one) => one.table === table.id)
                     ?.columns ?? null
                 }
+                suggestedHolds={
+                  suggestions?.holds.find((one) => one.table === table.id) ??
+                  null
+                }
+                model={model}
                 onChange={setEdited}
               />
             </div>

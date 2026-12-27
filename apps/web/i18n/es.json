@@ -408,6 +408,25 @@
       "CONCEPT": "Concepto",
       "ENTITY": "Entidad"
     },
+    "modelKinds": {
+      "WORD": "Palabra",
+      "OBJECT": "Objeto de negocio",
+      "VALUE": "Tipo de valor"
+    },
+    "baseTypes": {
+      "TEXT": "Texto",
+      "INTEGER": "Número entero",
+      "NUMBER": "Número",
+      "DECIMAL": "Número decimal",
+      "BOOLEAN": "Sí o no",
+      "DATE": "Fecha",
+      "DATETIME": "Fecha y hora"
+    },
+    "multiplicities": {
+      "ONE": "Uno",
+      "ONE_UNIQUE": "Uno, y no hay dos que lo compartan",
+      "MANY": "Varios"
+    },
     "statuses": {
       "APPROVED": "Aprobado",
       "DRAFT": "Borrador",
@@ -448,6 +467,17 @@
       "definitionLabel": "Definición",
       "definitionPlaceholder": "Una o dos frases: qué hace que algo sea este concepto.",
       "schemeLabel": "Esquema",
+      "modelKindLabel": "Qué es",
+      "modelKindHelp": {
+        "WORD": "Un término con un significado",
+        "OBJECT": "Un tipo de cosa con propiedades (Cliente)",
+        "VALUE": "Lo que contiene una propiedad (Número de cliente)"
+      },
+      "valueBaseLabel": "Tipo simple",
+      "valueBaseBroader": "El mismo que el de su tipo de valor más amplio",
+      "identityLabel": "¿Qué distingue a uno de otro?",
+      "identityPlaceholder": "Número",
+      "identityHelp": "Un objeto de negocio lo necesita para poder aprobarse. Sin ello, uno nuevo se guarda como borrador.",
       "noScheme": "Sin esquema",
       "codesLabel": "Códigos",
       "codesHelp": "Notaciones exactas; se distingue entre mayúsculas y minúsculas (GES, AT_SVNR).",
@@ -627,6 +657,7 @@
       "reinstated": "Restablecido",
       "tabs": {
         "overview": "Resumen",
+        "properties": "Propiedades",
         "evidence": "Evidencia",
         "bindings": "Vínculos",
         "activity": "Actividad",
@@ -645,6 +676,74 @@
       "showOnMap": "Mostrar en el mapa",
       "connections": "Con qué está conectado",
       "stewardLabel": "Data steward"
+    },
+    "property": {
+      "add": "Añadir propiedad",
+      "edit": "Editar propiedad",
+      "saved": "Propiedad guardada",
+      "removed": "Propiedad eliminada",
+      "hint": "Lo que se sabe de «{{object}}».",
+      "label": "Propiedad",
+      "labelPlaceholder": "p. ej., Región",
+      "holds": "Contiene",
+      "readsAs": "Se lee como",
+      "has": "tiene",
+      "howMany": "Cuántos",
+      "identifies": "Distingue a un objeto «{{object}}» de otro",
+      "required": "Siempre está presente",
+      "always": "Siempre presente",
+      "description": "Descripción",
+      "name": "Nombre en los archivos",
+      "nameHelp": "Así lo llaman los archivos y los agentes. Letras minúsculas, cifras y _.",
+      "identity": "Distingue a uno de otro",
+      "intro": "Lo que se sabe de «{{object}}». La llave marca lo que distingue a uno de otro.",
+      "notIdentified": "Indica qué distingue a un objeto «{{object}}» de otro, por ejemplo un número. Sin ello no se puede aprobar.",
+      "none": "Aún no hay propiedades.",
+      "from": "De",
+      "usedBy": "Usado por propiedades",
+      "fromVerb": "Convertir en propiedad",
+      "removeTitle": "¿Quitar «{{property}}»?",
+      "removeHint": "Las tablas que contienen este objeto dejarán de indicar en qué columna está. Sus datos no cambian.",
+      "columns": {
+        "property": "Propiedad",
+        "holds": "Contiene",
+        "readsAs": "Se lee como",
+        "howMany": "Cuántos",
+        "status": "Estado"
+      }
+    },
+    "model": {
+      "add": "Añadir objeto de negocio",
+      "search": "Buscar un objeto de negocio…",
+      "count": "{{count}} objetos de negocio",
+      "shape": "Mostrar como",
+      "shapes": {
+        "drawing": "Dibujo",
+        "list": "Lista"
+      },
+      "canvas": "Objetos de negocio y cómo se relacionan",
+      "isA": "es un",
+      "proposed": "Propuesta",
+      "moreProperties": "+{{count}} más",
+      "objects": "Objetos de negocio",
+      "valueTypes": "Tipos de valor",
+      "plainTypes": "Tipos simples",
+      "searchValue": "Buscar tipos y objetos…",
+      "chooseValue": "Elige qué contiene",
+      "columns": {
+        "object": "Objeto de negocio",
+        "properties": "Propiedades",
+        "heldBy": "Contenido en",
+        "status": "Estado"
+      },
+      "heldByNone": "Ninguna tabla de un producto de datos lo contiene todavía.",
+      "empty": "Aún no hay objetos de negocio",
+      "emptyScheme": "Aún no hay objetos de negocio en este esquema",
+      "emptyHint": "Los objetos de negocio dicen de qué tratan tus datos: un Cliente tiene un número y pertenece a una región. Empieza por un término que ya tengas.",
+      "noMatchHint": "Busca otro nombre u otra propiedad, o elige todos los esquemas.",
+      "tooMany": "{{count}} objetos de negocio son demasiados para un solo dibujo",
+      "tooManyHint": "Elige un esquema o busca un nombre. La lista los muestra todos.",
+      "asList": "Mostrar como lista"
     },
     "relations": {
       "out": {
@@ -6228,6 +6327,10 @@
           "titleWithEntity": "{{name}}: término del glosario",
           "descriptionWithEntity": "{{name}}: definición, alias, códigos y relaciones en el glosario, con los datos y casos que se apoyan en él."
         },
+        "properties": {
+          "titleWithEntity": "{{name}}: propiedades",
+          "descriptionWithEntity": "{{name}}: lo que se sabe de este objeto de negocio y las tablas que lo contienen."
+        },
         "entity": {
           "titleWithEntity": "{{name}}: menciones e identificadores",
           "descriptionWithEntity": "{{name}}: identificadores, atributos y todas las menciones de esta entidad encontradas en tus datos."
@@ -6358,7 +6461,8 @@
     "minAssets": "Mín. de activos",
     "layouts": {
       "taxonomy": "Taxonomía",
-      "network": "Red"
+      "network": "Red",
+      "model": "Modelo"
     },
     "rebuild": "Reconstruir",
     "rebuildQueued": "Reconstruyendo el mapa…",
@@ -8811,6 +8915,11 @@
         "keyUnchecked": "Aún sin comprobar",
         "time": "Fecha para series temporales",
         "timeNone": "Ninguna",
+        "holds": "Contiene",
+        "holdsNone": "Ningún objeto de negocio",
+        "holdsHint": "Qué es una fila de esta tabla, en palabras del glosario.",
+        "useHolds": "Usar «{{object}}»",
+        "noColumn": "Ninguna columna",
         "link": "Vínculo",
         "links": "Vínculos",
         "linksNone": "Sin vínculos. Las métricas se quedan dentro de una tabla.",
