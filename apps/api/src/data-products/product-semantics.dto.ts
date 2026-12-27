@@ -468,6 +468,20 @@ export class CheckedMetricDto {
   valueHidden: boolean;
 }
 
+export class CheckedGroupDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({
+    type: [String],
+    description: 'Ids of the metrics it gets no number for.',
+  })
+  without: string[];
+}
+
 export class SemanticsCheckDto {
   @ApiProperty({ enum: ['running', 'passed', 'failed'] })
   status: string;
@@ -492,6 +506,13 @@ export class SemanticsCheckDto {
 
   @ApiProperty({ type: [CheckedMetricDto] })
   metrics: CheckedMetricDto[];
+
+  @ApiProperty({
+    type: [CheckedGroupDto],
+    description:
+      'The groups that read the product, and what a mask or hidden column keeps from them.',
+  })
+  groups: CheckedGroupDto[];
 }
 
 const SEMANTICS = {

@@ -34,7 +34,6 @@ import {
 } from './data-products.service';
 import { firstMetrics, keyCounts, linkCounts } from './product-semantics-sql';
 import {
-  compareSemantics,
   isTextLike,
   isTimeType,
   MAX_LINKED_TABLES,
@@ -48,6 +47,7 @@ import {
   referenceOf,
   SemanticsError,
   survives,
+  unpublishedSemantics,
   USE_ROLES,
   workerModel,
   type ColumnState,
@@ -59,6 +59,7 @@ import {
   type SemanticProblem,
   type UseRole,
 } from './product-semantics';
+import type { DataPrincipal } from '../data-query/data-principal';
 import type {
   MetricQueryDto,
   ProductMetricsDto,
@@ -103,6 +104,8 @@ interface StoredCheck {
     string,
     { sql: string; uses: MetricUse[]; value: string | number | null }
   >;
+  /** Metrics each reading group gets no number for (older checks: absent). */
+  groups?: Record<string, string[]>;
 }
 
 interface StoredDraft {
@@ -115,6 +118,8 @@ const CHECK_LOST_MS = 15 * 60 * 1000;
 /** What the worker answers at once. */
 const METRICS_PER_RUN = 20;
 const QUERIES_AT_ONCE = 3;
+/** More groups than this are not told apart before publishing. */
+const GROUPS_CHECKED = 30;
 /** Missing words keep metrics from being published, not from being tried. */
 const WORDS_ONLY = new Set(['label_missing', 'description_missing']);
 
@@ -379,11 +384,12 @@ export class ProductSemanticsService {
     };
   }
 
-  /** How the caller reads each port: the catalog, and what arrives masked. */
+  /** How the caller, or `principal`, reads each port: the catalog, and what arrives masked. */
   private async accessTo(
     ports: readonly { id: string; assetId: string }[],
+    principal?: DataPrincipal,
   ): Promise<Map<string, PortAccess>> {
-    const catalog = await this.catalog.catalog();
+    const catalog = await this.catalog.catalog(principal);
     const tables = new Map(
       catalog.sources.flatMap((source) =>
         source.tables.map((table) => [table.assetId, table] as const),
@@ -492,19 +498,17 @@ export class ProductSemanticsService {
       where: { dataProductId: row.id },
       select: { version: true, status: true, semanticsSnapshot: true },
     });
-    const { bump, changes } = compareSemantics(
+    const next = unpublishedSemantics(
       published,
       semantics,
+      versions,
       (id) => ports.find((port) => port.id === id)?.displayName ?? '',
     );
-    // Published next to the main version already: nothing new in it.
-    const known = versions.find(
-      (version) =>
-        version.status === 'served' &&
-        !compareSemantics(parseSemantics(version.semanticsSnapshot), semantics)
-          .bump,
-    );
     const check = stored?.check ?? null;
+    const groups = Object.entries(check?.groups ?? {});
+    const names = await this.products.names(
+      groups.map(([id]) => `group:${id}`),
+    );
     return {
       draftVersion: row.semanticsDraftVersion,
       hasDraft: stored !== null,
@@ -517,17 +521,13 @@ export class ProductSemanticsService {
         columns: port.columns,
       })),
       problems: problemsOf(semantics, ports),
-      next:
-        bump && !known
-          ? {
-              version: nextVersion(
-                versions.map((version) => version.version),
-                bump,
-              ),
-              bump,
-              changes,
-            }
-          : null,
+      next: next && {
+        version: nextVersion(
+          versions.map((version) => version.version),
+          next.bump,
+        ),
+        ...next,
+      },
       check: check && {
         status: isLost(check) ? 'failed' : check.status,
         current: isCurrent(check, row),
@@ -548,6 +548,11 @@ export class ProductSemanticsService {
           // Worked out with the rights of whoever checked: only theirs.
           value: check.by === person.actorRef ? metric.value : null,
           valueHidden: check.by !== person.actorRef,
+        })),
+        groups: groups.map(([id, without]) => ({
+          id,
+          name: names.get(`group:${id}`) ?? id,
+          without,
         })),
       },
     };
@@ -771,7 +776,52 @@ export class ProductSemanticsService {
         await this.checkMetrics(row, semantics, ports, chunk, problems),
       );
     });
-    return done({ tables, links, metrics });
+    return done({
+      tables,
+      links,
+      metrics,
+      groups: await this.refusedTo(row.id, ports, semantics, metrics),
+    });
+  }
+
+  /**
+   * Who gets no number, before it is published: every group with access to
+   * the product, asked with its own rights. A member may see more or less.
+   */
+  private async refusedTo(
+    productId: string,
+    ports: readonly TargetPort[],
+    semantics: ProductSemantics,
+    checked: StoredCheck['metrics'],
+  ): Promise<Record<string, string[]>> {
+    const portOf = new Map(ports.map((port) => [port.id, port]));
+    const grants = await this.prisma.dataProductGrant.findMany({
+      where: {
+        dataProductId: productId,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { groupId: true },
+      orderBy: { createdAt: 'asc' },
+      take: GROUPS_CHECKED,
+    });
+    const out: Record<string, string[]> = {};
+    for (const { groupId } of grants) {
+      if (out[groupId]) continue;
+      const principal = await this.resolver.principalForGroup(groupId);
+      if (!principal) continue;
+      const access = await this.accessTo(ports, principal);
+      out[groupId] = semantics.metrics
+        .filter((metric) => {
+          const uses = checked[metric.id]?.uses;
+          return (
+            uses &&
+            readinessOf({ ...metric, uses }, semantics, portOf, access)
+              .state === 'refused'
+          );
+        })
+        .map((metric) => metric.id);
+    }
+    return out;
   }
 
   private async checkMetrics(

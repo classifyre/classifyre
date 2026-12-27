@@ -1,0 +1,1 @@
+Data Products now have metrics: define a number such as net revenue once, and everybody calculates it the same way, by month, region or any other column. Whoever may not read the values behind a metric gets the reason instead of a wrong number.

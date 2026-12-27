@@ -170,6 +170,7 @@ docs/CaseworkLeadsDto.md
 docs/CaseworkSummaryDto.md
 docs/CertificationGateCheckDto.md
 docs/CertificationGateDto.md
+docs/CheckedGroupDto.md
 docs/CheckedLinkDto.md
 docs/CheckedMetricDto.md
 docs/CheckedMetricDtoValue.md
@@ -1072,6 +1073,7 @@ src/models/CaseworkLeadsDto.ts
 src/models/CaseworkSummaryDto.ts
 src/models/CertificationGateCheckDto.ts
 src/models/CertificationGateDto.ts
+src/models/CheckedGroupDto.ts
 src/models/CheckedLinkDto.ts
 src/models/CheckedMetricDto.ts
 src/models/CheckedMetricDtoValue.ts

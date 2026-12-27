@@ -21,14 +21,6 @@ import { toast } from "sonner";
 import {
   Alert,
   AlertDescription,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Dialog,
@@ -81,6 +73,7 @@ import {
 import { inputsOfPort } from "@/lib/product-canvas-layout";
 import { changedPorts } from "@/lib/product-versions";
 import { CertificationCard } from "./certification-card";
+import { ConfirmDialog } from "./confirm-dialog";
 import {
   DataProductBadgePill,
   DataProductBuildKindBadge,
@@ -88,6 +81,9 @@ import {
   DataProductLifecycleBadge,
 } from "./data-product-badges";
 import { ClaimProductButton } from "./claim-product-dialog";
+import { MetricsCard } from "./metrics/metrics-card";
+import { MetricsTab } from "./metrics/metrics-tab";
+import { UnpublishedMetrics } from "./metrics/unpublished-metrics";
 import { MoveProductButton } from "./move-product-dialog";
 import { LifecycleDialog } from "./lifecycle-dialog";
 import { OutputPortInputsCard } from "./output-port-cards";
@@ -489,6 +485,10 @@ export function DataProductDetail({ id }: { id: string }) {
         </div>
       )}
 
+      {product.unpublishedMetrics.length > 0 && (
+        <UnpublishedMetrics product={product} onChanged={reload} />
+      )}
+
       <Tabs
         value={!signedIn && page.tab === "access" ? "overview" : page.tab}
         onValueChange={(tab) => go({ tab: tab as ProductTab })}
@@ -499,6 +499,9 @@ export function DataProductDetail({ id }: { id: string }) {
           </TabsTrigger>
           <TabsTrigger value="ports" data-testid="dp-tab-ports">
             {t("dataProducts.tabs.ports")} ({product.outputPorts.length})
+          </TabsTrigger>
+          <TabsTrigger value="metrics" data-testid="dp-tab-metrics">
+            {t("dataProducts.tabs.metrics")} ({product.metricCount})
           </TabsTrigger>
           {signedIn && (
             <TabsTrigger value="access" data-testid="dp-tab-access">
@@ -530,6 +533,12 @@ export function DataProductDetail({ id }: { id: string }) {
             <ProductCanvas product={product} onOpenPort={openPort} />
           )}
           <ProductWorkflows ports={product.outputPorts} />
+          {product.metricCount > 0 && (
+            <MetricsCard
+              product={product}
+              onOpen={(metric) => go({ tab: "metrics", metric, tables: false })}
+            />
+          )}
 
           <div className="grid gap-4 lg:grid-cols-3">
             <PanelCard
@@ -725,6 +734,23 @@ export function DataProductDetail({ id }: { id: string }) {
           )}
         </TabsContent>
 
+        <TabsContent value="metrics" className="mt-4">
+          <MetricsTab
+            product={product}
+            openMetric={page.metric}
+            onOpenMetric={(metric) => go({ metric })}
+            tablesOpen={page.tables}
+            onOpenTables={(tables) => go({ tables, metric: null })}
+            onOpenPorts={() => go({ tab: "ports" })}
+            onRequestAccess={
+              signedIn && !product.canQuery
+                ? () => setRequestOpen(true)
+                : undefined
+            }
+            onChanged={reload}
+          />
+        </TabsContent>
+
         {signedIn && (
           <TabsContent value="access" className="mt-4">
             <ProductAccessTab
@@ -794,43 +820,6 @@ export function DataProductDetail({ id }: { id: string }) {
         onPublished={setData}
       />
     </div>
-  );
-}
-
-/** Asks before something other people would notice. */
-function ConfirmDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  action,
-  onConfirm,
-  testId,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  action: string;
-  onConfirm: () => void;
-  testId: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} data-testid={testId}>
-            {action}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 

@@ -14,6 +14,7 @@ Name | Type
 `tables` | [Array&lt;CheckedTableDto&gt;](CheckedTableDto.md)
 `links` | [Array&lt;CheckedLinkDto&gt;](CheckedLinkDto.md)
 `metrics` | [Array&lt;CheckedMetricDto&gt;](CheckedMetricDto.md)
+`groups` | [Array&lt;CheckedGroupDto&gt;](CheckedGroupDto.md)
 
 ## Example
 
@@ -30,6 +31,7 @@ const example = {
   "tables": null,
   "links": null,
   "metrics": null,
+  "groups": null,
 } satisfies SemanticsCheckDto
 
 console.log(example)

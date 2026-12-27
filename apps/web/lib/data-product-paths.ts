@@ -7,6 +7,7 @@ import type {
 export const PRODUCT_TABS = [
   "overview",
   "ports",
+  "metrics",
   "access",
   "activity",
   "versions",
@@ -76,6 +77,13 @@ export function versionPath(product: ProductId, version: string): string {
   return `/data-products/${product.id}?${query.toString()}`;
 }
 
+/** A metric inside its product, or all of them. */
+export function metricPath(product: ProductId, metric?: string): string {
+  const query = new URLSearchParams({ tab: "metrics" });
+  if (metric) query.set("metric", metric);
+  return `/data-products/${product.id}?${query.toString()}`;
+}
+
 /** Live ports first: a draft has nothing to read yet. */
 export function portsInOrder<T extends { isPublished: boolean }>(
   ports: readonly T[],
@@ -93,6 +101,10 @@ export interface ProductPageState {
   view: PortView;
   /** The version whose details are open. */
   version: string | null;
+  /** The metric whose details are open, by its name. */
+  metric: string | null;
+  /** "Tables and keys" instead of the list of metrics. */
+  tables: boolean;
 }
 
 export function readProductPage(query: string): ProductPageState {
@@ -102,6 +114,8 @@ export function readProductPage(query: string): ProductPageState {
     port: params.get("port"),
     view: PORT_VIEWS.find((view) => view === params.get("view")) ?? "overview",
     version: params.get("version"),
+    metric: params.get("metric"),
+    tables: params.get("tab") === "metrics" && params.get("view") === "tables",
   };
 }
 
@@ -116,8 +130,17 @@ export function writeProductPage(
     value === null ? params.delete(key) : params.set(key, value);
   set("tab", state.tab);
   set("port", onPorts ? state.port : null);
-  set("view", onPorts && state.port ? state.view : null);
+  const onMetrics = state.tab === "metrics";
+  set(
+    "view",
+    onPorts && state.port
+      ? state.view
+      : onMetrics && state.tables
+        ? "tables"
+        : null,
+  );
   set("version", state.tab === "versions" ? state.version : null);
+  set("metric", onMetrics ? state.metric : null);
   return params.toString();
 }
 

@@ -66,6 +66,7 @@ const version = (id: string, number: string, state: string, over = {}) => ({
       inputs: [{ assetId: "a-orders", sqlName: "shop.public.orders" }],
     },
   ],
+  metricChanges: [],
   canServe: true,
   mainSince: NOW,
   mainUntil: state === "main" ? null : NOW,
@@ -84,6 +85,8 @@ const NEXT = {
   version: "2.0.0",
   bump: "major",
   breaking: true,
+  brokenMetrics: [],
+  brokenLinks: [],
   ports: [
     {
       id: "port-1",

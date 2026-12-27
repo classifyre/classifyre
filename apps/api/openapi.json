@@ -49137,6 +49137,42 @@
           "proposals"
         ]
       },
+      "SemanticChangeDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "link",
+              "key",
+              "table"
+            ]
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "renamed",
+              "calculation",
+              "unit",
+              "text"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "change",
+          "name"
+        ]
+      },
       "DataProductSlaMetadataDto": {
         "type": "object",
         "properties": {
@@ -49921,6 +49957,13 @@
               "$ref": "#/components/schemas/DataProductVersionPortDto"
             }
           },
+          "metricChanges": {
+            "description": "What it changed about metrics, keys and links.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticChangeDto"
+            }
+          },
           "canServe": {
             "type": "boolean",
             "description": "Its SQL is known, so it can be made main or available again."
@@ -49965,6 +50008,7 @@
           "state",
           "changeSummary",
           "ports",
+          "metricChanges",
           "canServe",
           "mainSince",
           "mainUntil",
@@ -50145,6 +50189,17 @@
             "type": "string",
             "format": "date-time"
           },
+          "metricCount": {
+            "type": "number",
+            "description": "Metrics in the main version."
+          },
+          "unpublishedMetrics": {
+            "description": "Changes to metrics, keys and links that readers do not have yet; empty for everybody who may not edit.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticChangeDto"
+            }
+          },
           "intendedAudience": {
             "type": "string"
           },
@@ -50252,6 +50307,8 @@
           "certification",
           "createdAt",
           "updatedAt",
+          "metricCount",
+          "unpublishedMetrics",
           "intendedAudience",
           "slaMetadata",
           "context",
@@ -52187,42 +52244,6 @@
           "message"
         ]
       },
-      "SemanticChangeDto": {
-        "type": "object",
-        "properties": {
-          "what": {
-            "type": "string",
-            "enum": [
-              "metric",
-              "link",
-              "key",
-              "table"
-            ]
-          },
-          "change": {
-            "type": "string",
-            "enum": [
-              "added",
-              "removed",
-              "renamed",
-              "calculation",
-              "unit",
-              "text"
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "from": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "what",
-          "change",
-          "name"
-        ]
-      },
       "SemanticsNextDto": {
         "type": "object",
         "properties": {
@@ -52328,6 +52349,29 @@
           "valueHidden"
         ]
       },
+      "CheckedGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "without": {
+            "description": "Ids of the metrics it gets no number for.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "without"
+        ]
+      },
       "SemanticsCheckDto": {
         "type": "object",
         "properties": {
@@ -52373,6 +52417,13 @@
             "items": {
               "$ref": "#/components/schemas/CheckedMetricDto"
             }
+          },
+          "groups": {
+            "description": "The groups that read the product, and what a mask or hidden column keeps from them.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedGroupDto"
+            }
           }
         },
         "required": [
@@ -52383,7 +52434,8 @@
           "problems",
           "tables",
           "links",
-          "metrics"
+          "metrics",
+          "groups"
         ]
       },
       "SemanticsDraftDto": {

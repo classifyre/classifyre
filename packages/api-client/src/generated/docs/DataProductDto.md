@@ -30,6 +30,8 @@ Name | Type
 `certification` | [DataProductCertificationDto](DataProductCertificationDto.md)
 `createdAt` | Date
 `updatedAt` | Date
+`metricCount` | number
+`unpublishedMetrics` | [Array&lt;SemanticChangeDto&gt;](SemanticChangeDto.md)
 `intendedAudience` | string
 `slaMetadata` | [DataProductSlaMetadataDto](DataProductSlaMetadataDto.md)
 `context` | [DataProductContextDto](DataProductContextDto.md)
@@ -79,6 +81,8 @@ const example = {
   "certification": null,
   "createdAt": null,
   "updatedAt": null,
+  "metricCount": null,
+  "unpublishedMetrics": null,
   "intendedAudience": null,
   "slaMetadata": null,
   "context": null,

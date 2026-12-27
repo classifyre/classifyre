@@ -34,6 +34,13 @@ import {
     DataProductUsageDtoToJSON,
     DataProductUsageDtoToJSONTyped,
 } from './DataProductUsageDto';
+import type { SemanticChangeDto } from './SemanticChangeDto';
+import {
+    SemanticChangeDtoFromJSON,
+    SemanticChangeDtoFromJSONTyped,
+    SemanticChangeDtoToJSON,
+    SemanticChangeDtoToJSONTyped,
+} from './SemanticChangeDto';
 
 /**
  * 
@@ -71,6 +78,12 @@ export interface DataProductVersionDto {
      * @memberof DataProductVersionDto
      */
     ports: Array<DataProductVersionPortDto>;
+    /**
+     * What it changed about metrics, keys and links.
+     * @type {Array<SemanticChangeDto>}
+     * @memberof DataProductVersionDto
+     */
+    metricChanges: Array<SemanticChangeDto>;
     /**
      * Its SQL is known, so it can be made main or available again.
      * @type {boolean}
@@ -136,6 +149,7 @@ export function instanceOfDataProductVersionDto(value: object): value is DataPro
     if (!('state' in value) || value['state'] === undefined) return false;
     if (!('changeSummary' in value) || value['changeSummary'] === undefined) return false;
     if (!('ports' in value) || value['ports'] === undefined) return false;
+    if (!('metricChanges' in value) || value['metricChanges'] === undefined) return false;
     if (!('canServe' in value) || value['canServe'] === undefined) return false;
     if (!('mainSince' in value) || value['mainSince'] === undefined) return false;
     if (!('mainUntil' in value) || value['mainUntil'] === undefined) return false;
@@ -161,6 +175,7 @@ export function DataProductVersionDtoFromJSONTyped(json: any, ignoreDiscriminato
         'state': json['state'],
         'changeSummary': json['changeSummary'],
         'ports': ((json['ports'] as Array<any>).map(DataProductVersionPortDtoFromJSON)),
+        'metricChanges': ((json['metricChanges'] as Array<any>).map(SemanticChangeDtoFromJSON)),
         'canServe': json['canServe'],
         'mainSince': (json['mainSince'] == null ? null : new Date(json['mainSince'])),
         'mainUntil': (json['mainUntil'] == null ? null : new Date(json['mainUntil'])),
@@ -187,6 +202,7 @@ export function DataProductVersionDtoToJSONTyped(value?: DataProductVersionDto |
         'state': value['state'],
         'changeSummary': value['changeSummary'],
         'ports': ((value['ports'] as Array<any>).map(DataProductVersionPortDtoToJSON)),
+        'metricChanges': ((value['metricChanges'] as Array<any>).map(SemanticChangeDtoToJSON)),
         'canServe': value['canServe'],
         'mainSince': value['mainSince'] == null ? value['mainSince'] : value['mainSince'].toISOString(),
         'mainUntil': value['mainUntil'] == null ? value['mainUntil'] : value['mainUntil'].toISOString(),

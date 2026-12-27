@@ -1,4 +1,5 @@
 import {
+  metricPath,
   pathForPortAsset,
   portNamed,
   portPath,
@@ -42,12 +43,16 @@ describe("data product paths", () => {
       port: null,
       view: "overview",
       version: null,
+      metric: null,
+      tables: false,
     });
     const state = {
       tab: "ports",
       port: "main",
       view: "definition",
       version: null,
+      metric: null,
+      tables: false,
     } as const;
     const query = writeProductPage("keep=1", state);
     expect(query).toBe("keep=1&tab=ports&port=main&view=definition");
@@ -61,6 +66,22 @@ describe("data product paths", () => {
     ).toBe("keep=1&tab=versions&version=1.0.0");
     expect(versionPath(product, "1.0.0")).toBe(
       "/data-products/dp-1?tab=versions&version=1.0.0",
+    );
+  });
+
+  it("links to the metrics, one of them, and their tables", () => {
+    expect(metricPath(product)).toBe("/data-products/dp-1?tab=metrics");
+    const query = metricPath(product, "net_revenue").split("?")[1]!;
+    const state = readProductPage(query);
+    expect(state).toMatchObject({ tab: "metrics", metric: "net_revenue" });
+    expect(writeProductPage(query, state)).toBe(query);
+    const tables = { ...state, metric: null, tables: true };
+    expect(writeProductPage(query, tables)).toBe("tab=metrics&view=tables");
+    expect(readProductPage("tab=metrics&view=tables").tables).toBe(true);
+    // A port's view is not the metrics' view.
+    expect(readProductPage("tab=ports&view=tables").tables).toBe(false);
+    expect(writeProductPage(query, { ...tables, tab: "overview" })).toBe(
+      "tab=overview",
     );
   });
 

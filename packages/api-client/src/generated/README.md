@@ -776,6 +776,7 @@ All URIs are relative to *http://localhost*
 - [CaseworkSummaryDto](docs/CaseworkSummaryDto.md)
 - [CertificationGateCheckDto](docs/CertificationGateCheckDto.md)
 - [CertificationGateDto](docs/CertificationGateDto.md)
+- [CheckedGroupDto](docs/CheckedGroupDto.md)
 - [CheckedLinkDto](docs/CheckedLinkDto.md)
 - [CheckedMetricDto](docs/CheckedMetricDto.md)
 - [CheckedMetricDtoValue](docs/CheckedMetricDtoValue.md)

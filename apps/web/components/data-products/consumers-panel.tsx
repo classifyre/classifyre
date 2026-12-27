@@ -38,7 +38,10 @@ export function ConsumersPanel({
   if (!data) return null;
 
   const nobody =
-    !data.downstream.length && !data.connections.length && !data.agents.length;
+    !data.reads &&
+    !data.downstream.length &&
+    !data.connections.length &&
+    !data.agents.length;
   if (nobody) {
     return (
       <p

@@ -30,6 +30,7 @@ import {
   removedPorts,
   versionBefore,
 } from "@/lib/product-versions";
+import { VersionMetricChanges } from "./metrics/metric-words";
 import {
   VersionPortContents,
   VersionStateBadge,
@@ -225,6 +226,9 @@ export function VersionSheet({
                       ports: gone.join(", "),
                     })}
                   </p>
+                )}
+                {shown.version.metricChanges.length > 0 && (
+                  <VersionMetricChanges changes={shown.version.metricChanges} />
                 )}
                 {shown.version.ports.length === 0 && (
                   <p className="text-sm text-muted-foreground">

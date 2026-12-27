@@ -14,6 +14,8 @@ graph LR
   Workflow -->|runs on| Source
   Asset -->|feeds| DataProduct[Data Product]
   Workflow -->|builds| DataProduct
+  DataProduct -->|publishes| Metric
+  Term -->|gives meaning to| Metric
   Term -->|gives meaning to| Asset
   Term -->|gives meaning to| Finding
   Inquiry[Watch] -->|matches| Finding
@@ -89,12 +91,22 @@ A rule or model that reports findings. Built-in ones are chosen on a source; the
 
 Tables made ready for others to use, with a contract and masks that stay on.
 
-- **Has:** output ports, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
+- **Has:** output ports, metrics, versions, access grants and requests, domains (terms). **Reads:** assets, other Data Products
 - **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
 - **Actions:** request access · follow or mute · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · export
 - **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`
+
+## Metric
+
+One number with one agreed calculation, such as net revenue. It belongs to a Data Product and is published with it.
+
+- **Has:** a calculation (simple, or a formula in SQL), a meaning, at most one term. **Belongs to:** one output port, or several for a formula. **Needs:** a key on every table it uses, and links that lead to one
+- **Fields:** metric · meaning · table · unit · for you
+- **For you:** ready → ready, your rows (a row rule applies) → not with your access (a masked column) → no access. It says what this person gets, never what is hidden from them. In the draft also: new, changed, removed
+- **Actions:** try it · add · edit · remove · suggest · check · publish metrics · open in Query · export · copy the call
+- **Code:** `data-products/metrics/metrics-table.tsx`, `metric-sheet.tsx`, `metric-editor.tsx`, `try-it.tsx`
 
 ## Workflow
 

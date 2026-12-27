@@ -159,6 +159,7 @@ export * from './CaseworkLeadsDto';
 export * from './CaseworkSummaryDto';
 export * from './CertificationGateCheckDto';
 export * from './CertificationGateDto';
+export * from './CheckedGroupDto';
 export * from './CheckedLinkDto';
 export * from './CheckedMetricDto';
 export * from './CheckedMetricDtoValue';

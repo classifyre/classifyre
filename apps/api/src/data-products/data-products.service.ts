@@ -152,6 +152,7 @@ import {
   withoutBroken,
   type ProductSemantics,
   type SemanticPort,
+  unpublishedSemantics,
 } from './product-semantics';
 import {
   DataProductDomainsService,
@@ -515,7 +516,7 @@ export class DataProductsService implements OnModuleInit {
     return (await this.policy.check(this.actors.current(), capability)).allow;
   }
 
-  private async names(refs: string[]): Promise<Map<string, string>> {
+  async names(refs: string[]): Promise<Map<string, string>> {
     const unique = [...new Set(refs.filter(Boolean))];
     if (!unique.length) return new Map();
     try {
@@ -764,6 +765,7 @@ export class DataProductsService implements OnModuleInit {
         },
         { description: { contains: q, mode: 'insensitive' } },
         { tags: { has: q.toLowerCase() } },
+        { id: { in: await this.withMetricNamed(q) } },
       ];
     }
 
@@ -1188,6 +1190,8 @@ export class DataProductsService implements OnModuleInit {
           ? { ref: publishedBy, name: names.get(publishedBy) ?? publishedBy }
           : null,
       })),
+      metricCount: parseSemantics(row.semantics).metrics.length,
+      unpublishedMetrics: canEdit ? this.unpublishedMetrics(row) : [],
       certificationGate,
       createdBy: row.createdBy
         ? {
@@ -4521,6 +4525,35 @@ export class DataProductsService implements OnModuleInit {
 
   // ── Versioning & Lifecycle / Certification Gate ─────────────────────────
 
+  /** Data Products with a published metric whose name contains `text`. */
+  private async withMetricNamed(text: string): Promise<string[]> {
+    const like = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT p.id FROM data_products p
+      WHERE EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(COALESCE(p.semantics -> 'metrics', '[]')) m
+        WHERE m ->> 'label' ILIKE ${like} OR m ->> 'name' ILIKE ${like}
+      )`;
+    return rows.map((row) => row.id);
+  }
+
+  /** What an editor changed about the metrics and has not published. */
+  private unpublishedMetrics(
+    row: ProductRow & { versions: VersionRow[] },
+  ): DataProductDto['unpublishedMetrics'] {
+    const draft = row.semanticsDraft as { semantics?: unknown } | null;
+    if (!draft) return [];
+    return (
+      unpublishedSemantics(
+        parseSemantics(row.semantics),
+        parseSemantics(draft.semantics),
+        row.versions,
+        portNamesOf(row),
+      )?.changes ?? []
+    );
+  }
+
   /** Every version, newest first, with what it holds and who reads it. */
   private async versionViews(
     row: ProductRow & { versions: VersionRow[] },
@@ -4558,7 +4591,7 @@ export class DataProductsService implements OnModuleInit {
     const now = new Date();
     return [...row.versions]
       .sort((a, b) => compareVersions(b.version, a.version))
-      .map((version) => {
+      .map((version, index, all) => {
         const own = reads.filter((read) => read.key === version.id);
         const snapshot = parseVersionPorts(version.portsSnapshot);
         const copies = new Map(
@@ -4591,6 +4624,13 @@ export class DataProductsService implements OnModuleInit {
               })),
             };
           }),
+          metricChanges: compareSemantics(
+            parseSemantics(all[index + 1]?.semanticsSnapshot),
+            parseSemantics(version.semanticsSnapshot),
+            (id) =>
+              snapshot.find((port) => port.id === id)?.displayName ??
+              portNamesOf(row)(id),
+          ).changes,
           canServe:
             snapshot.length > 0 && snapshot.every((port) => port.sql !== null),
           mainSince: version.mainSince,
@@ -8573,6 +8613,10 @@ export function isLive<T extends { backingAssetId: string | null }>(
 }
 
 /** An output port, live or of a snapshot, as the metrics see it. */
+/** The names people see, also of ports that are gone from a version. */
+const portNamesOf = (row: Pick<ProductRow, 'outputPorts'>) => (id: string) =>
+  row.outputPorts.find((port) => port.id === id)?.displayName ?? '';
+
 export function semanticPortOf(port: {
   id: string;
   portName: string;

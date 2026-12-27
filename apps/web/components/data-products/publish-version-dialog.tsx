@@ -63,8 +63,11 @@ function PortChanges({ port }: { port: NextVersionPortDto }) {
     );
   }
   if (port.isNew) return <span>{t("dataProducts.versions.newPort")}</span>;
-  const { removedColumns, typeChangedColumns, addedColumns } =
-    port.changes ?? { removedColumns: [], typeChangedColumns: [], addedColumns: [] };
+  const { removedColumns, typeChangedColumns, addedColumns } = port.changes ?? {
+    removedColumns: [],
+    typeChangedColumns: [],
+    addedColumns: [],
+  };
   const lines = [
     removedColumns.length > 0 &&
       t("dataProducts.versions.removedColumns", {
@@ -118,6 +121,7 @@ export function PublishVersionDialog({
   const [summary, setSummary] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dropBroken, setDropBroken] = useState(false);
 
   const wanted = portIds?.join();
   useEffect(() => {
@@ -128,6 +132,7 @@ export function PublishVersionDialog({
     setChoice("retire");
     setTouched(false);
     setSummary("");
+    setDropBroken(false);
     fetchNextVersion(product.id)
       .then((result) => {
         if (!alive) return;
@@ -166,6 +171,12 @@ export function PublishVersionDialog({
       ? next.version
       : null;
 
+  // Metrics that a changed port breaks cannot come along. Leaving them out is
+  // the owner's decision, so it is asked for by name.
+  const brokenMetrics = next?.brokenMetrics ?? [];
+  const brokenLinks = next?.brokenLinks ?? [];
+  const breaks = breaking && brokenMetrics.length + brokenLinks.length > 0;
+
   const publish = async () => {
     setSaving(true);
     setError(null);
@@ -173,6 +184,7 @@ export function PublishVersionDialog({
       const result = await publishDataProductVersion(product.id, {
         portIds: picked,
         changeSummary: summary.trim() || undefined,
+        ...(breaks && dropBroken ? { metrics: "drop_broken" as const } : {}),
         ...(current
           ? {
               makeMain: choice !== "beside",
@@ -222,7 +234,9 @@ export function PublishVersionDialog({
         </DialogHeader>
 
         <div className="space-y-5">
-          {!next && !error && <Skeleton className="h-40 w-full rounded-[4px]" />}
+          {!next && !error && (
+            <Skeleton className="h-40 w-full rounded-[4px]" />
+          )}
           {next && next.ports.length === 0 && (
             <p className="text-sm text-muted-foreground">
               {t("dataProducts.versions.nothingChanged")}
@@ -275,6 +289,38 @@ export function PublishVersionDialog({
                   ))}
                 </TableBody>
               </Table>
+
+              {breaks && (
+                <section
+                  className="space-y-2 rounded-[4px] border-2 border-border p-3 text-sm"
+                  data-testid="dp-broken-metrics"
+                >
+                  {brokenMetrics.length > 0 && (
+                    <p>
+                      {t("dataProducts.metrics.broken.title", {
+                        names: brokenMetrics
+                          .map((metric) => metric.label)
+                          .join(", "),
+                      })}
+                    </p>
+                  )}
+                  {brokenLinks.length > 0 && (
+                    <p>
+                      {t("dataProducts.metrics.broken.links", {
+                        count: brokenLinks.length,
+                      })}
+                    </p>
+                  )}
+                  <label className="flex items-center gap-2 font-medium">
+                    <Checkbox
+                      checked={dropBroken}
+                      onCheckedChange={(on) => setDropBroken(on === true)}
+                      data-testid="dp-drop-broken"
+                    />
+                    {t("dataProducts.metrics.broken.accept")}
+                  </label>
+                </section>
+              )}
 
               {current && (
                 <section className="space-y-2">
@@ -341,7 +387,7 @@ export function PublishVersionDialog({
             {t("common.cancel")}
           </Button>
           <Button
-            disabled={saving || ports.length === 0}
+            disabled={saving || ports.length === 0 || (breaks && !dropBroken)}
             onClick={() => void publish()}
             data-testid="dp-publish-version-confirm"
           >

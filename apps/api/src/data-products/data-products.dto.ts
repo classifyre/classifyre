@@ -17,6 +17,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { SemanticChangeDto } from './product-semantics.dto';
 import { Type } from 'class-transformer';
 import {
   VISUAL_QUERY_RESULT_TYPES,
@@ -978,6 +979,12 @@ export class DataProductVersionDto {
   ports: DataProductVersionPortDto[];
 
   @ApiProperty({
+    type: [SemanticChangeDto],
+    description: 'What it changed about metrics, keys and links.',
+  })
+  metricChanges: SemanticChangeDto[];
+
+  @ApiProperty({
     description: 'Its SQL is known, so it can be made main or available again.',
   })
   canServe: boolean;
@@ -1031,6 +1038,16 @@ export class CertificationGateDto {
 }
 
 export class DataProductDto extends DataProductSummaryDto {
+  @ApiProperty({ description: 'Metrics in the main version.' })
+  metricCount: number;
+
+  @ApiProperty({
+    type: [SemanticChangeDto],
+    description:
+      'Changes to metrics, keys and links that readers do not have yet; empty for everybody who may not edit.',
+  })
+  unpublishedMetrics: SemanticChangeDto[];
+
   @ApiProperty()
   intendedAudience: string;
 

@@ -63,6 +63,16 @@ Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schem
 - One canvas has one result. Several results are several tabs above it.
 - **Ask AI** stands in the bar of the canvas. It finds tables, links them and sets the columns, always as a proposal with Apply. A page has one chat in view: beside a canvas it is the one of the canvas.
 - What people wrote themselves is never overwritten, neither by the canvas nor by the chat.
+- Tables that are finished are drawn without a catalog and without a result: "Tables and keys" of a Data Product (`data-products/metrics/tables-canvas.tsx`) uses the same table boxes and lines, and the details stand beside them. On a phone only the details are shown.
+
+## A number somebody may not get
+
+Whoever may not read a value gets no number made from it, and never a wrong one.
+
+- The list says it before anybody clicks, in the words of "for you" (`metrics/metric-words.tsx`). Nothing is left out of the list without a word.
+- The reason names the column and the table, but only those the person may know about, and says what to do next.
+- What cannot be chosen stays in the list and says why: "no link leads there", "not with your access".
+- A number about some rows only says so beside the number.
 
 ## Keep files in
 

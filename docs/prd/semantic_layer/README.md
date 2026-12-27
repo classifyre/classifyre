@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 and 2 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 3 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -258,3 +258,22 @@ The lab for trying each phase on the dev stack is `development/metrics-lab/`.
 | Every column that comes only from masked ones counts as arriving masked, unless it is an aggregate | A transformed `NULL` is still no amount |
 | A long `X-Query-Run-Meta` is compressed (`z:`) | The SQL of 20 metrics is 27 KB in base64; servers take about 16 KB of headers |
 | Who can use a metric is decided twice, in TypeScript and Python. `apps/cli/tests/fixtures/metric_masks.json` holds both to the same 280 answers | The page must not start a job per metric |
+
+### Phase 3: the Metrics tab (2026-12-27)
+
+`apps/web/components/data-products/metrics/`, `apps/web/lib/product-metrics.ts` (pure), `apps/web/lib/metric-links.ts`. In the API: `check.groups` (who will get no number), `metricCount`, `unpublishedMetrics` and `metricChanges` of a version, and the list of Data Products is also searched by metric names.
+
+| Decision | Why |
+| --- | --- |
+| Metrics have a bar and a dialog of their own for publishing, beside the one for output ports | They are a release of their own since phase 2. One bar for both would have to explain which of the two is held back, and why |
+| A changed calculation is served beside the main version unless the publisher chooses otherwise | As for output ports: nobody's number changes overnight |
+| "Tables and keys" is a small canvas with the shared table box and suggested lines, not the whole canvas of the query page | That one has a catalog, a result and a chat, none of which exist here. Phones get the forms alone |
+| A link always leads to the key of the other table; its column pairs follow when the key changes | Any other link would be refused by the check |
+| "Percent" formats a share (0.124 is 12.4 %), "duration" a number of seconds | Both are what a division or a difference of times gives |
+| Metrics with different units are never drawn on one chart; the table is shown | Two scales on one chart mislead |
+| The editor offers only number columns for a sum or an average | The check would refuse the others |
+| There is no notice "Data query is switched off" | There is no such switch for a workspace |
+| "Ask AI" on the tab comes with phase 4, "Import" with phase 8, "This table holds" with phase 6 | Nothing is shown that does not work yet |
+| All seven languages at once | They went live after this PRD was written |
+
+`development/metrics-lab/ui_check.py` walks through the tab as the people of the lab.

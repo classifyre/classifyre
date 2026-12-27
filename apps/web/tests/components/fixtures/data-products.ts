@@ -127,6 +127,8 @@ export function product(draft: object, overrides: object = {}) {
     tags: [],
     outputPortCount: 1,
     inputPortCount: 0,
+    metricCount: 0,
+    unpublishedMetrics: [],
     canQuery: true,
     canClaim: false,
     context: {},

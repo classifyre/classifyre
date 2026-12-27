@@ -2829,6 +2829,44 @@
           "(up|down)stream|źródłow|zależn"
         ]
       }
+    },
+    {
+      "term": "metric",
+      "match": "\\bmetrics?\\b",
+      "note": "One number of a Data Product with one agreed calculation, such as net revenue. Published once, calculated the same way for everybody.",
+      "say": {
+        "de": "Kennzahl",
+        "es": "métrica",
+        "it": "metrica",
+        "fr": "indicateur",
+        "sv": "nyckeltal",
+        "pl": "wskaźnik"
+      },
+      "accept": {
+        "de": [
+          "kennzahl"
+        ],
+        "es": [
+          "métrica"
+        ],
+        "it": [
+          "metric"
+        ],
+        "fr": [
+          "indicateur"
+        ],
+        "sv": [
+          "nyckeltal"
+        ],
+        "pl": [
+          "wskaźnik"
+        ]
+      },
+      "ban": {
+        "de": [
+          "\\bMetrik(en)?\\b"
+        ]
+      }
     }
   ],
   "keep": [
@@ -3200,7 +3238,9 @@
       "Workflow",
       "Workflows",
       "Variable",
-      "Header"
+      "Header",
+      "EUR",
+      "REST"
     ],
     "es": [
       "1 detector",
@@ -3271,7 +3311,9 @@
       "Variables",
       "Visual",
       "xoxb",
-      "Variable"
+      "Variable",
+      "EUR",
+      "REST"
     ],
     "it": [
       "1 workspace",
@@ -3407,7 +3449,10 @@
       "xoxb",
       "Workflow",
       "Input",
-      "Output"
+      "Output",
+      "EUR",
+      "REST",
+      "Formula"
     ],
     "fr": [
       "1 minute",
@@ -3567,7 +3612,10 @@
       "{{source}} · {{count}} tables",
       "Workflow",
       "Workflows",
-      "Variable"
+      "Variable",
+      "EUR",
+      "REST",
+      "Simple"
     ],
     "sv": [
       "123456789:AA…",
@@ -3662,7 +3710,9 @@
       "Workers",
       "xoxb",
       "Cell",
-      "Cell {{index}}: {{title}}"
+      "Cell {{index}}: {{title}}",
+      "EUR",
+      "REST"
     ],
     "pl": [
       "123456789:AA…",
@@ -3750,7 +3800,9 @@
       "Problem",
       "Plan",
       "Logo",
-      "format,"
+      "format,",
+      "EUR",
+      "REST"
     ]
   },
   "never": {

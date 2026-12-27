@@ -20,6 +20,13 @@ import {
     CheckedLinkDtoToJSON,
     CheckedLinkDtoToJSONTyped,
 } from './CheckedLinkDto';
+import type { CheckedGroupDto } from './CheckedGroupDto';
+import {
+    CheckedGroupDtoFromJSON,
+    CheckedGroupDtoFromJSONTyped,
+    CheckedGroupDtoToJSON,
+    CheckedGroupDtoToJSONTyped,
+} from './CheckedGroupDto';
 import type { CheckedTableDto } from './CheckedTableDto';
 import {
     CheckedTableDtoFromJSON,
@@ -96,6 +103,12 @@ export interface SemanticsCheckDto {
      * @memberof SemanticsCheckDto
      */
     metrics: Array<CheckedMetricDto>;
+    /**
+     * The groups that read the product, and what a mask or hidden column keeps from them.
+     * @type {Array<CheckedGroupDto>}
+     * @memberof SemanticsCheckDto
+     */
+    groups: Array<CheckedGroupDto>;
 }
 
 
@@ -122,6 +135,7 @@ export function instanceOfSemanticsCheckDto(value: object): value is SemanticsCh
     if (!('tables' in value) || value['tables'] === undefined) return false;
     if (!('links' in value) || value['links'] === undefined) return false;
     if (!('metrics' in value) || value['metrics'] === undefined) return false;
+    if (!('groups' in value) || value['groups'] === undefined) return false;
     return true;
 }
 
@@ -143,6 +157,7 @@ export function SemanticsCheckDtoFromJSONTyped(json: any, ignoreDiscriminator: b
         'tables': ((json['tables'] as Array<any>).map(CheckedTableDtoFromJSON)),
         'links': ((json['links'] as Array<any>).map(CheckedLinkDtoFromJSON)),
         'metrics': ((json['metrics'] as Array<any>).map(CheckedMetricDtoFromJSON)),
+        'groups': ((json['groups'] as Array<any>).map(CheckedGroupDtoFromJSON)),
     };
 }
 
@@ -165,6 +180,7 @@ export function SemanticsCheckDtoToJSONTyped(value?: SemanticsCheckDto | null, i
         'tables': ((value['tables'] as Array<any>).map(CheckedTableDtoToJSON)),
         'links': ((value['links'] as Array<any>).map(CheckedLinkDtoToJSON)),
         'metrics': ((value['metrics'] as Array<any>).map(CheckedMetricDtoToJSON)),
+        'groups': ((value['groups'] as Array<any>).map(CheckedGroupDtoToJSON)),
     };
 }
 

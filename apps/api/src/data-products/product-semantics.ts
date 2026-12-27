@@ -880,6 +880,26 @@ export function compareSemantics(
   };
 }
 
+/**
+ * What publishing a draft would change for readers. Null when nothing: also
+ * when a version that is still served has exactly this already.
+ */
+export function unpublishedSemantics(
+  published: ProductSemantics,
+  draft: ProductSemantics,
+  versions: readonly { status: string; semanticsSnapshot: unknown }[],
+  nameOf: (portId: string) => string,
+): { bump: VersionBump; changes: SemanticChange[] } | null {
+  const { bump, changes } = compareSemantics(published, draft, nameOf);
+  if (!bump) return null;
+  const known = versions.some(
+    (version) =>
+      version.status === 'served' &&
+      !compareSemantics(parseSemantics(version.semanticsSnapshot), draft).bump,
+  );
+  return known ? null : { bump, changes };
+}
+
 /** Equal as JSON, whatever the order of the keys. */
 function same(a: unknown, b: unknown): boolean {
   const sorted = (value: unknown): unknown =>

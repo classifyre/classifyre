@@ -45,6 +45,8 @@ const PUBLISHED = parseSemantics({
 
 type Row = Record<string, any>;
 
+const AMOUNT_MASKED = [{ column: 'amount', action: 'mask', mask: 'redact' }];
+
 function setup(
   options: {
     draft?: ProductSemantics;
@@ -101,6 +103,12 @@ function setup(
           return Promise.resolve({ count: 1 });
         },
       },
+      dataProductGrant: {
+        findMany: () =>
+          Promise.resolve(
+            ['clear', 'masked', 'gone'].map((groupId) => ({ groupId })),
+          ),
+      },
       dataProductVersion: {
         findMany: () =>
           Promise.resolve([
@@ -139,6 +147,8 @@ function setup(
       optionalPerson: () => undefined,
       mayEditProduct: () => Promise.resolve(false),
       recordAudit: () => undefined,
+      names: (refs: string[]) =>
+        Promise.resolve(new Map(refs.map((ref) => [ref, `The ${ref}`]))),
       releaseSemantics: (_: unknown, __: unknown, input: Row) => {
         released.push(input);
         row.currentVersion = '3.0.0';
@@ -147,16 +157,18 @@ function setup(
       },
     } as never,
     {
-      catalog: () =>
+      catalog: (principal?: { group: string }) =>
         Promise.resolve({
           sources: [
             {
               tables: (row.outputPorts as Row[]).map((entry) => ({
                 assetId: entry.backingAssetId,
                 canQuery: true,
-                ...(entry.id === 'orders' && options.masks
-                  ? { masks: options.masks }
-                  : {}),
+                ...(principal?.group === 'masked'
+                  ? { masks: AMOUNT_MASKED }
+                  : entry.id === 'orders' && options.masks
+                    ? { masks: options.masks }
+                    : {}),
                 ...(options.rowFilter ? { rowFilter: {} } : {}),
               })),
             },
@@ -206,6 +218,8 @@ function setup(
       },
     } as never,
     {
+      principalForGroup: (group: string) =>
+        Promise.resolve(group === 'gone' ? null : { group }),
       resolve: () =>
         Promise.resolve({ ports: [{ inputs: [], described: [] }] }),
     } as never,
@@ -347,6 +361,14 @@ describe('the draft', () => {
       uses: PUBLISHED.metrics[0].uses,
     });
     expect((await h.service.draft('dp-1')).hasDraft).toBe(false);
+  });
+
+  it('says which groups would get no number', async () => {
+    const h = setup({ draft: cheaper() });
+    expect((await h.checked()).check?.groups).toEqual([
+      { id: 'clear', name: 'The group:clear', without: [] },
+      { id: 'masked', name: 'The group:masked', without: ['m'] },
+    ]);
   });
 
   it('needs a new check once a table or the draft changed', async () => {
