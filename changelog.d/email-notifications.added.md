@@ -1,1 +1,0 @@
-Notifications now also arrive by email, addressed to you by name and with a button to the page where you can act. Whoever runs the installation connects a mail server in the Helm chart (`email.*`) or with `EMAIL_*` variables in the all-in-one image; without one, everything stays in the app.

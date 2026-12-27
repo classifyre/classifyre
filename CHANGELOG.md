@@ -5,6 +5,41 @@ compiled at release time from per-PR fragments in `changelog.d/` (see
 `changelog.d/README.md`). Commit messages and PR titles are never used as
 release notes.
 
+## [1.3.0] - 2026-12-27
+
+### Added
+
+- An assistant connected over MCP can list your notifications and what waits for your decision, and mark them read.
+- AI agents now know your business objects: what a Customer or an Order line is, how they belong together, and which tables hold them. They can propose new ones too, which wait in the review queue until a person accepts them. A new part of the documentation, Semantic Layer, explains what an ontology and Apache Ossie are and why they matter, with a tutorial for a first metric and how to take metrics over from dbt.
+- The glossary can now describe business objects, such as Customer or Order line: which properties they have, what each property means, and which of them tells one from another. A Data Product can say which of its tables holds which object, and suggests it from the terms you gave your columns. The map of the glossary has a new view, Model, that draws the objects and how they belong together, or lists them in plain sentences. Each object has a Properties tab that also shows which tables hold it.
+- AI agents now use the metrics of a Data Product: asked for net revenue by region, an agent can take the agreed calculation instead of writing its own query. Ask AI on the Metrics tab suggests metrics, calculates them before you see them, and changes the draft only when you apply them.
+- Data Products now have metrics: define a number such as net revenue once, and everybody calculates it the same way, by month, region or any other column. Try it asks for one or several metrics side by side without SQL, and the address of the page holds the question, so you can share it. Whoever may not read the values behind a metric gets the reason instead of a wrong number.
+- Notifications now also arrive by email, addressed to you by name and with a button to the page where you can act. Whoever runs the installation connects a mail server in the Helm chart (`email.*`) or with `EMAIL_*` variables in the all-in-one image; without one, everything stays in the app.
+- You decide what you are told: switch each kind of notification on or off for the app and for email, and follow or mute a single Data Product, asset, source or workflow with the bell on its page.
+- Classifyre now speaks Spanish, Italian, French, Swedish and Polish as well as English and German: in the app, on the sign-in pages, and in the messages it sends to Slack, Teams, Discord and Telegram.
+- Programs that speak the open Apache Ossie interface can now read the published metrics of your Data Products directly, without a file (beta). They see what the person behind the token may see, every model they read is in the activity log, and they can only read: publishing metrics stays a step a person takes.
+- The metrics of a Data Product and the business objects of your glossary can be taken along as open Apache Ossie files. Under Standard files, a Data Product now offers its metrics, business objects and their mapping beside the ODPS file, to copy, to download or all in one ZIP; metrics also come in the older format that dbt and Snowflake read. The glossary exports its approved business objects from Import / export. Nobody finds a column in a file that they may not see: what is left out is counted, not named. The same now holds for the contracts and queries in the ZIP.
+- Metrics and business objects can now come from Apache Ossie files. On the Metrics tab of a Data Product, Import reads a file with metrics, keys and links, and the glossary reads business objects with their properties. Check first shows what is new, what would change and what cannot be taken over, and why. Nothing is live by itself: everything arrives as a draft, an import never adds a table or a source, and rules in a file are kept but never run.
+
+### Changed
+
+- If you build your own image from Classifyre's CLI image, for example to add a database driver for the ODBC source, use the vendor's packages for Ubuntu 26.04 instead of Debian 13. Images built from the app or API image now install packages with `apk`.
+- The app now opens in the first language of your browser settings that it supports. If you list English before German, you now get English; a language you picked yourself still wins.
+- New workspaces can no longer be named `es`, `it`, `fr`, `sv` or `pl`, because those addresses now open the app in that language. An existing workspace with such a name keeps working at `/en/<name>/`; please update old bookmarks to it.
+- Notifications are personal now. Owners, stewards, whole groups and the readers of a Data Product each hear about new versions, failed contracts and quality rules, and changes to sources and workflows, with the reason they were told. A source that keeps failing is reported once instead of after every scan. The setting under Settings → Access that sent notifications to groups is gone, and notifications from before this upgrade are no longer shown.
+- The website opens in the first language of your browser it supports, instead of German whenever German is anywhere in the list.
+
+### Fixed
+
+- The German website uses the same word for each thing on every page, and three showcase posts have the examples and links their German versions were missing.
+- The German app uses one word for each thing throughout, and texts that said something other than the English original are corrected.
+- The schedule in the list of sources now follows your 12-hour or 24-hour setting.
+- Publishing a new version of a Data Product no longer says that nobody read it when only people in the app did.
+
+### Security
+
+- The images of the Helm chart and the all-in-one image no longer contain any vulnerability rated critical, including two that Artifact Hub still reported although they were already patched. They now run on systems that publish fixes sooner: Ubuntu 26.04 LTS for scans and the database, and the small Wolfi for the app and the API. Existing databases are taken over as they are, with nothing to do on your side.
+
 ## [1.2.2] - 2026-12-26
 
 ### Added

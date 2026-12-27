@@ -1,1 +1,0 @@
-Programs that speak the open Apache Ossie interface can now read the published metrics of your Data Products directly, without a file (beta). They see what the person behind the token may see, every model they read is in the activity log, and they can only read: publishing metrics stays a step a person takes.

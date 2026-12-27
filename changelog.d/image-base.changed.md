@@ -1,1 +1,0 @@
-If you build your own image from Classifyre's CLI image, for example to add a database driver for the ODBC source, use the vendor's packages for Ubuntu 26.04 instead of Debian 13. Images built from the app or API image now install packages with `apk`.
