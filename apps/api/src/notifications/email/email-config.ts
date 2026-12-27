@@ -1,4 +1,6 @@
+import { Module } from '@nestjs/common';
 import { MailError, MailTransport, SmtpTransport } from '@nestjs/mail';
+import { runsBackgroundWorkers } from '../../service-role';
 
 /**
  * The mail server, from the environment (Helm values `email.*`, docs:
@@ -22,14 +24,17 @@ export interface EmailConfig {
 export type EmailSecurity = 'starttls' | 'tls' | 'none';
 const DEFAULT_PORT = { starttls: 587, tls: 465, none: 25 } as const;
 
+/** Whether this installation has a mail server; every process knows. */
+export function emailEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return ['true', '1'].includes(env.EMAIL_ENABLED?.trim().toLowerCase() ?? '');
+}
+
 /** Null when no mail server is set up: notifications then stay in the app. */
 export function readEmailConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): EmailConfig | null {
   const value = (key: string) => env[key]?.trim() || undefined;
-  if (!['true', '1'].includes(value('EMAIL_ENABLED')?.toLowerCase() ?? '')) {
-    return null;
-  }
+  if (!emailEnabled(env)) return null;
   const host = value('EMAIL_HOST');
   const from = value('EMAIL_FROM');
   if (!host || !from) {
@@ -92,3 +97,21 @@ export class NoMailTransport extends MailTransport {
     throw new MailError('No mail server is set up.', { permanent: true });
   }
 }
+
+/** The mail server's settings; null without one. */
+export const EMAIL_CONFIG = Symbol('EMAIL_CONFIG');
+
+/**
+ * Only the worker sends, so only it is given the server and the password
+ * (Helm: `classifyre.api.env`). The API knows no more than that there is one.
+ */
+@Module({
+  providers: [
+    {
+      provide: EMAIL_CONFIG,
+      useFactory: () => (runsBackgroundWorkers() ? readEmailConfig() : null),
+    },
+  ],
+  exports: [EMAIL_CONFIG],
+})
+export class EmailConfigModule {}

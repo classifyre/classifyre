@@ -169,7 +169,7 @@ export class NotificationsController {
     },
   })
   async markAllRead(@Body() body: MarkAllReadDto) {
-    return this.notificationsService.markAllRead(body);
+    return this.notificationsService.markAllRead(body ?? {});
   }
 
   @Patch(':id/read')
@@ -205,6 +205,9 @@ export class NotificationsController {
     @Param('id') id: string,
     @Body() body: UpdateNotificationImportanceDto,
   ) {
+    if (typeof body?.important !== 'boolean') {
+      throw new BadRequestException('important is true or false.');
+    }
     return this.notificationsService.setImportant(id, body.important);
   }
 

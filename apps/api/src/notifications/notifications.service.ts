@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Inject,
   Injectable,
   Logger,
@@ -18,7 +17,7 @@ import {
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { DomainEventsService } from '../events/domain-events.service';
 import { personOf } from '../identity/actor-ref';
-import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
+import type { ClsPerson } from '../identity/iam-access-policy';
 import { CLS_SLUG } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
 import { publicAppUrl } from '../public-url';
@@ -44,6 +43,7 @@ import {
 } from './notification-catalog';
 import { qualifiedPath } from './notification-links';
 import { NotificationQueue } from './notification-queue';
+import { signedInPerson } from './signed-in-person';
 
 type NotificationRow = Prisma.NotificationGetPayload<{
   include: {
@@ -87,6 +87,18 @@ export interface NotifyInput {
 
 /** Query parameters arrive as text, where "false" would count as true. */
 const isOn = (value: unknown): boolean => value === true || value === 'true';
+const MAX_TAKE = 200;
+const MAX_SKIP = 1_000_000;
+/** There is no global ValidationPipe, so nothing else bounds them. */
+function bounded(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const number = Math.trunc(Number(value ?? fallback));
+  return Number.isNaN(number) ? fallback : Math.min(Math.max(number, min), max);
+}
 
 /** Asks for something, and nobody has done it yet. */
 const WAITING: Prisma.NotificationWhereInput = {
@@ -152,22 +164,6 @@ export class NotificationsService {
       createdAt: notification.createdAt,
       updatedAt: notification.updatedAt,
     };
-  }
-
-  /** The person asking; null outside a signed-in request (jobs, callbacks). */
-  private person(): ClsPerson | null {
-    if (!this.cls.isActive()) return null;
-    return this.cls.get<ClsPerson>(CLS_PERSON) ?? null;
-  }
-
-  private requirePerson(): ClsPerson {
-    const person = this.person();
-    if (!person) {
-      throw new BadRequestException(
-        'Notifications belong to a signed-in person.',
-      );
-    }
-    return person;
   }
 
   /** What was handed to the person and not dismissed. */
@@ -384,47 +380,52 @@ export class NotificationsService {
     });
   }
 
+  private count(
+    person: ClsPerson,
+    filters: Prisma.NotificationWhereInput[],
+  ): Promise<number> {
+    return this.prisma.notification.count({
+      where: { AND: [this.visibleTo(person), ...filters] },
+    });
+  }
+
+  /** One page of what a person was told, and how much waits for them. */
+  private async inbox(
+    person: ClsPerson,
+    filters: Prisma.NotificationWhereInput[],
+    skip: number,
+    take: number,
+  ) {
+    const [rows, total, waiting] = await Promise.all([
+      this.prisma.notification.findMany({
+        where: { AND: [this.visibleTo(person), ...filters] },
+        include: this.includeFor(person),
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take,
+      }),
+      this.count(person, filters),
+      this.count(person, [WAITING]),
+    ]);
+    return { rows, total, waiting };
+  }
+
   async findAll(query: QueryNotificationsDto) {
-    const person = this.requirePerson();
-    const visible = this.visibleTo(person);
-    const and = [visible, ...this.filtersOf(query, person)];
-    if (isOn(query.unreadOnly)) and.push(this.unread(person));
-    const where: Prisma.NotificationWhereInput = { AND: and };
-
-    const skip =
-      typeof query.skip === 'string'
-        ? parseInt(query.skip, 10)
-        : (query.skip ?? 0);
-    const take =
-      typeof query.take === 'string'
-        ? parseInt(query.take, 10)
-        : (query.take ?? 50);
-
-    const [notifications, total, unreadCount, needsActionCount] =
-      await Promise.all([
-        this.prisma.notification.findMany({
-          where,
-          include: this.includeFor(person),
-          orderBy: { createdAt: 'desc' },
-          skip,
-          take,
-        }),
-        this.prisma.notification.count({ where }),
-        this.prisma.notification.count({
-          where: { AND: [...and, this.unread(person)] },
-        }),
-        this.prisma.notification.count({
-          where: { AND: [visible, WAITING] },
-        }),
-      ]);
+    const person = signedInPerson(this.cls);
+    const and = this.filtersOf(query, person);
+    const onlyUnread = isOn(query.unreadOnly) ? [this.unread(person)] : [];
+    const skip = bounded(query.skip, 0, 0, MAX_SKIP);
+    const take = bounded(query.take, 50, 1, MAX_TAKE);
+    const [page, unreadCount] = await Promise.all([
+      this.inbox(person, [...and, ...onlyUnread], skip, take),
+      this.count(person, [...and, this.unread(person)]),
+    ]);
 
     return {
-      notifications: notifications.map((notification) =>
-        this.toResponse(notification),
-      ),
-      total,
+      notifications: page.rows.map((row) => this.toResponse(row)),
+      total: page.total,
       unreadCount,
-      needsActionCount,
+      needsActionCount: page.waiting,
       skip,
       take,
     };
@@ -439,31 +440,20 @@ export class NotificationsService {
     show: 'needs_me' | 'unread' | 'important' | 'all',
     limit: number,
   ) {
-    const person = this.requirePerson();
-    const visible = this.visibleTo(person);
+    const person = signedInPerson(this.cls);
     const shown = {
       needs_me: [WAITING],
       unread: [this.unread(person)],
       important: this.filtersOf({ importantOnly: true }, person),
       all: [],
     }[show];
-    const where = { AND: [visible, ...shown] };
-    const [rows, total, needsMe, unread] = await Promise.all([
-      this.prisma.notification.findMany({
-        where,
-        include: this.includeFor(person),
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-      }),
-      this.prisma.notification.count({ where }),
-      this.prisma.notification.count({ where: { AND: [visible, WAITING] } }),
-      this.prisma.notification.count({
-        where: { AND: [visible, this.unread(person)] },
-      }),
+    const [{ rows, total, waiting }, unread] = await Promise.all([
+      this.inbox(person, shown, 0, limit),
+      this.count(person, [this.unread(person)]),
     ]);
     const base = publicAppUrl() ?? '';
     return {
-      needsMe,
+      needsMe: waiting,
       unread,
       total,
       notifications: rows.map((row) => {
@@ -485,9 +475,7 @@ export class NotificationsService {
                 name: item.subjectName,
               }
             : null,
-          link: item.actionUrl?.startsWith('/')
-            ? `${base}${item.actionUrl}`
-            : item.actionUrl,
+          link: item.actionUrl ? `${base}${item.actionUrl}` : null,
         };
       }),
     };
@@ -531,7 +519,7 @@ export class NotificationsService {
   }
 
   async markAllRead(filters: MarkAllReadDto) {
-    const person = this.requirePerson();
+    const person = signedInPerson(this.cls);
     const rows = await this.prisma.notification.findMany({
       where: {
         AND: [
@@ -569,7 +557,7 @@ export class NotificationsService {
   }
 
   async markRead(id: string): Promise<NotificationResponseDto> {
-    const person = this.requirePerson();
+    const person = signedInPerson(this.cls);
     const response = await this.transitionOne(person, id, {
       readAt: new Date(),
     });
@@ -584,7 +572,7 @@ export class NotificationsService {
     id: string,
     important: boolean,
   ): Promise<NotificationResponseDto> {
-    const person = this.requirePerson();
+    const person = signedInPerson(this.cls);
     const response = await this.transitionOne(person, id, { important });
     this.notificationEventsGateway?.emitNotificationUpdated(
       person.actorRef,
@@ -595,7 +583,7 @@ export class NotificationsService {
 
   /** Hides it for this person only; everyone else told keeps it. */
   async dismiss(id: string) {
-    const person = this.requirePerson();
+    const person = signedInPerson(this.cls);
     await this.visibleOne(person, id);
     await this.setState(person, [id], { dismissedAt: new Date() });
     this.notificationEventsGateway?.emitNotificationDeleted(

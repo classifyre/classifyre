@@ -53,17 +53,23 @@ export function NotificationPreferences() {
   }, []);
   React.useEffect(() => void load(), [load]);
 
-  /** Shows the choice at once, and takes it back when it was not saved. */
+  const saving = React.useRef<Promise<unknown>>(Promise.resolve());
+  /**
+   * Shows the choice at once, and takes back only this one when it was not
+   * saved. One after the other, so that the last click on a switch wins.
+   */
   const change = async (
-    next: NotificationPreferencesDto,
+    apply: (now: NotificationPreferencesDto) => NotificationPreferencesDto,
+    undo: (now: NotificationPreferencesDto) => NotificationPreferencesDto,
     save: () => Promise<unknown>,
   ) => {
-    const before = preferences;
-    setPreferences(next);
+    setPreferences((now) => now && apply(now));
+    const saved = saving.current.then(save);
+    saving.current = saved.catch(() => undefined);
     try {
-      await save();
+      await saved;
     } catch (error) {
-      setPreferences(before);
+      setPreferences((now) => now && undo(now));
       toast.error(
         await extractApiErrorMessage(
           error,
@@ -91,18 +97,37 @@ export function NotificationPreferences() {
     { kind }: NotificationKindPreferenceDto,
     channel: "app" | "email",
     on: boolean,
+  ) => {
+    const showAs =
+      (value: boolean) =>
+      (now: NotificationPreferencesDto): NotificationPreferencesDto => ({
+        ...now,
+        kinds: now.kinds.map((row) =>
+          row.kind === kind ? { ...row, [channel]: value } : row,
+        ),
+      });
+    return change(showAs(on), showAs(!on), () =>
+      api.notifications.notificationsControllerSetPreference({
+        kind,
+        updateNotificationKindDto: { [channel]: on },
+      }),
+    );
+  };
+
+  const removeFollow = (
+    follow: NotificationPreferencesDto["follows"][number],
   ) =>
     change(
-      {
-        ...preferences,
-        kinds: kinds.map((row) =>
-          row.kind === kind ? { ...row, [channel]: on } : row,
-        ),
-      },
+      (now) => ({
+        ...now,
+        follows: now.follows.filter((row) => row !== follow),
+      }),
+      (now) => ({ ...now, follows: [...now.follows, follow] }),
       () =>
-        api.notifications.notificationsControllerSetPreference({
-          kind,
-          updateNotificationKindDto: { [channel]: on },
+        api.notifications.notificationsControllerSetFollow({
+          type: follow.subjectType,
+          id: follow.subjectId,
+          updateNotificationFollowDto: { level: null },
         }),
     );
 
@@ -228,20 +253,7 @@ export function NotificationPreferences() {
                 <FollowRow
                   key={`${follow.subjectType}/${follow.subjectId}`}
                   follow={follow}
-                  onRemove={() =>
-                    void change(
-                      {
-                        ...preferences,
-                        follows: follows.filter((row) => row !== follow),
-                      },
-                      () =>
-                        api.notifications.notificationsControllerSetFollow({
-                          type: follow.subjectType,
-                          id: follow.subjectId,
-                          updateNotificationFollowDto: { level: null },
-                        }),
-                    )
-                  }
+                  onRemove={() => void removeFollow(follow)}
                 />
               ))}
             </CardContent>

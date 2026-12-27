@@ -87,7 +87,19 @@ async function suggestionsFor(
   }
 
   const suggestions = page.locator(".suggest-widget");
-  await expect(suggestions).toBeVisible({ timeout: READY });
+  // The list opens by itself while typing. On a loaded machine Monaco drops
+  // that request now and then, as it drops keys, and never asks again: CI saw
+  // the whole text and no list. Then ask as a person does. Not while it is
+  // open, where the same keys fold its details in and out.
+  await suggestions
+    .waitFor({ state: "visible", timeout: 5_000 })
+    .catch(() => undefined);
+  await expect(async () => {
+    if (!(await suggestions.isVisible())) {
+      await page.keyboard.press("Control+Space");
+    }
+    await expect(suggestions).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: READY });
   return suggestions;
 }
 

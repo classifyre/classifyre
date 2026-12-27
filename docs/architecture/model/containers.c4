@@ -29,7 +29,7 @@ model {
       #sensitive
       technology 'NestJS, pg-boss, ONNX Runtime'
       description '''
-        Runs the queues of every workspace, schedules, embeddings, matching, agents and webhook delivery.
+        Runs the queues of every workspace, schedules, embeddings, matching, agents, webhook delivery and email.
 
         The API image with `SERVICE_ROLE=worker`.
       '''
@@ -167,6 +167,9 @@ model {
   classifyre.worker.analysis -> aiProvider 'Embeddings, if not computed locally' { technology 'HTTPS' }
   classifyre.worker.analysis -> packageHubs 'Downloads the embedding model' { technology 'HTTPS' }
   classifyre.worker.delivery -> webhookReceiver 'Delivers domain events' { technology 'HTTPS, signed' }
+  classifyre.worker.notifications -> mailServer 'Sends notifications by email' { technology 'SMTP, TLS' }
+  classifyre.worker.notifications -> classifyre.iam 'Reads who is in a group, and addresses' { technology 'admin REST' }
+  classifyre.worker.notifications -> classifyre.postgres.tenantDb 'Reads who may see what, writes one row per person' { technology 'SQL' }
   classifyre.api -> telemetryBackend 'Traces, metrics, logs' { technology 'OTLP' }
   classifyre.worker -> telemetryBackend 'Traces, metrics, logs' { technology 'OTLP' }
   classifyre.cliJob -> telemetryBackend 'Traces' { technology 'OTLP' }

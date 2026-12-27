@@ -8,14 +8,16 @@ import { ClsService } from 'nestjs-cls';
 import { ACCESS_POLICY, type AccessPolicy } from '../identity/access-policy';
 import { ActorContextService } from '../identity/actor-context.service';
 import { subOf } from '../identity/actor-ref';
-import type { Capability } from '../identity/capabilities';
-import { resourceGrantsInWorkspace } from '../identity/grant-evaluation';
-import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import type { IdentityService } from '../identity/identity.service';
 import { IDENTITY } from '../identity/identity.tokens';
-import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
+import { LISTED_SOURCES } from '../source-filters';
 import { NotificationEmailService } from './email/notification-email.service';
+import {
+  maySeeAny,
+  maySeeSubject,
+  type PersonAccess,
+} from './notification-access';
 import {
   NotificationAudienceService,
   strongest,
@@ -36,6 +38,7 @@ import type {
   NotificationFollowStateDto,
   NotificationPreferencesDto,
 } from './notification-preferences.dto';
+import { signedInPerson } from './signed-in-person';
 
 export const CHANNELS = ['app', 'email'] as const;
 export type Channel = (typeof CHANNELS)[number];
@@ -58,15 +61,14 @@ export class NotificationPreferencesService {
   ) {}
 
   async preferences(): Promise<NotificationPreferencesDto> {
-    const { actorRef } = this.person();
-    const [optOuts, follows, email, single] = await Promise.all([
+    const { actorRef } = signedInPerson(this.cls);
+    const [optOuts, follows, email, access] = await Promise.all([
       this.prisma.notificationOptOut.findMany({ where: { actorRef } }),
       this.follows(actorRef),
       this.ownEmail(actorRef),
-      this.singleGrants(actorRef),
+      this.access(),
     ]);
     const off = new Set(optOuts.map((row) => `${row.kind}|${row.channel}`));
-    const capabilities = await this.policy.capabilities(this.actors.current());
     return {
       emailEnabled: this.emails.enabled,
       email,
@@ -77,7 +79,7 @@ export class NotificationPreferencesService {
           needsAction,
           email: byEmail,
         } = kindDefinition(kind);
-        if (view && !capabilities.has(view) && !single.has(view)) return [];
+        if (!maySeeAny(access, view)) return [];
         return [
           {
             kind,
@@ -96,7 +98,7 @@ export class NotificationPreferencesService {
     kind: string,
     change: { app?: boolean; email?: boolean },
   ): Promise<NotificationPreferencesDto> {
-    const { actorRef } = this.person();
+    const { actorRef } = signedInPerson(this.cls);
     if (!isNotificationKind(kind)) {
       throw new NotFoundException(`No kind of notification '${kind}'.`);
     }
@@ -132,7 +134,7 @@ export class NotificationPreferencesService {
     type: string,
     id: string,
   ): Promise<NotificationFollowStateDto> {
-    const person = this.person();
+    const person = signedInPerson(this.cls);
     const subject = await this.visibleSubject(type, id);
     const [row, participants] = await Promise.all([
       this.prisma.notificationFollow.findUnique({
@@ -173,7 +175,7 @@ export class NotificationPreferencesService {
     id: string,
     level: FollowLevel | null,
   ): Promise<NotificationFollowStateDto> {
-    const { actorRef } = this.person();
+    const { actorRef } = signedInPerson(this.cls);
     const subject = await this.visibleSubject(type, id);
     await this.store(actorRef, subject.type, id, level);
     return this.followState(type, id);
@@ -235,21 +237,34 @@ export class NotificationPreferencesService {
     ids: string[],
   ): Promise<Map<string, string>> {
     if (!ids.length) return new Map();
-    const query = {
-      where: { id: { in: ids } },
-      select: { id: true, name: true },
-    };
-    const found = await {
-      data_product: () => this.prisma.dataProduct.findMany(query),
-      asset: () => this.prisma.asset.findMany(query),
-      source: () => this.prisma.source.findMany(query),
-      workflow: () => this.prisma.workflow.findMany(query),
+    const where = { id: { in: ids } };
+    const select = { id: true, name: true };
+    const found: { id: string; name: string; sourceId?: string }[] = await {
+      data_product: () => this.prisma.dataProduct.findMany({ where, select }),
+      asset: () =>
+        this.prisma.asset.findMany({
+          where,
+          select: { ...select, sourceId: true },
+        }),
+      // Results of a workflow are a source too: the workflow has the bell.
+      source: () =>
+        this.prisma.source.findMany({
+          where: { AND: [where, LISTED_SOURCES] },
+          select,
+        }),
+      workflow: () => this.prisma.workflow.findMany({ where, select }),
     }[type]();
-    const visible = new Map<string, string>();
-    for (const { id, name } of found) {
-      if (await this.maySee(type, id)) visible.set(id, name);
-    }
-    return visible;
+    const access = await this.access();
+    return new Map(
+      found
+        .filter(({ id, sourceId }) =>
+          maySeeSubject(access, FOLLOWABLE[type], {
+            assetId: type === 'asset' ? id : null,
+            sourceId: type === 'source' ? id : sourceId,
+          }),
+        )
+        .map(({ id, name }) => [id, name]),
+    );
   }
 
   private async visibleSubject(
@@ -264,33 +279,15 @@ export class NotificationPreferencesService {
     return { type, name };
   }
 
-  private async maySee(type: FollowableType, id: string): Promise<boolean> {
-    const actor = this.actors.current();
-    if ((await this.policy.check(actor, FOLLOWABLE[type])).allow) return true;
-    if (type !== 'asset' && type !== 'source') return false;
-    // Data access to this very table or source.
-    return (await this.policy.check(actor, 'data.query', { type, id })).allow;
-  }
-
-  /**
-   * What someone hears of a single table or source they were given, without
-   * seeing the others (as `NotificationRecipientsService` lets through).
-   */
-  private async singleGrants(actorRef: string): Promise<Set<Capability>> {
-    const seen = new Set<Capability>();
-    const sub = subOf(actorRef);
-    const namespaceId = this.cls.get<string | undefined>(CLS_NAMESPACE_ID);
-    if (!sub || !namespaceId) return seen;
-    const access = await this.identity.accessOf(sub, namespaceId);
-    if ('refused' in access) return seen;
-    const { assetIds, sourceIds } = resourceGrantsInWorkspace(
-      access.grants,
-      namespaceId,
-      'data.query',
-    );
-    if (sourceIds.length) seen.add('source.view');
-    if (assetIds.length || sourceIds.length) seen.add('asset.view');
-    return seen;
+  /** As `NotificationRecipientsService` works it out for everyone else. */
+  private async access(): Promise<PersonAccess> {
+    return {
+      capabilities: await this.policy.capabilities(this.actors.current()),
+      open: this.policy.resourceGrants?.('data.query') ?? {
+        assetIds: [],
+        sourceIds: [],
+      },
+    };
   }
 
   /** Where their emails go; null while the identity server has none. */
@@ -302,18 +299,6 @@ export class NotificationPreferencesService {
     } catch {
       return null;
     }
-  }
-
-  private person(): ClsPerson {
-    const person = this.cls.isActive()
-      ? this.cls.get<ClsPerson>(CLS_PERSON)
-      : undefined;
-    if (!person) {
-      throw new BadRequestException(
-        'Notifications belong to a signed-in person.',
-      );
-    }
-    return person;
   }
 }
 

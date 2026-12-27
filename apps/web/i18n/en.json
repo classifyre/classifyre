@@ -3105,7 +3105,7 @@
       },
       "data_product_team": {
         "title": "For the team",
-        "hint": "An input is linked or blocked, an approval ends, a version was not published."
+        "hint": "The use of an input is blocked or allowed again, an approval ends, a version was not published."
       },
       "asset_quality": {
         "title": "Failing quality rules",

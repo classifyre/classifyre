@@ -5,6 +5,8 @@ import { parseActorRef, personOf, subOf, userRef } from '../identity/actor-ref';
 import { resourceGrantsInWorkspace } from '../identity/grant-evaluation';
 import { TenancyService } from '../identity/tenancy.service';
 import { PrismaService } from '../prisma.service';
+import { mapLimited } from '../utils/map-limited';
+import { maySeeSubject } from './notification-access';
 import {
   strongest,
   type StoredAudience,
@@ -104,14 +106,18 @@ export class NotificationRecipientsService {
     if (!tenant?.orgId) return people;
     const { orgId } = tenant;
     const tree = await this.identity.membership.groups(orgId);
+    // Named groups may lie below one another: each is asked for once.
+    const all = new Map<string, NotificationReason>();
     for (const [groupId, reason] of groups) {
       // A group deleted meanwhile has nobody left in it.
-      const all = withSubgroups(tree, groupId);
-      const members = await mapLimited(all, CONCURRENCY, (id) =>
-        this.identity.membership.groupMemberIds(orgId, id),
-      );
-      for (const sub of members.flat()) add(userRef(sub), reason);
+      for (const id of withSubgroups(tree, groupId)) {
+        all.set(id, strongest(all.get(id), reason));
+      }
     }
+    await mapLimited([...all], CONCURRENCY, async ([id, reason]) => {
+      const members = await this.identity.membership.groupMemberIds(orgId, id);
+      for (const sub of members) add(userRef(sub), reason);
+    });
     return people;
   }
 
@@ -140,8 +146,8 @@ export class NotificationRecipientsService {
    * Whether someone may see what this is about, as they are now. Data access
    * to a single table or source counts for notifications about it.
    */
-  private async visibility(
-    target: NotificationTarget,
+  async visibility(
+    target: Pick<NotificationTarget, 'kind' | 'subjectType' | 'subjectId'>,
     namespaceId: string,
   ): Promise<(actorRef: string) => Promise<boolean>> {
     const { view } = kindDefinition(target.kind);
@@ -163,18 +169,17 @@ export class NotificationRecipientsService {
       const access = await this.identity.accessOf(sub, namespaceId);
       if ('refused' in access) return false;
       if (!access.capabilities.has('notification.view')) return false;
-      if (!view || access.capabilities.has(view)) return true;
-      if (view !== 'asset.view' && view !== 'source.view') return false;
-      const open = resourceGrantsInWorkspace(
-        access.grants,
-        namespaceId,
-        'data.query',
-      );
-      return (
-        (subjectType === 'asset' &&
-          subjectId !== null &&
-          open.assetIds.includes(subjectId)) ||
-        (sourceId !== null && open.sourceIds.includes(sourceId))
+      return maySeeSubject(
+        {
+          capabilities: access.capabilities,
+          open: resourceGrantsInWorkspace(
+            access.grants,
+            namespaceId,
+            'data.query',
+          ),
+        },
+        view,
+        { assetId: subjectType === 'asset' ? subjectId : null, sourceId },
       );
     };
   }
@@ -195,22 +200,4 @@ export function withSubgroups(
     }
   }
   return all;
-}
-
-async function mapLimited<T, R>(
-  items: readonly T[],
-  limit: number,
-  work: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (next < items.length) {
-        const index = next++;
-        results[index] = await work(items[index]);
-      }
-    }),
-  );
-  return results;
 }

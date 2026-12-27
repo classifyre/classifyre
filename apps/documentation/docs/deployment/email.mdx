@@ -55,7 +55,7 @@ helm upgrade classifyre \
   -f values.yaml
 ```
 
-The chart also opens the port in its network policy, if you use one.
+The chart also opens the port in its network policy, if you use one. Only the worker sends, so only it gets the password and the way to the mail server.
 
 </Steps>
 
@@ -112,8 +112,9 @@ Use a sender in a domain you control, not a free mail account. Classifyre adds n
 
 These work:
 
-| Option                                        | Fits when                                       | Settings                                                                                      |
-| --------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| **SMTP relay (connector)** in Exchange Online | Classifyre sends from an IP address of your own | host `<your-domain>.mail.protection.outlook.com`, port 25, `security: starttls`, no user name |
-| **Azure Communication Services Email**        | you use Azure, and also write to people outside | host `smtp.azurecomm.net`, port 587, `security: starttls`, with its user name and password    |
-| **Your own relay** (Exchange, Postfix)        | you have one                                    | as for any server                                                                             |
+| Option                                        | Fits when                                       | Settings                                                                                                                     |
+| --------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **SMTP relay (connector)** in Exchange Online | Classifyre sends from an IP address of your own | host `<your-domain>.mail.protection.outlook.com`, port 25, `security: starttls`, no user name                                |
+| **High Volume Email** in Exchange Online      | everyone who gets one is in your organization   | host `smtp.hve.mx.microsoft`, port 587, `security: starttls`, with the user name and password of a High Volume Email account |
+| **Azure Communication Services Email**        | you use Azure, and also write to people outside | host `smtp.azurecomm.net`, port 587, `security: starttls`, with its user name and password                                   |
+| **Your own relay** (Exchange, Postfix)        | you have one                                    | as for any server                                                                                                            |

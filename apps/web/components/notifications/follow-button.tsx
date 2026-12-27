@@ -35,7 +35,11 @@ export function FollowButton({
   );
   const [busy, setBusy] = React.useState(false);
 
+  /** The record on screen: an answer about the one before it comes too late. */
+  const shown = React.useRef("");
+
   React.useEffect(() => {
+    shown.current = `${type}/${id}`;
     if (!canNotify) return;
     let active = true;
     setState(null);
@@ -65,13 +69,12 @@ export function FollowButton({
   const toggle = async () => {
     setBusy(true);
     try {
-      setState(
-        await api.notifications.notificationsControllerSetFollow({
-          type,
-          id,
-          updateNotificationFollowDto: { level: nextFollowLevel(state) },
-        }),
-      );
+      const next = await api.notifications.notificationsControllerSetFollow({
+        type,
+        id,
+        updateNotificationFollowDto: { level: nextFollowLevel(state) },
+      });
+      if (shown.current === `${type}/${id}`) setState(next);
     } catch (error) {
       toast.error(
         await extractApiErrorMessage(error, t("notifications.follow.failed")),

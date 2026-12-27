@@ -1884,9 +1884,9 @@ model Notification {
   subjectName  String?          @map("subject_name")
   /// What an email says instead of `message`, which may hold error output.
   emailMessage String?          @map("email_message")
-  /// `[{ ref, reason }]`: people and groups it was meant for, as handed out by
-  /// the worker (notifications/notification-fanout.worker.ts).
-  audience     Json             @default("[]") @db.JsonB
+  /// `{ to: [{ ref, reason }], except }`: people and groups it is meant for,
+  /// handed out by the worker (notifications/notification.worker.ts).
+  audience     Json             @default("{}") @db.JsonB
   /// Changes that repeat within half an hour are one notification.
   coalesceKey  String?          @map("coalesce_key")
   /// Names the decision it asks for (`access-request:<id>`), so whoever
@@ -1914,6 +1914,7 @@ model Notification {
   @@index([createdAt])
   @@index([coalesceKey, createdAt])
   @@index([actionKey])
+  @@index([subjectType, subjectId, createdAt])
   @@map("notifications")
 }
 
@@ -1931,7 +1932,8 @@ model NotificationRecipient {
   /// Null: the notification's own importance.
   important      Boolean?
   dismissedAt    DateTime? @map("dismissed_at")
-  /// `pending` | `sent` | `skipped` | `failed`; null: no email for this one.
+  /// `pending` | `sending` | `sent` | `skipped` | `failed`; null: no email for
+  /// this one. A worker claims it as `sending`, so it goes out once.
   emailStatus    String?   @map("email_status")
   emailedAt      DateTime? @map("emailed_at")
   emailError     String?   @map("email_error")

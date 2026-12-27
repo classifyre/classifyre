@@ -20,6 +20,7 @@ Why the system is built the way it is. One file per decision, in the [MADR](http
 | [0014](0014-spark-is-an-optional-engine-over-spark-connect.md) | Spark is an optional engine, run by the customer, over Spark Connect | proposed | 2026-12-24 |
 | [0015](0015-storage-for-files-is-a-source.md) | Storage for files is a source, not a setting of the installation | proposed | 2026-12-25 |
 | [0016](0016-the-api-writes-results-into-databases-of-customers.md) | The API writes results of workflows into databases of customers | proposed | 2026-12-26 |
+| [0017](0017-email-goes-through-a-mail-server-of-the-customer.md) | Email goes through a mail server of the customer | proposed | 2026-12-27 |
 
 Decisions 0002 to 0012 were recorded afterwards, from the code and the PRDs. Their date is when the decision was made or built.
 

@@ -61,6 +61,12 @@ export interface MarkAllReadDto {
      * @memberof MarkAllReadDto
      */
     importantOnly?: boolean;
+    /**
+     * Only those that wait for you to do something.
+     * @type {boolean}
+     * @memberof MarkAllReadDto
+     */
+    needsAction?: boolean;
 }
 
 
@@ -113,6 +119,7 @@ export function MarkAllReadDtoFromJSONTyped(json: any, ignoreDiscriminator: bool
         'runnerId': json['runnerId'] == null ? undefined : json['runnerId'],
         'findingId': json['findingId'] == null ? undefined : json['findingId'],
         'importantOnly': json['importantOnly'] == null ? undefined : json['importantOnly'],
+        'needsAction': json['needsAction'] == null ? undefined : json['needsAction'],
     };
 }
 
@@ -134,6 +141,7 @@ export function MarkAllReadDtoToJSONTyped(value?: MarkAllReadDto | null, ignoreD
         'runnerId': value['runnerId'],
         'findingId': value['findingId'],
         'importantOnly': value['importantOnly'],
+        'needsAction': value['needsAction'],
     };
 }
 

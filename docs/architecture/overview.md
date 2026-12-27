@@ -12,7 +12,7 @@ The **API** decides, the **CLI** touches data, **PostgreSQL** remembers. The API
 | --- | --- | --- | --- | --- |
 | Web | web | Pages, session, proxy | 2 to 10 pods | yes |
 | API | api | REST, MCP, WebSockets, orchestration | 2 to 10 pods | yes, except live updates ([G-02](gaps.md#g-02)) |
-| Background worker | api | Queues, schedules, embeddings, webhooks | 1 pod | yes, scaling is off |
+| Background worker | api | Queues, schedules, embeddings, webhooks, email | 1 pod | yes, scaling is off |
 | SQL gateway | api | PostgreSQL protocol for BI tools | 1 pod, with a catalogue sidecar | yes, scaling is off |
 | Query worker | cli | Governed reads, one process per query | 1 to 5 pods | yes |
 | CLI job | cli | Scans, tests, notebooks, workflows, overflow queries | a Job per run | yes |
@@ -81,10 +81,11 @@ What a finding *found* follows the same rule: people without the right to see it
 | API | query worker | bearer token |
 | API | Kubernetes | service account that may manage Jobs in its namespace |
 | Webhook receiver | worker | signature over the event |
+| Worker | mail server | TLS, and the account of the mail server. No other process has it |
 
 ## What leaves the installation
 
-Nothing by design, except what an operator or admin configures: the sources themselves, an AI provider, webhook receivers, a Spark server, a telemetry collector and product analytics in the browser (off unless a project token is set). Installing connector packages and downloading models needs PyPI and Hugging Face, or mirrors of them.
+Nothing by design, except what an operator or admin configures: the sources themselves, an AI provider, webhook receivers, a mail server, a Spark server, a telemetry collector and product analytics in the browser (off unless a project token is set). Installing connector packages and downloading models needs PyPI and Hugging Face, or mirrors of them.
 
 ## Limits to plan with
 

@@ -37600,6 +37600,11 @@
           "importantOnly": {
             "type": "boolean",
             "default": false
+          },
+          "needsAction": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only those that wait for you to do something."
           }
         }
       },

@@ -443,8 +443,11 @@ email_args=(--set email.enabled=true --set email.host=smtp.example.com
   --set email.from=classifyre@example.com --set networkPolicy.enabled=true)
 rendered="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" "${email_args[@]}" \
   --set email.auth.username=mailer --set email.auth.password=validate-mail-password)"
-assert_count_at_least "API and worker get the mail server" "name: EMAIL_HOST" 2 "${rendered}"
-assert_count_at_least "The network policy opens its port" "port: 587" 2 "${rendered}"
+# Of two pods that could send, only the worker holds the password and gets out.
+assert_count_exact "API and worker know there is email" "name: EMAIL_ENABLED" 2 "${rendered}"
+assert_count_exact "Only the worker gets the mail server" "name: EMAIL_HOST" 1 "${rendered}"
+assert_count_exact "Only the worker gets its password" "name: EMAIL_PASSWORD" 1 "${rendered}"
+assert_count_exact "The network policy opens its port for one" "port: 587" 1 "${rendered}"
 assert_not_contains "The password is only in the Secret" \
   'value: "validate-mail-password"' "${rendered}"
 assert_not_contains "Without a mail server nothing is set" "EMAIL_" \

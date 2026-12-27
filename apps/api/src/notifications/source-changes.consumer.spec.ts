@@ -38,7 +38,7 @@ describe('SourceChangesConsumer', () => {
         message: 'Bob Example changed the settings of this source.',
         to: [{ ref: 'user:ann', reason: 'owner' }],
         actorRef: 'user:bob@mcp:t1',
-        once: { key: 'source.updated|s1|user:bob@mcp:t1', minutes: 30 },
+        once: { key: 'source.updated|s1|user:bob', minutes: 30 },
       }),
     );
   });

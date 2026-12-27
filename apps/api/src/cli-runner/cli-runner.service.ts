@@ -16,7 +16,7 @@ import {
   Inject,
 } from '@nestjs/common';
 import { spawn, ChildProcess } from 'child_process';
-import { clsPerson } from '../governance/cls-person';
+import { CLS_PERSON, type ClsPerson } from '../identity/iam-access-policy';
 import { PrismaService } from '../prisma.service';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { PgBossService } from '../scheduler/pg-boss.service';
@@ -413,6 +413,11 @@ export class CliRunnerService {
   /** Current namespace UUID from CLS, if running within a namespace context. */
   private currentNamespaceId(): string | undefined {
     return this.cls?.get<string>(CLS_NAMESPACE_ID);
+  }
+
+  /** Who asks, when a signed-in person does. */
+  private currentPerson(): string | undefined {
+    return this.cls?.get<ClsPerson | undefined>(CLS_PERSON)?.actorRef;
   }
 
   /**
@@ -1393,7 +1398,7 @@ export class CliRunnerService {
             sourceId,
             triggerType,
             // Whoever is signed in started it, whatever the caller says.
-            triggeredBy: clsPerson()?.actorRef ?? triggeredBy,
+            triggeredBy: this.currentPerson() ?? triggeredBy,
             status: RunnerStatus.PENDING,
             executionMode,
             scopeFingerprint: computeScopeFingerprint(
@@ -4458,7 +4463,7 @@ export class CliRunnerService {
         totalFindings - baseline > 20
       ) {
         const multiplier = (totalFindings / baseline).toFixed(1);
-        await this.tellAboutScan(runner, 'responsible', {
+        await this.tellAboutScan(runner, 'participants', {
           type: NotificationType.FINDING,
           event: NotificationEvent.FINDINGS_SPIKE,
           severity: Severity.HIGH,
@@ -4481,7 +4486,7 @@ export class CliRunnerService {
         previousFindings - totalFindings > 20
       ) {
         const dropped = previousFindings - totalFindings;
-        await this.tellAboutScan(runner, 'responsible', {
+        await this.tellAboutScan(runner, 'participants', {
           type: NotificationType.FINDING,
           event: NotificationEvent.FINDINGS_MASS_RESOLVED,
           severity: Severity.MEDIUM,
@@ -4768,8 +4773,10 @@ export class CliRunnerService {
   }
 
   /**
-   * Tells people about a scan. `responsible`: who answers for the source, and
-   * whoever started this scan. `nobody`: only the event log hears, as when a
+   * Tells people about a scan, and whoever started it. `participants`: who
+   * answers for the source. `responsible`: the same, but a source of nobody
+   * goes to the owners of the workspace, so that a failure (and its end) never
+   * stays unseen. `nobody`: only the event log hears, as when a
    * source fails again after people were told it does.
    */
   private async tellAboutScan(
@@ -4779,7 +4786,7 @@ export class CliRunnerService {
       triggeredBy: string | null;
       source: { name: string; type: AssetType };
     },
-    who: 'responsible' | 'starter' | 'nobody',
+    who: 'responsible' | 'participants' | 'starter' | 'nobody',
     note: Omit<NotifyInput, 'to'>,
   ): Promise<void> {
     // A workflow keeps its results in a source nobody sees: its owner hears
@@ -4791,6 +4798,13 @@ export class CliRunnerService {
         to =
           (await this.notificationAudience?.responsibleFor(runner.sourceId)) ??
           [];
+      }
+      if (told === 'participants') {
+        to =
+          (await this.notificationAudience?.participants(
+            'source',
+            runner.sourceId,
+          )) ?? [];
       }
     } catch (error) {
       this.logger.warn(
@@ -4807,7 +4821,7 @@ export class CliRunnerService {
       actorRef: runner.triggeredBy,
       sourceId: runner.sourceId,
       runnerId: runner.id,
-      ...(told === 'responsible'
+      ...(told === 'responsible' || told === 'participants'
         ? {
             subject: {
               type: 'source' as const,

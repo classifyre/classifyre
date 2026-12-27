@@ -92,7 +92,10 @@ export class SourceChangesConsumer
       actorRef: event.actorRef,
       // Several saves in a row are one change to everybody else. The same
       // event handed out again (consumers may get it twice) is, too.
-      once: { key: `${event.type}|${id}|${event.actorRef}`, minutes: 30 },
+      once: {
+        key: `${event.type}|${id}|${personOf(event.actorRef) ?? event.actorRef}`,
+        minutes: 30,
+      },
     });
   }
 

@@ -682,12 +682,14 @@ which each deployment sets on its own after including this block.
   value: "1"
 {{- end }}
 {{- end }}
-{{- /* ── Email (docs: Deployment → Email). The SQL gateway sends none. ── */}}
+{{- /* ── Email (docs: Deployment → Email). Only the worker sends, so only it
+     gets the server and the password; the API just says that there is one. ── */}}
 {{- if and .Values.email.enabled (ne $role "sql") }}
 {{- $emailSecret := .Values.email.auth.existingSecret | default (printf "%s-email" (include "classifyre.fullname" .)) }}
 {{- with .Values.email }}
 - name: EMAIL_ENABLED
   value: "true"
+{{- if eq $role "worker" }}
 - name: EMAIL_HOST
   value: {{ .host | quote }}
 - name: EMAIL_PORT
@@ -719,6 +721,7 @@ which each deployment sets on its own after including this block.
     secretKeyRef:
       name: {{ .ca.existingSecret }}
       key: {{ .ca.key }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}

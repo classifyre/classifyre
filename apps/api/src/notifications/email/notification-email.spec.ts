@@ -1,6 +1,7 @@
 import { InMemoryMailTransport, Mailer, MailModule } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { readEmailConfig } from './email-config';
+import { NOTIFICATION_KINDS, reasonSentence } from '../notification-catalog';
+import { emailEnabled, readEmailConfig } from './email-config';
 import { NotificationEmailService } from './notification-email.service';
 import {
   renderNotificationEmail,
@@ -117,6 +118,27 @@ describe('readEmailConfig', () => {
   });
 });
 
+describe('emailEnabled', () => {
+  it('needs no address of the server: only the worker has it', () => {
+    expect(emailEnabled({ EMAIL_ENABLED: 'true' })).toBe(true);
+    expect(emailEnabled({})).toBe(false);
+  });
+});
+
+describe('every kind of notification', () => {
+  it.each(Object.entries(NOTIFICATION_KINDS))(
+    '%s has an email that says why it came',
+    (_, { needsAction }) => {
+      const reason = reasonSentence('owner', 'Orders');
+      const { html, text } = render({ needsAction, reason });
+      for (const body of [html, text]) {
+        expect(body).toContain(MAIL.title);
+        expect(body).toContain(reason);
+      }
+    },
+  );
+});
+
 describe('NotificationEmailService', () => {
   const box = new InMemoryMailTransport();
   let mailer: Mailer;
@@ -141,15 +163,22 @@ describe('NotificationEmailService', () => {
     else process.env.CLASSIFYRE_PUBLIC_URL = url;
   });
 
-  function build({ row = {}, notification = {}, person = {} } = {}) {
+  function build({
+    row = {},
+    notification = {},
+    person = {},
+    claimed = true,
+    canSee = true,
+  } = {}) {
     const update = jest.fn().mockResolvedValue({});
     const service = new NotificationEmailService(
       {
         notificationRecipient: {
           update,
-          findUnique: jest.fn().mockResolvedValue({
-            emailStatus: 'pending',
-            emailedAt: null,
+          updateMany: jest.fn().mockResolvedValue({ count: claimed ? 1 : 0 }),
+          findUniqueOrThrow: jest.fn().mockResolvedValue({
+            emailStatus: 'sending',
+            emailError: null,
             reason: 'reader',
             ...row,
             notification: {
@@ -170,6 +199,9 @@ describe('NotificationEmailService', () => {
       mailer,
       {
         get: jest.fn().mockResolvedValue({ name: 'Finance', slug: 'fin' }),
+      } as any,
+      {
+        visibility: jest.fn().mockResolvedValue(() => Promise.resolve(canSee)),
       } as any,
       {
         membership: {
@@ -205,7 +237,8 @@ describe('NotificationEmailService', () => {
   });
 
   it.each([
-    ['sent already', { row: { emailedAt: new Date() } }],
+    ['sent, or being sent, by another worker', { claimed: false }],
+    ['access taken away meanwhile', { canSee: false }],
     ['decided meanwhile', { notification: { resolvedAt: new Date() } }],
     ['no address', { person: { email: null } }],
     ['a closed account', { person: { enabled: false } }],
@@ -220,11 +253,15 @@ describe('NotificationEmailService', () => {
     const away = build();
     box.failNext(new MailError('connection lost', { permanent: false }));
     await expect(away.send()).rejects.toThrow('connection lost');
-    expect(away.status()).toEqual({ emailError: 'connection lost' });
+    // Free again for the next try.
+    expect(away.status()).toEqual({
+      emailStatus: 'pending',
+      emailError: 'Email not sent: connection lost',
+    });
 
     const refused = build();
     box.failNext(
-      new MailError('550 no mailbox ines@example.com', {
+      new MailError('550 no mailbox Ines@Example.COM', {
         permanent: true,
         code: 550,
       }),

@@ -3046,7 +3046,7 @@
       "byEmail": "{{kind}} per E-Mail",
       "appOnly": "Nur App",
       "saveFailed": "Ihre Auswahl konnte nicht gespeichert werden",
-      "follows": "Was Sie verfolgen oder stummgeschaltet haben",
+      "follows": "Wem Sie folgen und was stumm ist",
       "followsHint": "Mit der Glocke auf einem Datenprodukt, einem Asset, einer Quelle oder einem Workflow können Sie folgen oder stummschalten.",
       "remove": "{{name}} entfernen"
     },
@@ -3105,7 +3105,7 @@
       },
       "data_product_team": {
         "title": "Für das Team",
-        "hint": "Eine Quelle ist verknüpft oder gesperrt, eine Freigabe endet, eine Version wurde nicht veröffentlicht."
+        "hint": "Die Nutzung einer Eingabe ist gesperrt oder wieder erlaubt, eine Freigabe endet, eine Version wurde nicht veröffentlicht."
       },
       "asset_quality": {
         "title": "Fehlgeschlagene Qualitätsregeln",

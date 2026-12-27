@@ -128,12 +128,23 @@ model {
         queues 'domain-events.dispatch'
       }
     }
+    notifications = component 'Notifications and email' {
+      #sensitive
+      description 'Works out for each person whether they are told: who answers for or follows it, what they switched off, what they may see. Then hands it to them in the app and by email. The API only records what happened, and serves the inbox and the preferences.'
+      metadata {
+        code 'apps/api/src/notifications'
+        queues 'notifications-fan-out, notifications-email, notifications-sweep'
+      }
+      link https://github.com/classifyre/classifyre/blob/develop/docs/prd/NT-notifications.md 'Design'
+    }
     maintenance = component 'Maintenance' {
       description 'Clean-up, storage limits, repairs.'
       metadata { code 'apps/api/src/maintenance' }
     }
     queues -> analysis 'Runs'
     queues -> delivery 'Runs'
+    queues -> notifications 'Runs'
+    delivery -> notifications 'Tells who answers for a changed source'
     queues -> maintenance 'Runs'
   }
 

@@ -14,6 +14,8 @@ const WS_URL = getWebSocketUrl();
  * and when somebody comes back to the tab.
  */
 const LOOK_AGAIN_MS = 60_000;
+/** Coming back to the tab says so twice, as focus and as visibility. */
+const JUST_LOOKED_MS = 1_000;
 
 export function useNotificationsWebSocket({
   onChange,
@@ -98,14 +100,20 @@ export function useNotificationsWebSocket({
   }, [namespaceSlug]);
 
   useEffect(() => {
+    let looked = 0;
     const look = () => {
-      if (document.visibilityState === "visible") callbackRef.current?.();
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - looked < JUST_LOOKED_MS) return;
+      looked = Date.now();
+      callbackRef.current?.();
     };
     const timer = window.setInterval(look, LOOK_AGAIN_MS);
     window.addEventListener("focus", look);
+    document.addEventListener("visibilitychange", look);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("focus", look);
+      document.removeEventListener("visibilitychange", look);
     };
   }, []);
 

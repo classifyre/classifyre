@@ -1,16 +1,15 @@
 import { CLS_PERSON } from '../identity/iam-access-policy';
-import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
+import { LISTED_SOURCES } from '../source-filters';
 import { NotificationPreferencesService } from './notification-preferences.service';
 
 const LEA = { actorRef: 'user:lea', groupIds: ['readers'] };
 
 function build({
-  capabilities = ['notification.view', 'data_product.view'],
-  grants = [] as { roleKey: string; scopeType: string; scopeId: string }[],
+  capabilities = ['notification.view', 'data_product.view', 'source.view'],
+  open = {},
   optOuts = [] as { kind: string; channel: string }[],
   level = null as string | null,
   participants = [] as { ref: string; reason: string }[],
-  allowed = true,
 } = {}) {
   const prisma = {
     notificationOptOut: {
@@ -24,13 +23,17 @@ function build({
       upsert: jest.fn(),
       deleteMany: jest.fn(),
     },
+    asset: {
+      findMany: jest
+        .fn()
+        .mockResolvedValue([{ id: 'a1', name: 'Bookings', sourceId: 's1' }]),
+    },
     source: {
       findMany: jest.fn().mockResolvedValue([{ id: 's1', name: 'Orders' }]),
     },
   };
   const values: Record<string, unknown> = {
     [CLS_PERSON]: LEA,
-    [CLS_NAMESPACE_ID]: 'ws',
   };
   const service = new NotificationPreferencesService(
     prisma as any,
@@ -40,11 +43,9 @@ function build({
     { enabled: true } as any,
     {
       capabilities: () => Promise.resolve(new Set(capabilities)),
-      check: () => Promise.resolve({ allow: allowed }),
+      resourceGrants: () => ({ assetIds: [], sourceIds: [], ...open }),
     } as any,
     {
-      accessOf: () =>
-        Promise.resolve({ capabilities: new Set(capabilities), grants }),
       membership: {
         membership: () => Promise.resolve({ email: 'lea@example.com' }),
       },
@@ -57,7 +58,9 @@ function build({
 
 describe('NotificationPreferencesService', () => {
   it('offers only what the person may see, all of it on', async () => {
-    const { service, kinds } = build();
+    const { service, kinds } = build({
+      capabilities: ['notification.view', 'data_product.view'],
+    });
     expect(await kinds()).toContain('data_product_versions');
     expect(await kinds()).not.toContain('asset_quality');
     expect(await kinds()).not.toContain('source_scans');
@@ -67,18 +70,24 @@ describe('NotificationPreferencesService', () => {
     }
   });
 
-  it('offers what comes with access to a single table or source', async () => {
-    const grant = (scopeType: string) => ({
-      roleKey: 'data-reader',
-      scopeType,
-      scopeId: 'ws/x',
-    });
-    const table = await build({ grants: [grant('asset')] }).kinds();
+  it('offers what comes with access to data alone', async () => {
+    const capabilities = ['notification.view'];
+    const table = await build({
+      capabilities,
+      open: { assetIds: ['a1'] },
+    }).kinds();
     expect(table).toContain('asset_quality');
     expect(table).not.toContain('source_scans');
-    const source = await build({ grants: [grant('source')] }).kinds();
+    const source = await build({
+      capabilities,
+      open: { sourceIds: ['s1'] },
+    }).kinds();
     expect(source).toContain('asset_quality');
     expect(source).toContain('source_scans');
+    const reader = await build({
+      capabilities: ['notification.view', 'data.query'],
+    }).kinds();
+    expect(reader).toEqual(expect.arrayContaining(source));
   });
 
   it('keeps only what is switched off', async () => {
@@ -121,9 +130,36 @@ describe('NotificationPreferencesService', () => {
   );
 
   it('does not follow what the person may not see', async () => {
-    const { service } = build({ allowed: false });
+    const { service } = build({ capabilities: ['notification.view'] });
     await expect(service.setFollow('source', 's1', 'follow')).rejects.toThrow(
       'Not found.',
+    );
+  });
+
+  it('follows an asset of a source the person may read', async () => {
+    const world = {
+      capabilities: ['notification.view'],
+      open: { sourceIds: ['s1'] },
+    };
+    await expect(
+      build(world).service.setFollow('asset', 'a1', 'follow'),
+    ).resolves.toMatchObject({ participant: false });
+    await expect(
+      build({ ...world, open: { sourceIds: ['s2'] } }).service.setFollow(
+        'asset',
+        'a1',
+        'follow',
+      ),
+    ).rejects.toThrow('Not found.');
+  });
+
+  it('leaves the source a workflow keeps its results in to the workflow', async () => {
+    const { service, prisma } = build();
+    await service.followState('source', 's1');
+    expect(prisma.source.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { AND: [{ id: { in: ['s1'] } }, LISTED_SOURCES] },
+      }),
     );
   });
 });

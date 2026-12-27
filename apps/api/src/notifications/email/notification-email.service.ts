@@ -16,14 +16,20 @@ import {
 } from '../notification-catalog';
 import { absoluteLink } from '../notification-links';
 import type { EmailJob } from '../notification-queue';
-import type { EmailConfig } from './email-config';
+import { NotificationRecipientsService } from '../notification-recipients.service';
+import { EMAIL_CONFIG, emailEnabled, type EmailConfig } from './email-config';
 import { oneLine, renderNotificationEmail } from './notification-email';
-
-/** The mail server's settings; null without one. */
-export const EMAIL_CONFIG = Symbol('EMAIL_CONFIG');
 
 /** News older than this is not news: a mail server down longer loses it. */
 export const EMAIL_EXPIRES_MS = 24 * 60 * 60_000;
+
+/**
+ * An email still `sending` after this was left behind by a worker that died:
+ * longer than its job may run (`NotificationQueue`), so nobody sends it now.
+ */
+export const EMAIL_STUCK_MS = 10 * 60_000;
+
+type EmailStatus = 'pending' | 'sent' | 'skipped' | 'failed';
 
 /**
  * Sends one person the email about one notification: addressed to them alone,
@@ -39,76 +45,119 @@ export class NotificationEmailService {
     private readonly cls: ClsService,
     private readonly mailer: Mailer,
     private readonly namespaces: NamespaceRegistryService,
+    private readonly recipients: NotificationRecipientsService,
     @Inject(IDENTITY) private readonly identity: IdentityService,
     @Inject(EMAIL_CONFIG) private readonly config: EmailConfig | null,
   ) {}
 
   /** Whether this installation has a mail server. */
   get enabled(): boolean {
-    return this.config !== null;
+    return emailEnabled();
   }
 
   /** Throws when trying again later may work; the queue then does. */
-  async send({ notificationId, actorRef }: EmailJob): Promise<void> {
-    const key = { notificationId_actorRef: { notificationId, actorRef } };
-    const row = await this.prisma.notificationRecipient.findUnique({
-      where: key,
+  async send(job: EmailJob): Promise<void> {
+    if (!(await this.claim(job))) return;
+    let outcome: [EmailStatus, string | null];
+    try {
+      outcome = await this.deliver(job);
+    } catch (error) {
+      const problem = oneLine(
+        String(error instanceof Error ? error.message : error),
+        300,
+      );
+      await this.finish(job, 'pending', problem);
+      throw error;
+    }
+    await this.finish(job, ...outcome);
+  }
+
+  /** Takes it for this worker, so two that are asked at once send one email. */
+  private async claim({ notificationId, actorRef }: EmailJob) {
+    const { count } = await this.prisma.notificationRecipient.updateMany({
+      where: {
+        notificationId,
+        actorRef,
+        OR: [
+          { emailStatus: 'pending' },
+          {
+            emailStatus: 'sending',
+            updatedAt: { lt: new Date(Date.now() - EMAIL_STUCK_MS) },
+          },
+        ],
+      },
+      data: { emailStatus: 'sending' },
+    });
+    return count > 0;
+  }
+
+  private async finish(
+    { notificationId, actorRef }: EmailJob,
+    emailStatus: EmailStatus,
+    emailError: string | null,
+  ): Promise<void> {
+    await this.prisma.notificationRecipient.update({
+      where: { notificationId_actorRef: { notificationId, actorRef } },
+      data: {
+        emailStatus,
+        emailError,
+        ...(emailStatus === 'sent' ? { emailedAt: new Date() } : {}),
+      },
+    });
+  }
+
+  private async deliver({
+    notificationId,
+    actorRef,
+  }: EmailJob): Promise<[EmailStatus, string | null]> {
+    const row = await this.prisma.notificationRecipient.findUniqueOrThrow({
+      where: { notificationId_actorRef: { notificationId, actorRef } },
       include: { notification: true },
     });
-    if (row?.emailStatus !== 'pending' || row.emailedAt) return;
     const { notification } = row;
-    const finish = (
-      emailStatus: 'sent' | 'skipped' | 'failed',
-      emailError: string | null = null,
-    ) =>
-      this.prisma.notificationRecipient.update({
-        where: key,
-        data: {
-          emailStatus,
-          emailError,
-          ...(emailStatus === 'sent' ? { emailedAt: new Date() } : {}),
-        },
-      });
-
-    if (!this.config) return void (await finish('skipped', 'No mail server.'));
+    const { kind, subjectType, subjectId } = notification;
+    if (!this.config) return ['skipped', 'No mail server.'];
+    if (!isNotificationKind(kind)) return ['skipped', 'Of no known kind.'];
     if (notification.resolvedAt) {
-      return void (await finish('skipped', 'Decided before it was sent.'));
+      return ['skipped', 'Decided before it was sent.'];
     }
     if (Date.now() - +notification.createdAt > EMAIL_EXPIRES_MS) {
-      return void (await finish(
+      return [
         'failed',
         row.emailError ?? 'The mail server was not reachable for a day.',
-      ));
+      ];
     }
     const sub = subOf(actorRef);
     const person = sub ? await this.identity.membership.membership(sub) : null;
-    if (!person?.enabled || !person.email?.trim()) {
-      return void (await finish('skipped', 'No email address.'));
+    const address = person?.email?.trim();
+    if (!person?.enabled || !address) {
+      return ['skipped', 'No email address.'];
+    }
+    // It may have waited for hours, and rights end meanwhile.
+    const namespaceId = this.cls.get<string>(CLS_NAMESPACE_ID);
+    const canSee = await this.recipients.visibility(
+      { kind, subjectType, subjectId },
+      namespaceId,
+    );
+    if (!(await canSee(actorRef))) {
+      return ['skipped', 'No longer allowed to see it.'];
     }
 
-    const workspace = await this.namespaces.get(
-      this.cls.get<string>(CLS_NAMESPACE_ID),
-    );
+    const workspace = await this.namespaces.get(namespaceId);
     const base = publicAppUrl();
     const link = (path: string | null) =>
       absoluteLink(path, workspace.slug, base);
-    const kind = isNotificationKind(notification.kind)
-      ? notification.kind
-      : null;
     const reason = isNotificationReason(row.reason) ? row.reason : null;
     const name = person.displayName ? oneLine(person.displayName, 100) : '';
     try {
       await this.mailer.send({
-        to: {
-          address: person.email.trim(),
-          ...(name ? { name } : {}),
-        },
+        to: { address, ...(name ? { name } : {}) },
         ...renderNotificationEmail({
           firstName: person.firstName,
           title: notification.title,
           message: notification.emailMessage ?? notification.message,
           reason: reasonSentence(reason, notification.subjectName),
-          needsAction: kind !== null && kindDefinition(kind).needsAction,
+          needsAction: kindDefinition(kind).needsAction,
           workspaceName: workspace.name,
           actionUrl: link(notification.actionUrl),
           workspaceUrl: link('/dashboard'),
@@ -118,27 +167,29 @@ export class NotificationEmailService {
         retry: false,
         idempotencyKey: `${notificationId}:${actorRef}`,
       });
+      return ['sent', null];
     } catch (error) {
       // What the server answered, without the address: it is not kept here.
       const problem = oneLine(
-        String(error instanceof Error ? error.message : error).replaceAll(
-          person.email.trim(),
-          'the address',
+        withoutAddress(
+          String(error instanceof Error ? error.message : error),
+          address,
         ),
         300,
       );
       if (error instanceof MailError && error.permanent) {
         this.logger.warn(`Email refused: ${problem}`);
-        return void (await finish('failed', problem));
+        return ['failed', problem];
       }
-      await this.prisma.notificationRecipient.update({
-        where: key,
-        data: { emailError: problem },
-      });
       // Without the cause: it holds the address, and the queue keeps errors.
       // eslint-disable-next-line preserve-caught-error
       throw new Error(`Email not sent: ${problem}`);
     }
-    await finish('sent');
   }
+}
+
+/** Mail servers answer with the address in whatever case they keep it. */
+function withoutAddress(text: string, address: string): string {
+  const pattern = address.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(pattern, 'gi'), 'the address');
 }

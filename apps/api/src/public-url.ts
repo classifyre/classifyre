@@ -11,6 +11,7 @@ export function publicAppUrl(
     if (!value || value === '*') continue;
     try {
       const url = new URL(value);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
       return url.origin + url.pathname.replace(/\/+$/, '');
     } catch {
       continue;

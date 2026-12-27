@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
-import { effectiveRoles } from '../governance/governance-rules';
 import { groupRef, parseActorRef } from '../identity/actor-ref';
+import { effectiveRoles } from '../identity/governance-roles';
 import { resourceScopeId, TenancyService } from '../identity/tenancy.service';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { PrismaService } from '../prisma.service';
@@ -72,6 +72,14 @@ const ROLE_REASON = {
   CUSTODIAN: 'custodian',
 } as const;
 
+const team = (product: {
+  ownerUserRef: string;
+  stewardUserRefs: string[];
+}): AudienceEntry[] => [
+  ...audience([product.ownerUserRef], 'owner'),
+  ...audience(product.stewardUserRefs, 'steward'),
+];
+
 /**
  * Who takes part in a Data Product, asset, source or workflow: the people and
  * groups told about it without following it.
@@ -104,10 +112,7 @@ export class NotificationAudienceService {
       select: { ownerUserRef: true, stewardUserRefs: true },
     });
     if (!product) return [];
-    return [
-      ...audience([product.ownerUserRef], 'owner'),
-      ...audience(product.stewardUserRefs, 'steward'),
-    ];
+    return team(product);
   }
 
   /**
@@ -115,11 +120,12 @@ export class NotificationAudienceService {
    * groups that read it, and the people behind products built on it.
    */
   private async ofDataProduct(id: string): Promise<AudienceEntry[]> {
-    const [team, product, downstream] = await Promise.all([
-      this.teamOf(id),
+    const [product, downstream] = await Promise.all([
       this.prisma.dataProduct.findUnique({
         where: { id },
         select: {
+          ownerUserRef: true,
+          stewardUserRefs: true,
           owningGroupId: true,
           grants: {
             where: {
@@ -143,7 +149,7 @@ export class NotificationAudienceService {
     ]);
     if (!product) return [];
     return normalizeAudience([
-      ...team,
+      ...team(product),
       ...audience(
         [product.owningGroupId ? groupRef(product.owningGroupId) : null],
         'team',

@@ -40,4 +40,13 @@ export class MarkAllReadDto {
   @Type(() => Boolean)
   @IsBoolean()
   importantOnly?: boolean = false;
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Only those that wait for you to do something.',
+  })
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  needsAction?: boolean = false;
 }

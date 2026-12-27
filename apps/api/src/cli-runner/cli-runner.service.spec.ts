@@ -1531,6 +1531,8 @@ describe('CliRunnerService', () => {
         responsibleFor: jest
           .fn()
           .mockResolvedValue([{ ref: 'user:ann', reason: 'steward' }]),
+        // Nobody answers for this source.
+        participants: jest.fn().mockResolvedValue([]),
       };
       const fail = (count: number) => {
         prisma.source.update.mockResolvedValue({ consecutiveFailures: count });
@@ -1541,7 +1543,7 @@ describe('CliRunnerService', () => {
         );
       };
       const last = () => notificationsService.notify.mock.calls.at(-1)?.[0];
-      return { fail, last };
+      return { service, fail, last };
     };
 
     it('tells who answers for the source once, and only the event log after', async () => {
@@ -1559,6 +1561,24 @@ describe('CliRunnerService', () => {
       await fail(2);
       expect(last()).toMatchObject({ event: 'scan.failed', to: [] });
       expect(last()).not.toHaveProperty('subject');
+    });
+
+    it('asks the owners of the workspace about failures only', async () => {
+      const { service, last } = arrange();
+      await (service as any).tellAboutScan(
+        {
+          id: 'r1',
+          sourceId: 's1',
+          triggeredBy: 'user:ines',
+          source: { name: 'Orders', type: 'CONFLUENCE' },
+        },
+        'participants',
+        { event: 'findings.spike' },
+      );
+      expect(last()).toMatchObject({
+        to: [{ ref: 'user:ines', reason: 'starter' }],
+        subject: { type: 'source', id: 's1' },
+      });
     });
 
     it('keeps quiet about the hidden source of a workflow', async () => {

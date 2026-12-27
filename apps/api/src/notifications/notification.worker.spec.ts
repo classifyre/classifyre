@@ -1,6 +1,11 @@
 import { NotificationWorker } from './notification.worker';
 
-function build({ email = true, fannedOutAt = null as Date | null } = {}) {
+function build({
+  email = true,
+  fannedOutAt = null as Date | null,
+  claimed = true,
+  waiting = 0,
+} = {}) {
   const notification = {
     id: 'n1',
     kind: 'asset_quality',
@@ -11,18 +16,24 @@ function build({ email = true, fannedOutAt = null as Date | null } = {}) {
     source: null,
   };
   let stored: any[] = [];
-  const prisma = {
-    $transaction: jest.fn((writes: Promise<unknown>[]) => Promise.all(writes)),
+  const prisma: any = {
+    $transaction: jest.fn((work: (tx: unknown) => Promise<unknown>) =>
+      work(prisma),
+    ),
+    $executeRaw: jest.fn().mockResolvedValue(0),
+    domainEvent: { count: jest.fn().mockResolvedValue(waiting) },
     notification: {
+      count: jest.fn().mockResolvedValue(0),
       findUnique: jest.fn().mockResolvedValue(notification),
       findUniqueOrThrow: jest.fn(() =>
         Promise.resolve({ ...notification, recipients: stored }),
       ),
-      update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: claimed ? 1 : 0 }),
       findMany: jest.fn().mockResolvedValue([{ id: 'late' }]),
       deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
     },
     notificationRecipient: {
+      count: jest.fn().mockResolvedValue(0),
       createMany: jest.fn(({ data }) => {
         stored = data;
         return Promise.resolve({ count: data.length });
@@ -42,7 +53,7 @@ function build({ email = true, fannedOutAt = null as Date | null } = {}) {
   };
   const gateway = { emitNotificationCreated: jest.fn() };
   const worker = new NotificationWorker(
-    prisma as any,
+    prisma,
     { get: () => 'ns-1' } as any,
     {} as any,
     queue as any,
@@ -85,6 +96,55 @@ describe('NotificationWorker', () => {
     const { worker, recipients } = build({ fannedOutAt: new Date() });
     await worker.fanOut('n1');
     expect(recipients.resolve).not.toHaveBeenCalled();
+  });
+
+  it('leaves it to the other worker that was asked at the same time', async () => {
+    const { worker, prisma, queue, gateway } = build({ claimed: false });
+    await worker.fanOut('n1');
+    expect(prisma.notificationRecipient.createMany).not.toHaveBeenCalled();
+    expect(queue.email).not.toHaveBeenCalled();
+    expect(gateway.emitNotificationCreated).not.toHaveBeenCalled();
+  });
+
+  it('fails only the job that failed', async () => {
+    const { worker } = build();
+    const each = (failing: string[]) =>
+      worker['each'](
+        ['a', 'b'].map((id) => ({ id, data: id })) as any,
+        (id: string) =>
+          failing.includes(id)
+            ? Promise.reject(new Error('no answer'))
+            : Promise.resolve(),
+      );
+    expect(await each(['b'])).toEqual([
+      { id: 'a', status: 'completed' },
+      { id: 'b', status: 'failed', output: { message: 'Error: no answer' } },
+    ]);
+    await expect(each(['a', 'b'])).rejects.toThrow('no answer');
+  });
+
+  it('forgets old notifications in small steps', async () => {
+    const { worker, prisma } = build();
+    const full = Array.from({ length: 500 }, (_, i) => ({ id: `o${i}` }));
+    prisma.notification.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(full)
+      .mockResolvedValueOnce([{ id: 'last' }]);
+    await worker.sweep();
+    expect(
+      prisma.notification.deleteMany.mock.calls.map(
+        ([{ where }]: any) => where.id.in.length,
+      ),
+    ).toEqual([500, 1]);
+  });
+
+  it('keeps who follows a deleted source until they were told', async () => {
+    const busy = build({ waiting: 1 });
+    await busy.worker.sweep();
+    expect(busy.prisma.$executeRaw).not.toHaveBeenCalled();
+    const idle = build();
+    await idle.worker.sweep();
+    expect(idle.prisma.$executeRaw).toHaveBeenCalledTimes(1);
   });
 
   it('asks again for what was left behind', async () => {

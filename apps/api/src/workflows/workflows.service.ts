@@ -16,7 +16,7 @@ import { QueryCatalogService } from '../data-query/query-catalog.service';
 import { outputsOf } from '../data-query/workflow-results';
 import { ActorDirectoryService } from '../identity/actor-directory.service';
 import { AuditTrailService } from '../identity/audit-trail.service';
-import { userRef } from '../identity/actor-ref';
+import { personOf, userRef } from '../identity/actor-ref';
 import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma.service';
@@ -614,7 +614,10 @@ export class WorkflowsService {
       actionUrl: `/workflows/${id}`,
       subject: { type: 'workflow', id, name },
       actorRef,
-      once: { key: `workflow.changed|${id}|${actorRef}`, minutes: 30 },
+      once: {
+        key: `workflow.changed|${id}|${personOf(actorRef) ?? actorRef}`,
+        minutes: 30,
+      },
       metadata: { workflowId: id, version: revision + 1 },
     });
     return this.get(id);

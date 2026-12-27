@@ -14,7 +14,11 @@ describe('qualifiedPath', () => {
     ['/acme/scans/r1', 'acme', '/acme/scans/r1'],
     ['/investigations/c1', 'acme', '/acme/cases/c1'],
     ['/acme/investigations', 'acme', '/acme/cases'],
-    ['https://example.com/x', 'acme', 'https://example.com/x'],
+    ['https://example.com/x', 'acme', null],
+    ['javascript:alert(1)', 'acme', null],
+    ['//evil.test', 'acme', null],
+    ['/\\evil.test', 'acme', null],
+    ['/\t/evil.test', 'acme', null],
     ['/scans/r1', undefined, '/scans/r1'],
     [null, 'acme', null],
   ])('%s in %s', (path, slug, expected) => {

@@ -3,14 +3,13 @@ import { MailModule } from '@nestjs/mail';
 import { NotificationsController } from '../controllers/notifications.controller';
 import { PrismaService } from '../prisma.service';
 import {
-  NoMailTransport,
-  readEmailConfig,
-  smtpTransport,
-} from './email/email-config';
-import {
   EMAIL_CONFIG,
-  NotificationEmailService,
-} from './email/notification-email.service';
+  EmailConfigModule,
+  NoMailTransport,
+  smtpTransport,
+  type EmailConfig,
+} from './email/email-config';
+import { NotificationEmailService } from './email/notification-email.service';
 import { NotificationAudienceService } from './notification-audience.service';
 import { NotificationPreferencesService } from './notification-preferences.service';
 import { NotificationQueue } from './notification-queue';
@@ -28,9 +27,11 @@ import { SourceChangesConsumer } from './source-changes.consumer';
 @Global()
 @Module({
   imports: [
+    EmailConfigModule,
     MailModule.forRootAsync({
-      useFactory: () => {
-        const config = readEmailConfig();
+      imports: [EmailConfigModule],
+      inject: [EMAIL_CONFIG],
+      useFactory: (config: EmailConfig | null) => {
         if (!config) return { transport: new NoMailTransport() };
         return {
           transport: smtpTransport(config),
@@ -43,7 +44,6 @@ import { SourceChangesConsumer } from './source-changes.consumer';
   controllers: [NotificationsController],
   providers: [
     PrismaService,
-    { provide: EMAIL_CONFIG, useFactory: () => readEmailConfig() },
     NotificationQueue,
     NotificationAudienceService,
     NotificationRecipientsService,

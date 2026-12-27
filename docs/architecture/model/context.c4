@@ -38,6 +38,11 @@ model {
     description 'Customer endpoints and chat tools that receive domain events.'
     technology 'HTTPS'
   }
+  mailServer = external 'Mail server' {
+    description 'Optional, run or chosen by the operator. People get their notifications by email through it.'
+    technology 'SMTP'
+    link https://github.com/classifyre/classifyre/blob/develop/docs/adr/0017-email-goes-through-a-mail-server-of-the-customer.md 'ADR 0017'
+  }
   packageHubs = external 'Package and model hubs' {
     description 'PyPI and Hugging Face, or mirrors of them. Python packages of connectors and notebooks, detector and embedding models.'
     technology 'HTTPS'

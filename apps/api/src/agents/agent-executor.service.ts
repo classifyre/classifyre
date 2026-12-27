@@ -23,6 +23,7 @@ import { mcpToolCapability } from '../identity/mcp-tool-capabilities';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
 import { agentReviewKey } from '../notifications/notification-catalog';
+import { isAppPath } from '../notifications/notification-links';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationEvent,
@@ -642,7 +643,8 @@ export class AgentExecutorService {
     const urgency: AgentReviewUrgency =
       rawUrgency === 'HIGH' ? 'HIGH' : rawUrgency === 'LOW' ? 'LOW' : 'MEDIUM';
     const actionUrl =
-      typeof args.actionUrl === 'string' && args.actionUrl.startsWith('/')
+      // Written by a model that read other people's text.
+      isAppPath(args.actionUrl)
         ? args.actionUrl.slice(0, 300)
         : event.subjectPath;
 

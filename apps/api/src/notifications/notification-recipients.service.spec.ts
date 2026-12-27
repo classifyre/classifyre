@@ -11,6 +11,8 @@ interface World {
   refused?: string[];
   /** Who comes in, but sees no assets, sources or products. */
   blind?: string[];
+  /** Of those: who reads the data of the whole workspace. */
+  readers?: string[];
   grants?: Record<string, object[]>;
 }
 
@@ -19,6 +21,7 @@ function build({
   off = [],
   refused = [],
   blind = [],
+  readers = [],
   grants = {},
 }: World = {}) {
   const members: Record<string, string[]> = {
@@ -44,7 +47,10 @@ function build({
           : {
               capabilities: new Set(
                 blind.includes(sub)
-                  ? ['notification.view']
+                  ? [
+                      'notification.view',
+                      ...(readers.includes(sub) ? ['data.query'] : []),
+                    ]
                   : ['notification.view', 'asset.view', 'source.view'],
               ),
               grants: grants[sub] ?? [],
@@ -156,6 +162,33 @@ describe('NotificationRecipientsService', () => {
       },
     }).resolve([{ ref: 'group:finance', reason: 'reader' }]);
     expect(refs(people)).toEqual(['user:cem']);
+  });
+
+  it('counts data access to the whole workspace or the source', async () => {
+    const grant = (scopeType: string, scopeId: string) => [
+      { scopeType, scopeId, roleKey: 'data-reader' },
+    ];
+    const people = await build({
+      blind: ['ann', 'bob', 'cem'],
+      readers: ['ann'],
+      grants: {
+        bob: grant('source', `${NS}/s1`),
+        cem: grant('source', `${NS}/s2`),
+      },
+    }).resolve([{ ref: 'group:finance', reason: 'reader' }]);
+    expect(refs(people)).toEqual(['user:ann', 'user:bob']);
+  });
+
+  it('asks for a group once, although it is named twice', async () => {
+    const { resolve, identity } = build();
+    const people = await resolve([
+      { ref: 'group:finance', reason: 'reader' },
+      { ref: 'group:payroll', reason: 'steward' },
+    ]);
+    expect(identity.membership.groupMemberIds).toHaveBeenCalledTimes(2);
+    expect(people.find((p) => p.actorRef === 'user:cem')?.reason).toBe(
+      'steward',
+    );
   });
 
   it('is nobody for a group that is gone', async () => {
