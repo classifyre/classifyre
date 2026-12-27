@@ -227,13 +227,15 @@ export function mapNames(
   return out.join('');
 }
 
+const allParts = (sql: string): string[] => sql.match(SQL_PARTS) ?? [];
+
 /** The parts of a calculation that carry meaning: no blanks. */
 export const sqlParts = (sql: string): string[] =>
-  (sql.match(SQL_PARTS) ?? []).filter((part) => part.trim());
+  allParts(sql).filter((part) => part.trim());
 
 /** The SQL of a calculation, which names columns as they are, for a document. */
 export const withReferences = (sql: string): string =>
-  (sql.match(SQL_PARTS) ?? [])
+  allParts(sql)
     .map((part) =>
       part.startsWith('"') ? ossieReference(nameIn(part)!) : part,
     )

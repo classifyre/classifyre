@@ -62,7 +62,7 @@ const signsAreKnown = (run: string): boolean => {
 };
 
 export function isPortableSql(sql: string): boolean {
-  const all = sql.match(PARTS) ?? [];
+  const all: string[] = sql.match(PARTS) ?? [];
   const bare = all
     .map((part) => (/^['"]/.test(part) ? ' ' : part))
     .join('')
