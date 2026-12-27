@@ -38,7 +38,10 @@ import { MaskedConfigCryptoService } from '../masked-config-crypto.service';
 import { CLS_NAMESPACE_ID } from '../namespace/namespace.constants';
 import { NamespacePauseService } from '../namespace/namespace-pause.service';
 import { NamespaceRegistryService } from '../registry/namespace-registry.service';
-import { NotificationsService } from '../notifications.service';
+import {
+  NotificationsService,
+  type NotifyInput,
+} from '../notifications/notifications.service';
 import { PrismaService } from '../prisma.service';
 import {
   NotificationEvent,
@@ -798,6 +801,7 @@ export class WorkflowRunsService {
     this.freed();
     await this.forgetReads(run);
     if (publishes) void this.followCheck(runId);
+    else await this.tellRecovered(runId);
   }
 
   private async hasPublished(workflowId: string): Promise<boolean> {
@@ -832,7 +836,7 @@ export class WorkflowRunsService {
     if (!settled.count) return;
     this.freed();
     await this.discard(runId);
-    await this.tellOwner(runId, error);
+    await this.tellFailed(runId);
   }
 
   /** The rows it was sent, and files nobody will ever see. */
@@ -873,30 +877,82 @@ export class WorkflowRunsService {
     }
   }
 
-  /** Nobody watches a scheduled run: its owner hears when it fails. */
-  private async tellOwner(runId: string, error: RunError): Promise<void> {
+  /**
+   * Nobody watches a scheduled run: its owner hears when it begins to fail,
+   * and when it works again, however often it failed in between.
+   */
+  private async tellFailed(runId: string): Promise<void> {
     const run = await this.prisma.workflowRun.findUnique({
       where: { id: runId },
       include: { workflow: true },
     });
     if (!run || run.triggeredBy !== SCHEDULER_REF) return;
-    await this.notifications
-      .createFor(
-        {
-          type: NotificationType.GOVERNANCE,
-          event: NotificationEvent.WORKFLOW_FAILED,
-          severity: 'MEDIUM',
-          title: `Workflow failed: ${run.workflow.name}`,
-          message: `${error.message}\n\nReaders keep the previous result.`,
-          actionUrl: `/workflows/${run.workflowId}`,
-          triggeredBy: SCHEDULER_REF,
-          metadata: { workflowId: run.workflowId, runId },
+    if (await this.wasToldFailing(run.workflowId)) return;
+    const error = run.error as unknown as RunError | null;
+    const kept = 'Readers keep the previous result.';
+    await this.tell(run, {
+      event: NotificationEvent.WORKFLOW_FAILED,
+      severity: 'MEDIUM',
+      title: `Workflow failed: ${run.workflow.name}`,
+      message: `${error?.message ?? 'It ended with an error.'}\n\n${kept}`,
+      // Its code writes the error: it may hold anything it read.
+      emailMessage: `Open the workflow to see the error. ${kept}`,
+    });
+  }
+
+  private async tellRecovered(runId: string): Promise<void> {
+    const run = await this.prisma.workflowRun.findUnique({
+      where: { id: runId },
+      include: { workflow: true },
+    });
+    if (run?.kind !== 'RUN' || run.status !== 'SUCCESS') return;
+    if (!(await this.wasToldFailing(run.workflowId))) return;
+    await this.tell(run, {
+      event: NotificationEvent.WORKFLOW_RECOVERED,
+      title: `Workflow works again: ${run.workflow.name}`,
+      message: 'Readers have its new result.',
+    });
+  }
+
+  /** Whether the last thing people heard is that it fails. */
+  private async wasToldFailing(workflowId: string): Promise<boolean> {
+    const last = await this.prisma.notification.findFirst({
+      where: {
+        subjectType: 'workflow',
+        subjectId: workflowId,
+        event: {
+          in: [
+            NotificationEvent.WORKFLOW_FAILED,
+            NotificationEvent.WORKFLOW_RECOVERED,
+          ],
         },
-        { personRefs: [run.runAs] },
-      )
-      .catch((problem: unknown) =>
-        this.logger.warn(`Telling the owner: ${String(problem)}`),
-      );
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { event: true },
+    });
+    return last?.event === NotificationEvent.WORKFLOW_FAILED;
+  }
+
+  private async tell(
+    run: WorkflowRun & { workflow: { name: string } },
+    note: Pick<
+      NotifyInput,
+      'event' | 'severity' | 'title' | 'message' | 'emailMessage'
+    >,
+  ): Promise<void> {
+    await this.notifications.notify({
+      ...note,
+      to: [{ ref: run.runAs, reason: 'owner' }],
+      type: NotificationType.GOVERNANCE,
+      actionUrl: `/workflows/${run.workflowId}`,
+      subject: {
+        type: 'workflow',
+        id: run.workflowId,
+        name: run.workflow.name,
+      },
+      actorRef: run.triggeredBy,
+      metadata: { workflowId: run.workflowId, runId: run.id },
+    });
   }
 
   // -- checking and publishing -----------------------------------------------
@@ -956,6 +1012,7 @@ export class WorkflowRunsService {
     }
     const problem = await this.publisher.publish(run);
     if (problem) await this.fail(runId, problem);
+    else await this.tellRecovered(runId);
     return false;
   }
 

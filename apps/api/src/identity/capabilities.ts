@@ -62,7 +62,7 @@ export const CAPABILITIES = [
     id: 'notification.view',
     scope: 'workspace',
     description:
-      'Get the notifications sent to your groups in the workspace, and mark them read, important or dismissed for yourself.',
+      'Get your own notifications of the workspace, in the app and by email, and choose which ones.',
   },
   // Access
   {

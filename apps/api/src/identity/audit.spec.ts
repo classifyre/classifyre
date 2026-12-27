@@ -146,17 +146,6 @@ describe('routeEntity', () => {
       ),
     ).not.toHaveProperty('resources');
   });
-
-  it('files notification audience changes under the workspace', () => {
-    expect(
-      routeEntity(
-        '/notifications/audiences/:type',
-        { type: 'SCAN' },
-        {},
-        'ws-1',
-      ),
-    ).toEqual({ entityType: 'workspaces', entityId: 'SCAN' });
-  });
 });
 
 describe('the resource filter', () => {

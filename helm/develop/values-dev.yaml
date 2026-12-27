@@ -639,6 +639,14 @@ postgres:
         cpu: "2"
         memory: 3Gi
 
+# Mailpit catches every email (development/mailpit, http://localhost:8025).
+email:
+  enabled: true
+  host: mailpit.classifyre-dev.svc.cluster.local
+  port: 1025
+  security: none
+  from: Classifyre <classifyre@classifyre.test>
+
 networkPolicy:
   enabled: false
 priorityClasses:

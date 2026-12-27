@@ -4978,6 +4978,60 @@
       ]
     },
     {
+      "id": "notifications",
+      "title": "My notifications",
+      "description": "What the person behind the token was told in the workspace, and what waits for them. Never anybody else’s.",
+      "operations": [
+        "See what needs a decision, what is unread, and what matters most",
+        "Follow each one to the page where to act",
+        "Mark it read once it was dealt with"
+      ],
+      "tools": [
+        {
+          "name": "list_my_notifications",
+          "title": "List My Notifications",
+          "description": "What the person you act for was told in this workspace, newest first: new versions and problems of Data Products, failed scans and workflows, changes, and requests. Start with `show: \"needs_me\"` for what they are expected to do (an access request to decide, a table owner’s approval, an agent’s question), then `\"unread\"` for the rest. Each has the reason they were told, and a link to where to act. Deciding a request has its own tools, and is the person’s decision: ask them first.",
+          "readOnly": true,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "show",
+              "type": "enum",
+              "required": false,
+              "enumValues": [
+                "needs_me",
+                "unread",
+                "important",
+                "all"
+              ]
+            },
+            {
+              "name": "limit",
+              "type": "integer",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "mark_notification_read",
+          "title": "Mark Notification Read",
+          "description": "Mark one notification of the person you act for as read, once they have heard about it. It stays in their list, and a request still waits for its decision.",
+          "readOnly": false,
+          "destructive": false,
+          "idempotent": true,
+          "parameters": [
+            {
+              "name": "notificationId",
+              "type": "string",
+              "required": true,
+              "format": "uuid"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "correlation",
       "title": "Correlation",
       "description": "Tune and inspect deterministic asset correlation (evidence fingerprints and duplicate detection).",

@@ -45,6 +45,7 @@
     "@modelcontextprotocol/server": "^2.6.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
+    "@nestjs/mail": "1.0.1",
     "@nestjs/platform-fastify": "^12.7.6",
     "@nestjs/platform-socket.io": "^12.7.6",
     "@nestjs/swagger": "^12.2.0",

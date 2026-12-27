@@ -78,7 +78,7 @@ describe('Post-first-use store remediation (e2e)', () => {
     assets = ctx.get(AssetService);
     runners = new CliRunnerService(
       prisma,
-      { create: jest.fn().mockResolvedValue(undefined) } as never,
+      { notify: jest.fn().mockResolvedValue(undefined) } as never,
       new MaskedConfigCryptoService(),
       {} as never,
       {

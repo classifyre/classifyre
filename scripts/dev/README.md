@@ -137,6 +137,7 @@ survives between sessions.
 | Web (Next.js) | <http://localhost:3000> (run locally, see above) |
 | API (NestJS)  | <http://localhost:8811>                          |
 | PostgreSQL    | `localhost:5555`                                 |
+| Mailpit       | <http://localhost:8025> (every email lands here) |
 | NGINX ingress | <http://classifyre.localhost:8080/api/...>       |
 
 The ingress only routes `/api`, `/mcp`, and socket paths now — there's no

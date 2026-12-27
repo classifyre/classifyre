@@ -54,6 +54,7 @@ const sidebars: SidebarsConfig = {
         "deployment/openshift",
         "deployment/database",
         "deployment/storage",
+        "deployment/email",
         "deployment/upgrade-and-versioning",
         "deployment/verify-a-release",
         "deployment/analytics",

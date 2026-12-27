@@ -33,6 +33,8 @@ One word per thing, in the interface, the documentation and error messages. Code
 | Automated agent                       | Automatisierter Agent                 | an AI worker that reacts to events                                    | autopilot, harness, bot                                   | proposed, IA-7 |
 | Agent                                 | Agent                                 | the AI tool a person already uses, connected with their own MCP token | assistant, bot                                            | proposed, IA-7 |
 | Version                               | Version                               | one saved state of a workflow, that can be put back                   | revision, commit, history                                 | agreed         |
+| Follow / Mute                         | Folgen / Stumm                        | be told about a record, or not                                        | subscribe, watch                                          | agreed         |
+| Needs you                             | Wartet auf Sie                        | a notification that asks its reader to do something                   | action required, pending                                  | agreed         |
 | AI chat                               | KI-Chat                               | the assistant beside a page                                           | assistant, copilot                                        | proposed, IA-7 |
 
 `lib/vocabulary.spec.ts` fails when a label brings back a word that was replaced. Add the old word there when you rename something.

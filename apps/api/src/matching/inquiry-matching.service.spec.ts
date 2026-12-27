@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { InquiryMatchingService } from './inquiry-matching.service';
 import { PrismaService } from '../prisma.service';
 import { PgBossService } from '../scheduler/pg-boss.service';
-import { NotificationsService } from '../notifications.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 describe('InquiryMatchingService', () => {
   let service: InquiryMatchingService;
@@ -25,7 +25,7 @@ describe('InquiryMatchingService', () => {
     $queryRaw: jest.fn(),
   };
   const mockPgBoss = {};
-  const mockNotifications = { create: jest.fn().mockResolvedValue({}) };
+  const mockNotifications = { notify: jest.fn().mockResolvedValue({}) };
 
   const inquiry = (over: Record<string, unknown> = {}) => ({
     id: 'q1',
@@ -123,7 +123,7 @@ describe('InquiryMatchingService', () => {
 
       await service.processSourceCompletion('s1', 'run-1');
 
-      expect(mockNotifications.create).toHaveBeenCalledWith(
+      expect(mockNotifications.notify).toHaveBeenCalledWith(
         expect.objectContaining({
           event: 'inquiry.new_matches',
           actionUrl: '/cases/inquiries/q1',
@@ -141,7 +141,7 @@ describe('InquiryMatchingService', () => {
 
       await service.processSourceCompletion('s1', 'run-1');
 
-      expect(mockNotifications.create).not.toHaveBeenCalled();
+      expect(mockNotifications.notify).not.toHaveBeenCalled();
     });
 
     it("does not notify for the autopilot's own inquiries", async () => {
@@ -153,7 +153,7 @@ describe('InquiryMatchingService', () => {
 
       await service.processSourceCompletion('s1', 'run-1');
 
-      expect(mockNotifications.create).not.toHaveBeenCalled();
+      expect(mockNotifications.notify).not.toHaveBeenCalled();
     });
   });
 

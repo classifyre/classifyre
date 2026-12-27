@@ -27,6 +27,7 @@ import { FindingStatsWorker } from '../stats/finding-stats.worker';
 import { SemanticWorker } from '../semantic/semantic.worker';
 import { CaseLeadsWorker } from '../cases/case-leads.worker';
 import { DomainEventsWorker } from '../events/domain-events.worker';
+import { NotificationWorker } from '../notifications/notification.worker';
 import { AgentsWorker } from '../agents/agents.worker';
 import { RunnerEventsGateway } from '../websocket/runner-events.gateway';
 import { NotificationEventsGateway } from '../websocket/notification-events.gateway';
@@ -114,6 +115,7 @@ export class NamespaceWorkerManager
     @Optional() private readonly agents?: AgentsWorker,
     @Optional() private readonly dataProducts?: DataProductsWorker,
     @Optional() private readonly workflows?: WorkflowsWorker,
+    @Optional() private readonly notifications?: NotificationWorker,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -283,6 +285,7 @@ export class NamespaceWorkerManager
         await this.agents?.registerForNamespace();
         await this.dataProducts?.registerForNamespace();
         await this.workflows?.registerForNamespace();
+        await this.notifications?.registerForNamespace();
         // Orphaned-runner recovery (non-pg-boss).
         if (typeof this.cliRunner.reconcileOnStartup === 'function') {
           await this.cliRunner
@@ -496,6 +499,7 @@ export class NamespaceWorkerManager
       inFlightSources,
       plannedSources: plannedSources + plannedWorkflows,
       latestRunnerAt: latestRunner?.triggeredAt ?? null,
+      waitingNotifications: (await this.notifications?.waiting()) ?? 0,
     };
   }
 

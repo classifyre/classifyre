@@ -251,6 +251,10 @@ spec:
         - protocol: TCP
           port: {{ . }}
         {{- end }}
+        {{- if .Values.email.enabled }}
+        - protocol: TCP
+          port: {{ .Values.email.port }}
+        {{- end }}
     - {{- with .Values.networkPolicy.kubeApiCidrs }}
       to:
         {{- range . }}

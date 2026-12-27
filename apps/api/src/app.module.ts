@@ -16,7 +16,6 @@ import { FindingsService } from './findings.service';
 import { FindingBulkOperationService } from './findings-bulk/finding-bulk-operation.service';
 import { FindingBulkOperationWorker } from './findings-bulk/finding-bulk-operation.worker';
 import { RetireOutOfScopeService } from './findings-bulk/retire-out-of-scope.service';
-import { NotificationsService } from './notifications.service';
 import { ValidationService } from './validation.service';
 import { CustomDetectorsService } from './custom-detectors.service';
 import { CustomDetectorExtractionsService } from './custom-detector-extractions.service';
@@ -122,7 +121,6 @@ import {
   SourceAssetsController,
   CustomDetectorsController,
   FindingsController,
-  NotificationsController,
   InstanceSettingsController,
   McpSettingsController,
   AiProviderConfigController,
@@ -144,6 +142,7 @@ import {
 import { TenantMcpController } from './tenant-integrations/mcp/tenant-mcp.controller';
 import { TenantWebhooksModule } from './tenant-integrations/webhooks/tenant-webhooks.module';
 import { EventsModule } from './events/events.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { WorkspaceMcpConnectionsController } from './tenant-integrations/mcp/workspace-mcp-connections.controller';
 import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-gateway.service';
 
@@ -157,6 +156,8 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     IdentityModule,
     // The workspace event log; global, so producers anywhere can record.
     EventsModule,
+    // Who hears of what, and their emails; global, like the event log.
+    NotificationsModule,
     TenantWebhooksModule,
     NamespacePauseModule,
     WorkflowResultsModule,
@@ -192,7 +193,6 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     CustomDetectorExtractionsController,
     CustomDetectorTestsController,
     FindingsController,
-    NotificationsController,
     InstanceSettingsController,
     McpSettingsController,
     TenantMcpController,
@@ -239,7 +239,6 @@ import { TenantMcpGatewayService } from './tenant-integrations/mcp/tenant-mcp-ga
     FindingBulkOperationService,
     FindingBulkOperationWorker,
     RetireOutOfScopeService,
-    NotificationsService,
     ValidationService,
     CustomDetectorsService,
     CustomDetectorFilesService,

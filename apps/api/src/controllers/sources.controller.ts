@@ -24,7 +24,8 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { SourceService } from '../source.service';
-import { NotificationsService } from '../notifications.service';
+import { NotificationAudienceService } from '../notifications/notification-audience.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationEvent,
   NotificationType,
@@ -78,6 +79,7 @@ import { SourceFilesService } from '../source-files.service';
 import { BlockWhenPaused } from '../namespace/block-when-paused.decorator';
 import { SourceConfigInterceptor } from '../identity/source-config-access';
 import { AccessArea, Requires } from '../identity/access.decorators';
+import { ActorContextService } from '../identity/actor-context.service';
 import { CONNECTED_SOURCES } from '../source-filters';
 
 @UseInterceptors(SourceConfigInterceptor)
@@ -93,6 +95,8 @@ export class SourcesController {
     private readonly schedulerService: SchedulerService,
     private readonly sourceFilesService: SourceFilesService,
     private readonly notificationsService: NotificationsService,
+    private readonly notificationAudience: NotificationAudienceService,
+    private readonly actors: ActorContextService,
     private readonly storage: StorageAccessService,
   ) {}
 
@@ -221,12 +225,22 @@ export class SourcesController {
     const fromSummary = [
       ...new Set(changes.map((c) => c.before ?? 'default')),
     ].join(', ');
+    const [only] = changes;
     try {
-      await this.notificationsService.create({
+      const people = await Promise.all(
+        changes.map(({ sourceId }) =>
+          this.notificationAudience.participants('source', sourceId),
+        ),
+      );
+      await this.notificationsService.notify({
+        to: people.flat(),
         type: NotificationType.SOURCE,
         event: NotificationEvent.SOURCE_CONFIG_CHANGED,
         severity: Severity.MEDIUM,
-        title: `Sampling changed on ${changes.length} source(s)`,
+        title:
+          changes.length === 1
+            ? `Sampling of ${only.name} changed`
+            : `Sampling of ${changes.length} sources changed`,
         message:
           `A bulk update set sampling to ${after} (was ${fromSummary}) on ` +
           changes
@@ -235,8 +249,14 @@ export class SourcesController {
             .join(', ') +
           (changes.length > 10 ? ` and ${changes.length - 10} more` : '') +
           `${actor ? ` — by ${actor}` : ' — no actor given'}. The next run of each reads accordingly.`,
-        sourceId: changes.length === 1 ? changes[0].sourceId : undefined,
-        triggeredBy: actor ?? undefined,
+        actorRef: this.actors.current().ref,
+        ...(changes.length === 1
+          ? {
+              sourceId: only.sourceId,
+              actionUrl: `/sources/${only.sourceId}`,
+              subject: { type: 'source', id: only.sourceId, name: only.name },
+            }
+          : { actionUrl: '/sources' }),
         metadata: { changes, updatedBy: actor, via: 'sources/bulk-update' },
       });
     } catch (error) {

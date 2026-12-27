@@ -90,7 +90,10 @@ function setup(caller = 'ann', workflow = row()) {
     deleteFiles: jest.fn(() => Promise.resolve()),
   };
   const sources = { removeSource: jest.fn(() => Promise.resolve()) };
-  const notifications = { createFor: jest.fn(() => Promise.resolve()) };
+  const notifications = {
+    notify: jest.fn(() => Promise.resolve()),
+    followOwn: jest.fn(() => Promise.resolve()),
+  };
   const worker = { startTicking: jest.fn(() => Promise.resolve()) };
   const audit = { describe: jest.fn() };
   const engines = {
@@ -617,9 +620,13 @@ describe('WorkflowsService', () => {
       data: { dateOut: expect.any(Date) },
     });
     expect(runs.cancelAll).toHaveBeenCalledWith('w-1');
-    expect(notifications.createFor).toHaveBeenCalledWith(expect.anything(), {
-      personRefs: ['user:ann'],
-    });
+    expect(notifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'workflow.taken_over',
+        to: [{ ref: 'user:ann', reason: 'named' }],
+        actorRef: 'user:ben',
+      }),
+    );
   });
 
   it('changes nothing when somebody else was faster to take it over', async () => {

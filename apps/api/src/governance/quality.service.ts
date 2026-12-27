@@ -1028,7 +1028,9 @@ export class QualityService {
         where: { id: asset.id },
         select: { name: true },
       });
-      void this.notifier.qualityFailing({
+      // Before the health of Data Products is worked out: what they tell
+      // depends on it.
+      await this.notifier.qualityFailing({
         assetId: asset.id,
         assetName: named?.name ?? 'an asset',
         sourceId: asset.sourceId,

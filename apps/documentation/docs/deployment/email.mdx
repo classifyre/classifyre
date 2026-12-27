@@ -1,0 +1,120 @@
+---
+title: Set Up Email
+sidebar_label: Email
+description: Connect Classifyre to your mail server or relay so people get their notifications by email, on Kubernetes or Docker, and keep the emails out of the spam folder. With the options for Microsoft 365.
+---
+
+import { Callout, Steps } from "@site/src/components/doc-components";
+
+# Set Up Email
+
+Classifyre sends people their [notifications](/notifications/) by email once it knows a mail server. It speaks SMTP, so your own server, a relay in your network or a mail provider all work. Without one, everything still appears in the app.
+
+## Before you start
+
+You need:
+
+- the **host and port** of the mail server, reachable from Classifyre,
+- a **sender address** the server lets you use, for example `classifyre@example.com`,
+- a **user name and password**, or a relay that accepts mail from your network without one.
+
+People need an email address in their account. It comes from the sign-in service (Keycloak, or the directory connected to it). Someone without an address is told in the app only.
+
+## Kubernetes
+
+<Steps>
+
+### Keep the password in a Secret
+
+```bash
+kubectl create secret generic classifyre-smtp \
+  --from-literal=username='classifyre@example.com' \
+  --from-literal=password='...'
+```
+
+### Add the mail server to your values
+
+```yaml
+email:
+  enabled: true
+  host: smtp.example.com
+  port: 587
+  security: starttls
+  from: "Classifyre <classifyre@example.com>"
+  auth:
+    existingSecret: classifyre-smtp
+```
+
+For a relay without a password leave `auth` out and set `security: none` (usually port 25).
+
+### Upgrade the release
+
+```bash
+helm upgrade classifyre \
+  oci://registry-1.docker.io/classifyre/classifyre-core \
+  -f values.yaml
+```
+
+The chart also opens the port in its network policy, if you use one. Only the worker sends, so only it gets the password and the way to the mail server.
+
+</Steps>
+
+| Value                     | Default    | Meaning                                                                                                                         |
+| ------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `email.security`          | `starttls` | `starttls` (587) or `tls` (465) never send unencrypted. `none` is for a relay inside your network and does not take a password. |
+| `email.replyTo`           | the sender | Where answers go.                                                                                                               |
+| `email.ca.existingSecret` | unset      | A Secret with the certificate of your own authority, for a server that uses one.                                                |
+
+## Docker
+
+The [all-in-one image](/deployment/docker/) takes the same settings as [variables](/deployment/docker/#email). Add them to the `docker run` command you start it with:
+
+```bash
+  -e EMAIL_ENABLED=true \
+  -e EMAIL_HOST=smtp.example.com \
+  -e EMAIL_PORT=587 \
+  -e EMAIL_SECURITY=starttls \
+  -e EMAIL_FROM="Classifyre <classifyre@example.com>" \
+  -e EMAIL_USERNAME=classifyre@example.com \
+  -e EMAIL_PASSWORD=... \
+```
+
+Optional are `EMAIL_REPLY_TO` and `EMAIL_CA`, the certificate of your own authority itself (PEM).
+
+## The link in the email
+
+Its button opens the address people sign in at. If they reach Classifyre at another one, set `api.webhooks.publicUrl` (Docker: `CLASSIFYRE_PUBLIC_URL`).
+
+## Test it
+
+1. Open **Notifications → Preferences**. It shows the address your emails go to. If it says there is no mail server, the settings did not arrive.
+2. Let a colleague ask for access to a table you own. You get an email within a few seconds.
+
+If none arrives, search the log of the worker (Docker: of the container) for `email`. Sending is tried again for a while when the server is away; a wrong password or a refused sender is written to the log. The change that caused the email is never held up.
+
+## Keep out of the spam folder
+
+These are set in the DNS of the sender's domain, by whoever runs it:
+
+- **SPF** names the servers that may send for the domain. Add your relay or provider.
+- **DKIM** signs each email. Switch it on at the server that sends.
+- **DMARC** says what happens to email that fails both. Start with `p=none` and read the reports.
+
+Use a sender in a domain you control, not a free mail account. Classifyre adds no tracking and loads no pictures from the internet.
+
+## Microsoft 365
+
+<Callout type="warning">
+  Microsoft is switching off sign-in with a password for sending mail through
+  Exchange Online (`smtp.office365.com`). Do not build a new setup on it.
+  Classifyre does not sign in to Microsoft with OAuth yet.
+</Callout>
+
+These work:
+
+| Option                                        | Fits when                                       | Settings                                                                                                                     |
+| --------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **SMTP relay (connector)** in Exchange Online | Classifyre sends from an IP address of your own | host `<your-domain>.mail.protection.outlook.com`, port 25, `security: starttls`, no user name                                |
+| **High Volume Email** in Exchange Online      | everyone who gets one is in your organization   | host `smtp.hve.mx.microsoft`, port 587, `security: starttls`, with the user name and password of a High Volume Email account |
+| **Azure Communication Services Email**        | you use Azure, and also write to people outside | host `smtp.azurecomm.net`, port 587, `security: starttls`, with its user name and password                                   |
+| **Your own relay** (Exchange, Postfix)        | you have one                                    | as for any server                                                                                                            |

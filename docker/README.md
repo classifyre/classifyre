@@ -239,6 +239,18 @@ add an S3 source in the app and choose it under **Keep files in**.
 | `WORKFLOW_READ_TIMEOUT_SECONDS` | `1200` | How long one read of a workflow may take, at most 1380. |
 | `MAX_CONCURRENT_WORKFLOWS` | `2` | Runs of workflows going on at once; further ones wait. Tests and single cells are counted on their own, with the same limit. `0`: no limit. |
 
+### Email
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `EMAIL_ENABLED` | `false` | `true` sends notifications by email. Needs a host and a sender. |
+| `EMAIL_HOST` / `EMAIL_PORT` | unset / `587` | The mail server or relay. |
+| `EMAIL_SECURITY` | `starttls` | `starttls`, `tls` (usually port 465), or `none` for a relay without a password. |
+| `EMAIL_FROM` | unset | Sender, for example `Classifyre <classifyre@example.com>`. |
+| `EMAIL_REPLY_TO` | the sender | Where answers go. |
+| `EMAIL_USERNAME` / `EMAIL_PASSWORD` | unset | Omit both for a relay without a password. |
+| `EMAIL_CA` | unset | Certificate (PEM) of your own authority, if the server uses one. |
+
 ### Embeddings
 
 The image ships with a small embedding model already baked in

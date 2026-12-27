@@ -4,73 +4,16 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**notificationsControllerAudiences**](NotificationsApi.md#notificationscontrolleraudiences) | **GET** /notifications/audiences | Which groups get each kind of notification |
 | [**notificationsControllerDeleteNotification**](NotificationsApi.md#notificationscontrollerdeletenotification) | **DELETE** /notifications/{id} | Dismiss a notification |
+| [**notificationsControllerGetFollow**](NotificationsApi.md#notificationscontrollergetfollow) | **GET** /notifications/follows/{type}/{id} | Whether you hear about something, and why |
+| [**notificationsControllerGetPreferences**](NotificationsApi.md#notificationscontrollergetpreferences) | **GET** /notifications/preferences | What you are told, and what you follow |
 | [**notificationsControllerListNotifications**](NotificationsApi.md#notificationscontrollerlistnotifications) | **GET** /notifications | List notifications |
 | [**notificationsControllerMarkAllRead**](NotificationsApi.md#notificationscontrollermarkallread) | **PATCH** /notifications/mark-all-read | Mark all your notifications as read |
 | [**notificationsControllerMarkRead**](NotificationsApi.md#notificationscontrollermarkread) | **PATCH** /notifications/{id}/read | Mark a notification as read |
-| [**notificationsControllerSetAudience**](NotificationsApi.md#notificationscontrollersetaudience) | **PUT** /notifications/audiences/{type} | Choose which groups get a kind of notification |
+| [**notificationsControllerSetFollow**](NotificationsApi.md#notificationscontrollersetfollow) | **PUT** /notifications/follows/{type}/{id} | Follow or mute something |
 | [**notificationsControllerSetImportant**](NotificationsApi.md#notificationscontrollersetimportant) | **PATCH** /notifications/{id}/important | Set notification importance |
+| [**notificationsControllerSetPreference**](NotificationsApi.md#notificationscontrollersetpreference) | **PUT** /notifications/preferences/{kind} | Switch a kind of notification on or off for you |
 
-
-
-## notificationsControllerAudiences
-
-> Array&lt;NotificationAudienceDto&gt; notificationsControllerAudiences()
-
-Which groups get each kind of notification
-
-An empty list means the workspace\&#39;s owning group. A notification keeps the groups it was sent to.
-
-### Example
-
-```ts
-import {
-  Configuration,
-  NotificationsApi,
-} from '@workspace/api-client';
-import type { NotificationsControllerAudiencesRequest } from '@workspace/api-client';
-
-async function example() {
-  console.log("🚀 Testing @workspace/api-client SDK...");
-  const api = new NotificationsApi();
-
-  try {
-    const data = await api.notificationsControllerAudiences();
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**Array&lt;NotificationAudienceDto&gt;**](NotificationAudienceDto.md)
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## notificationsControllerDeleteNotification
@@ -79,7 +22,7 @@ No authorization required
 
 Dismiss a notification
 
-Hides it for you only; everyone else in its groups keeps it.
+Hides it for you only; everyone else told keeps it.
 
 ### Example
 
@@ -140,13 +83,140 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## notificationsControllerGetFollow
+
+> NotificationFollowStateDto notificationsControllerGetFollow(type, id)
+
+Whether you hear about something, and why
+
+### Example
+
+```ts
+import {
+  Configuration,
+  NotificationsApi,
+} from '@workspace/api-client';
+import type { NotificationsControllerGetFollowRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new NotificationsApi();
+
+  const body = {
+    // FollowableType
+    type: ...,
+    // string
+    id: id_example,
+  } satisfies NotificationsControllerGetFollowRequest;
+
+  try {
+    const data = await api.notificationsControllerGetFollow(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **type** | `FollowableType` |  | [Defaults to `undefined`] [Enum: data_product, asset, source, workflow] |
+| **id** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**NotificationFollowStateDto**](NotificationFollowStateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## notificationsControllerGetPreferences
+
+> NotificationPreferencesDto notificationsControllerGetPreferences()
+
+What you are told, and what you follow
+
+The kinds of notification your permissions allow, each on or off in the app and by email, and the objects you follow or muted. Only ever your own.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  NotificationsApi,
+} from '@workspace/api-client';
+import type { NotificationsControllerGetPreferencesRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new NotificationsApi();
+
+  try {
+    const data = await api.notificationsControllerGetPreferences();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**NotificationPreferencesDto**](NotificationPreferencesDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## notificationsControllerListNotifications
 
-> NotificationListResponseDto notificationsControllerListNotifications(type, event, severity, sourceId, runnerId, findingId, unreadOnly, importantOnly, skip, take)
+> NotificationListResponseDto notificationsControllerListNotifications(type, event, severity, sourceId, runnerId, findingId, unreadOnly, importantOnly, needsAction, skip, take)
 
 List notifications
 
-Retrieve notifications with optional filters and pagination.
+What you were told, newest first, with optional filters.
 
 ### Example
 
@@ -178,6 +248,8 @@ async function example() {
     unreadOnly: true,
     // boolean (optional)
     importantOnly: true,
+    // boolean | Only what still waits for somebody to act. (optional)
+    needsAction: true,
     // number (optional)
     skip: 8.14,
     // number (optional)
@@ -209,6 +281,7 @@ example().catch(console.error);
 | **findingId** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **unreadOnly** | `boolean` |  | [Optional] [Defaults to `false`] |
 | **importantOnly** | `boolean` |  | [Optional] [Defaults to `false`] |
+| **needsAction** | `boolean` | Only what still waits for somebody to act. | [Optional] [Defaults to `false`] |
 | **skip** | `number` |  | [Optional] [Defaults to `0`] |
 | **take** | `number` |  | [Optional] [Defaults to `50`] |
 
@@ -366,13 +439,13 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
-## notificationsControllerSetAudience
+## notificationsControllerSetFollow
 
-> NotificationAudienceDto notificationsControllerSetAudience(type, updateNotificationAudienceDto)
+> NotificationFollowStateDto notificationsControllerSetFollow(type, id, updateNotificationFollowDto)
 
-Choose which groups get a kind of notification
+Follow or mute something
 
-Groups of your tenant; an empty list sends it to the owning group again. Applies to notifications made from now on.
+Following tells you about it although you have no part in it; muting ends what your part in it gives you, except what asks you to act.
 
 ### Example
 
@@ -381,21 +454,23 @@ import {
   Configuration,
   NotificationsApi,
 } from '@workspace/api-client';
-import type { NotificationsControllerSetAudienceRequest } from '@workspace/api-client';
+import type { NotificationsControllerSetFollowRequest } from '@workspace/api-client';
 
 async function example() {
   console.log("🚀 Testing @workspace/api-client SDK...");
   const api = new NotificationsApi();
 
   const body = {
-    // 'SCAN' | 'FINDING' | 'SOURCE' | 'SYSTEM' | 'GOVERNANCE'
-    type: type_example,
-    // UpdateNotificationAudienceDto
-    updateNotificationAudienceDto: ...,
-  } satisfies NotificationsControllerSetAudienceRequest;
+    // FollowableType
+    type: ...,
+    // string
+    id: id_example,
+    // UpdateNotificationFollowDto
+    updateNotificationFollowDto: ...,
+  } satisfies NotificationsControllerSetFollowRequest;
 
   try {
-    const data = await api.notificationsControllerSetAudience(body);
+    const data = await api.notificationsControllerSetFollow(body);
     console.log(data);
   } catch (error) {
     console.error(error);
@@ -411,12 +486,13 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **type** | `SCAN`, `FINDING`, `SOURCE`, `SYSTEM`, `GOVERNANCE` |  | [Defaults to `undefined`] [Enum: SCAN, FINDING, SOURCE, SYSTEM, GOVERNANCE] |
-| **updateNotificationAudienceDto** | [UpdateNotificationAudienceDto](UpdateNotificationAudienceDto.md) |  | |
+| **type** | `FollowableType` |  | [Defaults to `undefined`] [Enum: data_product, asset, source, workflow] |
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **updateNotificationFollowDto** | [UpdateNotificationFollowDto](UpdateNotificationFollowDto.md) |  | |
 
 ### Return type
 
-[**NotificationAudienceDto**](NotificationAudienceDto.md)
+[**NotificationFollowStateDto**](NotificationFollowStateDto.md)
 
 ### Authorization
 
@@ -500,6 +576,74 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Notification importance updated |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## notificationsControllerSetPreference
+
+> NotificationPreferencesDto notificationsControllerSetPreference(kind, updateNotificationKindDto)
+
+Switch a kind of notification on or off for you
+
+### Example
+
+```ts
+import {
+  Configuration,
+  NotificationsApi,
+} from '@workspace/api-client';
+import type { NotificationsControllerSetPreferenceRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new NotificationsApi();
+
+  const body = {
+    // NotificationKind
+    kind: ...,
+    // UpdateNotificationKindDto
+    updateNotificationKindDto: ...,
+  } satisfies NotificationsControllerSetPreferenceRequest;
+
+  try {
+    const data = await api.notificationsControllerSetPreference(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **kind** | `NotificationKind` |  | [Defaults to `undefined`] [Enum: access_requests, request_decisions, sql_connections, data_product_versions, data_product_health, data_product_certification, data_product_end, data_product_team, asset_quality, asset_changes, roles, source_changes, source_scans, source_findings, source_first_scan, workflow_runs, workflow_changes, agent_reviews, cases] |
+| **updateNotificationKindDto** | [UpdateNotificationKindDto](UpdateNotificationKindDto.md) |  | |
+
+### Return type
+
+[**NotificationPreferencesDto**](NotificationPreferencesDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

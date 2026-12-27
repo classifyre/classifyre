@@ -60,7 +60,6 @@ import { useNamespace } from "@/components/namespace-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { AuditEventList } from "@/components/audit-history";
 import { WorkspaceAccessCard } from "@/components/access/workspace-access-card";
-import { NotificationAudiencesCard } from "@/components/access/notification-audiences-card";
 import { PublicWorkspaceCard } from "@/components/access/public-workspace-card";
 import { useCan, useMe } from "@/hooks/use-me";
 import { WorkspaceDetailsCard } from "@/components/namespace/workspace-details-card";
@@ -548,7 +547,6 @@ function WorkspaceSettings() {
           >
             <PublicWorkspaceCard />
             <WorkspaceAccessCard />
-            <NotificationAudiencesCard />
           </TabsContent>
         )}
         {canSeeActivity && (

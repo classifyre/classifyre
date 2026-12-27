@@ -438,6 +438,33 @@ for extra in \
 done
 
 echo ""
+echo "── Email ──"
+email_args=(--set email.enabled=true --set email.host=smtp.example.com
+  --set email.from=classifyre@example.com --set networkPolicy.enabled=true)
+rendered="$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" "${email_args[@]}" \
+  --set email.auth.username=mailer --set email.auth.password=validate-mail-password)"
+# Of two pods that could send, only the worker holds the password and gets out.
+assert_count_exact "API and worker know there is email" "name: EMAIL_ENABLED" 2 "${rendered}"
+assert_count_exact "Only the worker gets the mail server" "name: EMAIL_HOST" 1 "${rendered}"
+assert_count_exact "Only the worker gets its password" "name: EMAIL_PASSWORD" 1 "${rendered}"
+assert_count_exact "The network policy opens its port for one" "port: 587" 1 "${rendered}"
+assert_not_contains "The password is only in the Secret" \
+  'value: "validate-mail-password"' "${rendered}"
+assert_not_contains "Without a mail server nothing is set" "EMAIL_" \
+  "$(helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}")"
+for refused in "--set email.enabled=true" \
+  "${email_args[*]} --set email.security=none --set email.auth.existingSecret=mail"; do
+  # shellcheck disable=SC2086
+  if helm template classifyre "${CHART_DIR}" "${HELM_COMMON_ARGS[@]}" ${refused} >/dev/null 2>&1; then
+    echo "  ✗ accepted: ${refused}"
+    FAIL=$((FAIL + 1))
+  else
+    echo "  ✓ refused: ${refused}"
+    PASS=$((PASS + 1))
+  fi
+done
+
+echo ""
 echo "── Images listed for Artifact Hub ──"
 # Names only: scripts/set-release-version.mjs sets the tags at release time.
 listed_images="$(sed -nE 's/^ +image: ([^ ]+):[^:]+$/\1/p' "${CHART_DIR}/Chart.yaml" | sort -u)"

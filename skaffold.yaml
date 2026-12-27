@@ -42,6 +42,13 @@ profiles:
             namespace: classifyre-dev
             skipBuildDependencies: true
             wait: false
+          # Catches every email of the dev stack; nothing leaves the cluster.
+          # Read them on http://localhost:8025.
+          - name: mailpit
+            chartPath: development/mailpit
+            namespace: classifyre-dev
+            skipBuildDependencies: true
+            wait: false
 
     portForward:
       - resourceType: service
@@ -70,6 +77,12 @@ profiles:
         namespace: classifyre-dev
         port: 5432
         localPort: 25432
+      # The inbox of every email the dev stack sends.
+      - resourceType: service
+        resourceName: mailpit
+        namespace: classifyre-dev
+        port: 8025
+        localPort: 8025
 
   # Same local cluster, but writable and pointed at the VPS demo instance's
   # database — so the public instance can stay in read-only demo mode while you

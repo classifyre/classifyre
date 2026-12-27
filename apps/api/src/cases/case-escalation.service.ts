@@ -12,7 +12,8 @@ import {
   mergeListed,
   type ActivityPayload,
 } from '../case-activity.service';
-import { NotificationsService } from '../notifications.service';
+import { NotificationAudienceService } from '../notifications/notification-audience.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   NotificationEvent,
   NotificationType,
@@ -70,6 +71,7 @@ export class CaseEscalationService {
     private readonly activity: CaseActivityService,
     private readonly cleanup: CaseCleanupService,
     @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly audience?: NotificationAudienceService,
   ) {}
 
   /**
@@ -377,7 +379,7 @@ export class CaseEscalationService {
         where: {
           event: NotificationEvent.CASE_FINDINGS_ESCALATED,
           // Nobody has read it yet.
-          states: { none: { readAt: { not: null } } },
+          recipients: { none: { readAt: { not: null } } },
           createdAt: { gte: new Date(Date.now() - NOTIFY_QUIET_MS) },
           metadata: { path: ['caseId'], equals: caseId },
         },
@@ -392,7 +394,8 @@ export class CaseEscalationService {
       const rules = [
         ...new Set(hits.map((h) => describeRule(h.rule, false))),
       ].slice(0, 3);
-      await this.notifications.create({
+      await this.notifications.notify({
+        to: (await this.audience?.workspaceOwners()) ?? [],
         type: NotificationType.FINDING,
         event: NotificationEvent.CASE_FINDINGS_ESCALATED,
         severity: found.severity ?? Severity.HIGH,

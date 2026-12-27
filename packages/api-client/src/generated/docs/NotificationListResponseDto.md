@@ -9,6 +9,7 @@ Name | Type
 `notifications` | [Array&lt;NotificationResponseDto&gt;](NotificationResponseDto.md)
 `total` | number
 `unreadCount` | number
+`needsActionCount` | number
 `skip` | number
 `take` | number
 
@@ -22,6 +23,7 @@ const example = {
   "notifications": null,
   "total": null,
   "unreadCount": null,
+  "needsActionCount": null,
   "skip": null,
   "take": null,
 } satisfies NotificationListResponseDto

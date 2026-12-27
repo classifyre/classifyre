@@ -90,7 +90,7 @@ import {
   type PortWorkflow,
 } from './workflow-ports.service';
 import { zipFiles } from '../standards/zip';
-import { publicAppUrl } from '../tenant-integrations/webhooks/webhook-config';
+import { publicAppUrl } from '../public-url';
 import { DomainEventsService } from '../events/domain-events.service';
 import { groupRowsOf, rowProblems } from './data-product-input-rows';
 import { restrictedProblems } from './data-product-restricted';
@@ -398,21 +398,16 @@ export class DataProductsService implements OnModuleInit {
                 id: true,
                 slug: true,
                 name: true,
-                ownerUserRef: true,
-                stewardUserRefs: true,
               },
             },
           },
         });
         if (!port) return;
-        await this.recomputeHealth(dataProductId);
+        await this.recomputeHealth(dataProductId, { teamTold: true });
         await this.notifier.dataProductUnavailable({
           dataProductId,
+          dataProductName: port.dataProduct.name,
           outputPortSqlName: `products.${port.dataProduct.slug}.${port.portName}`,
-          ownerRefs: [
-            port.dataProduct.ownerUserRef,
-            ...port.dataProduct.stewardUserRefs,
-          ],
           reason,
         });
       },
@@ -1943,7 +1938,6 @@ export class DataProductsService implements OnModuleInit {
         options.kept && previous && options.portName
           ? `products.${row.slug}.${versionPortName(options.portName, previous)}`
           : null,
-      audienceRefs: await this.sunsetAudience(row.id),
       actorRef: options.actorRef,
     });
     void this.events?.record({
@@ -3697,8 +3691,9 @@ export class DataProductsService implements OnModuleInit {
     const product = port.dataProduct;
     await this.notifier.dataProductHeld({
       dataProductId: product.id,
+      dataProductName: product.name,
       outputPortSqlName: `products.${product.slug}.${port.portName}`,
-      ownerRefs: [product.ownerUserRef, port.publishAs],
+      publisherRef: port.publishAs,
       reason: held,
     });
   }
@@ -5004,8 +4999,6 @@ export class DataProductsService implements OnModuleInit {
             id: true,
             name: true,
             lifecycleStatus: true,
-            ownerUserRef: true,
-            stewardUserRefs: true,
           },
         },
       },
@@ -5031,7 +5024,6 @@ export class DataProductsService implements OnModuleInit {
         dataProductName: product.name,
         inputName: nameOf.get(consent.assetId) ?? 'one of its tables',
         expiresAt: consent.expiresAt!,
-        audienceRefs: [product.ownerUserRef, ...product.stewardUserRefs],
       });
       consentsReminded += 1;
     }
@@ -5088,39 +5080,6 @@ export class DataProductsService implements OnModuleInit {
     return { sunsetAt, replacementProductId, deprecationNote };
   }
 
-  /**
-   * Who hears that a product ends: its reader groups and the teams of the
-   * products built on it.
-   */
-  private async sunsetAudience(productId: string): Promise<string[]> {
-    const [grants, downstream] = await Promise.all([
-      this.prisma.dataProductGrant.findMany({
-        where: { dataProductId: productId },
-        select: { groupId: true },
-      }),
-      this.prisma.dataProductInputPort.findMany({
-        where: {
-          upstreamOutputPort: { dataProductId: productId },
-          dataProductId: { not: productId },
-        },
-        select: {
-          dataProduct: {
-            select: { ownerUserRef: true, stewardUserRefs: true },
-          },
-        },
-      }),
-    ]);
-    return [
-      ...new Set([
-        ...grants.map((g) => `group:${g.groupId}`),
-        ...downstream.flatMap((d) => [
-          d.dataProduct.ownerUserRef,
-          ...d.dataProduct.stewardUserRefs,
-        ]),
-      ]),
-    ];
-  }
-
   private async announceSunset(
     row: { id: string; name: string },
     kind: 'deprecated' | 'soon' | 'retired',
@@ -5146,7 +5105,6 @@ export class DataProductsService implements OnModuleInit {
         ? `${replacement.name} (products.${replacement.slug})`
         : null,
       note: sunset?.deprecationNote ?? null,
-      audienceRefs: await this.sunsetAudience(row.id),
       actorRef,
     });
   }
@@ -5534,7 +5492,7 @@ export class DataProductsService implements OnModuleInit {
       requesterName: names.get(person.actorRef) ?? person.actorRef,
       groupName: names.get(`group:${body.groupId}`) ?? body.groupId,
       reason,
-      ownerRefs: [row.ownerUserRef, ...row.stewardUserRefs],
+      requestId: req.id,
     });
     void this.events?.record({
       type: 'data_product.access_requested',
@@ -5634,6 +5592,7 @@ export class DataProductsService implements OnModuleInit {
       approved,
       note: body.note?.trim() || null,
       deciderRef: actorRef,
+      requestId: req.id,
     });
 
     return this.get(row.id);
@@ -5854,7 +5813,7 @@ export class DataProductsService implements OnModuleInit {
       });
     });
 
-    await this.recomputeHealth(row.id);
+    await this.recomputeHealth(row.id, { teamTold: true });
 
     const sqlName = matching[0]?.outputPort
       ? `products.${row.slug}.${matching[0].outputPort.portName}`
@@ -5894,7 +5853,6 @@ export class DataProductsService implements OnModuleInit {
       dataProductName: row.name,
       outputPortSqlName: sqlName,
       inputName: target.name,
-      ownerRefs: [row.ownerUserRef, ...row.stewardUserRefs],
       blocked: true,
       reason,
       actorRef,
@@ -6003,7 +5961,7 @@ export class DataProductsService implements OnModuleInit {
       }
     });
 
-    await this.recomputeHealth(row.id);
+    await this.recomputeHealth(row.id, { teamTold: true });
 
     const sqlName = ip.outputPort
       ? `products.${row.slug}.${ip.outputPort.portName}`
@@ -6036,7 +5994,6 @@ export class DataProductsService implements OnModuleInit {
       dataProductName: row.name,
       outputPortSqlName: sqlName,
       inputName: target.name,
-      ownerRefs: [row.ownerUserRef, ...row.stewardUserRefs],
       blocked: false,
       reason: null,
       actorRef: this.actors.current().ref ?? null,
@@ -6325,11 +6282,16 @@ export class DataProductsService implements OnModuleInit {
    */
   async recomputeHealth(
     productId: string,
-    seen: Set<string> = new Set(),
+    options: {
+      seen?: Set<string>;
+      /** Its team hears the exact cause on its own, not the health too. */
+      teamTold?: boolean;
+    } = {},
   ): Promise<void> {
+    const { seen = new Set<string>(), teamTold = false } = options;
     if (seen.has(productId)) return;
     seen.add(productId);
-    const changed = await this.recomputeOwnHealth(productId);
+    const changed = await this.recomputeOwnHealth(productId, teamTold);
     if (!changed?.length) return;
     const below = await this.prisma.dataProductOutputPort.findMany({
       where: {
@@ -6339,7 +6301,7 @@ export class DataProductsService implements OnModuleInit {
       select: { dataProductId: true },
     });
     for (const id of new Set((below ?? []).map((p) => p.dataProductId))) {
-      await this.recomputeHealth(id, seen);
+      await this.recomputeHealth(id, { seen });
     }
   }
 
@@ -6350,6 +6312,7 @@ export class DataProductsService implements OnModuleInit {
    */
   private async recomputeOwnHealth(
     productId: string,
+    teamTold: boolean,
   ): Promise<string[] | null> {
     const product = await this.prisma.dataProduct.findUnique({
       where: { id: productId },
@@ -6531,10 +6494,29 @@ export class DataProductsService implements OnModuleInit {
       }
     });
 
-    if (certification && certified) {
-      await this.announceCertification(product, certification);
-    }
-    if (previousHealth !== computed.healthStatus) {
+    const moved = previousHealth !== computed.healthStatus;
+    const next = certification && certified ? certification : null;
+    // Health and what it did to the certification are one message.
+    const withHealth =
+      moved && (next?.state === 'suspended' || next?.state === 'active')
+        ? next.state
+        : null;
+    if (next) await this.announceCertification(product, next, !withHealth);
+    if (moved) {
+      // One that ended is told as that, not as broken.
+      if (
+        computed.healthStatus !== 'retired' &&
+        ['active', 'deprecated'].includes(product.lifecycleStatus)
+      ) {
+        await this.notifier.dataProductHealth({
+          dataProductId: product.id,
+          dataProductName: product.name,
+          status: computed.healthStatus,
+          problems: computed.healthSummary.causes,
+          certification: withHealth,
+          teamTold,
+        });
+      }
       void this.events?.record({
         type: 'data_product.health_changed',
         actor: this.actors.current(),
@@ -6690,18 +6672,18 @@ export class DataProductsService implements OnModuleInit {
     product: {
       id: string;
       name: string;
-      ownerUserRef: string;
-      stewardUserRefs: string[];
     },
     next: { state: CertificationState; reason: string | null },
+    tell = true,
   ): Promise<void> {
-    await this.notifier.dataProductCertification({
-      dataProductId: product.id,
-      dataProductName: product.name,
-      state: next.state,
-      reason: next.reason,
-      audienceRefs: [product.ownerUserRef, ...product.stewardUserRefs],
-    });
+    if (tell) {
+      await this.notifier.dataProductCertification({
+        dataProductId: product.id,
+        dataProductName: product.name,
+        state: next.state,
+        reason: next.reason,
+      });
+    }
     void this.events?.record({
       type: 'data_product.certification_changed',
       actor: this.actors.current(),
@@ -6782,7 +6764,7 @@ export class DataProductsService implements OnModuleInit {
     const productIds = [...new Set(ports.map((p) => p.dataProductId))];
     const seen = new Set<string>();
     for (const productId of productIds) {
-      await this.recomputeHealth(productId, seen);
+      await this.recomputeHealth(productId, { seen });
     }
   }
 

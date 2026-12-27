@@ -30,6 +30,7 @@ import {
 import { PageHeading } from "@/components/page-title";
 import { PurgeAssetsAction } from "@/components/purge-assets-action";
 import { PurgeFindingsAction } from "@/components/purge-findings-action";
+import { FollowButton } from "@/components/notifications/follow-button";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
 import { nsPath } from "@/lib/ns-path";
@@ -97,6 +98,9 @@ export function SourceHeader({
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {!isResults && (
+              <FollowButton type="source" id={source.id} name={source.name} />
+            )}
             {(isEngine ? canManage : isResults ? canPurge : hasActions) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

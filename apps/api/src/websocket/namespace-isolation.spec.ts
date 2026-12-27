@@ -96,7 +96,7 @@ describe('WebSocket namespace isolation', () => {
     expect(client.join).not.toHaveBeenCalled();
   });
 
-  it("emits notifications only to the current schema's group and person rooms", () => {
+  it("emits notifications only to their person's room in the current schema", () => {
     const gateway = new NotificationEventsGateway(
       cls as any,
       registry as any,
@@ -112,8 +112,8 @@ describe('WebSocket namespace isolation', () => {
       id: 'notification-1',
     });
 
-    gateway.emitNotificationCreated({ id: 'n2' } as any, ['finance']);
-    expect(to).toHaveBeenCalledWith(['ns_acme:notifications:g:finance']);
+    gateway.emitNotificationCreated('user:bob', { id: 'n2' } as any);
+    expect(to).toHaveBeenLastCalledWith('ns_acme:notifications:p:user:bob');
   });
 
   describe('case board', () => {

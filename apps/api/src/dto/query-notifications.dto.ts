@@ -55,6 +55,15 @@ export class QueryNotificationsDto {
   @IsBoolean()
   importantOnly?: boolean = false;
 
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Only what still waits for somebody to act.',
+  })
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  needsAction?: boolean = false;
+
   @ApiPropertyOptional({ default: 0 })
   @IsOptional()
   @Type(() => Number)

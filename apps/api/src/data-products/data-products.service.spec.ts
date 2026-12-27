@@ -445,6 +445,7 @@ describe('DataProductsService', () => {
       dataProductSunset: jest.fn(() => Promise.resolve()),
       dataProductMainVersion: jest.fn(() => Promise.resolve()),
       dataProductCertification: jest.fn(() => Promise.resolve()),
+      dataProductHealth: jest.fn(() => Promise.resolve()),
       dataProductConsentEnding: jest.fn(() => Promise.resolve()),
     };
     const consents = {
@@ -2330,7 +2331,9 @@ describe('DataProductsService', () => {
       await h.triggerQualityFinished(['backing-1']);
 
       expect(recomputeSpy).toHaveBeenCalledTimes(1);
-      expect(recomputeSpy).toHaveBeenCalledWith('dp-1', expect.any(Set));
+      expect(recomputeSpy).toHaveBeenCalledWith('dp-1', {
+        seen: expect.any(Set),
+      });
     });
 
     it('walks down the chain while health changes, and never in circles', async () => {
@@ -2646,7 +2649,7 @@ describe('DataProductsService', () => {
       ]);
       expect((await h.service.sunsetTick(now)).consentsReminded).toBe(1);
       expect(h.notifier.dataProductConsentEnding).toHaveBeenCalledWith(
-        expect.objectContaining({ audienceRefs: ['user:alice', 'user:bob'] }),
+        expect.objectContaining({ dataProductId: 'dp-1' }),
       );
     });
   });
@@ -3076,7 +3079,7 @@ describe('DataProductsService', () => {
           data: { publishHeld: expect.stringContaining('no longer sign in') },
         });
         expect(h.notifier.dataProductHeld).toHaveBeenCalledWith(
-          expect.objectContaining({ ownerRefs: ['user:alice', 'user:zoe'] }),
+          expect.objectContaining({ publisherRef: 'user:zoe' }),
         );
         // Who hears of it may not be allowed to see workflows.
         expect(

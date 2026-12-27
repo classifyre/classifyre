@@ -13,6 +13,7 @@ Name | Type
 `runnerId` | string
 `findingId` | string
 `importantOnly` | boolean
+`needsAction` | boolean
 
 ## Example
 
@@ -28,6 +29,7 @@ const example = {
   "runnerId": null,
   "findingId": null,
   "importantOnly": null,
+  "needsAction": null,
 } satisfies MarkAllReadDto
 
 console.log(example)

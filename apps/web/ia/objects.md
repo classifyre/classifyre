@@ -37,7 +37,7 @@ A connected system: a database, a bucket, Confluence.
 - **Fields:** name · type · status of the last scan · its numbers (new, updated, findings) · last scan · created
 - **Status:** that of its latest scan
 - **S3, PostgreSQL and Databricks sources can also be written to:** they keep results of workflows, S3 uploaded files too, in a folder or schema of their own that scans skip. Its Overview names what is kept there and lets managers open it for workflows; its assets, findings and connections include the results, its scans do not. Its detectors read them too. It cannot be deleted while it holds any
-- **Actions:** run scan · edit · full rescan · purge findings · purge assets · delete
+- **Actions:** run scan · follow or mute · edit · full rescan · purge findings · purge assets · delete
 - **A source that runs code, called a Spark engine,** holds no data itself and is never scanned. It is added and edited in one short form with a test (`engines/engine-form.tsx`), without detectors, schedule or sampling, also from where a workflow or Data Product asks for one (`engines/add-engine.tsx`). **Has:** the workflows that run on it, each with a link to its results, which are shown where they are kept. **Fields:** name · type · address · version · created; address and version only for people who can change it, like every configuration. **Status:** "Runs code". **Actions:** test connection · edit · delete, which is refused while a workflow runs on it
 - **The results of a workflow** are a source of their own, found from the workflow, the source they are kept in or an asset, never in the list of sources. It links back to the workflow; edit, delete and run scan are done there. It cannot be selected for a bulk change, and neither can a Spark source
 - **Code:** `sources-table.tsx`, `/sources/[id]`, `engine-source-view.tsx`
@@ -62,7 +62,7 @@ A table, file, page or message found in a source, or built by a workflow or Data
 - **Belongs to:** a source. **Has:** findings, columns, terms, quality rules, an owner and stewards, connections
 - **Fields:** name · governance status · quality · source type · asset type · status · detectors · top findings · priority · finding statuses · last scanned · updated
 - **Status, two of them:** scan status (new, updated, unchanged, deleted) and governance status (ungoverned, draft, certified, deprecated, retired). Always label which one is meant
-- **Actions:** open source · request access · add to a case
+- **Actions:** open source · follow or mute · request access · add to a case
 - **Code:** `assets-table.tsx`, `asset-metadata-card.tsx`, `governance/governance-badge.tsx`
 
 ## Finding
@@ -93,7 +93,7 @@ Tables made ready for others to use, with a contract and masks that stay on.
 - **How it is built:** live query, a workflow, or elsewhere. Chosen once, the same for all its ports. Its tables may come from several workflows; one that builds another product is listed, but cannot be chosen (`create/workflow-picker.tsx`). A port built by a workflow names it, what it runs on and its last run, and says when it still waits for the first one
 - **Fields:** name · what it reads · status · domains · how it is built · ports · owner · version · updated
 - **Status:** proposed → draft → active → deprecated → retired. Health (healthy, degraded, blocked, unavailable) is a second, separate badge
-- **Actions:** request access · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · export
+- **Actions:** request access · follow or mute · edit · add output port · publish next version (also from the page of a draft whose workflow made its table) · lifecycle and certify · export
 - **Code:** `data-products/data-products-table.tsx`, `data-product-storefront.tsx`, `data-product-badges.tsx`
 
 ## Workflow
@@ -106,7 +106,7 @@ Someone's own Python that reads tables they may query and builds new ones.
 - **Fields:** name · what it builds · last run · schedule · owner · updated
 - **Below its name:** who it runs as · what it runs on · its results: assets, findings, connections (`workflow-facts.tsx`)
 - **Run status:** pending → running → checking → success / error / cancelled. Pending means it waits for other workflows to finish, and the page says so
-- **Actions:** run · test · stop · save · scan the results · choose detectors · connect an agent · restore a version · take over
+- **Actions:** run · test · follow or mute · stop · save · scan the results · choose detectors · connect an agent · restore a version · take over
 - **Without a schedule** it says "Manual only", as a source does
 - **Code:** `workflows/workflows-table.tsx`, `new-workflow-page.tsx`, `workflow-page.tsx`, `workflow-tables.tsx`, `workflow-canvas.tsx`, `workflow-scans.tsx`, `workflow-versions.tsx`, `connect-agent.tsx`, `workflow-run-badge.tsx`
 

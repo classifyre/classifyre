@@ -423,6 +423,19 @@ helm upgrade --install classifyre ./helm/classifyre \
 | api.workingDir | string | `""` | Working directory used by default shell command. |
 | commonAnnotations | object | `{}` | Additional annotations added to supported chart resources. |
 | commonLabels | object | `{}` | Additional labels added to all chart resources. |
+| email.auth.existingSecret | string | `""` | Name of a Secret with the user name and the password. When set, username and password are ignored. |
+| email.auth.existingSecretPasswordKey | string | `"password"` | Key inside existingSecret that holds the password. |
+| email.auth.existingSecretUsernameKey | string | `"username"` | Key inside existingSecret that holds the user name. |
+| email.auth.password | string | `""` | Password. Prefer existingSecret for production. |
+| email.auth.username | string | `""` | User name. Prefer existingSecret for production. |
+| email.ca.existingSecret | string | `""` | Name of a Secret with that authority's certificate (PEM). |
+| email.ca.key | string | `"ca.crt"` | Key inside the Secret that holds it. |
+| email.enabled | bool | `false` | Send notifications by email. Needs `host` and `from`. |
+| email.from | string | `""` | Sender, e.g. `Classifyre <classifyre@example.com>`. The mail server must let you send as this address. |
+| email.host | string | `""` | Mail server or relay, e.g. smtp.example.com. |
+| email.port | int | `587` | Its port. Usually 587 with starttls, 465 with tls and 25 with none. |
+| email.replyTo | string | `""` | Where answers go. Empty: to the sender. |
+| email.security | string | `"starttls"` | `starttls` or `tls`: never sends unencrypted. `none`: for a relay inside your network, without a password. |
 | frontend.affinity | object | `{}` | Web scheduling: affinity rules. When empty, default soft anti-affinity is applied. |
 | frontend.args | list | `[]` | Optional web container args override. |
 | frontend.autoscaling.enabled | bool | `true` | Enable HPA for web deployment. |

@@ -19,12 +19,17 @@ export enum NotificationEvent {
   CASE_FINDINGS_ESCALATED = 'case.findings_escalated',
   // Autopilot changed a source's editable (detector/sampling/…) config.
   SOURCE_CONFIG_CHANGED = 'source.config_changed',
+  // Someone changed or deleted a source (from the audit trail's events).
+  SOURCE_CHANGED = 'source.changed',
+  SOURCE_DELETED = 'source.deleted',
   // A standing inquiry gained unseen matches after a run.
   INQUIRY_NEW_MATCHES = 'inquiry.new_matches',
   // Automated agent flagged something for its owner to review.
   AGENT_REVIEW_REQUESTED = 'agent.review_requested',
-  // Workflows (docs/prd/WF-workflows.md): to the workflow's owner.
+  // Workflows (docs/prd/WF-workflows.md): to its owner and who follows it.
   WORKFLOW_FAILED = 'workflow.failed',
+  WORKFLOW_RECOVERED = 'workflow.recovered',
+  WORKFLOW_CHANGED = 'workflow.changed',
   WORKFLOW_TAKEN_OVER = 'workflow.taken_over',
   // Governance (GOV G-5): to the person or group named, or to an asset's
   // owner and stewards.
@@ -54,5 +59,7 @@ export enum NotificationEvent {
   GOVERNANCE_DATA_PRODUCT_RETIRED = 'governance.data_product_retired',
   GOVERNANCE_DATA_PRODUCT_CONSENT_ENDING = 'governance.data_product_consent_ending',
   GOVERNANCE_DATA_PRODUCT_MAIN_VERSION = 'governance.data_product_main_version',
+  // Its contract or quality broke, or is fine again.
+  GOVERNANCE_DATA_PRODUCT_HEALTH = 'governance.data_product_health',
   GOVERNANCE_DATA_PRODUCT_CERTIFICATION = 'governance.data_product_certification',
 }

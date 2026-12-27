@@ -1,0 +1,9 @@
+# A mail server that delivers nothing: it keeps the emails Classifyre sends and
+# shows them on http://localhost:8025 (skaffold's port-forward). Used by the
+# smoke test too, through its API (/api/v1/search). For development only: anyone
+# in the cluster can read it.
+image: docker.io/axllent/mailpit:v1.35.1
+# Oldest first, once there are more.
+maxMessages: 1000
+# Null on OpenShift, which chooses one itself.
+runAsUser: 1000

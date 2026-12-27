@@ -1,23 +1,17 @@
 ---
 title: Notifications
 sidebar_label: Notifications
-description: How Classifyre alerts you to scan failures, anomalies, and new sources — and what to do when you see one.
+description: What Classifyre tells you about, in the app and by email, why it is you who hears it, and how to follow, mute or switch it off.
 ---
 
 import { NotificationCenter } from "@workspace/ui/components/notification-center";
-import { SeverityBadge } from "@workspace/ui/components/severity-badge";
-import { Badge } from "@workspace/ui/components/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { NOTIFICATION_EVENTS } from "@workspace/ui/mocks/notification-events"
+import { Callout } from "@site/src/components/doc-components"
 
+# Notifications
 
-<p className="text-muted-foreground">Operational feed for scan events, findings, source changes, and system signals.</p>
+<p className="text-muted-foreground">What concerns you, in the app and by email.</p>
 
-Classifyre is quiet by default. If you're not hearing from it, everything is running normally. Notifications only appear when something genuinely needs your attention — a scan failing, unusual activity, or a milestone worth knowing about.
-
-## The Bell
-
-The notification bell lives in the top-right corner of the app. A red badge shows how many unread notifications you have. Click it to see your latest alerts.
+A notification is personal. You get it because you have a part in something: you own a table, your group reads a Data Product, you asked for access, or you follow it. Every notification says which of these it is.
 
 <div className="my-8 flex flex-col gap-6 rounded-lg border-2 border-border bg-muted/30 p-6 sm:flex-row sm:items-start">
   <div className="flex flex-col items-start gap-2">
@@ -26,86 +20,71 @@ The notification bell lives in the top-right corner of the app. A red badge show
     <p className="text-xs text-muted-foreground">Click the bell above to open it</p>
   </div>
   <div className="flex flex-col gap-3 text-sm">
-    <div>
-      <p className="font-semibold">Badge number</p>
-      <p className="text-muted-foreground">How many unread notifications you have. Disappears when everything is read.</p>
-    </div>
-    <div>
-      <p className="font-semibold">Coloured background</p>
-      <p className="text-muted-foreground">Unread items are highlighted based on priority — red for high, yellow for medium, and so on.</p>
-    </div>
-    <div>
-      <p className="font-semibold">Mark all read</p>
-      <p className="text-muted-foreground">Clears the badge and marks every item as read in one click.</p>
-    </div>
-    <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted-foreground">
-      Showing notifications — newest first
-    </div>
+    <p>The **bell** at the top right shows how many you have not read, and the latest ones. Opening one marks it read.</p>
+    <p>The **Notifications** page has them all. **Needs you** shows only what waits for you, such as an access request to decide.</p>
   </div>
 </div>
 
-## What Triggers a Notification
+## What you hear about
 
-For scans and findings, only five operational events send a notification. Everything else is intentionally silent — a successful scan with no anomalies produces no noise.
+You start with everything your permissions let you see, in the app and by email.
 
-<div className="my-8 flex flex-col gap-4">
-  {NOTIFICATION_EVENTS.map((ev) => (
-    <Card key={ev.event} className="panel-card">
-      <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <SeverityBadge severity={ev.severity.toLowerCase()} />
-          <Badge variant="outline" className="font-mono text-xs">{ev.type}</Badge>
-        </div>
-        <CardTitle className="mt-2 text-base">{ev.label}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">{ev.description}</p>
-        <blockquote>{ev.guidance}</blockquote>
-      </CardContent>
-    </Card>
-  ))}
-</div>
+| About | You are told when | Who is told |
+| --- | --- | --- |
+| **Requests and access** | somebody asks for access to a table or Data Product, or to build on a table | everyone who can decide it |
+| | your request is approved or refused | whoever asked |
+| | an SQL connection is given to you, revoked or blocked | whoever the connection belongs to |
+| **Data Products** | there is a new version, a contract or quality rule fails, everything works again, it is certified, deprecated or retired | owner, stewards, the owning team, **reader groups**, and teams that build on it |
+| | the use of an input is blocked or allowed again, an approval is about to end, a version could not be published | the team behind it |
+| **Governed assets** | a quality rule begins to fail, the status changes, or a Data Product is built on it | owner, stewards, custodians, reader groups |
+| | you are made owner, steward or custodian | you, or everyone in the group that was named |
+| **Sources** | somebody changes or deletes one, scans begin to fail or work again, a scan finds far more or far fewer findings than before | owner, stewards, custodians |
+| | its first scan is finished (app only) | whoever started it |
+| **Workflows** | a scheduled run begins to fail or works again, somebody else changes it or takes it over | its owner |
+| **Agents** | an agent needs your decision | the agent's owner |
+| **Cases** (app only) | a case is escalated, or a watch finds something new | the group that owns the workspace |
 
-### Governance & Data Product Notifications
+Some rules keep it calm:
 
-Alongside scan and finding alerts, Classifyre sends **Governance** notifications straight to the people or groups who need to act:
+- You are not told about **what you did yourself**.
+- A source or workflow that keeps failing is reported **once**, and once more when it works again.
+- Several edits by the same person within 30 minutes count as one.
+- When **a group** is asked, each member gets a notification and an email of their own. Nobody sees who else was told.
+- If you lose access to something, you stop hearing about it.
+- A failed scan of a source that nobody owns goes to the group that owns the workspace.
 
-- **[Data Products](/data-products/)** — notifies a table's owner and stewards when a Data Product asks to use it, the product team when they decide, publishing teams when someone proposes a Data Product, and the person who proposed it when a team claims it.
-- **Access requests** — notifies table owners, stewards, and requesters when access is requested, approved, declined, or when a Data Product declares or is blocked from an underlying Input Port.
+## Follow or mute one thing
 
-## Priority Levels
+Data Products, assets, sources and workflows have a bell at the top of their page.
 
-Each notification has a priority that reflects how urgently it needs your attention.
+| It says | It means | Click it to |
+| --- | --- | --- |
+| **Follow** | You are not told about it. | hear about it, even though you have no part in it |
+| **Following** | You are told. Point at it to see why. | stop |
+| **Muted** | You have a part in it, but hear nothing. | be told again |
 
-| Level | Colour | What it signals | Events |
-|---|---|---|---|
-| **High** | Orange–red | Needs attention soon | Scan Failed, Findings Spike |
-| **Medium** | Yellow | Worth investigating | Large Drop in Findings |
-| **Info** | Grey | Good news or FYI | Scan Recovered, First Scan Complete |
+A source or workflow you create is followed from the start. Muting never hides a request that only waits for a decision: you still hear about those.
 
-High-priority notifications are also marked as **Important** automatically, so they stay visible even after you read them. You can toggle the Important flag on any notification manually.
+## Choose what you get
 
-## Who Gets Them
+Open **Notifications → Preferences**. Each kind of notification has a switch for **App** and one for **Email**. The page lists only what your permissions let you see. Below are the things you follow or muted.
 
-Notifications go to groups. By default they go to the group that owns the
-workspace, and so to everyone in it or in a group below it; under **Settings →
-Access → Who gets notifications** someone who manages access sends each kind
-(Scans, Findings, Sources, System) to other groups instead. Each notification
-keeps the groups it was sent to. See
-[Access → Notifications go to groups](/access/#notifications-go-to-groups).
+Your choices count for this workspace only, and change nothing for your colleagues.
 
-Read, Important and Dismiss are yours alone: your colleagues still see what you
-marked read or dismissed.
+## Emails
 
-## The Notifications Page
+An email says what happened in its subject, greets you by your first name, and has one button to the page where you can act. It never contains rows, found values, SQL or error output: for those you sign in.
 
-The bell shows your most recent alerts. For the full history — with filtering by priority, type, and read status — open the **Notifications** page from the sidebar.
+Emails go to the address of your account. If the page says there is no mail server, whoever runs your installation can [set up email](/deployment/email/).
 
-From there you can:
+## Ask your agent
 
-- Filter by priority, type, or source
-- Mark a subset as read (for you) using the active filters
-- Dismiss notifications you no longer need (for you)
-- Pin notifications as Important to keep them accessible (for you)
+An assistant connected over [MCP](/settings/mcp-server/) can read your notifications too. Ask it "What needs me in Classifyre?" It sees only yours, says why you got each one, and links to where to act. It uses the tools `list_my_notifications` and `mark_notification_read`.
 
-Notifications are stored indefinitely and are not automatically deleted, so you can always look back at when a source first failed or when an anomaly was detected.
+## How long they are kept
+
+**Read**, **Important** and **Dismiss** are yours alone. Notifications are removed after 90 days.
+
+<Callout type="info">
+  Tools such as Slack, Teams or a ticket system get the same events as [webhooks](/webhooks/), whatever people chose here.
+</Callout>

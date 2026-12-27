@@ -2994,7 +2994,6 @@
     "unreadBadge": "Ungelesen",
     "importantBadge": "Wichtig",
     "sourceLabel": "Quelle: {{name}}",
-    "eventLabel": "Ereignis: {{name}}",
     "triggeredByLabel": "Von: {{name}}",
     "systemContext": "Systemkontext",
     "pageOf": "Seite {{current}} von {{total}}",
@@ -3020,6 +3019,152 @@
       "SOURCE": "Quelle",
       "SYSTEM": "System",
       "GOVERNANCE": "Governance"
+    },
+    "needsYou": "Wartet auf Sie",
+    "reasonLabel": "Warum: {{reason}}",
+    "notForYou": "Benachrichtigungen sind persönlich. Melden Sie sich an, um Ihre zu erhalten.",
+    "loadFailed": "Ihre Benachrichtigungen konnten nicht geladen werden",
+    "scopes": {
+      "ALL": "Alle",
+      "UNREAD": "Ungelesen",
+      "IMPORTANT": "Wichtig",
+      "NEEDS_YOU": "Wartet auf Sie"
+    },
+    "tabs": {
+      "inbox": "Eingang",
+      "preferences": "Einstellungen"
+    },
+    "preferences": {
+      "title": "Worüber Sie informiert werden",
+      "description": "Alles, was Ihre Berechtigungen Ihnen zeigen, ist an. Schalten Sie ab, was Sie nicht brauchen; das ändert nur, was Sie bekommen.",
+      "sentTo": "E-Mails gehen an {{email}}.",
+      "noAddress": "Ihr Konto hat keine E-Mail-Adresse, daher werden Sie nur in der App informiert. Die Administration kann eine eintragen.",
+      "noServer": "Diese Installation hat noch keinen Mailserver, daher werden Sie nur in der App informiert. Ihre Auswahl gilt, sobald es einen gibt.",
+      "app": "App",
+      "email": "E-Mail",
+      "inApp": "{{kind}} in der App",
+      "byEmail": "{{kind}} per E-Mail",
+      "appOnly": "Nur App",
+      "saveFailed": "Ihre Auswahl konnte nicht gespeichert werden",
+      "follows": "Wem Sie folgen und was stumm ist",
+      "followsHint": "Mit der Glocke auf einem Datenprodukt, einem Asset, einer Quelle oder einem Workflow können Sie folgen oder stummschalten.",
+      "remove": "{{name}} entfernen"
+    },
+    "follow": {
+      "follow": "Folgen",
+      "following": "Folge ich",
+      "muted": "Stumm",
+      "followHint": "Benachrichtigungen zu {{name}} erhalten",
+      "followingHint": "Sie werden benachrichtigt: {{reason}}. Klicken zum Beenden.",
+      "mutedHint": "Sie hören nichts davon, außer was Sie entscheiden müssen. Klicken, um wieder informiert zu werden.",
+      "failed": "Das konnte nicht geändert werden"
+    },
+    "subjectTypes": {
+      "data_product": "Datenprodukt",
+      "asset": "Asset",
+      "source": "Quelle",
+      "workflow": "Workflow"
+    },
+    "topics": {
+      "requests": "Anfragen und Zugriff",
+      "data_products": "Datenprodukte",
+      "assets": "Verwaltete Assets",
+      "sources": "Quellen",
+      "workflows": "Workflows",
+      "agents": "Agenten",
+      "cases": "Fälle"
+    },
+    "kinds": {
+      "access_requests": {
+        "title": "Anfragen zur Entscheidung",
+        "hint": "Jemand möchte Zugriff auf eine Tabelle oder ein Datenprodukt, oder auf einer Tabelle aufbauen."
+      },
+      "request_decisions": {
+        "title": "Antworten auf meine Anfragen",
+        "hint": "Ihre Anfrage wurde genehmigt oder abgelehnt."
+      },
+      "sql_connections": {
+        "title": "Meine SQL-Verbindungen",
+        "hint": "Eine wurde Ihnen gegeben, entzogen oder gesperrt."
+      },
+      "data_product_versions": {
+        "title": "Neue Versionen",
+        "hint": "Ein Datenprodukt gibt seinen Lesern eine andere Version."
+      },
+      "data_product_health": {
+        "title": "Probleme und Behebungen",
+        "hint": "Ein Vertrag oder eine Qualitätsregel schlägt fehl, oder alles funktioniert wieder."
+      },
+      "data_product_certification": {
+        "title": "Zertifizierung",
+        "hint": "Es wurde zertifiziert, oder die Zertifizierung wurde ausgesetzt oder entzogen."
+      },
+      "data_product_end": {
+        "title": "Lebensende",
+        "hint": "Es ist veraltet, wird bald stillgelegt oder ist stillgelegt."
+      },
+      "data_product_team": {
+        "title": "Für das Team",
+        "hint": "Die Nutzung einer Eingabe ist gesperrt oder wieder erlaubt, eine Freigabe endet, eine Version wurde nicht veröffentlicht."
+      },
+      "asset_quality": {
+        "title": "Fehlgeschlagene Qualitätsregeln",
+        "hint": "Eine Regel auf einer verwalteten Tabelle schlägt fehl."
+      },
+      "asset_changes": {
+        "title": "Änderungen",
+        "hint": "Der Status hat sich geändert, oder ein Datenprodukt baut darauf auf."
+      },
+      "roles": {
+        "title": "Meine Rollen",
+        "hint": "Sie oder Ihre Gruppe haben eine Rolle erhalten: Owner, Steward oder Custodian."
+      },
+      "source_changes": {
+        "title": "Änderungen",
+        "hint": "Jemand hat eine Quelle geändert oder gelöscht."
+      },
+      "source_scans": {
+        "title": "Fehlgeschlagene Scans und Behebungen",
+        "hint": "Einmal, wenn Scans fehlschlagen, und einmal, wenn sie wieder funktionieren."
+      },
+      "source_findings": {
+        "title": "Ungewöhnliche Befunde",
+        "hint": "Ein Scan fand deutlich mehr oder weniger Befunde als zuvor."
+      },
+      "source_first_scan": {
+        "title": "Erster Scan beendet",
+        "hint": "Für die Person, die ihn gestartet hat."
+      },
+      "workflow_runs": {
+        "title": "Fehlgeschlagene Läufe und Behebungen",
+        "hint": "Ein geplanter Lauf schlägt fehl oder funktioniert wieder."
+      },
+      "workflow_changes": {
+        "title": "Änderungen",
+        "hint": "Jemand anderes hat einen Workflow geändert oder übernommen."
+      },
+      "agent_reviews": {
+        "title": "Fragen meiner Agenten",
+        "hint": "Ein automatisierter Agent braucht Ihre Entscheidung."
+      },
+      "cases": {
+        "title": "Fälle und Beobachtungen",
+        "hint": "Eskalationen und neue Treffer einer Beobachtung."
+      }
+    },
+    "reasons": {
+      "decider": "Sie können es entscheiden",
+      "requester": "Sie haben darum gebeten",
+      "named": "Es geht um Sie",
+      "owner": "Ihre Rolle: Owner",
+      "steward": "Ihre Rolle: Steward",
+      "custodian": "Ihre Rolle: Custodian",
+      "team": "Es gehört Ihrer Gruppe",
+      "starter": "Sie haben es gestartet",
+      "reader": "Sie können es lesen",
+      "downstream": "Ihr Datenprodukt baut darauf auf",
+      "workspace_owner": "Der Arbeitsbereich gehört Ihrer Gruppe",
+      "follower": "Sie folgen dem"
     }
   },
   "triggerTypes": {
@@ -7924,27 +8069,6 @@
       "sqlNameLabel": "SQL-Name",
       "tablesInSql": "SQL-Tabellen",
       "queryableTables": "Abfragbar"
-    }
-  },
-  "notificationAudiences": {
-    "title": "Wer Benachrichtigungen erhält",
-    "description": "Benachrichtigungen gehen an Gruppen: standardmäßig an die Gruppe, der dieser Arbeitsbereich gehört, samt Untergruppen. Hier wählen Sie für eine Art von Benachrichtigung andere Gruppen; jede Benachrichtigung behält die Gruppen, an die sie ging, und jede Person markiert sie für sich als gelesen.",
-    "owningGroup": "Besitzende Gruppe",
-    "add": "Gruppe hinzufügen",
-    "remove": "Nicht mehr an {{group}} senden",
-    "reset": "Nur besitzende Gruppe",
-    "saved": "Gespeichert. Neue Benachrichtigungen gehen an diese Gruppen.",
-    "saveFailed": "Konnte nicht speichern, wer sie erhält",
-    "loadFailed": "Konnte nicht laden, wer Benachrichtigungen erhält",
-    "notForYou": "Benachrichtigungen gehen an die Gruppen eines Arbeitsbereichs. Melden Sie sich an, um die an Ihre Gruppen zu erhalten.",
-    "removedGroup": "Entfernte Gruppe",
-    "groups": "Gruppen",
-    "members": "{{count}} Mitglieder",
-    "types": {
-      "SCAN": "Scans",
-      "FINDING": "Funde",
-      "SOURCE": "Quellen",
-      "SYSTEM": "System"
     }
   },
   "publicWorkspace": {

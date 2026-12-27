@@ -2994,7 +2994,6 @@
     "unreadBadge": "Unread",
     "importantBadge": "Important",
     "sourceLabel": "Source: {{name}}",
-    "eventLabel": "Event: {{name}}",
     "triggeredByLabel": "By: {{name}}",
     "systemContext": "System context",
     "pageOf": "Page {{current}} of {{total}}",
@@ -3020,6 +3019,152 @@
       "SOURCE": "Source",
       "SYSTEM": "System",
       "GOVERNANCE": "Governance"
+    },
+    "needsYou": "Needs you",
+    "reasonLabel": "Why: {{reason}}",
+    "notForYou": "Notifications are personal. Sign in to get yours.",
+    "loadFailed": "Could not load your notifications",
+    "scopes": {
+      "ALL": "All",
+      "UNREAD": "Unread",
+      "IMPORTANT": "Important",
+      "NEEDS_YOU": "Needs you"
+    },
+    "tabs": {
+      "inbox": "Inbox",
+      "preferences": "Preferences"
+    },
+    "preferences": {
+      "title": "What you are told",
+      "description": "Everything your permissions let you see is on. Switch off what you do not need; it only changes what you get.",
+      "sentTo": "Emails go to {{email}}.",
+      "noAddress": "Your account has no email address, so you are told in the app only. An administrator can add one.",
+      "noServer": "This installation has no mail server yet, so you are told in the app only. What you choose here counts once it has one.",
+      "app": "App",
+      "email": "Email",
+      "inApp": "{{kind}} in the app",
+      "byEmail": "{{kind}} by email",
+      "appOnly": "App only",
+      "saveFailed": "Could not save your choice",
+      "follows": "What you follow or muted",
+      "followsHint": "Use the bell on a Data Product, asset, source or workflow to follow or mute it.",
+      "remove": "Remove {{name}}"
+    },
+    "follow": {
+      "follow": "Follow",
+      "following": "Following",
+      "muted": "Muted",
+      "followHint": "Get notifications about {{name}}",
+      "followingHint": "You get notifications: {{reason}}. Click to stop.",
+      "mutedHint": "You hear nothing about it, except what you have to decide. Click to be told again.",
+      "failed": "Could not change it"
+    },
+    "subjectTypes": {
+      "data_product": "Data Product",
+      "asset": "Asset",
+      "source": "Source",
+      "workflow": "Workflow"
+    },
+    "topics": {
+      "requests": "Requests and access",
+      "data_products": "Data Products",
+      "assets": "Governed assets",
+      "sources": "Sources",
+      "workflows": "Workflows",
+      "agents": "Agents",
+      "cases": "Cases"
+    },
+    "kinds": {
+      "access_requests": {
+        "title": "Requests to decide",
+        "hint": "Somebody asks for access to a table or Data Product, or to build on a table."
+      },
+      "request_decisions": {
+        "title": "Answers to my requests",
+        "hint": "Your request was approved or refused."
+      },
+      "sql_connections": {
+        "title": "My SQL connections",
+        "hint": "One was given to you, revoked or blocked."
+      },
+      "data_product_versions": {
+        "title": "New versions",
+        "hint": "A Data Product gives its readers another version."
+      },
+      "data_product_health": {
+        "title": "Problems and recoveries",
+        "hint": "A contract or quality rule fails, or everything works again."
+      },
+      "data_product_certification": {
+        "title": "Certification",
+        "hint": "It was certified, or its certification was suspended or withdrawn."
+      },
+      "data_product_end": {
+        "title": "End of life",
+        "hint": "It is deprecated, will be retired soon, or is retired."
+      },
+      "data_product_team": {
+        "title": "For the team",
+        "hint": "The use of an input is blocked or allowed again, an approval ends, a version was not published."
+      },
+      "asset_quality": {
+        "title": "Failing quality rules",
+        "hint": "A rule on a governed table begins to fail."
+      },
+      "asset_changes": {
+        "title": "Changes",
+        "hint": "Its status changed, or a Data Product was built on it."
+      },
+      "roles": {
+        "title": "My roles",
+        "hint": "You or your group became owner, steward or custodian."
+      },
+      "source_changes": {
+        "title": "Changes",
+        "hint": "Somebody changed or deleted a source."
+      },
+      "source_scans": {
+        "title": "Failed scans and recoveries",
+        "hint": "Once when scans begin to fail, and once when they work again."
+      },
+      "source_findings": {
+        "title": "Unusual findings",
+        "hint": "A scan found far more or far fewer findings than before."
+      },
+      "source_first_scan": {
+        "title": "First scan finished",
+        "hint": "For whoever started it."
+      },
+      "workflow_runs": {
+        "title": "Failed runs and recoveries",
+        "hint": "A scheduled run begins to fail, or works again."
+      },
+      "workflow_changes": {
+        "title": "Changes",
+        "hint": "Somebody else changed a workflow or took it over."
+      },
+      "agent_reviews": {
+        "title": "Questions of my agents",
+        "hint": "An automated agent needs your decision."
+      },
+      "cases": {
+        "title": "Cases and watches",
+        "hint": "Escalations and new matches of a watch."
+      }
+    },
+    "reasons": {
+      "decider": "You can decide it",
+      "requester": "You asked for it",
+      "named": "It is about you",
+      "owner": "You own it",
+      "steward": "You are a steward",
+      "custodian": "You are a custodian",
+      "team": "Your group owns it",
+      "starter": "You started it",
+      "reader": "You can read it",
+      "downstream": "Your Data Product builds on it",
+      "workspace_owner": "Your group owns the workspace",
+      "follower": "You follow it"
     }
   },
   "triggerTypes": {
@@ -7924,27 +8069,6 @@
       "sqlNameLabel": "SQL name",
       "tablesInSql": "SQL tables",
       "queryableTables": "Queryable"
-    }
-  },
-  "notificationAudiences": {
-    "title": "Who gets notifications",
-    "description": "Notifications go to groups: by default the group that owns this workspace, including its subgroups. Choose other groups for a kind of notification here; each notification keeps the groups it was sent to, and everyone marks it read for themselves.",
-    "owningGroup": "Owning group",
-    "add": "Add a group",
-    "remove": "Stop sending to {{group}}",
-    "reset": "Owning group only",
-    "saved": "Saved. New notifications go to these groups.",
-    "saveFailed": "Could not save who gets them",
-    "loadFailed": "Could not load who gets notifications",
-    "notForYou": "Notifications go to the groups of a workspace. Sign in to get the ones sent to yours.",
-    "removedGroup": "Removed group",
-    "groups": "Groups",
-    "members": "{{count}} members",
-    "types": {
-      "SCAN": "Scans",
-      "FINDING": "Findings",
-      "SOURCE": "Sources",
-      "SYSTEM": "System"
     }
   },
   "publicWorkspace": {

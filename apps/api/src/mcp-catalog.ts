@@ -272,6 +272,18 @@ export const MCP_CAPABILITY_GROUPS: McpCapabilityGroupDto[] = [
     ],
   },
   {
+    id: 'notifications',
+    title: 'My notifications',
+    description:
+      'What the person behind the token was told in the workspace, and what waits for them. Never anybody else’s.',
+    toolNames: ['list_my_notifications', 'mark_notification_read'],
+    operations: [
+      'See what needs a decision, what is unread, and what matters most',
+      'Follow each one to the page where to act',
+      'Mark it read once it was dealt with',
+    ],
+  },
+  {
     id: 'correlation',
     title: 'Correlation',
     description:

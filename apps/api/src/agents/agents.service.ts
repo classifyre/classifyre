@@ -59,6 +59,8 @@ import type {
   UpdateAgentDto,
   UpdateAgentScopeDto,
 } from './agent.dto';
+import { agentReviewKey } from '../notifications/notification-catalog';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AgentExecutorService } from './agent-executor.service';
 
 @Injectable()
@@ -71,6 +73,7 @@ export class AgentsService {
     private readonly executor: AgentExecutorService,
     @Inject(ACCESS_POLICY) private readonly policy: AccessPolicy,
     @Optional() @Inject(IDENTITY) private readonly identity?: IdentityService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   private callerSubOrThrow(): string {
@@ -866,6 +869,7 @@ export class AgentsService {
       },
       include: { agent: { select: { name: true } } },
     });
+    await this.notifications?.settle(agentReviewKey(id));
 
     return this.toReviewDto(updated);
   }

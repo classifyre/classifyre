@@ -13,6 +13,21 @@
  */
 
 import { mapValues } from '../runtime';
+import type { NotificationKind } from './NotificationKind';
+import {
+    NotificationKindFromJSON,
+    NotificationKindFromJSONTyped,
+    NotificationKindToJSON,
+    NotificationKindToJSONTyped,
+} from './NotificationKind';
+import type { NotificationReason } from './NotificationReason';
+import {
+    NotificationReasonFromJSON,
+    NotificationReasonFromJSONTyped,
+    NotificationReasonToJSON,
+    NotificationReasonToJSONTyped,
+} from './NotificationReason';
+
 /**
  * 
  * @export
@@ -38,6 +53,24 @@ export interface NotificationResponseDto {
      */
     event?: string;
     /**
+     * What you can switch on and off in your preferences.
+     * @type {NotificationKind}
+     * @memberof NotificationResponseDto
+     */
+    kind?: NotificationKind | null;
+    /**
+     * Why you are told.
+     * @type {NotificationReason}
+     * @memberof NotificationResponseDto
+     */
+    reason?: NotificationReason | null;
+    /**
+     * Somebody still has to act on it, and you can.
+     * @type {boolean}
+     * @memberof NotificationResponseDto
+     */
+    needsAction: boolean;
+    /**
      * 
      * @type {string}
      * @memberof NotificationResponseDto
@@ -61,6 +94,24 @@ export interface NotificationResponseDto {
      * @memberof NotificationResponseDto
      */
     actionUrl?: string;
+    /**
+     * What it is about: data_product, asset, source or workflow.
+     * @type {string}
+     * @memberof NotificationResponseDto
+     */
+    subjectType?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof NotificationResponseDto
+     */
+    subjectId?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof NotificationResponseDto
+     */
+    subjectName?: string | null;
     /**
      * 
      * @type {string}
@@ -161,6 +212,7 @@ export type NotificationResponseDtoSeverityEnum = typeof NotificationResponseDto
 export function instanceOfNotificationResponseDto(value: object): value is NotificationResponseDto {
     if (!('id' in value) || value['id'] === undefined) return false;
     if (!('type' in value) || value['type'] === undefined) return false;
+    if (!('needsAction' in value) || value['needsAction'] === undefined) return false;
     if (!('severity' in value) || value['severity'] === undefined) return false;
     if (!('title' in value) || value['title'] === undefined) return false;
     if (!('message' in value) || value['message'] === undefined) return false;
@@ -184,10 +236,16 @@ export function NotificationResponseDtoFromJSONTyped(json: any, ignoreDiscrimina
         'id': json['id'],
         'type': json['type'],
         'event': json['event'] == null ? undefined : json['event'],
+        'kind': json['kind'] == null ? undefined : NotificationKindFromJSON(json['kind']),
+        'reason': json['reason'] == null ? undefined : NotificationReasonFromJSON(json['reason']),
+        'needsAction': json['needsAction'],
         'severity': json['severity'],
         'title': json['title'],
         'message': json['message'],
         'actionUrl': json['actionUrl'] == null ? undefined : json['actionUrl'],
+        'subjectType': json['subjectType'] == null ? undefined : json['subjectType'],
+        'subjectId': json['subjectId'] == null ? undefined : json['subjectId'],
+        'subjectName': json['subjectName'] == null ? undefined : json['subjectName'],
         'sourceId': json['sourceId'] == null ? undefined : json['sourceId'],
         'sourceName': json['sourceName'] == null ? undefined : json['sourceName'],
         'runnerId': json['runnerId'] == null ? undefined : json['runnerId'],
@@ -216,10 +274,16 @@ export function NotificationResponseDtoToJSONTyped(value?: NotificationResponseD
         'id': value['id'],
         'type': value['type'],
         'event': value['event'],
+        'kind': NotificationKindToJSON(value['kind']),
+        'reason': NotificationReasonToJSON(value['reason']),
+        'needsAction': value['needsAction'],
         'severity': value['severity'],
         'title': value['title'],
         'message': value['message'],
         'actionUrl': value['actionUrl'],
+        'subjectType': value['subjectType'],
+        'subjectId': value['subjectId'],
+        'subjectName': value['subjectName'],
         'sourceId': value['sourceId'],
         'sourceName': value['sourceName'],
         'runnerId': value['runnerId'],

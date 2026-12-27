@@ -12,6 +12,7 @@ import {
   type SearchFindingsChartsResponseDto,
 } from "@workspace/api-client";
 import { toast } from "sonner";
+import { ActorChip } from "@/components/actor-chip";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   useDocumentView,
@@ -746,9 +747,13 @@ export function ScanDetail({
                     {t("scans.runTimeline.triggeredBy")}
                   </span>
                   <span className="text-right">
-                    {runner.triggeredBy === "pg-boss"
-                      ? t("runners.scheduler")
-                      : runner.triggeredBy || t("scans.runTimeline.na")}
+                    {runner.triggeredBy === "pg-boss" ? (
+                      t("runners.scheduler")
+                    ) : /^[a-z]+:/.test(runner.triggeredBy ?? "") ? (
+                      <ActorChip actorRef={runner.triggeredBy} />
+                    ) : (
+                      runner.triggeredBy || t("scans.runTimeline.na")
+                    )}
                   </span>
                 </div>
               </CardContent>

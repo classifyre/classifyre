@@ -3,47 +3,35 @@ import {
   judgesWholeTable,
 } from '@workspace/schemas/detector-classification';
 import { parseActorRef } from '../identity/actor-ref';
+import type {
+  EffectiveRole,
+  GovernanceRoleKind,
+  RoleRow,
+} from '../identity/governance-roles';
 
 export { canClassifyColumns, judgesWholeTable };
+export {
+  effectiveRoles,
+  GOVERNANCE_ROLES,
+  type EffectiveRole,
+  type GovernanceRoleKind,
+  type GovernanceScopeKind,
+  type RoleRow,
+} from '../identity/governance-roles';
 
 /**
  * The rules of governed data assets (docs/prd/GOV-governed-data-assets.md
  * §4, §5.1), free of the database so they can be tested on their own.
  */
-export type GovernanceRoleKind = 'OWNER' | 'STEWARD' | 'CUSTODIAN';
-export type GovernanceScopeKind = 'SOURCE' | 'ASSET';
 export type GovernanceStatusKind =
   'DRAFT' | 'ACTIVE' | 'DEPRECATED' | 'RETIRED';
 
-export const GOVERNANCE_ROLES: readonly GovernanceRoleKind[] = [
-  'OWNER',
-  'STEWARD',
-  'CUSTODIAN',
-];
 export const GOVERNANCE_STATUSES: readonly GovernanceStatusKind[] = [
   'DRAFT',
   'ACTIVE',
   'DEPRECATED',
   'RETIRED',
 ];
-
-export interface RoleRow {
-  id: string;
-  scopeType: GovernanceScopeKind;
-  scopeId: string;
-  role: GovernanceRoleKind;
-  principalRef: string;
-  dateIn: Date;
-  dateOut: Date | null;
-  replacedByRef: string | null;
-  assignedBy: string | null;
-  removedBy: string | null;
-}
-
-export interface EffectiveRole extends RoleRow {
-  /** Set on the asset's source, not on the asset (R2). */
-  inherited: boolean;
-}
 
 /** The signed-in person: their `user:` ref and every group they are in. */
 export interface GovernancePerson {
@@ -74,28 +62,6 @@ export function principalError(
 }
 
 const isOpen = (row: RoleRow) => row.dateOut === null;
-
-/**
- * The roles that apply to an asset (R2): per kind, the asset's own open rows,
- * or else its source's, marked inherited. An asset that names its own steward
- * no longer shows the source's stewards.
- */
-export function effectiveRoles(
-  assetRows: readonly RoleRow[],
-  sourceRows: readonly RoleRow[],
-): EffectiveRole[] {
-  const out: EffectiveRole[] = [];
-  for (const kind of GOVERNANCE_ROLES) {
-    const own = assetRows.filter((row) => row.role === kind && isOpen(row));
-    const rows = own.length
-      ? own.map((row) => ({ ...row, inherited: false }))
-      : sourceRows
-          .filter((row) => row.role === kind && isOpen(row))
-          .map((row) => ({ ...row, inherited: true }));
-    out.push(...rows.sort((a, b) => a.dateIn.getTime() - b.dateIn.getTime()));
-  }
-  return out;
-}
 
 /** Whether the person is named in one of `rows` (directly, or through a group). */
 export function holdsRole(

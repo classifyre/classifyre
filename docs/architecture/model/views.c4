@@ -2,7 +2,7 @@ views 'Structure' {
   view index {
     title '1 Context'
     description 'Who uses Classifyre and what it talks to.'
-    include *, person, operator, biTool, aiClient, classifyre, dataSources, companyDirectory, aiProvider, objectStorage, sparkServer, webhookReceiver, packageHubs, telemetryBackend
+    include *, person, operator, biTool, aiClient, classifyre, dataSources, companyDirectory, aiProvider, objectStorage, sparkServer, webhookReceiver, mailServer, packageHubs, telemetryBackend
     autoLayout LeftRight
   }
   view containers of classifyre {

@@ -682,6 +682,49 @@ which each deployment sets on its own after including this block.
   value: "1"
 {{- end }}
 {{- end }}
+{{- /* ── Email (docs: Deployment → Email). Only the worker sends, so only it
+     gets the server and the password; the API just says that there is one. ── */}}
+{{- if and .Values.email.enabled (ne $role "sql") }}
+{{- $emailSecret := .Values.email.auth.existingSecret | default (printf "%s-email" (include "classifyre.fullname" .)) }}
+{{- with .Values.email }}
+- name: EMAIL_ENABLED
+  value: "true"
+{{- if eq $role "worker" }}
+- name: EMAIL_HOST
+  value: {{ .host | quote }}
+- name: EMAIL_PORT
+  value: {{ .port | quote }}
+- name: EMAIL_SECURITY
+  value: {{ .security | quote }}
+- name: EMAIL_FROM
+  value: {{ .from | quote }}
+{{- with .replyTo }}
+- name: EMAIL_REPLY_TO
+  value: {{ . | quote }}
+{{- end }}
+{{- if or .auth.existingSecret .auth.username }}
+{{- $own := not .auth.existingSecret }}
+- name: EMAIL_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: {{ $emailSecret }}
+      key: {{ ternary "username" .auth.existingSecretUsernameKey $own }}
+- name: EMAIL_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $emailSecret }}
+      key: {{ ternary "password" .auth.existingSecretPasswordKey $own }}
+{{- end }}
+{{- if .ca.existingSecret }}
+- name: EMAIL_CA
+  valueFrom:
+    secretKeyRef:
+      name: {{ .ca.existingSecret }}
+      key: {{ .ca.key }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- /* ── S3 storage of scan logs ──────────────────────────── */}}
 - name: S3_CONFIGURED
   value: {{ .Values.logStorage.enabled | quote }}

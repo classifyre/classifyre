@@ -226,7 +226,11 @@ describe('DataProductConsentsService', () => {
       'data-products.consent.approve',
     ]);
     expect(h.notifier.dataProductConsentDecided).toHaveBeenCalledWith(
-      expect.objectContaining({ approved: true, ownerRefs: ['user:alice'] }),
+      expect.objectContaining({
+        approved: true,
+        inputAssetId: 'orders',
+        requesterRef: 'user:alice',
+      }),
     );
   });
 

@@ -29,6 +29,8 @@ export interface OrgMember {
 export interface Membership {
   enabled: boolean;
   displayName: string | null;
+  /** For a greeting; null when the account has none. */
+  firstName: string | null;
   email: string | null;
   organizations: Organization[];
   /** Aliases of the identity providers (company directories) they are linked to now. */
@@ -96,6 +98,7 @@ export class MembershipService {
         return {
           enabled: false,
           displayName: null,
+          firstName: null,
           email: null,
           organizations: [],
           linkedProviders: [],
@@ -116,6 +119,7 @@ export class MembershipService {
       return {
         enabled: user.enabled !== false,
         displayName: fullName || user.username || null,
+        firstName: user.firstName?.trim() || null,
         email: user.email ?? null,
         organizations: organizations.map(({ id, alias, name }) => ({
           id,

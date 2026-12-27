@@ -3,10 +3,7 @@
 import { useNsPath } from "@/lib/ns-path";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import {
-  api,
-  type NotificationResponseDto,
-} from "@workspace/api-client";
+import { api } from "@workspace/api-client";
 import {
   Badge,
   Button,
@@ -28,9 +25,15 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatRelative } from "@/lib/date";
+import { useNotificationList } from "@/hooks/use-notification-list";
 import { useNotificationsWebSocket } from "@/hooks/use-notifications-websocket";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";
+import {
+  formatEnumLabel,
+  isAppPath,
+  SEVERITY_BADGE_VARIANT,
+} from "@/lib/notification-display";
 
 type ListNotificationsRequest = NonNullable<
   Parameters<
@@ -39,40 +42,25 @@ type ListNotificationsRequest = NonNullable<
 >;
 
 const TAKE = 12;
-const SEVERITY_BADGE_VARIANT: Record<
-  NotificationResponseDto["severity"],
-  "critical" | "high" | "medium" | "low" | "info"
-> = {
-  CRITICAL: "critical",
-  HIGH: "high",
-  MEDIUM: "medium",
-  LOW: "low",
-  INFO: "info",
-};
-
-function formatEnumLabel(value: string) {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
-    .join(" ");
-}
 
 export function NotificationCenter() {
   const nsPath = useNsPath();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState<NotificationResponseDto[]>(
-    [],
-  );
-  const [total, setTotal] = useState(0);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const {
+    notifications,
+    total,
+    unreadCount,
+    show,
+    markRead,
+    toggleImportant,
+    dismiss,
+    open: openItem,
+  } = useNotificationList();
   const [loading, setLoading] = useState(true);
 
   const fetchNotifications = useCallback(async () => {
     try {
-      setLoading(true);
-
       const request: ListNotificationsRequest = {
         skip: 0,
         take: TAKE,
@@ -82,18 +70,14 @@ export function NotificationCenter() {
         await api.notifications.notificationsControllerListNotifications(
           request,
         );
-      setNotifications(response.notifications ?? []);
-      setTotal(response.total ?? 0);
-      setUnreadCount(response.unreadCount ?? 0);
+      show(response);
     } catch (error) {
+      // What was there stays until the next try.
       console.error("Failed to load notifications", error);
-      setNotifications([]);
-      setTotal(0);
-      setUnreadCount(0);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [show]);
 
   useEffect(() => {
     void fetchNotifications();
@@ -103,89 +87,16 @@ export function NotificationCenter() {
     onChange: fetchNotifications,
   });
 
-  const handleMarkAsRead = useCallback(
-    async (id: string) => {
-      try {
-        const target = notifications.find((item) => item.id === id);
-        if (!target) return;
-
-        await api.notifications.notificationsControllerMarkRead({ id });
-        setNotifications((previous) =>
-          previous.map((item) =>
-            item.id === id ? { ...item, read: true } : item,
-          ),
-        );
-
-        if (!target.read) {
-          setUnreadCount((previous) => Math.max(0, previous - 1));
-        }
-      } catch (error) {
-        console.error("Failed to mark notification as read", error);
-      }
-    },
-    [notifications],
-  );
-
-  const handleMarkAllAsRead = useCallback(async () => {
+  const handleMarkAllAsRead = async () => {
     try {
       await api.notifications.notificationsControllerMarkAllRead({
         markAllReadDto: {},
       });
-      setNotifications((previous) =>
-        previous.map((item) => ({ ...item, read: true })),
-      );
-      setUnreadCount(0);
+      await fetchNotifications();
     } catch (error) {
       console.error("Failed to mark all notifications as read", error);
     }
-  }, []);
-
-  const handleDismiss = useCallback(
-    async (id: string) => {
-      try {
-        const target = notifications.find((item) => item.id === id);
-        await api.notifications.notificationsControllerDeleteNotification({
-          id,
-        });
-
-        setNotifications((previous) =>
-          previous.filter((item) => item.id !== id),
-        );
-        setTotal((previous) => Math.max(0, previous - 1));
-
-        if (target && !target.read) {
-          setUnreadCount((previous) => Math.max(0, previous - 1));
-        }
-      } catch (error) {
-        console.error("Failed to delete notification", error);
-      }
-    },
-    [notifications],
-  );
-
-  const handleToggleImportant = useCallback(
-    async (notification: NotificationResponseDto) => {
-      try {
-        await api.notifications.notificationsControllerSetImportant({
-          id: notification.id,
-          updateNotificationImportanceDto: {
-            important: !notification.important,
-          },
-        });
-
-        setNotifications((previous) =>
-          previous.map((item) =>
-            item.id === notification.id
-              ? { ...item, important: !item.important }
-              : item,
-          ),
-        );
-      } catch (error) {
-        console.error("Failed to update notification importance", error);
-      }
-    },
-    [],
-  );
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -279,6 +190,11 @@ export function NotificationCenter() {
                             `notifications.types.${item.type}` as TranslationKey,
                           )}
                         </Badge>
+                        {item.needsAction && (
+                          <Badge className="bg-accent px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em] text-accent-foreground">
+                            {t("notifications.needsYou")}
+                          </Badge>
+                        )}
                         {!item.read && (
                           <Badge className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em]">
                             {t("notifications.unread")}
@@ -306,7 +222,7 @@ export function NotificationCenter() {
                           size="sm"
                           variant="outline"
                           className="h-7 rounded-[4px] border-2 border-border px-2 text-[10px] font-mono uppercase tracking-[0.12em]"
-                          onClick={() => void handleMarkAsRead(item.id)}
+                          onClick={() => void markRead(item)}
                         >
                           {t("notifications.read")}
                         </Button>
@@ -316,7 +232,7 @@ export function NotificationCenter() {
                         size="icon"
                         variant="outline"
                         className="h-7 w-7 rounded-[4px] border-2 border-border"
-                        onClick={() => void handleToggleImportant(item)}
+                        onClick={() => void toggleImportant(item)}
                         aria-label={
                           item.important
                             ? t("notifications.removeImportant")
@@ -330,13 +246,14 @@ export function NotificationCenter() {
                         )}
                       </Button>
 
-                      {item.actionUrl ? (
+                      {isAppPath(item.actionUrl) ? (
                         <Button
                           size="icon"
                           variant="outline"
                           className="h-7 w-7 rounded-[4px] border-2 border-border"
                           onClick={() => {
-                            window.location.href = item.actionUrl ?? "/";
+                            setOpen(false);
+                            openItem(item);
                           }}
                           aria-label={t("notifications.openAction")}
                         >
@@ -348,7 +265,7 @@ export function NotificationCenter() {
                         size="icon"
                         variant="ghost"
                         className="h-7 w-7 rounded-[4px]"
-                        onClick={() => void handleDismiss(item.id)}
+                        onClick={() => void dismiss(item)}
                         aria-label={t("notifications.dismiss")}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />

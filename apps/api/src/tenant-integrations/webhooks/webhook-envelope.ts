@@ -1,5 +1,5 @@
 import type { DomainEventRecord } from '../../events/domain-event-consumer';
-import { publicAppUrl } from './webhook-config';
+import { publicAppUrl, workspaceUrl } from '../../public-url';
 
 /**
  * The body of every webhook request, version `v1` (docs: Webhooks -> Events).
@@ -25,16 +25,6 @@ export interface WebhookEnvelopeV1 {
   data: Record<string, unknown>;
   /** Only on "Send test event": example data, nothing happened. */
   test?: true;
-}
-
-export function workspaceUrl(
-  slug: string,
-  path: string | null,
-  base: string | null = publicAppUrl(),
-): string | null {
-  if (!path) return null;
-  const relative = `/${encodeURIComponent(slug)}${path}`;
-  return base ? `${base}${relative}` : relative;
 }
 
 export function buildEnvelope(
