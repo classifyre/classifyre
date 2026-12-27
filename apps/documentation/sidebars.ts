@@ -166,9 +166,21 @@ const sidebars: SidebarsConfig = {
         "data-products/external-data-products",
         "data-products/governance-and-trust",
         "data-products/consuming-and-versioning",
-        "data-products/metrics",
         "data-products/odps-and-contracts",
-        "data-products/ossie",
+      ],
+    },
+    {
+      type: "category",
+      label: "Semantic Layer",
+      link: { type: "doc", id: "semantic-layer/index" },
+      items: [
+        "semantic-layer/first-metric",
+        "semantic-layer/metrics",
+        "semantic-layer/ontology",
+        "semantic-layer/business-objects",
+        "semantic-layer/ai-agents",
+        "semantic-layer/apache-ossie",
+        "semantic-layer/ossie-files-and-api",
       ],
     },
     {

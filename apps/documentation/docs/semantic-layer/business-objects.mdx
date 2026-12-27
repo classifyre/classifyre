@@ -1,0 +1,104 @@
+---
+title: "Business Objects: Model What Your Data Is About"
+sidebar_label: Business objects
+description: Describe customers, orders and contracts as business objects with properties in the Classifyre glossary, draw them as a model, and say which table holds which one, so people and AI agents find the right data.
+keywords:
+  - business objects
+  - ontology modeling
+  - business glossary ontology
+  - map tables to business concepts
+  - value types
+  - ontology tool
+---
+
+import { Callout } from "@site/src/components/doc-components";
+
+# Business objects
+
+A **business object** is a kind of thing your data is about, such as *Customer*, with its **properties**: a number, a region, a segment. Business objects are terms of the [glossary](/how-it-works/glossary/) that say more about themselves. Together they form the [ontology](/semantic-layer/ontology/) of your workspace.
+
+They are worth it when several tables speak about the same thing, or when an AI agent should find the right table without being told.
+
+---
+
+## The model at a glance
+
+Open **Entities & glossary**, stay on the **map**, and choose the view **Model**.
+
+![The Model view of the glossary with business objects, their properties and the lines between them](./images/model-view.webp)
+
+- Each box is a business object with its properties. The key marks what tells one from another.
+- A line is a property that leads to another business object, with its verb on it.
+- A dashed box is **proposed** and waits for a review.
+- Click a box to see its definition and which tables hold it. On a phone, and with **List**, the same model is shown as sentences.
+
+---
+
+## Add a business object
+
+1. Click **Add business object**, or edit a term you already have and set **What it is** to *Business object*.
+
+   | What it is | For example |
+   | --- | --- |
+   | **Word** | *Force majeure*: a term with a meaning |
+   | **Business object** | *Customer*: a kind of thing with properties |
+   | **Value type** | *Customer number*: what a property holds |
+
+2. Write a **definition** in one or two sentences. Say who or what belongs to it, and who does not: *A person or company that has ordered at least once.*
+3. Answer **What tells one from another?**, for example with *Number*. Without this, the object stays a draft. If your colleagues give different answers, stop here and settle it first, because everything else builds on it.
+
+---
+
+## Add properties
+
+The **Properties** tab of a term lists what is known about every one of them.
+
+![The Properties tab of Customer: number and region, how each reads, and which table holds customers](./images/term-properties.webp)
+
+For each property you choose what it **holds**:
+
+- a **plain type**, such as text or a date;
+- a **value type** with a meaning of its own, such as *Customer number*, which other objects can use too;
+- **another business object**. That is how things belong together: *Order line belongs to Customer*.
+
+**Reads as** is the sentence people see. Good verbs make a model readable, so prefer *is ordered by* to *has*.
+
+An object that is **narrower** than another one has the properties of the broader one. *Business customer* already has a number and a region, and adds a VAT number.
+
+---
+
+## Say which table holds it
+
+A definition alone does not help anybody to find data. On a Data Product, open **Metrics → ⋯ → Tables and keys**, choose a table, and set **Holds**: one row of `customers` is a *Customer*, its column `region` is the *Region*.
+
+![Tables and keys: the table Customers holds the business object Customer, and each property has a column](./images/table-holds.webp)
+
+Classifyre suggests this from the glossary terms your columns already have. It is part of the draft and is published together with the metrics.
+
+From then on:
+
+- the term page and the model show **where it is held**;
+- metrics and columns carry the meaning into the app, the files and the answers for agents;
+- an AI agent that looks for customers gets the table, the column of the number, and the links to other things.
+
+You only see tables you may see. If something is left out for you, it is counted, not named.
+
+---
+
+## Review
+
+Business objects follow the same path as every term: **draft**, **approved**, **deprecated**. Only approved ones count.
+
+- What **AI agents** propose, and what comes from a **file**, always waits in the review queue.
+- An agent can never approve, and never change what a person approved.
+- An object that a published table holds cannot be deleted or turned into a word by accident. Classifyre names the Data Products first.
+
+---
+
+## Take it along
+
+Business objects go in and out as [Apache Ossie](/semantic-layer/apache-ossie/) files, under **Import / export** in the glossary. Rules in an imported file are shown on the term and exported again. Classifyre does not run them.
+
+<Callout type="info">
+Start small. Two objects with three properties that are connected to real tables are worth more than eighty boxes that are not.
+</Callout>

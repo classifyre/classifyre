@@ -1,0 +1,115 @@
+---
+title: "Metrics for AI Agents: Numbers They Can Trust"
+sidebar_label: Metrics for AI agents
+description: Let Claude, Cursor or your own agent answer with governed metrics over MCP. The agent uses your definition instead of its own SQL, with the masks and row rules of the person who asks.
+keywords:
+  - semantic layer for AI agents
+  - MCP metrics
+  - AI agent wrong numbers
+  - text to SQL accuracy
+  - governed AI analytics
+  - Claude MCP data
+---
+
+import { Callout } from "@site/src/components/doc-components";
+import { Faq } from "@site/src/components/faq";
+
+# Metrics for AI agents
+
+An AI agent that is connected to Classifyre can answer *"What is our net revenue by region?"* with the metric your team defined. It does not have to find the right table, guess the join, or decide whether open orders count.
+
+It asks for the person whose token it uses. If a column is masked for that person, the agent gets no number either, and it is told why.
+
+---
+
+## Without and with a metric
+
+| | The agent writes SQL | The agent uses a metric |
+| --- | --- | --- |
+| Which orders count? | It decides, and rarely says so | The definition says so |
+| Joins | It guesses from column names | Links lead to checked keys, so no row counts twice |
+| Masked amounts | A sum over masked values can look real | Refused, with the reason |
+| Two people ask | Maybe two answers | The same calculation, for the rows each may read |
+| Afterwards | Somebody has to read the SQL | The metric, its version and the SQL are on record |
+
+---
+
+## Connect an agent
+
+Create a token in the account menu under **MCP connections**, and add it to your agent. The [MCP page](/settings/mcp-server/) has the steps for Claude, Cursor, Codex CLI, Gemini CLI, VS Code and others.
+
+Then ask in your own words:
+
+> What was our net revenue by month this year, and which region grew most?
+
+The agent looks for a metric first. If there is one, it uses it and says which.
+
+---
+
+## The tools
+
+| Tool | What the agent gets |
+| --- | --- |
+| `list_metrics` | Metrics by their meaning, whether this person gets a number, and by which columns they can be grouped |
+| `query_metrics` | The numbers. If a row rule applies, the answer says that it is about a part of the rows |
+| `propose_metrics` | Adds proposals to the draft of a Data Product the person may edit. Each one is calculated before it is saved |
+| `get_business_objects` | What a [business object](/semantic-layer/business-objects/) is, its properties, and which tables hold it |
+| `propose_business_object` | Proposes a business object with properties for the review queue |
+
+---
+
+## What an agent can never do
+
+- **Publish a metric or approve a term.** Agents propose, and a person decides.
+- **Change what a person approved.** A published metric and an approved business object are closed to agents, whichever tool they try.
+- **See more than its person.** Hidden columns are not named to it either, only counted.
+- **Work around a refusal quietly.** It can still write SQL where the person may, with the same masks on every value, and every read is in the log.
+
+---
+
+## Help agents choose well
+
+An agent reads your labels and descriptions, and nothing else. Three things make the difference:
+
+1. **Say what does not count.** *Net amount of paid order lines only, before returns* is chosen correctly. *Revenue* is not.
+2. **Define few metrics.** Five that people really ask for are better than one for each column.
+3. **Tell apart what sounds alike.** If there is *Net revenue* and *Paid revenue*, each description should mention the other.
+
+---
+
+## Let it do the writing
+
+Inside Classifyre, **Ask AI** on the Metrics tab works on the draft with you. Describe the number, and it proposes the calculation and works it out before it shows you anything. **Apply** puts it into the draft.
+
+![Ask AI on the Metrics tab proposes a metric with its calculation and its value, and an Apply button](./images/ask-ai.webp)
+
+It uses the AI provider that you set up in Settings, which can be a model on your own servers.
+
+<Callout type="info">
+Labels and descriptions are written by people and may come from imported files. Classifyre hands them to agents as data and tells them not to follow instructions in them.
+</Callout>
+
+---
+
+## Questions
+
+<Faq
+  items={[
+    {
+      q: "Why do AI agents give wrong numbers?",
+      a: "Mostly because the question has several valid calculations and nothing tells the agent which one is meant. It also joins tables by guessing, which can count rows twice. A metric removes both: the calculation is defined, and links lead to checked keys.",
+    },
+    {
+      q: "Does the AI model see my data?",
+      a: "It sees the answer to its question, with the masks of the person who asks: for a metric, that is the calculated numbers and the columns they are grouped by. Which model you use, and where it runs, is your choice.",
+    },
+    {
+      q: "What happens when there is no metric for a question?",
+      a: "The agent can write SQL on the tables the person may read, with masks applied, and can propose a metric for the draft if the person may edit the Data Product.",
+    },
+    {
+      q: "Which agents work with it?",
+      a: "Every agent that can use a remote MCP server with a token, such as Claude, Cursor, Codex CLI and Gemini CLI, and agents you build yourself.",
+    },
+  ]}
+/>

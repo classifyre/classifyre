@@ -25,7 +25,7 @@ Classifyre exports and validates every **Data Product** using two **Linux Founda
 - **ODPS v1.1.0 (`product.odps.yaml`):** Describes the Data Product itself—identity, domains, lifecycle and deprecation state, owner/stewards, support channel, Input Ports, Output Ports, AI context instructions and constraints, management ports, and Classifyre extensions.
 - **ODCS v3.2.0 (`contracts/<port>.odcs.yaml`):** Describes each published Output Port's technical contract—PostgreSQL SQL Gateway connection server, `physicalType` (`view` for Live query, `table` for External), column schema, classifications, mask policies, quality rules, and SLAs. Each `outputPorts[]` entry in ODPS links to its ODCS contract via `contractId`.
 
-The metrics of a Data Product travel in a third open format: see [Metrics and business objects as files](/data-products/ossie/).
+The metrics of a Data Product travel in a third open format: see [Metrics and business objects as files](/semantic-layer/ossie-files-and-api/).
 
 Every export is checked against the official Bitol JSON Schemas (`odps-v1.1.0.schema.json` and `odcs-v3.2.0.schema.json`).
 
@@ -222,7 +222,7 @@ Every AI assistant connected with your personal [MCP bearer token](/settings/mcp
 | `suggest_data_product_inputs` | Read | Find matching catalog tables and Data Products by words, semantic meaning, foreign keys, lineage, and shared keys |
 | `preview_data_product_port` | Read | Dry-run a Live query or External port without saving to inspect inputs, consent needs, and inherited masks |
 | `export_data_product_odps` | Read | Export the canonical Bitol **ODPS v1.1.0** YAML manifest |
-| `list_metrics` | Read | Find [metrics](/data-products/metrics/) by meaning, with their unit and whether the caller gets a number |
+| `list_metrics` | Read | Find [metrics](/semantic-layer/metrics/) by meaning, with their unit and whether the caller gets a number |
 | `list_data_product_consent_requests` | Read | List pending consent requests (including `new_columns` and `owning_group_changed`) for tables you own or steward |
 | `create_data_product` | Write | Create (or omit `owningGroupId` to propose) a Data Product with an optional first Output Port |
 | `update_data_product` | Write | Update name, domains, glossary terms, description, intended audience, AI instructions, limits, and tags |
