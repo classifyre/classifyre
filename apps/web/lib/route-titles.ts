@@ -8,6 +8,11 @@ import type { TranslationKey } from "@/i18n";
 const TITLES: [RegExp, TranslationKey][] = [
   [/^\/dashboard$/, "dashboard.title"],
   [/^\/data-products\/new$/, "dataProducts.actions.newProduct"],
+  [/^\/data-products\/[^/]+\/metrics\/new$/, "dataProducts.metrics.add"],
+  [
+    /^\/data-products\/[^/]+\/metrics\/[^/]+\/edit$/,
+    "dataProducts.metrics.edit",
+  ],
   [/^\/data-products(\/|$)/, "dataProducts.storefront.title"],
   [/^\/assets$/, "nav.assets"],
   [/^\/assets\//, "assets.detail.title"],

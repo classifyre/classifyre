@@ -15,7 +15,15 @@ import { humanize } from './message-text';
  * says (the event's name, the labels, the link) follows the webhook's
  * language.
  */
-export const CHAT_LANGUAGES = ['en', 'de', 'es', 'it', 'fr', 'sv', 'pl'] as const;
+export const CHAT_LANGUAGES = [
+  'en',
+  'de',
+  'es',
+  'it',
+  'fr',
+  'sv',
+  'pl',
+] as const;
 export type ChatLanguage = (typeof CHAT_LANGUAGES)[number];
 export const DEFAULT_CHAT_LANGUAGE: ChatLanguage = 'en';
 

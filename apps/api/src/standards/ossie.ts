@@ -5,6 +5,7 @@ import Ajv2020, {
 import addFormats from 'ajv-formats';
 import { explainSchemaError, portableYaml } from './bitol';
 import keywords from './ossie-keywords.json';
+import { isPortableSql } from './ossie-sql';
 import core011Schema from './ossie-core-0.1.1.schema.json';
 import coreSchema from './ossie-core-0.3.0.dev0.schema.json';
 import mappingSchema from './ossie-mapping-0.3.0.dev0.schema.json';
@@ -52,11 +53,19 @@ export interface OssieField {
   nonportable_extensions?: OssieExtension[];
 }
 
+/** In the portable SQL, or in the words of one tool. */
+export type OssieExpression =
+  | { sql: string; nonportable_dialects?: undefined }
+  | {
+      sql?: undefined;
+      nonportable_dialects: { dialect: string; expression: string }[];
+    };
+
 export interface OssieMetric {
   name: string;
   display_name?: string;
   description?: string;
-  expression: { sql: string };
+  expression: OssieExpression;
   datatype?: OssieDatatype;
   extended_metadata?: {
     desired_direction?: 'higher_is_better' | 'lower_is_better' | 'neutral';
@@ -230,6 +239,17 @@ export const withReferences = (sql: string): string =>
     )
     .join('');
 
+/** A calculation only DuckDB reads, and one that names metrics of ours too. */
+export const DUCKDB_DIALECT = 'DUCKDB';
+export const OWN_DIALECT = 'CLASSIFYRE';
+
+/** A calculation of ours for a document, under the name of its language. */
+export function ossieExpression(sql: string): OssieExpression {
+  if (isPortableSql(sql)) return { sql: withReferences(sql) };
+  const dialect = sql.search(AGG) >= 0 ? OWN_DIALECT : DUCKDB_DIALECT;
+  return { nonportable_dialects: [{ dialect, expression: sql }] };
+}
+
 // ── the official schemas ─────────────────────────────────────────────────
 
 /** The schemas name each other by where they lie on GitHub, not by `$id`. */
@@ -363,21 +383,20 @@ function qualified(sql: string, dataset: OssieDataset): string {
 export const AGG =
   /\bAGG\(\s*(?:("(?:[^"]|"")*"|[\p{L}\p{N}_$]+)\s*\.\s*)?("(?:[^"]|"")*"|[\p{L}\p{N}_$]+)\s*\)/giu;
 
-/**
- * The semantic model in the older shape: a list of models, expressions with a
- * dialect, and every metric at the top with the calculations it builds on
- * written out, for 0.1.1 has neither metrics of a dataset nor `AGG`.
- */
-export function toOssie011(model: OssieModel): Record<string, unknown> {
-  const datasets = new Map(model.datasets.map((d) => [d.name, d]));
-  const own = model.datasets.flatMap((dataset) =>
+interface PlacedMetric {
+  dataset: OssieDataset | null;
+  metric: OssieMetric;
+}
+
+const metricsOf = (model: OssieModel): PlacedMetric[] => [
+  ...model.datasets.flatMap((dataset) =>
     (dataset.metrics ?? []).map((metric) => ({ dataset, metric })),
-  );
-  const all = [
-    ...own,
-    ...(model.metrics ?? []).map((metric) => ({ dataset: null, metric })),
-  ];
-  const byReference = new Map(
+  ),
+  ...(model.metrics ?? []).map((metric) => ({ dataset: null, metric })),
+];
+
+const referencesOf = (all: readonly PlacedMetric[]) =>
+  new Map(
     all.map((entry) => [
       entry.dataset
         ? `${entry.dataset.name}.${entry.metric.name}`.toLowerCase()
@@ -385,6 +404,47 @@ export function toOssie011(model: OssieModel): Record<string, unknown> {
       entry,
     ]),
   );
+
+/** The metrics 0.1.1 has no words for. */
+export function notIn011(model: OssieModel): ReadonlySet<OssieMetric> {
+  const all = metricsOf(model);
+  const byReference = referencesOf(all);
+  const out = new Set<OssieMetric>();
+  const known = new Map<OssieMetric, boolean>();
+  const isPortable = ({ dataset, metric }: PlacedMetric): boolean => {
+    const before = known.get(metric);
+    if (before !== undefined) return before;
+    // While it is looked at: one that is made of itself has its own error.
+    known.set(metric, true);
+    const { sql } = metric.expression;
+    const is =
+      sql !== undefined &&
+      [...sql.matchAll(AGG)].every(([, table, name]) => {
+        const home = table ? nameIn(table) : dataset?.name;
+        const found = byReference.get(
+          [home, nameIn(name)].filter(Boolean).join('.').toLowerCase(),
+        );
+        return !found || isPortable(found);
+      });
+    known.set(metric, is);
+    return is;
+  };
+  for (const entry of all) if (!isPortable(entry)) out.add(entry.metric);
+  return out;
+}
+
+/**
+ * The semantic model in the older shape: a list of models, expressions with a
+ * dialect, and every metric at the top with the calculations it builds on
+ * written out, for 0.1.1 has neither metrics of a dataset nor `AGG`. Its list
+ * of dialects is closed and DuckDB is not on it, so a metric that is not in
+ * portable SQL, or builds on one, stays out ({@link notIn011}).
+ */
+export function toOssie011(model: OssieModel): Record<string, unknown> {
+  const without = notIn011(model);
+  const datasets = new Map(model.datasets.map((d) => [d.name, d]));
+  const all = metricsOf(model).filter(({ metric }) => !without.has(metric));
+  const byReference = referencesOf(all);
   const writtenOut = (
     { dataset, metric }: (typeof all)[number],
     inside: readonly OssieMetric[] = [],
@@ -393,7 +453,7 @@ export function toOssie011(model: OssieModel): Record<string, unknown> {
       throw new Error(`${metric.name} is calculated from itself`);
     }
     const parts: string[] = [];
-    const sql = metric.expression.sql.replace(
+    const sql = (metric.expression.sql ?? '').replace(
       AGG,
       (_, table: string | undefined, name: string) => {
         const home = table ? nameIn(table) : dataset?.name;

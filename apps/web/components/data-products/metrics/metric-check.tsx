@@ -64,11 +64,21 @@ function problemsFor(
   );
 }
 
+/** Whether the last check calculated it and found nothing in the way. */
+export const isMetricChecked = (
+  draft: SemanticsDraftDto,
+  id: string,
+): boolean =>
+  Boolean(draft.check?.current) &&
+  draft.check?.status !== "running" &&
+  draft.check?.metrics.some((one) => one.id === id) === true &&
+  problemsFor(draft, id).length === 0;
+
 /**
  * What the check says about one metric: its value, whether its key holds, and
  * which groups would get no number. The owner learns it before publishing.
  */
-export function MetricCheckBox({
+export function MetricCheck({
   draft,
   metricId,
   unsaved,
@@ -98,14 +108,7 @@ export function MetricCheckBox({
   );
 
   return (
-    <section
-      className="space-y-2 rounded-[4px] border-2 border-border bg-muted/30 p-3"
-      aria-live="polite"
-      data-testid="metric-check"
-    >
-      <h3 className="text-sm font-semibold">
-        {t("dataProducts.metrics.editor.checkTitle")}
-      </h3>
+    <div aria-live="polite" data-testid="metric-check">
       <ul className="space-y-1.5">
         {running && (
           <li className="flex items-center gap-2 text-sm">
@@ -168,6 +171,6 @@ export function MetricCheckBox({
             )
           ))}
       </ul>
-    </section>
+    </div>
   );
 }

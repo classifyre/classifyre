@@ -177,6 +177,7 @@ export function withProposal(
       termId: now?.termId ?? null,
       sql: null,
       uses: [],
+      ...(now?.extensions ? { extensions: now.extensions } : {}),
     } satisfies SemanticMetric;
     if (at >= 0) metrics[at] = next;
     else metrics.push(next);
@@ -185,7 +186,7 @@ export function withProposal(
 
   return {
     // Read like any other draft, so its limits hold.
-    semantics: readDraftSemantics({ tables, links, metrics }),
+    semantics: readDraftSemantics({ ...draft, tables, links, metrics }),
     touched,
     problems,
   };

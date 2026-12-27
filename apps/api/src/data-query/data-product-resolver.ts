@@ -100,8 +100,9 @@ export function premaskedColumns(
 }
 
 /**
- * Columns whose values were masked on their way into the port: every column
- * they come from is one the owning group itself reads masked. The reader's
+ * Columns whose values were masked on their way into the port: a column they
+ * come from is one the owning group itself reads masked. One is enough: an
+ * amount less a masked discount is no longer the right amount. The reader's
  * own masks do not say this when they are the same mask
  * ({@link withoutRepeatedMasks}), or when the reader reads the port in clear.
  * The metric check (docs/prd/semantic_layer/02 §3) has to know. An aggregate
@@ -131,8 +132,13 @@ export function arrivingMasks(
   return port.described.flatMap(({ name, transform, upstreams }) => {
     if (transform === 'AGGREGATED' || !upstreams.length) return [];
     const masks = upstreams.map((up) => maskOf.get(key(up.assetId, up.column)));
-    if (masks.some((mask) => !mask)) return [];
-    const mask = masks.find((one) => one !== 'hash') ?? 'hash';
+    const spoiled = masks.filter((mask) => mask !== undefined);
+    if (!spoiled.length) return [];
+    // Hashes mixed with clear values are no hashes: the same person could be
+    // in there twice, so not even counting them is safe.
+    const mask =
+      spoiled.find((one) => one !== 'hash') ??
+      (spoiled.length === masks.length ? 'hash' : 'redact');
     return [{ column: name, action: 'mask' as const, mask }];
   });
 }

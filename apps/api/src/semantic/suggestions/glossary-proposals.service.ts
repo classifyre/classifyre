@@ -43,6 +43,9 @@ export const PROPOSAL_KINDS = [
   'ENTITY_MENTION',
   'ENTITY_MERGE',
 ] as const;
+const DECIDED_BY_PERSON =
+  'A person decides about business objects, in the review queue of the glossary.';
+
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 export type ProposalDecision =
   'accept' | 'edit' | 'dismiss' | 'dismiss_forever' | 'skip';
@@ -569,6 +572,9 @@ export class GlossaryProposalsService {
       );
     }
     if (decision === 'skip') return { kind, id: input.id, decision };
+    if (actor.name === MCP_ACTOR && kind === 'PROPERTY') {
+      throw new ForbiddenException(DECIDED_BY_PERSON);
+    }
     const [prefix, ...rest] = input.id.split(':');
     const ref = rest.join(':');
     let result: unknown;
@@ -629,9 +635,7 @@ export class GlossaryProposalsService {
       actor.name === MCP_ACTOR &&
       (await this.glossary.resolve(termId))?.modelKind
     ) {
-      throw new ForbiddenException(
-        'A person decides about business objects, in the review queue of the glossary.',
-      );
+      throw new ForbiddenException(DECIDED_BY_PERSON);
     }
     if (decision === 'accept' || decision === 'edit')
       return this.glossary.approve(termId, actor.name);
@@ -649,6 +653,9 @@ export class GlossaryProposalsService {
       where: { id: termId },
     });
     if (!term) throw new NotFoundException(`Glossary term ${termId} not found`);
+    if (actor.name === MCP_ACTOR && term.modelKind) {
+      throw new ForbiddenException(DECIDED_BY_PERSON);
+    }
     if (decision === 'dismiss' || decision === 'dismiss_forever') {
       return this.prisma.glossaryTerm.update({
         where: { id: termId },

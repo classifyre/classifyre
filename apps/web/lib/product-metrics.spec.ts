@@ -149,6 +149,16 @@ describe("the list of metrics", () => {
     expect(changed[0]).toMatchObject({ change: "changed", unit: "USD" });
   });
 
+  it("knows a metric written again under its name as the same one", () => {
+    const old = metric({ id: "m1", name: "orders" });
+    const rows = metricRows(
+      { ...published, metrics: [old] },
+      draft({ metrics: [drafted({ id: "again", name: "orders" })] }),
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: "again", published: old });
+  });
+
   it("finds by words, table and what somebody gets", () => {
     const rows = metricRows(published, null);
     const none = { search: "", table: null, readyOnly: false };

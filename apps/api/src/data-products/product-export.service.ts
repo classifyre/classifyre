@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { GlossaryModelService } from '../glossary/glossary-model.service';
 import { GovernanceService } from '../governance/governance.service';
 import { portableYaml } from '../standards/bitol';
-import { serializeOssie, toOssie011 } from '../standards/ossie';
+import { notIn011, serializeOssie, toOssie011 } from '../standards/ossie';
 import { zipFiles } from '../standards/zip';
 import type { OdpsExportDto } from './data-products.dto';
 import { DataProductsService, isLive } from './data-products.service';
@@ -152,12 +152,14 @@ export class ProductExportService {
         metrics: 0,
         objects: 0,
         properties: 0,
+        dialects: 0,
       },
     };
     if (!hasSemantics(semantics)) return out;
     const model = buildOssieModel(product);
     Object.assign(out.leftOut, model.leftOut);
     if (!model.document) return out;
+    if (old) out.leftOut.dialects = notIn011(model.document).size;
     const modelPath = `semantics/${slug}.semantic_model.yaml`;
     out.files.push({
       kind: 'semantic_model',
@@ -193,6 +195,16 @@ export class ProductExportService {
       ontologyFile: `../${ontologyPath}`,
       modelFile: `../${modelPath}`,
     });
+    // Whatever the ontology has no words for is missing here as well, so the
+    // two are not added up.
+    out.leftOut.objects = Math.max(
+      out.leftOut.objects,
+      mapping.leftOut.objects,
+    );
+    out.leftOut.properties = Math.max(
+      out.leftOut.properties,
+      mapping.leftOut.properties,
+    );
     if (mapping.document) {
       out.files.push({
         kind: 'mapping',

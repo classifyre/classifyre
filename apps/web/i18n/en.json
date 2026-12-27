@@ -943,7 +943,8 @@
       "semanticHint": "By meaning and by the exact words",
       "exact": "Exact",
       "exactHint": "The exact words only"
-    }
+    },
+    "nothingFound": "Nothing found"
   },
   "settings": {
     "title": "Settings",
@@ -8729,6 +8730,9 @@
           "calculation": "The table {{name}} is described differently.",
           "unit": "The table {{name}} is described differently.",
           "text": "The table {{name}} is described differently."
+        },
+        "model": {
+          "text": "Details from an imported file changed."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Remove metric",
         "removeTitle": "Remove {{name}}?",
         "removeDesc": "It goes from the draft now. Readers keep it until you publish.",
-        "removedToast": "{{name}} is removed from the draft."
+        "removedToast": "{{name}} is removed from the draft.",
+        "show": "Details of {{name}}",
+        "actions": "Actions for {{name}}"
       },
       "aggregation": {
         "sum": "Sum",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Add metric",
         "editTitle": "Edit {{name}}",
-        "desc": "Readers get it once you publish it.",
         "label": "Label",
         "labelPlaceholder": "Net revenue",
         "name": "Name in queries",
@@ -8880,7 +8885,17 @@
         "savedToast": "Draft saved. Readers get it once you publish it.",
         "leave": "Leave without saving?",
         "leaveDesc": "Your changes to this metric are lost.",
-        "leaveAction": "Leave"
+        "leaveAction": "Leave",
+        "display": "Display",
+        "stepsLabel": "Steps of a metric",
+        "pageDesc": "A number of {{product}} that everybody calculates the same way. Readers get it once you publish it.",
+        "stepBasics": "Label, name and meaning",
+        "stepBasicsDesc": "People and AI agents choose a metric by its label and its meaning.",
+        "stepCalculation": "Table, column, conditions",
+        "stepDisplay": "Unit and format",
+        "stepCheck": "The number, and who gets it",
+        "cannotEdit": "You cannot change the metrics of this Data Product.",
+        "foreign": "The imported file has this calculation for {{dialect}}. Write the same in SQL below."
       },
       "suggestions": {
         "added": "{{count}} metrics suggested. Look at each before you publish.",
@@ -8958,7 +8973,6 @@
         "allGood": "Every key is unique and every link matches."
       },
       "try": {
-        "title": "Try it",
         "show": "Show",
         "groupBy": "Group by",
         "only": "Only",
@@ -8972,7 +8986,7 @@
         "stop": "Stop",
         "waiting": "Waiting to start…",
         "running": "Calculating…",
-        "intro": "Choose what to see. It is calculated once you click Calculate, because it reads data.",
+        "intro": "Choose what to see and click Calculate. It reads data, so nothing is calculated by itself.",
         "noneReady": "You get no metric of this Data Product with your access.",
         "rowFiltered": "For the rows you may read. A row rule applies to {{tables}}.",
         "rowFilteredLinked": "A row rule applies to {{tables}}. Rows you may not see there are counted under “No value”.",
@@ -8994,7 +9008,11 @@
         "filterOp": "Condition",
         "addThis": "Add",
         "requestAccess": "Request access",
-        "nothingToPick": "Nothing found"
+        "changeThis": "Change",
+        "startWith": "Start with:",
+        "shortcut": "Ctrl or ⌘ and Enter",
+        "number": "Number",
+        "noChart": "A chart needs one column to group by, at most four metrics, and one unit for all of them."
       },
       "grain": {
         "day": "by day",
@@ -9039,6 +9057,18 @@
           "not_kept": "Not taken over: {{detail}}",
           "texts_stay": "The description of the table stays as it is on the output port."
         }
+      },
+      "allMetrics": "All metrics",
+      "count": "{{count}} metrics",
+      "views": {
+        "label": "What to show of the metrics",
+        "list": "List"
+      },
+      "watchKeys": {
+        "note": "The keys of {{tables}} were checked once. A quality rule notices when one repeats later, which would make sums too high.",
+        "add": "Check on every scan",
+        "ruleName": "Key is unique: {{columns}}",
+        "done": "Every scan now checks that the keys are unique."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Format",
         "format03": "Ossie 0.3 (current)",
         "format01": "Ossie 0.1.1 (for dbt and Snowflake)",
-        "leftOut": "Left out, because you may not see it or it is not approved: {{what}}"
+        "leftOut": "Left out, because you may not see it or it is not approved: {{what}}",
+        "otherDialect": "Metrics only DuckDB can calculate are left out, because dbt and Snowflake cannot run them: {{count}}. The current format has them."
       },
       "leftOut": {
         "tables": "Tables",

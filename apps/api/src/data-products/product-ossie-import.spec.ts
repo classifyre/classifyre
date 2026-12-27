@@ -115,6 +115,22 @@ it('makes the draft of a file, and the same file again', () => {
   ).toEqual(MAPPING);
 });
 
+it('reads a calculation only DuckDB knows back as it was', () => {
+  const semantics = structuredClone(ORDERS.semantics);
+  const metric = semantics.metrics[0];
+  const sql = 'QUANTILE_CONT(net_amount, 0.5)';
+  Object.assign(metric, { calculation: { kind: 'formula', sql }, sql });
+  const { document } = buildOssieModel({ ...ORDERS, semantics });
+  const file = readOssieFile(serializeOssie('semantic_model', document!));
+  const read = plan({
+    draft: semantics,
+    model: file.document as ReadModel,
+    mapping: null,
+  });
+  expect(JSON.stringify(document)).toContain('DUCKDB');
+  expect(shown(read)).toContain(`metric ${metric.label}: equal`);
+});
+
 it('says that everything is there already', () => {
   const result = plan({ draft: ORDERS.semantics, existing: 'replace' });
   expect(result.items.map(({ action }) => action)).toEqual(
@@ -309,6 +325,22 @@ describe('files of other tools', () => {
       'metric Sup: left_out (table_left_out suppliers)',
     ]);
     const { metrics, tables } = result.semantics;
+    // Somebody writes the formula from what the file says.
+    const snow = metrics.find(({ label }) => label === 'Snow')!;
+    const foreignFormula = {
+      dialect: 'SNOWFLAKE',
+      expression: 'ZEROIFNULL(SUM(x))',
+    };
+    expect(snow).toMatchObject({
+      calculation: { kind: 'formula', sql: '' },
+      foreignFormula,
+    });
+    const again = (calculation: unknown) =>
+      readDraftSemantics({ metrics: [{ ...snow, calculation }] }).metrics[0];
+    expect(again(snow.calculation).foreignFormula).toEqual(foreignFormula);
+    expect(
+      again({ kind: 'formula', sql: 'COALESCE(SUM(x), 0)' }).foreignFormula,
+    ).toBeUndefined();
     expect(tables.lines).toMatchObject({
       key: ['order_line_id'],
       timeColumn: 'order_date',

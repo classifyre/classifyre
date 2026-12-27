@@ -151,6 +151,16 @@ export class SemanticMapService {
           JOIN glossary_terms b ON b.id = r.to_term_id AND b.status = 'APPROVED'
          WHERE r.status = 'APPROVED'
         ON CONFLICT DO NOTHING`;
+        // "Order › placed by → Customer": a property that holds another term is
+        // a relation with a name of its own.
+        const properties = await tx.$executeRaw`
+        INSERT INTO term_graph_links (term_a_id, term_b_id, kind, label, asset_count, lift)
+        SELECT p.object_term_id, p.value_term_id, 'CUSTOM', p.label, 0, NULL
+          FROM glossary_properties p
+          JOIN glossary_terms a ON a.id = p.object_term_id AND a.status = 'APPROVED'
+          JOIN glossary_terms b ON b.id = p.value_term_id AND b.status = 'APPROVED'
+         WHERE p.status = 'APPROVED' AND a.id <> b.id
+        ON CONFLICT DO NOTHING`;
         const cooccurrence = await tx.$executeRaw`
         INSERT INTO term_graph_links (term_a_id, term_b_id, kind, label, asset_count, lift)
         WITH current AS (
@@ -178,7 +188,7 @@ export class SemanticMapService {
         SELECT a, b, 'CO_OCCURRENCE', '', support, round(lift::numeric, 3)
           FROM ranked WHERE ra <= ${COOCCURRENCE_PER_NODE} OR rb <= ${COOCCURRENCE_PER_NODE}
         ON CONFLICT DO NOTHING`;
-        return { nodes, links: relations + cooccurrence };
+        return { nodes, links: relations + properties + cooccurrence };
       },
     );
     const durationMs = Date.now() - started;

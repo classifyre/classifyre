@@ -551,7 +551,7 @@ def simple_sql(calculation: dict[str, Any], table: Table) -> str:
         wheres.append(condition_sql(condition, column, exp.column(identifier(column.name))))
     if wheres:
         call = exp.Filter(this=call, expression=exp.Where(this=exp.and_(*wheres)))
-    return call.sql(dialect=Sql)
+    return str(call.sql(dialect=Sql))
 
 
 # ── reading the request ────────────────────────────────────────────────

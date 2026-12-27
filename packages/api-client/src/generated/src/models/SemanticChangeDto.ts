@@ -53,7 +53,8 @@ export const SemanticChangeDtoWhatEnum = {
     Metric: 'metric',
     Link: 'link',
     Key: 'key',
-    Table: 'table'
+    Table: 'table',
+    Model: 'model'
 } as const;
 export type SemanticChangeDtoWhatEnum = typeof SemanticChangeDtoWhatEnum[keyof typeof SemanticChangeDtoWhatEnum];
 

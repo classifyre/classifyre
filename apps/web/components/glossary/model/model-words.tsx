@@ -4,10 +4,7 @@ import * as React from "react";
 import { Badge, Button, ToneBadge } from "@workspace/ui/components";
 import { ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
-import {
-  OptionPicker,
-  type PickerOption,
-} from "@/components/data-products/metrics/column-picker";
+import { OptionPicker, type PickerOption } from "@/components/option-picker";
 import { TermLink } from "@/components/glossary/glossary-ui";
 import { useTranslation } from "@/hooks/use-translation";
 import type { TranslationKey } from "@/i18n";

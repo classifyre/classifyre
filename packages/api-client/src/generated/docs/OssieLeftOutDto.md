@@ -12,6 +12,7 @@ Name | Type
 `metrics` | number
 `objects` | number
 `properties` | number
+`dialects` | number
 
 ## Example
 
@@ -26,6 +27,7 @@ const example = {
   "metrics": null,
   "objects": null,
   "properties": null,
+  "dialects": null,
 } satisfies OssieLeftOutDto
 
 console.log(example)

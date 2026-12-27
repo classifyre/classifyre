@@ -117,6 +117,7 @@ model {
   person -> classifyre.web 'Uses' { technology 'HTTPS' }
   operator -> classifyre.web 'Uses the Platform page' { technology 'HTTPS' }
   biTool -> classifyre.sqlGateway 'Queries tables' { technology 'PostgreSQL protocol, SCRAM' }
+  biTool -> classifyre.api.governance 'Reads metrics as Ossie models (beta)' { technology 'HTTPS, token' }
   aiClient -> classifyre.api.mcp 'Calls tools' { technology 'MCP over HTTPS' }
 
   // Web

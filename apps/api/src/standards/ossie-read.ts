@@ -280,10 +280,7 @@ const size = (value: unknown): number =>
   Array.isArray(value) ? value.length : 0;
 
 /** Counted before the schema looks at every entry. */
-export function assertCountable(
-  kind: OssieKind,
-  document: Record<string, unknown>,
-) {
+export function assertCountable(document: Record<string, unknown>) {
   const datasets = Array.isArray(document.datasets) ? document.datasets : [];
   const concepts = Array.isArray(document.concepts) ? document.concepts : [];
   const most = Math.max(
@@ -355,7 +352,7 @@ export function readOssieFile(text: string): OssieFile {
       `This file is Ossie ${version.slice(0, 20)}. Classifyre reads ${OSSIE_VERSION}.`,
     );
   }
-  assertCountable(kind, document);
+  assertCountable(document);
   switch (kind) {
     case 'semantic_model':
       assertValid(ossieModelProblems(document));
@@ -453,7 +450,7 @@ const sqlOf = ({ dialects }: OldExpression): string =>
 /** What `toOssie011` wrote, as the document it came from. */
 function fromOssie011(file: Record<string, unknown>): ReadModel {
   const [raw] = file.semantic_model as Record<string, unknown>[];
-  assertCountable('semantic_model', raw);
+  assertCountable(raw);
   assertValid(ossieOldModelProblems(file));
   const old = raw as unknown as OldModel;
   const kept = (extensions?: OldExtension[]) => {

@@ -28,6 +28,8 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 | [G-19](#g-19) | Result tables belong to workflows | medium | M | accepted |
 | [G-20](#g-20) | Two ways to run user code from the API | medium | M | open |
 | [G-21](#g-21) | Every subscription to live updates is refused | medium | XS | done |
+| [G-22](#g-22) | The check of a metric draft lives in one API process | low | M | open |
+| [G-23](#g-23) | "Which table holds this" reads every published version | low | S | open |
 
 ## Order
 
@@ -40,7 +42,7 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 
 ### G-01
 
-**API modules all depend on each other.** 41 of the 50 folders in `apps/api/src`, and the services that lie loose beside them, form one import cycle. `data-products.service.ts` has 8,544 lines, `cli-runner.service.ts` 6,864 and `mcp-server.factory.ts` 5,700.
+**API modules all depend on each other.** 41 of the 50 folders in `apps/api/src`, and the services that lie loose beside them, form one import cycle. `data-products.service.ts` has 9,093 lines, `cli-runner.service.ts` 7,061 and `mcp-server.factory.ts` 5,698 (2026-12-27). Metrics came in files of their own, of which `product-semantics.service.ts` (1,754) is the next to split; *Glossary* and *Data Products* depend on each other since then ([ADR 0019](../adr/0019-business-objects-are-terms-of-the-glossary.md)).
 
 - **Effect:** no part can be changed, tested or moved out alone. Start-up order problems show up as a hanging boot; `app.module.ts` works around them with tokens.
 - **Direction:** do not split into services. Freeze first: a CI rule (for example dependency-cruiser) that allows today's dependencies and refuses new ones. Then move loose services into their component, and cut the cycle at the component boundaries of the model. Split the three largest files when they are next changed.
@@ -178,6 +180,20 @@ What we know is weak, with evidence. Found by reading the code on 2026-12-24, un
 **Every subscription to live updates was refused.** `NamespacePausedGuard` read the method of a request, which a WebSocket message does not have.
 
 - **Done 2026-12-24:** the guard passes what is not HTTP; subscribing changes nothing in a workspace. G-02 is now the limit of live updates.
+
+### G-22
+
+**The check of a metric draft lives in one API process.** Checking keys, links and metrics runs queries with the rights of the person who clicked, which a queued job does not have. So `ProductSemanticsService` waits for them in the API and writes the result to the draft.
+
+- **Effect:** when that pod stops, the check is lost. It counts as failed after 15 minutes and can be started again; nothing is published without a finished one. A late result of an older check is dropped by its id.
+- **Direction:** a queue job that carries a short-lived right of the person, as run tokens of workflows do. Worth it when a second thing needs to run queries for somebody in the background.
+
+### G-23
+
+**"Which table holds this" reads every published version.** The glossary finds the Data Products that hold a business object with a JSON path over the active versions of a workspace (`glossary-model.store.ts`), without an index.
+
+- **Effect:** none at hundreds of Data Products. At many thousands the page of a term gets slower.
+- **Direction:** a small table (product, table, object), written when a version is published. It would also cut the dependency named in G-01.
 
 ## Checked, and fine
 

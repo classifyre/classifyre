@@ -4,24 +4,21 @@ import * as React from "react";
 import { Check, KeyRound, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Button,
   Skeleton,
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from "@workspace/ui/components";
 import { MICRO_LABEL, TermLink } from "@/components/glossary/glossary-ui";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import {
+  DataTableHead,
+  DataTableHeader,
+  DataTableScroll,
+  HintHead,
+} from "@/components/data-table-parts";
 import { LoadFailed } from "@/components/load-failed";
 import { useCan } from "@/hooks/use-me";
 import { useTranslation } from "@/hooks/use-translation";
@@ -172,7 +169,8 @@ export function TermProperties({
   ) =>
     void run(
       property.id,
-      () => decideProposal({
+      () =>
+        decideProposal({
           kind: "PROPERTY",
           // As the review queue names it.
           id: `draft:${property.id}`,
@@ -211,9 +209,9 @@ export function TermProperties({
         {found.properties.length === 0 ? (
           <p className="text-sm">{t("glossary.property.none")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-[4px] border-2 border-border bg-card">
+          <DataTableScroll>
             <Table>
-              <TableHeader>
+              <DataTableHeader>
                 <TableRow>
                   {(
                     [
@@ -224,19 +222,19 @@ export function TermProperties({
                       "status",
                     ] as const
                   ).map((column) => (
-                    <TableHead key={column}>
-                      <span className={MICRO_LABEL}>
-                        {t(`glossary.property.columns.${column}`)}
-                      </span>
-                    </TableHead>
+                    <DataTableHead key={column}>
+                      <HintHead
+                        label={t(`glossary.property.columns.${column}`)}
+                      />
+                    </DataTableHead>
                   ))}
-                  <TableHead>
+                  <DataTableHead>
                     <span className="sr-only">
                       {t("glossary.columns.actions")}
                     </span>
-                  </TableHead>
+                  </DataTableHead>
                 </TableRow>
-              </TableHeader>
+              </DataTableHeader>
               <TableBody>
                 {found.properties.map((property) => (
                   <TableRow
@@ -363,7 +361,7 @@ export function TermProperties({
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </DataTableScroll>
         )}
       </section>
 
@@ -387,40 +385,25 @@ export function TermProperties({
         onClose={() => setDraft(null)}
         onSaved={onChanged}
       />
-      <AlertDialog
+      <ConfirmDialog
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("glossary.property.removeTitle", {
-                property: removing?.label ?? "",
-              })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("glossary.property.removeHint")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (!removing) return;
-                const { id } = removing;
-                void run(
-                  id,
-                  () => removeProperty(term.id, id),
-                  t("glossary.property.removed"),
-                );
-              }}
-            >
-              {t("glossary.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={t("glossary.property.removeTitle", {
+          property: removing?.label ?? "",
+        })}
+        description={t("glossary.property.removeHint")}
+        action={t("glossary.delete")}
+        onConfirm={() => {
+          if (!removing) return;
+          const { id } = removing;
+          void run(
+            id,
+            () => removeProperty(term.id, id),
+            t("glossary.property.removed"),
+          );
+        }}
+        testId="property-remove-confirm"
+      />
     </div>
   );
 }

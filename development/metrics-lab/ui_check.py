@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -34,11 +35,13 @@ problems: list[str] = []
 
 def sign_in(page: Page, user: str) -> None:
     page.goto(f"{WEB}/{WS}/data-products")
-    page.wait_for_timeout(1500)
-    if "/iam/" not in page.url and page.locator("#username").count() == 0:
-        button = page.get_by_text("Sign in", exact=True)
-        if button.count() == 0:
-            return  # the stored session still holds
+    # The account button is there while the page loads; the initials come with a session.
+    button = page.get_by_test_id("sign-in")
+    account = page.get_by_test_id("account-menu").filter(has_text=re.compile(r"\w"))
+    page.locator("#username").or_(button).or_(account).first.wait_for(timeout=30_000)
+    if account.count():
+        return  # the stored session still holds
+    if button.count():
         button.first.click()
     page.wait_for_selector("#username", timeout=30_000)
     page.fill("#username", user)
@@ -69,6 +72,8 @@ def look(page: Page) -> None:
     page.get_by_test_id("metrics-tab").wait_for()
     page.wait_for_timeout(800)
     print("  ", [b.inner_text() for b in page.locator("[data-testid^=metric-readiness-]:visible").all()])
+    shot(page, "list")
+    page.get_by_test_id("metrics-view-try").click()
     page.get_by_test_id("metric-calculate").click()
     page.locator("[data-testid=metric-answer], [data-testid=metric-try-error]").first.wait_for()
     page.wait_for_timeout(1200)
@@ -81,7 +86,7 @@ def masked(page: Page) -> None:
     page.get_by_test_id("metrics-tab").wait_for()
     page.wait_for_timeout(800)
     print("  ", [b.inner_text() for b in page.locator("[data-testid^=metric-readiness-]:visible").all()])
-    page.get_by_test_id("metric-row-net_revenue").click()
+    page.get_by_test_id("metric-open-net_revenue").click()
     expect(page.get_by_test_id("metric-reason")).to_be_visible()
     print("  ", page.get_by_test_id("metric-reason").inner_text())
     page.wait_for_timeout(600)
@@ -89,7 +94,7 @@ def masked(page: Page) -> None:
 
 def rows(page: Page) -> None:
     """One region only: the note says whose rows the number is about."""
-    open_product(page, "Shop numbers")
+    open_product(page, "Shop numbers", "tab=metrics&view=try")
     page.get_by_test_id("metric-try-add-group").click()
     page.get_by_test_id("pick-customers.region").click()
     page.get_by_role("button", name="Remove order_date").click()
@@ -108,6 +113,7 @@ def edit(page: Page) -> None:
     """The owner adds a metric, sees the check, and what waits to be published."""
     open_product(page, "Shop numbers")
     page.get_by_test_id("metrics-add").click()
+    page.wait_for_url("**/metrics/new")
     page.get_by_test_id("metric-label").fill("Largest order line")
     expect(page.get_by_test_id("metric-name")).to_have_value("largest_order_line")
     page.get_by_test_id("metric-meaning").fill("The biggest net amount of one line.")
@@ -122,7 +128,9 @@ def edit(page: Page) -> None:
     page.get_by_test_id("metric-check-run").click()
     page.locator("[data-testid=metric-check-value], [data-testid^=metric-problem-]").first.wait_for(timeout=60_000)
     print("  ", page.get_by_test_id("metric-check").inner_text().replace("\n", " | "))
-    shot(page, "edit-checked")
+    # Once saved, loading the page again opens this metric, not another new one.
+    page.wait_for_url("**/metrics/*/edit")
+    shot(page, "edit-checked", full=True)
     page.get_by_test_id("metric-save").click()
     page.get_by_test_id("dp-unpublished-metrics").wait_for()
     print("  ", page.get_by_test_id("dp-unpublished-metrics").inner_text().replace("\n", " | "))
@@ -148,11 +156,18 @@ def publish(page: Page, choice: str | None = None) -> None:
 
 
 def read_new(page: Page) -> None:
-    """A reader finds the new metric and calculates it from its drawer."""
+    """A reader finds the new metric and calculates it from its row."""
     open_product(page, "Shop numbers", "tab=metrics&metric=largest_order_line")
-    page.get_by_test_id("metric-try").click()
+    page.get_by_test_id("metric-details").wait_for()
+    shot(page, "row-open")
+    page.get_by_test_id("metric-try-largest_order_line").click()
+    # Trying it calculates at once; another question takes the answer away.
+    page.get_by_test_id("metric-answer").wait_for(timeout=60_000)
     page.get_by_role("button", name="Remove order_date").click()
-    page.get_by_test_id("metric-calculate").click()
+    expect(page.get_by_test_id("metric-answer")).to_have_count(0)
+    page.keyboard.press("Control+Enter")
+    if page.get_by_test_id("metric-answer").count() == 0:
+        page.get_by_test_id("metric-calculate").click()
     print("  ", page.get_by_test_id("metric-value-largest_order_line").inner_text())
     page.get_by_test_id("metric-copy-call").click()
     page.wait_for_timeout(500)
@@ -160,7 +175,8 @@ def read_new(page: Page) -> None:
 
 def remove(page: Page) -> None:
     """Removing a metric is a major version: readers move only when told to."""
-    open_product(page, "Shop numbers", "tab=metrics&metric=largest_order_line")
+    open_product(page, "Shop numbers")
+    page.get_by_test_id("metric-more-largest_order_line").click()
     page.get_by_test_id("metric-remove").click()
     page.get_by_test_id("metric-remove-confirm").click()
     page.get_by_test_id("dp-unpublished-metrics").wait_for()
@@ -187,9 +203,18 @@ def ways_out(page: Page) -> None:
     page.get_by_test_id("dp-metrics-card").scroll_into_view_if_needed()
     shot(page, "overview", full=True)
     open_product(page, "Shop numbers", "tab=metrics&metric=return_rate")
-    page.get_by_test_id("metric-try").click()
+    page.get_by_test_id("metric-try-return_rate").click()
+    page.get_by_test_id("metric-answer").wait_for(timeout=60_000)
+    link = page.url
+    page.reload()
+    page.get_by_test_id("metrics-question").wait_for()
+    if page.url != link or page.get_by_test_id("metric-answer").count():
+        problems.append("a link to a question did not open the question alone")
     page.get_by_test_id("metric-calculate").click()
-    page.get_by_test_id("metric-answer").wait_for()
+    page.get_by_test_id("metric-answer").wait_for(timeout=60_000)
+    page.get_by_test_id("metric-as-table").click()
+    shot(page, "try-table")
+    page.get_by_test_id("metric-as-sql").click()
     page.get_by_test_id("metric-copy-call").click()
     call = page.locator("pre, code").filter(has_text="curl -X POST").first.inner_text()
     token = httpx.post(
@@ -212,14 +237,16 @@ def ways_out(page: Page) -> None:
 
 
 def phone(page: Page) -> None:
-    """Cards instead of the table, forms instead of the drawing, in the dark."""
+    """The table scrolls in its frame, forms instead of the drawing, in the dark."""
     page.set_viewport_size({"width": 390, "height": 844})
     page.emulate_media(color_scheme="dark")
     open_product(page, "Shop numbers")
     page.evaluate("document.documentElement.classList.add('dark')")
-    page.get_by_test_id("metric-cards").wait_for()
+    page.get_by_test_id("metrics-add").wait_for()
+    shot(page, "phone-table", full=True)
+    page.get_by_test_id("metrics-view-try").click()
     page.get_by_test_id("metric-calculate").click()
-    page.get_by_test_id("metric-answer").wait_for()
+    page.get_by_test_id("metric-answer").wait_for(timeout=60_000)
     page.wait_for_timeout(1000)
     wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     if wide > 0:
@@ -227,8 +254,9 @@ def phone(page: Page) -> None:
     shot(page, "phone-list", full=True)
     page.get_by_test_id("metrics-add").click()
     page.wait_for_timeout(700)
-    shot(page, "phone-editor")
-    page.keyboard.press("Escape")
+    page.get_by_test_id("metric-editor").wait_for()
+    shot(page, "phone-editor", full=True)
+    open_product(page, "Shop numbers")
     page.get_by_test_id("metrics-more").click()
     page.get_by_test_id("metrics-tables").click()
     page.get_by_test_id("metric-tables-view").wait_for()
@@ -243,12 +271,13 @@ def german(page: Page) -> None:
     page.wait_for_timeout(800)
     shot(page, "german-list", full=True)
     page.get_by_test_id("metrics-add").click()
+    page.get_by_test_id("metric-editor").wait_for()
     page.wait_for_timeout(600)
-    shot(page, "german-editor")
+    shot(page, "german-editor", full=True)
 
 
 def dark(page: Page) -> None:
-    open_product(page, "Shop numbers")
+    open_product(page, "Shop numbers", "tab=metrics&view=try")
     page.evaluate("document.documentElement.classList.add('dark')")
     page.get_by_test_id("metric-calculate").click()
     page.get_by_test_id("metric-answer").wait_for()

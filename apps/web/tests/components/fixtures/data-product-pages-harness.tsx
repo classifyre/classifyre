@@ -4,6 +4,7 @@ import * as React from "react";
 import { TooltipProvider } from "@workspace/ui/components";
 import { CreateDataProduct } from "@/components/data-products/create/create-data-product";
 import { DataProductDetail } from "@/components/data-products/data-product-detail";
+import { MetricEditorPage } from "@/components/data-products/metrics/metric-editor-page";
 import { DataProductStorefront } from "@/components/data-products/data-product-storefront";
 import { ConsentRequestList } from "@/components/data-products/input-consent";
 import { NamespaceProvider } from "@/components/namespace-provider";
@@ -46,6 +47,18 @@ export function DataProductDetailHarness() {
   return (
     <Page>
       <DataProductDetail id="dp-1" />
+    </Page>
+  );
+}
+
+export function MetricEditorHarness({
+  metricId = null,
+}: {
+  metricId?: string | null;
+}) {
+  return (
+    <Page>
+      <MetricEditorPage productId="dp-1" metricId={metricId} />
     </Page>
   );
 }

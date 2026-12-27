@@ -943,7 +943,8 @@
       "semanticHint": "Per significato e per parole esatte",
       "exact": "Esatta",
       "exactHint": "Solo le parole esatte"
-    }
+    },
+    "nothingFound": "Nessun risultato"
   },
   "settings": {
     "title": "Impostazioni",
@@ -8729,6 +8730,9 @@
           "calculation": "La tabella {{name}} è descritta in modo diverso.",
           "unit": "La tabella {{name}} è descritta in modo diverso.",
           "text": "La tabella {{name}} è descritta in modo diverso."
+        },
+        "model": {
+          "text": "Sono cambiate informazioni di un file importato."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Rimuovi metrica",
         "removeTitle": "Rimuovere {{name}}?",
         "removeDesc": "Esce subito dalla bozza. I lettori la mantengono finché non pubblichi.",
-        "removedToast": "{{name}} è stata rimossa dalla bozza."
+        "removedToast": "{{name}} è stata rimossa dalla bozza.",
+        "show": "Dettagli di {{name}}",
+        "actions": "Azioni per {{name}}"
       },
       "aggregation": {
         "sum": "Somma",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Aggiungi metrica",
         "editTitle": "Modifica {{name}}",
-        "desc": "I lettori la ricevono quando la pubblichi.",
         "label": "Etichetta",
         "labelPlaceholder": "Ricavi netti",
         "name": "Nome nelle query",
@@ -8880,7 +8885,17 @@
         "savedToast": "Bozza salvata. I lettori la ricevono quando la pubblichi.",
         "leave": "Uscire senza salvare?",
         "leaveDesc": "Le tue modifiche a questa metrica andranno perse.",
-        "leaveAction": "Esci"
+        "leaveAction": "Esci",
+        "display": "Visualizzazione",
+        "stepsLabel": "Passaggi di una metrica",
+        "pageDesc": "Un numero di {{product}} che tutti calcolano allo stesso modo. I lettori lo ricevono quando lo pubblichi.",
+        "stepBasics": "Etichetta, nome e significato",
+        "stepBasicsDesc": "Le persone e gli agenti IA scelgono una metrica in base all’etichetta e al significato.",
+        "stepCalculation": "Tabella, colonna, condizioni",
+        "stepDisplay": "Unità e formato",
+        "stepCheck": "Il numero, e chi lo riceve",
+        "cannotEdit": "Non puoi modificare le metriche di questo data product.",
+        "foreign": "Il file importato contiene questo calcolo per {{dialect}}. Scrivi lo stesso in SQL qui sotto."
       },
       "suggestions": {
         "added": "Metriche suggerite: {{count}}. Guardale una per una prima di pubblicare.",
@@ -8958,7 +8973,6 @@
         "allGood": "Ogni chiave è univoca e ogni collegamento corrisponde."
       },
       "try": {
-        "title": "Prova",
         "show": "Mostra",
         "groupBy": "Raggruppa per",
         "only": "Solo",
@@ -8972,7 +8986,7 @@
         "stop": "Ferma",
         "waiting": "In attesa di partire…",
         "running": "Calcolo in corso…",
-        "intro": "Scegli che cosa vedere. Il calcolo parte quando fai clic su «Calcola», perché legge dati.",
+        "intro": "Scegli che cosa vedere e fai clic su «Calcola». Il calcolo legge dati, quindi nulla parte da solo.",
         "noneReady": "Con il tuo accesso non ottieni nessuna metrica di questo data product.",
         "rowFiltered": "Per le righe che puoi leggere. A {{tables}} si applica una regola di riga.",
         "rowFilteredLinked": "A {{tables}} si applica una regola di riga. Le righe che lì non puoi vedere sono contate sotto «Nessun valore».",
@@ -8994,7 +9008,11 @@
         "filterOp": "Condizione",
         "addThis": "Aggiungi",
         "requestAccess": "Richiedi accesso",
-        "nothingToPick": "Nessun risultato"
+        "changeThis": "Cambia",
+        "startWith": "Inizia con:",
+        "shortcut": "Ctrl o ⌘ e Invio",
+        "number": "Numero",
+        "noChart": "Un grafico richiede una colonna per raggruppare, al massimo quattro metriche e la stessa unità per tutte."
       },
       "grain": {
         "day": "per giorno",
@@ -9039,6 +9057,18 @@
           "not_kept": "Non ripreso: {{detail}}",
           "texts_stay": "La descrizione della tabella resta com'è sull'output port."
         }
+      },
+      "allMetrics": "Tutte le metriche",
+      "count": "{{count}} metriche",
+      "views": {
+        "label": "Che cosa mostrare delle metriche",
+        "list": "Elenco"
+      },
+      "watchKeys": {
+        "note": "Le chiavi di {{tables}} sono state verificate una volta. Una regola di qualità segnala se in seguito una si ripete, cosa che renderebbe le somme troppo alte.",
+        "add": "Verifica a ogni scansione",
+        "ruleName": "La chiave è univoca: {{columns}}",
+        "done": "Ora ogni scansione verifica che le chiavi siano univoche."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Formato",
         "format03": "Ossie 0.3 (attuale)",
         "format01": "Ossie 0.1.1 (per dbt e Snowflake)",
-        "leftOut": "Tralasciato, perché non puoi vederlo o non è approvato: {{what}}"
+        "leftOut": "Tralasciato, perché non puoi vederlo o non è approvato: {{what}}",
+        "otherDialect": "Le metriche che solo DuckDB può calcolare sono tralasciate, perché dbt e Snowflake non possono eseguirle: {{count}}. Il formato attuale le contiene."
       },
       "leftOut": {
         "tables": "Tabelle",

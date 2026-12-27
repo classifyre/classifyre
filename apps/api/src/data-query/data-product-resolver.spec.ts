@@ -614,6 +614,8 @@ describe('columns that arrive masked already', () => {
         column('phone', 'phone'),
         column('either', 'email', 'phone'),
         column('phone_or_clear', 'phone', 'country'),
+        column('email_or_clear', 'email', 'country'),
+        column('country', 'country'),
         { ...column('people', 'email'), transform: 'AGGREGATED' },
         column('made_up'),
       ],
@@ -622,6 +624,8 @@ describe('columns that arrive masked already', () => {
       ['email', 'hash'],
       ['phone', 'partial'],
       ['either', 'partial'],
+      ['phone_or_clear', 'partial'],
+      ['email_or_clear', 'redact'],
     ]);
   });
 

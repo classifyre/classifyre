@@ -55,6 +55,7 @@ import {
   readinessOf,
   referenceOf,
   SemanticsError,
+  sameSet,
   survives,
   unpublishedSemantics,
   USE_ROLES,
@@ -235,9 +236,14 @@ export class ProductSemanticsService {
     return exported;
   }
 
-  /** The same of the main version of every product the caller sees that has metrics. */
-  async allForExport(): Promise<{ id: string; product: OssieProduct }[]> {
-    const rows = (await this.withSemantics()).filter(
+  /**
+   * The same of the main version of every product the caller sees that has
+   * metrics, or of the one with this slug.
+   */
+  async allForExport(
+    slug?: string,
+  ): Promise<{ id: string; product: OssieProduct }[]> {
+    const rows = (await this.withSemantics(slug)).filter(
       (row) => parseSemantics(row.semantics).metrics.length > 0,
     );
     const exported = await this.exportable(rows);
@@ -296,9 +302,10 @@ export class ProductSemanticsService {
     });
   }
 
-  private withSemantics() {
+  private withSemantics(slug?: string) {
     return this.prisma.dataProduct.findMany({
       where: {
+        ...(slug === undefined ? {} : { slug }),
         lifecycleStatus: { notIn: ['proposed', 'draft', 'retired'] },
         NOT: { semantics: { equals: {} } },
       },
@@ -392,7 +399,7 @@ export class ProductSemanticsService {
                   words.groupBy !== false &&
                   survives('distinct', state, {
                     textLike: isTextLike(column.type),
-                    onlyKey: table?.key.join() === column.name,
+                    onlyKey: sameSet(table?.key ?? [], [column.name]),
                     keyHashSafe: table?.keyChecked?.hashSafe === true,
                   }),
               };
@@ -616,6 +623,17 @@ export class ProductSemanticsService {
         source.tables.map((table) => [table.assetId, table] as const),
       ),
     );
+    // Together they share the catalogs of the groups that own them. One port
+    // that cannot be read refuses all, so then each is asked on its own.
+    const wanted = [...new Set(ports.map(({ assetId }) => assetId))].filter(
+      (assetId) => tables.get(assetId)?.canQuery,
+    );
+    const together = await this.resolver.resolve(wanted);
+    const resolvedOf = new Map(
+      'refused' in together
+        ? []
+        : wanted.map((assetId, at) => [assetId, together.ports[at]] as const),
+    );
     return new Map(
       await Promise.all(
         ports.map(async ({ id, assetId }): Promise<[string, PortAccess]> => {
@@ -624,14 +642,22 @@ export class ProductSemanticsService {
             const closed = table?.reason && table.reason !== LOCKED_REASON;
             return [id, closedPort(closed ? 'unavailable' : 'no_access')];
           }
-          const resolved = await this.resolver.resolve([assetId]);
-          if ('refused' in resolved || !resolved.ports[0]) {
-            return [id, closedPort('unavailable')];
-          }
-          return [id, openPort(table, arrivingMasks(resolved.ports[0]))];
+          const resolved =
+            resolvedOf.get(assetId) ?? (await this.resolvedPort(assetId));
+          return [
+            id,
+            resolved
+              ? openPort(table, arrivingMasks(resolved))
+              : closedPort('unavailable'),
+          ];
         }),
       ),
     );
+  }
+
+  private async resolvedPort(assetId: string) {
+    const resolved = await this.resolver.resolve([assetId]);
+    return 'refused' in resolved ? null : resolved.ports[0];
   }
 
   // ── Draft ───────────────────────────────────────────────────────────────
@@ -846,14 +872,25 @@ export class ProductSemanticsService {
     );
   }
 
-  /** Only while the draft is the one it looked at. */
+  /**
+   * Only while the draft is the one it looked at, and the end of a check only
+   * while no other was started: the slower of two must not have the last word.
+   */
   private async storeCheck(
     productId: string,
     semantics: ProductSemantics,
     check: StoredCheck,
   ): Promise<boolean> {
     const stored = await this.prisma.dataProduct.updateMany({
-      where: { id: productId, semanticsDraftVersion: check.draftVersion },
+      where: {
+        id: productId,
+        semanticsDraftVersion: check.draftVersion,
+        ...(check.status === 'running'
+          ? {}
+          : {
+              semanticsDraft: { path: ['check', 'id'], equals: check.id },
+            }),
+      },
       data: { semanticsDraft: jsonOf({ semantics, check }) },
     });
     return stored.count > 0;
@@ -1012,7 +1049,14 @@ export class ProductSemanticsService {
       links,
       metrics,
       ...(groups
-        ? { groups: await this.refusedTo(row.id, ports, semantics, metrics) }
+        ? {
+            // What this check found out about keys and links decides with it.
+            groups: await this.refusedTo(
+              row.id,
+              ports,
+              withCheck(semantics, { ...started, tables, links, metrics }),
+            ),
+          }
         : {}),
     });
   }
@@ -1024,8 +1068,7 @@ export class ProductSemanticsService {
   private async refusedTo(
     productId: string,
     ports: readonly TargetPort[],
-    semantics: ProductSemantics,
-    checked: StoredCheck['metrics'],
+    checked: ProductSemantics,
   ): Promise<Record<string, string[]>> {
     const portOf = new Map(ports.map((port) => [port.id, port]));
     const grants = await this.prisma.dataProductGrant.findMany({
@@ -1043,15 +1086,13 @@ export class ProductSemanticsService {
       const principal = await this.resolver.principalForGroup(groupId);
       if (!principal) continue;
       const access = await this.accessTo(ports, principal);
-      out[groupId] = semantics.metrics
-        .filter((metric) => {
-          const uses = checked[metric.id]?.uses;
-          return (
-            uses &&
-            readinessOf({ ...metric, uses }, semantics, portOf, access)
-              .state === 'refused'
-          );
-        })
+      out[groupId] = checked.metrics
+        .filter(
+          (metric) =>
+            // Without uses nobody worked it out, which the check says itself.
+            metric.uses.length > 0 &&
+            readinessOf(metric, checked, portOf, access).state === 'refused',
+        )
         .map((metric) => metric.id);
     }
     return out;
@@ -1406,7 +1447,8 @@ export class ProductSemanticsService {
         const column = semanticPortOf(port).columns.find(
           (c) => c.name.toLowerCase() === key[0].toLowerCase(),
         );
-        const isOwnKey = keys.get(port.id)?.join() === column?.name;
+        const isOwnKey =
+          column && sameSet(keys.get(port.id) ?? [], [column.name]);
         if (column && column.type === type && !isOwnKey) {
           add(port.id, column.name, target.id, key[0]);
         }
@@ -1549,6 +1591,7 @@ function withCheck(
   check: StoredCheck,
 ): ProductSemantics {
   return {
+    ...semantics,
     tables: Object.fromEntries(
       Object.entries(semantics.tables).map(([id, table]) => [
         id,

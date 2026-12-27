@@ -943,7 +943,8 @@
       "semanticHint": "Efter betydelse och exakta ord",
       "exact": "Exakt",
       "exactHint": "Bara de exakta orden"
-    }
+    },
+    "nothingFound": "Inget hittades"
   },
   "settings": {
     "title": "Inställningar",
@@ -8729,6 +8730,9 @@
           "calculation": "Tabellen {{name}} beskrivs på ett annat sätt.",
           "unit": "Tabellen {{name}} beskrivs på ett annat sätt.",
           "text": "Tabellen {{name}} beskrivs på ett annat sätt."
+        },
+        "model": {
+          "text": "Uppgifter från en importerad fil har ändrats."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Ta bort nyckeltal",
         "removeTitle": "Ta bort {{name}}?",
         "removeDesc": "Det tas bort från utkastet nu. Läsarna har kvar det tills du publicerar.",
-        "removedToast": "{{name}} har tagits bort från utkastet."
+        "removedToast": "{{name}} har tagits bort från utkastet.",
+        "show": "Detaljer om {{name}}",
+        "actions": "Åtgärder för {{name}}"
       },
       "aggregation": {
         "sum": "Summa",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Lägg till nyckeltal",
         "editTitle": "Redigera {{name}}",
-        "desc": "Läsarna får det när du publicerar.",
         "label": "Etikett",
         "labelPlaceholder": "Nettoomsättning",
         "name": "Namn i frågor",
@@ -8880,7 +8885,17 @@
         "savedToast": "Utkastet har sparats. Läsarna får det när du publicerar.",
         "leave": "Lämna utan att spara?",
         "leaveDesc": "Dina ändringar av det här nyckeltalet går förlorade.",
-        "leaveAction": "Lämna"
+        "leaveAction": "Lämna",
+        "display": "Visning",
+        "stepsLabel": "Steg för ett nyckeltal",
+        "pageDesc": "Ett tal i {{product}} som alla beräknar på samma sätt. Läsarna får det när du publicerar det.",
+        "stepBasics": "Etikett, namn och betydelse",
+        "stepBasicsDesc": "Människor och AI-agenter väljer ett nyckeltal efter dess etikett och betydelse.",
+        "stepCalculation": "Tabell, kolumn, villkor",
+        "stepDisplay": "Enhet och format",
+        "stepCheck": "Talet, och vem som får det",
+        "cannotEdit": "Du kan inte ändra nyckeltalen i den här dataprodukten.",
+        "foreign": "Den importerade filen har den här beräkningen för {{dialect}}. Skriv samma sak i SQL nedan."
       },
       "suggestions": {
         "added": "Föreslagna nyckeltal: {{count}}. Titta på vart och ett innan du publicerar.",
@@ -8958,7 +8973,6 @@
         "allGood": "Varje nyckel är unik och varje koppling stämmer."
       },
       "try": {
-        "title": "Prova",
         "show": "Visa",
         "groupBy": "Gruppera efter",
         "only": "Endast",
@@ -8972,7 +8986,7 @@
         "stop": "Stoppa",
         "waiting": "Väntar på att starta…",
         "running": "Beräknar…",
-        "intro": "Välj vad du vill se. Beräkningen startar när du klickar på ”Beräkna”, eftersom den läser data.",
+        "intro": "Välj vad du vill se och klicka på ”Beräkna”. Då läses data, så inget beräknas av sig självt.",
         "noneReady": "Du får inget nyckeltal i den här dataprodukten med din åtkomst.",
         "rowFiltered": "För de rader du får läsa. En radregel gäller för {{tables}}.",
         "rowFilteredLinked": "En radregel gäller för {{tables}}. Rader som du inte får se där räknas under ”Inget värde”.",
@@ -8994,7 +9008,11 @@
         "filterOp": "Villkor",
         "addThis": "Lägg till",
         "requestAccess": "Begär åtkomst",
-        "nothingToPick": "Inget hittades"
+        "changeThis": "Ändra",
+        "startWith": "Börja med:",
+        "shortcut": "Ctrl eller ⌘ och Retur",
+        "number": "Tal",
+        "noChart": "Ett diagram behöver en kolumn att gruppera efter, högst fyra nyckeltal och samma enhet för alla."
       },
       "grain": {
         "day": "per dag",
@@ -9039,6 +9057,18 @@
           "not_kept": "Togs inte med: {{detail}}",
           "texts_stay": "Tabellens beskrivning på utdataporten förblir som den är."
         }
+      },
+      "allMetrics": "Alla nyckeltal",
+      "count": "{{count}} nyckeltal",
+      "views": {
+        "label": "Vad som visas av nyckeltalen",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Nycklarna i {{tables}} kontrollerades en gång. En kvalitetsregel märker om någon upprepas senare, vilket skulle göra summorna för höga.",
+        "add": "Kontrollera vid varje skanning",
+        "ruleName": "Nyckeln är unik: {{columns}}",
+        "done": "Varje skanning kontrollerar nu att nycklarna är unika."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Format",
         "format03": "Ossie 0.3 (aktuell)",
         "format01": "Ossie 0.1.1 (för dbt och Snowflake)",
-        "leftOut": "Utelämnat, eftersom du inte får se det eller det inte är godkänt: {{what}}"
+        "leftOut": "Utelämnat, eftersom du inte får se det eller det inte är godkänt: {{what}}",
+        "otherDialect": "Nyckeltal som bara DuckDB kan beräkna är utelämnade, eftersom dbt och Snowflake inte kan köra dem: {{count}}. Det aktuella formatet har dem."
       },
       "leftOut": {
         "tables": "Tabeller",

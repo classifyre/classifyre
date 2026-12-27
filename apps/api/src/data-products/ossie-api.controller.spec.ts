@@ -24,7 +24,12 @@ describe('the read-only Ossie API', () => {
         OssieApiService,
         {
           provide: ProductSemanticsService,
-          useValue: { allForExport: () => Promise.resolve(visible) },
+          useValue: {
+            allForExport: (slug?: string) =>
+              Promise.resolve(
+                visible.filter(({ product }) => !slug || product.slug === slug),
+              ),
+          },
         },
         { provide: AuditTrailService, useValue: { record } },
         {
@@ -204,9 +209,12 @@ describe('the read-only Ossie API', () => {
     expect(
       (await validate({ name: 'x' }, 'application/json')).json().valid,
     ).toBe(false);
+    const type = 'Application/VND.Ossie+JSON; version="0.3"';
+    expect((await validate({ name: 'x' }, type)).statusCode).toBe(200);
   });
 
   it.each([
+    [415, '{"version":0.2}', OSSIE_MEDIA_TYPE],
     [400, '[]', OSSIE_MEDIA_TYPE],
     [400, '{', OSSIE_MEDIA_TYPE],
     [415, '{"version":"0.1.1"}', OSSIE_MEDIA_TYPE],

@@ -20,7 +20,7 @@ import {
   type Semantics,
   type SemanticsSuggestionsDto,
 } from "@/lib/product-metrics";
-import { OptionPicker } from "./column-picker";
+import { OptionPicker } from "@/components/option-picker";
 
 const NONE = "none";
 

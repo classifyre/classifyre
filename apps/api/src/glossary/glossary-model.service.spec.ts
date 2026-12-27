@@ -177,10 +177,11 @@ function setup(options: { holding?: Row[] } = {}) {
     {} as never,
     {} as never,
   );
+  const relationsService = new GlossaryRelationsService(prisma as never);
   const model = new GlossaryModelService(
     prisma as never,
     glossary,
-    new GlossaryRelationsService(prisma as never),
+    relationsService,
   );
   const relate = (from: string, to: string, more: Row = {}) => {
     const row = {
@@ -208,6 +209,7 @@ function setup(options: { holding?: Row[] } = {}) {
     save,
     glossary,
     model,
+    relationsService,
     number,
   };
 }
@@ -215,6 +217,33 @@ function setup(options: { holding?: Row[] } = {}) {
 const PERSON = { origin: 'OPERATOR', actor: 'olga' } as const;
 
 describe('a business object', () => {
+  it('keeps a property that a Data Product has a column for (B6)', async () => {
+    const h = setup({
+      holding: [
+        { name: 'Orders', published: true },
+        { name: 'Secret plan', published: false },
+      ],
+    });
+    h.term('customer', { modelKind: 'OBJECT', status: 'DRAFT' });
+    const region = { label: 'Region', baseType: 'TEXT' };
+    const { id } = await h.model.create('customer', {
+      ...region,
+      ...PERSON,
+      status: 'DRAFT',
+    } as never);
+    // A proposal nobody uses yet may go.
+    await h.model.remove('customer', id, 'olga');
+    h.term('order', { modelKind: 'OBJECT' });
+    const kept = await h.model.create('order', {
+      ...region,
+      ...PERSON,
+    } as never);
+    const refusal = h.model.remove('order', kept.id, 'olga');
+    await expect(refusal).rejects.toThrow(
+      'Data Products have a column for "Region": "Orders" and 1 not published yet.',
+    );
+  });
+
   it('is written with what identifies it, in one step', async () => {
     const h = setup();
     const saved = await h.save({
@@ -250,6 +279,42 @@ describe('a business object', () => {
       'APPROVED',
     );
     expect((await h.save(again)).status).toBe('APPROVED');
+  });
+
+  it('a person approved is never changed by an agent (R7)', async () => {
+    const h = setup();
+    const customer = h.term('customer', { modelKind: 'OBJECT' });
+    h.term('party', { modelKind: 'OBJECT' });
+    const amount = h.term('amount', { modelKind: 'VALUE' });
+    const refused = 'only a person changes it';
+    for (const term of ['customer', 'amount']) {
+      await expect(
+        h.save({ term, definition: 'Rewritten.', author: MCP_ACTOR }),
+      ).rejects.toThrow(refused);
+      await expect(h.glossary.deprecate(term, null, MCP_ACTOR)).rejects.toThrow(
+        refused,
+      );
+      await expect(h.glossary.remove(term, MCP_ACTOR)).rejects.toThrow(refused);
+    }
+    expect(h.terms).toContain(customer);
+    expect(h.terms).toContain(amount);
+
+    const broader = h.relate('customer', 'party');
+    await expect(
+      h.relationsService.remove(broader.id, MCP_ACTOR),
+    ).rejects.toThrow('A person decides which business object');
+    await expect(
+      h.relationsService.unapprove(broader.id, MCP_ACTOR),
+    ).rejects.toThrow('A person decides which business object');
+    expect(h.relations).toHaveLength(1);
+    // A proposal of its own may go again; and a person may do all of it.
+    const draft = h.relate('party', 'amount', { status: 'DRAFT' });
+    await expect(
+      h.relationsService.approve(draft.id, MCP_ACTOR),
+    ).rejects.toThrow('A person decides which business object');
+    await h.relationsService.remove(draft.id, MCP_ACTOR);
+    await h.relationsService.remove(broader.id, 'olga');
+    expect(h.relations).toHaveLength(0);
   });
 
   it('without that is a draft, and cannot be approved (B1)', async () => {

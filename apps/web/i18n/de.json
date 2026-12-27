@@ -943,7 +943,8 @@
       "semanticHint": "Nach Bedeutung und nach den exakten Wörtern",
       "exact": "Exakt",
       "exactHint": "Nur die exakten Wörter"
-    }
+    },
+    "nothingFound": "Nichts gefunden"
   },
   "settings": {
     "title": "Einstellungen",
@@ -8729,6 +8730,9 @@
           "calculation": "Die Tabelle {{name}} ist anders beschrieben.",
           "unit": "Die Tabelle {{name}} ist anders beschrieben.",
           "text": "Die Tabelle {{name}} ist anders beschrieben."
+        },
+        "model": {
+          "text": "Angaben aus einer importierten Datei wurden geändert."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Kennzahl entfernen",
         "removeTitle": "{{name}} entfernen?",
         "removeDesc": "Sie wird jetzt aus dem Entwurf entfernt. Lesende behalten sie, bis Sie veröffentlichen.",
-        "removedToast": "{{name}} wurde aus dem Entwurf entfernt."
+        "removedToast": "{{name}} wurde aus dem Entwurf entfernt.",
+        "show": "Details zu {{name}}",
+        "actions": "Aktionen für {{name}}"
       },
       "aggregation": {
         "sum": "Summe",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Kennzahl hinzufügen",
         "editTitle": "{{name}} bearbeiten",
-        "desc": "Lesende erhalten sie, sobald Sie veröffentlichen.",
         "label": "Label",
         "labelPlaceholder": "Nettoumsatz",
         "name": "Name in Abfragen",
@@ -8880,7 +8885,17 @@
         "savedToast": "Entwurf gespeichert. Lesende erhalten ihn, sobald Sie veröffentlichen.",
         "leave": "Ohne Speichern verlassen?",
         "leaveDesc": "Ihre Änderungen an dieser Kennzahl gehen verloren.",
-        "leaveAction": "Verlassen"
+        "leaveAction": "Verlassen",
+        "display": "Darstellung",
+        "stepsLabel": "Schritte einer Kennzahl",
+        "pageDesc": "Eine Zahl aus {{product}}, die alle gleich berechnen. Lesende erhalten sie, sobald Sie sie veröffentlichen.",
+        "stepBasics": "Bezeichnung, Name und Bedeutung",
+        "stepBasicsDesc": "Menschen und KI-Agenten wählen eine Kennzahl nach ihrer Bezeichnung und ihrer Bedeutung aus.",
+        "stepCalculation": "Tabelle, Spalte, Bedingungen",
+        "stepDisplay": "Einheit und Format",
+        "stepCheck": "Die Zahl, und wer sie erhält",
+        "cannotEdit": "Sie können die Kennzahlen dieses Datenprodukts nicht ändern.",
+        "foreign": "Die importierte Datei enthält diese Berechnung für {{dialect}}. Schreiben Sie dasselbe unten in SQL."
       },
       "suggestions": {
         "added": "Vorgeschlagene Kennzahlen: {{count}}. Sehen Sie sich jede an, bevor Sie veröffentlichen.",
@@ -8958,7 +8973,6 @@
         "allGood": "Jeder Schlüssel ist eindeutig, und jede Verknüpfung passt."
       },
       "try": {
-        "title": "Ausprobieren",
         "show": "Zeigen",
         "groupBy": "Gruppieren nach",
         "only": "Nur",
@@ -8972,7 +8986,7 @@
         "stop": "Stoppen",
         "waiting": "Wartet auf den Start…",
         "running": "Wird berechnet…",
-        "intro": "Wählen Sie aus, was Sie sehen möchten. Berechnet wird erst mit „Berechnen“, weil dabei Daten gelesen werden.",
+        "intro": "Wählen Sie aus, was Sie sehen möchten, und klicken Sie auf „Berechnen“. Dabei werden Daten gelesen, deshalb wird nichts von selbst berechnet.",
         "noneReady": "Mit Ihrem Zugriff erhalten Sie keine Kennzahl dieses Datenprodukts.",
         "rowFiltered": "Für die Zeilen, die Sie lesen dürfen. Für {{tables}} gilt eine Zeilenregel.",
         "rowFilteredLinked": "Für {{tables}} gilt eine Zeilenregel. Zeilen, die Sie dort nicht sehen dürfen, zählen unter „Kein Wert“.",
@@ -8994,7 +9008,11 @@
         "filterOp": "Bedingung",
         "addThis": "Hinzufügen",
         "requestAccess": "Zugriff anfragen",
-        "nothingToPick": "Nichts gefunden"
+        "changeThis": "Ändern",
+        "startWith": "Beginnen mit:",
+        "shortcut": "Strg oder ⌘ und Eingabe",
+        "number": "Zahl",
+        "noChart": "Ein Diagramm braucht eine Spalte zum Gruppieren, höchstens vier Kennzahlen und eine gemeinsame Einheit."
       },
       "grain": {
         "day": "nach Tag",
@@ -9039,6 +9057,18 @@
           "not_kept": "Nicht übernommen: {{detail}}",
           "texts_stay": "Die Beschreibung der Tabelle bleibt am Output-Port, wie sie ist."
         }
+      },
+      "allMetrics": "Alle Kennzahlen",
+      "count": "{{count}} Kennzahlen",
+      "views": {
+        "label": "Was von den Kennzahlen gezeigt wird",
+        "list": "Liste"
+      },
+      "watchKeys": {
+        "note": "Die Schlüssel von {{tables}} wurden einmal geprüft. Eine Qualitätsregel bemerkt, wenn sich später einer wiederholt. Summen wären dann zu hoch.",
+        "add": "Bei jedem Scan prüfen",
+        "ruleName": "Schlüssel ist eindeutig: {{columns}}",
+        "done": "Jeder Scan prüft jetzt, ob die Schlüssel eindeutig sind."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Format",
         "format03": "Ossie 0.3 (aktuell)",
         "format01": "Ossie 0.1.1 (für dbt und Snowflake)",
-        "leftOut": "Weggelassen, weil Sie es nicht sehen dürfen oder es nicht genehmigt ist: {{what}}"
+        "leftOut": "Weggelassen, weil Sie es nicht sehen dürfen oder es nicht genehmigt ist: {{what}}",
+        "otherDialect": "Kennzahlen, die nur DuckDB berechnen kann, sind weggelassen, weil dbt und Snowflake sie nicht ausführen können: {{count}}. Das aktuelle Format enthält sie."
       },
       "leftOut": {
         "tables": "Tabellen",

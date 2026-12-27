@@ -183,6 +183,16 @@ export function StandardFilesDialog({
             {t("dataProducts.odps.files.leftOut", { what: leftOut })}
           </p>
         )}
+        {(ossie?.leftOut.dialects ?? 0) > 0 && (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="dp-files-other-dialect"
+          >
+            {t("dataProducts.odps.files.otherDialect", {
+              count: ossie!.leftOut.dialects,
+            })}
+          </p>
+        )}
         <DialogFooter className="sm:flex-wrap">
           <FileActions text={text} fileName={fileName} />
           <Button

@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any
 
 import sqlglot
@@ -274,8 +275,23 @@ class _Compiler:
             taken = kind == "metric" and table and self.model.table(table).column(name)
             if taken or identifier(word).args.get("quoted"):
                 found = f"n{len(self.internal) + 1}_" + re.sub(r"[^A-Za-z0-9]+", "_", word)
+                while found.lower() in self._words:
+                    found += "_"
             self.internal[key] = found
         return found
+
+    @cached_property
+    def _words(self) -> frozenset[str]:
+        """Every name the model has: what is made up here must be none of them."""
+        tables = self.model.tables.values()
+        return frozenset(
+            word.lower()
+            for word in (
+                *(table.name for table in tables),
+                *(column.name for table in tables for column in table.columns),
+                *(metric.name for metric in self.model.metrics.values()),
+            )
+        )
 
     def _document(self) -> OssieSemanticModel:
         """An Ossie model with only what this question needs. A column that is
@@ -378,7 +394,7 @@ class _Compiler:
         port = _port(table)
         starts_here = any(home.name == table.name for home in self.homes)
         if not self.question.filters or not starts_here:
-            return port.sql(dialect=Sql)
+            return str(port.sql(dialect=Sql))
         aliases = {table.name: "f0"}
         select = exp.select(exp.Column(this=exp.Star(), table=exp.to_identifier("f0"))).from_(
             exp.alias_(port, "f0", table=True)
@@ -413,7 +429,7 @@ class _Compiler:
             select = select.where(
                 condition_sql(condition, column, exp.column(identifier(column.name), aliases[name]))
             )
-        return select.sql(dialect=Sql)
+        return str(select.sql(dialect=Sql))
 
     def _column(self, table: str, name: str) -> Column:
         found = self.model.table(table).column(name)

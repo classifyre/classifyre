@@ -13,19 +13,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
   Skeleton,
-  Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
 import { useTranslation } from "@/hooks/use-translation";
 import { apiErrorMessage, type DataProductDto } from "@/lib/data-products";
 import { publishMetrics } from "@/lib/product-metrics";
 import { mainVersion } from "@/lib/product-versions";
-import { ConsumersPanel } from "../consumers-panel";
 import {
-  PreviousVersionChoice,
-  useVersionReads,
+  PreviousVersionSection,
+  VersionSummaryField,
   type PreviousChoice,
 } from "../version-parts";
 import { draftProblems } from "./metric-check";
@@ -49,7 +46,6 @@ export function PublishMetricsDialog({
   onPublished: () => void;
 }) {
   const { t } = useTranslation();
-  const reads = useVersionReads();
   const changeText = useChangeText();
   const api = useMetricsDraft(product.id, open);
   const { draft } = api;
@@ -204,45 +200,17 @@ export function PublishMetricsDialog({
               )}
 
               {current && checked && (
-                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold">
-                    {t("dataProducts.versions.choice.title", {
-                      current: current.version,
-                    })}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {reads(current)}
-                  </p>
-                  {major && (
-                    <ConsumersPanel
-                      productId={product.id}
-                      enabled={open && product.canManage}
-                      compact
-                    />
-                  )}
-                  <PreviousVersionChoice
-                    value={picked}
-                    onChange={setChoice}
-                    current={current.version}
-                    next={next.version}
-                    withBeside
-                  />
-                </section>
+                <PreviousVersionSection
+                  product={product}
+                  current={current}
+                  next={next.version}
+                  breaking={major}
+                  value={picked}
+                  onChange={setChoice}
+                />
               )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="metric-version-summary">
-                  {t("dataProducts.versions.summaryLabel")}
-                </Label>
-                <Textarea
-                  className="rounded-[4px] border-2 border-border"
-                  id="metric-version-summary"
-                  rows={2}
-                  maxLength={2000}
-                  value={summary}
-                  onChange={(event) => setSummary(event.target.value)}
-                />
-              </div>
+              <VersionSummaryField value={summary} onChange={setSummary} />
             </>
           )}
           {(error ?? api.error) && (

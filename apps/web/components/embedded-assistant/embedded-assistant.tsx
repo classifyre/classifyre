@@ -44,15 +44,13 @@ function formatWhen(date: Date, locale: string): string {
  * stays open. It is not modal: Escape closes it and gives focus back to
  * whatever opened it. Docked or floating, and where it floated, is
  * remembered with the session. A page with no room beside its content says
- * `floatingOnly`: there it never takes part in the layout. In a drawer it is
- * `dockedOnly`, because a drawer keeps everything outside from being used.
+ * `floatingOnly`: there it never takes part in the layout.
  */
 export function EmbeddedAssistantOverlay({
   session,
   placeholder,
   className,
   floatingOnly = false,
-  dockedOnly = false,
   notice,
 }: {
   session: EmbeddedAssistantSession;
@@ -60,8 +58,6 @@ export function EmbeddedAssistantOverlay({
   className?: string;
   /** Always over the page, with no way to dock it. */
   floatingOnly?: boolean;
-  /** Never over the page: inside a drawer, which nothing outside can be used with. */
-  dockedOnly?: boolean;
   /** Something about this chat the person has to see or choose, above it. */
   notice?: React.ReactNode;
 }) {
@@ -69,7 +65,7 @@ export function EmbeddedAssistantOverlay({
   const { open, setOpen, dock, setDock, floatRect, setFloatRect } = session;
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
-  const floating = !dockedOnly && (floatingOnly || dock === "floating");
+  const floating = floatingOnly || dock === "floating";
 
   React.useEffect(() => {
     if (!open) return;
@@ -104,29 +100,28 @@ export function EmbeddedAssistantOverlay({
 
   if (!open) return null;
   const title = t("embeddedAssistant.title");
-  const dockToggle =
-    floatingOnly || dockedOnly ? undefined : (
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-7 rounded-[4px] text-muted-foreground"
-        onClick={() => setDock(floating ? "docked" : "floating")}
-        title={t(
-          floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
-        )}
-        aria-label={t(
-          floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
-        )}
-        data-testid="embedded-assistant-dock-toggle"
-      >
-        {floating ? (
-          <PanelRightClose aria-hidden className="size-3.5" />
-        ) : (
-          <PictureInPicture2 aria-hidden className="size-3.5" />
-        )}
-      </Button>
-    );
+  const dockToggle = floatingOnly ? undefined : (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7 rounded-[4px] text-muted-foreground"
+      onClick={() => setDock(floating ? "docked" : "floating")}
+      title={t(
+        floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
+      )}
+      aria-label={t(
+        floating ? "embeddedAssistant.dock" : "embeddedAssistant.popOut",
+      )}
+      data-testid="embedded-assistant-dock-toggle"
+    >
+      {floating ? (
+        <PanelRightClose aria-hidden className="size-3.5" />
+      ) : (
+        <PictureInPicture2 aria-hidden className="size-3.5" />
+      )}
+    </Button>
+  );
   const chat = (
     <div
       ref={panelRef}

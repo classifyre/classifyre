@@ -943,7 +943,8 @@
       "semanticHint": "Według znaczenia i dokładnych słów",
       "exact": "Dokładnie",
       "exactHint": "Tylko dokładne słowa"
-    }
+    },
+    "nothingFound": "Nic nie znaleziono"
   },
   "settings": {
     "title": "Ustawienia",
@@ -8729,6 +8730,9 @@
           "calculation": "Tabela {{name}} ma inny opis.",
           "unit": "Tabela {{name}} ma inny opis.",
           "text": "Tabela {{name}} ma inny opis."
+        },
+        "model": {
+          "text": "Zmieniono dane z zaimportowanego pliku."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Usuń wskaźnik",
         "removeTitle": "Usunąć {{name}}?",
         "removeDesc": "Zniknie teraz z wersji roboczej. Odbiorcy zachowają go do czasu publikacji.",
-        "removedToast": "Usunięto z wersji roboczej: {{name}}."
+        "removedToast": "Usunięto z wersji roboczej: {{name}}.",
+        "show": "Szczegóły: {{name}}",
+        "actions": "Akcje: {{name}}"
       },
       "aggregation": {
         "sum": "Suma",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Dodaj wskaźnik",
         "editTitle": "Edytuj: {{name}}",
-        "desc": "Odbiorcy otrzymają go po publikacji.",
         "label": "Etykieta",
         "labelPlaceholder": "Przychód netto",
         "name": "Nazwa w zapytaniach",
@@ -8880,7 +8885,17 @@
         "savedToast": "Zapisano wersję roboczą. Odbiorcy otrzymają ją po publikacji.",
         "leave": "Wyjść bez zapisywania?",
         "leaveDesc": "Twoje zmiany w tym wskaźniku przepadną.",
-        "leaveAction": "Wyjdź"
+        "leaveAction": "Wyjdź",
+        "display": "Wygląd",
+        "stepsLabel": "Kroki wskaźnika",
+        "pageDesc": "Liczba z produktu danych {{product}}, którą wszyscy obliczają tak samo. Odbiorcy otrzymają ją, gdy ją opublikujesz.",
+        "stepBasics": "Etykieta, nazwa i znaczenie",
+        "stepBasicsDesc": "Ludzie i agenci AI wybierają wskaźnik na podstawie etykiety i znaczenia.",
+        "stepCalculation": "Tabela, kolumna, warunki",
+        "stepDisplay": "Jednostka i format",
+        "stepCheck": "Liczba i kto ją otrzymuje",
+        "cannotEdit": "Nie możesz zmieniać wskaźników tego produktu danych.",
+        "foreign": "Zaimportowany plik zawiera to obliczenie dla systemu {{dialect}}. Napisz to samo w SQL poniżej."
       },
       "suggestions": {
         "added": "Zaproponowane wskaźniki: {{count}}. Przejrzyj każdy przed publikacją.",
@@ -8958,7 +8973,6 @@
         "allGood": "Każdy klucz jest unikalny i każde powiązanie pasuje."
       },
       "try": {
-        "title": "Wypróbuj",
         "show": "Pokaż",
         "groupBy": "Grupuj według",
         "only": "Tylko",
@@ -8972,7 +8986,7 @@
         "stop": "Zatrzymaj",
         "waiting": "Oczekiwanie na start…",
         "running": "Obliczanie…",
-        "intro": "Wybierz, co chcesz zobaczyć. Obliczenie zacznie się po kliknięciu „Oblicz”, bo czyta dane.",
+        "intro": "Wybierz, co chcesz zobaczyć, i kliknij „Oblicz”. Wymaga to odczytu danych, więc nic nie oblicza się samo.",
         "noneReady": "Z twoim dostępem nie otrzymasz żadnego wskaźnika tego produktu danych.",
         "rowFiltered": "Dla wierszy, które możesz czytać. Reguła wierszy obowiązuje w: {{tables}}.",
         "rowFilteredLinked": "Reguła wierszy obowiązuje w: {{tables}}. Wiersze, których tam nie możesz zobaczyć, są liczone jako „Brak wartości”.",
@@ -8994,7 +9008,11 @@
         "filterOp": "Warunek",
         "addThis": "Dodaj",
         "requestAccess": "Złóż wniosek o dostęp",
-        "nothingToPick": "Nic nie znaleziono"
+        "changeThis": "Zmień",
+        "startWith": "Zacznij od:",
+        "shortcut": "Ctrl lub ⌘ i Enter",
+        "number": "Liczba",
+        "noChart": "Wykres wymaga jednej kolumny do grupowania, najwyżej czterech wskaźników i jednej wspólnej jednostki."
       },
       "grain": {
         "day": "według dnia",
@@ -9039,6 +9057,18 @@
           "not_kept": "Nie przejęto: {{detail}}",
           "texts_stay": "Opis tabeli na porcie wyjściowym pozostaje bez zmian."
         }
+      },
+      "allMetrics": "Wszystkie wskaźniki",
+      "count": "Wskaźniki: {{count}}",
+      "views": {
+        "label": "Co pokazać ze wskaźników",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Klucze tabel {{tables}} sprawdzono raz. Reguła jakości zauważy, gdy później któryś się powtórzy, co zawyżyłoby sumy.",
+        "add": "Sprawdzaj przy każdym skanie",
+        "ruleName": "Klucz jest unikalny: {{columns}}",
+        "done": "Każdy skan sprawdza teraz, czy klucze są unikalne."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Format",
         "format03": "Ossie 0.3 (bieżący)",
         "format01": "Ossie 0.1.1 (dla dbt i Snowflake)",
-        "leftOut": "Pominięto, bo nie możesz tego zobaczyć lub nie jest to zatwierdzone: {{what}}"
+        "leftOut": "Pominięto, bo nie możesz tego zobaczyć lub nie jest to zatwierdzone: {{what}}",
+        "otherDialect": "Pominięto wskaźniki, które potrafi obliczyć tylko DuckDB, bo dbt i Snowflake nie mogą ich uruchomić: {{count}}. Aktualny format je zawiera."
       },
       "leftOut": {
         "tables": "Tabele",

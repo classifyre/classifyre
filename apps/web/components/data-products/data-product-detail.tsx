@@ -60,7 +60,7 @@ import {
 import { inputsOfPort } from "@/lib/product-canvas-layout";
 import { changedPorts } from "@/lib/product-versions";
 import { CertificationCard } from "./certification-card";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import {
   DataProductBadgePill,
   DataProductBuildKindBadge,
@@ -83,6 +83,7 @@ import { ProductVersionsTab } from "./product-versions-tab";
 import { StandardFilesDialog } from "./standard-files-dialog";
 import { PublishVersionDialog } from "./publish-version-dialog";
 import { RequestProductAccessDialog } from "./request-product-access-dialog";
+import { NoteWithActions } from "./version-parts";
 import { ProductWorkflows } from "./workflow-port";
 import { useEntityDocumentTitle } from "@/components/document-title-updater";
 import { FollowButton } from "@/components/notifications/follow-button";
@@ -439,38 +440,37 @@ export function DataProductDetail({ id }: { id: string }) {
         )}
 
       {unpublished.length > 0 && page.tab !== "versions" && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[4px] border-2 border-border bg-muted/40 px-4 py-2.5 text-sm"
-          data-testid="dp-unpublished"
+        <NoteWithActions
+          testId="dp-unpublished"
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => go({ tab: "versions", version: DRAFT_VERSION })}
+              >
+                {t("dataProducts.versions.seeChanges")}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => setVersionOpen(true)}
+                data-testid="dp-unpublished-publish"
+              >
+                {t("dataProducts.versions.publishButton")}
+              </Button>
+            </>
+          }
         >
-          <p className="min-w-0">
-            {t(
-              served
-                ? "dataProducts.versions.unpublishedNote"
-                : "dataProducts.versions.readyNote",
-              {
-                ports: unpublished.map((one) => one.portName).join(", "),
-                version: product.currentVersion,
-              },
-            )}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => go({ tab: "versions", version: DRAFT_VERSION })}
-            >
-              {t("dataProducts.versions.seeChanges")}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => setVersionOpen(true)}
-              data-testid="dp-unpublished-publish"
-            >
-              {t("dataProducts.versions.publishButton")}
-            </Button>
-          </div>
-        </div>
+          {t(
+            served
+              ? "dataProducts.versions.unpublishedNote"
+              : "dataProducts.versions.readyNote",
+            {
+              ports: unpublished.map((one) => one.portName).join(", "),
+              version: product.currentVersion,
+            },
+          )}
+        </NoteWithActions>
       )}
 
       {product.unpublishedMetrics.length > 0 && (
@@ -524,7 +524,9 @@ export function DataProductDetail({ id }: { id: string }) {
           {product.metricCount > 0 && (
             <MetricsCard
               product={product}
-              onOpen={(metric) => go({ tab: "metrics", metric, tables: false })}
+              onOpen={(metric) =>
+                go({ tab: "metrics", metric, metricsView: "list" })
+              }
             />
           )}
 
@@ -727,8 +729,10 @@ export function DataProductDetail({ id }: { id: string }) {
             product={product}
             openMetric={page.metric}
             onOpenMetric={(metric) => go({ metric })}
-            tablesOpen={page.tables}
-            onOpenTables={(tables) => go({ tables, metric: null })}
+            view={page.metricsView}
+            onOpenView={(metricsView) => go({ metricsView, metric: null })}
+            ask={page.ask}
+            onAsk={(ask) => go({ metricsView: "try", ask, metric: null })}
             onOpenPorts={() => go({ tab: "ports" })}
             onRequestAccess={
               signedIn && !product.canQuery

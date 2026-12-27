@@ -191,8 +191,9 @@ export class OssieApiController {
     @Body() body: unknown,
     @Headers('content-type') type: string | undefined,
   ): OssieValidationDto {
-    const [sent] = (type ?? '').split(';');
-    if (![OSSIE_MEDIA_TYPE, 'application/json'].includes(sent.trim())) {
+    // Media types are written in any case (RFC 9110).
+    const sent = (type ?? '').split(';')[0].trim().toLowerCase();
+    if (![OSSIE_MEDIA_TYPE, 'application/json'].includes(sent)) {
       throw new UnsupportedMediaTypeException(
         `Send the document as ${OSSIE_MEDIA_TYPE}.`,
       );

@@ -1,6 +1,9 @@
 import * as React from "react";
 import { expect, test } from "@playwright/experimental-ct-react";
-import { DataProductDetailHarness } from "./fixtures/data-product-pages-harness";
+import {
+  DataProductDetailHarness,
+  MetricEditorHarness,
+} from "./fixtures/data-product-pages-harness";
 import { json, livePort, product } from "./fixtures/data-products";
 import { signedInAs } from "./fixtures/signed-in";
 
@@ -302,12 +305,70 @@ test("an address opens a metric, with the reason why there is no number", async 
   await mount(<DataProductDetailHarness />, {
     hooksConfig: { search: "tab=metrics&metric=revenue" },
   });
-  const sheet = page.getByTestId("metric-sheet");
-  await expect(sheet.getByTestId("metric-reason")).toContainText(
+  const details = page.getByTestId("metric-details");
+  await expect(details.getByTestId("metric-reason")).toContainText(
     "net in Orders is masked for you.",
   );
-  await expect(sheet.getByTestId("metric-try")).toHaveCount(0);
-  await expect(sheet.getByTestId("metric-edit")).toHaveCount(0);
+  await expect(page.getByTestId("metric-try-revenue")).toHaveCount(0);
+  await expect(page.getByTestId("metric-more-revenue")).toHaveCount(0);
+  // The row closes again, and another one opens.
+  await page.getByTestId("metric-open-revenue").click();
+  await expect(details).toHaveCount(0);
+  await page.getByTestId("metric-open-orders").click();
+  await expect(details).toContainText("orders.orders");
+});
+
+test("an address with an unknown metric says so", async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { search: "tab=metrics&metric=gone" },
+  });
+  await expect(page.getByTestId("metrics-tab")).toContainText("gone");
+  await expect(page.getByTestId("metric-row-orders")).toBeVisible();
+  await expect(page.getByTestId("metric-details")).toHaveCount(0);
+});
+
+test("the list sorts by what the reader gets", async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { search: "tab=metrics&metric_sort=forYou&metric_dir=desc" },
+  });
+  const rows = page.locator('[data-testid^="metric-row-"]');
+  await expect(rows.first()).toHaveAttribute(
+    "data-testid",
+    "metric-row-visits",
+  );
+  // The order is in the address, so a link shows the same list.
+  await page.getByTestId("metric-sort-table").click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as { __ctReplaced?: string }).__ctReplaced ?? "",
+      ),
+    )
+    .toContain("metric_sort=table");
+});
+
+test("another question never shows the answer to the last one", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, {
+    metrics: {
+      ...PUBLISHED,
+      metrics: [...PUBLISHED.metrics, metric("paid", "Paid", "ready")],
+    },
+  });
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { search: "tab=metrics" },
+  });
+  await page.getByTestId("metric-try-orders").click();
+  await expect(page.getByTestId("metrics-question")).toBeVisible();
+  // It calculated at once: somebody asked for it.
+  await expect(page.getByTestId("metric-try-error")).toBeVisible();
+  await page.getByTestId("metric-try-add-metric").click();
+  await page.getByTestId("pick-orders.paid").click();
+  await expect(page.getByTestId("metric-try-error")).toHaveCount(0);
 });
 
 test("a column no link leads to is offered with the reason, not hidden", async ({
@@ -316,7 +377,7 @@ test("a column no link leads to is offered with the reason, not hidden", async (
 }) => {
   await mockApi(page);
   await mount(<DataProductDetailHarness />, {
-    hooksConfig: { search: "tab=metrics" },
+    hooksConfig: { search: "tab=metrics&view=try" },
   });
   await page.getByTestId("metric-try-add-group").click();
   await expect(page.getByTestId("pick-orders.region")).toBeEnabled();
@@ -331,7 +392,7 @@ test("a question the server refuses says why, and shows no number", async ({
 }) => {
   const { calls } = await mockApi(page);
   await mount(<DataProductDetailHarness />, {
-    hooksConfig: { search: "tab=metrics" },
+    hooksConfig: { search: "tab=metrics&view=try" },
   });
   await page.getByTestId("metric-calculate").click();
   await expect(page.getByTestId("metric-try-error")).toBeVisible();
@@ -342,11 +403,11 @@ test("a question the server refuses says why, and shows no number", async ({
   });
 });
 
-test("an owner without metrics writes the first one, and it stays a draft", async ({
+test("an owner without metrics is led to the page for the first one", async ({
   mount,
   page,
 }) => {
-  const { calls } = await mockApi(page, {
+  await mockApi(page, {
     metrics: { ...PUBLISHED, mayEdit: true, metrics: [] },
     draft: EMPTY,
     over: { metricCount: 0 },
@@ -355,7 +416,19 @@ test("an owner without metrics writes the first one, and it stays a draft", asyn
     hooksConfig: { search: "tab=metrics" },
   });
   await expect(page.getByTestId("metrics-tab")).toContainText("No metrics yet");
-  await page.getByRole("button", { name: "Add metric" }).click();
+  await expect(page.getByRole("button", { name: "Add metric" })).toBeVisible();
+});
+
+test("a new metric is written on its page, and it stays a draft", async ({
+  mount,
+  page,
+}) => {
+  const { calls } = await mockApi(page, {
+    metrics: { ...PUBLISHED, mayEdit: true, metrics: [] },
+    draft: EMPTY,
+    over: { metricCount: 0 },
+  });
+  await mount(<MetricEditorHarness />);
   const editor = page.getByTestId("metric-editor");
   await editor.getByTestId("metric-label").fill("Net revenue");
   await expect(editor.getByTestId("metric-name")).toHaveValue("net_revenue");
@@ -559,21 +632,20 @@ test("the chat shows a metric with its number, and only Apply puts it into the d
   });
 });
 
-test("in the drawer the chat fills the form of the new metric", async ({
+test("on the page of a metric the chat fills the form", async ({
   mount,
   page,
 }) => {
   const { calls, asked } = await mockChat(page);
-  await mount(<DataProductDetailHarness />, {
-    hooksConfig: { ...IN_SHOP, search: "tab=metrics" },
+  await mount(<MetricEditorHarness />, {
+    hooksConfig: { pathname: "/shop/data-products/dp-1/metrics/new" },
   });
-  await page.getByRole("button", { name: "Add metric" }).click();
   const editor = page.getByTestId("metric-editor");
   await editor.getByTestId("metric-label").fill("Net revenue");
   await editor.getByTestId("embedded-assistant-launcher").click();
-  await editor.getByTestId("assistant-input").fill("Write the calculation");
-  await editor.getByTestId("assistant-input").press("Enter");
-  await editor.getByTestId("assistant-proposal-apply").click();
+  await page.getByTestId("assistant-input").fill("Write the calculation");
+  await page.getByTestId("assistant-input").press("Enter");
+  await page.getByTestId("assistant-proposal-apply").click();
   await expect(editor.getByTestId("metric-meaning")).toHaveValue(
     "Net amount of all orders.",
   );
@@ -582,12 +654,9 @@ test("in the drawer the chat fills the form of the new metric", async ({
     values: { metrics: [{ name: "net_revenue", label: "Net revenue" }] },
     metadata: { open: "net_revenue" },
   });
-  // Escape in the chat leaves the form open.
-  await editor.getByTestId("assistant-input").press("Escape");
-  await expect(editor.getByTestId("embedded-assistant-overlay")).toHaveCount(0);
+  await page.getByTestId("assistant-input").press("Escape");
+  await expect(page.getByTestId("embedded-assistant-overlay")).toHaveCount(0);
   await expect(editor).toBeVisible();
-  await editor.getByTestId("metric-save").click();
-  await expect(editor).toHaveCount(0);
   expect(calls.map((call) => call.path)).toContain("/semantics/proposal");
 });
 
@@ -793,4 +862,55 @@ test("metrics come from a file into the draft, once every table is known", async
   expect(
     calls.slice(0, -1).every(({ body }) => !(body as { apply: boolean }).apply),
   ).toBe(true);
+});
+
+test("the calculation of another tool stands beside the empty formula", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page, {
+    draft: {
+      ...EMPTY,
+      hasDraft: true,
+      semantics: {
+        tables: {},
+        links: [],
+        metrics: [
+          {
+            id: "m-1",
+            name: "median",
+            label: "Median",
+            description: "The middle amount.",
+            table: "t-orders",
+            calculation: { kind: "formula", sql: "" },
+            foreignFormula: {
+              dialect: "SNOWFLAKE",
+              expression: "MEDIAN(net)",
+            },
+            unit: null,
+            format: "number",
+            decimals: 0,
+            betterWhen: null,
+            termId: null,
+          },
+        ],
+      },
+    },
+  });
+  await mount(<MetricEditorHarness metricId="median" />);
+  const foreign = page.getByTestId("metric-foreign-formula");
+  await expect(foreign).toContainText("SNOWFLAKE");
+  await expect(foreign).toContainText("MEDIAN(net)");
+});
+
+test("somebody who may not change metrics is told so", async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(<MetricEditorHarness />);
+  await expect(
+    page.getByText("You cannot change the metrics of this Data Product."),
+  ).toBeVisible();
+  await expect(page.getByTestId("metric-editor")).toHaveCount(0);
 });

@@ -89,27 +89,36 @@ export async function loadModel(prisma: Reader): Promise<StoredModel> {
   };
 }
 
+/** Where a table says what it holds: the object, and a column per property. */
+const HELD = {
+  object: '$.tables.*.holds.termKey ? (@ == $wanted[*])',
+  property: '$.tables.*.holds.properties.keyvalue().key ? (@ == $wanted[*])',
+} as const;
+
 /**
- * The Data Products that say one of their tables holds the object (B6): in the
- * main version, a version still served, or a draft.
+ * The Data Products that say one of their tables holds the object, by its
+ * keys, or has a column for the property, by its id (B6): in the main version,
+ * a version still served, or a draft.
  */
 export async function productsHolding(
   prisma: Pick<PrismaService, '$queryRaw'>,
-  keys: readonly string[],
+  what: keyof typeof HELD,
+  wanted: readonly string[],
 ): Promise<{ name: string; published: boolean }[]> {
-  const vars = JSON.stringify({ keys });
+  const path = HELD[what];
+  const vars = JSON.stringify({ wanted });
   return prisma.$queryRaw<{ name: string; published: boolean }[]>`
     WITH held AS (
       SELECT p.id, p.name, p.lifecycle_status,
-             jsonb_path_exists(p.semantics, ${HOLDS}::jsonpath, ${vars}::jsonb)
+             jsonb_path_exists(p.semantics, ${path}::jsonpath, ${vars}::jsonb)
                OR EXISTS (
                  SELECT 1 FROM data_product_versions v
                   WHERE v.data_product_id = p.id AND v.status = 'served'
-                    AND jsonb_path_exists(v.semantics_snapshot, ${HOLDS}::jsonpath, ${vars}::jsonb)
+                    AND jsonb_path_exists(v.semantics_snapshot, ${path}::jsonpath, ${vars}::jsonb)
                ) AS published,
              jsonb_path_exists(
                COALESCE(p.semantics_draft -> 'semantics', '{}'::jsonb),
-               ${HOLDS}::jsonpath, ${vars}::jsonb
+               ${path}::jsonpath, ${vars}::jsonb
              ) AS drafted
         FROM data_products p
     )
@@ -119,5 +128,3 @@ export async function productsHolding(
      WHERE published OR drafted
      ORDER BY name`;
 }
-
-const HOLDS = '$.tables.*.holds.termKey ? (@ == $keys[*])';

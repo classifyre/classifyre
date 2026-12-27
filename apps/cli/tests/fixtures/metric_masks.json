@@ -2521,5 +2521,119 @@
    "keyHashSafe": true,
    "allowed": false
   }
+ ],
+ "types": [
+  {
+   "type": "INTEGER",
+   "textLike": false
+  },
+  {
+   "type": "bigint",
+   "textLike": false
+  },
+  {
+   "type": "UINTEGER",
+   "textLike": false
+  },
+  {
+   "type": "DECIMAL(12,2)",
+   "textLike": false
+  },
+  {
+   "type": "NUMERIC",
+   "textLike": false
+  },
+  {
+   "type": "DATE",
+   "textLike": false
+  },
+  {
+   "type": "TIMESTAMP",
+   "textLike": false
+  },
+  {
+   "type": "TIMESTAMPTZ",
+   "textLike": false
+  },
+  {
+   "type": "TIMESTAMP_NS",
+   "textLike": false
+  },
+  {
+   "type": "TIMESTAMP WITH TIME ZONE",
+   "textLike": false
+  },
+  {
+   "type": "DATETIME",
+   "textLike": false
+  },
+  {
+   "type": "BOOLEAN",
+   "textLike": false
+  },
+  {
+   "type": "VARCHAR",
+   "textLike": true
+  },
+  {
+   "type": "VARCHAR(50)",
+   "textLike": true
+  },
+  {
+   "type": "UUID",
+   "textLike": true
+  },
+  {
+   "type": "DOUBLE",
+   "textLike": true
+  },
+  {
+   "type": "FLOAT",
+   "textLike": true
+  },
+  {
+   "type": "",
+   "textLike": true
+  },
+  {
+   "type": "INTEGER[]",
+   "textLike": true
+  },
+  {
+   "type": "INT_ARRAY",
+   "textLike": true
+  },
+  {
+   "type": "INTEGER(11)",
+   "textLike": true
+  },
+  {
+   "type": "DATE_FOO",
+   "textLike": true
+  },
+  {
+   "type": "DATE[]",
+   "textLike": true
+  },
+  {
+   "type": "DECIMAL(12,2)[]",
+   "textLike": true
+  },
+  {
+   "type": "DECIMAL_LIKE",
+   "textLike": true
+  },
+  {
+   "type": "TIMESTAMP[]",
+   "textLike": true
+  },
+  {
+   "type": "BOOLEAN[]",
+   "textLike": true
+  },
+  {
+   "type": "STRUCT(a INTEGER)",
+   "textLike": true
+  }
  ]
 }

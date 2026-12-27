@@ -4,9 +4,9 @@ import { OSSIE_BASE, spelledOut } from '../glossary/glossary-ossie';
 import {
   OSSIE_VENDOR,
   OSSIE_VERSION,
+  ossieExpression,
   ossieName,
   ossieReference,
-  withReferences,
   type OssieAiContext,
   type OssieConceptMapping,
   type OssieDataset,
@@ -237,7 +237,7 @@ export function buildOssieModel(product: OssieProduct): {
       name: metric.name,
       ...(metric.label ? { display_name: metric.label } : {}),
       ...(metric.description ? { description: metric.description } : {}),
-      expression: { sql: withReferences(sql) },
+      expression: ossieExpression(sql),
       ...(datatype ? { datatype } : {}),
       ...(metric.betterWhen === 'neither'
         ? {}

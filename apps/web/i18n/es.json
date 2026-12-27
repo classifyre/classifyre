@@ -943,7 +943,8 @@
       "semanticHint": "Por significado y por las palabras exactas",
       "exact": "Exacta",
       "exactHint": "Solo las palabras exactas"
-    }
+    },
+    "nothingFound": "No se ha encontrado nada"
   },
   "settings": {
     "title": "Configuración",
@@ -8729,6 +8730,9 @@
           "calculation": "La tabla {{name}} se describe de otra forma.",
           "unit": "La tabla {{name}} se describe de otra forma.",
           "text": "La tabla {{name}} se describe de otra forma."
+        },
+        "model": {
+          "text": "Han cambiado datos de un archivo importado."
         }
       },
       "problems": {
@@ -8791,7 +8795,9 @@
         "remove": "Quitar métrica",
         "removeTitle": "¿Quitar {{name}}?",
         "removeDesc": "Se quita ahora del borrador. Los lectores la conservan hasta que publiques.",
-        "removedToast": "{{name}} se ha quitado del borrador."
+        "removedToast": "{{name}} se ha quitado del borrador.",
+        "show": "Detalles de {{name}}",
+        "actions": "Acciones de {{name}}"
       },
       "aggregation": {
         "sum": "Suma",
@@ -8829,7 +8835,6 @@
       "editor": {
         "addTitle": "Añadir métrica",
         "editTitle": "Editar {{name}}",
-        "desc": "Los lectores la reciben cuando la publiques.",
         "label": "Etiqueta",
         "labelPlaceholder": "Ingresos netos",
         "name": "Nombre en las consultas",
@@ -8880,7 +8885,17 @@
         "savedToast": "Borrador guardado. Los lectores lo reciben cuando lo publiques.",
         "leave": "¿Salir sin guardar?",
         "leaveDesc": "Se perderán tus cambios en esta métrica.",
-        "leaveAction": "Salir"
+        "leaveAction": "Salir",
+        "display": "Presentación",
+        "stepsLabel": "Pasos de una métrica",
+        "pageDesc": "Un número de {{product}} que todos calculan igual. Los lectores lo reciben cuando lo publicas.",
+        "stepBasics": "Etiqueta, nombre y significado",
+        "stepBasicsDesc": "Las personas y los agentes de IA eligen una métrica por su etiqueta y su significado.",
+        "stepCalculation": "Tabla, columna, condiciones",
+        "stepDisplay": "Unidad y formato",
+        "stepCheck": "El número y quién lo recibe",
+        "cannotEdit": "No puedes cambiar las métricas de este producto de datos.",
+        "foreign": "El archivo importado tiene este cálculo para {{dialect}}. Escribe lo mismo en SQL aquí abajo."
       },
       "suggestions": {
         "added": "Métricas sugeridas: {{count}}. Revisa cada una antes de publicar.",
@@ -8958,7 +8973,6 @@
         "allGood": "Todas las claves son únicas y todos los vínculos encajan."
       },
       "try": {
-        "title": "Probar",
         "show": "Mostrar",
         "groupBy": "Agrupar por",
         "only": "Solo",
@@ -8972,7 +8986,7 @@
         "stop": "Detener",
         "waiting": "Esperando para empezar…",
         "running": "Calculando…",
-        "intro": "Elige qué quieres ver. Se calcula cuando haces clic en «Calcular», porque lee datos.",
+        "intro": "Elige qué quieres ver y haz clic en «Calcular». Se leen datos, así que nada se calcula por sí solo.",
         "noneReady": "Con tu acceso no obtienes ninguna métrica de este producto de datos.",
         "rowFiltered": "Para las filas que puedes leer. Se aplica una regla de filas a {{tables}}.",
         "rowFilteredLinked": "Se aplica una regla de filas a {{tables}}. Las filas que no puedes ver ahí se cuentan en «Sin valor».",
@@ -8994,7 +9008,11 @@
         "filterOp": "Condición",
         "addThis": "Añadir",
         "requestAccess": "Solicitar acceso",
-        "nothingToPick": "No se ha encontrado nada"
+        "changeThis": "Cambiar",
+        "startWith": "Empieza con:",
+        "shortcut": "Ctrl o ⌘ e Intro",
+        "number": "Número",
+        "noChart": "Un gráfico necesita una columna para agrupar, como máximo cuatro métricas y una misma unidad para todas."
       },
       "grain": {
         "day": "por día",
@@ -9039,6 +9057,18 @@
           "not_kept": "No se incorpora: {{detail}}",
           "texts_stay": "La descripción de la tabla se queda como está en el puerto de salida."
         }
+      },
+      "allMetrics": "Todas las métricas",
+      "count": "{{count}} métricas",
+      "views": {
+        "label": "Qué mostrar de las métricas",
+        "list": "Lista"
+      },
+      "watchKeys": {
+        "note": "Las claves de {{tables}} se comprobaron una vez. Una regla de calidad detecta si más adelante se repite alguna, lo que daría sumas demasiado altas.",
+        "add": "Comprobar en cada escaneo",
+        "ruleName": "La clave es única: {{columns}}",
+        "done": "Ahora cada escaneo comprueba que las claves son únicas."
       }
     },
     "portCard": {
@@ -9293,7 +9323,8 @@
         "format": "Formato",
         "format03": "Ossie 0.3 (actual)",
         "format01": "Ossie 0.1.1 (para dbt y Snowflake)",
-        "leftOut": "Omitido, porque no puedes verlo o no está aprobado: {{what}}"
+        "leftOut": "Omitido, porque no puedes verlo o no está aprobado: {{what}}",
+        "otherDialect": "Se omiten las métricas que solo DuckDB puede calcular, porque dbt y Snowflake no pueden ejecutarlas: {{count}}. El formato actual las incluye."
       },
       "leftOut": {
         "tables": "Tablas",

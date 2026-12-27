@@ -4,10 +4,14 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from "@workspace/ui/components";
+import {
+  DataTableHead,
+  DataTableHeader,
+  DataTableScroll,
+  HintHead,
+} from "@/components/data-table-parts";
 import {
   MICRO_LABEL,
   TermLink,
@@ -41,21 +45,22 @@ export function ModelList({
     </span>
   );
   return (
-    <div className="h-full overflow-auto" data-testid="model-list">
+    <DataTableScroll
+      className="h-full max-h-none rounded-none"
+      testId="model-list"
+    >
       <Table className="max-md:block">
-        <TableHeader className="sticky top-0 z-10 bg-card max-md:hidden">
+        <DataTableHeader className="max-md:hidden">
           <TableRow>
             {(["object", "properties", "heldBy", "status"] as const).map(
               (column) => (
-                <TableHead key={column}>
-                  <span className={MICRO_LABEL}>
-                    {t(`glossary.model.columns.${column}`)}
-                  </span>
-                </TableHead>
+                <DataTableHead key={column}>
+                  <HintHead label={t(`glossary.model.columns.${column}`)} />
+                </DataTableHead>
               ),
             )}
           </TableRow>
-        </TableHeader>
+        </DataTableHeader>
         <TableBody className="max-md:block">
           {objects.map((object) => {
             const held = holders.get(object.key) ?? [];
@@ -104,6 +109,6 @@ export function ModelList({
           })}
         </TableBody>
       </Table>
-    </div>
+    </DataTableScroll>
   );
 }

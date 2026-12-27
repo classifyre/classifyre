@@ -28,11 +28,14 @@ export function OptionPicker({
   options,
   onPick,
   searchLabel,
+  emptyLabel,
   children,
 }: {
   options: readonly PickerOption[];
   onPick: (value: string) => void;
   searchLabel: string;
+  /** Said when nothing matches; the shared words when left out. */
+  emptyLabel?: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -49,7 +52,7 @@ export function OptionPicker({
           <CommandInput placeholder={searchLabel} aria-label={searchLabel} />
           <CommandList>
             <CommandEmpty>
-              {t("dataProducts.metrics.try.nothingToPick")}
+              {emptyLabel ?? t("common.nothingFound")}
             </CommandEmpty>
             {groups.map((group) => (
               <CommandGroup key={group} heading={group || undefined}>

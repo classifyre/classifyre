@@ -28,6 +28,7 @@ import {
 } from './glossary-model.store';
 import {
   assertModelKind,
+  assertPropertyCanLeave,
   propertyFields,
   type PropertyInput,
 } from './glossary-model.write';
@@ -429,6 +430,9 @@ export class GlossaryModelService {
     const term = model.terms.get(property.objectTermId);
     if (term && property.identifies) {
       this.assertStaysIdentified(model, term, property);
+    }
+    if (property.status !== 'DRAFT') {
+      await assertPropertyCanLeave(this.prisma, property);
     }
     await this.prisma.glossaryProperty.delete({ where: { id: property.id } });
     await this.record('PROPERTY_REMOVED', property, actor);

@@ -285,6 +285,30 @@ def test_names_sql_could_read_another_way(tmp_path: Path) -> None:
     )
 
 
+def test_a_made_up_name_is_never_the_name_of_a_column(tmp_path: Path) -> None:
+    """``Order No`` is called ``n<k>_Order_No`` inside: such a column can exist."""
+    others = [f"n{k}_Order_No" for k in range(1, 9)]
+    shop.build(
+        tmp_path,
+        'CREATE TABLE tickets AS SELECT i AS "Order No", '
+        + ", ".join(f'i % {k + 1} AS "{name}"' for k, name in enumerate(others, 1))
+        + " FROM range(20) r(i);",
+    )
+    _, rows = ask(
+        tmp_path,
+        {
+            "metrics": ["tickets.count"],
+            "groupBy": [{"column": f"tickets.{name}"} for name in others],
+        },
+        keys={"tickets": ["Order No"]},
+        links=[],
+        metrics=[shop.formula("count", "tickets", 'COUNT(DISTINCT "Order No")')],
+    )
+    listed = ", ".join(others)
+    by_hand = f'SELECT {listed}, count(DISTINCT "Order No") FROM tickets GROUP BY ALL'
+    same(rows, shop.hand(tmp_path, by_hand))
+
+
 def test_metrics_built_from_metrics(folder: Path) -> None:
     metrics = [
         *shop.METRICS,

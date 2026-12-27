@@ -50,6 +50,12 @@ import { inheritedProperties, kindWords } from './glossary-model';
 import { GlossaryModelService } from './glossary-model.service';
 import { validateRelationKinds } from './glossary-relations.service';
 import { glossaryEvents } from './glossary-events';
+import {
+  AGENT_REFUSAL,
+  changesModel,
+  isKeptFromAgent,
+  MCP_ACTOR,
+} from './glossary-agent';
 import { trimEndOf } from '../utils/trim-ends';
 
 /** R12 limits. */
@@ -525,6 +531,14 @@ export class GlossaryImportExportService {
               : `A concept with this name already exists in the scheme as "${existing.key}"`,
             existing,
           });
+        } else if (isKeptFromAgent(actor, existing)) {
+          planned.push({
+            item,
+            key: existing.key,
+            action: 'conflict',
+            reason: AGENT_REFUSAL(existing.term),
+            existing,
+          });
         } else {
           planned.push({ item, key: existing.key, action: 'update', existing });
         }
@@ -746,6 +760,7 @@ export class GlossaryImportExportService {
 
     // ── Write ──────────────────────────────────────────────────────────────
     const status: GlossaryStatus = options.asDraft ? 'DRAFT' : 'APPROVED';
+    const byAgent = actor === MCP_ACTOR;
     for (const scheme of schemesToCreate) {
       const created = await this.prisma.glossaryScheme.create({
         data: {
@@ -785,7 +800,9 @@ export class GlossaryImportExportService {
       embedQueue.push({ hash, text });
       const id = randomUUID();
       idByKey.set(plan.key, id);
-      const itemStatus: GlossaryStatus = options.asDraft
+      // An agent's business object waits for a person, whatever the file says.
+      const waits = options.asDraft || (byAgent && Boolean(item.modelKind));
+      const itemStatus: GlossaryStatus = waits
         ? 'DRAFT'
         : (item.status ?? status);
       createRows.push({
@@ -899,9 +916,6 @@ export class GlossaryImportExportService {
       idByKey.set(plan.key, existing.id);
     }
 
-    const relationStatus: GlossaryStatus = options.asDraft
-      ? 'DRAFT'
-      : 'APPROVED';
     const relationRows: Prisma.GlossaryRelationCreateManyInput[] = [];
     for (const relation of acceptedRelations) {
       const fromTermId = idByKey.get(relation.from);
@@ -910,6 +924,14 @@ export class GlossaryImportExportService {
       let from = fromTermId;
       let to = toTermId;
       if (relation.type === 'RELATED' && from > to) [from, to] = [to, from];
+      const relationStatus: GlossaryStatus =
+        options.asDraft ||
+        (byAgent &&
+          changesModel(relation.type, {
+            modelKind: modelKindOf(relation.from),
+          }))
+          ? 'DRAFT'
+          : 'APPROVED';
       relationRows.push({
         fromTermId: from,
         toTermId: to,

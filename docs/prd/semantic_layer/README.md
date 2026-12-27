@@ -216,7 +216,7 @@ Every phase that people notice carries a note in `changelog.d/`, and the PRD ind
 
 None block phase 1.
 
-1. Should certification ask for a description on every metric? Recommended: yes, as one line in the existing checklist, from phase 3.
+1. ~~Should certification ask for a description on every metric?~~ Decided: no line in the checklist. A metric without a description cannot be published (`description_missing`), so the line could never be open.
 2. Which other tool do we show first in the documentation: dbt, Snowflake or Databricks? Recommended: dbt, because its converter runs without an account.
 3. Do we say "Apache Ossie" on the website? Recommended: only after phase 7, and as "exports Apache Ossie files (draft standard)".
 

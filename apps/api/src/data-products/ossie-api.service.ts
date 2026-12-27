@@ -89,11 +89,9 @@ export class OssieApiService {
         'A model is named with letters, digits, _ and - only.',
       );
     }
-    // Found among those with metrics, so that neither an id nor a product
-    // without any is answered.
-    const found = (await this.semantics.allForExport()).find(
-      ({ product }) => product.slug === name,
-    );
+    // Asked for as one of those with metrics, so that neither an id nor a
+    // product without any is answered.
+    const [found] = await this.semantics.allForExport(name);
     const model = found && served(found.id, found.product);
     if (!model) {
       throw new NotFoundException(`There is no model called "${name}".`);
@@ -121,16 +119,18 @@ export class OssieApiService {
   /** What is wrong with a sent document; nothing is stored. */
   validate(body: unknown): OssieValidationDto {
     const document = parsed(body);
-    if (
-      typeof document.version === 'string' &&
-      document.version !== OSSIE_VERSION
-    ) {
+    // A version without quotes, such as 0.1, arrives as a number.
+    const version =
+      typeof document.version === 'number'
+        ? String(document.version)
+        : document.version;
+    if (typeof version === 'string' && version !== OSSIE_VERSION) {
       throw new UnsupportedMediaTypeException(
-        `This document is Ossie ${document.version.slice(0, 40)}. Only ${OSSIE_VERSION} is read here.`,
+        `This document is Ossie ${version.slice(0, 40)}. Only ${OSSIE_VERSION} is read here.`,
       );
     }
     try {
-      assertCountable('semantic_model', document);
+      assertCountable(document);
     } catch (error) {
       if (!(error instanceof OssieFileError)) throw error;
       throw new PayloadTooLargeException(error.message);

@@ -98,18 +98,18 @@ def walk(page: Page) -> None:
 
     page.get_by_test_id("metrics-add").click()
     editor = page.get_by_test_id("metric-editor")
-    editor.get_by_test_id("embedded-assistant-launcher").click()
+    page.get_by_test_id("embedded-assistant-launcher").click()
     page.wait_for_timeout(700)
     ask(page, "Fill in the largest order line")
-    ui.shot(page, "chat-drawer")
+    ui.shot(page, "chat-page")
     page.get_by_test_id("assistant-proposal").last.get_by_test_id("assistant-proposal-apply").click()
     expect(editor.get_by_test_id("metric-label")).to_have_value("Largest line")
-    ui.shot(page, "chat-drawer-filled")
+    ui.shot(page, "chat-page-filled")
     page.get_by_test_id("assistant-input").press("Escape")
     expect(editor).to_be_visible()
 
     page.set_viewport_size({"width": 390, "height": 844})
-    editor.get_by_test_id("embedded-assistant-launcher").click()
+    page.get_by_test_id("embedded-assistant-launcher").click()
     page.wait_for_timeout(600)
     ui.shot(page, "chat-phone")
 

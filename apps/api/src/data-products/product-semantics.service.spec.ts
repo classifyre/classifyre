@@ -59,6 +59,8 @@ function setup(
     published?: ProductSemantics;
     objects?: Row[];
     columnTerms?: Row[];
+    /** How the group "masked" reads: without it, no amount in clear. */
+    groupMasks?: Row[];
   } = {},
 ) {
   const port = (id: string, names: string[], more: Row = {}) => ({
@@ -97,6 +99,10 @@ function setup(
         findMany: () => Promise.resolve([row]),
         updateMany: ({ where, data }: { where: Row; data: Row }) => {
           if (where.semanticsDraftVersion !== row.semanticsDraftVersion) {
+            return Promise.resolve({ count: 0 });
+          }
+          const wanted = where.semanticsDraft?.equals;
+          if (wanted && row.semanticsDraft?.check?.id !== wanted) {
             return Promise.resolve({ count: 0 });
           }
           const draft =
@@ -173,7 +179,7 @@ function setup(
                 assetId: entry.backingAssetId,
                 canQuery: true,
                 ...(principal?.group === 'masked'
-                  ? { masks: AMOUNT_MASKED }
+                  ? { masks: options.groupMasks ?? AMOUNT_MASKED }
                   : entry.id === 'orders' && options.masks
                     ? { masks: options.masks }
                     : {}),
@@ -383,6 +389,42 @@ describe('the draft', () => {
       { id: 'clear', name: 'The group:clear', without: [] },
       { id: 'masked', name: 'The group:masked', without: ['m'] },
     ]);
+  });
+
+  it('counts groups with what this check found out about the keys', async () => {
+    // A hashed text key is as good as a clear one once the check said so.
+    const draft = cheaper();
+    draft.tables.orders.keyChecked = null;
+    const groupMasks = [{ column: 'id', action: 'mask', mask: 'hash' }];
+    const groups = async (counts?: Row) =>
+      (await setup({ draft, groupMasks, counts }).checked()).check?.groups[1];
+    expect(await groups()).toMatchObject({ id: 'masked', without: [] });
+    expect(await groups({ hashed: 9 })).toMatchObject({ without: ['m'] });
+  });
+
+  it('keeps what other tools wrote about it when it is published', async () => {
+    const extensions = [{ vendor_name: 'dbt', data: { group: 'sales' } }];
+    const h = setup({ draft: { ...cheaper(), extensions } });
+    await h.checked();
+    await h.service.publish('dp-1', { draftVersion: 3 });
+    expect(h.released[0].semantics.extensions).toEqual(extensions);
+  });
+
+  it('keeps the answer of the last check when two overlap', async () => {
+    const h = setup({ draft: cheaper() });
+    await h.service.check('dp-1', 3);
+    const first = h.row.semanticsDraft.check.id as string;
+    // Somebody else's, started before the first one ended.
+    h.row.semanticsDraft.check = {
+      ...h.row.semanticsDraft.check,
+      id: 'later',
+    };
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(first).not.toBe('later');
+    expect(h.row.semanticsDraft.check).toMatchObject({
+      id: 'later',
+      status: 'running',
+    });
   });
 
   it('needs a new check once a table or the draft changed', async () => {

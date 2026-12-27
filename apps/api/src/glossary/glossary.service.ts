@@ -34,6 +34,7 @@ import {
   isValidKey,
   matchKeysFor,
 } from './glossary-norm';
+import { assertAgentMayChange, MCP_ACTOR } from './glossary-agent';
 import { isIdentified } from './glossary-model';
 import { loadModel } from './glossary-model.store';
 import {
@@ -128,8 +129,7 @@ const LEXICAL_FETCH_CAP = 200;
 
 const MAX_DEFINITION = 10_000;
 
-/** Who writes when an AI agent uses the glossary tools over MCP. */
-export const MCP_ACTOR = 'mcp';
+export { MCP_ACTOR };
 
 type TermWithScheme = GlossaryTerm & { scheme?: GlossaryScheme | null };
 
@@ -593,6 +593,11 @@ export class GlossaryService {
       input.id ? (input.kind ?? kind) : kind,
       schemeId,
     );
+
+    // What waits for a decision (origin AGENT) changes nothing yet.
+    if (existing && input.origin !== 'AGENT') {
+      assertAgentMayChange(input.author, existing);
+    }
 
     // Agent aliases for operator vocabulary stay in a separate pending list.
     // They are deliberately excluded from lexical and semantic lookup until
@@ -1113,6 +1118,7 @@ export class GlossaryService {
     options: { replacedById?: string | null } = {},
   ) {
     const existing = await this.resolveOrThrow(idOrKey);
+    assertAgentMayChange(actor, existing);
     const allowed: Record<GlossaryStatus, GlossaryStatus[]> = {
       DRAFT: ['APPROVED'],
       APPROVED: ['DRAFT', 'DEPRECATED'],
@@ -1393,6 +1399,7 @@ export class GlossaryService {
 
   async remove(idOrKey: string, actor = 'operator') {
     const target = await this.resolveOrThrow(idOrKey);
+    assertAgentMayChange(actor, target);
     const id = target.id;
     const products = await this.prisma.dataProductGlossaryTerm.count({
       where: { glossaryTermId: id, role: 'domain' },

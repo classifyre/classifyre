@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Shapes, Tag, Type, type LucideIcon } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -19,6 +19,7 @@ import {
   SelectValue,
   Textarea,
 } from "@workspace/ui/components";
+import { ChoiceTiles } from "@/components/choice-tiles";
 import { useTranslation } from "@/hooks/use-translation";
 import { StewardPicker } from "@/components/governance/steward-picker";
 import type { TranslationKey } from "@/i18n";
@@ -54,6 +55,11 @@ const NO_SCHEME = "__none__";
 const FROM_BROADER = "__broader__";
 /** A concept is a word, unless it is one of these two. */
 const MODEL_KINDS = ["WORD", "OBJECT", "VALUE"] as const;
+const MODEL_KIND_ICONS: Record<(typeof MODEL_KINDS)[number], LucideIcon> = {
+  WORD: Type,
+  OBJECT: Shapes,
+  VALUE: Tag,
+};
 
 type FormState = {
   kind: TermKind;
@@ -89,7 +95,8 @@ function formOf(
     aliases: (term?.aliases ?? []).join(", "),
     codes: (term?.codes ?? []).join(", "),
     hiddenAliases: (term?.hiddenAliases ?? []).join(", "),
-    entityType: term?.entityType ?? (kind === "CONCEPT" ? "TERM" : "ORGANIZATION"),
+    entityType:
+      term?.entityType ?? (kind === "CONCEPT" ? "TERM" : "ORGANIZATION"),
     steward: term?.steward ?? "",
     notes: term?.notes ?? "",
     modelKind: term ? (term.modelKind ?? null) : modelKind,
@@ -293,44 +300,23 @@ export function TermEditorDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label id="term-model-kind">
-                  {t("glossary.editor.modelKindLabel")}
-                </Label>
-                <div
-                  className="grid gap-2 sm:grid-cols-3"
-                  role="radiogroup"
-                  aria-labelledby="term-model-kind"
-                >
-                  {MODEL_KINDS.map((kind) => {
-                    const on = (form.modelKind ?? "WORD") === kind;
-                    return (
-                      <button
-                        key={kind}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() =>
-                          set("modelKind", kind === "WORD" ? null : kind)
-                        }
-                        className={
-                          on
-                            ? "rounded-[4px] border-2 border-accent bg-accent/10 px-3 py-2 text-left"
-                            : "rounded-[4px] border-2 border-border px-3 py-2 text-left hover:bg-muted"
-                        }
-                        data-testid={`term-model-${kind}`}
-                      >
-                        <div className="text-sm font-semibold">
-                          {t(`glossary.modelKinds.${kind}` as TranslationKey)}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {t(
-                            `glossary.editor.modelKindHelp.${kind}` as TranslationKey,
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                <Label>{t("glossary.editor.modelKindLabel")}</Label>
+                <ChoiceTiles
+                  label={t("glossary.editor.modelKindLabel")}
+                  value={form.modelKind ?? "WORD"}
+                  onChange={(kind) =>
+                    set("modelKind", kind === "WORD" ? null : kind)
+                  }
+                  options={MODEL_KINDS.map((kind) => ({
+                    value: kind,
+                    label: t(`glossary.modelKinds.${kind}` as TranslationKey),
+                    hint: t(
+                      `glossary.editor.modelKindHelp.${kind}` as TranslationKey,
+                    ),
+                    icon: MODEL_KIND_ICONS[kind],
+                  }))}
+                  testId="term-model"
+                />
               </div>
               {form.modelKind === "VALUE" && (
                 <div className="space-y-1.5">
@@ -423,7 +409,9 @@ export function TermEditorDialog({
               <Label>{t("glossary.form.entityTypeLabel")}</Label>
               <Select
                 value={form.entityType}
-                onValueChange={(value) => set("entityType", value as EntityType)}
+                onValueChange={(value) =>
+                  set("entityType", value as EntityType)
+                }
               >
                 <SelectTrigger className="w-full rounded-[4px] border-2 border-border">
                   <SelectValue />
@@ -440,7 +428,9 @@ export function TermEditorDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="term-aliases">{t("glossary.form.aliasesLabel")}</Label>
+            <Label htmlFor="term-aliases">
+              {t("glossary.form.aliasesLabel")}
+            </Label>
             <Input
               id="term-aliases"
               value={form.aliases}
@@ -462,7 +452,9 @@ export function TermEditorDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="term-codes">{t("glossary.editor.codesLabel")}</Label>
+              <Label htmlFor="term-codes">
+                {t("glossary.editor.codesLabel")}
+              </Label>
               <Input
                 id="term-codes"
                 value={form.codes}

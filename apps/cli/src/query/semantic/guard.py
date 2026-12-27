@@ -8,6 +8,7 @@ the table of docs/prd/semantic_layer/02 §3. What is not in it is refused.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
@@ -216,8 +217,15 @@ def _check_link(model: Model, access: dict[str, Access], link: Link) -> None:
         )
 
 
+_TEXT = re.compile(r"^(VARCHAR|TEXT|STRING)(\(\d+\))?$", re.IGNORECASE)
+
+
 def _same_type(a: Column, b: Column) -> bool:
     """Equal values are written alike, so they hash alike."""
     if a.family == b.family == "integer":
+        return True
+    # A longer VARCHAR holds the same words: how the hashes of both sides meet
+    # is what the check of the link found out.
+    if _TEXT.match(a.type.strip()) and _TEXT.match(b.type.strip()):
         return True
     return bool(a.type) and a.type.strip().upper() == b.type.strip().upper()

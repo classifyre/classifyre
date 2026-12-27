@@ -50463,7 +50463,8 @@
               "metric",
               "link",
               "key",
-              "table"
+              "table",
+              "model"
             ]
           },
           "change": {
@@ -53026,6 +53027,10 @@
           },
           "properties": {
             "type": "number"
+          },
+          "dialects": {
+            "type": "number",
+            "description": "Metrics that only DuckDB can calculate, or that build on one. Only Ossie 0.1.1 has no room for them."
           }
         },
         "required": [
@@ -53034,7 +53039,8 @@
           "links",
           "metrics",
           "objects",
-          "properties"
+          "properties",
+          "dialects"
         ]
       },
       "OssieExportDto": {

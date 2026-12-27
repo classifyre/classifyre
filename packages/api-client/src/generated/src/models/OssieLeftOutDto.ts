@@ -55,6 +55,12 @@ export interface OssieLeftOutDto {
      * @memberof OssieLeftOutDto
      */
     properties: number;
+    /**
+     * Metrics that only DuckDB can calculate, or that build on one. Only Ossie 0.1.1 has no room for them.
+     * @type {number}
+     * @memberof OssieLeftOutDto
+     */
+    dialects: number;
 }
 
 /**
@@ -67,6 +73,7 @@ export function instanceOfOssieLeftOutDto(value: object): value is OssieLeftOutD
     if (!('metrics' in value) || value['metrics'] === undefined) return false;
     if (!('objects' in value) || value['objects'] === undefined) return false;
     if (!('properties' in value) || value['properties'] === undefined) return false;
+    if (!('dialects' in value) || value['dialects'] === undefined) return false;
     return true;
 }
 
@@ -86,6 +93,7 @@ export function OssieLeftOutDtoFromJSONTyped(json: any, ignoreDiscriminator: boo
         'metrics': json['metrics'],
         'objects': json['objects'],
         'properties': json['properties'],
+        'dialects': json['dialects'],
     };
 }
 
@@ -106,6 +114,7 @@ export function OssieLeftOutDtoToJSONTyped(value?: OssieLeftOutDto | null, ignor
         'metrics': value['metrics'],
         'objects': value['objects'],
         'properties': value['properties'],
+        'dialects': value['dialects'],
     };
 }
 

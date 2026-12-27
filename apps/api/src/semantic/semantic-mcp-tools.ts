@@ -433,7 +433,7 @@ export function registerSemanticMcpTools(
   tool(
     'upsert_glossary_term',
     'Upsert Glossary Term',
-    'Create or update a glossary term. kind CONCEPT for kinds of things (GmbH, IBAN), ENTITY for particular things (ACME Holding GmbH). codes are exact notations; single letters go to hiddenAliases. Terms written through MCP are operator-curated and APPROVED.',
+    'Create or update a glossary term. kind CONCEPT for kinds of things (GmbH, IBAN), ENTITY for particular things (ACME Holding GmbH). codes are exact notations; single letters go to hiddenAliases. Terms written through MCP are operator-curated and APPROVED. Business objects and value types that a person approved cannot be changed here: use propose_business_object.',
     WRITE,
     (args) =>
       deps.glossary.upsert({
@@ -457,7 +457,7 @@ export function registerSemanticMcpTools(
   tool(
     'deprecate_glossary_term',
     'Deprecate Glossary Term',
-    'Deprecate a term, optionally naming the term that replaces it. Its bindings stop producing links; history is kept.',
+    'Deprecate a term, optionally naming the term that replaces it. Its bindings stop producing links; history is kept. Not for approved business objects and value types: a person decides about them.',
     WRITE,
     async (args) =>
       deps.glossary.deprecate(
@@ -504,7 +504,7 @@ export function registerSemanticMcpTools(
   tool(
     'relate_glossary_terms',
     'Relate Glossary Terms',
-    'Relate two terms. BROADER only when the first concept is a kind of the second; INSTANCE_OF from an entity to its concept; CUSTOM needs a label. Cycles are refused with the path.',
+    'Relate two terms. BROADER only when the first concept is a kind of the second; INSTANCE_OF from an entity to its concept; CUSTOM needs a label. Cycles are refused with the path. BROADER between business objects or value types is stored as a DRAFT until a person approves it.',
     WRITE,
     async (args) =>
       deps.relations.create({
@@ -520,7 +520,7 @@ export function registerSemanticMcpTools(
   tool(
     'remove_glossary_relation',
     'Remove Glossary Relation',
-    'Remove one relation.',
+    'Remove one relation. Not an approved BROADER between business objects or value types: a person decides about it.',
     DESTRUCTIVE,
     (args) => deps.relations.remove(args.relationId, MCP_ACTOR),
   );
@@ -543,7 +543,7 @@ export function registerSemanticMcpTools(
   tool(
     'import_glossary',
     'Import Glossary',
-    'Import CSV or SKOS. Defaults to a dry run that reports what would be created, updated and skipped; pass dryRun: false to write.',
+    'Import CSV or SKOS. Defaults to a dry run that reports what would be created, updated and skipped; pass dryRun: false to write. Business objects in the file become drafts, and approved ones are never overwritten.',
     WRITE,
     (args) =>
       deps.transfer.importFile(args.format, args.content, {

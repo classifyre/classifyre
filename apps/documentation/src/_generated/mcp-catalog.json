@@ -6389,7 +6389,7 @@
         {
           "name": "upsert_glossary_term",
           "title": "Upsert Glossary Term",
-          "description": "Create or update a glossary term. kind CONCEPT for kinds of things (GmbH, IBAN), ENTITY for particular things (ACME Holding GmbH). codes are exact notations; single letters go to hiddenAliases. Terms written through MCP are operator-curated and APPROVED.",
+          "description": "Create or update a glossary term. kind CONCEPT for kinds of things (GmbH, IBAN), ENTITY for particular things (ACME Holding GmbH). codes are exact notations; single letters go to hiddenAliases. Terms written through MCP are operator-curated and APPROVED. Business objects and value types that a person approved cannot be changed here: use propose_business_object.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -6477,7 +6477,7 @@
         {
           "name": "deprecate_glossary_term",
           "title": "Deprecate Glossary Term",
-          "description": "Deprecate a term, optionally naming the term that replaces it. Its bindings stop producing links; history is kept.",
+          "description": "Deprecate a term, optionally naming the term that replaces it. Its bindings stop producing links; history is kept. Not for approved business objects and value types: a person decides about them.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -6586,7 +6586,7 @@
         {
           "name": "relate_glossary_terms",
           "title": "Relate Glossary Terms",
-          "description": "Relate two terms. BROADER only when the first concept is a kind of the second; INSTANCE_OF from an entity to its concept; CUSTOM needs a label. Cycles are refused with the path.",
+          "description": "Relate two terms. BROADER only when the first concept is a kind of the second; INSTANCE_OF from an entity to its concept; CUSTOM needs a label. Cycles are refused with the path. BROADER between business objects or value types is stored as a DRAFT until a person approves it.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,
@@ -6630,7 +6630,7 @@
         {
           "name": "remove_glossary_relation",
           "title": "Remove Glossary Relation",
-          "description": "Remove one relation.",
+          "description": "Remove one relation. Not an approved BROADER between business objects or value types: a person decides about it.",
           "readOnly": false,
           "destructive": true,
           "idempotent": false,
@@ -6678,7 +6678,7 @@
         {
           "name": "import_glossary",
           "title": "Import Glossary",
-          "description": "Import CSV or SKOS. Defaults to a dry run that reports what would be created, updated and skipped; pass dryRun: false to write.",
+          "description": "Import CSV or SKOS. Defaults to a dry run that reports what would be created, updated and skipped; pass dryRun: false to write. Business objects in the file become drafts, and approved ones are never overwritten.",
           "readOnly": false,
           "destructive": false,
           "idempotent": false,

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { recordGlossaryActivity } from './glossary-activity';
+import { changesModel, MCP_ACTOR } from './glossary-agent';
 import { broaderProblem } from './glossary-model';
 import { glossaryEvents } from './glossary-events';
 
@@ -210,8 +212,14 @@ export class GlossaryRelationsService {
       );
     }
 
-    const status: GlossaryStatus =
-      input.origin === 'AGENT' ? 'DRAFT' : (input.status ?? 'APPROVED');
+    // Between business objects it hands properties down, so an agent's waits
+    // for a person like every other change of the model.
+    const waits =
+      input.origin === 'AGENT' ||
+      (input.actor === MCP_ACTOR && changesModel(input.type, from));
+    const status: GlossaryStatus = waits
+      ? 'DRAFT'
+      : (input.status ?? 'APPROVED');
     let created: GlossaryRelation;
     try {
       created = await this.prisma.glossaryRelation.create({
@@ -268,6 +276,7 @@ export class GlossaryRelationsService {
     });
     if (!relation) throw new NotFoundException(`Relation ${id} not found`);
     if (relation.status === 'APPROVED') return relation;
+    await this.assertMayDecide(relation, actor);
     const updated = await this.prisma.glossaryRelation.update({
       where: { id },
       data: { status: 'APPROVED', approvedBy: actor, approvedAt: new Date() },
@@ -290,12 +299,26 @@ export class GlossaryRelationsService {
     return updated;
   }
 
+  /** Which object is a kind of which is a person's decision (R7). */
+  private async assertMayDecide(relation: GlossaryRelation, actor: string) {
+    if (actor !== MCP_ACTOR) return;
+    const from = await this.prisma.glossaryTerm.findUnique({
+      where: { id: relation.fromTermId },
+    });
+    if (from && changesModel(relation.type, from)) {
+      throw new ForbiddenException(
+        'A person decides which business object is a kind of which, in the glossary.',
+      );
+    }
+  }
+
   /** Back to DRAFT — the undo of an agent approval (D7). */
   async unapprove(id: string, actor = 'operator') {
     const relation = await this.prisma.glossaryRelation.findUnique({
       where: { id },
     });
     if (!relation) throw new NotFoundException(`Relation ${id} not found`);
+    await this.assertMayDecide(relation, actor);
     const updated = await this.prisma.glossaryRelation.update({
       where: { id },
       data: { status: 'DRAFT', approvedBy: null, approvedAt: null },
@@ -323,6 +346,9 @@ export class GlossaryRelationsService {
       where: { id },
     });
     if (!relation) throw new NotFoundException(`Relation ${id} not found`);
+    if (relation.status !== 'DRAFT') {
+      await this.assertMayDecide(relation, actor);
+    }
     await this.prisma.glossaryRelation.delete({ where: { id } });
     await recordGlossaryActivity(this.prisma, {
       type: 'RELATION_REMOVED',

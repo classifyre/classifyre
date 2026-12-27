@@ -219,6 +219,35 @@ function withoutOwnBase(model: StoredModel, id: string): StoredModel {
   };
 }
 
+/** Names the products people can see; of a draft only that there is one. */
+function assertHeldByNone(
+  holding: { name: string; published: boolean }[],
+  how: string,
+): void {
+  if (!holding.length) return;
+  const names = holding.filter((p) => p.published).map((p) => p.name);
+  const hidden = holding.length - names.length;
+  const list = [
+    ...(names.length ? [quoted(names)] : []),
+    ...(hidden ? [`${hidden} not published yet`] : []),
+  ].join(' and ');
+  throw new ConflictException({
+    message: `Data Products ${how}: ${list}. Change that there first.`,
+    products: names,
+  });
+}
+
+/** A property that a table of a Data Product has a column for stays (B6). */
+export async function assertPropertyCanLeave(
+  prisma: PrismaService,
+  property: { id: string; label: string },
+): Promise<void> {
+  assertHeldByNone(
+    await productsHolding(prisma, 'property', [property.id]),
+    `have a column for "${property.label}"`,
+  );
+}
+
 /** A term that is used as what it is cannot stop being that, or go away. */
 export async function assertCanLeave(
   prisma: PrismaService,
@@ -227,22 +256,10 @@ export async function assertCanLeave(
 ): Promise<void> {
   if (!term.modelKind) return;
   if (term.modelKind === 'OBJECT') {
-    const holding = await productsHolding(prisma, [
-      term.key,
-      ...term.previousKeys,
-    ]);
-    if (holding.length) {
-      const names = holding.filter((p) => p.published).map((p) => p.name);
-      const hidden = holding.length - names.length;
-      const list = [
-        ...(names.length ? [quoted(names)] : []),
-        ...(hidden ? [`${hidden} not published yet`] : []),
-      ].join(' and ');
-      throw new ConflictException({
-        message: `Data Products say one of their tables holds "${term.term}": ${list}. Change that there first.`,
-        products: names,
-      });
-    }
+    assertHeldByNone(
+      await productsHolding(prisma, 'object', [term.key, ...term.previousKeys]),
+      `say one of their tables holds "${term.term}"`,
+    );
     if (next !== 'deleted') {
       const own = await prisma.glossaryProperty.count({
         where: { objectTermId: term.id },

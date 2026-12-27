@@ -1,10 +1,12 @@
 import { keyBase } from '../glossary/glossary-norm';
 import {
   AGG,
+  DUCKDB_DIALECT,
   mapNames,
   nameIn,
   OSSIE_VENDOR,
   ossieName,
+  OWN_DIALECT,
   sqlParts,
   type OssieExtension,
 } from '../standards/ossie';
@@ -836,6 +838,7 @@ function planMetrics(
       description: said ?? now?.description ?? '',
       table: home?.port.id ?? null,
       calculation: calculationFor(written.sql, home?.port ?? null, now),
+      ...(written.foreign ? { foreignFormula: written.foreign } : {}),
       ...(textOf(own.unit) ? { unit: textOf(own.unit) } : {}),
       ...(own.format ? { format: own.format as SemanticMetric['format'] } : {}),
       ...(typeof own.decimals === 'number' ? { decimals: own.decimals } : {}),
@@ -873,9 +876,13 @@ function planMetrics(
   }
 }
 
+const READ_DIALECTS = new Set<string>([DUCKDB_DIALECT, OWN_DIALECT]);
+
 interface Written {
   /** Null: nothing here can be calculated as it stands. */
   sql: string | null;
+  /** What stands there instead, in the language of another tool. */
+  foreign?: SemanticMetric['foreignFormula'];
   problem?: { code: ImportNote; detail: string };
 }
 
@@ -886,11 +893,21 @@ function writtenHere(
   homes: ReadonlyMap<string, Home>,
   metricFor: (table: string | null, name: string) => string | null,
 ): Written {
-  if (!expression.sql) {
+  const dialects = expression.nonportable_dialects ?? [];
+  // DuckDB's SQL is what calculates here: it is read whoever wrote it.
+  const written =
+    expression.sql ??
+    dialects.find(({ dialect }) => READ_DIALECTS.has(dialect.toUpperCase()))
+      ?.expression;
+  if (!written) {
     // As it is, for somebody who can say it in our words.
-    const [other] = expression.nonportable_dialects ?? [];
+    const [other] = dialects;
     return {
       sql: null,
+      foreign: {
+        dialect: other.dialect.slice(0, 60),
+        expression: other.expression.slice(0, 4_000),
+      },
       problem: {
         code: 'other_dialect',
         detail: `${other.dialect}: ${other.expression}`.slice(0, 2_000),
@@ -899,7 +916,7 @@ function writtenHere(
   }
   let problem: Written['problem'];
   const inner: string[] = [];
-  const withoutMetrics = expression.sql
+  const withoutMetrics = written
     .replaceAll('\u0001', '')
     .replace(AGG, (whole, table: string | undefined, name: string) => {
       const at = table ? (nameIn(table) ?? table) : null;

@@ -294,6 +294,14 @@ describe('the next version', () => {
     ).toBe('patch');
   });
 
+  it('patch for what another tool keeps about all of it', () => {
+    const extensions = [{ vendor_name: 'dbt', data: { group: 'sales' } }];
+    expect(bump((s) => void (s.extensions = extensions))).toBe('patch');
+    const kept = { ...copy(), extensions };
+    const none = { metrics: [], links: [] };
+    expect(withoutBroken(kept, none, PORTS).extensions).toEqual(extensions);
+  });
+
   it('knows a metric that was deleted and written again', () => {
     expect(bump((s) => void (s.metrics[0].id = 'other'))).toBeNull();
   });
@@ -377,7 +385,7 @@ describe('a port that changes', () => {
 
 describe('who can use a metric', () => {
   it('agrees with the worker on every cell of the mask table', () => {
-    const { cases } = JSON.parse(
+    const { cases, types } = JSON.parse(
       readFileSync(
         join(__dirname, '../../../cli/tests/fixtures/metric_masks.json'),
         'utf8',
@@ -391,8 +399,12 @@ describe('who can use a metric', () => {
         keyHashSafe: boolean;
         allowed: boolean;
       }[];
+      types: { type: string; textLike: boolean }[];
     };
     expect(cases.length).toBeGreaterThan(200);
+    for (const { type, textLike } of types) {
+      expect({ type, textLike: isTextLike(type) }).toEqual({ type, textLike });
+    }
     for (const cell of cases) {
       expect({
         ...cell,

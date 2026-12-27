@@ -53,7 +53,7 @@ const proposalOf = (actions: readonly AssistantUiAction[]) =>
       action.type === "set_product_metrics",
   );
 
-/** The chat of the Metrics tab: one for the list, the drawer and the keys. */
+/** The chat of the Metrics tab: one for the list, the page of a metric and the keys. */
 export function useMetricsAssistant({
   product,
   api,
@@ -144,6 +144,12 @@ export function useMetricsAssistant({
           values:
             draft && semantics ? metricsForChat(draft.tables, semantics) : {},
           metadata: {
+            // `query_data` wants tables by their full name.
+            queryAs: Object.fromEntries(
+              product.outputPorts.flatMap((port) =>
+                port.sqlName ? [[port.portName, port.sqlName]] : [],
+              ),
+            ),
             published: (published?.metrics ?? []).map((one) => one.reference),
             problems: draft
               ? draftProblems(draft).map((problem) => problem.message)

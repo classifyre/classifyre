@@ -31,7 +31,7 @@ model {
       metadata { code 'apps/api/src/assets, apps/api/src/explore, apps/api/src/search, apps/api/src/export, apps/api/src/finding-content, apps/api/src/findings-bulk, apps/api/src/stats, apps/api/src/graph, apps/api/src/cohort' }
     }
     governance = component 'Governance and Data Products' {
-      description 'Owners, stewards, column classes, quality rules, contracts and Data Products.'
+      description 'Owners, stewards, column classes, quality rules, contracts and Data Products with their metrics. Reads and writes ODPS, ODCS and Ossie files, and serves models over the read-only Ossie API (beta).'
       metadata { code 'apps/api/src/governance, apps/api/src/data-products, apps/api/src/standards' }
     }
     dataQuery = component 'Data query' {
@@ -49,7 +49,7 @@ model {
       metadata { code 'apps/api/src/storage' }
     }
     meaning = component 'Glossary and entities' {
-      description 'Business terms, their bindings to columns, semantic links, people and things behind values.'
+      description 'Business terms, business objects with their properties, bindings to columns, semantic links, people and things behind values.'
       metadata { code 'apps/api/src/glossary, apps/api/src/semantic, apps/api/src/entities' }
     }
     investigation = component 'Investigation' {
@@ -84,6 +84,7 @@ model {
     workflows -> governance 'Fills the Data Products a run builds'
     workflows -> runs 'Starts the job and the check of its result'
     ai -> workflows 'Writes and tests workflow code'
+    ai -> governance 'Works out a proposed metric before it shows it'
     workflows -> resultStorage 'Stores, moves and deletes result tables'
     edge -> resultStorage 'Stores uploaded files'
     resultStorage -> runs 'Tests a place with a job'
@@ -96,6 +97,9 @@ model {
     dataQuery -> workflows 'Finds result files'
     runs -> workflows 'Finds the files to scan'
     catalogue -> workflows 'Finds what ran on a Spark source'
+    governance -> meaning 'What a table of a Data Product holds, terms of metrics'
+    // With the arrow above a cycle (G-01): one query over published versions, see ADR 0019.
+    meaning -> governance 'Which Data Products hold a business object'
     meaning -> catalogue 'Suggests from findings'
     investigation -> catalogue 'Matches findings'
     catalogue -> tenancy
@@ -175,7 +179,7 @@ model {
     }
     engine = component 'Query engine' {
       #sensitive
-      description 'Checks the SQL again, attaches sources to an isolated DuckDB, applies masks and row filters. The same code the query worker runs.'
+      description 'Checks the SQL again, attaches sources to an isolated DuckDB, applies masks and row filters. Compiles metrics with a copy of the Apache Ossie compiler, after a check of the masks. The same code the query worker runs.'
       metadata { code 'apps/cli/src/query' }
     }
     userCode = component 'User code runner' {

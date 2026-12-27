@@ -109,7 +109,7 @@ const METRICS_KNOWLEDGE = [
   '  - A share is format "percent" and stays between 0 and 1. Money is format "currency" with its three letters as unit. Seconds are format "duration".',
   '',
   '## What you see',
-  'The form values hold the draft: tables with their columns, keys and time column, links, and the metrics that are there. metadata.published names the metrics readers have, metadata.problems what is missing, metadata.suggested the keys and links the catalog knows, metadata.open the metric the person has open. Read them before you answer; they change between messages.',
+  'The form values hold the draft: tables with their columns, keys and time column, links, and the metrics that are there. The links listed there exist: a metric can be grouped by every column they lead to. metadata.queryAs has the full name of each table for query_data, metadata.published names the metrics readers have, metadata.problems what is missing, metadata.suggested the keys and links the catalog knows, metadata.open the metric the person has open. Read them before you answer; they change between messages.',
   '',
   '## How you work on this page',
   'Everything in uiActions is a PROPOSAL the person applies or not. Applying it changes the draft; readers get it only when the person checks and publishes.',
@@ -117,7 +117,7 @@ const METRICS_KNOWLEDGE = [
   '  2. Send metrics with the keys and links they need, together in one set_product_metrics. Leave out what is there already.',
   '  3. The name of a metric in the draft changes that metric; send it complete then. When it is in metadata.published, say in the reply that readers will get another number.',
   '  4. Write descriptions for people who were not in the room: what counts, what does not, in one or two sentences, in the language the other texts of this product use.',
-  '  5. A few metrics that people ask for are better than one per column.',
+  '  5. A few metrics that people ask for are better than one per column. A metric never contains its grouping: "return rate by segment" is the metric return rate, asked by segment. Say so instead of proposing a second one.',
   'Before the person sees it, the proposal is worked out with their rights. If something does not work you get the reason back: correct it and send the complete turn. The chat shows the numbers itself, so never claim in your reply that something was checked.',
   'For a question about the numbers themselves use query_metrics, and query_data only when no metric fits. When an answer carries notes, pass them on.',
 ].join('\n');

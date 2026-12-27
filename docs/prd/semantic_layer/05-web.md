@@ -47,9 +47,9 @@ Active · Certified · v1.2.0 · Healthy
 
 **The list** is built from `data-table-parts.tsx` with a toolbar like `asset-filter-bar.tsx`. Fields in this order everywhere: label · meaning · table · unit · for you. "For you" has a word and a tone, never colour alone.
 
-**A row opens a drawer**, so the list stays in view: description, calculation (or "uses a column you may not read"), term, what it can be grouped by, who changed it in which version, and *Try it*, which fills the section below. The metric is in the address, so it can be shared.
+**A row opens in place**, so the list stays in view: description, calculation (or "uses a column you may not read"), term, what it can be grouped by, who changed it in which version, and *Try it*, which asks at once. The metric is in the address, so it can be shared.
 
-**Try it**
+**Try it** is the second view of the tab, beside the list. The question is in the address.
 
 - Starts with the first ready metric by month, if there is a time column, so nobody faces an empty form. It is calculated only after a click, because it reads data.
 - *Group by* and *Only* offer only columns that every chosen metric reaches. The others stay in the list, disabled, with the reason: "Returns has no order date".
@@ -67,7 +67,7 @@ With unpublished work, the bar that today says a version is waiting (above the t
 ┌ Not published yet: 2 metrics added, 1 calculation changed.    [ Discard ]  [ Publish version ] ┐
 ```
 
-**The editor is a drawer**, wide on a desktop, the full screen on a phone. A metric is more than a few fields, but it is worth looking at beside the list.
+**The editor is a page** (`/data-products/[id]/metrics/new` and `…/metrics/[metricId]/edit`) with the steps *Basics*, *Calculation*, *Display* and *Check*, as the other long forms. It was a drawer first; four sections, an SQL editor and Ask AI were too much for one.
 
 ```text
  ADD METRIC                                                                    ✕
@@ -91,7 +91,7 @@ With unpublished work, the bar that today says a version is waiting (above the t
 
 The last line of the check matters: the owner learns **before** publishing who will not get a number. It names groups only to people who already see the access list.
 
-*Formula* shows one SQL field with the editor of the query page and the columns of the tables beside it. **Ask AI** stands in the bar of the drawer and proposes, with Apply, as on the canvas.
+*Formula* shows one SQL field with the editor of the query page and the columns of the tables beside it. **Ask AI** stands in the header of the page and proposes, with Apply, as on the canvas.
 
 **Tables and keys** is a drawing, so it uses the shared canvas (`visual-schema-workspace.tsx`): the ports as tables, keys marked, links as lines, suggested links dashed with *Use*. No result columns on the right, because nothing is built; the right side says what a table holds.
 
@@ -198,9 +198,9 @@ The existing dialogs, one more format each.
 | Failed | `load-failed.tsx` with retry | the same |
 | Refused by masks | The sentence of [02 §5](02-metric-queries.md#errors) and the two ways out: *Ask the owner*, *How to publish totals* | – |
 | No access | "Request access", the same button as at the top | A product the reader may not see is not listed |
-| Data query switched off | `FeatureOffNotice` in *Try it*; the list still works | – |
+| Data query switched off | not a case any more: data query cannot be switched off | – |
 
-**Phone:** the list turns into cards (label, meaning, for you), *Try it* stacks its three lines, *Tables and keys* becomes a list with forms.
+**Phone:** the list keeps metric and for you, the row opens for the rest, *Try it* stacks its three lines, *Tables and keys* becomes a list with forms.
 
 **Demo mode** shows everything and saves nothing, as elsewhere.
 
@@ -245,9 +245,9 @@ The sidebar stays as it is. If metrics are used a lot, a list over all products 
 | --- | --- | --- | --- |
 | Tab on the product | `data-product-detail.tsx` tabs, `Tabs urlParam` | one tab, one overview card | `metrics/metrics-tab.tsx` |
 | List of metrics | `data-table-parts.tsx`, `data-table-footer.tsx`, filter bar pattern, `lib/url-filters.ts`, `ToneBadge` | – | `metrics/metrics-table.tsx`, tone map in `lib/status-tone.ts` |
-| Editor | drawer, SQL editor of the query page, `glossary-terms-picker.tsx` | – | `metrics/metric-editor.tsx` |
+| Editor | form page with steps, SQL editor of the query page, `glossary-terms-picker.tsx` | – | `metrics/metric-editor-page.tsx` |
 | Tables and keys | canvas, table nodes, link lines and suggestions, inspector | a mode without result, a key per table, "holds" | `metrics/tables-view.tsx` |
-| Try it | run status, result table and export of the query page, `echart-box.tsx`, `CopyBlock` | – | `metrics/try-it.tsx` |
+| Try it | run status, result table and export of the query page, `echart-box.tsx`, `CopyBlock` | – | `metrics/metric-explorer.tsx` |
 | Publish | `publish-version-dialog.tsx`, `product-versions-tab.tsx` | list of metric changes | – |
 | Ask AI | canvas chat, proposal with Apply | – | surface `data-product-metrics` |
 | Model view | `meaning-map.tsx`: page, scheme filter, rail, `layout` in the address | third layout, rail for objects | `meaning-map/model-layout.tsx`, box for an object |
@@ -259,7 +259,7 @@ About two thirds exist. Really new are the metric editor, *Try it* and the drawi
 
 ## 10. Tests
 
-- Component tests: the states of §6, the four "for you" words, the drawer from an address, disabled columns with their reason.
+- Component tests: the states of §6, the four "for you" words, the open row from an address, disabled columns with their reason.
 - `ia-map.spec.ts`, `vocabulary.spec.ts`, `route-titles.spec.ts`, `breadcrumbs.spec.ts`.
 - One path in the browser on the dev stack: owner adds a metric, checks, publishes; reader calculates it; a reader with a masked amount sees the reason. In light and dark, on a desktop and a phone, in English and German.
-- Keyboard only: add a metric, open the drawer, use the list form of the model view.
+- Keyboard only: add a metric, open a row, use the list form of the model view.

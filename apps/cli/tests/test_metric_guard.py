@@ -20,7 +20,7 @@ import duckdb
 
 from src.query.masks import mask_expression
 from src.query.runner import run_query
-from src.query.semantic.guard import Access, _allowed
+from src.query.semantic.guard import Access, _allowed, _same_type, is_text
 from src.query.semantic.model import Column, Table
 
 from . import metric_shop as shop
@@ -74,6 +74,20 @@ def test_the_table_the_api_uses_too() -> None:
         key = ("c",) if case["onlyKey"] else ("c", "d")
         table = Table("t", ("products", "shop", "t"), (column,), key, case["keyHashSafe"])
         assert _allowed(case["role"], case["state"], table, column) == case["allowed"], case
+
+    for one in cases["types"]:
+        assert is_text(Column("c", one["type"])) == one["textLike"], one
+
+
+def test_the_length_of_a_text_does_not_keep_two_columns_apart() -> None:
+    def same(a: str, b: str) -> bool:
+        return _same_type(Column("a", a), Column("b", b))
+
+    assert same("VARCHAR(50)", "varchar(100)")
+    assert same("VARCHAR", "TEXT")
+    assert not same("VARCHAR", "INTEGER")
+    assert not same("VARCHAR", "VARCHAR[]")
+    assert not same("", "")
 
 
 @pytest.mark.parametrize(

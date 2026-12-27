@@ -26,12 +26,15 @@ export const dataTableHeadClass = "bg-white/95 dark:bg-card/95";
 export function DataTableScroll({
   children,
   className,
+  testId,
 }: {
   children: ReactNode;
   className?: string;
+  testId?: string;
 }) {
   return (
     <div
+      data-testid={testId}
       className={cn(
         "max-h-[70vh] overflow-auto rounded-[4px] bg-white dark:bg-card",
         className,
@@ -43,9 +46,20 @@ export function DataTableScroll({
 }
 
 /** The header row group, kept in view while the rows scroll. */
-export function DataTableHeader({ children }: { children: ReactNode }) {
+export function DataTableHeader({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <TableHeader className="sticky top-0 z-20 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-card/95 dark:supports-[backdrop-filter]:bg-card/80">
+    <TableHeader
+      className={cn(
+        "sticky top-0 z-20 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 dark:bg-card/95 dark:supports-[backdrop-filter]:bg-card/80",
+        className,
+      )}
+    >
       {children}
     </TableHeader>
   );

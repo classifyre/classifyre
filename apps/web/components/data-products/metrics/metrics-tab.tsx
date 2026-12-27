@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { Ellipsis, Plus, Sigma, Sparkles, Table2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -15,42 +16,50 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@workspace/ui/components";
 import {
   EmbeddedAssistantLauncher,
   EmbeddedAssistantOverlay,
 } from "@/components/embedded-assistant/embedded-assistant";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { DataTableFooter } from "@/components/data-table-footer";
 import { LoadFailed } from "@/components/load-failed";
-import { panelHeadingClass } from "@/components/panel-card";
 import { SearchInput } from "@/components/search-input";
 import { useTranslation } from "@/hooks/use-translation";
+import { newMetricPath, type MetricsView } from "@/lib/data-product-paths";
 import { apiErrorMessage, type DataProductDto } from "@/lib/data-products";
+import { useNsPath } from "@/lib/ns-path";
 import {
+  METRIC_SORTS,
+  SEVERAL_TABLES,
   dropMetric,
   fetchMetricSuggestions,
   filterMetrics,
   firstQuestion,
   metricRows,
-  newMetric,
   questionFor,
+  readQuestion,
   semanticsOf,
+  sortMetrics,
   withSuggestions,
   type MetricQuestion,
   type MetricRow,
-  type SemanticMetric,
 } from "@/lib/product-metrics";
 import { useUrlParams } from "@/lib/url-filters";
-import { MetricEditor } from "./metric-editor";
-import { MetricSheet } from "./metric-sheet";
+import { MetricExplorer } from "./metric-explorer";
 import { MetricsImportDialog } from "./metrics-import-dialog";
-import { MetricsTable } from "./metrics-table";
+import { MetricsTable, MetricsTableSkeleton } from "./metrics-table";
 import { TablesView } from "./tables-view";
-import { TryIt } from "./try-it";
+import { WatchKeys } from "./watch-keys";
+import { useMetricAnswer } from "./use-metric-answer";
 import { useMetricsAssistant } from "./use-metrics-assistant";
 import { useMetricsDraft, usePublishedMetrics } from "./use-product-metrics";
 
 const ALL = "all";
+const PAGE_SIZES = [20, 50, 100] as const;
+const SEARCH_DELAY_MS = 300;
 
 /**
  * The metrics of a Data Product: what they mean, whether the person looking
@@ -61,19 +70,24 @@ export function MetricsTab({
   product,
   openMetric,
   onOpenMetric,
-  tablesOpen,
-  onOpenTables,
+  view,
+  onOpenView,
+  ask,
+  onAsk,
   onOpenPorts,
   onRequestAccess,
   onChanged,
 }: {
   product: DataProductDto;
-  /** The metric whose drawer is open, by its name in the address. */
+  /** The metric whose row is open, by its name or id in the address. */
   openMetric: string | null;
   onOpenMetric: (name: string | null) => void;
-  /** "Tables and keys" instead of the list. */
-  tablesOpen: boolean;
-  onOpenTables: (open: boolean) => void;
+  view: MetricsView;
+  onOpenView: (view: MetricsView) => void;
+  /** The question of *Try it*, as the address holds it. */
+  ask: string | null;
+  /** Asks something in *Try it*. */
+  onAsk: (question: string) => void;
   onOpenPorts: () => void;
   /** Left out for people who already have access, or have no account. */
   onRequestAccess?: () => void;
@@ -99,14 +113,14 @@ export function MetricsTab({
     onSaved: onChanged,
   });
   const { searchParams, setParams } = useUrlParams();
-  const [editing, setEditing] = useState<{
-    metric: SemanticMetric;
-    isNew: boolean;
-  } | null>(null);
-  const [asked, setAsked] = useState<MetricQuestion | null>(null);
+  const answers = useMetricAnswer(product.id);
+  const [removing, setRemoving] = useState<MetricRow | null>(null);
+  const router = useRouter();
+  const href = useNsPath();
   const [suggesting, setSuggesting] = useState(false);
   const [importing, setImporting] = useState(false);
-  const tryRef = useRef<HTMLElement>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(String(PAGE_SIZES[0]));
 
   const rows = useMemo(
     () => (published ? metricRows(published, draft) : []),
@@ -116,6 +130,14 @@ export function MetricsTab({
   const [search, setSearch] = useState(
     () => searchParams.get("metric_search") ?? "",
   );
+  useEffect(() => {
+    if (search === (searchParams.get("metric_search") ?? "")) return;
+    const timer = setTimeout(
+      () => setParams({ metric_search: search }),
+      SEARCH_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [search, searchParams, setParams]);
   const filters = {
     search,
     table: searchParams.get("metric_table"),
@@ -135,16 +157,7 @@ export function MetricsTab({
       />
     );
   }
-  if (!published || (mayEdit && !draft)) {
-    return (
-      <div className="space-y-2" data-testid="metrics-loading">
-        <Skeleton className="h-9 w-full rounded-[4px]" />
-        {[0, 1, 2, 3].map((row) => (
-          <Skeleton key={row} className="h-14 w-full rounded-[4px]" />
-        ))}
-      </div>
-    );
-  }
+  if (!published || (mayEdit && !draft)) return <MetricsTableSkeleton />;
 
   if (!product.outputPorts.some((port) => port.isPublished)) {
     return (
@@ -160,8 +173,7 @@ export function MetricsTab({
     );
   }
 
-  // In the drawer of a metric it stands beside the form instead.
-  const overlay = mayEdit && !editing && (
+  const overlay = mayEdit && (
     <EmbeddedAssistantOverlay
       session={chat.session}
       placeholder={t("embeddedAssistant.metrics.placeholder")}
@@ -169,7 +181,7 @@ export function MetricsTab({
     />
   );
 
-  if (tablesOpen && mayEdit && draft) {
+  if (view === "tables" && mayEdit && draft) {
     return (
       <>
         <TablesView
@@ -177,7 +189,7 @@ export function MetricsTab({
           api={draftApi}
           draft={draft}
           chat={chat}
-          onBack={() => onOpenTables(false)}
+          onBack={() => onOpenView("list")}
           onSaved={onChanged}
         />
         {overlay}
@@ -185,12 +197,7 @@ export function MetricsTab({
     );
   }
 
-  const add = () =>
-    draft &&
-    setEditing({
-      metric: newMetric(draft.tables.length === 1 ? draft.tables[0]!.id : null),
-      isNew: true,
-    });
+  const add = () => router.push(href(newMetricPath(product)));
   const suggest = async () => {
     if (!draft) return;
     setSuggesting(true);
@@ -238,21 +245,22 @@ export function MetricsTab({
     />
   );
 
-  const shown = filterMetrics(rows, filters);
-  const open = rows.find((row) => row.name === openMetric) ?? null;
-  const question = asked ?? firstQuestion(published);
-  const editor = editing && draft && (
-    <MetricEditor
-      key={editing.metric.id}
-      api={draftApi}
-      draft={draft}
-      initial={editing.metric}
-      isNew={editing.isNew}
-      chat={chat}
-      onClose={() => setEditing(null)}
-      onSaved={onChanged}
-    />
-  );
+  const sort =
+    METRIC_SORTS.find((one) => one === searchParams.get("metric_sort")) ??
+    "metric";
+  const descending = searchParams.get("metric_dir") === "desc";
+  const found = sortMetrics(filterMetrics(rows, filters), sort, descending);
+  const open =
+    rows.find((row) => row.name === openMetric || row.id === openMetric) ??
+    null;
+  const size = Number(pageSize);
+  const pages = Math.max(1, Math.ceil(found.length / size));
+  // An address that names a metric shows the page it is on.
+  const at = open && page === 1 ? found.indexOf(open) : -1;
+  const shownPage = Math.min(at >= 0 ? Math.floor(at / size) + 1 : page, pages);
+  const shown = found.slice((shownPage - 1) * size, shownPage * size);
+  const question = readQuestion(published, ask) ?? firstQuestion(published);
+  const askAbout = (next: MetricQuestion) => onAsk(JSON.stringify(next));
 
   if (rows.length === 0) {
     return (
@@ -297,60 +305,40 @@ export function MetricsTab({
               : undefined
           }
         />
-        {editor}
         {importer}
         {overlay}
       </div>
     );
   }
 
+  const count = (n: number) => t("dataProducts.metrics.count", { count: n });
   return (
-    <div className="space-y-8" data-testid="metrics-tab">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchInput
-            value={filters.search}
-            onChange={(value) => {
-              setSearch(value);
-              setParams({ metric_search: value });
-            }}
-            placeholder={t("dataProducts.metrics.search")}
-            className="min-w-[200px] flex-1"
-          />
-          <Select
-            value={filters.table ?? ALL}
-            onValueChange={(value) =>
-              setParams({ metric_table: value === ALL ? null : value })
-            }
+    <div className="space-y-3" data-testid="metrics-tab">
+      <div className="flex flex-wrap items-center gap-2">
+        {published.metrics.length > 0 && (
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            className="h-9"
+            value={view}
+            onValueChange={(next) => next && onOpenView(next as MetricsView)}
+            aria-label={t("dataProducts.metrics.views.label")}
+            data-testid="metrics-view"
           >
-            <SelectTrigger
-              className="h-9 w-[180px] rounded-[4px] border-2 border-border"
-              aria-label={t("dataProducts.metrics.columns.table")}
+            <ToggleGroupItem value="list" className="h-9 px-3">
+              {t("dataProducts.metrics.views.list")}
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="try"
+              className="h-9 px-3"
+              data-testid="metrics-view-try"
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>
-                {t("dataProducts.metrics.allTables")}
-              </SelectItem>
-              {published.tables.map((table) => (
-                <SelectItem key={table.id} value={table.id}>
-                  {table.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            variant={filters.readyOnly ? "default" : "outline"}
-            className="h-9 rounded-[4px] border-2"
-            aria-pressed={filters.readyOnly}
-            onClick={() =>
-              setParams({ metric_ready: filters.readyOnly ? null : "1" })
-            }
-            data-testid="metrics-ready-only"
-          >
-            {t("dataProducts.metrics.readyForMe")}
-          </Button>
+              {t("dataProducts.metrics.tryIt")}
+            </ToggleGroupItem>
+          </ToggleGroup>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {mayEdit && (
             <>
               <EmbeddedAssistantLauncher
@@ -371,7 +359,7 @@ export function MetricsTab({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
-                    onSelect={() => onOpenTables(true)}
+                    onSelect={() => onOpenView("tables")}
                     data-testid="metrics-tables"
                   >
                     <Table2 className="size-4" aria-hidden />
@@ -401,68 +389,163 @@ export function MetricsTab({
             </>
           )}
         </div>
-        {shown.length === 0 ? (
-          <EmptyState
-            title={t("dataProducts.metrics.empty.noMatchTitle")}
-            description={t("dataProducts.metrics.empty.noMatch")}
-            action={{
-              label: t("dataProducts.metrics.clearFilters"),
-              onClick: clear,
-            }}
-          />
-        ) : (
-          <MetricsTable rows={shown} onOpen={(row) => onOpenMetric(row.name)} />
-        )}
       </div>
 
-      {published.metrics.length > 0 && (
-        <section
-          ref={tryRef}
-          className="scroll-mt-4 space-y-3"
-          tabIndex={-1}
-          aria-labelledby="metrics-try-title"
-        >
-          <h2 id="metrics-try-title" className={panelHeadingClass}>
-            {t("dataProducts.metrics.try.title")}
-          </h2>
-          <TryIt
-            product={product}
-            published={published}
-            question={question}
-            onQuestionChange={setAsked}
-            onRequestAccess={onRequestAccess}
-          />
-        </section>
+      {view === "try" && published.metrics.length > 0 ? (
+        <MetricExplorer
+          product={product}
+          published={published}
+          question={question}
+          answers={answers}
+          onQuestionChange={askAbout}
+          onRequestAccess={onRequestAccess}
+        />
+      ) : (
+        <>
+          {mayEdit && published.metrics.length > 0 && (
+            <WatchKeys tables={published.tables} />
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+              value={search}
+              onChange={(value) => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder={t("dataProducts.metrics.search")}
+              className="min-w-[200px] flex-1"
+            />
+            <Select
+              value={filters.table ?? ALL}
+              onValueChange={(value) => {
+                setPage(1);
+                setParams({ metric_table: value === ALL ? null : value });
+              }}
+            >
+              <SelectTrigger
+                className="h-9 w-[180px] rounded-[4px] border-2 border-border"
+                aria-label={t("dataProducts.metrics.columns.table")}
+                data-testid="metrics-filter-table"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>
+                  {t("dataProducts.metrics.allTables")}
+                </SelectItem>
+                {published.tables.map((table) => (
+                  <SelectItem key={table.id} value={table.id}>
+                    {table.label}
+                  </SelectItem>
+                ))}
+                {rows.some((row) => row.table === null) && (
+                  <SelectItem value={SEVERAL_TABLES}>
+                    {t("dataProducts.metrics.severalTables")}
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              className="h-9"
+              value={filters.readyOnly ? "ready" : ALL}
+              onValueChange={(next) => {
+                if (!next) return;
+                setPage(1);
+                setParams({ metric_ready: next === "ready" ? "1" : null });
+              }}
+              aria-label={t("dataProducts.metrics.columns.forYou")}
+            >
+              <ToggleGroupItem value={ALL} className="h-9 px-3">
+                {t("dataProducts.metrics.allMetrics")}
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="ready"
+                className="h-9 px-3"
+                data-testid="metrics-ready-only"
+              >
+                {t("dataProducts.metrics.readyForMe")}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+          {openMetric && !open && (
+            <p className="text-sm" role="status">
+              {t("dataProducts.metrics.detail.notFound", { name: openMetric })}
+            </p>
+          )}
+          {found.length === 0 ? (
+            <EmptyState
+              title={t("dataProducts.metrics.empty.noMatchTitle")}
+              description={t("dataProducts.metrics.empty.noMatch")}
+              action={{
+                label: t("dataProducts.metrics.clearFilters"),
+                onClick: clear,
+              }}
+            />
+          ) : (
+            <>
+              <MetricsTable
+                product={product}
+                published={published}
+                rows={shown}
+                open={open?.id ?? null}
+                onOpen={(row) => {
+                  setPage(shownPage);
+                  onOpenMetric(row?.name ?? null);
+                }}
+                sort={sort}
+                descending={descending}
+                onSort={(next) => {
+                  setPage(1);
+                  setParams({
+                    metric_sort: next === "metric" ? null : next,
+                    metric_dir: next === sort && !descending ? "desc" : null,
+                  });
+                }}
+                mayEdit={mayEdit}
+                onTry={(row) => {
+                  if (!row.published) return;
+                  const next = questionFor(published, row.published);
+                  askAbout(next);
+                  void answers.calculate(next);
+                }}
+                onRemove={setRemoving}
+                onRequestAccess={onRequestAccess}
+              />
+              <DataTableFooter
+                page={shownPage}
+                totalPages={pages}
+                total={found.length}
+                pageSize={pageSize}
+                pageSizeOptions={PAGE_SIZES}
+                onPageChange={(next) => {
+                  onOpenMetric(null);
+                  setPage(next);
+                }}
+                onPageSizeChange={(next) => {
+                  setPageSize(next);
+                  setPage(1);
+                }}
+                totalLabel={count(found.length)}
+                emptyLabel={count(0)}
+              />
+            </>
+          )}
+        </>
       )}
-
-      <MetricSheet
-        product={product}
-        published={published}
-        row={open}
-        missing={openMetric && !open ? openMetric : null}
-        mayEdit={mayEdit}
-        onClose={() => onOpenMetric(null)}
-        onTry={(row) => {
-          if (!row.published) return;
-          setAsked(questionFor(published, row.published));
-          onOpenMetric(null);
-          // After the drawer gave the focus back.
-          setTimeout(() => {
-            tryRef.current?.scrollIntoView({ block: "start" });
-            tryRef.current?.focus({ preventScroll: true });
-          }, 350);
-        }}
-        onEdit={(row) => {
-          const metric =
-            draft &&
-            semanticsOf(draft).metrics.find((one) => one.id === row.id);
-          if (!metric) return;
-          onOpenMetric(null);
-          setEditing({ metric, isNew: false });
-        }}
-        onRemove={(row) => void remove(row)}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(next) => !next && setRemoving(null)}
+        title={t("dataProducts.metrics.detail.removeTitle", {
+          name: removing?.label ?? "",
+        })}
+        description={t("dataProducts.metrics.detail.removeDesc")}
+        action={t("dataProducts.metrics.detail.remove")}
+        onConfirm={() => removing && void remove(removing)}
+        testId="metric-remove-confirm"
       />
-      {editor}
       {importer}
       {overlay}
     </div>

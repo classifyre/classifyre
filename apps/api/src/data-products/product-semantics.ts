@@ -132,6 +132,11 @@ export interface SemanticMetric extends Kept {
   /** Null for a metric over several tables. */
   table: string | null;
   calculation: Calculation;
+  /**
+   * How a file said it in the language of another tool. It calculates nothing:
+   * somebody writes the formula from it, and then it is gone.
+   */
+  foreignFormula?: { dialect: string; expression: string };
   unit: string | null;
   format: MetricFormat;
   decimals: number;
@@ -238,6 +243,21 @@ function readCalculation(raw: unknown): Calculation {
       aggregation === 'count_rows' ? null : text(simple.column, 255) || null,
     where: where.flatMap(readCondition),
   };
+}
+
+function readForeign(
+  metric: Record<string, unknown>,
+): Pick<SemanticMetric, 'foreignFormula'> {
+  const { foreignFormula: raw, calculation } = metric;
+  if (!isObject(raw)) return {};
+  const expression = text(raw.expression, MAX_FORMULA);
+  const isWritten =
+    !isObject(calculation) ||
+    calculation.kind !== 'formula' ||
+    text(calculation.sql, 1) !== '';
+  return expression && !isWritten
+    ? { foreignFormula: { dialect: text(raw.dialect, 60), expression } }
+    : {};
 }
 
 const MAX_EXTENSIONS = 20;
@@ -359,6 +379,7 @@ function read(value: unknown, trusted: boolean): ProductSemantics {
           : 0,
       betterWhen: oneOf(metric.betterWhen, BETTER_WHEN, 'neither'),
       termId: text(metric.termId, 64) || null,
+      ...readForeign(metric),
       sql: trusted ? text(metric.sql, MAX_FORMULA * 4) || null : null,
       uses: trusted ? readUses(metric.uses) : [],
       ...readKept(metric),
@@ -754,7 +775,10 @@ export function namedPorts(
     ),
   );
   return ports
-    .filter((port) => port.id === metric.table || named.has(port.portName))
+    .filter(
+      (port) =>
+        port.id === metric.table || named.has(port.portName.toLowerCase()),
+    )
     .map((port) => port.id);
 }
 
@@ -782,7 +806,8 @@ export function portsFor(
 // ── versions ─────────────────────────────────────────────────────────────
 
 export interface SemanticChange {
-  what: 'metric' | 'link' | 'key' | 'table';
+  /** `model`: what other tools keep about all of it; it has no name. */
+  what: 'metric' | 'link' | 'key' | 'table' | 'model';
   change: 'added' | 'removed' | 'renamed' | 'calculation' | 'unit' | 'text';
   /** The name people see. */
   name: string;
@@ -908,6 +933,10 @@ export function compareSemantics(
     }
   }
 
+  if (!same(before.extensions ?? null, after.extensions ?? null)) {
+    patch.push({ what: 'model', change: 'text', name: '' });
+  }
+
   return {
     bump: major.length
       ? 'major'
@@ -999,6 +1028,7 @@ export function withoutBroken(
   const cut = new Set(broken.links.map((link) => link.id));
   const there = new Map(ports.map((port) => [port.id, port]));
   return {
+    ...semantics,
     metrics: semantics.metrics.filter((metric) => !gone.has(metric.id)),
     links: semantics.links.filter((link) => !cut.has(link.id)),
     tables: Object.fromEntries(
@@ -1091,12 +1121,27 @@ export function survives(
   }
 }
 
-const PLAIN =
-  /^(TINYINT|SMALLINT|INTEGER|INT|BIGINT|HUGEINT|UTINYINT|USMALLINT|UINTEGER|UBIGINT|UHUGEINT|DECIMAL|NUMERIC|DATE|TIMESTAMP|DATETIME|BOOLEAN|BOOL)([ _(].*)?$/i;
+const PLAIN_WORDS = new Set(
+  (
+    'TINYINT SMALLINT INTEGER INT BIGINT HUGEINT UTINYINT USMALLINT UINTEGER ' +
+    'UBIGINT UHUGEINT DATE BOOLEAN BOOL'
+  ).split(' '),
+);
 
-/** Text, floats and types nobody knows: hashing may bring values together. */
-export const isTextLike = (type: string): boolean =>
-  !PLAIN.test(type.trim()) || type.trim().endsWith(']');
+/**
+ * Text, floats and types nobody knows: hashing may bring values together.
+ * The same types as `Column.family` in apps/cli/src/query/semantic/model.py,
+ * held together by the `types` of metric_masks.json.
+ */
+export const isTextLike = (type: string): boolean => {
+  const name = type.trim().toUpperCase();
+  if (name.endsWith(']')) return true;
+  return !(
+    PLAIN_WORDS.has(name) ||
+    /^(DECIMAL|NUMERIC)(\([^(]*)?$/.test(name) ||
+    /^(TIMESTAMP|DATETIME)/.test(name)
+  );
+};
 
 /** Whether this person gets a number, without asking the worker (01 §8). */
 export function readinessOf(

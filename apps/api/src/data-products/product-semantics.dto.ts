@@ -385,6 +385,12 @@ export class OssieLeftOutDto {
 
   @ApiProperty()
   properties: number;
+
+  @ApiProperty({
+    description:
+      'Metrics that only DuckDB can calculate, or that build on one. Only Ossie 0.1.1 has no room for them.',
+  })
+  dialects: number;
 }
 
 export class OssieExportDto {
@@ -549,7 +555,7 @@ export class SemanticPortDto {
 }
 
 export class SemanticChangeDto {
-  @ApiProperty({ enum: ['metric', 'link', 'key', 'table'] })
+  @ApiProperty({ enum: ['metric', 'link', 'key', 'table', 'model'] })
   what: string;
 
   @ApiProperty({

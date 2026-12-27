@@ -144,5 +144,6 @@ it('tells every file which columns not to name', async () => {
     metrics: 2,
     objects: 0,
     properties: 0,
+    dialects: 0,
   });
 });

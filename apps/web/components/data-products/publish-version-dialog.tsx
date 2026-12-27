@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Label,
   Skeleton,
   Table,
   TableBody,
@@ -23,10 +22,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Textarea,
   ToneBadge,
 } from "@workspace/ui/components";
-import { ConsumersPanel } from "./consumers-panel";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
@@ -38,8 +35,8 @@ import {
 } from "@/lib/data-products";
 import { mainVersion } from "@/lib/product-versions";
 import {
-  PreviousVersionChoice,
-  useVersionReads,
+  PreviousVersionSection,
+  VersionSummaryField,
   type PreviousChoice,
 } from "./version-parts";
 
@@ -112,7 +109,6 @@ export function PublishVersionDialog({
   onPublished: (updated: DataProductDto, published: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const reads = useVersionReads();
   const [next, setNext] = useState<NextVersionDto | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [choice, setChoice] = useState<PreviousChoice | "beside">("retire");
@@ -323,56 +319,28 @@ export function PublishVersionDialog({
               )}
 
               {current && (
-                <section className="space-y-2">
-                  <h3 className="text-sm font-semibold">
-                    {t("dataProducts.versions.choice.title", {
-                      current: current.version,
-                    })}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    {reads(current)}
-                  </p>
-                  {breaking && (
-                    <>
-                      <p
-                        className="text-xs text-[var(--cb-amber)]"
-                        data-testid="dp-breaking-beside-note"
-                      >
-                        {t("dataProducts.versions.breakingBeside")}
-                      </p>
-                      <ConsumersPanel
-                        productId={product.id}
-                        enabled={open && product.canManage}
-                        compact
-                      />
-                    </>
-                  )}
-                  <PreviousVersionChoice
-                    value={choice}
-                    onChange={(next) => {
-                      setTouched(true);
-                      setChoice(next);
-                    }}
-                    current={current.version}
-                    next={number ?? t("dataProducts.versions.theNext")}
-                    withBeside
-                  />
-                </section>
+                <PreviousVersionSection
+                  product={product}
+                  current={current}
+                  next={number ?? t("dataProducts.versions.theNext")}
+                  breaking={breaking}
+                  note={
+                    <p
+                      className="text-xs text-[var(--cb-amber)]"
+                      data-testid="dp-breaking-beside-note"
+                    >
+                      {t("dataProducts.versions.breakingBeside")}
+                    </p>
+                  }
+                  value={choice}
+                  onChange={(next) => {
+                    setTouched(true);
+                    setChoice(next);
+                  }}
+                />
               )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="dp-version-summary">
-                  {t("dataProducts.versions.summaryLabel")}
-                </Label>
-                <Textarea
-                  id="dp-version-summary"
-                  rows={2}
-                  maxLength={2000}
-                  value={summary}
-                  onChange={(event) => setSummary(event.target.value)}
-                  placeholder={t("dataProducts.versions.summaryPlaceholder")}
-                />
-              </div>
+              <VersionSummaryField value={summary} onChange={setSummary} />
             </>
           )}
           {error && (

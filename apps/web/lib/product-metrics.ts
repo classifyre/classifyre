@@ -135,6 +135,8 @@ export interface SemanticMetric {
   /** Null for a metric over several tables. */
   table: string | null;
   calculation: Calculation;
+  /** How an imported file said it, until somebody writes the formula. */
+  foreignFormula?: { dialect: string; expression: string };
   unit: string | null;
   format: MetricFormat;
   decimals: number;
@@ -293,10 +295,20 @@ export function metricRows(
   const own = (table: string | null) =>
     table ? (labels.get(table) ?? null) : null;
   const drafted = draft?.hasDraft ? semanticsOf(draft).metrics : null;
+  // A metric deleted and written again under its name is the same to readers,
+  // as it is for the version (`compareSemantics`).
+  const nowOf = (metric: ProductMetricDto) =>
+    drafted?.find((one) => one.id === metric.id) ??
+    drafted?.find(
+      (one) =>
+        one.name === metric.name &&
+        !published.metrics.some((other) => other.id === one.id),
+    ) ??
+    null;
   const rows = published.metrics.map((metric): MetricRow => {
-    const now = drafted?.find((one) => one.id === metric.id) ?? null;
+    const now = nowOf(metric);
     return {
-      id: metric.id,
+      id: now?.id ?? metric.id,
       name: now?.name ?? metric.name,
       label: now?.label ?? metric.label,
       description: now?.description ?? metric.description,
@@ -314,7 +326,7 @@ export function metricRows(
     };
   });
   const added = (drafted ?? [])
-    .filter((one) => !published.metrics.some((metric) => metric.id === one.id))
+    .filter((one) => !rows.some((row) => row.draft?.id === one.id))
     .map((one): MetricRow => ({
       id: one.id,
       name: one.name,
@@ -332,6 +344,9 @@ export function metricRows(
 export const isReady = (metric: ProductMetricDto | null): boolean =>
   metric?.readiness.state === "ready" ||
   metric?.readiness.state === "ready_filtered";
+
+/** In the filter by table: the metrics over more than one. */
+export const SEVERAL_TABLES = "several";
 
 export interface MetricFilters {
   search: string;
@@ -353,9 +368,40 @@ export function filterMetrics(
     return (
       words.every((word) => text.includes(word)) &&
       (!filters.table ||
-        (row.draft ?? row.published)?.table === filters.table) &&
+        ((row.draft ?? row.published)?.table ?? SEVERAL_TABLES) ===
+          filters.table) &&
       (!filters.readyOnly || isReady(row.published))
     );
+  });
+}
+
+export const METRIC_SORTS = ["metric", "table", "unit", "forYou"] as const;
+export type MetricSort = (typeof METRIC_SORTS)[number];
+
+const READINESS_ORDER = [
+  "ready",
+  "ready_filtered",
+  "refused",
+  "no_access",
+  "unavailable",
+];
+
+/** Sorted by one column; rows that are the same there go by their label. */
+export function sortMetrics(
+  rows: readonly MetricRow[],
+  sort: MetricSort,
+  descending: boolean,
+): MetricRow[] {
+  const keyOf = (row: MetricRow): string => {
+    if (sort === "table") return row.table ?? "";
+    if (sort === "unit") return row.unit ?? "";
+    if (sort === "metric") return row.label;
+    const at = READINESS_ORDER.indexOf(row.published?.readiness.state ?? "");
+    return String(at < 0 ? READINESS_ORDER.length : at);
+  };
+  return [...rows].sort((a, b) => {
+    const order = keyOf(a).localeCompare(keyOf(b));
+    return (descending ? -order : order) || a.label.localeCompare(b.label);
   });
 }
 
@@ -441,6 +487,50 @@ export function firstQuestion(
 ): MetricQuestion | null {
   const metric = published.metrics.find(isReady);
   return metric ? questionFor(published, metric) : null;
+}
+
+/** The question an address holds, without what is not there any more. */
+export function readQuestion(
+  published: ProductMetricsDto,
+  text: string | null,
+): MetricQuestion | null {
+  let raw: Partial<Record<keyof MetricQuestion, unknown>>;
+  try {
+    raw = JSON.parse(text ?? "null") as typeof raw;
+  } catch {
+    return null;
+  }
+  if (typeof raw !== "object" || raw === null) return null;
+  const listOf = <T>(value: unknown): Partial<T>[] =>
+    Array.isArray(value)
+      ? value.filter((one) => typeof one === "object" && one !== null)
+      : [];
+  const known = new Set(published.metrics.map((metric) => metric.reference));
+  const metrics = Array.isArray(raw.metrics)
+    ? raw.metrics.filter((one): one is string => known.has(one as string))
+    : [];
+  return withMetrics(
+    published,
+    {
+      metrics,
+      groupBy: listOf<MetricGroupDto>(raw.groupBy).map((group) => ({
+        column: String(group.column),
+        ...(GRAINS.some((grain) => grain === group.grain)
+          ? { grain: group.grain }
+          : {}),
+      })),
+      filters: listOf<MetricFilterDto>(raw.filters)
+        .filter((filter) => CONDITION_OPS.some((op) => op === filter.op))
+        .map((filter) => ({
+          column: String(filter.column),
+          op: filter.op!,
+          values: (Array.isArray(filter.values) ? filter.values : []).filter(
+            (value) => ["string", "number", "boolean"].includes(typeof value),
+          ),
+        })),
+    },
+    metrics,
+  );
 }
 
 /** Without the columns and filters that `metrics` cannot reach together. */
