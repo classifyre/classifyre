@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | In progress: phases 1 to 3 of 9 are built (2026-12-27), see §10 |
+| **Status** | In progress: phases 1 to 4 of 9 are built (2026-12-27), see §10 |
 | **Size** | L: nine phases, one commit each, built as one programme |
 | **Depends on** | [DP · Data Products](../DP-data-products.md), [DQ · Data query](../DQ-data-query.md) (gate, masks, row filters, query worker), [SL0–SL5 · Semantic layer](../SL0-semantic-layer-architecture.md) (glossary, bindings, review queue, map), [00 · Integration architecture](../00-integration-architecture.md) |
 | **Research** | [Classifyre Apache OSSIE AI Integration](Classifyre%20Apache%20OSSIE%20AI%20Integration.md). Where it and this PRD differ, this PRD counts (§5) |
@@ -277,3 +277,23 @@ The lab for trying each phase on the dev stack is `development/metrics-lab/`.
 | All seven languages at once | They went live after this PRD was written |
 
 `development/metrics-lab/ui_check.py` walks through the tab as the people of the lab.
+
+### Phase 4: agents and the chat (2026-12-27)
+
+MCP tools `list_metrics`, `query_metrics` and `propose_metrics` (`apps/api/src/data-products/metrics-mcp-tools.ts`), the chat surface `data-product-metrics` (`apps/api/src/assistant/surfaces.ts`, `apps/web/components/data-products/metrics/use-metrics-assistant.ts`), one way to put a proposal into the draft for both (`metrics-proposal.ts`, `POST data-products/:id/semantics/proposal`) and the agent template "Metric suggester".
+
+| Decision | Why |
+| --- | --- |
+| A proposal names tables and columns, never ids | That is how agents and people talk about them. One function in the API translates, for MCP and the chat |
+| Every proposal is worked out before it is kept or shown | A metric that cannot be calculated helps nobody. An agent gets the reasons back and nothing is saved; the chat lets the model correct itself up to the usual limit, and then drops the proposal and says why |
+| Only problems the proposal causes count against it | A draft may already have other gaps; they are the owner's |
+| Problems that only come from the rights of the person asking (masked column, row rule) do not stop a proposal | Somebody who sees more has to check it; publishing needs that check anyway |
+| An agent never changes something published; a person in the chat may | R7. An agent may correct a metric that exists only in the draft |
+| `query_metrics` stands beside `query_data`: opening the workspace is enough to call it, and access is decided per table | The same rule as in the REST API. The gate decides, not the list of tools |
+| Notes such as "only your rows" come with a sentence that tells the agent to pass them on | Without it the number travels on without its limits |
+| A tool group of its own for metrics | The template can propose metrics and nothing else, above all no new Data Products |
+| In a drawer the chat opens inside the drawer | An open drawer blocks everything outside |
+| Applying in the chat first saves what a form holds, where the next save would overwrite the chat | Nobody loses what they typed. It stays in the draft |
+| The endpoints of phases 2 and 3 now validate what they are sent | Broken requests ended in a 500 instead of a 400, and discarding a draft always did: the version arrived as text |
+
+`development/metrics-lab/agent_check.py` calls the tools over `/mcp` as five people. `chat_check.py` walks through the chat in the browser with a scripted stand-in for the model. `agent_ask.py` puts a plain question to a real agent; it needs `claude` to be signed in and has not been run yet.

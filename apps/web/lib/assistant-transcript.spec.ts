@@ -227,6 +227,36 @@ describe("a workflow change", () => {
   });
 });
 
+describe("a proposal of metrics", () => {
+  it("is told to the model until it is in the draft, without its numbers", () => {
+    const message = (status: "applied" | "declined") => ({
+      id: "m1",
+      role: "assistant" as const,
+      content: "Here.",
+      change: {
+        actions: [
+          {
+            type: "set_product_metrics" as const,
+            metrics: [{ name: "revenue", label: "Revenue", description: "R" }],
+            check: {
+              status: "open",
+              note: "Somebody else checks it",
+              values: [{ name: "revenue", value: 4711 }],
+            },
+          },
+        ],
+        status,
+      },
+    });
+    const [declined] = modelHistory([message("declined")] as never);
+    expect(declined?.content).toContain('"name":"revenue"');
+    expect(declined?.content).toContain("Somebody else checks it");
+    expect(declined?.content).not.toContain("4711");
+    const [applied] = modelHistory([message("applied")] as never);
+    expect(applied?.content).not.toContain('"name":"revenue"');
+  });
+});
+
 describe("notebookText", () => {
   it("reads a notebook as one text, words as comments", () => {
     expect(

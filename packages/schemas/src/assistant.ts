@@ -11,6 +11,7 @@ import type { VisualQueryResultType } from "@workspace/schemas/visual-query";
  */
 export const ASSISTANT_SURFACES = [
   "data-product",
+  "data-product-metrics",
   "workflow",
   "workflow-table",
 ] as const;
@@ -263,12 +264,172 @@ export type AssistantWorkflowAction = z.infer<
   typeof assistantSetWorkflowActionSchema
 >;
 
+const columnName = z.string().min(1).max(255);
+
+/**
+ * Metrics, keys and links somebody proposes for a Data Product, in the words
+ * a person or an agent uses: tables by their name, never by an id. The API
+ * puts them into the draft (`apps/api/src/data-products/metrics-proposal.ts`);
+ * the chat and the MCP tool `propose_metrics` send the same.
+ */
+export const productMetricsProposalShape = {
+  tables: z
+    .array(
+      z.object({
+        table: columnName.describe("The table's name in the product."),
+        key: z
+          .array(columnName)
+          .max(8)
+          .nullish()
+          .describe("The columns that identify one row."),
+        timeColumn: columnName
+          .nullish()
+          .describe('The date column "by month" uses first.'),
+      }),
+    )
+    .max(50)
+    .nullish()
+    .describe(
+      "Keys. Every table a metric or a link uses needs one: give it where it is missing.",
+    ),
+  links: z
+    .array(
+      z.object({
+        from: columnName.describe("The table with many rows, e.g. orders."),
+        fromColumns: z.array(columnName).min(1).max(8),
+        to: columnName.describe("The table with one row, e.g. customers."),
+        toColumns: z
+          .array(columnName)
+          .min(1)
+          .max(8)
+          .describe("The key of that table."),
+      }),
+    )
+    .max(60)
+    .nullish()
+    .describe("Links that are not there yet, from many rows to one."),
+  metrics: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .regex(/^[a-z][a-z0-9_]{0,62}$/)
+          .describe(
+            "Small letters, digits and _. The name of a metric in the draft changes that metric.",
+          ),
+        label: z.string().min(1).max(120).describe("What people call it."),
+        description: z
+          .string()
+          .min(1)
+          .max(2000)
+          .describe("What it means, what counts and what does not."),
+        table: columnName
+          .nullish()
+          .describe(
+            "The table it is worked out on. Leave out only for a formula over several tables.",
+          ),
+        aggregation: z
+          .enum(["sum", "avg", "min", "max", "count_rows", "count_distinct"])
+          .nullish()
+          .describe("For a simple calculation; needs no SQL."),
+        column: columnName
+          .nullish()
+          .describe("The column of the aggregation; none for count_rows."),
+        where: z
+          .array(
+            z.object({
+              column: columnName,
+              op: z.enum([
+                "in",
+                "not_in",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "is_null",
+                "is_not_null",
+              ]),
+              values: z
+                .array(z.union([z.string(), z.number(), z.boolean()]))
+                .max(100)
+                .nullish(),
+            }),
+          )
+          .max(10)
+          .nullish()
+          .describe("Conditions of a simple calculation, all of them hold."),
+        formula: z
+          .string()
+          .min(1)
+          .max(4000)
+          .nullish()
+          .describe(
+            "Instead of aggregation: SQL with an aggregate, e.g. SUM(net_amount) / COUNT(DISTINCT order_id). Over several tables write table.column, and other metrics as AGG(table.metric).",
+          ),
+        unit: z
+          .string()
+          .max(40)
+          .nullish()
+          .describe("EUR, kg, …; a currency as its three letters."),
+        format: z
+          .enum(["number", "currency", "percent", "duration"])
+          .nullish()
+          .describe(
+            "percent for a share between 0 and 1, duration for seconds.",
+          ),
+        decimals: z.number().int().min(0).max(6).nullish(),
+        betterWhen: z.enum(["higher", "lower", "neither"]).nullish(),
+      }),
+    )
+    .max(50)
+    .nullish(),
+};
+
+export const productMetricsProposalSchema = z.object(
+  productMetricsProposalShape,
+);
+
+export type ProductMetricsProposal = z.infer<
+  typeof productMetricsProposalSchema
+>;
+
+/** What came of working the proposed metrics out, before they were shown. */
+export const assistantMetricsCheckSchema = z.object({
+  /** "open": it fits, but someone who sees more has to check it. */
+  status: z.enum(["passed", "open"]),
+  note: z.string().max(4000).optional(),
+  /** One number per metric, worked out with the rights of the person. */
+  values: z
+    .array(
+      z.object({
+        name: z.string(),
+        value: z.union([z.string(), z.number()]).nullable(),
+      }),
+    )
+    .max(50),
+});
+
+/** Put metrics, keys and links into the draft of the open Data Product. */
+const assistantSetProductMetricsActionSchema = z.object({
+  type: z.literal("set_product_metrics"),
+  ...productMetricsProposalShape,
+  /** One line for the transcript: what people can now ask. */
+  summary: z.string().optional(),
+  /** Filled in by the API, never by the model. */
+  check: assistantMetricsCheckSchema.optional(),
+});
+
+export type AssistantProductMetricsAction = z.infer<
+  typeof assistantSetProductMetricsActionSchema
+>;
+
 export const assistantUiActionSchema = z.discriminatedUnion("type", [
   assistantPatchFieldsActionSchema,
   assistantSetSqlActionSchema,
   assistantSetResultActionSchema,
   assistantSaveDataProductActionSchema,
   assistantSetWorkflowActionSchema,
+  assistantSetProductMetricsActionSchema,
 ]);
 
 export type AssistantUiAction = z.infer<typeof assistantUiActionSchema>;
@@ -287,6 +448,8 @@ export type AssistantPageChanges = {
   save: "draft" | "publish" | null;
   /** The workflow's new notebook, tables and packages, and how they were checked. */
   workflow: AssistantWorkflowAction | null;
+  /** Metrics, keys and links for the draft, and how they were checked. */
+  metrics: AssistantProductMetricsAction | null;
 };
 
 export function pageChangesOf(
@@ -299,6 +462,7 @@ export function pageChangesOf(
     result: null,
     save: null,
     workflow: null,
+    metrics: null,
   };
   for (const action of actions) {
     if (action.type === "set_sql") {
@@ -314,6 +478,8 @@ export function pageChangesOf(
       changes.save = action.intent;
     } else if (action.type === "set_workflow") {
       changes.workflow = { ...changes.workflow, ...action };
+    } else if (action.type === "set_product_metrics") {
+      changes.metrics = { ...changes.metrics, ...action };
     }
   }
   return changes;
@@ -389,6 +555,8 @@ export type AssistantChatResponse = z.infer<typeof assistantChatResponseSchema>;
 export const ASSISTANT_CHECK_SQL_STEP = "check_sql";
 /** The step in which the chat runs the workflow code it wants to propose. */
 export const ASSISTANT_TEST_RUN_STEP = "test_run";
+/** The step in which the metrics it wants to propose are worked out. */
+export const ASSISTANT_CHECK_METRICS_STEP = "check_metrics";
 
 /**
  * What the answer streams while it is worked out, one JSON object per line:

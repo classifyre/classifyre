@@ -20041,6 +20041,47 @@
         ]
       }
     },
+    "/data-products/{id}/semantics/proposal": {
+      "post": {
+        "operationId": "ProductSemanticsController_applyProposal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyMetricsProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SemanticsDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Put proposed metrics, keys and links into the draft",
+        "tags": [
+          "data-products"
+        ]
+      }
+    },
     "/data-products/{id}/semantics/check": {
       "post": {
         "operationId": "ProductSemanticsController_check",
@@ -52513,6 +52554,24 @@
         "required": [
           "draftVersion",
           "semantics"
+        ]
+      },
+      "ApplyMetricsProposalDto": {
+        "type": "object",
+        "properties": {
+          "draftVersion": {
+            "type": "number",
+            "description": "The draft you saw; another one gives 409."
+          },
+          "proposal": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Metrics, keys and links by the names of tables and columns, as the chat and the MCP tool `propose_metrics` write them."
+          }
+        },
+        "required": [
+          "draftVersion",
+          "proposal"
         ]
       },
       "SemanticsDraftVersionDto": {

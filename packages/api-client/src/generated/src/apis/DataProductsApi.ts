@@ -16,6 +16,7 @@
 import * as runtime from '../runtime';
 import type {
   AddOutputPortDto,
+  ApplyMetricsProposalDto,
   BlockDataProductInputDto,
   ClaimDataProductDto,
   ConsumingDataProductUseDto,
@@ -65,6 +66,8 @@ import type {
 import {
     AddOutputPortDtoFromJSON,
     AddOutputPortDtoToJSON,
+    ApplyMetricsProposalDtoFromJSON,
+    ApplyMetricsProposalDtoToJSON,
     BlockDataProductInputDtoFromJSON,
     BlockDataProductInputDtoToJSON,
     ClaimDataProductDtoFromJSON,
@@ -333,6 +336,11 @@ export interface DataProductsControllerUpdateOutputPortRequest {
 export interface DataProductsControllerUsesRequest {
     scopeType: DataProductsControllerUsesScopeTypeEnum;
     scopeId: string;
+}
+
+export interface ProductSemanticsControllerApplyProposalRequest {
+    id: string;
+    applyMetricsProposalDto: ApplyMetricsProposalDto;
 }
 
 export interface ProductSemanticsControllerCheckRequest {
@@ -2051,6 +2059,53 @@ export class DataProductsApi extends runtime.BaseAPI {
      */
     async dataProductsControllerUses(requestParameters: DataProductsControllerUsesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ConsumingDataProductUseDto>> {
         const response = await this.dataProductsControllerUsesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Put proposed metrics, keys and links into the draft
+     */
+    async productSemanticsControllerApplyProposalRaw(requestParameters: ProductSemanticsControllerApplyProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SemanticsDraftDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productSemanticsControllerApplyProposal().'
+            );
+        }
+
+        if (requestParameters['applyMetricsProposalDto'] == null) {
+            throw new runtime.RequiredError(
+                'applyMetricsProposalDto',
+                'Required parameter "applyMetricsProposalDto" was null or undefined when calling productSemanticsControllerApplyProposal().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/data-products/{id}/semantics/proposal`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ApplyMetricsProposalDtoToJSON(requestParameters['applyMetricsProposalDto']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SemanticsDraftDtoFromJSON(jsonValue));
+    }
+
+    /**
+     * Put proposed metrics, keys and links into the draft
+     */
+    async productSemanticsControllerApplyProposal(requestParameters: ProductSemanticsControllerApplyProposalRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SemanticsDraftDto> {
+        const response = await this.productSemanticsControllerApplyProposalRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

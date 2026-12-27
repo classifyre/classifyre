@@ -513,3 +513,89 @@ it('suggests a count and sums of amounts, not of numbers that name things', () =
     ['net_amount', 'Net amount'],
   ]);
 });
+
+describe('a proposal', () => {
+  const orders = {
+    name: 'orders_total',
+    label: 'Orders',
+    description: 'All orders.',
+    table: 'orders',
+    aggregation: 'count_rows' as const,
+  };
+  const worked = {
+    run: {
+      status: 'SUCCESS',
+      metricQuery: { columns: [{ name: 'n', of: 'orders.orders_total' }] },
+    },
+    row: { n: 10 },
+    explained: [],
+  };
+
+  it('of an agent is worked out, then waits in the draft', async () => {
+    const { service, row, released } = setup({ metrics: worked });
+    expect(await service.propose('dp-1', { metrics: [orders] })).toMatchObject({
+      saved: true,
+      wrong: [],
+      open: [],
+      values: [{ name: 'orders_total', value: 10 }],
+    });
+    expect(
+      (row.semanticsDraft as Row).semantics.metrics.map(
+        (metric: Row) => metric.name,
+      ),
+    ).toEqual(['revenue', 'orders_total']);
+    expect(row.semantics).toBe(PUBLISHED);
+    expect(released).toEqual([]);
+  });
+
+  it('that cannot be calculated is not saved, and says why', async () => {
+    const { service, row } = setup({
+      metrics: {
+        run: {
+          status: 'FAILED',
+          error: { code: 'metric_formula', message: 'No column nett.' },
+        },
+        row: {},
+        explained: [],
+      },
+    });
+    const { saved, wrong } = await service.propose('dp-1', {
+      metrics: [{ ...orders, aggregation: null, formula: 'SUM(nett)' }],
+    });
+    expect(saved).toBe(false);
+    expect(wrong).toEqual(['Orders cannot be calculated. No column nett.']);
+    expect(row.semanticsDraft).toBeNull();
+  });
+
+  it('of an agent never changes a published metric; a person may', async () => {
+    const change = {
+      metrics: [{ ...orders, name: 'revenue', label: 'Turnover' }],
+    };
+    const { service, row } = setup({ metrics: worked });
+    expect(await service.propose('dp-1', change)).toMatchObject({
+      saved: false,
+      wrong: [expect.stringContaining('Only a person changes it')],
+    });
+    await service.applyProposal('dp-1', change, 3);
+    expect((row.semanticsDraft as Row).semantics.metrics).toMatchObject([
+      { id: 'm', label: 'Turnover' },
+    ]);
+  });
+
+  it('that somebody sees too little to check is saved and marked so', async () => {
+    const { service } = setup({ rowFilter: true, metrics: worked });
+    const { saved, open } = await service.propose('dp-1', {
+      metrics: [orders],
+    });
+    expect(saved).toBe(true);
+    expect(open).toEqual([expect.stringContaining('only some rows')]);
+  });
+
+  it('is only tried out for the chat', async () => {
+    const { service, row } = setup({ metrics: worked });
+    expect(
+      await service.tryProposal('dp-1', { metrics: [orders] }),
+    ).toMatchObject({ wrong: [], values: [{ value: 10 }] });
+    expect(row.semanticsDraft).toBeNull();
+  });
+});

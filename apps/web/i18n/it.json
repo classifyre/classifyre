@@ -57,7 +57,10 @@
       "lookup_glossary": "Ricerca nel glossario",
       "check_sql": "Controllo dell’SQL",
       "other": "Elaborazione",
-      "test_run": "Test del codice"
+      "test_run": "Test del codice",
+      "list_metrics": "Elenco delle metriche",
+      "query_metrics": "Calcolo delle metriche",
+      "check_metrics": "Calcolo delle metriche proposte"
     },
     "dataProduct": {
       "placeholder": "Chiedi qualcosa su questo canvas…",
@@ -128,6 +131,25 @@
       "more": "Trova altre tabelle adatte",
       "promise": "Fissa le colonne e i relativi tipi",
       "aboutTable": "Cosa contiene la tabella {{table}} e come potrebbe aiutare questo workflow?"
+    },
+    "metrics": {
+      "placeholder": "Chiedi qualcosa su queste metriche…",
+      "empty": "Non ci sono ancora metriche. Di' quali numeri vengono richiesti: scrivo i calcoli e li provo prima di mostrarteli.",
+      "greeting": "Vedo le metriche di questa bozza, le tabelle e le loro chiavi. Le metriche che propongo vengono calcolate prima di mostrartele.",
+      "problems": "Qualcosa impedisce ancora di pubblicare questa bozza.",
+      "applied": "Salvato nella bozza. I lettori lo avranno quando pubblichi.",
+      "checked": "Calcolato con il tuo accesso.",
+      "open": "Da controllare prima di pubblicare: {{note}}",
+      "ask": {
+        "suggest": "Suggerisci metriche per queste tabelle",
+        "build": "Scrivi una metrica per me",
+        "buildPrefill": "Mi serve un numero che dica ",
+        "tables": "Che cosa si può misurare con queste tabelle?",
+        "fix": "Correggi ciò che impedisce di pubblicare questa bozza",
+        "keys": "Trova le chiavi e i collegamenti mancanti",
+        "missing": "Quali metriche mancano? Aggiungile",
+        "explain": "Che cosa contano queste metriche e che cosa no?"
+      }
     }
   },
   "workspaces": {

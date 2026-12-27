@@ -17,6 +17,10 @@ import {
   SelectValue,
   Skeleton,
 } from "@workspace/ui/components";
+import {
+  EmbeddedAssistantLauncher,
+  EmbeddedAssistantOverlay,
+} from "@/components/embedded-assistant/embedded-assistant";
 import { LoadFailed } from "@/components/load-failed";
 import { panelHeadingClass } from "@/components/panel-card";
 import { SearchInput } from "@/components/search-input";
@@ -42,6 +46,7 @@ import { MetricSheet } from "./metric-sheet";
 import { MetricsTable } from "./metrics-table";
 import { TablesView } from "./tables-view";
 import { TryIt } from "./try-it";
+import { useMetricsAssistant } from "./use-metrics-assistant";
 import { useMetricsDraft, usePublishedMetrics } from "./use-product-metrics";
 
 const ALL = "all";
@@ -85,6 +90,13 @@ export function MetricsTab({
   );
   const draftApi = useMetricsDraft(product.id, mayEdit);
   const { draft } = draftApi;
+  const chat = useMetricsAssistant({
+    product,
+    api: draftApi,
+    published,
+    canEdit: mayEdit,
+    onSaved: onChanged,
+  });
   const { searchParams, setParams } = useUrlParams();
   const [editing, setEditing] = useState<{
     metric: SemanticMetric;
@@ -146,15 +158,28 @@ export function MetricsTab({
     );
   }
 
+  // In the drawer of a metric it stands beside the form instead.
+  const overlay = mayEdit && !editing && (
+    <EmbeddedAssistantOverlay
+      session={chat.session}
+      placeholder={t("embeddedAssistant.metrics.placeholder")}
+      floatingOnly
+    />
+  );
+
   if (tablesOpen && mayEdit && draft) {
     return (
-      <TablesView
-        productId={product.id}
-        api={draftApi}
-        draft={draft}
-        onBack={() => onOpenTables(false)}
-        onSaved={onChanged}
-      />
+      <>
+        <TablesView
+          productId={product.id}
+          api={draftApi}
+          draft={draft}
+          chat={chat}
+          onBack={() => onOpenTables(false)}
+          onSaved={onChanged}
+        />
+        {overlay}
+      </>
     );
   }
 
@@ -211,6 +236,7 @@ export function MetricsTab({
       draft={draft}
       initial={editing.metric}
       isNew={editing.isNew}
+      chat={chat}
       onClose={() => setEditing(null)}
       onSaved={onChanged}
     />
@@ -218,7 +244,15 @@ export function MetricsTab({
 
   if (rows.length === 0) {
     return (
-      <div data-testid="metrics-tab">
+      <div className="space-y-3" data-testid="metrics-tab">
+        {mayEdit && (
+          <div className="flex justify-end">
+            <EmbeddedAssistantLauncher
+              session={chat.session}
+              className="h-9 rounded-[4px]"
+            />
+          </div>
+        )}
         <EmptyState
           icon={Sigma}
           title={t("dataProducts.metrics.empty.editorTitle")}
@@ -243,6 +277,7 @@ export function MetricsTab({
           }
         />
         {editor}
+        {overlay}
       </div>
     );
   }
@@ -296,6 +331,10 @@ export function MetricsTab({
           </Button>
           {mayEdit && (
             <>
+              <EmbeddedAssistantLauncher
+                session={chat.session}
+                className="h-9 rounded-[4px]"
+              />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -395,6 +434,7 @@ export function MetricsTab({
         onRemove={(row) => void remove(row)}
       />
       {editor}
+      {overlay}
     </div>
   );
 }

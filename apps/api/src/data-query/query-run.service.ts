@@ -607,7 +607,18 @@ export class QueryRunService {
     columns: { name: string; type: string }[];
     rows: Record<string, unknown>[];
   }> {
-    const { view, done } = await this.begin(sql);
+    return this.readWhenDone(await this.begin(sql), maxRows);
+  }
+
+  /** Waits for a started run and reads its first rows. */
+  async readWhenDone(
+    { view, done }: { view: QueryRunView; done: Promise<void> },
+    maxRows: number,
+  ): Promise<{
+    run: QueryRunView;
+    columns: { name: string; type: string }[];
+    rows: Record<string, unknown>[];
+  }> {
     await done;
     const run = await this.get(view.id);
     if (run.status !== QueryRunStatus.SUCCESS) {

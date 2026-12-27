@@ -22,11 +22,16 @@ import {
   SheetTitle,
   Textarea,
 } from "@workspace/ui/components";
+import { cn } from "@workspace/ui/lib/utils";
 import { ChoiceTiles } from "@/components/choice-tiles";
 import {
   SqlEditor,
   type SqlEditorHandle,
 } from "@/components/data-query/sql-editor";
+import {
+  EmbeddedAssistantLauncher,
+  EmbeddedAssistantOverlay,
+} from "@/components/embedded-assistant/embedded-assistant";
 import { useTranslation } from "@/hooks/use-translation";
 import {
   apiErrorMessage,
@@ -58,6 +63,7 @@ import { ConfirmDialog } from "../confirm-dialog";
 import { GlossaryTermsPicker } from "../glossary-terms-picker";
 import { KeyField } from "./key-field";
 import { MetricCheckBox } from "./metric-check";
+import { useMetricsForm, type MetricsAssistant } from "./use-metrics-assistant";
 import type { MetricsDraftApi } from "./use-product-metrics";
 
 const DECIMALS = [0, 1, 2, 3, 4, 5, 6];
@@ -273,6 +279,7 @@ export function MetricEditor({
   draft,
   initial,
   isNew,
+  chat,
   onClose,
   onSaved,
 }: {
@@ -280,6 +287,7 @@ export function MetricEditor({
   draft: SemanticsDraftDto;
   initial: SemanticMetric;
   isNew: boolean;
+  chat: MetricsAssistant;
   onClose: () => void;
   /** The draft changed: what is not published yet has to be counted again. */
   onSaved: () => void;
@@ -317,6 +325,22 @@ export function MetricEditor({
     setDirty(true);
     setMetric((now) => ({ ...now, ...next }));
   };
+  useMetricsForm(chat, {
+    // Without a name nobody can say which metric it is.
+    semantics:
+      (dirty || isNew) && metric.name
+        ? putMetric(semantics, metric)
+        : semantics,
+    metric,
+    show: (next) => {
+      setMetric(next ?? initial);
+      setNamed(next !== null);
+      setKeys({});
+      setDirty(false);
+      other.current = {};
+    },
+  });
+  const { session } = chat;
   const { calculation } = metric;
   const table = draft.tables.find((one) => one.id === metric.table);
   const keyOf = (id: string) => keys[id] ?? semantics.tables[id]?.key ?? [];
@@ -385,8 +409,19 @@ export function MetricEditor({
       onOpenChange={(open) => !open && (dirty ? setLeaving(true) : onClose())}
     >
       <SheetContent
-        className="w-full gap-0 sm:max-w-3xl"
+        className={cn(
+          "w-full gap-0 sm:max-w-3xl",
+          session.open && "lg:max-w-[72rem] lg:pr-[400px]",
+        )}
         data-testid="metric-editor"
+        onEscapeKeyDown={(event) => {
+          // From inside the chat it closes the chat, not the form.
+          const at = document.activeElement;
+          if (!at?.closest('[data-testid="embedded-assistant-overlay"]'))
+            return;
+          event.preventDefault();
+          session.setOpen(false);
+        }}
       >
         <SheetHeader className="border-b border-border p-5 pr-12">
           <SheetTitle>
@@ -729,6 +764,10 @@ export function MetricEditor({
         </div>
 
         <SheetFooter className="flex-row flex-wrap justify-end gap-2 border-t border-border p-4">
+          <EmbeddedAssistantLauncher
+            session={session}
+            className="mr-auto h-9 rounded-[4px]"
+          />
           <Button
             variant="outline"
             onClick={() => (dirty ? setLeaving(true) : onClose())}
@@ -757,6 +796,12 @@ export function MetricEditor({
             {t("dataProducts.metrics.editor.save")}
           </Button>
         </SheetFooter>
+        <EmbeddedAssistantOverlay
+          session={session}
+          placeholder={t("embeddedAssistant.metrics.placeholder")}
+          dockedOnly
+          className="absolute inset-y-0 right-0 z-10 rounded-none border-y-0 border-r-0"
+        />
       </SheetContent>
       <ConfirmDialog
         open={leaving}

@@ -6,6 +6,9 @@ import { QueryRunService } from './data-query/query-run.service';
 import { DataProductsService } from './data-products/data-products.service';
 import { InputSuggestionsService } from './data-products/input-suggestions.service';
 import { registerDataProductMcpTools } from './data-products/data-products-mcp-tools';
+import { registerMetricMcpTools } from './data-products/metrics-mcp-tools';
+import { ProductSemanticsService } from './data-products/product-semantics.service';
+import { queryAnswer } from './data-query/query-answer';
 // Value import: the @Optional() injection resolves from emitted metadata.
 import { WorkflowAgentService } from './workflows/workflow-agent.service';
 import { registerNotificationMcpTools } from './notifications/notifications-mcp-tools';
@@ -518,6 +521,7 @@ export class McpServerFactoryService {
     @Optional() private readonly inputSuggestions?: InputSuggestionsService,
     @Optional() private readonly workflowAgent?: WorkflowAgentService,
     @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly productSemantics?: ProductSemanticsService,
   ) {}
 
   /**
@@ -852,7 +856,7 @@ export class McpServerFactoryService {
       {
         title: 'Query Data',
         description:
-          'Run one SELECT (DuckDB SQL) over the tables list_queryable_tables shows, and read up to maxRows rows. It runs as you, through the same rights, masked columns, row filters, limits and audit as the SQL page; it waits for the result (usually 10–30 s). Name tables in full: source.schema.table.',
+          'Run one SELECT (DuckDB SQL) over the tables list_queryable_tables shows, and read up to maxRows rows. It runs as you, through the same rights, masked columns, row filters, limits and audit as the SQL page; it waits for the result (usually 10–30 s). Name tables in full: source.schema.table. For a figure that a metric of a Data Product gives (revenue, a rate, a count of customers), look with list_metrics first: if a metric fits the question, use query_metrics instead of writing SQL.',
         inputSchema: z.strictObject({
           sql: z.string().min(1).max(100_000),
           maxRows: z
@@ -873,40 +877,7 @@ export class McpServerFactoryService {
           sql,
           wanted,
         );
-        const payload = {
-          runId: run.id,
-          status: run.status,
-          ...(run.error ? { error: run.error } : {}),
-          columns,
-          rows,
-          rowCount: run.rowCount,
-          returnedRows: rows.length,
-          ...(run.rowCount !== null && run.rowCount > rows.length
-            ? {
-                note: `Showing ${rows.length} of ${run.rowCount} rows: aggregate in SQL, or raise maxRows (at most 500).`,
-              }
-            : {}),
-          ...(run.truncated
-            ? { truncated: true, truncatedReason: run.truncatedReason }
-            : {}),
-          // What reading each live table cost (QC §5.9); none for others.
-          ...(run.scans.length ? { scans: run.scans } : {}),
-          ...(run.masks.length ? { masks: run.masks } : {}),
-          ...(run.rowFilters.length
-            ? {
-                rowFilters: run.rowFilters.map((filter) => ({
-                  table: filter.table,
-                  rows: filter.anyOf.length
-                    ? filter.anyOf
-                        .map((conditions) =>
-                          conditions.map(describeCondition).join(' and '),
-                        )
-                        .join('; or ')
-                    : 'none',
-                })),
-              }
-            : {}),
-        };
+        const payload = queryAnswer({ run, columns, rows });
         return run.status === 'SUCCESS'
           ? jsonResult(payload)
           : { ...jsonResult(payload), isError: true };
@@ -929,6 +900,7 @@ export class McpServerFactoryService {
       suggestions: this.inputSuggestions,
       catalog: this.queryCatalog,
     });
+    registerMetricMcpTools(server, this.productSemantics, requirePerson);
 
     registerWorkflowMcpTools(
       server as unknown as Parameters<typeof registerWorkflowMcpTools>[0],

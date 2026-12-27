@@ -71,6 +71,20 @@ describe('agent-templates', () => {
       expect(allowed.has('get_source')).toBe(true);
     });
 
+    it('lets the metric suggester propose metrics and change nothing else', () => {
+      const template = AGENT_TEMPLATES.find(
+        (one) => one.id === 'metric-suggester',
+      )!;
+      const tools = resolveAllowedToolNames(template.defaultToolGroups, []);
+      const writes = new Set(AGENT_ACTION_GROUPS.flatMap((g) => g.writeTools));
+      expect([...tools].filter((name) => writes.has(name))).toEqual([
+        'propose_metrics',
+      ]);
+      expect([...tools]).toEqual(
+        expect.arrayContaining(['list_metrics', 'query_metrics']),
+      );
+    });
+
     it('ensures every starter template references valid action groups', () => {
       expect(AGENT_TEMPLATES.length).toBeGreaterThanOrEqual(5);
       for (const tpl of AGENT_TEMPLATES) {

@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { ProductMetricsProposal } from '@workspace/schemas/assistant';
 import type { ColumnMask } from '../data-query/column-masks';
 import {
   arrivingMasks,
@@ -69,6 +70,12 @@ import type {
   SemanticsSuggestionsDto,
 } from './product-semantics.dto';
 import {
+  isAboutRights,
+  newProblems,
+  trialOf,
+  withProposal,
+} from './metrics-proposal';
+import {
   nextVersion,
   parseVersionPorts,
   versionPortName,
@@ -85,6 +92,15 @@ interface Target {
   isMain: boolean;
   semantics: ProductSemantics;
   ports: TargetPort[];
+}
+
+/** What came of trying a proposal out; nothing was saved by it. */
+export interface ProposalTrial {
+  /** What is wrong with it, for whoever proposed it to correct. */
+  wrong: string[];
+  /** What the caller may not see enough of to check. */
+  open: string[];
+  values: { name: string; value: string | number | null }[];
 }
 
 /** The last check of a draft, as stored with it. */
@@ -154,6 +170,31 @@ export class ProductSemanticsService {
     ]);
     const access = await this.accessTo(target.ports);
     return this.view(target, access, mayEdit);
+  }
+
+  /** The main version's metrics of every product the caller sees that has any. */
+  async allMetrics(): Promise<
+    {
+      product: { id: string; slug: string; name: string };
+      metrics: ProductMetricsDto;
+    }[]
+  > {
+    const rows = (
+      await this.prisma.dataProduct.findMany({
+        where: {
+          lifecycleStatus: { notIn: ['proposed', 'draft', 'retired'] },
+          NOT: { semantics: { equals: {} } },
+        },
+        include: { outputPorts: true },
+        orderBy: { name: 'asc' },
+      })
+    ).filter((row) => parseSemantics(row.semantics).metrics.length > 0);
+    const targets = await Promise.all(rows.map((row) => this.target(row)));
+    const access = await this.accessTo(targets.flatMap(({ ports }) => ports));
+    return rows.map((row, at) => ({
+      product: { id: row.id, slug: row.slug, name: row.name },
+      metrics: this.view(targets[at], access, false),
+    }));
   }
 
   private view(
@@ -256,6 +297,19 @@ export class ProductSemanticsService {
   async query(productId: string, body: MetricQueryDto): Promise<QueryRunView> {
     const { input, refused } = await this.question(productId, body);
     return (await this.runs.runMetrics(input, refused)).view;
+  }
+
+  /** Asks and waits for the rows, for an agent. */
+  async queryAndRead(
+    productId: string,
+    body: MetricQueryDto,
+    maxRows: number,
+  ): ReturnType<QueryRunService['runAndRead']> {
+    const { input, refused } = await this.question(productId, body);
+    return this.runs.readWhenDone(
+      await this.runs.runMetrics(input, refused),
+      maxRows,
+    );
   }
 
   private async question(productId: string, body: MetricQueryDto) {
@@ -572,19 +626,7 @@ export class ProductSemanticsService {
     if (row.semanticsDraftVersion !== draftVersion) throw draftChanged();
     const semantics =
       storedDraft(row)?.semantics ?? parseSemantics(row.semantics);
-    const started: StoredCheck = {
-      id: randomUUID(),
-      draftVersion,
-      ports: portRevisions(row),
-      status: 'running',
-      by: person.actorRef,
-      startedAt: new Date().toISOString(),
-      finishedAt: null,
-      problems: [],
-      tables: {},
-      links: {},
-      metrics: {},
-    };
+    const started = newCheck(row, person, draftVersion);
     if (!(await this.storeCheck(row.id, semantics, started))) {
       throw draftChanged();
     }
@@ -636,6 +678,7 @@ export class ProductSemanticsService {
     row: ProductRow,
     semantics: ProductSemantics,
     started: StoredCheck,
+    { groups = true }: { groups?: boolean } = {},
   ): Promise<StoredCheck> {
     const { ports } = await this.target(row);
     const portOf = new Map(ports.map((port) => [port.id, port]));
@@ -780,7 +823,9 @@ export class ProductSemanticsService {
       tables,
       links,
       metrics,
-      groups: await this.refusedTo(row.id, ports, semantics, metrics),
+      ...(groups
+        ? { groups: await this.refusedTo(row.id, ports, semantics, metrics) }
+        : {}),
     });
   }
 
@@ -936,6 +981,105 @@ export class ProductSemanticsService {
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
+  }
+
+  // ── Proposals ───────────────────────────────────────────────────────────
+
+  /**
+   * Works out what an agent proposes, on top of the draft and with the
+   * caller's rights, without saving anything.
+   */
+  async tryProposal(
+    productId: string,
+    proposal: ProductMetricsProposal,
+  ): Promise<ProposalTrial> {
+    const { row, person } = await this.editable(productId);
+    return (await this.tried(row, person, proposal)).trial;
+  }
+
+  private async tried(
+    row: ProductRow,
+    person: ClsPerson,
+    proposal: ProductMetricsProposal,
+    keep?: ProductSemantics,
+  ) {
+    const draft = storedDraft(row)?.semantics ?? parseSemantics(row.semantics);
+    const ports = livePorts(row);
+    const placed = placedOrRefused(draft, ports, proposal, keep);
+    const trial: ProposalTrial = {
+      wrong: placed.problems,
+      open: [],
+      values: [],
+    };
+    if (!trial.wrong.length) {
+      trial.wrong = newProblems(draft, placed.semantics, ports).map(
+        (problem) => problem.message,
+      );
+    }
+    if (!trial.wrong.length) {
+      const semantics = trialOf(placed, ports);
+      const check = await this.runCheck(
+        row,
+        semantics,
+        newCheck(row, person, row.semanticsDraftVersion),
+        { groups: false },
+      );
+      for (const problem of check.problems) {
+        (isAboutRights(problem) ? trial.open : trial.wrong).push(
+          problem.detail
+            ? `${problem.message} ${problem.detail}`
+            : problem.message,
+        );
+      }
+      trial.values = semantics.metrics.flatMap((metric) =>
+        placed.touched.metrics.has(metric.id) && check.metrics[metric.id]
+          ? [{ name: metric.name, value: check.metrics[metric.id].value }]
+          : [],
+      );
+    }
+    return { trial, semantics: placed.semantics };
+  }
+
+  /** Puts into the draft what a person saw in the chat and agreed to. */
+  async applyProposal(
+    productId: string,
+    proposal: ProductMetricsProposal,
+    draftVersion: number,
+  ): Promise<SemanticsDraftDto> {
+    const { row } = await this.editable(productId);
+    const draft = storedDraft(row)?.semantics ?? parseSemantics(row.semantics);
+    const placed = placedOrRefused(draft, livePorts(row), proposal);
+    if (placed.problems.length) {
+      throw new BadRequestException(placed.problems.join(' '));
+    }
+    return this.saveDraft(row.id, {
+      draftVersion,
+      semantics: placed.semantics as unknown as Record<string, unknown>,
+    });
+  }
+
+  /**
+   * An agent's own proposal goes into the draft only when it works, and never
+   * changes what readers have (R7).
+   */
+  async propose(
+    productId: string,
+    proposal: ProductMetricsProposal,
+  ): Promise<ProposalTrial & { saved: boolean; draft?: SemanticsDraftDto }> {
+    const { row, person } = await this.editable(productId);
+    const { trial, semantics } = await this.tried(
+      row,
+      person,
+      proposal,
+      parseSemantics(row.semantics),
+    );
+    if (trial.wrong.length) return { ...trial, saved: false };
+    // Trying took a while: a draft someone saved meanwhile is not overwritten.
+    const draft = await this.saveDraft(row.id, {
+      draftVersion: row.semanticsDraftVersion,
+      semantics: semantics as unknown as Record<string, unknown>,
+    });
+    return { ...trial, saved: true, draft };
   }
 
   // ── Publish ─────────────────────────────────────────────────────────────
@@ -1166,6 +1310,34 @@ function withCheck(
     })),
   };
 }
+
+/** A proposal over the limits of a draft is refused like such a draft. */
+function placedOrRefused(...args: Parameters<typeof withProposal>) {
+  try {
+    return withProposal(...args);
+  } catch (error) {
+    if (!(error instanceof SemanticsError)) throw error;
+    throw new BadRequestException(error.message);
+  }
+}
+
+const newCheck = (
+  row: ProductRow,
+  person: ClsPerson,
+  draftVersion: number,
+): StoredCheck => ({
+  id: randomUUID(),
+  draftVersion,
+  ports: portRevisions(row),
+  status: 'running',
+  by: person.actorRef,
+  startedAt: new Date().toISOString(),
+  finishedAt: null,
+  problems: [],
+  tables: {},
+  links: {},
+  metrics: {},
+});
 
 function draftChanged(): ConflictException {
   return new ConflictException({

@@ -566,6 +566,17 @@ export class SaveSemanticsDraftDto extends SemanticsDraftVersionDto {
   semantics: Record<string, unknown>;
 }
 
+export class ApplyMetricsProposalDto extends SemanticsDraftVersionDto {
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    description:
+      'Metrics, keys and links by the names of tables and columns, as the chat and the MCP tool `propose_metrics` write them.',
+  })
+  @IsObject()
+  proposal: Record<string, unknown>;
+}
+
 export class PublishSemanticsDto extends SemanticsDraftVersionDto {
   @ApiPropertyOptional({
     enum: ['major', 'minor', 'patch'],

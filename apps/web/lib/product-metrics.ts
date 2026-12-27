@@ -23,6 +23,7 @@ import type {
   SemanticsNextDto,
   SemanticsSuggestionsDto,
 } from "@workspace/api-client";
+import type { ProductMetricsProposal } from "@workspace/schemas/assistant";
 import { sqlWord } from "./data-products";
 import { randomUuid } from "./random-uuid";
 
@@ -177,6 +178,17 @@ export const saveMetricsDraft = (
   api.dataProducts.productSemanticsControllerSaveDraft({
     id,
     saveSemanticsDraftDto: { draftVersion, semantics: { ...semantics } },
+  });
+
+/** What the chat proposed, put into the draft by the names it uses. */
+export const applyMetricsProposal = (
+  id: string,
+  draftVersion: number,
+  proposal: ProductMetricsProposal,
+): Promise<SemanticsDraftDto> =>
+  api.dataProducts.productSemanticsControllerApplyProposal({
+    id,
+    applyMetricsProposalDto: { draftVersion, proposal: { ...proposal } },
   });
 
 export const discardMetricsDraft = (

@@ -25,6 +25,7 @@ import {
   SelectValue,
   Skeleton,
 } from "@workspace/ui/components";
+import { EmbeddedAssistantLauncher } from "@/components/embedded-assistant/embedded-assistant";
 import { panelHeadingClass } from "@/components/panel-card";
 import { useTranslation } from "@/hooks/use-translation";
 import { apiErrorMessage } from "@/lib/data-products";
@@ -49,6 +50,7 @@ import {
 import { KeyField } from "./key-field";
 import { draftProblems } from "./metric-check";
 import { useNumberLanguage, useProblemText } from "./metric-words";
+import { useMetricsForm, type MetricsAssistant } from "./use-metrics-assistant";
 import type { MetricsDraftApi } from "./use-product-metrics";
 
 const TablesCanvas = dynamic(
@@ -336,12 +338,14 @@ export function TablesView({
   productId,
   api,
   draft,
+  chat,
   onBack,
   onSaved,
 }: {
   productId: string;
   api: MetricsDraftApi;
   draft: SemanticsDraftDto;
+  chat: MetricsAssistant;
   onBack: () => void;
   onSaved: () => void;
 }) {
@@ -371,6 +375,15 @@ export function TablesView({
 
   const semantics = edited ?? semanticsOf(draft);
   const dirty = edited !== null;
+  // The next save here writes everything: what is not saved goes first.
+  useMetricsForm(chat, {
+    semantics,
+    flush: async () => {
+      if (!edited) return;
+      await api.save(edited);
+      setEdited(null);
+    },
+  });
   const { tables } = draft;
   const label = (id: string) =>
     tables.find((table) => table.id === id)?.label ?? id;
@@ -459,6 +472,10 @@ export function TablesView({
               {t("dataProducts.metrics.tablesView.unsaved")}
             </span>
           )}
+          <EmbeddedAssistantLauncher
+            session={chat.session}
+            className="h-8 rounded-[4px]"
+          />
           <Button
             size="sm"
             variant="outline"

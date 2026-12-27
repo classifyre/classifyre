@@ -57,7 +57,10 @@
       "lookup_glossary": "Recherche dans le glossaire",
       "check_sql": "Vérification du SQL",
       "other": "Traitement en cours",
-      "test_run": "Test du code"
+      "test_run": "Test du code",
+      "list_metrics": "Liste des indicateurs",
+      "query_metrics": "Calcul des indicateurs",
+      "check_metrics": "Calcul des indicateurs proposés"
     },
     "dataProduct": {
       "placeholder": "Poser une question sur ce canevas…",
@@ -128,6 +131,25 @@
       "more": "Trouver d’autres tables adaptées",
       "promise": "Définir les colonnes et leurs types",
       "aboutTable": "Que contient la table {{table}} et comment pourrait-elle aider ce workflow ?"
+    },
+    "metrics": {
+      "placeholder": "Posez une question sur ces indicateurs…",
+      "empty": "Il n’y a pas encore d’indicateurs. Dites quels chiffres on vous demande : j’écris les calculs et je les vérifie avant de vous les montrer.",
+      "greeting": "Je vois les indicateurs de ce brouillon, les tables et leurs clés. Les indicateurs que je propose sont calculés avant de vous être montrés.",
+      "problems": "Quelque chose empêche encore la publication de ce brouillon.",
+      "applied": "Enregistré dans le brouillon. Les lecteurs l’auront dès que vous publierez.",
+      "checked": "Calculé avec votre accès.",
+      "open": "Reste à vérifier avant la publication : {{note}}",
+      "ask": {
+        "suggest": "Proposer des indicateurs pour ces tables",
+        "build": "Écrire un indicateur pour moi",
+        "buildPrefill": "J’ai besoin d’un chiffre qui indique ",
+        "tables": "Que peut-on mesurer avec ces tables ?",
+        "fix": "Corriger ce qui empêche la publication de ce brouillon",
+        "keys": "Trouver les clés et les liaisons manquantes",
+        "missing": "Quels indicateurs manquent ? Ajoutez-les",
+        "explain": "Que comptent ces indicateurs, et que ne comptent-ils pas ?"
+      }
     }
   },
   "workspaces": {

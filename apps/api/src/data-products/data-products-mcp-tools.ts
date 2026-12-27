@@ -194,7 +194,7 @@ export function registerDataProductMcpTools(
     {
       title: 'Get Data Product',
       description:
-        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it.',
+        'Read a Data Product specification: business purpose, Input Ports, Output Port schemas (`products.<slug>.<port>`), inherited masks, what each input owner approved, health and its `causes`, grants, certification checks and `certification` (state and reason), `sunset` (end date and replacement while deprecated), and `context`: the instructions, constraints and verified sample queries to follow when you query it. `metricCount` says how many metrics it has: if a metric fits the question, use query_metrics (list_metrics names them) instead of writing SQL.',
       inputSchema: {
         id: z.string().min(1).describe('Data Product UUID or slug.'),
       },

@@ -57,7 +57,10 @@
       "lookup_glossary": "Sprawdzanie glosariusza",
       "check_sql": "Sprawdzanie SQL",
       "other": "Praca w toku",
-      "test_run": "Testowanie kodu"
+      "test_run": "Testowanie kodu",
+      "list_metrics": "Wyszukiwanie wskaźników",
+      "query_metrics": "Obliczanie wskaźników",
+      "check_metrics": "Obliczanie proponowanych wskaźników"
     },
     "dataProduct": {
       "placeholder": "Zapytaj o tę kanwę…",
@@ -128,6 +131,25 @@
       "more": "Znajdź więcej pasujących tabel",
       "promise": "Ustal kolumny i ich typy",
       "aboutTable": "Co zawiera tabela {{table}} i jak może pomóc w tym workflow?"
+    },
+    "metrics": {
+      "placeholder": "Zapytaj o te wskaźniki…",
+      "empty": "Nie ma jeszcze wskaźników. Powiedz, o jakie liczby pytają ludzie, a napiszę obliczenia i sprawdzę je, zanim je zobaczysz.",
+      "greeting": "Widzę wskaźniki tej wersji roboczej, tabele i ich klucze. Wskaźniki, które proponuję, są obliczane, zanim je zobaczysz.",
+      "problems": "Coś jeszcze uniemożliwia opublikowanie tej wersji roboczej.",
+      "applied": "Zapisano w wersji roboczej. Odbiorcy zobaczą to po opublikowaniu.",
+      "checked": "Obliczono z Twoim dostępem.",
+      "open": "Do sprawdzenia przed publikacją: {{note}}",
+      "ask": {
+        "suggest": "Zaproponuj wskaźniki dla tych tabel",
+        "build": "Napisz wskaźnik za mnie",
+        "buildPrefill": "Potrzebuję liczby, która mówi, ",
+        "tables": "Co można zmierzyć na podstawie tych tabel?",
+        "fix": "Napraw to, co uniemożliwia publikację tej wersji roboczej",
+        "keys": "Znajdź brakujące klucze i powiązania",
+        "missing": "Których wskaźników brakuje? Dodaj je",
+        "explain": "Co liczą te wskaźniki, a czego nie?"
+      }
     }
   },
   "workspaces": {

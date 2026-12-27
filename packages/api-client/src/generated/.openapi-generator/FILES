@@ -38,6 +38,7 @@ docs/AiProviderConfigTestResultDto.md
 docs/AppliedBoardOpDto.md
 docs/ApplyBoardOpsDto.md
 docs/ApplyBoardOpsResponseDto.md
+docs/ApplyMetricsProposalDto.md
 docs/ApproveAccessRequestDto.md
 docs/AssetChunkDto.md
 docs/AssetColumnDto.md
@@ -946,6 +947,7 @@ src/models/AiProviderConfigTestResultDto.ts
 src/models/AppliedBoardOpDto.ts
 src/models/ApplyBoardOpsDto.ts
 src/models/ApplyBoardOpsResponseDto.ts
+src/models/ApplyMetricsProposalDto.ts
 src/models/ApproveAccessRequestDto.ts
 src/models/AssetChunkDto.ts
 src/models/AssetColumnDto.ts

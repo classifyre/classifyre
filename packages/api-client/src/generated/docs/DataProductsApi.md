@@ -42,6 +42,7 @@ All URIs are relative to *http://localhost*
 | [**dataProductsControllerUpdate**](DataProductsApi.md#dataproductscontrollerupdate) | **PATCH** /data-products/{id} | Update Data Product metadata, SLA, glossary terms, or SQL gateway toggle |
 | [**dataProductsControllerUpdateOutputPort**](DataProductsApi.md#dataproductscontrollerupdateoutputport) | **PATCH** /data-products/{id}/output-ports/{portId} | Update an Output Port definition or metadata |
 | [**dataProductsControllerUses**](DataProductsApi.md#dataproductscontrolleruses) | **GET** /data-products/uses | List Data Products consuming an upstream table or source (with 30d reads and block controls) |
+| [**productSemanticsControllerApplyProposal**](DataProductsApi.md#productsemanticscontrollerapplyproposal) | **POST** /data-products/{id}/semantics/proposal | Put proposed metrics, keys and links into the draft |
 | [**productSemanticsControllerCheck**](DataProductsApi.md#productsemanticscontrollercheck) | **POST** /data-products/{id}/semantics/check | Check the draft with your rights: keys, links and one value per metric. Read the draft until &#x60;check.status&#x60; is no longer &#x60;running&#x60; |
 | [**productSemanticsControllerDiscardDraft**](DataProductsApi.md#productsemanticscontrollerdiscarddraft) | **DELETE** /data-products/{id}/semantics/draft | Discard the draft of the metrics |
 | [**productSemanticsControllerDraft**](DataProductsApi.md#productsemanticscontrollerdraft) | **GET** /data-products/{id}/semantics/draft | The draft of the metrics, and its last check |
@@ -2598,6 +2599,74 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## productSemanticsControllerApplyProposal
+
+> SemanticsDraftDto productSemanticsControllerApplyProposal(id, applyMetricsProposalDto)
+
+Put proposed metrics, keys and links into the draft
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DataProductsApi,
+} from '@workspace/api-client';
+import type { ProductSemanticsControllerApplyProposalRequest } from '@workspace/api-client';
+
+async function example() {
+  console.log("🚀 Testing @workspace/api-client SDK...");
+  const api = new DataProductsApi();
+
+  const body = {
+    // string
+    id: id_example,
+    // ApplyMetricsProposalDto
+    applyMetricsProposalDto: ...,
+  } satisfies ProductSemanticsControllerApplyProposalRequest;
+
+  try {
+    const data = await api.productSemanticsControllerApplyProposal(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **id** | `string` |  | [Defaults to `undefined`] |
+| **applyMetricsProposalDto** | [ApplyMetricsProposalDto](ApplyMetricsProposalDto.md) |  | |
+
+### Return type
+
+[**SemanticsDraftDto**](SemanticsDraftDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 

@@ -57,7 +57,10 @@
       "lookup_glossary": "Slår upp i ordlistan",
       "check_sql": "Kontrollerar SQL-koden",
       "other": "Arbetar",
-      "test_run": "Testar koden"
+      "test_run": "Testar koden",
+      "list_metrics": "Listar nyckeltal",
+      "query_metrics": "Beräknar nyckeltal",
+      "check_metrics": "Beräknar de föreslagna nyckeltalen"
     },
     "dataProduct": {
       "placeholder": "Fråga om den här ritytan…",
@@ -128,6 +131,25 @@
       "more": "Hitta fler tabeller som passar",
       "promise": "Fastställ kolumnerna och deras typer",
       "aboutTable": "Vad finns i tabellen {{table}}, och hur kan den hjälpa det här arbetsflödet?"
+    },
+    "metrics": {
+      "placeholder": "Fråga om de här nyckeltalen…",
+      "empty": "Det finns inga nyckeltal än. Säg vilka siffror folk frågar efter, så skriver jag beräkningarna och räknar igenom dem innan du ser dem.",
+      "greeting": "Jag ser nyckeltalen i det här utkastet, tabellerna och deras nycklar. Nyckeltal som jag föreslår beräknas innan du ser dem.",
+      "problems": "Något hindrar fortfarande att det här utkastet publiceras.",
+      "applied": "Sparat i utkastet. Läsarna får det när du publicerar.",
+      "checked": "Beräknat med din åtkomst.",
+      "open": "Återstår att kontrollera före publicering: {{note}}",
+      "ask": {
+        "suggest": "Föreslå nyckeltal för de här tabellerna",
+        "build": "Skriv ett nyckeltal åt mig",
+        "buildPrefill": "Jag behöver en siffra som säger ",
+        "tables": "Vad går att mäta med de här tabellerna?",
+        "fix": "Åtgärda det som hindrar att utkastet publiceras",
+        "keys": "Hitta nycklar och kopplingar som saknas",
+        "missing": "Vilka nyckeltal saknas? Lägg till dem",
+        "explain": "Vad räknar de här nyckeltalen, och vad räknar de inte?"
+      }
     }
   },
   "workspaces": {

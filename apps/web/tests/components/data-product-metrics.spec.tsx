@@ -307,3 +307,242 @@ test("an owner without metrics writes the first one, and it stays a draft", asyn
     },
   });
 });
+
+const PROPOSED = {
+  name: "net_revenue",
+  label: "Net revenue",
+  description: "Net amount of all orders.",
+  table: "orders",
+  aggregation: "sum",
+  column: "net",
+  where: [{ column: "region", op: "in", values: ["north", "south"] }],
+  unit: "EUR",
+  format: "currency",
+};
+
+/** The settings of a workspace are read by its address. */
+const IN_SHOP = { pathname: "/shop/data-products/dp-1" };
+
+/** A workspace whose chat answers every question with one metric. */
+async function mockChat(page: CtPage, startMetrics: object[] = []) {
+  const draftOf = (draftVersion: number, metrics: object[]) => ({
+    ...EMPTY,
+    draftVersion,
+    hasDraft: true,
+    semantics: { tables: {}, links: [], metrics },
+  });
+  const { calls } = await mockApi(page, {
+    metrics: { ...PUBLISHED, mayEdit: true, metrics: [] },
+    draft: draftOf(1, startMetrics),
+    suggestions: { keys: [], links: [], metrics: [] },
+    over: { metricCount: 0 },
+  });
+  const asked: { context: Record<string, any> }[] = [];
+  await page.route("**/data-products/dp-1/semantics/proposal", (route) => {
+    calls.push({
+      path: "/semantics/proposal",
+      body: route.request().postDataJSON(),
+    });
+    return route.fulfill(
+      json(
+        draftOf(7, [
+          ...startMetrics,
+          {
+            id: "made-by-the-server",
+            name: PROPOSED.name,
+            label: PROPOSED.label,
+            description: PROPOSED.description,
+            table: "t-orders",
+            calculation: {
+              kind: "simple",
+              aggregation: "sum",
+              column: "net",
+              where: PROPOSED.where,
+            },
+            unit: "EUR",
+            format: "currency",
+            decimals: 2,
+            betterWhen: "neither",
+            termId: null,
+          },
+        ]),
+      ),
+    );
+  });
+  await page.route("**/assistant/respond", (route) => {
+    asked.push(route.request().postDataJSON());
+    return route.fulfill({
+      status: 200,
+      contentType: "application/x-ndjson",
+      body: [
+        { type: "step", id: "s1", tool: "check_metrics" },
+        { type: "step_done", id: "s1", ok: true },
+        {
+          type: "reply",
+          response: {
+            reply: "This counts both regions.",
+            toolCalls: [],
+            suggestions: [],
+            actions: [
+              {
+                type: "set_product_metrics",
+                tables: [{ table: "orders", key: ["orders_id"] }],
+                metrics: [PROPOSED],
+                check: {
+                  status: "passed",
+                  values: [{ name: "net_revenue", value: "1284310.5512" }],
+                },
+              },
+            ],
+          },
+        },
+      ]
+        .map((line) => JSON.stringify(line))
+        .join("\n"),
+    });
+  });
+  await page.route("**/assistant/chats**", (route) => route.fulfill(json([])));
+  await page.route("**/instance-settings", (route) =>
+    route.fulfill(
+      json({
+        id: 1,
+        mcpEnabled: true,
+        language: "ENGLISH",
+        timezone: "UTC",
+        timeFormat: "TWELVE_HOUR",
+        aiProviderConfigId: "ai-1",
+        agentAiProviderConfigId: null,
+        createdAt: "2026-03-10T00:00:00.000Z",
+        updatedAt: "2026-03-10T00:00:00.000Z",
+      }),
+    ),
+  );
+  await signedInAs(page, ["access.manage", "data.query", "agent.use"]);
+  return { calls, asked };
+}
+
+test("the chat shows a metric with its number, and only Apply puts it into the draft", async ({
+  mount,
+  page,
+}) => {
+  const { calls, asked } = await mockChat(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { ...IN_SHOP, search: "tab=metrics" },
+  });
+  await page.getByTestId("embedded-assistant-launcher").click();
+  await page.getByTestId("assistant-suggestion-suggest").click();
+  const proposal = page.getByTestId("assistant-proposal");
+  await expect(proposal).toContainText("Net amount of all orders.");
+  await expect(proposal).toContainText("SUM(net) WHERE region IN north, south");
+  await expect(proposal).toContainText("= €1,284,310.55");
+  await expect(proposal).toContainText("Key of orders");
+  await expect(proposal.getByTestId("assistant-proposal-check")).toHaveText(
+    "Calculated with your access.",
+  );
+  expect(calls).toHaveLength(0);
+  // It knows the tables by the names people use.
+  expect(asked[0]!.context).toMatchObject({
+    surface: "data-product-metrics",
+    entityId: "dp-1",
+    values: {
+      tables: [
+        {
+          table: "orders",
+          columns: ["orders_id INTEGER", "region VARCHAR", "net DOUBLE"],
+          key: [],
+        },
+      ],
+      metrics: [],
+    },
+  });
+
+  await proposal.getByTestId("assistant-proposal-apply").click();
+  await expect(page.getByTestId("metric-row-net_revenue")).toBeVisible();
+  await expect(proposal).toContainText("Readers get it once you publish.");
+  expect(calls).toEqual([
+    {
+      path: "/semantics/proposal",
+      body: {
+        draftVersion: 1,
+        proposal: {
+          tables: [{ table: "orders", key: ["orders_id"] }],
+          metrics: [PROPOSED],
+        },
+      },
+    },
+  ]);
+
+  await proposal.getByTestId("assistant-proposal-undo").click();
+  await expect(page.getByTestId("metric-row-net_revenue")).toHaveCount(0);
+  expect(calls[1]).toMatchObject({
+    path: "/semantics/draft",
+    body: { draftVersion: 7, semantics: { metrics: [] } },
+  });
+});
+
+test("in the drawer the chat fills the form of the new metric", async ({
+  mount,
+  page,
+}) => {
+  const { calls, asked } = await mockChat(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { ...IN_SHOP, search: "tab=metrics" },
+  });
+  await page.getByRole("button", { name: "Add metric" }).click();
+  const editor = page.getByTestId("metric-editor");
+  await editor.getByTestId("metric-label").fill("Net revenue");
+  await editor.getByTestId("embedded-assistant-launcher").click();
+  await editor.getByTestId("assistant-input").fill("Write the calculation");
+  await editor.getByTestId("assistant-input").press("Enter");
+  await editor.getByTestId("assistant-proposal-apply").click();
+  await expect(editor.getByTestId("metric-meaning")).toHaveValue(
+    "Net amount of all orders.",
+  );
+  // What was typed but not saved is part of what the chat sees.
+  expect(asked[0]!.context).toMatchObject({
+    values: { metrics: [{ name: "net_revenue", label: "Net revenue" }] },
+    metadata: { open: "net_revenue" },
+  });
+  // Escape in the chat leaves the form open.
+  await editor.getByTestId("assistant-input").press("Escape");
+  await expect(editor.getByTestId("embedded-assistant-overlay")).toHaveCount(0);
+  await expect(editor).toBeVisible();
+  await editor.getByTestId("metric-save").click();
+  await expect(editor).toHaveCount(0);
+  expect(calls.map((call) => call.path)).toContain("/semantics/proposal");
+});
+
+test("a key that is not saved yet is still there after the chat", async ({
+  mount,
+  page,
+}) => {
+  const { calls } = await mockChat(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { ...IN_SHOP, search: "tab=metrics&view=tables" },
+  });
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page
+    .getByTestId("metric-table-form-orders")
+    .getByTestId("metric-key-add-orders")
+    .click();
+  await page.getByTestId("pick-orders_id").click();
+  await page.getByTestId("embedded-assistant-launcher").click();
+  await page.getByTestId("assistant-input").fill("Suggest metrics");
+  await page.getByTestId("assistant-input").press("Enter");
+  await page.getByTestId("assistant-proposal-apply").click();
+  await expect
+    .poll(() => calls.map((call) => call.path))
+    .toEqual(["/semantics/draft", "/semantics/proposal"]);
+  expect(calls[0]!.body).toMatchObject({
+    semantics: { tables: { "t-orders": { key: ["orders_id"] } } },
+  });
+});
+
+test("readers are offered no chat", async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(<DataProductDetailHarness />, {
+    hooksConfig: { ...IN_SHOP, search: "tab=metrics" },
+  });
+  await expect(page.getByTestId("metric-row-orders")).toBeVisible();
+  await expect(page.getByTestId("embedded-assistant-launcher")).toHaveCount(0);
+});

@@ -32,6 +32,7 @@ export * from './AiProviderConfigTestResultDto';
 export * from './AppliedBoardOpDto';
 export * from './ApplyBoardOpsDto';
 export * from './ApplyBoardOpsResponseDto';
+export * from './ApplyMetricsProposalDto';
 export * from './ApproveAccessRequestDto';
 export * from './AssetChunkDto';
 export * from './AssetColumnDto';

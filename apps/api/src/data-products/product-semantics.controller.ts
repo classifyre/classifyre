@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,6 +9,8 @@ import {
   Post,
   Put,
   Query,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { QueryRunDto } from '../data-query/data-query.dto';
@@ -16,7 +19,9 @@ import {
   SignedInOnly,
   VisitorsMayRead,
 } from '../identity/access.decorators';
+import { productMetricsProposalSchema } from '@workspace/schemas/assistant';
 import {
+  ApplyMetricsProposalDto,
   MetricQueryDto,
   ProductMetricsDto,
   ProductMetricsQueryDto,
@@ -32,6 +37,8 @@ import { ProductSemanticsService } from './product-semantics.service';
 /** Metrics of a Data Product (docs/prd/semantic_layer/01 §7). */
 @ApiTags('data-products')
 @SignedInOnly()
+// The API has no global one: without it the limits of the DTOs are only words.
+@UsePipes(new ValidationPipe({ transform: true }))
 @Controller('data-products/:id')
 export class ProductSemanticsController {
   constructor(private readonly semantics: ProductSemanticsService) {}
@@ -85,6 +92,27 @@ export class ProductSemanticsController {
     @Body() body: SaveSemanticsDraftDto,
   ): Promise<SemanticsDraftDto> {
     return this.semantics.saveDraft(id, body);
+  }
+
+  @Post('semantics/proposal')
+  @Requires('workspace.view')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Put proposed metrics, keys and links into the draft',
+  })
+  @ApiOkResponse({ type: SemanticsDraftDto })
+  applyProposal(
+    @Param('id') id: string,
+    @Body() body: ApplyMetricsProposalDto,
+  ): Promise<SemanticsDraftDto> {
+    const proposal = productMetricsProposalSchema.safeParse(body.proposal);
+    if (!proposal.success) {
+      const [first] = proposal.error.issues;
+      throw new BadRequestException(
+        `${first?.path.join('.') ?? 'proposal'}: ${first?.message ?? 'not readable'}`,
+      );
+    }
+    return this.semantics.applyProposal(id, proposal.data, body.draftVersion);
   }
 
   @Delete('semantics/draft')

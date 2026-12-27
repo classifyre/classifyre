@@ -57,6 +57,11 @@ export interface EmbeddedSurface {
   /** The parts a change touches, as they are now, so it can be undone. */
   snapshotFor?: (actions: AssistantUiAction[]) => unknown;
   restoreSnapshot?: (state: unknown) => Promise<void> | void;
+  /** A proposal in the page's own words, where fields and SQL do not say it. */
+  describeProposal?: (actions: readonly AssistantUiAction[]) => {
+    fields: { label: string; value: string }[];
+    check?: { status: "passed" | "failed" | "skipped"; text: string };
+  } | null;
   /** The page's own label for a field the chat may change. */
   fieldLabel?: (path: string) => string | null;
 }

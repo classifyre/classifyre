@@ -127,6 +127,8 @@
       "tables": "Tabeller",
       "export": "Export",
       "version": "Version",
+      "main": "Huvudversion",
+      "metrics": "Nyckeltal",
       "changeSummary": "Sammanfattning",
       "slug": "Slug",
       "portName": "Utdataport",

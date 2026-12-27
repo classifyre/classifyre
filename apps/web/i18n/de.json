@@ -57,7 +57,10 @@
       "lookup_glossary": "Sucht im Glossar",
       "check_sql": "Prüft das SQL",
       "other": "Arbeitet",
-      "test_run": "Code testen"
+      "test_run": "Code testen",
+      "list_metrics": "Listet Kennzahlen",
+      "query_metrics": "Berechnet Kennzahlen",
+      "check_metrics": "Berechnet die vorgeschlagenen Kennzahlen"
     },
     "dataProduct": {
       "placeholder": "Fragen Sie zu dieser Arbeitsfläche…",
@@ -128,6 +131,25 @@
       "more": "Weitere passende Tabellen finden",
       "promise": "Spalten und ihre Typen festlegen",
       "aboutTable": "Was enthält die Tabelle {{table}}, und wie könnte sie diesem Workflow helfen?"
+    },
+    "metrics": {
+      "placeholder": "Fragen Sie etwas zu diesen Kennzahlen…",
+      "empty": "Es gibt noch keine Kennzahlen. Sagen Sie, nach welchen Zahlen gefragt wird. Ich schreibe die Berechnungen und rechne sie durch, bevor Sie sie sehen.",
+      "greeting": "Ich sehe die Kennzahlen dieses Entwurfs, die Tabellen und ihre Schlüssel. Kennzahlen, die ich vorschlage, werden vorher berechnet.",
+      "problems": "Etwas verhindert noch, dass dieser Entwurf veröffentlicht werden kann.",
+      "applied": "Im Entwurf gespeichert. Lesende bekommen es, sobald Sie veröffentlichen.",
+      "checked": "Mit Ihrem Zugriff berechnet.",
+      "open": "Vor dem Veröffentlichen noch zu prüfen: {{note}}",
+      "ask": {
+        "suggest": "Kennzahlen für diese Tabellen vorschlagen",
+        "build": "Eine Kennzahl für mich schreiben",
+        "buildPrefill": "Ich brauche eine Zahl, die sagt, ",
+        "tables": "Was lässt sich mit diesen Tabellen messen?",
+        "fix": "Beheben, was das Veröffentlichen dieses Entwurfs verhindert",
+        "keys": "Fehlende Schlüssel und Verknüpfungen finden",
+        "missing": "Welche Kennzahlen fehlen? Füge sie hinzu",
+        "explain": "Was zählen diese Kennzahlen und was nicht?"
+      }
     }
   },
   "workspaces": {

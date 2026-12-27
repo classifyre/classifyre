@@ -127,6 +127,8 @@
       "tables": "Tabelle",
       "export": "Esportazione",
       "version": "Versione",
+      "main": "Versione principale",
+      "metrics": "Metriche",
       "changeSummary": "Riepilogo",
       "slug": "Slug",
       "portName": "Output port",

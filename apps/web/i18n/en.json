@@ -57,7 +57,10 @@
       "lookup_glossary": "Looking up the glossary",
       "check_sql": "Checking the SQL",
       "other": "Working",
-      "test_run": "Testing the code"
+      "test_run": "Testing the code",
+      "list_metrics": "Listing metrics",
+      "query_metrics": "Calculating metrics",
+      "check_metrics": "Calculating the proposed metrics"
     },
     "dataProduct": {
       "placeholder": "Ask about this canvas…",
@@ -128,6 +131,25 @@
       "more": "Find more tables that fit",
       "promise": "Fix the columns and their types",
       "aboutTable": "What is in the table {{table}}, and how could it help this workflow?"
+    },
+    "metrics": {
+      "placeholder": "Ask about these metrics…",
+      "empty": "There are no metrics yet. Say which numbers people ask for, and I'll write the calculations and work them out before you see them.",
+      "greeting": "I can see the metrics of this draft, the tables and their keys. Metrics I propose are calculated before you see them.",
+      "problems": "Something still keeps this draft from being published.",
+      "applied": "Saved in the draft. Readers get it once you publish.",
+      "checked": "Calculated with your access.",
+      "open": "Still to be checked before publishing: {{note}}",
+      "ask": {
+        "suggest": "Suggest metrics for these tables",
+        "build": "Write a metric for me",
+        "buildPrefill": "I need a number that says ",
+        "tables": "What can be measured with these tables?",
+        "fix": "Fix what keeps this draft from being published",
+        "keys": "Find the missing keys and links",
+        "missing": "Which metrics are missing? Add them",
+        "explain": "What do these metrics count, and what not?"
+      }
     }
   },
   "workspaces": {

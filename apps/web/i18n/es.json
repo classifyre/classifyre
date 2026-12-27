@@ -57,7 +57,10 @@
       "lookup_glossary": "Consultando el glosario",
       "check_sql": "Comprobando el SQL",
       "other": "Trabajando",
-      "test_run": "Probando el código"
+      "test_run": "Probando el código",
+      "list_metrics": "Buscando métricas",
+      "query_metrics": "Calculando métricas",
+      "check_metrics": "Calculando las métricas propuestas"
     },
     "dataProduct": {
       "placeholder": "Pregunta sobre este lienzo…",
@@ -128,6 +131,25 @@
       "more": "Buscar más tablas que encajen",
       "promise": "Fijar las columnas y sus tipos",
       "aboutTable": "¿Qué hay en la tabla {{table}} y cómo podría ayudar a este flujo de trabajo?"
+    },
+    "metrics": {
+      "placeholder": "Pregunta sobre estas métricas…",
+      "empty": "Todavía no hay métricas. Di qué cifras pide la gente y escribiré los cálculos y los comprobaré antes de que los veas.",
+      "greeting": "Veo las métricas de este borrador, las tablas y sus claves. Las métricas que proponga se calculan antes de que las veas.",
+      "problems": "Algo impide todavía publicar este borrador.",
+      "applied": "Guardado en el borrador. Los lectores lo tendrán cuando lo publiques.",
+      "checked": "Calculado con tu acceso.",
+      "open": "Falta por comprobar antes de publicar: {{note}}",
+      "ask": {
+        "suggest": "Sugerir métricas para estas tablas",
+        "build": "Escribir una métrica para mí",
+        "buildPrefill": "Necesito una cifra que diga ",
+        "tables": "¿Qué se puede medir con estas tablas?",
+        "fix": "Corregir lo que impide publicar este borrador",
+        "keys": "Encontrar las claves y los vínculos que faltan",
+        "missing": "¿Qué métricas faltan? Añádelas",
+        "explain": "¿Qué cuentan estas métricas y qué no?"
+      }
     }
   },
   "workspaces": {

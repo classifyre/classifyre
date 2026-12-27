@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ProductMetricsProposal } from "@workspace/schemas/assistant";
 import { apiErrorMessage } from "@/lib/data-products";
 import {
+  applyMetricsProposal,
   discardMetricsDraft,
   fetchMetricsDraft,
   fetchProductMetrics,
@@ -57,6 +59,11 @@ export function useMetricsDraft(productId: string, enabled: boolean) {
       keep(await saveMetricsDraft(productId, version(), semantics)),
     [productId, keep],
   );
+  const propose = useCallback(
+    async (proposal: ProductMetricsProposal) =>
+      keep(await applyMetricsProposal(productId, version(), proposal)),
+    [productId, keep],
+  );
   const check = useCallback(
     async () => keep(await startMetricsCheck(productId, version())),
     [productId, keep],
@@ -65,7 +72,7 @@ export function useMetricsDraft(productId: string, enabled: boolean) {
     async () => keep(await discardMetricsDraft(productId, version())),
     [productId, keep],
   );
-  return { draft, error, reload, save, check, discard };
+  return { draft, error, reload, save, propose, check, discard };
 }
 
 export type MetricsDraftApi = ReturnType<typeof useMetricsDraft>;

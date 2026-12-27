@@ -706,6 +706,7 @@ export type {
   ProductMetricDto,
   ProductMetricsDto,
   PublishSemanticsDto,
+  ApplyMetricsProposalDto,
   SaveSemanticsDraftDto,
   SemanticChangeDto,
   SemanticPortDto,

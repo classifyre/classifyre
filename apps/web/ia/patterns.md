@@ -63,6 +63,8 @@ Whatever builds a table is drawn on the same canvas (`visual-schema/visual-schem
 - One canvas has one result. Several results are several tabs above it.
 - **Ask AI** stands in the bar of the canvas. It finds tables, links them and sets the columns, always as a proposal with Apply. A page has one chat in view: beside a canvas it is the one of the canvas.
 - What people wrote themselves is never overwritten, neither by the canvas nor by the chat.
+- On a tab without a canvas (Metrics) **Ask AI** stands in the toolbar of the list and floats over the page. In a drawer it stands in the bar of the drawer and opens beside the form, inside the drawer, because nothing outside an open drawer can be used. It is the same conversation in both places.
+- The chat works out what it proposes before anybody sees it, shows the result with the proposal, and writes to the draft only. Only people who may edit are offered it.
 - Tables that are finished are drawn without a catalog and without a result: "Tables and keys" of a Data Product (`data-products/metrics/tables-canvas.tsx`) uses the same table boxes and lines, and the details stand beside them. On a phone only the details are shown.
 
 ## A number somebody may not get
